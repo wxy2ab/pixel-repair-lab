@@ -9,7 +9,7 @@ const secondGridId = 'challenge-two-lane-dispatch'
 const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
-  ['grid', 'grid'], ['warehouse', 'grid'], ['arena', 'arena'], ['algorithm', 'algorithm'],
+  ['grid', 'grid'], ['warehouse', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
   ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'], ['ai', 'ai'],
 ] as const
 
@@ -32,6 +32,7 @@ async function openWithProgress(page: Page, completed: string[] = [], skipped: s
 }
 
 test('all gameplay routes include every challenge in difficulty order and fit a bilingual phone layout', async ({ page, request }) => {
+  test.setTimeout(60_000)
   const challenges = await challengeLevels(request)
   expect(challenges.length).toBeGreaterThanOrEqual(120)
   expect(challenges.filter(level => level.kind === 'arena').length).toBeGreaterThan(100)

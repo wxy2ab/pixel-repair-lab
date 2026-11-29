@@ -28,6 +28,8 @@ const metricDirections = {
   checks: ['少检查一次', 'Make one fewer check'],
   instructions: ['少执行一条指令', 'Run one fewer instruction'],
   rounds: ['少用一轮协作', 'Use one fewer round'],
+  cells: ['多收集一枚电芯', 'Collect one more cell'],
+  seconds: ['缩短用时', 'Finish sooner'],
 } satisfies Record<ChallengeScoreMetric['id'], [string, string]>
 
 function segmentKey({ from, to }: RouteSegment) {
@@ -55,6 +57,12 @@ function routeSegments(start: Position, score: ChallengeScore, evidence?: GoalRe
 }
 
 function canImprove(metric: ChallengeScoreMetric, entry: PendingChallengeGoal, cleared: boolean) {
+  if (metric.id === 'seconds') return false
+  if (metric.id === 'cells') {
+    const { level, score } = entry
+    return level.kind === 'runner' && score.kind === 'runner'
+      && metric.value < (level.tracks.find(track => track.id === score.trackId)?.cells.length ?? 0)
+  }
   if (metric.id === 'score') return entry.level.kind === 'arena'
     && metric.value < entry.level.items.length
   if (metric.id === 'cases') return (entry.level.kind === 'algorithm' || entry.level.kind === 'machine' || entry.level.kind === 'vision')
@@ -107,6 +115,7 @@ export function replayFocusValue(plan: ReplayFocusPlan, value: number, locale: L
   if (plan.kind === 'case') return value === 1 ? tr(locale, '通过', 'Passed') : tr(locale, '未通过', 'Did not pass')
   if (plan.kind === 'route') return tr(locale, `${value} 次`, `${value} ${value === 1 ? 'time' : 'times'}`)
   if (plan.metricId === 'cases') return tr(locale, `${value} 个用例`, `${value} ${value === 1 ? 'case' : 'cases'}`)
+  if (plan.metricId === 'seconds') return tr(locale, `${value} 秒`, `${value} s`)
   return goalDifference(plan.metricId, value, locale)
 }
 

@@ -128,6 +128,7 @@ function ChallengeRules({ id, level, locale }: { id: string; level: Level; local
   const steps = level.kind === 'data' ? level.steps.length : 0
 
   return <span id={id} className="challenge-rules">
+    {level.kind === 'runner' && level.tracks.length > 1 && <span>{t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`)}</span>}
     {level.kind === 'arena' && <span>{arenaObjectiveLabels[level.objective.kind][locale]}</span>}
     {turns !== undefined && <span>{t(`限 ${turns} 回合`, `${turns}-turn limit`)}</span>}
     {opponents ? <span>{t(`${opponents} 台对手`, `${opponents} ${opponents === 1 ? 'opponent' : 'opponents'}`)}</span> : null}

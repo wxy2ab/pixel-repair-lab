@@ -4,7 +4,7 @@ import type { ChallengeDifficulty, Level, Localized } from '../shared/types'
 import { isOptionalChallenge } from './lessonTools'
 import type { LearningGroup } from './roadmapModel'
 
-export const challengeTypes = ['grid', 'warehouse', 'arena', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
+export const challengeTypes = ['grid', 'warehouse', 'arena', 'runner', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
 export type ChallengeType = typeof challengeTypes[number]
 export const challengeDifficulties = ['starter', 'intermediate', 'advanced', 'expert'] as const satisfies readonly ChallengeDifficulty[]
 
@@ -12,6 +12,7 @@ export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   grid: { zh: '网格解谜', en: 'Grid puzzles' },
   warehouse: { zh: '推箱子', en: 'Sokoban' },
   arena: { zh: '机器人对抗', en: 'Robot battles' },
+  runner: { zh: '机器人跑酷', en: 'Robot Runner' },
   algorithm: { zh: '算法编程', en: 'Python algorithms' },
   systems: { zh: '计算机系统', en: 'Computer systems' },
   data: { zh: '数据分析', en: 'Data analysis' },
@@ -64,6 +65,7 @@ export function challengeType(level: Level): ChallengeType {
   switch (level.kind) {
     case 'grid': return level.warehouse ? 'warehouse' : 'grid'
     case 'arena':
+    case 'runner':
     case 'algorithm':
     case 'data':
     case 'vision':

@@ -25,6 +25,7 @@ export function isProgressLevelId(value: unknown): value is string {
 }
 const repairId = '[A-Za-z0-9-]{1,100}'
 const keyFamilies: [RegExp, ProgressCategory][] = [
+  [new RegExp('^runner-ghost:' + levelId + '$'), 'challenges'],
   [new RegExp('^(?:challenge-draft|laser-winning-program|ferry-winning-program):' + levelId + '$'), 'drafts'],
   [new RegExp('^arena-match:' + levelId + ':(?:relaxed|timed)$'), 'matches'],
   [new RegExp('^(?:breadboard|repair-ticket):' + levelId + '$'), 'repairs'],

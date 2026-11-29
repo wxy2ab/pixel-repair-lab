@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-rooftop-delivery",
+  "order": 7901,
+  "unit": { "id": "challenge-zone", "order": 90, "title": { "zh": "挑战场", "en": "Challenge Arena" } },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [{ "unit": "foundations", "topic": "sequence" }],
+  "title": { "zh": "屋顶送件", "en": "Rooftop Delivery" },
+  "concept": { "zh": "跨过矮箱，在空中收集电芯", "en": "Clear low crates and catch airborne cells" },
+  "brief": {
+    "zh": "沿屋顶运货道跑到终点。三个矮箱之间的距离各不相同。碰撞会减速，第二次撞箱就会停机。电芯可选收集。",
+    "en": "Reach the end of the rooftop delivery lane. Three low crates stand at different intervals. A hit slows you down and a second hit ends the run. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [{
+    "id": "roof",
+    "label": { "zh": "运货道", "en": "Delivery lane" },
+    "length": 1128,
+    "maxHits": 2,
+    "obstacles": [
+      { "kind": "crate", "x": 312, "width": 24 },
+      { "kind": "crate", "x": 558, "width": 30 },
+      { "kind": "crate", "x": 912, "width": 36 }
+    ],
+    "cells": [{ "x": 162, "y": 17 }, { "x": 324, "y": 62 }, { "x": 924, "y": 62 }]
+  }],
+  "starterCode": "def decide(state):\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\""
+}

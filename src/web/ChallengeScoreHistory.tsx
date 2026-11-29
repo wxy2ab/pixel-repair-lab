@@ -21,7 +21,7 @@ type Props = {
   levelId?: string
   arenaMode?: ArenaMode
   onSelection: (levelId: string, arenaMode?: ArenaMode) => void
-  onReplay: (levelId: string, arenaMode?: ArenaMode) => void
+  onReplay: (levelId: string, arenaMode?: ArenaMode, score?: ChallengeScore) => void
   onSaveGoal: (levelId: string, score: ChallengeScore, goal: ChallengeGoal) => void
   onRemoveGoal: (levelId: string, score: ChallengeScore) => void
   onBack: () => void
@@ -32,7 +32,11 @@ function latestSeries(series: ChallengeScoreSeries[]) {
     !recent || (group.attempts.at(-1)?.at ?? 0) >= (recent.attempts.at(-1)?.at ?? 0) ? group : recent, undefined)
 }
 
-function groupLabel({ score }: ChallengeScoreSeries, locale: Locale) {
+function groupLabel({ score }: ChallengeScoreSeries, level: Level, locale: Locale) {
+  if (score.kind === 'runner') {
+    const track = level.kind === 'runner' && level.tracks.find(candidate => candidate.id === score.trackId)
+    return [modeOf(score, locale), track ? track.label[locale] : score.trackId].join(' · ')
+  }
   if (score.kind === 'ai') return modeOf(score, locale)
   const count = score.kind === 'data' ? tr(locale, `${score.total} 个步骤`, `${score.total} steps`)
     : score.kind === 'grid' || score.kind === 'arena' ? tr(locale, `${score.total} 个场景`, `${score.total} maps`)
@@ -51,6 +55,7 @@ function scoreRange(values: number[]) {
     max = Math.max(max, value)
   }
   if (min === max) return { min: Math.max(0, min - 1), max: max + 1, ticks: [min] }
+  if (!Number.isInteger(min) || !Number.isInteger(max)) return { min, max, ticks: [max, min] }
   if (max - min <= 4) return { min, max, ticks: Array.from({ length: max - min + 1 }, (_, index) => max - index) }
   const center = min + Math.round((max - min) / 2)
   return { min, max, ticks: [max, center, min] }
@@ -211,9 +216,9 @@ export function ChallengeScoreHistory({
           {aiModes.map(mode => <option value={mode} key={mode}>{modeOf(aiScores.find(score => score.mode === mode)!, locale)}</option>)}
         </select>
       </label>}
-      {series && groups.length > 1 && <label>{t('测试范围', 'Test set')}
+      {series && (groups.length > 1 || level.kind === 'runner') && <label>{level.kind === 'runner' ? t('操控方式与赛道', 'Controls and track') : t('测试范围', 'Test set')}
         <select value={series.id} onChange={event => setSelectedGroup(event.currentTarget.value)}>
-          {groups.map(group => <option key={group.id} value={group.id}>{groupLabel(group, locale)}</option>)}
+          {groups.map(group => <option key={group.id} value={group.id}>{groupLabel(group, level, locale)}</option>)}
         </select>
       </label>}
       {series && metric && <label>{t('指标', 'Metric')}
@@ -221,7 +226,7 @@ export function ChallengeScoreHistory({
           {metrics.map(value => <option key={value.id} value={value.id}>{metricLabel(value.id, series.score, locale)}</option>)}
         </select>
       </label>}
-      <button type="button" className="primary-button" onClick={() => onReplay(level.id, arena)}>
+      <button type="button" className="primary-button" onClick={() => onReplay(level.id, arena, series?.score)}>
         {t('重玩这关', 'Replay challenge')}
       </button>
     </div>}

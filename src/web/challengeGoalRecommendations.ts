@@ -36,6 +36,10 @@ function minimumAiRounds(level: AiLevel, score: Extract<ChallengeScore, { kind: 
 }
 
 function fitsChallenge(level: Level, score: ChallengeScore, goal: ChallengeGoal): boolean {
+  if (level.kind === 'runner' && score.kind === 'runner') {
+    const track = level.tracks.find(candidate => candidate.id === score.trackId)
+    return !!track && goal.metricId === 'cells' && goal.target <= track.cells.length
+  }
   if (level.kind === 'grid') {
     return goal.target >= minimumGridTurns(level) && goal.target <= (level.turnLimit ?? Infinity)
   }

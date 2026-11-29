@@ -16,6 +16,8 @@ export function metricLabel(id: ChallengeScoreMetric['id'], score: ChallengeScor
     checks: t('检查次数', 'Checks'),
     instructions: t('单场最多执行指令', 'Max instructions per case'),
     rounds: t('协作轮次', 'Rounds'),
+    seconds: t('用时（秒）', 'Time (seconds)'),
+    cells: t('电芯', 'Energy cells'),
   }
   return labels[id]
 }
@@ -26,6 +28,7 @@ export function valueOf(metric?: ChallengeScoreMetric) {
 
 export function modeOf(score: ChallengeScore, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
+  if (score.kind === 'runner') return score.mode === 'manual' ? t('手动', 'Manual') : 'Python'
   if (score.kind === 'arena') return score.mode === 'timed' ? t('紧张', 'Timed') : t('从容', 'Relaxed')
   if (score.kind === 'ai') {
     if (score.mode === 'mixed') return t('模拟与在线', 'Simulator and online')
@@ -40,6 +43,7 @@ export function goalDifference(metricId: ChallengeGoalMetricId, remaining: numbe
     checks: ['次检查', 'check'],
     instructions: ['条指令', 'instruction'],
     rounds: ['轮', 'round'],
+    cells: ['枚电芯', 'cell'],
   }[metricId]
   return tr(locale, `${remaining} ${zh}`, `${remaining} ${en}${remaining === 1 ? '' : 's'}`)
 }

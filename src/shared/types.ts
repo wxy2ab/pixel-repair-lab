@@ -132,6 +132,22 @@ export type GridLevel = LevelMetadata & Scenario & {
 
 export type AiFault = { itemId: string; quantity: number }
 
+export type RunnerObstacle = { kind: 'crate' | 'beam' | 'gap'; x: number; width: number }
+export type RunnerTrack = {
+  id: string
+  label: Localized
+  length: number
+  maxHits: number
+  obstacles: RunnerObstacle[]
+  cells: Position[]
+}
+export type RunnerLevel = LevelMetadata & {
+  kind: 'runner'
+  tracks: RunnerTrack[]
+  starterCode: string
+  solutionCode: string
+}
+
 export type AiLevel = LevelMetadata & {
   kind: 'ai'
   inventory: { id: string; label: Localized; aliases: string[] }[]
@@ -142,7 +158,7 @@ export type AiLevel = LevelMetadata & {
   examplePrompts: Record<Locale, string[]>
 }
 
-export type Level = GridLevel | AiLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
+export type Level = GridLevel | AiLevel | RunnerLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
 export type Candidate = { items: { id: string; quantity: number }[] }
 export type AiTurnInput = { levelId: string; locale: Locale; prompt: string; previousCandidate?: Candidate }
 export type Issue = { path: string; message: string; code?: string }

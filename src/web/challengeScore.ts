@@ -1,6 +1,7 @@
 import type { GoalReplayEvidence } from './challengeGoalReview'
 import type { ArenaScenario } from '../shared/advanced'
 import type { Localized } from '../shared/types'
+import { RUNNER_TICK_MS } from '../shared/runnerTiming'
 
 type ArenaGoalKind = ArenaScenario['objective']['kind']
 export function isArenaGoalKind(value: unknown): value is ArenaGoalKind {
@@ -10,6 +11,7 @@ export function isArenaGoalKind(value: unknown): value is ArenaGoalKind {
 export type ChallengeScore =
   | { kind: 'grid'; turns: number; passed: number; total: number }
   | { kind: 'arena'; mode: 'relaxed' | 'timed'; goal: ArenaGoalKind; turns: number; score: number; passed: number; total: number }
+  | { kind: 'runner'; mode: 'manual' | 'python'; trackId: string; ticks: number; cells: number; maxCells: number; passed: number; total: 1 }
   | { kind: 'algorithm'; passed: number; total: number; checks: number }
   | { kind: 'machine'; passed: number; total: number; instructions: number }
   | { kind: 'data'; passed: number; total: number; checks: number }
@@ -23,7 +25,7 @@ export type ChallengeRunHandlers = {
 }
 
 export type ChallengeScoreMetric = {
-  id: 'turns' | 'score' | 'cases' | 'checks' | 'instructions' | 'rounds'
+  id: 'turns' | 'score' | 'cases' | 'checks' | 'instructions' | 'rounds' | 'seconds' | 'cells'
   value: number
   total?: number
   preference: 'higher' | 'lower'
@@ -64,6 +66,8 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
   const cases: ChallengeScoreMetric = { id: 'cases', value: score.passed, total: score.total, preference: 'higher' }
   switch (score.kind) {
+    case 'runner':
+      return [countMetric('seconds', score.ticks * RUNNER_TICK_MS / 1000), { id: 'cells', value: score.cells, preference: 'higher' }]
     case 'grid':
       return [countMetric('turns', score.turns), cases]
     case 'arena':
@@ -81,6 +85,7 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
 function signature(score: ChallengeScore) {
   switch (score.kind) {
+    case 'runner': return `${score.kind}:${score.mode}:${score.trackId}`
     case 'ai': return `${score.kind}:${score.mode}`
     case 'arena': return `${score.kind}:${score.mode}:${score.goal}:${score.total}`
     default: return `${score.kind}:${score.total}`
@@ -157,6 +162,13 @@ function readScore(value: unknown): ChallengeScore | undefined {
 
   if (!count(passed) || !count(total, 1) || passed > total) return
   switch (kind) {
+    case 'runner':
+      if ((mode === 'manual' || mode === 'python') && typeof value.trackId === 'string'
+        && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(value.trackId) && count(value.ticks) && count(value.cells)
+        && count(value.maxCells, value.cells) && total === 1) {
+        return { kind, mode, trackId: value.trackId, ticks: value.ticks, cells: value.cells, maxCells: value.maxCells, passed, total }
+      }
+      break
     case 'grid':
       if (count(turns)) return { kind, turns, passed, total }
       break

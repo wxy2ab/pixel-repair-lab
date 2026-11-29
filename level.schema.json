@@ -25,6 +25,9 @@
       "$ref": "#/$defs/arena"
     },
     {
+      "$ref": "#/$defs/runner"
+    },
+    {
       "$ref": "#/$defs/circuit"
     },
     {
@@ -2987,6 +2990,59 @@
         "objective": { "$ref": "#/$defs/arenaObjective" }
       },
       "required": []
+    },
+    "runner": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "id", "order", "unit", "stage", "difficulty", "prerequisites", "title", "brief", "concept", "hints", "tracks", "starterCode", "solutionCode"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "runner" },
+        "id": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "stage": { "const": "challenge" },
+        "difficulty": { "$ref": "#/$defs/difficulty" },
+        "prerequisites": { "$ref": "#/$defs/prerequisites" },
+        "title": { "$ref": "#/$defs/localized" },
+        "brief": { "$ref": "#/$defs/localized" },
+        "concept": { "$ref": "#/$defs/localized" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/localized" }, "maxItems": 12 },
+        "starterCode": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "solutionCode": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "tracks": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "label", "length", "maxHits", "obstacles", "cells"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "label": { "$ref": "#/$defs/localized" },
+              "length": { "type": "integer", "minimum": 1, "maximum": 12000 },
+              "maxHits": { "type": "integer", "minimum": 1, "maximum": 30 },
+              "obstacles": {
+                "type": "array", "maxItems": 60,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["kind", "x", "width"],
+                  "properties": {
+                    "kind": { "enum": ["crate", "beam", "gap"] },
+                    "x": { "type": "integer", "minimum": 1, "maximum": 11999 },
+                    "width": { "type": "integer", "minimum": 1, "maximum": 12000 }
+                  }
+                }
+              },
+              "cells": {
+                "type": "array", "maxItems": 60, "uniqueItems": true,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["x", "y"],
+                  "properties": {
+                    "x": { "type": "integer", "minimum": 1, "maximum": 11999 },
+                    "y": { "type": "integer", "minimum": 1, "maximum": 100 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "arena": {
       "type": "object",
