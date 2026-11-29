@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-piston-press",
+  "order": 7956,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "冲床喉口", "en": "Press Alley" },
+  "concept": { "zh": "窄口之间的短直道", "en": "Short straights between bottlenecks" },
+  "brief": { "zh": "把模具样件送到冲床出口。两台冲床之间是短直道，第三排货箱会突然改换开口。撞到第一个货箱就会停机。", "en": "Deliver the die sample to the end of press alley. Short straights link pairs of presses; the third row shifts its opening to a new lane. One hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "piston-press",
+      "label": { "zh": "冲床喉口", "en": "Press Alley" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2802,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 258, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 408, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 420, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 570, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 570, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 774, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 774, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 924, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 936, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1092, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1098, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1290, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1296, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1428, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1428, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1584, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1596, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1794, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1794, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1926, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1932, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 2076, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 2076, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 2280, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2292, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 2424, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2430, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 2562, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 2562, "width": 48, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 276, "lane": 0 },
+        { "x": 432, "lane": 1 },
+        { "x": 594, "lane": 2 },
+        { "x": 798, "lane": 2 },
+        { "x": 948, "lane": 1 },
+        { "x": 1116, "lane": 0 },
+        { "x": 1314, "lane": 0 },
+        { "x": 1452, "lane": 2 },
+        { "x": 1608, "lane": 1 },
+        { "x": 1818, "lane": 2 },
+        { "x": 1950, "lane": 0 },
+        { "x": 2100, "lane": 2 },
+        { "x": 2304, "lane": 1 },
+        { "x": 2448, "lane": 0 },
+        { "x": 2586, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        return \"right\"\n    return \"run\""
+}

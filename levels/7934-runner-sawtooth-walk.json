@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-sawtooth-walk",
+  "order": 7934,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "锯齿步道",
+    "en": "Sawtooth Walk"
+  },
+  "concept": {
+    "zh": "连续的三次起跳",
+    "en": "Three jumps in succession"
+  },
+  "brief": {
+    "zh": "从锯木场的窄步道抵达堆料棚。前半程交替抬高和压低身体，后半程有三次连续起跳。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the timber shed along the narrow mill walk. The first half alternates high and low stances and the second half includes three consecutive jumps. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "mill-walk",
+      "label": {
+        "zh": "木场步道",
+        "en": "Mill walk"
+      },
+      "setting": "alpine",
+      "length": 2256,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 270, "width": 12 },
+        { "kind": "crate", "x": 300, "width": 12 },
+        { "kind": "beam", "x": 414, "width": 60 },
+        { "kind": "crate", "x": 564, "width": 18 },
+        { "kind": "gap", "x": 600, "width": 36 },
+        { "kind": "beam", "x": 708, "width": 18 },
+        { "kind": "beam", "x": 750, "width": 18 },
+        { "kind": "gap", "x": 858, "width": 72 },
+        { "kind": "beam", "x": 1002, "width": 30 },
+        { "kind": "crate", "x": 1152, "width": 42 },
+        { "kind": "gap", "x": 1302, "width": 24 },
+        { "kind": "gap", "x": 1350, "width": 24 },
+        { "kind": "gap", "x": 1452, "width": 24 },
+        { "kind": "crate", "x": 1488, "width": 12 },
+        { "kind": "beam", "x": 1806, "width": 18 },
+        { "kind": "beam", "x": 1848, "width": 18 },
+        { "kind": "beam", "x": 1956, "width": 30 },
+        { "kind": "crate", "x": 2100, "width": 12 },
+        { "kind": "crate", "x": 2130, "width": 12 }
+      ],
+      "cells": [
+        { "x": 288, "y": 70 },
+        { "x": 312, "y": 62 },
+        { "x": 426, "y": 8 },
+        { "x": 582, "y": 70 },
+        { "x": 720, "y": 8 },
+        { "x": 750, "y": 11 },
+        { "x": 876, "y": 70 },
+        { "x": 1014, "y": 8 },
+        { "x": 1170, "y": 70 },
+        { "x": 1320, "y": 70 },
+        { "x": 1344, "y": 62 },
+        { "x": 1470, "y": 70 },
+        { "x": 1632, "y": 73 },
+        { "x": 1662, "y": 65 },
+        { "x": 1818, "y": 8 },
+        { "x": 1848, "y": 11 },
+        { "x": 1968, "y": 8 },
+        { "x": 2118, "y": 70 },
+        { "x": 2142, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

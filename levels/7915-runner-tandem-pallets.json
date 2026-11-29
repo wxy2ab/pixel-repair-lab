@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-tandem-pallets",
+  "order": 7915,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "双垛货台",
+    "en": "Tandem Pallets"
+  },
+  "concept": {
+    "zh": "成对货垛",
+    "en": "Paired pallets"
+  },
+  "brief": {
+    "zh": "翻过一排排货垛到达装车口。成对的小箱可以一跃越过，落地后马上会遇到另一组障碍。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the truck bay beyond the pallet stacks. Pairs of small crates fit in one jump and another obstacle follows soon after landing. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "forklift-aisle",
+      "label": {
+        "zh": "叉车走道",
+        "en": "Forklift aisle"
+      },
+      "setting": "harbor",
+      "length": 1890,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 264, "width": 12 },
+        { "kind": "crate", "x": 294, "width": 12 },
+        { "kind": "beam", "x": 420, "width": 30 },
+        { "kind": "crate", "x": 570, "width": 12 },
+        { "kind": "crate", "x": 600, "width": 12 },
+        { "kind": "gap", "x": 750, "width": 42 },
+        { "kind": "crate", "x": 906, "width": 42 },
+        { "kind": "beam", "x": 1056, "width": 18 },
+        { "kind": "beam", "x": 1098, "width": 18 },
+        { "kind": "crate", "x": 1434, "width": 12 },
+        { "kind": "crate", "x": 1464, "width": 12 },
+        { "kind": "beam", "x": 1584, "width": 60 },
+        { "kind": "crate", "x": 1740, "width": 12 },
+        { "kind": "crate", "x": 1770, "width": 12 }
+      ],
+      "cells": [
+        { "x": 282, "y": 70 },
+        { "x": 306, "y": 62 },
+        { "x": 432, "y": 8 },
+        { "x": 588, "y": 70 },
+        { "x": 612, "y": 62 },
+        { "x": 768, "y": 70 },
+        { "x": 924, "y": 70 },
+        { "x": 1068, "y": 8 },
+        { "x": 1098, "y": 11 },
+        { "x": 1254, "y": 73 },
+        { "x": 1284, "y": 65 },
+        { "x": 1452, "y": 70 },
+        { "x": 1476, "y": 62 },
+        { "x": 1596, "y": 8 },
+        { "x": 1758, "y": 70 },
+        { "x": 1782, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

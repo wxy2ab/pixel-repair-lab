@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-spillway-teeth",
+  "order": 7945,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "溢洪道齿口", "en": "Spillway Teeth" },
+  "concept": { "zh": "齿形缺口之间的落脚点", "en": "Short landings between notches" },
+  "brief": { "zh": "把水位记录送到溢洪道尽头。齿状缺口从两岸伸到中道，短桥夹在两个缺口之间。掉进缺口就会停机。", "en": "Take the gauge record to the end of the spillway. Notches cut into the center from both banks; short platforms remain between them. Falling into a gap ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "spillway-teeth",
+      "label": { "zh": "溢洪道齿口", "en": "Spillway Teeth" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2604,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 240, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 300, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 414, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 474, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 606, "width": 84, "lane": 2 },
+        { "kind": "gap", "x": 648, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 774, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 834, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 936, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 942, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 1116, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 1176, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1302, "width": 84, "lane": 0 },
+        { "kind": "gap", "x": 1344, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1458, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 1518, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1632, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 1824, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1884, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1992, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 2052, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2154, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 2166, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 2334, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 2394, "width": 30, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 306, "lane": 0 },
+        { "x": 480, "lane": 2 },
+        { "x": 672, "lane": 0 },
+        { "x": 840, "lane": 0 },
+        { "x": 960, "lane": 1 },
+        { "x": 1182, "lane": 2 },
+        { "x": 1368, "lane": 2 },
+        { "x": 1524, "lane": 2 },
+        { "x": 1656, "lane": 0 },
+        { "x": 1890, "lane": 0 },
+        { "x": 2058, "lane": 2 },
+        { "x": 2178, "lane": 1 },
+        { "x": 2400, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"right_blocked\"]:\n            return \"right\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n    return \"run\""
+}

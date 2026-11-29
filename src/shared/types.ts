@@ -133,14 +133,26 @@ export type GridLevel = LevelMetadata & Scenario & {
 export type AiFault = { itemId: string; quantity: number }
 
 export type RunnerObstacle = { kind: 'crate' | 'beam' | 'gap'; x: number; width: number }
-export type RunnerTrack = {
+export type RunnerLane = 0 | 1 | 2
+export type RunnerSetting = 'harbor' | 'alpine' | 'observatory'
+type RunnerTrackInfo = {
   id: string
   label: Localized
+  setting?: RunnerSetting
   length: number
   maxHits: number
+}
+export type HorizontalRunnerTrack = RunnerTrackInfo & {
+  orientation?: 'horizontal'
   obstacles: RunnerObstacle[]
   cells: Position[]
 }
+export type VerticalRunnerTrack = RunnerTrackInfo & {
+  orientation: 'vertical'
+  obstacles: { kind: 'crate' | 'gap'; x: number; width: number; lane: RunnerLane }[]
+  cells: { x: number; lane: RunnerLane }[]
+}
+export type RunnerTrack = HorizontalRunnerTrack | VerticalRunnerTrack
 export type RunnerLevel = LevelMetadata & {
   kind: 'runner'
   tracks: RunnerTrack[]

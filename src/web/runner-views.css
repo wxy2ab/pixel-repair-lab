@@ -1,0 +1,41 @@
+.runner-scene { position: relative; overflow: hidden; }
+.runner-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.runner-spatial { opacity: 0; }
+.runner-scene[data-view="3d"] .runner-spatial { opacity: 1; }
+.runner-view-switch {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  background: #14253be8;
+  border: 1px solid #6c8698;
+  border-radius: 8px;
+}
+.runner-view-switch button {
+  min-height: 32px;
+  min-width: 35px;
+  padding: 3px 7px;
+  font: 700 .8rem var(--mono);
+}
+.runner-view-notice {
+  position: absolute;
+  bottom: 9px;
+  left: 7px;
+  max-width: 72%;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #122136e8;
+  color: #f6ead5;
+  font-size: .75rem;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .runner-view-switch button { min-height: 40px; min-width: 40px; }
+}

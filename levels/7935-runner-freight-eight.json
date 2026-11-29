@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-freight-eight",
+  "order": 7935,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "货场八字环",
+    "en": "Freight Figure Eight"
+  },
+  "concept": {
+    "zh": "换序的环路",
+    "en": "Loop sections in a new order"
+  },
+  "brief": {
+    "zh": "把信号牌送回交叉口。两个环的障碍以不同顺序相接，交叉口两端都有成对货箱。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Return the signal board to the crossing. The two loops link obstacles in different orders and paired crates sit on both sides of the crossing. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "clockwise",
+      "label": {
+        "zh": "顺环",
+        "en": "Clockwise loop"
+      },
+      "setting": "harbor",
+      "length": 2466,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 288, "width": 12 },
+        { "kind": "crate", "x": 318, "width": 12 },
+        { "kind": "beam", "x": 438, "width": 18 },
+        { "kind": "beam", "x": 480, "width": 18 },
+        { "kind": "gap", "x": 588, "width": 24 },
+        { "kind": "gap", "x": 636, "width": 24 },
+        { "kind": "gap", "x": 732, "width": 24 },
+        { "kind": "crate", "x": 768, "width": 12 },
+        { "kind": "beam", "x": 900, "width": 30 },
+        { "kind": "crate", "x": 1050, "width": 12 },
+        { "kind": "crate", "x": 1080, "width": 12 },
+        { "kind": "crate", "x": 1206, "width": 18 },
+        { "kind": "gap", "x": 1242, "width": 36 },
+        { "kind": "beam", "x": 1356, "width": 60 },
+        { "kind": "gap", "x": 1506, "width": 72 },
+        { "kind": "crate", "x": 1860, "width": 12 },
+        { "kind": "crate", "x": 1890, "width": 12 },
+        { "kind": "gap", "x": 2010, "width": 24 },
+        { "kind": "crate", "x": 2046, "width": 12 },
+        { "kind": "beam", "x": 2160, "width": 18 },
+        { "kind": "beam", "x": 2202, "width": 18 },
+        { "kind": "gap", "x": 2310, "width": 24 },
+        { "kind": "gap", "x": 2358, "width": 24 }
+      ],
+      "cells": [
+        { "x": 306, "y": 70 },
+        { "x": 330, "y": 62 },
+        { "x": 450, "y": 8 },
+        { "x": 480, "y": 11 },
+        { "x": 606, "y": 70 },
+        { "x": 630, "y": 62 },
+        { "x": 750, "y": 70 },
+        { "x": 912, "y": 8 },
+        { "x": 1068, "y": 70 },
+        { "x": 1092, "y": 62 },
+        { "x": 1224, "y": 70 },
+        { "x": 1368, "y": 8 },
+        { "x": 1524, "y": 70 },
+        { "x": 1680, "y": 73 },
+        { "x": 1710, "y": 65 },
+        { "x": 1878, "y": 70 },
+        { "x": 1902, "y": 62 },
+        { "x": 2028, "y": 70 },
+        { "x": 2172, "y": 8 },
+        { "x": 2202, "y": 11 },
+        { "x": 2328, "y": 70 },
+        { "x": 2352, "y": 62 }
+      ]
+    },
+    {
+      "id": "counter-loop",
+      "label": {
+        "zh": "逆环",
+        "en": "Counter loop"
+      },
+      "setting": "harbor",
+      "length": 2442,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 264, "width": 24 },
+        { "kind": "crate", "x": 300, "width": 12 },
+        { "kind": "crate", "x": 414, "width": 12 },
+        { "kind": "crate", "x": 444, "width": 12 },
+        { "kind": "beam", "x": 564, "width": 30 },
+        { "kind": "crate", "x": 714, "width": 18 },
+        { "kind": "gap", "x": 750, "width": 36 },
+        { "kind": "gap", "x": 864, "width": 72 },
+        { "kind": "beam", "x": 1032, "width": 18 },
+        { "kind": "beam", "x": 1074, "width": 18 },
+        { "kind": "gap", "x": 1182, "width": 24 },
+        { "kind": "gap", "x": 1230, "width": 24 },
+        { "kind": "crate", "x": 1332, "width": 12 },
+        { "kind": "crate", "x": 1362, "width": 12 },
+        { "kind": "crate", "x": 1482, "width": 42 },
+        { "kind": "beam", "x": 1836, "width": 18 },
+        { "kind": "beam", "x": 1878, "width": 18 },
+        { "kind": "crate", "x": 1986, "width": 18 },
+        { "kind": "gap", "x": 2022, "width": 36 },
+        { "kind": "beam", "x": 2136, "width": 60 },
+        { "kind": "gap", "x": 2286, "width": 24 },
+        { "kind": "crate", "x": 2322, "width": 12 }
+      ],
+      "cells": [
+        { "x": 282, "y": 70 },
+        { "x": 432, "y": 70 },
+        { "x": 456, "y": 62 },
+        { "x": 576, "y": 8 },
+        { "x": 732, "y": 70 },
+        { "x": 882, "y": 70 },
+        { "x": 1044, "y": 8 },
+        { "x": 1074, "y": 11 },
+        { "x": 1200, "y": 70 },
+        { "x": 1224, "y": 62 },
+        { "x": 1350, "y": 70 },
+        { "x": 1374, "y": 62 },
+        { "x": 1500, "y": 70 },
+        { "x": 1656, "y": 73 },
+        { "x": 1686, "y": 65 },
+        { "x": 1848, "y": 8 },
+        { "x": 1878, "y": 11 },
+        { "x": 2004, "y": 70 },
+        { "x": 2148, "y": 8 },
+        { "x": 2304, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

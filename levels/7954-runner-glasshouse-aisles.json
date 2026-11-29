@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-glasshouse-aisles",
+  "order": 7954,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "温室苗架", "en": "Glasshouse Aisles" },
+  "concept": { "zh": "苗架侧面的电芯", "en": "Cells beside the greenhouse racks" },
+  "brief": { "zh": "穿过育苗架，把温度记录送到门房。几排苗架把通道挤向两侧，中途的空苗床通往一枚电芯。第二次撞箱会停机。", "en": "Cross the nursery racks with the greenhouse temperature log. Closely spaced racks push the aisle towards the sides, with a cell set into an empty bed. A second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "glasshouse-aisles",
+      "label": { "zh": "温室苗架", "en": "Glasshouse Aisles" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2724,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 288, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 294, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 450, "width": 84, "lane": 0 },
+        { "kind": "crate", "x": 492, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 606, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 606, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 780, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 960, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 966, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 1110, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1278, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1278, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1464, "width": 84, "lane": 2 },
+        { "kind": "crate", "x": 1506, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 1626, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1632, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1782, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 1956, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 1962, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 2136, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2286, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2292, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 2454, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2466, "width": 54, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 312, "lane": 0 },
+        { "x": 516, "lane": 2 },
+        { "x": 630, "lane": 2 },
+        { "x": 804, "lane": 0 },
+        { "x": 984, "lane": 1 },
+        { "x": 1134, "lane": 0 },
+        { "x": 1302, "lane": 2 },
+        { "x": 1530, "lane": 0 },
+        { "x": 1650, "lane": 0 },
+        { "x": 1806, "lane": 2 },
+        { "x": 1980, "lane": 1 },
+        { "x": 2160, "lane": 2 },
+        { "x": 2310, "lane": 0 },
+        { "x": 2478, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        return \"right\"\n    return \"run\""
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-post-bag-shuffle",
+  "order": 7940,
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "邮袋分流", "en": "The Parcel Fork" },
+  "concept": { "zh": "邮袋旁的分流道", "en": "Sorting forks between mailbags" },
+  "brief": { "zh": "把邮袋送到对面的分拣台。中央货箱把邮件线分成两股，电芯装在其中一股。第二次撞箱会停机。", "en": "Deliver the mailbag to the sorting desk. The central crate splits the mail line, with a cell waiting on one branch. A second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "post-bag-shuffle",
+      "label": { "zh": "邮袋分流", "en": "The Parcel Fork" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2286,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 240, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 462, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 474, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 696, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 894, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1104, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1110, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1344, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1548, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1554, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1770, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1782, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 2004, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 264, "lane": 2 },
+        { "x": 486, "lane": 1 },
+        { "x": 720, "lane": 2 },
+        { "x": 918, "lane": 2 },
+        { "x": 1128, "lane": 2 },
+        { "x": 1368, "lane": 0 },
+        { "x": 1572, "lane": 0 },
+        { "x": 1794, "lane": 1 },
+        { "x": 2028, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

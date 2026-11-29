@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-paper-roll-dash",
+  "order": 7926,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "纸卷穿梭",
+    "en": "Paper Roll Dash"
+  },
+  "concept": {
+    "zh": "宽货箱净空",
+    "en": "Clearance over wide crates"
+  },
+  "brief": {
+    "zh": "绕过装纸台到达裁纸间。宽纸箱比矮箱占去更长的落地区，双梁又挡住下一次起跳。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the cutting room beyond the loading tables. Wide paper crates take up more of the landing and paired bars interrupt the next jump. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "mill-floor",
+      "label": {
+        "zh": "纸厂",
+        "en": "Mill floor"
+      },
+      "setting": "harbor",
+      "length": 2370,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 282, "width": 78 },
+        { "kind": "beam", "x": 468, "width": 18 },
+        { "kind": "beam", "x": 510, "width": 18 },
+        { "kind": "crate", "x": 714, "width": 78 },
+        { "kind": "gap", "x": 918, "width": 72 },
+        { "kind": "crate", "x": 1116, "width": 12 },
+        { "kind": "crate", "x": 1146, "width": 12 },
+        { "kind": "beam", "x": 1326, "width": 102 },
+        { "kind": "crate", "x": 1782, "width": 42 },
+        { "kind": "crate", "x": 1974, "width": 78 },
+        { "kind": "beam", "x": 2160, "width": 30 }
+      ],
+      "cells": [
+        { "x": 300, "y": 70 },
+        { "x": 336, "y": 62 },
+        { "x": 480, "y": 8 },
+        { "x": 510, "y": 11 },
+        { "x": 732, "y": 70 },
+        { "x": 768, "y": 62 },
+        { "x": 936, "y": 70 },
+        { "x": 1134, "y": 70 },
+        { "x": 1158, "y": 62 },
+        { "x": 1338, "y": 8 },
+        { "x": 1380, "y": 11 },
+        { "x": 1578, "y": 73 },
+        { "x": 1608, "y": 65 },
+        { "x": 1800, "y": 70 },
+        { "x": 1992, "y": 70 },
+        { "x": 2028, "y": 62 },
+        { "x": 2172, "y": 8 }
+      ]
+    },
+    {
+      "id": "dispatch",
+      "label": {
+        "zh": "出纸口",
+        "en": "Paper dispatch"
+      },
+      "setting": "harbor",
+      "length": 2388,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "beam", "x": 318, "width": 60 },
+        { "kind": "crate", "x": 534, "width": 78 },
+        { "kind": "gap", "x": 738, "width": 72 },
+        { "kind": "gap", "x": 924, "width": 24 },
+        { "kind": "crate", "x": 960, "width": 12 },
+        { "kind": "crate", "x": 1146, "width": 78 },
+        { "kind": "beam", "x": 1578, "width": 102 },
+        { "kind": "crate", "x": 1794, "width": 12 },
+        { "kind": "crate", "x": 1824, "width": 12 },
+        { "kind": "gap", "x": 1986, "width": 42 },
+        { "kind": "crate", "x": 2190, "width": 78 }
+      ],
+      "cells": [
+        { "x": 330, "y": 8 },
+        { "x": 552, "y": 70 },
+        { "x": 588, "y": 62 },
+        { "x": 756, "y": 70 },
+        { "x": 942, "y": 70 },
+        { "x": 1164, "y": 70 },
+        { "x": 1200, "y": 62 },
+        { "x": 1362, "y": 73 },
+        { "x": 1392, "y": 65 },
+        { "x": 1590, "y": 8 },
+        { "x": 1632, "y": 11 },
+        { "x": 1812, "y": 70 },
+        { "x": 1836, "y": 62 },
+        { "x": 2004, "y": 70 },
+        { "x": 2208, "y": 70 },
+        { "x": 2244, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"tick\"] % 6 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

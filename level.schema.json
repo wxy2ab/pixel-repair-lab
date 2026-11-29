@@ -3016,6 +3016,8 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "label": { "$ref": "#/$defs/localized" },
+              "orientation": { "enum": ["horizontal", "vertical"] },
+              "setting": { "enum": ["harbor", "alpine", "observatory"] },
               "length": { "type": "integer", "minimum": 1, "maximum": 12000 },
               "maxHits": { "type": "integer", "minimum": 1, "maximum": 30 },
               "obstacles": {
@@ -3024,6 +3026,7 @@
                   "type": "object", "additionalProperties": false, "required": ["kind", "x", "width"],
                   "properties": {
                     "kind": { "enum": ["crate", "beam", "gap"] },
+                    "lane": { "type": "integer", "minimum": 0, "maximum": 2 },
                     "x": { "type": "integer", "minimum": 1, "maximum": 11999 },
                     "width": { "type": "integer", "minimum": 1, "maximum": 12000 }
                   }
@@ -3032,12 +3035,26 @@
               "cells": {
                 "type": "array", "maxItems": 60, "uniqueItems": true,
                 "items": {
-                  "type": "object", "additionalProperties": false, "required": ["x", "y"],
+                  "type": "object", "additionalProperties": false, "required": ["x"],
                   "properties": {
                     "x": { "type": "integer", "minimum": 1, "maximum": 11999 },
+                    "lane": { "type": "integer", "minimum": 0, "maximum": 2 },
                     "y": { "type": "integer", "minimum": 1, "maximum": 100 }
                   }
                 }
+              }
+            },
+            "if": { "required": ["orientation"], "properties": { "orientation": { "const": "vertical" } } },
+            "then": {
+              "properties": {
+                "obstacles": { "type": "array", "items": { "type": "object", "required": ["lane"], "properties": { "lane": true, "kind": { "enum": ["crate", "gap"] } } } },
+                "cells": { "type": "array", "items": { "type": "object", "required": ["lane"], "properties": { "lane": true, "y": false } } }
+              }
+            },
+            "else": {
+              "properties": {
+                "obstacles": { "type": "array", "items": { "type": "object", "properties": { "lane": false } } },
+                "cells": { "type": "array", "items": { "type": "object", "required": ["y"], "properties": { "y": true, "lane": false } } }
               }
             }
           }

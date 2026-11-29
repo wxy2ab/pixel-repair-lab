@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-kiln-switchbacks",
+  "order": 7952,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "窑车折返", "en": "Kiln Switchbacks" },
+  "concept": { "zh": "三连折返", "en": "Three linked switchbacks" },
+  "brief": { "zh": "绕过冷却中的窑车，抵达装窑口。窑车在两侧成排停靠，三段连续折返之间没有直道。撞到第一个货箱就会停机。", "en": "Get past the cooling kiln carts to the firing bay. Rows of kiln carts line the edges, squeezing three switchbacks together. One hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "kiln-switchbacks",
+      "label": { "zh": "窑车折返", "en": "Kiln Switchbacks" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2394,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 264, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 270, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 420, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 420, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 594, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 600, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 744, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 744, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 888, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 900, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1050, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1056, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1218, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1356, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1362, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1512, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1512, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1686, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1692, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1836, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1836, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1980, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 1986, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 2142, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2154, "width": 54, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 288, "lane": 0 },
+        { "x": 444, "lane": 2 },
+        { "x": 618, "lane": 0 },
+        { "x": 768, "lane": 2 },
+        { "x": 912, "lane": 1 },
+        { "x": 1074, "lane": 2 },
+        { "x": 1242, "lane": 2 },
+        { "x": 1380, "lane": 0 },
+        { "x": 1536, "lane": 2 },
+        { "x": 1710, "lane": 0 },
+        { "x": 1860, "lane": 2 },
+        { "x": 2004, "lane": 1 },
+        { "x": 2166, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        return \"right\"\n    if lane == 0 and not state[\"right_blocked\"]:\n        return \"right\"\n    if lane == 2 and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\""
+}

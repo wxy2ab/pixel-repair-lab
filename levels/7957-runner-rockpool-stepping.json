@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-rockpool-stepping",
+  "order": 7957,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "礁池窄堤", "en": "Rockpool Causeway" },
+  "concept": { "zh": "桥洞夹住的窄堤", "en": "Causeways between the pools" },
+  "brief": { "zh": "沿窄堤把水样送回研究站。完整路面有时集中在一侧，有时是夹在两个桥洞之间的中道。掉进缺口就会停机。", "en": "Take a water sample along the rockpool causeway. Intact decking alternates between an outer ledge and a strip between two pools. Falling into a gap ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "rockpool-stepping",
+      "label": { "zh": "礁池窄堤", "en": "Rockpool Causeway" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2532,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 264, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 270, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 432, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 492, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 570, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 576, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 726, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 786, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 900, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 906, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 1050, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 1110, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1194, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1254, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1356, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1362, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1524, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 1530, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 1662, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1662, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1818, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1878, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1992, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 1998, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 2142, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 2202, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2286, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 2286, "width": 48, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 288, "lane": 1 },
+        { "x": 498, "lane": 0 },
+        { "x": 594, "lane": 0 },
+        { "x": 792, "lane": 2 },
+        { "x": 924, "lane": 1 },
+        { "x": 1116, "lane": 2 },
+        { "x": 1260, "lane": 0 },
+        { "x": 1380, "lane": 0 },
+        { "x": 1548, "lane": 1 },
+        { "x": 1686, "lane": 2 },
+        { "x": 1884, "lane": 0 },
+        { "x": 2016, "lane": 1 },
+        { "x": 2208, "lane": 2 },
+        { "x": 2310, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"right_blocked\"]:\n            return \"right\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n    return \"run\""
+}

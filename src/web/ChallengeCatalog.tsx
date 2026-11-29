@@ -4,7 +4,7 @@ import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import {
   arenaObjectiveLabels, buildChallengePreparation, challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels, type buildChallengeCatalog,
-  challengeTypes, filterChallenges, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
+  challengeTypes, filterChallenges, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
   type ChallengePrerequisite, type ChallengeType,
 } from './challengeModel'
 import type { ChallengeRoute } from './challengeRoutes'
@@ -128,6 +128,7 @@ function ChallengeRules({ id, level, locale }: { id: string; level: Level; local
   const steps = level.kind === 'data' ? level.steps.length : 0
 
   return <span id={id} className="challenge-rules">
+    {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
     {level.kind === 'runner' && level.tracks.length > 1 && <span>{t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`)}</span>}
     {level.kind === 'arena' && <span>{arenaObjectiveLabels[level.objective.kind][locale]}</span>}
     {turns !== undefined && <span>{t(`限 ${turns} 回合`, `${turns}-turn limit`)}</span>}
@@ -294,10 +295,10 @@ export function ChallengeCatalog({
           </button>)}
         </nav>
       })}
-      <div className="challenge-filters" data-arena={filters.type === 'arena' || undefined}>
+      <div className="challenge-filters">
         <label>{t('类型', 'Type')}
           <select value={filters.type ?? ''} onChange={event => onFiltersChange({
-            ...filters, type: challengeTypes.find(type => type === event.target.value), arenaObjective: undefined,
+            ...filters, type: challengeTypes.find(type => type === event.target.value), arenaObjective: undefined, runnerOrientation: undefined,
           })}>
             <option value="">{t('全部类型', 'All types')}</option>
             {challengeTypes.filter(type => entries.some(entry => entry.type === type)).map(type =>
@@ -311,6 +312,15 @@ export function ChallengeCatalog({
           }}>
             <option value="">{t('全部目标', 'All objectives')}</option>
             {Object.entries(arenaObjectiveLabels).map(([value, label]) => <option key={value} value={value}>{label[locale]}</option>)}
+          </select>
+        </label>}
+        {filters.type === 'runner' && <label>{t('赛道玩法', 'Track style')}
+          <select value={filters.runnerOrientation ?? ''} onChange={event => {
+            const style = event.target.value
+            onFiltersChange({ ...filters, runnerOrientation: style === 'horizontal' || style === 'vertical' ? style : undefined })
+          }}>
+            <option value="">{t('全部赛道', 'All tracks')}</option>
+            {Object.entries(runnerOrientationLabels).map(([value, label]) => <option key={value} value={value}>{label[locale]}</option>)}
           </select>
         </label>}
         <label>{t('难度', 'Difficulty')}

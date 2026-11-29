@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-tramwire-cut",
+  "order": 7936,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "电车架线岗",
+    "en": "Tramwire Cut"
+  },
+  "concept": {
+    "zh": "低梁两端的缺口",
+    "en": "Gaps around a low bar"
+  },
+  "brief": {
+    "zh": "穿过架线岗到达电车调度亭。长低梁两端各有窄桥洞，腾空和压低身体的时机相差很小。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Cross the wire crew’s platform to the tram dispatch hut. Narrow gaps bracket the long low bars and there is little time to change stance. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "east-wire",
+      "label": {
+        "zh": "东线",
+        "en": "East wire"
+      },
+      "setting": "observatory",
+      "length": 2664,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 282, "width": 42 },
+        { "kind": "beam", "x": 498, "width": 102 },
+        { "kind": "gap", "x": 690, "width": 42 },
+        { "kind": "beam", "x": 882, "width": 18 },
+        { "kind": "beam", "x": 924, "width": 18 },
+        { "kind": "crate", "x": 1074, "width": 78 },
+        { "kind": "gap", "x": 1290, "width": 102 },
+        { "kind": "beam", "x": 1482, "width": 60 },
+        { "kind": "gap", "x": 1896, "width": 24 },
+        { "kind": "gap", "x": 1944, "width": 24 },
+        { "kind": "beam", "x": 2082, "width": 102 },
+        { "kind": "gap", "x": 2292, "width": 24 },
+        { "kind": "crate", "x": 2328, "width": 12 },
+        { "kind": "crate", "x": 2478, "width": 78 }
+      ],
+      "cells": [
+        { "x": 300, "y": 70 },
+        { "x": 510, "y": 8 },
+        { "x": 552, "y": 11 },
+        { "x": 708, "y": 70 },
+        { "x": 894, "y": 8 },
+        { "x": 924, "y": 11 },
+        { "x": 1092, "y": 70 },
+        { "x": 1128, "y": 62 },
+        { "x": 1308, "y": 70 },
+        { "x": 1344, "y": 62 },
+        { "x": 1494, "y": 8 },
+        { "x": 1686, "y": 73 },
+        { "x": 1716, "y": 65 },
+        { "x": 1914, "y": 70 },
+        { "x": 1938, "y": 62 },
+        { "x": 2094, "y": 8 },
+        { "x": 2136, "y": 11 },
+        { "x": 2310, "y": 70 },
+        { "x": 2496, "y": 70 },
+        { "x": 2532, "y": 62 }
+      ]
+    },
+    {
+      "id": "west-wire",
+      "label": {
+        "zh": "西线",
+        "en": "West wire"
+      },
+      "setting": "observatory",
+      "length": 2772,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 318, "width": 102 },
+        { "kind": "beam", "x": 534, "width": 102 },
+        { "kind": "gap", "x": 744, "width": 24 },
+        { "kind": "gap", "x": 792, "width": 24 },
+        { "kind": "crate", "x": 930, "width": 12 },
+        { "kind": "crate", "x": 960, "width": 12 },
+        { "kind": "beam", "x": 1146, "width": 102 },
+        { "kind": "gap", "x": 1338, "width": 72 },
+        { "kind": "gap", "x": 1536, "width": 24 },
+        { "kind": "crate", "x": 1572, "width": 12 },
+        { "kind": "gap", "x": 1968, "width": 42 },
+        { "kind": "beam", "x": 2190, "width": 102 },
+        { "kind": "gap", "x": 2382, "width": 42 },
+        { "kind": "crate", "x": 2586, "width": 78 }
+      ],
+      "cells": [
+        { "x": 336, "y": 70 },
+        { "x": 372, "y": 62 },
+        { "x": 546, "y": 8 },
+        { "x": 588, "y": 11 },
+        { "x": 762, "y": 70 },
+        { "x": 786, "y": 62 },
+        { "x": 948, "y": 70 },
+        { "x": 972, "y": 62 },
+        { "x": 1158, "y": 8 },
+        { "x": 1200, "y": 11 },
+        { "x": 1356, "y": 70 },
+        { "x": 1554, "y": 70 },
+        { "x": 1758, "y": 73 },
+        { "x": 1788, "y": 65 },
+        { "x": 1986, "y": 70 },
+        { "x": 2202, "y": 8 },
+        { "x": 2244, "y": 11 },
+        { "x": 2400, "y": 70 },
+        { "x": 2604, "y": 70 },
+        { "x": 2640, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"tick\"] % 6 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

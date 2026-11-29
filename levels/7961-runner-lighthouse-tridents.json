@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-lighthouse-tridents",
+  "order": 7961,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "灯塔三叉桥", "en": "Lighthouse Tridents" },
+  "concept": { "zh": "三条引桥的汇合点", "en": "Where the three approaches meet" },
+  "brief": { "zh": "沿防波堤把灯泡送到灯塔。桥洞和箱堆错开半个身位，三条引桥在中央并拢。掉进缺口就会停机。第二次撞箱会停机。", "en": "Take a new bulb across the breakwater to the lighthouse. Deck gaps and crates are staggered along three approach lanes that meet in the middle. Falling into a gap ends the run. A second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "lighthouse-tridents",
+      "label": { "zh": "灯塔三叉桥", "en": "Lighthouse Tridents" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2760,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 408, "width": 84, "lane": 2 },
+        { "kind": "crate", "x": 450, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 558, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 618, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 726, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 738, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 900, "width": 84, "lane": 0 },
+        { "kind": "crate", "x": 942, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1044, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1104, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1206, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 1386, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 1392, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 1542, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1542, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1692, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1704, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1860, "width": 96, "lane": 0 },
+        { "kind": "crate", "x": 1920, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 2034, "width": 84, "lane": 2 },
+        { "kind": "gap", "x": 2076, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 2178, "width": 96, "lane": 2 },
+        { "kind": "crate", "x": 2238, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 2340, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 2346, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 2520, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 2526, "width": 60, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 276, "lane": 2 },
+        { "x": 474, "lane": 0 },
+        { "x": 624, "lane": 2 },
+        { "x": 750, "lane": 1 },
+        { "x": 966, "lane": 2 },
+        { "x": 1110, "lane": 0 },
+        { "x": 1230, "lane": 2 },
+        { "x": 1410, "lane": 1 },
+        { "x": 1566, "lane": 2 },
+        { "x": 1716, "lane": 1 },
+        { "x": 1926, "lane": 2 },
+        { "x": 2100, "lane": 0 },
+        { "x": 2244, "lane": 0 },
+        { "x": 2364, "lane": 1 },
+        { "x": 2544, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

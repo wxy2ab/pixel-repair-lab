@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-canal-weave",
+  "order": 7905,
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "unit": { "id": "challenge-zone", "order": 90, "title": { "zh": "挑战场", "en": "Challenge Arena" } },
+  "prerequisites": [{ "unit": "foundations", "topic": "booleans" }, { "unit": "python-intermediate", "topic": "branches" }],
+  "title": { "zh": "运河栈道", "en": "Canal Catwalk" },
+  "concept": { "zh": "在桥洞和货箱间穿行", "en": "Weave between missing decking and cargo" },
+  "brief": { "zh": "沿三条栈道抵达运河对岸。桥面缺口会让芽芽落水停机。相邻栈道有时也被货箱堵住。中段的电芯可以绕过去拿。撞箱会减速，第二次碰撞就会停机。", "en": "Cross the canal on three parallel catwalks. A missing deck drops the robot into the water and ends the run. Crates sometimes block the lane beside you too. A detour near the middle leads to a bonus cell. A hit slows you down and a second hit ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "canal",
+      "label": { "zh": "运河栈桥", "en": "Canal crossing" },
+      "orientation": "vertical",
+      "length": 1470,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 246, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 240, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 498, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 492, "width": 66, "lane": 0 },
+        { "kind": "gap", "x": 684, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 690, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 918, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1092, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1086, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1278, "width": 72, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 96, "lane": 1 },
+        { "x": 270, "lane": 2 },
+        { "x": 522, "lane": 1 },
+        { "x": 708, "lane": 0 },
+        { "x": 818, "lane": 1 },
+        { "x": 1116, "lane": 2 },
+        { "x": 1314, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

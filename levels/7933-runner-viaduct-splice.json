@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-viaduct-splice",
+  "order": 7933,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "高架接缝",
+    "en": "Viaduct Splice"
+  },
+  "concept": {
+    "zh": "长短跳衔接",
+    "en": "Long and short jumps"
+  },
+  "brief": {
+    "zh": "沿检修梁走完高架桥的最后一跨。长接缝和短接缝穿插出现，靠近尽头的两组都藏在梁后。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the end of the viaduct along its service beam. Long and short expansion gaps alternate and the last two groups sit behind beams. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "north-span",
+      "label": {
+        "zh": "北跨",
+        "en": "North span"
+      },
+      "setting": "alpine",
+      "length": 2598,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 282, "width": 102 },
+        { "kind": "beam", "x": 492, "width": 30 },
+        { "kind": "gap", "x": 708, "width": 24 },
+        { "kind": "gap", "x": 756, "width": 24 },
+        { "kind": "crate", "x": 930, "width": 78 },
+        { "kind": "beam", "x": 1146, "width": 18 },
+        { "kind": "beam", "x": 1188, "width": 18 },
+        { "kind": "gap", "x": 1338, "width": 42 },
+        { "kind": "beam", "x": 1758, "width": 102 },
+        { "kind": "gap", "x": 1974, "width": 102 },
+        { "kind": "beam", "x": 2184, "width": 60 },
+        { "kind": "gap", "x": 2400, "width": 24 },
+        { "kind": "gap", "x": 2448, "width": 24 }
+      ],
+      "cells": [
+        { "x": 300, "y": 70 },
+        { "x": 336, "y": 62 },
+        { "x": 504, "y": 8 },
+        { "x": 726, "y": 70 },
+        { "x": 750, "y": 62 },
+        { "x": 948, "y": 70 },
+        { "x": 984, "y": 62 },
+        { "x": 1158, "y": 8 },
+        { "x": 1188, "y": 11 },
+        { "x": 1356, "y": 70 },
+        { "x": 1542, "y": 73 },
+        { "x": 1572, "y": 65 },
+        { "x": 1770, "y": 8 },
+        { "x": 1812, "y": 11 },
+        { "x": 1992, "y": 70 },
+        { "x": 2028, "y": 62 },
+        { "x": 2196, "y": 8 },
+        { "x": 2418, "y": 70 },
+        { "x": 2442, "y": 62 }
+      ]
+    },
+    {
+      "id": "south-span",
+      "label": {
+        "zh": "南跨",
+        "en": "South span"
+      },
+      "setting": "alpine",
+      "length": 2688,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 318, "width": 102 },
+        { "kind": "gap", "x": 564, "width": 24 },
+        { "kind": "gap", "x": 612, "width": 24 },
+        { "kind": "beam", "x": 756, "width": 30 },
+        { "kind": "gap", "x": 966, "width": 102 },
+        { "kind": "gap", "x": 1212, "width": 24 },
+        { "kind": "crate", "x": 1248, "width": 12 },
+        { "kind": "beam", "x": 1404, "width": 60 },
+        { "kind": "beam", "x": 1824, "width": 18 },
+        { "kind": "beam", "x": 1866, "width": 18 },
+        { "kind": "gap", "x": 2046, "width": 102 },
+        { "kind": "beam", "x": 2262, "width": 102 },
+        { "kind": "gap", "x": 2508, "width": 24 },
+        { "kind": "gap", "x": 2556, "width": 24 }
+      ],
+      "cells": [
+        { "x": 330, "y": 8 },
+        { "x": 372, "y": 11 },
+        { "x": 582, "y": 70 },
+        { "x": 606, "y": 62 },
+        { "x": 768, "y": 8 },
+        { "x": 984, "y": 70 },
+        { "x": 1020, "y": 62 },
+        { "x": 1230, "y": 70 },
+        { "x": 1416, "y": 8 },
+        { "x": 1614, "y": 73 },
+        { "x": 1644, "y": 65 },
+        { "x": 1836, "y": 8 },
+        { "x": 1866, "y": 11 },
+        { "x": 2064, "y": 70 },
+        { "x": 2100, "y": 62 },
+        { "x": 2274, "y": 8 },
+        { "x": 2316, "y": 11 },
+        { "x": 2526, "y": 70 },
+        { "x": 2550, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"tick\"] % 6 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

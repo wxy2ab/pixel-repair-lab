@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-beacon-steps",
+  "order": 7930,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "灯塔缺阶",
+    "en": "Beacon Steps"
+  },
+  "concept": {
+    "zh": "单次碰撞停机",
+    "en": "A clean run through the lighthouse"
+  },
+  "brief": {
+    "zh": "从礁岸跑到灯塔入口。双缺口后要连续穿过两种长度的横梁，最后一跳落在门前。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Run from the reef to the lighthouse door. Twin breaks lead to two different lengths of crossbar and the final jump lands at the door. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "reef-side",
+      "label": {
+        "zh": "礁岸",
+        "en": "Reef side"
+      },
+      "setting": "observatory",
+      "length": 2322,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 294, "width": 24 },
+        { "kind": "gap", "x": 342, "width": 24 },
+        { "kind": "beam", "x": 444, "width": 30 },
+        { "kind": "beam", "x": 594, "width": 60 },
+        { "kind": "gap", "x": 744, "width": 42 },
+        { "kind": "gap", "x": 894, "width": 24 },
+        { "kind": "crate", "x": 930, "width": 12 },
+        { "kind": "beam", "x": 1056, "width": 18 },
+        { "kind": "beam", "x": 1098, "width": 18 },
+        { "kind": "crate", "x": 1200, "width": 12 },
+        { "kind": "crate", "x": 1230, "width": 12 },
+        { "kind": "gap", "x": 1350, "width": 72 },
+        { "kind": "gap", "x": 1722, "width": 24 },
+        { "kind": "gap", "x": 1770, "width": 24 },
+        { "kind": "beam", "x": 1872, "width": 30 },
+        { "kind": "beam", "x": 2022, "width": 60 },
+        { "kind": "crate", "x": 2172, "width": 18 },
+        { "kind": "gap", "x": 2208, "width": 36 }
+      ],
+      "cells": [
+        { "x": 312, "y": 70 },
+        { "x": 336, "y": 62 },
+        { "x": 456, "y": 8 },
+        { "x": 606, "y": 8 },
+        { "x": 762, "y": 70 },
+        { "x": 912, "y": 70 },
+        { "x": 1068, "y": 8 },
+        { "x": 1098, "y": 11 },
+        { "x": 1218, "y": 70 },
+        { "x": 1242, "y": 62 },
+        { "x": 1368, "y": 70 },
+        { "x": 1536, "y": 73 },
+        { "x": 1566, "y": 65 },
+        { "x": 1740, "y": 70 },
+        { "x": 1764, "y": 62 },
+        { "x": 1884, "y": 8 },
+        { "x": 2034, "y": 8 },
+        { "x": 2190, "y": 70 }
+      ]
+    },
+    {
+      "id": "harbour-side",
+      "label": {
+        "zh": "港岸",
+        "en": "Harbour side"
+      },
+      "setting": "observatory",
+      "length": 2334,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 276, "width": 24 },
+        { "kind": "crate", "x": 312, "width": 12 },
+        { "kind": "crate", "x": 426, "width": 42 },
+        { "kind": "gap", "x": 570, "width": 24 },
+        { "kind": "gap", "x": 618, "width": 24 },
+        { "kind": "beam", "x": 726, "width": 60 },
+        { "kind": "beam", "x": 876, "width": 30 },
+        { "kind": "crate", "x": 1026, "width": 12 },
+        { "kind": "crate", "x": 1056, "width": 12 },
+        { "kind": "gap", "x": 1182, "width": 72 },
+        { "kind": "beam", "x": 1344, "width": 18 },
+        { "kind": "beam", "x": 1386, "width": 18 },
+        { "kind": "gap", "x": 1728, "width": 24 },
+        { "kind": "gap", "x": 1776, "width": 24 },
+        { "kind": "beam", "x": 1884, "width": 60 },
+        { "kind": "beam", "x": 2028, "width": 30 },
+        { "kind": "gap", "x": 2178, "width": 24 },
+        { "kind": "crate", "x": 2214, "width": 12 }
+      ],
+      "cells": [
+        { "x": 294, "y": 70 },
+        { "x": 444, "y": 70 },
+        { "x": 588, "y": 70 },
+        { "x": 612, "y": 62 },
+        { "x": 738, "y": 8 },
+        { "x": 888, "y": 8 },
+        { "x": 1044, "y": 70 },
+        { "x": 1068, "y": 62 },
+        { "x": 1200, "y": 70 },
+        { "x": 1356, "y": 8 },
+        { "x": 1386, "y": 11 },
+        { "x": 1548, "y": 73 },
+        { "x": 1578, "y": 65 },
+        { "x": 1746, "y": 70 },
+        { "x": 1770, "y": 62 },
+        { "x": 1896, "y": 8 },
+        { "x": 2040, "y": 8 },
+        { "x": 2196, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

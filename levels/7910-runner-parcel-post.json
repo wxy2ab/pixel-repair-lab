@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-parcel-post",
+  "order": 7910,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "屋脊邮路",
+    "en": "Rooftop Post"
+  },
+  "concept": {
+    "zh": "连箱接雨棚",
+    "en": "Crates into awnings"
+  },
+  "brief": {
+    "zh": "把邮件送到屋脊尽头的红邮筒。连续两只邮包后是一道低雨棚。碰撞减速，第三次碰撞会停机。电芯可选收集。",
+    "en": "Deliver the mail to the red postbox at the far end of the roof. Two mail crates in a row lead into a low awning. A hit slows you down and a third hit ends the run. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "ridge",
+      "label": {
+        "zh": "投递线",
+        "en": "Delivery line"
+      },
+      "setting": "observatory",
+      "length": 1884,
+      "maxHits": 3,
+      "obstacles": [
+        { "kind": "crate", "x": 264, "width": 24 },
+        { "kind": "crate", "x": 522, "width": 24 },
+        { "kind": "beam", "x": 726, "width": 30 },
+        { "kind": "crate", "x": 1230, "width": 42 },
+        { "kind": "beam", "x": 1482, "width": 30 },
+        { "kind": "crate", "x": 1722, "width": 24 }
+      ],
+      "cells": [
+        { "x": 282, "y": 70 },
+        { "x": 540, "y": 70 },
+        { "x": 738, "y": 8 },
+        { "x": 1026, "y": 73 },
+        { "x": 1056, "y": 65 },
+        { "x": 1248, "y": 70 },
+        { "x": 1494, "y": 8 },
+        { "x": 1740, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

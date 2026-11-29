@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-clockmakers-arcade",
+  "order": 7927,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "钟匠连廊",
+    "en": "Clockmaker’s Arcade"
+  },
+  "concept": {
+    "zh": "错开的节拍",
+    "en": "Offbeat transitions"
+  },
+  "brief": {
+    "zh": "把摆轮送回钟匠的工作台。三段障碍的重音分别落在开头、中间和末尾。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Carry the balance wheel back to the clockmaker. Three obstacle phrases put their tightest pair at the start, in the middle and at the end. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "escapement",
+      "label": {
+        "zh": "擒纵桥",
+        "en": "Escapement bridge"
+      },
+      "setting": "observatory",
+      "length": 2172,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 18 },
+        { "kind": "gap", "x": 288, "width": 36 },
+        { "kind": "beam", "x": 396, "width": 18 },
+        { "kind": "beam", "x": 438, "width": 18 },
+        { "kind": "crate", "x": 612, "width": 24 },
+        { "kind": "gap", "x": 804, "width": 72 },
+        { "kind": "beam", "x": 954, "width": 30 },
+        { "kind": "crate", "x": 1104, "width": 12 },
+        { "kind": "crate", "x": 1134, "width": 12 },
+        { "kind": "gap", "x": 1518, "width": 24 },
+        { "kind": "crate", "x": 1554, "width": 12 },
+        { "kind": "beam", "x": 1722, "width": 60 },
+        { "kind": "gap", "x": 1866, "width": 24 },
+        { "kind": "gap", "x": 1914, "width": 24 },
+        { "kind": "beam", "x": 2010, "width": 18 },
+        { "kind": "beam", "x": 2052, "width": 18 }
+      ],
+      "cells": [
+        { "x": 270, "y": 70 },
+        { "x": 408, "y": 8 },
+        { "x": 438, "y": 11 },
+        { "x": 630, "y": 70 },
+        { "x": 822, "y": 70 },
+        { "x": 966, "y": 8 },
+        { "x": 1122, "y": 70 },
+        { "x": 1146, "y": 62 },
+        { "x": 1320, "y": 73 },
+        { "x": 1350, "y": 65 },
+        { "x": 1536, "y": 70 },
+        { "x": 1734, "y": 8 },
+        { "x": 1884, "y": 70 },
+        { "x": 1908, "y": 62 },
+        { "x": 2022, "y": 8 },
+        { "x": 2052, "y": 11 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

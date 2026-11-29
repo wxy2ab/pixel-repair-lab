@@ -19,6 +19,7 @@
   "hints": [],
   "tracks": [{
     "id": "shutters",
+    "setting": "alpine",
     "label": { "zh": "装卸仓", "en": "Loading bay" },
     "length": 1464,
     "maxHits": 2,

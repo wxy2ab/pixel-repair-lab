@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-pallet-staircase",
+  "order": 7942,
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "托盘阶梯", "en": "Pallet Staircase" },
+  "concept": { "zh": "层层伸出的托盘", "en": "Stepped pallet rows" },
+  "brief": { "zh": "把备用滑轮送到托盘升降机。一排托盘比前一排多伸出一条车道。第二次撞箱会停机。", "en": "Bring a spare pulley to the pallet lift. Each staircase of pallets reaches one lane further across the road. A second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "pallet-staircase",
+      "label": { "zh": "托盘阶梯", "en": "Pallet Staircase" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2388,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 264, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 450, "width": 84, "lane": 0 },
+        { "kind": "crate", "x": 492, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 648, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 648, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 876, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 888, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1068, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1278, "width": 84, "lane": 2 },
+        { "kind": "crate", "x": 1320, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 1500, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1506, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1686, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1884, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1890, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 2112, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2124, "width": 54, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 288, "lane": 2 },
+        { "x": 516, "lane": 2 },
+        { "x": 672, "lane": 2 },
+        { "x": 900, "lane": 1 },
+        { "x": 1092, "lane": 0 },
+        { "x": 1344, "lane": 0 },
+        { "x": 1524, "lane": 0 },
+        { "x": 1710, "lane": 2 },
+        { "x": 1908, "lane": 2 },
+        { "x": 2136, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

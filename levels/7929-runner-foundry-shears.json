@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-foundry-shears",
+  "order": 7929,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "铸造厂剪床",
+    "en": "Foundry Shears"
+  },
+  "concept": {
+    "zh": "低梁和宽箱交替",
+    "en": "Extended slides and jumps"
+  },
+  "brief": {
+    "zh": "沿剪床边的步道进入出料室。长压梁和宽坯料交替挡路，出料室前还多了一道断口。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the discharge room beside the shears. Long press bars alternate with wide billets and a break interrupts the approach to the discharge room. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "feed-table",
+      "label": {
+        "zh": "送料台",
+        "en": "Feed table"
+      },
+      "setting": "alpine",
+      "length": 2586,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 282, "width": 102 },
+        { "kind": "crate", "x": 498, "width": 78 },
+        { "kind": "beam", "x": 714, "width": 30 },
+        { "kind": "crate", "x": 930, "width": 78 },
+        { "kind": "beam", "x": 1146, "width": 102 },
+        { "kind": "beam", "x": 1356, "width": 18 },
+        { "kind": "beam", "x": 1398, "width": 18 },
+        { "kind": "gap", "x": 1794, "width": 102 },
+        { "kind": "crate", "x": 2004, "width": 42 },
+        { "kind": "beam", "x": 2196, "width": 60 },
+        { "kind": "crate", "x": 2406, "width": 78 }
+      ],
+      "cells": [
+        { "x": 294, "y": 8 },
+        { "x": 336, "y": 11 },
+        { "x": 516, "y": 70 },
+        { "x": 552, "y": 62 },
+        { "x": 726, "y": 8 },
+        { "x": 948, "y": 70 },
+        { "x": 984, "y": 62 },
+        { "x": 1158, "y": 8 },
+        { "x": 1200, "y": 11 },
+        { "x": 1368, "y": 8 },
+        { "x": 1398, "y": 11 },
+        { "x": 1578, "y": 73 },
+        { "x": 1608, "y": 65 },
+        { "x": 1812, "y": 70 },
+        { "x": 1848, "y": 62 },
+        { "x": 2022, "y": 70 },
+        { "x": 2208, "y": 8 },
+        { "x": 2424, "y": 70 },
+        { "x": 2460, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"tick\"] % 6 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

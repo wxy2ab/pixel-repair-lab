@@ -30,11 +30,12 @@
 .runner-scene {
   display: block;
   width: 100%;
-  height: clamp(195px, 26vw, 333px);
+  height: clamp(300px, 55svh, 540px);
   background: #304261;
   touch-action: pan-y;
 }
 .runner-scene[data-swipe="true"] { touch-action: none; user-select: none; -webkit-user-select: none; }
+.runner-game[data-orientation="vertical"] .runner-scene { height: clamp(285px, 48svh, 460px); }
 .runner-hud {
   position: absolute; top: 9px; left: 10px; display: flex; gap: 1px;
   background: #17263ac9; color: #e8efff; border: 1px solid #91a9c359;
@@ -133,7 +134,7 @@
 .runner-verification li { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding-top: 7px; font-size: .86rem; }
 .runner-verification li[data-finished="false"] > span:first-of-type { color: #ffbb9c; }
 @media (max-width: 580px) {
-  .runner-scene { height: clamp(175px, 50vw, 235px); }
+  .runner-scene { height: clamp(300px, 54svh, 460px); }
   .runner-toolbar, .runner-controls { gap: 8px; }
   .runner-launch, .runner-pads { gap: 5px; }
   .runner-pads button { min-width: 60px; padding: 6px 8px; }
@@ -143,4 +144,7 @@
   .runner-hud { top: 6px; left: 7px; }
   .runner-hud > span { padding: 4px 6px; }
   .runner-sensors { grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .runner-game .runner-scene { height: clamp(190px, 61svh, 305px); }
 }

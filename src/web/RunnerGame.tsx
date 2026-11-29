@@ -1,8 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { ProgramError } from '../engine/python'
 import {
   compileRunnerProgram, createRunnerState, describeRunnerSensors, exportRunnerCode, RunnerClock, runnerActions,
-  RUNNER_JUMP_TICKS, RUNNER_SLIDE_TICKS, RUNNER_TICK_MS, stepRunner,
+  RUNNER_JUMP_TICKS, RUNNER_SHIFT_TICKS, RUNNER_SLIDE_TICKS, RUNNER_TICK_MS, stepRunner,
   type RunnerAction, type RunnerFrame, type RunnerSensors, type RunnerState,
 } from '../shared/runner'
 import type { Locale, RunIssue, RunnerLevel, RunnerTrack } from '../shared/types'
@@ -36,26 +36,45 @@ const modeName = (mode: Mode, t: Translate) => mode === 'manual' ? t('手动', '
 function newLap(track: RunnerTrack, mode: Mode, source: string): Lap {
   return { track, mode, source, phase: 'ready', state: createRunnerState(), frames: [], clock: new RunnerClock(), pending: 'run' }
 }
-function issueText(locale: Locale, issue: RunIssue) {
+function issueText(locale: Locale, issue: RunIssue, track: RunnerTrack) {
   if (issue.code === 'wrongAnswer' && issue.detail === 'decide') {
-    const message = tr(locale, '让 decide 返回 "run"、"jump" 或 "slide"。', 'Return "run", "jump" or "slide" from decide.')
+    const message = track.orientation === 'vertical'
+      ? tr(locale, '让 decide 返回 "run"、"left" 或 "right"。', 'Return "run", "left" or "right" from decide.')
+      : tr(locale, '让 decide 返回 "run"、"jump" 或 "slide"。', 'Return "run", "jump" or "slide" from decide.')
     return issue.line ? tr(locale, '第 ' + issue.line + ' 行 · ', 'Line ' + issue.line + ' · ') + message : message
   }
   return runIssueText(locale, issue)
 }
-function obstacleName(kind: NonNullable<RunnerFrame['collision']>, t: Translate) {
+function obstacleName(kind: NonNullable<RunnerFrame['collision']>, t: Translate, vertical: boolean) {
+  if (vertical) return kind === 'crate' ? t('货箱', 'Crate') : t('桥面缺口', 'Missing deck')
   return kind === 'crate' ? t('矮箱', 'Crate') : kind === 'beam' ? t('横梁', 'Beam') : t('断桥', 'Gap')
 }
+
+const probeNames = {
+  floor_ahead: ['前方地面', 'Floor ahead'], low_blocked: ['膝部探头', 'Knee probe'], high_blocked: ['头部探头', 'Head probe'],
+  left_blocked: ['左道前方', 'Lane to the left'], front_blocked: ['本道前方', 'Current lane'], right_blocked: ['右道前方', 'Lane to the right'],
+} as const
+const verticalInputs = [
+  ['lane', '目标车道（左 0、中 1、右 2）', 'Target lane (left 0, center 1, right 2)'],
+  ['changing', '正在换道', 'Lane change in progress'],
+  ['front_blocked', '本车道前方有障碍', 'Obstacle ahead in the current lane'],
+  ['left_blocked', '左边一条道前方有障碍，或已到左边界', 'Obstacle ahead to the left, or no lane on the left'],
+  ['right_blocked', '右边一条道前方有障碍，或已到右边界', 'Obstacle ahead to the right, or no lane on the right'],
+]
+const horizontalInputs = [
+  ['floor_ahead', '前方探测点有地面', 'Ground at the forward probe'],
+  ['low_blocked', '膝部探头被挡住', 'Knee probe blocked'], ['high_blocked', '头部探头被挡住', 'Head probe blocked'],
+  ['grounded', '双脚着地', 'Feet on the ground'], ['sliding', '正在滑铲', 'Slide in progress'],
+]
 
 function Sensors({ sensors, t }: { sensors: RunnerSensors; t: Translate }) {
   return <dl className="runner-sensors" aria-label={t('传感器读数', 'Sensor readings')}>
     {sensors.rays.map(ray => {
-      const name = ray.sensor === 'floor_ahead' ? t('前方地面', 'Floor ahead')
-        : ray.sensor === 'low_blocked' ? t('膝部探头', 'Knee probe') : t('头部探头', 'Head probe')
-      const hit = ray.hit === 'floor' ? t('地面', 'Floor') : ray.hit ? obstacleName(ray.hit, t)
+      const name = probeNames[ray.sensor]
+      const hit = ray.hit === 'edge' ? t('赛道边缘', 'Track edge') : ray.hit === 'floor' ? t('地面', 'Floor') : ray.hit ? obstacleName(ray.hit, t, sensors.state.lane !== undefined)
         : ray.sensor === 'floor_ahead' ? t('悬空', 'No floor') : t('畅通', 'Clear')
       return <div key={ray.sensor} data-sensor={ray.sensor} data-value={sensors.state[ray.sensor]}>
-        <dt>{name} <code>{ray.sensor}</code></dt><dd><i aria-hidden="true" />{hit} <b>{String(sensors.state[ray.sensor])}</b></dd>
+        <dt>{t(name[0], name[1])} <code>{ray.sensor}</code></dt><dd><i aria-hidden="true" />{hit} <b>{String(sensors.state[ray.sensor])}</b></dd>
       </div>
     })}
   </dl>
@@ -66,6 +85,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   const draft = useRef<RunnerChallengeDraft>(initialDraft ?? { kind: 'runner', mode: 'manual' })
   const [mode, setMode] = useState(draft.current.mode)
   const [track, setTrack] = useState(() => level.tracks.find(item => item.id === draft.current.trackId) ?? level.tracks[0])
+  const vertical = track.orientation === 'vertical'
   const [source, setSource] = useState(draft.current.source ?? level.starterCode)
   const [lap, setLap] = useState(() => newLap(track, mode, source))
   const [state, setState] = useState(lap.state)
@@ -81,7 +101,18 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   const ghosts = useRef(new Map<string, RunnerGhost>())
   const current = useRef(lap)
   const editor = useRef<HTMLTextAreaElement>(null)
+  const playArea = useRef<HTMLDivElement>(null)
   const restart = useRef<() => void>(() => {})
+
+  useLayoutEffect(() => {
+    const area = playArea.current
+    if (!area || lap.phase !== 'running' || lap.mode !== 'manual' || !matchMedia('(pointer: coarse)').matches) return
+    const bounds = area.getBoundingClientRect()
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+    if (bounds.top < 0 || bounds.bottom > viewportHeight) {
+      area.scrollIntoView({ block: bounds.height <= viewportHeight ? 'nearest' : 'start', behavior: 'instant' })
+    }
+  }, [lap])
 
   function writeDraft(change: Partial<RunnerChallengeDraft>) {
     draft.current = { ...draft.current, ...change }
@@ -172,7 +203,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     live.pending = 'run'
     setPhase(live.phase)
   }
-  function action(value: 'jump' | 'slide') {
+  function action(value: Exclude<RunnerAction, 'run'>) {
     const live = current.current
     if (live.phase === 'running' && live.mode === 'manual') live.pending = value
   }
@@ -216,10 +247,18 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
       const live = current.current
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || live.phase !== 'running' || live.mode !== 'manual') return
       if (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable="true"],dialog')) return
-      const jump = event.code === 'Space' || event.code === 'ArrowUp' || event.key === 'ArrowUp'
-      if (!jump && event.code !== 'ArrowDown' && event.key !== 'ArrowDown') return
+      const pressed = event.code || event.key
+      let move: Exclude<RunnerAction, 'run'> | undefined
+      if (live.track.orientation === 'vertical') {
+        if (pressed === 'ArrowLeft') move = 'left'
+        if (pressed === 'ArrowRight') move = 'right'
+      } else {
+        if (pressed === 'Space' || pressed === 'ArrowUp' || event.key === ' ') move = 'jump'
+        if (pressed === 'ArrowDown') move = 'slide'
+      }
+      if (!move) return
       event.preventDefault()
-      if (!event.repeat) action(jump ? 'jump' : 'slide')
+      if (!event.repeat) action(move)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -277,6 +316,9 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   }
   return <section className="runner-game" data-testid="runner-game" aria-label={t('机器人跑酷', 'Robot Runner')}
     data-track={track.id} data-status={phase} data-mode={mode} data-tick={displayedTicks} data-x={show.x}
+    data-orientation={vertical ? 'vertical' : 'horizontal'} data-lane={sensors.state.lane} data-lane-position={vertical ? show.lanePosition : undefined}
+    data-changing={sensors.state.changing} data-left-blocked={sensors.state.left_blocked} data-front-blocked={sensors.state.front_blocked}
+    data-right-blocked={sensors.state.right_blocked}
     data-hits={show.hits} data-cells={show.cells.length} data-grounded={sensors.state.grounded}
     data-floor-ahead={sensors.state.floor_ahead} data-low-blocked={sensors.state.low_blocked}
     data-high-blocked={sensors.state.high_blocked} data-sliding={sensors.state.sliding} data-ghost={Boolean(playGhost)}>
@@ -291,34 +333,42 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         </select>
       </label>}
     </header>
-    <div className="runner-field">
-      <RunnerScene picture={{ track, state: show, previous: !inspect && phase === 'running' ? last?.before : undefined,
-        ghost: ghostAt(displayedTicks), previousGhost: ghostAt(Math.max(0, displayedTicks - 1)),
-        rays: sensorsOn || inspect ? sensors.rays : undefined, collectedAt: !inspect ? lap.cellAt : undefined,
-        collisionAt: !inspect ? lap.hitAt : undefined }} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}
-        label={t('维修站跑道，上滑跳跃、下滑滑铲', 'Station track. Swipe up to jump or down to slide.')} onAction={action} />
-      <div className="runner-hud">
-        <span className="runner-clock"><span className="sr-only">{t('用时', 'Time')}</span>{seconds(displayedTicks)} s</span>
-        <span className="runner-charge"><i aria-hidden="true" /><span className="sr-only">{t('电芯', 'Cells')}</span>{show.cells.length}/{track.cells.length}</span>
-        <span className="runner-hit"><i aria-hidden="true">×</i><span className="sr-only">{t('碰撞', 'Hits')}</span>{show.hits}/{track.maxHits}</span>
+    <div className="runner-play-area" ref={playArea}>
+      <div className="runner-field">
+        <RunnerScene picture={{ track, state: show, previous: !inspect && phase === 'running' ? last?.before : undefined,
+          ghost: ghostAt(displayedTicks), previousGhost: ghostAt(Math.max(0, displayedTicks - 1)),
+          rays: sensorsOn || inspect ? sensors.rays : undefined, collectedAt: !inspect ? lap.cellAt : undefined,
+          collisionAt: !inspect ? lap.hitAt : undefined }} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}
+          locale={locale} label={vertical ? t('维修站三车道跑道，左右滑动换道', 'Three-lane station track. Swipe left or right to change lanes.')
+            : t('维修站跑道，上滑跳跃、下滑滑铲', 'Station track. Swipe up to jump or down to slide.')} onAction={action} />
+        <div className="runner-hud">
+          <span className="runner-clock"><span className="sr-only">{t('用时', 'Time')}</span>{seconds(displayedTicks)} s</span>
+          <span className="runner-charge"><i aria-hidden="true" /><span className="sr-only">{t('电芯', 'Cells')}</span>{show.cells.length}/{track.cells.length}</span>
+          <span className="runner-hit"><i aria-hidden="true">×</i><span className="sr-only">{t('碰撞', 'Hits')}</span>{show.hits}/{track.maxHits}</span>
+        </div>
+        <span className="runner-course-name">{track.label[locale]}</span>
+        <div className="runner-course-progress" role="progressbar" aria-label={t('赛道进度', 'Race progress')} aria-valuenow={Math.round(100 * show.x / track.length)} aria-valuemin={0} aria-valuemax={100}>
+          <i style={{ width: Math.min(100, 100 * show.x / track.length) + '%' }} />
+        </div>
       </div>
-      <span className="runner-course-name">{track.label[locale]}</span>
-      <div className="runner-course-progress" role="progressbar" aria-label={t('赛道进度', 'Race progress')} aria-valuenow={Math.round(100 * show.x / track.length)} aria-valuemin={0} aria-valuemax={100}>
-        <i style={{ width: Math.min(100, 100 * show.x / track.length) + '%' }} />
+      <div className="runner-controls">
+        <div className="runner-launch">
+          <button type="button" data-testid="runner-start" className={busy ? 'subtle-button' : 'primary-button'} onClick={start}>
+            {busy || finished ? <Icon name="refresh" /> : <span aria-hidden="true">▶</span>}
+            {busy || finished ? t('再跑一次', 'Run again') : mode === 'manual' ? t('手动起跑', 'Start manual run') : t('运行 Python', 'Run Python')}
+          </button>
+          {busy && <button type="button" data-testid="runner-pause" className="subtle-button" onClick={pause}>{phase === 'paused' ? t('继续', 'Resume') : t('暂停', 'Pause')}</button>}
+        </div>
+        {mode === 'manual' && <div className="runner-pads" role="group" aria-label={t('跑酷动作', 'Runner actions')}>
+          {vertical ? <>
+            <button type="button" data-testid="runner-left" disabled={phase !== 'running'} data-active={state.lanePosition > state.lane} onClick={() => action('left')}><b aria-hidden="true">←</b>{t('左移', 'Left')}</button>
+            <button type="button" data-testid="runner-right" disabled={phase !== 'running'} data-active={state.lanePosition < state.lane} onClick={() => action('right')}><b aria-hidden="true">→</b>{t('右移', 'Right')}</button>
+          </> : <>
+            <button type="button" data-testid="runner-jump" disabled={phase !== 'running'} data-active={state.jumpTick > 0} onClick={() => action('jump')}><b aria-hidden="true">↑</b>{t('跳跃', 'Jump')}</button>
+            <button type="button" data-testid="runner-slide" disabled={phase !== 'running'} data-active={state.slideTicks > 0} onClick={() => action('slide')}><b aria-hidden="true">↓</b>{t('滑铲', 'Slide')}</button>
+          </>}
+        </div>}
       </div>
-    </div>
-    <div className="runner-controls">
-      <div className="runner-launch">
-        <button type="button" data-testid="runner-start" className={busy ? 'subtle-button' : 'primary-button'} onClick={start}>
-          {busy || finished ? <Icon name="refresh" /> : <span aria-hidden="true">▶</span>}
-          {busy || finished ? t('再跑一次', 'Run again') : mode === 'manual' ? t('手动起跑', 'Start manual run') : t('运行 Python', 'Run Python')}
-        </button>
-        {busy && <button type="button" data-testid="runner-pause" className="subtle-button" onClick={pause}>{phase === 'paused' ? t('继续', 'Resume') : t('暂停', 'Pause')}</button>}
-      </div>
-      {mode === 'manual' && <div className="runner-pads" role="group" aria-label={t('跑酷动作', 'Runner actions')}>
-        <button type="button" data-testid="runner-jump" disabled={phase !== 'running'} data-active={state.jumpTick > 0} onClick={() => action('jump')}><b aria-hidden="true">↑</b>{t('跳跃', 'Jump')}</button>
-        <button type="button" data-testid="runner-slide" disabled={phase !== 'running'} data-active={state.slideTicks > 0} onClick={() => action('slide')}><b aria-hidden="true">↓</b>{t('滑铲', 'Slide')}</button>
-      </div>}
     </div>
     <div className="runner-options">
       <label><input type="checkbox" data-testid="runner-sensors" checked={sensorsOn || Boolean(inspect)} disabled={Boolean(inspect)}
@@ -327,24 +377,29 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         onChange={e => setGhostOn(e.target.checked)} />{t('挑战我的影子', 'Race my shadow')}
         <small>{savedGhost ? seconds(savedGhost.state.tick) + ' s' : t('手动完赛后开启', 'Finish a manual run to unlock')}</small></label>
       <details className="runner-rules"><summary>{t('操作规则', 'Controls')}</summary>
-        <p>{t('空格或 ↑ 跳跃，↓ 滑铲。触屏可在跑道上上滑或下滑，也可以点按动作按钮。',
+        {vertical ? <>
+          <p>{t('在跑道上向左或向右滑动一次，就向旁边换一条道。也可以按 ←、→ 或点换道按钮。',
+            'Swipe left or right on the track to move one lane. You can also use ← and → or tap a lane button.')}</p>
+          <p>{t('芽芽从中道起跑。每次换道用 ' + seconds(RUNNER_SHIFT_TICKS) + ' 秒，站稳后可以再次换道。',
+            'Sprout starts in the center lane. Each lane change takes ' + seconds(RUNNER_SHIFT_TICKS) + ' s. Finish one change before starting another.')}</p>
+        </> : <><p>{t('空格或 ↑ 跳跃，↓ 滑铲。触屏可在跑道上上滑或下滑，也可以点按动作按钮。',
           'Press Space or ↑ to jump and ↓ to slide. Swipe up or down on the track, or tap an action button.')}</p>
         <p>{t('每拍 ' + RUNNER_TICK_MS + ' 毫秒。跳跃持续 ' + seconds(RUNNER_JUMP_TICKS) + ' 秒，滑铲持续 ' + seconds(RUNNER_SLIDE_TICKS) + ' 秒。动作结束前的新动作会被忽略，落地后可再次出招。',
-          'One tick is ' + RUNNER_TICK_MS + ' ms. Jumps last ' + seconds(RUNNER_JUMP_TICKS) + ' s and slides last ' + seconds(RUNNER_SLIDE_TICKS) + ' s. New actions are ignored until the move ends and the robot is on the ground.')}</p>
+          'One tick is ' + RUNNER_TICK_MS + ' ms. Jumps last ' + seconds(RUNNER_JUMP_TICKS) + ' s and slides last ' + seconds(RUNNER_SLIDE_TICKS) + ' s. New actions are ignored until the move ends and the robot is on the ground.')}</p></>}
       </details>
     </div>
     {(sensorsOn || inspect) && <Sensors sensors={sensors} t={t} />}
     <div className="runner-result" data-phase={phase} aria-live="polite">
       <strong>{label}</strong>
       {phase === 'ready' && mode === 'manual' && <>
-        <span className="runner-key-hint">{t('空格或 ↑ 跳跃 · ↓ 滑铲', 'Space or ↑ to jump · ↓ to slide')}</span>
-        <span className="runner-swipe-hint">{t('在跑道上上滑跳跃 · 下滑滑铲', 'Swipe up to jump · swipe down to slide')}</span>
+        <span className="runner-key-hint">{vertical ? t('← 左移 · → 右移', '← move left · → move right') : t('空格或 ↑ 跳跃 · ↓ 滑铲', 'Space or ↑ to jump · ↓ to slide')}</span>
+        <span className="runner-swipe-hint">{vertical ? t('在跑道上左右滑动换道', 'Swipe left or right to change lanes') : t('在跑道上上滑跳跃 · 下滑滑铲', 'Swipe up to jump · swipe down to slide')}</span>
       </>}
       {finished && <span data-testid="runner-result">{modeName(lap.mode, t)} · {seconds(state.tick)} s · {t('电芯', 'Cells')} {state.cells.length}/{track.cells.length}</span>}
       {phase === 'finished' && lap.ghost && <span data-testid="runner-ghost-result">{t('影子', 'Shadow')} {seconds(lap.ghost.state.tick)} s · {t('电芯', 'Cells')} {lap.ghost.state.cells.length} · {
         state.tick === lap.ghost.state.tick ? t('同时冲线', 'Photo finish') : state.tick < lap.ghost.state.tick ?
         t('领先 ', 'Ahead by ') + seconds(lap.ghost.state.tick - state.tick) + ' s' : t('落后 ', 'Behind by ') + seconds(state.tick - lap.ghost.state.tick) + ' s'}</span>}
-      {lap.issue && <span role="alert">{issueText(locale, lap.issue)}</span>}
+      {lap.issue && <span role="alert">{issueText(locale, lap.issue, track)}</span>}
     </div>
     <div className="runner-replay-actions">
       {mode === 'manual' && <SaveMovesToCode locale={locale} disabled={phase === 'running' || !recorded?.length}
@@ -357,15 +412,19 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     {inspect && review !== undefined && <section className="runner-review" aria-label={t('关键时刻回放', 'Key moment replay')}>
       <header><h3>{t('关键时刻', 'Key moments')}</h3><span>{t('动作前', 'Before action')} · {seconds(inspect.before.tick)} s</span></header>
       {traceIndices.length > 0 && <div className="runner-events">{traceIndices.map(i => <button key={i} type="button" className="subtle-button"
-        aria-pressed={review === i} onClick={() => setReview(i)}>{seconds(lap.frames[i].before.tick)} s · {obstacleName(lap.frames[i].collision!, t)}</button>)}</div>}
+        aria-pressed={review === i} onClick={() => setReview(i)}>{seconds(lap.frames[i].before.tick)} s · {obstacleName(lap.frames[i].collision!, t, vertical)}</button>)}</div>}
       <div className="runner-seek">
         <button type="button" className="subtle-button" disabled={review === 0} onClick={() => setReview(review - 1)} aria-label={t('上一拍', 'Previous tick')}>‹</button>
         <input type="range" data-testid="runner-review-tick" aria-label={t('选择回放时刻', 'Replay tick')} min={0} max={lap.frames.length - 1} value={review} onChange={e => setReview(Number(e.target.value))} />
         <button type="button" className="subtle-button" disabled={review === lap.frames.length - 1} onClick={() => setReview(review + 1)} aria-label={t('下一拍', 'Next tick')}>›</button>
       </div>
-      <div className="runner-decision"><span>tick {inspect.before.tick}</span><span>{sensors.state.grounded ? t('已着地', 'Grounded') : t('空中', 'Airborne')}</span>
+      <div className="runner-decision"><span>tick {inspect.before.tick}</span><span>{vertical
+        ? t('车道 ' + show.lane, 'Lane ' + show.lane) + (sensors.state.changing ? t(' · 换道中', ' · Changing lanes') : '')
+        : sensors.state.grounded ? t('已着地', 'Grounded') : t('空中', 'Airborne')}</span>
         <strong data-testid="runner-review-action">{modeName(lap.mode, t)} → <code>{inspect.decision.action}</code></strong>
-        {inspect.executed !== inspect.decision.action && <span>{t('动作尚未结束，本拍继续前进', 'Move still active; continued forward')}</span>}
+        {inspect.executed !== inspect.decision.action && <span>{vertical && !sensors.state.changing
+          ? t('已到赛道边缘，本拍继续前进', 'At the edge of the track, kept running')
+          : t('动作尚未结束，本拍继续前进', 'Move still active; continued forward')}</span>}
       </div>
       {viewLine !== undefined && <pre className="runner-source-line" data-testid="runner-review-line"><b>L{viewLine}</b><code>{lap.source.split('\n')[viewLine - 1]}</code></pre>}
     </section>}
@@ -374,12 +433,11 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
       <CodeField id="runner-code" data-testid="runner-code" value={source} onChange={changeSource} locale={locale}
         inputRef={editor} disabled={busy} onRun={busy ? undefined : start} maxLength={12000} rows={Math.min(12, Math.max(5, source.split('\n').length))} />
       <details className="runner-api"><summary>{t('可读取的传感器与状态', 'Sensors and robot state')}</summary>
-        <dl>{[
-          ['floor_ahead', t('前方探测点有地面', 'Ground at the forward probe')],
-          ['low_blocked', t('膝部探头被挡住', 'Knee probe blocked')], ['high_blocked', t('头部探头被挡住', 'Head probe blocked')],
-          ['grounded', t('双脚着地', 'Feet on the ground')], ['sliding', t('正在滑铲', 'Slide in progress')], ['tick', t('已跑过的拍数', 'Ticks already elapsed')],
-        ].map(([key, value]) => <div key={key}><dt><code>{key}</code></dt><dd>{value}</dd></div>)}</dl>
-        <p>{t('每拍返回一个动作', 'Return one move per tick')} <code>"run"</code> / <code>"jump"</code> / <code>"slide"</code></p>
+        <dl>{(vertical ? verticalInputs : horizontalInputs).map(([key, zh, en]) =>
+          <div key={key}><dt><code>{key}</code></dt><dd>{t(zh, en)}</dd></div>)}
+          <div><dt><code>tick</code></dt><dd>{t('已跑过的拍数', 'Ticks already elapsed')}</dd></div>
+        </dl>
+        <p>{t('每拍返回一个动作', 'Return one move per tick')} <code>"run"</code> / <code>{vertical ? '"left"' : '"jump"'}</code> / <code>{vertical ? '"right"' : '"slide"'}</code></p>
       </details>
       {level.tracks.length > 1 && <div className="runner-verification">
         <button type="button" className="subtle-button" data-testid="runner-verify" disabled={checking || busy} onClick={verify}>
@@ -387,7 +445,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         {results.length > 0 && <ul aria-live="polite">{results.map(result => {
           const map = level.tracks.find(item => item.id === result.trackId)!
           return <li key={map.id} data-testid="runner-verification" data-track={map.id} data-finished={result.finished}>
-            <strong>{map.label[locale]}</strong> <span>{result.issue ? issueText(locale, result.issue) : result.finished
+            <strong>{map.label[locale]}</strong> <span>{result.issue ? issueText(locale, result.issue, map) : result.finished
               ? t('冲线', 'Finished') : result.reason === 'gap' ? t('落入断桥', 'Fell into a gap') : t('碰撞停机', 'Stopped by damage')}</span>
             {!result.issue && <span>{seconds(result.tick)} s · {t('电芯', 'Cells')} {result.cells}/{map.cells.length}</span>}
             {!result.finished && <button type="button" className="text-button" disabled={busy} onClick={() => {
