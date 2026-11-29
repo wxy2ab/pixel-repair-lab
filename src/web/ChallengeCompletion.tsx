@@ -52,7 +52,7 @@ export function ChallengeCompletion({ missionTitle, outcome, comparison, goalRes
     const change = metric.value - prior.value
     const improvement = metric.preference === 'higher' ? change > 0 : change < 0
     const label = metricLabel(metric.id, current, locale)
-    const amount = Math.abs(change)
+    const amount = metric.id === 'seconds' ? Math.abs(change).toFixed(2) : Math.abs(change)
     return [{
       id: metric.id, improvement,
       text: change > 0 ? t(`${label}比上次多 ${amount}`, `${label} up by ${amount}`)

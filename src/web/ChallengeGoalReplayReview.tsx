@@ -25,10 +25,12 @@ function metricChange({ id, selected, best }: Comparison['metrics'][number], lev
   const count = Math.abs(selected - best)
   if (!count) return
   const more = selected > best
-  const amount = id === 'cases' ? '' : goalDifference(id, count, 'zh')
+  const amount = id === 'cases' || id === 'seconds' ? '' : goalDifference(id, count, 'zh')
   const englishAmount = (unit: string) => `${count} ${more ? 'more' : 'fewer'} ${unit}${count === 1 ? '' : 's'}`
   const t = (zh: string, en: string) => tr(locale, zh, en)
   switch (id) {
+    case 'seconds': return t(`${more ? '多' : '少'}用了 ${count.toFixed(2)} 秒`, `${count.toFixed(2)} seconds ${more ? 'slower' : 'faster'}`)
+    case 'cells': return t(`${more ? '多' : '少'}收集了 ${amount}`, `Collected ${englishAmount('cell')}`)
     case 'turns': return t(`${more ? '多' : '少'}用了 ${amount}`, `Used ${englishAmount('turn')}`)
     case 'score': return t(`${more ? '多' : '少'}拿了 ${amount}`, `Scored ${englishAmount('point')}`)
     case 'checks': return t(`${more ? '多' : '少'}检查了 ${count} 次`, `Ran ${englishAmount('check')}`)

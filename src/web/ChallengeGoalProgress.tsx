@@ -8,6 +8,7 @@ import { goalDifference } from './challengeScoreDisplay'
 import { tr } from './text'
 
 const nextTryIdea = {
+  cells: ['挑一枚上次错过的电芯，看看在哪里起跳能碰到它。', 'Pick a cell you missed and try a different takeoff point.'],
   turns: ['先找一段走过两次的路，看看能不能少走一步。', 'Look for a path you walked twice and try saving a step.'],
   score: ['下次先盯住一个容易拿到的补给。', 'Pick one supply you can reach early on your next run.'],
   checks: ['先手算一组输入，再检查答案。', 'Work through one input by hand before checking your answer.'],

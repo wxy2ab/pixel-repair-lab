@@ -2,7 +2,7 @@ import type { Level } from '../shared/types'
 import { readGoalReplayDetails, type GoalReplayDetails, type GoalReplayEvidence } from './challengeGoalReview'
 import { challengeScoreSeries, challengeScoreSignature, isArenaGoalKind, readChallengeScore, scoreMetrics, type ChallengeScore, type ChallengeScoreHistory, type ChallengeScoreMetric } from './challengeScore'
 
-export type ChallengeGoalMetricId = Exclude<ChallengeScoreMetric['id'], 'cases'>
+export type ChallengeGoalMetricId = Exclude<ChallengeScoreMetric['id'], 'cases' | 'seconds'>
 
 export type ChallengeGoal = {
   metricId: ChallengeGoalMetricId
@@ -61,7 +61,7 @@ type ChallengeGoalMetric = ChallengeScoreMetric & { id: ChallengeGoalMetricId; i
 export const challengeGoalsKey = 'pixel-repair-lab:challenge-goals'
 
 const levelIdPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/
-const metricMinimum = { turns: 0, score: 0, checks: 1, instructions: 0, rounds: 1 } satisfies Record<ChallengeGoalMetricId, number>
+const metricMinimum = { turns: 0, score: 0, checks: 1, instructions: 0, rounds: 1, cells: 0 } satisfies Record<ChallengeGoalMetricId, number>
 const recentReplayDetailsLimit = 20
 
 function validCount(value: unknown, minimum: number): value is number {
@@ -77,8 +77,9 @@ export function challengeGoalMetrics(score: ChallengeScore): ChallengeGoalMetric
   const available: ChallengeGoalMetric[] = []
   for (const metric of scoreMetrics(score)) {
     const { id, value, preference } = metric
-    if (id === 'cases' || !validCount(value, metricMinimum[id])) continue
-    const improvementLimit = preference === 'higher' ? Number.MAX_SAFE_INTEGER - value : value - metricMinimum[id]
+    if (id === 'cases' || id === 'seconds' || !validCount(value, metricMinimum[id])) continue
+    const maximum = id === 'cells' && score.kind === 'runner' ? score.maxCells : Number.MAX_SAFE_INTEGER
+    const improvementLimit = preference === 'higher' ? maximum - value : value - metricMinimum[id]
     if (improvementLimit > 0) available.push({ id, value, preference, improvementLimit })
   }
   return available
@@ -228,6 +229,7 @@ export function archiveChallengeGoal(history: ChallengeGoalHistory, achievement:
 
 export function matchesCurrentChallenge(level: Level, score: ChallengeScore): boolean {
   switch (score.kind) {
+    case 'runner': return level.kind === 'runner' && level.tracks.some(track => track.id === score.trackId)
     case 'grid': return level.kind === 'grid' && score.total === 1 + (level.variants?.length ?? 0)
     case 'arena':
       return level.kind === 'arena' && score.goal === level.objective.kind
@@ -308,6 +310,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function metricFitsSeries(metricId: ChallengeGoalMetricId, series: string): boolean {
+  if (metricId === 'cells') return /^runner:(manual|python):[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(series)
   if (metricId === 'rounds') return /^ai:(offline|online|mixed)$/.test(series)
   const parts = series.split(':')
   const total = parts[parts.length - 1]
@@ -337,7 +340,7 @@ function readGoal(value: unknown, series: string): ChallengeGoal | undefined {
   if (typeof metricId !== 'string' || !Object.hasOwn(metricMinimum, metricId)) return
   const id = metricId as ChallengeGoalMetricId
   const minimum = metricMinimum[id]
-  const requiredPreference = id === 'score' ? 'higher' : 'lower'
+  const requiredPreference = id === 'score' || id === 'cells' ? 'higher' : 'lower'
   if (preference !== requiredPreference || !metricFitsSeries(id, series)
     || !validCount(baseline, minimum) || !validCount(target, minimum)
     || gap(requiredPreference, target, baseline) <= 0) return

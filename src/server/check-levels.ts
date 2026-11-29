@@ -11,6 +11,8 @@ import { resolve } from 'node:path'
 import { verifyAiLevel } from '../ai/core'
 import { runAlgorithm } from '../engine/algorithms'
 import { runArena } from '../engine/arena'
+import { runRunnerProgram } from '../shared/runner'
+import { ProgramError } from '../engine/python'
 import { runFerryRace } from '../engine/ferryRace'
 import { runMirrorRace } from '../engine/mirrorRace'
 import { shortChallengeLinkIssues, shortCrossing } from '../shared/shortChallenges'
@@ -641,6 +643,25 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
     }
     case 'ai':
       return verifyAiLevel(level).map(message => ({ path: path + '/examplePrompts', code: 'ai-examples', message }))
+    case 'runner': {
+      summary.totalCases = level.tracks.length
+      const errors: Issue[] = []
+      for (const track of level.tracks) {
+        try {
+          const { state } = runRunnerProgram(track, level.solutionCode)
+          if (state.status === 'finished' && state.hits === 0) continue
+          errors.push({ path: path + '/solutionCode', code: 'runner-reference',
+            message: 'The reference must finish ' + track.id + ' without a collision or fall.' })
+        } catch (error) {
+          if (!(error instanceof ProgramError)) throw error
+          const { code, line } = error.issue
+          errors.push({ path: path + '/solutionCode', code,
+            message: 'Reference failed on ' + track.id + (line ? ' at line ' + line : '') + ': ' + code + '.' })
+        }
+      }
+      summary.passedCases = level.tracks.length - errors.length
+      return errors
+    }
     case 'grid':
     case 'arena':
     case 'algorithm': {

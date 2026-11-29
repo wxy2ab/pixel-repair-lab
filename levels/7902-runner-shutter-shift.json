@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-shutter-shift",
+  "order": 7902,
+  "unit": { "id": "challenge-zone", "order": 90, "title": { "zh": "挑战场", "en": "Challenge Arena" } },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "升降仓门", "en": "Shutter Shift" },
+  "concept": { "zh": "在仓库横梁与矮箱之间切换身姿", "en": "Change stance between warehouse beams and crates" },
+  "brief": {
+    "zh": "穿过装卸仓，到达另一端的出口。矮箱挡住下方，横梁下只够滑铲通过。碰撞会减速，第二次碰撞就会停机。电芯可选收集。",
+    "en": "Cross the loading bay and reach the exit. Crates block the lower lane and beams leave just enough room to slide underneath. A hit slows you down and a second hit ends the run. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [{
+    "id": "shutters",
+    "label": { "zh": "装卸仓", "en": "Loading bay" },
+    "length": 1464,
+    "maxHits": 2,
+    "obstacles": [
+      { "kind": "beam", "x": 300, "width": 36 },
+      { "kind": "crate", "x": 534, "width": 30 },
+      { "kind": "crate", "x": 744, "width": 24 },
+      { "kind": "beam", "x": 954, "width": 42 },
+      { "kind": "crate", "x": 1260, "width": 30 }
+    ],
+    "cells": [{ "x": 318, "y": 8 }, { "x": 546, "y": 62 }, { "x": 972, "y": 8 }, { "x": 1272, "y": 62 }]
+  }],
+  "starterCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

@@ -15,6 +15,9 @@ function facts(level: Level, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
   const list: string[] = []
+  if (level.kind === 'runner' && level.tracks.length > 1) {
+    list.push(t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`))
+  }
   if (level.kind === 'grid' && level.warehouse) {
     const count = level.warehouse.boxes.length
     list.push(t(`${count} 只货箱`, plural(count, 'crate', 'crates')))

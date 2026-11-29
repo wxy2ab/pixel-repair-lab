@@ -207,12 +207,26 @@ export class PythonProgram {
     if (this.options.trace) this.traceScopes = [{ id: 0, name: '<module>', scope: this.scope }]
     return this.withLimits(() => {
       if (this.traceScopes) this.emitTrace({ kind: 'start' })
-      const definitions = this.defineModule(this.context.source, allowImports, this.context.sourceName)
-      const target = definitions.bindings.get(name)
-      if (!target || 'data' in target) this.fail('unknownName', undefined, name)
+      const target = this.loadPureFunction(name, allowImports)
       const value = this.invoke(target, args, this.traceScopes ? target.definitionLine : 1, name, target.definitionLine, onReturn)
       if (this.traceScopes) this.emitTrace({ kind: 'end' })
       return value
+    })
+  }
+
+  private loadPureFunction(name: string, allowImports: boolean): UserFunction {
+    const definitions = this.defineModule(this.context.source, allowImports, this.context.sourceName)
+    const target = definitions.bindings.get(name)
+    if (!target || 'data' in target) this.fail('unknownName', undefined, name)
+    return target
+  }
+
+  /** Reuse parsed, definition-only source for a live controller. Each call gets fresh locals and its own step limit. */
+  preparePureFunction(name: string) {
+    const target = this.withLimits(() => this.loadPureFunction(name, false))
+    return (args: Value[], onReturn: (line: number) => void) => this.withLimits(() => {
+      this.budget = this.options.stepBudget ?? MAX_STEPS
+      return this.invoke(target, args, target.definitionLine, name, target.definitionLine, onReturn)
     })
   }
 

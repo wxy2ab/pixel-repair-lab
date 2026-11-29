@@ -18,13 +18,13 @@ import { dispatchOrdersMatch, readDispatchCase, readDispatchResult, type Dispatc
 import { batteryPipelineHelpers, readBatteryPipelineCase, readBatteryPipelineResult, type BatteryPipelineCase } from './batteryPipeline'
 import { breadthFirstReference, sameBreadthCell, walkableBreadthCell, type BreadthCell, type BreadthFirstMap } from './breadthFirstLesson'
 import type { AlgorithmLevel, ArenaScenario } from './advanced'
-import type { AiLevel, CardInstance, GridLevel, Issue, Json, Level, Position, Scenario } from './types'
+import type { AiLevel, CardInstance, GridLevel, Issue, Json, Level, Position, RunnerLevel, Scenario } from './types'
 
 export const MAX_LEVEL_BYTES = 256 * 1024
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -197,6 +197,25 @@ function aiIssues(level: AiLevel, issues: Issue[]) {
   }
   if (level.courseFinal && (level.unit?.id !== 'ai-review' || level.stage !== 'challenge' || level.topic || workflow?.review !== 'manual' || faults.length < 2)) {
     issues.push({ path: '/courseFinal', code: 'ai-workflow', message: 'The AI final project is a challenge in Review and Revision with manual review and at least two simulated faults.' })
+  }
+}
+
+function runnerIssues(level: RunnerLevel, issues: Issue[]) {
+  const ids = new Set<string>()
+  for (const [i, track] of level.tracks.entries()) {
+    const path = '/tracks/' + i
+    if (ids.has(track.id)) issues.push({ path: path + '/id', code: 'duplicate-id', message: 'Each track layout needs a unique ID.' })
+    ids.add(track.id)
+    track.obstacles.forEach((obstacle, j) => {
+      if (obstacle.x + obstacle.width > track.length) {
+        issues.push({ path: path + '/obstacles/' + j, code: 'runner-bounds', message: 'The whole obstacle must fit before the finish.' })
+      }
+    })
+    track.cells.forEach((cell, j) => {
+      if (cell.x >= track.length) {
+        issues.push({ path: path + '/cells/' + j, code: 'runner-bounds', message: 'Place the energy cell before the finish.' })
+      }
+    })
   }
 }
 
@@ -1386,6 +1405,7 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
   const issues: Issue[] = []
   switch (level.kind) {
     case 'grid': gridIssues(level, issues); break
+    case 'runner': runnerIssues(level, issues); break
     case 'ai': aiIssues(level, issues); break
     case 'arena':
       arenaIssues(level, '', issues)
