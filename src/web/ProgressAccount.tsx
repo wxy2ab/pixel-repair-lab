@@ -282,6 +282,7 @@ export function ProgressAccount({ locale, levels }: { locale: Locale; levels: re
 
   const error = account.error && (errors[account.error] ? tr(locale, ...errors[account.error]) : t('操作未完成，请稍后重试。', 'The action could not be completed. Please try again.'))
   const notice = account.notice && noticeText(locale, account.notice)
+  const loadingAccount = !account.ready && !account.user && !error
   return <>
     <button ref={trigger} type="button" className="progress-account-trigger" data-testid="progress-account-trigger"
       aria-haspopup="dialog" title={t('账号与进度', 'Account and progress')}
@@ -296,12 +297,12 @@ export function ProgressAccount({ locale, levels }: { locale: Locale; levels: re
         <button className="icon-button" type="button" aria-label={t('关闭', 'Close')} onClick={() => setOpen(false)}><Icon name="close" /></button>
       </header>
       <div className="progress-account-body">
-        {!account.ready && !account.user && !error ? <p role="status">{t('正在读取账号…', 'Loading account…')}</p>
-          : <AccountProgress key={account.user ? 'user:' + account.user : 'guest'} account={account} levels={levels} locale={locale} dismiss={() => setOpen(false)} />}
+        {!loadingAccount && <AccountProgress key={account.user ? 'user:' + account.user : 'guest'} account={account} levels={levels} locale={locale} dismiss={() => setOpen(false)} />}
         {error ? <div className="progress-account-feedback" role="alert"><p>{error}</p>
           {(account.conflict || !account.ready || account.error === 'account-changed' || account.error === 'unavailable') &&
             <button className="subtle-button" type="button" disabled={account.busy} onClick={() => void account.refresh()}>{t('刷新账号信息', 'Refresh account details')}</button>}
-        </div> : notice && <p className="progress-account-notice" role="status">{notice}</p>}
+        </div> : notice ? <p className="progress-account-notice" role="status">{notice}</p>
+          : loadingAccount && <p role="status">{t('正在读取账号…', 'Loading account…')}</p>}
       </div>
     </dialog>}
   </>

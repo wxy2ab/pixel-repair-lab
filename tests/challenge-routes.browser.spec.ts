@@ -26,7 +26,9 @@ async function openWithProgress(page: Page, completed: string[] = [], skipped: s
     if (!localStorage.getItem(skipsKey)) localStorage.setItem(skipsKey, JSON.stringify(skipped))
   }, { completed, skipped, progressKey, skipsKey })
   await page.goto('/#challenge-zone')
-  return page.getByRole('region', { name: '闯关路线', exact: true })
+  const routes = page.getByRole('region', { name: '闯关路线', exact: true })
+  await expect(routes).toBeVisible({ timeout: 20_000 })
+  return routes
 }
 
 test('all gameplay routes include every challenge in difficulty order and fit a bilingual phone layout', async ({ page, request }) => {
