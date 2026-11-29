@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-sampling-repair",
+  "order": 6223,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-sampling",
+    "order": 3,
+    "title": {
+      "zh": "采样、噪声与滤波",
+      "en": "Sampling, noise and filtering"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "检出持续升温",
+    "en": "Detect a sustained rise"
+  },
+  "brief": {
+    "zh": "温度依次为 21、31、29 °C。车间只想在持续升温得到确认时报告一次；最后送入判定的温度应为 29 °C。",
+    "en": "The samples are 21, 31 and 29 °C. Report one alarm once the sustained rise is confirmed. The final reading used must be 29 °C."
+  },
+  "concept": {
+    "zh": "采样时刻、时间窗、中值滤波和阈值报警",
+    "en": "Sampling times, windows, median filtering and threshold alarms"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "sampling",
+    "initial": {
+      "first": 21,
+      "spike": 31,
+      "last": 29,
+      "threshold": 32,
+      "filter": 0
+    },
+    "controls": [
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alarm threshold"
+        },
+        "options": [
+          {
+            "value": 21,
+            "label": {
+              "zh": "21 °C",
+              "en": "21 °C"
+            }
+          },
+          {
+            "value": 28,
+            "label": {
+              "zh": "28 °C",
+              "en": "28 °C"
+            }
+          },
+          {
+            "value": 32,
+            "label": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "filter",
+        "label": {
+          "zh": "读数处理",
+          "en": "Sample filter"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原样读数",
+              "en": "Raw"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "三点中值",
+              "en": "Median of three"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "peakAlarms": 1,
+      "reading": 29
+    },
+    "solution": {
+      "threshold": 28,
+      "filter": 1
+    }
+  }
+}

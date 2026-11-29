@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-gate-mix",
+  "order": 7603,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-memory-gates",
+    "order": 1,
+    "title": {
+      "zh": "遗忘门和输入门",
+      "en": "Forget and input gates"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "校准双门记录器",
+    "en": "Calibrate a two-gate recorder"
+  },
+  "brief": {
+    "zh": "两卷读数卡共用两扇门。按样本表依次验收第二拍和最终记忆。",
+    "en": "Use one pair of gates for both tapes. Match the middle and final memory in each sample table."
+  },
+  "concept": {
+    "zh": "遗忘门和输入门",
+    "en": "Forget and input gates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-gate",
+    "initial": {
+      "tape": 1,
+      "keep": 0,
+      "write": 100
+    },
+    "controls": [
+      {
+        "key": "keep",
+        "label": {
+          "zh": "旧记忆保留比例 f",
+          "en": "Memory retention f"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "write",
+        "label": {
+          "zh": "新读数写入比例 i",
+          "en": "Input gate i"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "middle": 4,
+      "final": 2
+    },
+    "solution": {
+      "keep": 50,
+      "write": 50
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "晚到的第二声",
+          "en": "Late second pulse"
+        },
+        "inputs": {
+          "tape": 2
+        },
+        "goal": {
+          "middle": 0.5,
+          "final": 3.25
+        }
+      }
+    ]
+  }
+}

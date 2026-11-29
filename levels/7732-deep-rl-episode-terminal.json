@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-episode-terminal",
+  "order": 7732,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-episode-estimates",
+    "order": 4,
+    "title": {
+      "zh": "整趟回报与一步时序差分",
+      "en": "Monte Carlo returns and one-step temporal differences"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把终点奖励写进两张表",
+    "en": "Write the terminal reward into both tables"
+  },
+  "brief": {
+    "zh": "B 原先估为 4，本趟结单领 8。调学习率，让两台记录器都把 B 更新成 6，并对照 A 的两次读数。",
+    "en": "B was valued at four and pays eight at the end. Set the update rate so both recorders store six at B, then compare their A entries."
+  },
+  "concept": {
+    "zh": "整趟回报与一步时序差分",
+    "en": "Monte Carlo returns and one-step temporal differences"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-episode",
+    "initial": {
+      "payout": 8,
+      "priorB": 4,
+      "rate": 100,
+      "discount": 50
+    },
+    "controls": [
+      {
+        "key": "rate",
+        "label": {
+          "zh": "向目标移动的比例 α",
+          "en": "Update rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "terminalB": 6,
+      "mcA": 2.5,
+      "tdA": 1.5
+    },
+    "solution": {
+      "rate": 50
+    }
+  }
+}

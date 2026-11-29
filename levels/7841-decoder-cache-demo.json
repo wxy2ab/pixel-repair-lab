@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "id": "decoder-cache-demo",
+  "kind": "model",
+  "order": 7841,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "清点续写工位的工作量",
+    "en": "Count the decoder’s work"
+  },
+  "brief": {
+    "zh": "固定信号和生成轮数，开关缓存。对照末次读数、投影次数、匹配次数和占用的抽屉格。",
+    "en": "Fix the signal and number of rounds, then toggle the cache. Compare the last reading, projections, comparisons and occupied rows."
+  },
+  "concept": {
+    "zh": "KV 缓存与生成代价",
+    "en": "KV caching and generation cost"
+  },
+  "hints": [],
+  "topic": {
+    "id": "key-value-cache",
+    "order": 5,
+    "title": {
+      "zh": "KV 缓存与生成代价",
+      "en": "KV caching and generation cost"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-cache",
+    "initial": {
+      "tape": 0,
+      "steps": 3,
+      "cache": 0
+    },
+    "controls": [
+      {
+        "key": "tape",
+        "label": {
+          "zh": "开场信号",
+          "en": "Starting signal"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[+1,+1,−1]",
+              "en": "[+1,+1,−1]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[−1,−1,+1]",
+              "en": "[−1,−1,+1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[+1,−1,+1,−1]",
+              "en": "[+1,−1,+1,−1]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "steps",
+        "label": {
+          "zh": "生成轮数",
+          "en": "Prediction rounds"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "label": {
+          "zh": "键值抽屉",
+          "en": "K/V drawer"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "每轮重算",
+              "en": "Recompute each round"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "保存并接着用",
+              "en": "Save and reuse"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-recurrence-order",
+  "order": 6804,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "recurrent-state",
+    "order": 1,
+    "title": {
+      "zh": "RNN 的循环记忆",
+      "en": "Recurrent state in an RNN"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "复原巡检车的记录带",
+    "en": "Recover the inspection tape"
+  },
+  "brief": {
+    "zh": "读数卡上写着 3、−1、1。调好播放方向和记忆权重，复原第二拍为 1、第三拍为 5 的记录。",
+    "en": "The tape holds 3, −1, 1. Recover the order and recurrent weight that produce states 1 and 5 at ticks two and three."
+  },
+  "concept": {
+    "zh": "RNN 的循环记忆",
+    "en": "Recurrent state in an RNN"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-recurrence",
+    "initial": {
+      "first": 3,
+      "middle": -1,
+      "last": 1,
+      "carry": 0,
+      "reverse": 0
+    },
+    "controls": [
+      {
+        "key": "reverse",
+        "label": {
+          "zh": "播放顺序",
+          "en": "Playback order"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "正放",
+              "en": "Forward"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "倒放",
+              "en": "Reverse"
+            }
+          }
+        ]
+      },
+      {
+        "key": "carry",
+        "label": {
+          "zh": "旧记忆的权重",
+          "en": "Previous-state weight"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "middleState": 1,
+      "finalState": 5
+    },
+    "solution": {
+      "reverse": 1,
+      "carry": 2
+    }
+  }
+}

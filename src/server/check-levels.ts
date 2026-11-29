@@ -3,6 +3,8 @@ import { fieldWalkthrough } from '../engine/fieldWalkthrough'
 import { runMachine } from '../engine/machine'
 import { runCpuLecture } from '../engine/cpuLecture'
 import { buildUnoProgram, powerOnUno, verifyArduinoSketch } from '../engine/arduino'
+import { runEmbedded, runEmbeddedChecks } from '../engine/embedded'
+import { modelExperiments, runModelChecks } from '../engine/modelLab'
 import { breadboardWorks, readBreadboard, stepBreadboardUno } from '../engine/breadboard'
 import { breadboardFaultBuild, breadboardProgram, breadboardProgramIssues } from '../shared/breadboard'
 import { resolve } from 'node:path'
@@ -740,6 +742,29 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
       }
       summary.passedCases = sketch || !faults.length ? summary.totalCases - errors.length : 0
       return errors
+    }
+    case 'model': {
+      const { lab } = level
+      const settings = { ...lab.initial, ...lab.solution }
+      const { frames } = modelExperiments[lab.mode].run(settings)
+      const checks = runModelChecks(lab, settings)
+      summary.totalCases = Math.max(1, checks.length)
+      summary.passedCases = frames.length ? (checks.length ? checks.filter(check => check.passed).length : 1) : 0
+      return summary.totalCases === summary.passedCases ? [] : [{
+        path: path + '/lab', code: 'model-run', message: 'Run the model and reach all output targets with the reference settings.',
+      }]
+    }
+    case 'embedded': {
+      const lab = level.embedded
+      const settings = { ...lab.initial, ...lab.solution }
+      const checks = runEmbeddedChecks(lab, settings)
+      const hasTrace = runEmbedded(lab.mode, settings).frames.length > 0
+      summary.totalCases = Math.max(1, checks.length)
+      summary.passedCases = hasTrace ? (checks.length ? checks.filter(check => check.passed).length : 1) : 0
+      return summary.totalCases === summary.passedCases ? [] : [{
+        path: path + '/embedded', code: 'embedded-run',
+        message: 'The reference settings must produce a visible trace and pass every operating condition.',
+      }]
     }
     case 'arduino': {
       const passed = verifyArduinoSketch(level.sketch)

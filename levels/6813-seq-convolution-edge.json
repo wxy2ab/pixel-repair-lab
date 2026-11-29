@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-convolution-edge",
+  "order": 6813,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "sliding-filter",
+    "order": 2,
+    "title": {
+      "zh": "CNN 的卷积窗口",
+      "en": "Sliding kernels in a CNN"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找出向右变亮的位置",
+    "en": "Locate the right-facing edge"
+  },
+  "brief": {
+    "zh": "底片右列发亮。给检测头选方向，使右上响应为 8，左上为 0。",
+    "en": "The right-hand column is bright. Orient the detector for a top-right response of 8 and a top-left response of 0."
+  },
+  "concept": {
+    "zh": "CNN 的卷积窗口",
+    "en": "Sliding kernels in a CNN"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-convolution",
+    "initial": {
+      "image": 0,
+      "kernel": 1,
+      "brightness": 1
+    },
+    "controls": [
+      {
+        "key": "kernel",
+        "label": {
+          "zh": "检测方向",
+          "en": "Detector direction"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "右列减左列",
+              "en": "Right − left"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "下行减上行",
+              "en": "Bottom − top"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "topLeft": 0,
+      "topRight": 8
+    },
+    "solution": {
+      "kernel": 0
+    }
+  }
+}

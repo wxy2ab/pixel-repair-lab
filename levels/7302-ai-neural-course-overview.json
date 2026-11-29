@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ai-neural-course-overview",
+  "order": 7302,
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "一次猜错，网络里的哪两根连线会变？",
+    "en": "Which two connections change after a wrong guess?"
+  },
+  "concept": {
+    "zh": "中间层保存了什么",
+    "en": "What the hidden layer holds"
+  },
+  "brief": {
+    "zh": "给补电网络送入 2 格电量，跟随信号向前走，再让误差沿原路传回，比较两次预测。",
+    "en": "Send a charge of 2 through a tiny network. Follow the signal forward and the error back, then compare its two guesses."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "中间层保存了什么",
+        "en": "What the hidden layer holds"
+      },
+      "body": {
+        "zh": "中间信号 h 是本次输入产生的值。权重是跨样本保留的参数，把另一个输入送进来，信号会重新计算。",
+        "en": "The hidden signal belongs to this input. Weights are shared across examples, and the signal is recomputed for the next input."
+      }
+    },
+    {
+      "title": {
+        "zh": "为什么还要验证",
+        "en": "Why test again?"
+      },
+      "body": {
+        "zh": "这次更新让当前样本更准。后面你会把样本分成训练和验证两盘，从多次更新中选出在新样本上表现好的一次。",
+        "en": "This update fits the current example better. Later you will separate training and validation trays and choose an update that also works on fresh examples."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "保持更新后的两个权重，换成输入 4，预测是多少？",
+      "en": "Keep the updated weights and try an input of 4. What is the prediction?"
+    },
+    "options": [
+      {
+        "zh": "2.5",
+        "en": "2.5"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "5",
+        "en": "5"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "先得到 h = 4，再乘输出权重 1.25，结果是 5。",
+      "en": "The hidden signal is 4. Multiply by the output weight 1.25 to get 5."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "输入是 2。第一层乘 0.5，正数经过 ReLU 原样通过。",
+          "en": "The input is 2. Multiply by 0.5 in the first layer. ReLU passes the positive result through."
+        },
+        "items": [
+          {
+            "id": "w",
+            "label": {
+              "zh": "两层权重",
+              "en": "Two weights"
+            },
+            "value": {
+              "zh": "0.5, 1",
+              "en": "0.5, 1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "中间信号 h",
+              "en": "Hidden signal h"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "预测 / 目标",
+              "en": "Prediction / target"
+            },
+            "value": {
+              "zh": "— / 3",
+              "en": "— / 3"
+            },
+            "state": "done"
+          },
+          {
+            "id": "loss",
+            "label": {
+              "zh": "损失 L",
+              "en": "Loss L"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "输出再乘 1 得 1。和目标 3 相差 −2，半平方损失是 2。",
+          "en": "The output weight of 1 gives a prediction of 1. The error is −2, so half the squared error is 2."
+        },
+        "items": [
+          {
+            "id": "w",
+            "label": {
+              "zh": "两层权重",
+              "en": "Two weights"
+            },
+            "value": {
+              "zh": "0.5, 1",
+              "en": "0.5, 1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "中间信号 h",
+              "en": "Hidden signal h"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "预测 / 目标",
+              "en": "Prediction / target"
+            },
+            "value": {
+              "zh": "1 / 3",
+              "en": "1 / 3"
+            },
+            "state": "active"
+          },
+          {
+            "id": "loss",
+            "label": {
+              "zh": "损失 L",
+              "en": "Loss L"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "从输出倒着算。输出连线的梯度是 −2 × 1；第一根还要经过输入 2，梯度是 −4。",
+          "en": "Work backwards. The output weight’s gradient is −2 × 1. The first weight also sees the input 2, giving a gradient of −4."
+        },
+        "items": [
+          {
+            "id": "w",
+            "label": {
+              "zh": "两层权重",
+              "en": "Two weights"
+            },
+            "value": {
+              "zh": "g₁ = −4, g₂ = −2",
+              "en": "g₁ = −4, g₂ = −2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "中间信号 h",
+              "en": "Hidden signal h"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "预测 / 目标",
+              "en": "Prediction / target"
+            },
+            "value": {
+              "zh": "1 / 3",
+              "en": "1 / 3"
+            },
+            "state": "done"
+          },
+          {
+            "id": "loss",
+            "label": {
+              "zh": "损失 L",
+              "en": "Loss L"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "步长用 1/8，两根连线一起更新，再把同一输入送进去。损失从 2 降到 0.125。",
+          "en": "Update both weights together with a step of 1/8. Run the same input again. Loss falls from 2 to 0.125."
+        },
+        "items": [
+          {
+            "id": "w",
+            "label": {
+              "zh": "两层权重",
+              "en": "Two weights"
+            },
+            "value": {
+              "zh": "1, 1.25",
+              "en": "1, 1.25"
+            },
+            "state": "active"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "中间信号 h",
+              "en": "Hidden signal h"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "预测 / 目标",
+              "en": "Prediction / target"
+            },
+            "value": {
+              "zh": "2.5 / 3",
+              "en": "2.5 / 3"
+            },
+            "state": "active"
+          },
+          {
+            "id": "loss",
+            "label": {
+              "zh": "损失 L",
+              "en": "Loss L"
+            },
+            "value": {
+              "zh": "0.125",
+              "en": "0.125"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

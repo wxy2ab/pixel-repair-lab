@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "decoder-tuning-paraphrases",
+  "kind": "model",
+  "order": 7852,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "只更新一步，也要读懂另一种问法",
+    "en": "Handle unseen wording with one update"
+  },
+  "brief": {
+    "zh": "预算只有一步更新。让两条训练模板和两条未参与更新的改写题都答对，再检查未见电池问法的正确概率。",
+    "en": "You have one update. Get both templates and both held-out paraphrases right, then inspect the correct-answer probability for the unseen battery request."
+  },
+  "concept": {
+    "zh": "指令微调与留出评估",
+    "en": "Instruction tuning and held-out evaluation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "instruction-tuning",
+    "order": 6,
+    "title": {
+      "zh": "指令微调与留出评估",
+      "en": "Instruction tuning and held-out evaluation"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-tuning",
+    "initial": {
+      "batch": 0,
+      "steps": 1,
+      "probe": 1
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "带答案的训练指令",
+          "en": "Labelled training instructions"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "只用两条原模板",
+              "en": "Two templates only"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "模板加两条不同措辞",
+              "en": "Templates plus two alternative phrasings"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "templateHits": 2,
+      "heldHits": 2,
+      "goldPct": 51
+    },
+    "solution": {
+      "batch": 1
+    }
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ai-rnn-cnn-course-overview",
+  "order": 7303,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "摄像头怎样认出刚刚闪过的灯？",
+    "en": "How can a camera remember a flash?"
+  },
+  "concept": {
+    "zh": "空间里的相邻",
+    "en": "Neighbours in space"
+  },
+  "brief": {
+    "zh": "单看最后一帧，认不出刚才有没有亮边。先用一个窗口扫过灯带，再把每帧读数放进会衰减的记忆。",
+    "en": "The last picture alone cannot reveal an earlier bright edge. Scan the light strip, then carry each frame’s reading through a fading memory."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "空间里的相邻",
+        "en": "Neighbours in space"
+      },
+      "body": {
+        "zh": "卷积核在不同位置共用权重。这把尺只找向右变亮的边，用相反符号的核就能找向右变暗的边。",
+        "en": "A convolution filter shares its weights across positions. This filter detects a rise to the right. Reversing its signs detects a fall."
+      }
+    },
+    {
+      "title": {
+        "zh": "时间里的相邻",
+        "en": "Neighbours in time"
+      },
+      "body": {
+        "zh": "循环层在各帧之间传递状态。先找到亮边再衰减，与最后一帧才看到亮边，得到的记忆不同。",
+        "en": "A recurrent layer carries state across frames. An edge that fades for one tick leaves a different memory from an edge first seen on the last tick."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "把这两帧倒过来，从 0 重新播放，最后的记忆是多少？",
+      "en": "Reverse the frames and reset memory to zero. What is stored at the end?"
+    },
+    "options": [
+      {
+        "zh": "0",
+        "en": "0"
+      },
+      {
+        "zh": "1.5",
+        "en": "1.5"
+      },
+      {
+        "zh": "3",
+        "en": "3"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "峰值先是 0，后是 3。亮边出现在最后一拍，还没发生下一轮衰减。",
+      "en": "The peaks are 0 and then 3. The edge appears on the last tick and has not yet faded."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "第一帧里，窗口先盖住 0 和 3，再盖住 3 和 3。共用同一把尺，得到 3 和 0。",
+          "en": "Slide the same filter over 0, 3 and then 3, 3. The two responses are 3 and 0."
+        },
+        "items": [
+          {
+            "id": "image",
+            "label": {
+              "zh": "灯带像素",
+              "en": "Light strip"
+            },
+            "value": {
+              "zh": "0, 3, 3",
+              "en": "0, 3, 3"
+            },
+            "state": "active"
+          },
+          {
+            "id": "edge",
+            "label": {
+              "zh": "右减左",
+              "en": "Right minus left"
+            },
+            "value": {
+              "zh": "+3, 0",
+              "en": "+3, 0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "peak",
+            "label": {
+              "zh": "正响应峰值 f",
+              "en": "Positive peak f"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "done"
+          },
+          {
+            "id": "mem",
+            "label": {
+              "zh": "记忆 h",
+              "en": "Memory h"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "保留最大的正响应。记忆从 0 开始，按 h = 0.5h + f 写入 3。",
+          "en": "Keep the largest positive response. Starting at zero, the rule h = 0.5h + f stores 3."
+        },
+        "items": [
+          {
+            "id": "image",
+            "label": {
+              "zh": "灯带像素",
+              "en": "Light strip"
+            },
+            "value": {
+              "zh": "0, 3, 3",
+              "en": "0, 3, 3"
+            },
+            "state": "done"
+          },
+          {
+            "id": "edge",
+            "label": {
+              "zh": "右减左",
+              "en": "Right minus left"
+            },
+            "value": {
+              "zh": "+3, 0",
+              "en": "+3, 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "peak",
+            "label": {
+              "zh": "正响应峰值 f",
+              "en": "Positive peak f"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active"
+          },
+          {
+            "id": "mem",
+            "label": {
+              "zh": "记忆 h",
+              "en": "Memory h"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二帧的两个窗口得到 0 和 −2。没有上升的亮边，这一帧的 f 是 0。",
+          "en": "The two windows on frame two give 0 and −2. No rising edge appears, so this frame contributes zero."
+        },
+        "items": [
+          {
+            "id": "image",
+            "label": {
+              "zh": "灯带像素",
+              "en": "Light strip"
+            },
+            "value": {
+              "zh": "3, 3, 1",
+              "en": "3, 3, 1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "edge",
+            "label": {
+              "zh": "右减左",
+              "en": "Right minus left"
+            },
+            "value": {
+              "zh": "0, −2",
+              "en": "0, −2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "peak",
+            "label": {
+              "zh": "正响应峰值 f",
+              "en": "Positive peak f"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "mem",
+            "label": {
+              "zh": "记忆 h",
+              "en": "Memory h"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "现在 h = 0.5 × 3 + 0。屏上已经没有上升边，记忆还留下 1.5。",
+          "en": "Now h = 0.5 × 3 + 0. The current picture has no rising edge, but memory still holds 1.5."
+        },
+        "items": [
+          {
+            "id": "image",
+            "label": {
+              "zh": "灯带像素",
+              "en": "Light strip"
+            },
+            "value": {
+              "zh": "3, 3, 1",
+              "en": "3, 3, 1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "edge",
+            "label": {
+              "zh": "右减左",
+              "en": "Right minus left"
+            },
+            "value": {
+              "zh": "0, −2",
+              "en": "0, −2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "peak",
+            "label": {
+              "zh": "正响应峰值 f",
+              "en": "Positive peak f"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "mem",
+            "label": {
+              "zh": "记忆 h",
+              "en": "Memory h"
+            },
+            "value": {
+              "zh": "1.5",
+              "en": "1.5"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

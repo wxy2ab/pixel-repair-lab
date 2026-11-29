@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "id": "decoder-bpe-demo",
+  "kind": "model",
+  "order": 7801,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "让标签机学另一套词块",
+    "en": "Train a different label printer"
+  },
+  "brief": {
+    "zh": "换上另一架标签，比较同一串字母在两本规则簿中怎么切。",
+    "en": "Switch training racks and compare the boundaries in the same word."
+  },
+  "concept": {
+    "zh": "BPE 与子词边界",
+    "en": "BPE and subword boundaries"
+  },
+  "hints": [],
+  "topic": {
+    "id": "subword-merges",
+    "order": 1,
+    "title": {
+      "zh": "BPE 与子词边界",
+      "en": "BPE and subword boundaries"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-bpe",
+    "initial": {
+      "corpus": 0,
+      "merges": 2,
+      "word": 0
+    },
+    "controls": [
+      {
+        "key": "corpus",
+        "label": {
+          "zh": "标签架",
+          "en": "Training rack"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "pin×3 · pit×2 · spin×1",
+              "en": "pin×3 · pit×2 · spin×1"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "tin×4 · pin×1 · tip×2",
+              "en": "tin×4 · pin×1 · tip×2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "merges",
+        "label": {
+          "zh": "合并轮数",
+          "en": "Merge rounds"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "word",
+        "label": {
+          "zh": "要编码的标签",
+          "en": "Label to encode"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "spin",
+              "en": "spin"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "tip",
+              "en": "tip"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "pine",
+              "en": "pine"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

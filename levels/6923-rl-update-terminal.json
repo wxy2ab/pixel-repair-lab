@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-update-terminal",
+  "order": 6923,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "q-learning-update",
+    "order": 3,
+    "title": {
+      "zh": "用经历更新 Q 值",
+      "en": "Learning action values"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "记下本次终点奖励",
+    "en": "Record the terminal payout"
+  },
+  "brief": {
+    "zh": "旧 Q 值为 2，刚进站得到 4。这次要求新 Q 直接等于实际终点奖励。",
+    "en": "The old Q is 2 and the terminal dock pays 4. Update Q all the way to this observed payout."
+  },
+  "concept": {
+    "zh": "用经历更新 Q 值",
+    "en": "Learning action values"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-update",
+    "initial": {
+      "estimate": 2,
+      "gain": 4,
+      "next": 8,
+      "terminal": 1,
+      "rate": 50,
+      "discount": 50
+    },
+    "controls": [
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 α",
+          "en": "Learning rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "¼",
+              "en": "¼"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "½",
+              "en": "½"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "target": 4,
+      "updated": 4
+    },
+    "solution": {
+      "rate": 100
+    }
+  }
+}

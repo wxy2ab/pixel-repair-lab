@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "id": "model-nn-hidden-demo",
+  "order": 6711,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-hidden",
+    "order": 2,
+    "title": {
+      "zh": "隐藏层与前向传播",
+      "en": "Hidden layers and forward propagation"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "交换电池观察隐藏层",
+    "en": "Swap cells and inspect the hidden layer"
+  },
+  "brief": {
+    "zh": "先让左电池比右电池大，再换成右边大。看哪一条隐藏路径会传递数值。",
+    "en": "Try a bigger left reading and then a bigger right reading. Trace which hidden path carries a signal."
+  },
+  "concept": {
+    "zh": "隐藏层与前向传播",
+    "en": "Hidden layers and forward propagation"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-hidden",
+    "initial": {
+      "left": 2,
+      "right": 4,
+      "leftGain": 1,
+      "rightGain": 1
+    },
+    "controls": [
+      {
+        "key": "left",
+        "label": {
+          "zh": "左电池读数",
+          "en": "Left battery reading"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          }
+        ]
+      },
+      {
+        "key": "right",
+        "label": {
+          "zh": "右电池读数",
+          "en": "Right battery reading"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

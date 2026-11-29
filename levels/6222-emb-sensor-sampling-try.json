@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-sampling-try",
+  "order": 6222,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-sampling",
+    "order": 3,
+    "title": {
+      "zh": "采样、噪声与滤波",
+      "en": "Sampling, noise and filtering"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "过滤孤立的热尖峰",
+    "en": "Reject a single hot spike"
+  },
+  "brief": {
+    "zh": "回放工单上的 19、40、19 °C，不动门槛 25 °C。目标是忽略这一个尖峰，最后仍报告 19 °C。",
+    "en": "Replay the logged 19, 40 and 19 °C at the fixed 25 °C threshold. Suppress the isolated spike and still report 19 °C at the end."
+  },
+  "concept": {
+    "zh": "采样时刻、时间窗、中值滤波和阈值报警",
+    "en": "Sampling times, windows, median filtering and threshold alarms"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "sampling",
+    "initial": {
+      "first": 19,
+      "spike": 40,
+      "last": 19,
+      "threshold": 25,
+      "filter": 0
+    },
+    "controls": [
+      {
+        "key": "filter",
+        "label": {
+          "zh": "读数处理",
+          "en": "Sample filter"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原样读数",
+              "en": "Raw"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "三点中值",
+              "en": "Median of three"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "peakAlarms": 0,
+      "reading": 19
+    },
+    "solution": {
+      "filter": 1
+    }
+  }
+}

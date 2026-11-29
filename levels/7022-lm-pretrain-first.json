@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-pretrain-first",
+  "order": 7022,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-pretrain",
+    "order": 3,
+    "title": {
+      "zh": "从工单中学习预测",
+      "en": "Learning from archived tickets"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把第一份训练样本用一次",
+    "en": "Use the first training example once"
+  },
+  "brief": {
+    "zh": "从两个候选各 50% 开始。只读一份带标签的历史工单，让 BAT 的 CHARGE 概率达到约 73%。",
+    "en": "Begin with a 50–50 prediction. Use one labeled archive ticket so that CHARGE for BAT reaches about 73%."
+  },
+  "concept": {
+    "zh": "下一词元预测、交叉熵与参数更新",
+    "en": "Next-token prediction, cross-entropy and weight updates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-pretrain",
+    "initial": {
+      "initialWeight": 0,
+      "steps": 0,
+      "probe": 0
+    },
+    "controls": [
+      {
+        "key": "steps",
+        "label": {
+          "zh": "步数",
+          "en": "Steps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "updates": 1,
+      "chargePct": 73
+    },
+    "solution": {
+      "steps": 1
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-pretrain-inspect",
+  "order": 7023,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-pretrain",
+    "order": 3,
+    "title": {
+      "zh": "从工单中学习预测",
+      "en": "Learning from archived tickets"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "修正反向读出头",
+    "en": "Repair a reversed output head"
+  },
+  "brief": {
+    "zh": "起始权重 −1 会把工单读反。找到能让两类工单正确词元都达到约 81% 的更新次数。每轮按顺序轮流读电池和风扇样本。",
+    "en": "The starting weight −1 reverses the predictions. Choose an update count that gives the correct token about 81% on both ticket types. Training alternates battery and fan examples."
+  },
+  "concept": {
+    "zh": "下一词元预测、交叉熵与参数更新",
+    "en": "Next-token prediction, cross-entropy and weight updates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-pretrain",
+    "initial": {
+      "initialWeight": -1,
+      "steps": 0,
+      "probe": 1
+    },
+    "controls": [
+      {
+        "key": "steps",
+        "label": {
+          "zh": "步数",
+          "en": "Steps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "correctPct": 81,
+      "chargePct": 19
+    },
+    "solution": {
+      "steps": 3
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "电池检验单",
+          "en": "Battery test ticket"
+        },
+        "inputs": {
+          "probe": 0
+        },
+        "goal": {
+          "correctPct": 81,
+          "chargePct": 81
+        }
+      }
+    ]
+  }
+}

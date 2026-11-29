@@ -7,8 +7,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --import tsx src/server/index.ts",
-    "start": "node --env-file-if-exists=.env --import tsx src/server/index.ts --production",
+    "dev": "node --experimental-sqlite --env-file-if-exists=.env --import tsx src/server/index.ts",
+    "start": "node --experimental-sqlite --env-file-if-exists=.env --import tsx src/server/index.ts --production",
     "build": "tsc --noEmit && vite build",
     "package": "node scripts/package-portable.mjs",
     "test": "node --import tsx --test tests/*.test.ts src/engine/*.test.ts src/ai/*.test.ts",

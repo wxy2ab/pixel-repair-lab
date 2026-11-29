@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "id": "decoder-tuning-audit",
+  "kind": "model",
+  "order": 7853,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "交一张分组验收单",
+    "en": "Submit a split evaluation report"
+  },
+  "brief": {
+    "zh": "恢复一份丢失设置的实验：模板和未见改写都应全对，选中电池题的正确概率取整后为 69%。计数仍是 0/2，正确答案概率为 33%。让三个验收窗共用同一批样例和更新次数。",
+    "en": "Recover a missing training setup. Templates and unseen paraphrases should all pass with 69% rounded confidence on the battery example. Counting should still score 0/2 at 33% confidence. Share one batch and update count across all three inspection windows."
+  },
+  "concept": {
+    "zh": "指令微调与留出评估",
+    "en": "Instruction tuning and held-out evaluation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "instruction-tuning",
+    "order": 6,
+    "title": {
+      "zh": "指令微调与留出评估",
+      "en": "Instruction tuning and held-out evaluation"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-tuning",
+    "initial": {
+      "batch": 0,
+      "steps": 0,
+      "probe": 0
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "带答案的训练指令",
+          "en": "Labelled training instructions"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "只用两条原模板",
+              "en": "Two templates only"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "模板加两条不同措辞",
+              "en": "Templates plus two alternative phrasings"
+            }
+          }
+        ]
+      },
+      {
+        "key": "steps",
+        "label": {
+          "zh": "从零起步的更新次数",
+          "en": "Updates from zero"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "templateHits": 2,
+      "goldPct": 69
+    },
+    "solution": {
+      "batch": 1,
+      "steps": 3
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "留出改写 · 电池上岗题",
+          "en": "Held-out paraphrase · battery in service"
+        },
+        "inputs": {
+          "probe": 1
+        },
+        "goal": {
+          "heldHits": 2,
+          "goldPct": 69
+        }
+      },
+      {
+        "label": {
+          "zh": "无关任务 · 数电池",
+          "en": "Unrelated task · count batteries"
+        },
+        "inputs": {
+          "probe": 2
+        },
+        "goal": {
+          "outsideHits": 0,
+          "goldPct": 33
+        }
+      }
+    ]
+  }
+}

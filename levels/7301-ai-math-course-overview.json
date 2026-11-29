@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ai-math-course-overview",
+  "order": 7301,
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "怎样给计量秤校准两个旋钮？",
+    "en": "How do two knobs calibrate a scale?"
+  },
+  "concept": {
+    "zh": "把同一问题写成向量",
+    "en": "Write it as a vector"
+  },
+  "brief": {
+    "zh": "同一台秤在两次称量时都报错。调零点还是调刻度？用两组读数分清两个旋钮的作用。",
+    "en": "A scale is wrong on two loads. Use both readings to decide whether to change the zero point or the scale factor."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "把同一问题写成向量",
+        "en": "Write it as a vector"
+      },
+      "body": {
+        "zh": "给 x 配一个恒定的 1，得到 [x, 1]。参数 [2, 1] 与它做点积，第一项随载荷变化，第二项始终加 1。",
+        "en": "Pair x with a constant 1. Its dot product with [2, 1] combines a load-dependent term with a constant offset."
+      }
+    },
+    {
+      "title": {
+        "zh": "把两次误差放在一起",
+        "en": "Use both residuals"
+      },
+      "body": {
+        "zh": "调零点会使所有预测平移同样的距离。调刻度对两块砝码的影响是对一块的两倍。后面的矩阵、拟合和优化实验都让你看见这两个变化。",
+        "en": "Changing the offset shifts all predictions equally. Changing the scale factor affects two weights twice as much as one. The matrix and fitting labs let you inspect these effects."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "一箱没参与校准的载荷 x = 4，刚才校准好的秤会报多少？",
+      "en": "A new box has x = 4. What will the calibrated scale predict?"
+    },
+    "options": [
+      {
+        "zh": "8",
+        "en": "8"
+      },
+      {
+        "zh": "9",
+        "en": "9"
+      },
+      {
+        "zh": "12",
+        "en": "12"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "先算 2 × 4，再加零点 1，得到 9。是否准确还得和第三箱的实测读数比较。",
+      "en": "Double 4 and add the offset of 1 to get 9. Compare it with an actual reading to judge the prediction."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "把一块砝码放上去，秤按 y = 2x 报 2，标准仪报 3。",
+          "en": "With one weight the scale reports 2 using y = 2x. The reference instrument reads 3."
+        },
+        "items": [
+          {
+            "id": "load",
+            "label": {
+              "zh": "载荷 x",
+              "en": "Load x"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "model",
+            "label": {
+              "zh": "刻度与零点",
+              "en": "Scale and offset"
+            },
+            "value": {
+              "zh": "2x + 0",
+              "en": "2x + 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "reading",
+            "label": {
+              "zh": "预测 / 实测",
+              "en": "Predicted / actual"
+            },
+            "value": {
+              "zh": "2 / 3",
+              "en": "2 / 3"
+            },
+            "state": "active"
+          },
+          {
+            "id": "error",
+            "label": {
+              "zh": "差值",
+              "en": "Difference"
+            },
+            "value": {
+              "zh": "−1",
+              "en": "−1"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "再放一块，预测 4，标准仪报 5。两次都少了同样的 1。",
+          "en": "With two weights it reports 4 instead of 5. Both readings fall short by exactly 1."
+        },
+        "items": [
+          {
+            "id": "load",
+            "label": {
+              "zh": "载荷 x",
+              "en": "Load x"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "model",
+            "label": {
+              "zh": "刻度与零点",
+              "en": "Scale and offset"
+            },
+            "value": {
+              "zh": "2x + 0",
+              "en": "2x + 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "reading",
+            "label": {
+              "zh": "预测 / 实测",
+              "en": "Predicted / actual"
+            },
+            "value": {
+              "zh": "4 / 5",
+              "en": "4 / 5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "error",
+            "label": {
+              "zh": "差值",
+              "en": "Difference"
+            },
+            "value": {
+              "zh": "−1",
+              "en": "−1"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "只调刻度到 3，第一箱报对了，第二箱却报 6。一个样本分不出原因。",
+          "en": "Turning the scale factor to 3 fits the first box but makes the second read 6. One example cannot distinguish the two errors."
+        },
+        "items": [
+          {
+            "id": "load",
+            "label": {
+              "zh": "载荷 x",
+              "en": "Load x"
+            },
+            "value": {
+              "zh": "1, 2",
+              "en": "1, 2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "model",
+            "label": {
+              "zh": "刻度与零点",
+              "en": "Scale and offset"
+            },
+            "value": {
+              "zh": "3x + 0",
+              "en": "3x + 0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "reading",
+            "label": {
+              "zh": "预测 / 实测",
+              "en": "Predicted / actual"
+            },
+            "value": {
+              "zh": "3, 6 / 3, 5",
+              "en": "3, 6 / 3, 5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "error",
+            "label": {
+              "zh": "差值",
+              "en": "Difference"
+            },
+            "value": {
+              "zh": "0, +1",
+              "en": "0, +1"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "刻度回到 2，零点加 1。两次都对上了，留出第三箱单独检查。",
+          "en": "Restore the factor to 2 and add an offset of 1. Both readings now match. Keep a third box for a separate check."
+        },
+        "items": [
+          {
+            "id": "load",
+            "label": {
+              "zh": "载荷 x",
+              "en": "Load x"
+            },
+            "value": {
+              "zh": "1, 2",
+              "en": "1, 2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "model",
+            "label": {
+              "zh": "刻度与零点",
+              "en": "Scale and offset"
+            },
+            "value": {
+              "zh": "2x + 1",
+              "en": "2x + 1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "reading",
+            "label": {
+              "zh": "预测 / 实测",
+              "en": "Predicted / actual"
+            },
+            "value": {
+              "zh": "3, 5 / 3, 5",
+              "en": "3, 5 / 3, 5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "error",
+            "label": {
+              "zh": "差值",
+              "en": "Difference"
+            },
+            "value": {
+              "zh": "0, 0",
+              "en": "0, 0"
+            },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "decoder-bpe-notes",
+  "kind": "lecture",
+  "order": 7800,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "标签机怎样学会把字母装成词块？",
+    "en": "How does a label printer learn word pieces?"
+  },
+  "brief": {
+    "zh": "把印了多次的零件标签铺开，逐轮给最常相邻的两个片段夹上夹子。",
+    "en": "Unroll the repeated part labels and clip together the most frequent adjacent pair each round."
+  },
+  "concept": {
+    "zh": "BPE 与子词边界",
+    "en": "BPE and subword boundaries"
+  },
+  "hints": [],
+  "topic": {
+    "id": "subword-merges",
+    "order": 1,
+    "title": {
+      "zh": "BPE 与子词边界",
+      "en": "BPE and subword boundaries"
+    }
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "一摞标签有多重",
+        "en": "Count every copy"
+      },
+      "body": {
+        "zh": "印着 pin 的标签有 3 张，pit 有 2 张，spin 有 1 张。数 p 后面紧接 i 的位置时，三种标签都贡献次数，一共 6 次。词与词的边界留着，不跨过去数。",
+        "en": "Three labels say pin, two say pit and one says spin. All six copies contain p followed directly by i. Counts stay inside each word."
+      }
+    },
+    {
+      "title": {
+        "zh": "第二轮重新数",
+        "en": "Recount after each merge"
+      },
+      "body": {
+        "zh": "先把 p 和 i 压成 pi。旧的 p 不再单独露出来，现在要比较 pi+n 的 4 次和 pi+t 的 2 次。每轮保存一条合并规则，顺序也要保存。",
+        "en": "After p and i become pi, p is no longer a separate piece there. The new pair pi+n occurs four times and pi+t twice. Keep each merge rule and its position in the list."
+      }
+    },
+    {
+      "title": {
+        "zh": "旧规则也能读新词",
+        "en": "Reuse the learned merges"
+      },
+      "body": {
+        "zh": "pine 没出现在训练标签里。按同样的两条规则执行，先得到 pi·n·e，再得到 pin·e。即使没有整词的编号，子词仍能拼回原词。真实分词器还需要约定起始字符集和词边界。",
+        "en": "The training labels never contained pine. The same two rules turn p·i·n·e into pi·n·e and then pin·e. A decoder can join the pieces even without a whole-word ID. Real tokenizers also specify an initial alphabet and how they handle boundaries."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "只有 p+i 和 pi+n 两条规则，spine 会怎样切？",
+      "en": "With only p+i and pi+n in the rulebook, how does spine split?"
+    },
+    "options": [
+      {
+        "zh": "s·pin·e",
+        "en": "s·pin·e"
+      },
+      {
+        "zh": "spin·e",
+        "en": "spin·e"
+      },
+      {
+        "zh": "s·p·i·n·e",
+        "en": "s·p·i·n·e"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "s 和 e 都没有参加合并，只有中间变成 pin。",
+      "en": "Neither s nor e matches a merge rule. Only the middle becomes pin."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先把标签拆成字母；每张标签按印数计入。",
+          "en": "Start with letters and count each printed copy."
+        },
+        "items": [
+          {
+            "id": "labels",
+            "label": {
+              "zh": "训练标签",
+              "en": "Training labels"
+            },
+            "value": {
+              "zh": "pin×3 · pit×2 · spin×1",
+              "en": "pin×3 · pit×2 · spin×1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "6 张",
+              "en": "6 labels"
+            }
+          },
+          {
+            "id": "pair",
+            "label": {
+              "zh": "相邻对计数",
+              "en": "Pair counts"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "rule",
+            "label": {
+              "zh": "已学规则",
+              "en": "Learned rules"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "新标签 pine",
+              "en": "New label pine"
+            },
+            "value": {
+              "zh": "p·i·n·e",
+              "en": "p·i·n·e"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "p+i 一共出现 6 次，i+n 只有 4 次。先合并 p+i。",
+          "en": "p+i occurs six times and i+n four times. Merge p+i first."
+        },
+        "items": [
+          {
+            "id": "labels",
+            "label": {
+              "zh": "训练标签",
+              "en": "Training labels"
+            },
+            "value": {
+              "zh": "pin×3 · pit×2 · spin×1",
+              "en": "pin×3 · pit×2 · spin×1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "pair",
+            "label": {
+              "zh": "相邻对计数",
+              "en": "Pair counts"
+            },
+            "value": {
+              "zh": "p+i=6 · i+n=4",
+              "en": "p+i=6 · i+n=4"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "票数最高",
+              "en": "Most frequent"
+            }
+          },
+          {
+            "id": "rule",
+            "label": {
+              "zh": "已学规则",
+              "en": "Learned rules"
+            },
+            "value": {
+              "zh": "1. p+i → pi",
+              "en": "1. p+i → pi"
+            },
+            "state": "done"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "新标签 pine",
+              "en": "New label pine"
+            },
+            "value": {
+              "zh": "pi·n·e",
+              "en": "pi·n·e"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "重新数相邻对，pi+n 的四次超过 pi+t 的两次。",
+          "en": "Recount the pairs. Four pi+n pairs outnumber the two pi+t pairs."
+        },
+        "items": [
+          {
+            "id": "labels",
+            "label": {
+              "zh": "训练标签",
+              "en": "Training labels"
+            },
+            "value": {
+              "zh": "pi·n · pi·t · s·pi·n",
+              "en": "pi·n · pi·t · s·pi·n"
+            },
+            "state": "done"
+          },
+          {
+            "id": "pair",
+            "label": {
+              "zh": "相邻对计数",
+              "en": "Pair counts"
+            },
+            "value": {
+              "zh": "pi+n=4 · pi+t=2",
+              "en": "pi+n=4 · pi+t=2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "rule",
+            "label": {
+              "zh": "已学规则",
+              "en": "Learned rules"
+            },
+            "value": {
+              "zh": "2. pi+n → pin",
+              "en": "2. pi+n → pin"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "在 pi 上接 n",
+              "en": "Extend pi"
+            }
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "新标签 pine",
+              "en": "New label pine"
+            },
+            "value": {
+              "zh": "pi·n·e",
+              "en": "pi·n·e"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两条规则压缩了新词的前半段；末尾的 e 保留原样。",
+          "en": "Two rules compress the start of the new word. The final e remains a letter."
+        },
+        "items": [
+          {
+            "id": "labels",
+            "label": {
+              "zh": "训练标签",
+              "en": "Training labels"
+            },
+            "value": {
+              "zh": "pin · pi·t · s·pin",
+              "en": "pin · pi·t · s·pin"
+            },
+            "state": "done"
+          },
+          {
+            "id": "pair",
+            "label": {
+              "zh": "相邻对计数",
+              "en": "Pair counts"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "rule",
+            "label": {
+              "zh": "已学规则",
+              "en": "Learned rules"
+            },
+            "value": {
+              "zh": "p+i → pi · pi+n → pin",
+              "en": "p+i → pi · pi+n → pin"
+            },
+            "state": "done"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "新标签 pine",
+              "en": "New label pine"
+            },
+            "value": {
+              "zh": "pin·e → pine",
+              "en": "pin·e → pine"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "4 格变 2 格",
+              "en": "4 slots → 2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

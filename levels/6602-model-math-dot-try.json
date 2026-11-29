@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "model-math-dot-try",
+  "order": 6602,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-dot",
+    "order": 1,
+    "title": {
+      "zh": "向量与点积",
+      "en": "Vectors and dot products"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给三蓝一黄打七分",
+    "en": "Score seven with three blue and one amber"
+  },
+  "brief": {
+    "zh": "三件蓝件和一件黄件已到站。黄件每件一分，调整蓝件的分值，让总分为 7。",
+    "en": "Three blue parts and one amber part have arrived. Amber is worth one point. Set the blue value to make seven."
+  },
+  "concept": {
+    "zh": "向量与点积",
+    "en": "Vectors and dot products"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-dot",
+    "initial": {
+      "blue": 3,
+      "amber": 1,
+      "blueWeight": 1,
+      "amberWeight": 1
+    },
+    "controls": [
+      {
+        "key": "blueWeight",
+        "label": {
+          "zh": "每件蓝分",
+          "en": "Points per blue part"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "score": 7
+    },
+    "solution": {
+      "blueWeight": 2
+    }
+  }
+}

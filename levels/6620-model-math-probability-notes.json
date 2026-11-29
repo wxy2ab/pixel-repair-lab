@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "id": "model-math-probability-notes",
+  "order": 6620,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-probability",
+    "order": 3,
+    "title": {
+      "zh": "概率与归一化",
+      "en": "Probability and normalization"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "哪种颜色更可能被抽到？",
+    "en": "Which color is more likely?"
+  },
+  "brief": {
+    "zh": "同样大小的签混在一个盒子里。把件数换成在全盒中所占的份额，就能比较机会。",
+    "en": "Equal-sized tickets are mixed in one box. Turn counts into shares of the whole to compare chances."
+  },
+  "concept": {
+    "zh": "概率与归一化",
+    "en": "Probability and normalization"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "数一数所有可能",
+        "en": "Count all possible draws"
+      },
+      "body": {
+        "zh": "这只盒子里每张签被抽中的机会一样。蓝签的概率等于蓝签数除以全部签数。百分数是同一个比例的另一种写法。",
+        "en": "Every ticket here is equally likely to be drawn. Divide the number of blue tickets by the total to get the probability of blue. A percentage expresses the same fraction."
+      }
+    },
+    {
+      "title": {
+        "zh": "把数量换成份额",
+        "en": "Turn counts into shares"
+      },
+      "body": {
+        "zh": "两种颜色的概率合起来为 1，也就是 100%。把两种颜色的签数都翻倍，盒子变大了，每种颜色的份额仍相同。",
+        "en": "The two color probabilities add up to 1, or 100%. Double both counts and the box grows, while each color keeps the same share."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "一盒有 2 张蓝签和 3 张黄签，再各放入原来数量的签。下一次抽蓝的概率是？",
+      "en": "A box has 2 blue and 3 amber tickets. Add another copy of every ticket. What is the chance of blue?"
+    },
+    "options": [
+      {
+        "zh": "20%",
+        "en": "20%"
+      },
+      {
+        "zh": "40%",
+        "en": "40%"
+      },
+      {
+        "zh": "80%",
+        "en": "80%"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "4 张蓝签占全部 10 张签的 4/10，仍是 40%。",
+      "en": "Four blue tickets out of ten still give 40%."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "盒中有三张蓝签和一张黄签。",
+          "en": "There are three blue tickets and one amber ticket."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝签",
+              "en": "Blue"
+            },
+            "value": {
+              "zh": "● ● ●",
+              "en": "● ● ●"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "3 张蓝签",
+              "en": "3 blue tickets"
+            }
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄签",
+              "en": "Amber"
+            },
+            "value": {
+              "zh": "●",
+              "en": "●"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "chance",
+            "label": {
+              "zh": "蓝签概率",
+              "en": "Chance of blue"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "四张签都可能被抽到。",
+          "en": "Any of the four tickets could be drawn."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝签",
+              "en": "Blue"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄签",
+              "en": "Amber"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "chance",
+            "label": {
+              "zh": "蓝签概率",
+              "en": "Chance of blue"
+            },
+            "value": {
+              "zh": "3 / (3 + 1)",
+              "en": "3 / (3 + 1)"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "所有签作分母",
+              "en": "All tickets below"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "四份机会中蓝签占三份。",
+          "en": "Blue gets three of the four equal chances."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝签",
+              "en": "Blue"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄签",
+              "en": "Amber"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "chance",
+            "label": {
+              "zh": "蓝签概率",
+              "en": "Chance of blue"
+            },
+            "value": {
+              "zh": "75%",
+              "en": "75%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "3 / 4",
+              "en": "3 / 4"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两种签一起翻倍，比例仍一样。",
+          "en": "Double both counts and the fraction stays the same."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝签",
+              "en": "Blue"
+            },
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄签",
+              "en": "Amber"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "chance",
+            "label": {
+              "zh": "蓝签概率",
+              "en": "Chance of blue"
+            },
+            "value": {
+              "zh": "6 / 8 = 75%",
+              "en": "6 / 8 = 75%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "相同比例",
+              "en": "Same share"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-interface-i2c-notes",
+  "order": 6310,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-i2c",
+    "order": 2,
+    "title": {
+      "zh": "I²C 两线传感器",
+      "en": "I²C two-wire sensors"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "同在两根线上的探头，谁来回答？",
+    "en": "Which sensor answers on two shared wires?"
+  },
+  "brief": {
+    "zh": "沿 SDA、SCL 看一次寄存器读取。先认设备的七位地址，再选温度或湿度寄存器。",
+    "en": "Trace a register read on SDA and SCL. Address the device first, then select its temperature or humidity register."
+  },
+  "concept": {
+    "zh": "I²C、上拉、七位地址、ACK、寄存器和重复起始",
+    "en": "I²C, pull-ups, 7-bit addresses, ACK, registers and repeated START"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "同车道上的地址",
+        "en": "Addresses on shared wires"
+      },
+      "body": {
+        "zh": "I²C 器件可以共用 SDA、SCL 和地线。器件用开漏方式把线拉低，释放后由上拉电阻拉高。本实验的探头占用七位地址 0x48，0x49 无人应答。地址和读写位在总线上相邻，程序里填的是七位地址。",
+        "en": "I²C devices share SDA, SCL and ground. Open-drain outputs pull the lines low and pull-ups restore high levels. The virtual probe uses 7-bit address 0x48, while 0x49 has no responder. The on-wire address is followed by a direction bit. The control here takes the 7-bit address."
+      }
+    },
+    {
+      "title": {
+        "zh": "找到了谁，还要问哪项数据",
+        "en": "Pick a device and then a register"
+      },
+      "body": {
+        "zh": "本课的虚拟探头把 26 °C 放在 0x00，把 60 %RH 放在 0x01。地址 ACK 只说明这个器件回应了地址，之后还要选择它支持的寄存器。真传感器的地址、寄存器和单位要看各自的数据手册。",
+        "en": "This virtual probe places 26 °C in register 0x00 and 60 %RH in 0x01. An address ACK confirms that a device answered the address. You still need a supported register. Real sensors specify their own address, register map and units."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "需要从同一个虚拟探头把「测温」改成「测湿」，应先改哪一项？",
+      "en": "To switch from temperature to humidity on the same virtual probe, what should change?"
+    },
+    "options": [
+      {
+        "zh": "SDA 和 SCL 的名字",
+        "en": "The names SDA and SCL"
+      },
+      {
+        "zh": "七位器件地址",
+        "en": "The 7-bit device address"
+      },
+      {
+        "zh": "寄存器编号",
+        "en": "The register number"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "探头地址保持 0x48，寄存器指针可以切换到湿度的 0x01。",
+      "en": "The probe stays at address 0x48. Its register pointer can select humidity register 0x01."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "SDA 传数据，SCL 给时钟。空闲时两线由上拉电阻拉高；控制器在 SCL 高时把 SDA 拉低表示开始。",
+          "en": "SDA carries data and SCL the clock. Pull-ups hold idle lines high. SDA dropping while SCL is high marks START."
+        },
+        "items": [
+          {
+            "id": "controller",
+            "label": {
+              "zh": "ESP32 控制器",
+              "en": "ESP32 controller"
+            },
+            "value": {
+              "zh": "开始",
+              "en": "Start"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "bus",
+            "label": {
+              "zh": "SDA / SCL",
+              "en": "SDA / SCL"
+            },
+            "value": {
+              "zh": "SDA ↓ · SCL = 1",
+              "en": "SDA ↓ · SCL = 1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "START",
+              "en": "START"
+            }
+          },
+          {
+            "id": "device",
+            "label": {
+              "zh": "虚拟环境探头",
+              "en": "Virtual climate probe"
+            },
+            "value": {
+              "zh": "等待",
+              "en": "Listening"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "data",
+            "label": {
+              "zh": "返回数据",
+              "en": "Returned data"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "发七位地址 0x48，加一位写方向。匹配的探头在第九拍拉低 SDA 表示应答。",
+          "en": "Send 7-bit address 0x48 plus a write bit. The matching probe pulls SDA low on the ninth clock to acknowledge."
+        },
+        "items": [
+          {
+            "id": "controller",
+            "label": {
+              "zh": "ESP32 控制器",
+              "en": "ESP32 controller"
+            },
+            "value": {
+              "zh": "0x48 + W",
+              "en": "0x48 + W"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "bus",
+            "label": {
+              "zh": "SDA / SCL",
+              "en": "SDA / SCL"
+            },
+            "value": {
+              "zh": "SDA = 0 · ACK",
+              "en": "SDA = 0 · ACK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "device",
+            "label": {
+              "zh": "虚拟环境探头",
+              "en": "Virtual climate probe"
+            },
+            "value": {
+              "zh": "0x48 ✓",
+              "en": "0x48 ✓"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "地址 ACK",
+              "en": "Address ACK"
+            }
+          },
+          {
+            "id": "data",
+            "label": {
+              "zh": "返回数据",
+              "en": "Returned data"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "控制器写入 0x00，让探头的寄存器指针指向温度。",
+          "en": "The controller writes 0x00 to point at the temperature register."
+        },
+        "items": [
+          {
+            "id": "controller",
+            "label": {
+              "zh": "ESP32 控制器",
+              "en": "ESP32 controller"
+            },
+            "value": {
+              "zh": "write 0x00",
+              "en": "write 0x00"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "选寄存器",
+              "en": "Select register"
+            }
+          },
+          {
+            "id": "bus",
+            "label": {
+              "zh": "SDA / SCL",
+              "en": "SDA / SCL"
+            },
+            "value": {
+              "zh": "0x00 · ACK",
+              "en": "0x00 · ACK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "device",
+            "label": {
+              "zh": "虚拟环境探头",
+              "en": "Virtual climate probe"
+            },
+            "value": {
+              "zh": "温度 0x00",
+              "en": "Temp 0x00"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "data",
+            "label": {
+              "zh": "返回数据",
+              "en": "Returned data"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "控制器再发一次起始信号，并发送相同地址加读方向。",
+          "en": "A repeated START is followed by the same address with the read direction."
+        },
+        "items": [
+          {
+            "id": "controller",
+            "label": {
+              "zh": "ESP32 控制器",
+              "en": "ESP32 controller"
+            },
+            "value": {
+              "zh": "0x48 + R",
+              "en": "0x48 + R"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "bus",
+            "label": {
+              "zh": "SDA / SCL",
+              "en": "SDA / SCL"
+            },
+            "value": {
+              "zh": "Sr · ADDR · ACK",
+              "en": "Sr · ADDR · ACK"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "重复 START",
+              "en": "Repeated START"
+            }
+          },
+          {
+            "id": "device",
+            "label": {
+              "zh": "虚拟环境探头",
+              "en": "Virtual climate probe"
+            },
+            "value": {
+              "zh": "准备回传",
+              "en": "Ready to send"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "data",
+            "label": {
+              "zh": "返回数据",
+              "en": "Returned data"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "探头送回示例温度码 26。控制器在最后一字节回 NACK，发 STOP 结束读取。",
+          "en": "The probe returns sample temperature code 26. For the final byte the controller sends NACK, then STOP."
+        },
+        "items": [
+          {
+            "id": "controller",
+            "label": {
+              "zh": "ESP32 控制器",
+              "en": "ESP32 controller"
+            },
+            "value": {
+              "zh": "NACK → STOP",
+              "en": "NACK → STOP"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "bus",
+            "label": {
+              "zh": "SDA / SCL",
+              "en": "SDA / SCL"
+            },
+            "value": {
+              "zh": "26 → NACK → P",
+              "en": "26 → NACK → P"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "device",
+            "label": {
+              "zh": "虚拟环境探头",
+              "en": "Virtual climate probe"
+            },
+            "value": {
+              "zh": "温度",
+              "en": "Temperature"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "data",
+            "label": {
+              "zh": "返回数据",
+              "en": "Returned data"
+            },
+            "value": {
+              "zh": "26 °C",
+              "en": "26 °C"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "最后一字节",
+              "en": "Final byte"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

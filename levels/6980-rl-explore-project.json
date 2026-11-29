@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-explore-project",
+  "order": 6980,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "两个车间，一套试料策略",
+    "en": "One trial policy for two workshops"
+  },
+  "brief": {
+    "zh": "为四趟派送设定探索概率和学习率。在远箱给 5 的车间，要求累计 18、去远箱三次；在远箱只给 1 的车间，要求累计 10、去远箱一次。两个车间独立开机并使用相同抽签牌。",
+    "en": "Set exploration and learning rate for four episodes. When the far tray pays 5, earn 18 with three far visits. When it pays 1, earn 10 with one far visit. Each workshop starts fresh and uses the same draws."
+  },
+  "concept": {
+    "zh": "人工智能 · 强化学习",
+    "en": "Reinforcement Learning"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-explore",
+    "initial": {
+      "explore": 0,
+      "rate": 50,
+      "episodes": 4,
+      "farReward": 5
+    },
+    "controls": [
+      {
+        "key": "explore",
+        "label": {
+          "zh": "探索概率 ε",
+          "en": "Exploration probability ε"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 α",
+          "en": "Learning rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "¼",
+              "en": "¼"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "½",
+              "en": "½"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "total": 18,
+      "farTrials": 3,
+      "farQ": 5
+    },
+    "solution": {
+      "explore": 25,
+      "rate": 100
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "低产车间",
+          "en": "Low-yield workshop"
+        },
+        "inputs": {
+          "farReward": 1
+        },
+        "goal": {
+          "total": 10,
+          "farTrials": 1,
+          "farQ": 1
+        }
+      }
+    ]
+  }
+}

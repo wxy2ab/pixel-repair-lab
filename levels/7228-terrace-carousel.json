@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "id": "challenge-terrace-carousel",
+  "order": 7228,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "title": { "zh": "梯田转盘嘉年华", "en": "Terrace Carousel Carnival" },
+  "concept": { "zh": "三层环路 · 四机抢星", "en": "Three terraces · Five-way star race" },
+  "brief": { "zh": "与四台机器人争夺梯田上的星章，结算时独占最高分。第 4、8、13 回合末转盘分别把未取的红、白、云星章送往中层、低层和东侧。第 4 回合末中层打开。第 8 回合末低层打开，西侧支路尝试关闭。第 13 回合末西侧支路重开，中层尝试关闭。第 17 回合末中层重开，低层尝试关闭。每件一分，取完或第 27 回合末结算。", "en": "Claim the sole lead in terrace stars against four robots. After turns 4, 8 and 13 the carousel sends the unclaimed ruby, opal and cloud stars to the middle terrace, lower terrace and east. The middle gate opens after turn 4. After turn 8 the lower gate opens and the west spur tries to close. After turn 13 the west spur reopens and the middle gate tries to close. After turn 17 the middle gate reopens and the lower gate tries to close. Each pickup scores one. Scoring ends when stock runs out or after turn 27." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "###################",
+    "#......#..........#",
+    "###.##.#.##.##.##.#",
+    "#......#..........#",
+    "#..#.#.#.#####.#..#",
+    "#..#...#..........#",
+    "#..#.#.#..##.#....#",
+    "#......#..........#",
+    "#....#.#..........#",
+    "###################"
+  ],
+  "start": { "x": 1, "y": 1 },
+  "items": [
+    { "id": "iris", "x": 3, "y": 1 },
+    { "id": "reed", "x": 4, "y": 1 },
+    { "id": "petal", "x": 3, "y": 3 },
+    { "id": "pearl", "x": 5, "y": 3 },
+    { "id": "amber", "x": 4, "y": 5 },
+    { "id": "azure", "x": 4, "y": 7 },
+    { "id": "jade", "x": 3, "y": 8 },
+    { "id": "ruby", "x": 8, "y": 1 },
+    { "id": "opal", "x": 10, "y": 3 },
+    { "id": "moon", "x": 12, "y": 1 },
+    { "id": "star", "x": 15, "y": 1 },
+    { "id": "fern", "x": 13, "y": 3 },
+    { "id": "rose", "x": 16, "y": 5 },
+    { "id": "violet", "x": 10, "y": 8 },
+    { "id": "sun", "x": 13, "y": 5 },
+    { "id": "wave", "x": 13, "y": 8 },
+    { "id": "cloud", "x": 16, "y": 8 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 2, "y": 6 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 16, "y": 3 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    },
+    {
+      "id": "heron",
+      "title": { "zh": "白鹭号", "en": "Heron" },
+      "start": { "x": 12, "y": 5 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "flex"
+      }
+    },
+    {
+      "id": "oriole",
+      "title": { "zh": "黄鹂号", "en": "Oriole" },
+      "start": { "x": 12, "y": 8 },
+      "policy": {
+        "kind": "collect"
+      }
+    }
+  ],
+  "maxTurns": 27,
+  "objective": {
+    "kind": "score"
+  },
+  "shifts": [
+    {
+      "turn": 4,
+      "open": [
+        { "x": 7, "y": 3 }
+      ],
+      "moveItems": [
+        { "id": "ruby", "x": 9, "y": 5 }
+      ]
+    },
+    {
+      "turn": 8,
+      "open": [
+        { "x": 7, "y": 7 }
+      ],
+      "close": [
+        { "x": 6, "y": 5 }
+      ],
+      "moveItems": [
+        { "id": "opal", "x": 9, "y": 7 }
+      ]
+    },
+    {
+      "turn": 13,
+      "open": [
+        { "x": 6, "y": 5 }
+      ],
+      "close": [
+        { "x": 7, "y": 3 }
+      ],
+      "moveItems": [
+        { "id": "cloud", "x": 13, "y": 7 }
+      ]
+    },
+    {
+      "turn": 17,
+      "open": [
+        { "x": 7, "y": 3 }
+      ],
+      "close": [
+        { "x": 7, "y": 7 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "def routes(tiles, start):\n    width = len(tiles[0])\n    origin = start[1] * width + start[0]\n    reached = {origin: [0, \"wait\"]}\n    pending = [origin]\n    for cell in pending:\n        for edge in [[-width, \"up\"], [1, \"right\"], [width, \"down\"], [-1, \"left\"]]:\n            other = cell + edge[0]\n            if other in reached or tiles[other // width][other % width] == \"#\":\n                continue\n            first = reached[cell][1]\n            if cell == origin:\n                first = edge[1]\n            reached[other] = [reached[cell][0] + 1, first]\n            pending.append(other)\n    return reached\n\ndef difference(a, b):\n    if a < b:\n        return b - a\n    return a - b\n\ndef decide(state):\n    here = state[\"player\"]\n    tiles = state[\"tiles\"]\n    ways = routes(tiles, here)\n    best_cost = 1000\n    action = \"wait\"\n    for flag in state[\"items\"]:\n        x = flag[\"x\"]\n        y = flag[\"y\"]\n        if [x, y] == here:\n            return \"pick\"\n        cell = y * len(tiles[0]) + x\n        if cell not in ways:\n            continue\n        distance = ways[cell][0]\n        cost = distance * 3\n        for rival in state[\"opponents\"]:\n            rival_distance = difference(x, rival[\"x\"]) + difference(y, rival[\"y\"])\n            if rival_distance <= distance:\n                cost += 2\n        if cost < best_cost:\n            best_cost = cost\n            action = ways[cell][1]\n    return action\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

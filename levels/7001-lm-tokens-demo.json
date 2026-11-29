@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-tokens-demo",
+  "order": 7001,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-tokens",
+    "order": 1,
+    "title": {
+      "zh": "词元、嵌入与位置",
+      "en": "Tokens, embeddings and position"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "移动读卡头",
+    "en": "Slide the token reader"
+  },
+  "brief": {
+    "zh": "选一张工单，再点位置 0、1、2。打开位置编码，对照号码牌和五格向量。",
+    "en": "Choose a ticket and inspect slots 0, 1 and 2. Turn on position coding and compare the ID badge with the five-coordinate vector."
+  },
+  "concept": {
+    "zh": "词表、向量和位置编码",
+    "en": "Vocabulary, vectors and position encodings"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-tokens",
+    "initial": {
+      "ticket": 0,
+      "cursor": 0,
+      "positionOn": 0
+    },
+    "controls": [
+      {
+        "key": "ticket",
+        "label": {
+          "zh": "工单",
+          "en": "Ticket"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "BAT FAN CHECK",
+              "en": "BAT FAN CHECK"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "FAN BAT CHECK",
+              "en": "FAN BAT CHECK"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "BAT BAT CHECK",
+              "en": "BAT BAT CHECK"
+            }
+          }
+        ]
+      },
+      {
+        "key": "cursor",
+        "label": {
+          "zh": "观察位置（从 0 数）",
+          "en": "Watch position (from zero)"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "positionOn",
+        "label": {
+          "zh": "位置编码",
+          "en": "Position coding"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "关闭",
+              "en": "Off"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "加入",
+              "en": "Add position"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

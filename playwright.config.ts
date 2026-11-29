@@ -19,7 +19,10 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev',
     cwd: fileURLToPath(new URL('.', import.meta.url)),
-    env: { PORT: port, AI_API_BASE_URL: '', AI_API_MODEL: '', AI_API_KEY: '' },
+    env: {
+      PORT: port, AI_API_BASE_URL: '', AI_API_MODEL: '', AI_API_KEY: '',
+      PIXEL_REPAIR_DATA_DIR: process.env.PLAYWRIGHT_ACCOUNT_DIR ?? fileURLToPath(new URL('./test-results/account-service', import.meta.url)),
+    },
     url: `${baseURL}/api/levels`,
   },
 })

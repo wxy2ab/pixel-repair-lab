@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-seq-channels-notes",
+  "order": 7620,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-channel-mixing",
+    "order": 3,
+    "title": {
+      "zh": "通道混合与特征响应",
+      "en": "Channel mixing and feature responses"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "同样亮，怎样认出红色警示灯？",
+    "en": "Can equally bright spots mean different things?"
+  },
+  "brief": {
+    "zh": "白色反光和红色警示灯都有红读数。给绿通道一个权重，看看同一探头怎样区分它们。",
+    "en": "A white reflection and a red warning lamp both light the red channel. Give green a weight and see how one probe tells them apart."
+  },
+  "concept": {
+    "zh": "通道混合与特征响应",
+    "en": "Channel mixing and feature responses"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "一个像素有两个通道",
+        "en": "Two channels share one location"
+      },
+      "body": {
+        "zh": "把同一位置的红、绿数值叠在一起。[5,5] 是两色都亮的反光，[5,1] 更偏红。只看红通道时两格都读到 5。",
+        "en": "Stack red and green readings at the same location. A reflection [5,5] is bright in both channels; [5,1] is redder. Reading red alone gives five at both locations."
+      }
+    },
+    {
+      "title": {
+        "zh": "共享一组 1×1 卷积权重",
+        "en": "Share one 1×1 kernel across locations"
+      },
+      "body": {
+        "zh": "权重 [1,−1] 计算红减绿，两个像素分别得到 0 和 4。这是一个空间大小 1×1、输入深度 2、输出深度 1 的卷积核。它在每格重复使用同一组权重。",
+        "en": "Weights [1,−1] subtract green from red, producing zero and four. This 1×1 kernel spans two input channels and produces one output channel. It shares its two weights across locations."
+      }
+    },
+    {
+      "title": {
+        "zh": "从响应转成警报",
+        "en": "From response to alarm"
+      },
+      "body": {
+        "zh": "绿比红强时差值为负，ReLU 把它压到 0。门槛设为 4，[5,1] 刚好报警。选不同的通道权重，就在问图像里不同的问题。",
+        "en": "When green is stronger, ReLU clips the negative response to zero. With threshold four, [5,1] just triggers the alarm. Different channel weights detect different properties of the image."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "对像素 [4,4] 与 [4,0]，哪组权重让第一格响应为 0、第二格为 4？",
+      "en": "Which weights give zero for [4,4] and four for [4,0]?"
+    },
+    "options": [
+      {
+        "zh": "[1, 0]",
+        "en": "[1, 0]"
+      },
+      {
+        "zh": "[1, −1]",
+        "en": "[1, −1]"
+      },
+      {
+        "zh": "[1, 1]",
+        "en": "[1, 1]"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "共同的亮度在红减绿时抵消，第二格保留红通道的 4。",
+      "en": "Subtracting green cancels shared brightness while retaining four in the red-only pixel."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "把同样的两只权重放到第一格反光贴上。",
+          "en": "Place the two weights over the reflection."
+        },
+        "items": [
+          {
+            "id": "pixel",
+            "label": {
+              "zh": "像素 R/G",
+              "en": "Pixel R/G"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "5 / 5",
+              "en": "5 / 5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "red",
+            "label": {
+              "zh": "红贡献",
+              "en": "Red term"
+            },
+            "symbol": "R",
+            "value": {
+              "zh": "5 × 1",
+              "en": "5 × 1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "green",
+            "label": {
+              "zh": "绿贡献",
+              "en": "Green term"
+            },
+            "symbol": "G",
+            "value": {
+              "zh": "5 × −1",
+              "en": "5 × −1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "feature",
+            "label": {
+              "zh": "激活响应",
+              "en": "Activation"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "等亮的贡献抵消。",
+          "en": "Equal brightness cancels."
+        },
+        "items": [
+          {
+            "id": "pixel",
+            "label": {
+              "zh": "像素 R/G",
+              "en": "Pixel R/G"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "5 / 5",
+              "en": "5 / 5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "red",
+            "label": {
+              "zh": "红贡献",
+              "en": "Red term"
+            },
+            "symbol": "R",
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "green",
+            "label": {
+              "zh": "绿贡献",
+              "en": "Green term"
+            },
+            "symbol": "G",
+            "value": {
+              "zh": "-5",
+              "en": "-5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "feature",
+            "label": {
+              "zh": "激活响应",
+              "en": "Activation"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "移到红灯，两张卡在同一像素处相乘求和。",
+          "en": "Move to the red lamp and combine both readings at that location."
+        },
+        "items": [
+          {
+            "id": "pixel",
+            "label": {
+              "zh": "像素 R/G",
+              "en": "Pixel R/G"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "5 / 1",
+              "en": "5 / 1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "red",
+            "label": {
+              "zh": "红贡献",
+              "en": "Red term"
+            },
+            "symbol": "R",
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "green",
+            "label": {
+              "zh": "绿贡献",
+              "en": "Green term"
+            },
+            "symbol": "G",
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "feature",
+            "label": {
+              "zh": "激活响应",
+              "en": "Activation"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "移到偏绿的一格，负差值经过 ReLU 后归零。",
+          "en": "At the greenish pixel ReLU clips a negative difference to zero."
+        },
+        "items": [
+          {
+            "id": "pixel",
+            "label": {
+              "zh": "像素 R/G",
+              "en": "Pixel R/G"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "1 / 3",
+              "en": "1 / 3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "red",
+            "label": {
+              "zh": "红贡献",
+              "en": "Red term"
+            },
+            "symbol": "R",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "green",
+            "label": {
+              "zh": "绿贡献",
+              "en": "Green term"
+            },
+            "symbol": "G",
+            "value": {
+              "zh": "-3",
+              "en": "-3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "feature",
+            "label": {
+              "zh": "激活响应",
+              "en": "Activation"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

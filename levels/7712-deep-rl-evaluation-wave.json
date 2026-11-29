@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-evaluation-wave",
+  "order": 7712,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-evaluation",
+    "order": 2,
+    "title": {
+      "zh": "固定策略的贝尔曼评估",
+      "en": "Bellman evaluation of a fixed policy"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把奖金传到起点",
+    "en": "Propagate the payout to the start"
+  },
+  "brief": {
+    "zh": "C 站发 8 分，B 继续行驶。保持半折扣，选择足够的同步轮数，使 A 读到完整路线的 1 分。",
+    "en": "C pays eight, B continues and the discount is one half. Choose enough sweeps for A to show the full-route value of one."
+  },
+  "concept": {
+    "zh": "固定策略的贝尔曼评估",
+    "en": "Bellman evaluation of a fixed policy"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-evaluation",
+    "initial": {
+      "payout": 8,
+      "sweeps": 1,
+      "discount": 50,
+      "stop": 0
+    },
+    "controls": [
+      {
+        "key": "sweeps",
+        "label": {
+          "zh": "同步更新轮数",
+          "en": "Synchronous sweeps"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "a": 1,
+      "b": 4
+    },
+    "solution": {
+      "sweeps": 3
+    }
+  }
+}

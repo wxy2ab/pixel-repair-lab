@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-ticket-dispatch",
+  "order": 7090,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "阶段实践 · 交付维修工单续写机",
+    "en": "Foundation project · Commission the repair-ticket decoder"
+  },
+  "brief": {
+    "zh": "交付同一套六词元解码器设置。读取 CHECK 前最近的部件，电池续写 CHARGE，风扇续写 SPIN，再以 END 结单。切换样单，追踪嵌入、注意力和输出头，最后检查全部工单。",
+    "en": "Commission one six-token decoder. Read the part just before CHECK, continue a battery with CHARGE or a fan with SPIN, then close with END. Inspect embeddings, attention and the output head on each ticket before checking the full set."
+  },
+  "concept": {
+    "zh": "读出分数、概率与自回归生成",
+    "en": "Output scores, probabilities and autoregressive generation"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-generate",
+    "initial": {
+      "ticket": 0,
+      "window": 1,
+      "polarity": -1,
+      "steps": 1
+    },
+    "controls": [
+      {
+        "key": "window",
+        "label": {
+          "zh": "上下文窗口（含末词）",
+          "en": "Window including last token"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "polarity",
+        "label": {
+          "zh": "输出权重 w",
+          "en": "Output weight w"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "−1",
+              "en": "−1"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "+1",
+              "en": "+1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "steps",
+        "label": {
+          "zh": "步数",
+          "en": "Steps"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "firstId": 5,
+      "finalId": 6,
+      "generated": 2
+    },
+    "solution": {
+      "window": 2,
+      "polarity": 1,
+      "steps": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "风扇后是电池",
+          "en": "Fan then battery"
+        },
+        "inputs": {
+          "ticket": 1
+        },
+        "goal": {
+          "firstId": 4,
+          "finalId": 6,
+          "generated": 2
+        }
+      },
+      {
+        "label": {
+          "zh": "两张电池卡",
+          "en": "Two battery cards"
+        },
+        "inputs": {
+          "ticket": 2
+        },
+        "goal": {
+          "firstId": 4,
+          "finalId": 6,
+          "generated": 2
+        }
+      },
+      {
+        "label": {
+          "zh": "两张风扇卡",
+          "en": "Two fan cards"
+        },
+        "inputs": {
+          "ticket": 3
+        },
+        "goal": {
+          "firstId": 5,
+          "finalId": 6,
+          "generated": 2
+        }
+      }
+    ]
+  }
+}

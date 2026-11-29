@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "model-nn-neuron-try",
+  "order": 6702,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-neuron",
+    "order": 1,
+    "title": {
+      "zh": "人工神经元与 ReLU 激活",
+      "en": "Artificial neurons and ReLU"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把激活前读数调到 2",
+    "en": "Set the pre-activation to 2"
+  },
+  "brief": {
+    "zh": "两路加权贡献是 4 和 1。只调偏置，让激活前读数和 ReLU 输出都等于 2。",
+    "en": "The weighted contributions are 4 and 1. Change just the bias to make the pre-activation and ReLU output both equal 2."
+  },
+  "concept": {
+    "zh": "人工神经元与 ReLU 激活",
+    "en": "Artificial neurons and ReLU"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-neuron",
+    "initial": {
+      "heat": 2,
+      "load": 1,
+      "heatWeight": 2,
+      "loadWeight": 1,
+      "bias": -6
+    },
+    "controls": [
+      {
+        "key": "bias",
+        "label": {
+          "zh": "偏置 b",
+          "en": "Bias b"
+        },
+        "options": [
+          {
+            "value": -6,
+            "label": {
+              "zh": "-6",
+              "en": "-6"
+            }
+          },
+          {
+            "value": -3,
+            "label": {
+              "zh": "-3",
+              "en": "-3"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "sum": 2,
+      "signal": 2
+    },
+    "solution": {
+      "bias": -3
+    }
+  }
+}

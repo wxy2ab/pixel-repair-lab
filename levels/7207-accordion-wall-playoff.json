@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "id": "challenge-accordion-wall-playoff",
+  "order": 7207,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": {
+    "zh": "手风琴折墙赛",
+    "en": "Accordion Wall Playoff"
+  },
+  "concept": {
+    "zh": "交替开闭的琴室",
+    "en": "A hall with alternating access"
+  },
+  "brief": {
+    "zh": "在 42 回合内击退琴室的三台机器人。第 6 回合末低音窗开启。第 14 回合末低音窗关闭，高音窗开启。第 22 回合末低音窗再次开启。关闭时有机器人占着的窗口会保持开启。",
+    "en": "Tag out the three music-room bots within 42 turns. The bass hatch opens after turn 6. After turn 14 it closes and the treble hatch opens. The bass hatch opens again after turn 22. An occupied hatch stays open when asked to close."
+  },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "while-loops"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#################",
+    "#.......#.......#",
+    "#.####..#..###..#",
+    "#.......#.......#",
+    "#...###.#.###...#",
+    "#.......#...#...#",
+    "##..#...#...###.#",
+    "#...#...#.......#",
+    "#...##..#..###..#",
+    "#.......#.......#",
+    "#################"
+  ],
+  "start": {
+    "x": 1,
+    "y": 5
+  },
+  "items": [
+    {
+      "id": "bass-core",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "id": "treble-core",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "id": "bellows-pad",
+      "x": 4,
+      "y": 3
+    }
+  ],
+  "opponents": [
+    {
+      "id": "button",
+      "title": {
+        "zh": "簧片追音机",
+        "en": "Reed Chaser"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      },
+      "start": {
+        "x": 15,
+        "y": 4
+      }
+    },
+    {
+      "id": "treble",
+      "title": {
+        "zh": "高音环",
+        "en": "Treble Ring"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 12,
+        "y": 1
+      }
+    },
+    {
+      "id": "bass",
+      "title": {
+        "zh": "低音环",
+        "en": "Bass Ring"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 13,
+        "y": 9
+      }
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "maxTurns": 42,
+  "combat": {
+    "health": 4,
+    "range": 5,
+    "buffs": [
+      {
+        "id": "bass-core",
+        "kind": "power"
+      },
+      {
+        "id": "treble-core",
+        "kind": "power"
+      },
+      {
+        "id": "bellows-pad",
+        "kind": "shield"
+      }
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 6,
+      "open": [
+        {
+          "x": 8,
+          "y": 7
+        }
+      ]
+    },
+    {
+      "turn": 14,
+      "open": [
+        {
+          "x": 8,
+          "y": 3
+        }
+      ],
+      "close": [
+        {
+          "x": 8,
+          "y": 7
+        }
+      ]
+    },
+    {
+      "turn": 22,
+      "open": [
+        {
+          "x": 8,
+          "y": 7
+        }
+      ]
+    }
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef target_in_range(state):\n    for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n        x = state[\"player\"][0]\n        y = state[\"player\"][1]\n        for distance in range(state[\"range\"]):\n            x += ray[1]\n            y += ray[2]\n            if state[\"tiles\"][y][x] == \"#\":\n                break\n            for bot in state[\"opponents\"]:\n                if bot[\"hp\"] > 0 and [bot[\"x\"], bot[\"y\"]] == [x, y]:\n                    return ray[0]\n    return None\n\ndef decide(state):\n    here = state[\"player\"]\n    for chip in state[\"items\"]:\n        if [chip[\"x\"], chip[\"y\"]] == here:\n            return \"pick\"\n    aim = target_in_range(state)\n    if aim:\n        if state[\"self\"][\"power\"] > 0 and state[\"self\"][\"hp\"] <= 2 and state[\"turn\"] % 3 != 2:\n            return \"guard\"\n        return \"shoot-\" + aim\n    for name in [\"bass-core\", \"treble-core\", \"bellows-pad\"]:\n        for chip in state[\"items\"]:\n            if chip[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [chip[\"x\"], chip[\"y\"]])\n                if step:\n                    return step\n    for bot in state[\"opponents\"]:\n        if bot[\"hp\"] > 0:\n            step = shortest_step(state[\"tiles\"], here, [bot[\"x\"], bot[\"y\"]])\n            if step:\n                return step\n    return \"guard\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ]
+}

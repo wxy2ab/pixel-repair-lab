@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-mcu-cycle-demo",
+  "order": 6101,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "mcu-cycle",
+    "order": 1,
+    "title": {
+      "zh": "单片机怎样运行",
+      "en": "How a microcontroller runs"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "开机、取样、点灯",
+    "en": "Boot, sample and light"
+  },
+  "brief": {
+    "zh": "让巡检板跑一轮。改变探头温度，再切断供电，比较 Flash、RAM 和灯。",
+    "en": "Run the board once. Change the probe temperature and then cut power. Compare flash, RAM and the lamp."
+  },
+  "concept": {
+    "zh": "单片机、CPU、Flash、RAM 和输入处理输出",
+    "en": "Microcontroller, CPU, flash, RAM and the input–process–output loop"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "cycle",
+    "initial": {
+      "power": 1,
+      "reading": 20,
+      "threshold": 25
+    },
+    "controls": [
+      {
+        "key": "reading",
+        "label": {
+          "zh": "探头读数",
+          "en": "Probe reading"
+        },
+        "options": [
+          {
+            "value": 20,
+            "label": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25 °C",
+              "en": "25 °C"
+            }
+          },
+          {
+            "value": 32,
+            "label": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "power",
+        "label": {
+          "zh": "控制板电源",
+          "en": "Board power"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "通电",
+              "en": "On"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "断电",
+              "en": "Off"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

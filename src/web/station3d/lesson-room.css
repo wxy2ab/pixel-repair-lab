@@ -51,6 +51,20 @@
 .room-scene-control:focus-visible, .room-reset:focus-visible {
   outline: 3px solid #ffdf9f; outline-offset: 2px; box-shadow: 0 0 0 2px #294447;
 }
+.lesson-room-layer[data-model-workbench] [data-room-target] {
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+}
+.room-model-tag {
+  position: absolute; top: calc(100% - 4px); left: 50%; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 2px; min-width: 48px; max-width: 150px; width: max-content;
+  padding: 3px 7px; border: 1px solid #8daea6; border-radius: 6px;
+  color: #fff9de; background: #18373eef; font: 600 11px/1.15 system-ui,sans-serif;
+}
+.room-model-tag strong { font-size: 11px; color: #a7f4d2; }
+[data-room-target]:is(:hover,:focus-visible) .room-model-tag { border-color: #ffe19e; }
+@container (max-width: 590px) {
+  .room-model-tag { max-width: 86px; }
+}
 .room-reset {
   position: absolute; right: 3px; top: 3px;
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0;

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-transition-payout",
+  "order": 7702,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-transition-model",
+    "order": 1,
+    "title": {
+      "zh": "状态转移与期望奖励",
+      "en": "Stochastic transitions and expected reward"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给雨天坡道定奖金",
+    "en": "Price the rainy-day ramp"
+  },
+  "brief": {
+    "zh": "四块扇区里两块打滑，打滑扣四分。调卸货奖金，使坡道的长期平均为四分。",
+    "en": "Two of four sectors slip and cost four points. Set the delivery reward for a long-run ramp average of four."
+  },
+  "concept": {
+    "zh": "状态转移与期望奖励",
+    "en": "Stochastic transitions and expected reward"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-transition",
+    "initial": {
+      "grip": 2,
+      "gain": 4,
+      "safe": 3,
+      "rule": 1
+    },
+    "controls": [
+      {
+        "key": "gain",
+        "label": {
+          "zh": "抓稳获得的分数",
+          "en": "Grip reward"
+        },
+        "options": [
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          },
+          {
+            "value": 12,
+            "label": {
+              "zh": "12",
+              "en": "12"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "expected": 4
+    },
+    "solution": {
+      "gain": 12
+    }
+  }
+}

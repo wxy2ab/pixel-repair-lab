@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-inspection-project",
+  "order": 7690,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目 · 验收双通道巡检相机",
+    "en": "Final project · Commission the two-channel inspection camera"
+  },
+  "brief": {
+    "zh": "给三段双帧影片共用一个探头。先抑制两色反光，再用三格窗口找每帧最强缺陷，最后把前帧证据按工单比例留给后帧。验收两个峰值和最终记忆。",
+    "en": "Use one probe on three two-frame films. Suppress reflections, locate the strongest three-pixel defect in each frame and retain the specified share of earlier evidence. Check both peaks and the final memory."
+  },
+  "concept": {
+    "zh": "结课项目 · 验收双通道巡检相机",
+    "en": "Final project · Commission the two-channel inspection camera"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-inspection",
+    "initial": {
+      "film": 0,
+      "mix": 0,
+      "stride": 2,
+      "keep": 0
+    },
+    "controls": [
+      {
+        "key": "mix",
+        "label": {
+          "zh": "探头权重 [红, 绿]",
+          "en": "Probe weights [red, green]"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[1, 0]",
+              "en": "[1, 0]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[1, −1]",
+              "en": "[1, −1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "stride",
+        "label": {
+          "zh": "步幅 S",
+          "en": "Stride S"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "旧记忆保留比例 f",
+          "en": "Memory retention f"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "first": 4,
+      "second": 2,
+      "final": 4
+    },
+    "solution": {
+      "mix": 1,
+      "stride": 1,
+      "keep": 50
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "中心双缺口",
+          "en": "Two central notches"
+        },
+        "inputs": {
+          "film": 1
+        },
+        "goal": {
+          "first": 2,
+          "second": 6,
+          "final": 7
+        }
+      },
+      {
+        "label": {
+          "zh": "后帧报警",
+          "en": "Late alarm"
+        },
+        "inputs": {
+          "film": 2
+        },
+        "goal": {
+          "first": 0,
+          "second": 6,
+          "final": 6
+        }
+      }
+    ]
+  },
+  "courseFinal": true
+}

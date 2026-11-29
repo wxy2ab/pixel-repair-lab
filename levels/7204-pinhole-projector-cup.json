@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "id": "challenge-pinhole-projector-cup",
+  "order": 7204,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": {
+    "zh": "针孔投影杯",
+    "en": "Pinhole Projector Cup"
+  },
+  "concept": {
+    "zh": "一个按钮开两条光路",
+    "en": "One switch, two sightlines"
+  },
+  "brief": {
+    "zh": "在 27 回合内击退两台投影机。拾取控制台上的快门开关，两扇投影窗会同时打开。北窗和西窗各通向一台驻守机。",
+    "en": "Tag out the two projectors within 27 turns. Picking up the shutter switch opens both projection windows. The north and west windows each face a stationary bot."
+  },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "while-loops"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#############",
+    "#####.......#",
+    "#####.......#",
+    "#############",
+    "#....#......#",
+    "#....#......#",
+    "#....##.##..#",
+    "#######.....#",
+    "######......#",
+    "#############"
+  ],
+  "start": {
+    "x": 7,
+    "y": 8
+  },
+  "items": [
+    {
+      "id": "arc-core",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "lens-cap",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "id": "shutter",
+      "x": 8,
+      "y": 5
+    }
+  ],
+  "opponents": [
+    {
+      "id": "north-slide",
+      "title": {
+        "zh": "北侧幻灯",
+        "en": "North Slide"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 8,
+        "y": 1
+      }
+    },
+    {
+      "id": "west-slide",
+      "title": {
+        "zh": "西侧幻灯",
+        "en": "West Slide"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 1,
+        "y": 5
+      }
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "maxTurns": 27,
+  "combat": {
+    "health": 4,
+    "range": 6,
+    "buffs": [
+      {
+        "id": "arc-core",
+        "kind": "power"
+      },
+      {
+        "id": "lens-cap",
+        "kind": "shield"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "shutter",
+        "open": [
+          {
+            "x": 8,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 5
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "def decide(state):\n    here = state[\"player\"]\n    for item in state[\"items\"]:\n        if [item[\"x\"], item[\"y\"]] == here:\n            return \"pick\"\n    if here[1] == 8:\n        return \"up\"\n    if here == [7, 7] and state[\"self\"][\"shield\"] == 0:\n        return \"right\"\n    if here == [8, 7]:\n        return \"left\"\n    if here[1] > 5:\n        return \"up\"\n    if state[\"tiles\"][3][8] == \"#\":\n        return \"right\"\n    if state[\"opponents\"][0][\"hp\"] > 0:\n        return \"shoot-up\"\n    if here[0] == 8:\n        return \"left\"\n    if state[\"self\"][\"hp\"] <= 2 and state[\"turn\"] % 3 != 2:\n        return \"guard\"\n    return \"shoot-left\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "id": "model-nn-neuron-demo",
+  "order": 6701,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-neuron",
+    "order": 1,
+    "title": {
+      "zh": "人工神经元与 ReLU 激活",
+      "en": "Artificial neurons and ReLU"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "调温度，看信号越过零",
+    "en": "Turn up the heat and cross zero"
+  },
+  "brief": {
+    "zh": "逐格调温升，再切换偏置。在加权和变成正数的那一步观察输出。",
+    "en": "Change the heat reading and then the bias. Watch the output when the weighted sum plus bias becomes positive."
+  },
+  "concept": {
+    "zh": "人工神经元与 ReLU 激活",
+    "en": "Artificial neurons and ReLU"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-neuron",
+    "initial": {
+      "heat": 1,
+      "load": 2,
+      "heatWeight": 2,
+      "loadWeight": 1,
+      "bias": -5
+    },
+    "controls": [
+      {
+        "key": "heat",
+        "label": {
+          "zh": "温升读数",
+          "en": "Heat reading"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "label": {
+          "zh": "偏置 b",
+          "en": "Bias b"
+        },
+        "options": [
+          {
+            "value": -5,
+            "label": {
+              "zh": "-5",
+              "en": "-5"
+            }
+          },
+          {
+            "value": -3,
+            "label": {
+              "zh": "-3",
+              "en": "-3"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

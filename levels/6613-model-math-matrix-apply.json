@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "id": "model-math-matrix-apply",
+  "order": 6613,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-matrix",
+    "order": 2,
+    "title": {
+      "zh": "矩阵与线性变换",
+      "en": "Matrices and linear transformations"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "补回大修配方的一列",
+    "en": "Restore the large-job column"
+  },
+  "brief": {
+    "zh": "小修配方已知。为大修填两种物料的用量，使一小两大配出 [8, 5]，三小一大配出 [9, 5]。",
+    "en": "The small-job recipe is intact. Restore both large-job entries so one small and two large jobs yield [8, 5], and three small and one large yield [9, 5]."
+  },
+  "concept": {
+    "zh": "矩阵与线性变换",
+    "en": "Matrices and linear transformations"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-matrix",
+    "initial": {
+      "small": 1,
+      "large": 2,
+      "a": 2,
+      "b": 0,
+      "c": 1,
+      "d": 0
+    },
+    "controls": [
+      {
+        "key": "b",
+        "label": {
+          "zh": "大修接线包 b",
+          "en": "Large-job wiring b"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "d",
+        "label": {
+          "zh": "大修灯包 d",
+          "en": "Large-job lamps d"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "wires": 8,
+      "lamps": 5
+    },
+    "solution": {
+      "b": 3,
+      "d": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "三单小修，一单大修",
+          "en": "Three small jobs, one large"
+        },
+        "inputs": {
+          "small": 3,
+          "large": 1
+        },
+        "goal": {
+          "wires": 9,
+          "lamps": 5
+        }
+      }
+    ]
+  }
+}

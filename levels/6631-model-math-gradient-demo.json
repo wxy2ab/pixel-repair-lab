@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "model-math-gradient-demo",
+  "order": 6631,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-gradient",
+    "order": 4,
+    "title": {
+      "zh": "损失与梯度下降",
+      "en": "Loss and gradient descent"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "看一次更新前后的小车",
+    "en": "Watch one update of the cart"
+  },
+  "brief": {
+    "zh": "试试零步长、半步和两倍步长。观察最后的位置和损失。",
+    "en": "Try zero, half-size, and double-size steps. Watch the final position and loss."
+  },
+  "concept": {
+    "zh": "损失与梯度下降",
+    "en": "Loss and gradient descent"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-gradient",
+    "initial": {
+      "weight": 5,
+      "target": 3,
+      "rate": 0.5
+    },
+    "controls": [
+      {
+        "key": "weight",
+        "label": {
+          "zh": "起始刻度 w",
+          "en": "Starting setting w"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

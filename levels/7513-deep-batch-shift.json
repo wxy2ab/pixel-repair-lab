@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "deep-batch-shift",
+  "order": 7513,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-batch",
+    "order": 2,
+    "title": {
+      "zh": "小批量梯度与参数更新",
+      "en": "Minibatch gradients and updates"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "两班工单共用训练规则",
+    "en": "Share an update rule across two shifts"
+  },
+  "brief": {
+    "zh": "两班都用同一条批次与学习率规则。首班标签为 4、2，次班把 B 改为 4。让两班的权重分别更新到 1.75、2.25。",
+    "en": "Use the same batch selection and rate on both shifts. The first labels are 4 and 2. The second changes B to 4. Produce weights 1.75 and 2.25."
+  },
+  "concept": {
+    "zh": "小批量梯度与参数更新",
+    "en": "Minibatch gradients and updates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-batch",
+    "initial": {
+      "w": 2,
+      "rate": 1,
+      "batch": 1,
+      "labelA": 4,
+      "labelB": 2
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "这一批选哪些工单",
+          "en": "Orders in this batch"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "只有 A",
+              "en": "A only"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "只有 B",
+              "en": "B only"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "A 和 B",
+              "en": "A and B"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "batch": 3,
+      "rate": 0.25
+    },
+    "goal": {
+      "next": 1.75,
+      "loss": 1.828
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "B 的标签换成 4",
+          "en": "B carries label 4"
+        },
+        "inputs": {
+          "labelB": 4
+        },
+        "goal": {
+          "next": 2.25,
+          "loss": 0.828
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "id": "challenge-ribbon-bow-bout",
+  "order": 7201,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "title": {
+    "zh": "蝴蝶结缎带擂台",
+    "en": "Ribbon Bow Bout"
+  },
+  "concept": {
+    "zh": "两条视线的交点",
+    "en": "Where the ribbon lanes meet"
+  },
+  "brief": {
+    "zh": "在 16 回合内击退蝴蝶结两翼的机器人。中央缎结有一枚增强芯片。两台机器人各守一条直道。",
+    "en": "Tag out the bots on both wings of the bow within 16 turns. The knot holds one power chip. Each bot watches one straight lane."
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "###########",
+    "###...#####",
+    "##......###",
+    "#..##.#..##",
+    "#.....#..##",
+    "##..#.....#",
+    "###...##..#",
+    "###########"
+  ],
+  "start": {
+    "x": 2,
+    "y": 4
+  },
+  "items": [
+    {
+      "id": "ribbon-knot",
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "opponents": [
+    {
+      "id": "loop",
+      "title": {
+        "zh": "蓝缎环",
+        "en": "Blue Loop"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 5,
+        "y": 2
+      }
+    },
+    {
+      "id": "tail",
+      "title": {
+        "zh": "金缎尾",
+        "en": "Gold Tail"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 8,
+        "y": 5
+      }
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "maxTurns": 16,
+  "combat": {
+    "health": 3,
+    "range": 4,
+    "buffs": [
+      {
+        "id": "ribbon-knot",
+        "kind": "power"
+      }
+    ]
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "def decide(state):\n    x = state[\"player\"][0]\n    y = state[\"player\"][1]\n    if x == 2:\n        return \"right\"\n    if state[\"self\"][\"power\"] == 0:\n        return \"pick\"\n    if state[\"opponents\"][0][\"hp\"] > 0:\n        if x < 5:\n            return \"right\"\n        return \"shoot-up\"\n    if y < 5:\n        return \"down\"\n    return \"shoot-right\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ]
+}

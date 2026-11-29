@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-seq-through-time-notes",
+  "order": 7630,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-gradients-through-time",
+    "order": 4,
+    "title": {
+      "zh": "沿时间回传与共享权重",
+      "en": "Backpropagation through time and shared weights"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "首拍多一格，末拍能感觉到吗？",
+    "en": "Can the last tick feel one extra unit at the start?"
+  },
+  "brief": {
+    "zh": "两条读数带只在开头差一格。并排运行，再沿展开的时间线往回追同一只旋钮的每次作用。",
+    "en": "Two tapes differ by one unit at the start. Run them side by side, then trace each use of a shared dial back along the unrolled timeline."
+  },
+  "concept": {
+    "zh": "沿时间回传与共享权重",
+    "en": "Backpropagation through time and shared weights"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "在两台相同的机器上做对照",
+        "en": "Run a controlled comparison"
+      },
+      "body": {
+        "zh": "把循环写成 h新 = w × h旧 + 本拍输入。两条带的后续输入完全相同，所以差值下一拍恰好是 w 乘上一拍的差。w = 0.5 时，首拍多的 1 格经过两次连接，到末拍只剩 0.25 格。",
+        "en": "Use the linear update new h = w × old h + input. Because later inputs on the two tapes match, their gap on the next tick is exactly w times the previous gap. With w = 0.5, an extra first unit crosses two links and becomes 0.25."
+      }
+    },
+    {
+      "title": {
+        "zh": "每经过一根连接就再乘一次",
+        "en": "Each link multiplies the influence"
+      },
+      "body": {
+        "zh": "沿时间倒着读，末拍对自身的倍率从 1 开始，回到早一拍就再乘 w。w = 2 时，两根连接把影响放大到 4；w = 0.5 时，同样的距离只传回四分之一。这是长链上梯度衰减或放大的一个可计算的小例子。",
+        "en": "Reading backward, the last state contributes to itself at strength one. Each earlier link multiplies this strength by w. Across two links w = 2 gives four, while w = 0.5 gives one quarter. This exposes how repeated products can shrink or grow a gradient."
+      }
+    },
+    {
+      "title": {
+        "zh": "同一旋钮转了，会影响每一拍",
+        "en": "One dial is reused at every tick"
+      },
+      "body": {
+        "zh": "权重在每一拍都会用到。各拍对末拍读数的斜率贡献，等于该拍的旧记忆乘上此后各连接的倍率；把贡献相加才得到共享旋钮的斜率。例如三拍都输入 1，w=0.5 时，三项是 0、0.5、1.5，合计 2。完整训练还会把末拍的误差梯度乘回来。",
+        "en": "Each use of w contributes its previous memory times the multiplier through all later links. Sum these contributions for the slope with respect to the shared dial. For three ones at w = 0.5 they are zero, 0.5 and 1.5, totalling two. Training also multiplies by the gradient of the loss at the output."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "三拍读数只有首拍相差 1 格，w 为 2。第三拍会相差多少？",
+      "en": "Two three-tick tapes differ by one only on tick one. With w equal to two, what is their gap on tick three?"
+    },
+    "options": [
+      {
+        "zh": "4 格",
+        "en": "4 units"
+      },
+      {
+        "zh": "2 格",
+        "en": "2 units"
+      },
+      {
+        "zh": "8 格",
+        "en": "8 units"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "从第一拍到第三拍经过两根共享权重连接，差值为 1 × 2 × 2。",
+      "en": "The first state reaches the third through two shared-weight links. The gap is one times two times two."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "原带三拍都输入 1，旋钮设为 0.5。三个记忆依次产生。",
+          "en": "Feed three ones with the dial at 0.5. The three hidden states appear in sequence."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一拍",
+              "en": "Tick one"
+            },
+            "symbol": "①",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二拍",
+              "en": "Tick two"
+            },
+            "symbol": "②",
+            "value": {
+              "zh": "1.5",
+              "en": "1.5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "third",
+            "label": {
+              "zh": "第三拍",
+              "en": "Tick three"
+            },
+            "symbol": "③",
+            "value": {
+              "zh": "1.75",
+              "en": "1.75"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "对照带第一拍改为 2，末拍从 1.75 变成 2。",
+          "en": "Change just the first input to two. The final state moves from 1.75 to two."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一拍",
+              "en": "Tick one"
+            },
+            "symbol": "①",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二拍",
+              "en": "Tick two"
+            },
+            "symbol": "②",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "third",
+            "label": {
+              "zh": "第三拍",
+              "en": "Tick three"
+            },
+            "symbol": "③",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把两行相减。每过一个连接，差值就减半。",
+          "en": "Subtract the two runs. The gap halves each time it crosses a link."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一拍",
+              "en": "Tick one"
+            },
+            "symbol": "①",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二拍",
+              "en": "Tick two"
+            },
+            "symbol": "②",
+            "value": {
+              "zh": "0.5",
+              "en": "0.5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "third",
+            "label": {
+              "zh": "第三拍",
+              "en": "Tick three"
+            },
+            "symbol": "③",
+            "value": {
+              "zh": "0.25",
+              "en": "0.25"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "换回原带，从末拍倒着追倍率。共享旋钮在三次使用中的贡献相加为 2。",
+          "en": "Return to the original tape and trace the multipliers backwards. Contributions from its three uses of the dial add to two."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一拍",
+              "en": "Tick one"
+            },
+            "symbol": "①",
+            "value": {
+              "zh": "0 × 0.25",
+              "en": "0 × 0.25"
+            },
+            "state": "active"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二拍",
+              "en": "Tick two"
+            },
+            "symbol": "②",
+            "value": {
+              "zh": "1 × 0.5",
+              "en": "1 × 0.5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "third",
+            "label": {
+              "zh": "第三拍",
+              "en": "Tick three"
+            },
+            "symbol": "③",
+            "value": {
+              "zh": "1.5 × 1",
+              "en": "1.5 × 1"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

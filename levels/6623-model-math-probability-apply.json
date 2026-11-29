@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "id": "model-math-probability-apply",
+  "order": 6623,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-probability",
+    "order": 3,
+    "title": {
+      "zh": "概率与归一化",
+      "en": "Probability and normalization"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给八格签盒配色",
+    "en": "Fill an eight-slot ticket box"
+  },
+  "brief": {
+    "zh": "全盒必须恰好 8 张，抽中蓝签的机会须为 75%。在两个旋钮上设置数量。",
+    "en": "Use exactly 8 tickets and give blue a 75% chance. Set the count for each color."
+  },
+  "concept": {
+    "zh": "概率与归一化",
+    "en": "Probability and normalization"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-probability",
+    "initial": {
+      "blue": 2,
+      "amber": 4
+    },
+    "controls": [
+      {
+        "key": "blue",
+        "label": {
+          "zh": "蓝签数",
+          "en": "Blue tickets"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          }
+        ]
+      },
+      {
+        "key": "amber",
+        "label": {
+          "zh": "黄签数",
+          "en": "Amber tickets"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "total": 8,
+      "bluePct": 75
+    },
+    "solution": {
+      "blue": 6,
+      "amber": 2
+    }
+  }
+}

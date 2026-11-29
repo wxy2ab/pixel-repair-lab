@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "seq-recurrence-notes",
+  "order": 6801,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "recurrent-state",
+    "order": 1,
+    "title": {
+      "zh": "RNN 的循环记忆",
+      "en": "Recurrent state in an RNN"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "检修车怎样记住上一拍？",
+    "en": "How does the cart remember the last tick?"
+  },
+  "brief": {
+    "zh": "温度变化一拍一拍到来。观察同一个小单元怎样带着记忆读完整段记录。",
+    "en": "Watch the same little cell carry a state from one temperature change to the next."
+  },
+  "concept": {
+    "zh": "RNN 的循环记忆",
+    "en": "Recurrent state in an RNN"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "每一拍用同一个单元",
+        "en": "One cell across time"
+      },
+      "body": {
+        "zh": "读数是输入，记忆是隐藏状态。单元把旧记忆乘一个权重，加上新输入，再用 ReLU 截掉低于零的部分。三拍都用同一条规则、同一组权重。",
+        "en": "The reading is the input. The memory is the hidden state. Multiply the old state by its weight, add the current input, then use ReLU to clip negative results to zero. All three ticks share the rule and weights."
+      }
+    },
+    {
+      "title": {
+        "zh": "顺序怎样留下痕迹",
+        "en": "How order leaves a trace"
+      },
+      "body": {
+        "zh": "旧记忆的权重为零时，本拍只看新读数。权重为二时，早来的读数可能在后续好几拍里反复放大。每段新的记录都从零开始。",
+        "en": "At a recurrent weight of zero the cell only sees the new reading. With a weight of two, an early reading can be amplified across several later ticks. Each new sequence starts at zero."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "旧记忆为 3，新输入为 −2，旧记忆权重为 1。这一拍留下多少？",
+      "en": "Old state 3, new input −2 and recurrent weight 1. What state remains?"
+    },
+    "options": [
+      {
+        "zh": "0",
+        "en": "0"
+      },
+      {
+        "zh": "1",
+        "en": "1"
+      },
+      {
+        "zh": "5",
+        "en": "5"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "3 − 2 = 1，ReLU 保留这个正数。",
+      "en": "3 − 2 = 1, and ReLU keeps a positive value."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "新的一条记录从零开始。",
+          "en": "A new sequence starts at zero."
+        },
+        "items": [
+          {
+            "id": "cell-tick-1",
+            "label": {
+              "zh": "第 1 拍",
+              "en": "Tick 1"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "annotation": {
+              "zh": "h₀ = 0",
+              "en": "h₀ = 0"
+            }
+          },
+          {
+            "id": "cell-tick-2",
+            "label": {
+              "zh": "第 2 拍",
+              "en": "Tick 2"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-tick-3",
+            "label": {
+              "zh": "第 3 拍",
+              "en": "Tick 3"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 1 拍把旧记忆和新读数一起送进同一个单元。",
+          "en": "Tick 1 feeds the old state and new sample into the same cell."
+        },
+        "items": [
+          {
+            "id": "cell-previous-state",
+            "label": {
+              "zh": "上一次记忆",
+              "en": "Previous state"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-sample",
+            "label": {
+              "zh": "当前读数",
+              "en": "Sample"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-hidden-state",
+            "label": {
+              "zh": "记忆值",
+              "en": "Hidden state"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "h = max(0, 1 × 0 + 2) = 2",
+              "en": "h = max(0, 1 × 0 + 2) = 2"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 2 拍把旧记忆和新读数一起送进同一个单元。",
+          "en": "Tick 2 feeds the old state and new sample into the same cell."
+        },
+        "items": [
+          {
+            "id": "cell-previous-state",
+            "label": {
+              "zh": "上一次记忆",
+              "en": "Previous state"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-sample",
+            "label": {
+              "zh": "当前读数",
+              "en": "Sample"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-hidden-state",
+            "label": {
+              "zh": "记忆值",
+              "en": "Hidden state"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "h = max(0, 1 × 2 + -1) = 1",
+              "en": "h = max(0, 1 × 2 + -1) = 1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 3 拍把旧记忆和新读数一起送进同一个单元。",
+          "en": "Tick 3 feeds the old state and new sample into the same cell."
+        },
+        "items": [
+          {
+            "id": "cell-previous-state",
+            "label": {
+              "zh": "上一次记忆",
+              "en": "Previous state"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-sample",
+            "label": {
+              "zh": "当前读数",
+              "en": "Sample"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-hidden-state",
+            "label": {
+              "zh": "记忆值",
+              "en": "Hidden state"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "h = max(0, 1 × 1 + 3) = 4",
+              "en": "h = max(0, 1 × 1 + 3) = 4"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

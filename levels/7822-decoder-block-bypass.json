@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "decoder-block-bypass",
+  "kind": "model",
+  "order": 7822,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让等高的两格穿过网络",
+    "en": "Carry equal features through the network"
+  },
+  "brief": {
+    "zh": "输入是 [2,2]，注意力修正为零。把第一条直达线接到能保留原输入的位置，再检查支路是否安静。",
+    "en": "Input [2,2] receives zero attention update. Set the first bypass to carry the original input and check whether the branch stays silent."
+  },
+  "concept": {
+    "zh": "残差流、层归一化与前馈网络",
+    "en": "Residual stream, LayerNorm and feed-forward layers"
+  },
+  "hints": [],
+  "topic": {
+    "id": "residual-stream",
+    "order": 3,
+    "title": {
+      "zh": "残差流、层归一化与前馈网络",
+      "en": "Residual stream, LayerNorm and feed-forward layers"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-block",
+    "initial": {
+      "profile": 2,
+      "delta": 0,
+      "residual": 0,
+      "gain": 1
+    },
+    "controls": [
+      {
+        "key": "residual",
+        "label": {
+          "zh": "第一条残差线",
+          "en": "First residual path"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断开",
+              "en": "Disconnected"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "接通",
+              "en": "Connected"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "residualFirst": 2,
+      "hidden100": 0,
+      "output100": 200
+    },
+    "solution": {
+      "residual": 1
+    }
+  }
+}

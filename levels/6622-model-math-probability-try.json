@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "model-math-probability-try",
+  "order": 6622,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-probability",
+    "order": 3,
+    "title": {
+      "zh": "概率与归一化",
+      "en": "Probability and normalization"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让两色机会相同",
+    "en": "Make both colors equally likely"
+  },
+  "brief": {
+    "zh": "黄签固定有三张。改变蓝签数量，使一次抽到蓝签的机会为 50%。",
+    "en": "Three amber tickets stay in the box. Change the blue count until a single draw is 50% likely to be blue."
+  },
+  "concept": {
+    "zh": "概率与归一化",
+    "en": "Probability and normalization"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-probability",
+    "initial": {
+      "blue": 1,
+      "amber": 3
+    },
+    "controls": [
+      {
+        "key": "blue",
+        "label": {
+          "zh": "蓝签数",
+          "en": "Blue tickets"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "bluePct": 50
+    },
+    "solution": {
+      "blue": 3
+    }
+  }
+}

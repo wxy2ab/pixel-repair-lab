@@ -1,6 +1,7 @@
 import type { Level, Locale, Localized } from '../shared/types'
 import { isCourseFinal, isCourseOverview, isOptionalChallenge, levelStage } from './lessonTools'
 import { tr } from './text'
+import { modelSubjectCourses } from './modelSubjectCourses'
 
 export type Course = {
   id: string
@@ -13,6 +14,7 @@ export type Course = {
   start: Localized
   resume: Localized
   review: Localized
+  syllabus?: boolean
 }
 
 export const learningCourses: Course[] = [
@@ -53,6 +55,15 @@ export const learningCourses: Course[] = [
     review: { zh: '复习数字电路课程', en: 'Review the digital circuits course' },
   },
   {
+    id: 'embedded', units: ['mcu-foundations', 'sensor-signals', 'embedded-interfaces'],
+    prerequisites: ['digital-circuits'], name: { zh: '单片机与传感器', en: 'Microcontrollers and sensors' }, icon: 'µ',
+    title: { zh: '单片机与传感器课程', en: 'Microcontrollers and sensors learning path' },
+    path: { zh: 'ESP32 控制板 → 传感器与信号 → UART、I²C 和 SPI → 维修站巡检', en: 'ESP32 board → Sensors and signals → UART, I²C and SPI → Station inspection' },
+    start: { zh: '开始单片机与传感器课程', en: 'Start microcontrollers and sensors' },
+    resume: { zh: '继续单片机与传感器课程', en: 'Continue microcontrollers and sensors' },
+    review: { zh: '复习单片机与传感器课程', en: 'Review microcontrollers and sensors' },
+  },
+  {
     id: 'data', units: ['numpy', 'pandas', 'statistics', 'database'],
     prerequisites: ['foundations', 'python-intermediate'], name: { zh: '数据科学', en: 'Data science' }, icon: '▤',
     title: { zh: '数据科学连续课程', en: 'Data science learning path' },
@@ -79,6 +90,16 @@ export const learningCourses: Course[] = [
     resume: { zh: '继续 AI 协作课程', en: 'Continue the AI collaboration course' },
     review: { zh: '复习 AI 协作课程', en: 'Review the AI collaboration course' },
   },
+  {
+    id: 'ai-models', units: ['ai-model-overview'],
+    prerequisites: [], name: { zh: '人工智能概览', en: 'AI overview' }, icon: '◎',
+    title: { zh: '维修站怎样从例子里学？', en: 'How does the station learn from examples?' },
+    path: { zh: '跟随一盒电池，看模型怎样做预测、查误差，再用新工单检验。', en: 'Follow a battery box from prediction to error correction, then try a new ticket.' },
+    start: { zh: '开始概览', en: 'Start the overview' },
+    resume: { zh: '继续概览', en: 'Continue the overview' },
+    review: { zh: '重看概览', en: 'Revisit the overview' },
+  },
+  ...modelSubjectCourses,
 ]
 
 export function courseFor(level: Level): Course | undefined {
@@ -97,12 +118,18 @@ export function adjacentCoreLessons(ordered: Level[], level: Level) {
   }
 }
 
-export function CourseStart({ course, ordered, completed, locale, onOpen }: {
-  course: Course; ordered: Level[]; completed: string[]; locale: Locale; onOpen: (id: string) => void;
+export function CourseStart({ course, ordered, completed, lastLesson, locale, onOpen }: {
+  course: Course; ordered: Level[]; completed: string[]; lastLesson?: string; locale: Locale; onOpen: (id: string) => void;
 }) {
   const required = requiredLessons(ordered)
   const done = required.filter(level => completed.includes(level.id)).length
-  const next = required.find(level => !completed.includes(level.id))
+  let next = required.find(level => !completed.includes(level.id))
+  if (course.syllabus) {
+    const coreIds = new Set(required.map(level => level.id))
+    const recent = lastLesson && coreIds.has(lastLesson) ? lastLesson : completed.findLast(id => coreIds.has(id))
+    const index = required.findIndex(level => level.id === recent)
+    if (index >= 0) next = required.slice(index).find(level => !completed.includes(level.id)) ?? next
+  }
   const overview = required.find(isCourseOverview)
   if (!required.length) return null
 
@@ -133,9 +160,12 @@ export function CourseNavigation({ course, level, ordered, completed, locale, on
   const endsStage = !isOptionalChallenge(level) && !isCourseFinal(level)
     && (!next || isCourseFinal(next) || next.unit?.id !== level.unit?.id)
   const optional = endsStage && ordered.find(candidate => candidate.unit?.id === level.unit?.id && isOptionalChallenge(candidate))
-  const canSkipChallenge = level.kind === 'algorithm'
-    && (level.chargingChallenge || level.batteryDispatch || level.batteryPipeline) && !completed.includes(level.id)
-  const overview = !isCourseOverview(level) && ordered.find(candidate => candidate.unit?.id === level.unit?.id && isCourseOverview(candidate))
+  const canSkipChallenge = !completed.includes(level.id) && (
+    ((level.kind === 'embedded' || level.kind === 'model') && isOptionalChallenge(level)) ||
+    (level.kind === 'algorithm' && (level.chargingChallenge || level.batteryDispatch || level.batteryPipeline))
+  )
+  const overview = !isCourseOverview(level) && ordered.find(candidate =>
+    isCourseOverview(candidate) && (course.syllabus || candidate.unit?.id === level.unit?.id))
   const stage = course.units.indexOf(level.unit?.id ?? '') + 1
 
   return <section className={'course-route-nav ' + (course.id === 'algorithms' ? 'algorithm' : course.id) + '-route-nav'} aria-label={course.title[locale]}>

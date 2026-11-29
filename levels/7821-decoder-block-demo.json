@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "decoder-block-demo",
+  "kind": "model",
+  "order": 7821,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "沿两条直达线传一张词卡",
+    "en": "Follow one token down both bypasses"
+  },
+  "brief": {
+    "zh": "随时更换输入和注意力修正。拉高前馈增益时，看看哪些输入会得到完全一样的输出。",
+    "en": "Change the input and attention update. Turn up the feed-forward gain and find inputs whose output stays unchanged."
+  },
+  "concept": {
+    "zh": "残差流、层归一化与前馈网络",
+    "en": "Residual stream, LayerNorm and feed-forward layers"
+  },
+  "hints": [],
+  "topic": {
+    "id": "residual-stream",
+    "order": 3,
+    "title": {
+      "zh": "残差流、层归一化与前馈网络",
+      "en": "Residual stream, LayerNorm and feed-forward layers"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-block",
+    "initial": {
+      "profile": 0,
+      "delta": 1,
+      "residual": 1,
+      "gain": 1
+    },
+    "controls": [
+      {
+        "key": "profile",
+        "label": {
+          "zh": "词卡两格输入",
+          "en": "Token features"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[3, 1]",
+              "en": "[3, 1]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[1, 3]",
+              "en": "[1, 3]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[2, 2]",
+              "en": "[2, 2]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "delta",
+        "label": {
+          "zh": "注意力修正 d（加 d、减 d）",
+          "en": "Attention edit d (add d, subtract d)"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "residual",
+        "label": {
+          "zh": "第一条残差线",
+          "en": "First residual path"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断开",
+              "en": "Disconnected"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "接通",
+              "en": "Connected"
+            }
+          }
+        ]
+      },
+      {
+        "key": "gain",
+        "label": {
+          "zh": "前馈输出增益 g",
+          "en": "Feed-forward output gain g"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

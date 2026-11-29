@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-episode-demo",
+  "order": 7731,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-episode-estimates",
+    "order": 4,
+    "title": {
+      "zh": "整趟回报与一步时序差分",
+      "en": "Monte Carlo returns and one-step temporal differences"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "让两台记录仪旁听同一辆车",
+    "en": "Let two recorders follow one cart"
+  },
+  "brief": {
+    "zh": "保持折扣不变，单独改 B 的旧估计或这趟的最终奖励。逐步看是哪台记录器先改写了 A。",
+    "en": "Keep the discount fixed while changing B’s old estimate or this trip’s final reward. Step through to see which recorder writes A first."
+  },
+  "concept": {
+    "zh": "整趟回报与一步时序差分",
+    "en": "Monte Carlo returns and one-step temporal differences"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-episode",
+    "initial": {
+      "payout": 8,
+      "priorB": 4,
+      "rate": 50,
+      "discount": 50
+    },
+    "controls": [
+      {
+        "key": "priorB",
+        "label": {
+          "zh": "B 出发前的旧估计",
+          "en": "Prior estimate at B"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          }
+        ]
+      },
+      {
+        "key": "payout",
+        "label": {
+          "zh": "这趟结单实际得分",
+          "en": "Observed terminal payout"
+        },
+        "options": [
+          {
+            "value": -4,
+            "label": {
+              "zh": "-4",
+              "en": "-4"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          },
+          {
+            "value": 12,
+            "label": {
+              "zh": "12",
+              "en": "12"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "向目标移动的比例 α",
+          "en": "Update rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

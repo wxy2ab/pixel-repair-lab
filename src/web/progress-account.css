@@ -1,0 +1,146 @@
+.topbar-progress-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  min-width: 0;
+}
+.progress-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: #d9e6f0;
+  font-size: .87rem;
+  font-weight: 650;
+}
+.progress-account-trigger svg { flex: none; color: #a0dcca; }
+.progress-account-trigger span { overflow: hidden; max-width: 10ch; text-overflow: ellipsis; white-space: nowrap; }
+.progress-account-trigger:hover { border-color: #568277; background: #20363b; }
+.progress-account-dialog {
+  width: min(28rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: #e9eef7;
+  box-shadow: 0 20px 64px #030913b0;
+}
+.progress-account-dialog::backdrop { background: #050b15b8; }
+.progress-account-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #1a2d3a;
+}
+.progress-account-heading > svg { color: var(--mint); }
+.progress-account-heading h2 { margin: 0; font-size: 1.1rem; }
+.progress-account-heading h2:focus { outline: 0; }
+.progress-account-heading .icon-button { display: grid; place-items: center; width: 40px; height: 40px; margin-inline-start: auto; border-radius: var(--radius-sm); }
+.progress-account-heading .icon-button:hover { background: #263c4a; }
+.progress-account-body, .progress-account-content { display: grid; gap: 14px; min-width: 0; }
+.progress-account-body { padding: clamp(14px, 4vw, 22px); }
+.progress-account-dialog p { margin: 0; line-height: 1.5; }
+.progress-account-dialog h3, .progress-account-manage legend { font-size: 1rem; font-weight: 700; }
+.progress-account-lede, .progress-account-note, .progress-account-caption, .progress-account-backup p,
+.progress-account-confirm p { color: var(--muted); font-size: .88rem; }
+.progress-auth-switch { justify-self: start; }
+.progress-account-form, .progress-account-manage {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.progress-account-form > label { display: grid; gap: 5px; font-size: .88rem; font-weight: 600; }
+.progress-account-form :is(input, select, textarea) {
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #0e1929;
+  color: #f2f6fc;
+  font: inherit;
+}
+.progress-account-form input:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.progress-account-form textarea { resize: vertical; }
+.progress-account-form > button, .progress-account-manage > button { justify-self: start; }
+.progress-account-actions, .progress-account-id { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.progress-account-id { justify-content: space-between; }
+.progress-account-id > div { display: grid; }
+.progress-account-id strong { overflow-wrap: anywhere; }
+.progress-account-backup, .progress-account-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: #122031;
+}
+.progress-account-dialog :is(.primary-button, .subtle-button, .text-button) { min-height: 40px; }
+.progress-account-links { display: grid; }
+.progress-account-links button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 3px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: #d8e4ee;
+  text-align: start;
+}
+.progress-account-links button svg { color: var(--muted); }
+.progress-account-links button:not(:disabled):hover, .progress-account-back { color: var(--mint); }
+.progress-account-back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; }
+.progress-account-note { font-size: .8rem; }
+.progress-account-manage fieldset { margin: 0; padding: 0; border: none; min-width: 0; }
+.progress-account-manage legend { margin-bottom: 6px; }
+.progress-level-picker select { min-width: 0; text-overflow: ellipsis; }
+.progress-clear-target { display: grid; overflow-wrap: anywhere; }
+.progress-clear-target small { color: var(--muted); font: .75rem/1.4 var(--mono); }
+.progress-category-list { display: grid; }
+.progress-category-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  padding: 3px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.progress-category-list input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--mint); }
+.progress-account-confirm ul { margin: 0; padding-inline-start: 1.3em; }
+.progress-account-dialog .progress-account-delete { color: var(--danger); border-color: #80534e; }
+.progress-account-feedback { display: grid; justify-items: start; gap: 6px; color: var(--danger); }
+.progress-account-feedback, .progress-account-notice { overflow-wrap: anywhere; font-size: .88rem; }
+.progress-account-notice { color: var(--mint); }
+@media (max-width: 1160px) {
+  .topbar-progress-actions { grid-column: -2; grid-row: 1; }
+}
+@media (max-width: 420px) {
+  .topbar-progress-actions { gap: 4px; }
+  .progress-account-trigger { min-width: 40px; min-height: 40px; padding: 4px; }
+  .progress-account-trigger span { display: none; }
+  .progress-account-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .progress-account-dialog :is(.primary-button, .subtle-button, .text-button), .progress-auth-switch button,
+  .progress-category-list label { min-height: 44px; }
+  .progress-account-form :is(input, select, textarea) { font-size: 16px; }
+}

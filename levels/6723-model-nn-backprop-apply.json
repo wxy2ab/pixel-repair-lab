@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "id": "model-nn-backprop-apply",
+  "order": 6723,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-backprop",
+    "order": 3,
+    "title": {
+      "zh": "反向传播与一次训练",
+      "en": "Backpropagation and a training step"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "修复传不回梯度的连线",
+    "en": "Restore the backward signal"
+  },
+  "brief": {
+    "zh": "输入为 1，目标为 4。换两根起始权重，让输入权重收到 −2、输出权重收到 −4 的梯度；按已设学习率更新后损失应为 0.5。",
+    "en": "Input is 1 and the label is 4. Choose starting weights so the input gradient is −2 and output gradient is −4. At the fixed learning rate the updated loss should be 0.5."
+  },
+  "concept": {
+    "zh": "反向传播与一次训练",
+    "en": "Backpropagation and a training step"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-backprop",
+    "initial": {
+      "x": 1,
+      "target": 4,
+      "w": -1,
+      "v": 2,
+      "rate": 0.25,
+      "probe": 2
+    },
+    "controls": [
+      {
+        "key": "w",
+        "label": {
+          "zh": "输入权重 w",
+          "en": "Input weight w"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "v",
+        "label": {
+          "zh": "输出权重 v",
+          "en": "Output weight v"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "gradW": -2,
+      "gradV": -4,
+      "loss": 0.5
+    },
+    "solution": {
+      "w": 2,
+      "v": 1
+    }
+  }
+}

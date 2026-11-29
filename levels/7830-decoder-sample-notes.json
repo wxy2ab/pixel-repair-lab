@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "decoder-sample-notes",
+  "kind": "lecture",
+  "order": 7830,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "同一组分数，为什么有时会抽到另一个词？",
+    "en": "Why can the very same scores yield another word?"
+  },
+  "brief": {
+    "zh": "给三个词分配签号，移动温度旋钮，看看第 80 号签落在哪段。",
+    "en": "Assign lottery intervals to three tokens, change the temperature and follow draw number 80."
+  },
+  "concept": {
+    "zh": "温度、top-k 与抽样",
+    "en": "Temperature, top-k and sampling"
+  },
+  "hints": [],
+  "topic": {
+    "id": "controlled-sampling",
+    "order": 4,
+    "title": {
+      "zh": "温度、top-k 与抽样",
+      "en": "Temperature, top-k and sampling"
+    }
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "温度改变概率的集中程度",
+        "en": "Temperature adjusts concentration"
+      },
+      "body": {
+        "zh": "三个原始分数是 2、1、0。温度为 1 时，先取指数再除以总和，得到约 66.5%、24.5%、9.0%。温度为 0.5 时，分数翻倍，最高分占到约 86.7%。分数的高低次序保持一致。",
+        "en": "Raw scores are 2, 1 and 0. At temperature 1, exponentiating and normalizing gives about 66.5%, 24.5% and 9.0%. At 0.5 the scores double before softmax, raising the largest share to about 86.7%. Their ranking stays the same."
+      }
+    },
+    {
+      "title": {
+        "zh": "top-k 改变候选名单",
+        "en": "Top-k selects eligible tokens"
+      },
+      "body": {
+        "zh": "k=2 时只留分数最高的两个词，其他位置的概率为 0。留下的词重新分配全部份额。k=1 时每张签都会选到最高分的那个词。",
+        "en": "With k=2, only the top two tokens remain and the others get zero probability. The retained tokens share all of the probability mass. At k=1 every draw lands on the highest-scoring token."
+      }
+    },
+    {
+      "title": {
+        "zh": "把随机过程定格",
+        "en": "Freeze a random choice"
+      },
+      "body": {
+        "zh": "按编号把概率排成连续区间。温度 1 时，签 80 在第二段；温度 0.5 时同一张签落入第一段。固定签号便于比较。在真实抽样中，生成器每次会给出一个新的随机数。",
+        "en": "Lay the probability intervals in ID order. At temperature 1 draw 80 lands in the second interval; at 0.5 that very draw falls in the first. A fixed draw lets us compare settings. A real sampler obtains fresh numbers from its random generator."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "只有一个候选词可抽时，换一张合法签号会发生什么？",
+      "en": "If only one token is eligible, what changes when the draw changes?"
+    },
+    "options": [
+      {
+        "zh": "仍是同一个词",
+        "en": "The same token is selected"
+      },
+      {
+        "zh": "抽到最低分",
+        "en": "The lowest score is selected"
+      },
+      {
+        "zh": "一定会多生成一词",
+        "en": "An extra token is always generated"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "唯一候选占满了整个抽签区间。",
+      "en": "The only eligible candidate fills the whole interval."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先看 FIX、TEST、WAIT 三个词的分数，保留全部候选。",
+          "en": "Read the FIX, TEST and WAIT scores and keep all candidates."
+        },
+        "items": [
+          {
+            "id": "scores",
+            "label": {
+              "zh": "分数",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "[2,1,0]",
+              "en": "[2,1,0]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "k = 3",
+              "en": "k = 3"
+            }
+          },
+          {
+            "id": "p",
+            "label": {
+              "zh": "三词概率",
+              "en": "Probabilities"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "draw",
+            "label": {
+              "zh": "签号",
+              "en": "Draw"
+            },
+            "value": {
+              "zh": "80",
+              "en": "80"
+            },
+            "state": "done"
+          },
+          {
+            "id": "choice",
+            "label": {
+              "zh": "抽到的词",
+              "en": "Selected token"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "温度为 1，第二段覆盖约 66.5 到 91.0。",
+          "en": "At temperature 1 the second interval covers about 66.5 to 91.0."
+        },
+        "items": [
+          {
+            "id": "scores",
+            "label": {
+              "zh": "分数",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "[2,1,0]",
+              "en": "[2,1,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "p",
+            "label": {
+              "zh": "三词概率",
+              "en": "Probabilities"
+            },
+            "value": {
+              "zh": "66.5 · 24.5 · 9.0 %",
+              "en": "66.5 · 24.5 · 9.0 %"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "T = 1",
+              "en": "T = 1"
+            }
+          },
+          {
+            "id": "draw",
+            "label": {
+              "zh": "签号",
+              "en": "Draw"
+            },
+            "value": {
+              "zh": "80",
+              "en": "80"
+            },
+            "state": "done"
+          },
+          {
+            "id": "choice",
+            "label": {
+              "zh": "抽到的词",
+              "en": "Selected token"
+            },
+            "value": {
+              "zh": "TEST",
+              "en": "TEST"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把温度减半，指数计算前的分数扩大为 [4,2,0]。",
+          "en": "Halve the temperature, scaling the scores to [4,2,0] before exponentiation."
+        },
+        "items": [
+          {
+            "id": "scores",
+            "label": {
+              "zh": "分数",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "[4,2,0]",
+              "en": "[4,2,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "p",
+            "label": {
+              "zh": "三词概率",
+              "en": "Probabilities"
+            },
+            "value": {
+              "zh": "86.7 · 11.7 · 1.6 %",
+              "en": "86.7 · 11.7 · 1.6 %"
+            },
+            "state": "done"
+          },
+          {
+            "id": "draw",
+            "label": {
+              "zh": "签号",
+              "en": "Draw"
+            },
+            "value": {
+              "zh": "80",
+              "en": "80"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "同一张签",
+              "en": "Same draw"
+            }
+          },
+          {
+            "id": "choice",
+            "label": {
+              "zh": "抽到的词",
+              "en": "Selected token"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 80 号签现在在第一段。温度改变了区间长度。",
+          "en": "Draw 80 now falls in the first interval because its width changed."
+        },
+        "items": [
+          {
+            "id": "scores",
+            "label": {
+              "zh": "分数",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "T = 0.5",
+              "en": "T = 0.5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "p",
+            "label": {
+              "zh": "三词概率",
+              "en": "Probabilities"
+            },
+            "value": {
+              "zh": "FIX ≈ 86.7 %",
+              "en": "FIX ≈ 86.7 %"
+            },
+            "state": "done"
+          },
+          {
+            "id": "draw",
+            "label": {
+              "zh": "签号",
+              "en": "Draw"
+            },
+            "value": {
+              "zh": "80 < 86.7",
+              "en": "80 < 86.7"
+            },
+            "state": "done"
+          },
+          {
+            "id": "choice",
+            "label": {
+              "zh": "抽到的词",
+              "en": "Selected token"
+            },
+            "value": {
+              "zh": "FIX",
+              "en": "FIX"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "区间变宽",
+              "en": "Wider interval"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

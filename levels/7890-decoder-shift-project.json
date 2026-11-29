@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "decoder-shift-project",
+  "kind": "model",
+  "order": 7890,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目 · 交付双头工单解码器",
+    "en": "Final project · Deliver the two-head ticket decoder"
+  },
+  "brief": {
+    "zh": "让四张工单各产生正确动作，再发 END。冷电池充电，热电池冷却；冷风扇转动，热风扇冷却。第一头已读取部件，四单沿用同一套第二头、候选数和缓存设置。每单两轮只许投影四行。",
+    "en": "Generate the correct action and END for each ticket. Charge a cool battery, spin a cool fan, and cool either hot part. Head A already reads the part. Share one head B, shortlist and cache setting across all tickets. Each two-round run may project only four token rows."
+  },
+  "concept": {
+    "zh": "双头读出、抽样与键值复用",
+    "en": "Two-head readout, sampling and K/V reuse"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-lm-dispatch",
+    "initial": {
+      "ticket": 0,
+      "second": 0,
+      "keep": 5,
+      "cache": 0,
+      "draw": 95
+    },
+    "controls": [
+      {
+        "key": "second",
+        "label": {
+          "zh": "头 B 的投影",
+          "en": "Head B projection"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "动作候选数 k",
+          "en": "Shortlist size k"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "label": {
+          "zh": "键值抽屉",
+          "en": "K/V drawer"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "每轮重算",
+              "en": "Recompute each round"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "保存并接着用",
+              "en": "Save and reuse"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "action": 1,
+      "finalId": 5,
+      "projections": 4
+    },
+    "solution": {
+      "second": 1,
+      "keep": 1,
+      "cache": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "热风扇 · 第 10 号签",
+          "en": "Hot fan · draw 10"
+        },
+        "inputs": {
+          "ticket": 1,
+          "draw": 10
+        },
+        "goal": {
+          "action": 4,
+          "finalId": 5,
+          "projections": 4
+        }
+      },
+      {
+        "label": {
+          "zh": "热电池 · 第 95 号签",
+          "en": "Hot battery · draw 95"
+        },
+        "inputs": {
+          "ticket": 2,
+          "draw": 95
+        },
+        "goal": {
+          "action": 2,
+          "finalId": 5,
+          "projections": 4
+        }
+      },
+      {
+        "label": {
+          "zh": "冷风扇 · 第 20 号签",
+          "en": "Cool fan · draw 20"
+        },
+        "inputs": {
+          "ticket": 3,
+          "draw": 20
+        },
+        "goal": {
+          "action": 3,
+          "finalId": 5,
+          "projections": 4
+        }
+      }
+    ]
+  },
+  "courseFinal": true
+}

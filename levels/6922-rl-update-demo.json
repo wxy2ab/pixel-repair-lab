@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-update-demo",
+  "order": 6922,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "q-learning-update",
+    "order": 3,
+    "title": {
+      "zh": "用经历更新 Q 值",
+      "en": "Learning action values"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "拨动学习率，观察更新",
+    "en": "Change the learning rate and watch the update"
+  },
+  "brief": {
+    "zh": "切换终点标记，再试不同的学习率。观察目标和新估计分别受哪个开关影响。",
+    "en": "Switch the terminal flag and vary the learning rate. See which setting changes the target and which changes the size of the update."
+  },
+  "concept": {
+    "zh": "用经历更新 Q 值",
+    "en": "Learning action values"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-update",
+    "initial": {
+      "estimate": 2,
+      "gain": -1,
+      "next": 8,
+      "terminal": 0,
+      "rate": 50,
+      "discount": 100
+    },
+    "controls": [
+      {
+        "key": "terminal",
+        "label": {
+          "zh": "下一站",
+          "en": "Next state"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "还有路",
+              "en": "Continuing"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "到终点",
+              "en": "Terminal"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 α",
+          "en": "Learning rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "¼",
+              "en": "¼"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "½",
+              "en": "½"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

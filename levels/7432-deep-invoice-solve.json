@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "id": "deep-invoice-solve",
+  "order": 7432,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-equations",
+    "order": 4,
+    "title": {
+      "zh": "线性方程组与独立信息",
+      "en": "Linear systems and independent information"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找回两种零件的价签",
+    "en": "Restore both price labels"
+  },
+  "brief": {
+    "zh": "一只线圈和一只灯泡共 7 枚币。两只线圈和一只灯泡共 11 枚。先试一对价格，再把它们代回两单验收。",
+    "en": "One coil and one lamp cost 7 coins. Two coils and one lamp cost 11. Try a pair of prices and substitute them into both receipts."
+  },
+  "concept": {
+    "zh": "线性方程组与独立信息",
+    "en": "Linear systems and independent information"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-equations",
+    "initial": {
+      "partA": 4,
+      "partB": 3,
+      "m": 2,
+      "n": 1,
+      "misprint": 0,
+      "guessA": 1,
+      "guessB": 1,
+      "verdict": 1
+    },
+    "controls": [
+      {
+        "key": "guessA",
+        "label": {
+          "zh": "试线圈价 x",
+          "en": "Trial coil price x"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      },
+      {
+        "key": "guessB",
+        "label": {
+          "zh": "试灯泡价 y",
+          "en": "Trial lamp price y"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "guessA": 4,
+      "guessB": 3
+    },
+    "goal": {
+      "bothFit": 1
+    }
+  }
+}

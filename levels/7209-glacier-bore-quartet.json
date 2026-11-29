@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "id": "challenge-glacier-bore-quartet",
+  "order": 7209,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "title": {
+    "zh": "冰芯钻井四重奏",
+    "en": "Ice Core Quartet"
+  },
+  "concept": {
+    "zh": "三翼汇合与芯片补给",
+    "en": "Three wings and a chip transfer"
+  },
+  "brief": {
+    "zh": "在 52 回合内击退四台钻井机器人。第 11 回合末西侧闸门打开，第一台追击机可以离开。第 18 回合末东闸打开，同时传送未取走的护盾。拾取井口面板可提前开启北侧脉冲通道。",
+    "en": "Tag out all four drill bots within 52 turns. The west gate opens after turn 11 and releases the first hunter. After turn 18 the east gate opens and the unclaimed shield is transferred. The wellhead panel opens the northern firing lane."
+  },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "while-loops"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "###################",
+    "#....#....#.......#",
+    "#....#....#.......#",
+    "#....#....#.##..#.#",
+    "#..#.#....#.##....#",
+    "#....#....#.......#",
+    "#######.###.#####.#",
+    "#.........##......#",
+    "#..........#......#",
+    "#.###.###.##.###..#",
+    "#.........#.......#",
+    "###################"
+  ],
+  "start": {
+    "x": 6,
+    "y": 7
+  },
+  "items": [
+    {
+      "id": "auger-tip",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "diamond-tip",
+      "x": 7,
+      "y": 2
+    },
+    {
+      "id": "crown-tip",
+      "x": 9,
+      "y": 8
+    },
+    {
+      "id": "wind-shield",
+      "x": 5,
+      "y": 8
+    },
+    {
+      "id": "wellhead",
+      "x": 7,
+      "y": 4
+    }
+  ],
+  "opponents": [
+    {
+      "id": "crown",
+      "title": {
+        "zh": "冠钻",
+        "en": "Crown Bit"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 14,
+        "y": 1
+      }
+    },
+    {
+      "id": "auger",
+      "title": {
+        "zh": "螺旋钻",
+        "en": "Auger"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "id": "sled",
+      "title": {
+        "zh": "钻杆车",
+        "en": "Rod Sled"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      },
+      "start": {
+        "x": 3,
+        "y": 2
+      }
+    },
+    {
+      "id": "winch",
+      "title": {
+        "zh": "收缆车",
+        "en": "Cable Winch"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      },
+      "start": {
+        "x": 15,
+        "y": 8
+      }
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "maxTurns": 52,
+  "combat": {
+    "health": 4,
+    "range": 5,
+    "buffs": [
+      {
+        "id": "auger-tip",
+        "kind": "power"
+      },
+      {
+        "id": "diamond-tip",
+        "kind": "power"
+      },
+      {
+        "id": "crown-tip",
+        "kind": "power"
+      },
+      {
+        "id": "wind-shield",
+        "kind": "shield"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "wellhead",
+        "open": [
+          {
+            "x": 10,
+            "y": 2
+          }
+        ]
+      }
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 11,
+      "open": [
+        {
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "turn": 18,
+      "open": [
+        {
+          "x": 11,
+          "y": 8
+        }
+      ],
+      "moveItems": [
+        {
+          "id": "wind-shield",
+          "x": 7,
+          "y": 10
+        }
+      ]
+    }
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef target_in_range(state):\n    for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n        x = state[\"player\"][0]\n        y = state[\"player\"][1]\n        for distance in range(state[\"range\"]):\n            x += ray[1]\n            y += ray[2]\n            if state[\"tiles\"][y][x] == \"#\":\n                break\n            for bot in state[\"opponents\"]:\n                if bot[\"hp\"] > 0 and [bot[\"x\"], bot[\"y\"]] == [x, y]:\n                    return ray[0]\n    return None\n\ndef decide(state):\n    here = state[\"player\"]\n    for chip in state[\"items\"]:\n        if [chip[\"x\"], chip[\"y\"]] == here:\n            return \"pick\"\n    aim = target_in_range(state)\n    if aim:\n        if state[\"self\"][\"power\"] > 0 and state[\"self\"][\"hp\"] <= 2 and state[\"turn\"] % 3 != 2:\n            return \"guard\"\n        return \"shoot-\" + aim\n    for name in [\"auger-tip\", \"crown-tip\", \"diamond-tip\", \"wellhead\"]:\n        for chip in state[\"items\"]:\n            if chip[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [chip[\"x\"], chip[\"y\"]])\n                if step:\n                    return step\n    if state[\"opponents\"][0][\"hp\"] == 0 and here[1] < 8 and here[0] >= 11:\n        if here[0] != 17:\n            return shortest_step(state[\"tiles\"], here, [17, here[1]])\n        return \"down\"\n    nearest = None\n    best = 99\n    for bot in state[\"opponents\"]:\n        dx = bot[\"x\"] - here[0]\n        dy = bot[\"y\"] - here[1]\n        distance = dx * dx + dy * dy\n        if bot[\"hp\"] > 0 and distance < best:\n            best = distance\n            nearest = [bot[\"x\"], bot[\"y\"]]\n    if nearest:\n        step = shortest_step(state[\"tiles\"], here, nearest)\n        if step:\n            return step\n    return \"guard\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-tokens-position",
+  "order": 7003,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-tokens",
+    "order": 1,
+    "title": {
+      "zh": "词元、嵌入与位置",
+      "en": "Tokens, embeddings and position"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给两批工单保留第二格",
+    "en": "Keep the second slot on both tickets"
+  },
+  "brief": {
+    "zh": "两批工单都要读位置 1，并把位置保存在向量末格。交换电池与风扇后，部件值应随词卡改变。",
+    "en": "Read slot 1 on both tickets and keep its position in the final coordinate. When the battery and fan swap places, the part value should follow the token."
+  },
+  "concept": {
+    "zh": "词表、向量和位置编码",
+    "en": "Vocabulary, vectors and position encodings"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-tokens",
+    "initial": {
+      "ticket": 1,
+      "cursor": 0,
+      "positionOn": 0
+    },
+    "controls": [
+      {
+        "key": "cursor",
+        "label": {
+          "zh": "观察位置（从 0 数）",
+          "en": "Watch position (from zero)"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "positionOn",
+        "label": {
+          "zh": "位置编码",
+          "en": "Position coding"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "关闭",
+              "en": "Off"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "加入",
+              "en": "Add position"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "tokenId": 1,
+      "partValue": 1,
+      "positionValue": 1
+    },
+    "solution": {
+      "cursor": 1,
+      "positionOn": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "交换后的工单",
+          "en": "Ticket after the swap"
+        },
+        "inputs": {
+          "ticket": 0
+        },
+        "goal": {
+          "tokenId": 2,
+          "partValue": -1,
+          "positionValue": 1
+        }
+      }
+    ]
+  }
+}

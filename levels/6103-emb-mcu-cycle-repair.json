@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-mcu-cycle-repair",
+  "order": 6103,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "mcu-cycle",
+    "order": 1,
+    "title": {
+      "zh": "单片机怎样运行",
+      "en": "How a microcontroller runs"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "值班员换了报警规则",
+    "en": "Change the watchkeeper’s rule"
+  },
+  "brief": {
+    "zh": "探头固定在 27 °C。让板子真正采到 27 并亮灯，门槛可以选 27、30 或 35 °C。",
+    "en": "The probe is fixed at 27 °C. Have the board actually record 27 and light the alarm. Available thresholds are 27, 30 and 35 °C."
+  },
+  "concept": {
+    "zh": "单片机、CPU、Flash、RAM 和输入处理输出",
+    "en": "Microcontroller, CPU, flash, RAM and the input–process–output loop"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "cycle",
+    "initial": {
+      "power": 0,
+      "reading": 27,
+      "threshold": 30
+    },
+    "controls": [
+      {
+        "key": "power",
+        "label": {
+          "zh": "控制板电源",
+          "en": "Board power"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断电",
+              "en": "Off"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "通电",
+              "en": "On"
+            }
+          }
+        ]
+      },
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alarm threshold"
+        },
+        "options": [
+          {
+            "value": 27,
+            "label": {
+              "zh": "27 °C",
+              "en": "27 °C"
+            }
+          },
+          {
+            "value": 30,
+            "label": {
+              "zh": "30 °C",
+              "en": "30 °C"
+            }
+          },
+          {
+            "value": 35,
+            "label": {
+              "zh": "35 °C",
+              "en": "35 °C"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "stored": 27,
+      "lamp": 1
+    },
+    "solution": {
+      "power": 1,
+      "threshold": 27
+    }
+  }
+}

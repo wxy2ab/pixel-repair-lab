@@ -1,0 +1,1098 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "seq-convolution-notes",
+  "order": 6811,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "sliding-filter",
+    "order": 2,
+    "title": {
+      "zh": "CNN 的卷积窗口",
+      "en": "Sliding kernels in a CNN"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "相机怎样认出一条边？",
+    "en": "How does the camera spot an edge?"
+  },
+  "brief": {
+    "zh": "一枚有正负权重的小窗口，从左上角开始贴着 3×3 电池底片滑过。",
+    "en": "A small window with positive and negative weights slides across a 3×3 battery image."
+  },
+  "concept": {
+    "zh": "CNN 的卷积窗口",
+    "en": "Sliding kernels in a CNN"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "同一枚核看不同位置",
+        "en": "One kernel at every position"
+      },
+      "body": {
+        "zh": "窗口中每个像素乘对应位置的核权重，四项相加就是一个响应。向右滑一格重复，再移到下一行。CNN 的卷积层通常这样直接对齐核和图像，数学上称为互相关。",
+        "en": "Multiply each pixel by the weight in the matching kernel cell. The four products sum to one response. Shift one cell right and repeat, then move down. This direct alignment is the cross-correlation convention used in CNN convolution layers."
+      }
+    },
+    {
+      "title": {
+        "zh": "为什么有正负号",
+        "en": "Why use opposite signs?"
+      },
+      "body": {
+        "zh": "用右列减左列时，向右变亮的窗口给出正值，均匀的窗口抵消为零。核不变，随着位置而变的是进入窗口的像素。这里的核手动选定；训练可以学出核的权重。",
+        "en": "Right minus left gives a positive response where the image brightens to the right. A uniform patch cancels to zero. The moving pixels change while the weights stay fixed. Here you select a kernel; training can learn kernel weights."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "窗口四格都为 2，右列减左列会读到什么？",
+      "en": "All four pixels are 2. What does right minus left give?"
+    },
+    "options": [
+      {
+        "zh": "0",
+        "en": "0"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "8",
+        "en": "8"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "右列之和为 4，左列也为 4，相减为零。",
+      "en": "Both columns sum to 4, so their difference is zero."
+    }
+  },
+  "animation": {
+    "layout": "grid",
+    "plot": {
+      "columns": 3,
+      "rows": 3
+    },
+    "frames": [
+      {
+        "caption": {
+          "zh": "同一枚卷积核会滑过整张底片。",
+          "en": "The same kernel will slide across the image."
+        },
+        "items": [
+          {
+            "id": "kernel-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "-1"
+          },
+          {
+            "id": "kernel-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "1"
+          },
+          {
+            "id": "kernel-2",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "-1"
+          },
+          {
+            "id": "kernel-3",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "1"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "K (2 × 2)",
+              "en": "K (2 × 2)"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 1 个窗口：对应像素乘权重，再相加。",
+          "en": "Window 1: multiply matching pixels and weights, then add."
+        },
+        "items": [
+          {
+            "id": "input-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-2",
+            "label": {
+              "zh": "(1, 3)",
+              "en": "(1, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-3",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-4",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-5",
+            "label": {
+              "zh": "(2, 3)",
+              "en": "(2, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-6",
+            "label": {
+              "zh": "(3, 1)",
+              "en": "(3, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-7",
+            "label": {
+              "zh": "(3, 2)",
+              "en": "(3, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-8",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              0,
+              0,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "(0 × -1) + (0 × 1) + (0 × -1) + (0 × 1) = 0",
+              "en": "(0 × -1) + (0 × 1) + (0 × -1) + (0 × 1) = 0"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 2 个窗口：对应像素乘权重，再相加。",
+          "en": "Window 2: multiply matching pixels and weights, then add."
+        },
+        "items": [
+          {
+            "id": "input-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-2",
+            "label": {
+              "zh": "(1, 3)",
+              "en": "(1, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-3",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-4",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-5",
+            "label": {
+              "zh": "(2, 3)",
+              "en": "(2, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-6",
+            "label": {
+              "zh": "(3, 1)",
+              "en": "(3, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-7",
+            "label": {
+              "zh": "(3, 2)",
+              "en": "(3, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-8",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              1,
+              0,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "(0 × -1) + (4 × 1) + (0 × -1) + (4 × 1) = 8",
+              "en": "(0 × -1) + (4 × 1) + (0 × -1) + (4 × 1) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 3 个窗口：对应像素乘权重，再相加。",
+          "en": "Window 3: multiply matching pixels and weights, then add."
+        },
+        "items": [
+          {
+            "id": "input-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-2",
+            "label": {
+              "zh": "(1, 3)",
+              "en": "(1, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-3",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-4",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-5",
+            "label": {
+              "zh": "(2, 3)",
+              "en": "(2, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-6",
+            "label": {
+              "zh": "(3, 1)",
+              "en": "(3, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              0,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-7",
+            "label": {
+              "zh": "(3, 2)",
+              "en": "(3, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-8",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              0,
+              1,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "(0 × -1) + (0 × 1) + (0 × -1) + (0 × 1) = 0",
+              "en": "(0 × -1) + (0 × 1) + (0 × -1) + (0 × 1) = 0"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 4 个窗口：对应像素乘权重，再相加。",
+          "en": "Window 4: multiply matching pixels and weights, then add."
+        },
+        "items": [
+          {
+            "id": "input-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-2",
+            "label": {
+              "zh": "(1, 3)",
+              "en": "(1, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-3",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-4",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-5",
+            "label": {
+              "zh": "(2, 3)",
+              "en": "(2, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-6",
+            "label": {
+              "zh": "(3, 1)",
+              "en": "(3, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-7",
+            "label": {
+              "zh": "(3, 2)",
+              "en": "(3, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "box": [
+              1,
+              2,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "input-8",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              1,
+              1,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "(0 × -1) + (4 × 1) + (0 × -1) + (4 × 1) = 8",
+              "en": "(0 × -1) + (4 × 1) + (0 × -1) + (4 × 1) = 8"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "四次响应排成一张特征图。",
+          "en": "The four responses form a feature map."
+        },
+        "items": [
+          {
+            "id": "pooled-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "pooled-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "8"
+          },
+          {
+            "id": "pooled-2",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "pooled-3",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "8"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "3 × 3 → 2 × 2",
+              "en": "3 × 3 → 2 × 2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

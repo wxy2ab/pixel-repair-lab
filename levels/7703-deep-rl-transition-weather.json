@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-transition-weather",
+  "order": 7703,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-transition-model",
+    "order": 1,
+    "title": {
+      "zh": "状态转移与期望奖励",
+      "en": "Stochastic transitions and expected reward"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "雨天晴天共用一张派车牌",
+    "en": "One dispatch rule for sun and rain"
+  },
+  "brief": {
+    "zh": "稳道固定给三分。晴班和雨班共用同一规则，各自取得两条道中较高的期望分。",
+    "en": "The bypass pays three. Choose one rule that earns the higher expected reward in both the dry and wet shifts."
+  },
+  "concept": {
+    "zh": "状态转移与期望奖励",
+    "en": "Stochastic transitions and expected reward"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-transition",
+    "initial": {
+      "grip": 3,
+      "gain": 8,
+      "safe": 3,
+      "rule": 1
+    },
+    "controls": [
+      {
+        "key": "rule",
+        "label": {
+          "zh": "选路规则",
+          "en": "Dispatch rule"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "固定稳道",
+              "en": "Always bypass"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "固定坡道",
+              "en": "Always ramp"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "比较期望分",
+              "en": "Compare expectations"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "action": 1,
+      "selected": 5
+    },
+    "solution": {
+      "rule": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "雨班，四格中一格抓稳",
+          "en": "Rain shift, one grip sector"
+        },
+        "inputs": {
+          "grip": 1
+        },
+        "goal": {
+          "action": 0,
+          "selected": 3
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-pooling-thumbnail",
+  "order": 6824,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "feature-pooling",
+    "order": 3,
+    "title": {
+      "zh": "池化与局部汇总",
+      "en": "Pooling local features"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "按工单重建缩略图",
+    "en": "Match the inspection thumbnail"
+  },
+  "brief": {
+    "zh": "选择底片和汇总方式，使输出按行读为 [0, 4]、[0, 2]。",
+    "en": "Choose the exposure and pooling rule that produce the rows [0, 4] and [0, 2]."
+  },
+  "concept": {
+    "zh": "池化与局部汇总",
+    "en": "Pooling local features"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-pooling",
+    "initial": {
+      "tile": 0,
+      "mean": 0
+    },
+    "controls": [
+      {
+        "key": "tile",
+        "label": {
+          "zh": "特征底片",
+          "en": "Feature sheet"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "左上有尖峰",
+              "en": "Top-left spike"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "右上有尖峰",
+              "en": "Top-right spike"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "右下有尖峰",
+              "en": "Bottom-right spike"
+            }
+          }
+        ]
+      },
+      {
+        "key": "mean",
+        "label": {
+          "zh": "池化方式",
+          "en": "Pooling"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最大值",
+              "en": "Maximum"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "平均值",
+              "en": "Mean"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "topLeft": 0,
+      "topRight": 4,
+      "bottomLeft": 0,
+      "bottomRight": 2
+    },
+    "solution": {
+      "tile": 2,
+      "mean": 1
+    }
+  }
+}

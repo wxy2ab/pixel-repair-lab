@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "challenge-zipper-lock-canal",
+  "order": 7222,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": { "zh": "拉链船闸", "en": "Zipper Canal Locks" },
+  "concept": { "zh": "错时开闸 · 巡逻船", "en": "Staggered locks · Patrol ferries" },
+  "brief": { "zh": "穿过两道船闸，及时抵达对岸码头。第 3 回合末西船闸开门并尝试封住西侧小道。第 6 回合末东岸南闸开放。第 10 回合末东岸改开中闸。两艘巡逻船会来回移动，相遇或迎面换位即出局。限时 23 回合。", "en": "Reach the far dock before the canal closes. After turn 3 the west lock opens and its side path may close. The southeast gate opens after turn 6. After turn 10 the east crossing switches to the middle. Crossing paths or sharing a square with either patrol ferry ends the run. The deadline is 23 turns." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "################",
+    "#...#....#.....#",
+    "#...#....#.....#",
+    "#...#....#.....#",
+    "#...#....#.....#",
+    "#........#.....#",
+    "#...#....#.....#",
+    "################"
+  ],
+  "start": { "x": 2, "y": 2 },
+  "items": [],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 7, "y": 3 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 7, "y": 3 },
+          { "x": 7, "y": 4 },
+          { "x": 7, "y": 5 },
+          { "x": 7, "y": 4 }
+        ]
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 13, "y": 4 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 13, "y": 4 },
+          { "x": 12, "y": 4 },
+          { "x": 11, "y": 4 },
+          { "x": 12, "y": 4 }
+        ]
+      }
+    }
+  ],
+  "maxTurns": 23,
+  "objective": {
+    "kind": "escape",
+    "exit": { "x": 13, "y": 2 },
+    "itemIds": []
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "open": [
+        { "x": 4, "y": 2 }
+      ],
+      "close": [
+        { "x": 2, "y": 4 }
+      ]
+    },
+    {
+      "turn": 6,
+      "open": [
+        { "x": 9, "y": 6 }
+      ]
+    },
+    {
+      "turn": 10,
+      "open": [
+        { "x": 9, "y": 3 }
+      ],
+      "close": [
+        { "x": 9, "y": 6 }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    step = shortest_step(board, here, state[\"exit\"])\n    if step:\n        return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

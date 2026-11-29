@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-sampling-stride",
+  "order": 7612,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-window-placement",
+    "order": 2,
+    "title": {
+      "zh": "填充、步幅与局部感受野",
+      "en": "Padding, stride and local receptive fields"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "只写两个窗口",
+    "en": "Record just two windows"
+  },
+  "brief": {
+    "zh": "保留三格探头和五格底片，让输出带恰好有两格，再核对首尾的和。",
+    "en": "Keep the five-pixel strip and three-cell probe. Produce exactly two features and check both sums."
+  },
+  "concept": {
+    "zh": "填充、步幅与局部感受野",
+    "en": "Padding, stride and local receptive fields"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-sampling",
+    "initial": {
+      "strip": 1,
+      "pad": 0,
+      "stride": 1
+    },
+    "controls": [
+      {
+        "key": "stride",
+        "label": {
+          "zh": "步幅 S",
+          "en": "Stride S"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": 2,
+      "first": 6,
+      "last": 5
+    },
+    "solution": {
+      "stride": 2
+    }
+  }
+}

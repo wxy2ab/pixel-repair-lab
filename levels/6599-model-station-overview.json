@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "model-station-overview",
+  "order": 6599,
+  "unit": {
+    "id": "ai-model-overview",
+    "order": 179,
+    "title": {
+      "zh": "从样本到模型",
+      "en": "From examples to models"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "维修站怎样从例子里学？",
+    "en": "How does the station learn from examples?"
+  },
+  "concept": {
+    "zh": "样本、预测和训练",
+    "en": "Examples, predictions and training"
+  },
+  "brief": {
+    "zh": "一批电池到站。跟着一个需要复检的电池盒，看维修站怎样把观察变成数字，用预测和实测之间的差距调整模型。",
+    "en": "A shipment arrives. Follow one battery box as the station turns observations into numbers and uses a difference between a prediction and an inspection to adjust its model."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "给模型什么线索？",
+        "en": "What clues go in?"
+      },
+      "body": {
+        "zh": "每个盒子可以用一排数表示，例如蓝色和黄色零件各有几件。位置固定，每一格始终表示同一种线索。",
+        "en": "A row of numbers can describe a box, such as its counts of blue and amber parts. Keep each clue in the same position for every box."
+      }
+    },
+    {
+      "title": {
+        "zh": "模型什么时候改变？",
+        "en": "When does the model change?"
+      },
+      "body": {
+        "zh": "训练时先试一次，再把预测和已知的答案比较，调整权重。巡检时可以固定权重，给新盒子做预测。要知道能不能处理新盒子，还要在训练时没见过的样本上检查。",
+        "en": "During training, compare a prediction with a known result and adjust the weights. During inspection, use fixed weights to make a prediction for a new box. Test on examples the model did not train on to see how well it handles new boxes."
+      }
+    },
+    {
+      "title": {
+        "zh": "要预测什么，还是要选动作？",
+        "en": "A prediction or an action?"
+      },
+      "body": {
+        "zh": "一张照片有相邻像素，连续读数有先后顺序，工单里的词有上下文。后面的实验会换模型来利用这些线索。学走路线时，机器人还会按一路得到的奖励比较动作。",
+        "en": "Photos have neighboring pixels, readings arrive in order, and words have context. Later experiments use models that can take advantage of these clues. A route-learning robot also compares actions using the rewards it earns along the way."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "芽芽想知道学到的权重能不能用在明天的新货上。用哪批盒子检查最有说服力？",
+      "en": "Sprout wants to know whether the weights will work on tomorrow’s shipment. Which boxes should it test?"
+    },
+    "options": [
+      {
+        "zh": "反复用来调权重的盒子",
+        "en": "Boxes used repeatedly to adjust the weights"
+      },
+      {
+        "zh": "留出来、从来没参与调权重的盒子",
+        "en": "Boxes set aside and never used to adjust the weights"
+      },
+      {
+        "zh": "只挑预测正确的盒子",
+        "en": "Only boxes it already predicted correctly"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "先固定权重，再对留出的盒子做预测，最后和检验员的记录比较，这次才是在检查新样本。",
+      "en": "Freeze the weights, predict the results for the held-out boxes, then compare with the inspector’s records. That checks performance on fresh examples."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "拆开训练用的盒子。蓝色 2 件，黄色 1 件，按这个顺序登记。",
+          "en": "Open a training box. Record two blue pieces and one amber piece, always in that order."
+        },
+        "items": [
+          {
+            "id": "box",
+            "label": {
+              "zh": "盒子特征",
+              "en": "Box features"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "蓝，黄",
+              "en": "Blue, amber"
+            }
+          },
+          {
+            "id": "weights",
+            "label": {
+              "zh": "权重",
+              "en": "Weights"
+            },
+            "symbol": "×",
+            "value": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "prediction",
+            "label": {
+              "zh": "估计工时",
+              "en": "Predicted time"
+            },
+            "symbol": "◷",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "observed",
+            "label": {
+              "zh": "实测工时",
+              "en": "Measured time"
+            },
+            "symbol": "✓",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "模型先假设每件都要 1 分钟。算出 2 × 1 + 1 × 1。",
+          "en": "The model starts by allowing one minute for each piece. It computes 2 × 1 + 1 × 1."
+        },
+        "items": [
+          {
+            "id": "box",
+            "label": {
+              "zh": "盒子特征",
+              "en": "Box features"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weights",
+            "label": {
+              "zh": "权重",
+              "en": "Weights"
+            },
+            "symbol": "×",
+            "value": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "prediction",
+            "label": {
+              "zh": "估计工时",
+              "en": "Predicted time"
+            },
+            "symbol": "◷",
+            "value": {
+              "zh": "3 分钟",
+              "en": "3 min"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "第一次估计",
+              "en": "First prediction"
+            }
+          },
+          {
+            "id": "observed",
+            "label": {
+              "zh": "实测工时",
+              "en": "Measured time"
+            },
+            "symbol": "✓",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "检验员记下 5 分钟，所以这次低估了 2 分钟。",
+          "en": "The inspector records five minutes. This prediction was two minutes too low."
+        },
+        "items": [
+          {
+            "id": "box",
+            "label": {
+              "zh": "盒子特征",
+              "en": "Box features"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weights",
+            "label": {
+              "zh": "权重",
+              "en": "Weights"
+            },
+            "symbol": "×",
+            "value": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "prediction",
+            "label": {
+              "zh": "估计工时",
+              "en": "Predicted time"
+            },
+            "symbol": "◷",
+            "value": {
+              "zh": "3 分钟",
+              "en": "3 min"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "observed",
+            "label": {
+              "zh": "实测工时",
+              "en": "Measured time"
+            },
+            "symbol": "✓",
+            "value": {
+              "zh": "5 分钟",
+              "en": "5 min"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "差 2 分钟",
+              "en": "Off by 2 min"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "试着只把蓝件的权重调到 2。用同一盒重算，2 × 2 + 1 × 1 = 5。",
+          "en": "Try changing only the blue weight to 2. On this same box, 2 × 2 + 1 × 1 = 5."
+        },
+        "items": [
+          {
+            "id": "box",
+            "label": {
+              "zh": "盒子特征",
+              "en": "Box features"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weights",
+            "label": {
+              "zh": "权重",
+              "en": "Weights"
+            },
+            "symbol": "×",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "试一种调整",
+              "en": "Try a change"
+            }
+          },
+          {
+            "id": "prediction",
+            "label": {
+              "zh": "估计工时",
+              "en": "Predicted time"
+            },
+            "symbol": "◷",
+            "value": {
+              "zh": "5 分钟",
+              "en": "5 min"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "observed",
+            "label": {
+              "zh": "实测工时",
+              "en": "Measured time"
+            },
+            "symbol": "✓",
+            "value": {
+              "zh": "5 分钟",
+              "en": "5 min"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "下一盒有 1 蓝 2 黄。先不看实测，用刚才的权重算出 4 分钟。",
+          "en": "The next box has one blue and two amber pieces. Use the same weights before looking at the inspector’s time."
+        },
+        "items": [
+          {
+            "id": "box",
+            "label": {
+              "zh": "盒子特征",
+              "en": "Box features"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "[1, 2]",
+              "en": "[1, 2]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weights",
+            "label": {
+              "zh": "权重",
+              "en": "Weights"
+            },
+            "symbol": "×",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "prediction",
+            "label": {
+              "zh": "估计工时",
+              "en": "Predicted time"
+            },
+            "symbol": "◷",
+            "value": {
+              "zh": "4 分钟",
+              "en": "4 min"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "新样本预测",
+              "en": "New prediction"
+            }
+          },
+          {
+            "id": "observed",
+            "label": {
+              "zh": "实测工时",
+              "en": "Measured time"
+            },
+            "symbol": "✓",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "打开留出的记录，实测是 6 分钟。在训练盒上算对，还需要用更多新盒子检验。",
+          "en": "The inspector recorded six minutes for this box. The new example shows where the model still needs work."
+        },
+        "items": [
+          {
+            "id": "box",
+            "label": {
+              "zh": "盒子特征",
+              "en": "Box features"
+            },
+            "symbol": "▦",
+            "value": {
+              "zh": "[1, 2]",
+              "en": "[1, 2]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weights",
+            "label": {
+              "zh": "权重",
+              "en": "Weights"
+            },
+            "symbol": "×",
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "prediction",
+            "label": {
+              "zh": "估计工时",
+              "en": "Predicted time"
+            },
+            "symbol": "◷",
+            "value": {
+              "zh": "4 分钟",
+              "en": "4 min"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "observed",
+            "label": {
+              "zh": "实测工时",
+              "en": "Measured time"
+            },
+            "symbol": "✓",
+            "value": {
+              "zh": "6 分钟",
+              "en": "6 min"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "再检验",
+              "en": "Test again"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

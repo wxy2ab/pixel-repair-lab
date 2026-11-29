@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-seq-gate-notes",
+  "order": 7600,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-memory-gates",
+    "order": 1,
+    "title": {
+      "zh": "遗忘门和输入门",
+      "en": "Forget and input gates"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一声报警能在记忆里留几拍？",
+    "en": "How long does one alarm stay in memory?"
+  },
+  "brief": {
+    "zh": "打进一记 8 格的脉冲，再给两拍静音。看遗忘门每拍从旧记忆留下多少。",
+    "en": "Send an eight-unit pulse followed by two silent ticks. Follow the share of old memory kept each time."
+  },
+  "concept": {
+    "zh": "遗忘门和输入门",
+    "en": "Forget and input gates"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "旧值先走遗忘门",
+        "en": "Old memory crosses the forget gate"
+      },
+      "body": {
+        "zh": "遗忘门 f 是保留比例。设成一半，旧值 8 会先变成 4；再过一拍只剩 2。连续两次各保留一半，合起来只剩原来的四分之一。",
+        "en": "The forget gate f controls retention. At one half, eight becomes four, then two. Two half-strength gates keep a quarter of the original signal."
+      }
+    },
+    {
+      "title": {
+        "zh": "新值单独走输入门",
+        "en": "New evidence crosses its own gate"
+      },
+      "body": {
+        "zh": "输入门 i 决定这一拍写入多少。旧值 8、f 为一半、新读数 6、i 为一半，结果是 4 + 3 = 7。两条路各乘自己的比例，然后汇入同一个槽。",
+        "en": "The input gate i sets the share written now. With old memory eight, new evidence six and both gates at one half, the two contributions give four plus three, or seven."
+      }
+    },
+    {
+      "title": {
+        "zh": "为什么要有两扇门",
+        "en": "Why use separate gates?"
+      },
+      "body": {
+        "zh": "记住第一次报警时，可以保留旧值，暂停写入噪声。这里把门和候选读数缩成手动旋钮与数字卡，只研究 LSTM 的记忆更新路径。完整 LSTM 还会学习门的取值，并通过输出门读出隐藏状态。",
+        "en": "Keeping old evidence while ignoring a noisy reading takes two independent controls. Our dials isolate the LSTM cell update with supplied candidate values. In a full LSTM the network learns the gates and an output gate controls the hidden state."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "槽内有 8，旧值留一半。新卡是 6，只写一半。下一拍读到多少？",
+      "en": "Memory holds eight. Keep half the old value and write half of six. What is stored next?"
+    },
+    "options": [
+      {
+        "zh": "7",
+        "en": "7"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "14",
+        "en": "14"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "两条通路分别送来 4 和 3，汇合后槽内是 7。",
+      "en": "The two paths contribute four and three, giving seven."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "槽内为 0，先放上第一张报警卡。",
+          "en": "Start at zero and load the first alarm."
+        },
+        "items": [
+          {
+            "id": "candidate",
+            "label": {
+              "zh": "候选读数",
+              "en": "Candidate"
+            },
+            "symbol": "↦",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "active"
+          },
+          {
+            "id": "retained",
+            "label": {
+              "zh": "旧值留下",
+              "en": "Retained"
+            },
+            "symbol": "◒",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "written",
+            "label": {
+              "zh": "新值写入",
+              "en": "Written"
+            },
+            "symbol": "＋",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell",
+            "label": {
+              "zh": "记忆槽",
+              "en": "Memory"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "新值整张写入，旧值通道送来 0。",
+          "en": "Write the full input; old memory contributes zero."
+        },
+        "items": [
+          {
+            "id": "candidate",
+            "label": {
+              "zh": "候选读数",
+              "en": "Candidate"
+            },
+            "symbol": "↦",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "retained",
+            "label": {
+              "zh": "旧值留下",
+              "en": "Retained"
+            },
+            "symbol": "◒",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "written",
+            "label": {
+              "zh": "新值写入",
+              "en": "Written"
+            },
+            "symbol": "＋",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "active"
+          },
+          {
+            "id": "cell",
+            "label": {
+              "zh": "记忆槽",
+              "en": "Memory"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二拍读到 0，旧值只留一半。",
+          "en": "On the second tick the input is zero and half the old value survives."
+        },
+        "items": [
+          {
+            "id": "candidate",
+            "label": {
+              "zh": "候选读数",
+              "en": "Candidate"
+            },
+            "symbol": "↦",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "retained",
+            "label": {
+              "zh": "旧值留下",
+              "en": "Retained"
+            },
+            "symbol": "◒",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active"
+          },
+          {
+            "id": "written",
+            "label": {
+              "zh": "新值写入",
+              "en": "Written"
+            },
+            "symbol": "＋",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell",
+            "label": {
+              "zh": "记忆槽",
+              "en": "Memory"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第三拍仍然安静，再留一半。",
+          "en": "The third quiet tick halves the memory again."
+        },
+        "items": [
+          {
+            "id": "candidate",
+            "label": {
+              "zh": "候选读数",
+              "en": "Candidate"
+            },
+            "symbol": "↦",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "retained",
+            "label": {
+              "zh": "旧值留下",
+              "en": "Retained"
+            },
+            "symbol": "◒",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "written",
+            "label": {
+              "zh": "新值写入",
+              "en": "Written"
+            },
+            "symbol": "＋",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell",
+            "label": {
+              "zh": "记忆槽",
+              "en": "Memory"
+            },
+            "symbol": "▣",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

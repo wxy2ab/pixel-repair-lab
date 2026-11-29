@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "rl-update-notes",
+  "order": 6921,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "q-learning-update",
+    "order": 3,
+    "title": {
+      "zh": "用经历更新 Q 值",
+      "en": "Learning action values"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "跑一次，怎样改一格 Q 表？",
+    "en": "How does one trip change a Q-table entry?"
+  },
+  "brief": {
+    "zh": "工位只打开当前状态和刚选动作对应的那一格。比较原先估计与本次得到的更新目标。",
+    "en": "Open the entry for the current state and chosen action. Compare its old estimate with the target from this transition."
+  },
+  "concept": {
+    "zh": "用经历更新 Q 值",
+    "en": "Learning action values"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "Q 的一格估计什么",
+        "en": "What one Q entry estimates"
+      },
+      "body": {
+        "zh": "Q(s,a) 估计在状态 s 做动作 a 后能得到的长期回报。Q 学习把本步奖励加上“折扣 × 下站最高的动作估计”作为更新目标。下一站若是终点，只用本步奖励。",
+        "en": "Q(s,a) estimates the return from taking action a in state s. A Q-learning target adds the immediate reward to the discounted best action estimate at the next state. A terminal state contributes no future return."
+      }
+    },
+    {
+      "title": {
+        "zh": "学习率控制改多少",
+        "en": "The learning rate sets the step size"
+      },
+      "body": {
+        "zh": "新估计 = 旧估计 + α ×（目标 − 旧估计）。α 为 1 就走到本次目标，α 为一半只走一半。下次从同一状态出发，智能体可以依据更新后的估计选动作。",
+        "en": "New estimate = old estimate + α × (target − old estimate). With α = 1 the update reaches this target. With α = ½ it moves halfway. Future actions can use the updated estimates."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "下一站已经是终点，本步得 5，表里还留着下站估计 9。目标是多少？",
+      "en": "The next state is terminal, the reward is 5, and the table still shows 9 for the next state. What target should be used?"
+    },
+    "options": [
+      {
+        "zh": "14",
+        "en": "14"
+      },
+      {
+        "zh": "9",
+        "en": "9"
+      },
+      {
+        "zh": "5",
+        "en": "5"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "这一趟已结束，终点之后的回报按 0 处理。",
+      "en": "This episode has ended, so its future return is zero."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "检修车记下这次动作的旧估计和实际奖励。",
+          "en": "The cart records its old estimate and the reward it received."
+        },
+        "items": [
+          {
+            "id": "cell-old-q",
+            "label": {
+              "zh": "旧 Q 值",
+              "en": "Old Q"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-step-reward",
+            "label": {
+              "zh": "本步奖励",
+              "en": "Step reward"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Q = 2, r = -1",
+              "en": "Q = 2, r = -1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "取下站动作中的最高估计，再乘折扣。",
+          "en": "Take the best next-action estimate and discount it."
+        },
+        "items": [
+          {
+            "id": "cell-best-q-at-next-stop",
+            "label": {
+              "zh": "下站最好 Q",
+              "en": "Best Q at next stop"
+            },
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-update-target",
+            "label": {
+              "zh": "更新目标",
+              "en": "Update target"
+            },
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "y = -1 + 8 = 7",
+              "en": "y = -1 + 8 = 7"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "朝本次目标走一个学习率的比例。",
+          "en": "Move a learning-rate fraction toward the target."
+        },
+        "items": [
+          {
+            "id": "cell-old-q",
+            "label": {
+              "zh": "旧 Q 值",
+              "en": "Old Q"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-update-target",
+            "label": {
+              "zh": "更新目标",
+              "en": "Update target"
+            },
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-updated-q",
+            "label": {
+              "zh": "新 Q 值",
+              "en": "Updated Q"
+            },
+            "value": {
+              "zh": "4.5",
+              "en": "4.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Q′ = 2 + 0.5 × (7 − 2) = 4.5",
+              "en": "Q′ = 2 + 0.5 × (7 − 2) = 4.5"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

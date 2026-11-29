@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "id": "decoder-tuning-demo",
+  "kind": "model",
+  "order": 7851,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "拆开留出柜里的新工单",
+    "en": "Open the drawer of held-out requests"
+  },
+  "brief": {
+    "zh": "用两种示范批次各从零训练一次。观察两次的模板得分、改写得分和未训练计数题，再切换想放大的样例。",
+    "en": "Train each demonstration batch once from zero. Compare template scores, paraphrases and unrelated counts, then select an example to inspect."
+  },
+  "concept": {
+    "zh": "指令微调与留出评估",
+    "en": "Instruction tuning and held-out evaluation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "instruction-tuning",
+    "order": 6,
+    "title": {
+      "zh": "指令微调与留出评估",
+      "en": "Instruction tuning and held-out evaluation"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-tuning",
+    "initial": {
+      "batch": 0,
+      "steps": 1,
+      "probe": 0
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "带答案的训练指令",
+          "en": "Labelled training instructions"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "只用两条原模板",
+              "en": "Two templates only"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "模板加两条不同措辞",
+              "en": "Templates plus two alternative phrasings"
+            }
+          }
+        ]
+      },
+      {
+        "key": "steps",
+        "label": {
+          "zh": "从零起步的更新次数",
+          "en": "Updates from zero"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "probe",
+        "label": {
+          "zh": "放大哪组的第一题",
+          "en": "Inspect the first example from"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "训练模板",
+              "en": "Training templates"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "留出改写",
+              "en": "Held-out paraphrases"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "无关计数",
+              "en": "Unrelated counts"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

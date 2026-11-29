@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-convolution-calibrate",
+  "order": 6814,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "sliding-filter",
+    "order": 2,
+    "title": {
+      "zh": "CNN 的卷积窗口",
+      "en": "Sliding kernels in a CNN"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "两张底片共用一个检测头",
+    "en": "Calibrate a detector on two exposures"
+  },
+  "brief": {
+    "zh": "底片一的下边缘要产生 16。保持同一套核和曝光，底片二的中心亮点应在上、下窗口给出相反的响应。",
+    "en": "Produce 16 along the lower edge. On a second exposure the center spot should give opposite responses in the upper and lower windows at the same kernel and brightness."
+  },
+  "concept": {
+    "zh": "CNN 的卷积窗口",
+    "en": "Sliding kernels in a CNN"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-convolution",
+    "initial": {
+      "image": 1,
+      "kernel": 0,
+      "brightness": 1
+    },
+    "controls": [
+      {
+        "key": "kernel",
+        "label": {
+          "zh": "卷积核",
+          "en": "Kernel"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "右列减左列",
+              "en": "Right − left"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "下行减上行",
+              "en": "Bottom − top"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "四格相加",
+              "en": "Sum all four"
+            }
+          }
+        ]
+      },
+      {
+        "key": "brightness",
+        "label": {
+          "zh": "曝光倍数",
+          "en": "Exposure multiplier"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "bottomLeft": 16,
+      "bottomRight": 16,
+      "topLeft": 0
+    },
+    "solution": {
+      "kernel": 1,
+      "brightness": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "中心亮点",
+          "en": "Center spot"
+        },
+        "inputs": {
+          "image": 2
+        },
+        "goal": {
+          "topLeft": 8,
+          "bottomRight": -8
+        }
+      }
+    ]
+  }
+}

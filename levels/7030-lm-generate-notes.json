@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "lm-generate-notes",
+  "order": 7030,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-generate",
+    "order": 4,
+    "title": {
+      "zh": "让下一词元成为新上下文",
+      "en": "Feeding a prediction back into context"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "为什么续写要一张张接？",
+    "en": "Why append one token at a time?"
+  },
+  "brief": {
+    "zh": "让工单机先选一个动作，再把它接回输入，看看下一轮怎样选到 END。",
+    "en": "Let the ticket machine select an action and feed it back to discover why END can win the next step."
+  },
+  "concept": {
+    "zh": "读出分数、概率与自回归生成",
+    "en": "Output scores, probabilities and autoregressive generation"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "从分数到词元",
+        "en": "From scores to a token"
+      },
+      "body": {
+        "zh": "微型解码器先取可见窗口的注意力读数 z。固定输出头把 z 和末词的动作标志变成 CHARGE、SPIN、END 三个分数。softmax 得到概率，这里总选最高者，同分取较小编号。",
+        "en": "The tiny decoder gathers context z inside its attention window. A fixed head turns z and the final token’s action flag into scores for CHARGE, SPIN and END. Softmax gives probabilities. Here the largest wins, with lower IDs breaking a tie."
+      }
+    },
+    {
+      "title": {
+        "zh": "新词也是下一次输入",
+        "en": "The new token is input next time"
+      },
+      "body": {
+        "zh": "工单机每轮只预测一个词。把词接到前缀，再次查嵌入、算注意力、选词。选到 END 或达到新词数上限就停止。大模型也可以按概率采样，这个实验用贪心选择。",
+        "en": "Predict one token, append it, and run embedding, attention and selection again. Stop at END or the new-token limit. Large models may sample from a distribution. This experiment uses greedy selection."
+      }
+    },
+    {
+      "title": {
+        "zh": "模型能做多大的事",
+        "en": "What this model can do"
+      },
+      "body": {
+        "zh": "这台工单机只有六个词元，一个固定注意力头和一个小读出头，专门续写维修指令。大型语言模型用更大的词表、多层网络和大量训练数据学习续写，选出的词仍需要人核对。",
+        "en": "This ticket machine has six tokens, one fixed attention head and a small output head for repair commands. Large language models learn continuations using larger vocabularies, multilayer networks and large training sets. People still need to check the result."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "工单第一次选出 SPIN。为了得到第二个词，应该把哪段内容送回去？",
+      "en": "The first prediction is SPIN. What input produces the second prediction?"
+    },
+    "options": [
+      {
+        "zh": "只送原工单",
+        "en": "Only the original ticket"
+      },
+      {
+        "zh": "只送一个随机词",
+        "en": "A random token"
+      },
+      {
+        "zh": "送原工单并在末尾加 SPIN",
+        "en": "The original ticket with SPIN appended"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "第二轮能看到刚写下的动作词，因此结束词可能获得最高分。",
+      "en": "The second step sees the newly written action and can assign the highest score to END."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "原始工单的最后两张卡是 FAN 和 CHECK。",
+          "en": "The original ticket ends with FAN and CHECK."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "当前工单",
+              "en": "Current ticket"
+            },
+            "value": {
+              "zh": "BAT FAN CHECK",
+              "en": "BAT FAN CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "look",
+            "label": {
+              "zh": "窗口内词卡",
+              "en": "Visible window"
+            },
+            "value": {
+              "zh": "FAN · CHECK",
+              "en": "FAN · CHECK"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "窗口 2",
+              "en": "Window 2"
+            }
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "候选胜者",
+              "en": "Winning candidate"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "len",
+            "label": {
+              "zh": "新增词数",
+              "en": "New tokens"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "风扇提供负部件值，正确读出头让 SPIN 得分最高。",
+          "en": "The fan contributes a negative part value. The aligned head gives SPIN the highest score."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "当前工单",
+              "en": "Current ticket"
+            },
+            "value": {
+              "zh": "BAT FAN CHECK",
+              "en": "BAT FAN CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "look",
+            "label": {
+              "zh": "窗口内词卡",
+              "en": "Visible window"
+            },
+            "value": {
+              "zh": "FAN · CHECK",
+              "en": "FAN · CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "候选胜者",
+              "en": "Winning candidate"
+            },
+            "value": {
+              "zh": "SPIN",
+              "en": "SPIN"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "#5",
+              "en": "#5"
+            }
+          },
+          {
+            "id": "len",
+            "label": {
+              "zh": "新增词数",
+              "en": "New tokens"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把 SPIN 接上。下一轮读取的窗口已经改变。",
+          "en": "Append SPIN. The next step sees a different window."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "当前工单",
+              "en": "Current ticket"
+            },
+            "value": {
+              "zh": "BAT FAN CHECK SPIN",
+              "en": "BAT FAN CHECK SPIN"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "重新计算",
+              "en": "Recompute"
+            }
+          },
+          {
+            "id": "look",
+            "label": {
+              "zh": "窗口内词卡",
+              "en": "Visible window"
+            },
+            "value": {
+              "zh": "CHECK · SPIN",
+              "en": "CHECK · SPIN"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "候选胜者",
+              "en": "Winning candidate"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "len",
+            "label": {
+              "zh": "新增词数",
+              "en": "New tokens"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "末词 SPIN 是动作，读出头提高 END 的分数。写入 END 后停止。",
+          "en": "The last token SPIN is an action, increasing the score for END. Append END and stop."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "当前工单",
+              "en": "Current ticket"
+            },
+            "value": {
+              "zh": "BAT FAN CHECK SPIN END",
+              "en": "BAT FAN CHECK SPIN END"
+            },
+            "state": "done"
+          },
+          {
+            "id": "look",
+            "label": {
+              "zh": "窗口内词卡",
+              "en": "Visible window"
+            },
+            "value": {
+              "zh": "CHECK · SPIN",
+              "en": "CHECK · SPIN"
+            },
+            "state": "done"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "候选胜者",
+              "en": "Winning candidate"
+            },
+            "value": {
+              "zh": "END",
+              "en": "END"
+            },
+            "state": "done"
+          },
+          {
+            "id": "len",
+            "label": {
+              "zh": "新增词数",
+              "en": "New tokens"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "#6",
+              "en": "#6"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

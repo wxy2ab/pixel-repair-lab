@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-esp32-gpio-demo",
+  "order": 6111,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "esp32-gpio",
+    "order": 2,
+    "title": {
+      "zh": "ESP32 开发板与 GPIO",
+      "en": "The ESP32 board and GPIO"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "试一试按钮脚和灯脚",
+    "en": "Try the button and lamp pins"
+  },
+  "brief": {
+    "zh": "按下、松开 GPIO27 的上拉按钮。换一个 LED 输出脚，找出哪只脚能真正点亮外接灯。",
+    "en": "Press and release the pulled-up GPIO27 button. Switch the LED pin and see which one can drive the external lamp."
+  },
+  "concept": {
+    "zh": "ESP32-WROOM-32、3.3 V、共地、GPIO 方向和上拉输入",
+    "en": "ESP32-WROOM-32, 3.3 V, common ground, GPIO direction and pull-up inputs"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "gpio",
+    "initial": {
+      "pressed": 0,
+      "pin": 23,
+      "activeLow": 1
+    },
+    "controls": [
+      {
+        "key": "pressed",
+        "label": {
+          "zh": "按钮",
+          "en": "Button"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "松开",
+              "en": "Released"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "按下",
+              "en": "Pressed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "pin",
+        "label": {
+          "zh": "LED 输出接脚",
+          "en": "LED output pin"
+        },
+        "options": [
+          {
+            "value": 23,
+            "label": {
+              "zh": "GPIO23",
+              "en": "GPIO23"
+            }
+          },
+          {
+            "value": 34,
+            "label": {
+              "zh": "GPIO34",
+              "en": "GPIO34"
+            }
+          }
+        ]
+      },
+      {
+        "key": "activeLow",
+        "label": {
+          "zh": "点灯条件",
+          "en": "Light the LED when"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "读到 LOW",
+              "en": "Read LOW"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "读到 HIGH",
+              "en": "Read HIGH"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

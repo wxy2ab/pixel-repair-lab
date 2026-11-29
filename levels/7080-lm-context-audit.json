@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-context-audit",
+  "order": 7080,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "选做：验收工单读头",
+    "en": "Optional · Audit the ticket reader"
+  },
+  "brief": {
+    "zh": "校准同一个注意力头。读到末尾时应偏向靠后的部件；在中途读卡时，未来的 CHECK 必须分到 0%。验收三张工单。",
+    "en": "Calibrate one attention head across three tickets. At the final slot it should favor the later part. At an earlier slot the future CHECK must get zero weight."
+  },
+  "concept": {
+    "zh": "查询、键、值与因果遮罩",
+    "en": "Queries, keys, values and causal masking"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-attention",
+    "initial": {
+      "ticket": 0,
+      "cursor": 2,
+      "causal": 0,
+      "recency": -1
+    },
+    "controls": [
+      {
+        "key": "causal",
+        "label": {
+          "zh": "因果遮罩",
+          "en": "Causal mask"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "移开",
+              "en": "Remove"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "盖住未来",
+              "en": "Hide future"
+            }
+          }
+        ]
+      },
+      {
+        "key": "recency",
+        "label": {
+          "zh": "位置键方向",
+          "en": "Position key direction"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "−1 · 靠前",
+              "en": "−1 · Earlier"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0 · 等权位置",
+              "en": "0 · No position bias"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "+1 · 靠后",
+              "en": "+1 · Later"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "visible": 3,
+      "context100": -26
+    },
+    "solution": {
+      "causal": 1,
+      "recency": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "中途读卡",
+          "en": "Mid-ticket read"
+        },
+        "inputs": {
+          "ticket": 3,
+          "cursor": 1
+        },
+        "goal": {
+          "visible": 2,
+          "futurePct": 0,
+          "context100": -100
+        }
+      },
+      {
+        "label": {
+          "zh": "两件调换",
+          "en": "Parts swapped"
+        },
+        "inputs": {
+          "ticket": 1,
+          "cursor": 2
+        },
+        "goal": {
+          "visible": 3,
+          "context100": 26
+        }
+      }
+    ]
+  }
+}

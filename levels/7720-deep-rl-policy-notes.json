@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-rl-policy-notes",
+  "order": 7720,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-improvement",
+    "order": 3,
+    "title": {
+      "zh": "贪心改进与策略迭代",
+      "en": "Greedy improvement and policy iteration"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "先换了分岔牌，为什么还要再看起点？",
+    "en": "Why revisit the start after changing the fork?"
+  },
+  "brief": {
+    "zh": "A 和 B 原先都就地结单。评估旧牌，比较两种动作，同时换牌，再从新牌算一次价值。",
+    "en": "A and B initially cash out locally. Evaluate the signs, compare both actions, replace the signs together and evaluate them again."
+  },
+  "concept": {
+    "zh": "贪心改进与策略迭代",
+    "en": "Greedy improvement and policy iteration"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先问沿现有策略会得多少",
+        "en": "Evaluate the current signs"
+      },
+      "body": {
+        "zh": "A 就地领 2 分，B 就地领 1 分。A 也可以先免费去 B，B 还可以上坡抽奖。评估现有路线时，只按挂好的牌行驶，所以旧策略在 B 只值 1。",
+        "en": "A can bank two locally, B can bank one. A could instead visit B for free, and B could take the ramp lottery. Evaluating the posted signs follows their current actions, so B initially has value one."
+      }
+    },
+    {
+      "title": {
+        "zh": "同时改进时都拿旧价值作比较",
+        "en": "Improve all signs using the old values"
+      },
+      "body": {
+        "zh": "晴班坡道三块扇区给 10 分，一块扣 2 分，期望为 7。换牌第一轮 B 看见 7 大于 1，改走坡道。A 比较的是旧 B 的 1 与就地的 2，所以暂时不动。",
+        "en": "Three ramp sectors pay ten and one costs two, giving an expected seven. On the first improvement B switches because seven beats one. A compares the old B value of one with two locally and keeps its sign."
+      }
+    },
+    {
+      "title": {
+        "zh": "换牌后重新评估",
+        "en": "Evaluate the new policy"
+      },
+      "body": {
+        "zh": "无折扣时，新路线令 B 值 7。第二次改进时 A 才能用这个 7，决定先去 B。在一般任务里可以继续交替评估和改进，直到每个状态都没有能提高价值的换法。",
+        "en": "With no discount B is worth seven under the new policy. Only the second improvement lets A compare that seven and choose the fork. In a finite planning problem, evaluation and greedy improvement can alternate until no state can improve."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "如果 B 原本就已走期望 7 分的坡道，折扣为 1，A 第一次改进时会选什么？",
+      "en": "Suppose B already uses a ramp worth seven and the discount is one. What will A choose on its first improvement?"
+    },
+    "options": [
+      {
+        "zh": "领 2 分",
+        "en": "Cash out for two"
+      },
+      {
+        "zh": "先去 B",
+        "en": "Visit B"
+      },
+      {
+        "zh": "等第二轮才能比较",
+        "en": "Wait two sweeps"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "受评估的旧 B 已经是 7，A 这一轮就能比较 7 和 2。",
+      "en": "The evaluated old value of B is already seven, so A can compare seven and two immediately."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "两块旧牌都就地结单。0 代表就地，1 代表向前。",
+          "en": "Both old signs cash out. Zero means local, one means onward."
+        },
+        "items": [
+          {
+            "id": "a",
+            "label": {
+              "zh": "A 路线",
+              "en": "A sign"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "B 路线",
+              "en": "B sign"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "va",
+            "label": {
+              "zh": "A 的价值",
+              "en": "A value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "vb",
+            "label": {
+              "zh": "B 的价值",
+              "en": "B value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第一次换牌，B 发现更好的坡道。",
+          "en": "The first improvement finds a better ramp at B."
+        },
+        "items": [
+          {
+            "id": "a",
+            "label": {
+              "zh": "A 路线",
+              "en": "A sign"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "B 路线",
+              "en": "B sign"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "va",
+            "label": {
+              "zh": "A 的价值",
+              "en": "A value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "vb",
+            "label": {
+              "zh": "B 的价值",
+              "en": "B value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "再评估新牌，A 的备选路线现在通到 7 分。",
+          "en": "Evaluate the new signs. A’s alternative now leads to value seven."
+        },
+        "items": [
+          {
+            "id": "a",
+            "label": {
+              "zh": "A 路线",
+              "en": "A sign"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "B 路线",
+              "en": "B sign"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "va",
+            "label": {
+              "zh": "A 的价值",
+              "en": "A value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "vb",
+            "label": {
+              "zh": "B 的价值",
+              "en": "B value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二次换牌，A 才改走 B。",
+          "en": "The second improvement now sends A to B."
+        },
+        "items": [
+          {
+            "id": "a",
+            "label": {
+              "zh": "A 路线",
+              "en": "A sign"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "B 路线",
+              "en": "B sign"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "va",
+            "label": {
+              "zh": "A 的价值",
+              "en": "A value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "active"
+          },
+          {
+            "id": "vb",
+            "label": {
+              "zh": "B 的价值",
+              "en": "B value"
+            },
+            "symbol": "◇",
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

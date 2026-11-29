@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "id": "challenge-carbon-copy-conveyor",
+  "order": 7203,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": {
+    "zh": "复写纸传送带",
+    "en": "Carbon Copy Conveyor"
+  },
+  "concept": {
+    "zh": "移动增益与追击机",
+    "en": "A travelling chip and a pursuing bot"
+  },
+  "brief": {
+    "zh": "在 31 回合内击退印刷间的两台机器人。第 3 回合末传送带会把尚未拾取的蓝墨芯片送到东格。卷纸机追人，印章机守住南侧出口。",
+    "en": "Tag out both print-room robots within 31 turns. After turn 3 the belt delivers the unclaimed blue-ink chip to its east end. The roller gives chase and the stamp holds the southern exit."
+  },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "##############",
+    "#....#.......#",
+    "#....#..###..#",
+    "#...##....#..#",
+    "#.........#..#",
+    "##.###.##.#..#",
+    "#..#...##....#",
+    "#......#.....#",
+    "##############"
+  ],
+  "start": {
+    "x": 2,
+    "y": 4
+  },
+  "items": [
+    {
+      "id": "blue-ink",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "id": "felt-pad",
+      "x": 4,
+      "y": 6
+    }
+  ],
+  "opponents": [
+    {
+      "id": "stamp",
+      "title": {
+        "zh": "印章机",
+        "en": "Stamp"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 10,
+        "y": 7
+      }
+    },
+    {
+      "id": "roller",
+      "title": {
+        "zh": "卷纸机",
+        "en": "Roller"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      },
+      "start": {
+        "x": 10,
+        "y": 1
+      }
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "maxTurns": 31,
+  "combat": {
+    "health": 3,
+    "range": 5,
+    "buffs": [
+      {
+        "id": "blue-ink",
+        "kind": "power"
+      },
+      {
+        "id": "felt-pad",
+        "kind": "shield"
+      }
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "moveItems": [
+        {
+          "id": "blue-ink",
+          "x": 6,
+          "y": 4
+        }
+      ]
+    }
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef target_in_range(state):\n    for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n        x = state[\"player\"][0]\n        y = state[\"player\"][1]\n        for distance in range(state[\"range\"]):\n            x += ray[1]\n            y += ray[2]\n            if state[\"tiles\"][y][x] == \"#\":\n                break\n            for bot in state[\"opponents\"]:\n                if bot[\"hp\"] > 0 and [bot[\"x\"], bot[\"y\"]] == [x, y]:\n                    return ray[0]\n    return None\n\ndef decide(state):\n    here = state[\"player\"]\n    for chip in state[\"items\"]:\n        if [chip[\"x\"], chip[\"y\"]] == here:\n            return \"pick\"\n    if state[\"self\"][\"power\"] == 0:\n        if state[\"turn\"] < 3:\n            return \"right\"\n        for chip in state[\"items\"]:\n            if chip[\"id\"] == \"blue-ink\":\n                return shortest_step(state[\"tiles\"], here, [chip[\"x\"], chip[\"y\"]])\n    aim = target_in_range(state)\n    if aim:\n        if state[\"self\"][\"power\"] > 0 and state[\"self\"][\"hp\"] <= 2 and state[\"turn\"] % 3 != 2:\n            return \"guard\"\n        return \"shoot-\" + aim\n    for name in [\"blue-ink\", \"felt-pad\"]:\n        for chip in state[\"items\"]:\n            if chip[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [chip[\"x\"], chip[\"y\"]])\n                if step:\n                    return step\n    for bot in state[\"opponents\"]:\n        if bot[\"hp\"] > 0:\n            step = shortest_step(state[\"tiles\"], here, [bot[\"x\"], bot[\"y\"]])\n            if step:\n                return step\n    return \"guard\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ]
+}

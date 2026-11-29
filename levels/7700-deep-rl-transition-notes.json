@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-rl-transition-notes",
+  "order": 7700,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-transition-model",
+    "order": 1,
+    "title": {
+      "zh": "状态转移与期望奖励",
+      "en": "Stochastic transitions and expected reward"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "坡道有时打滑，该押哪条路？",
+    "en": "Which route pays when the ramp can slip?"
+  },
+  "brief": {
+    "zh": "比较一条固定得分的稳道和一条转盘决定结果的坡道。分别算出两种结局对平均分的贡献。",
+    "en": "Compare a bypass with fixed pay and a ramp controlled by a spinner. Find each ramp outcome’s contribution to the average."
+  },
+  "concept": {
+    "zh": "状态转移与期望奖励",
+    "en": "Stochastic transitions and expected reward"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "动作、下一站与概率",
+        "en": "Action, next state and probability"
+      },
+      "body": {
+        "zh": "派车去坡道是一个动作。转盘四块等大扇区里，三块会送到卸货台领 8 分，一块会送到维修台扣 4 分。选定一个动作后，下一站仍有两种可能。",
+        "en": "Sending a cart up the ramp is one action. Three of four equal sectors send it to delivery for eight points; one sends it to repair for minus four. One chosen action can lead to two different next states."
+      }
+    },
+    {
+      "title": {
+        "zh": "把奖励按概率加权",
+        "en": "Weight rewards by probability"
+      },
+      "body": {
+        "zh": "坡道的期望奖励是 ¾ × 8 + ¼ × (−4) = 5。扇区是概率模型；孩子单跑一次只会看到 8 或 −4。5 描述许多次独立派车的长期平均。",
+        "en": "The ramp’s expected reward is three quarters of eight plus one quarter of minus four, giving five. The sectors describe probabilities. One trip pays eight or minus four. Five describes the long-run average across many independent trips."
+      }
+    },
+    {
+      "title": {
+        "zh": "先确定目标再选路",
+        "en": "Choose for the objective"
+      },
+      "body": {
+        "zh": "这张工单只评估平均分。与固定 3 分相比，晴天坡道的期望 5 更高。若打滑扇区增至两块，坡道期望降为 2，稳道反而更好。关心最坏结局时，评判规则也会变。",
+        "en": "This order optimizes average reward. The dry ramp’s five beats the fixed three. With two slip sectors its expected reward drops to two, favouring the bypass. A worst-case objective would require another comparison."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "四块扇区各占四分之一。两块得 12 分，两块扣 4 分，坡道期望分是多少？",
+      "en": "Of four equal sectors, two pay twelve and two cost four. What is the expected ramp reward?"
+    },
+    "options": [
+      {
+        "zh": "8",
+        "en": "8"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "12",
+        "en": "12"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "一半的 12 是 6，一半的 −4 是 −2，合起来是 4。",
+      "en": "Half of twelve is six and half of minus four is minus two, which sum to four."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "晴天，四个扇区里有三个能抓稳。",
+          "en": "On a dry day three of four sectors grip."
+        },
+        "items": [
+          {
+            "id": "good",
+            "label": {
+              "zh": "抓稳",
+              "en": "Grip"
+            },
+            "symbol": "◉",
+            "value": {
+              "zh": "3/4",
+              "en": "3/4"
+            },
+            "state": "active"
+          },
+          {
+            "id": "slip",
+            "label": {
+              "zh": "打滑",
+              "en": "Slip"
+            },
+            "symbol": "↘",
+            "value": {
+              "zh": "1/4",
+              "en": "1/4"
+            },
+            "state": "active"
+          },
+          {
+            "id": "expected",
+            "label": {
+              "zh": "坡道期望",
+              "en": "Ramp mean"
+            },
+            "symbol": "Σ",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "bypass",
+            "label": {
+              "zh": "稳道",
+              "en": "Bypass"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "奖励乘上扇区比例，再加起来。",
+          "en": "Multiply each payout by its share and add."
+        },
+        "items": [
+          {
+            "id": "good",
+            "label": {
+              "zh": "抓稳",
+              "en": "Grip"
+            },
+            "symbol": "◉",
+            "value": {
+              "zh": "¾ × 8 = 6",
+              "en": "¾ × 8 = 6"
+            },
+            "state": "active"
+          },
+          {
+            "id": "slip",
+            "label": {
+              "zh": "打滑",
+              "en": "Slip"
+            },
+            "symbol": "↘",
+            "value": {
+              "zh": "¼ × −4 = −1",
+              "en": "¼ × −4 = −1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "expected",
+            "label": {
+              "zh": "坡道期望",
+              "en": "Ramp mean"
+            },
+            "symbol": "Σ",
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "bypass",
+            "label": {
+              "zh": "稳道",
+              "en": "Bypass"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "雨天把一个抓稳扇区改成打滑。",
+          "en": "Rain changes one grip sector to slip."
+        },
+        "items": [
+          {
+            "id": "good",
+            "label": {
+              "zh": "抓稳",
+              "en": "Grip"
+            },
+            "symbol": "◉",
+            "value": {
+              "zh": "2/4",
+              "en": "2/4"
+            },
+            "state": "active"
+          },
+          {
+            "id": "slip",
+            "label": {
+              "zh": "打滑",
+              "en": "Slip"
+            },
+            "symbol": "↘",
+            "value": {
+              "zh": "2/4",
+              "en": "2/4"
+            },
+            "state": "active"
+          },
+          {
+            "id": "expected",
+            "label": {
+              "zh": "坡道期望",
+              "en": "Ramp mean"
+            },
+            "symbol": "Σ",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "bypass",
+            "label": {
+              "zh": "稳道",
+              "en": "Bypass"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "坡道期望跌到 2，稳道仍然固定给 3。",
+          "en": "The expected ramp reward falls to two; the bypass still pays three."
+        },
+        "items": [
+          {
+            "id": "good",
+            "label": {
+              "zh": "抓稳",
+              "en": "Grip"
+            },
+            "symbol": "◉",
+            "value": {
+              "zh": "½ × 8 = 4",
+              "en": "½ × 8 = 4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "slip",
+            "label": {
+              "zh": "打滑",
+              "en": "Slip"
+            },
+            "symbol": "↘",
+            "value": {
+              "zh": "½ × −4 = −2",
+              "en": "½ × −4 = −2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "expected",
+            "label": {
+              "zh": "坡道期望",
+              "en": "Ramp mean"
+            },
+            "symbol": "Σ",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "bypass",
+            "label": {
+              "zh": "稳道",
+              "en": "Bypass"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-tokens-find",
+  "order": 7002,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-tokens",
+    "order": 1,
+    "title": {
+      "zh": "词元、嵌入与位置",
+      "en": "Tokens, embeddings and position"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找出风扇的号码牌",
+    "en": "Find the fan badge"
+  },
+  "brief": {
+    "zh": "在电池和检查卡之间找到风扇。读卡头应返回它的词表编号 2。",
+    "en": "Find the fan between the battery and the check card. The reader should return its vocabulary ID, 2."
+  },
+  "concept": {
+    "zh": "词表、向量和位置编码",
+    "en": "Vocabulary, vectors and position encodings"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-tokens",
+    "initial": {
+      "ticket": 0,
+      "cursor": 2,
+      "positionOn": 0
+    },
+    "controls": [
+      {
+        "key": "cursor",
+        "label": {
+          "zh": "观察位置（从 0 数）",
+          "en": "Watch position (from zero)"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "tokenId": 2
+    },
+    "solution": {
+      "cursor": 1
+    }
+  }
+}

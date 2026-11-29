@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-station-control-demo",
+  "order": 6331,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "station-control",
+    "order": 4,
+    "title": {
+      "zh": "巡检站的测量与控制",
+      "en": "Sensing and control at the station"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "跟一次温控巡检",
+    "en": "Follow one temperature inspection"
+  },
+  "brief": {
+    "zh": "试 22、28、32 °C，门槛设为 28 °C。再让地址偏一位，观察一次读取怎样影响报警与风扇。",
+    "en": "Try 22, 28 and 32 °C at a 28 °C threshold. Then try the neighbouring address and trace the effect on both alarm and fan."
+  },
+  "concept": {
+    "zh": "测量有效性、边界条件和 PWM 控制",
+    "en": "Valid readings, boundary conditions and PWM control"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "station",
+    "initial": {
+      "address": 72,
+      "threshold": 28,
+      "temp": 22,
+      "duty": 75
+    },
+    "controls": [
+      {
+        "key": "temp",
+        "label": {
+          "zh": "机柜温度",
+          "en": "Cabinet temperature"
+        },
+        "options": [
+          {
+            "value": 22,
+            "label": {
+              "zh": "22 °C",
+              "en": "22 °C"
+            }
+          },
+          {
+            "value": 28,
+            "label": {
+              "zh": "28 °C",
+              "en": "28 °C"
+            }
+          },
+          {
+            "value": 32,
+            "label": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "address",
+        "label": {
+          "zh": "七位器件地址",
+          "en": "7-bit device address"
+        },
+        "options": [
+          {
+            "value": 72,
+            "label": {
+              "zh": "0x48",
+              "en": "0x48"
+            }
+          },
+          {
+            "value": 73,
+            "label": {
+              "zh": "0x49",
+              "en": "0x49"
+            }
+          }
+        ]
+      },
+      {
+        "key": "duty",
+        "label": {
+          "zh": "高电平占比",
+          "en": "High-time fraction"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25 %",
+              "en": "25 %"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75 %",
+              "en": "75 %"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "deep-validation-recover",
+  "order": 7522,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-validation",
+    "order": 3,
+    "title": {
+      "zh": "训练集、验证集与检查点",
+      "en": "Training, validation and checkpoints"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "恢复验证损失为零的权重",
+    "en": "Restore a zero-validation-loss checkpoint"
+  },
+  "brief": {
+    "zh": "旧秤标签为 4，下一班参考件是 3。训练已经走了四轮，验收要取回预测恰为 3 的那轮。",
+    "en": "The old scale says 4 and the next-shift reference reads 3. Four epochs have run. Restore the checkpoint that predicts exactly 3."
+  },
+  "concept": {
+    "zh": "训练集、验证集与检查点",
+    "en": "Training, validation and checkpoints"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-validation",
+    "initial": {
+      "trainLabel": 4,
+      "validLabel": 3,
+      "rate": 0.5,
+      "epochs": 4,
+      "keepBest": 0
+    },
+    "controls": [
+      {
+        "key": "keepBest",
+        "label": {
+          "zh": "交付规则",
+          "en": "Checkpoint rule"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最后一轮",
+              "en": "Last epoch"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "最低验证损失",
+              "en": "Lowest validation loss"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "keepBest": 1
+    },
+    "goal": {
+      "epoch": 2,
+      "weight": 3,
+      "validLoss": 0
+    }
+  }
+}

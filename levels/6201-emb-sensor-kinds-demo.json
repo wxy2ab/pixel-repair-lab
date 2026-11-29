@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-kinds-demo",
+  "order": 6201,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-kinds",
+    "order": 1,
+    "title": {
+      "zh": "传感器怎样看见环境",
+      "en": "How sensors observe the world"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "用按钮模拟柜门触点",
+    "en": "Use a button as the door contact"
+  },
+  "brief": {
+    "zh": "按下表示柜门压住触点，松开表示门开了。先观察输入，再选择让灯报告关门还是开门。",
+    "en": "Press for a shut door, release for an open one. Observe the input, then choose whether the lamp reports a shut or open door."
+  },
+  "concept": {
+    "zh": "物理量、开关量、模拟量和数字读数",
+    "en": "Physical quantities, switch states, analog signals and digital readings"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "gpio",
+    "initial": {
+      "pressed": 0,
+      "activeLow": 1,
+      "pin": 23
+    },
+    "controls": [
+      {
+        "key": "pressed",
+        "label": {
+          "zh": "按钮",
+          "en": "Button"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "松开",
+              "en": "Released"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "按下",
+              "en": "Pressed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "activeLow",
+        "label": {
+          "zh": "点灯条件",
+          "en": "Light the LED when"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "读到 LOW",
+              "en": "Read LOW"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "读到 HIGH",
+              "en": "Read HIGH"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

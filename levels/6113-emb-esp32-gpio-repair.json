@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-esp32-gpio-repair",
+  "order": 6113,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "esp32-gpio",
+    "order": 2,
+    "title": {
+      "zh": "ESP32 开发板与 GPIO",
+      "en": "The ESP32 board and GPIO"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "输入已经变了，灯为什么还不亮？",
+    "en": "The input changed. Why is the LED dark?"
+  },
+  "brief": {
+    "zh": "按钮被按住时巡检灯应该亮，松手时应灭。有人换错了灯脚，也把程序的点灯条件改反了。",
+    "en": "The lamp should light while the button is held and switch off on release. Its output pin was moved and the light-on rule was reversed."
+  },
+  "concept": {
+    "zh": "ESP32-WROOM-32、3.3 V、共地、GPIO 方向和上拉输入",
+    "en": "ESP32-WROOM-32, 3.3 V, common ground, GPIO direction and pull-up inputs"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "gpio",
+    "initial": {
+      "pressed": 1,
+      "pin": 34,
+      "activeLow": 0
+    },
+    "controls": [
+      {
+        "key": "pin",
+        "label": {
+          "zh": "LED 输出接脚",
+          "en": "LED output pin"
+        },
+        "options": [
+          {
+            "value": 34,
+            "label": {
+              "zh": "GPIO34",
+              "en": "GPIO34"
+            }
+          },
+          {
+            "value": 23,
+            "label": {
+              "zh": "GPIO23",
+              "en": "GPIO23"
+            }
+          }
+        ]
+      },
+      {
+        "key": "activeLow",
+        "label": {
+          "zh": "点灯条件",
+          "en": "Light the LED when"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "读到 HIGH",
+              "en": "Read HIGH"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "读到 LOW",
+              "en": "Read LOW"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "level": 0,
+      "canDrive": 1,
+      "lamp": 1
+    },
+    "solution": {
+      "pin": 23,
+      "activeLow": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "松开按钮",
+          "en": "Button released"
+        },
+        "inputs": {
+          "pressed": 0
+        },
+        "goal": {
+          "level": 1,
+          "canDrive": 1,
+          "lamp": 0
+        }
+      }
+    ]
+  }
+}

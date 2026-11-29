@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-night-call",
+  "order": 6190,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "夜班门卫待命灯",
+    "en": "Night-shift ready lamp"
+  },
+  "brief": {
+    "zh": "门卫要一盏常亮的待命灯。自检时按住按钮，灯应暂时熄灭，松手后重新点亮。给 LED 选择输出脚，设定点灯条件，通过两种状态的验收。",
+    "en": "The guard needs a ready lamp that usually stays on. Holding the self-test button should turn it off until release. Choose an LED output pin and a light-on rule that pass both checks."
+  },
+  "concept": {
+    "zh": "上拉按钮、引脚能力和程序规则",
+    "en": "Pull-up input, pin capability and program behaviour"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "gpio",
+    "initial": {
+      "pressed": 0,
+      "pin": 34,
+      "activeLow": 1
+    },
+    "controls": [
+      {
+        "key": "pin",
+        "label": {
+          "zh": "LED 输出接脚",
+          "en": "LED output pin"
+        },
+        "options": [
+          {
+            "value": 23,
+            "label": {
+              "zh": "GPIO23",
+              "en": "GPIO23"
+            }
+          },
+          {
+            "value": 34,
+            "label": {
+              "zh": "GPIO34",
+              "en": "GPIO34"
+            }
+          }
+        ]
+      },
+      {
+        "key": "activeLow",
+        "label": {
+          "zh": "点灯条件",
+          "en": "Light the LED when"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "读到 HIGH",
+              "en": "Read HIGH"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "读到 LOW",
+              "en": "Read LOW"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "level": 1,
+      "canDrive": 1,
+      "lamp": 1
+    },
+    "solution": {
+      "pin": 23,
+      "activeLow": 0
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "按住自检按钮",
+          "en": "Hold the test button"
+        },
+        "inputs": {
+          "pressed": 1
+        },
+        "goal": {
+          "level": 0,
+          "lamp": 0,
+          "canDrive": 1
+        }
+      }
+    ]
+  }
+}

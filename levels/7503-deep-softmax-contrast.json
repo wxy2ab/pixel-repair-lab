@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": "deep-softmax-contrast",
+  "order": 7503,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-softmax",
+    "order": 1,
+    "title": {
+      "zh": "多类读出与交叉熵",
+      "en": "Multiclass readout and cross-entropy"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "一组分数，两张不同标签",
+    "en": "One score vector, two labels"
+  },
+  "brief": {
+    "zh": "共享 A、C 两个读出分数，让 A 最可信、C 次之，B 最低。验收两张不同标签的工单，配出所需的概率和损失。",
+    "en": "Share the A and C logits across two labels. Rank A first, C second and B last. Match the requested probabilities and losses on both orders."
+  },
+  "concept": {
+    "zh": "多类读出与交叉熵",
+    "en": "Multiclass readout and cross-entropy"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-softmax",
+    "initial": {
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "target": 1
+    },
+    "controls": [
+      {
+        "key": "a",
+        "label": {
+          "zh": "A 的分数",
+          "en": "A logit"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "c",
+        "label": {
+          "zh": "C 的分数",
+          "en": "C logit"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "a": 2,
+      "c": 1
+    },
+    "goal": {
+      "winner": 1,
+      "targetPct": 66.524,
+      "ce": 0.408
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "标签换成 C",
+          "en": "Label changes to C"
+        },
+        "inputs": {
+          "target": 3
+        },
+        "goal": {
+          "winner": 1,
+          "targetPct": 24.473,
+          "ce": 1.408
+        }
+      }
+    ]
+  }
+}

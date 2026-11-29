@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-pwm-demo",
+  "order": 6231,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-pwm",
+    "order": 4,
+    "title": {
+      "zh": "PWM 与执行器",
+      "en": "PWM and actuators"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "把脉冲放慢看",
+    "en": "Slow down the PWM pulses"
+  },
+  "brief": {
+    "zh": "先改变占空比，再改周期。看波形的高电平宽度，以及一秒能重复多少次。",
+    "en": "Change duty, then period. Compare pulse width and the number of cycles per second."
+  },
+  "concept": {
+    "zh": "执行器、PWM 周期、频率与占空比",
+    "en": "Actuators, PWM period, frequency and duty cycle"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "pwm",
+    "initial": {
+      "duty": 50,
+      "periodMs": 20
+    },
+    "controls": [
+      {
+        "key": "duty",
+        "label": {
+          "zh": "高电平占比",
+          "en": "High-time fraction"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0 %",
+              "en": "0 %"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25 %",
+              "en": "25 %"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50 %",
+              "en": "50 %"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75 %",
+              "en": "75 %"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100 %",
+              "en": "100 %"
+            }
+          }
+        ]
+      },
+      {
+        "key": "periodMs",
+        "label": {
+          "zh": "一个周期",
+          "en": "Cycle length"
+        },
+        "options": [
+          {
+            "value": 10,
+            "label": {
+              "zh": "10 ms",
+              "en": "10 ms"
+            }
+          },
+          {
+            "value": 20,
+            "label": {
+              "zh": "20 ms",
+              "en": "20 ms"
+            }
+          },
+          {
+            "value": 40,
+            "label": {
+              "zh": "40 ms",
+              "en": "40 ms"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

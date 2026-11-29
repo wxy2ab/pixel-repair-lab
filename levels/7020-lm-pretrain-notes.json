@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "lm-pretrain-notes",
+  "order": 7020,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-pretrain",
+    "order": 3,
+    "title": {
+      "zh": "从工单中学习预测",
+      "en": "Learning from archived tickets"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "用旧工单练习猜下一张卡",
+    "en": "Learn the next card from archived tickets"
+  },
+  "brief": {
+    "zh": "把工单的最后一张卡盖住。模型先给两个候选打分，翻开标签后再调整权重。",
+    "en": "Cover the last card on a ticket. Score two candidates, reveal the label and adjust the weight."
+  },
+  "concept": {
+    "zh": "下一词元预测、交叉熵与参数更新",
+    "en": "Next-token prediction, cross-entropy and weight updates"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "课本藏在文本里",
+        "en": "Text supplies its own labels"
+      },
+      "body": {
+        "zh": "把 BAT CHECK CHARGE 的最后一词盖住，前缀成为输入，CHARGE 成为目标。自回归预训练能在海量文本的许多位置上这样取得训练例子。",
+        "en": "Hide the last token of BAT CHECK CHARGE. The prefix becomes the input and CHARGE the target. Autoregressive pretraining makes examples like these at many positions in text."
+      }
+    },
+    {
+      "title": {
+        "zh": "错误如何改动权重",
+        "en": "How a prediction changes a weight"
+      },
+      "body": {
+        "zh": "这个小读出头接收部件值 x。CHARGE 与 SPIN 的分数分别是 wx 和 −wx。softmax 变成概率，交叉熵衡量目标词拿到的概率，再按梯度改动 w。",
+        "en": "This small output head sees a part value x. It scores CHARGE as wx and SPIN as −wx. Softmax turns scores into probabilities. Cross-entropy measures how much probability went to the target, and its gradient updates w."
+      }
+    },
+    {
+      "title": {
+        "zh": "训练和使用分开",
+        "en": "Train, then use"
+      },
+      "body": {
+        "zh": "训练时知道历史工单的下一词，能够比较和更新。生成时使用已经学好的权重，根据眼前的前缀选词。这里仅训练一个读出权重，大型语言模型会训练大量参数。",
+        "en": "Training uses a known next token to compare and update. Generation chooses a token from the current prefix with the trained weights held fixed. Here we train one output weight. Large language models train many parameters."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "检验一张新的 FAN 工单时，还没有看到目标词。单纯做一次预测后会保存什么变化？",
+      "en": "A new FAN ticket has no target yet. What changes during one prediction?"
+    },
+    "options": [
+      {
+        "zh": "权重立即变负",
+        "en": "The weight immediately becomes negative"
+      },
+      {
+        "zh": "生成候选概率，权重保持原值",
+        "en": "Candidate probabilities are produced with the weight held fixed"
+      },
+      {
+        "zh": "训练次数加一",
+        "en": "The training count increases"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "只有带目标的训练更新才按梯度改写权重。",
+      "en": "Only a training update with a target rewrites the weight using a gradient."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "从一张完工单抽出输入前缀和已知答案。",
+          "en": "Take a prefix and its known continuation from a finished ticket."
+        },
+        "items": [
+          {
+            "id": "input",
+            "label": {
+              "zh": "历史前缀",
+              "en": "Prefix"
+            },
+            "value": {
+              "zh": "BAT CHECK",
+              "en": "BAT CHECK"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "输入",
+              "en": "Input"
+            }
+          },
+          {
+            "id": "truth",
+            "label": {
+              "zh": "历史下一词",
+              "en": "Target"
+            },
+            "value": {
+              "zh": "CHARGE",
+              "en": "CHARGE"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "prob",
+            "label": {
+              "zh": "P(CHARGE)",
+              "en": "P(CHARGE)"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出权重",
+              "en": "Output weight"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "w=0 时两边分数一样，模型把一半概率给 CHARGE。",
+          "en": "With w=0 the two scores tie, giving CHARGE half the probability."
+        },
+        "items": [
+          {
+            "id": "input",
+            "label": {
+              "zh": "历史前缀",
+              "en": "Prefix"
+            },
+            "value": {
+              "zh": "BAT CHECK",
+              "en": "BAT CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "truth",
+            "label": {
+              "zh": "历史下一词",
+              "en": "Target"
+            },
+            "value": {
+              "zh": "CHARGE",
+              "en": "CHARGE"
+            },
+            "state": "done"
+          },
+          {
+            "id": "prob",
+            "label": {
+              "zh": "P(CHARGE)",
+              "en": "P(CHARGE)"
+            },
+            "value": {
+              "zh": "50%",
+              "en": "50%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "预测",
+              "en": "Prediction"
+            }
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出权重",
+              "en": "Output weight"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "目标是 CHARGE，更新一次，把 w 从 0 提高到 0.5。",
+          "en": "CHARGE is the target. One update raises w from 0 to 0.5."
+        },
+        "items": [
+          {
+            "id": "input",
+            "label": {
+              "zh": "历史前缀",
+              "en": "Prefix"
+            },
+            "value": {
+              "zh": "BAT CHECK",
+              "en": "BAT CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "truth",
+            "label": {
+              "zh": "历史下一词",
+              "en": "Target"
+            },
+            "value": {
+              "zh": "CHARGE",
+              "en": "CHARGE"
+            },
+            "state": "done"
+          },
+          {
+            "id": "prob",
+            "label": {
+              "zh": "P(CHARGE)",
+              "en": "P(CHARGE)"
+            },
+            "value": {
+              "zh": "50%",
+              "en": "50%"
+            },
+            "state": "done"
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出权重",
+              "en": "Output weight"
+            },
+            "value": {
+              "zh": "0 → 0.5",
+              "en": "0 → 0.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "学习率 0.5",
+              "en": "Rate 0.5"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "冻结新权重再读同一工单，CHARGE 的概率约为 73%。",
+          "en": "Freeze the new weight and read the same ticket. CHARGE now has about 73% probability."
+        },
+        "items": [
+          {
+            "id": "input",
+            "label": {
+              "zh": "历史前缀",
+              "en": "Prefix"
+            },
+            "value": {
+              "zh": "BAT CHECK",
+              "en": "BAT CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "truth",
+            "label": {
+              "zh": "历史下一词",
+              "en": "Target"
+            },
+            "value": {
+              "zh": "CHARGE",
+              "en": "CHARGE"
+            },
+            "state": "done"
+          },
+          {
+            "id": "prob",
+            "label": {
+              "zh": "P(CHARGE)",
+              "en": "P(CHARGE)"
+            },
+            "value": {
+              "zh": "73%",
+              "en": "73%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "检验",
+              "en": "Test"
+            }
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出权重",
+              "en": "Output weight"
+            },
+            "value": {
+              "zh": "0.5",
+              "en": "0.5"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

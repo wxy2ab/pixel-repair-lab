@@ -17,17 +17,26 @@ export function lessonRoomFor(level: Level): LessonRoomFamily {
   switch (courseFor(level)?.id) {
     case 'python': return 'coding'
     case 'computer': return 'systems'
+    case 'embedded':
     case 'digital-circuits': return 'electronics'
     case 'algorithms': return 'algorithms'
     case 'data': return 'data'
     case 'vision': return 'vision'
+    case 'ai-rnn-cnn': return 'vision'
+    case 'ai-models':
+    case 'ai-math':
+    case 'ai-neural':
+    case 'ai-rl':
+    case 'ai-transformer': return 'data'
     case 'ai': return 'ai'
   }
   // Imported lessons can use their own units or omit the course entirely.
   switch (level.kind) {
     case 'algorithm': return 'algorithms'
     case 'machine': return 'systems'
+    case 'model': return 'data'
     case 'arduino':
+    case 'embedded':
     case 'breadboard':
     case 'circuit': return 'electronics'
     case 'ai':

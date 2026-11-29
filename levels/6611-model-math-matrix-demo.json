@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "model-math-matrix-demo",
+  "order": 6611,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-matrix",
+    "order": 2,
+    "title": {
+      "zh": "矩阵与线性变换",
+      "en": "Matrices and linear transformations"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "换一批工单看两行输出",
+    "en": "Change the order and watch both rows"
+  },
+  "brief": {
+    "zh": "改小修或大修的数量。每次都按接线包行、灯包行的顺序观察。",
+    "en": "Change the counts of small or large jobs. Watch the wiring row and then the lamp row."
+  },
+  "concept": {
+    "zh": "矩阵与线性变换",
+    "en": "Matrices and linear transformations"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-matrix",
+    "initial": {
+      "small": 2,
+      "large": 1,
+      "a": 1,
+      "b": 3,
+      "c": 2,
+      "d": 1
+    },
+    "controls": [
+      {
+        "key": "small",
+        "label": {
+          "zh": "小修工单",
+          "en": "Small jobs"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "large",
+        "label": {
+          "zh": "大修工单",
+          "en": "Large jobs"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

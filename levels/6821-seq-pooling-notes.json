@@ -1,0 +1,868 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "seq-pooling-notes",
+  "order": 6821,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "feature-pooling",
+    "order": 3,
+    "title": {
+      "zh": "池化与局部汇总",
+      "en": "Pooling local features"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "四块小区怎样各留一个读数？",
+    "en": "How can four patches keep one reading each?"
+  },
+  "brief": {
+    "zh": "看相机把 4×4 特征图压成 2×2 缩略图。先看左上角的一束亮光。",
+    "en": "Watch the camera shrink a 4×4 feature map to a 2×2 thumbnail. Track the bright spike in the top-left patch."
+  },
+  "concept": {
+    "zh": "池化与局部汇总",
+    "en": "Pooling local features"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "小区里留下什么",
+        "en": "What stays in a patch"
+      },
+      "body": {
+        "zh": "把 4×4 特征图分成四个不重叠的 2×2 小区。最大池化留下每个小区的最高响应，平均池化把四项之和除以 4。",
+        "en": "Split the 4×4 feature map into four non-overlapping 2×2 regions. Max pooling keeps the largest response per region. Average pooling divides their sum by four."
+      }
+    },
+    {
+      "title": {
+        "zh": "缩略图里还能看到什么",
+        "en": "What the thumbnail remembers"
+      },
+      "body": {
+        "zh": "亮点在同一个小区内移动时，最大值可能不变。亮点跨过小区边界，响应所在的输出格就会改变。池化后的数不能还原原图每一格的位置。",
+        "en": "A bright spot can move within a patch without changing its maximum. Crossing a patch boundary changes which output cell records it. A pooled value cannot reconstruct every original position."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "一个小区里有 0、0、0、8，哪一对是最大值和平均值？",
+      "en": "A patch contains 0, 0, 0, 8. Which pair is its maximum and mean?"
+    },
+    "options": [
+      {
+        "zh": "8 和 8",
+        "en": "8 and 8"
+      },
+      {
+        "zh": "2 和 8",
+        "en": "2 and 8"
+      },
+      {
+        "zh": "8 和 2",
+        "en": "8 and 2"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "最大值是 8，四格一共 8，平均是 2。",
+      "en": "The maximum is 8. The sum of 8 divided by four gives a mean of 2."
+    }
+  },
+  "animation": {
+    "layout": "grid",
+    "plot": {
+      "columns": 4,
+      "rows": 4
+    },
+    "frames": [
+      {
+        "caption": {
+          "zh": "每个不重叠的小区各给出一个数。",
+          "en": "Each non-overlapping patch will contribute one number."
+        },
+        "items": [
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-10",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-11",
+            "label": {
+              "zh": "(3, 4)",
+              "en": "(3, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-14",
+            "label": {
+              "zh": "(4, 3)",
+              "en": "(4, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-15",
+            "label": {
+              "zh": "(4, 4)",
+              "en": "(4, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "zeros",
+            "label": {
+              "zh": "空格",
+              "en": "Blank cells"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "4 × 4 → 2 × 2",
+              "en": "4 × 4 → 2 × 2"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "汇总第 1 个小区。",
+          "en": "Pool patch 1."
+        },
+        "items": [
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-10",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-11",
+            "label": {
+              "zh": "(3, 4)",
+              "en": "(3, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-14",
+            "label": {
+              "zh": "(4, 3)",
+              "en": "(4, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-15",
+            "label": {
+              "zh": "(4, 4)",
+              "en": "(4, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              0,
+              0,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "zeros",
+            "label": {
+              "zh": "空格",
+              "en": "Blank cells"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "max(0, 4, 0, 0) = 4",
+              "en": "max(0, 4, 0, 0) = 4"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "汇总第 2 个小区。",
+          "en": "Pool patch 2."
+        },
+        "items": [
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-10",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-11",
+            "label": {
+              "zh": "(3, 4)",
+              "en": "(3, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-14",
+            "label": {
+              "zh": "(4, 3)",
+              "en": "(4, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-15",
+            "label": {
+              "zh": "(4, 4)",
+              "en": "(4, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              2,
+              0,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "zeros",
+            "label": {
+              "zh": "空格",
+              "en": "Blank cells"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "max(0, 0, 0, 0) = 0",
+              "en": "max(0, 0, 0, 0) = 0"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "汇总第 3 个小区。",
+          "en": "Pool patch 3."
+        },
+        "items": [
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-10",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-11",
+            "label": {
+              "zh": "(3, 4)",
+              "en": "(3, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-14",
+            "label": {
+              "zh": "(4, 3)",
+              "en": "(4, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-15",
+            "label": {
+              "zh": "(4, 4)",
+              "en": "(4, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              3,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              0,
+              2,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "zeros",
+            "label": {
+              "zh": "空格",
+              "en": "Blank cells"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "max(0, 0, 0, 0) = 0",
+              "en": "max(0, 0, 0, 0) = 0"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "汇总第 4 个小区。",
+          "en": "Pool patch 4."
+        },
+        "items": [
+          {
+            "id": "input-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "input-10",
+            "label": {
+              "zh": "(3, 3)",
+              "en": "(3, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "box": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-11",
+            "label": {
+              "zh": "(3, 4)",
+              "en": "(3, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "box": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-14",
+            "label": {
+              "zh": "(4, 3)",
+              "en": "(4, 3)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "box": [
+              2,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "input-15",
+            "label": {
+              "zh": "(4, 4)",
+              "en": "(4, 4)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "box": [
+              3,
+              3,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口",
+              "en": "Window"
+            },
+            "box": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "swatch": "#f6c368"
+          },
+          {
+            "id": "zeros",
+            "label": {
+              "zh": "空格",
+              "en": "Blank cells"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "max(2, 2, 2, 2) = 2",
+              "en": "max(2, 2, 2, 2) = 2"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "每个数留下自己的区域，但区域内的精确位置消失了。",
+          "en": "The pooled values keep their regions but lose the exact positions within a region."
+        },
+        "items": [
+          {
+            "id": "pooled-0",
+            "label": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "4"
+          },
+          {
+            "id": "pooled-1",
+            "label": {
+              "zh": "(1, 2)",
+              "en": "(1, 2)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "pooled-2",
+            "label": {
+              "zh": "(2, 1)",
+              "en": "(2, 1)"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "0"
+          },
+          {
+            "id": "pooled-3",
+            "label": {
+              "zh": "(2, 2)",
+              "en": "(2, 2)"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "2"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "4 × 4 → 2 × 2",
+              "en": "4 × 4 → 2 × 2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

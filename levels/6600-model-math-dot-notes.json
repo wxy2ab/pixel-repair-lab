@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "id": "model-math-dot-notes",
+  "order": 6600,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-dot",
+    "order": 1,
+    "title": {
+      "zh": "向量与点积",
+      "en": "Vectors and dot products"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一张工单怎样算出一个分数？",
+    "en": "How does a work order get one score?"
+  },
+  "brief": {
+    "zh": "两盒彩色零件各有件数，计分板还给每种颜色一张分值卡。观察对应的两张卡怎样合并。",
+    "en": "Two bins hold colored parts. The scoreboard assigns a value to each color. Follow each count to its matching value."
+  },
+  "concept": {
+    "zh": "向量与点积",
+    "en": "Vectors and dot products"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "把件数排成向量",
+        "en": "Make a count vector"
+      },
+      "body": {
+        "zh": "[3, 2] 表示三件蓝件和两件黄件，两个位置各有自己的含义。换工单时沿用相同的顺序，计分板才能对准颜色。",
+        "en": "[3, 2] means three blue parts and two amber parts. Keep that order on the next work order so the colors still line up."
+      }
+    },
+    {
+      "title": {
+        "zh": "按列配对",
+        "en": "Match the columns"
+      },
+      "body": {
+        "zh": "点积把相同位置的数相乘，再把乘积相加。权重 2 让每件蓝件加两分，权重 −1 让每件黄件扣一分。",
+        "en": "A dot product multiplies numbers in matching positions and adds the products. A weight of 2 adds two points per blue part. A weight of −1 subtracts one per amber part."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "计分权重是 [2, −1]。给同一批零件多加一件黄件，总分怎样变？",
+      "en": "With weights [2, −1], what happens when one amber part is added to the same order?"
+    },
+    "options": [
+      {
+        "zh": "加两分",
+        "en": "Gains two"
+      },
+      {
+        "zh": "减一分",
+        "en": "Loses one"
+      },
+      {
+        "zh": "没有变化",
+        "en": "Stays the same"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "只有黄件数多了 1，黄件那列多贡献 1 × (−1)。",
+      "en": "Only the amber count increased by one, contributing another 1 × (−1)."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "工单上先登记每种颜色的件数。",
+          "en": "Record the two counts on the order."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝件",
+              "en": "Blue parts"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "工单 [3, 2]",
+              "en": "Order [3, 2]"
+            }
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄件",
+              "en": "Amber parts"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "工单分数",
+              "en": "Order score"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "蓝件每件加两分。",
+          "en": "Each blue part adds two points."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝件",
+              "en": "Blue parts"
+            },
+            "value": {
+              "zh": "3 × 2 = 6",
+              "en": "3 × 2 = 6"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "蓝列",
+              "en": "Blue column"
+            }
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄件",
+              "en": "Amber parts"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "工单分数",
+              "en": "Order score"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "黄件每件扣一分。",
+          "en": "Each amber part costs one point."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝件",
+              "en": "Blue parts"
+            },
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄件",
+              "en": "Amber parts"
+            },
+            "value": {
+              "zh": "2 × (−1) = −2",
+              "en": "2 × (−1) = −2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "黄列",
+              "en": "Amber column"
+            }
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "工单分数",
+              "en": "Order score"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两项贡献到账。",
+          "en": "Combine the two contributions."
+        },
+        "items": [
+          {
+            "id": "blue",
+            "label": {
+              "zh": "蓝件",
+              "en": "Blue parts"
+            },
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "amber",
+            "label": {
+              "zh": "黄件",
+              "en": "Amber parts"
+            },
+            "value": {
+              "zh": "−2",
+              "en": "−2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "工单分数",
+              "en": "Order score"
+            },
+            "value": {
+              "zh": "6 − 2 = 4",
+              "en": "6 − 2 = 4"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "点积",
+              "en": "Dot product"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

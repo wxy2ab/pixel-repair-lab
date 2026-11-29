@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-esp32-gpio-notes",
+  "order": 6110,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "esp32-gpio",
+    "order": 2,
+    "title": {
+      "zh": "ESP32 开发板与 GPIO",
+      "en": "The ESP32 board and GPIO"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "按下按钮，信号从哪一脚进来？",
+    "en": "Which pin sees the button?"
+  },
+  "brief": {
+    "zh": "认一认经典 ESP32-DevKitC V4 上的模组、供电和排针，再沿着按钮和外接 LED 走一圈。",
+    "en": "Meet the module, power supply and headers on a classic ESP32-DevKitC V4. Trace a button and an external LED."
+  },
+  "concept": {
+    "zh": "ESP32-WROOM-32、3.3 V、共地、GPIO 方向和上拉输入",
+    "en": "ESP32-WROOM-32, 3.3 V, common ground, GPIO direction and pull-up inputs"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "芯片、模组和开发板",
+        "en": "Chip, module and development board"
+      },
+      "body": {
+        "zh": "经典 ESP32 芯片里有 CPU 和多种外设，也支持 Wi‑Fi 和蓝牙。ESP32-WROOM-32 系列模组把芯片、Flash 和天线等装在一起。DevKitC V4 再加上 USB 转串口、稳压器、复位键 EN 和两排引脚。",
+        "en": "The classic ESP32 chip contains a CPU, peripherals and Wi-Fi/Bluetooth radios. An ESP32-WROOM-32 family module packages the chip, flash and antenna. DevKitC V4 adds USB-to-UART, a voltage regulator, an EN reset button and pin headers."
+      }
+    },
+    {
+      "title": {
+        "zh": "看清引脚名字",
+        "en": "Read the pin labels"
+      },
+      "body": {
+        "zh": "3V3 和 GND 是电源与地，IO23 这样的标号才是信号脚。板子可由 USB 供电，引脚使用 3.3 V 逻辑。接外部模块时要共地并匹配逻辑电压。GPIO34 只能输入，也没有内部上拉；按钮在另一只支持上拉的输入脚上。",
+        "en": "3V3 and GND are supply and ground. Labels such as IO23 identify signal pins. USB can power the board, whose GPIO uses 3.3 V logic. External modules need a common ground and compatible logic levels. GPIO34 is input-only and lacks an internal pull-up. Our button uses a different pin that supports pull-up."
+      }
+    },
+    {
+      "title": {
+        "zh": "上拉按钮的两个状态",
+        "en": "Two states of a pulled-up button"
+      },
+      "body": {
+        "zh": "松开时上拉电阻把输入保持在 HIGH；按下时开关接地，输入变成 LOW。程序可以选择读 LOW 时点灯，也可以把这个规则倒过来。",
+        "en": "Released, the pull-up holds the input high. Pressing the switch connects it to ground and the input reads low. The program can light the LED on a low reading or reverse that rule."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "按钮仍能改变读数，换过 LED 接脚后灯却一直灭。哪一项值得先查？",
+      "en": "The button reading still changes, but the LED stays dark after moving its lead. What should you check first?"
+    },
+    "options": [
+      {
+        "zh": "串口字符大小",
+        "en": "Serial character size"
+      },
+      {
+        "zh": "模块天线长度",
+        "en": "Module antenna length"
+      },
+      {
+        "zh": "选的 LED 脚能否输出",
+        "en": "Whether the chosen LED pin supports output"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "输入读数证明按钮这一路有反应。接下来沿输出一路检查引脚能力。",
+      "en": "The changing input shows the button path is responding. Follow the output path and check the pin’s capability."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "USB 给开发板供电。板上的稳压器给模组提供 3.3 V，按钮电路与模组共用 GND。",
+          "en": "USB powers the board. Its regulator supplies the module with 3.3 V, and the button circuit shares GND."
+        },
+        "items": [
+          {
+            "id": "supply",
+            "label": {
+              "zh": "开发板电源",
+              "en": "Board supply"
+            },
+            "value": {
+              "zh": "USB → 3V3",
+              "en": "USB → 3V3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "3.3 V 逻辑",
+              "en": "3.3 V logic"
+            }
+          },
+          {
+            "id": "button",
+            "label": {
+              "zh": "按钮输入",
+              "en": "Button input"
+            },
+            "value": {
+              "zh": "松开",
+              "en": "Open"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "ESP32 程序",
+              "en": "ESP32 program"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "外接 LED",
+              "en": "External LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "输入脚通过上拉电阻接 3.3 V。松开时，程序读到 HIGH。",
+          "en": "A pull-up connects the input to 3.3 V. With the button released, the program reads HIGH."
+        },
+        "items": [
+          {
+            "id": "supply",
+            "label": {
+              "zh": "开发板电源",
+              "en": "Board supply"
+            },
+            "value": {
+              "zh": "3V3 / GND",
+              "en": "3V3 / GND"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "button",
+            "label": {
+              "zh": "按钮输入",
+              "en": "Button input"
+            },
+            "value": {
+              "zh": "HIGH",
+              "en": "HIGH"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "上拉",
+              "en": "Pull-up"
+            }
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "ESP32 程序",
+              "en": "ESP32 program"
+            },
+            "value": {
+              "zh": "read() → 1",
+              "en": "read() → 1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "外接 LED",
+              "en": "External LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "按下按钮就把输入脚接到 GND，读数变为 LOW。",
+          "en": "Pressing the button connects the input to GND and the reading becomes LOW."
+        },
+        "items": [
+          {
+            "id": "supply",
+            "label": {
+              "zh": "开发板电源",
+              "en": "Board supply"
+            },
+            "value": {
+              "zh": "3V3 / GND",
+              "en": "3V3 / GND"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "button",
+            "label": {
+              "zh": "按钮输入",
+              "en": "Button input"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "按下 → 0",
+              "en": "Pressed → 0"
+            }
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "ESP32 程序",
+              "en": "ESP32 program"
+            },
+            "value": {
+              "zh": "read() → 0",
+              "en": "read() → 0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "外接 LED",
+              "en": "External LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "程序认出「按下」，让 GPIO23 输出 HIGH。电流通过限流电阻和外接 LED。",
+          "en": "The program recognises a press and drives GPIO23 high. Current passes through a resistor and the external LED."
+        },
+        "items": [
+          {
+            "id": "supply",
+            "label": {
+              "zh": "开发板电源",
+              "en": "Board supply"
+            },
+            "value": {
+              "zh": "3V3 / GND",
+              "en": "3V3 / GND"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "button",
+            "label": {
+              "zh": "按钮输入",
+              "en": "Button input"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "ESP32 程序",
+              "en": "ESP32 program"
+            },
+            "value": {
+              "zh": "0 → 点灯",
+              "en": "0 → light"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "外接 LED",
+              "en": "External LED"
+            },
+            "value": {
+              "zh": "HIGH",
+              "en": "HIGH"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "GPIO23 可输出",
+              "en": "GPIO23 can drive"
+            },
+            "glyph": "lamp-on"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把 LED 的输出选择换成 GPIO34。这只脚仅能输入，无法驱动灯。",
+          "en": "Try GPIO34 as the LED output instead. This input-only pin cannot drive the lamp."
+        },
+        "items": [
+          {
+            "id": "supply",
+            "label": {
+              "zh": "开发板电源",
+              "en": "Board supply"
+            },
+            "value": {
+              "zh": "3V3 / GND",
+              "en": "3V3 / GND"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "button",
+            "label": {
+              "zh": "按钮输入",
+              "en": "Button input"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "ESP32 程序",
+              "en": "ESP32 program"
+            },
+            "value": {
+              "zh": "0 → 点灯",
+              "en": "0 → light"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "外接 LED",
+              "en": "External LED"
+            },
+            "value": {
+              "zh": "灭 · 无驱动",
+              "en": "Off · undriven"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "GPIO34 仅输入",
+              "en": "GPIO34 input only"
+            },
+            "glyph": "lamp-off"
+          }
+        ]
+      }
+    ]
+  }
+}

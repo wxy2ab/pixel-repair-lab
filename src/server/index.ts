@@ -9,10 +9,11 @@ import type { AiTurnInput } from '../shared/types'
 import { scanLevels } from './catalog'
 import { handleLabApi } from '../labs/server'
 import { runProgramWalkthrough } from '../engine/programWalkthrough'
+import { handleAccountApi, privateAccountFile } from './progressAccount'
+import { json, readJson, RequestError } from './http'
 
 const distDirectory = resolve(projectDirectory, 'dist')
 declare const PORTABLE_BUILD: boolean
-const maxRequestBytes = 16 * 1024
 const port = Number(process.env.PORT ?? 5173)
 const host = '127.0.0.1'
 const attachedToLauncher = process.argv.includes('--parent-stdin')
@@ -41,50 +42,12 @@ const contentTypes: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
-function json(response: ServerResponse, status: number, value: unknown) {
-  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
-  response.end(JSON.stringify(value))
-}
-
 function sameOrigin(request: IncomingMessage): boolean {
   const site = request.headers['sec-fetch-site']
   if (site === 'cross-site' || site === 'same-site') return false
   if (!request.headers.origin) return true
   const origin = URL.parse(request.headers.origin)
   return Boolean(origin && ['http:', 'https:'].includes(origin.protocol) && origin.host === request.headers.host)
-}
-
-class RequestError extends Error {
-  constructor(readonly status: number, readonly code: string) {
-    super(code)
-  }
-}
-
-async function readJson(request: IncomingMessage): Promise<unknown> {
-  if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-    request.resume()
-    throw new RequestError(415, 'content-type')
-  }
-  if (Number(request.headers['content-length']) > maxRequestBytes) {
-    request.resume()
-    throw new RequestError(413, 'invalid-input')
-  }
-  const chunks: Buffer[] = []
-  let size = 0
-  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
-    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-    size += buffer.length
-    if (size > maxRequestBytes) {
-      request.resume()
-      throw new RequestError(413, 'invalid-input')
-    }
-    chunks.push(buffer)
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
-  } catch {
-    throw new RequestError(400, 'invalid-input')
-  }
 }
 
 async function aiTurn(request: IncomingMessage, response: ServerResponse) {
@@ -134,6 +97,7 @@ async function api(request: IncomingMessage, response: ServerResponse, pathname:
     return json(response, 403, { error: 'origin' })
   }
   if (pathname.startsWith('/api/labs/')) return handleLabApi(request, response, pathname)
+  if (pathname.startsWith('/api/account/')) return handleAccountApi(request, response, pathname)
   const method = pathname === '/api/ai/turn' || pathname === '/api/program/run' ? 'POST'
     : pathname === '/api/levels' || pathname === '/api/ai/status' ? 'GET' : undefined
   if (!method) return json(response, 404, { error: 'unknown-route' })
@@ -183,6 +147,7 @@ async function serveProduction(request: IncomingMessage, response: ServerRespons
 
 async function handle(request: IncomingMessage, response: ServerResponse) {
   const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+  if (privateAccountFile.test(decodeURIComponent(pathname))) return text(response, 404, 'Not found')
   if (pathname === '/api' || pathname.startsWith('/api/')) return api(request, response, pathname)
   if (!vite) return serveProduction(request, response, pathname)
   vite.middlewares(request, response, () => text(response, 404, 'Not found'))
@@ -207,7 +172,10 @@ if (attachedToLauncher) {
 
 const vite = (typeof PORTABLE_BUILD !== 'undefined' && PORTABLE_BUILD) || process.argv.includes('--production') ? null : await (await import('vite')).createServer({
   root: projectDirectory,
-  server: { host, port, middlewareMode: true, hmr: { server } },
+  server: {
+    host, port, middlewareMode: true, hmr: { server },
+    fs: { allow: [projectDirectory], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/accounts.sqlite3*'] },
+  },
   appType: 'spa',
 })
 

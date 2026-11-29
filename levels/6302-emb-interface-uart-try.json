@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-uart-try",
+  "order": 6302,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-uart",
+    "order": 1,
+    "title": {
+      "zh": "UART 异步串口",
+      "en": "UART asynchronous serial"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "接收日志里的 B",
+    "en": "Receive B from the logger"
+  },
+  "brief": {
+    "zh": "记录器以 19200 baud 发送 B（66），TX 已接到 RX。让检修台完整收到这个字节。",
+    "en": "The logger sends B (66) at 19200 baud and TX is already wired to RX. Get the console to receive the complete byte."
+  },
+  "concept": {
+    "zh": "UART、共地、TX/RX、波特率与 8N1 帧",
+    "en": "UART, common ground, TX/RX, baud rate and 8N1 frames"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "uart",
+    "initial": {
+      "byte": 66,
+      "txBaud": 19200,
+      "rxBaud": 9600,
+      "crossed": 1
+    },
+    "controls": [
+      {
+        "key": "rxBaud",
+        "label": {
+          "zh": "接收端速率",
+          "en": "Receiver rate"
+        },
+        "options": [
+          {
+            "value": 4800,
+            "label": {
+              "zh": "4800 baud",
+              "en": "4800 baud"
+            }
+          },
+          {
+            "value": 9600,
+            "label": {
+              "zh": "9600 baud",
+              "en": "9600 baud"
+            }
+          },
+          {
+            "value": 19200,
+            "label": {
+              "zh": "19200 baud",
+              "en": "19200 baud"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "accepted": 1,
+      "received": 66
+    },
+    "solution": {
+      "rxBaud": 19200
+    }
+  }
+}

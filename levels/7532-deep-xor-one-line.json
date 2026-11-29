@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": "deep-xor-one-line",
+  "order": 7532,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-xor",
+    "order": 4,
+    "title": {
+      "zh": "XOR 与非线性边界",
+      "en": "XOR and nonlinear boundaries"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "用直连点亮两种单开状态",
+    "en": "Light both single switches with direct wiring"
+  },
+  "brief": {
+    "zh": "保留直连和零偏置，让 01、10 都亮。验收四格，找出仍然出错的双开状态。",
+    "en": "Keep direct wiring and zero bias. Light both 01 and 10. Test all four patterns and find the remaining error at 11."
+  },
+  "concept": {
+    "zh": "XOR 与非线性边界",
+    "en": "XOR and nonlinear boundaries"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-xor",
+    "initial": {
+      "hidden": 0,
+      "firstGain": 0,
+      "secondGain": 0,
+      "bias": 0,
+      "probe": 3
+    },
+    "controls": [
+      {
+        "key": "firstGain",
+        "label": {
+          "zh": "第一路权重 u",
+          "en": "First readout weight u"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "secondGain",
+        "label": {
+          "zh": "第二路权重 v",
+          "en": "Second readout weight v"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "firstGain": 1,
+      "secondGain": 1
+    },
+    "goal": {
+      "matches": 3,
+      "singleLeft": 1,
+      "singleRight": 1,
+      "doubleOn": 1
+    }
+  }
+}

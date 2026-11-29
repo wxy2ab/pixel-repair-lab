@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "id": "deep-validation-rewind",
+  "order": 7521,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-validation",
+    "order": 3,
+    "title": {
+      "zh": "训练集、验证集与检查点",
+      "en": "Training, validation and checkpoints"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "把模型拨回早先的一轮",
+    "en": "Rewind to an earlier version"
+  },
+  "brief": {
+    "zh": "逐轮核对两个损失。让训练多走几轮，再切换交付规则，看看哪份权重被取回。",
+    "en": "Compare both losses per epoch. Add more training, then switch the delivery rule and observe the restored weight."
+  },
+  "concept": {
+    "zh": "训练集、验证集与检查点",
+    "en": "Training, validation and checkpoints"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-validation",
+    "initial": {
+      "trainLabel": 6,
+      "validLabel": 3,
+      "rate": 0.5,
+      "epochs": 3,
+      "keepBest": 0
+    },
+    "controls": [
+      {
+        "key": "epochs",
+        "label": {
+          "zh": "训练轮数",
+          "en": "Training epochs"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keepBest",
+        "label": {
+          "zh": "交付规则",
+          "en": "Checkpoint rule"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最后一轮",
+              "en": "Last epoch"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "最低验证损失",
+              "en": "Lowest validation loss"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-through-time-fade",
+  "order": 7632,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-gradients-through-time",
+    "order": 4,
+    "title": {
+      "zh": "沿时间回传与共享权重",
+      "en": "Backpropagation through time and shared weights"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让首拍保留四分之一的影响",
+    "en": "Keep a quarter of the first tick’s influence"
+  },
+  "brief": {
+    "zh": "读三拍，两条带只在第一拍相差一格。调共享旋钮，使最后的差值为 0.25。",
+    "en": "Read three ticks differing only by one on the first. Set the shared dial so the final gap is 0.25."
+  },
+  "concept": {
+    "zh": "沿时间回传与共享权重",
+    "en": "Backpropagation through time and shared weights"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-through-time",
+    "initial": {
+      "tape": 0,
+      "ticks": 3,
+      "weight": 100
+    },
+    "controls": [
+      {
+        "key": "weight",
+        "label": {
+          "zh": "同一只回路旋钮 w",
+          "en": "Shared recurrent weight w"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 150,
+            "label": {
+              "zh": "1.5",
+              "en": "1.5"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "early": 0.25
+    },
+    "solution": {
+      "weight": 50
+    }
+  }
+}

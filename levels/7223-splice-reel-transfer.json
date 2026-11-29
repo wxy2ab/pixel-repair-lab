@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "challenge-splice-reel-transfer",
+  "order": 7223,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": { "zh": "磁带剪接班车", "en": "Splice Reel Shuttle" },
+  "concept": { "zh": "按编号取件 · 转运带", "en": "Marked pickups · Shuttle drops" },
+  "brief": { "zh": "在班车停运前，取齐引带、接片和母带。第 3 回合末闸口打开，未取的接片滑到北接驳台。第 7 回合末南道尝试封闭，未取的母带滑到中间接驳台。两位司机也能取走胶卷。限时 16 回合。", "en": "Claim the leader, splice and master reels before the shuttle stops. After turn 3 the gate opens and the unclaimed splice slides to the north platform. After turn 7 the south lane tries to close and the unclaimed master reel slides to the middle platform. Both rival drivers can claim cargo. The deadline is 16 turns." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "################",
+    "#........#.....#",
+    "#..###.###.....#",
+    "#..........#...#",
+    "#..#.##...#....#",
+    "#..#......#....#",
+    "#..#......#....#",
+    "################"
+  ],
+  "start": { "x": 1, "y": 1 },
+  "items": [
+    { "id": "leader", "x": 3, "y": 1 },
+    { "id": "splice", "x": 12, "y": 5 },
+    { "id": "master", "x": 12, "y": 6 },
+    { "id": "dummy-red", "x": 13, "y": 1 },
+    { "id": "dummy-green", "x": 13, "y": 2 },
+    { "id": "dummy-blue", "x": 12, "y": 3 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 12, "y": 2 },
+      "policy": {
+        "kind": "collect"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 9, "y": 3 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    }
+  ],
+  "maxTurns": 16,
+  "objective": {
+    "kind": "collect",
+    "itemIds": [
+      "leader",
+      "splice",
+      "master"
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "open": [
+        { "x": 9, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "splice", "x": 6, "y": 1 }
+      ]
+    },
+    {
+      "turn": 7,
+      "close": [
+        { "x": 7, "y": 6 }
+      ],
+      "moveItems": [
+        { "id": "master", "x": 6, "y": 3 }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    for target_id in [\"leader\",\"splice\",\"master\"]:\n        for cargo in state[\"items\"]:\n            if cargo[\"id\"] == target_id:\n                target = [cargo[\"x\"], cargo[\"y\"]]\n                if here == target:\n                    return \"pick\"\n                step = shortest_step(board, here, target)\n                if step:\n                    return step\n                return \"wait\"\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

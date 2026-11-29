@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "id": "deep-validation-two-shifts",
+  "order": 7523,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-validation",
+    "order": 3,
+    "title": {
+      "zh": "训练集、验证集与检查点",
+      "en": "Training, validation and checkpoints"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让两班挑出不同的权重",
+    "en": "Let two shifts select different weights"
+  },
+  "brief": {
+    "zh": "用同一学习率训练四轮。第一班验证标签为 3，第二班为 2。共享交付规则，并让两班的验证损失都为零。",
+    "en": "Train four epochs at a shared rate. Validation labels are 3 on the first shift and 2 on the second. Use one checkpoint rule to reach zero validation loss on both."
+  },
+  "concept": {
+    "zh": "训练集、验证集与检查点",
+    "en": "Training, validation and checkpoints"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-validation",
+    "initial": {
+      "trainLabel": 4,
+      "validLabel": 3,
+      "rate": 1,
+      "epochs": 4,
+      "keepBest": 0
+    },
+    "controls": [
+      {
+        "key": "keepBest",
+        "label": {
+          "zh": "交付规则",
+          "en": "Checkpoint rule"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最后一轮",
+              "en": "Last epoch"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "最低验证损失",
+              "en": "Lowest validation loss"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "keepBest": 1,
+      "rate": 0.5
+    },
+    "goal": {
+      "epoch": 2,
+      "weight": 3,
+      "validLoss": 0
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "另一班的标签为 2",
+          "en": "Other shift with label 2"
+        },
+        "inputs": {
+          "validLabel": 2
+        },
+        "goal": {
+          "epoch": 1,
+          "weight": 2,
+          "validLoss": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "deep-batch-balance",
+  "order": 7512,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-batch",
+    "order": 2,
+    "title": {
+      "zh": "小批量梯度与参数更新",
+      "en": "Minibatch gradients and updates"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把两张工单各算一次",
+    "en": "Count each order once"
+  },
+  "brief": {
+    "zh": "两只电池的隐藏信号为 1 和 2。两张标签为 5 和 2。让本次梯度为 0.5，学习率已固定为 1。",
+    "en": "The hidden signals are 1 and 2, with labels 5 and 2. Obtain a batch gradient of 0.5 at the fixed rate of 1."
+  },
+  "concept": {
+    "zh": "小批量梯度与参数更新",
+    "en": "Minibatch gradients and updates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-batch",
+    "initial": {
+      "w": 2,
+      "rate": 1,
+      "batch": 2,
+      "labelA": 5,
+      "labelB": 2
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "这一批选哪些工单",
+          "en": "Orders in this batch"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "只有 A",
+              "en": "A only"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "只有 B",
+              "en": "B only"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "A 和 B",
+              "en": "A and B"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "batch": 3
+    },
+    "goal": {
+      "gradient": 0.5,
+      "next": 1.5
+    }
+  }
+}

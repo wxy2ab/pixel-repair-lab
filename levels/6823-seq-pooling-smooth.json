@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-pooling-smooth",
+  "order": 6823,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "feature-pooling",
+    "order": 3,
+    "title": {
+      "zh": "池化与局部汇总",
+      "en": "Pooling local features"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "滤掉单格闪光",
+    "en": "Smooth a one-cell flash"
+  },
+  "brief": {
+    "zh": "让左上的单格闪光汇总为 1，同时让右下的均匀亮区保留读数 2。",
+    "en": "Pool the top-left one-cell flash down to 1 while keeping the uniform lower-right region at 2."
+  },
+  "concept": {
+    "zh": "池化与局部汇总",
+    "en": "Pooling local features"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-pooling",
+    "initial": {
+      "tile": 0,
+      "mean": 0
+    },
+    "controls": [
+      {
+        "key": "mean",
+        "label": {
+          "zh": "池化方式",
+          "en": "Pooling"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最大值",
+              "en": "Maximum"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "平均值",
+              "en": "Mean"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "topLeft": 1,
+      "bottomRight": 2
+    },
+    "solution": {
+      "mean": 1
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "id": "model-math-dot-apply",
+  "order": 6603,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-dot",
+    "order": 1,
+    "title": {
+      "zh": "向量与点积",
+      "en": "Vectors and dot products"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "同一张计分表验两单",
+    "en": "Use one scorecard for two orders"
+  },
+  "brief": {
+    "zh": "第一批两蓝一黄应得 5 分，第二批一蓝两黄应得 1 分。给两种颜色设置固定权重。",
+    "en": "Two blue and one amber should score 5. One blue and two amber should score 1. Set one weight for each color."
+  },
+  "concept": {
+    "zh": "向量与点积",
+    "en": "Vectors and dot products"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-dot",
+    "initial": {
+      "blue": 2,
+      "amber": 1,
+      "blueWeight": 0,
+      "amberWeight": 0
+    },
+    "controls": [
+      {
+        "key": "blueWeight",
+        "label": {
+          "zh": "每件蓝分",
+          "en": "Points per blue part"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "amberWeight",
+        "label": {
+          "zh": "每件黄分",
+          "en": "Points per amber part"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "score": 5
+    },
+    "solution": {
+      "blueWeight": 3,
+      "amberWeight": -1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "第二张工单",
+          "en": "Second work order"
+        },
+        "inputs": {
+          "blue": 1,
+          "amber": 2
+        },
+        "goal": {
+          "score": 1
+        }
+      }
+    ]
+  }
+}

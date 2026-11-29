@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-episode-ledgers",
+  "order": 7733,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-episode-estimates",
+    "order": 4,
+    "title": {
+      "zh": "整趟回报与一步时序差分",
+      "en": "Monte Carlo returns and one-step temporal differences"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "核对晴雨两张回放单",
+    "en": "Audit a good trip and a bad one"
+  },
+  "brief": {
+    "zh": "晴班在 B 领 8，雨班在 B 扣 4。找出同一份起始估计和折扣，使两班的完整回报更新、一步更新和 B 站读数都匹配工单。",
+    "en": "The dry shift banks eight at B, the wet shift loses four. Find one prior and discount that reproduce both recorders’ A values and their terminal B updates on both shifts."
+  },
+  "concept": {
+    "zh": "整趟回报与一步时序差分",
+    "en": "Monte Carlo returns and one-step temporal differences"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-episode",
+    "initial": {
+      "payout": 8,
+      "priorB": 0,
+      "rate": 50,
+      "discount": 100
+    },
+    "controls": [
+      {
+        "key": "priorB",
+        "label": {
+          "zh": "B 出发前的旧估计",
+          "en": "Prior estimate at B"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "mcA": 2.5,
+      "tdA": 1.5,
+      "terminalB": 6
+    },
+    "solution": {
+      "priorB": 4,
+      "discount": 50
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "途中相同、结单扣分",
+          "en": "Same first move, terminal loss"
+        },
+        "inputs": {
+          "payout": -4
+        },
+        "goal": {
+          "mcA": -0.5,
+          "tdA": 1.5,
+          "terminalB": 0
+        }
+      }
+    ]
+  }
+}

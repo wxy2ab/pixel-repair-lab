@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-pwm-try",
+  "order": 6232,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-pwm",
+    "order": 4,
+    "title": {
+      "zh": "PWM 与执行器",
+      "en": "PWM and actuators"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "每周期亮五毫秒",
+    "en": "Five milliseconds of light"
+  },
+  "brief": {
+    "zh": "定时器的周期固定在 20 ms。调好占空比，让外接 LED 每周期亮 5 ms。",
+    "en": "The timer period is fixed at 20 ms. Set the duty so the external LED is high for 5 ms each cycle."
+  },
+  "concept": {
+    "zh": "执行器、PWM 周期、频率与占空比",
+    "en": "Actuators, PWM period, frequency and duty cycle"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "pwm",
+    "initial": {
+      "duty": 50,
+      "periodMs": 20
+    },
+    "controls": [
+      {
+        "key": "duty",
+        "label": {
+          "zh": "高电平占比",
+          "en": "High-time fraction"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0 %",
+              "en": "0 %"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25 %",
+              "en": "25 %"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50 %",
+              "en": "50 %"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75 %",
+              "en": "75 %"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "highMs": 5
+    },
+    "solution": {
+      "duty": 25
+    }
+  }
+}

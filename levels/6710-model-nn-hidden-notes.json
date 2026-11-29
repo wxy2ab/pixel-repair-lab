@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "id": "model-nn-hidden-notes",
+  "order": 6710,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-hidden",
+    "order": 2,
+    "title": {
+      "zh": "隐藏层与前向传播",
+      "en": "Hidden layers and forward propagation"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "两只电池，哪一边多了几格？",
+    "en": "Which battery has the extra charge?"
+  },
+  "brief": {
+    "zh": "同一对电池接进两个隐藏单元。一个只看左边多出的电量，一个只看右边，最后一层把两路合起来。",
+    "en": "A battery pair feeds two hidden units. One sees extra charge on the left, the other sees excess on the right. A final layer combines them."
+  },
+  "concept": {
+    "zh": "隐藏层与前向传播",
+    "en": "Hidden layers and forward propagation"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "两个不同的 ReLU",
+        "en": "Two different ReLUs"
+      },
+      "body": {
+        "zh": "左路先算左减右，右路先算右减左。各自经过 ReLU 后，只有电量较多的那一侧发出正信号。相等时两路都是零。",
+        "en": "One path subtracts right from left. The other subtracts left from right. After ReLU, only the side with extra charge gives a positive signal. Equal readings leave both at zero."
+      }
+    },
+    {
+      "title": {
+        "zh": "从输入算到输出",
+        "en": "Follow the forward pass"
+      },
+      "body": {
+        "zh": "隐藏层的两个输出成为下一层的新输入。把读出权重都设为 1，输出就等于两块电池的绝对差。每层从前一层读数，一路计算到预测，叫作前向传播。",
+        "en": "The hidden outputs become inputs to the next layer. With both readout weights set to one, the output is the absolute difference. Computing from one layer to the next until a prediction emerges is a forward pass."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "左电池 2 格、右电池 5 格，左右读出权重都是 1。最后传出什么？",
+      "en": "The left cell reads 2 and the right reads 5. Both readout weights are 1. What comes out?"
+    },
+    "options": [
+      {
+        "zh": "−3",
+        "en": "−3"
+      },
+      {
+        "zh": "0",
+        "en": "0"
+      },
+      {
+        "zh": "3",
+        "en": "3"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "左路 ReLU(−3) 为 0，右路 ReLU(3) 为 3，读出层把它们加为 3。",
+      "en": "The left path gives ReLU(−3) = 0 and the right gives ReLU(3) = 3. The readout adds them to get 3."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "两块电池一起到达，都会被送给两个隐藏单元。",
+          "en": "Both batteries arrive and feed both hidden units."
+        },
+        "items": [
+          {
+            "id": "inputs",
+            "label": {
+              "zh": "电池 [左, 右]",
+              "en": "Cells [left, right]"
+            },
+            "value": {
+              "zh": "[4, 1]",
+              "en": "[4, 1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "输入层",
+              "en": "Input layer"
+            }
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "隐藏层 [左多, 右多]",
+              "en": "Hidden [left excess, right excess]"
+            },
+            "value": {
+              "zh": "[?, ?]",
+              "en": "[?, ?]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "读出",
+              "en": "Readout"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "左路保留 3，右路把负差归零。",
+          "en": "The left unit keeps 3. The right unit clips its negative difference."
+        },
+        "items": [
+          {
+            "id": "inputs",
+            "label": {
+              "zh": "电池 [左, 右]",
+              "en": "Cells [left, right]"
+            },
+            "value": {
+              "zh": "[4, 1]",
+              "en": "[4, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "隐藏层 [左多, 右多]",
+              "en": "Hidden [left excess, right excess]"
+            },
+            "value": {
+              "zh": "[3, 0]",
+              "en": "[3, 0]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "隐藏层",
+              "en": "Hidden layer"
+            }
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "读出",
+              "en": "Readout"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "读出权重均为 1，两路相加。",
+          "en": "Both readout weights are one. Add the hidden signals."
+        },
+        "items": [
+          {
+            "id": "inputs",
+            "label": {
+              "zh": "电池 [左, 右]",
+              "en": "Cells [left, right]"
+            },
+            "value": {
+              "zh": "[4, 1]",
+              "en": "[4, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "隐藏层 [左多, 右多]",
+              "en": "Hidden [left excess, right excess]"
+            },
+            "value": {
+              "zh": "[3, 0]",
+              "en": "[3, 0]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "读出",
+              "en": "Readout"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "输出层",
+              "en": "Output layer"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把电池换边，激活的单元换了，差值仍是 3。",
+          "en": "Swap the cells. A different unit activates, but the gap is still 3."
+        },
+        "items": [
+          {
+            "id": "inputs",
+            "label": {
+              "zh": "电池 [左, 右]",
+              "en": "Cells [left, right]"
+            },
+            "value": {
+              "zh": "[1, 4]",
+              "en": "[1, 4]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "h",
+            "label": {
+              "zh": "隐藏层 [左多, 右多]",
+              "en": "Hidden [left excess, right excess]"
+            },
+            "value": {
+              "zh": "[0, 3]",
+              "en": "[0, 3]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "另一条路",
+              "en": "Other path"
+            }
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "读出",
+              "en": "Readout"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

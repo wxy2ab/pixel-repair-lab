@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-channels-demo",
+  "order": 7621,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-channel-mixing",
+    "order": 3,
+    "title": {
+      "zh": "通道混合与特征响应",
+      "en": "Channel mixing and feature responses"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "三种不同的颜色探头",
+    "en": "Three colour probes"
+  },
+  "brief": {
+    "zh": "换底片，试试只读红色、红减绿、红加绿，逐格找出哪些响应会过线。",
+    "en": "Swap exposures and test red alone, red minus green, and red plus green. Step through their threshold crossings."
+  },
+  "concept": {
+    "zh": "通道混合与特征响应",
+    "en": "Channel mixing and feature responses"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-channels",
+    "initial": {
+      "photo": 0,
+      "mix": 0,
+      "threshold": 4
+    },
+    "controls": [
+      {
+        "key": "photo",
+        "label": {
+          "zh": "双通道底片",
+          "en": "Two-channel exposure"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "反光贴",
+              "en": "Reflector"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "双色灯",
+              "en": "Two lamps"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "绿玻璃",
+              "en": "Green glass"
+            }
+          }
+        ]
+      },
+      {
+        "key": "mix",
+        "label": {
+          "zh": "探头权重 [红, 绿]",
+          "en": "Probe weights [red, green]"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[1, 0]",
+              "en": "[1, 0]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[1, −1]",
+              "en": "[1, −1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alert threshold"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

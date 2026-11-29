@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "deep-distance-match",
+  "order": 7402,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-distance",
+    "order": 1,
+    "title": {
+      "zh": "特征尺度与最近邻",
+      "en": "Feature scaling and nearest neighbors"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给电流相符的批次配档",
+    "en": "Match a batch with the same current"
+  },
+  "brief": {
+    "zh": "新件 [30, 6] 的电流和 B 相同。选一套尺，让到 B 的平方距离为 4。",
+    "en": "The new item [30, 6] matches the current of B. Pick rulers that make its squared distance to B equal 4."
+  },
+  "concept": {
+    "zh": "特征尺度与最近邻",
+    "en": "Feature scaling and nearest neighbors"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-distance",
+    "initial": {
+      "speed": 30,
+      "current": 6,
+      "scaled": 0
+    },
+    "controls": [
+      {
+        "key": "scaled",
+        "label": {
+          "zh": "两轴使用的尺",
+          "en": "Rulers for the two axes"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原始单位",
+              "en": "Raw units"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "旧批标准差",
+              "en": "Historical SD"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "scaled": 1
+    },
+    "goal": {
+      "b": 4,
+      "profile": 2
+    }
+  }
+}

@@ -6,10 +6,13 @@ import { describeRoomActivity, initialRoomActivity, roomActivityReading, updateR
 const rooms: [LessonRoomFamily, string | undefined, number[]][] = [
   ['coding', 'foundations', [5]], ['algorithms', 'algorithm-intro', [1, 2, 3, 4]],
   ['systems', 'computer', [0]], ['electronics', 'digital-circuits', [1]], ['data', undefined, [5]],
+  ['electronics', 'mcu-foundations', [0]], ['electronics', 'sensor-signals', [1024]], ['electronics', 'embedded-interfaces', [26]],
   ['vision', 'yolox', [0, 1, 1]], ['ai', 'ai', [0, 1, 0]],
   ['algorithms', 'structures', [1, 0, 0, 0]], ['systems', 'architecture', [6]],
   ['data', 'numpy', [3, 9, 6]], ['data', 'pandas', [2, 5, 8]], ['data', 'statistics', [5]],
   ['data', 'database', [0, 1, 1]], ['vision', 'opencv', [0, 0, 1]],
+  ['data', 'ai-math', [8]], ['data', 'ai-neural', [0]], ['vision', 'ai-rnn-cnn', [0, 8, 0, 8]],
+  ['data', 'ai-rl', [4]], ['data', 'ai-transformer', [1]],
 ]
 
 test('every room accepts each sample and setting in either order and only reveals results after a run', () => {
@@ -101,5 +104,22 @@ test('the chosen program, opcode, table sort, statistic and SQL threshold change
     const change = updateRoomActivity(family, initialRoomActivity(unit), 'setting')
     const run = updateRoomActivity(family, change, 'run')
     assert.deepEqual(roomActivityReading(family, run).output, expected, unit)
+  }
+})
+
+test('model bench knobs and sample swaps change the same calculations used in class', () => {
+  const tasks: [LessonRoomFamily, string, number[], number[]][] = [
+    ['data', 'ai-math', [12], [14]],
+    ['data', 'ai-neural', [3], [7]],
+    ['vision', 'ai-rnn-cnn', [0, 0, 0, 0], [0, 0, 8, 8]],
+    ['data', 'ai-rl', [6], [2]],
+    ['data', 'ai-transformer', [2], [1]],
+  ]
+  for (const [family, unit, changedSetting, changedBoth] of tasks) {
+    const changed = updateRoomActivity(family, initialRoomActivity(unit), 'setting')
+    const run = updateRoomActivity(family, changed, 'run')
+    assert.deepEqual(roomActivityReading(family, run).output, changedSetting, unit)
+    const swapped = updateRoomActivity(family, run, 'sample')
+    assert.deepEqual(roomActivityReading(family, updateRoomActivity(family, swapped, 'run')).output, changedBoth, unit)
   }
 })

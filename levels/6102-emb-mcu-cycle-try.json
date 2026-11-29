@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-mcu-cycle-try",
+  "order": 6102,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "mcu-cycle",
+    "order": 1,
+    "title": {
+      "zh": "单片机怎样运行",
+      "en": "How a microcontroller runs"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把第一笔温度写进 RAM",
+    "en": "Store the first temperature"
+  },
+  "brief": {
+    "zh": "柜内探头测到 22 °C。让断电的巡检板记下这笔数，报警灯应保持熄灭。",
+    "en": "The cabinet probe measures 22 °C. Get the unpowered board to store that reading while the alarm stays dark."
+  },
+  "concept": {
+    "zh": "单片机、CPU、Flash、RAM 和输入处理输出",
+    "en": "Microcontroller, CPU, flash, RAM and the input–process–output loop"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "cycle",
+    "initial": {
+      "power": 0,
+      "reading": 22,
+      "threshold": 25
+    },
+    "controls": [
+      {
+        "key": "power",
+        "label": {
+          "zh": "控制板电源",
+          "en": "Board power"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断电",
+              "en": "Off"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "通电",
+              "en": "On"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "stored": 22,
+      "lamp": 0
+    },
+    "solution": {
+      "power": 1
+    }
+  }
+}

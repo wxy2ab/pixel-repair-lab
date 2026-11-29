@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-sensor-adc-notes",
+  "order": 6210,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-adc",
+    "order": 2,
+    "title": {
+      "zh": "ADC 与量程",
+      "en": "ADC counts and range"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "给连续的电压排座位",
+    "en": "Give a voltage a digital address"
+  },
+  "brief": {
+    "zh": "把旋钮的电压送到 GPIO34，观察同一个电压在不同标定量程下变成多少数字。",
+    "en": "Send the dial voltage to GPIO34. See how the same voltage gets a different count when the calibrated span changes."
+  },
+  "concept": {
+    "zh": "ADC1、12 位量化、量程、饱和与校准",
+    "en": "ADC1, 12-bit quantisation, range, saturation and calibration"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "一个码对应多宽？",
+        "en": "How wide is a step?"
+      },
+      "body": {
+        "zh": "经典 ESP32 的 ADC 默认输出 12 位原始码，从 0 到 4095。虚拟探头用线性标定，先算输入占满量程的几分之几，再乘 4095 取最近的整数。很接近的两个电压可能落在同一个码上。",
+        "en": "The classic ESP32 ADC defaults to a 12-bit raw result, 0 to 4095. The virtual probe has a linear calibration. Divide the input by full scale, multiply by 4095 and round to the nearest count. Very close voltages can share a code."
+      }
+    },
+    {
+      "title": {
+        "zh": "虚拟量程与真板",
+        "en": "Virtual range and a real board"
+      },
+      "body": {
+        "zh": "实验中的量程是可选的理想标定值。真 ESP32 的可测电压与衰减档、芯片特性有关；换算毫伏需要校准。看到顶格先检查量程和信号。",
+        "en": "Our selectable spans are ideal calibration values. On a real ESP32, the usable input range depends on attenuation and chip characteristics. Converting to millivolts requires calibration. A full-scale count is a reason to check the range and the signal."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "同一量程下，1.1 V 和 1.3 V 都显示 4095。这个现象最像什么？",
+      "en": "At one range, both 1.1 V and 1.3 V give 4095. What most likely happened?"
+    },
+    "options": [
+      {
+        "zh": "引脚正在发送串口数据",
+        "en": "The pin is sending UART data"
+      },
+      {
+        "zh": "信号都到达或超过了量程顶端",
+        "en": "Both inputs reached or exceeded full scale"
+      },
+      {
+        "zh": "温度必定相同",
+        "en": "The temperatures must match"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "一旦顶格，再增大的输入也只能记成最大码。",
+      "en": "Once the reading is saturated, further increases still produce the largest code."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "GPIO34 接收传感器电压，ADC 把它与本次量程比较。",
+          "en": "GPIO34 receives the sensor voltage. The ADC compares it with this run’s range."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "旋钮电压",
+              "en": "Dial voltage"
+            },
+            "value": {
+              "zh": "0 mV",
+              "en": "0 mV"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "0 mV 起点",
+              "en": "Zero input"
+            }
+          },
+          {
+            "id": "span",
+            "label": {
+              "zh": "虚拟标定量程",
+              "en": "Calibrated span"
+            },
+            "value": {
+              "zh": "0…2000 mV",
+              "en": "0…2000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "adc",
+            "label": {
+              "zh": "ADC1 · GPIO34",
+              "en": "ADC1 · GPIO34"
+            },
+            "value": {
+              "zh": "12 bit",
+              "en": "12 bit"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "code",
+            "label": {
+              "zh": "原始码",
+              "en": "Raw count"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "量程的一半是 1000 mV，对应约一半的原始码。",
+          "en": "1000 mV is half the span and gives about half the maximum count."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "旋钮电压",
+              "en": "Dial voltage"
+            },
+            "value": {
+              "zh": "1000 mV",
+              "en": "1000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "span",
+            "label": {
+              "zh": "虚拟标定量程",
+              "en": "Calibrated span"
+            },
+            "value": {
+              "zh": "0…2000 mV",
+              "en": "0…2000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "adc",
+            "label": {
+              "zh": "ADC1 · GPIO34",
+              "en": "ADC1 · GPIO34"
+            },
+            "value": {
+              "zh": "12 bit",
+              "en": "12 bit"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "code",
+            "label": {
+              "zh": "原始码",
+              "en": "Raw count"
+            },
+            "value": {
+              "zh": "2048",
+              "en": "2048"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "一半量程",
+              "en": "Half scale"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "12 位共有 4096 个不同的码。2000 mV 已经到最大码 4095。",
+          "en": "Twelve bits allow 4096 codes. At 2000 mV the reading reaches the largest code, 4095."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "旋钮电压",
+              "en": "Dial voltage"
+            },
+            "value": {
+              "zh": "2000 mV",
+              "en": "2000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "span",
+            "label": {
+              "zh": "虚拟标定量程",
+              "en": "Calibrated span"
+            },
+            "value": {
+              "zh": "0…2000 mV",
+              "en": "0…2000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "adc",
+            "label": {
+              "zh": "ADC1 · GPIO34",
+              "en": "ADC1 · GPIO34"
+            },
+            "value": {
+              "zh": "12 bit",
+              "en": "12 bit"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "code",
+            "label": {
+              "zh": "原始码",
+              "en": "Raw count"
+            },
+            "value": {
+              "zh": "4095",
+              "en": "4095"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "顶格",
+              "en": "Full scale"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "在教学模型里把满量程调成 1000 mV，原来的 1000 mV 就到顶了。",
+          "en": "Set the teaching model’s full scale to 1000 mV. The same 1000 mV input now reaches the top."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "旋钮电压",
+              "en": "Dial voltage"
+            },
+            "value": {
+              "zh": "1000 mV",
+              "en": "1000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "span",
+            "label": {
+              "zh": "虚拟标定量程",
+              "en": "Calibrated span"
+            },
+            "value": {
+              "zh": "0…1000 mV",
+              "en": "0…1000 mV"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "同一电压，换量程",
+              "en": "Same input, new span"
+            }
+          },
+          {
+            "id": "adc",
+            "label": {
+              "zh": "ADC1 · GPIO34",
+              "en": "ADC1 · GPIO34"
+            },
+            "value": {
+              "zh": "12 bit",
+              "en": "12 bit"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "code",
+            "label": {
+              "zh": "原始码",
+              "en": "Raw count"
+            },
+            "value": {
+              "zh": "4095",
+              "en": "4095"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "继续提高到 1200 mV，码仍停在 4095。单凭这个码已经分不出多出来的电压。",
+          "en": "Increase to 1200 mV. The count stays at 4095, so the excess voltage cannot be recovered from that count."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "旋钮电压",
+              "en": "Dial voltage"
+            },
+            "value": {
+              "zh": "1200 mV",
+              "en": "1200 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "span",
+            "label": {
+              "zh": "虚拟标定量程",
+              "en": "Calibrated span"
+            },
+            "value": {
+              "zh": "0…1000 mV",
+              "en": "0…1000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "adc",
+            "label": {
+              "zh": "ADC1 · GPIO34",
+              "en": "ADC1 · GPIO34"
+            },
+            "value": {
+              "zh": "12 bit",
+              "en": "12 bit"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "code",
+            "label": {
+              "zh": "原始码",
+              "en": "Raw count"
+            },
+            "value": {
+              "zh": "4095",
+              "en": "4095"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "饱和",
+              "en": "Saturated"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

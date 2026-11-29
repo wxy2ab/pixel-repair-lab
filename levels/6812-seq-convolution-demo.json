@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-convolution-demo",
+  "order": 6812,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "sliding-filter",
+    "order": 2,
+    "title": {
+      "zh": "CNN 的卷积窗口",
+      "en": "Sliding kernels in a CNN"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "滑动四次观察底片",
+    "en": "Slide over four patches"
+  },
+  "brief": {
+    "zh": "换底片或卷积核。点下一步，在每个亮起的窗口里比较四项乘积。",
+    "en": "Change the exposure or kernel. Step through each highlighted patch and compare its four products."
+  },
+  "concept": {
+    "zh": "CNN 的卷积窗口",
+    "en": "Sliding kernels in a CNN"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-convolution",
+    "initial": {
+      "image": 0,
+      "kernel": 0,
+      "brightness": 1
+    },
+    "controls": [
+      {
+        "key": "image",
+        "label": {
+          "zh": "底片",
+          "en": "Exposure"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "右边亮",
+              "en": "Bright right edge"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "下边亮",
+              "en": "Bright bottom edge"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "中心亮点",
+              "en": "Bright center"
+            }
+          }
+        ]
+      },
+      {
+        "key": "kernel",
+        "label": {
+          "zh": "卷积核",
+          "en": "Kernel"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "右列减左列",
+              "en": "Right − left"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "下行减上行",
+              "en": "Bottom − top"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "四格相加",
+              "en": "Sum all four"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

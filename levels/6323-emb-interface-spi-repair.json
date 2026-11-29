@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-spi-repair",
+  "order": 6323,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-spi",
+    "order": 3,
+    "title": {
+      "zh": "SPI 片选与同步交换",
+      "en": "SPI chip selection and exchange"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "从识别寄存器读出 0x55",
+    "en": "Read 0x55 back from the ID register"
+  },
+  "brief": {
+    "zh": "这只模块用 Mode 0，命令 0x11 返回标识码 0x55（85）。给诊断台找回这个字节，核对片选、时钟和命令。",
+    "en": "This module uses Mode 0. Command 0x11 returns its ID, 0x55 (85). Restore that byte at the console by checking chip select, timing and command."
+  },
+  "concept": {
+    "zh": "SPI、片选、全双工、CPOL/CPHA 和寄存器命令",
+    "en": "SPI, chip select, full duplex, CPOL/CPHA and register commands"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "spi",
+    "initial": {
+      "cs": 1,
+      "command": 16,
+      "mode": 3
+    },
+    "controls": [
+      {
+        "key": "cs",
+        "label": {
+          "zh": "片选 CS",
+          "en": "Chip select (CS)"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "HIGH · 释放",
+              "en": "HIGH · released"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "LOW · 选中",
+              "en": "LOW · selected"
+            }
+          }
+        ]
+      },
+      {
+        "key": "mode",
+        "label": {
+          "zh": "控制器时钟模式",
+          "en": "Controller clock mode"
+        },
+        "options": [
+          {
+            "value": 3,
+            "label": {
+              "zh": "Mode 3",
+              "en": "Mode 3"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "Mode 1",
+              "en": "Mode 1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "Mode 0",
+              "en": "Mode 0"
+            }
+          }
+        ]
+      },
+      {
+        "key": "command",
+        "label": {
+          "zh": "寄存器命令",
+          "en": "Register command"
+        },
+        "options": [
+          {
+            "value": 16,
+            "label": {
+              "zh": "0x10",
+              "en": "0x10"
+            }
+          },
+          {
+            "value": 17,
+            "label": {
+              "zh": "0x11",
+              "en": "0x11"
+            }
+          },
+          {
+            "value": 18,
+            "label": {
+              "zh": "0x12",
+              "en": "0x12"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "selected": 1,
+      "received": 85
+    },
+    "solution": {
+      "cs": 0,
+      "mode": 0,
+      "command": 17
+    }
+  }
+}

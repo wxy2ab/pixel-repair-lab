@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "decoder-block-notes",
+  "kind": "lecture",
+  "order": 7820,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "词卡穿过一层以后，原来的信号去哪儿？",
+    "en": "Where does the original signal go inside a block?"
+  },
+  "brief": {
+    "zh": "沿着两条直达线走一次，再把旁边前馈支路的修正加回来。",
+    "en": "Follow the signal down the bypasses and add the feed-forward correction back into the stream."
+  },
+  "concept": {
+    "zh": "残差流、层归一化与前馈网络",
+    "en": "Residual stream, LayerNorm and feed-forward layers"
+  },
+  "hints": [],
+  "topic": {
+    "id": "residual-stream",
+    "order": 3,
+    "title": {
+      "zh": "残差流、层归一化与前馈网络",
+      "en": "Residual stream, LayerNorm and feed-forward layers"
+    }
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "保留原来的词卡",
+        "en": "Keep the original signal"
+      },
+      "body": {
+        "zh": "输入 x=[3,1]，注意力写入修正 Δ=[1,−1]。直达线与支路相加后得到 u=[4,0]。这样下一层可以在旧信号上作局部修改。",
+        "en": "The input x=[3,1] receives an attention correction Δ=[1,−1]. Adding the bypass and the branch gives u=[4,0]. This lets a layer make a local edit to an existing signal."
+      }
+    },
+    {
+      "title": {
+        "zh": "给同一词的两格统一刻度",
+        "en": "Scale the features within one token"
+      },
+      "body": {
+        "zh": "[4,0] 的均值是 2，方差是 4。每格减 2，再除以 √(4+0.00001)，得到约 [1,−1]。小常数可以让两格相等时仍然有定义。本实验把归一化的缩放和偏移固定为 1 和 0。",
+        "en": "The mean of [4,0] is 2 and the variance is 4. Subtract 2 and divide by √(4+0.00001) to get about [1,−1]. The small constant handles equal inputs. This experiment fixes the LayerNorm gain at 1 and offset at 0."
+      }
+    },
+    {
+      "title": {
+        "zh": "给支路做一次非线性判断",
+        "en": "Use a nonlinear feed-forward branch"
+      },
+      "body": {
+        "zh": "这段小网络先算 h=max(0,z₁−z₂)，再返回 [h,−h]。当 h 约等于 2，输出 u+[2,−2] 约为 [6,−2]。归一化和前馈在线路的支路上，主线仍带着 u 到下一层。",
+        "en": "Our small network computes h=max(0,z₁−z₂), then returns [h,−h]. With h close to 2 the result u+[2,−2] is close to [6,−2]. Normalization and the feed-forward network act on a branch while u continues along the bypass."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "同一词卡合流后为 [2,2]，支路的 ReLU 会有多少输出？",
+      "en": "If the merged stream is [2,2], how much does this ReLU output?"
+    },
+    "options": [
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "2",
+        "en": "2"
+      },
+      {
+        "zh": "0",
+        "en": "0"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "两格减均值后都是 0，支路的差也是 0。第二条直达线保住原来的 [2,2]。",
+      "en": "Both coordinates centre to zero, so the difference is zero. The second bypass preserves [2,2]."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "把输入与注意力修正放在两条线上。",
+          "en": "Place the input and attention update on the two paths."
+        },
+        "items": [
+          {
+            "id": "x",
+            "label": {
+              "zh": "输入与修正",
+              "en": "Input and edit"
+            },
+            "value": {
+              "zh": "[3,1] · [1,−1]",
+              "en": "[3,1] · [1,−1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "两条路径",
+              "en": "Two paths"
+            }
+          },
+          {
+            "id": "u",
+            "label": {
+              "zh": "残差主线",
+              "en": "Residual stream"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "z",
+            "label": {
+              "zh": "支路归一化",
+              "en": "Normalized branch"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "支路与输出",
+              "en": "Branch and output"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两线相加。原输入中的 3 和 1 都参与了计算。",
+          "en": "Add the paths. Both original coordinates contribute."
+        },
+        "items": [
+          {
+            "id": "x",
+            "label": {
+              "zh": "输入与修正",
+              "en": "Input and edit"
+            },
+            "value": {
+              "zh": "[3,1] + [1,−1]",
+              "en": "[3,1] + [1,−1]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "u",
+            "label": {
+              "zh": "残差主线",
+              "en": "Residual stream"
+            },
+            "value": {
+              "zh": "[4,0]",
+              "en": "[4,0]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "保留 u",
+              "en": "Carry u"
+            }
+          },
+          {
+            "id": "z",
+            "label": {
+              "zh": "支路归一化",
+              "en": "Normalized branch"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "支路与输出",
+              "en": "Branch and output"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "支路对同一张卡取均值 2、方差 4。",
+          "en": "The branch measures mean 2 and variance 4 within one card."
+        },
+        "items": [
+          {
+            "id": "x",
+            "label": {
+              "zh": "输入与修正",
+              "en": "Input and edit"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "u",
+            "label": {
+              "zh": "残差主线",
+              "en": "Residual stream"
+            },
+            "value": {
+              "zh": "[4,0]",
+              "en": "[4,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "z",
+            "label": {
+              "zh": "支路归一化",
+              "en": "Normalized branch"
+            },
+            "value": {
+              "zh": "≈ [1,−1]",
+              "en": "≈ [1,−1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "统一刻度",
+              "en": "Scale"
+            }
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "支路与输出",
+              "en": "Branch and output"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "正差通过 ReLU，修正加回主线。",
+          "en": "The positive difference passes ReLU and the correction rejoins the stream."
+        },
+        "items": [
+          {
+            "id": "x",
+            "label": {
+              "zh": "输入与修正",
+              "en": "Input and edit"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "u",
+            "label": {
+              "zh": "残差主线",
+              "en": "Residual stream"
+            },
+            "value": {
+              "zh": "[4,0]",
+              "en": "[4,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "z",
+            "label": {
+              "zh": "支路归一化",
+              "en": "Normalized branch"
+            },
+            "value": {
+              "zh": "h ≈ 2",
+              "en": "h ≈ 2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "支路与输出",
+              "en": "Branch and output"
+            },
+            "value": {
+              "zh": "≈ [6,−2]",
+              "en": "≈ [6,−2]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "加回主线",
+              "en": "Add to u"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

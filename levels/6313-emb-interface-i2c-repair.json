@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-i2c-repair",
+  "order": 6313,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-i2c",
+    "order": 2,
+    "title": {
+      "zh": "I²C 两线传感器",
+      "en": "I²C two-wire sensors"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "从失联的总线上拿到温度",
+    "en": "Recover the sensor temperature"
+  },
+  "brief": {
+    "zh": "线上的虚拟探头为 0x48，温度寄存器是 0x00。连接曾被拆开，现在连地址应答都没有；检修后应读到 26 °C。",
+    "en": "The virtual probe is at 0x48 and stores temperature in 0x00. Its bus was disconnected and there is no address ACK. Restore a 26 °C reading."
+  },
+  "concept": {
+    "zh": "I²C、上拉、七位地址、ACK、寄存器和重复起始",
+    "en": "I²C, pull-ups, 7-bit addresses, ACK, registers and repeated START"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "i2c",
+    "initial": {
+      "address": 73,
+      "register": 1,
+      "pullups": 0
+    },
+    "controls": [
+      {
+        "key": "pullups",
+        "label": {
+          "zh": "SDA 和 SCL 上拉",
+          "en": "SDA and SCL pull-ups"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断开上拉",
+              "en": "Disconnected"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "接好上拉",
+              "en": "Connected"
+            }
+          }
+        ]
+      },
+      {
+        "key": "address",
+        "label": {
+          "zh": "七位器件地址",
+          "en": "7-bit device address"
+        },
+        "options": [
+          {
+            "value": 72,
+            "label": {
+              "zh": "0x48",
+              "en": "0x48"
+            }
+          },
+          {
+            "value": 73,
+            "label": {
+              "zh": "0x49",
+              "en": "0x49"
+            }
+          },
+          {
+            "value": 74,
+            "label": {
+              "zh": "0x4A",
+              "en": "0x4A"
+            }
+          }
+        ]
+      },
+      {
+        "key": "register",
+        "label": {
+          "zh": "读取的寄存器",
+          "en": "Register to read"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0x00",
+              "en": "0x00"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "0x01",
+              "en": "0x01"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "ack": 1,
+      "reading": 26
+    },
+    "solution": {
+      "pullups": 1,
+      "address": 72,
+      "register": 0
+    }
+  }
+}

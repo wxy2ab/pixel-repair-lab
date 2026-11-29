@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "deep-invoice-duplicate",
+  "order": 7433,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-equations",
+    "order": 4,
+    "title": {
+      "zh": "线性方程组与独立信息",
+      "en": "Linear systems and independent information"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找出重复登账的收据",
+    "en": "Identify a duplicate invoice"
+  },
+  "brief": {
+    "zh": "拼一张共四只零件的第二单，使它提供的配方信息与第一单重复。预测此时价格有几种可能，再换一批总额验证判断。",
+    "en": "Build a four-part second invoice that repeats the information on the first. Predict how many price pairs are possible, then check the same decision on a different batch."
+  },
+  "concept": {
+    "zh": "线性方程组与独立信息",
+    "en": "Linear systems and independent information"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-equations",
+    "initial": {
+      "partA": 2,
+      "partB": 5,
+      "m": 1,
+      "n": 3,
+      "misprint": 0,
+      "guessA": 2,
+      "guessB": 5,
+      "verdict": 1
+    },
+    "controls": [
+      {
+        "key": "m",
+        "label": {
+          "zh": "第二单线圈数 m",
+          "en": "Coils on invoice 2"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "n",
+        "label": {
+          "zh": "第二单灯泡数 n",
+          "en": "Lamps on invoice 2"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "verdict",
+        "label": {
+          "zh": "预测解的情况",
+          "en": "Predict the solution count"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "无解",
+              "en": "None"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "唯一一组",
+              "en": "Exactly one"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "有很多组",
+              "en": "Many"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "m": 2,
+      "n": 2,
+      "verdict": 2
+    },
+    "goal": {
+      "recipeSize": 4,
+      "rank": 1,
+      "verdictRight": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "换一批零件单价",
+          "en": "Another batch with new prices"
+        },
+        "inputs": {
+          "partA": 3,
+          "partB": 1
+        },
+        "goal": {
+          "recipeSize": 4,
+          "rank": 1,
+          "verdictRight": 1
+        }
+      }
+    ]
+  }
+}

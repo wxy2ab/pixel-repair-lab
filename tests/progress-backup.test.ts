@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict'
+import { test, type TestContext } from 'node:test'
+import { isProgressEntries, isProgressLevelId, maxProgressBytes, progressCategories, progressCategoryForKey, removeSelectedProgress, type ProgressCategory } from '../src/shared/progressBackup'
+import { clearProgressCategories, readProgressEntries, replaceProgressEntries } from '../src/web/progressStorage'
+
+const key = (suffix: string) => 'pixel-repair-lab:' + suffix
+
+function installStore(context: TestContext, name: 'localStorage' | 'sessionStorage', entries: Record<string, string>) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, name)
+  const values = new Map(Object.entries(entries))
+  const storage = {
+    get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (id: string) => values.get(id) ?? null,
+    setItem: (id: string, value: string) => { values.set(id, value) },
+    removeItem: (id: string) => { values.delete(id) },
+  }
+  Object.defineProperty(globalThis, name, { configurable: true, value: storage })
+  context.after(() => {
+    if (original) Object.defineProperty(globalThis, name, original)
+    else Reflect.deleteProperty(globalThis, name)
+  })
+  return storage
+}
+
+test('progress categories include older winning programs, both match modes and all repair evidence', () => {
+  const groups: Record<ProgressCategory, string[]> = {
+    learning: ['completed', 'last-lesson'],
+    records: ['learning-record'],
+    challenges: ['last-challenge', 'challenge-scores', 'challenge-route-skips'],
+    goals: ['challenge-goals', 'replay-focus-history'],
+    drafts: ['challenge-draft:box_1', 'laser-winning-program:mirror', 'ferry-winning-program:crossing'],
+    matches: ['arena-match:Race-1:relaxed', 'arena-match:Race-1:timed'],
+    algorithms: ['algorithms'],
+    repairs: ['breadboard:LED', 'repair-ticket:LED', 'repair-history:LED:ticket-1', 'repair-history:LED:ticket-1:measurement:0',
+      'repair-replay:draft:LED:ticket-1:event-2', 'repair-replay:archive:LED:ticket-1:event-2'],
+  }
+  for (const [category, suffixes] of Object.entries(groups)) {
+    for (const suffix of suffixes) assert.equal(progressCategoryForKey(key(suffix)), category)
+  }
+  for (const omitted of ['locale', 'board-view', 'arena-reload', 'settings', 'challenge-draft:', 'arena-match:one:invalid',
+    'repair-replay:draft:LED', 'repair-history:LED:ticket-1:token', 'challenge-draft:level/inner']) {
+    assert.equal(progressCategoryForKey(key(omitted)), undefined)
+  }
+  assert.equal(progressCategoryForKey('unrelated-app:completed'), undefined)
+})
+
+test('backup validation accepts raw progress strings and bounds the serialized UTF-8 payload', () => {
+  assert.ok(isProgressEntries({ [key('last-lesson')]: 'jump', [key('algorithms')]: '{"定义":"line 1\\nline 2"}' }))
+  assert.ok(isProgressEntries({}))
+  assert.ok(!isProgressEntries([]))
+  assert.ok(!isProgressEntries({ [key('completed')]: [] }))
+  assert.ok(!isProgressEntries(JSON.parse('{"__proto__":"polluted"}')))
+  assert.ok(!isProgressEntries({ [key('locale')]: 'en' }))
+  assert.ok(!isProgressEntries({ [key('algorithms')]: '电'.repeat(Math.ceil(maxProgressBytes / 3)) }))
+})
+
+test('replacing a backup removes displaced progress, preserves device preferences and resets the match pointer', context => {
+  const device = installStore(context, 'localStorage', { [key('completed')]: '["old"]', [key('algorithms')]: '{}',
+    [key('locale')]: 'en', other: 'unrelated' })
+  const session = installStore(context, 'sessionStorage', { [key('arena-reload')]: 'old-match', other: 'keep' })
+  const imported = { [key('last-lesson')]: 'computer-basics', [key('algorithms')]: '' }
+  replaceProgressEntries(imported)
+  assert.deepEqual(readProgressEntries(), imported)
+  assert.equal(device.getItem(key('locale')), 'en')
+  assert.equal(device.getItem('other'), 'unrelated')
+  assert.equal(session.getItem(key('arena-reload')), null)
+  assert.equal(session.getItem('other'), 'keep')
+  assert.throws(() => replaceProgressEntries({ [key('locale')]: 'zh' }), /invalid-progress/)
+  assert.deepEqual(readProgressEntries(), imported)
+})
+
+test('clearing selected categories preserves every other progress category and its match pointer', context => {
+  const match = key('arena-match:duel:timed')
+  const entries = { [match]: 'saved match', [key('challenge-draft:duel')]: 'saved code', [key('challenge-scores')]: '{"duel":[]}' }
+  installStore(context, 'localStorage', entries)
+  const session = installStore(context, 'sessionStorage', { [key('arena-reload')]: 'saved navigation' })
+  clearProgressCategories(['challenges'])
+  assert.deepEqual(readProgressEntries(), { [match]: 'saved match', [key('challenge-draft:duel')]: 'saved code' })
+  assert.equal(session.getItem(key('arena-reload')), 'saved navigation')
+  clearProgressCategories(['matches'])
+  assert.deepEqual(readProgressEntries(), { [key('challenge-draft:duel')]: 'saved code' })
+  assert.equal(session.getItem(key('arena-reload')), null)
+})
+
+test('a failed restore rolls back the original progress and leaves the current navigation intact', context => {
+  const original = { [key('completed')]: '["done"]', [key('algorithms')]: 'old', [key('last-lesson')]: 'untouched' }
+  const device = installStore(context, 'localStorage', original)
+  const session = installStore(context, 'sessionStorage', { [key('arena-reload')]: 'old-match' })
+  const set = device.setItem
+  device.setItem = (id, value) => {
+    if (id === key('learning-record')) throw new Error('quota')
+    set(id, value)
+  }
+  assert.throws(() => replaceProgressEntries({ [key('algorithms')]: 'new', [key('last-challenge')]: 'first',
+    [key('last-lesson')]: 'untouched', [key('learning-record')]: 'too large' }), /quota/)
+  assert.deepEqual(readProgressEntries(), original)
+  assert.equal(session.getItem(key('arena-reload')), 'old-match')
+})
+
+test('targeted clear preserves other levels including similarly named drafts, matches, routes and repair evidence', () => {
+  const target = 'stage-1', other = 'stage-12'
+  const score = { latest: { kind: 'grid', turns: 3, passed: 1, total: 1 }, best: { kind: 'grid', turns: 2, passed: 1, total: 1 } }
+  const results = { [target]: { 'grid:1': score }, [other]: { 'grid:1': score } }
+  const record = { mistakes: 2, pending: true }
+  const entries: Record<string, string> = {
+    [key('completed')]: JSON.stringify([target, other, target]),
+    [key('last-lesson')]: target,
+    [key('challenge-route-skips')]: JSON.stringify([other, target]),
+    [key('last-challenge')]: JSON.stringify({ levelId: other, routeType: 'grid' }),
+    [key('learning-record')]: JSON.stringify({ [target]: record, [other]: record }),
+    [key('challenge-scores')]: JSON.stringify(results),
+    [key('algorithms')]: JSON.stringify({ stage_1: 'def stage_1(): pass' }),
+    [key('locale')]: 'en',
+  }
+  const levelKeys = (id: string) => [
+    'challenge-draft:' + id, 'ferry-winning-program:' + id, 'laser-winning-program:' + id,
+    'arena-match:' + id + ':relaxed', 'arena-match:' + id + ':timed',
+    'breadboard:' + id, 'repair-ticket:' + id, 'repair-history:' + id + ':' + target + ':measurement:3',
+    'repair-replay:draft:' + id + ':' + target + ':' + other, 'repair-replay:archive:' + id + ':' + other + ':' + target,
+  ].map(key)
+  for (const storageKey of [...levelKeys(target), ...levelKeys(other)]) entries[storageKey] = 'keep original value'
+  const cleared = removeSelectedProgress(entries, progressCategories, target)
+  for (const storageKey of levelKeys(target)) assert.equal(cleared[storageKey], undefined)
+  for (const storageKey of levelKeys(other)) assert.equal(cleared[storageKey], entries[storageKey])
+  assert.deepEqual(JSON.parse(cleared[key('completed')]), [other])
+  assert.deepEqual(JSON.parse(cleared[key('challenge-route-skips')]), [other])
+  assert.deepEqual(JSON.parse(cleared[key('learning-record')]), { [other]: record })
+  assert.deepEqual(JSON.parse(cleared[key('challenge-scores')]), { [other]: results[other] })
+  assert.equal(cleared[key('last-lesson')], undefined)
+  assert.equal(cleared[key('last-challenge')], entries[key('last-challenge')])
+  assert.equal(cleared[key('locale')], entries[key('locale')])
+  assert.equal(cleared[key('algorithms')], entries[key('algorithms')])
+  assert.equal(removeSelectedProgress(entries, ['learning'], other)[key('last-lesson')], target)
+  assert.equal(removeSelectedProgress(entries, ['challenges'], other)[key('last-challenge')], undefined)
+  assert.equal(removeSelectedProgress(entries, ['algorithms'], target), entries)
+  assert.equal(removeSelectedProgress(cleared, progressCategories, target), cleared)
+})
+
+test('clearing goals for one level handles old achieved goals, modern archives and focus history without modifying scores', () => {
+  const achieved = { 'grid:1': { metricId: 'turns', preference: 'lower', target: 3, baseline: 4, achieved: 3 } }
+  const archivedA = { levelId: 'A', id: '1' }, archivedB = { levelId: 'B', id: '2' }
+  const goalKey = key('challenge-goals'), focusKey = key('replay-focus-history'), scoreKey = key('challenge-scores')
+  const legacy = { [goalKey]: JSON.stringify({ A: achieved, B: achieved }) }
+  assert.deepEqual(JSON.parse(removeSelectedProgress(legacy, ['goals'], 'A')[goalKey]), { B: achieved })
+  const mixed = {
+    [goalKey]: JSON.stringify({ A: achieved, B: achieved, _achieved: [archivedB, archivedA, { futureShape: true }] }),
+    [focusKey]: JSON.stringify([archivedA, archivedB]),
+    [scoreKey]: JSON.stringify({ A: { latest: 'retained' } }),
+  }
+  const cleared = removeSelectedProgress(mixed, ['goals'], 'A')
+  assert.deepEqual(JSON.parse(cleared[goalKey]), { B: achieved, _achieved: [archivedB, { futureShape: true }] })
+  assert.deepEqual(JSON.parse(cleared[focusKey]), [archivedB])
+  assert.equal(cleared[scoreKey], mixed[scoreKey])
+  const onlyArchive = { [goalKey]: JSON.stringify({ _achieved: [archivedA] }) }
+  assert.deepEqual(removeSelectedProgress(onlyArchive, ['goals'], 'A'), {})
+})
+
+test('unknown aggregate formats are left untouched; a malformed target cannot widen a request', () => {
+  const opaque = {
+    [key('challenge-scores')]: 'old binary text',
+    [key('completed')]: '{"A":"not a completion list"}',
+    [key('challenge-goals')]: '[{"levelId":"A"}]',
+    [key('last-challenge')]: '{"levelId":"A","futureProperty":5}',
+    [key('learning-record')]: '{"B":5}',
+    [key('replay-focus-history')]: '{"A":{}}',
+  }
+  assert.equal(removeSelectedProgress(opaque, progressCategories, 'A'), opaque)
+  for (const invalid of ['', '*', 'a:b', '../all']) {
+    assert.equal(isProgressLevelId(invalid), false)
+    assert.throws(() => removeSelectedProgress(opaque, progressCategories, invalid), /invalid-progress-level/)
+  }
+})
+
+test('clearing one match preserves another level’s session navigation and unrelated categories', context => {
+  const a = key('arena-match:a:timed'), b = key('arena-match:b:timed'), draft = key('challenge-draft:a')
+  installStore(context, 'localStorage', { [a]: 'A', [b]: 'B', [draft]: 'source' })
+  const pointer = key('arena-reload'), navigation = JSON.stringify({ levelId: 'b', mode: 'timed', fromRoute: false })
+  const session = installStore(context, 'sessionStorage', { [pointer]: navigation })
+  clearProgressCategories(['matches'], 'a')
+  assert.equal(session.getItem(pointer), navigation)
+  assert.deepEqual(readProgressEntries(), { [b]: 'B', [draft]: 'source' })
+  clearProgressCategories(['drafts'], 'b')
+  assert.equal(session.getItem(pointer), navigation)
+  clearProgressCategories(['matches'], 'b')
+  assert.equal(session.getItem(pointer), null)
+  assert.deepEqual(readProgressEntries(), { [draft]: 'source' })
+})

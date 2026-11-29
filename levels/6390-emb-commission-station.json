@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-commission-station",
+  "order": 6390,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目：交付 ESP32 机柜巡检站",
+    "en": "Final project · Commission the ESP32 cabinet station"
+  },
+  "brief": {
+    "zh": "为机柜调好环境探头、报警门槛和风扇驱动。探头地址是 0x48。低于 30 °C 时待机，从 30 °C 起亮灯并送出 75% PWM。用同一套设置交付全部工况。",
+    "en": "Commission the cabinet probe, alarm and fan driver. The probe is at 0x48. Stay idle below 30 °C and light the alarm with a 75% fan command from 30 °C upwards. Deliver one configuration that works across all test temperatures."
+  },
+  "concept": {
+    "zh": "I²C 采集、程序判断、PWM 输出与多工况验收",
+    "en": "I²C sensing, decisions, PWM and multi-condition acceptance"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "station",
+    "initial": {
+      "address": 73,
+      "threshold": 32,
+      "temp": 26,
+      "duty": 25
+    },
+    "controls": [
+      {
+        "key": "address",
+        "label": {
+          "zh": "七位器件地址",
+          "en": "7-bit device address"
+        },
+        "options": [
+          {
+            "value": 71,
+            "label": {
+              "zh": "0x47",
+              "en": "0x47"
+            }
+          },
+          {
+            "value": 72,
+            "label": {
+              "zh": "0x48",
+              "en": "0x48"
+            }
+          },
+          {
+            "value": 73,
+            "label": {
+              "zh": "0x49",
+              "en": "0x49"
+            }
+          }
+        ]
+      },
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alarm threshold"
+        },
+        "options": [
+          {
+            "value": 28,
+            "label": {
+              "zh": "28 °C",
+              "en": "28 °C"
+            }
+          },
+          {
+            "value": 30,
+            "label": {
+              "zh": "30 °C",
+              "en": "30 °C"
+            }
+          },
+          {
+            "value": 32,
+            "label": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "duty",
+        "label": {
+          "zh": "高电平占比",
+          "en": "High-time fraction"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25 %",
+              "en": "25 %"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50 %",
+              "en": "50 %"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75 %",
+              "en": "75 %"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "valid": 1,
+      "reading": 26,
+      "alarm": 0,
+      "fanDuty": 0
+    },
+    "solution": {
+      "address": 72,
+      "threshold": 30,
+      "duty": 75
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "门槛前 1 °C",
+          "en": "One degree below threshold"
+        },
+        "inputs": {
+          "temp": 29
+        },
+        "goal": {
+          "valid": 1,
+          "reading": 29,
+          "alarm": 0,
+          "fanDuty": 0
+        }
+      },
+      {
+        "label": {
+          "zh": "刚好达到门槛",
+          "en": "Exactly at threshold"
+        },
+        "inputs": {
+          "temp": 30
+        },
+        "goal": {
+          "valid": 1,
+          "reading": 30,
+          "alarm": 1,
+          "fanDuty": 75
+        }
+      },
+      {
+        "label": {
+          "zh": "高温运行",
+          "en": "Hot cabinet"
+        },
+        "inputs": {
+          "temp": 36
+        },
+        "goal": {
+          "valid": 1,
+          "reading": 36,
+          "alarm": 1,
+          "fanDuty": 75
+        }
+      }
+    ]
+  },
+  "courseFinal": true
+}

@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "lm-attention-notes",
+  "order": 7010,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-attention",
+    "order": 2,
+    "title": {
+      "zh": "有遮罩的自注意力",
+      "en": "Masked self-attention"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "检查卡应该听谁的？",
+    "en": "Which cards can CHECK hear?"
+  },
+  "brief": {
+    "zh": "让一个查询对比工单上的键，再看每个部件能给检查卡贡献多少线索。",
+    "en": "Compare a query with the keys on a ticket and see how much each part contributes."
+  },
+  "concept": {
+    "zh": "查询、键、值与因果遮罩",
+    "en": "Queries, keys, values and causal masking"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "查询、键、值各做什么",
+        "en": "What Q, K and V do"
+      },
+      "body": {
+        "zh": "自注意力让同一序列里的词元交换线索。查询 Q 与每个键 K 匹配，值 V 携带要汇入的内容。真实模型用学到的投影生成这些向量，这里用固定投影便于追踪。",
+        "en": "Self-attention mixes information between tokens in the same sequence. A query Q matches each key K, and each value V carries information to mix. Real models learn the projections. Here they are fixed so you can trace them."
+      }
+    },
+    {
+      "title": {
+        "zh": "先遮住，再归一化",
+        "en": "Mask before normalizing"
+      },
+      "body": {
+        "zh": "匹配分是点积除以键维数的平方根。本实验有两维键，所以除以 √2。因果遮罩让当前位置只能看到自己和左边；遮住的分数设为负无穷，softmax 后它的权重为 0。",
+        "en": "Divide each dot product by the square root of the key dimension, here √2. A causal mask keeps only the current and earlier slots visible. A masked score is minus infinity and gets zero softmax weight."
+      }
+    },
+    {
+      "title": {
+        "zh": "让内容按份额相加",
+        "en": "Mix by attention share"
+      },
+      "body": {
+        "zh": "分数大的位置通常分到更多注意力。每个 V 乘上自己的权重再相加，得到上下文 z。解码器式 Transformer 常把多组这样的注意力和前馈网络叠成许多层。",
+        "en": "Larger scores get larger attention shares. Summing each value times its share gives context z. Decoder-only Transformers commonly stack multiple attention heads and feed-forward layers."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "第三格的卡片被盖住，记录员仍写下它的 V。这个 V 对本次上下文贡献多少？",
+      "en": "Slot three is masked but the recorder still lists its V. How much does that V contribute?"
+    },
+    "options": [
+      {
+        "zh": "整个 V",
+        "en": "All of V"
+      },
+      {
+        "zh": "0",
+        "en": "0"
+      },
+      {
+        "zh": "一半 V",
+        "en": "Half of V"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "遮罩让这个位置的权重为 0，乘上 V 后仍是 0。",
+      "en": "Its masked attention weight is zero, so its weighted contribution is zero."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "观察位置 1 的 FAN 卡，在 BAT、FAN、CHECK 中寻找线索。",
+          "en": "Observe the FAN at slot 1 in BAT, FAN, CHECK."
+        },
+        "items": [
+          {
+            "id": "q",
+            "label": {
+              "zh": "查询",
+              "en": "Query"
+            },
+            "value": {
+              "zh": "Q=[1,0]",
+              "en": "Q=[1,0]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "位置 1",
+              "en": "Slot 1"
+            }
+          },
+          {
+            "id": "keys",
+            "label": {
+              "zh": "匹配分",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "shares",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Shares"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mix",
+            "label": {
+              "zh": "上下文",
+              "en": "Context"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两张部件卡的点积同为 2。除以 √2 后，两者仍同分。CHECK 在未来，遮住。",
+          "en": "Both part cards have dot product 2. Dividing by √2 leaves a tie. The future CHECK is masked."
+        },
+        "items": [
+          {
+            "id": "q",
+            "label": {
+              "zh": "查询",
+              "en": "Query"
+            },
+            "value": {
+              "zh": "[1,0]",
+              "en": "[1,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "keys",
+            "label": {
+              "zh": "匹配分",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "1.41 · 1.41 · −∞",
+              "en": "1.41 · 1.41 · −∞"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "CHECK → −∞",
+              "en": "CHECK → −∞"
+            }
+          },
+          {
+            "id": "shares",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Shares"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mix",
+            "label": {
+              "zh": "上下文",
+              "en": "Context"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "softmax 将相等的两个可见分数分成各一半。",
+          "en": "Softmax gives the two equal visible scores one half each."
+        },
+        "items": [
+          {
+            "id": "q",
+            "label": {
+              "zh": "查询",
+              "en": "Query"
+            },
+            "value": {
+              "zh": "[1,0]",
+              "en": "[1,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "keys",
+            "label": {
+              "zh": "匹配分",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "1.41 · 1.41 · −∞",
+              "en": "1.41 · 1.41 · −∞"
+            },
+            "state": "done"
+          },
+          {
+            "id": "shares",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Shares"
+            },
+            "value": {
+              "zh": "½ · ½ · 0",
+              "en": "½ · ½ · 0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "50% + 50%",
+              "en": "50% + 50%"
+            }
+          },
+          {
+            "id": "mix",
+            "label": {
+              "zh": "上下文",
+              "en": "Context"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两张部件卡各交出半份内容，电池 +1 和风扇 −1 抵消。",
+          "en": "The part cards each contribute half their value. Battery +1 and fan −1 cancel."
+        },
+        "items": [
+          {
+            "id": "q",
+            "label": {
+              "zh": "查询",
+              "en": "Query"
+            },
+            "value": {
+              "zh": "[1,0]",
+              "en": "[1,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "keys",
+            "label": {
+              "zh": "匹配分",
+              "en": "Scores"
+            },
+            "value": {
+              "zh": "V: +1 · −1 · 0",
+              "en": "V: +1 · −1 · 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "shares",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Shares"
+            },
+            "value": {
+              "zh": "½ · ½ · 0",
+              "en": "½ · ½ · 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "mix",
+            "label": {
+              "zh": "上下文",
+              "en": "Context"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Σ aᵢ Vᵢ",
+              "en": "Σ aᵢ Vᵢ"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

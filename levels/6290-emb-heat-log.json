@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-heat-log",
+  "order": 6290,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "把两份温度日志交给同一台报警器",
+    "en": "One alarm for two temperature logs"
+  },
+  "brief": {
+    "zh": "第一份日志有一次孤立高温，第二份持续升温。选同一套滤波与温度门槛，让第一份零次报警，第二份恰好一次。",
+    "en": "The first log has one hot spike. The second stays hot. Find one filter and threshold that ignore the first and report exactly one alarm in the second."
+  },
+  "concept": {
+    "zh": "多组采样日志、中值滤波和报警计数",
+    "en": "Multiple sample logs, median filtering and alarm counts"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "sampling",
+    "initial": {
+      "first": 22,
+      "spike": 39,
+      "last": 22,
+      "filter": 0,
+      "threshold": 35
+    },
+    "controls": [
+      {
+        "key": "filter",
+        "label": {
+          "zh": "读数处理",
+          "en": "Sample filter"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原样读数",
+              "en": "Raw"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "三点中值",
+              "en": "Median of three"
+            }
+          }
+        ]
+      },
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alarm threshold"
+        },
+        "options": [
+          {
+            "value": 22,
+            "label": {
+              "zh": "22 °C",
+              "en": "22 °C"
+            }
+          },
+          {
+            "value": 29,
+            "label": {
+              "zh": "29 °C",
+              "en": "29 °C"
+            }
+          },
+          {
+            "value": 35,
+            "label": {
+              "zh": "35 °C",
+              "en": "35 °C"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "peakAlarms": 0,
+      "reading": 22
+    },
+    "solution": {
+      "filter": 1,
+      "threshold": 29
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "持续升温的机柜",
+          "en": "Cabinet warming steadily"
+        },
+        "inputs": {
+          "first": 22,
+          "spike": 32,
+          "last": 30
+        },
+        "goal": {
+          "peakAlarms": 1,
+          "reading": 30
+        }
+      }
+    ]
+  }
+}

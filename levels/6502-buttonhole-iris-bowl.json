@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "id": "challenge-buttonhole-iris-bowl",
+  "order": 6502,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": {
+    "zh": "纽扣城的光圈门",
+    "en": "Buttonhole Iris Bowl"
+  },
+  "concept": {
+    "zh": "侧廊拉闸",
+    "en": "Side-gallery release"
+  },
+  "brief": {
+    "zh": "在 33 回合内用脉冲击退三台对手，芽芽必须留在场上。拾取侧廊的纽扣开关会打开中央光圈门。门后的卷线机会主动追来。",
+    "en": "Tag out three rivals within 33 turns and keep Sprout running. Picking up the button switch in the side gallery opens the central iris. The bobbin bot behind the gate pursues Sprout."
+  },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "##################",
+    "##....############",
+    "##....############",
+    "###....###########",
+    "###....##......###",
+    "####.####......###",
+    "#......#...##..###",
+    "#......#.........#",
+    "#......#...####.##",
+    "##############...#",
+    "##############...#",
+    "##############...#",
+    "##################"
+  ],
+  "start": {
+    "x": 2,
+    "y": 7
+  },
+  "items": [
+    {
+      "id": "gold-thread",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "id": "thimble",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "id": "button-switch",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "id": "silver-thread",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "id": "felt-cap",
+      "x": 11,
+      "y": 7
+    }
+  ],
+  "opponents": [
+    {
+      "id": "needle",
+      "title": {
+        "zh": "长针",
+        "en": "Needle"
+      },
+      "start": {
+        "x": 4,
+        "y": 1
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": {
+        "zh": "卷线轮",
+        "en": "Bobbin"
+      },
+      "start": {
+        "x": 14,
+        "y": 4
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      }
+    },
+    {
+      "id": "spindle",
+      "title": {
+        "zh": "锭子",
+        "en": "Spindle"
+      },
+      "start": {
+        "x": 15,
+        "y": 10
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    }
+  ],
+  "maxTurns": 33,
+  "combat": {
+    "health": 4,
+    "range": 4,
+    "buffs": [
+      {
+        "id": "gold-thread",
+        "kind": "power"
+      },
+      {
+        "id": "thimble",
+        "kind": "shield"
+      },
+      {
+        "id": "silver-thread",
+        "kind": "power"
+      },
+      {
+        "id": "felt-cap",
+        "kind": "shield"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "button-switch",
+        "open": [
+          {
+            "x": 7,
+            "y": 7
+          }
+        ]
+      }
+    ]
+  },
+  "objective": {
+    "kind": "eliminate"
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "def pulse(state):\n    for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n        x = state[\"player\"][0]\n        y = state[\"player\"][1]\n        for step in range(state[\"range\"]):\n            x += ray[1]\n            y += ray[2]\n            if state[\"tiles\"][y][x] == \"#\":\n                break\n            for robot in state[\"opponents\"]:\n                if robot[\"hp\"] > 0 and robot[\"x\"] == x and robot[\"y\"] == y:\n                    return \"shoot-\" + ray[0]\n    return None\n\ndef decide(state):\n    x = state[\"player\"][0]\n    y = state[\"player\"][1]\n    for chip in state[\"items\"]:\n        if chip[\"x\"] == x and chip[\"y\"] == y:\n            return \"pick\"\n    aiming = pulse(state)\n    if aiming is not None:\n        return aiming\n    if state[\"tiles\"][7][7] == \"#\":\n        if x < 4:\n            return \"right\"\n        return \"up\"\n    if y < 7:\n        return \"down\"\n    return \"right\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ]
+}

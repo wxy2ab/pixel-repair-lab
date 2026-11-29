@@ -4,7 +4,7 @@ set "launcherResult=1"
 pushd "%~dp0" || goto finish
 "%SystemRoot%\System32\where.exe" /q node.exe
 if errorlevel 1 goto missingNode
-node.exe "scripts\local-game.mjs" start %*
+node.exe --experimental-sqlite "scripts\local-game.mjs" start %*
 set "launcherResult=%errorlevel%"
 goto restore
 

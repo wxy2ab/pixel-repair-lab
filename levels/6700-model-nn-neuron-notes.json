@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "id": "model-nn-neuron-notes",
+  "order": 6700,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-neuron",
+    "order": 1,
+    "title": {
+      "zh": "人工神经元与 ReLU 激活",
+      "en": "Artificial neurons and ReLU"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一个神经元怎样点亮读数灯？",
+    "en": "How does one neuron light a signal?"
+  },
+  "brief": {
+    "zh": "给温升和负载各一根输入线。先看两路贡献怎么合并，再看偏置和激活门怎样改变输出。",
+    "en": "Give temperature rise and load their own input wires. Watch how their contributions, the bias and an activation gate shape the signal."
+  },
+  "concept": {
+    "zh": "人工神经元与 ReLU 激活",
+    "en": "Artificial neurons and ReLU"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "权重和偏置",
+        "en": "Weights and bias"
+      },
+      "body": {
+        "zh": "把两路输入分别乘以权重，加在一起，再加一个固定数 b。这个固定数叫偏置。即使输入相同，改偏置也能移动点亮的门槛。",
+        "en": "Multiply each input by its weight, add the products, then add a fixed number b called the bias. Changing the bias moves the activation threshold for the same inputs."
+      }
+    },
+    {
+      "title": {
+        "zh": "看见 ReLU 的转折",
+        "en": "Find the bend in ReLU"
+      },
+      "body": {
+        "zh": "这台神经元用 ReLU 激活。输入为负时输出为零；输入为正时原值传给下一层。这个转折让多层网络能表示有弯折的关系。",
+        "en": "This neuron uses the ReLU activation. Negative inputs produce zero. Positive inputs pass through unchanged. This bend lets a multilayer network represent relationships that bend."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "激活前读数从 −2 增到 −1。这段变化经过 ReLU 后，输出怎样？",
+      "en": "The pre-activation increases from −2 to −1. What does ReLU output?"
+    },
+    "options": [
+      {
+        "zh": "从 −2 变成 −1",
+        "en": "It changes from −2 to −1"
+      },
+      {
+        "zh": "两次都是 0",
+        "en": "Zero both times"
+      },
+      {
+        "zh": "从 2 变成 1",
+        "en": "It changes from 2 to 1"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "两个输入都在 ReLU 的平坦部分，max(0, z) 都是 0。",
+      "en": "Both inputs lie on the flat part of ReLU. Both give max(0, z) equal to zero."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "输入 [2, 1]，权重 [2, 1]。",
+          "en": "Inputs are [2, 1] and weights are [2, 1]."
+        },
+        "items": [
+          {
+            "id": "in",
+            "label": {
+              "zh": "输入 [温升, 负载]",
+              "en": "Inputs [heat, load]"
+            },
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "两路线",
+              "en": "Two inputs"
+            }
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "加权和＋偏置",
+              "en": "Weighted sum + bias"
+            },
+            "value": {
+              "zh": "2×2 + 1×1 = 5",
+              "en": "2×2 + 1×1 = 5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "ReLU 输出",
+              "en": "ReLU output"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "偏置 −6 把读数向下移六格。",
+          "en": "Bias −6 shifts the reading down six units."
+        },
+        "items": [
+          {
+            "id": "in",
+            "label": {
+              "zh": "输入 [温升, 负载]",
+              "en": "Inputs [heat, load]"
+            },
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "加权和＋偏置",
+              "en": "Weighted sum + bias"
+            },
+            "value": {
+              "zh": "5 − 6 = −1",
+              "en": "5 − 6 = −1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "加偏置",
+              "en": "Add bias"
+            }
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "ReLU 输出",
+              "en": "ReLU output"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "ReLU 门把负值压到零。",
+          "en": "ReLU clips the negative value to zero."
+        },
+        "items": [
+          {
+            "id": "in",
+            "label": {
+              "zh": "输入 [温升, 负载]",
+              "en": "Inputs [heat, load]"
+            },
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "加权和＋偏置",
+              "en": "Weighted sum + bias"
+            },
+            "value": {
+              "zh": "−1",
+              "en": "−1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "ReLU 输出",
+              "en": "ReLU output"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "max(0, −1)",
+              "en": "max(0, −1)"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "温升加一，激活前读数成为正数。",
+          "en": "Increase heat by one. The pre-activation becomes positive."
+        },
+        "items": [
+          {
+            "id": "in",
+            "label": {
+              "zh": "输入 [温升, 负载]",
+              "en": "Inputs [heat, load]"
+            },
+            "value": {
+              "zh": "[3, 1]",
+              "en": "[3, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sum",
+            "label": {
+              "zh": "加权和＋偏置",
+              "en": "Weighted sum + bias"
+            },
+            "value": {
+              "zh": "3×2 + 1 − 6 = 1",
+              "en": "3×2 + 1 − 6 = 1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": {
+              "zh": "ReLU 输出",
+              "en": "ReLU output"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "信号通过",
+              "en": "Signal passes"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

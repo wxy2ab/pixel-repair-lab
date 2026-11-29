@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "id": "challenge-clockmakers-service-lift",
+  "order": 7216,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": {
+    "zh": "钟匠的双人货梯",
+    "en": "Clockmaker’s Service Lift"
+  },
+  "concept": {
+    "zh": "联动 · 对手也能开闸",
+    "en": "Shared controls · Opponent-operated lift"
+  },
+  "brief": {
+    "zh": "在 25 回合内把发条和摆锤送到上层货梯。接钥机可以在隔间里取下门闩，开启通向摆锤的通道。回程栅栏在第 15 回合结束时打开。回程与守钟机在射程内对齐时，芽芽会暴露在脉冲下。",
+    "en": "Deliver the spring and pendulum to the upper lift within 25 turns. The key clerk can take the latch from its booth to open the pendulum corridor. The return grille opens after turn 15. The clock sentry fires along clear lines."
+  },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#################",
+    "#.....##.##....##",
+    "#.###.###########",
+    "#.....#.....#...#",
+    "#.#####.###.#...#",
+    "#...#...#.......#",
+    "#...#.######.##.#",
+    "#...............#",
+    "#################"
+  ],
+  "start": {
+    "x": 1,
+    "y": 1
+  },
+  "items": [
+    {
+      "id": "spring",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "pendulum",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "id": "latch",
+      "x": 12,
+      "y": 1
+    },
+    {
+      "id": "bell-pad",
+      "x": 5,
+      "y": 7
+    }
+  ],
+  "opponents": [
+    {
+      "id": "key-clerk",
+      "title": {
+        "zh": "接钥机",
+        "en": "Key Clerk"
+      },
+      "start": {
+        "x": 13,
+        "y": 1
+      },
+      "policy": {
+        "kind": "collect"
+      }
+    },
+    {
+      "id": "timekeeper",
+      "title": {
+        "zh": "守钟机",
+        "en": "Timekeeper"
+      },
+      "start": {
+        "x": 13,
+        "y": 5
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    }
+  ],
+  "objective": {
+    "kind": "escape",
+    "itemIds": [
+      "spring",
+      "pendulum"
+    ],
+    "exit": {
+      "x": 8,
+      "y": 1
+    }
+  },
+  "maxTurns": 25,
+  "combat": {
+    "health": 4,
+    "range": 4,
+    "buffs": [
+      {
+        "id": "bell-pad",
+        "kind": "shield"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "latch",
+        "open": [
+          {
+            "x": 6,
+            "y": 3
+          }
+        ]
+      }
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 15,
+      "open": [
+        {
+          "x": 8,
+          "y": 2
+        }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    for name in [\"spring\", \"pendulum\"]:\n        for cargo in state[\"items\"]:\n            if cargo[\"id\"] == name:\n                dock = [cargo[\"x\"], cargo[\"y\"]]\n                if here == dock:\n                    return \"pick\"\n                step = shortest_step(board, here, dock)\n                if step is not None:\n                    return step\n                return \"wait\"\n    step = shortest_step(board, here, state[\"exit\"])\n    if step is not None:\n        return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "开启防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "拾取脚下道具",
+        "en": "Pick up here"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "查看赛场",
+        "en": "Scan arena"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "原地等一拍",
+        "en": "Wait a beat"
+      },
+      "code": "wait()"
+    }
+  ]
+}

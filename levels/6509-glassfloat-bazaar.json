@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "id": "challenge-glassfloat-bazaar",
+  "order": 6509,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": { "zh": "浮标鱼市早铃赛", "en": "Glass Float Market" },
+  "concept": { "zh": "双栈桥 · 鱼牌竞拍", "en": "Twin piers · Fish token race" },
+  "brief": { "zh": "收市时，芽芽的鱼牌数要超过每一位摊主机器人。每块鱼牌计一分。三位对手都在收货，其中「海芋」会改抢有竞争的摊位。鱼牌取完或第 30 回合结束时结算。", "en": "Close the market with more fish tokens than any rival stallholder. Each token scores one point. All three rivals collect tokens, and Calla can switch to a contested stall. The market closes when the tokens run out or after turn 30." },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#################",
+    "#...............#",
+    "#..####.#.......#",
+    "#..####.#..###..#",
+    "#.......#..###..#",
+    "#.......#.......#",
+    "#...............#",
+    "#.......#.......#",
+    "#..####.#..###..#",
+    "#..####.#..###..#",
+    "#.......#.......#",
+    "#...............#",
+    "#################"
+  ],
+  "start": { "x": 2, "y": 6 },
+  "items": [
+    { "id": "eel", "x": 3, "y": 6 },
+    { "id": "ray", "x": 6, "y": 6 },
+    { "id": "cod", "x": 7, "y": 5 },
+    { "id": "perch", "x": 7, "y": 4 },
+    { "id": "hake", "x": 4, "y": 4 },
+    { "id": "carp", "x": 2, "y": 7 },
+    { "id": "pike", "x": 7, "y": 8 },
+    { "id": "sole", "x": 7, "y": 10 },
+    { "id": "bass", "x": 10, "y": 7 },
+    { "id": "koi", "x": 14, "y": 8 },
+    { "id": "bream", "x": 14, "y": 4 },
+    { "id": "shrimp", "x": 12, "y": 6 },
+    { "id": "crab", "x": 9, "y": 3 },
+    { "id": "clam", "x": 11, "y": 10 },
+    { "id": "skate", "x": 15, "y": 10 }
+  ],
+  "opponents": [
+    {
+      "id": "calla",
+      "title": { "zh": "海芋", "en": "Calla" },
+      "start": { "x": 9, "y": 5 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    },
+    {
+      "id": "fluke",
+      "title": { "zh": "比目", "en": "Fluke" },
+      "start": { "x": 14, "y": 6 },
+      "policy": {
+        "kind": "collect"
+      }
+    },
+    {
+      "id": "scallop",
+      "title": { "zh": "扇贝", "en": "Scallop" },
+      "start": { "x": 11, "y": 11 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    }
+  ],
+  "maxTurns": 30,
+  "objective": {
+    "kind": "score"
+  },
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    items = state[\"items\"]\n    for item in items:\n        if [item[\"x\"], item[\"y\"]] == here:\n            return \"pick\"\n    priority = [\"carp\", \"eel\", \"ray\", \"cod\", \"perch\", \"hake\", \"pike\", \"sole\", \"bass\", \"koi\", \"bream\", \"shrimp\", \"crab\", \"clam\", \"skate\"]\n    for name in priority:\n        for item in items:\n            if item[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [item[\"x\"], item[\"y\"]])\n                if step:\n                    return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "向上走", "en": "Move up" },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": { "zh": "向右走", "en": "Move right" },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": { "zh": "向下走", "en": "Move down" },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": { "zh": "向左走", "en": "Move left" },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": { "zh": "拾取脚下道具", "en": "Pick up here" },
+      "code": "pick()"
+    },
+    {
+      "label": { "zh": "查看赛场", "en": "Scan arena" },
+      "code": "state = scan()"
+    },
+    {
+      "label": { "zh": "等待一回合", "en": "Wait one turn" },
+      "code": "wait()"
+    }
+  ]
+}

@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "rl-explore-notes",
+  "order": 6931,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "exploration-policy",
+    "order": 4,
+    "title": {
+      "zh": "探索与利用",
+      "en": "Exploration and exploitation"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "熟悉的料箱，还是试一次远箱？",
+    "en": "The familiar tray or a new one?"
+  },
+  "brief": {
+    "zh": "近箱的估计为 3，远箱还没有试过。逐趟看看，哪一次试选改变了后来的选择。",
+    "en": "The near tray is valued at 3. The far tray has not been tried. Look for the trial that changes the cart’s later choices."
+  },
+  "concept": {
+    "zh": "探索与利用",
+    "en": "Exploration and exploitation"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "看估计，也留机会试选",
+        "en": "Use estimates and leave room to explore"
+      },
+      "body": {
+        "zh": "每趟抽 0% 到 100% 之间的数，抽值小于 ε 就随机试一个动作，否则选 Q 值较高的动作。本实验同分选近箱，近箱起始估计 3，远箱起始估计 0。",
+        "en": "Each episode draws a number between 0% and 100%. A draw below ε triggers a random action; otherwise the cart picks the higher Q. Here ties go to the near tray. Its initial estimate is 3 and the far tray starts at 0."
+      }
+    },
+    {
+      "title": {
+        "zh": "重复实验时，用同一叠牌",
+        "en": "Reuse the same draws for comparison"
+      },
+      "body": {
+        "zh": "为了重放时能比较设置，实验把四趟的抽值固定为 20%、70%、40%、10%，对应的探索试选依次为远、近、远、近。每次拿到一箱就结束这一趟，下一趟保留刚更新的 Q 表。",
+        "en": "For repeatable comparisons the four draws are fixed at 20%, 70%, 40% and 10%. The pre-drawn exploration actions are far, near, far, near. Each pickup is terminal. The next episode keeps the updated Q table."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "若 ε 为零，近箱估计 3、远箱估计 0，会怎样开始？",
+      "en": "With ε zero and estimates near 3, far 0, how does the cart start?"
+    },
+    "options": [
+      {
+        "zh": "只根据估计，先选近箱",
+        "en": "It uses the estimates and chooses near"
+      },
+      {
+        "zh": "两个箱子各选一次",
+        "en": "It tries both trays once"
+      },
+      {
+        "zh": "远箱一定有零奖励",
+        "en": "The far payout must be zero"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "零是远箱的初始估计。只有尝试这个动作才能得到它的实际奖励。",
+      "en": "Zero is the initial far estimate. Observing its actual payout requires trying the action."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "每趟拿一箱就结束；新一趟从同一处分岔。",
+          "en": "Each pickup ends an episode. The next one starts at the same fork."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted",
+            "annotation": {
+              "zh": "Q = [3, 0]",
+              "en": "Q = [3, 0]"
+            }
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "抽到探索牌，按这一轮的试选牌选箱。",
+          "en": "Explore: use this episode’s sampled action."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "u = 20%, ε = 25%",
+              "en": "u = 20%, ε = 25%"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 1 趟结束，只更新刚选的箱。",
+          "en": "Episode 1 ends. Only the selected tray is updated."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Q′ = 0 + 1 × (5 − 0) = 5",
+              "en": "Q′ = 0 + 1 × (5 − 0) = 5"
+            }
+          },
+          {
+            "id": "cell-total-reward",
+            "label": {
+              "zh": "累计奖励",
+              "en": "Total reward"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "抽到利用牌，选估计较高的箱；同分选近箱。",
+          "en": "Exploit: pick the higher estimate. Ties go to the near tray."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "u = 70%, ε = 25%",
+              "en": "u = 70%, ε = 25%"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 2 趟结束，只更新刚选的箱。",
+          "en": "Episode 2 ends. Only the selected tray is updated."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Q′ = 5 + 1 × (5 − 5) = 5",
+              "en": "Q′ = 5 + 1 × (5 − 5) = 5"
+            }
+          },
+          {
+            "id": "cell-total-reward",
+            "label": {
+              "zh": "累计奖励",
+              "en": "Total reward"
+            },
+            "value": {
+              "zh": "10",
+              "en": "10"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "抽到利用牌，选估计较高的箱；同分选近箱。",
+          "en": "Exploit: pick the higher estimate. Ties go to the near tray."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "u = 40%, ε = 25%",
+              "en": "u = 40%, ε = 25%"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 3 趟结束，只更新刚选的箱。",
+          "en": "Episode 3 ends. Only the selected tray is updated."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Q′ = 5 + 1 × (5 − 5) = 5",
+              "en": "Q′ = 5 + 1 × (5 − 5) = 5"
+            }
+          },
+          {
+            "id": "cell-total-reward",
+            "label": {
+              "zh": "累计奖励",
+              "en": "Total reward"
+            },
+            "value": {
+              "zh": "15",
+              "en": "15"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "抽到探索牌，按这一轮的试选牌选箱。",
+          "en": "Explore: use this episode’s sampled action."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "u = 10%, ε = 25%",
+              "en": "u = 10%, ε = 25%"
+            }
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第 4 趟结束，只更新刚选的箱。",
+          "en": "Episode 4 ends. Only the selected tray is updated."
+        },
+        "items": [
+          {
+            "id": "cell-near-tray",
+            "label": {
+              "zh": "近料箱",
+              "en": "Near tray"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Q′ = 3 + 1 × (3 − 3) = 3",
+              "en": "Q′ = 3 + 1 × (3 − 3) = 3"
+            }
+          },
+          {
+            "id": "cell-far-tray",
+            "label": {
+              "zh": "远料箱",
+              "en": "Far tray"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-total-reward",
+            "label": {
+              "zh": "累计奖励",
+              "en": "Total reward"
+            },
+            "value": {
+              "zh": "18",
+              "en": "18"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

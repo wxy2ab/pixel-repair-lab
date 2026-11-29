@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-kinds-repair",
+  "order": 6203,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-kinds",
+    "order": 1,
+    "title": {
+      "zh": "传感器怎样看见环境",
+      "en": "How sensors observe the world"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找到旋钮的四分之一格",
+    "en": "Find the dial’s quarter mark"
+  },
+  "brief": {
+    "zh": "换上旋钮探头，它连续输出电压。标定量程是 0～2000 mV，把旋钮放在四分之一处，使原始读数约为 1024。",
+    "en": "Swap in a dial with a continuously variable output. Its calibrated span is 0–2000 mV. Find the quarter mark, giving about 1024 counts."
+  },
+  "concept": {
+    "zh": "物理量、开关量、模拟量和数字读数",
+    "en": "Physical quantities, switch states, analog signals and digital readings"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "adc",
+    "initial": {
+      "mv": 0,
+      "fullScale": 2000
+    },
+    "controls": [
+      {
+        "key": "mv",
+        "label": {
+          "zh": "传感器输出",
+          "en": "Sensor output"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0 mV",
+              "en": "0 mV"
+            }
+          },
+          {
+            "value": 500,
+            "label": {
+              "zh": "500 mV",
+              "en": "500 mV"
+            }
+          },
+          {
+            "value": 1000,
+            "label": {
+              "zh": "1000 mV",
+              "en": "1000 mV"
+            }
+          },
+          {
+            "value": 1500,
+            "label": {
+              "zh": "1500 mV",
+              "en": "1500 mV"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "raw": 1024,
+      "saturated": 0
+    },
+    "solution": {
+      "mv": 500
+    }
+  }
+}
