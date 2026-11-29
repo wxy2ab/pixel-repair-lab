@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-drydock-runners",
+  "order": 7919,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "干船坞龙骨",
+    "en": "Drydock Keel"
+  },
+  "concept": {
+    "zh": "跳跃与低梁衔接",
+    "en": "Jumps into low clearances"
+  },
+  "brief": {
+    "zh": "沿龙骨工架跑到船首。工架中段交替出现低横梁和缺了两块板的踏板。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Run the length of the keel cradle to the bow. The middle cradle alternates low crossbars with platforms missing two planks. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "cradle",
+      "label": {
+        "zh": "龙骨工架",
+        "en": "Keel cradle"
+      },
+      "setting": "harbor",
+      "length": 2040,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 276, "width": 72 },
+        { "kind": "crate", "x": 426, "width": 12 },
+        { "kind": "crate", "x": 456, "width": 12 },
+        { "kind": "beam", "x": 582, "width": 30 },
+        { "kind": "gap", "x": 738, "width": 24 },
+        { "kind": "gap", "x": 786, "width": 24 },
+        { "kind": "beam", "x": 894, "width": 60 },
+        { "kind": "gap", "x": 1044, "width": 24 },
+        { "kind": "gap", "x": 1092, "width": 24 },
+        { "kind": "beam", "x": 1194, "width": 18 },
+        { "kind": "beam", "x": 1236, "width": 18 },
+        { "kind": "crate", "x": 1566, "width": 18 },
+        { "kind": "gap", "x": 1602, "width": 36 },
+        { "kind": "crate", "x": 1722, "width": 42 },
+        { "kind": "gap", "x": 1878, "width": 42 }
+      ],
+      "cells": [
+        { "x": 294, "y": 70 },
+        { "x": 444, "y": 70 },
+        { "x": 468, "y": 62 },
+        { "x": 594, "y": 8 },
+        { "x": 756, "y": 70 },
+        { "x": 780, "y": 62 },
+        { "x": 906, "y": 8 },
+        { "x": 1062, "y": 70 },
+        { "x": 1086, "y": 62 },
+        { "x": 1206, "y": 8 },
+        { "x": 1236, "y": 11 },
+        { "x": 1386, "y": 73 },
+        { "x": 1416, "y": 65 },
+        { "x": 1584, "y": 70 },
+        { "x": 1740, "y": 70 },
+        { "x": 1896, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

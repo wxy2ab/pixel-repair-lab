@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-floodgate-steps",
+  "order": 7949,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "阶梯闸桥", "en": "Floodgate Steps" },
+  "concept": { "zh": "阶梯缺口的第二次换道", "en": "The second shift on stepped decks" },
+  "brief": { "zh": "越过闸桥的阶梯缺口，到达检修间。远道先断，中道稍后也断，两次换道之间只有一小段桥面。掉进缺口就会停机。", "en": "Cross the stepped floodgate decks to reach the service room. The outside deck ends before the center does, leaving a short step between two lane changes. Falling into a gap ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "floodgate-steps",
+      "label": { "zh": "阶梯闸桥", "en": "Floodgate Steps" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2646,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 288, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 294, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 468, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 528, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 654, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 714, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 810, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 870, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 984, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 996, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1176, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1236, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1344, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 1404, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1506, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 1566, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1686, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1698, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1872, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1932, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2028, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 2088, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2202, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 2262, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2394, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 2406, "width": 54, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 312, "lane": 0 },
+        { "x": 534, "lane": 2 },
+        { "x": 720, "lane": 0 },
+        { "x": 876, "lane": 2 },
+        { "x": 1008, "lane": 1 },
+        { "x": 1242, "lane": 0 },
+        { "x": 1410, "lane": 2 },
+        { "x": 1572, "lane": 2 },
+        { "x": 1710, "lane": 1 },
+        { "x": 1938, "lane": 0 },
+        { "x": 2094, "lane": 2 },
+        { "x": 2268, "lane": 0 },
+        { "x": 2418, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

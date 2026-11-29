@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-gull-landing",
+  "order": 7911,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "海鸥栈桥",
+    "en": "Gull Landing"
+  },
+  "concept": {
+    "zh": "长短桥洞交替",
+    "en": "Alternating short and wide gaps"
+  },
+  "brief": {
+    "zh": "跑到渔船靠泊的长栈桥尽头。长短桥洞之间只留一段完整桥面。碰撞减速，第三次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the fishing berth at the end of the pier. Short and long gaps share a single length of intact decking. A hit slows you down and a third hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "berth",
+      "label": {
+        "zh": "渔船泊位",
+        "en": "Fishing berth"
+      },
+      "setting": "harbor",
+      "length": 1950,
+      "maxHits": 3,
+      "obstacles": [
+        { "kind": "gap", "x": 288, "width": 42 },
+        { "kind": "gap", "x": 528, "width": 72 },
+        { "kind": "crate", "x": 1038, "width": 24 },
+        { "kind": "gap", "x": 1254, "width": 42 },
+        { "kind": "beam", "x": 1506, "width": 30 },
+        { "kind": "gap", "x": 1788, "width": 72 }
+      ],
+      "cells": [
+        { "x": 306, "y": 70 },
+        { "x": 546, "y": 70 },
+        { "x": 858, "y": 16 },
+        { "x": 888, "y": 17 },
+        { "x": 1056, "y": 70 },
+        { "x": 1272, "y": 70 },
+        { "x": 1518, "y": 8 },
+        { "x": 1806, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

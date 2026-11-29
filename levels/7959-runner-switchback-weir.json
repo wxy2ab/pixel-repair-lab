@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-switchback-weir",
+  "order": 7959,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "回折堰道", "en": "Switchback Weir" },
+  "concept": { "zh": "横跨整条堰顶的折返", "en": "Full-width weir switchbacks" },
+  "brief": { "zh": "驶过折叠形的堰顶检修道。两排错位的桥洞后是跨越整条桥面的折返。掉进缺口就会停机。", "en": "Follow the folded service deck across the weir. Two rows of offset cuts lead into a switchback across the entire deck. Falling into a gap ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "switchback-weir",
+      "label": { "zh": "回折堰道", "en": "Switchback Weir" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2724,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 288, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 348, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 468, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 528, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 648, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 648, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 798, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 804, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 948, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 1008, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1128, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1188, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1308, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1314, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1458, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1458, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1614, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1626, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1788, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1848, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1968, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 2028, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2148, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 2154, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 2310, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 2310, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 2478, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 2484, "width": 72, "lane": 0 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 354, "lane": 0 },
+        { "x": 534, "lane": 2 },
+        { "x": 672, "lane": 2 },
+        { "x": 822, "lane": 0 },
+        { "x": 1014, "lane": 2 },
+        { "x": 1194, "lane": 0 },
+        { "x": 1332, "lane": 0 },
+        { "x": 1482, "lane": 2 },
+        { "x": 1638, "lane": 1 },
+        { "x": 1854, "lane": 0 },
+        { "x": 2034, "lane": 2 },
+        { "x": 2172, "lane": 0 },
+        { "x": 2334, "lane": 2 },
+        { "x": 2502, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n        return \"left\"\n    return \"run\""
+}

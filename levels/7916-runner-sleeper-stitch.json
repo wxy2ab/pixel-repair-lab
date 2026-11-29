@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-sleeper-stitch",
+  "order": 7916,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "枕木缺口",
+    "en": "Missing Sleepers"
+  },
+  "concept": {
+    "zh": "一跳跨两个缺口",
+    "en": "Twin gaps in one jump"
+  },
+  "brief": {
+    "zh": "跨过旧枕木间的缺口到达换轨台。两个相邻缺口之间的木条很窄，后段还有一只横在桥面的箱子。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Cross the broken sleepers to the track switch. The strip between two breaks is narrow and a crate straddles the last stretch of bridge. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "points",
+      "label": {
+        "zh": "换轨桥",
+        "en": "Switch bridge"
+      },
+      "setting": "alpine",
+      "length": 1974,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 288, "width": 24 },
+        { "kind": "gap", "x": 336, "width": 24 },
+        { "kind": "gap", "x": 462, "width": 42 },
+        { "kind": "beam", "x": 618, "width": 30 },
+        { "kind": "gap", "x": 804, "width": 24 },
+        { "kind": "gap", "x": 852, "width": 24 },
+        { "kind": "crate", "x": 960, "width": 42 },
+        { "kind": "gap", "x": 1128, "width": 72 },
+        { "kind": "gap", "x": 1482, "width": 24 },
+        { "kind": "crate", "x": 1518, "width": 12 },
+        { "kind": "gap", "x": 1638, "width": 24 },
+        { "kind": "gap", "x": 1686, "width": 24 },
+        { "kind": "beam", "x": 1818, "width": 18 },
+        { "kind": "beam", "x": 1860, "width": 18 }
+      ],
+      "cells": [
+        { "x": 306, "y": 70 },
+        { "x": 330, "y": 62 },
+        { "x": 480, "y": 70 },
+        { "x": 630, "y": 8 },
+        { "x": 822, "y": 70 },
+        { "x": 846, "y": 62 },
+        { "x": 978, "y": 70 },
+        { "x": 1146, "y": 70 },
+        { "x": 1296, "y": 73 },
+        { "x": 1326, "y": 65 },
+        { "x": 1500, "y": 70 },
+        { "x": 1656, "y": 70 },
+        { "x": 1680, "y": 62 },
+        { "x": 1830, "y": 8 },
+        { "x": 1860, "y": 11 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

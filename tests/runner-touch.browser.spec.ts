@@ -16,8 +16,12 @@ async function swipe(page: Page, touch: CDPSession, scene: Locator, direction: '
   await page.clock.runFor(80)
 }
 
-for (const viewport of [{ width: 320, height: 740 }, { width: 820, height: 1180 }]) {
-  test.describe(viewport.width === 320 ? 'narrow phone' : 'portrait tablet', () => {
+for (const [device, viewport, minimumHeight] of [
+  ['narrow phone', { width: 320, height: 740 }, 370],
+  ['landscape phone', { width: 667, height: 320 }, 190],
+  ['portrait tablet', { width: 820, height: 1180 }, 480],
+] as const) {
+  test.describe(device, () => {
     test.use({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })
 
     test('browse the runner and finish Shutter Shift with swipes and touch buttons', async ({ page, context }, testInfo) => {
@@ -26,7 +30,8 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 820, height: 1180 
       const browse = page.getByRole('region', { name: '自由选关', exact: true })
       await expect(browse).toBeVisible({ timeout: 25_000 })
       await browse.getByRole('combobox', { name: '类型', exact: true }).selectOption('runner')
-      await expect(browse.locator('[data-challenge-level]')).toHaveCount(3)
+      await browse.getByRole('combobox', { name: '赛道玩法', exact: true }).selectOption('horizontal')
+      await expect(browse.locator('[data-challenge-level]').first()).toBeVisible()
       await browse.getByRole('button', { name: '升降仓门', exact: true }).tap()
       const game = page.getByTestId('runner-game')
       const scene = page.getByTestId('runner-scene')
@@ -36,11 +41,15 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 820, height: 1180 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width)
       const board = await scene.boundingBox()
       expect(board!.width).toBeGreaterThan(viewport.width === 320 ? 230 : 480)
+      expect(board!.height).toBeGreaterThanOrEqual(minimumHeight)
 
       // Use the browser clock to stop at the same sensor readings on slow and fast test devices.
       await page.clock.install({ time: new Date('2026-01-01T11:00:00Z') })
       await page.clock.pauseAt(new Date('2026-01-01T11:00:01Z'))
       await page.getByTestId('runner-start').tap()
+      const playArea = await game.locator('.runner-play-area').boundingBox()
+      expect(playArea!.y).toBeGreaterThanOrEqual(-1)
+      expect(playArea!.y + playArea!.height).toBeLessThanOrEqual(viewport.height + 1)
       const touch = await context.newCDPSession(page)
       await page.clock.runFor(600)
       await expect(game).toHaveAttribute('data-high-blocked', 'false')

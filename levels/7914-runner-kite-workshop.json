@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-kite-workshop",
+  "order": 7914,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "风筝作坊",
+    "en": "Kite Workshop"
+  },
+  "concept": {
+    "zh": "取高处的电芯",
+    "en": "Optional high cells"
+  },
+  "brief": {
+    "zh": "把新绕的风筝线送到放飞台。两簇悬空电芯之间隔着穿堂横梁。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Take the fresh reel of kite line to the launch deck. A workshop beam separates two clusters of floating cells. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "spool-room",
+      "label": {
+        "zh": "绕线间",
+        "en": "Reel room"
+      },
+      "setting": "observatory",
+      "length": 1956,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 312, "width": 42 },
+        { "kind": "beam", "x": 750, "width": 30 },
+        { "kind": "crate", "x": 972, "width": 24 },
+        { "kind": "gap", "x": 1170, "width": 72 },
+        { "kind": "beam", "x": 1596, "width": 60 },
+        { "kind": "crate", "x": 1794, "width": 12 },
+        { "kind": "crate", "x": 1824, "width": 12 }
+      ],
+      "cells": [
+        { "x": 330, "y": 70 },
+        { "x": 552, "y": 73 },
+        { "x": 582, "y": 65 },
+        { "x": 762, "y": 8 },
+        { "x": 990, "y": 70 },
+        { "x": 1188, "y": 70 },
+        { "x": 1404, "y": 73 },
+        { "x": 1434, "y": 65 },
+        { "x": 1608, "y": 8 },
+        { "x": 1812, "y": 70 },
+        { "x": 1836, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

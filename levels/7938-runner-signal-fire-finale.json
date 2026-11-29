@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-signal-fire-finale",
+  "order": 7938,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "烽火台末班跑",
+    "en": "Last Run to the Beacon"
+  },
+  "concept": {
+    "zh": "三种长程桥架",
+    "en": "Three long approaches"
+  },
+  "brief": {
+    "zh": "穿过最后的桥架点亮信号灯。三条通往灯台的桥架使用不同的长缺口和箱梁组合。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the end of the last span to light the beacon. Three approaches to the beacon each have their own sequence of wide gaps, crates and beams. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "shore",
+      "label": {
+        "zh": "岸线桥架",
+        "en": "Shore approach"
+      },
+      "setting": "observatory",
+      "length": 3132,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 312, "width": 24 },
+        { "kind": "gap", "x": 360, "width": 24 },
+        { "kind": "gap", "x": 498, "width": 102 },
+        { "kind": "beam", "x": 696, "width": 18 },
+        { "kind": "beam", "x": 738, "width": 18 },
+        { "kind": "crate", "x": 894, "width": 78 },
+        { "kind": "beam", "x": 1086, "width": 30 },
+        { "kind": "crate", "x": 1272, "width": 18 },
+        { "kind": "gap", "x": 1308, "width": 36 },
+        { "kind": "beam", "x": 1470, "width": 102 },
+        { "kind": "gap", "x": 1680, "width": 24 },
+        { "kind": "crate", "x": 1716, "width": 12 },
+        { "kind": "crate", "x": 2112, "width": 12 },
+        { "kind": "crate", "x": 2142, "width": 12 },
+        { "kind": "gap", "x": 2298, "width": 72 },
+        { "kind": "beam", "x": 2514, "width": 102 },
+        { "kind": "gap", "x": 2730, "width": 102 },
+        { "kind": "crate", "x": 2946, "width": 78 }
+      ],
+      "cells": [
+        { "x": 330, "y": 70 },
+        { "x": 354, "y": 62 },
+        { "x": 516, "y": 70 },
+        { "x": 552, "y": 62 },
+        { "x": 708, "y": 8 },
+        { "x": 738, "y": 11 },
+        { "x": 912, "y": 70 },
+        { "x": 948, "y": 62 },
+        { "x": 1098, "y": 8 },
+        { "x": 1290, "y": 70 },
+        { "x": 1482, "y": 8 },
+        { "x": 1524, "y": 11 },
+        { "x": 1698, "y": 70 },
+        { "x": 1902, "y": 73 },
+        { "x": 1932, "y": 65 },
+        { "x": 2130, "y": 70 },
+        { "x": 2154, "y": 62 },
+        { "x": 2316, "y": 70 },
+        { "x": 2526, "y": 8 },
+        { "x": 2568, "y": 11 },
+        { "x": 2748, "y": 70 },
+        { "x": 2784, "y": 62 },
+        { "x": 2964, "y": 70 },
+        { "x": 3000, "y": 62 }
+      ]
+    },
+    {
+      "id": "inlet",
+      "label": {
+        "zh": "湾口桥架",
+        "en": "Inlet approach"
+      },
+      "setting": "observatory",
+      "length": 3096,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 318, "width": 102 },
+        { "kind": "crate", "x": 510, "width": 12 },
+        { "kind": "crate", "x": 540, "width": 12 },
+        { "kind": "gap", "x": 708, "width": 24 },
+        { "kind": "crate", "x": 744, "width": 12 },
+        { "kind": "gap", "x": 894, "width": 102 },
+        { "kind": "crate", "x": 1092, "width": 42 },
+        { "kind": "beam", "x": 1278, "width": 60 },
+        { "kind": "crate", "x": 1470, "width": 78 },
+        { "kind": "gap", "x": 1680, "width": 24 },
+        { "kind": "gap", "x": 1728, "width": 24 },
+        { "kind": "crate", "x": 2112, "width": 18 },
+        { "kind": "gap", "x": 2148, "width": 36 },
+        { "kind": "beam", "x": 2298, "width": 102 },
+        { "kind": "gap", "x": 2490, "width": 42 },
+        { "kind": "crate", "x": 2694, "width": 78 },
+        { "kind": "gap", "x": 2910, "width": 102 }
+      ],
+      "cells": [
+        { "x": 330, "y": 8 },
+        { "x": 372, "y": 11 },
+        { "x": 528, "y": 70 },
+        { "x": 552, "y": 62 },
+        { "x": 726, "y": 70 },
+        { "x": 912, "y": 70 },
+        { "x": 948, "y": 62 },
+        { "x": 1110, "y": 70 },
+        { "x": 1290, "y": 8 },
+        { "x": 1488, "y": 70 },
+        { "x": 1524, "y": 62 },
+        { "x": 1698, "y": 70 },
+        { "x": 1722, "y": 62 },
+        { "x": 1902, "y": 73 },
+        { "x": 1932, "y": 65 },
+        { "x": 2130, "y": 70 },
+        { "x": 2310, "y": 8 },
+        { "x": 2352, "y": 11 },
+        { "x": 2508, "y": 70 },
+        { "x": 2712, "y": 70 },
+        { "x": 2748, "y": 62 },
+        { "x": 2928, "y": 70 },
+        { "x": 2964, "y": 62 }
+      ]
+    },
+    {
+      "id": "tower",
+      "label": {
+        "zh": "塔侧桥架",
+        "en": "Tower approach"
+      },
+      "setting": "observatory",
+      "length": 3060,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 282, "width": 78 },
+        { "kind": "beam", "x": 474, "width": 18 },
+        { "kind": "beam", "x": 516, "width": 18 },
+        { "kind": "gap", "x": 678, "width": 102 },
+        { "kind": "gap", "x": 888, "width": 24 },
+        { "kind": "crate", "x": 924, "width": 12 },
+        { "kind": "beam", "x": 1074, "width": 30 },
+        { "kind": "beam", "x": 1290, "width": 102 },
+        { "kind": "crate", "x": 1482, "width": 18 },
+        { "kind": "gap", "x": 1518, "width": 36 },
+        { "kind": "gap", "x": 1668, "width": 72 },
+        { "kind": "gap", "x": 2076, "width": 24 },
+        { "kind": "gap", "x": 2124, "width": 24 },
+        { "kind": "crate", "x": 2262, "width": 78 },
+        { "kind": "crate", "x": 2448, "width": 12 },
+        { "kind": "crate", "x": 2478, "width": 12 },
+        { "kind": "gap", "x": 2658, "width": 102 },
+        { "kind": "beam", "x": 2874, "width": 102 }
+      ],
+      "cells": [
+        { "x": 300, "y": 70 },
+        { "x": 336, "y": 62 },
+        { "x": 486, "y": 8 },
+        { "x": 516, "y": 11 },
+        { "x": 696, "y": 70 },
+        { "x": 732, "y": 62 },
+        { "x": 906, "y": 70 },
+        { "x": 1086, "y": 8 },
+        { "x": 1302, "y": 8 },
+        { "x": 1344, "y": 11 },
+        { "x": 1500, "y": 70 },
+        { "x": 1686, "y": 70 },
+        { "x": 1866, "y": 73 },
+        { "x": 1896, "y": 65 },
+        { "x": 2094, "y": 70 },
+        { "x": 2118, "y": 62 },
+        { "x": 2280, "y": 70 },
+        { "x": 2316, "y": 62 },
+        { "x": 2466, "y": 70 },
+        { "x": 2490, "y": 62 },
+        { "x": 2676, "y": 70 },
+        { "x": 2712, "y": 62 },
+        { "x": 2886, "y": 8 },
+        { "x": 2928, "y": 11 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"tick\"] % 6 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

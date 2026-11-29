@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-amber-truss",
+  "order": 7931,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "琥珀桁架",
+    "en": "Amber Truss"
+  },
+  "concept": {
+    "zh": "三种成对障碍",
+    "en": "Three kinds of double obstacle"
+  },
+  "brief": {
+    "zh": "穿过琥珀桥架到达检修梯。箱坑、双梁和落脚箱连成三拍，第二组的入口换成桥洞。碰撞一次就会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the service ladder across the amber truss. A crate-and-gap pair, twin bars and a landing crate make a three-beat phrase that starts with a gap the second time. One collision ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "span",
+      "label": {
+        "zh": "主跨",
+        "en": "Main span"
+      },
+      "setting": "alpine",
+      "length": 2334,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 270, "width": 18 },
+        { "kind": "gap", "x": 306, "width": 36 },
+        { "kind": "beam", "x": 420, "width": 18 },
+        { "kind": "beam", "x": 462, "width": 18 },
+        { "kind": "gap", "x": 570, "width": 24 },
+        { "kind": "crate", "x": 606, "width": 12 },
+        { "kind": "gap", "x": 738, "width": 72 },
+        { "kind": "beam", "x": 888, "width": 18 },
+        { "kind": "beam", "x": 930, "width": 18 },
+        { "kind": "gap", "x": 1038, "width": 24 },
+        { "kind": "crate", "x": 1074, "width": 12 },
+        { "kind": "crate", "x": 1188, "width": 12 },
+        { "kind": "crate", "x": 1218, "width": 12 },
+        { "kind": "beam", "x": 1350, "width": 60 },
+        { "kind": "crate", "x": 1722, "width": 18 },
+        { "kind": "gap", "x": 1758, "width": 36 },
+        { "kind": "beam", "x": 1872, "width": 30 },
+        { "kind": "gap", "x": 2022, "width": 24 },
+        { "kind": "gap", "x": 2070, "width": 24 },
+        { "kind": "crate", "x": 2172, "width": 42 }
+      ],
+      "cells": [
+        { "x": 288, "y": 70 },
+        { "x": 432, "y": 8 },
+        { "x": 462, "y": 11 },
+        { "x": 588, "y": 70 },
+        { "x": 756, "y": 70 },
+        { "x": 900, "y": 8 },
+        { "x": 930, "y": 11 },
+        { "x": 1056, "y": 70 },
+        { "x": 1206, "y": 70 },
+        { "x": 1230, "y": 62 },
+        { "x": 1362, "y": 8 },
+        { "x": 1536, "y": 73 },
+        { "x": 1566, "y": 65 },
+        { "x": 1740, "y": 70 },
+        { "x": 1884, "y": 8 },
+        { "x": 2040, "y": 70 },
+        { "x": 2064, "y": 62 },
+        { "x": 2190, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

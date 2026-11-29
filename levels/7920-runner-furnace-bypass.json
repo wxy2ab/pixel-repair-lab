@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-furnace-bypass",
+  "order": 7920,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "炉顶旁通道",
+    "en": "Furnace Bypass"
+  },
+  "concept": {
+    "zh": "长跨起跳点",
+    "en": "Takeoff for a wide span"
+  },
+  "brief": {
+    "zh": "穿过炉顶旁通道到达温控室。宽检修口前的余量很短，落地后还有封顶的窄道。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the control room along the furnace bypass. Wide service pits leave little landing room before the covered passages. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "furnace-roof",
+      "label": {
+        "zh": "炉顶",
+        "en": "Furnace roof"
+      },
+      "setting": "observatory",
+      "length": 2358,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 282, "width": 102 },
+        { "kind": "beam", "x": 498, "width": 30 },
+        { "kind": "crate", "x": 690, "width": 24 },
+        { "kind": "beam", "x": 870, "width": 60 },
+        { "kind": "gap", "x": 1074, "width": 102 },
+        { "kind": "beam", "x": 1542, "width": 102 },
+        { "kind": "gap", "x": 1758, "width": 42 },
+        { "kind": "beam", "x": 1938, "width": 30 },
+        { "kind": "gap", "x": 2154, "width": 102 }
+      ],
+      "cells": [
+        { "x": 300, "y": 70 },
+        { "x": 336, "y": 62 },
+        { "x": 510, "y": 8 },
+        { "x": 708, "y": 70 },
+        { "x": 882, "y": 8 },
+        { "x": 1092, "y": 70 },
+        { "x": 1128, "y": 62 },
+        { "x": 1326, "y": 73 },
+        { "x": 1356, "y": 65 },
+        { "x": 1554, "y": 8 },
+        { "x": 1596, "y": 11 },
+        { "x": 1776, "y": 70 },
+        { "x": 1950, "y": 8 },
+        { "x": 2172, "y": 70 },
+        { "x": 2208, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"tick\"] % 6 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

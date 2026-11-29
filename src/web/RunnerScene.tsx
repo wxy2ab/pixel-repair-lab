@@ -1,12 +1,24 @@
-import { useLayoutEffect, useRef, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { RUNNER_TICK_MS, type RunnerInput } from '../shared/runner'
+import type { Locale } from '../shared/types'
+import { readBoardView, rememberBoardView, type BoardView } from './boardViewPreference'
 import { paintRunner, type RunnerPicture } from './runnerArt'
+import { loadRunnerScenery } from './runnerScenery'
+import type { createRunner3D } from './runner3d'
+import { tr } from './text'
+import './runner-views.css'
 
-export function RunnerScene({ picture, playing, swipe, onAction, label }: {
-  picture: RunnerPicture; playing: boolean; swipe: boolean; label: string
+export function RunnerScene({ picture, playing, swipe, onAction, label, locale }: {
+  picture: RunnerPicture; playing: boolean; swipe: boolean; label: string; locale: Locale
   onAction: (action: RunnerInput['action']) => void
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const { track } = picture
+  const [view, setView] = useState<BoardView>(readBoardView)
+  const [readyTrack, setReadyTrack] = useState<RunnerPicture['track']>()
+  const [failed, setFailed] = useState(false)
+  const surface = useRef<HTMLDivElement>(null)
+  const flat = useRef<HTMLCanvasElement>(null)
+  const spatial = useRef<HTMLCanvasElement>(null)
   const animator = useRef<() => void>(undefined)
   const scene = useRef({ picture, playing, start: 0 })
   const pointer = useRef<{ id: number; x: number; y: number }>(undefined)
@@ -19,51 +31,115 @@ export function RunnerScene({ picture, playing, swipe, onAction, label }: {
   }, [picture, playing])
 
   useLayoutEffect(() => {
-    const surface = canvas.current!
-    const p = surface.getContext('2d')
-    if (!p) return
-    let width = 1, height = 1, ratio = 1, frame = 0
+    const host = surface.current!
+    const canvas = flat.current!
+    const webglCanvas = spatial.current
+    const pen = canvas.getContext('2d')
+    let engine: ReturnType<typeof createRunner3D> | undefined
+    let background: HTMLImageElement | undefined
+    let width = 1, height = 1, ratio = 1, frame = 0, active = true
+
+    function fallback() {
+      if (!active) return
+      setFailed(true)
+      setReadyTrack(undefined)
+      setView('2d')
+    }
+    function lost(event: Event) {
+      event.preventDefault()
+      fallback()
+    }
     function paint() {
       cancelAnimationFrame(frame)
       const { picture, playing, start } = scene.current
+      if (!active || picture.track !== track) return
       const smooth = playing && !picture.rays && picture.previous
       const amount = smooth ? Math.max(0, Math.min(1, (performance.now() - start) / RUNNER_TICK_MS)) : 1
-      p!.setTransform(ratio, 0, 0, ratio, 0, 0)
-      paintRunner(p!, width, height, picture, amount)
+      if (engine) {
+        try { engine.paint(picture, amount) } catch { fallback(); return }
+      } else if (pen) {
+        pen.setTransform(ratio, 0, 0, ratio, 0, 0)
+        paintRunner(pen, width, height, picture, amount, background)
+      }
       if (amount < 1) frame = requestAnimationFrame(paint)
     }
     function resize() {
-      const bounds = surface.getBoundingClientRect()
+      const bounds = host.getBoundingClientRect()
       width = Math.max(1, bounds.width)
       height = Math.max(1, bounds.height)
       ratio = Math.min(2, window.devicePixelRatio || 1)
-      surface.width = Math.round(width * ratio)
-      surface.height = Math.round(height * ratio)
+      const w = Math.round(width * ratio), h = Math.round(height * ratio)
+      if (canvas.width !== w) canvas.width = w
+      if (canvas.height !== h) canvas.height = h
+      engine?.resize(width, height, ratio)
       paint()
     }
+
     animator.current = paint
+    if (view === '2d' && track.orientation !== 'vertical') {
+      background = loadRunnerScenery(track.setting ?? 'harbor', paint)
+    }
     resize()
     const observer = new ResizeObserver(resize)
-    observer.observe(surface)
-    return () => { animator.current = undefined; observer.disconnect(); cancelAnimationFrame(frame) }
-  }, [])
+    observer.observe(host)
+    if (webglCanvas && view === '3d') {
+      webglCanvas.addEventListener('webglcontextlost', lost)
+      void import('./runner3d').then(({ createRunner3D }) => {
+        if (!active) return
+        engine = createRunner3D(webglCanvas, track)
+        engine.resize(width, height, ratio)
+        engine.paint(scene.current.picture, 1)
+        setReadyTrack(track)
+      }).catch(fallback)
+    }
+    return () => {
+      active = false
+      animator.current = undefined
+      observer.disconnect()
+      if (background) background.onload = null
+      cancelAnimationFrame(frame)
+      webglCanvas?.removeEventListener('webglcontextlost', lost)
+      engine?.dispose()
+    }
+  }, [track, view])
 
-  function down(event: PointerEvent<HTMLCanvasElement>) {
+  function chooseView(next: BoardView) {
+    if (next !== view) setReadyTrack(undefined)
+    setFailed(false)
+    setView(next)
+    rememberBoardView(next)
+  }
+  function down(event: PointerEvent<HTMLDivElement>) {
     if (!swipe || !event.isPrimary || event.button !== 0) return
     pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
-  function move(event: PointerEvent<HTMLCanvasElement>) {
+  function move(event: PointerEvent<HTMLDivElement>) {
     const anchor = pointer.current
     if (!anchor || !swipe || anchor.id !== event.pointerId) return
     const dx = event.clientX - anchor.x, dy = event.clientY - anchor.y
-    if (Math.abs(dy) >= 17 && Math.abs(dy) > Math.abs(dx)) {
-      pointer.current = undefined
-      onAction(dy < 0 ? 'jump' : 'slide')
-    }
+    const vertical = track.orientation === 'vertical'
+    const along = vertical ? dx : dy
+    if (Math.abs(along) < 17 || Math.abs(along) <= Math.abs(vertical ? dy : dx)) return
+    pointer.current = undefined
+    if (vertical) onAction(along < 0 ? 'left' : 'right')
+    else onAction(along < 0 ? 'jump' : 'slide')
   }
-  return <canvas data-testid="runner-scene" ref={canvas} className="runner-scene" aria-label={label} role="img"
-    data-swipe={swipe} onPointerDown={down} onPointerMove={move}
-    onPointerUp={event => { move(event); pointer.current = undefined }}
-    onPointerCancel={() => { pointer.current = undefined }} onLostPointerCapture={() => { pointer.current = undefined }} />
+  function release(event: PointerEvent<HTMLDivElement>) {
+    if (pointer.current?.id === event.pointerId) pointer.current = undefined
+  }
+  const visible3D = view === '3d' && readyTrack === track
+  return <>
+    <div data-testid="runner-scene" ref={surface} className="runner-scene" aria-label={label} role="img"
+      data-view={visible3D ? '3d' : '2d'} data-swipe={swipe} onPointerDown={down} onPointerMove={move}
+      onPointerUp={event => { move(event); release(event) }} onPointerCancel={release} onLostPointerCapture={release}>
+      <canvas ref={flat} aria-hidden="true" />
+      {view === '3d' && <canvas key={track.id} ref={spatial} className="runner-spatial" data-testid="runner-3d-canvas" aria-hidden="true" />}
+    </div>
+    <div className="runner-view-switch segmented" role="group" aria-label={tr(locale, '赛道视图', 'Track view')}>
+      {(['3d', '2d'] as const).map(mode => <button key={mode} type="button" aria-pressed={view === mode}
+        onClick={() => chooseView(mode)}>{mode.toUpperCase()}</button>)}
+    </div>
+    {failed && <span className="runner-view-notice" role="status">{tr(locale, '三维画面暂不可用，已切到 2D。', '3D is unavailable. Switched to 2D.')}</span>}
+  </>
 }

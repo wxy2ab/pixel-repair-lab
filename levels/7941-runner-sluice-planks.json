@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-sluice-planks",
+  "order": 7941,
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "水闸检修桥", "en": "Sluice Decks" },
+  "concept": { "zh": "三道木桥的缺板", "en": "Missing planks on parallel decks" },
+  "brief": { "zh": "沿木栈道赶到水闸控制室。两侧缺板的地方只剩中道，中央缺板的地方有两条路。掉进缺口就会停机。", "en": "Reach the sluice controls along the boardwalk. Some sections lose both outer decks, while a break down the middle leaves two ways across. Falling into a gap ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "sluice-planks",
+      "label": { "zh": "水闸检修桥", "en": "Sluice Decks" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2394,
+      "maxHits": 3,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 54, "lane": 1 },
+        { "kind": "gap", "x": 498, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 708, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 714, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 930, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 1182, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1188, "width": 54, "lane": 1 },
+        { "kind": "gap", "x": 1398, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1410, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1632, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1638, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1878, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 2088, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 2094, "width": 72, "lane": 0 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 276, "lane": 2 },
+        { "x": 522, "lane": 2 },
+        { "x": 732, "lane": 1 },
+        { "x": 954, "lane": 2 },
+        { "x": 1206, "lane": 2 },
+        { "x": 1422, "lane": 1 },
+        { "x": 1656, "lane": 0 },
+        { "x": 1902, "lane": 2 },
+        { "x": 2112, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

@@ -1,4 +1,4 @@
-import { replayRunner, runnerTrackKey, type RunnerInput } from '../shared/runner'
+import { isRunnerInputAction, replayRunner, runnerTrackKey, type RunnerInput } from '../shared/runner'
 import type { RunnerTrack } from '../shared/types'
 
 type SavedGhost = { course: string; inputs: RunnerInput[] }
@@ -21,7 +21,7 @@ export function lastRunnerGhost(levelId: string, track: RunnerTrack): RunnerGhos
   // Every accepted action moves the robot forward, even after a collision.
   if (record.inputs.length > track.length || !record.inputs.every((input, index, all) =>
     input && Number.isSafeInteger(input.tick) && input.tick >= 0 && input.tick < track.length
-    && (!index || all[index - 1].tick < input.tick) && (input.action === 'jump' || input.action === 'slide'))) return
+    && (!index || all[index - 1].tick < input.tick) && isRunnerInputAction(track, input.action))) return
   const ghost = replayRunner(track, record.inputs)
   if (ghost.state.status === 'finished') return ghost
 }

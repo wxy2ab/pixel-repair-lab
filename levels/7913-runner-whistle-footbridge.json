@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-whistle-footbridge",
+  "order": 7913,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "汽笛桥",
+    "en": "Whistle Bridge"
+  },
+  "concept": {
+    "zh": "着陆后的第二个障碍",
+    "en": "Read the obstacle after landing"
+  },
+  "brief": {
+    "zh": "沿检票桥跑到汽笛亭。箱子和桥洞交替出现，亭前只剩一条低低的过道。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the whistle booth across the ticket bridge. Crates alternate with gaps until a low passage at the booth. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "ticket-bridge",
+      "label": {
+        "zh": "检票桥",
+        "en": "Ticket bridge"
+      },
+      "setting": "alpine",
+      "length": 2016,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 270, "width": 42 },
+        { "kind": "gap", "x": 516, "width": 72 },
+        { "kind": "crate", "x": 726, "width": 24 },
+        { "kind": "gap", "x": 930, "width": 42 },
+        { "kind": "crate", "x": 1398, "width": 42 },
+        { "kind": "gap", "x": 1638, "width": 72 },
+        { "kind": "beam", "x": 1872, "width": 60 }
+      ],
+      "cells": [
+        { "x": 288, "y": 70 },
+        { "x": 534, "y": 70 },
+        { "x": 744, "y": 70 },
+        { "x": 948, "y": 70 },
+        { "x": 1182, "y": 73 },
+        { "x": 1212, "y": 65 },
+        { "x": 1416, "y": 70 },
+        { "x": 1656, "y": 70 },
+        { "x": 1884, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

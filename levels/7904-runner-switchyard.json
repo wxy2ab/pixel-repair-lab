@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-switchyard",
+  "order": 7904,
+  "stage": "challenge",
+  "difficulty": "starter",
+  "unit": { "id": "challenge-zone", "order": 90, "title": { "zh": "挑战场", "en": "Challenge Arena" } },
+  "prerequisites": [{ "unit": "foundations", "topic": "booleans" }],
+  "title": { "zh": "分拣线变道", "en": "Switchyard Slalom" },
+  "concept": { "zh": "在三条分拣道间左右换道", "en": "Steer between three sorting lanes" },
+  "brief": { "zh": "沿三车道跑到分拣站。左右换道绕过前方的货箱。顺路带回电芯。撞箱会减速，第二次碰撞就会停机。", "en": "Reach the sorting station along its three lanes. Change lanes to steer around the crates. Pick up cells along the way. A hit slows you down and a second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "sorting-lines",
+      "label": { "zh": "分拣道", "en": "Sorting lines" },
+      "orientation": "vertical",
+      "length": 1182,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 276, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 276, "width": 42, "lane": 2 },
+        { "kind": "crate", "x": 528, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 732, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 732, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 984, "width": 48, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 96, "lane": 1 },
+        { "x": 300, "lane": 0 },
+        { "x": 552, "lane": 1 },
+        { "x": 756, "lane": 2 },
+        { "x": 1008, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n    return \"run\""
+}

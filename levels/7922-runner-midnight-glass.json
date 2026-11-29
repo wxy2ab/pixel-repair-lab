@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-midnight-glass",
+  "order": 7922,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "玻璃温室夜班",
+    "en": "Night Glasshouse"
+  },
+  "concept": {
+    "zh": "梁下与高处的电芯",
+    "en": "Low and high cell lines"
+  },
+  "brief": {
+    "zh": "跑到温室尽头关上天窗。梁下的电芯贴着地面，两排棚架之间还有一簇挂得很高。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the far end of the glasshouse to close its skylight. Cells sit low under the frames and one cluster hangs high between the rows. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "orchids",
+      "label": {
+        "zh": "兰花棚",
+        "en": "Orchid house"
+      },
+      "setting": "observatory",
+      "length": 2112,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "beam", "x": 264, "width": 18 },
+        { "kind": "beam", "x": 306, "width": 18 },
+        { "kind": "beam", "x": 432, "width": 60 },
+        { "kind": "crate", "x": 594, "width": 12 },
+        { "kind": "crate", "x": 624, "width": 12 },
+        { "kind": "gap", "x": 750, "width": 42 },
+        { "kind": "beam", "x": 1104, "width": 30 },
+        { "kind": "crate", "x": 1260, "width": 18 },
+        { "kind": "gap", "x": 1296, "width": 36 },
+        { "kind": "beam", "x": 1434, "width": 18 },
+        { "kind": "beam", "x": 1476, "width": 18 },
+        { "kind": "gap", "x": 1584, "width": 24 },
+        { "kind": "crate", "x": 1620, "width": 12 },
+        { "kind": "beam", "x": 1962, "width": 60 }
+      ],
+      "cells": [
+        { "x": 276, "y": 8 },
+        { "x": 306, "y": 11 },
+        { "x": 444, "y": 8 },
+        { "x": 612, "y": 70 },
+        { "x": 636, "y": 62 },
+        { "x": 768, "y": 70 },
+        { "x": 936, "y": 73 },
+        { "x": 966, "y": 65 },
+        { "x": 1116, "y": 8 },
+        { "x": 1278, "y": 70 },
+        { "x": 1446, "y": 8 },
+        { "x": 1476, "y": 11 },
+        { "x": 1602, "y": 70 },
+        { "x": 1776, "y": 73 },
+        { "x": 1806, "y": 65 },
+        { "x": 1974, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-blackwater-spans",
+  "order": 7963,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "黑水桥群", "en": "Blackwater Spans" },
+  "concept": { "zh": "长缺口、折返和短桥板", "en": "Long cuts, hairpins and short decks" },
+  "brief": { "zh": "越过黑水上的三段连桥。首段被长缺口切开，中段反复折返，末段只剩短桥板。掉进缺口就会停机。", "en": "Cross the three linked spans above Blackwater. Long cuts divide the first span, switchbacks fill the second, and short boards lead to the finish. Falling into a gap ends the run." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "blackwater-spans",
+      "label": { "zh": "黑水桥群", "en": "Blackwater Spans" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2850,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 276, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 444, "width": 102, "lane": 2 },
+        { "kind": "gap", "x": 630, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 636, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 792, "width": 102, "lane": 0 },
+        { "kind": "gap", "x": 1020, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1026, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1200, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1200, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1356, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1362, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1506, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1506, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1722, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 1782, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1902, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 1908, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 2064, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 2124, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2244, "width": 96, "lane": 2 },
+        { "kind": "gap", "x": 2304, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2424, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 2430, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 2586, "width": 96, "lane": 0 },
+        { "kind": "gap", "x": 2646, "width": 30, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 300, "lane": 0 },
+        { "x": 468, "lane": 0 },
+        { "x": 654, "lane": 1 },
+        { "x": 816, "lane": 2 },
+        { "x": 1044, "lane": 0 },
+        { "x": 1224, "lane": 2 },
+        { "x": 1380, "lane": 0 },
+        { "x": 1530, "lane": 2 },
+        { "x": 1788, "lane": 0 },
+        { "x": 1926, "lane": 1 },
+        { "x": 2130, "lane": 2 },
+        { "x": 2310, "lane": 0 },
+        { "x": 2448, "lane": 1 },
+        { "x": 2652, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n        return \"left\"\n    return \"run\""
+}

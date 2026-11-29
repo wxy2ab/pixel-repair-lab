@@ -66,6 +66,8 @@
 - 脉冲对抗的可选一次性开关写在 `combat.switches`。每项用 `itemId` 引用独立道具，`open` 列出要打开的墙格。任一机器人在开关格成功 `pick()` 后，闸门在该回合末打开。
 - 机器人对抗允许键盘或按钮练习。正式通关用从容模式的 Python 程序验证全部地图，或在紧张模式的地图 1 由 `decide(state)` 从第一回合控制到胜利。两种模式分别记成绩。
 - 机器人跑酷用 `kind: "runner"`。在 `tracks` 中为每种排列填写唯一 `id`、双语 `label`、终点距离 `length` 和停机碰撞次数 `maxHits`。`obstacles` 中的 `crate`、`beam`、`gap` 用左边缘 `x` 和宽度 `width` 定位；`cells` 用中心位置 `x` 和离路面高度 `y` 定位，单位均为游戏像素。`decide(state)` 每个固定步返回 `run`、`jump` 或 `slide`。玩家可读取 `tick`、`grounded`、`sliding` 及三个探头 `floor_ahead`、`low_blocked`、`high_blocked`。验关用同一份 `solutionCode` 在每种排列上无碰撞抵达终点。参考[天桥接力](levels/7903-runner-skybridge-relay.json)。
+- 竖版跑酷在排列中设置 `orientation: "vertical"`。芽芽从中道起跑，车道 `lane` 从左到右编号 0、1、2。箱子与桥洞填写 `kind`、`lane`、前进距离 `x` 和沿路长度 `width`，电芯填写 `x` 和 `lane`。程序返回 `run`、`left` 或 `right`，每次换一条道，六拍到位。可读取 `tick`、目标车道 `lane`、是否正在换道 `changing` 及前方三道探头 `left_blocked`、`front_blocked`、`right_blocked`，赛道边界也属于阻挡。参考[夜班货运](levels/7906-runner-night-freight.json)。横版排列沿用原格式。
+- 跑酷排列可用 `setting` 选择港湾 `harbor`、山地水电站 `alpine` 或天文台 `observatory`。省略时使用港湾。此字段只控制场景美术，玩家已有的同排列影子仍可使用。
 - 网格的 `solutionCards` 必须能完成主场景和所有变体。算法与竞技场按 Schema 提供 `starterCode`、`solutionCode` 和补写片段，参考代码必须通过全部用例或变体。AI 任务的 `examplePrompts` 包含首轮请求和每次模拟错误后的参考修正。写完运行 `npm run levels:check -- levels/你的关卡.json`，需要机器可读结果时加 `--json`。
 - `circuit` 配置二进制、逻辑门和组合实验。每个案例提供初始开关 `bits`，有门时再提供初始 `gate`。练习和挑战声明 `goal` 与可通过的 `solution`。
 - 电路模式 `diode` 和 `transistor` 都用两位 `bits`。第一位表示开关闭合，第二位分别表示二极管正向或晶体管基极为高电平。`goal.output` 是指示灯的亮灭，可再指定开关、方向或基极状态。

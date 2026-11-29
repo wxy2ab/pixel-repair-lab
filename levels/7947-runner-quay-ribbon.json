@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-quay-ribbon",
+  "order": 7947,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "双缎码头", "en": "Twin-Ribbon Quay" },
+  "concept": { "zh": "两条绕行线上的电芯", "en": "Cells on the bypass lanes" },
+  "brief": { "zh": "沿码头栈道赶到系船柱。中道被切断的几段可以任选一侧绕行，电芯散落在两侧的窄道上。掉进缺口就会停机。第二次撞箱会停机。", "en": "Follow the quay to the mooring post. Broken center decking leaves a choice of sides, with cells scattered along the two outer lanes. Falling into a gap ends the run. A second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "quay-ribbon",
+      "label": { "zh": "双缎码头", "en": "Twin-Ribbon Quay" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2682,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 264, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 270, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 438, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 606, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 792, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 798, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 984, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 1152, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1158, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1332, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1344, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1530, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 1704, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 1710, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 1872, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2058, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 2064, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 2250, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 2418, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2430, "width": 54, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 288, "lane": 1 },
+        { "x": 462, "lane": 0 },
+        { "x": 630, "lane": 0 },
+        { "x": 816, "lane": 1 },
+        { "x": 1008, "lane": 0 },
+        { "x": 1176, "lane": 2 },
+        { "x": 1356, "lane": 1 },
+        { "x": 1554, "lane": 0 },
+        { "x": 1728, "lane": 1 },
+        { "x": 1896, "lane": 0 },
+        { "x": 2082, "lane": 0 },
+        { "x": 2274, "lane": 2 },
+        { "x": 2442, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"right_blocked\"]:\n        return \"right\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"right_blocked\"]:\n            return \"right\"\n        return \"left\"\n    return \"run\""
+}

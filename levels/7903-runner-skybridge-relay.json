@@ -20,6 +20,7 @@
   "tracks": [
     {
       "id": "outer-loop",
+      "setting": "observatory",
       "label": { "zh": "外环", "en": "Outer loop" },
       "length": 1818,
       "maxHits": 2,
@@ -36,6 +37,7 @@
     },
     {
       "id": "inner-loop",
+      "setting": "observatory",
       "label": { "zh": "内环", "en": "Inner loop" },
       "length": 1818,
       "maxHits": 2,

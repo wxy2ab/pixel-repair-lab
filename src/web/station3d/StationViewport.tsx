@@ -14,16 +14,10 @@ import { useMapTouchGestures } from './useMapTouchGestures'
 import { useBoardTouchMove } from './useBoardTouchMove'
 import { StationMinimap } from './StationMinimap'
 import { cargoLabel } from '../WarehouseTiles'
+import { readBoardView, rememberBoardView, type BoardView } from '../boardViewPreference'
 import './station-viewport.css'
 
-type View = '2d' | '3d'
-const viewKey = 'pixel-repair-lab:board-view'
 let graphicsUnavailable = false
-
-function preferredView(): View {
-  if (graphicsUnavailable) return '2d'
-  try { return localStorage.getItem(viewKey) === '2d' ? '2d' : '3d' } catch { return '3d' }
-}
 
 function flatCellAt(target: EventTarget | null) {
   const tile = target instanceof Element && target.closest<HTMLElement>('.tile[data-x][data-y]')
@@ -70,7 +64,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   onSurfaceVisible?: (visible: boolean) => void
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
-  const [view, setView] = useState<View>(preferredView)
+  const [view, setView] = useState<BoardView>(() => graphicsUnavailable ? '2d' : readBoardView())
   const [cameraMode, setCameraMode] = useState<StationCamera>('overview')
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -185,7 +179,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
     }
   }, [view, updateFootprint])
 
-  function switchView(next: View) {
+  function switchView(next: BoardView) {
     if (next === view) return
     if (next === '3d') graphicsUnavailable = false
     setFailed(false)
@@ -195,7 +189,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
     setCell(selectionOnOpen.current)
     setCameraMode('overview')
     setView(next)
-    try { localStorage.setItem(viewKey, next) } catch { /* The current board still switches. */ }
+    rememberBoardView(next)
   }
 
   function navigateGrid(event: KeyboardEvent) {

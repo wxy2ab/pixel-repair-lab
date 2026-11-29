@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-lampblack-tunnel",
+  "order": 7917,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "煤灯隧道",
+    "en": "Lamplight Tunnel"
+  },
+  "concept": {
+    "zh": "单梁与双梁",
+    "en": "Single and paired beams"
+  },
+  "brief": {
+    "zh": "穿过煤灯照亮的隧道口。有的梁只有一根，有的两根连在一起，箱子挡在隧道出口。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Reach the far portal of the lamp-lit tunnel. Single and paired beams alternate through the tunnel and crates guard the exit. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "west-bore",
+      "label": {
+        "zh": "西洞",
+        "en": "West bore"
+      },
+      "setting": "observatory",
+      "length": 1974,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "beam", "x": 300, "width": 30 },
+        { "kind": "beam", "x": 456, "width": 18 },
+        { "kind": "beam", "x": 498, "width": 18 },
+        { "kind": "beam", "x": 618, "width": 60 },
+        { "kind": "crate", "x": 804, "width": 24 },
+        { "kind": "beam", "x": 960, "width": 18 },
+        { "kind": "beam", "x": 1002, "width": 18 },
+        { "kind": "gap", "x": 1110, "width": 42 },
+        { "kind": "beam", "x": 1278, "width": 30 },
+        { "kind": "beam", "x": 1662, "width": 18 },
+        { "kind": "beam", "x": 1704, "width": 18 },
+        { "kind": "crate", "x": 1818, "width": 12 },
+        { "kind": "crate", "x": 1848, "width": 12 }
+      ],
+      "cells": [
+        { "x": 312, "y": 8 },
+        { "x": 468, "y": 8 },
+        { "x": 498, "y": 11 },
+        { "x": 630, "y": 8 },
+        { "x": 822, "y": 70 },
+        { "x": 972, "y": 8 },
+        { "x": 1002, "y": 11 },
+        { "x": 1128, "y": 70 },
+        { "x": 1290, "y": 8 },
+        { "x": 1476, "y": 73 },
+        { "x": 1506, "y": 65 },
+        { "x": 1674, "y": 8 },
+        { "x": 1704, "y": 11 },
+        { "x": 1836, "y": 70 },
+        { "x": 1860, "y": 62 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

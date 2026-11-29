@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-loom-shuttle",
+  "order": 7944,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "织机穿梭", "en": "Shuttle Loom" },
+  "concept": { "zh": "从最左边折到最右边", "en": "Edge-to-edge slaloms" },
+  "brief": { "zh": "穿过织机车间，抵达换梭台。整排线轴只留一条通路，下一排的通路可能在另一头。撞到第一个货箱就会停机。", "en": "Cross the weaving shed and reach the shuttle bench. Each row of spools leaves a single passage, sometimes at the opposite edge of the next row. One hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "loom-shuttle",
+      "label": { "zh": "织机穿梭", "en": "Shuttle Loom" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2538,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 288, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 294, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 450, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 450, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 612, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 618, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 792, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 804, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 954, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 960, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1110, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1110, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1278, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1284, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1452, "width": 84, "lane": 1 },
+        { "kind": "crate", "x": 1632, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1632, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1794, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1806, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1974, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1980, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 2136, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 2136, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 2286, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2292, "width": 60, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 312, "lane": 0 },
+        { "x": 474, "lane": 2 },
+        { "x": 636, "lane": 0 },
+        { "x": 816, "lane": 1 },
+        { "x": 978, "lane": 2 },
+        { "x": 1134, "lane": 2 },
+        { "x": 1302, "lane": 0 },
+        { "x": 1476, "lane": 2 },
+        { "x": 1656, "lane": 2 },
+        { "x": 1818, "lane": 1 },
+        { "x": 1998, "lane": 0 },
+        { "x": 2160, "lane": 2 },
+        { "x": 2310, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        return \"right\"\n    return \"run\""
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-ribbon-packing",
+  "order": 7912,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "打包机长廊",
+    "en": "Ribbon Works"
+  },
+  "concept": {
+    "zh": "一滑过双梁",
+    "en": "Twin beams in one slide"
+  },
+  "brief": {
+    "zh": "穿过打包线把标签送进货仓。低梁成对出现，末段的货箱正好在第二组梁后面。碰撞减速，第三次碰撞会停机。电芯可选收集。",
+    "en": "Carry the labels through the packing line to the depot. The beams come in pairs and the final crates sit just beyond the second pair. A hit slows you down and a third hit ends the run. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "conveyor",
+      "label": {
+        "zh": "打包线",
+        "en": "Packing line"
+      },
+      "setting": "harbor",
+      "length": 1716,
+      "maxHits": 3,
+      "obstacles": [
+        { "kind": "beam", "x": 258, "width": 18 },
+        { "kind": "beam", "x": 300, "width": 18 },
+        { "kind": "crate", "x": 510, "width": 42 },
+        { "kind": "beam", "x": 726, "width": 30 },
+        { "kind": "beam", "x": 1146, "width": 18 },
+        { "kind": "beam", "x": 1188, "width": 18 },
+        { "kind": "crate", "x": 1356, "width": 24 },
+        { "kind": "crate", "x": 1554, "width": 42 }
+      ],
+      "cells": [
+        { "x": 270, "y": 8 },
+        { "x": 300, "y": 11 },
+        { "x": 528, "y": 70 },
+        { "x": 738, "y": 8 },
+        { "x": 936, "y": 73 },
+        { "x": 966, "y": 65 },
+        { "x": 1158, "y": 8 },
+        { "x": 1188, "y": 11 },
+        { "x": 1374, "y": 70 },
+        { "x": 1572, "y": 70 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"low_blocked\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

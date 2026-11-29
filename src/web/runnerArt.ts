@@ -1,5 +1,6 @@
 import { RUNNER_GEOMETRY, type RunnerState, type RunnerSensors } from '../shared/runner'
-import type { RunnerTrack } from '../shared/types'
+import type { RunnerTrack, VerticalRunnerTrack } from '../shared/types'
+import { paintPanorama } from './runnerScenery'
 
 type Pen = CanvasRenderingContext2D
 type Rays = RunnerSensors['rays']
@@ -100,17 +101,26 @@ function catwalk(p: Pen, x: number, end: number, floor: number, bottom: number, 
   p.beginPath()
   p.rect(left, floor, w, bottom - floor)
   p.clip()
-  rect(p, '#172e40', left, floor, w, bottom - floor)
-  rect(p, '#293f50', left, floor + 8, w, 9)
-  const start = Math.floor(x / 40) * 40
-  for (let mark = start; mark < end; mark += 40) {
+  // Draw open steel spans. The scenery remains visible through them and across a broken span.
+  for (let mark = Math.floor(x / 96) * 96; mark < end; mark += 96) {
     const mx = mark - camera
-    stroke(p, '#315061', 3, [[mx - 2, floor + 30], [mx + 17, floor + 14], [mx + 38, floor + 30]])
-    rect(p, '#86c1b1', mx, floor + 6, 14, 1.6)
-    dot(p, '#819697', mx + 3, floor + 12, 1)
+    stroke(p, '#263d4c', 7, [[mx, floor + 11], [mx + 24, floor + 34], [mx + 48, floor + 11], [mx + 72, floor + 34], [mx + 96, floor + 11]])
+    stroke(p, '#648083', 2, [[mx, floor + 10], [mx + 24, floor + 33], [mx + 48, floor + 10], [mx + 72, floor + 33], [mx + 96, floor + 10]])
+    if (mark % 192 === 0) {
+      rect(p, '#29404c', mx - 5, floor + 25, 12, bottom - floor)
+      rect(p, '#637a79', mx - 5, floor + 26, 3, bottom - floor)
+      panel(p, '#3e5962', mx - 10, floor + 30, 22, 7, 2)
+    }
   }
-  rect(p, '#7f9c96', left, floor, w, 3.6)
-  rect(p, '#c4ded2', left, floor, w, 1.4)
+  rect(p, '#304652', left, floor + 33, w, 3)
+  rect(p, '#223846', left, floor, w, 12)
+  rect(p, '#577074', left, floor + 2, w, 4)
+  rect(p, '#d9e3c9', left, floor, w, 2.3)
+  for (let mark = Math.floor(x / 44) * 44; mark < end; mark += 44) {
+    const mx = mark - camera
+    rect(p, '#f6bd68', mx, floor + 6.5, 15, 2.3)
+    dot(p, '#91a5a2', mx + 30, floor + 7, 1.2)
+  }
   p.restore()
 }
 
@@ -120,10 +130,12 @@ function cell(p: Pen, x: number, y: number, tick: number) {
   const pulse = .5 + .5 * Math.sin(tick * .18 + x * .008)
   dot(p, 'rgba(255, 215, 101,' + (.09 + pulse * .06) + ')', 0, 0, 13)
   p.rotate(-.18)
-  panel(p, '#563f37', -5.9, -8.4, 12, 17, 2.4)
-  panel(p, '#ffe18a', -4.6, -7, 9.3, 14, 1.8)
-  rect(p, '#ffd06c', -2.3, -9.6, 4.6, 2)
-  stroke(p, '#aa6729', 1.8, [[.7, -4], [-1.6, .5], [1.4, .5], [-.9, 4.3]])
+  panel(p, '#273b45', -6.8, -8.9, 13.6, 18, 2.6)
+  panel(p, '#ffd459', -4.8, -7.1, 9.6, 14.3, 1.8)
+  rect(p, '#3e4a43', -3.3, -11, 6.6, 3.4)
+  rect(p, '#fff2ba', -2.2, -10, 4.4, 1.7)
+  rect(p, '#fff0ae', -4, -6, 1.2, 10)
+  stroke(p, '#804621', 1.8, [[1.1, -4.7], [-1.9, .4], [1.6, .4], [-1.1, 4.9]])
   p.restore()
 }
 
@@ -135,7 +147,7 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
   p.save()
   p.translate(x, feet)
   if (ghost) { p.globalAlpha = .65; p.translate(0, -3) }
-  const shell = ghost ? '#c6aeff' : '#a8efb1'
+  const shell = ghost ? '#c6aeff' : '#89e9a0'
   const shadow = ghost ? '#645482' : '#35747b'
   const light = ghost ? '#f1e7ff' : '#e5ffe0'
   const dark = ghost ? '#504169' : '#173a48'
@@ -183,8 +195,12 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
   p.restore()
 }
 
-export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number) {
+export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number, background?: HTMLImageElement) {
   const { state, track, previous, ghost, previousGhost, rays, collisionAt, collectedAt } = picture
+  if (track.orientation === 'vertical') {
+    paintLaneTrack(p, width, height, picture, track, amount)
+    return
+  }
   const robotX = blend(previous?.x ?? state.x, state.x, amount)
   const robotY = blend(previous?.y ?? state.y, state.y, amount)
   const tick = blend(previous?.tick ?? state.tick, state.tick, amount)
@@ -192,11 +208,26 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
   const worldW = Math.max(356, Math.min(900, width / 1.21))
   const scale = width / worldW
   const worldH = height / scale
-  const floor = worldH * .76
+  const floor = worldH * .72
   const camera = robotX - Math.min(worldW * .17, 112)
   p.save()
   p.scale(scale, scale)
-  skyline(p, robotX, worldW, worldH, floor)
+  if (background?.complete && background.naturalWidth > 0) {
+    paintPanorama(p, background, robotX, worldW, worldH)
+    // Separate the moving silhouettes from the illustrated shoreline at their height.
+    const haze = p.createLinearGradient(0, floor - 135, 0, floor + 32)
+    haze.addColorStop(0, '#44637b00')
+    haze.addColorStop(.65, '#425e7491')
+    haze.addColorStop(1, '#314c6250')
+    p.fillStyle = haze
+    p.fillRect(0, floor - 135, worldW, worldH - floor + 135)
+  } else {
+    skyline(p, robotX, worldW, worldH, floor)
+  }
+  // On a phone widen the visible separation between a slide and a jump without losing any look-ahead.
+  const heightScale = Math.max(1, Math.min(1.35, 1.18 / scale, floor / 120))
+  p.translate(0, floor * (1 - heightScale))
+  p.scale(1, heightScale)
   const left = Math.floor(camera) - 6
   const right = camera + worldW + 7
   const trackObstacles = track.obstacles.filter(o => o.x + o.width >= left && o.x <= right)
@@ -212,17 +243,30 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
   for (const obstacle of trackObstacles) {
     const x = obstacle.x - camera, w = obstacle.width
     if (obstacle.kind === 'crate') {
-      panel(p, '#432f36', x - .6, floor - 20.5, w + 1.2, 20.5, 1.8)
-      panel(p, '#c97949', x + 1, floor - 19, w - 2, 18, 1.4)
-      rect(p, '#f0b778', x + 1, floor - 19, w - 2, 3)
-      stroke(p, '#854d3a', 2.4, [[x + 3, floor - 3], [x + w - 3, floor - 16]])
-      stroke(p, '#f2ad6c', 2, [[x + 3, floor - 16], [x + w - 3, floor - 3]])
+      panel(p, '#392f3b', x, floor - 20, w, 20, Math.min(w / 2, 2))
+      rect(p, '#ca623a', x + 1, floor - 18, w - 2, 15)
+      rect(p, '#ffb65e', x + 1, floor - 19, w - 2, 3)
+      rect(p, '#974731', x + 1, floor - 5, w - 2, 3)
+      if (w > 12) {
+        for (const brace of [x + w * .14, x + w * .79]) {
+          rect(p, '#5a5050', brace, floor - 19, 2.8, 18)
+          rect(p, '#f0cd9c', brace, floor - 18, 2.8, 2)
+        }
+        const middle = x + w * .5
+        stroke(p, '#ffdc95', 1.8, [[middle - 3, floor - 9], [middle, floor - 12], [middle + 3, floor - 9]])
+      }
     } else if (obstacle.kind === 'beam') {
       const top = floor - RUNNER_GEOMETRY.beamTop
-      stroke(p, '#435366', 2, [[x + w * .25, 0], [x + w * .25, top]])
-      stroke(p, '#435366', 2, [[x + w * .75, 0], [x + w * .75, top]])
-      rect(p, '#36465a', x, top, w, RUNNER_GEOMETRY.beamTop - RUNNER_GEOMETRY.beamBottom)
-      rect(p, '#6896a0', x, top, w, 3)
+      // A cantilever and two short chains attach the shutter to the back of the bridge.
+      const mast = x + w * .65
+      rect(p, '#586b70', mast + 8, top - 18, 5, RUNNER_GEOMETRY.beamTop - RUNNER_GEOMETRY.beamBottom + 8)
+      stroke(p, '#849794', 3, [[mast + 10, top - 2], [x + 3, top - 17]])
+      rect(p, '#435a63', x - 2, top - 19, w + 12, 4)
+      for (const anchor of [.22, .76]) {
+        rect(p, '#293f4b', x + w * anchor, top - 15, 2, 16)
+      }
+      rect(p, '#274654', x, top, w, RUNNER_GEOMETRY.beamTop - RUNNER_GEOMETRY.beamBottom)
+      rect(p, '#7dbbb5', x, top, w, 3)
       for (let rib = top + 7; rib < floor - 26; rib += 7) rect(p, '#43566a', x + 1, rib, w - 2, 1.4)
       rect(p, '#fbcd78', x, floor - 23, w, 6)
       p.save()
@@ -286,6 +330,211 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
       const cx = screenX + 4 + Math.cos(a) * r, cy = floor - robotY - 15 + Math.sin(a) * r
       stroke(p, hit ? '#ffb391' : '#ffdc7e', 2, [[cx, cy], [cx + Math.cos(a) * 3, cy + Math.sin(a) * 3]])
     }
+  }
+  p.restore()
+}
+
+function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerState, tick: number, ghost: boolean) {
+  const shell = ghost ? '#c4a6ff' : '#91e6af'
+  const light = ghost ? '#ecdcff' : '#d8ffe2'
+  const shade = ghost ? '#61507d' : '#467c79'
+  const stride = Math.sin(tick * .8) * 3
+  p.save()
+  p.translate(x, y)
+  p.rotate(Math.max(-1, Math.min(1, state.lane - lane)) * .25)
+  if (ghost) {
+    p.globalAlpha = .68
+    stroke(p, light, 2, [[-6, 23], [0, 18], [6, 23]])
+    stroke(p, shell, 2, [[-5, 28], [0, 24], [5, 28]])
+  }
+  p.fillStyle = '#10223399'
+  p.beginPath()
+  p.ellipse(2, 4, 15, 16, 0, 0, Math.PI * 2)
+  p.fill()
+  for (const side of [-1, 1]) {
+    panel(p, shade, side * 12 - 3, -3 + stride * side, 6, 11, 2)
+    panel(p, light, side * 12 - 3, -3 + stride * side, 6, 3, 1)
+    panel(p, shade, side * 5 - 3.5, 6 - stride * side, 7, 9, 2)
+    rect(p, light, side * 5 - 2.5, 12 - stride * side, 5, 2)
+  }
+  panel(p, shade, -9, -8, 18, 19, 5)
+  panel(p, shell, -10, -14, 20, 21, 5)
+  panel(p, '#1a3c47', -8, -10, 16, 8, 2.5)
+  rect(p, light, -5.5, -8, 3, 3)
+  rect(p, light, 2.5, -8, 3, 3)
+  stroke(p, shade, 1.7, [[0, 3], [-1.2, -1], [-3.5, -2]])
+  for (const side of [-1, 1]) {
+    p.fillStyle = side < 0 ? light : shell
+    p.beginPath()
+    p.ellipse(side * 2.2, .7, 3, 1.5, side * -.62, 0, Math.PI * 2)
+    p.fill()
+  }
+  p.restore()
+}
+
+function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack, amount: number) {
+  const { state, previous, ghost, previousGhost, rays, collisionAt, collectedAt } = picture
+  const x = blend(previous?.x ?? state.x, state.x, amount)
+  const lane = blend(previous?.lanePosition ?? state.lanePosition, state.lanePosition, amount)
+  const tick = blend(previous?.tick ?? state.tick, state.tick, amount)
+  // Fit all three lanes and at least 320 units of approaching track, including on a narrow phone.
+  const scale = Math.min(height / 420, width / 230, 1.45)
+  const w = width / scale, h = height / scale
+  const laneWidth = Math.min(145, w * .245)
+  const roadLeft = w / 2 - laneWidth * 1.5, roadRight = w - roadLeft
+  const laneX = (index: number) => w / 2 + (index - 1) * laneWidth
+  const screenY = (distance: number) => h * .79 + x - distance
+  const low = x - h * .21, high = x + h * .79
+  p.save()
+  p.scale(scale, scale)
+  const night = track.setting === 'observatory'
+  const alpine = track.setting === 'alpine'
+  const siding = p.createLinearGradient(0, 0, w, 0)
+  siding.addColorStop(0, night ? '#414b75' : alpine ? '#719594' : '#529e9c')
+  siding.addColorStop(.5, night ? '#222940' : '#234653')
+  siding.addColorStop(1, night ? '#46547a' : alpine ? '#587e74' : '#487f91')
+  p.fillStyle = siding
+  p.fillRect(0, 0, w, h)
+  for (const side of [-1, 1]) {
+    for (let row = Math.floor(low / 76) - 1; row <= Math.ceil(high / 76); row++) {
+      const edge = side < 0 ? roadLeft : roadRight
+      for (let col = 0; col * 68 < roadLeft; col++) {
+        const seed = row * 17 + side * 23 + col * 7
+        const cx = edge + side * (34 + col * 68 + noise(seed) * 17)
+        const cy = screenY(row * 76 + noise(seed + 1) * 27)
+        if (alpine) {
+          // Clusters of conifers seen past the outside edge of the service deck.
+          for (let crown = 0; crown < 3; crown++) {
+            const px = cx + crown * 7, py = cy + crown % 2 * 8
+            dot(p, '#385d60', px + 3, py + 4, 8)
+            for (const [radius, color] of [[8, '#436f68'], [5, '#5b8477']] as const) {
+              p.fillStyle = color
+              p.beginPath()
+              p.moveTo(px, py - radius * 1.6)
+              p.lineTo(px + radius, py + radius * .65)
+              p.lineTo(px - radius, py + radius * .65)
+              p.closePath()
+              p.fill()
+            }
+          }
+        } else if (night) {
+          p.save()
+          p.translate(cx, cy)
+          p.rotate(-.25)
+          panel(p, '#303951', -16, -11, 35, 26, 2)
+          rect(p, '#55688a', -18, -14, 34, 24)
+          for (let panelX = -16; panelX < 14; panelX += 8) {
+            for (let panelY = -12; panelY < 8; panelY += 7) rect(p, '#394c70', panelX, panelY, 7, 6)
+          }
+          p.restore()
+        } else {
+          const glint = Math.sin(tick * .035 + seed) * 2
+          stroke(p, '#86bcb166', 1.3, [[cx - 10 + glint, cy], [cx - 1, cy - 1], [cx + 11 + glint, cy]])
+          stroke(p, '#81c6bc66', 1, [[cx + 3, cy + 4], [cx + 11, cy + 4]])
+          if (row % 3 === 0 && col === 0) {
+            dot(p, '#316e78', cx, cy + 3, 6)
+            dot(p, '#e2aa79', cx, cy, 5)
+            dot(p, '#e7dbb8', cx - 1, cy - 1, 2.3)
+          }
+        }
+      }
+    }
+  }
+  // Service panels, fans and guide lamps scroll along the outside of the track.
+  for (const side of [-1, 1]) {
+    const edge = side < 0 ? roadLeft : roadRight
+    const center = edge + side * 25
+    rect(p, '#132633', edge + (side < 0 ? -13 : 0), 0, 13, h)
+    for (let n = Math.floor(low / 212); n <= Math.ceil(high / 212); n++) {
+      const y = screenY(n * 212)
+      panel(p, '#1b2b38', center - 18, y - 29, 36, 60, 3)
+      panel(p, '#3b4c58', center - 16, y - 28, 32, 56, 2)
+      if (n % 2 === 0) {
+        dot(p, '#213240', center, y - 3, 12)
+        p.save()
+        p.translate(center, y - 3)
+        p.rotate(tick * .035)
+        for (let blade = 0; blade < 4; blade++) {
+          stroke(p, '#566772', 3, [[2, 0], [8, 2]])
+          p.rotate(Math.PI / 2)
+        }
+        p.restore()
+      } else {
+        for (let i = -17; i <= 18; i += 6) rect(p, '#253642', center - 11, y + i, 22, 2)
+      }
+      panel(p, '#91d6c8', edge + side * 8 - 1, y - 13, 2.5, 19, 1)
+    }
+  }
+  rect(p, '#7b9698', roadLeft - 3, 0, laneWidth * 3 + 6, h)
+  for (let i = 0; i < 3; i++) rect(p, i === 1 ? '#304b58' : '#2b4352', roadLeft + i * laneWidth, 0, laneWidth, h)
+  for (let n = Math.floor(low / 62); n <= Math.ceil(high / 62); n++) {
+    const y = screenY(n * 62)
+    rect(p, '#243b47', roadLeft, y, laneWidth * 3, 1.3)
+    for (const divider of [laneX(.5), laneX(1.5)]) rect(p, '#9cb3ae', divider - 1, y - 20, 2, 15)
+    for (const edge of [roadLeft, roadRight - 4]) rect(p, '#82b4ab', edge + 1, y - 6, 2, 3)
+  }
+  for (const obstacle of track.obstacles) {
+    if (obstacle.x > high || obstacle.x + obstacle.width < low) continue
+    const cx = laneX(obstacle.lane), top = screenY(obstacle.x + obstacle.width)
+    const boxWidth = laneWidth - 6, left = cx - boxWidth / 2
+    if (obstacle.kind === 'gap') {
+      rect(p, '#101823', left, top, boxWidth, obstacle.width)
+      rect(p, '#463a3a', left, top, boxWidth, Math.min(obstacle.width, 6))
+      rect(p, '#f59a67', left, top + obstacle.width - 2, boxWidth, 2)
+      for (let mark = 2; mark < boxWidth - 7; mark += 12) {
+        stroke(p, '#a66454', 2, [[left + mark, top + 1], [left + mark + 3, top + 4]])
+      }
+    } else {
+      const inset = 3, d = obstacle.width
+      panel(p, '#563f34', left + 1, top, boxWidth - 2, d, Math.min(2, d / 2))
+      rect(p, '#c78652', left + inset, top + 2, boxWidth - inset * 2, Math.max(1, d - 5))
+      if (d > 10) {
+        stroke(p, '#8d583e', 2.5, [[left + 6, top + 5], [cx - 1, top + d - 5], [left + boxWidth - 6, top + 5]])
+        stroke(p, '#ebb477', 1.2, [[left + 6, top + 4], [cx, top + d - 6], [left + boxWidth - 6, top + 4]])
+      }
+      for (const band of [left + boxWidth * .21, left + boxWidth * .77]) rect(p, '#795644', band, top, 3.5, d)
+      rect(p, '#ffd392', left + 3, top + d - 3, boxWidth - 6, 1.6)
+    }
+  }
+  const finish = screenY(track.length)
+  if (finish > -12 && finish < h + 12) {
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 24; col++) {
+      rect(p, (row + col) % 2 ? '#173541' : '#d1f4db', roadLeft + col * laneWidth / 8, finish - row * 5, laneWidth / 8, 5)
+    }
+  }
+  track.cells.forEach((item, i) => {
+    if (!state.cells.includes(i) && item.x > low - 12 && item.x < high + 12) cell(p, laneX(item.lane), screenY(item.x), tick)
+  })
+  if (rays) for (const ray of rays) {
+    const start = [laneX(ray.y1), screenY(ray.x1)], end = [laneX(ray.y2), screenY(ray.x2)]
+    const color = ray.hit ? '#ffa28a' : '#98f4e3'
+    stroke(p, '#10223599', 4, [start, end])
+    if (!ray.hit) p.setLineDash([5, 3])
+    stroke(p, color, 1.8, [start, end])
+    p.setLineDash([])
+    dot(p, color, end[0], end[1], 3)
+  }
+  if (ghost) {
+    const gx = blend(previousGhost?.x ?? ghost.x, ghost.x, amount)
+    const gl = blend(previousGhost?.lanePosition ?? ghost.lanePosition, ghost.lanePosition, amount)
+    const gy = screenY(gx)
+    if (gy > -20 && gy < h + 20) laneRobot(p, laneX(gl), gy, gl, ghost, tick, true)
+    else {
+      const edge = gy < 0 ? 8 : h - 8, inward = gy < 0 ? 1 : -1
+      stroke(p, '#d9c3ff', 2, [[laneX(gl) - 5, edge + inward * 5], [laneX(gl), edge], [laneX(gl) + 5, edge + inward * 5]])
+    }
+  }
+  const playerX = laneX(lane), playerY = screenY(x)
+  laneRobot(p, playerX, playerY, lane, state, tick, false)
+  const hitAge = tick - (collisionAt ?? -Infinity), cellAge = tick - (collectedAt ?? -Infinity)
+  const age = Math.min(hitAge, cellAge)
+  if (age >= 0 && age < 11) {
+    p.globalAlpha = 1 - age / 11
+    p.strokeStyle = hitAge <= cellAge ? '#ff9f80' : '#ffdf8f'
+    p.lineWidth = 2
+    p.beginPath()
+    p.ellipse(playerX, playerY, 13 + age * 1.4, 13 + age * 1.4, 0, 0, Math.PI * 2)
+    p.stroke()
   }
   p.restore()
 }

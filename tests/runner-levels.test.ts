@@ -1,13 +1,37 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { scanLevels } from '../src/server/catalog'
 import type { RunnerLevel } from '../src/shared/types'
 import { validateLevel } from '../src/shared/validate'
-import { runRunnerProgram } from '../src/shared/runner'
+import { runnerTrackKey, runRunnerProgram } from '../src/shared/runner'
 
 function relay(): RunnerLevel {
   return JSON.parse(readFileSync(new URL('../levels/7903-runner-skybridge-relay.json', import.meta.url), 'utf8'))
 }
+
+test('the runner catalog offers over sixty distinct challenges and both course styles reach advanced difficulty', async () => {
+  const { entries } = await scanLevels()
+  const runners = entries.map(entry => entry.level).filter((level): level is RunnerLevel => level.kind === 'runner')
+  assert.ok(runners.length > 60)
+  const geometry = new Set<string>()
+  for (const style of ['horizontal', 'vertical']) {
+    const group = runners.filter(level => level.tracks.some(track => (track.orientation ?? 'horizontal') === style))
+    assert.ok(group.some(level => level.difficulty === 'intermediate'))
+    assert.ok(group.filter(level => level.difficulty === 'advanced').length > group.length / 2)
+  }
+  for (const level of runners) {
+    for (const track of level.tracks) {
+      // Compare obstacle patterns irrespective of their starting offset or array order.
+      const first = Math.min(...track.obstacles.map(item => item.x))
+      const pattern = track.obstacles.map(o => [o.x - first, o.width, o.kind, 'lane' in o ? o.lane : 'side'].join(':')).sort()
+      const key = JSON.stringify(pattern)
+      assert.ok(!geometry.has(key), level.id + '/' + track.id)
+      geometry.add(key)
+      assert.equal(runnerTrackKey(track), runnerTrackKey({ ...track, setting: 'alpine' }))
+    }
+  }
+})
 
 test('runner imports reject duplicate layout IDs and objects beyond the finish', () => {
   const level = relay()

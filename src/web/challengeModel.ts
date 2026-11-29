@@ -1,6 +1,6 @@
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import type { ArenaLevel } from '../shared/advanced'
-import type { ChallengeDifficulty, Level, Localized } from '../shared/types'
+import type { ChallengeDifficulty, Level, Localized, RunnerLevel } from '../shared/types'
 import { isOptionalChallenge } from './lessonTools'
 import type { LearningGroup } from './roadmapModel'
 
@@ -51,7 +51,20 @@ export const arenaObjectiveLabels: Record<ArenaObjective, Localized> = {
   collect: { zh: '集齐物品', en: 'Collect items' },
   escape: { zh: '抵达出口', en: 'Reach the exit' },
 }
-export type ChallengeFilters = { type?: ChallengeType; difficulty?: ChallengeDifficulty; course?: CourseFilter; arenaObjective?: ArenaObjective }
+export const runnerOrientationLabels = {
+  horizontal: { zh: '横版 · 跳跃滑铲', en: 'Side-scrolling · Jump and slide' },
+  vertical: { zh: '竖版 · 左右换道', en: 'Vertical · Switch lanes' },
+}
+type RunnerOrientation = keyof typeof runnerOrientationLabels
+
+export function runnerOrientations(level: RunnerLevel): RunnerOrientation[] {
+  return [...new Set(level.tracks.map(track => track.orientation ?? 'horizontal'))]
+}
+
+export type ChallengeFilters = {
+  type?: ChallengeType; difficulty?: ChallengeDifficulty; course?: CourseFilter
+  arenaObjective?: ArenaObjective; runnerOrientation?: RunnerOrientation
+}
 export type ChallengeEntry = {
   level: Level
   type: ChallengeType
@@ -148,9 +161,10 @@ export function buildChallengeCatalog(levels: Level[], courseGroups: LearningGro
   return { entries, recommendations, nearest, courses: courseFilterOptions(courseGroups, entries) }
 }
 
-export function filterChallenges(entries: ChallengeEntry[], { type, difficulty, course, arenaObjective }: ChallengeFilters) {
+export function filterChallenges(entries: ChallengeEntry[], { type, difficulty, course, arenaObjective, runnerOrientation }: ChallengeFilters) {
   return entries.filter(entry => (!type || type === entry.type) && (!difficulty || difficulty === entry.difficulty)
     && (!arenaObjective || entry.level.kind === 'arena' && entry.level.objective.kind === arenaObjective)
+    && (!runnerOrientation || entry.level.kind === 'runner' && runnerOrientations(entry.level).includes(runnerOrientation))
     && (!course || entry.preparation.prerequisites.some(({ unitId, topicId }) => unitId === course.unitId
       && (course.topicId === undefined || topicId === course.topicId))))
 }

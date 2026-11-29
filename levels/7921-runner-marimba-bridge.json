@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-marimba-bridge",
+  "order": 7921,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "木琴桥",
+    "en": "Marimba Bridge"
+  },
+  "concept": {
+    "zh": "三拍变奏",
+    "en": "Changing the three-beat rhythm"
+  },
+  "brief": {
+    "zh": "沿长短交替的桥板跑到钟架。桥的两端节奏相反，中间连着三组几乎没有空拍的障碍。碰撞减速，第二次碰撞会停机。掉进缺口会立刻停机。电芯可选收集。",
+    "en": "Cross the alternating bridge planks to the bell rack. The rhythm reverses at the far end with three tightly spaced obstacle groups in the middle. A hit slows you down and a second hit ends the run. Falling into a gap ends the run immediately. Energy cells are optional."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "keyboard",
+      "label": {
+        "zh": "琴桥",
+        "en": "Key bridge"
+      },
+      "setting": "alpine",
+      "length": 2190,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 276, "width": 24 },
+        { "kind": "beam", "x": 492, "width": 60 },
+        { "kind": "gap", "x": 648, "width": 24 },
+        { "kind": "crate", "x": 684, "width": 12 },
+        { "kind": "crate", "x": 822, "width": 12 },
+        { "kind": "crate", "x": 852, "width": 12 },
+        { "kind": "gap", "x": 966, "width": 24 },
+        { "kind": "gap", "x": 1014, "width": 24 },
+        { "kind": "beam", "x": 1116, "width": 18 },
+        { "kind": "beam", "x": 1158, "width": 18 },
+        { "kind": "crate", "x": 1266, "width": 42 },
+        { "kind": "gap", "x": 1668, "width": 72 },
+        { "kind": "beam", "x": 1824, "width": 30 },
+        { "kind": "crate", "x": 2034, "width": 18 },
+        { "kind": "gap", "x": 2070, "width": 36 }
+      ],
+      "cells": [
+        { "x": 294, "y": 70 },
+        { "x": 504, "y": 8 },
+        { "x": 666, "y": 70 },
+        { "x": 840, "y": 70 },
+        { "x": 864, "y": 62 },
+        { "x": 984, "y": 70 },
+        { "x": 1008, "y": 62 },
+        { "x": 1128, "y": 8 },
+        { "x": 1158, "y": 11 },
+        { "x": 1284, "y": 70 },
+        { "x": 1476, "y": 73 },
+        { "x": 1506, "y": 65 },
+        { "x": 1686, "y": 70 },
+        { "x": 1836, "y": 8 },
+        { "x": 2052, "y": 70 }
+      ]
+    },
+    {
+      "id": "reverse",
+      "label": {
+        "zh": "回程桥",
+        "en": "Return bridge"
+      },
+      "setting": "alpine",
+      "length": 2184,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 306, "width": 18 },
+        { "kind": "gap", "x": 342, "width": 36 },
+        { "kind": "beam", "x": 516, "width": 30 },
+        { "kind": "gap", "x": 672, "width": 72 },
+        { "kind": "beam", "x": 858, "width": 18 },
+        { "kind": "beam", "x": 900, "width": 18 },
+        { "kind": "gap", "x": 1008, "width": 24 },
+        { "kind": "gap", "x": 1056, "width": 24 },
+        { "kind": "crate", "x": 1152, "width": 12 },
+        { "kind": "crate", "x": 1182, "width": 12 },
+        { "kind": "gap", "x": 1302, "width": 24 },
+        { "kind": "crate", "x": 1338, "width": 12 },
+        { "kind": "beam", "x": 1710, "width": 60 },
+        { "kind": "crate", "x": 1866, "width": 24 },
+        { "kind": "beam", "x": 2016, "width": 18 },
+        { "kind": "beam", "x": 2058, "width": 18 }
+      ],
+      "cells": [
+        { "x": 324, "y": 70 },
+        { "x": 528, "y": 8 },
+        { "x": 690, "y": 70 },
+        { "x": 870, "y": 8 },
+        { "x": 900, "y": 11 },
+        { "x": 1026, "y": 70 },
+        { "x": 1050, "y": 62 },
+        { "x": 1170, "y": 70 },
+        { "x": 1194, "y": 62 },
+        { "x": 1320, "y": 70 },
+        { "x": 1518, "y": 73 },
+        { "x": 1548, "y": 65 },
+        { "x": 1722, "y": 8 },
+        { "x": 1884, "y": 70 },
+        { "x": 2028, "y": 8 },
+        { "x": 2058, "y": 11 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

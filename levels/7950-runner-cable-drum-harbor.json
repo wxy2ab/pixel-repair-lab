@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-cable-drum-harbor",
+  "order": 7950,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "电缆鼓港", "en": "Cable Drum Harbor" },
+  "concept": { "zh": "堤岸和卷扬机之间的弯道", "en": "Bends between the bank and the winch" },
+  "brief": { "zh": "把电缆接头送到港口卷扬机。长箱列后紧跟一排短箱，最后的栈桥还缺了几块桥面。掉进缺口就会停机。第二次撞箱会停机。", "en": "Take the cable coupling to the harbor winch. Long rows of reels give way to short stacks and missing deck sections near the quay. Falling into a gap ends the run. A second hit stops the robot." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "cable-drum-harbor",
+      "label": { "zh": "电缆鼓港", "en": "Cable Drum Harbor" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2628,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 240, "width": 102, "lane": 2 },
+        { "kind": "gap", "x": 426, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 426, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 582, "width": 72, "lane": 0 },
+        { "kind": "gap", "x": 606, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 756, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 768, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 948, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 954, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1116, "width": 102, "lane": 2 },
+        { "kind": "gap", "x": 1302, "width": 102, "lane": 0 },
+        { "kind": "gap", "x": 1488, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1488, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1674, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1686, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1830, "width": 96, "lane": 2 },
+        { "kind": "crate", "x": 1890, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 2010, "width": 78, "lane": 2 },
+        { "kind": "crate", "x": 2016, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 2202, "width": 96, "lane": 0 },
+        { "kind": "crate", "x": 2262, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 2382, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2388, "width": 60, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 108, "lane": 1 },
+        { "x": 264, "lane": 0 },
+        { "x": 450, "lane": 2 },
+        { "x": 606, "lane": 1 },
+        { "x": 780, "lane": 1 },
+        { "x": 972, "lane": 0 },
+        { "x": 1140, "lane": 1 },
+        { "x": 1326, "lane": 2 },
+        { "x": 1512, "lane": 2 },
+        { "x": 1698, "lane": 1 },
+        { "x": 1896, "lane": 0 },
+        { "x": 2034, "lane": 1 },
+        { "x": 2268, "lane": 2 },
+        { "x": 2406, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    lane = state[\"lane\"]\n    if state[\"changing\"]:\n        return \"run\"\n    if state[\"front_blocked\"]:\n        if lane == 0:\n            return \"right\"\n        if lane == 2:\n            return \"left\"\n        if not state[\"left_blocked\"]:\n            return \"left\"\n        return \"right\"\n    return \"run\""
+}
