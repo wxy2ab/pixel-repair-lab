@@ -1,0 +1,131 @@
+.runner-game:not([data-runner-fullscreen]) .runner-screen-tools { margin-inline-start: auto; }
+.runner-mode-controls, .runner-screen-tools, .runner-screen-tools button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.runner-mode-controls { min-width: 0; flex-wrap: wrap; }
+.runner-mode-controls .runner-track-select { min-width: 0; max-width: 100%; }
+.runner-track-select select { min-width: 0; }
+.runner-screen-tools button { justify-content: center; min-height: 38px; white-space: nowrap; touch-action: manipulation; }
+.runner-screen-tools button[aria-expanded="true"] { color: #dafff1; background: #284d49; border-color: #639f90; }
+
+html:has(.runner-game[data-runner-fullscreen]) { overflow: hidden; scrollbar-gutter: auto; }
+.runner-game[data-runner-fullscreen] {
+  --runner-edge: clamp(8px, 1.5vw, 22px);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  border-radius: 0;
+  background: #122332;
+  outline: 0;
+}
+.runner-game[data-runner-fullscreen] .runner-toolbar {
+  grid-area: 1 / 1 / 2 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 6px var(--runner-edge);
+  background: linear-gradient(104deg, #193a3f, #172c3b 55%, #152738);
+}
+.runner-fullscreen-title {
+  overflow: hidden;
+  color: #edf9f6;
+  font-size: clamp(.92rem, 1.5vw, 1.12rem);
+  font-weight: 720;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.runner-game[data-runner-fullscreen] .runner-play-area {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.runner-game[data-runner-fullscreen] .runner-field { min-height: 0; overflow: hidden; }
+.runner-game[data-runner-fullscreen] .runner-scene { width: 100%; height: 100%; }
+.runner-game[data-runner-fullscreen] .runner-controls { padding: 7px var(--runner-edge); }
+.runner-game[data-runner-fullscreen] .runner-details:not([hidden]) {
+  grid-area: 3 / 1;
+  min-width: 0;
+  min-height: 0;
+  max-height: 38dvh;
+  padding: 10px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-top: 1px solid #506675;
+  background: #182c3b;
+}
+.runner-game[data-runner-fullscreen] .runner-details .runner-mode-controls { padding: 0 var(--runner-edge) 8px; }
+.runner-game[data-runner-fullscreen] > .runner-result {
+  grid-area: 4 / 1;
+  padding: 6px var(--runner-edge);
+  border-top: 1px solid #3c5564;
+  background: #1c3440;
+}
+.runner-game[data-runner-fullscreen] > .runner-result:not(:is([data-phase="finished"], [data-phase="failed"], [data-phase="error"])) { display: none; }
+.runner-game[data-runner-fullscreen] .runner-result .victory-action { margin-inline-start: auto; }
+
+/* The drawer and track share the available width on a wide or sideways screen. */
+@media (min-width: 800px), (orientation: landscape) and (min-width: 560px) {
+  .runner-game[data-runner-fullscreen]:has(> .runner-details:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) clamp(14.5rem, 32vw, 27rem);
+  }
+  .runner-game[data-runner-fullscreen] .runner-details:not([hidden]) {
+    grid-area: 2 / 2 / 5 / 3;
+    max-height: none;
+    border-top: 1px solid #506675;
+    border-inline-start: 1px solid #506675;
+  }
+}
+@media (any-pointer: coarse) {
+  .runner-screen-tools button { min-height: 44px; }
+}
+@media (max-width: 580px), (max-height: 460px) {
+  .runner-game[data-runner-fullscreen] .runner-toolbar,
+  .runner-game[data-runner-fullscreen] .runner-controls { padding-block: 3px; gap: 5px; }
+  .runner-screen-tools { gap: 4px; }
+  .runner-screen-tools button { gap: 4px; padding-inline: 7px; font-size: .83rem; }
+  .runner-game[data-runner-fullscreen] .runner-launch button,
+  .runner-game[data-runner-fullscreen] .runner-pads button { padding-inline: 8px; }
+  .runner-game[data-runner-fullscreen] .runner-result .victory-action { min-height: 36px; }
+}
+@media (max-width: 420px) {
+  .runner-game[data-runner-fullscreen] .runner-controls:has(.runner-launch > :nth-child(2)):has(.runner-pads) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .runner-game[data-runner-fullscreen] .runner-controls:has(.runner-launch > :nth-child(2)) :is(.runner-launch, .runner-pads) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .runner-game[data-runner-fullscreen] .runner-controls:has(.runner-launch > :nth-child(2)) button {
+    min-width: 0;
+    padding-inline: 3px;
+    gap: 3px;
+    font-size: .8rem;
+  }
+  .runner-game[data-runner-fullscreen] .runner-launch:has(> :nth-child(2)) svg { display: none; }
+}
+
+/* Keep the dismissible milestone clear of both the HUD and the next-race button. */
+html:has(.runner-game[data-runner-fullscreen]) .completion-feedback {
+  inset-block-start: calc(106px + env(safe-area-inset-top));
+}
+html:has(.runner-game[data-runner-fullscreen]) .completion-feedback .victory-action { display: none; }
