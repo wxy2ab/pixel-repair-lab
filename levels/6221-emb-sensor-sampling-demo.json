@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-sampling-demo",
+  "order": 6221,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-sampling",
+    "order": 3,
+    "title": {
+      "zh": "采样、噪声与滤波",
+      "en": "Sampling, noise and filtering"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "回放三次测温",
+    "en": "Replay three temperature samples"
+  },
+  "brief": {
+    "zh": "固定首个读数，改变后两次测温和滤波规则。看最近三个值怎样移位、什么时候记一次报警。",
+    "en": "Keep the first reading fixed. Change the next two and the filter. Watch the window shift and see when an alarm is counted."
+  },
+  "concept": {
+    "zh": "采样时刻、时间窗、中值滤波和阈值报警",
+    "en": "Sampling times, windows, median filtering and threshold alarms"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "sampling",
+    "initial": {
+      "first": 20,
+      "spike": 35,
+      "last": 20,
+      "filter": 0,
+      "threshold": 25
+    },
+    "controls": [
+      {
+        "key": "spike",
+        "label": {
+          "zh": "第二次采样",
+          "en": "Second sample"
+        },
+        "options": [
+          {
+            "value": 20,
+            "label": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            }
+          },
+          {
+            "value": 35,
+            "label": {
+              "zh": "35 °C",
+              "en": "35 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "last",
+        "label": {
+          "zh": "第三次采样",
+          "en": "Third sample"
+        },
+        "options": [
+          {
+            "value": 20,
+            "label": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            }
+          },
+          {
+            "value": 32,
+            "label": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "filter",
+        "label": {
+          "zh": "读数处理",
+          "en": "Sample filter"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原样读数",
+              "en": "Raw"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "三点中值",
+              "en": "Median of three"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

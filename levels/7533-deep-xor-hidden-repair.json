@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "deep-xor-hidden-repair",
+  "order": 7533,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-xor",
+    "order": 4,
+    "title": {
+      "zh": "XOR 与非线性边界",
+      "en": "XOR and nonlinear boundaries"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "修好 XOR 四角灯盘",
+    "en": "Repair all four XOR corners"
+  },
+  "brief": {
+    "zh": "选择线路和两路读出权重。两种单开都要亮，双关、双开都要暗。同一套线路必须命中全部四格。",
+    "en": "Choose a wiring layout and two readout weights. Either single switch should light, while both-off and both-on stay dark. All four corners must pass with one circuit."
+  },
+  "concept": {
+    "zh": "XOR 与非线性边界",
+    "en": "XOR and nonlinear boundaries"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-xor",
+    "initial": {
+      "hidden": 0,
+      "firstGain": 1,
+      "secondGain": 1,
+      "bias": 0,
+      "probe": 3
+    },
+    "controls": [
+      {
+        "key": "hidden",
+        "label": {
+          "zh": "线路",
+          "en": "Wiring"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "开关直连",
+              "en": "Direct switches"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "经过 ReLU 隐藏层",
+              "en": "Through ReLU features"
+            }
+          }
+        ]
+      },
+      {
+        "key": "firstGain",
+        "label": {
+          "zh": "第一路权重 u",
+          "en": "First readout weight u"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "secondGain",
+        "label": {
+          "zh": "第二路权重 v",
+          "en": "Second readout weight v"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "hidden": 1,
+      "firstGain": 1,
+      "secondGain": -2
+    },
+    "goal": {
+      "matches": 4,
+      "doubleOn": 0
+    }
+  }
+}

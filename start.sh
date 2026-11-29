@@ -7,4 +7,4 @@ if ! command -v node >/dev/null 2>&1; then
         'Install Node.js 22.12 or newer with npm, then run setup.' >&2
     exit 127
 fi
-exec node ./scripts/local-game.mjs start "$@"
+exec node --experimental-sqlite ./scripts/local-game.mjs start "$@"

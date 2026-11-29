@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-evaluation-demo",
+  "order": 7711,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-evaluation",
+    "order": 2,
+    "title": {
+      "zh": "固定策略的贝尔曼评估",
+      "en": "Bellman evaluation of a fixed policy"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "给三盏价值灯逐轮通电",
+    "en": "Light the three value lamps one sweep at a time"
+  },
+  "brief": {
+    "zh": "先保持 B 直行，跑满三轮；再给 B 换一张结单牌，看哪盏价值灯跟着改变。",
+    "en": "Run three sweeps with B continuing straight. Then give B a cash-out sign and see which values change."
+  },
+  "concept": {
+    "zh": "固定策略的贝尔曼评估",
+    "en": "Bellman evaluation of a fixed policy"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-evaluation",
+    "initial": {
+      "payout": 8,
+      "sweeps": 3,
+      "discount": 50,
+      "stop": 0
+    },
+    "controls": [
+      {
+        "key": "sweeps",
+        "label": {
+          "zh": "同步更新轮数",
+          "en": "Synchronous sweeps"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "stop",
+        "label": {
+          "zh": "B 站的路线牌",
+          "en": "Sign at B"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "继续到仓台",
+              "en": "Continue to dock"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "就地领两分",
+              "en": "Cash out for two"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

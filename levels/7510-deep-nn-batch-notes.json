@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "deep-nn-batch-notes",
+  "order": 7510,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-batch",
+    "order": 2,
+    "title": {
+      "zh": "小批量梯度与参数更新",
+      "en": "Minibatch gradients and updates"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "两只电池意见相反，权重听谁的？",
+    "en": "Two batteries disagree. Which way should a weight move?"
+  },
+  "concept": {
+    "zh": "小批量梯度与参数更新",
+    "en": "Minibatch gradients and updates"
+  },
+  "brief": {
+    "zh": "把两个隐藏信号送进同一个读出单元。分别看两张工单的梯度，再选一张或两张一起更新。",
+    "en": "Feed two hidden signals to one readout. Inspect each order’s gradient and update on either one or both."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "把权重暂时固定",
+        "en": "Hold the weight still"
+      },
+      "body": {
+        "zh": "读出层用 ŷ=w×h。取 w=2，A 信号 1、标签 4，B 信号 2、标签 2。两件预测分别为 2 和 4。它们各自的误差来自同一版模型。",
+        "en": "The readout uses ŷ=w×h. With w=2, A has signal 1 and label 4. B has signal 2 and label 2. Predictions are 2 and 4, so both errors refer to the same version of the model."
+      }
+    },
+    {
+      "title": {
+        "zh": "把每张工单的意见写成梯度",
+        "en": "Turn each order into a gradient"
+      },
+      "body": {
+        "zh": "每件损失是 ½(ŷ−y)²。对权重的梯度是 (ŷ−y)h。A 的梯度 −2 希望增大权重，B 的梯度 4 希望减小权重。B 的隐藏信号更大，改变权重对 B 的预测影响也更大。",
+        "en": "Each loss is ½(ŷ−y)² and its weight gradient is (ŷ−y)h. A’s −2 calls for a larger weight while B’s 4 calls for a smaller one. The larger hidden signal makes B’s prediction more sensitive to the weight."
+      }
+    },
+    {
+      "title": {
+        "zh": "批次决定这一次看哪些工单",
+        "en": "The batch determines which orders contribute"
+      },
+      "body": {
+        "zh": "选双件就先平均两个旧梯度，再做一次更新。学习率 0.5 时，平均梯度 1 把权重从 2 移到 1.5。逐件更新时第二件会看到新权重，结果可能不同。",
+        "en": "A two-item minibatch averages both gradients at the old weight and updates once. At rate 0.5 the mean of 1 moves the weight from 2 to 1.5. Updating item by item could give another answer because item two would see an updated model."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "两件在同一权重处给出 −3 和 +3 的梯度。它们组成一批时会怎样？",
+      "en": "Two items give gradients −3 and +3 at the same weight. What happens in a joint batch?"
+    },
+    "options": [
+      {
+        "zh": "权重增加 3",
+        "en": "The weight rises by 3"
+      },
+      {
+        "zh": "权重不会动",
+        "en": "The weight stays still"
+      },
+      {
+        "zh": "两项损失都为零",
+        "en": "Both losses are zero"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "平均梯度为零，方向抵消；每件仍可能有误差。",
+      "en": "The directions cancel in the mean, while individual errors can remain."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "同一个 w=2 同时给出两份预测。",
+          "en": "The same w=2 produces both predictions."
+        },
+        "items": [
+          {
+            "id": "grad-a",
+            "label": {
+              "zh": "电池 A",
+              "en": "Battery A"
+            },
+            "value": {
+              "zh": "2 → 4",
+              "en": "2 → 4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "grad-b",
+            "label": {
+              "zh": "电池 B",
+              "en": "Battery B"
+            },
+            "value": {
+              "zh": "4 → 2",
+              "en": "4 → 2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weight",
+            "label": {
+              "zh": "共享权重",
+              "en": "Shared weight"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "旧权重",
+              "en": "Old weight"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "各算误差，再乘对应的隐藏信号。",
+          "en": "Multiply each error by its own hidden signal."
+        },
+        "items": [
+          {
+            "id": "grad-a",
+            "label": {
+              "zh": "电池 A",
+              "en": "Battery A"
+            },
+            "value": {
+              "zh": "(2−4)×1 = −2",
+              "en": "(2−4)×1 = −2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "grad-b",
+            "label": {
+              "zh": "电池 B",
+              "en": "Battery B"
+            },
+            "value": {
+              "zh": "(4−2)×2 = 4",
+              "en": "(4−2)×2 = 4"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "B 的意见",
+              "en": "B gradient"
+            }
+          },
+          {
+            "id": "weight",
+            "label": {
+              "zh": "共享权重",
+              "en": "Shared weight"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "A 和 B 同属一批，两份梯度取平均。",
+          "en": "A and B form one batch. Average their gradients."
+        },
+        "items": [
+          {
+            "id": "grad-a",
+            "label": {
+              "zh": "电池 A",
+              "en": "Battery A"
+            },
+            "value": {
+              "zh": "−2",
+              "en": "−2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "grad-b",
+            "label": {
+              "zh": "电池 B",
+              "en": "Battery B"
+            },
+            "value": {
+              "zh": "+4",
+              "en": "+4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weight",
+            "label": {
+              "zh": "共享权重",
+              "en": "Shared weight"
+            },
+            "value": {
+              "zh": "g = 1",
+              "en": "g = 1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "批梯度",
+              "en": "Batch mean"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "用学习率 0.5 更新一次，两项新预测都使用 1.5。",
+          "en": "Update once at rate 0.5. Both new predictions use 1.5."
+        },
+        "items": [
+          {
+            "id": "grad-a",
+            "label": {
+              "zh": "电池 A",
+              "en": "Battery A"
+            },
+            "value": {
+              "zh": "1.5",
+              "en": "1.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "grad-b",
+            "label": {
+              "zh": "电池 B",
+              "en": "Battery B"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "weight",
+            "label": {
+              "zh": "共享权重",
+              "en": "Shared weight"
+            },
+            "value": {
+              "zh": "2 − 0.5 × 1 = 1.5",
+              "en": "2 − 0.5 × 1 = 1.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "新权重",
+              "en": "New weight"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-sensor-kinds-notes",
+  "order": 6200,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-kinds",
+    "order": 1,
+    "title": {
+      "zh": "传感器怎样看见环境",
+      "en": "How sensors observe the world"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "门开了吗？旋钮转了多少？",
+    "en": "Is the door open? How far did the dial turn?"
+  },
+  "brief": {
+    "zh": "同一台巡检柜上有两种探头。先读门的两个状态，再沿着旋钮看到连续变化的电压。",
+    "en": "The inspection cabinet has two probes. Read the door’s two states, then follow the dial’s changing voltage."
+  },
+  "concept": {
+    "zh": "物理量、开关量、模拟量和数字读数",
+    "en": "Physical quantities, switch states, analog signals and digital readings"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先问想测什么",
+        "en": "Start with the question"
+      },
+      "body": {
+        "zh": "只想知道门开没开，用开关量就够了。想知道旋钮转了多少，用电位器把位置变为电压，再测电压大小。不同探头把不同的物理量变成可读的信号。",
+        "en": "A switch is enough to tell whether a door is open. Measuring how far a dial turned takes a potentiometer that converts position to voltage. Sensors turn different physical quantities into signals a controller can read."
+      }
+    },
+    {
+      "title": {
+        "zh": "信号和单位",
+        "en": "Signals and units"
+      },
+      "body": {
+        "zh": "ADC 会把这个实验中 0～2000 mV 的虚拟量程分成一格格读数。数字读数还需要量程或换算规则才能变为角度、温度等单位。数字传感器也可以在内部完成换算，直接通过通信接口给出数据。",
+        "en": "Our virtual ADC divides a calibrated 0–2000 mV span into counts. Converting counts into angle or temperature needs a scale or calibration rule. A digital sensor may convert internally and send a value over a bus."
+      }
+    },
+    {
+      "title": {
+        "zh": "光、热和湿度还可以怎样测？",
+        "en": "What about light, heat and humidity?"
+      },
+      "body": {
+        "zh": "维修站的自动夜灯可以用光敏电阻，越亮电阻通常越小。测热可用 NTC 热敏电阻，升温时其电阻变小。把它们各自和固定电阻串联，中点电压会随光或热而变，ADC 就能取样。带数字接口的温湿度模块还可在内部完成测量，再由程序按寄存器读取温度或湿度。",
+        "en": "A station night lamp can use a light-dependent resistor whose resistance typically falls as light increases. An NTC thermistor’s resistance falls as it warms. Either element in series with a fixed resistor forms a divider. Its midpoint voltage changes with light or heat and an ADC can sample it. A digital temperature and humidity module can measure internally and provide readings through its registers."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "如果想区分「转了四分之一圈」和「转了半圈」，应该读哪个信号？",
+      "en": "To distinguish a quarter turn from a half turn, which signal would you read?"
+    },
+    "options": [
+      {
+        "zh": "旋钮滑片的电压",
+        "en": "The dial wiper voltage"
+      },
+      {
+        "zh": "柜门触点是否闭合",
+        "en": "The cabinet switch state"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "滑片位置改变了分压。不同位置可以产生不同的模拟读数。",
+      "en": "The wiper position changes the voltage divider, so different positions can yield different readings."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "门的位置、旋钮的角度是现实中的量。控制器只能读到电路送来的信号。",
+          "en": "A door position and a dial angle are physical quantities. The controller reads electrical signals."
+        },
+        "items": [
+          {
+            "id": "world",
+            "label": {
+              "zh": "柜门 / 旋钮",
+              "en": "Door / dial"
+            },
+            "value": {
+              "zh": "柜门",
+              "en": "Door"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "现实中的变化",
+              "en": "Physical change"
+            }
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "传感元件",
+              "en": "Sensing element"
+            },
+            "value": {
+              "zh": "触点",
+              "en": "Contact"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "signal",
+            "label": {
+              "zh": "输出信号",
+              "en": "Output signal"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "程序看到",
+              "en": "Program sees"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "关门时，柜门压合触点，接地的开关闭合，上拉输入读到 0。",
+          "en": "Closing the door presses the contact. The grounded switch closes and the pulled-up input reads 0."
+        },
+        "items": [
+          {
+            "id": "world",
+            "label": {
+              "zh": "柜门 / 旋钮",
+              "en": "Door / dial"
+            },
+            "value": {
+              "zh": "关",
+              "en": "Shut"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "传感元件",
+              "en": "Sensing element"
+            },
+            "value": {
+              "zh": "闭合",
+              "en": "Closed"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "signal",
+            "label": {
+              "zh": "输出信号",
+              "en": "Output signal"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "触点闭合",
+              "en": "Contact closed"
+            }
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "程序看到",
+              "en": "Program sees"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "打开柜门，触点松开，上拉电阻把输入拉高。这个探头只报告两个状态。",
+          "en": "Opening the door releases the contact. The pull-up takes the input high. This sensor reports two states."
+        },
+        "items": [
+          {
+            "id": "world",
+            "label": {
+              "zh": "柜门 / 旋钮",
+              "en": "Door / dial"
+            },
+            "value": {
+              "zh": "开",
+              "en": "Open"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "传感元件",
+              "en": "Sensing element"
+            },
+            "value": {
+              "zh": "断开",
+              "en": "Open"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "signal",
+            "label": {
+              "zh": "输出信号",
+              "en": "Output signal"
+            },
+            "value": {
+              "zh": "HIGH",
+              "en": "HIGH"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "触点松开",
+              "en": "Contact released"
+            }
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "程序看到",
+              "en": "Program sees"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "换成旋钮电位器。旋钮带动滑片，分压输出会随位置连续改变。",
+          "en": "A potentiometer uses a moving contact. Turning the dial continuously changes its divided output voltage."
+        },
+        "items": [
+          {
+            "id": "world",
+            "label": {
+              "zh": "柜门 / 旋钮",
+              "en": "Door / dial"
+            },
+            "value": {
+              "zh": "旋转",
+              "en": "Turning"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "传感元件",
+              "en": "Sensing element"
+            },
+            "value": {
+              "zh": "电位器",
+              "en": "Potentiometer"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "滑片移动",
+              "en": "Wiper moves"
+            }
+          },
+          {
+            "id": "signal",
+            "label": {
+              "zh": "输出信号",
+              "en": "Output signal"
+            },
+            "value": {
+              "zh": "500 → 1000 mV",
+              "en": "500 → 1000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "程序看到",
+              "en": "Program sees"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把旋钮电压送入 ADC，程序得到一个数字，可以比较转了多少。",
+          "en": "Feed the dial voltage to an ADC. The program gets a number it can use to compare positions."
+        },
+        "items": [
+          {
+            "id": "world",
+            "label": {
+              "zh": "柜门 / 旋钮",
+              "en": "Door / dial"
+            },
+            "value": {
+              "zh": "半程",
+              "en": "Half scale"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "probe",
+            "label": {
+              "zh": "传感元件",
+              "en": "Sensing element"
+            },
+            "value": {
+              "zh": "电位器",
+              "en": "Potentiometer"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "signal",
+            "label": {
+              "zh": "输出信号",
+              "en": "Output signal"
+            },
+            "value": {
+              "zh": "1000 mV",
+              "en": "1000 mV"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "程序看到",
+              "en": "Program sees"
+            },
+            "value": {
+              "zh": "2048 / 4095",
+              "en": "2048 / 4095"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "模拟量 → 数字",
+              "en": "Analog → digital"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

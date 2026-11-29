@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-station-control-repair",
+  "order": 6333,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "station-control",
+    "order": 4,
+    "title": {
+      "zh": "巡检站的测量与控制",
+      "en": "Sensing and control at the station"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "刚到门槛就送风",
+    "en": "Start cooling exactly at the threshold"
+  },
+  "brief": {
+    "zh": "规则要求从 29 °C 开始报警并以 60% 送风；低于 29 °C 时待机。数据连接已经接好。",
+    "en": "The alarm and a 60% fan command must start at 29 °C, with standby below 29 °C. The data link is working."
+  },
+  "concept": {
+    "zh": "测量有效性、边界条件和 PWM 控制",
+    "en": "Valid readings, boundary conditions and PWM control"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "station",
+    "initial": {
+      "address": 72,
+      "threshold": 32,
+      "temp": 29,
+      "duty": 25
+    },
+    "controls": [
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alarm threshold"
+        },
+        "options": [
+          {
+            "value": 27,
+            "label": {
+              "zh": "27 °C",
+              "en": "27 °C"
+            }
+          },
+          {
+            "value": 29,
+            "label": {
+              "zh": "29 °C",
+              "en": "29 °C"
+            }
+          },
+          {
+            "value": 32,
+            "label": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            }
+          }
+        ]
+      },
+      {
+        "key": "duty",
+        "label": {
+          "zh": "高电平占比",
+          "en": "High-time fraction"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25 %",
+              "en": "25 %"
+            }
+          },
+          {
+            "value": 60,
+            "label": {
+              "zh": "60 %",
+              "en": "60 %"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100 %",
+              "en": "100 %"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "valid": 1,
+      "alarm": 1,
+      "fanDuty": 60
+    },
+    "solution": {
+      "threshold": 29,
+      "duty": 60
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "还差一度",
+          "en": "One degree below"
+        },
+        "inputs": {
+          "temp": 28
+        },
+        "goal": {
+          "valid": 1,
+          "alarm": 0,
+          "fanDuty": 0
+        }
+      }
+    ]
+  }
+}

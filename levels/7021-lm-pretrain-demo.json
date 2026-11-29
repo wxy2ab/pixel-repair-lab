@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-pretrain-demo",
+  "order": 7021,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-pretrain",
+    "order": 3,
+    "title": {
+      "zh": "从工单中学习预测",
+      "en": "Learning from archived tickets"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "重放输出权重的训练",
+    "en": "Replay output-head training"
+  },
+  "brief": {
+    "zh": "先用零次更新读取概率，再逐次训练。对照电池工单和风扇工单，观察同一个权重怎样改变两个预测。",
+    "en": "Read the probabilities before any updates, then train step by step. Compare how a single weight changes predictions for battery and fan tickets."
+  },
+  "concept": {
+    "zh": "下一词元预测、交叉熵与参数更新",
+    "en": "Next-token prediction, cross-entropy and weight updates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-pretrain",
+    "initial": {
+      "initialWeight": 0,
+      "steps": 0,
+      "probe": 0
+    },
+    "controls": [
+      {
+        "key": "steps",
+        "label": {
+          "zh": "步数",
+          "en": "Steps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "probe",
+        "label": {
+          "zh": "检验工单",
+          "en": "Test ticket"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "BAT CHECK",
+              "en": "BAT CHECK"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "FAN CHECK",
+              "en": "FAN CHECK"
+            }
+          }
+        ]
+      },
+      {
+        "key": "initialWeight",
+        "label": {
+          "zh": "起始权重",
+          "en": "Initial weight"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "−1",
+              "en": "−1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "+1",
+              "en": "+1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

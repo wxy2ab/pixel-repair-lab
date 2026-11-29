@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "id": "deep-softmax-trays",
+  "order": 7501,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-softmax",
+    "order": 1,
+    "title": {
+      "zh": "多类读出与交叉熵",
+      "en": "Multiclass readout and cross-entropy"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "把同一张预测单交给不同标签",
+    "en": "Score one prediction with different labels"
+  },
+  "brief": {
+    "zh": "先换正确标签，观察三个概率和损失。再保留标签，只改一个输出分数。",
+    "en": "Switch the correct label to compare all three probabilities and the loss. Then hold the label fixed and change one logit."
+  },
+  "concept": {
+    "zh": "多类读出与交叉熵",
+    "en": "Multiclass readout and cross-entropy"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-softmax",
+    "initial": {
+      "a": -1,
+      "b": 1,
+      "c": 0,
+      "target": 3
+    },
+    "controls": [
+      {
+        "key": "a",
+        "label": {
+          "zh": "A 的分数",
+          "en": "A logit"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "label": {
+          "zh": "B 的分数",
+          "en": "B logit"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "c",
+        "label": {
+          "zh": "C 的分数",
+          "en": "C logit"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "target",
+        "label": {
+          "zh": "标签指向",
+          "en": "Labelled tray"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "A",
+              "en": "A"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "B",
+              "en": "B"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "C",
+              "en": "C"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

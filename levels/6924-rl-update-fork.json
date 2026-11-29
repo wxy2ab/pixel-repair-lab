@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-update-fork",
+  "order": 6924,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "q-learning-update",
+    "order": 3,
+    "title": {
+      "zh": "用经历更新 Q 值",
+      "en": "Learning action values"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "修复分岔处的估值",
+    "en": "Repair the fork estimate"
+  },
+  "brief": {
+    "zh": "本步得 4，下一站最好估计为 8。将运行条件与学习率调到目标为 8、新 Q 为 5；验收还会换一组实际奖励和下站估计。",
+    "en": "This transition pays 4 and the best next estimate is 8. Set the conditions for target 8 and new Q 5. A second check uses different reward and next-state values."
+  },
+  "concept": {
+    "zh": "用经历更新 Q 值",
+    "en": "Learning action values"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-update",
+    "initial": {
+      "estimate": 2,
+      "gain": 4,
+      "next": 8,
+      "terminal": 1,
+      "rate": 100,
+      "discount": 100
+    },
+    "controls": [
+      {
+        "key": "terminal",
+        "label": {
+          "zh": "下一站",
+          "en": "Next state"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "还有路",
+              "en": "Continuing"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "到终点",
+              "en": "Terminal"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 α",
+          "en": "Learning rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "¼",
+              "en": "¼"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "½",
+              "en": "½"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "target": 8,
+      "updated": 5
+    },
+    "solution": {
+      "terminal": 0,
+      "discount": 50,
+      "rate": 50
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "换个分岔",
+          "en": "Another fork"
+        },
+        "inputs": {
+          "gain": 0,
+          "next": 12
+        },
+        "goal": {
+          "target": 6,
+          "updated": 4
+        }
+      }
+    ]
+  }
+}

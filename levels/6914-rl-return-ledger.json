@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-return-ledger",
+  "order": 6914,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "discounted-return",
+    "order": 2,
+    "title": {
+      "zh": "长期回报与折扣",
+      "en": "Return and discounting"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "还原派送账单",
+    "en": "Reconstruct the delivery ledger"
+  },
+  "brief": {
+    "zh": "选定大货仓路线后，账单显示累计奖励 6、折扣回报 0.5。找出与这两项都一致的到站奖励和折扣。",
+    "en": "On the cargo route the ledger shows total reward 6 and discounted return 0.5. Recover the dock payout and discount that match both readings."
+  },
+  "concept": {
+    "zh": "长期回报与折扣",
+    "en": "Return and discounting"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-return",
+    "initial": {
+      "route": 1,
+      "discount": 100,
+      "cargo": 4
+    },
+    "controls": [
+      {
+        "key": "cargo",
+        "label": {
+          "zh": "大货仓奖励",
+          "en": "Cargo dock reward"
+        },
+        "options": [
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          },
+          {
+            "value": 12,
+            "label": {
+              "zh": "12",
+              "en": "12"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "total": 6,
+      "discounted": 0.5
+    },
+    "solution": {
+      "cargo": 8,
+      "discount": 50
+    }
+  }
+}

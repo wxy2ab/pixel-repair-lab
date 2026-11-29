@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-sampling-demo",
+  "order": 7611,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-window-placement",
+    "order": 2,
+    "title": {
+      "zh": "填充、步幅与局部感受野",
+      "en": "Padding, stride and local receptive fields"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "给线扫相机换步幅",
+    "en": "Change the line camera stride"
+  },
+  "brief": {
+    "zh": "逐步移动窗口。切换边框和步幅，观察哪些像素被同一个输出读取。",
+    "en": "Step the probe. Change the border and stride to see which pixels feed each output."
+  },
+  "concept": {
+    "zh": "填充、步幅与局部感受野",
+    "en": "Padding, stride and local receptive fields"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-sampling",
+    "initial": {
+      "strip": 0,
+      "pad": 0,
+      "stride": 1
+    },
+    "controls": [
+      {
+        "key": "strip",
+        "label": {
+          "zh": "灯带底片",
+          "en": "Lamp strip"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "4 · 1 · 0 · 2 · 3",
+              "en": "4 · 1 · 0 · 2 · 3"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "0 · 2 · 4 · 1 · 0",
+              "en": "0 · 2 · 4 · 1 · 0"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "5 · 0 · 1 · 0 · 2",
+              "en": "5 · 0 · 1 · 0 · 2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "pad",
+        "label": {
+          "zh": "每端补零",
+          "en": "Zeros at each end"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "stride",
+        "label": {
+          "zh": "步幅 S",
+          "en": "Stride S"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

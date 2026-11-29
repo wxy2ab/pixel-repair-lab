@@ -32,6 +32,7 @@ async function openWithProgress(page: Page, completed: string[] = [], skipped: s
 test('all gameplay routes include every challenge in difficulty order and fit a bilingual phone layout', async ({ page, request }) => {
   const challenges = await challengeLevels(request)
   expect(challenges.length).toBeGreaterThanOrEqual(120)
+  expect(challenges.filter(level => level.kind === 'arena').length).toBeGreaterThan(100)
   await page.setViewportSize({ width: 320, height: 720 })
   const routes = await openWithProgress(page, [firstGridId])
   await expect(routes.locator('[data-challenge-route]')).toHaveCount(routeKinds.length)

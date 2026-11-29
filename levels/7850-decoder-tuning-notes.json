@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "id": "decoder-tuning-notes",
+  "kind": "lecture",
+  "order": 7850,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "背熟维修模板，就学会听指令了吗？",
+    "en": "Does mastering a template mean understanding the instruction?"
+  },
+  "brief": {
+    "zh": "把带答案的维修示例放到训练台，另把换一种问法的工单和计数题封进留出柜。",
+    "en": "Train on labelled repair instructions and put unseen paraphrases and counting questions in a separate drawer."
+  },
+  "concept": {
+    "zh": "指令微调与留出评估",
+    "en": "Instruction tuning and held-out evaluation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "instruction-tuning",
+    "order": 6,
+    "title": {
+      "zh": "指令微调与留出评估",
+      "en": "Instruction tuning and held-out evaluation"
+    }
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "针对答案调整参数",
+        "en": "Learn from the demonstrated answer"
+      },
+      "body": {
+        "zh": "预训练可以直接从文本取下一词作目标。指令微调则成对提供请求和期望回答。本实验把底座的输出预先写成两格数，只训练一个微型输出头。第一格表示部件；第二格表示会随措辞改变的表面线索。s=w·x 给 CHARGE 打分，−s 给 SPIN 打分，TWO 的分数固定为 0。",
+        "en": "Pretraining can take its next-token labels directly from text. Instruction tuning pairs requests with desired responses. Here a fixed table represents the backbone with two features: a part signal and a wording-sensitive clue. Only a miniature readout is trained. CHARGE scores s=w·x, SPIN scores −s, and TWO always scores zero."
+      }
+    },
+    {
+      "title": {
+        "zh": "相同训练分，可能学到不同线索",
+        "en": "A perfect training score can hide a shortcut"
+      },
+      "body": {
+        "zh": "只示范「维修这件部件」，电池的特征是 [1,2]，风扇为 [−1,−2]。从零更新一次得到 w=[0.5,1]，原句两题全对。遇到未示范的电池问法 [1,−1]，s 却变成 −0.5，模型选错了动作。",
+        "en": "On template-only examples, battery features are [1,2] and fan features [−1,−2]. One update from zero yields w=[0.5,1] and answers both templates correctly. On an unseen battery request encoded as [1,−1], s becomes −0.5 and the model chooses the wrong action."
+      }
+    },
+    {
+      "title": {
+        "zh": "示范多种措辞，另留一组验收",
+        "en": "Vary demonstrations and keep a separate holdout"
+      },
+      "body": {
+        "zh": "另一批训练样例加入「恢复供电」「重新转动」，第二格的方向反过来，四题的平均梯度抵消了它。一步后 w=[0.5,0]。留出的两种上岗问法在这份小样本上都答对。验收前锁定权重；反复用同一测试集挑参数时，还需要另留新题做最终评估。",
+        "en": "Adding two differently worded demonstrations flips the surface cue, so its average gradient cancels. One update gives w=[0.5,0]. Both unseen service requests now receive the right action on this tiny set. Freeze the weights for evaluation. Repeated tuning on a validation set calls for a separate final test set."
+      }
+    },
+    {
+      "title": {
+        "zh": "标清这次实验的范围",
+        "en": "Read the scope of this experiment"
+      },
+      "body": {
+        "zh": "计数题在这个手工设定的底座中总编码为 [0,0]，维修训练不会改变它们的预测。两道改写答对，只说明通过这组检查。真实语言模型会逐词训练长回答，可以调整更多参数，还需要多样的新任务来衡量泛化。",
+        "en": "Counting questions are encoded as [0,0] by this hand-set backbone, so their predictions cannot change during repair training. Passing two paraphrases establishes performance on this set alone. Real language models can adjust many parameters, train on multi-token answers and need much broader evaluations."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "要判断会不会处理没见过的请求，应该在哪组数据上报告分数？",
+      "en": "Which set should you report when checking use on unseen requests?"
+    },
+    "options": [
+      {
+        "zh": "刚刚用于更新权重的原模板",
+        "en": "The original templates used for updates"
+      },
+      {
+        "zh": "从头到尾封存的新工单",
+        "en": "New tickets kept separate throughout training"
+      },
+      {
+        "zh": "写在训练卡背面的答案",
+        "en": "The targets printed on the training cards"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "新工单的答案不参加训练，才可以检验模型对新表达的表现。",
+      "en": "With targets kept out of training, the new tickets test how the model handles new phrasing."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先封存两句未见过的改写和两道计数题。未训练时三种答案同分，规则先选 CHARGE。",
+          "en": "Set aside two unseen paraphrases and two counting tasks. Initially all scores tie and the reader takes CHARGE."
+        },
+        "items": [
+          {
+            "id": "data",
+            "label": {
+              "zh": "示范批次",
+              "en": "Demonstrations"
+            },
+            "value": {
+              "zh": "2 × FIX",
+              "en": "2 × FIX"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "留出题封存",
+              "en": "Holdouts sealed"
+            }
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出层权重",
+              "en": "Readout weights"
+            },
+            "value": {
+              "zh": "[0, 0]",
+              "en": "[0, 0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "seen",
+            "label": {
+              "zh": "模板 / 留出改写",
+              "en": "Template / paraphrase"
+            },
+            "value": {
+              "zh": "1/2 · 1/2",
+              "en": "1/2 · 1/2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "other",
+            "label": {
+              "zh": "无关计数题",
+              "en": "Unrelated counts"
+            },
+            "value": {
+              "zh": "0/2",
+              "en": "0/2"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "用两句原模板训练一次。模板全对，但新问法的部件证据被表面线索盖过去。",
+          "en": "One update on two templates gets both right, but the wording cue overwhelms the part signal on both unseen prompts."
+        },
+        "items": [
+          {
+            "id": "data",
+            "label": {
+              "zh": "示范批次",
+              "en": "Demonstrations"
+            },
+            "value": {
+              "zh": "2 × FIX",
+              "en": "2 × FIX"
+            },
+            "state": "done"
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出层权重",
+              "en": "Readout weights"
+            },
+            "value": {
+              "zh": "[0.5, 1]",
+              "en": "[0.5, 1]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "seen",
+            "label": {
+              "zh": "模板 / 留出改写",
+              "en": "Template / paraphrase"
+            },
+            "value": {
+              "zh": "2/2 · 0/2",
+              "en": "2/2 · 0/2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "改写失分",
+              "en": "Paraphrases missed"
+            }
+          },
+          {
+            "id": "other",
+            "label": {
+              "zh": "无关计数题",
+              "en": "Unrelated counts"
+            },
+            "value": {
+              "zh": "0/2",
+              "en": "0/2"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "从零重新训练。这次加入两个不同措辞的示范，使第二个权重的平均梯度为零。",
+          "en": "Restart from zero with two additional training phrasings. Their surface features cancel the average gradient on the second weight."
+        },
+        "items": [
+          {
+            "id": "data",
+            "label": {
+              "zh": "示范批次",
+              "en": "Demonstrations"
+            },
+            "value": {
+              "zh": "2 × FIX + 2 × ALT",
+              "en": "2 × FIX + 2 × ALT"
+            },
+            "state": "done"
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出层权重",
+              "en": "Readout weights"
+            },
+            "value": {
+              "zh": "[0.5, 0]",
+              "en": "[0.5, 0]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "只更新部件线索",
+              "en": "Part update only"
+            }
+          },
+          {
+            "id": "seen",
+            "label": {
+              "zh": "模板 / 留出改写",
+              "en": "Template / paraphrase"
+            },
+            "value": {
+              "zh": "2/2 · 2/2",
+              "en": "2/2 · 2/2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "other",
+            "label": {
+              "zh": "无关计数题",
+              "en": "Unrelated counts"
+            },
+            "value": {
+              "zh": "0/2",
+              "en": "0/2"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "锁定权重再查计数题。没有新的计数线索，TWO 的概率仍为三分之一。",
+          "en": "Freeze the weights and inspect the counting holdout. It contains no usable count feature, so TWO still gets one third."
+        },
+        "items": [
+          {
+            "id": "data",
+            "label": {
+              "zh": "示范批次",
+              "en": "Demonstrations"
+            },
+            "value": {
+              "zh": "[0,0] × 2",
+              "en": "[0,0] × 2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "w",
+            "label": {
+              "zh": "输出层权重",
+              "en": "Readout weights"
+            },
+            "value": {
+              "zh": "[0.5, 0]",
+              "en": "[0.5, 0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "seen",
+            "label": {
+              "zh": "模板 / 留出改写",
+              "en": "Template / paraphrase"
+            },
+            "value": {
+              "zh": "2/2 · 2/2",
+              "en": "2/2 · 2/2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "other",
+            "label": {
+              "zh": "无关计数题",
+              "en": "Unrelated counts"
+            },
+            "value": {
+              "zh": "0/2 · p(TWO)=⅓",
+              "en": "0/2 · p(TWO)=⅓"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "任务之外",
+              "en": "Outside repair"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

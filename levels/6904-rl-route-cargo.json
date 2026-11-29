@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-route-cargo",
+  "order": 6904,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "state-action-reward",
+    "order": 1,
+    "title": {
+      "zh": "状态、动作与奖励",
+      "en": "States, actions and rewards"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "避开提前结束的车站",
+    "en": "Stay out of the early terminal"
+  },
+  "brief": {
+    "zh": "从第一步向右后的分岔处继续。安排后两步，在第三步到达大货仓并带回累计奖励 6。",
+    "en": "Start with a fixed right turn to the fork. Arrange the next two moves to reach the cargo dock on step three and take home a total reward of 6."
+  },
+  "concept": {
+    "zh": "状态、动作与奖励",
+    "en": "States, actions and rewards"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-route",
+    "initial": {
+      "first": 0,
+      "second": 0,
+      "third": 1
+    },
+    "controls": [
+      {
+        "key": "second",
+        "label": {
+          "zh": "第二步",
+          "en": "Second move"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "向右 →",
+              "en": "Right →"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "向下 ↓",
+              "en": "Down ↓"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "向上 ↑",
+              "en": "Up ↑"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "向左 ←",
+              "en": "Left ←"
+            }
+          }
+        ]
+      },
+      {
+        "key": "third",
+        "label": {
+          "zh": "第三步",
+          "en": "Third move"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "向右 →",
+              "en": "Right →"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "向下 ↓",
+              "en": "Down ↓"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "向上 ↑",
+              "en": "Up ↑"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "向左 ←",
+              "en": "Left ←"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "dock": 8,
+      "steps": 3,
+      "total": 6
+    },
+    "solution": {
+      "second": 1,
+      "third": 0
+    }
+  }
+}

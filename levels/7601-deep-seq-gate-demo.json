@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-gate-demo",
+  "order": 7601,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-memory-gates",
+    "order": 1,
+    "title": {
+      "zh": "遗忘门和输入门",
+      "en": "Forget and input gates"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "记忆门试音台",
+    "en": "Memory gate sound check"
+  },
+  "brief": {
+    "zh": "先只改保留比例，再改写入比例。倒回第一拍比较两张相同的输入卡去了哪里。",
+    "en": "Change retention first, then input strength. Rewind and compare the contributions made by the same readings."
+  },
+  "concept": {
+    "zh": "遗忘门和输入门",
+    "en": "Forget and input gates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-gate",
+    "initial": {
+      "tape": 0,
+      "keep": 50,
+      "write": 100
+    },
+    "controls": [
+      {
+        "key": "tape",
+        "label": {
+          "zh": "三拍读数",
+          "en": "Three readings"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "8 · 0 · 0",
+              "en": "8 · 0 · 0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "4 · 6 · 0",
+              "en": "4 · 6 · 0"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2 · 0 · 6",
+              "en": "2 · 0 · 6"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "旧记忆保留比例 f",
+          "en": "Memory retention f"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "write",
+        "label": {
+          "zh": "新读数写入比例 i",
+          "en": "Input gate i"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

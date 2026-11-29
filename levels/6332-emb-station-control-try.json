@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-station-control-try",
+  "order": 6332,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "station-control",
+    "order": 4,
+    "title": {
+      "zh": "巡检站的测量与控制",
+      "en": "Sensing and control at the station"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让待机温度得到确认",
+    "en": "Confirm a standby reading"
+  },
+  "brief": {
+    "zh": "柜内为 23 °C，低于固定门槛 28 °C。检修台需要一笔有效读数，同时灯灭、风扇待机。",
+    "en": "The cabinet is at 23 °C, below the fixed 28 °C threshold. Obtain a valid reading with the alarm off and the fan on standby."
+  },
+  "concept": {
+    "zh": "测量有效性、边界条件和 PWM 控制",
+    "en": "Valid readings, boundary conditions and PWM control"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "station",
+    "initial": {
+      "address": 73,
+      "threshold": 28,
+      "temp": 23,
+      "duty": 75
+    },
+    "controls": [
+      {
+        "key": "address",
+        "label": {
+          "zh": "七位器件地址",
+          "en": "7-bit device address"
+        },
+        "options": [
+          {
+            "value": 71,
+            "label": {
+              "zh": "0x47",
+              "en": "0x47"
+            }
+          },
+          {
+            "value": 72,
+            "label": {
+              "zh": "0x48",
+              "en": "0x48"
+            }
+          },
+          {
+            "value": 73,
+            "label": {
+              "zh": "0x49",
+              "en": "0x49"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "valid": 1,
+      "reading": 23,
+      "alarm": 0,
+      "fanDuty": 0
+    },
+    "solution": {
+      "address": 72
+    }
+  }
+}

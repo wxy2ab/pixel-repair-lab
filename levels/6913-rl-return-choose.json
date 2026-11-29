@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-return-choose",
+  "order": 6913,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "discounted-return",
+    "order": 2,
+    "title": {
+      "zh": "长期回报与折扣",
+      "en": "Return and discounting"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "在相同折扣下选路",
+    "en": "Pick a route at the same discount"
+  },
+  "brief": {
+    "zh": "本次 γ 固定为 0.5，大货仓到站奖励为 8。找出折扣回报为 1 的路线。",
+    "en": "For this trip γ is 0.5 and the cargo payout is 8. Find the route with discounted return 1."
+  },
+  "concept": {
+    "zh": "长期回报与折扣",
+    "en": "Return and discounting"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-return",
+    "initial": {
+      "route": 1,
+      "discount": 50,
+      "cargo": 8
+    },
+    "controls": [
+      {
+        "key": "route",
+        "label": {
+          "zh": "派送路线",
+          "en": "Delivery route"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "近处快递柜",
+              "en": "Quick dock"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "远处大货仓",
+              "en": "Cargo dock"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "discounted": 1
+    },
+    "solution": {
+      "route": 0
+    }
+  }
+}

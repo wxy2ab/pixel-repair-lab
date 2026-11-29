@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-station-overview",
+  "order": 6099,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "电池柜热起来，谁让风扇转？",
+    "en": "The cabinet gets hot. Who starts the fan?"
+  },
+  "brief": {
+    "zh": "沿着电池柜里的一次温度变化，找到测量、做决定和出力的三个伙伴。",
+    "en": "Follow a change in cabinet temperature to find out what senses it, what decides and what does the work."
+  },
+  "concept": {
+    "zh": "从探头到风扇的一圈",
+    "en": "From probe to fan and back"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "测量",
+        "en": "Measure"
+      },
+      "body": {
+        "zh": "柜内的探头把温度变成可以读取的信号。这只数字探头通过 I²C 把温度送到控制板。",
+        "en": "A sensor turns the cabinet’s temperature into a readable signal. This digital probe sends its reading to the board over I²C."
+      }
+    },
+    {
+      "title": {
+        "zh": "做决定",
+        "en": "Decide"
+      },
+      "body": {
+        "zh": "板上的 ESP32 单片机运行程序。它读温度、和门槛比较，再决定要发出什么控制信号。",
+        "en": "The ESP32 microcontroller on the board runs the program. It reads a temperature, compares it with a threshold and decides which control signal to send."
+      }
+    },
+    {
+      "title": {
+        "zh": "让环境改变",
+        "en": "Act on the cabinet"
+      },
+      "body": {
+        "zh": "驱动器接收控制信号，用风扇电源带动电机。空气流动后，探头再测一次，控制板就能作出新的决定。",
+        "en": "The driver uses the control signal and the fan’s power supply to turn the motor. Once the air has moved, the next measurement lets the board make a new decision."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "门槛设在 28 °C。探头已经送来 29 °C，接下来由谁决定开风扇？",
+      "en": "The threshold is 28 °C and the probe has sent 29 °C. Who decides to turn on the fan?"
+    },
+    "options": [
+      {
+        "zh": "温度探头",
+        "en": "The temperature probe"
+      },
+      {
+        "zh": "运行程序的 ESP32",
+        "en": "The ESP32 running the program"
+      },
+      {
+        "zh": "风扇的叶片",
+        "en": "The fan blades"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "探头负责测量。ESP32 执行 29 ≥ 28 的判断，再给驱动器发送启动信号。",
+      "en": "The probe measures. The ESP32 evaluates 29 ≥ 28, then signals the driver to start."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "柜子现在是 24 °C，风扇停着。",
+          "en": "The cabinet is at 24 °C. The fan is stopped."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "温度探头",
+              "en": "Temperature probe"
+            },
+            "symbol": "🌡",
+            "value": {
+              "zh": "24 °C",
+              "en": "24 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "board",
+            "label": {
+              "zh": "ESP32 开发板",
+              "en": "ESP32 board"
+            },
+            "symbol": "µ",
+            "value": {
+              "zh": "24 < 28",
+              "en": "24 < 28"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动器",
+              "en": "Fan driver"
+            },
+            "symbol": "✣",
+            "value": {
+              "zh": "停止",
+              "en": "Off"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "风扇静止",
+              "en": "At rest"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "电池工作时柜内升温。下一次采样，探头测到 30 °C。",
+          "en": "The batteries warm the air. At the next sample the probe measures 30 °C."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "温度探头",
+              "en": "Temperature probe"
+            },
+            "symbol": "🌡",
+            "value": {
+              "zh": "30 °C",
+              "en": "30 °C"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "测到升温",
+              "en": "Temperature rises"
+            }
+          },
+          {
+            "id": "board",
+            "label": {
+              "zh": "ESP32 开发板",
+              "en": "ESP32 board"
+            },
+            "symbol": "µ",
+            "value": {
+              "zh": "等待读数",
+              "en": "Waiting for sample"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动器",
+              "en": "Fan driver"
+            },
+            "symbol": "✣",
+            "value": {
+              "zh": "停止",
+              "en": "Off"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "控制板从 I²C 读到 30，再运行温度判断。",
+          "en": "The board reads 30 over I²C, then runs the temperature check."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "温度探头",
+              "en": "Temperature probe"
+            },
+            "symbol": "🌡",
+            "value": {
+              "zh": "30 °C",
+              "en": "30 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "board",
+            "label": {
+              "zh": "ESP32 开发板",
+              "en": "ESP32 board"
+            },
+            "symbol": "µ",
+            "value": {
+              "zh": "30 ≥ 28 ✓",
+              "en": "30 ≥ 28 ✓"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "达到门槛",
+              "en": "Threshold reached"
+            }
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动器",
+              "en": "Fan driver"
+            },
+            "symbol": "✣",
+            "value": {
+              "zh": "停止",
+              "en": "Off"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "ESP32 发出控制信号，驱动器用风扇电源带动电机。",
+          "en": "The ESP32 sends a control signal. The driver powers the motor from the fan supply."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "温度探头",
+              "en": "Temperature probe"
+            },
+            "symbol": "🌡",
+            "value": {
+              "zh": "30 °C",
+              "en": "30 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "board",
+            "label": {
+              "zh": "ESP32 开发板",
+              "en": "ESP32 board"
+            },
+            "symbol": "µ",
+            "value": {
+              "zh": "启动",
+              "en": "Start"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动器",
+              "en": "Fan driver"
+            },
+            "symbol": "✣",
+            "value": {
+              "zh": "转动",
+              "en": "On"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "驱动电机",
+              "en": "Motor powered"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "风扇送风，一会儿后探头测到 26 °C。要再读一次才知道柜子已经凉下来。",
+          "en": "The fan moves air. A while later the probe measures 26 °C. The board needs a fresh reading to know the cabinet has cooled."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "温度探头",
+              "en": "Temperature probe"
+            },
+            "symbol": "🌡",
+            "value": {
+              "zh": "26 °C",
+              "en": "26 °C"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "再次采样",
+              "en": "Sample again"
+            }
+          },
+          {
+            "id": "board",
+            "label": {
+              "zh": "ESP32 开发板",
+              "en": "ESP32 board"
+            },
+            "symbol": "µ",
+            "value": {
+              "zh": "等待读数",
+              "en": "Waiting for sample"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动器",
+              "en": "Fan driver"
+            },
+            "symbol": "✣",
+            "value": {
+              "zh": "转动",
+              "en": "On"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "26 °C 低于门槛，主控让驱动器停下风扇，等下一次采样。",
+          "en": "At 26 °C the board signals the driver to stop the fan, then waits for the next sample."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "温度探头",
+              "en": "Temperature probe"
+            },
+            "symbol": "🌡",
+            "value": {
+              "zh": "26 °C",
+              "en": "26 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "board",
+            "label": {
+              "zh": "ESP32 开发板",
+              "en": "ESP32 board"
+            },
+            "symbol": "µ",
+            "value": {
+              "zh": "26 < 28",
+              "en": "26 < 28"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动器",
+              "en": "Fan driver"
+            },
+            "symbol": "✣",
+            "value": {
+              "zh": "停止",
+              "en": "Off"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "停止送风",
+              "en": "Airflow stops"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

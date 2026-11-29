@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "id": "challenge-bobbin-skyrail",
+  "order": 6510,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": { "zh": "飞梭缆车换站赛", "en": "Skyrail Spool Race" },
+  "concept": { "zh": "两张班次图 · 中途转运", "en": "Two timetables · Moving loads" },
+  "brief": { "zh": "缆车停运时，让芽芽的线轴积分严格领先三个对手。每个线轴计一分。第 5 回合末，前两筒从封闭货架落到有缺口的月台。第 13 回合末，另两筒落到另一侧。第二张地图改变了月台入口和到站顺序。线轴收完或第 31 回合结束时结算。", "en": "Give Sprout the sole lead over three rivals when the cable cars stop. Each spool scores one point. After turn 5 the first two spools leave the fenced rack for the platform with an opening. After turn 13 two more drop on the opposite platform. The second timetable changes the entrances and the order of arrival. Scoring closes when supplies run out or after turn 31." },
+  "prerequisites": [
+    {
+      "unit": "structures",
+      "topic": "dictionaries"
+    },
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "##################",
+    "#......#.......#.#",
+    "#......#.......#.#",
+    "#......#.......#.#",
+    "#......#####.###.#",
+    "#.####.........#.#",
+    "#..............#.#",
+    "#.#####......###.#",
+    "#......#####...#.#",
+    "#......#.......#.#",
+    "#......#.......#.#",
+    "#......#.......#.#",
+    "##################"
+  ],
+  "start": { "x": 2, "y": 6 },
+  "items": [
+    { "id": "kite", "x": 3, "y": 6 },
+    { "id": "spoke", "x": 5, "y": 6 },
+    { "id": "ticket", "x": 6, "y": 6 },
+    { "id": "parcel-a", "x": 16, "y": 6 },
+    { "id": "parcel-b", "x": 16, "y": 7 },
+    { "id": "parcel-c", "x": 16, "y": 8 },
+    { "id": "parcel-d", "x": 16, "y": 9 },
+    { "id": "gear", "x": 13, "y": 2 },
+    { "id": "spring", "x": 14, "y": 3 },
+    { "id": "clasp", "x": 13, "y": 8 },
+    { "id": "cog", "x": 14, "y": 9 },
+    { "id": "leaf", "x": 10, "y": 6 },
+    { "id": "silk", "x": 11, "y": 3 },
+    { "id": "ribbon", "x": 10, "y": 10 },
+    { "id": "thimble", "x": 13, "y": 10 }
+  ],
+  "opponents": [
+    {
+      "id": "weft",
+      "title": { "zh": "纬线", "en": "Weft" },
+      "start": { "x": 12, "y": 2 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "flex"
+      }
+    },
+    {
+      "id": "warp",
+      "title": { "zh": "经线", "en": "Warp" },
+      "start": { "x": 12, "y": 9 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    },
+    {
+      "id": "selvedge",
+      "title": { "zh": "布边", "en": "Selvedge" },
+      "start": { "x": 14, "y": 6 },
+      "policy": {
+        "kind": "collect"
+      }
+    }
+  ],
+  "maxTurns": 31,
+  "shifts": [
+    {
+      "turn": 5,
+      "moveItems": [
+        { "id": "parcel-a", "x": 6, "y": 3 },
+        { "id": "parcel-b", "x": 5, "y": 3 }
+      ]
+    },
+    {
+      "turn": 13,
+      "open": [
+        { "x": 4, "y": 7 }
+      ],
+      "close": [
+        { "x": 6, "y": 5 }
+      ],
+      "moveItems": [
+        { "id": "parcel-c", "x": 4, "y": 8 },
+        { "id": "parcel-d", "x": 3, "y": 8 }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "tiles": [
+        "##################",
+        "#......#.......#.#",
+        "#......#.......#.#",
+        "#......#.......#.#",
+        "#......#####.###.#",
+        "#.#####........#.#",
+        "#..............#.#",
+        "#.####.......###.#",
+        "#......#####...#.#",
+        "#......#.......#.#",
+        "#......#.......#.#",
+        "#......#.......#.#",
+        "##################"
+      ],
+      "shifts": [
+        {
+          "turn": 5,
+          "moveItems": [
+            { "id": "parcel-a", "x": 6, "y": 9 },
+            { "id": "parcel-b", "x": 5, "y": 9 }
+          ]
+        },
+        {
+          "turn": 13,
+          "open": [
+            { "x": 4, "y": 5 }
+          ],
+          "close": [
+            { "x": 6, "y": 7 }
+          ],
+          "moveItems": [
+            { "id": "parcel-c", "x": 4, "y": 4 },
+            { "id": "parcel-d", "x": 3, "y": 4 }
+          ]
+        }
+      ]
+    }
+  ],
+  "objective": {
+    "kind": "score"
+  },
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    items = state[\"items\"]\n    for item in items:\n        if [item[\"x\"], item[\"y\"]] == here:\n            return \"pick\"\n    priority = [\"kite\", \"spoke\", \"ticket\", \"parcel-a\", \"parcel-b\", \"parcel-c\", \"parcel-d\", \"leaf\", \"silk\", \"ribbon\", \"gear\", \"cog\", \"spring\", \"thimble\", \"clasp\"]\n    for name in priority:\n        for item in items:\n            if item[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [item[\"x\"], item[\"y\"]])\n                if step:\n                    return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "向上走", "en": "Move up" },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": { "zh": "向右走", "en": "Move right" },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": { "zh": "向下走", "en": "Move down" },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": { "zh": "向左走", "en": "Move left" },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": { "zh": "拾取脚下道具", "en": "Pick up here" },
+      "code": "pick()"
+    },
+    {
+      "label": { "zh": "查看赛场", "en": "Scan arena" },
+      "code": "state = scan()"
+    },
+    {
+      "label": { "zh": "等待一回合", "en": "Wait one turn" },
+      "code": "wait()"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-generate-demo",
+  "order": 7031,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-generate",
+    "order": 4,
+    "title": {
+      "zh": "让下一词元成为新上下文",
+      "en": "Feeding a prediction back into context"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "让工单机接着写",
+    "en": "Continue a ticket"
+  },
+  "brief": {
+    "zh": "调整窗口宽度和新词数，分步读出 SPIN 或 CHARGE，再看 END 如何进入候选。",
+    "en": "Adjust the context window and new-token limit. Step through SPIN or CHARGE and see when END becomes the best candidate."
+  },
+  "concept": {
+    "zh": "读出分数、概率与自回归生成",
+    "en": "Output scores, probabilities and autoregressive generation"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-generate",
+    "initial": {
+      "ticket": 0,
+      "window": 2,
+      "polarity": 1,
+      "steps": 1
+    },
+    "controls": [
+      {
+        "key": "ticket",
+        "label": {
+          "zh": "工单",
+          "en": "Ticket"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "BAT FAN CHECK",
+              "en": "BAT FAN CHECK"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "FAN BAT CHECK",
+              "en": "FAN BAT CHECK"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "BAT BAT CHECK",
+              "en": "BAT BAT CHECK"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "FAN FAN CHECK",
+              "en": "FAN FAN CHECK"
+            }
+          }
+        ]
+      },
+      {
+        "key": "window",
+        "label": {
+          "zh": "上下文窗口（含末词）",
+          "en": "Window including last token"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "steps",
+        "label": {
+          "zh": "步数",
+          "en": "Steps"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

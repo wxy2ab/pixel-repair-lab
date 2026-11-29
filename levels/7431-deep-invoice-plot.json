@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "id": "deep-invoice-plot",
+  "order": 7431,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-equations",
+    "order": 4,
+    "title": {
+      "zh": "线性方程组与独立信息",
+      "en": "Linear systems and independent information"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "在两条收据线上试价",
+    "en": "Try prices on both receipt lines"
+  },
+  "brief": {
+    "zh": "改第二单的配方，比较相交和重合；也可以让打印机多印一枚币。横向移动试价，观察同一个 x 是否对应同一个 y。",
+    "en": "Change the second recipe to compare intersecting and coincident lines. Add a one-coin printing error if you like. Move the trial price and see whether the same x demands the same y."
+  },
+  "concept": {
+    "zh": "线性方程组与独立信息",
+    "en": "Linear systems and independent information"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-equations",
+    "initial": {
+      "partA": 3,
+      "partB": 2,
+      "m": 1,
+      "n": 2,
+      "misprint": 0,
+      "guessA": 1,
+      "guessB": 2,
+      "verdict": 1
+    },
+    "controls": [
+      {
+        "key": "m",
+        "label": {
+          "zh": "第二单线圈数 m",
+          "en": "Coils on invoice 2"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "n",
+        "label": {
+          "zh": "第二单灯泡数 n",
+          "en": "Lamps on invoice 2"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "misprint",
+        "label": {
+          "zh": "第二张打印误差",
+          "en": "Printing error on invoice 2"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "准确",
+              "en": "Accurate"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "多一枚币",
+              "en": "One extra coin"
+            }
+          }
+        ]
+      },
+      {
+        "key": "guessA",
+        "label": {
+          "zh": "试线圈价 x",
+          "en": "Trial coil price x"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      },
+      {
+        "key": "guessB",
+        "label": {
+          "zh": "试灯泡价 y",
+          "en": "Trial lamp price y"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      },
+      {
+        "key": "verdict",
+        "label": {
+          "zh": "预测解的情况",
+          "en": "Predict the solution count"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "无解",
+              "en": "None"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "唯一一组",
+              "en": "Exactly one"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "有很多组",
+              "en": "Many"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

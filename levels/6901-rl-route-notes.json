@@ -1,0 +1,528 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "rl-route-notes",
+  "order": 6901,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "state-action-reward",
+    "order": 1,
+    "title": {
+      "zh": "状态、动作与奖励",
+      "en": "States, actions and rewards"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一趟派送留下了什么？",
+    "en": "What does a delivery teach the cart?"
+  },
+  "brief": {
+    "zh": "让检修车从左上角出发。每个动作后，都能看到新位置和刚刚收到的奖励。",
+    "en": "Start the cart in the top-left cell. Each action reveals a new position and an immediate reward."
+  },
+  "concept": {
+    "zh": "状态、动作与奖励",
+    "en": "States, actions and rewards"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "经历一次转移",
+        "en": "One transition"
+      },
+      "body": {
+        "zh": "这里的状态是车所在的格子，动作是选一个方向。环境按动作更新位置，再给奖励。普通移动扣 1，撞围栏停在原地并扣 2。",
+        "en": "The state here is the cart’s cell. An action selects a direction. The environment updates the position and gives a reward. An ordinary move costs 1; hitting the fence costs 2 and leaves the cart in place."
+      }
+    },
+    {
+      "title": {
+        "zh": "一回合训练的终点",
+        "en": "The end of an episode"
+      },
+      "body": {
+        "zh": "进入右侧快递柜得 4，进入大货仓得 8，进站的这一步只领该奖励。两处都是终点，此后的动作不再执行。多次尝试可以收集改进策略所需的经历。",
+        "en": "Entering the quick dock earns 4, and entering the cargo dock earns 8. The arrival step receives just that payout. Both end the episode, so later actions are skipped. Repeated episodes provide experience for improving a policy."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "车在左上角向左走，接下来会记录什么？",
+      "en": "The cart moves left from the top-left corner. Which transition is recorded?"
+    },
+    "options": [
+      {
+        "zh": "仍在原处，奖励 −2",
+        "en": "Same cell, reward −2"
+      },
+      {
+        "zh": "到快递柜，奖励 4",
+        "en": "Quick dock, reward 4"
+      },
+      {
+        "zh": "回合结束，奖励 0",
+        "en": "Episode ends, reward 0"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "围栏挡下了车，这次尝试仍留下一个负奖励。",
+      "en": "The fence blocks movement and the attempted action still earns a negative reward."
+    }
+  },
+  "animation": {
+    "layout": "grid",
+    "plot": {
+      "columns": 3,
+      "rows": 2
+    },
+    "frames": [
+      {
+        "caption": {
+          "zh": "检修车从左上角出发。",
+          "en": "The cart starts in the top-left cell."
+        },
+        "items": [
+          {
+            "id": "cart",
+            "label": {
+              "zh": "起点",
+              "en": "Start"
+            },
+            "value": {
+              "zh": "●",
+              "en": "●"
+            },
+            "state": "active",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "●"
+          },
+          {
+            "id": "ground-1",
+            "label": {
+              "zh": "分岔",
+              "en": "Fork"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-2",
+            "label": {
+              "zh": "快递柜",
+              "en": "Quick dock"
+            },
+            "value": {
+              "zh": "+4",
+              "en": "+4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "+4"
+          },
+          {
+            "id": "ground-3",
+            "label": {
+              "zh": "转角",
+              "en": "Corner"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-4",
+            "label": {
+              "zh": "坡道",
+              "en": "Ramp"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-5",
+            "label": {
+              "zh": "大货仓",
+              "en": "Cargo dock"
+            },
+            "value": {
+              "zh": "+8",
+              "en": "+8"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "+8"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "(1, 1)",
+              "en": "(1, 1)"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "前进一步，花掉一点电。",
+          "en": "One move costs one energy point."
+        },
+        "items": [
+          {
+            "id": "ground-0",
+            "label": {
+              "zh": "起点",
+              "en": "Start"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "cart",
+            "label": {
+              "zh": "分岔",
+              "en": "Fork"
+            },
+            "value": {
+              "zh": "●",
+              "en": "●"
+            },
+            "state": "active",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "●"
+          },
+          {
+            "id": "ground-2",
+            "label": {
+              "zh": "快递柜",
+              "en": "Quick dock"
+            },
+            "value": {
+              "zh": "+4",
+              "en": "+4"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "+4"
+          },
+          {
+            "id": "ground-3",
+            "label": {
+              "zh": "转角",
+              "en": "Corner"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-4",
+            "label": {
+              "zh": "坡道",
+              "en": "Ramp"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-5",
+            "label": {
+              "zh": "大货仓",
+              "en": "Cargo dock"
+            },
+            "value": {
+              "zh": "+8",
+              "en": "+8"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "+8"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "→  (2, 1)    r = -1    Σr = -1",
+              "en": "→  (2, 1)    r = -1    Σr = -1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "到站，收到奖励，这一趟结束。",
+          "en": "The dock pays out and the episode ends."
+        },
+        "items": [
+          {
+            "id": "ground-0",
+            "label": {
+              "zh": "起点",
+              "en": "Start"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-1",
+            "label": {
+              "zh": "分岔",
+              "en": "Fork"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "cart",
+            "label": {
+              "zh": "快递柜",
+              "en": "Quick dock"
+            },
+            "value": {
+              "zh": "●",
+              "en": "●"
+            },
+            "state": "active",
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "●"
+          },
+          {
+            "id": "ground-3",
+            "label": {
+              "zh": "转角",
+              "en": "Corner"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-4",
+            "label": {
+              "zh": "坡道",
+              "en": "Ramp"
+            },
+            "value": {
+              "zh": "·",
+              "en": "·"
+            },
+            "state": "muted",
+            "box": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "symbol": "·"
+          },
+          {
+            "id": "ground-5",
+            "label": {
+              "zh": "大货仓",
+              "en": "Cargo dock"
+            },
+            "value": {
+              "zh": "+8",
+              "en": "+8"
+            },
+            "state": "muted",
+            "box": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "symbol": "+8"
+          },
+          {
+            "id": "formula",
+            "label": {
+              "zh": "本步",
+              "en": "This step"
+            },
+            "value": {
+              "zh": "→  (3, 1)    r = 4    Σr = 3",
+              "en": "→  (3, 1)    r = 4    Σr = 3"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "检修车交回行程单。",
+          "en": "The cart returns its trip record."
+        },
+        "items": [
+          {
+            "id": "trip",
+            "label": {
+              "zh": "行程结束",
+              "en": "Episode ended"
+            },
+            "value": {
+              "zh": "Σr = 3",
+              "en": "Σr = 3"
+            },
+            "annotation": {
+              "zh": "检修车交回行程单。",
+              "en": "The cart returns its trip record."
+            }
+          },
+          {
+            "id": "cart",
+            "label": {
+              "zh": "快递柜",
+              "en": "Quick dock"
+            },
+            "box": [
+              2,
+              0,
+              1,
+              1
+            ],
+            "symbol": "●"
+          }
+        ]
+      }
+    ]
+  }
+}

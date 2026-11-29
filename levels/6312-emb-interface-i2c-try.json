@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-i2c-try",
+  "order": 6312,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-i2c",
+    "order": 2,
+    "title": {
+      "zh": "I²C 两线传感器",
+      "en": "I²C two-wire sensors"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "从同一探头读湿度",
+    "en": "Read humidity from the same probe"
+  },
+  "brief": {
+    "zh": "设备 0x48 已应答。温度在 0x00，湿度在 0x01。读取维修单要的相对湿度 60 %RH。",
+    "en": "Device 0x48 is responding. Temperature is in 0x00 and humidity in 0x01. Read the requested relative humidity of 60 %RH."
+  },
+  "concept": {
+    "zh": "I²C、上拉、七位地址、ACK、寄存器和重复起始",
+    "en": "I²C, pull-ups, 7-bit addresses, ACK, registers and repeated START"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "i2c",
+    "initial": {
+      "address": 72,
+      "register": 0,
+      "pullups": 1
+    },
+    "controls": [
+      {
+        "key": "register",
+        "label": {
+          "zh": "读取的寄存器",
+          "en": "Register to read"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0x00",
+              "en": "0x00"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "0x01",
+              "en": "0x01"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "0x02",
+              "en": "0x02"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "ack": 1,
+      "reading": 60
+    },
+    "solution": {
+      "register": 1
+    }
+  }
+}

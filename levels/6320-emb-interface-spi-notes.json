@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-interface-spi-notes",
+  "order": 6320,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-spi",
+    "order": 3,
+    "title": {
+      "zh": "SPI 片选与同步交换",
+      "en": "SPI chip selection and exchange"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "时钟响起，哪块模块在听？",
+    "en": "Which module listens when the clock ticks?"
+  },
+  "brief": {
+    "zh": "跟着 CS、SCLK、MOSI 和 MISO。选中模块后，主控先送寄存器命令，再打时钟读回数据。",
+    "en": "Follow CS, SCLK, MOSI and MISO. Select a module, send its register command, then keep the clock ticking to read back data."
+  },
+  "concept": {
+    "zh": "SPI、片选、全双工、CPOL/CPHA 和寄存器命令",
+    "en": "SPI, chip select, full duplex, CPOL/CPHA and register commands"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "四根信号线各做什么",
+        "en": "Four signal lines"
+      },
+      "body": {
+        "zh": "控制器产生 SCLK。MOSI 从控制器去外设，MISO 从外设回控制器，两根线能在同一批时钟中交换位。多个外设可共用这三根线，通常各有自己的 CS。",
+        "en": "The controller supplies SCLK. MOSI carries data toward the peripheral and MISO carries data back. The two lines can exchange bits on the same clocks. Peripherals commonly share these three signals and each has its own CS."
+      }
+    },
+    {
+      "title": {
+        "zh": "选片、选模式、发命令",
+        "en": "Select the chip, match the mode, send a command"
+      },
+      "body": {
+        "zh": "这里用低有效 CS。Mode 0 的 CPOL=0、CPHA=0，空闲时 SCLK 低并在第一个上升沿采样。本虚拟器件接受 0x10、0x11 两个命令，各返回一个字节。真实设备的数据手册会说明时钟模式、命令和返回时机。",
+        "en": "Here CS is active low. Mode 0 uses CPOL=0 and CPHA=0, so SCLK idles low and sampling occurs on the leading rising edge. This virtual device accepts commands 0x10 and 0x11. The device datasheet sets the clock mode, command meanings and response timing."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "控制器发了许多时钟，目标模块的 CS 却一直为高。它会怎样？",
+      "en": "The controller clocks the bus while the target module’s CS stays high. What does this module do?"
+    },
+    "options": [
+      {
+        "zh": "自动改用 UART",
+        "en": "Switches to UART"
+      },
+      {
+        "zh": "保持未选中",
+        "en": "Remains deselected"
+      },
+      {
+        "zh": "回送芯片地址",
+        "en": "Replies with its chip address"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "对这只低有效 CS 的外设，控制器要先选中它才会接受命令。",
+      "en": "This active-low peripheral accepts commands only after its chip select is asserted."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "空闲时 CS 为高。控制器把这个模块的 CS 拉低，它开始监听时钟。",
+          "en": "CS idles high. The controller pulls this module’s CS low so it starts listening to the clock."
+        },
+        "items": [
+          {
+            "id": "cs",
+            "label": {
+              "zh": "片选 CS",
+              "en": "Chip select CS"
+            },
+            "value": {
+              "zh": "HIGH → LOW",
+              "en": "HIGH → LOW"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "选中此模块",
+              "en": "Select this module"
+            }
+          },
+          {
+            "id": "sclk",
+            "label": {
+              "zh": "时钟 SCLK",
+              "en": "Clock SCLK"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mosi",
+            "label": {
+              "zh": "MOSI → 模块",
+              "en": "MOSI → module"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "miso",
+            "label": {
+              "zh": "MISO → ESP32",
+              "en": "MISO → ESP32"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "这只虚拟探头用 Mode 0，时钟空闲为低，在上升沿采样。收发两端约好同一种模式。",
+          "en": "This virtual probe uses Mode 0, idle clock low and sampling on the rising edge. Both ends use the same mode."
+        },
+        "items": [
+          {
+            "id": "cs",
+            "label": {
+              "zh": "片选 CS",
+              "en": "Chip select CS"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sclk",
+            "label": {
+              "zh": "时钟 SCLK",
+              "en": "Clock SCLK"
+            },
+            "value": {
+              "zh": "↑ ↓ ↑ ↓",
+              "en": "↑ ↓ ↑ ↓"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "Mode 0",
+              "en": "Mode 0"
+            }
+          },
+          {
+            "id": "mosi",
+            "label": {
+              "zh": "MOSI → 模块",
+              "en": "MOSI → module"
+            },
+            "value": {
+              "zh": "…",
+              "en": "…"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "miso",
+            "label": {
+              "zh": "MISO → ESP32",
+              "en": "MISO → ESP32"
+            },
+            "value": {
+              "zh": "…",
+              "en": "…"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "前八拍在 MOSI 上送 0x10。模块把这个字节认作选择数据寄存器的命令。",
+          "en": "The first eight clocks send 0x10 on MOSI. The module treats this byte as a command selecting its data register."
+        },
+        "items": [
+          {
+            "id": "cs",
+            "label": {
+              "zh": "片选 CS",
+              "en": "Chip select CS"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sclk",
+            "label": {
+              "zh": "时钟 SCLK",
+              "en": "Clock SCLK"
+            },
+            "value": {
+              "zh": "8 CLK",
+              "en": "8 CLK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mosi",
+            "label": {
+              "zh": "MOSI → 模块",
+              "en": "MOSI → module"
+            },
+            "value": {
+              "zh": "0x10",
+              "en": "0x10"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "选择寄存器",
+              "en": "Select register"
+            }
+          },
+          {
+            "id": "miso",
+            "label": {
+              "zh": "MISO → ESP32",
+              "en": "MISO → ESP32"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "接着控制器送填充字节产生另外八拍。模块同时在 MISO 上送回 0x2A，也就是 42。",
+          "en": "A dummy byte generates eight more clocks. At the same time the module sends 0x2A, or 42, on MISO."
+        },
+        "items": [
+          {
+            "id": "cs",
+            "label": {
+              "zh": "片选 CS",
+              "en": "Chip select CS"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "sclk",
+            "label": {
+              "zh": "时钟 SCLK",
+              "en": "Clock SCLK"
+            },
+            "value": {
+              "zh": "8 CLK",
+              "en": "8 CLK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mosi",
+            "label": {
+              "zh": "MOSI → 模块",
+              "en": "MOSI → module"
+            },
+            "value": {
+              "zh": "0x00",
+              "en": "0x00"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "miso",
+            "label": {
+              "zh": "MISO → ESP32",
+              "en": "MISO → ESP32"
+            },
+            "value": {
+              "zh": "0x2A",
+              "en": "0x2A"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "同一拍收与发",
+              "en": "Send and receive"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "CS 拉回高，这次交换结束。还可以用另一根片选线选择另一块模块。",
+          "en": "Raising CS ends the transaction. A separate chip-select line can choose another module."
+        },
+        "items": [
+          {
+            "id": "cs",
+            "label": {
+              "zh": "片选 CS",
+              "en": "Chip select CS"
+            },
+            "value": {
+              "zh": "HIGH",
+              "en": "HIGH"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "释放",
+              "en": "Release"
+            }
+          },
+          {
+            "id": "sclk",
+            "label": {
+              "zh": "时钟 SCLK",
+              "en": "Clock SCLK"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mosi",
+            "label": {
+              "zh": "MOSI → 模块",
+              "en": "MOSI → module"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "miso",
+            "label": {
+              "zh": "MISO → ESP32",
+              "en": "MISO → ESP32"
+            },
+            "value": {
+              "zh": "42",
+              "en": "42"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

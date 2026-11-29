@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-rl-evaluation-notes",
+  "order": 7710,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-evaluation",
+    "order": 2,
+    "title": {
+      "zh": "固定策略的贝尔曼评估",
+      "en": "Bellman evaluation of a fixed policy"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "仓台的奖励为什么没马上到起点？",
+    "en": "Why does the payout take time to reach the start?"
+  },
+  "brief": {
+    "zh": "A、B、C 各拿一张旧表和一张新表。一轮只读旧表，追踪终点的奖励分几轮传回 A。",
+    "en": "Give stations A, B and C an old and a new value table. Read only the old table each sweep and track the terminal payout back to A."
+  },
+  "concept": {
+    "zh": "固定策略的贝尔曼评估",
+    "en": "Bellman evaluation of a fixed policy"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "值是按某套路线牌估出来的",
+        "en": "A value belongs to a policy"
+      },
+      "body": {
+        "zh": "固定策略规定在每一站做什么。A 花一分到 B，B 免费到 C，C 领 8 分然后结束。一趟经过哪几站已确定，从各站开始仍有不同的未来收益。",
+        "en": "A fixed policy sets an action at every station. A pays one to reach B, B travels free to C, and C pays eight before ending the trip. Each starting station has a different future return."
+      }
+    },
+    {
+      "title": {
+        "zh": "同步更新只读旧表",
+        "en": "Synchronous updates read the old table"
+      },
+      "body": {
+        "zh": "在新表写下 V新(A)=−1+γV旧(B)，V新(B)=γV旧(C)，V新(C)=8。三站写完才交换两张表。刚填给 C 的 8 要等下一轮才能用于 B。",
+        "en": "Write new A = −1 + γ × old B, new B = γ × old C, and new C = 8. Swap the two tables after all three writes. B can use C’s new eight only on the following sweep."
+      }
+    },
+    {
+      "title": {
+        "zh": "什么时候数值已经到位",
+        "en": "How far the reward travels"
+      },
+      "body": {
+        "zh": "从全零表开始，γ 为一半时，第一轮 C 得 8；第二轮 B 得 4；第三轮 A 得 −1+2=1。若 B 的牌改为就地领 2 分，C 的价值仍有 8，却已与这条从 A 出发的路线无关。",
+        "en": "Starting at zero with a half discount, C reaches eight on sweep one, B reaches four on sweep two, and A reaches minus one plus two on sweep three. If B cashes out for two, C still has value eight but lies outside A’s route."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "初表全零，奖励只在 C 结单。第二轮结束后，谁刚用上第一轮 C 的值？",
+      "en": "Start with zeros and a payout only at C. Which station just used C’s first-sweep value at the end of sweep two?"
+    },
+    "options": [
+      {
+        "zh": "A",
+        "en": "A"
+      },
+      {
+        "zh": "B",
+        "en": "B"
+      },
+      {
+        "zh": "三站同时",
+        "en": "All three"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "固定策略让 B 直接去 C。A 还要再等一轮才能读到 B 新存的数。",
+      "en": "B goes straight to C. A needs another sweep to read B’s updated number."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先把旧表三个位置都设成 0。",
+          "en": "Initialize all three old values to zero."
+        },
+        "items": [
+          {
+            "id": "start",
+            "label": {
+              "zh": "起点 A",
+              "en": "Start A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "turn",
+            "label": {
+              "zh": "分岔 B",
+              "en": "Fork B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "dock",
+            "label": {
+              "zh": "仓台 C",
+              "en": "Dock C"
+            },
+            "symbol": "C",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第一轮，C 能直接写入结单奖金，A 先记路费。",
+          "en": "On sweep one C receives the immediate payout and A records the travel fee."
+        },
+        "items": [
+          {
+            "id": "start",
+            "label": {
+              "zh": "起点 A",
+              "en": "Start A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "turn",
+            "label": {
+              "zh": "分岔 B",
+              "en": "Fork B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "dock",
+            "label": {
+              "zh": "仓台 C",
+              "en": "Dock C"
+            },
+            "symbol": "C",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二轮，B 掏出旧表的 8，折掉一半。",
+          "en": "On sweep two B reads an old eight and discounts it by half."
+        },
+        "items": [
+          {
+            "id": "start",
+            "label": {
+              "zh": "起点 A",
+              "en": "Start A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "turn",
+            "label": {
+              "zh": "分岔 B",
+              "en": "Fork B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active"
+          },
+          {
+            "id": "dock",
+            "label": {
+              "zh": "仓台 C",
+              "en": "Dock C"
+            },
+            "symbol": "C",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第三轮，A 扣路费再加上 B 的折扣价值。",
+          "en": "On sweep three A combines its fee with the discounted value of B."
+        },
+        "items": [
+          {
+            "id": "start",
+            "label": {
+              "zh": "起点 A",
+              "en": "Start A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "turn",
+            "label": {
+              "zh": "分岔 B",
+              "en": "Fork B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "dock",
+            "label": {
+              "zh": "仓台 C",
+              "en": "Dock C"
+            },
+            "symbol": "C",
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

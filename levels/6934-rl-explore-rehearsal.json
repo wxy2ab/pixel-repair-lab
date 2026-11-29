@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-explore-rehearsal",
+  "order": 6934,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "exploration-policy",
+    "order": 4,
+    "title": {
+      "zh": "探索与利用",
+      "en": "Exploration and exploitation"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找回三趟试车记录",
+    "en": "Recover a three-trip training log"
+  },
+  "brief": {
+    "zh": "记录里远箱实际给 5，三趟中试过两次。选出能把远箱 Q 从 0 更新到 3.75 的探索概率与学习率。",
+    "en": "The far tray pays 5 and was used twice in three episodes. Find the exploration probability and learning rate that update its Q from 0 to 3.75."
+  },
+  "concept": {
+    "zh": "探索与利用",
+    "en": "Exploration and exploitation"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-explore",
+    "initial": {
+      "explore": 0,
+      "rate": 100,
+      "episodes": 3,
+      "farReward": 5
+    },
+    "controls": [
+      {
+        "key": "explore",
+        "label": {
+          "zh": "探索概率 ε",
+          "en": "Exploration probability ε"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 α",
+          "en": "Learning rate α"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "¼",
+              "en": "¼"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "½",
+              "en": "½"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "farTrials": 2,
+      "farQ": 3.75
+    },
+    "solution": {
+      "explore": 100,
+      "rate": 50
+    }
+  }
+}

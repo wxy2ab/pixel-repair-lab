@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-spi-try",
+  "order": 6322,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-spi",
+    "order": 3,
+    "title": {
+      "zh": "SPI 片选与同步交换",
+      "en": "SPI chip selection and exchange"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让被选中的探头应答",
+    "en": "Get the selected probe to answer"
+  },
+  "brief": {
+    "zh": "程序已准备好用 Mode 0 发送 0x10。改变 CS，让探头在交换中被选中并返回 42。",
+    "en": "The program is ready to send 0x10 in Mode 0. Set CS so the device is selected during the exchange and returns 42."
+  },
+  "concept": {
+    "zh": "SPI、片选、全双工、CPOL/CPHA 和寄存器命令",
+    "en": "SPI, chip select, full duplex, CPOL/CPHA and register commands"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "spi",
+    "initial": {
+      "cs": 1,
+      "command": 16,
+      "mode": 0
+    },
+    "controls": [
+      {
+        "key": "cs",
+        "label": {
+          "zh": "片选 CS",
+          "en": "Chip select (CS)"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "HIGH · 释放",
+              "en": "HIGH · released"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "LOW · 选中",
+              "en": "LOW · selected"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "received": 42,
+      "selected": 1
+    },
+    "solution": {
+      "cs": 0
+    }
+  }
+}

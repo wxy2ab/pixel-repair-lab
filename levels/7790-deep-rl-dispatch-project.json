@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-dispatch-project",
+  "order": 7790,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目 · 交付雨棚坡道调度器",
+    "en": "Final project · Commission the rainy-ramp dispatcher"
+  },
+  "brief": {
+    "zh": "派车从 A 出发，B 站可结单或冒险经坡道去 C。打滑立即扣四分并结束。请让规划器同时通过干轨道、雨轨道和低奖金班次的动作与价值验收。",
+    "en": "Start at A. At B the cart may cash out or risk a ramp to C. A slip costs four and ends the trip. Match both the actions and the state values on a dry track, a wet track and a lower-payout shift."
+  },
+  "concept": {
+    "zh": "结课项目 · 交付雨棚坡道调度器",
+    "en": "Final project · Commission the rainy-ramp dispatcher"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-dispatch",
+    "initial": {
+      "grip": 4,
+      "payout": 12,
+      "model": 0,
+      "discount": 50,
+      "sweeps": 1
+    },
+    "controls": [
+      {
+        "key": "model",
+        "label": {
+          "zh": "坡道概率来自哪里",
+          "en": "Source of grip probability"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "假设每次抓稳",
+              "en": "Assume perfect grip"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "读取当班转盘",
+              "en": "Read this shift’s spinner"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "sweeps",
+        "label": {
+          "zh": "同步更新轮数",
+          "en": "Synchronous sweeps"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "a": 6.75,
+      "b": 9,
+      "aAction": 1,
+      "bAction": 1
+    },
+    "solution": {
+      "model": 1,
+      "discount": 75,
+      "sweeps": 3
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "雨轨道，一格抓稳",
+          "en": "Wet track with one grip sector"
+        },
+        "inputs": {
+          "grip": 1
+        },
+        "goal": {
+          "a": 2.25,
+          "b": 3,
+          "aAction": 1,
+          "bAction": 0
+        }
+      },
+      {
+        "label": {
+          "zh": "奖金八分，三格抓稳",
+          "en": "Eight-point dock, three grip sectors"
+        },
+        "inputs": {
+          "grip": 3,
+          "payout": 8
+        },
+        "goal": {
+          "a": 2.625,
+          "b": 3.5,
+          "aAction": 1,
+          "bAction": 1
+        }
+      }
+    ]
+  },
+  "courseFinal": true
+}

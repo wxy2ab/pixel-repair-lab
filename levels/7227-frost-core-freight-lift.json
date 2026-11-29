@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "id": "challenge-frost-core-freight-lift",
+  "order": 7227,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": { "zh": "冰芯升降柜", "en": "Ice Core Freight Lift" },
+  "concept": { "zh": "双样芯 · 分层封仓", "en": "Paired samples · Staggered shutters" },
+  "brief": { "zh": "带齐两支冰芯，抵达冷库右下角的升降柜。第 3 回合末上层门打开，未取的霜芯沿轨道滑到门另一边。第 7 回合末下层门打开，中廊尝试关闭。第 11 回合末升降柜旁的捷径打开，上层门尝试关闭。与三台测温机同格或迎面换位都会出局。限时 28 回合。", "en": "Deliver both ice cores to the freight lift in the southeast. After turn 3 the upper gate opens and the unclaimed frost core slides across it. After turn 7 the lower gate opens and the central aisle tries to close. After turn 11 the lift shortcut opens and the upper gate tries to close. Sharing or swapping a square with any temperature rover ends the run. The deadline is 28 turns." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "################",
+    "#......#.......#",
+    "#..##..#..##...#",
+    "#......#....#..#",
+    "#..#...##...#..#",
+    "#..#...#....#..#",
+    "#..#...#.......#",
+    "#...#..#..#....#",
+    "################"
+  ],
+  "start": { "x": 2, "y": 3 },
+  "items": [
+    { "id": "ice-core", "x": 5, "y": 1 },
+    { "id": "frost-core", "x": 14, "y": 3 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 13, "y": 2 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 13, "y": 2 },
+          { "x": 13, "y": 3 }
+        ]
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 4, "y": 6 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 4, "y": 6 },
+          { "x": 4, "y": 5 },
+          { "x": 5, "y": 5 },
+          { "x": 4, "y": 5 }
+        ]
+      }
+    },
+    {
+      "id": "heron",
+      "title": { "zh": "白鹭号", "en": "Heron" },
+      "start": { "x": 14, "y": 6 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 14, "y": 6 },
+          { "x": 13, "y": 6 }
+        ]
+      }
+    }
+  ],
+  "maxTurns": 28,
+  "objective": {
+    "kind": "escape",
+    "exit": { "x": 13, "y": 7 },
+    "itemIds": [
+      "ice-core",
+      "frost-core"
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "open": [
+        { "x": 7, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "frost-core", "x": 9, "y": 1 }
+      ]
+    },
+    {
+      "turn": 7,
+      "open": [
+        { "x": 7, "y": 5 }
+      ],
+      "close": [
+        { "x": 9, "y": 4 }
+      ]
+    },
+    {
+      "turn": 11,
+      "open": [
+        { "x": 10, "y": 7 }
+      ],
+      "close": [
+        { "x": 7, "y": 2 }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    for target_id in [\"ice-core\",\"frost-core\"]:\n        for cargo in state[\"items\"]:\n            if cargo[\"id\"] == target_id:\n                target = [cargo[\"x\"], cargo[\"y\"]]\n                if here == target:\n                    return \"pick\"\n                step = shortest_step(board, here, target)\n                if step:\n                    return step\n                return \"wait\"\n    if here[1] < 5:\n        step = shortest_step(board, here, [9, 5])\n        if step:\n            return step\n    step = shortest_step(board, here, state[\"exit\"])\n    if step:\n        return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

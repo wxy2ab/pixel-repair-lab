@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "id": "deep-fit-residuals",
+  "order": 7421,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-line",
+    "order": 3,
+    "title": {
+      "zh": "直线拟合与最小二乘",
+      "en": "Line fitting and least squares"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "移动拟合线，看误差去哪了",
+    "en": "Move the line and track each residual"
+  },
+  "brief": {
+    "zh": "保持斜率不变时换截距，观察曲线上验算的损失。再改变斜率，看两端预测的间距。",
+    "en": "Move the intercept with the slope fixed and inspect loss on the curve. Then change the slope to see the endpoint predictions spread."
+  },
+  "concept": {
+    "zh": "直线拟合与最小二乘",
+    "en": "Line fitting and least squares"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-line",
+    "initial": {
+      "slope": 1,
+      "bias": 1,
+      "bump": 3,
+      "probe": 3
+    },
+    "controls": [
+      {
+        "key": "slope",
+        "label": {
+          "zh": "每格负载增加的工时 w",
+          "en": "Time per load unit w"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "label": {
+          "zh": "零负载工时 b",
+          "en": "Zero-load time b"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bump",
+        "label": {
+          "zh": "中间记录偏差",
+          "en": "Middle-label offset"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

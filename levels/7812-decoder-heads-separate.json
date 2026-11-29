@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "decoder-heads-separate",
+  "kind": "model",
+  "order": 7812,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把冷却线索装进第二格",
+    "en": "Send the cooling clue to slot two"
+  },
+  "brief": {
+    "zh": "冷电池的部件证据为正，温度证据为负。把第二头调到对应类别，使其读数成为 −0.5。",
+    "en": "A cold battery gives positive part evidence and negative temperature evidence. Set head B so its reading is −0.5."
+  },
+  "concept": {
+    "zh": "多头注意力与拼接",
+    "en": "Multi-head attention and concatenation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "parallel-heads",
+    "order": 2,
+    "title": {
+      "zh": "多头注意力与拼接",
+      "en": "Multi-head attention and concatenation"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-heads",
+    "initial": {
+      "ticket": 0,
+      "first": 0,
+      "second": 0
+    },
+    "controls": [
+      {
+        "key": "second",
+        "label": {
+          "zh": "头 B 的投影",
+          "en": "Head B projection"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "statusRead": -50,
+      "independent": 2
+    },
+    "solution": {
+      "second": 1
+    }
+  }
+}

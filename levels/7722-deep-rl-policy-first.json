@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-policy-first",
+  "order": 7722,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-improvement",
+    "order": 3,
+    "title": {
+      "zh": "贪心改进与策略迭代",
+      "en": "Greedy improvement and policy iteration"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "只让分岔处先改道",
+    "en": "Reroute the fork first"
+  },
+  "brief": {
+    "zh": "捕捉 B 已改走坡道、A 仍就地结单的那一轮，读出此刻两站的价值。",
+    "en": "Capture the round when B has switched to the ramp and A still cashes out. Read the values of both stations."
+  },
+  "concept": {
+    "zh": "贪心改进与策略迭代",
+    "en": "Greedy improvement and policy iteration"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-policy",
+    "initial": {
+      "grip": 3,
+      "gain": 10,
+      "passes": 0,
+      "discount": 100
+    },
+    "controls": [
+      {
+        "key": "passes",
+        "label": {
+          "zh": "换牌轮数",
+          "en": "Policy improvements"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "aAction": 0,
+      "bAction": 1,
+      "a": 2,
+      "b": 7
+    },
+    "solution": {
+      "passes": 1
+    }
+  }
+}

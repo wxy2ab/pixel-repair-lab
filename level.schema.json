@@ -31,6 +31,12 @@
       "$ref": "#/$defs/arduino"
     },
     {
+      "$ref": "#/$defs/embedded"
+    },
+    {
+      "$ref": "#/$defs/model"
+    },
+    {
       "$ref": "#/$defs/breadboard"
     },
     {
@@ -3618,6 +3624,98 @@
         }
       },
       "required": ["version", "kind", "id", "order", "title", "brief", "concept", "hints", "stage", "board"]
+    },
+    "labValues": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+      "additionalProperties": { "type": "number" }
+    },
+    "labTarget": {
+      "type": "object", "minProperties": 1, "allOf": [{ "$ref": "#/$defs/labValues" }]
+    },
+    "numericLab": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "initial", "controls"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/id" },
+        "initial": { "$ref": "#/$defs/labValues" },
+        "controls": {
+          "type": "array", "minItems": 1, "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["key", "label", "options"],
+            "properties": {
+              "key": { "$ref": "#/$defs/id" },
+              "label": { "$ref": "#/$defs/localized" },
+              "options": {
+                "type": "array", "minItems": 2, "maxItems": 12,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["value", "label"],
+                  "properties": { "value": { "type": "number" }, "label": { "$ref": "#/$defs/localized" } }
+                }
+              }
+            }
+          }
+        },
+        "goal": { "$ref": "#/$defs/labTarget" },
+        "solution": { "$ref": "#/$defs/labValues" },
+        "cases": {
+          "type": "array", "minItems": 1, "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "inputs", "goal"],
+            "properties": {
+              "label": { "$ref": "#/$defs/localized" },
+              "inputs": { "$ref": "#/$defs/labTarget" },
+              "goal": { "$ref": "#/$defs/labTarget" }
+            }
+          }
+        }
+      }
+    },
+    "embedded": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "id", "order", "stage", "title", "brief", "concept", "hints", "embedded"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "embedded" },
+        "id": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "topic": { "$ref": "#/$defs/courseTopic" },
+        "prerequisites": { "$ref": "#/$defs/prerequisites" },
+        "difficulty": { "$ref": "#/$defs/difficulty" },
+        "stage": { "enum": ["demo", "exercise", "challenge"] },
+        "title": { "$ref": "#/$defs/localized" },
+        "brief": { "$ref": "#/$defs/localized" },
+        "concept": { "$ref": "#/$defs/localized" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/localized" }, "maxItems": 12 },
+        "courseFinal": { "const": true },
+        "embedded": {
+          "$ref": "#/$defs/numericLab", "type": "object",
+          "properties": { "mode": { "enum": ["cycle", "gpio", "adc", "pwm", "sampling", "uart", "i2c", "spi", "station"] } }
+        }
+      }
+    },
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "id", "order", "stage", "title", "brief", "concept", "hints", "lab"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "model" },
+        "id": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "topic": { "$ref": "#/$defs/courseTopic" },
+        "prerequisites": { "$ref": "#/$defs/prerequisites" },
+        "difficulty": { "$ref": "#/$defs/difficulty" },
+        "stage": { "enum": ["demo", "exercise", "challenge"] },
+        "title": { "$ref": "#/$defs/localized" },
+        "brief": { "$ref": "#/$defs/localized" },
+        "concept": { "$ref": "#/$defs/localized" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/localized" }, "maxItems": 12 },
+        "courseFinal": { "const": true },
+        "lab": { "$ref": "#/$defs/numericLab" }
+      }
     },
     "arduinoDelay": { "type": "integer", "minimum": 100, "maximum": 2000 },
     "arduinoButtonState": { "enum": ["pressed", "released"] },

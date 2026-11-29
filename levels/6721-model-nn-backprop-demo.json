@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "model-nn-backprop-demo",
+  "order": 6721,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-backprop",
+    "order": 3,
+    "title": {
+      "zh": "反向传播与一次训练",
+      "en": "Backpropagation and a training step"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "追踪一次训练脉冲",
+    "en": "Trace one training pulse"
+  },
+  "brief": {
+    "zh": "用正输入权重运行，再把它改为负数，比较 ReLU 斜率和反传梯度。也可用不同学习率复测。",
+    "en": "Run with a positive input weight, then a negative one. Compare the ReLU slope and gradients. Try another learning rate and test again."
+  },
+  "concept": {
+    "zh": "反向传播与一次训练",
+    "en": "Backpropagation and a training step"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-backprop",
+    "initial": {
+      "x": 1,
+      "target": 4,
+      "w": 2,
+      "v": 1,
+      "rate": 0.25,
+      "probe": 2
+    },
+    "controls": [
+      {
+        "key": "w",
+        "label": {
+          "zh": "输入权重 w",
+          "en": "Input weight w"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "model-nn-hidden-try",
+  "order": 6712,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-hidden",
+    "order": 2,
+    "title": {
+      "zh": "隐藏层与前向传播",
+      "en": "Hidden layers and forward propagation"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给左路装一个放大器",
+    "en": "Amplify the left branch"
+  },
+  "brief": {
+    "zh": "左边 3 格，右边 1 格。只调左路读出权重，把隐藏层的差值放大到输出 4。",
+    "en": "The left cell reads 3 and the right reads 1. Adjust the left readout weight to amplify the hidden difference into an output of 4."
+  },
+  "concept": {
+    "zh": "隐藏层与前向传播",
+    "en": "Hidden layers and forward propagation"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-hidden",
+    "initial": {
+      "left": 3,
+      "right": 1,
+      "leftGain": 0,
+      "rightGain": 1
+    },
+    "controls": [
+      {
+        "key": "leftGain",
+        "label": {
+          "zh": "左路读出权重",
+          "en": "Left readout weight"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "signal": 4
+    },
+    "solution": {
+      "leftGain": 2
+    }
+  }
+}

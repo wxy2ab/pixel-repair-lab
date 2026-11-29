@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "id": "challenge-honeycomb-keeper-cup",
+  "order": 6511,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": { "zh": "蜂巢杯开仓赛", "en": "Honeycomb Vault Cup" },
+  "concept": { "zh": "一次开仓 · 芯片争分", "en": "Single switch · Chip race" },
+  "brief": { "zh": "在蜂巢杯结算时独占积分第一。按下黄铜开关就会打开蜜仓的两扇门。开关、蜜滴和芯片各值一分。蜂哨守在蜜仓内，另外两台机器人会争抢蜜滴。拾完所有道具或第 34 回合结束时结算。芽芽耐久耗尽会提前出局。", "en": "Take first place outright in the Honeycomb Cup. Picking up the brass switch opens both honey vault doors. The switch, honey drops and chips are each worth one point. Waxwing guards the honey vault from inside while two other robots compete for drops. Scoring closes when supplies run out or after turn 34. Sprout is out if its hull runs down." },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "##################",
+    "#................#",
+    "#...........#....#",
+    "#...######..#....#",
+    "#...#....#..#....#",
+    "#...#....#.......#",
+    "#...#....#.......#",
+    "#...#....#.......#",
+    "#...######..#....#",
+    "#...........#....#",
+    "#.######....#....#",
+    "#......#.........#",
+    "#................#",
+    "##################"
+  ],
+  "start": { "x": 2, "y": 6 },
+  "items": [
+    { "id": "brass-tab", "x": 3, "y": 7 },
+    { "id": "wax-shield", "x": 2, "y": 5 },
+    { "id": "mint", "x": 5, "y": 6 },
+    { "id": "clover", "x": 6, "y": 6 },
+    { "id": "linden", "x": 7, "y": 6 },
+    { "id": "heather", "x": 8, "y": 5 },
+    { "id": "sage", "x": 8, "y": 4 },
+    { "id": "acacia", "x": 6, "y": 4 },
+    { "id": "orchid", "x": 11, "y": 7 },
+    { "id": "thyme", "x": 10, "y": 3 },
+    { "id": "maple", "x": 13, "y": 5 },
+    { "id": "syrup", "x": 16, "y": 10 },
+    { "id": "amber", "x": 15, "y": 4 },
+    { "id": "lavender", "x": 10, "y": 10 },
+    { "id": "saffron", "x": 14, "y": 9 },
+    { "id": "citrus", "x": 11, "y": 12 },
+    { "id": "pulse-chip", "x": 3, "y": 5 }
+  ],
+  "opponents": [
+    {
+      "id": "waxwing",
+      "title": { "zh": "蜂哨", "en": "Waxwing" },
+      "start": { "x": 8, "y": 6 },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "pollen",
+      "title": { "zh": "花粉", "en": "Pollen" },
+      "start": { "x": 14, "y": 3 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    },
+    {
+      "id": "nectar",
+      "title": { "zh": "花蜜", "en": "Nectar" },
+      "start": { "x": 14, "y": 10 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    }
+  ],
+  "combat": {
+    "health": 5,
+    "range": 4,
+    "buffs": [
+      {
+        "id": "wax-shield",
+        "kind": "shield"
+      },
+      {
+        "id": "pulse-chip",
+        "kind": "power"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "brass-tab",
+        "open": [
+          { "x": 4, "y": 6 },
+          { "x": 9, "y": 5 }
+        ]
+      }
+    ]
+  },
+  "maxTurns": 34,
+  "objective": {
+    "kind": "score"
+  },
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    items = state[\"items\"]\n    for item in items:\n        if [item[\"x\"], item[\"y\"]] == here:\n            return \"pick\"\n    if state[\"self\"][\"power\"] > 0:\n        for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n            x = here[0]\n            y = here[1]\n            for step in range(state[\"range\"]):\n                x += ray[1]\n                y += ray[2]\n                if state[\"tiles\"][y][x] == \"#\":\n                    break\n                stop = False\n                for bot in state[\"opponents\"]:\n                    if bot[\"hp\"] > 0 and bot[\"x\"] == x and bot[\"y\"] == y:\n                        if bot[\"id\"] in [\"waxwing\"]:\n                            return \"shoot-\" + ray[0]\n                        stop = True\n                if stop:\n                    break\n    priority = [\"pulse-chip\", \"brass-tab\", \"mint\", \"acacia\", \"sage\", \"heather\", \"linden\", \"clover\", \"wax-shield\", \"orchid\", \"thyme\", \"maple\", \"amber\", \"syrup\", \"lavender\", \"saffron\", \"citrus\"]\n    for name in priority:\n        for item in items:\n            if item[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [item[\"x\"], item[\"y\"]])\n                if step:\n                    return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "向上走", "en": "Move up" },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": { "zh": "向右走", "en": "Move right" },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": { "zh": "向下走", "en": "Move down" },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": { "zh": "向左走", "en": "Move left" },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": { "zh": "拾取脚下道具", "en": "Pick up here" },
+      "code": "pick()"
+    },
+    {
+      "label": { "zh": "查看赛场", "en": "Scan arena" },
+      "code": "state = scan()"
+    },
+    {
+      "label": { "zh": "等待一回合", "en": "Wait one turn" },
+      "code": "wait()"
+    },
+    {
+      "label": { "zh": "向上发脉冲", "en": "Pulse up" },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": { "zh": "向右发脉冲", "en": "Pulse right" },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": { "zh": "向下发脉冲", "en": "Pulse down" },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": { "zh": "向左发脉冲", "en": "Pulse left" },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": { "zh": "开启防御", "en": "Guard" },
+      "code": "guard()"
+    }
+  ]
+}

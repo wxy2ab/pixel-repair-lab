@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "deep-diagnosis-audit",
+  "order": 7413,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-diagnosis",
+    "order": 2,
+    "title": {
+      "zh": "条件概率与贝叶斯更新",
+      "en": "Conditional probability and Bayes’ rule"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "两台读头复核同一批货",
+    "en": "Audit a batch with two readers"
+  },
+  "brief": {
+    "zh": "用同一套来货及误报设定复现两张维修单。第一台的真报警数为 160，第二台的检出率降到 50%。",
+    "en": "Recreate both reports with the same prior and false alarm rate. The first reader detected 160 true alerts. The second has 50% sensitivity."
+  },
+  "concept": {
+    "zh": "条件概率与贝叶斯更新",
+    "en": "Conditional probability and Bayes’ rule"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-diagnosis",
+    "initial": {
+      "prior": 10,
+      "sensitivity": 80,
+      "falseRate": 20
+    },
+    "controls": [
+      {
+        "key": "prior",
+        "label": {
+          "zh": "来货故障率",
+          "en": "Prior fault rate"
+        },
+        "options": [
+          {
+            "value": 10,
+            "label": {
+              "zh": "10%",
+              "en": "10%"
+            }
+          },
+          {
+            "value": 20,
+            "label": {
+              "zh": "20%",
+              "en": "20%"
+            }
+          },
+          {
+            "value": 40,
+            "label": {
+              "zh": "40%",
+              "en": "40%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "falseRate",
+        "label": {
+          "zh": "正常件误报率",
+          "en": "Healthy-item false alarm rate"
+        },
+        "options": [
+          {
+            "value": 5,
+            "label": {
+              "zh": "5%",
+              "en": "5%"
+            }
+          },
+          {
+            "value": 10,
+            "label": {
+              "zh": "10%",
+              "en": "10%"
+            }
+          },
+          {
+            "value": 20,
+            "label": {
+              "zh": "20%",
+              "en": "20%"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "prior": 20,
+      "falseRate": 10
+    },
+    "goal": {
+      "trueAlerts": 160,
+      "falseAlerts": 80,
+      "posterior": 66.667
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "低灵敏度读头",
+          "en": "Lower-sensitivity reader"
+        },
+        "inputs": {
+          "sensitivity": 50
+        },
+        "goal": {
+          "trueAlerts": 100,
+          "falseAlerts": 80,
+          "posterior": 55.556
+        }
+      }
+    ]
+  }
+}

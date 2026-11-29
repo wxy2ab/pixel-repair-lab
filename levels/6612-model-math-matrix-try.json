@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "model-math-matrix-try",
+  "order": 6612,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-matrix",
+    "order": 2,
+    "title": {
+      "zh": "矩阵与线性变换",
+      "en": "Matrices and linear transformations"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "从用料单反推工单数",
+    "en": "Recover a job count from the kits"
+  },
+  "brief": {
+    "zh": "一单小修配 2 个接线包、1 个灯包，一单大修配 1 个接线包、3 个灯包。已接一单大修，再接几单小修能配出 7 包线、6 包灯？",
+    "en": "A small job needs 2 wiring kits and 1 lamp kit. A large job needs 1 wiring kit and 3 lamp kits. With one large job booked, set the small-job count to produce 7 wiring and 6 lamp kits."
+  },
+  "concept": {
+    "zh": "矩阵与线性变换",
+    "en": "Matrices and linear transformations"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-matrix",
+    "initial": {
+      "small": 1,
+      "large": 1,
+      "a": 2,
+      "b": 1,
+      "c": 1,
+      "d": 3
+    },
+    "controls": [
+      {
+        "key": "small",
+        "label": {
+          "zh": "小修工单",
+          "en": "Small jobs"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "wires": 7,
+      "lamps": 6
+    },
+    "solution": {
+      "small": 3
+    }
+  }
+}

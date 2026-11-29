@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-gate-echo",
+  "order": 7602,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-memory-gates",
+    "order": 1,
+    "title": {
+      "zh": "遗忘门和输入门",
+      "en": "Forget and input gates"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让两拍后的回声剩两格",
+    "en": "Leave two units of echo"
+  },
+  "brief": {
+    "zh": "脉冲为 8，后面两拍静音。调保留门，让第二拍为 4、第三拍为 2。",
+    "en": "The pulse is eight and the next two ticks are silent. Adjust retention for four at tick two and two at tick three."
+  },
+  "concept": {
+    "zh": "遗忘门和输入门",
+    "en": "Forget and input gates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-gate",
+    "initial": {
+      "tape": 0,
+      "keep": 100,
+      "write": 100
+    },
+    "controls": [
+      {
+        "key": "keep",
+        "label": {
+          "zh": "旧记忆保留比例 f",
+          "en": "Memory retention f"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "middle": 4,
+      "final": 2
+    },
+    "solution": {
+      "keep": 50
+    }
+  }
+}

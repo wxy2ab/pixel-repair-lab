@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "deep-math-equations-notes",
+  "order": 7430,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-equations",
+    "order": 4,
+    "title": {
+      "zh": "线性方程组与独立信息",
+      "en": "Linear systems and independent information"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "两张收据一定够给零件定价吗？",
+    "en": "Can two receipts always pin down two prices?"
+  },
+  "concept": {
+    "zh": "线性方程组与独立信息",
+    "en": "Linear systems and independent information"
+  },
+  "brief": {
+    "zh": "线圈和灯泡共花了 5 枚币，再来一张收据。跟着货盘比一比，看看第二张单能不能真的多告诉你一件事。",
+    "en": "A coil and a lamp cost five coins together. Compare a second receipt and see when it actually adds new information."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "一张收据对应一条线",
+        "en": "One receipt describes a line"
+      },
+      "body": {
+        "zh": "设线圈单价为 x，灯泡单价为 y。第一张写 x+y=5，所以 [1,4]、[2,3]、[3,2] 都能付清。横轴向右试更高的线圈价，纵轴上需要的灯泡价就降低。两种价允许有小数。",
+        "en": "Let a coil cost x and a lamp cost y. The first receipt says x+y=5, so [1,4], [2,3] and [3,2] all fit. Trying a higher coil price horizontally forces a lower lamp price vertically. Prices can include fractions."
+      }
+    },
+    {
+      "title": {
+        "zh": "不同配方能留下一个交点",
+        "en": "Different recipes can leave one intersection"
+      },
+      "body": {
+        "zh": "第二单有一只线圈、两只灯泡，共 8 枚币。两单相减，线圈抵消，多出来的一个灯泡值 3 枚。代回第一单得线圈 2 枚。图上的交点 [2,3] 同时付清两单。两行配方相互独立，系数矩阵的秩为 2。",
+        "en": "A second order with one coil and two lamps costs 8 coins. Subtract the first receipt to cancel the coil. The spare lamp costs 3 and the first receipt then puts the coil at 2. The intersection [2,3] satisfies both. The independent recipe rows give the coefficient matrix rank 2."
+      }
+    },
+    {
+      "title": {
+        "zh": "配方成倍时检查收据是否相容",
+        "en": "Check the total when recipes are proportional"
+      },
+      "body": {
+        "zh": "如果第二单改为两只线圈、两只灯泡，共 10 枚币，整张单就是第一张的两倍。两条线重合，独立配方只有一行，尚有许多价格可选。若这张单印成 11 枚币，两条平行线分开，两个总额便无法同时付清。",
+        "en": "If two coils and two lamps cost 10 coins, the entire second receipt doubles the first. The lines coincide and one independent row leaves many possible prices. If the printer says 11, the lines are parallel and separated. No prices satisfy both totals."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "一只线圈和一只灯泡共 6 枚。三只线圈和三只灯泡共 18 枚。仅凭这两张单可以确定什么？",
+      "en": "One coil and one lamp cost 6 coins. Three of each cost 18. What do these two receipts establish?"
+    },
+    "options": [
+      {
+        "zh": "两种单价各是 3",
+        "en": "Both prices are 3"
+      },
+      {
+        "zh": "两种单价之和是 6",
+        "en": "The two prices sum to 6"
+      },
+      {
+        "zh": "收据一定印错了",
+        "en": "A receipt must be wrong"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "第二张是第一张的三倍。例如 2 与 4、1 与 5 都能付清。",
+      "en": "The second receipt triples the first. Prices 2 and 4 or 1 and 5 both fit."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "一只线圈加一只灯泡，共付 5 枚。",
+          "en": "One coil and one lamp cost 5 coins."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一单",
+              "en": "Receipt 1"
+            },
+            "value": {
+              "zh": "x + y = 5",
+              "en": "x + y = 5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "一条线",
+              "en": "One line"
+            }
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二单",
+              "en": "Receipt 2"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "result",
+            "label": {
+              "zh": "线圈价、灯泡价",
+              "en": "Coil and lamp prices"
+            },
+            "value": {
+              "zh": "[1,4] ? [2,3] ?",
+              "en": "[1,4] ? [2,3] ?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二单换成一只线圈和两只灯泡，共付 8 枚。",
+          "en": "One coil and two lamps on the second receipt cost 8."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一单",
+              "en": "Receipt 1"
+            },
+            "value": {
+              "zh": "x + y = 5",
+              "en": "x + y = 5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二单",
+              "en": "Receipt 2"
+            },
+            "value": {
+              "zh": "x + 2y = 8",
+              "en": "x + 2y = 8"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "不同配方",
+              "en": "Different mix"
+            }
+          },
+          {
+            "id": "result",
+            "label": {
+              "zh": "线圈价、灯泡价",
+              "en": "Coil and lamp prices"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "两单相减留下一个灯泡。两条线只在这组价格相交。",
+          "en": "Subtract to isolate one lamp. The two lines meet at one price pair."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一单",
+              "en": "Receipt 1"
+            },
+            "value": {
+              "zh": "x = 5 − 3",
+              "en": "x = 5 − 3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二单",
+              "en": "Receipt 2"
+            },
+            "value": {
+              "zh": "y = 8 − 5",
+              "en": "y = 8 − 5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "result",
+            "label": {
+              "zh": "线圈价、灯泡价",
+              "en": "Coil and lamp prices"
+            },
+            "value": {
+              "zh": "[2,3]",
+              "en": "[2,3]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "唯一交点",
+              "en": "Unique intersection"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "换成买双份的收据，消去后只剩 0=0。",
+          "en": "Replace the receipt by a double order. Elimination leaves 0=0."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一单",
+              "en": "Receipt 1"
+            },
+            "value": {
+              "zh": "x + y = 5",
+              "en": "x + y = 5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二单",
+              "en": "Receipt 2"
+            },
+            "value": {
+              "zh": "2x + 2y = 10",
+              "en": "2x + 2y = 10"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "重合",
+              "en": "Coincident"
+            }
+          },
+          {
+            "id": "result",
+            "label": {
+              "zh": "线圈价、灯泡价",
+              "en": "Coil and lamp prices"
+            },
+            "value": {
+              "zh": "[1,4] ✓ [2,3] ✓",
+              "en": "[1,4] ✓ [2,3] ✓"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "双份的收据若多印一枚，总额冲突。",
+          "en": "One extra printed coin on the double order makes the totals conflict."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "第一单",
+              "en": "Receipt 1"
+            },
+            "value": {
+              "zh": "x + y = 5",
+              "en": "x + y = 5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "第二单",
+              "en": "Receipt 2"
+            },
+            "value": {
+              "zh": "2x + 2y = 11",
+              "en": "2x + 2y = 11"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "result",
+            "label": {
+              "zh": "线圈价、灯泡价",
+              "en": "Coil and lamp prices"
+            },
+            "value": {
+              "zh": "0 = 1",
+              "en": "0 = 1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "无交点",
+              "en": "No intersection"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

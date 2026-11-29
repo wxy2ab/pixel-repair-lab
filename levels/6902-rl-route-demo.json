@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-route-demo",
+  "order": 6902,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "state-action-reward",
+    "order": 1,
+    "title": {
+      "zh": "状态、动作与奖励",
+      "en": "States, actions and rewards"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "让检修车试走三步",
+    "en": "Give the cart three moves"
+  },
+  "brief": {
+    "zh": "排好最多三步，看看围栏、普通格和终点分别给多少奖励。进站后观察剩余动作。",
+    "en": "Choose up to three moves. Compare rewards at fences, ordinary cells and docks. Watch what happens to later moves after arrival."
+  },
+  "concept": {
+    "zh": "状态、动作与奖励",
+    "en": "States, actions and rewards"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-route",
+    "initial": {
+      "first": 0,
+      "second": 0,
+      "third": 1
+    },
+    "controls": [
+      {
+        "key": "first",
+        "label": {
+          "zh": "第一步",
+          "en": "First move"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "向右 →",
+              "en": "Right →"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "向下 ↓",
+              "en": "Down ↓"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "向上 ↑",
+              "en": "Up ↑"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "向左 ←",
+              "en": "Left ←"
+            }
+          }
+        ]
+      },
+      {
+        "key": "second",
+        "label": {
+          "zh": "第二步",
+          "en": "Second move"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "向右 →",
+              "en": "Right →"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "向下 ↓",
+              "en": "Down ↓"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "向上 ↑",
+              "en": "Up ↑"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "向左 ←",
+              "en": "Left ←"
+            }
+          }
+        ]
+      },
+      {
+        "key": "third",
+        "label": {
+          "zh": "第三步",
+          "en": "Third move"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "向右 →",
+              "en": "Right →"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "向下 ↓",
+              "en": "Down ↓"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "向上 ↑",
+              "en": "Up ↑"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "向左 ←",
+              "en": "Left ←"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

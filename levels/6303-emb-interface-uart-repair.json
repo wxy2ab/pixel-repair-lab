@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-uart-repair",
+  "order": 6303,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-uart",
+    "order": 1,
+    "title": {
+      "zh": "UART 异步串口",
+      "en": "UART asynchronous serial"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "找回消失的呼叫字节",
+    "en": "Recover the missing call byte"
+  },
+  "brief": {
+    "zh": "值班器以 38400 baud 发出呼叫码 85。现场同时换过接收线和接收端设置，修好这两处并收到原码。",
+    "en": "The call box transmits code 85 at 38400 baud. Both the receiver wiring and its settings were changed. Restore reception of the original code."
+  },
+  "concept": {
+    "zh": "UART、共地、TX/RX、波特率与 8N1 帧",
+    "en": "UART, common ground, TX/RX, baud rate and 8N1 frames"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "uart",
+    "initial": {
+      "byte": 85,
+      "txBaud": 38400,
+      "rxBaud": 9600,
+      "crossed": 0
+    },
+    "controls": [
+      {
+        "key": "crossed",
+        "label": {
+          "zh": "信号连线",
+          "en": "Signal wiring"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "TX 接 TX",
+              "en": "TX to TX"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "TX 接 RX",
+              "en": "TX to RX"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rxBaud",
+        "label": {
+          "zh": "接收端速率",
+          "en": "Receiver rate"
+        },
+        "options": [
+          {
+            "value": 9600,
+            "label": {
+              "zh": "9600 baud",
+              "en": "9600 baud"
+            }
+          },
+          {
+            "value": 19200,
+            "label": {
+              "zh": "19200 baud",
+              "en": "19200 baud"
+            }
+          },
+          {
+            "value": 38400,
+            "label": {
+              "zh": "38400 baud",
+              "en": "38400 baud"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "accepted": 1,
+      "received": 85
+    },
+    "solution": {
+      "crossed": 1,
+      "rxBaud": 38400
+    }
+  }
+}

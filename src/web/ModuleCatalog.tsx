@@ -10,6 +10,7 @@ import { buildChallengeRoutes, resumeChallengeRoute, type LastChallenge } from '
 import { isCourseFinal, isOptionalChallenge, levelStage, stageLabel } from './lessonTools'
 import { tr } from './text'
 import { CourseStart, learningCourses } from './LearningCourse'
+import { ModelCourseContents, ModelSubjectDirectory } from './ModelCourseContents'
 import { LearningRoadmap } from './LearningRoadmap'
 import { RecentArenaMatch } from './RecentArenaMatch'
 import { WorkshopHub } from './station3d/WorkshopHub'
@@ -60,7 +61,7 @@ export function ModuleCatalog({ groups, levels, completed, lastLesson, locale, c
   return <>
     <WorkshopHub locale={locale} variant="learning" onLearn={visitWorkbench} onChallenge={challenges ? onEnterArena : undefined}>
       <h1>{t('学习模块', 'Learning modules')}</h1>
-      <p className="workshop-intro-stat">{t(`维修站开放了 ${moduleGroups.length} 个学习模块。`, `Explore ${moduleGroups.length} learning modules at the repair station.`)}</p>
+      <p className="workshop-intro-stat">{t(`维修站开放了 ${roadmap.tracks.length} 门课程。`, `Explore ${roadmap.tracks.length} courses at the repair station.`)}</p>
       {nextLesson && <p className="workshop-intro-next">{t('下一课', 'Next lesson')} · <strong>{nextLesson.level.title[locale]}</strong></p>}
     </WorkshopHub>
     {challengeCatalog && <div className="home-challenge-entries">
@@ -82,6 +83,9 @@ export function ModuleCatalog({ groups, levels, completed, lastLesson, locale, c
       return <section className="module-track" key={section.id} aria-labelledby={'track-' + section.id}>
         <h2 id={'track-' + section.id}><span aria-hidden="true">{section.icon}</span>{section.title[locale]}</h2>
         {course && <CourseStart course={course} ordered={section.modules.flatMap(module => module.levels)}
+          completed={completed} lastLesson={lastLesson} locale={locale} onOpen={onOpenLevel} />}
+        {course?.id === 'ai-models' && <ModelSubjectDirectory levels={levels} locale={locale} onOpen={onOpenLevel} />}
+        {course?.syllabus && <ModelCourseContents ordered={section.modules.flatMap(module => module.levels)}
           completed={completed} locale={locale} onOpen={onOpenLevel} />}
         <div className="module-cards">
           {section.modules.map(group => {

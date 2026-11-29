@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "deep-batch-switch",
+  "order": 7511,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-batch",
+    "order": 2,
+    "title": {
+      "zh": "小批量梯度与参数更新",
+      "en": "Minibatch gradients and updates"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "换一只电池，看看梯度会不会掉头",
+    "en": "Swap a battery and watch the gradient turn"
+  },
+  "brief": {
+    "zh": "保持旧权重，轮流选 A、B 和双件批次。调小学习率，再比较两件的平均损失。",
+    "en": "Keep the old weight fixed and try A, B and the joint batch. Reduce the rate and compare the mean loss on both."
+  },
+  "concept": {
+    "zh": "小批量梯度与参数更新",
+    "en": "Minibatch gradients and updates"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-batch",
+    "initial": {
+      "w": 2,
+      "rate": 0.5,
+      "batch": 1,
+      "labelA": 4,
+      "labelB": 2
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "这一批选哪些工单",
+          "en": "Orders in this batch"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "只有 A",
+              "en": "A only"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "只有 B",
+              "en": "B only"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "A 和 B",
+              "en": "A and B"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

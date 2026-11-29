@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "deep-math-diagnosis-notes",
+  "order": 7410,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-diagnosis",
+    "order": 2,
+    "title": {
+      "zh": "条件概率与贝叶斯更新",
+      "en": "Conditional probability and Bayes’ rule"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "红灯亮了，真的有故障吗？",
+    "en": "The alert is on. How likely is a fault?"
+  },
+  "concept": {
+    "zh": "条件概率与贝叶斯更新",
+    "en": "Conditional probability and Bayes’ rule"
+  },
+  "brief": {
+    "zh": "沿一千件来货的分流轨迹，分别数出真警报和误警报，再从红灯货架抽一件。",
+    "en": "Follow 1,000 arrivals, count alerts from both groups, and sample an item from the alert shelf."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先找故障件，再找报警件",
+        "en": "Count faults before alerts"
+      },
+      "body": {
+        "zh": "过去每十件里有一件故障，这给一千件来货估出 100 件故障与 900 件正常。这个看见新灯号之前的比例叫先验。列出两组能避免把正常货的大队伍漏掉。",
+        "en": "Historically one item in ten is faulty. In 1,000 arrivals expect 100 faulty and 900 healthy. That starting proportion is a prior. Keeping both piles visible accounts for the larger healthy group."
+      }
+    },
+    {
+      "title": {
+        "zh": "把条件读对方向",
+        "en": "Read the condition in the correct direction"
+      },
+      "body": {
+        "zh": "检出率 80% 是已知故障时亮灯的比例；误报率 10% 是已知正常时亮灯的比例。于是预计有 80 件真报警和 90 件误报警。",
+        "en": "Sensitivity of 80% means the fraction that raise an alert among faulty items. The 10% false alarm rate is the alert fraction among healthy items. Expect 80 true and 90 false alerts."
+      }
+    },
+    {
+      "title": {
+        "zh": "换一个分母",
+        "en": "Change the denominator"
+      },
+      "body": {
+        "zh": "一件已经亮红灯，抽样范围缩到 170 件报警货。其中 80 件故障，后验概率约 47.06%。同一盏灯在故障更常见的批次里有不同的预测价值。",
+        "en": "Once an item is known to have alerted, the relevant pile is the 170 alerts. Of these, 80 are faulty, giving a posterior near 47.06%. The same light carries different information in a batch with a different prior."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "200 件货中有 20 件故障，全部亮灯。正常件中也有 20 件亮灯。亮灯货的故障概率是多少？",
+      "en": "Of 200 items, all 20 faulty items alert. Another 20 healthy items also alert. What is the fault probability among alerts?"
+    },
+    "options": [
+      {
+        "zh": "10%",
+        "en": "10%"
+      },
+      {
+        "zh": "50%",
+        "en": "50%"
+      },
+      {
+        "zh": "100%",
+        "en": "100%"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "报警架一共有 40 件，真故障占 20/40。",
+      "en": "The alert shelf has 40 items, including 20 faults."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "按原先的故障率 10% 分流。",
+          "en": "Split the batch using the 10% prior."
+        },
+        "items": [
+          {
+            "id": "fault",
+            "label": {
+              "zh": "故障道",
+              "en": "Fault lane"
+            },
+            "value": {
+              "zh": "100",
+              "en": "100"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "故障先验",
+              "en": "Prior"
+            }
+          },
+          {
+            "id": "healthy",
+            "label": {
+              "zh": "正常道",
+              "en": "Healthy lane"
+            },
+            "value": {
+              "zh": "900",
+              "en": "900"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alert",
+            "label": {
+              "zh": "亮灯架",
+              "en": "Alert shelf"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "故障道检出 80%。",
+          "en": "The fault lane detects 80%."
+        },
+        "items": [
+          {
+            "id": "fault",
+            "label": {
+              "zh": "故障道",
+              "en": "Fault lane"
+            },
+            "value": {
+              "zh": "100 × 0.8 = 80",
+              "en": "100 × 0.8 = 80"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "真报警",
+              "en": "True alerts"
+            }
+          },
+          {
+            "id": "healthy",
+            "label": {
+              "zh": "正常道",
+              "en": "Healthy lane"
+            },
+            "value": {
+              "zh": "900",
+              "en": "900"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alert",
+            "label": {
+              "zh": "亮灯架",
+              "en": "Alert shelf"
+            },
+            "value": {
+              "zh": "80",
+              "en": "80"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "正常道误报 10%，也要入架。",
+          "en": "Ten percent of healthy items also enter the shelf."
+        },
+        "items": [
+          {
+            "id": "fault",
+            "label": {
+              "zh": "故障道",
+              "en": "Fault lane"
+            },
+            "value": {
+              "zh": "80",
+              "en": "80"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "healthy",
+            "label": {
+              "zh": "正常道",
+              "en": "Healthy lane"
+            },
+            "value": {
+              "zh": "900 × 0.1 = 90",
+              "en": "900 × 0.1 = 90"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "误报警",
+              "en": "False alerts"
+            }
+          },
+          {
+            "id": "alert",
+            "label": {
+              "zh": "亮灯架",
+              "en": "Alert shelf"
+            },
+            "value": {
+              "zh": "80 + 90",
+              "en": "80 + 90"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "只在亮灯架上计算故障占比。",
+          "en": "Compute the fault share on the alert shelf."
+        },
+        "items": [
+          {
+            "id": "fault",
+            "label": {
+              "zh": "故障道",
+              "en": "Fault lane"
+            },
+            "value": {
+              "zh": "80",
+              "en": "80"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "healthy",
+            "label": {
+              "zh": "正常道",
+              "en": "Healthy lane"
+            },
+            "value": {
+              "zh": "90",
+              "en": "90"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alert",
+            "label": {
+              "zh": "亮灯架",
+              "en": "Alert shelf"
+            },
+            "value": {
+              "zh": "80/170 ≈ 47.06%",
+              "en": "80/170 ≈ 47.06%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "后验",
+              "en": "Posterior"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

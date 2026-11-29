@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-probe-service",
+  "order": 6380,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "替换探头的三次应答",
+    "en": "Three replies from a replacement probe"
+  },
+  "brief": {
+    "zh": "巡检程序会依次请求湿度、温度和一个备用寄存器。给地址为 0x48 的替换探头恢复通信，让三个请求都收到地址应答，只有前两项返回有效数值。",
+    "en": "The inspection program requests humidity, temperature and a spare register. Restore communication with the replacement probe at 0x48. All three requests need an address ACK, and only the first two should return valid data."
+  },
+  "concept": {
+    "zh": "I²C 总线与寄存器检修",
+    "en": "I²C bus and register diagnosis"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "i2c",
+    "initial": {
+      "address": 74,
+      "register": 1,
+      "pullups": 0
+    },
+    "controls": [
+      {
+        "key": "address",
+        "label": {
+          "zh": "七位器件地址",
+          "en": "7-bit device address"
+        },
+        "options": [
+          {
+            "value": 72,
+            "label": {
+              "zh": "0x48",
+              "en": "0x48"
+            }
+          },
+          {
+            "value": 73,
+            "label": {
+              "zh": "0x49",
+              "en": "0x49"
+            }
+          },
+          {
+            "value": 74,
+            "label": {
+              "zh": "0x4A",
+              "en": "0x4A"
+            }
+          }
+        ]
+      },
+      {
+        "key": "pullups",
+        "label": {
+          "zh": "SDA 和 SCL 上拉",
+          "en": "SDA and SCL pull-ups"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断开上拉",
+              "en": "Disconnected"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "接好上拉",
+              "en": "Connected"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "ack": 1,
+      "reading": 60
+    },
+    "solution": {
+      "address": 72,
+      "pullups": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "温度寄存器 0x00",
+          "en": "Temperature register 0x00"
+        },
+        "inputs": {
+          "register": 0
+        },
+        "goal": {
+          "ack": 1,
+          "reading": 26
+        }
+      },
+      {
+        "label": {
+          "zh": "备用寄存器 0x02",
+          "en": "Spare register 0x02"
+        },
+        "inputs": {
+          "register": 2
+        },
+        "goal": {
+          "ack": 1,
+          "reading": -1
+        }
+      }
+    ]
+  }
+}

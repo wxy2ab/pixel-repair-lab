@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "deep-nn-softmax-notes",
+  "order": 7500,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-softmax",
+    "order": 1,
+    "title": {
+      "zh": "多类读出与交叉熵",
+      "en": "Multiclass readout and cross-entropy"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "分拣器挑对了，还能学什么？",
+    "en": "The sorter picked the right tray. What can it still learn?"
+  },
+  "concept": {
+    "zh": "多类读出与交叉熵",
+    "en": "Multiclass readout and cross-entropy"
+  },
+  "brief": {
+    "zh": "同一张标签放在三个料盒旁。看网络怎样把三个分数换成概率，再用正确料盒那一格的概率计分。",
+    "en": "Put a label beside three trays. Follow three scores into probabilities and score the one assigned to the labelled tray."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "最后一层产生三个分数",
+        "en": "The last layer produces three scores"
+      },
+      "body": {
+        "zh": "每个料盒有一个输出单元。它把隐藏信号乘权重、加偏置，得到一个可以为负数的原始分数，叫 logit。预测选择分数最高的料盒。两个模型都挑对时，它们给正确料盒的把握程度仍可能相差很大。",
+        "en": "Each tray has an output unit. It multiplies hidden signals by weights and adds a bias to form a logit, which may be negative. Predict the tray with the highest logit. Two correct models can assign very different confidence to that tray."
+      }
+    },
+    {
+      "title": {
+        "zh": "把分数变成共同的一份",
+        "en": "Turn scores into shares of one"
+      },
+      "body": {
+        "zh": "Softmax 先对每个分数取自然指数，再除以三个指数的总和。分数同时平移，各指数乘上同一个因子，比例保持相同。分数之间的差决定概率。",
+        "en": "Softmax exponentiates each score and divides by the sum of all three exponentials. Shifting all scores multiplies every exponential by the same factor and preserves the shares. Differences between scores determine the probabilities."
+      }
+    },
+    {
+      "title": {
+        "zh": "损失只读正确标签",
+        "en": "The loss reads the correct label"
+      },
+      "body": {
+        "zh": "标签指向 B，就读 pB。损失取 −ln(pB)，给正确料盒的概率越低，损失越大。目标概率从 0.1 提升到 0.2 和从 0.4 提升到 0.8 一样都是翻倍，损失各下降 ln(2)。",
+        "en": "A B label selects pB. Cross-entropy here is −ln(pB), so less probability on B costs more. Raising the target probability from 0.1 to 0.2 or from 0.4 to 0.8 doubles it in both cases and reduces loss by ln(2)."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "两台模型都把 B 放第一。正确标签也是 B。哪台交叉熵更小？",
+      "en": "Two models rank B first and the label is B. Which has the smaller cross-entropy?"
+    },
+    "options": [
+      {
+        "zh": "B 占 45% 的模型",
+        "en": "Model with 45% on B"
+      },
+      {
+        "zh": "B 占 80% 的模型",
+        "en": "Model with 80% on B"
+      },
+      {
+        "zh": "一定相同",
+        "en": "Always the same"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "−ln(0.8) 约为 0.223，小于 −ln(0.45) 约为 0.799。",
+      "en": "−ln(0.8) is about 0.223, below −ln(0.45) at about 0.799."
+    }
+  },
+  "animation": {
+    "layout": "bars",
+    "frames": [
+      {
+        "caption": {
+          "zh": "工单标签指向 B。读出层先写原始分数。",
+          "en": "The label points to B. First the readout writes logits."
+        },
+        "items": [
+          {
+            "id": "score-a",
+            "label": {
+              "zh": "料盒 A",
+              "en": "Tray A"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score-b",
+            "label": {
+              "zh": "料盒 B",
+              "en": "Tray B"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "正确标签",
+              "en": "Correct label"
+            }
+          },
+          {
+            "id": "score-c",
+            "label": {
+              "zh": "料盒 C",
+              "en": "Tray C"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "指数让所有供分配的份数都为正。",
+          "en": "Exponentials turn each score into a positive amount."
+        },
+        "items": [
+          {
+            "id": "score-a",
+            "label": {
+              "zh": "料盒 A",
+              "en": "Tray A"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score-b",
+            "label": {
+              "zh": "料盒 B",
+              "en": "Tray B"
+            },
+            "value": {
+              "zh": "2.718",
+              "en": "2.718"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "指数",
+              "en": "Exponential"
+            }
+          },
+          {
+            "id": "score-c",
+            "label": {
+              "zh": "料盒 C",
+              "en": "Tray C"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "各自除以总和 4.718。",
+          "en": "Divide each amount by the total 4.718."
+        },
+        "items": [
+          {
+            "id": "score-a",
+            "label": {
+              "zh": "料盒 A",
+              "en": "Tray A"
+            },
+            "value": {
+              "zh": "21.19%",
+              "en": "21.19%"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score-b",
+            "label": {
+              "zh": "料盒 B",
+              "en": "Tray B"
+            },
+            "value": {
+              "zh": "57.61%",
+              "en": "57.61%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "标签概率",
+              "en": "Label probability"
+            }
+          },
+          {
+            "id": "score-c",
+            "label": {
+              "zh": "料盒 C",
+              "en": "Tray C"
+            },
+            "value": {
+              "zh": "21.19%",
+              "en": "21.19%"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "B 仍然第一。把它的分数提到 2，给 B 的概率升高，损失从约 0.551 降到 0.240。",
+          "en": "B stays first. Raising its score to 2 increases its share and reduces loss from about 0.551 to 0.240."
+        },
+        "items": [
+          {
+            "id": "score-a",
+            "label": {
+              "zh": "料盒 A",
+              "en": "Tray A"
+            },
+            "value": {
+              "zh": "10.65%",
+              "en": "10.65%"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score-b",
+            "label": {
+              "zh": "料盒 B",
+              "en": "Tray B"
+            },
+            "value": {
+              "zh": "78.70%",
+              "en": "78.70%"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "损失下降",
+              "en": "Loss falls"
+            }
+          },
+          {
+            "id": "score-c",
+            "label": {
+              "zh": "料盒 C",
+              "en": "Tray C"
+            },
+            "value": {
+              "zh": "10.65%",
+              "en": "10.65%"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

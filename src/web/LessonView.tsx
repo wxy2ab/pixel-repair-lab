@@ -21,6 +21,8 @@ import { tr } from './text'
 
 const CircuitLesson = lazy(() => import('./CircuitLesson'))
 const ArduinoLesson = lazy(() => import('./ArduinoLesson'))
+const EmbeddedLesson = lazy(() => import('./EmbeddedLesson'))
+const ModelLesson = lazy(() => import('./ModelLesson'))
 const BreadboardLesson = lazy(() => import('./BreadboardLesson'))
 const MachineLesson = lazy(() => import('./MachineLesson'))
 const DataLesson = lazy(() => import('./DataLesson'))
@@ -107,6 +109,14 @@ function LessonContent({ level, locale, onComplete, onMistake, preview = false, 
           } : undefined} />
       </Suspense>
     }
+    case 'model':
+      return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开模型实验台…', 'Opening the model workbench…')}</p>}>
+        <ModelLesson key={level.id} level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} />
+      </Suspense>
+    case 'embedded':
+      return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开 ESP32 实验台…', 'Opening the ESP32 workbench…')}</p>}>
+        <EmbeddedLesson key={level.id} level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} />
+      </Suspense>
     case 'arduino':
       return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在加载 Arduino 实验台…', 'Loading the Arduino workbench…')}</p>}>
         <ArduinoLesson level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} />

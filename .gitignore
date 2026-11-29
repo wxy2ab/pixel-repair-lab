@@ -5,6 +5,8 @@ release/
 .env
 .env.*
 !.env.example
+accounts.sqlite3
+accounts.sqlite3-*
 playwright-report/
 test-results/
 test-results-*/

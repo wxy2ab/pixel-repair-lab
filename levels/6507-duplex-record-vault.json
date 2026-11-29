@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "id": "challenge-duplex-record-vault",
+  "order": 6507,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": {
+    "zh": "双闸唱片库",
+    "en": "Duplex Record Vault"
+  },
+  "concept": {
+    "zh": "取件 · 两道隔音闸",
+    "en": "Collection · Two soundproof doors"
+  },
+  "brief": {
+    "zh": "在 42 回合内取齐低音、中音和高音三张母盘。中央控制台打开西库隔音闸。西库内的控制台打开东库隔音闸。两台守点机和一台追击机可以发射脉冲。",
+    "en": "Retrieve the bass, midrange and treble masters within 42 turns. The central console opens the west vault. The console inside the west vault opens the east vault. Two sentries and a hunter can fire pulses."
+  },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "###################",
+    "###################",
+    "#....#.......#....#",
+    "#....#.......#....#",
+    "#....#.##.##.#....#",
+    "#....#.......#....#",
+    "#....#.......#....#",
+    "#....#.......#....#",
+    "#....#..#.##.#....#",
+    "#....#.......#....#",
+    "#....#.......#....#",
+    "###################",
+    "###################"
+  ],
+  "start": {
+    "x": 9,
+    "y": 10
+  },
+  "items": [
+    {
+      "id": "bass",
+      "x": 2,
+      "y": 6
+    },
+    {
+      "id": "midrange",
+      "x": 9,
+      "y": 8
+    },
+    {
+      "id": "treble",
+      "x": 16,
+      "y": 4
+    },
+    {
+      "id": "west-console",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "id": "east-console",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "id": "foam",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "id": "gain",
+      "x": 8,
+      "y": 6
+    }
+  ],
+  "opponents": [
+    {
+      "id": "groove",
+      "title": {
+        "zh": "唱槽",
+        "en": "Groove"
+      },
+      "start": {
+        "x": 1,
+        "y": 7
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "stylus",
+      "title": {
+        "zh": "唱针",
+        "en": "Stylus"
+      },
+      "start": {
+        "x": 16,
+        "y": 7
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "vinyl",
+      "title": {
+        "zh": "胶盘",
+        "en": "Vinyl"
+      },
+      "start": {
+        "x": 14,
+        "y": 9
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      }
+    }
+  ],
+  "objective": {
+    "kind": "collect",
+    "itemIds": [
+      "bass",
+      "midrange",
+      "treble"
+    ]
+  },
+  "maxTurns": 42,
+  "combat": {
+    "health": 4,
+    "range": 3,
+    "buffs": [
+      {
+        "id": "foam",
+        "kind": "shield"
+      },
+      {
+        "id": "gain",
+        "kind": "power"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "west-console",
+        "open": [
+          {
+            "x": 5,
+            "y": 6
+          }
+        ]
+      },
+      {
+        "itemId": "east-console",
+        "open": [
+          {
+            "x": 13,
+            "y": 6
+          }
+        ]
+      }
+    ]
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    for rival in state[\"opponents\"]:\n        if rival[\"id\"] == \"vinyl\" and rival[\"hp\"] > 0 and rival[\"y\"] == here[1]:\n            distance = rival[\"x\"] - here[0]\n            if distance > 0 and distance <= state[\"range\"]:\n                return \"shoot-right\"\n\n    for name in [\"midrange\", \"west-console\", \"gain\", \"bass\", \"east-console\", \"treble\"]:\n        for part in state[\"items\"]:\n            if part[\"id\"] == name:\n                goal = [part[\"x\"], part[\"y\"]]\n                if goal == here:\n                    return \"pick\"\n                if name == \"treble\" and here[0] < 14:\n                    if here[1] < 6:\n                        return \"down\"\n                    return \"right\"\n                return shortest_step(state[\"tiles\"], here, goal)\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "开启防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "拾取脚下道具",
+        "en": "Pick up here"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "查看赛场",
+        "en": "Scan arena"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "原地等一拍",
+        "en": "Wait a beat"
+      },
+      "code": "wait()"
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ]
+}

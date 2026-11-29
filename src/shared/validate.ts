@@ -1,5 +1,7 @@
 import type { CircuitLevel, MachineLevel } from './hardware'
 import { arduinoIssues } from './arduino'
+import { embeddedIssues } from './embedded'
+import { modelIssues } from '../engine/modelLab'
 import { breadboardIssues } from './breadboard'
 import { projectedColumns, validDataParameters, type DataLevel } from './dataCourse'
 import { parseVisionRequest, validVisionGoal, type VisionLevel } from './vision'
@@ -22,7 +24,7 @@ export const MAX_LEVEL_BYTES = 256 * 1024
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'lab', 'circuit', 'machine', 'arduino', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -1392,6 +1394,8 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
     case 'circuit': circuitIssues(level, issues); break
     case 'machine': machineIssues(level, issues); break
     case 'arduino': issues.push(...arduinoIssues(level)); break
+    case 'embedded': issues.push(...embeddedIssues(level)); break
+    case 'model': issues.push(...modelIssues(level)); break
     case 'breadboard': issues.push(...breadboardIssues(level)); break
     case 'data': dataIssues(level, issues); break
     case 'vision': visionIssues(level, issues); break

@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "id": "model-math-gradient-apply",
+  "order": 6633,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-gradient",
+    "order": 4,
+    "title": {
+      "zh": "损失与梯度下降",
+      "en": "Loss and gradient descent"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让刻度越过目标一小步",
+    "en": "Cross the target by a small step"
+  },
+  "brief": {
+    "zh": "两台表都从 8 出发。目标为 4 时，新刻度要到 2；目标为 6 时，新刻度要到 5。用同一个学习率。",
+    "en": "Both dials start at 8. Finish at 2 for a target of 4, and at 5 for a target of 6. Use one learning rate."
+  },
+  "concept": {
+    "zh": "损失与梯度下降",
+    "en": "Loss and gradient descent"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-gradient",
+    "initial": {
+      "weight": 8,
+      "target": 4,
+      "rate": 0.5
+    },
+    "controls": [
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 1.5,
+            "label": {
+              "zh": "1.5",
+              "en": "1.5"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "newWeight": 2,
+      "loss": 2
+    },
+    "solution": {
+      "rate": 1.5
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "目标移到 6",
+          "en": "Target shifts to 6"
+        },
+        "inputs": {
+          "target": 6
+        },
+        "goal": {
+          "newWeight": 5,
+          "loss": 0.5
+        }
+      }
+    ]
+  }
+}

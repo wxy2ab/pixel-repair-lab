@@ -1,5 +1,8 @@
 import { componentReading, gateOutput } from '../../engine/circuit'
+import { runEmbedded } from '../../engine/embedded'
 import { executeCpuInstruction } from '../../engine/cpu'
+import { modelExperiments } from '../../engine/modelLab'
+import { tickets } from '../../engine/modelLanguage'
 import type { Bit } from '../../shared/hardware'
 import type { Locale } from '../../shared/types'
 import type { LessonRoomFamily } from './lessonRoom'
@@ -7,7 +10,12 @@ import { tr } from '../text'
 
 export type RoomTarget = 'sample' | 'setting' | 'run'
 export type RoomActivityState = { sample: number; setting: number; ran: boolean; revision: number; unitId?: string }
-export type RoomActivityKind = LessonRoomFamily | 'stack-queue' | 'cpu' | 'array' | 'table' | 'statistics' | 'query' | 'pixels'
+const modelRooms = ['dot-product', 'neuron', 'convolution', 'reward', 'token'] as const
+type ModelRoomKind = (typeof modelRooms)[number]
+export function isModelRoomKind(kind: RoomActivityKind): kind is ModelRoomKind {
+  return modelRooms.some(model => model === kind)
+}
+export type RoomActivityKind = LessonRoomFamily | ModelRoomKind | 'stack-queue' | 'cpu' | 'array' | 'table' | 'statistics' | 'query' | 'pixels' | 'thermostat' | 'probe' | 'register'
 export type RoomActivityReading = {
   kind: RoomActivityKind; mode: 'scalar' | 'series' | 'mask'; input: number[]; setting: number; output: number[] | null
 }
@@ -22,6 +30,9 @@ const tables = {
   systems: { samples: [[1, 0], [1, 1], [0, 1], [0, 0]], settings: [0, 1], mode: 'scalar' },
   cpu: { samples: [[4, 2], [7, 3], [5, 5]], settings: [0, 1], mode: 'scalar' },
   electronics: { samples: [[1], [0]], settings: [1, 0], mode: 'scalar' },
+  thermostat: { samples: [[22], [26], [30]], settings: [25, 30], mode: 'scalar' },
+  probe: { samples: [[500], [1000], [1500]], settings: [2000, 1000], mode: 'scalar' },
+  register: { samples: [[72], [73]], settings: [0, 1], mode: 'scalar' },
   data: { samples, settings: [0, 1], mode: 'scalar' },
   array: { samples, settings: [1, 2], mode: 'series' },
   table: { samples, settings: [0, 1], mode: 'series' },
@@ -30,16 +41,35 @@ const tables = {
   vision: { samples: [[50, 70, 90], [85, 45, 60], [72, 91, 67]], settings: [70, 85, 50], mode: 'mask' },
   pixels: { samples: [[40, 128, 210], [180, 60, 120], [100, 190, 230]], settings: [128, 80, 192], mode: 'mask' },
   ai: { samples: [[2, 4, 7], [6, 2, 5], [1, 3, 2]], settings: [4, 6, 2], mode: 'mask' },
+  'dot-product': { samples: [[3, 2], [1, 4], [4, 1]], settings: [1, 3], mode: 'scalar' },
+  neuron: { samples: [[1, 1], [3, 1], [1, 3]], settings: [-4, 0], mode: 'scalar' },
+  convolution: { samples: [[0], [1]], settings: [0, 1], mode: 'series' },
+  reward: { samples: [[2, 6], [6, 2], [4, 8]], settings: [50, 100], mode: 'scalar' },
+  token: { samples: [[0], [1]], settings: [0, 1], mode: 'scalar' },
 } satisfies Record<RoomActivityKind, { samples: number[][]; settings: number[]; mode: RoomActivityReading['mode'] }>
 
 const unitActivities: Partial<Record<string, { family: LessonRoomFamily; kind: RoomActivityKind }>> = {
   structures: { family: 'algorithms', kind: 'stack-queue' },
   architecture: { family: 'systems', kind: 'cpu' },
+  'mcu-foundations': { family: 'electronics', kind: 'thermostat' },
+  'sensor-signals': { family: 'electronics', kind: 'probe' },
+  'embedded-interfaces': { family: 'electronics', kind: 'register' },
   numpy: { family: 'data', kind: 'array' },
   pandas: { family: 'data', kind: 'table' },
   statistics: { family: 'data', kind: 'statistics' },
   database: { family: 'data', kind: 'query' },
   opencv: { family: 'vision', kind: 'pixels' },
+  'ai-math': { family: 'data', kind: 'dot-product' },
+  'ai-neural': { family: 'data', kind: 'neuron' },
+  'ai-rnn-cnn': { family: 'vision', kind: 'convolution' },
+  'ai-rl': { family: 'data', kind: 'reward' },
+  'ai-transformer': { family: 'data', kind: 'token' },
+  'ai-model-overview': { family: 'data', kind: 'dot-product' },
+  'ai-math-methods': { family: 'data', kind: 'dot-product' },
+  'ai-neural-training': { family: 'data', kind: 'neuron' },
+  'ai-sequence-design': { family: 'vision', kind: 'convolution' },
+  'ai-rl-planning': { family: 'data', kind: 'reward' },
+  'ai-transformer-systems': { family: 'data', kind: 'token' },
 }
 
 function activityKind(family: LessonRoomFamily, state: RoomActivityState): RoomActivityKind {
@@ -63,6 +93,22 @@ export function updateRoomActivity(family: LessonRoomFamily, state: RoomActivity
 
 function result(kind: RoomActivityKind, input: number[], setting: number): number[] {
   switch (kind) {
+    case 'dot-product': return [modelExperiments['math-dot'].run({
+      blue: input[0], amber: input[1], blueWeight: 2, amberWeight: setting,
+    }).outputs.score]
+    case 'neuron': return [modelExperiments['nn-neuron'].run({
+      heat: input[0], load: input[1], heatWeight: 2, loadWeight: 1, bias: setting,
+    }).outputs.signal]
+    case 'convolution': {
+      const { outputs } = modelExperiments['seq-convolution'].run({ image: input[0], kernel: setting, brightness: 1 })
+      return [outputs.topLeft, outputs.topRight, outputs.bottomLeft, outputs.bottomRight]
+    }
+    case 'reward': return [modelExperiments['rl-update'].run({
+      estimate: input[0], gain: input[1], next: 0, terminal: 1, rate: setting, discount: 100,
+    }).outputs.updated]
+    case 'token': return [modelExperiments['lm-tokens'].run({
+      ticket: input[0], cursor: setting, positionOn: 1,
+    }).outputs.tokenId]
     case 'coding':
     case 'array': return input.map(value => value + setting)
     case 'algorithms':
@@ -76,6 +122,9 @@ function result(kind: RoomActivityKind, input: number[], setting: number): numbe
       return [cpu.state.accumulator]
     }
     case 'electronics': return [componentReading('diode', [input[0] as Bit, setting as Bit]).output]
+    case 'thermostat': return [runEmbedded('cycle', { reading: input[0], threshold: setting }).outputs.lamp]
+    case 'probe': return [runEmbedded('adc', { mv: input[0], fullScale: setting }).outputs.raw]
+    case 'register': return [runEmbedded('i2c', { address: input[0], register: setting }).outputs.reading]
     case 'data':
     case 'statistics': {
       if (setting === 0) return [input.reduce((sum, value) => sum + value, 0) / input.length]
@@ -109,8 +158,9 @@ function controls(sampleLabel: string, sampleValue: string, settingLabel: string
   }, status }
 }
 
-export function describeRoomActivity(family: LessonRoomFamily, state: RoomActivityState, locale: Locale): RoomActivityDescription {
-  const { kind, input, setting, output } = roomActivityReading(family, state)
+export function describeRoomActivity(family: LessonRoomFamily, state: RoomActivityState, locale: Locale,
+  reading = roomActivityReading(family, state)): RoomActivityDescription {
+  const { kind, input, setting, output } = reading
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const cells = (n: number) => t(n + ' 格', n + (n === 1 ? ' bar' : ' bars'))
   const group = input.join(' · ')
@@ -120,6 +170,35 @@ export function describeRoomActivity(family: LessonRoomFamily, state: RoomActivi
   const namedGroup = input.map((n, i) => slotName(i) + '=' + n + (kind === 'vision' ? '%' : '')).join(' · ')
   const slots = output?.flatMap((flag, i) => flag ? [slotName(i)] : []).join(' · ')
   switch (kind) {
+    case 'dot-product': {
+      const formula = input[0] + ' × 2 + ' + input[1] + ' × ' + setting
+      return controls(t('换向量', 'Change vector'), '(' + input.join(', ') + ')', t('换权重', 'Change weights'), '(2, ' + setting + ')',
+        t('算点积', 'Dot product'), output ? String(output[0]) : ready, formula + ' = ' + (output?.[0] ?? '?'))
+    }
+    case 'neuron': {
+      const z = 2 * input[0] + input[1] + setting
+      return controls(t('换传感器读数', 'Change sensor pair'), input.join(' · '), t('调偏置', 'Change bias'), 'b = ' + setting,
+        t('激活神经元', 'Activate neuron'), output ? String(output[0]) : ready,
+        output ? 'ReLU(' + z + ') = ' + output[0] : 'ReLU(2 × ' + input[0] + ' + ' + input[1] + ' + b)')
+    }
+    case 'convolution': {
+      const exposure = input[0] === 0 ? t('竖直亮边', 'Vertical edge') : t('水平亮边', 'Horizontal edge')
+      const filter = setting === 0 ? t('找竖边', 'Find vertical') : t('找横边', 'Find horizontal')
+      const map = output ? '[' + output.slice(0, 2).join(', ') + '] [' + output.slice(2).join(', ') + ']' : ready
+      return controls(t('换底片', 'Change image'), exposure, t('换卷积核', 'Change kernel'), filter,
+        t('扫描边缘', 'Scan for edges'), map, output ? exposure + ' → ' + map : exposure + ' · ' + filter)
+    }
+    case 'reward': {
+      const update = (setting / 100) + ' × (' + input[1] + ' − ' + input[0] + ')'
+      return controls(t('换一次到站记录', 'Change dock visit'), 'Q ' + input[0] + ' → ' + t('奖励 ', 'reward ') + input[1],
+        t('调学习率', 'Change learning rate'), setting + '%', t('更新 Q 值', 'Update Q'), output ? String(output[0]) : ready,
+        'Q = ' + input[0] + ' + ' + update + ' = ' + (output?.[0] ?? '?'))
+    }
+    case 'token': {
+      const words = tickets[input[0]].split(' ')
+      return controls(t('换维修工单', 'Change ticket'), words.join(' · '), t('选一个词元', 'Select token'), words[setting],
+        t('查词表', 'Look up ID'), output ? 'ID ' + output[0] : ready, words[setting] + ' → ID ' + (output?.[0] ?? '?'))
+    }
     case 'coding':
       return controls(t('换一块电池', 'Change battery'), cells(input[0]), t('调整补电量', 'Change charge amount'), '+' + cells(setting),
         t('给电池补电', 'Charge battery'), output ? cells(output[0]) : ready,
@@ -155,6 +234,23 @@ export function describeRoomActivity(family: LessonRoomFamily, state: RoomActivi
         t('执行指令', 'Clock CPU'), output ? 'ACC=' + output[0] : ready, output
           ? 'ACC ← ' + input[0] + (setting === 0 ? ' + ' : ' − ') + input[1] + ' = ' + output[0]
           : t('给 CPU 一个时钟，看它怎样用内存里的数更新 ACC。', 'Clock the CPU to update ACC using the number in memory.'))
+    }
+    case 'thermostat': {
+      const light = output?.[0] ? t('警示灯亮', 'Alarm on') : t('警示灯灭', 'Alarm off')
+      return controls(t('改变温度', 'Change temperature'), input[0] + ' °C', t('调报警门槛', 'Set alarm threshold'), setting + ' °C',
+        t('运行控制器', 'Run controller'), output ? light : ready,
+        output ? input[0] + ' °C ' + (output[0] ? '≥' : '<') + ' ' + setting + ' °C → ' + light : t('温度到达门槛时，警示灯会亮吗？', 'What happens when the temperature reaches the threshold?'))
+    }
+    case 'probe': {
+      const reading = output ? output[0] + ' / 4095' : ready
+      return controls(t('换探头电压', 'Change probe voltage'), input[0] + ' mV', t('换标定量程', 'Change calibrated range'), setting + ' mV',
+        t('测一次', 'Take a sample'), reading, output ? input[0] + ' mV → ' + reading : t('同一电压换个量程，数字读数会变吗？', 'Try the same voltage with two measurement ranges.'))
+    }
+    case 'register': {
+      const address = '0x' + input[0].toString(16)
+      const reading = !output ? ready : output[0] < 0 ? t('无应答', 'No reply') : output[0] + (setting === 0 ? ' °C' : ' %RH')
+      return controls(t('选择器件地址', 'Select device address'), address, t('选择寄存器', 'Select register'), setting === 0 ? t('0 · 温度', '0 · Temperature') : t('1 · 湿度', '1 · Humidity'),
+        t('读传感器', 'Read sensor'), reading, output ? address + ' → ' + reading : t('向不同地址发送同一个读取请求。', 'Send the same read request to different addresses.'))
     }
     case 'electronics': {
       const light = output?.[0] ? t('亮', 'On') : t('灭', 'Off')

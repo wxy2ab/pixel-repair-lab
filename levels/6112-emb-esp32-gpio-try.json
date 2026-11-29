@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-esp32-gpio-try",
+  "order": 6112,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "esp32-gpio",
+    "order": 2,
+    "title": {
+      "zh": "ESP32 开发板与 GPIO",
+      "en": "The ESP32 board and GPIO"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "用一个低电平呼叫",
+    "en": "Call with a low level"
+  },
+  "brief": {
+    "zh": "按钮已接在 GPIO27，灯已接在 GPIO23。让输入读到 0，并点亮呼叫灯。",
+    "en": "The button is on GPIO27 and the lamp is on GPIO23. Make the input read 0 and the call lamp light."
+  },
+  "concept": {
+    "zh": "ESP32-WROOM-32、3.3 V、共地、GPIO 方向和上拉输入",
+    "en": "ESP32-WROOM-32, 3.3 V, common ground, GPIO direction and pull-up inputs"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "gpio",
+    "initial": {
+      "pressed": 0,
+      "pin": 23,
+      "activeLow": 1
+    },
+    "controls": [
+      {
+        "key": "pressed",
+        "label": {
+          "zh": "按钮",
+          "en": "Button"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "松开",
+              "en": "Released"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "按下",
+              "en": "Pressed"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "level": 0,
+      "lamp": 1
+    },
+    "solution": {
+      "pressed": 1
+    }
+  }
+}

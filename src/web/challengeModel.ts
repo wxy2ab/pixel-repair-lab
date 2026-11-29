@@ -70,8 +70,10 @@ export function challengeType(level: Level): ChallengeType {
     case 'ai': return level.kind
     case 'circuit':
     case 'arduino':
+    case 'embedded':
     case 'breadboard':
     case 'machine': return 'systems'
+    case 'model': return 'ai'
     case 'lab': return level.recipe === 'opencv' || level.recipe === 'yolox' ? 'vision' : 'data'
     default: return 'other'
   }

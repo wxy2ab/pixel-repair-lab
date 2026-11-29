@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "id": "decoder-block-calibrate",
+  "kind": "model",
+  "order": 7823,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "校准一层，保住三种信号",
+    "en": "Commission one block on three signals"
+  },
+  "brief": {
+    "zh": "输入 [3,1] 时，末端第一格约为 7。输入 [1,3] 或 [2,2] 时，前馈支路应安静。用一套接线和增益通过三份记录。",
+    "en": "Make the first output about 7 for [3,1]. The branch must be quiet for [1,3] and [2,2]. Use the same wiring and gain on all records."
+  },
+  "concept": {
+    "zh": "残差流、层归一化与前馈网络",
+    "en": "Residual stream, LayerNorm and feed-forward layers"
+  },
+  "hints": [],
+  "topic": {
+    "id": "residual-stream",
+    "order": 3,
+    "title": {
+      "zh": "残差流、层归一化与前馈网络",
+      "en": "Residual stream, LayerNorm and feed-forward layers"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-block",
+    "initial": {
+      "profile": 0,
+      "delta": 0,
+      "residual": 0,
+      "gain": 0
+    },
+    "controls": [
+      {
+        "key": "residual",
+        "label": {
+          "zh": "第一条残差线",
+          "en": "First residual path"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "断开",
+              "en": "Disconnected"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "接通",
+              "en": "Connected"
+            }
+          }
+        ]
+      },
+      {
+        "key": "gain",
+        "label": {
+          "zh": "前馈输出增益 g",
+          "en": "Feed-forward output gain g"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "residualFirst": 3,
+      "hidden100": 200,
+      "output100": 700
+    },
+    "solution": {
+      "residual": 1,
+      "gain": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "颠倒输入 [1,3]",
+          "en": "Reversed input [1,3]"
+        },
+        "inputs": {
+          "profile": 1
+        },
+        "goal": {
+          "hidden100": 0,
+          "output100": 100
+        }
+      },
+      {
+        "label": {
+          "zh": "平坦输入 [2,2]",
+          "en": "Flat input [2,2]"
+        },
+        "inputs": {
+          "profile": 2
+        },
+        "goal": {
+          "hidden100": 0,
+          "output100": 200
+        }
+      }
+    ]
+  }
+}

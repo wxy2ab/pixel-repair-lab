@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "challenge-lantern-sluice-market",
+  "order": 7224,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": { "zh": "灯穗水市", "en": "Lantern Tassel Market" },
+  "concept": { "zh": "潮道换向 · 截收货物", "en": "Tidal lanes · Contested deliveries" },
+  "brief": { "zh": "从水市的三位采购手机器人中夺得唯一的最高分。第 4 回合末南闸开放，中道尝试封闭，未售的月形灯穗转到南岸。第 9 回合末北闸开放，未售的星形灯穗转到北岸。采购手机器人会按当前位置和比分挑货。每件一分，取完或第 21 回合末结算。", "en": "Outscore all three buyers at the floating market. After turn 4 the southern gate opens, the center lane tries to close and the unclaimed moon tassel moves south. After turn 9 the northern gate opens and the unclaimed star tassel moves north. Buyers select cargo by position and score. Each pickup scores one. Scoring ends when stock runs out or after turn 21." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "################",
+    "#...#....#.....#",
+    "#......#.#.....#",
+    "#...#....#.....#",
+    "#...#.##.#...#.#",
+    "#...#....#..#..#",
+    "#...#..........#",
+    "#...#....#.....#",
+    "################"
+  ],
+  "start": { "x": 2, "y": 2 },
+  "items": [
+    { "id": "red", "x": 3, "y": 2 },
+    { "id": "silk", "x": 4, "y": 2 },
+    { "id": "cord", "x": 6, "y": 3 },
+    { "id": "bead", "x": 5, "y": 3 },
+    { "id": "wick", "x": 5, "y": 7 },
+    { "id": "fringe", "x": 3, "y": 4 },
+    { "id": "foil", "x": 8, "y": 7 },
+    { "id": "moon", "x": 8, "y": 1 },
+    { "id": "star", "x": 11, "y": 4 },
+    { "id": "coil", "x": 13, "y": 1 },
+    { "id": "tag", "x": 11, "y": 6 },
+    { "id": "plum", "x": 14, "y": 2 },
+    { "id": "braid", "x": 14, "y": 6 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 12, "y": 1 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 12, "y": 6 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "flex"
+      }
+    },
+    {
+      "id": "heron",
+      "title": { "zh": "白鹭号", "en": "Heron" },
+      "start": { "x": 12, "y": 7 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    }
+  ],
+  "maxTurns": 21,
+  "objective": {
+    "kind": "score"
+  },
+  "shifts": [
+    {
+      "turn": 4,
+      "open": [
+        { "x": 4, "y": 6 }
+      ],
+      "close": [
+        { "x": 8, "y": 4 }
+      ],
+      "moveItems": [
+        { "id": "moon", "x": 8, "y": 6 }
+      ]
+    },
+    {
+      "turn": 9,
+      "open": [
+        { "x": 9, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "star", "x": 10, "y": 3 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "def routes(tiles, start):\n    width = len(tiles[0])\n    origin = start[1] * width + start[0]\n    reached = {origin: [0, \"wait\"]}\n    pending = [origin]\n    for cell in pending:\n        for edge in [[-width, \"up\"], [1, \"right\"], [width, \"down\"], [-1, \"left\"]]:\n            other = cell + edge[0]\n            if other in reached or tiles[other // width][other % width] == \"#\":\n                continue\n            first = reached[cell][1]\n            if cell == origin:\n                first = edge[1]\n            reached[other] = [reached[cell][0] + 1, first]\n            pending.append(other)\n    return reached\n\ndef difference(a, b):\n    if a < b:\n        return b - a\n    return a - b\n\ndef decide(state):\n    here = state[\"player\"]\n    tiles = state[\"tiles\"]\n    ways = routes(tiles, here)\n    best_cost = 1000\n    action = \"wait\"\n    for flag in state[\"items\"]:\n        x = flag[\"x\"]\n        y = flag[\"y\"]\n        if [x, y] == here:\n            return \"pick\"\n        cell = y * len(tiles[0]) + x\n        if cell not in ways:\n            continue\n        distance = ways[cell][0]\n        cost = distance * 3\n        for rival in state[\"opponents\"]:\n            rival_distance = difference(x, rival[\"x\"]) + difference(y, rival[\"y\"])\n            if rival_distance <= distance:\n                cost += 2\n        if cost < best_cost:\n            best_cost = cost\n            action = ways[cell][1]\n    return action\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

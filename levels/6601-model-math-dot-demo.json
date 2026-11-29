@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "model-math-dot-demo",
+  "order": 6601,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-dot",
+    "order": 1,
+    "title": {
+      "zh": "向量与点积",
+      "en": "Vectors and dot products"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "试转工单计分轮",
+    "en": "Try the scoring dials"
+  },
+  "brief": {
+    "zh": "先只改蓝件数，再把黄件权重调成负数，逐步观察哪一列发生变化。",
+    "en": "Change only the blue count, then give amber parts a negative weight. Step through the columns."
+  },
+  "concept": {
+    "zh": "向量与点积",
+    "en": "Vectors and dot products"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-dot",
+    "initial": {
+      "blue": 2,
+      "amber": 3,
+      "blueWeight": 2,
+      "amberWeight": 1
+    },
+    "controls": [
+      {
+        "key": "blue",
+        "label": {
+          "zh": "蓝件数",
+          "en": "Blue count"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "amberWeight",
+        "label": {
+          "zh": "每件黄分",
+          "en": "Points per amber part"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

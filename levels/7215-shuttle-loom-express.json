@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "id": "challenge-shuttle-loom-express",
+  "order": 7215,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": {
+    "zh": "飞梭的末班织机",
+    "en": "Last Shuttle at the Loom"
+  },
+  "concept": {
+    "zh": "截货 · 穿梭门",
+    "en": "Interception · Shuttle gates"
+  },
+  "brief": {
+    "zh": "带着两枚梭芯在 22 回合内赶到收布轮。第 6 回合结束时北纬线封闭、南纬线开放。第 11 回合结束时梭车把未取的银芯送到收布侧。碰上巡梭机或追梭机会出局。",
+    "en": "Carry both bobbins to the take-up wheel within 22 turns. The north crossing closes and the south crossing opens after turn 6. After turn 11 the shuttle drops the unclaimed silver bobbin on the take-up side. Contact with the patrol or pursuer ends the run."
+  },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "################",
+    "##......#......#",
+    "#...##..#...##.#",
+    "#...##.....###.#",
+    "#......##......#",
+    "#..##..##..#...#",
+    "#...##..#..#...#",
+    "###.....#.##...#",
+    "#...#...#......#",
+    "################"
+  ],
+  "start": {
+    "x": 1,
+    "y": 4
+  },
+  "items": [
+    {
+      "id": "brass-bobbin",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "id": "silver-bobbin",
+      "x": 12,
+      "y": 1
+    }
+  ],
+  "opponents": [
+    {
+      "id": "flying-shuttle",
+      "title": {
+        "zh": "巡梭机",
+        "en": "Flying Shuttle"
+      },
+      "start": {
+        "x": 2,
+        "y": 1
+      },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tensioner",
+      "title": {
+        "zh": "追梭机",
+        "en": "Tensioner"
+      },
+      "start": {
+        "x": 1,
+        "y": 8
+      },
+      "policy": {
+        "kind": "pursue"
+      }
+    }
+  ],
+  "objective": {
+    "kind": "escape",
+    "itemIds": [
+      "brass-bobbin",
+      "silver-bobbin"
+    ],
+    "exit": {
+      "x": 13,
+      "y": 4
+    }
+  },
+  "maxTurns": 22,
+  "shifts": [
+    {
+      "turn": 6,
+      "open": [
+        {
+          "x": 8,
+          "y": 6
+        }
+      ],
+      "close": [
+        {
+          "x": 8,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "moveItems": [
+        {
+          "id": "silver-bobbin",
+          "x": 11,
+          "y": 4
+        }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    for name in [\"brass-bobbin\", \"silver-bobbin\"]:\n        for cargo in state[\"items\"]:\n            if cargo[\"id\"] == name:\n                dock = [cargo[\"x\"], cargo[\"y\"]]\n                if here == dock:\n                    return \"pick\"\n                step = shortest_step(board, here, dock)\n                if step is not None:\n                    return step\n                return \"wait\"\n    step = shortest_step(board, here, state[\"exit\"])\n    if step is not None:\n        return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取脚下道具",
+        "en": "Pick up here"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "查看赛场",
+        "en": "Scan arena"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "原地等一拍",
+        "en": "Wait a beat"
+      },
+      "code": "wait()"
+    }
+  ]
+}

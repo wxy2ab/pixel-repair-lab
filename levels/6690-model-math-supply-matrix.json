@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "model-math-supply-matrix",
+  "order": 6690,
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "选做 · 恢复配料台的整张矩阵",
+    "en": "Optional · Rebuild the entire packing matrix"
+  },
+  "brief": {
+    "zh": "配料台丢了四个配方数。参照工单的[接线包, 灯包]目标，为小修和大修各配一列，同一组设置须通过全部工单。",
+    "en": "The counter lost four recipe entries. Use the requested [wiring kits, lamp kits] totals to restore both job columns. One matrix must pass every order."
+  },
+  "concept": {
+    "zh": "选做 · 恢复配料台的整张矩阵",
+    "en": "Optional · Rebuild the entire packing matrix"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-matrix",
+    "initial": {
+      "small": 2,
+      "large": 1,
+      "a": 1,
+      "b": 1,
+      "c": 1,
+      "d": 1
+    },
+    "controls": [
+      {
+        "key": "a",
+        "label": {
+          "zh": "小修接线包 a",
+          "en": "Small-job wiring a"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "label": {
+          "zh": "大修接线包 b",
+          "en": "Large-job wiring b"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "c",
+        "label": {
+          "zh": "小修灯包 c",
+          "en": "Small-job lamps c"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "d",
+        "label": {
+          "zh": "大修灯包 d",
+          "en": "Large-job lamps d"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "wires": 7,
+      "lamps": 4
+    },
+    "solution": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "零小修，两大修",
+          "en": "No small jobs, two large"
+        },
+        "inputs": {
+          "small": 0,
+          "large": 2
+        },
+        "goal": {
+          "wires": 6,
+          "lamps": 4
+        }
+      },
+      {
+        "label": {
+          "zh": "三小修，两大修",
+          "en": "Three small jobs, two large"
+        },
+        "inputs": {
+          "small": 3,
+          "large": 2
+        },
+        "goal": {
+          "wires": 12,
+          "lamps": 7
+        }
+      }
+    ]
+  }
+}

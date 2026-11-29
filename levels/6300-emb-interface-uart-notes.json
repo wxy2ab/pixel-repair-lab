@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-interface-uart-notes",
+  "order": 6300,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-uart",
+    "order": 1,
+    "title": {
+      "zh": "UART 异步串口",
+      "en": "UART asynchronous serial"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一根数据线怎样送出一个字节？",
+    "en": "How does one wire carry a byte?"
+  },
+  "brief": {
+    "zh": "跟着字母 A 从 TX 走到 RX，把起始位、八个数据位和停止位连成一帧。",
+    "en": "Follow the letter A from TX to RX and assemble its start bit, eight data bits and stop bit."
+  },
+  "concept": {
+    "zh": "UART、共地、TX/RX、波特率与 8N1 帧",
+    "en": "UART, common ground, TX/RX, baud rate and 8N1 frames"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "没有共用时钟线",
+        "en": "Timing without a clock wire"
+      },
+      "body": {
+        "zh": "UART 是通用异步收发器。每一方向有一根数据线，TX 为发送、RX 为接收，反方向通信可以再接另一对 TX→RX。双方共地，用同样的逻辑电压和通信设置。经典 DevKitC V4 的 USB 转串口桥可把其中一路连到电脑。",
+        "en": "UART means universal asynchronous receiver/transmitter. Each direction uses a data line from TX to RX. A second TX-to-RX line provides the return path. Both devices need a common ground, compatible voltage and serial settings. A USB-to-UART bridge on the classic DevKitC V4 connects a UART to the computer."
+      }
+    },
+    {
+      "title": {
+        "zh": "8N1 要走几拍？",
+        "en": "How many bit times for 8N1?"
+      },
+      "body": {
+        "zh": "8N1 表示 8 个数据位、无校验、1 个停止位，加上开头的 1 个起始位，一帧共 10 个位时间。这个虚拟接收器在速率相同时才接收；真机速率差距太大时可能读错字或出现帧错误。",
+        "en": "8N1 means eight data bits, no parity and one stop bit. With the start bit a frame lasts ten bit times. The virtual receiver accepts matching baud rates. A large real-world timing mismatch may produce a wrong character or framing errors."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "要让乙给甲回一句话，第二根信号线应怎样接？",
+      "en": "How should the return signal wire connect so B can reply to A?"
+    },
+    "options": [
+      {
+        "zh": "乙 TX 接甲 RX",
+        "en": "B TX to A RX"
+      },
+      {
+        "zh": "乙 TX 接甲 TX",
+        "en": "B TX to A TX"
+      },
+      {
+        "zh": "乙 RX 接甲 RX",
+        "en": "B RX to A RX"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "每个方向都由一端的发送脚驱动，另一端的接收脚采样。",
+      "en": "In each direction, one transmitter drives the line and the other device’s receiver samples it."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "两端共地，甲的 TX 接乙的 RX。双方约好同一速率和 8N1，空闲的线保持高。",
+          "en": "The devices share ground, with A’s TX wired to B’s RX. Both use the same rate and 8N1. The idle line is high."
+        },
+        "items": [
+          {
+            "id": "tx",
+            "label": {
+              "zh": "发送端 TX",
+              "en": "Sender TX"
+            },
+            "value": {
+              "zh": "0x41",
+              "en": "0x41"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "发送 → 接收",
+              "en": "Send → receive"
+            }
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "线上的位",
+              "en": "Wire level"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "clock",
+            "label": {
+              "zh": "接收端节拍",
+              "en": "Receiver timing"
+            },
+            "value": {
+              "zh": "9600 baud",
+              "en": "9600 baud"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "rx",
+            "label": {
+              "zh": "接收端 RX",
+              "en": "Receiver RX"
+            },
+            "value": {
+              "zh": "等待",
+              "en": "Waiting"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "起始位把线拉低。RX 看到从高到低的跳变，开始按自己的时钟数时间。",
+          "en": "The start bit pulls the wire low. RX detects the falling edge and times the frame with its own clock."
+        },
+        "items": [
+          {
+            "id": "tx",
+            "label": {
+              "zh": "发送端 TX",
+              "en": "Sender TX"
+            },
+            "value": {
+              "zh": "0x41",
+              "en": "0x41"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "线上的位",
+              "en": "Wire level"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "起始位",
+              "en": "Start bit"
+            }
+          },
+          {
+            "id": "clock",
+            "label": {
+              "zh": "接收端节拍",
+              "en": "Receiver timing"
+            },
+            "value": {
+              "zh": "开始计时",
+              "en": "Timer starts"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "rx",
+            "label": {
+              "zh": "接收端 RX",
+              "en": "Receiver RX"
+            },
+            "value": {
+              "zh": "…",
+              "en": "…"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "A 的编码是 0x41。低位先发，线上的八位依次为 1、0、0、0、0、0、1、0。",
+          "en": "A is 0x41. Least-significant bit first, the eight wire bits are 1, 0, 0, 0, 0, 0, 1, 0."
+        },
+        "items": [
+          {
+            "id": "tx",
+            "label": {
+              "zh": "发送端 TX",
+              "en": "Sender TX"
+            },
+            "value": {
+              "zh": "01000001",
+              "en": "01000001"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "线上的位",
+              "en": "Wire level"
+            },
+            "value": {
+              "zh": "1 0 0 0 0 0 1 0",
+              "en": "1 0 0 0 0 0 1 0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "最低位先走",
+              "en": "LSB first"
+            }
+          },
+          {
+            "id": "clock",
+            "label": {
+              "zh": "接收端节拍",
+              "en": "Receiver timing"
+            },
+            "value": {
+              "zh": "每位采一次",
+              "en": "Sample each bit"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "rx",
+            "label": {
+              "zh": "接收端 RX",
+              "en": "Receiver RX"
+            },
+            "value": {
+              "zh": "…",
+              "en": "…"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "停止位返回高电平。接收端把八位按位权拼回 65，也就是 A。",
+          "en": "The stop bit returns the line high. The receiver reconstructs 65, the character A."
+        },
+        "items": [
+          {
+            "id": "tx",
+            "label": {
+              "zh": "发送端 TX",
+              "en": "Sender TX"
+            },
+            "value": {
+              "zh": "完成",
+              "en": "Done"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "线上的位",
+              "en": "Wire level"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "clock",
+            "label": {
+              "zh": "接收端节拍",
+              "en": "Receiver timing"
+            },
+            "value": {
+              "zh": "8N1",
+              "en": "8N1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "rx",
+            "label": {
+              "zh": "接收端 RX",
+              "en": "Receiver RX"
+            },
+            "value": {
+              "zh": "65 · A",
+              "en": "65 · A"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "停止位",
+              "en": "Stop bit"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "只改一端的波特率，两个时钟按不同速度数位，接收端就不能可靠地还原原字节。",
+          "en": "Change the rate at only one end. The clocks now time bits differently and the receiver cannot reliably reconstruct the sent byte."
+        },
+        "items": [
+          {
+            "id": "tx",
+            "label": {
+              "zh": "发送端 TX",
+              "en": "Sender TX"
+            },
+            "value": {
+              "zh": "9600 baud",
+              "en": "9600 baud"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "线上的位",
+              "en": "Wire level"
+            },
+            "value": {
+              "zh": "…",
+              "en": "…"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "clock",
+            "label": {
+              "zh": "接收端节拍",
+              "en": "Receiver timing"
+            },
+            "value": {
+              "zh": "19200 baud",
+              "en": "19200 baud"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "节拍不合",
+              "en": "Timing mismatch"
+            }
+          },
+          {
+            "id": "rx",
+            "label": {
+              "zh": "接收端 RX",
+              "en": "Receiver RX"
+            },
+            "value": {
+              "zh": "?",
+              "en": "?"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

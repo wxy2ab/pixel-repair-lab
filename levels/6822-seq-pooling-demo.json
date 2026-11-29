@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-pooling-demo",
+  "order": 6822,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "feature-pooling",
+    "order": 3,
+    "title": {
+      "zh": "池化与局部汇总",
+      "en": "Pooling local features"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "交换亮点和汇总方式",
+    "en": "Move the spike and switch the pooling rule"
+  },
+  "brief": {
+    "zh": "找出每个 2×2 小区的四格。换用平均池化，看看哪一个峰值变平了。",
+    "en": "Follow the four cells in each patch. Switch to the mean to see which peak gets smoothed."
+  },
+  "concept": {
+    "zh": "池化与局部汇总",
+    "en": "Pooling local features"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-pooling",
+    "initial": {
+      "tile": 0,
+      "mean": 0
+    },
+    "controls": [
+      {
+        "key": "tile",
+        "label": {
+          "zh": "特征底片",
+          "en": "Feature sheet"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "左上有尖峰",
+              "en": "Top-left spike"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "右上有尖峰",
+              "en": "Top-right spike"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "右下有尖峰",
+              "en": "Bottom-right spike"
+            }
+          }
+        ]
+      },
+      {
+        "key": "mean",
+        "label": {
+          "zh": "池化方式",
+          "en": "Pooling"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最大值",
+              "en": "Maximum"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "平均值",
+              "en": "Mean"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

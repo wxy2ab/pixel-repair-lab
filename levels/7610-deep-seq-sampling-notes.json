@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-seq-sampling-notes",
+  "order": 7610,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-window-placement",
+    "order": 2,
+    "title": {
+      "zh": "填充、步幅与局部感受野",
+      "en": "Padding, stride and local receptive fields"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "探头跳一格，会漏看哪里？",
+    "en": "Which windows drop out when the probe skips?"
+  },
+  "brief": {
+    "zh": "在五格灯带两端补零，把三格宽的探头一次挪两格。看输出数目和边缘响应怎样改变。",
+    "en": "Pad a five-cell strip and slide a three-cell probe two places at a time. Watch the output size and edge responses change."
+  },
+  "concept": {
+    "zh": "填充、步幅与局部感受野",
+    "en": "Padding, stride and local receptive fields"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "每个输出看哪几格",
+        "en": "Which inputs reach this output?"
+      },
+      "body": {
+        "zh": "三格探头的一次输出只由盖住的三个位置决定，这一片就是它在本层的感受野。把别处像素改亮，本次输出仍相同。权重 [1,1,1] 让三格直接相加。",
+        "en": "Each output depends on the three positions under the probe, its local receptive field in this layer. A change outside that patch leaves this output unchanged. The weights [1,1,1] sum the patch."
+      }
+    },
+    {
+      "title": {
+        "zh": "步幅移动窗口的起点",
+        "en": "Stride moves the origin"
+      },
+      "body": {
+        "zh": "五格放三格探头时，不补零且步幅 1 的起点是 1、2、3。步幅改为 2 就只从 1、3 起步。每窗仍看三格，但以第 2 格开头的那个特征消失了。",
+        "en": "Without padding the width-three probe on five pixels starts at 1, 2 and 3 with stride one. Stride two samples starts 1 and 3. It keeps a three-cell field while dropping the feature that started at 2."
+      }
+    },
+    {
+      "title": {
+        "zh": "补零给边缘留出空间",
+        "en": "Padding makes room at the ends"
+      },
+      "body": {
+        "zh": "两端各补一格零，总长度从 5 变 7。步幅 2 时能放 3 次，最左窗包含左边框、像素 1 和像素 2。零既能改变能摆几窗，也能改变边缘的和。",
+        "en": "One zero on either end extends five pixels to seven. At stride two, three full windows fit. The left window reads a zero and the first two pixels. Padding affects the output count and edge values."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "五个像素、三格窗口、步幅 2、两端不补零，会留下几个输出？",
+      "en": "Five pixels, a three-cell window, stride two and no padding. How many outputs fit?"
+    },
+    "options": [
+      {
+        "zh": "2",
+        "en": "2"
+      },
+      {
+        "zh": "3",
+        "en": "3"
+      },
+      {
+        "zh": "5",
+        "en": "5"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "从第 1 格和第 3 格各读一次。再向右两格就放不下完整窗口了。",
+      "en": "Read at positions one and three. Another two-cell shift leaves too little room for a full window."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "给 4、1、0、2、3 两端各补一个 0。",
+          "en": "Pad 4, 1, 0, 2, 3 with one zero at either end."
+        },
+        "items": [
+          {
+            "id": "left",
+            "label": {
+              "zh": "左框",
+              "en": "Left edge"
+            },
+            "symbol": "▫",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口的三格",
+              "en": "Three inputs"
+            },
+            "symbol": "▤",
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "已写特征",
+              "en": "Output so far"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "[ ]",
+              "en": "[ ]"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第一窗盖到左边框，三个数相加。",
+          "en": "The first window includes the left pad."
+        },
+        "items": [
+          {
+            "id": "left",
+            "label": {
+              "zh": "左框",
+              "en": "Left edge"
+            },
+            "symbol": "▫",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口的三格",
+              "en": "Three inputs"
+            },
+            "symbol": "▤",
+            "value": {
+              "zh": "0 + 4 + 1",
+              "en": "0 + 4 + 1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "已写特征",
+              "en": "Output so far"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "[5]",
+              "en": "[5]"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "窗口向右移两格，落在中间三格上。",
+          "en": "Move the window two cells right to the middle three pixels."
+        },
+        "items": [
+          {
+            "id": "left",
+            "label": {
+              "zh": "左框",
+              "en": "Left edge"
+            },
+            "symbol": "▫",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口的三格",
+              "en": "Three inputs"
+            },
+            "symbol": "▤",
+            "value": {
+              "zh": "1 + 0 + 2",
+              "en": "1 + 0 + 2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "已写特征",
+              "en": "Output so far"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "[5, 3]",
+              "en": "[5, 3]"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "最后一窗读到右边框，整条特征带有三格。",
+          "en": "The last window reads the right pad; three outputs fit."
+        },
+        "items": [
+          {
+            "id": "left",
+            "label": {
+              "zh": "左框",
+              "en": "Left edge"
+            },
+            "symbol": "▫",
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "窗口的三格",
+              "en": "Three inputs"
+            },
+            "symbol": "▤",
+            "value": {
+              "zh": "2 + 3 + 0",
+              "en": "2 + 3 + 0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "已写特征",
+              "en": "Output so far"
+            },
+            "symbol": "→",
+            "value": {
+              "zh": "[5, 3, 5]",
+              "en": "[5, 3, 5]"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "id": "challenge-stampede-ribbon-race",
+  "order": 7213,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": {
+    "zh": "花车彩带积分赛",
+    "en": "Parade Ribbon Rush"
+  },
+  "concept": {
+    "zh": "积分 · 队首与队尾",
+    "en": "Scoring · Both ends of the parade"
+  },
+  "brief": {
+    "zh": "在 17 回合内让芽芽的积分单独领先。每条彩带值一分。第 5 回合结束时，未取的长彩带移到中间看台。两队花车也在收彩带。",
+    "en": "Finish 17 turns with the sole highest score. Every ribbon scores one point. At the end of turn 5 the long ribbon moves to the center stand if unclaimed. Two floats also collect ribbons."
+  },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "################",
+    "#......#.......#",
+    "#...##...##....#",
+    "#..............#",
+    "####.##.##..##.#",
+    "#..........#...#",
+    "#.###.####.#...#",
+    "#..........#...#",
+    "################"
+  ],
+  "start": {
+    "x": 1,
+    "y": 1
+  },
+  "items": [
+    {
+      "id": "violet",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "indigo",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "rose",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "id": "silver",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "id": "lime",
+      "x": 6,
+      "y": 5
+    },
+    {
+      "id": "long-ribbon",
+      "x": 11,
+      "y": 3
+    },
+    {
+      "id": "amber",
+      "x": 13,
+      "y": 2
+    },
+    {
+      "id": "white",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "id": "jade",
+      "x": 13,
+      "y": 6
+    },
+    {
+      "id": "orange",
+      "x": 13,
+      "y": 7
+    }
+  ],
+  "opponents": [
+    {
+      "id": "sash",
+      "title": {
+        "zh": "绶带车",
+        "en": "Sash"
+      },
+      "start": {
+        "x": 11,
+        "y": 1
+      },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    },
+    {
+      "id": "tassel",
+      "title": {
+        "zh": "流苏车",
+        "en": "Tassel"
+      },
+      "start": {
+        "x": 14,
+        "y": 5
+      },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    }
+  ],
+  "objective": {
+    "kind": "score"
+  },
+  "maxTurns": 17,
+  "shifts": [
+    {
+      "turn": 5,
+      "moveItems": [
+        {
+          "id": "long-ribbon",
+          "x": 7,
+          "y": 3
+        }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef gap(a, b):\n    if a > b:\n        return a - b\n    return b - a\n\ndef decide(state):\n    here = state[\"player\"]\n    choice = None\n    best = 1000\n    for ribbon in state[\"items\"]:\n        dock = [ribbon[\"x\"], ribbon[\"y\"]]\n        if here == dock:\n            return \"pick\"\n        cost = gap(here[0], dock[0]) + gap(here[1], dock[1])\n        if ribbon[\"id\"] not in [\"violet\", \"indigo\", \"rose\", \"silver\", \"lime\"]:\n            cost += 6\n        if cost < best:\n            choice = dock\n            best = cost\n    if choice is not None:\n        step = shortest_step(state[\"tiles\"], here, choice)\n        if step is not None:\n            return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取脚下道具",
+        "en": "Pick up here"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "查看赛场",
+        "en": "Scan arena"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "原地等一拍",
+        "en": "Wait a beat"
+      },
+      "code": "wait()"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-channels-glare",
+  "order": 7622,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-channel-mixing",
+    "order": 3,
+    "title": {
+      "zh": "通道混合与特征响应",
+      "en": "Channel mixing and feature responses"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "消掉白色反光",
+    "en": "Cancel a white reflection"
+  },
+  "brief": {
+    "zh": "反光贴和警示灯的红读数都是 5。让最左侧反光归零，中间警示灯仍有 4 格响应。",
+    "en": "Both the reflector and warning lamp read five in red. Suppress the left reflection while keeping a four-unit lamp response."
+  },
+  "concept": {
+    "zh": "通道混合与特征响应",
+    "en": "Channel mixing and feature responses"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-channels",
+    "initial": {
+      "photo": 0,
+      "mix": 0,
+      "threshold": 4
+    },
+    "controls": [
+      {
+        "key": "mix",
+        "label": {
+          "zh": "探头权重 [红, 绿]",
+          "en": "Probe weights [red, green]"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[1, 0]",
+              "en": "[1, 0]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[1, −1]",
+              "en": "[1, −1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "first": 0,
+      "peak": 4,
+      "count": 1
+    },
+    "solution": {
+      "mix": 1
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+import { ProgressAccount } from './ProgressAccount'
+import { matchWasReplaced, readProgressGeneration } from './useProgressAccount'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ArenaLevel } from '../shared/advanced'
 import type { Catalog, Level, Locale, Localized } from '../shared/types'
@@ -36,6 +38,7 @@ import { groupLevels, isCourseFinal, isCourseOverview, isOptionalChallenge, leve
 import { LessonNext, TopicSteps } from './LessonGuide'
 import { Icon } from './icons'
 import { adjacentCoreLessons, courseFor, CourseNavigation, OverviewTopics } from './LearningCourse'
+import { ModelCourseContents, ModelSubjectDirectory } from './ModelCourseContents'
 import { MissionRail, type MissionRailMode } from './MissionRail'
 import { modulesForCourse } from './roadmapModel'
 import { Robot } from './Board'
@@ -180,6 +183,7 @@ function readCompleted(): string[] {
 }
 
 function App() {
+  const [progressGeneration] = useState(readProgressGeneration)
   const [locale, setLocale] = useState<Locale>(() => readStorage(localeKey) === 'en' ? 'en' : 'zh')
   const [{ ids: completed, milestone }, setProgress] = useState<{ ids: string[]; milestone?: CompletionMilestone }>(() => ({ ids: readCompleted() }))
   const dismissMilestone = useCallback(() => setProgress(previous => previous.milestone ? { ids: previous.ids } : previous), [])
@@ -367,7 +371,7 @@ function App() {
   }, [catalog, arenaReload, invalidArenaReload])
 
   function trackArenaMatch(match: ArenaLevel, mode: ArenaMode, progress?: RealtimeArenaCheckpoint | ArenaReplayProgress) {
-    if (challengeRestart !== restartGeneration.current) return
+    if (challengeRestart !== restartGeneration.current || matchWasReplaced(progressGeneration, match.id)) return
     const saved = saveArenaMatch(match, mode, progress)
     const view = arenaView.current
     if (view?.levelId === match.id && view.mode === mode) {
@@ -796,9 +800,12 @@ function App() {
           <span aria-hidden="true"><Icon name="preview" /></span>{t('关卡预览', 'Level preview')}
         </button>
       </nav>
-      <div className="language-switch segmented" role="group" aria-label={t('语言', 'Language')}>
-        <button type="button" aria-pressed={locale === 'zh'} onClick={() => setLocale('zh')}>中文</button>
-        <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
+      <div className="topbar-progress-actions">
+        <ProgressAccount locale={locale} levels={levels} />
+        <div className="language-switch segmented" role="group" aria-label={t('语言', 'Language')}>
+          <button type="button" aria-pressed={locale === 'zh'} onClick={() => setLocale('zh')}>中文</button>
+          <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
+        </div>
       </div>
     </header>
 
@@ -975,7 +982,9 @@ function App() {
             </MapVictoryContext.Provider></ArenaFinishContext.Provider>
             {guidedLesson && isWon && <LessonNext level={level} ordered={courseOrder} locale={locale} onOpen={openLevel} onHome={() => goTo('modules')} />}
             {!reviewSource && level.kind === 'lecture' && level.overview && !level.execution?.intro &&
-              <OverviewTopics ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />}
+              (course?.id === 'ai-models' ? <ModelSubjectDirectory levels={levels} locale={locale} onOpen={openLevel} />
+                : course?.syllabus ? <ModelCourseContents ordered={courseOrder} completed={completed} locale={locale} onOpen={openLevel} />
+                : <OverviewTopics ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />)}
           </>}
         </>}
       </main>

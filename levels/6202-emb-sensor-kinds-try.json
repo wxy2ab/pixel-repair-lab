@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-kinds-try",
+  "order": 6202,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-kinds",
+    "order": 1,
+    "title": {
+      "zh": "传感器怎样看见环境",
+      "en": "How sensors observe the world"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "门开时才亮的指示灯",
+    "en": "A door-open indicator"
+  },
+  "brief": {
+    "zh": "门开时触点已经松开，门关时触点压下。选一个判定条件，使开门提醒灯亮、关门时灭。",
+    "en": "The contact releases when the door opens and closes when the door shuts. Choose a rule that lights the open-door indicator only while open."
+  },
+  "concept": {
+    "zh": "物理量、开关量、模拟量和数字读数",
+    "en": "Physical quantities, switch states, analog signals and digital readings"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "gpio",
+    "initial": {
+      "pressed": 0,
+      "pin": 23,
+      "activeLow": 1
+    },
+    "controls": [
+      {
+        "key": "activeLow",
+        "label": {
+          "zh": "点灯条件",
+          "en": "Light the LED when"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "读到 LOW",
+              "en": "Read LOW"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "读到 HIGH",
+              "en": "Read HIGH"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "level": 1,
+      "lamp": 1
+    },
+    "solution": {
+      "activeLow": 0
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "柜门关闭",
+          "en": "Cabinet shut"
+        },
+        "inputs": {
+          "pressed": 1
+        },
+        "goal": {
+          "level": 0,
+          "lamp": 0
+        }
+      }
+    ]
+  }
+}

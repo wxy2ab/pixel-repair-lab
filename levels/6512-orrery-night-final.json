@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "id": "challenge-orrery-night-final",
+  "order": 6512,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "title": { "zh": "星仪夜航总决赛", "en": "Night of the Orrery" },
+  "concept": { "zh": "星盘换轨 · 四机争冠", "en": "Orbit changes · Five-way final" },
+  "brief": { "zh": "在星仪停转时保住唯一的最高分。星标、芯片和观测台开关各计一分。开关会打开内环的入口。第 8 和第 17 回合末，尚未被取走的彗星标会换轨。第 17 回合末南北两条外廊也会换道。两台选手机争分，一台追击机和一台守点机发射脉冲。芽芽停机即出局。道具取完或第 38 回合末结算。次场反转起点与内环，并更改了彗星落点和追击机的位置。", "en": "Hold the sole lead when the orrery stops. Each star, chip and observatory switch is worth one point. The switch opens the inner ring. Unclaimed comet markers change orbit after turns 8 and 17. The outer galleries exchange their north and south crossings after turn 17. Two racers compete for points while a hunter and a sentry fire pulses. A shutdown puts Sprout out. Scoring ends when supplies run out or after turn 38. The second heat reverses the starting end and inner ring, with different comet drops and a new starting position for the hunter." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "####################",
+    "#...............#..#",
+    "#...#.........#.####",
+    "#...#.........#....#",
+    "#...#.######..#.##.#",
+    "#...#.#....#..#.##.#",
+    "#.....#....#..#....#",
+    "#.....#....#..#....#",
+    "#.....#....#.......#",
+    "#...#.#....#..#.##.#",
+    "#...#.######....##.#",
+    "#...#.........#....#",
+    "#.###...###...#....#",
+    "#.............#....#",
+    "#..................#",
+    "####################"
+  ],
+  "start": { "x": 2, "y": 8 },
+  "items": [
+    { "id": "lens", "x": 3, "y": 8 },
+    { "id": "blue-shield", "x": 3, "y": 7 },
+    { "id": "focus", "x": 4, "y": 7 },
+    { "id": "observatory", "x": 5, "y": 7 },
+    { "id": "solar", "x": 7, "y": 7 },
+    { "id": "lunar", "x": 8, "y": 7 },
+    { "id": "nova", "x": 9, "y": 7 },
+    { "id": "comet-a", "x": 13, "y": 1 },
+    { "id": "comet-b", "x": 13, "y": 13 },
+    { "id": "comet-c", "x": 17, "y": 1 },
+    { "id": "comet-d", "x": 18, "y": 1 },
+    { "id": "meridian", "x": 10, "y": 5 },
+    { "id": "corona", "x": 9, "y": 9 },
+    { "id": "apex", "x": 12, "y": 8 },
+    { "id": "nadir", "x": 13, "y": 11 },
+    { "id": "halo", "x": 15, "y": 6 },
+    { "id": "crater", "x": 15, "y": 3 },
+    { "id": "ice", "x": 18, "y": 7 },
+    { "id": "red-shield", "x": 17, "y": 13 },
+    { "id": "eclipse", "x": 15, "y": 12 },
+    { "id": "lumen", "x": 12, "y": 3 },
+    { "id": "dawn", "x": 15, "y": 2 },
+    { "id": "noon", "x": 15, "y": 4 },
+    { "id": "dusk", "x": 15, "y": 5 },
+    { "id": "moonrise", "x": 16, "y": 6 },
+    { "id": "crux", "x": 8, "y": 8 },
+    { "id": "vela", "x": 17, "y": 11 },
+    { "id": "ursa", "x": 16, "y": 12 },
+    { "id": "lyra", "x": 15, "y": 13 },
+    { "id": "ara", "x": 15, "y": 11 },
+    { "id": "pavo", "x": 13, "y": 12 },
+    { "id": "carina", "x": 13, "y": 10 }
+  ],
+  "shifts": [
+    {
+      "turn": 8,
+      "moveItems": [
+        { "id": "comet-a", "x": 7, "y": 8 },
+        { "id": "comet-b", "x": 10, "y": 8 }
+      ]
+    },
+    {
+      "turn": 17,
+      "open": [
+        { "x": 14, "y": 4 }
+      ],
+      "close": [
+        { "x": 14, "y": 10 }
+      ],
+      "moveItems": [
+        { "id": "comet-c", "x": 10, "y": 6 },
+        { "id": "comet-d", "x": 8, "y": 6 }
+      ]
+    }
+  ],
+  "opponents": [
+    {
+      "id": "io",
+      "title": { "zh": "木卫一", "en": "Io" },
+      "start": { "x": 15, "y": 2 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    },
+    {
+      "id": "rhea",
+      "title": { "zh": "土卫五", "en": "Rhea" },
+      "start": { "x": 16, "y": 13 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "flex"
+      }
+    },
+    {
+      "id": "zenith",
+      "title": { "zh": "天顶", "en": "Zenith" },
+      "start": { "x": 13, "y": 7 },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "kepler",
+      "title": { "zh": "开普勒", "en": "Kepler" },
+      "start": { "x": 12, "y": 10 },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      }
+    }
+  ],
+  "combat": {
+    "health": 5,
+    "range": 5,
+    "buffs": [
+      {
+        "id": "blue-shield",
+        "kind": "shield"
+      },
+      {
+        "id": "red-shield",
+        "kind": "shield"
+      },
+      {
+        "id": "focus",
+        "kind": "power"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "observatory",
+        "open": [
+          { "x": 6, "y": 7 },
+          { "x": 11, "y": 8 }
+        ]
+      }
+    ]
+  },
+  "maxTurns": 38,
+  "objective": {
+    "kind": "score"
+  },
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    items = state[\"items\"]\n    for item in items:\n        if [item[\"x\"], item[\"y\"]] == here:\n            return \"pick\"\n    if state[\"self\"][\"power\"] > 0:\n        for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n            x = here[0]\n            y = here[1]\n            for step in range(state[\"range\"]):\n                x += ray[1]\n                y += ray[2]\n                if state[\"tiles\"][y][x] == \"#\":\n                    break\n                stop = False\n                for bot in state[\"opponents\"]:\n                    if bot[\"hp\"] > 0 and bot[\"x\"] == x and bot[\"y\"] == y:\n                        if bot[\"id\"] in [\"zenith\", \"kepler\"]:\n                            return \"shoot-\" + ray[0]\n                        stop = True\n                if stop:\n                    break\n    priority = [\"lens\", \"blue-shield\", \"focus\", \"observatory\", \"solar\", \"comet-a\", \"lunar\", \"nova\", \"comet-b\", \"crux\", \"comet-d\", \"comet-c\", \"meridian\", \"corona\", \"apex\", \"lumen\", \"nadir\", \"halo\", \"crater\", \"ice\", \"red-shield\", \"eclipse\"]\n    for name in priority:\n        for item in items:\n            if item[\"id\"] == name:\n                step = shortest_step(state[\"tiles\"], here, [item[\"x\"], item[\"y\"]])\n                if step:\n                    return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "向上走", "en": "Move up" },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": { "zh": "向右走", "en": "Move right" },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": { "zh": "向下走", "en": "Move down" },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": { "zh": "向左走", "en": "Move left" },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": { "zh": "拾取脚下道具", "en": "Pick up here" },
+      "code": "pick()"
+    },
+    {
+      "label": { "zh": "查看赛场", "en": "Scan arena" },
+      "code": "state = scan()"
+    },
+    {
+      "label": { "zh": "等待一回合", "en": "Wait one turn" },
+      "code": "wait()"
+    },
+    {
+      "label": { "zh": "向上发脉冲", "en": "Pulse up" },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": { "zh": "向右发脉冲", "en": "Pulse right" },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": { "zh": "向下发脉冲", "en": "Pulse down" },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": { "zh": "向左发脉冲", "en": "Pulse left" },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": { "zh": "开启防御", "en": "Guard" },
+      "code": "guard()"
+    }
+  ],
+  "variants": [
+    {
+      "tiles": [
+        "####################",
+        "#..................#",
+        "#.............#....#",
+        "#.###...###........#",
+        "#...#........##....#",
+        "#...#.######.#..##.#",
+        "#...#.#....#..#.##.#",
+        "#.....#....#.......#",
+        "#.....#....#..#....#",
+        "#.....#....#..#....#",
+        "#...#.#....#..#.##.#",
+        "#...#.######..#.##.#",
+        "#...#.........#....#",
+        "#...#...........####",
+        "#...............#..#",
+        "####################"
+      ],
+      "start": { "x": 2, "y": 7 },
+      "items": [
+        { "id": "lens", "x": 3, "y": 7 },
+        { "id": "blue-shield", "x": 3, "y": 8 },
+        { "id": "focus", "x": 4, "y": 8 },
+        { "id": "observatory", "x": 5, "y": 8 },
+        { "id": "solar", "x": 7, "y": 8 },
+        { "id": "lunar", "x": 8, "y": 8 },
+        { "id": "nova", "x": 9, "y": 8 },
+        { "id": "comet-a", "x": 13, "y": 14 },
+        { "id": "comet-b", "x": 13, "y": 2 },
+        { "id": "comet-c", "x": 17, "y": 14 },
+        { "id": "comet-d", "x": 18, "y": 14 },
+        { "id": "meridian", "x": 10, "y": 10 },
+        { "id": "corona", "x": 9, "y": 6 },
+        { "id": "apex", "x": 12, "y": 7 },
+        { "id": "nadir", "x": 12, "y": 4 },
+        { "id": "halo", "x": 15, "y": 9 },
+        { "id": "crater", "x": 15, "y": 12 },
+        { "id": "ice", "x": 18, "y": 8 },
+        { "id": "red-shield", "x": 17, "y": 2 },
+        { "id": "eclipse", "x": 15, "y": 3 },
+        { "id": "lumen", "x": 12, "y": 12 },
+        { "id": "dawn", "x": 15, "y": 13 },
+        { "id": "noon", "x": 15, "y": 11 },
+        { "id": "dusk", "x": 15, "y": 10 },
+        { "id": "moonrise", "x": 16, "y": 9 },
+        { "id": "crux", "x": 8, "y": 7 },
+        { "id": "vela", "x": 17, "y": 4 },
+        { "id": "ursa", "x": 16, "y": 3 },
+        { "id": "lyra", "x": 15, "y": 2 },
+        { "id": "ara", "x": 15, "y": 4 },
+        { "id": "pavo", "x": 13, "y": 3 },
+        { "id": "carina", "x": 12, "y": 5 }
+      ],
+      "opponents": [
+        {
+          "id": "io",
+          "title": { "zh": "木卫一", "en": "Io" },
+          "start": { "x": 15, "y": 13 },
+          "policy": {
+            "kind": "adaptive",
+            "style": "intercept"
+          }
+        },
+        {
+          "id": "rhea",
+          "title": { "zh": "土卫五", "en": "Rhea" },
+          "start": { "x": 16, "y": 2 },
+          "policy": {
+            "kind": "adaptive",
+            "style": "flex"
+          }
+        },
+        {
+          "id": "zenith",
+          "title": { "zh": "天顶", "en": "Zenith" },
+          "start": { "x": 13, "y": 8 },
+          "policy": {
+            "kind": "duelist",
+            "style": "sentry"
+          }
+        },
+        {
+          "id": "kepler",
+          "title": { "zh": "开普勒", "en": "Kepler" },
+          "start": { "x": 12, "y": 8 },
+          "policy": {
+            "kind": "duelist",
+            "style": "hunter"
+          }
+        }
+      ],
+      "combat": {
+        "health": 5,
+        "range": 5,
+        "buffs": [
+          {
+            "id": "blue-shield",
+            "kind": "shield"
+          },
+          {
+            "id": "red-shield",
+            "kind": "shield"
+          },
+          {
+            "id": "focus",
+            "kind": "power"
+          }
+        ],
+        "switches": [
+          {
+            "itemId": "observatory",
+            "open": [
+              { "x": 6, "y": 8 },
+              { "x": 11, "y": 7 }
+            ]
+          }
+        ]
+      },
+      "shifts": [
+        {
+          "turn": 8,
+          "moveItems": [
+            { "id": "comet-a", "x": 7, "y": 6 },
+            { "id": "comet-b", "x": 10, "y": 9 }
+          ]
+        },
+        {
+          "turn": 17,
+          "open": [
+            { "x": 14, "y": 11 }
+          ],
+          "close": [
+            { "x": 14, "y": 5 }
+          ],
+          "moveItems": [
+            { "id": "comet-c", "x": 8, "y": 9 },
+            { "id": "comet-d", "x": 10, "y": 6 }
+          ]
+        }
+      ]
+    }
+  ]
+}

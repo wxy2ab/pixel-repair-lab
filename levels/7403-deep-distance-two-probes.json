@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "id": "deep-distance-two-probes",
+  "order": 7403,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-distance",
+    "order": 1,
+    "title": {
+      "zh": "特征尺度与最近邻",
+      "en": "Feature scaling and nearest neighbors"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "两种转速共用一次校准",
+    "en": "Calibrate once for two speeds"
+  },
+  "brief": {
+    "zh": "两次用相同刻度和电流设定。让转速 30 的读数归入 A，转速 40 的读数归入 B，并核对两端的平方距离。",
+    "en": "Share the rulers and current across both checks. Match speed 30 to A and speed 40 to B, then verify both squared distances."
+  },
+  "concept": {
+    "zh": "特征尺度与最近邻",
+    "en": "Feature scaling and nearest neighbors"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-distance",
+    "initial": {
+      "speed": 30,
+      "current": 6,
+      "scaled": 0
+    },
+    "controls": [
+      {
+        "key": "scaled",
+        "label": {
+          "zh": "两轴使用的尺",
+          "en": "Rulers for the two axes"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原始单位",
+              "en": "Raw units"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "旧批标准差",
+              "en": "Historical SD"
+            }
+          }
+        ]
+      },
+      {
+        "key": "current",
+        "label": {
+          "zh": "电流",
+          "en": "Current"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "scaled": 1,
+      "current": 4
+    },
+    "goal": {
+      "a": 5,
+      "b": 8,
+      "profile": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "换成转速 40",
+          "en": "Speed 40"
+        },
+        "inputs": {
+          "speed": 40
+        },
+        "goal": {
+          "a": 8,
+          "b": 5,
+          "profile": 2
+        }
+      }
+    ]
+  }
+}

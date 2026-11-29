@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "deep-math-distance-notes",
+  "order": 7400,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-distance",
+    "order": 1,
+    "title": {
+      "zh": "特征尺度与最近邻",
+      "en": "Feature scaling and nearest neighbors"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "换一把尺，最近的档案会变吗？",
+    "en": "Can changing a ruler change the nearest profile?"
+  },
+  "concept": {
+    "zh": "特征尺度与最近邻",
+    "en": "Feature scaling and nearest neighbors"
+  },
+  "brief": {
+    "zh": "一只风扇测出转速 28、电流 6。把两把尺并排看，决定它更像哪批风扇。",
+    "en": "A fan reads 28 for speed and 6 for current. Compare both rulers to decide which reference batch it resembles."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "用两个读数描述一件货",
+        "en": "Describe an item with two readings"
+      },
+      "body": {
+        "zh": "二维向量把转速和电流放进固定顺序的格子。对照档案 A 是 [20, 2]，B 是 [50, 6]。同一件新货相对 A 差 [8, 4]，相对 B 差 [−22, 0]。",
+        "en": "A two-dimensional vector stores speed and current in a fixed order. References A and B are [20, 2] and [50, 6]. The new item differs from A by [8, 4] and from B by [−22, 0]."
+      }
+    },
+    {
+      "title": {
+        "zh": "让一格有可比较的意义",
+        "en": "Give one tick a comparable meaning"
+      },
+      "body": {
+        "zh": "以旧批次估出的标准差作为刻度，转速 10 为一格，电流 1 为一格。两个标准分相减时，共同的均值抵消，差值变成原差除以标准差。上线后沿用旧批的刻度。",
+        "en": "Historical standard deviations give one speed tick per 10 units and one current tick per unit. Subtracting two standardized scores cancels their common mean, leaving the raw difference divided by the standard deviation. Reuse those scales on new arrivals."
+      }
+    },
+    {
+      "title": {
+        "zh": "比较平方距离",
+        "en": "Compare squared distances"
+      },
+      "body": {
+        "zh": "把各轴差值平方后相加，得到平方距离。平方根保留大小关系，因此找最近档案可以直接比较平方和。尺度改变了每个通道对这个选择的影响。",
+        "en": "Add the squared differences across axes. Taking the square root preserves their order, so squared distances are sufficient to find the nearest neighbor. Scaling changes the influence of each channel."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "新货与某档案相差 20 转速单位、2 电流单位。按旧批刻度，它的平方距离是多少？",
+      "en": "An item differs by 20 speed units and 2 current units. What is the squared distance on the historical scales?"
+    },
+    "options": [
+      {
+        "zh": "404",
+        "en": "404"
+      },
+      {
+        "zh": "8",
+        "en": "8"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "两个方向各差 2 格，2² + 2² = 8。",
+      "en": "Both offsets are two ticks, so 2² + 2² = 8."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先放上同一件新货 [28, 6]。",
+          "en": "Place the new reading [28, 6] beside the references."
+        },
+        "items": [
+          {
+            "id": "scale",
+            "label": {
+              "zh": "每格刻度",
+              "en": "Axis scales"
+            },
+            "value": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "原始单位",
+              "en": "Raw units"
+            }
+          },
+          {
+            "id": "ref-a",
+            "label": {
+              "zh": "档案 A",
+              "en": "Profile A"
+            },
+            "value": {
+              "zh": "[20, 2]",
+              "en": "[20, 2]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ref-b",
+            "label": {
+              "zh": "档案 B",
+              "en": "Profile B"
+            },
+            "value": {
+              "zh": "[50, 6]",
+              "en": "[50, 6]"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "原尺上，转速差 22 的平方很大。",
+          "en": "On the raw rulers, a speed difference of 22 contributes a large square."
+        },
+        "items": [
+          {
+            "id": "scale",
+            "label": {
+              "zh": "每格刻度",
+              "en": "Axis scales"
+            },
+            "value": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ref-a",
+            "label": {
+              "zh": "档案 A",
+              "en": "Profile A"
+            },
+            "value": {
+              "zh": "8² + 4² = 80",
+              "en": "8² + 4² = 80"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "较近",
+              "en": "Nearer"
+            }
+          },
+          {
+            "id": "ref-b",
+            "label": {
+              "zh": "档案 B",
+              "en": "Profile B"
+            },
+            "value": {
+              "zh": "22² + 0² = 484",
+              "en": "22² + 0² = 484"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把转速尺换成 10 单位一格，重复量同一件货。",
+          "en": "Switch to ten speed units per tick and remeasure the same fan."
+        },
+        "items": [
+          {
+            "id": "scale",
+            "label": {
+              "zh": "每格刻度",
+              "en": "Axis scales"
+            },
+            "value": {
+              "zh": "[10, 1]",
+              "en": "[10, 1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "旧批标准差",
+              "en": "Historical SD"
+            }
+          },
+          {
+            "id": "ref-a",
+            "label": {
+              "zh": "档案 A",
+              "en": "Profile A"
+            },
+            "value": {
+              "zh": "[0.8, 4]",
+              "en": "[0.8, 4]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ref-b",
+            "label": {
+              "zh": "档案 B",
+              "en": "Profile B"
+            },
+            "value": {
+              "zh": "[−2.2, 0]",
+              "en": "[−2.2, 0]"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "新尺上 B 的电流完全匹配，平方距离更小。",
+          "en": "On the scaled rulers, B matches the current exactly and has the smaller squared distance."
+        },
+        "items": [
+          {
+            "id": "scale",
+            "label": {
+              "zh": "每格刻度",
+              "en": "Axis scales"
+            },
+            "value": {
+              "zh": "[10, 1]",
+              "en": "[10, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ref-a",
+            "label": {
+              "zh": "档案 A",
+              "en": "Profile A"
+            },
+            "value": {
+              "zh": "16.64",
+              "en": "16.64"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ref-b",
+            "label": {
+              "zh": "档案 B",
+              "en": "Profile B"
+            },
+            "value": {
+              "zh": "4.84",
+              "en": "4.84"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "较近",
+              "en": "Nearer"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

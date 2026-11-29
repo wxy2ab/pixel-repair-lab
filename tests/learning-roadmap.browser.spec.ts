@@ -9,9 +9,16 @@ const route = [
   ['algorithms', ['structures', 'algorithm-intro', 'routing', 'algorithm-advanced']],
   ['computer', ['computer', 'architecture']],
   ['digital-circuits', ['digital-circuits']],
+  ['embedded', ['mcu-foundations', 'sensor-signals', 'embedded-interfaces']],
   ['data', ['numpy', 'pandas', 'statistics', 'database']],
   ['vision', ['opencv', 'yolox']],
   ['ai', ['ai', 'ai-review']],
+  ['ai-models', ['ai-model-overview']],
+  ['ai-math', ['ai-math', 'ai-math-methods']],
+  ['ai-neural', ['ai-neural', 'ai-neural-training']],
+  ['ai-rnn-cnn', ['ai-rnn-cnn', 'ai-sequence-design']],
+  ['ai-rl', ['ai-rl', 'ai-rl-planning']],
+  ['ai-transformer', ['ai-transformer', 'ai-transformer-systems']],
 ] as const
 const unitIds = new Set<string>(route.flatMap(([, units]) => [...units]))
 
@@ -83,6 +90,12 @@ test('the roadmap presents all courses in order, prerequisites, and a live first
   }
   for (const [id, prerequisites] of [
     ['algorithms', ['foundations', 'python-intermediate']],
+    ['embedded', ['digital-circuits']],
+    ['ai-math', ['numpy', 'statistics']],
+    ['ai-neural', ['ai-math']],
+    ['ai-rnn-cnn', ['ai-neural']],
+    ['ai-rl', ['ai-math']],
+    ['ai-transformer', ['ai-neural']],
     ['data', ['foundations', 'python-intermediate']],
     ['vision', ['numpy']],
   ] as const) {

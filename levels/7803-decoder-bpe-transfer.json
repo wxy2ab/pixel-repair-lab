@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "id": "decoder-bpe-transfer",
+  "kind": "model",
+  "order": 7803,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "用同一本规则簿读三张标签",
+    "en": "Use one rulebook on three labels"
+  },
+  "brief": {
+    "zh": "选择训练标签架和合并轮数。让 spin 与 pine 都压成两格、最长词块含三个字母，同时让 tip 仍占三格。",
+    "en": "Choose a rack and training length. Compress spin and pine to two slots with a three-letter piece, while tip still needs three slots."
+  },
+  "concept": {
+    "zh": "BPE 与子词边界",
+    "en": "BPE and subword boundaries"
+  },
+  "hints": [],
+  "topic": {
+    "id": "subword-merges",
+    "order": 1,
+    "title": {
+      "zh": "BPE 与子词边界",
+      "en": "BPE and subword boundaries"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-bpe",
+    "initial": {
+      "corpus": 1,
+      "merges": 0,
+      "word": 0
+    },
+    "controls": [
+      {
+        "key": "corpus",
+        "label": {
+          "zh": "标签架",
+          "en": "Training rack"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "pin×3 · pit×2 · spin×1",
+              "en": "pin×3 · pit×2 · spin×1"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "tin×4 · pin×1 · tip×2",
+              "en": "tin×4 · pin×1 · tip×2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "merges",
+        "label": {
+          "zh": "合并轮数",
+          "en": "Merge rounds"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "pieces": 2,
+      "longest": 3
+    },
+    "solution": {
+      "corpus": 0,
+      "merges": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "松木标签 pine",
+          "en": "Pine label"
+        },
+        "inputs": {
+          "word": 2
+        },
+        "goal": {
+          "pieces": 2,
+          "longest": 3
+        }
+      },
+      {
+        "label": {
+          "zh": "尖端标签 tip",
+          "en": "Tip label"
+        },
+        "inputs": {
+          "word": 1
+        },
+        "goal": {
+          "pieces": 3,
+          "longest": 1
+        }
+      }
+    ]
+  }
+}

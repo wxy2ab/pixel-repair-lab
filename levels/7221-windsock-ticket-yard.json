@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "challenge-windsock-ticket-yard",
+  "order": 7221,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": { "zh": "风袋验票坪", "en": "Windsock Ticket Yard" },
+  "concept": { "zh": "阵风转运 · 两机抢票", "en": "Gust transfers · Ticket race" },
+  "brief": { "zh": "在验票坪收集风筝票，结算时独占最高分。第 3 回合末风口换到南边，一张余票随风移位。第 8 回合末中道再次开放，另一张余票落到西坪。每件一分，取完或第 16 回合末结算。", "en": "Take the sole lead in the kite ticket race. After turn 3 the southern gap opens and one unclaimed ticket blows across the yard. After turn 8 the middle gap reopens and another unclaimed ticket lands in the west. Each pickup scores one. Scoring ends when stock runs out or after turn 16." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#############",
+    "#....#......#",
+    "#...........#",
+    "#....#..#...#",
+    "#....#......#",
+    "#....#......#",
+    "#############"
+  ],
+  "start": { "x": 2, "y": 2 },
+  "items": [
+    { "id": "sail", "x": 3, "y": 2 },
+    { "id": "tail", "x": 4, "y": 2 },
+    { "id": "ribbon", "x": 7, "y": 2 },
+    { "id": "tassel", "x": 3, "y": 4 },
+    { "id": "spool", "x": 3, "y": 1 },
+    { "id": "knot", "x": 10, "y": 3 },
+    { "id": "ticket", "x": 10, "y": 2 },
+    { "id": "flag", "x": 7, "y": 4 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 9, "y": 1 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 11, "y": 4 },
+      "policy": {
+        "kind": "collect"
+      }
+    }
+  ],
+  "maxTurns": 16,
+  "objective": {
+    "kind": "score"
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "open": [
+        { "x": 5, "y": 5 }
+      ],
+      "close": [
+        { "x": 5, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "ticket", "x": 7, "y": 5 }
+      ]
+    },
+    {
+      "turn": 8,
+      "open": [
+        { "x": 5, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "flag", "x": 4, "y": 4 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "def routes(tiles, start):\n    width = len(tiles[0])\n    origin = start[1] * width + start[0]\n    reached = {origin: [0, \"wait\"]}\n    pending = [origin]\n    for cell in pending:\n        for edge in [[-width, \"up\"], [1, \"right\"], [width, \"down\"], [-1, \"left\"]]:\n            other = cell + edge[0]\n            if other in reached or tiles[other // width][other % width] == \"#\":\n                continue\n            first = reached[cell][1]\n            if cell == origin:\n                first = edge[1]\n            reached[other] = [reached[cell][0] + 1, first]\n            pending.append(other)\n    return reached\n\ndef difference(a, b):\n    if a < b:\n        return b - a\n    return a - b\n\ndef decide(state):\n    here = state[\"player\"]\n    tiles = state[\"tiles\"]\n    ways = routes(tiles, here)\n    best_cost = 1000\n    action = \"wait\"\n    for flag in state[\"items\"]:\n        x = flag[\"x\"]\n        y = flag[\"y\"]\n        if [x, y] == here:\n            return \"pick\"\n        cell = y * len(tiles[0]) + x\n        if cell not in ways:\n            continue\n        distance = ways[cell][0]\n        cost = distance * 3\n        for rival in state[\"opponents\"]:\n            rival_distance = difference(x, rival[\"x\"]) + difference(y, rival[\"y\"])\n            if rival_distance <= distance:\n                cost += 2\n        if cost < best_cost:\n            best_cost = cost\n            action = ways[cell][1]\n    return action\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

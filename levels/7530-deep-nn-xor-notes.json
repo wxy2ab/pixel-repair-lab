@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "deep-nn-xor-notes",
+  "order": 7530,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-xor",
+    "order": 4,
+    "title": {
+      "zh": "XOR 与非线性边界",
+      "en": "XOR and nonlinear boundaries"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一根直尺能分开对角灯吗？",
+    "en": "Can one straight edge separate the diagonal lights?"
+  },
+  "concept": {
+    "zh": "XOR 与非线性边界",
+    "en": "XOR and nonlinear boundaries"
+  },
+  "brief": {
+    "zh": "两只开关只有在状态不同时才点灯。把四种组合摆成正方形，试着用一个输出单元划界，再让隐藏单元读出新特征。",
+    "en": "Two switches should light a lamp only when their states differ. Place all four patterns on a square, try one linear boundary, then build new hidden features."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "沿正方形的对角看灯态",
+        "en": "Read the diagonals of the square"
+      },
+      "body": {
+        "zh": "左、右开关的值各为 0 或 1。横轴放左开关，纵轴放右开关。01 和 10 需要亮灯，它们位于一条对角线；另一条对角的 00 和 11 必须熄灭。这张表给的是异或规则 XOR。",
+        "en": "Each switch is either 0 or 1. Put the left switch on the horizontal axis and the right switch on the vertical axis. The 01 and 10 corners on one diagonal must light. The 00 and 11 corners on the other diagonal must stay dark. This is XOR."
+      }
+    },
+    {
+      "title": {
+        "zh": "四个总分藏着一条等式",
+        "en": "An identity links all four linear scores"
+      },
+      "body": {
+        "zh": "一个直连单元的分数是 uL+vR+b。两个暗角的分数之和 s00+s11 等于 u+v+2b，恰好也等于两个亮角的分数之和 s01+s10。若两个亮角都大于零，而两个暗角都不大于零，两边之和就不可能相等。所以再怎么调直线也会错至少一格。",
+        "en": "A direct unit scores uL+vR+b. The dark-corner sum s00+s11 equals u+v+2b, exactly the bright-corner sum s01+s10. If both bright scores are positive and both dark scores at most zero, the two sums cannot match. Every single linear separator must miss a corner."
+      }
+    },
+    {
+      "title": {
+        "zh": "隐藏层做出新的坐标",
+        "en": "Build a new coordinate system"
+      },
+      "body": {
+        "zh": "第一路 ReLU(L+R) 记录开了几只；第二路 ReLU(L+R−1) 只在开了两只时变成 1。用第一路减去两倍第二路，总分依次为 0、1、1、0。ReLU 截断负数这一步让双开产生单独的特征。若隐藏层每路都只是线性变换，合成后仍是一个线性分数。",
+        "en": "ReLU(L+R) counts active switches. ReLU(L+R−1) becomes 1 only when both are on. The count minus twice the second feature gives scores 0, 1, 1, 0. Clipping negative inputs creates the new both-on feature. Stacking purely linear transformations would still produce one linear score."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "当前读出为“总数 − 两倍的超额”，偏置为零。双开时移走第二路连线，会发生什么？",
+      "en": "The readout is count minus twice the excess, with zero bias. What happens on 11 if the second connection is removed?"
+    },
+    "options": [
+      {
+        "zh": "仍然熄灭",
+        "en": "Stays dark"
+      },
+      {
+        "zh": "错误亮起",
+        "en": "Lights incorrectly"
+      },
+      {
+        "zh": "总数变为 0",
+        "en": "The count becomes 0"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "双开时第一路给 2，失去第二路抵消后分数大于零。",
+      "en": "The count feature gives 2. Without the second contribution the score stays positive."
+    }
+  },
+  "animation": {
+    "layout": "grid",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先看要求，沿一个对角亮，另一个对角暗。",
+          "en": "Read the target. One diagonal lights while the other stays dark."
+        },
+        "items": [
+          {
+            "id": "p00",
+            "label": {
+              "zh": "左 0 · 右 0",
+              "en": "L 0 · R 0"
+            },
+            "value": {
+              "zh": "○",
+              "en": "○"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p10",
+            "label": {
+              "zh": "左 1 · 右 0",
+              "en": "L 1 · R 0"
+            },
+            "value": {
+              "zh": "●",
+              "en": "●"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "与 01 同时亮",
+              "en": "Lights with 01"
+            }
+          },
+          {
+            "id": "p01",
+            "label": {
+              "zh": "左 0 · 右 1",
+              "en": "L 0 · R 1"
+            },
+            "value": {
+              "zh": "●",
+              "en": "●"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p11",
+            "label": {
+              "zh": "左 1 · 右 1",
+              "en": "L 1 · R 1"
+            },
+            "value": {
+              "zh": "○",
+              "en": "○"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "直接把 L+R 当分数，大于零就亮，双开这一格会错。",
+          "en": "Score L+R directly and light for positive scores. The both-on corner is wrong."
+        },
+        "items": [
+          {
+            "id": "p00",
+            "label": {
+              "zh": "左 0 · 右 0",
+              "en": "L 0 · R 0"
+            },
+            "value": {
+              "zh": "0 ○",
+              "en": "0 ○"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p10",
+            "label": {
+              "zh": "左 1 · 右 0",
+              "en": "L 1 · R 0"
+            },
+            "value": {
+              "zh": "1 ●",
+              "en": "1 ●"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p01",
+            "label": {
+              "zh": "左 0 · 右 1",
+              "en": "L 0 · R 1"
+            },
+            "value": {
+              "zh": "1 ●",
+              "en": "1 ●"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p11",
+            "label": {
+              "zh": "左 1 · 右 1",
+              "en": "L 1 · R 1"
+            },
+            "value": {
+              "zh": "2 ●",
+              "en": "2 ●"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "应当暗",
+              "en": "Should be dark"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "藏一条“超过一只才出现”的线。四个角得到两个特征。",
+          "en": "Add a feature that appears only above one switch. Each corner now has two feature values."
+        },
+        "items": [
+          {
+            "id": "p00",
+            "label": {
+              "zh": "左 0 · 右 0",
+              "en": "L 0 · R 0"
+            },
+            "value": {
+              "zh": "[0,0]",
+              "en": "[0,0]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p10",
+            "label": {
+              "zh": "左 1 · 右 0",
+              "en": "L 1 · R 0"
+            },
+            "value": {
+              "zh": "[1,0]",
+              "en": "[1,0]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p01",
+            "label": {
+              "zh": "左 0 · 右 1",
+              "en": "L 0 · R 1"
+            },
+            "value": {
+              "zh": "[1,0]",
+              "en": "[1,0]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p11",
+            "label": {
+              "zh": "左 1 · 右 1",
+              "en": "L 1 · R 1"
+            },
+            "value": {
+              "zh": "[2,1]",
+              "en": "[2,1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "双开特征",
+              "en": "Both-on feature"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "读出“总数减两倍超额”，两束信号只在双开格抵消。",
+          "en": "Read count minus twice the excess. The two contributions cancel at the both-on corner."
+        },
+        "items": [
+          {
+            "id": "p00",
+            "label": {
+              "zh": "左 0 · 右 0",
+              "en": "L 0 · R 0"
+            },
+            "value": {
+              "zh": "0 ○",
+              "en": "0 ○"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p10",
+            "label": {
+              "zh": "左 1 · 右 0",
+              "en": "L 1 · R 0"
+            },
+            "value": {
+              "zh": "1 ●",
+              "en": "1 ●"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p01",
+            "label": {
+              "zh": "左 0 · 右 1",
+              "en": "L 0 · R 1"
+            },
+            "value": {
+              "zh": "1 ●",
+              "en": "1 ●"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "p11",
+            "label": {
+              "zh": "左 1 · 右 1",
+              "en": "L 1 · R 1"
+            },
+            "value": {
+              "zh": "2−2 = 0 ○",
+              "en": "2−2 = 0 ○"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "恢复正确",
+              "en": "Corrected"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

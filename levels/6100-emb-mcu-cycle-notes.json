@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-mcu-cycle-notes",
+  "order": 6100,
+  "unit": {
+    "id": "mcu-foundations",
+    "order": 86,
+    "title": {
+      "zh": "单片机与 ESP32",
+      "en": "Microcontrollers and ESP32"
+    }
+  },
+  "topic": {
+    "id": "mcu-cycle",
+    "order": 1,
+    "title": {
+      "zh": "单片机怎样运行",
+      "en": "How a microcontroller runs"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "给巡检灯装上一颗单片机",
+    "en": "Give the inspection lamp a controller"
+  },
+  "brief": {
+    "zh": "沿着一笔温度读数走一圈。看程序在哪里，刚测的数放在哪里，又是谁决定亮灯。",
+    "en": "Follow one temperature reading. Find the program, the latest value and the part that decides when the lamp lights."
+  },
+  "concept": {
+    "zh": "单片机、CPU、Flash、RAM 和输入处理输出",
+    "en": "Microcontroller, CPU, flash, RAM and the input–process–output loop"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "单片机是什么？",
+        "en": "What is a microcontroller?"
+      },
+      "body": {
+        "zh": "维修站的巡检灯只需要不停完成几个小动作。单片机（MCU）把 CPU、工作内存和输入输出外设放在一片芯片里。CPU 执行指令，外设接收或发送信号。",
+        "en": "The inspection lamp repeats a small job. A microcontroller (MCU) combines a CPU, working memory and peripherals on one chip. The CPU runs instructions and the peripherals receive or send signals."
+      }
+    },
+    {
+      "title": {
+        "zh": "重启后还剩什么？",
+        "en": "What survives a power cut?"
+      },
+      "body": {
+        "zh": "这块 ESP32 模组用 Flash 保存程序，用 RAM 保存当前温度等临时变量。重新上电后从启动代码进入同一段程序，再读一次探头才能知道此时的温度。",
+        "en": "This ESP32 module stores its program in flash. RAM holds temporary variables such as the current temperature. On power-up the boot code starts the program again, and it takes a fresh reading."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "维修站停电一晚。重新开机后，要知道此时的温度，程序该去哪里取？",
+      "en": "The power was off overnight. Where should the program get the current temperature after boot?"
+    },
+    "options": [
+      {
+        "zh": "上次的 RAM 变量",
+        "en": "Yesterday’s RAM variable"
+      },
+      {
+        "zh": "重新读探头",
+        "en": "A fresh probe reading"
+      },
+      {
+        "zh": "灯上的颜色",
+        "en": "The LED colour"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "Flash 留住测量步骤。只有探头能给出现在的温度。",
+      "en": "Flash keeps the measuring instructions. A fresh sensor reading gives today’s temperature."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "上电前，程序已经保存在模组的 Flash 里。",
+          "en": "Before power-up, the module’s flash already holds the program."
+        },
+        "items": [
+          {
+            "id": "flash",
+            "label": {
+              "zh": "Flash 程序存储",
+              "en": "Flash program storage"
+            },
+            "value": {
+              "zh": "读 → 比 → 写",
+              "en": "Read → compare → write"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "断电也保留",
+              "en": "Keeps the program"
+            }
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "CPU",
+              "en": "CPU"
+            },
+            "value": {
+              "zh": "停",
+              "en": "Off"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 工作区",
+              "en": "Working RAM"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "巡检灯",
+              "en": "Inspection LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "启动后，CPU 按程序的顺序向温度探头要一个数。",
+          "en": "After startup the CPU follows the program and requests a reading."
+        },
+        "items": [
+          {
+            "id": "flash",
+            "label": {
+              "zh": "Flash 程序存储",
+              "en": "Flash program storage"
+            },
+            "value": {
+              "zh": "读 → 比 → 写",
+              "en": "Read → compare → write"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "CPU",
+              "en": "CPU"
+            },
+            "value": {
+              "zh": "read()",
+              "en": "read()"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "取样",
+              "en": "Read input"
+            }
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 工作区",
+              "en": "Working RAM"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "巡检灯",
+              "en": "Inspection LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "这一轮的 24 °C 放进 RAM，变量名是 t。",
+          "en": "This round’s 24 °C goes into RAM under the name t."
+        },
+        "items": [
+          {
+            "id": "flash",
+            "label": {
+              "zh": "Flash 程序存储",
+              "en": "Flash program storage"
+            },
+            "value": {
+              "zh": "读 → 比 → 写",
+              "en": "Read → compare → write"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "CPU",
+              "en": "CPU"
+            },
+            "value": {
+              "zh": "t = read()",
+              "en": "t = read()"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 工作区",
+              "en": "Working RAM"
+            },
+            "value": {
+              "zh": "t = 24",
+              "en": "t = 24"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "临时读数",
+              "en": "Latest value"
+            }
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "巡检灯",
+              "en": "Inspection LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "门槛是 25 °C。24 还没到门槛，输出保持低电平。",
+          "en": "The threshold is 25 °C. At 24, the output stays low."
+        },
+        "items": [
+          {
+            "id": "flash",
+            "label": {
+              "zh": "Flash 程序存储",
+              "en": "Flash program storage"
+            },
+            "value": {
+              "zh": "读 → 比 → 写",
+              "en": "Read → compare → write"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "CPU",
+              "en": "CPU"
+            },
+            "value": {
+              "zh": "24 ≥ 25 ?",
+              "en": "24 ≥ 25 ?"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 工作区",
+              "en": "Working RAM"
+            },
+            "value": {
+              "zh": "t = 24",
+              "en": "t = 24"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "巡检灯",
+              "en": "Inspection LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "尚未达标",
+              "en": "Below threshold"
+            },
+            "glyph": "lamp-off"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "下一轮读到 26 °C。RAM 里的 t 换了值，同一段程序点亮了灯。",
+          "en": "Next round reads 26 °C. The value in RAM changes and the same program lights the LED."
+        },
+        "items": [
+          {
+            "id": "flash",
+            "label": {
+              "zh": "Flash 程序存储",
+              "en": "Flash program storage"
+            },
+            "value": {
+              "zh": "读 → 比 → 写",
+              "en": "Read → compare → write"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "CPU",
+              "en": "CPU"
+            },
+            "value": {
+              "zh": "26 ≥ 25 ?",
+              "en": "26 ≥ 25 ?"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 工作区",
+              "en": "Working RAM"
+            },
+            "value": {
+              "zh": "t = 26",
+              "en": "t = 26"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "巡检灯",
+              "en": "Inspection LED"
+            },
+            "value": {
+              "zh": "HIGH",
+              "en": "HIGH"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "达标",
+              "en": "Threshold reached"
+            },
+            "glyph": "lamp-on"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "切断电源后灯灭了，RAM 里的临时读数消失。下次上电仍能运行 Flash 里的程序。",
+          "en": "With power removed the LED goes out and the temporary RAM reading is lost. Flash keeps the program for the next start."
+        },
+        "items": [
+          {
+            "id": "flash",
+            "label": {
+              "zh": "Flash 程序存储",
+              "en": "Flash program storage"
+            },
+            "value": {
+              "zh": "读 → 比 → 写",
+              "en": "Read → compare → write"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "下次还能运行",
+              "en": "Ready for next boot"
+            }
+          },
+          {
+            "id": "cpu",
+            "label": {
+              "zh": "CPU",
+              "en": "CPU"
+            },
+            "value": {
+              "zh": "停",
+              "en": "Off"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 工作区",
+              "en": "Working RAM"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "led",
+            "label": {
+              "zh": "巡检灯",
+              "en": "Inspection LED"
+            },
+            "value": {
+              "zh": "LOW",
+              "en": "LOW"
+            },
+            "state": "muted",
+            "glyph": "lamp-off"
+          }
+        ]
+      }
+    ]
+  }
+}

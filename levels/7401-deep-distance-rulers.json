@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "deep-distance-rulers",
+  "order": 7401,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-distance",
+    "order": 1,
+    "title": {
+      "zh": "特征尺度与最近邻",
+      "en": "Feature scaling and nearest neighbors"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "在两种刻度上摆同一只风扇",
+    "en": "Place one fan on two sets of rulers"
+  },
+  "brief": {
+    "zh": "切换刻度，再单独移动转速或电流。观察哪一项差值改变了归类。",
+    "en": "Switch scales and vary speed or current independently. Watch which offset changes the assignment."
+  },
+  "concept": {
+    "zh": "特征尺度与最近邻",
+    "en": "Feature scaling and nearest neighbors"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-distance",
+    "initial": {
+      "speed": 30,
+      "current": 5,
+      "scaled": 0
+    },
+    "controls": [
+      {
+        "key": "scaled",
+        "label": {
+          "zh": "两轴使用的尺",
+          "en": "Rulers for the two axes"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原始单位",
+              "en": "Raw units"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "旧批标准差",
+              "en": "Historical SD"
+            }
+          }
+        ]
+      },
+      {
+        "key": "speed",
+        "label": {
+          "zh": "转速",
+          "en": "Speed"
+        },
+        "options": [
+          {
+            "value": 22,
+            "label": {
+              "zh": "22",
+              "en": "22"
+            }
+          },
+          {
+            "value": 30,
+            "label": {
+              "zh": "30",
+              "en": "30"
+            }
+          },
+          {
+            "value": 45,
+            "label": {
+              "zh": "45",
+              "en": "45"
+            }
+          }
+        ]
+      },
+      {
+        "key": "current",
+        "label": {
+          "zh": "电流",
+          "en": "Current"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

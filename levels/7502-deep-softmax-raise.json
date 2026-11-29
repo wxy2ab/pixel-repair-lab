@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "deep-softmax-raise",
+  "order": 7502,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-softmax",
+    "order": 1,
+    "title": {
+      "zh": "多类读出与交叉熵",
+      "en": "Multiclass readout and cross-entropy"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让 B 成为最可信的料盒",
+    "en": "Make B the most likely tray"
+  },
+  "brief": {
+    "zh": "A、C 的分数都是零。给 B 约 78.699% 的份额，看看此时标签 B 的损失。",
+    "en": "A and C both score zero. Assign about 78.699% to B and inspect the loss for a B label."
+  },
+  "concept": {
+    "zh": "多类读出与交叉熵",
+    "en": "Multiclass readout and cross-entropy"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-softmax",
+    "initial": {
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "target": 2
+    },
+    "controls": [
+      {
+        "key": "b",
+        "label": {
+          "zh": "B 的分数",
+          "en": "B logit"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "b": 2
+    },
+    "goal": {
+      "winner": 2,
+      "targetPct": 78.699,
+      "ce": 0.24
+    }
+  }
+}

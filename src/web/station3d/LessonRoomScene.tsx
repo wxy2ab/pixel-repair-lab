@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import type { Locale } from '../../shared/types'
 import { tr } from '../text'
 import { roomNames, type LessonRoomFamily } from './lessonRoom'
-import { describeRoomActivity, initialRoomActivity, roomActivityReading, updateRoomActivity, type RoomActivityState, type RoomTarget } from './roomActivity'
+import { describeRoomActivity, initialRoomActivity, isModelRoomKind, roomActivityReading, updateRoomActivity, type RoomActivityState, type RoomTarget } from './roomActivity'
 import { RoomPosterGlyph } from './RoomPosterGlyph'
 import type { createLessonRoomRenderer, RoomProp } from './lesson-room-renderer'
 import './lesson-room.css'
@@ -68,12 +68,13 @@ export function LessonRoomScene({ family, unitId, locale, completed }: {
   }, [family, operate])
 
   const name = roomNames[family][locale]
-  const { controls, status } = describeRoomActivity(family, session.state, locale)
-  const posterReading = ready ? undefined : roomActivityReading(family, session.state)
+  const reading = roomActivityReading(family, session.state)
+  const { controls, status } = describeRoomActivity(family, session.state, locale, reading)
+  const modelRoom = isModelRoomKind(reading.kind)
   const announcement = session.target === 'run' ? status : session.target ? controls[session.target].value : ''
   const t = (zh: string, en: string) => tr(locale, zh, en)
   return <section className="lesson-workbench lesson-room-layer" data-activity={family}
-    data-sample={session.state.sample} data-setting={session.state.setting} data-ran={session.state.ran}
+    data-sample={session.state.sample} data-setting={session.state.setting} data-ran={session.state.ran} data-model-workbench={modelRoom || undefined}
     data-completed={completed} data-ready={ready} data-renderer={ready ? 'webgl' : 'poster'}
     aria-label={name + (completed ? ' · ' + t('任务已完成', 'Activity complete') : '')}>
     <div className="room-scene-surface">
@@ -91,7 +92,10 @@ export function LessonRoomScene({ family, unitId, locale, completed }: {
             aria-label={control.label} aria-description={control.value}
             style={{ '--anchor-x': anchor.x * 100 + '%', '--anchor-y': anchor.y * 100 + '%' } as CSSProperties}
             onClick={() => operate(target)}>
-            {posterReading && <RoomPosterGlyph target={target} reading={posterReading} />}
+            {!ready && <RoomPosterGlyph target={target} reading={reading} />}
+            {modelRoom && <span className="room-model-tag" aria-hidden="true">
+              <span>{control.label}</span><strong>{control.value}</strong>
+            </span>}
           </button>
         })}
         {ready && (['lamp', 'fan'] as const).map(prop => {

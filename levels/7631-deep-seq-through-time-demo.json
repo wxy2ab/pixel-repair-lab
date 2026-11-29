@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-through-time-demo",
+  "order": 7631,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-gradients-through-time",
+    "order": 4,
+    "title": {
+      "zh": "沿时间回传与共享权重",
+      "en": "Backpropagation through time and shared weights"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "把一台循环机展开成四拍",
+    "en": "Unroll a recurrent cell into four ticks"
+  },
+  "brief": {
+    "zh": "给第一拍加一，保留其余输入。比较相同长度下两条带的差，再逐根连接向回检查旋钮的贡献。",
+    "en": "Add one on the first tick and hold the other inputs fixed. Compare the two runs and trace the dial contributions back through the links."
+  },
+  "concept": {
+    "zh": "沿时间回传与共享权重",
+    "en": "Backpropagation through time and shared weights"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-through-time",
+    "initial": {
+      "tape": 1,
+      "ticks": 3,
+      "weight": 50
+    },
+    "controls": [
+      {
+        "key": "tape",
+        "label": {
+          "zh": "输入带",
+          "en": "Input tape"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "2 · 0 · 0 · 0",
+              "en": "2 · 0 · 0 · 0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1 · 1 · 1 · 1",
+              "en": "1 · 1 · 1 · 1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "0 · 2 · 0 · 2",
+              "en": "0 · 2 · 0 · 2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "ticks",
+        "label": {
+          "zh": "读几拍",
+          "en": "Ticks to read"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "weight",
+        "label": {
+          "zh": "同一只回路旋钮 w",
+          "en": "Shared recurrent weight w"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 150,
+            "label": {
+              "zh": "1.5",
+              "en": "1.5"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

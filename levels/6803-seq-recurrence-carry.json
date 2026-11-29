@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "seq-recurrence-carry",
+  "order": 6803,
+  "unit": {
+    "id": "ai-rnn-cnn",
+    "order": 200,
+    "title": {
+      "zh": "循环记忆与卷积窗口",
+      "en": "Recurrent memory and convolution windows"
+    }
+  },
+  "topic": {
+    "id": "recurrent-state",
+    "order": 1,
+    "title": {
+      "zh": "RNN 的循环记忆",
+      "en": "Recurrent state in an RNN"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把三拍电流都记下来",
+    "en": "Remember all three readings"
+  },
+  "brief": {
+    "zh": "正放记录 1、2、1。让第二拍状态为 3，末拍状态为 4。",
+    "en": "Play 1, 2, 1 forwards. Get a state of 3 after tick two and 4 after tick three."
+  },
+  "concept": {
+    "zh": "RNN 的循环记忆",
+    "en": "Recurrent state in an RNN"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "seq-recurrence",
+    "initial": {
+      "first": 1,
+      "middle": 2,
+      "last": 1,
+      "carry": 0,
+      "reverse": 0
+    },
+    "controls": [
+      {
+        "key": "carry",
+        "label": {
+          "zh": "旧记忆的权重",
+          "en": "Previous-state weight"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "middleState": 3,
+      "finalState": 4
+    },
+    "solution": {
+      "carry": 1
+    }
+  }
+}

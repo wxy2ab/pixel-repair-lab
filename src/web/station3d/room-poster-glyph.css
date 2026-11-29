@@ -13,6 +13,13 @@
   color: #f1be78;
 }
 .room-poster-meter[data-target='run'] { color: #a4ebbf; }
+.room-poster-pixels {
+  display: grid; gap: 2px; padding: 4px; background: #203e40; border-radius: 4px;
+}
+.room-poster-pixels i { width: 7px; height: 7px; background: #446368; }
+.room-poster-pixels [data-lit='true'] { background: #c4f8d8; }
+.room-poster-token { color: #def1df; font: 700 11px/1 monospace; }
+.room-poster-token[data-selected='true'] { color: #ffcf86; text-decoration: underline; }
 .room-poster-column {
   align-self: flex-end; width: 5px; background: currentColor; border-radius: 1px;
 }

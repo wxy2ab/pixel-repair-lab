@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "model-math-gradient-try",
+  "order": 6632,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-gradient",
+    "order": 4,
+    "title": {
+      "zh": "损失与梯度下降",
+      "en": "Loss and gradient descent"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "一步停在最低点",
+    "en": "Stop at the bottom in one step"
+  },
+  "brief": {
+    "zh": "刻度在 7，目标在 3。选择学习率，让更新后的损失等于零。",
+    "en": "The dial is at 7 and the target is 3. Choose a learning rate that leaves zero loss after one step."
+  },
+  "concept": {
+    "zh": "损失与梯度下降",
+    "en": "Loss and gradient descent"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "math-gradient",
+    "initial": {
+      "weight": 7,
+      "target": 3,
+      "rate": 0
+    },
+    "controls": [
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "loss": 0
+    },
+    "solution": {
+      "rate": 1
+    }
+  }
+}

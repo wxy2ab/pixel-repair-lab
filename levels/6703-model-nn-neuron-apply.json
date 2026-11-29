@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "model-nn-neuron-apply",
+  "order": 6703,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-neuron",
+    "order": 1,
+    "title": {
+      "zh": "人工神经元与 ReLU 激活",
+      "en": "Artificial neurons and ReLU"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "低温静默，高温发出三格信号",
+    "en": "Keep cool readings quiet and send three units when hot"
+  },
+  "brief": {
+    "zh": "负载线权重固定为零。选温升权重和偏置，使温升 1 时输出 0，温升 3 时输出 3。",
+    "en": "The load weight is fixed at zero. Set the heat weight and bias to produce 0 for heat 1 and 3 for heat 3."
+  },
+  "concept": {
+    "zh": "人工神经元与 ReLU 激活",
+    "en": "Artificial neurons and ReLU"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-neuron",
+    "initial": {
+      "heat": 1,
+      "load": 2,
+      "heatWeight": 0,
+      "loadWeight": 0,
+      "bias": 0
+    },
+    "controls": [
+      {
+        "key": "heatWeight",
+        "label": {
+          "zh": "温升权重",
+          "en": "Heat weight"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "label": {
+          "zh": "偏置 b",
+          "en": "Bias b"
+        },
+        "options": [
+          {
+            "value": -5,
+            "label": {
+              "zh": "-5",
+              "en": "-5"
+            }
+          },
+          {
+            "value": -3,
+            "label": {
+              "zh": "-3",
+              "en": "-3"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "signal": 0
+    },
+    "solution": {
+      "heatWeight": 2,
+      "bias": -3
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "温升 3",
+          "en": "Heat reading 3"
+        },
+        "inputs": {
+          "heat": 3
+        },
+        "goal": {
+          "signal": 3
+        }
+      }
+    ]
+  }
+}

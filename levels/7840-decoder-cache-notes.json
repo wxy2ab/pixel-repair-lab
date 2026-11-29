@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "decoder-cache-notes",
+  "kind": "lecture",
+  "order": 7840,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "续写一张卡，需要把旧卡全部重算一遍吗？",
+    "en": "Which work can the decoder reuse on the next card?"
+  },
+  "brief": {
+    "zh": "给工单装一个键值抽屉，在相同输入下清点投影行数和匹配次数。",
+    "en": "Equip the reader with a key/value drawer and count projections and comparisons for identical inputs."
+  },
+  "concept": {
+    "zh": "KV 缓存与生成代价",
+    "en": "KV caching and generation cost"
+  },
+  "hints": [],
+  "topic": {
+    "id": "key-value-cache",
+    "order": 5,
+    "title": {
+      "zh": "KV 缓存与生成代价",
+      "en": "KV caching and generation cost"
+    }
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "第一次填满抽屉",
+        "en": "Fill the cache on the first call"
+      },
+      "body": {
+        "zh": "开场前缀有三张卡。先给每张算一个键和一个值，写成 3 行。因果读头不能看到未来，因此在模型参数和位置编码固定时，旧位置的键和值在下一轮仍然有效。",
+        "en": "The prefix has three cards. Project each to a key and a value, making three rows. Earlier causal positions cannot see the future, so their cached keys and values stay valid with fixed parameters and position encoding."
+      }
+    },
+    {
+      "title": {
+        "zh": "每轮只添缺少的那一行",
+        "en": "Append one missing row"
+      },
+      "body": {
+        "zh": "续写第二词时前缀有四格，第三词时有五格。每轮重算要投影 3+4+5=12 行。复用缓存只需 3+1+1=5 行。最后一张刚生成的卡要在下一次送入模型时才计算键和值。",
+        "en": "The second prediction sees four slots; the third sees five. Full reprojection costs 3+4+5=12 rows. Reuse needs 3+1+1=5 rows. A newly emitted token gets its key and value when it is next fed into the model."
+      }
+    },
+    {
+      "title": {
+        "zh": "匹配次数仍随上下文增长",
+        "en": "The attention scan still grows"
+      },
+      "body": {
+        "zh": "本实验每轮只看最后一个查询。它依次需要匹配 3、4、5 个键，有无缓存都是 12 次。保留 5 行需要空间，节省的是重复投影。不同层、不同序列要分别保管缓存。",
+        "en": "This lab evaluates only the last query each round. It compares against 3, 4 and 5 keys, totalling 12 with or without reuse. Five stored rows cost memory and save repeated projections. Separate layers and sequences need separate caches."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "开场 4 张卡，生成两次，缓存一直开启。两次共投影几行？",
+      "en": "Start with four cards and predict twice with the cache on. How many rows are projected in total?"
+    },
+    "options": [
+      {
+        "zh": "9",
+        "en": "9"
+      },
+      {
+        "zh": "5",
+        "en": "5"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "先算 4 行，再为第一次生成的卡补 1 行，一共 5 行。",
+      "en": "Project four initial rows and one row for the first generated card, giving five."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先投影三行，末位置查看整个开场前缀。",
+          "en": "Project three rows. The final query reads the starting prefix."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "本轮前缀长度",
+              "en": "Prefix length"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "done"
+          },
+          {
+            "id": "new",
+            "label": {
+              "zh": "新算行数",
+              "en": "New rows"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "首次填充",
+              "en": "Prefill"
+            }
+          },
+          {
+            "id": "store",
+            "label": {
+              "zh": "抽屉行数",
+              "en": "Stored rows"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "done"
+          },
+          {
+            "id": "match",
+            "label": {
+              "zh": "累计匹配",
+              "en": "Total comparisons"
+            },
+            "value": {
+              "zh": "3",
+              "en": "3"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "追加一个词，只投影新来的第四格，仍需比较四个键。",
+          "en": "After appending a token only its row is new. Four keys still need comparing."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "本轮前缀长度",
+              "en": "Prefix length"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "done"
+          },
+          {
+            "id": "new",
+            "label": {
+              "zh": "新算行数",
+              "en": "New rows"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "store",
+            "label": {
+              "zh": "抽屉行数",
+              "en": "Stored rows"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "复用 3 行",
+              "en": "Reuse 3 rows"
+            }
+          },
+          {
+            "id": "match",
+            "label": {
+              "zh": "累计匹配",
+              "en": "Total comparisons"
+            },
+            "value": {
+              "zh": "3 + 4 = 7",
+              "en": "3 + 4 = 7"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "下一轮再添一行，累计匹配达到 12 次。",
+          "en": "Add one more row; the cumulative comparison count reaches 12."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "本轮前缀长度",
+              "en": "Prefix length"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "new",
+            "label": {
+              "zh": "新算行数",
+              "en": "New rows"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "store",
+            "label": {
+              "zh": "抽屉行数",
+              "en": "Stored rows"
+            },
+            "value": {
+              "zh": "5",
+              "en": "5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "match",
+            "label": {
+              "zh": "累计匹配",
+              "en": "Total comparisons"
+            },
+            "value": {
+              "zh": "3 + 4 + 5 = 12",
+              "en": "3 + 4 + 5 = 12"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "访问所有键",
+              "en": "Read all keys"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "关掉抽屉并重放同一次续写，结果一致，投影次数不同。",
+          "en": "Replay with the drawer off. Predictions agree, but projection counts differ."
+        },
+        "items": [
+          {
+            "id": "prefix",
+            "label": {
+              "zh": "本轮前缀长度",
+              "en": "Prefix length"
+            },
+            "value": {
+              "zh": "3 → 4 → 5",
+              "en": "3 → 4 → 5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "new",
+            "label": {
+              "zh": "新算行数",
+              "en": "New rows"
+            },
+            "value": {
+              "zh": "3 + 4 + 5 = 12",
+              "en": "3 + 4 + 5 = 12"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "不复用",
+              "en": "Recompute"
+            }
+          },
+          {
+            "id": "store",
+            "label": {
+              "zh": "抽屉行数",
+              "en": "Stored rows"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "match",
+            "label": {
+              "zh": "累计匹配",
+              "en": "Total comparisons"
+            },
+            "value": {
+              "zh": "12",
+              "en": "12"
+            },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

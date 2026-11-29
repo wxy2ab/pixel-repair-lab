@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-through-time-calibrate",
+  "order": 7633,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-gradients-through-time",
+    "order": 4,
+    "title": {
+      "zh": "沿时间回传与共享权重",
+      "en": "Backpropagation through time and shared weights"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "验收两条带的共享旋钮",
+    "en": "Calibrate the shared dial on two tapes"
+  },
+  "brief": {
+    "zh": "找出工单规定的拍数和同一权重，让稳定带和脉冲带同时达到目标。分别验收首拍影响、末拍记忆和共享旋钮的斜率。",
+    "en": "Choose one tick count and one weight for a steady tape and a pulsed tape. Match the first tick’s influence, the final memory and the slope for the shared dial."
+  },
+  "concept": {
+    "zh": "沿时间回传与共享权重",
+    "en": "Backpropagation through time and shared weights"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-through-time",
+    "initial": {
+      "tape": 1,
+      "ticks": 2,
+      "weight": 100
+    },
+    "controls": [
+      {
+        "key": "ticks",
+        "label": {
+          "zh": "读几拍",
+          "en": "Ticks to read"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "weight",
+        "label": {
+          "zh": "同一只回路旋钮 w",
+          "en": "Shared recurrent weight w"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 150,
+            "label": {
+              "zh": "1.5",
+              "en": "1.5"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "early": 3.375,
+      "output": 8.125,
+      "slope": 10.75
+    },
+    "solution": {
+      "ticks": 4,
+      "weight": 150
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "两次脉冲输入",
+          "en": "Two input pulses"
+        },
+        "inputs": {
+          "tape": 2
+        },
+        "goal": {
+          "early": 3.375,
+          "output": 6.5,
+          "slope": 6
+        }
+      }
+    ]
+  }
+}

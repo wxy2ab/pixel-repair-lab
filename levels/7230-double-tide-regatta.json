@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "id": "challenge-double-tide-regatta",
+  "order": 7230,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "title": { "zh": "双潮帆标总决赛", "en": "Twin Tide Pennant Final" },
+  "concept": { "zh": "交替潮窗 · 双赛场决胜", "en": "Tide windows · Two-heat pennant final" },
+  "brief": { "zh": "在双潮赛的两场航道上都夺得唯一的最高分。四台对手同时抢帆标。第 3、7、12 回合末各开放一条水道并转移一枚未取帆标。第 7、12、17 回合末各有一条水道尝试关闭。第 17 回合末西区回程道重开。次场从西南起航，开道顺序和帆标落点也会改变。每件一分，取完或第 29 回合末结算。", "en": "Take the sole lead in both heats of the Twin Tide Regatta. Four rival boats race for pennants. After turns 3, 7 and 12 a channel opens and an unclaimed pennant changes berth. A channel tries to close after turns 7, 12 and 17. The western return lane reopens after turn 17. The second heat starts in the southwest with a different gate order and new pennant berths. Each pickup scores one. Scoring ends when stock runs out or after turn 29." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "####################",
+    "#........#.........#",
+    "#..##..#.#....##...#",
+    "#........#.........#",
+    "#..###...##..#.#####",
+    "#........#.........#",
+    "#..#...#.##.#..#...#",
+    "#........#.........#",
+    "#..#.##..#..#...#..#",
+    "#........#.........#",
+    "####################"
+  ],
+  "start": { "x": 1, "y": 3 },
+  "items": [
+    { "id": "bow", "x": 3, "y": 1 },
+    { "id": "keel", "x": 5, "y": 1 },
+    { "id": "sail", "x": 4, "y": 3 },
+    { "id": "trim", "x": 7, "y": 3 },
+    { "id": "tack", "x": 4, "y": 5 },
+    { "id": "mast", "x": 3, "y": 7 },
+    { "id": "rope", "x": 4, "y": 7 },
+    { "id": "sheet", "x": 3, "y": 9 },
+    { "id": "gust", "x": 12, "y": 3 },
+    { "id": "wake", "x": 14, "y": 7 },
+    { "id": "reef", "x": 7, "y": 9 },
+    { "id": "hull", "x": 11, "y": 9 },
+    { "id": "crest", "x": 16, "y": 1 },
+    { "id": "port", "x": 18, "y": 2 },
+    { "id": "sky", "x": 16, "y": 5 },
+    { "id": "foam", "x": 18, "y": 5 },
+    { "id": "star", "x": 17, "y": 9 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 8, "y": 5 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 15, "y": 3 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    },
+    {
+      "id": "heron",
+      "title": { "zh": "白鹭号", "en": "Heron" },
+      "start": { "x": 17, "y": 7 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "flex"
+      }
+    },
+    {
+      "id": "oriole",
+      "title": { "zh": "黄鹂号", "en": "Oriole" },
+      "start": { "x": 15, "y": 9 },
+      "policy": {
+        "kind": "collect"
+      }
+    }
+  ],
+  "maxTurns": 29,
+  "objective": {
+    "kind": "score"
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "open": [
+        { "x": 9, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "gust", "x": 5, "y": 2 }
+      ]
+    },
+    {
+      "turn": 7,
+      "open": [
+        { "x": 9, "y": 5 }
+      ],
+      "close": [
+        { "x": 7, "y": 4 }
+      ],
+      "moveItems": [
+        { "id": "wake", "x": 6, "y": 5 }
+      ]
+    },
+    {
+      "turn": 12,
+      "open": [
+        { "x": 9, "y": 7 }
+      ],
+      "close": [
+        { "x": 9, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "star", "x": 4, "y": 6 }
+      ]
+    },
+    {
+      "turn": 17,
+      "open": [
+        { "x": 7, "y": 4 }
+      ],
+      "close": [
+        { "x": 9, "y": 5 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "def difference(a, b):\n    if a < b:\n        return b - a\n    return a - b\n\ndef decide(state):\n    here = state[\"player\"]\n    tiles = state[\"tiles\"]\n    width = len(tiles[0])\n    pennants = {}\n    for flag in state[\"items\"]:\n        key = flag[\"y\"] * width + flag[\"x\"]\n        pennants[key] = flag\n    origin = here[1] * width + here[0]\n    if origin in pennants:\n        return \"pick\"\n    queue = [origin]\n    routes = {origin: [0, \"wait\"]}\n    best_cost = 100\n    action = \"wait\"\n    for cell in queue:\n        distance = routes[cell][0]\n        if distance * 3 >= best_cost:\n            break\n        if cell in pennants:\n            flag = pennants[cell]\n            cost = distance * 3\n            for rival in state[\"opponents\"]:\n                rival_distance = difference(flag[\"x\"], rival[\"x\"]) + difference(flag[\"y\"], rival[\"y\"])\n                if rival_distance <= distance:\n                    cost += 3\n            if cost < best_cost:\n                best_cost = cost\n                action = routes[cell][1]\n        for edge in [[-width, \"up\"], [1, \"right\"], [width, \"down\"], [-1, \"left\"]]:\n            other = cell + edge[0]\n            if other in routes or tiles[other // width][other % width] == \"#\":\n                continue\n            first = routes[cell][1]\n            if cell == origin:\n                first = edge[1]\n            routes[other] = [distance + 1, first]\n            queue.append(other)\n    return action\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ],
+  "variants": [
+    {
+      "shifts": [
+        {
+          "turn": 3,
+          "open": [
+            { "x": 9, "y": 7 }
+          ],
+          "moveItems": [
+            { "id": "wake", "x": 4, "y": 6 }
+          ]
+        },
+        {
+          "turn": 7,
+          "open": [
+            { "x": 9, "y": 2 }
+          ],
+          "close": [
+            { "x": 7, "y": 4 }
+          ],
+          "moveItems": [
+            { "id": "gust", "x": 6, "y": 5 }
+          ]
+        },
+        {
+          "turn": 12,
+          "open": [
+            { "x": 9, "y": 5 }
+          ],
+          "close": [
+            { "x": 9, "y": 7 }
+          ],
+          "moveItems": [
+            { "id": "star", "x": 5, "y": 2 }
+          ]
+        },
+        {
+          "turn": 17,
+          "open": [
+            { "x": 7, "y": 4 }
+          ],
+          "close": [
+            { "x": 9, "y": 2 }
+          ]
+        }
+      ],
+      "start": { "x": 2, "y": 7 }
+    }
+  ]
+}

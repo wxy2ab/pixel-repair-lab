@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "lm-tokens-notes",
+  "order": 7000,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-tokens",
+    "order": 1,
+    "title": {
+      "zh": "词元、嵌入与位置",
+      "en": "Tokens, embeddings and position"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "给工单上的词装上坐标",
+    "en": "Give ticket tokens coordinates"
+  },
+  "brief": {
+    "zh": "把维修短句放上传送带，追踪同一张 FAN 卡的编号、特征和位置。",
+    "en": "Follow a FAN card along a repair ticket and inspect its ID, features and position."
+  },
+  "concept": {
+    "zh": "词表、向量和位置编码",
+    "en": "Vocabulary, vectors and position encodings"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "词元是一小段文本",
+        "en": "A token is a piece of text"
+      },
+      "body": {
+        "zh": "模型先把文本切成词元，再把词元换成词表编号。这里用空格分工单，BAT 表示电池，FAN 表示风扇，CHECK 表示检查。真实语言模型也会把一个词拆成几个片段。",
+        "en": "A tokenizer cuts text into pieces and maps each piece to a vocabulary ID. Our ticket uses spaces: BAT is a battery, FAN a fan and CHECK an inspection. A language model can split a single word into several pieces."
+      }
+    },
+    {
+      "title": {
+        "zh": "查一行嵌入",
+        "en": "Look up an embedding"
+      },
+      "body": {
+        "zh": "ID 用来找一行数。这个教学词表的五格依次是部件值、部件标志、检查标志、动作标志、位置。前三张卡的编号依次是 1、2、3。真实模型在训练中学习嵌入向量。",
+        "en": "An ID selects a row of numbers. The five coordinates here are part value, part flag, check flag, action flag and position. BAT, FAN and CHECK have IDs 1, 2 and 3. Real models learn embeddings during training."
+      }
+    },
+    {
+      "title": {
+        "zh": "词相同，位置可以不同",
+        "en": "Same token, different position"
+      },
+      "body": {
+        "zh": "位置从 0 开始。教学模型把位置数字加进第五格。调换工单中两个词的位置，再看它们的输入向量。",
+        "en": "Positions start at zero. This teaching model adds the position number to the fifth coordinate. Swap two words and inspect their input vectors."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "两张 FAN 卡分别在第 0 和第 2 格。打开位置编码后，哪样相同？",
+      "en": "Two FAN cards occupy slots 0 and 2. With position coding on, what stays the same?"
+    },
+    "options": [
+      {
+        "zh": "词表编号",
+        "en": "Vocabulary ID"
+      },
+      {
+        "zh": "输入向量第五格",
+        "en": "Fifth input coordinate"
+      },
+      {
+        "zh": "它们在工单中的位置",
+        "en": "Their positions on the ticket"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "同一词元查到同一编号和嵌入行。位置向量让第五格分别变成 0 和 2。",
+      "en": "The same token selects the same ID and embedding row. Its position coordinate becomes 0 or 2."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "用空格拆开工单，选中位置 1 的 FAN。",
+          "en": "Split at spaces and select FAN at position 1."
+        },
+        "items": [
+          {
+            "id": "text",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "BAT · FAN · CHECK",
+              "en": "BAT · FAN · CHECK"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "0 · 1 · 2",
+              "en": "0 · 1 · 2"
+            }
+          },
+          {
+            "id": "id",
+            "label": {
+              "zh": "词表编号",
+              "en": "Token ID"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "emb",
+            "label": {
+              "zh": "嵌入 e",
+              "en": "Embedding e"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "pos",
+            "label": {
+              "zh": "输入 x",
+              "en": "Input x"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "在词表中找到 FAN 的固定编号。",
+          "en": "Find the fixed ID of FAN in the vocabulary."
+        },
+        "items": [
+          {
+            "id": "text",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "BAT · FAN · CHECK",
+              "en": "BAT · FAN · CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "id",
+            "label": {
+              "zh": "词表编号",
+              "en": "Token ID"
+            },
+            "value": {
+              "zh": "#2",
+              "en": "#2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "FAN → 2",
+              "en": "FAN → 2"
+            }
+          },
+          {
+            "id": "emb",
+            "label": {
+              "zh": "嵌入 e",
+              "en": "Embedding e"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "pos",
+            "label": {
+              "zh": "输入 x",
+              "en": "Input x"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "编号 2 取出这一行。第一格 −1 表示风扇。",
+          "en": "ID 2 looks up this row. Its first coordinate −1 represents the fan."
+        },
+        "items": [
+          {
+            "id": "text",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "FAN",
+              "en": "FAN"
+            },
+            "state": "done"
+          },
+          {
+            "id": "id",
+            "label": {
+              "zh": "词表编号",
+              "en": "Token ID"
+            },
+            "value": {
+              "zh": "#2",
+              "en": "#2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "emb",
+            "label": {
+              "zh": "嵌入 e",
+              "en": "Embedding e"
+            },
+            "value": {
+              "zh": "[−1,1,0,0,0]",
+              "en": "[−1,1,0,0,0]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "查表",
+              "en": "Lookup"
+            }
+          },
+          {
+            "id": "pos",
+            "label": {
+              "zh": "输入 x",
+              "en": "Input x"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把位置 1 加到最后一格。",
+          "en": "Add position 1 to the last coordinate."
+        },
+        "items": [
+          {
+            "id": "text",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "FAN",
+              "en": "FAN"
+            },
+            "state": "done"
+          },
+          {
+            "id": "id",
+            "label": {
+              "zh": "词表编号",
+              "en": "Token ID"
+            },
+            "value": {
+              "zh": "#2",
+              "en": "#2"
+            },
+            "state": "done"
+          },
+          {
+            "id": "emb",
+            "label": {
+              "zh": "嵌入 e",
+              "en": "Embedding e"
+            },
+            "value": {
+              "zh": "[−1,1,0,0,0]",
+              "en": "[−1,1,0,0,0]"
+            },
+            "state": "done"
+          },
+          {
+            "id": "pos",
+            "label": {
+              "zh": "输入 x",
+              "en": "Input x"
+            },
+            "value": {
+              "zh": "[−1,1,0,0,1]",
+              "en": "[−1,1,0,0,1]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "e + p",
+              "en": "e + p"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

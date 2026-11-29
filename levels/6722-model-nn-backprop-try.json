@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "model-nn-backprop-try",
+  "order": 6722,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "topic": {
+    "id": "nn-backprop",
+    "order": 3,
+    "title": {
+      "zh": "反向传播与一次训练",
+      "en": "Backpropagation and a training step"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让两根权重一起更新",
+    "en": "Update both weights together"
+  },
+  "brief": {
+    "zh": "输入和两个权重都为 1，目标为 3。选一步训练的学习率，让两根新权重都到 2，然后读出新预测。",
+    "en": "Input and both weights start at 1. The label is 3. Choose one training step that takes both weights to 2, then read the new prediction."
+  },
+  "concept": {
+    "zh": "反向传播与一次训练",
+    "en": "Backpropagation and a training step"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-backprop",
+    "initial": {
+      "x": 1,
+      "target": 3,
+      "w": 1,
+      "v": 1,
+      "rate": 0,
+      "probe": 2
+    },
+    "controls": [
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "newW": 2,
+      "newV": 2,
+      "after": 4
+    },
+    "solution": {
+      "rate": 0.5
+    }
+  }
+}

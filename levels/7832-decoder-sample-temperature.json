@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "decoder-sample-temperature",
+  "kind": "model",
+  "order": 7832,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让第 80 号签落入维修区",
+    "en": "Make draw 80 land on FIX"
+  },
+  "brief": {
+    "zh": "三个词都保留，分数是 [2,1,0]。只调温度，让第 80 号签命中 FIX，并让它的概率取整后为 87%。",
+    "en": "Keep all three scores [2,1,0]. Adjust temperature until draw 80 picks FIX at a rounded probability of 87%."
+  },
+  "concept": {
+    "zh": "温度、top-k 与抽样",
+    "en": "Temperature, top-k and sampling"
+  },
+  "hints": [],
+  "topic": {
+    "id": "controlled-sampling",
+    "order": 4,
+    "title": {
+      "zh": "温度、top-k 与抽样",
+      "en": "Temperature, top-k and sampling"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-sample",
+    "initial": {
+      "row": 0,
+      "temperature": 100,
+      "keep": 3,
+      "draw": 80
+    },
+    "controls": [
+      {
+        "key": "temperature",
+        "label": {
+          "zh": "温度 T",
+          "en": "Temperature T"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "choice": 1,
+      "firstPct": 87
+    },
+    "solution": {
+      "temperature": 50
+    }
+  }
+}

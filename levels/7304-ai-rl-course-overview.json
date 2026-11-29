@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ai-rl-course-overview",
+  "order": 7304,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "为什么派送车有时该走远路？",
+    "en": "When is the farther dock worth a trip?"
+  },
+  "concept": {
+    "zh": "奖励和回报",
+    "en": "Reward and return"
+  },
+  "brief": {
+    "zh": "近仓现在给奖励，远仓以后给奖励，还有可能扑空。替派送车比较回报，再看改变到货概率会不会改变选择。",
+    "en": "The near dock pays now. The far dock pays later and might be empty. Compare the returns, then change the delivery odds."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "奖励和回报",
+        "en": "Reward and return"
+      },
+      "body": {
+        "zh": "奖励只记一拍。回报把这趟后面每一拍的奖励也加进来，这里每往后一拍就再乘一次 0.5。",
+        "en": "A reward belongs to one tick. The return includes later rewards, with another factor of 0.5 for each extra tick in this example."
+      }
+    },
+    {
+      "title": {
+        "zh": "遇到不同结果怎么办",
+        "en": "Reasoning about several outcomes"
+      },
+      "body": {
+        "zh": "机会和时间是两件事。先按各结果出现的概率求平均，再按时间折扣。后面的实验会把这个计算写进多格地图，让几步以后的奖励传回来。",
+        "en": "First average the outcomes using their probabilities. Then discount for time. Later labs repeat this calculation across a map so rewards several steps away can influence an earlier choice."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "远仓一定给 8 分，但折扣改成 0.25，哪条路的回报更高？",
+      "en": "The far dock will pay 8 for sure, but the discount becomes 0.25. Which route has the higher return?"
+    },
+    "options": [
+      {
+        "zh": "近仓",
+        "en": "Near dock"
+      },
+      {
+        "zh": "远仓",
+        "en": "Far dock"
+      },
+      {
+        "zh": "两条相同",
+        "en": "Both equal"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "远仓是 −1 + 0.25 × 8 = 1。近仓立即得到 2。",
+      "en": "The far return is −1 + 0.25 × 8 = 1. The near dock still pays 2 immediately."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "近仓马上交货得 2 分，这趟结束。",
+          "en": "The near dock pays 2 immediately and the trip ends."
+        },
+        "items": [
+          {
+            "id": "route",
+            "label": {
+              "zh": "路线",
+              "en": "Route"
+            },
+            "value": {
+              "zh": "近仓",
+              "en": "Near dock"
+            },
+            "state": "active"
+          },
+          {
+            "id": "now",
+            "label": {
+              "zh": "现在奖励",
+              "en": "Reward now"
+            },
+            "value": {
+              "zh": "+2",
+              "en": "+2"
+            },
+            "state": "active"
+          },
+          {
+            "id": "later",
+            "label": {
+              "zh": "下一拍奖励",
+              "en": "Next reward"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "预计回报",
+              "en": "Expected return"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "去远仓现在花 1 分，下一拍一定得 8 分。未来奖励按一半计入今天。",
+          "en": "The far dock costs 1 now and pays 8 for sure next tick. Count future rewards at half value."
+        },
+        "items": [
+          {
+            "id": "route",
+            "label": {
+              "zh": "路线",
+              "en": "Route"
+            },
+            "value": {
+              "zh": "远仓",
+              "en": "Far dock"
+            },
+            "state": "done"
+          },
+          {
+            "id": "now",
+            "label": {
+              "zh": "现在奖励",
+              "en": "Reward now"
+            },
+            "value": {
+              "zh": "−1",
+              "en": "−1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "later",
+            "label": {
+              "zh": "下一拍奖励",
+              "en": "Next reward"
+            },
+            "value": {
+              "zh": "+8",
+              "en": "+8"
+            },
+            "state": "active"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "预计回报",
+              "en": "Expected return"
+            },
+            "value": {
+              "zh": "−1 + 0.5 × 8 = 3",
+              "en": "−1 + 0.5 × 8 = 3"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "换到雨天，远仓只有一半机会到货。两种结果的平均奖励是 4。",
+          "en": "On a rainy shift, only half of the deliveries arrive. The mean next reward across the two outcomes is 4."
+        },
+        "items": [
+          {
+            "id": "route",
+            "label": {
+              "zh": "路线",
+              "en": "Route"
+            },
+            "value": {
+              "zh": "远仓",
+              "en": "Far dock"
+            },
+            "state": "done"
+          },
+          {
+            "id": "now",
+            "label": {
+              "zh": "现在奖励",
+              "en": "Reward now"
+            },
+            "value": {
+              "zh": "−1",
+              "en": "−1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "later",
+            "label": {
+              "zh": "下一拍奖励",
+              "en": "Next reward"
+            },
+            "value": {
+              "zh": "½ × 8 + ½ × 0",
+              "en": "½ × 8 + ½ × 0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "预计回报",
+              "en": "Expected return"
+            },
+            "value": {
+              "zh": "待折扣",
+              "en": "Awaiting discount"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把平均奖励折回今天，远仓回报只剩 1。近仓的 2 分仍然可靠。",
+          "en": "Discount that average back to today. The far dock is now worth 1, below the near dock’s certain 2."
+        },
+        "items": [
+          {
+            "id": "route",
+            "label": {
+              "zh": "路线",
+              "en": "Route"
+            },
+            "value": {
+              "zh": "两条路线",
+              "en": "Both routes"
+            },
+            "state": "done"
+          },
+          {
+            "id": "now",
+            "label": {
+              "zh": "现在奖励",
+              "en": "Reward now"
+            },
+            "value": {
+              "zh": "近 +2 / 远 −1",
+              "en": "Near +2 / Far −1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "later",
+            "label": {
+              "zh": "下一拍奖励",
+              "en": "Next reward"
+            },
+            "value": {
+              "zh": "远仓均值 4",
+              "en": "Far mean 4"
+            },
+            "state": "done"
+          },
+          {
+            "id": "value",
+            "label": {
+              "zh": "预计回报",
+              "en": "Expected return"
+            },
+            "value": {
+              "zh": "近 2 / 远 1",
+              "en": "Near 2 / Far 1"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

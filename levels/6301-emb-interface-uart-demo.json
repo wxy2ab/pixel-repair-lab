@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-uart-demo",
+  "order": 6301,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-uart",
+    "order": 1,
+    "title": {
+      "zh": "UART 异步串口",
+      "en": "UART asynchronous serial"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "看 A 走过串口",
+    "en": "Watch A cross a UART"
+  },
+  "brief": {
+    "zh": "让两端以 9600 baud 通信。换一个字节，再故意改变接收速率或连线，比较接收情况。",
+    "en": "Start with both devices at 9600 baud. Change the byte, then try a different receive rate or wire connection and compare reception."
+  },
+  "concept": {
+    "zh": "UART、共地、TX/RX、波特率与 8N1 帧",
+    "en": "UART, common ground, TX/RX, baud rate and 8N1 frames"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "uart",
+    "initial": {
+      "byte": 65,
+      "txBaud": 9600,
+      "rxBaud": 9600,
+      "crossed": 1
+    },
+    "controls": [
+      {
+        "key": "byte",
+        "label": {
+          "zh": "发送字节",
+          "en": "Byte to send"
+        },
+        "options": [
+          {
+            "value": 65,
+            "label": {
+              "zh": "65 · 0x41",
+              "en": "65 · 0x41"
+            }
+          },
+          {
+            "value": 85,
+            "label": {
+              "zh": "85 · 0x55",
+              "en": "85 · 0x55"
+            }
+          },
+          {
+            "value": 170,
+            "label": {
+              "zh": "170 · 0xAA",
+              "en": "170 · 0xAA"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rxBaud",
+        "label": {
+          "zh": "接收端速率",
+          "en": "Receiver rate"
+        },
+        "options": [
+          {
+            "value": 9600,
+            "label": {
+              "zh": "9600 baud",
+              "en": "9600 baud"
+            }
+          },
+          {
+            "value": 19200,
+            "label": {
+              "zh": "19200 baud",
+              "en": "19200 baud"
+            }
+          }
+        ]
+      },
+      {
+        "key": "crossed",
+        "label": {
+          "zh": "信号连线",
+          "en": "Signal wiring"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "TX 接 RX",
+              "en": "TX to RX"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "TX 接 TX",
+              "en": "TX to TX"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

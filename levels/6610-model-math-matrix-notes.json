@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "id": "model-math-matrix-notes",
+  "order": 6610,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-math",
+    "order": 180,
+    "title": {
+      "zh": "向量、矩阵与梯度",
+      "en": "Vectors, matrices and gradients"
+    }
+  },
+  "topic": {
+    "id": "math-matrix",
+    "order": 2,
+    "title": {
+      "zh": "矩阵与线性变换",
+      "en": "Matrices and linear transformations"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "一批工单配两种物料",
+    "en": "Pack two supplies from one order"
+  },
+  "brief": {
+    "zh": "把两张用料配方上下摆放。工单只读一次，配料台就能开出两个数字。",
+    "en": "Stack two recipes. The parts counter reads one order and gives two totals."
+  },
+  "concept": {
+    "zh": "矩阵与线性变换",
+    "en": "Matrices and linear transformations"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "两列是工单种类",
+        "en": "Columns are job types"
+      },
+      "body": {
+        "zh": "小修和大修各占一列。第一行写每单需要的接线包，第二行写每单需要的灯包。把这些数排在矩形表里，就得到一个矩阵。",
+        "en": "Small and large jobs each have a column. The first row lists wiring kits per job, the second lists lamp kits per job. This rectangular array of numbers is a matrix."
+      }
+    },
+    {
+      "title": {
+        "zh": "每一行算一个点积",
+        "en": "Each row computes a dot product"
+      },
+      "body": {
+        "zh": "同一张工单向量送给每一行。把第一行的点积和第二行的点积按顺序放好，就是矩阵乘向量的结果。",
+        "en": "Send the same vector of job counts to each row. The two dot products, in row order, form the matrix–vector product."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "把两行配方对调，工单列的顺序保持原样，会发生什么？",
+      "en": "Swap the two recipe rows while keeping the job columns in order. What changes?"
+    },
+    "options": [
+      {
+        "zh": "两项用料总数的位置交换",
+        "en": "The two output totals exchange places"
+      },
+      {
+        "zh": "所有数都加倍",
+        "en": "Every number doubles"
+      },
+      {
+        "zh": "只剩一项输出",
+        "en": "Only one output remains"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "输出中的每一格来自矩阵的一行。",
+      "en": "Each output position comes from one row."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "送来一单小修和两单大修。",
+          "en": "One small and two large jobs arrive."
+        },
+        "items": [
+          {
+            "id": "jobs",
+            "label": {
+              "zh": "工单 [小, 大]",
+              "en": "Jobs [small, large]"
+            },
+            "value": {
+              "zh": "[1, 2]",
+              "en": "[1, 2]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "工单向量",
+              "en": "Job vector"
+            }
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "接线包行",
+              "en": "Wiring row"
+            },
+            "value": {
+              "zh": "[2, 1]",
+              "en": "[2, 1]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "灯包行",
+              "en": "Lamp row"
+            },
+            "value": {
+              "zh": "[1, 3]",
+              "en": "[1, 3]"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "先用接线包配方。",
+          "en": "Apply the wiring recipe first."
+        },
+        "items": [
+          {
+            "id": "jobs",
+            "label": {
+              "zh": "工单 [小, 大]",
+              "en": "Jobs [small, large]"
+            },
+            "value": {
+              "zh": "[1, 2]",
+              "en": "[1, 2]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "接线包行",
+              "en": "Wiring row"
+            },
+            "value": {
+              "zh": "2×1 + 1×2 = 4",
+              "en": "2×1 + 1×2 = 4"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "第一行·接线包",
+              "en": "Row 1 · wiring"
+            }
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "灯包行",
+              "en": "Lamp row"
+            },
+            "value": {
+              "zh": "[1, 3]",
+              "en": "[1, 3]"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "再用灯包配方。",
+          "en": "Apply the lamp recipe next."
+        },
+        "items": [
+          {
+            "id": "jobs",
+            "label": {
+              "zh": "工单 [小, 大]",
+              "en": "Jobs [small, large]"
+            },
+            "value": {
+              "zh": "[1, 2]",
+              "en": "[1, 2]"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "接线包行",
+              "en": "Wiring row"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "灯包行",
+              "en": "Lamp row"
+            },
+            "value": {
+              "zh": "1×1 + 3×2 = 7",
+              "en": "1×1 + 3×2 = 7"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "第二行·灯包",
+              "en": "Row 2 · lamps"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "配料台按行交付结果。",
+          "en": "The counter returns the totals in row order."
+        },
+        "items": [
+          {
+            "id": "jobs",
+            "label": {
+              "zh": "工单 [小, 大]",
+              "en": "Jobs [small, large]"
+            },
+            "value": {
+              "zh": "[1, 2] → [4, 7]",
+              "en": "[1, 2] → [4, 7]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "矩阵乘向量",
+              "en": "Matrix × vector"
+            }
+          },
+          {
+            "id": "wire",
+            "label": {
+              "zh": "接线包行",
+              "en": "Wiring row"
+            },
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "灯包行",
+              "en": "Lamp row"
+            },
+            "value": {
+              "zh": "7",
+              "en": "7"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

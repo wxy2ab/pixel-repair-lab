@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-attention-priority",
+  "order": 7013,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-attention",
+    "order": 2,
+    "title": {
+      "zh": "有遮罩的自注意力",
+      "en": "Masked self-attention"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "打捞最早的部件线索",
+    "en": "Recover the earlier part signal"
+  },
+  "brief": {
+    "zh": "从末尾的 CHECK 读入整张工单，让排在前面的 FAN 获得更大份额。三张卡都应可见，上下文读数乘 100 取整为 −33。",
+    "en": "Read the whole ticket at the final CHECK and give the earlier FAN more weight. All three slots must be visible and the rounded context times 100 must be −33."
+  },
+  "concept": {
+    "zh": "查询、键、值与因果遮罩",
+    "en": "Queries, keys, values and causal masking"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-attention",
+    "initial": {
+      "ticket": 1,
+      "cursor": 1,
+      "causal": 1,
+      "recency": 0
+    },
+    "controls": [
+      {
+        "key": "cursor",
+        "label": {
+          "zh": "观察位置（从 0 数）",
+          "en": "Watch position (from zero)"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "recency",
+        "label": {
+          "zh": "位置键方向",
+          "en": "Position key direction"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "−1 · 靠前",
+              "en": "−1 · Earlier"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0 · 等权位置",
+              "en": "0 · No position bias"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "+1 · 靠后",
+              "en": "+1 · Later"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "visible": 3,
+      "context100": -33
+    },
+    "solution": {
+      "cursor": 2,
+      "recency": -1
+    }
+  }
+}

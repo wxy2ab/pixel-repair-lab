@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "deep-fit-clean-bench",
+  "order": 7422,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "topic": {
+    "id": "deep-math-line",
+    "order": 3,
+    "title": {
+      "zh": "直线拟合与最小二乘",
+      "en": "Line fitting and least squares"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "恢复无偏差的工时尺",
+    "en": "Restore a clean time ruler"
+  },
+  "brief": {
+    "zh": "工单给出负载 0、1、2 时的工时 1、3、5。截距已校准，找出让三项残差都为零的斜率。",
+    "en": "Observed times are 1, 3 and 5 at loads 0, 1 and 2. With the intercept calibrated, find a slope that makes every residual zero."
+  },
+  "concept": {
+    "zh": "直线拟合与最小二乘",
+    "en": "Line fitting and least squares"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-line",
+    "initial": {
+      "slope": 1,
+      "bias": 1,
+      "bump": 0,
+      "probe": 4
+    },
+    "controls": [
+      {
+        "key": "slope",
+        "label": {
+          "zh": "每格负载增加的工时 w",
+          "en": "Time per load unit w"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "slope": 2
+    },
+    "goal": {
+      "mse": 0,
+      "prediction": 9
+    }
+  }
+}

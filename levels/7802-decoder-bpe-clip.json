@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "decoder-bpe-clip",
+  "kind": "model",
+  "order": 7802,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给松木标签省一格",
+    "en": "Save one slot on the pine label"
+  },
+  "brief": {
+    "zh": "打印 pine，四个字母要占三格。观察哪一次合并刚好省下一格。",
+    "en": "Print pine in three slots. Decide which merge saves exactly one slot."
+  },
+  "concept": {
+    "zh": "BPE 与子词边界",
+    "en": "BPE and subword boundaries"
+  },
+  "hints": [],
+  "topic": {
+    "id": "subword-merges",
+    "order": 1,
+    "title": {
+      "zh": "BPE 与子词边界",
+      "en": "BPE and subword boundaries"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-bpe",
+    "initial": {
+      "corpus": 0,
+      "merges": 0,
+      "word": 2
+    },
+    "controls": [
+      {
+        "key": "merges",
+        "label": {
+          "zh": "合并轮数",
+          "en": "Merge rounds"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "pieces": 3,
+      "longest": 2
+    },
+    "solution": {
+      "merges": 1
+    }
+  }
+}

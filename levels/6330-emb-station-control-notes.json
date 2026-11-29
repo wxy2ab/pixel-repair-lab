@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-station-control-notes",
+  "order": 6330,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "station-control",
+    "order": 4,
+    "title": {
+      "zh": "巡检站的测量与控制",
+      "en": "Sensing and control at the station"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "从一笔温度到风扇的一串脉冲",
+    "en": "From one temperature reading to fan pulses"
+  },
+  "brief": {
+    "zh": "把 I²C 探头、程序里的门槛和 PWM 风扇驱动连起来。逐步看正常、达标和读数失效三种情况。",
+    "en": "Connect an I²C probe, a threshold and a PWM fan driver. Trace a cool cabinet, a hot cabinet and a missing reading."
+  },
+  "concept": {
+    "zh": "测量有效性、边界条件和 PWM 控制",
+    "en": "Valid readings, boundary conditions and PWM control"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "数据走过了哪几站？",
+        "en": "Where does the reading travel?"
+      },
+      "body": {
+        "zh": "探头把物理量转成数字，I²C 把数字送到 ESP32，CPU 读取 RAM 中的数值并按门槛作决定，PWM 通过驱动器控制风扇。供电、通信、处理、输出各有可以观察的地方。",
+        "en": "The probe converts a physical quantity into a number, I²C brings it to the ESP32, and the CPU checks the value in RAM against a threshold. PWM commands a fan driver. Power, communication, processing and output each offer a place to inspect."
+      }
+    },
+    {
+      "title": {
+        "zh": "要试哪些温度？",
+        "en": "Which temperatures should you test?"
+      },
+      "body": {
+        "zh": "用一个低于门槛、一个刚好等于门槛、一个高于门槛的读数测同一套设置。也试试地址错误时是否误用旧温度。本实验的失联策略约定为停转，在真实项目中应依据运行要求指定故障动作。",
+        "en": "Test the same settings below, exactly at and above the threshold. Also check whether a lost sensor causes stale readings to be used. This educational station stops on loss of contact. A real project must choose a fault policy suitable for its requirements."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "温度正好 30 °C，规则为温度 ≥ 30 °C 时风扇 50%。探头应答正常，风扇收到什么？",
+      "en": "At exactly 30 °C, the rule says temperature ≥ 30 °C requests 50% duty. The probe replied. What is the command?"
+    },
+    "options": [
+      {
+        "zh": "0 %",
+        "en": "0 %"
+      },
+      {
+        "zh": "50 %",
+        "en": "50 %"
+      },
+      {
+        "zh": "100 %",
+        "en": "100 %"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "比较包含相等的情况，达标后送出规定的占空比。",
+      "en": "Equality satisfies the rule, so the controller sends the configured duty."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "先呼叫 0x48，探头应答并送来温度。程序先确认这笔数据有效。",
+          "en": "Address 0x48. The probe answers and returns a temperature. The program checks that the reading is valid."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "I²C 探头",
+              "en": "I²C probe"
+            },
+            "value": {
+              "zh": "0x48 · ACK",
+              "en": "0x48 · ACK"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "收到应答",
+              "en": "Reply received"
+            }
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 读数",
+              "en": "Reading in RAM"
+            },
+            "value": {
+              "zh": "22 °C",
+              "en": "22 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "decision",
+            "label": {
+              "zh": "CPU 判定",
+              "en": "CPU decision"
+            },
+            "value": {
+              "zh": "有效",
+              "en": "Valid"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动",
+              "en": "Fan driver"
+            },
+            "value": {
+              "zh": "0 %",
+              "en": "0 %"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "22 °C 低于门槛 28 °C，控制器保持报警关闭，风扇驱动收到 0% 占空比。",
+          "en": "At 22 °C the reading is below 28 °C. The alarm stays off and the driver receives 0% duty."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "I²C 探头",
+              "en": "I²C probe"
+            },
+            "value": {
+              "zh": "0x48 · ACK",
+              "en": "0x48 · ACK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 读数",
+              "en": "Reading in RAM"
+            },
+            "value": {
+              "zh": "22 °C",
+              "en": "22 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "decision",
+            "label": {
+              "zh": "CPU 判定",
+              "en": "CPU decision"
+            },
+            "value": {
+              "zh": "22 < 28",
+              "en": "22 < 28"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "低温待机",
+              "en": "Cool standby"
+            }
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动",
+              "en": "Fan driver"
+            },
+            "value": {
+              "zh": "0 %",
+              "en": "0 %"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "刚好升到 28 °C。规则是大于或等于，所以现在报警，风扇收到设定的 75%。",
+          "en": "At exactly 28 °C, greater-than-or-equal is true. The alarm activates and the fan receives the configured 75% duty."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "I²C 探头",
+              "en": "I²C probe"
+            },
+            "value": {
+              "zh": "0x48 · ACK",
+              "en": "0x48 · ACK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 读数",
+              "en": "Reading in RAM"
+            },
+            "value": {
+              "zh": "28 °C",
+              "en": "28 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "decision",
+            "label": {
+              "zh": "CPU 判定",
+              "en": "CPU decision"
+            },
+            "value": {
+              "zh": "28 ≥ 28",
+              "en": "28 ≥ 28"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动",
+              "en": "Fan driver"
+            },
+            "value": {
+              "zh": "75 %",
+              "en": "75 %"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "等于也触发",
+              "en": "Equality triggers"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "升到 32 °C，报警仍然打开。这条策略在高温区保持同一档风量指令。",
+          "en": "At 32 °C the alarm stays active. This policy uses one fan setting throughout the hot range."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "I²C 探头",
+              "en": "I²C probe"
+            },
+            "value": {
+              "zh": "0x48 · ACK",
+              "en": "0x48 · ACK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 读数",
+              "en": "Reading in RAM"
+            },
+            "value": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "decision",
+            "label": {
+              "zh": "CPU 判定",
+              "en": "CPU decision"
+            },
+            "value": {
+              "zh": "32 ≥ 28",
+              "en": "32 ≥ 28"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动",
+              "en": "Fan driver"
+            },
+            "value": {
+              "zh": "75 %",
+              "en": "75 %"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "保持送风",
+              "en": "Keep driving"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把程序查找的地址从 0x48 改为 0x49，总线上没有器件应答。巡检站清除无效读数并停止风扇。",
+          "en": "Change the address requested by the program from 0x48 to 0x49. No device answers. The station clears the invalid reading and stops the fan."
+        },
+        "items": [
+          {
+            "id": "probe",
+            "label": {
+              "zh": "I²C 探头",
+              "en": "I²C probe"
+            },
+            "value": {
+              "zh": "无 ACK",
+              "en": "No ACK"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "ram",
+            "label": {
+              "zh": "RAM 读数",
+              "en": "Reading in RAM"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "读数失效",
+              "en": "Reading invalid"
+            }
+          },
+          {
+            "id": "decision",
+            "label": {
+              "zh": "CPU 判定",
+              "en": "CPU decision"
+            },
+            "value": {
+              "zh": "跳过温度判定",
+              "en": "Skip comparison"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fan",
+            "label": {
+              "zh": "风扇驱动",
+              "en": "Fan driver"
+            },
+            "value": {
+              "zh": "0 %",
+              "en": "0 %"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

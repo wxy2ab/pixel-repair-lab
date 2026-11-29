@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "decoder-cache-drawer",
+  "kind": "model",
+  "order": 7842,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "用四次投影完成两轮续写",
+    "en": "Predict twice with four row projections"
+  },
+  "brief": {
+    "zh": "三张开场卡需要续写两轮。保持查询的 7 次匹配，把投影计算控制在 4 行。",
+    "en": "Predict twice from three cards. Keep all seven query comparisons while projecting only four rows."
+  },
+  "concept": {
+    "zh": "KV 缓存与生成代价",
+    "en": "KV caching and generation cost"
+  },
+  "hints": [],
+  "topic": {
+    "id": "key-value-cache",
+    "order": 5,
+    "title": {
+      "zh": "KV 缓存与生成代价",
+      "en": "KV caching and generation cost"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-cache",
+    "initial": {
+      "tape": 0,
+      "steps": 2,
+      "cache": 0
+    },
+    "controls": [
+      {
+        "key": "cache",
+        "label": {
+          "zh": "键值抽屉",
+          "en": "K/V drawer"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "每轮重算",
+              "en": "Recompute each round"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "保存并接着用",
+              "en": "Save and reuse"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "projections": 4,
+      "comparisons": 7,
+      "stored": 4
+    },
+    "solution": {
+      "cache": 1
+    }
+  }
+}

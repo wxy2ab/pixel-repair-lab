@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "id": "decoder-sample-policy",
+  "kind": "model",
+  "order": 7833,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给轮班工单校准抽样器",
+    "en": "Calibrate the sampler for two shifts"
+  },
+  "brief": {
+    "zh": "白班要保留两种选择，让 FIX 的份额约为 62%，第 80 号签落到 TEST。晚班交换分数后，同一张签应落到 WAIT。",
+    "en": "On the day shift keep two choices, give FIX about 62%, and make draw 80 select TEST. With the night scores, the same draw should select WAIT."
+  },
+  "concept": {
+    "zh": "温度、top-k 与抽样",
+    "en": "Temperature, top-k and sampling"
+  },
+  "hints": [],
+  "topic": {
+    "id": "controlled-sampling",
+    "order": 4,
+    "title": {
+      "zh": "温度、top-k 与抽样",
+      "en": "Temperature, top-k and sampling"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-sample",
+    "initial": {
+      "row": 0,
+      "temperature": 50,
+      "keep": 3,
+      "draw": 80
+    },
+    "controls": [
+      {
+        "key": "temperature",
+        "label": {
+          "zh": "温度 T",
+          "en": "Temperature T"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "保留候选数 k",
+          "en": "Eligible candidates k"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "choice": 2,
+      "firstPct": 62,
+      "candidates": 2
+    },
+    "solution": {
+      "temperature": 200,
+      "keep": 2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "晚班分数 [0,2,1]",
+          "en": "Night scores [0,2,1]"
+        },
+        "inputs": {
+          "row": 1
+        },
+        "goal": {
+          "choice": 3,
+          "firstPct": 0,
+          "candidates": 2
+        }
+      }
+    ]
+  }
+}

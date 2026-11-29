@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "id": "challenge-folded-airmail-viaduct",
+  "order": 7229,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "title": { "zh": "折翼航空邮桥", "en": "Folded Airmail Viaduct" },
+  "concept": { "zh": "两场风向 · 会换站的邮包", "en": "Two wind charts · Moving mail" },
+  "brief": { "zh": "带齐信封和邮包，赶在收班前抵达航空邮桥出口。第 3 和第 8 回合末各开一座邮桥。第 3 和第 15 回合末尚未取走的邮包换站。第 8 回合末西区支路尝试关闭。两场的开桥顺序和邮包落点相反。撞上或迎面穿过三台巡邮机中的任意一台就会出局。限时 28 回合。", "en": "Bring both the letter and the parcel to the airmail exit before closing. One bridge opens after turn 3 and another after turn 8. The unclaimed parcel changes station after turns 3 and 15. The western spur tries to close after turn 8. The two maps reverse both the opening order and the two parcel stops. Meeting or swapping squares with any mail patrol ends the run. The deadline is 28 turns." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "##################",
+    "#......#.........#",
+    "#..##..#.....##..#",
+    "#......#.......#.#",
+    "#..#...#..##.....#",
+    "#......#....#....#",
+    "#..##..#..#..#...#",
+    "#......#.........#",
+    "##################"
+  ],
+  "start": { "x": 1, "y": 1 },
+  "items": [
+    { "id": "letter", "x": 3, "y": 1 },
+    { "id": "parcel", "x": 14, "y": 5 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 11, "y": 2 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 11, "y": 2 },
+          { "x": 11, "y": 3 }
+        ]
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 14, "y": 4 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 14, "y": 4 },
+          { "x": 13, "y": 4 },
+          { "x": 12, "y": 4 },
+          { "x": 13, "y": 4 }
+        ]
+      }
+    },
+    {
+      "id": "heron",
+      "title": { "zh": "白鹭号", "en": "Heron" },
+      "start": { "x": 4, "y": 7 },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          { "x": 4, "y": 7 },
+          { "x": 5, "y": 7 },
+          { "x": 6, "y": 7 },
+          { "x": 5, "y": 7 }
+        ]
+      }
+    }
+  ],
+  "maxTurns": 28,
+  "objective": {
+    "kind": "escape",
+    "exit": { "x": 16, "y": 1 },
+    "itemIds": [
+      "letter",
+      "parcel"
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "open": [
+        { "x": 7, "y": 2 }
+      ],
+      "moveItems": [
+        { "id": "parcel", "x": 6, "y": 3 }
+      ]
+    },
+    {
+      "turn": 8,
+      "open": [
+        { "x": 7, "y": 5 }
+      ],
+      "close": [
+        { "x": 4, "y": 4 }
+      ]
+    },
+    {
+      "turn": 15,
+      "moveItems": [
+        { "id": "parcel", "x": 9, "y": 5 }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    for target_id in [\"letter\",\"parcel\"]:\n        for cargo in state[\"items\"]:\n            if cargo[\"id\"] == target_id:\n                target = [cargo[\"x\"], cargo[\"y\"]]\n                if here == target:\n                    return \"pick\"\n                step = shortest_step(board, here, target)\n                if step:\n                    return step\n                return \"wait\"\n    step = shortest_step(board, here, state[\"exit\"])\n    if step:\n        return step\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ],
+  "variants": [
+    {
+      "shifts": [
+        {
+          "turn": 3,
+          "open": [
+            { "x": 7, "y": 5 }
+          ],
+          "moveItems": [
+            { "id": "parcel", "x": 9, "y": 5 }
+          ]
+        },
+        {
+          "turn": 8,
+          "open": [
+            { "x": 7, "y": 2 }
+          ],
+          "close": [
+            { "x": 4, "y": 4 }
+          ]
+        },
+        {
+          "turn": 15,
+          "moveItems": [
+            { "id": "parcel", "x": 6, "y": 3 }
+          ]
+        }
+      ],
+      "start": { "x": 1, "y": 2 }
+    }
+  ]
+}

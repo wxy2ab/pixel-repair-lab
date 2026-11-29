@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "id": "challenge-bellows-step-duet",
+  "order": 7202,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": {
+    "zh": "风箱阶梯二重奏",
+    "en": "Bellows Stair Duet"
+  },
+  "concept": {
+    "zh": "逐层换线与护盾",
+    "en": "Changing levels with a shield"
+  },
+  "brief": {
+    "zh": "在 22 回合内让阶梯上的两台风箱停机。高阶风箱开场就能拾取护盾。双方脉冲最多能走 5 格。",
+    "en": "Silence both stair bellows within 22 turns. The upper bellows starts on a shield chip. A pulse travels up to five squares."
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#############",
+    "#####.......#",
+    "#####.####..#",
+    "###...##....#",
+    "###.#....####",
+    "#...#..###..#",
+    "#........#..#",
+    "#.....##....#",
+    "#############"
+  ],
+  "start": {
+    "x": 2,
+    "y": 6
+  },
+  "items": [
+    {
+      "id": "bass-coil",
+      "x": 3,
+      "y": 6
+    },
+    {
+      "id": "brass-pad",
+      "x": 3,
+      "y": 5
+    },
+    {
+      "id": "upper-shield",
+      "x": 11,
+      "y": 1
+    }
+  ],
+  "opponents": [
+    {
+      "id": "low-fold",
+      "title": {
+        "zh": "低音折页",
+        "en": "Low Fold"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 4,
+        "y": 3
+      }
+    },
+    {
+      "id": "high-fold",
+      "title": {
+        "zh": "高音折页",
+        "en": "High Fold"
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      },
+      "start": {
+        "x": 11,
+        "y": 1
+      }
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "maxTurns": 22,
+  "combat": {
+    "health": 3,
+    "range": 5,
+    "buffs": [
+      {
+        "id": "bass-coil",
+        "kind": "power"
+      },
+      {
+        "id": "brass-pad",
+        "kind": "shield"
+      },
+      {
+        "id": "upper-shield",
+        "kind": "shield"
+      }
+    ]
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "def decide(state):\n    x = state[\"player\"][0]\n    y = state[\"player\"][1]\n    for chip in state[\"items\"]:\n        if chip[\"x\"] == x and chip[\"y\"] == y:\n            return \"pick\"\n    if state[\"opponents\"][0][\"hp\"] > 0:\n        if x < 3:\n            return \"right\"\n        if y > 3:\n            return \"up\"\n        return \"shoot-right\"\n    if x < 5:\n        return \"right\"\n    if y > 1:\n        return \"up\"\n    if x < 6:\n        return \"right\"\n    if state[\"turn\"] % 3 != 2 and state[\"self\"][\"hp\"] == 1:\n        return \"guard\"\n    return \"shoot-right\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ]
+}

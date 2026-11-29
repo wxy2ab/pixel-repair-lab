@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-seq-channels-alarm",
+  "order": 7623,
+  "unit": {
+    "id": "ai-sequence-design",
+    "order": 232,
+    "title": {
+      "zh": "时序与图像模型设计",
+      "en": "Sequence and image model design"
+    }
+  },
+  "topic": {
+    "id": "sequence-channel-mixing",
+    "order": 3,
+    "title": {
+      "zh": "通道混合与特征响应",
+      "en": "Channel mixing and feature responses"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给两种灯板统一报警",
+    "en": "Use one alarm on two panels"
+  },
+  "brief": {
+    "zh": "为双色灯板和绿玻璃灯板选同一组权重与门槛。每块板只点亮一盏警报灯。",
+    "en": "Use one kernel and threshold on the two-lamp panel and the green-glass panel. Each should trigger one alert."
+  },
+  "concept": {
+    "zh": "通道混合与特征响应",
+    "en": "Channel mixing and feature responses"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-seq-channels",
+    "initial": {
+      "photo": 1,
+      "mix": 2,
+      "threshold": 2
+    },
+    "controls": [
+      {
+        "key": "mix",
+        "label": {
+          "zh": "探头权重 [红, 绿]",
+          "en": "Probe weights [red, green]"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[1, 0]",
+              "en": "[1, 0]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[1, −1]",
+              "en": "[1, −1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "threshold",
+        "label": {
+          "zh": "报警门槛",
+          "en": "Alert threshold"
+        },
+        "options": [
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 6,
+            "label": {
+              "zh": "6",
+              "en": "6"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "peak": 4,
+      "count": 1
+    },
+    "solution": {
+      "mix": 1,
+      "threshold": 4
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "绿玻璃灯板",
+          "en": "Green-glass panel"
+        },
+        "inputs": {
+          "photo": 2
+        },
+        "goal": {
+          "peak": 4,
+          "count": 1
+        }
+      }
+    ]
+  }
+}

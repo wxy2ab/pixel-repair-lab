@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-adc-repair",
+  "order": 6213,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-adc",
+    "order": 2,
+    "title": {
+      "zh": "ADC 与量程",
+      "en": "ADC counts and range"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "把顶格的读数救回来",
+    "en": "Recover a clipped reading"
+  },
+  "brief": {
+    "zh": "校准台给出三种已知电压。名牌要求送入 1500 mV，并使它恰好位于量程的四分之三，目标码为 3071。",
+    "en": "The calibration bench offers three known voltages. Its tag requests 1500 mV at three quarters of full scale, producing count 3071."
+  },
+  "concept": {
+    "zh": "ADC1、12 位量化、量程、饱和与校准",
+    "en": "ADC1, 12-bit quantisation, range, saturation and calibration"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "adc",
+    "initial": {
+      "mv": 1000,
+      "fullScale": 1000
+    },
+    "controls": [
+      {
+        "key": "mv",
+        "label": {
+          "zh": "传感器输出",
+          "en": "Sensor output"
+        },
+        "options": [
+          {
+            "value": 600,
+            "label": {
+              "zh": "600 mV",
+              "en": "600 mV"
+            }
+          },
+          {
+            "value": 1000,
+            "label": {
+              "zh": "1000 mV",
+              "en": "1000 mV"
+            }
+          },
+          {
+            "value": 1500,
+            "label": {
+              "zh": "1500 mV",
+              "en": "1500 mV"
+            }
+          }
+        ]
+      },
+      {
+        "key": "fullScale",
+        "label": {
+          "zh": "虚拟标定量程",
+          "en": "Virtual calibrated span"
+        },
+        "options": [
+          {
+            "value": 1000,
+            "label": {
+              "zh": "1000 mV",
+              "en": "1000 mV"
+            }
+          },
+          {
+            "value": 2000,
+            "label": {
+              "zh": "2000 mV",
+              "en": "2000 mV"
+            }
+          },
+          {
+            "value": 3000,
+            "label": {
+              "zh": "3000 mV",
+              "en": "3000 mV"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "raw": 3071,
+      "saturated": 0
+    },
+    "solution": {
+      "mv": 1500,
+      "fullScale": 2000
+    }
+  }
+}

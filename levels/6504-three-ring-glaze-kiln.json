@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "id": "challenge-three-ring-glaze-kiln",
+  "order": 6504,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "title": {
+    "zh": "三环彩釉窑",
+    "en": "The Three-Ring Glaze Kiln"
+  },
+  "concept": {
+    "zh": "分段开环与对手汇合",
+    "en": "Successive rings and converging rivals"
+  },
+  "brief": {
+    "zh": "在 52 回合内用脉冲击退彩釉窑里的四台对手，芽芽必须留在场上。拾取外环开关后，两道外环门同时打开。拾取南端的内环开关会打开东南门。第 19 回合末东北门自动打开，东环追击机也能穿过。对手机器人瞄准时，每逢第 3、6、9 等回合会改为防御。",
+    "en": "Tag out all four kiln rivals within 52 turns and keep Sprout running. Picking up the outer switch opens both outer ring gates. Picking up the inner switch in the south opens the southeast gate. After turn 19 the northeast gate opens automatically and the eastern hunter can come through. When a rival has a clear shot it guards on every third turn."
+  },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "####################",
+    "####################",
+    "###....#######.....#",
+    "###....####..#.....#",
+    "####.###.....#.....#",
+    "#......#.....#.....#",
+    "#......#.....###.###",
+    "##.#.###...####...##",
+    "##.#.####.#####...##",
+    "#......##.######.###",
+    "#......##.####.....#",
+    "#......#.....#.....#",
+    "###....#.....#.....#",
+    "###....#.....#.....#",
+    "########.....#.....#",
+    "#########...########",
+    "####################"
+  ],
+  "start": {
+    "x": 2,
+    "y": 10
+  },
+  "items": [
+    {
+      "id": "umber-glaze",
+      "x": 3,
+      "y": 10
+    },
+    {
+      "id": "ochre-glaze",
+      "x": 4,
+      "y": 10
+    },
+    {
+      "id": "felt-disc",
+      "x": 4,
+      "y": 8
+    },
+    {
+      "id": "outer-catch",
+      "x": 4,
+      "y": 6
+    },
+    {
+      "id": "jade-glaze",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "id": "spring-disc",
+      "x": 9,
+      "y": 10
+    },
+    {
+      "id": "inner-catch",
+      "x": 10,
+      "y": 12
+    },
+    {
+      "id": "firing-pad",
+      "x": 14,
+      "y": 12
+    },
+    {
+      "id": "rival-lining",
+      "x": 17,
+      "y": 4
+    }
+  ],
+  "opponents": [
+    {
+      "id": "clay-wheel",
+      "title": {
+        "zh": "陶轮",
+        "en": "Clay Wheel"
+      },
+      "start": {
+        "x": 4,
+        "y": 2
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "kiln-runner",
+      "title": {
+        "zh": "窑车",
+        "en": "Kiln Car"
+      },
+      "start": {
+        "x": 10,
+        "y": 15
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      }
+    },
+    {
+      "id": "glazer",
+      "title": {
+        "zh": "上釉轮",
+        "en": "Glazer"
+      },
+      "start": {
+        "x": 16,
+        "y": 8
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      }
+    },
+    {
+      "id": "kiln-watch",
+      "title": {
+        "zh": "守窑铃",
+        "en": "Kiln Bell"
+      },
+      "start": {
+        "x": 17,
+        "y": 4
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    }
+  ],
+  "combat": {
+    "health": 5,
+    "range": 4,
+    "buffs": [
+      {
+        "id": "umber-glaze",
+        "kind": "power"
+      },
+      {
+        "id": "ochre-glaze",
+        "kind": "power"
+      },
+      {
+        "id": "felt-disc",
+        "kind": "shield"
+      },
+      {
+        "id": "jade-glaze",
+        "kind": "power"
+      },
+      {
+        "id": "spring-disc",
+        "kind": "shield"
+      },
+      {
+        "id": "firing-pad",
+        "kind": "shield"
+      },
+      {
+        "id": "rival-lining",
+        "kind": "shield"
+      }
+    ],
+    "switches": [
+      {
+        "itemId": "outer-catch",
+        "open": [
+          {
+            "x": 7,
+            "y": 6
+          },
+          {
+            "x": 7,
+            "y": 13
+          }
+        ]
+      },
+      {
+        "itemId": "inner-catch",
+        "open": [
+          {
+            "x": 13,
+            "y": 12
+          }
+        ]
+      }
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 19,
+      "open": [
+        {
+          "x": 13,
+          "y": 4
+        }
+      ]
+    }
+  ],
+  "maxTurns": 52,
+  "objective": {
+    "kind": "eliminate"
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "def pulse(state):\n    for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n        x = state[\"player\"][0]\n        y = state[\"player\"][1]\n        for step in range(state[\"range\"]):\n            x += ray[1]\n            y += ray[2]\n            if state[\"tiles\"][y][x] == \"#\":\n                break\n            for robot in state[\"opponents\"]:\n                if robot[\"hp\"] > 0 and robot[\"x\"] == x and robot[\"y\"] == y:\n                    return \"shoot-\" + ray[0]\n    return None\n\ndef decide(state):\n    x = state[\"player\"][0]\n    y = state[\"player\"][1]\n    for chip in state[\"items\"]:\n        if chip[\"x\"] == x and chip[\"y\"] == y:\n            return \"pick\"\n    aiming = pulse(state)\n    if aiming is not None:\n        if state[\"self\"][\"hp\"] <= 2 and state[\"turn\"] % 3 != 2:\n            return \"guard\"\n        return aiming\n    if state[\"tiles\"][6][7] == \"#\":\n        if x < 4:\n            return \"right\"\n        return \"up\"\n    if x < 9:\n        return \"right\"\n    if x == 9 and y < 12:\n        return \"down\"\n    if x < 16:\n        return \"right\"\n    if y > 4:\n        return \"up\"\n    return \"guard\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ]
+}

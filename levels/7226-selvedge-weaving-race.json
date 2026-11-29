@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "id": "challenge-selvedge-weaving-race",
+  "order": 7226,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": { "zh": "织边穿梭赛", "en": "Selvedge Shuttle Race" },
+  "concept": { "zh": "两排落货 · 双向织道", "en": "Split deliveries · Loom aisles" },
+  "brief": { "zh": "在织机停下时，让自己的线轴数独占第一。第 4 回合末中道开闸，未取的丝线卷落到中道。第 8 回合末底道开闸、顶道尝试闭合，未取的毛线卷落在底道。第 13 回合末顶道重开，中道尝试闭合。每件一分，取完或第 23 回合末结算。", "en": "Finish with the sole lead in spools when the loom stops. After turn 4 the middle gate opens and the unclaimed silk spool drops into that aisle. After turn 8 the bottom gate opens, the top lane tries to close and the unclaimed wool spool drops into the bottom aisle. After turn 13 the top lane reopens and the middle gate tries to close. Each pickup scores one. Scoring ends when stock runs out or after turn 23." },
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#################",
+    "#..........#....#",
+    "#..#.#.#.#.#..#.#",
+    "#..........#....#",
+    "#..#.#.#.#.#..#.#",
+    "#..........#....#",
+    "#..#.#.#.#.#....#",
+    "#..........#....#",
+    "#################"
+  ],
+  "start": { "x": 1, "y": 3 },
+  "items": [
+    { "id": "warp", "x": 2, "y": 3 },
+    { "id": "weft", "x": 3, "y": 3 },
+    { "id": "reed", "x": 3, "y": 1 },
+    { "id": "shuttle", "x": 6, "y": 3 },
+    { "id": "heddle", "x": 3, "y": 5 },
+    { "id": "selvage", "x": 3, "y": 7 },
+    { "id": "fringe", "x": 9, "y": 7 },
+    { "id": "silk", "x": 9, "y": 1 },
+    { "id": "wool", "x": 9, "y": 5 },
+    { "id": "spool", "x": 14, "y": 1 },
+    { "id": "skein", "x": 14, "y": 3 },
+    { "id": "yarn", "x": 14, "y": 5 },
+    { "id": "ribbon", "x": 14, "y": 7 }
+  ],
+  "opponents": [
+    {
+      "id": "reed",
+      "title": { "zh": "芦苇号", "en": "Reed" },
+      "start": { "x": 12, "y": 1 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "secure"
+      }
+    },
+    {
+      "id": "bobbin",
+      "title": { "zh": "线轮号", "en": "Bobbin" },
+      "start": { "x": 12, "y": 5 },
+      "policy": {
+        "kind": "collect"
+      }
+    },
+    {
+      "id": "heron",
+      "title": { "zh": "白鹭号", "en": "Heron" },
+      "start": { "x": 12, "y": 7 },
+      "policy": {
+        "kind": "adaptive",
+        "style": "intercept"
+      }
+    }
+  ],
+  "maxTurns": 23,
+  "objective": {
+    "kind": "score"
+  },
+  "shifts": [
+    {
+      "turn": 4,
+      "open": [
+        { "x": 11, "y": 3 }
+      ],
+      "moveItems": [
+        { "id": "silk", "x": 9, "y": 3 }
+      ]
+    },
+    {
+      "turn": 8,
+      "open": [
+        { "x": 11, "y": 7 }
+      ],
+      "close": [
+        { "x": 5, "y": 1 }
+      ],
+      "moveItems": [
+        { "id": "wool", "x": 7, "y": 7 }
+      ]
+    },
+    {
+      "turn": 13,
+      "open": [
+        { "x": 5, "y": 1 }
+      ],
+      "close": [
+        { "x": 11, "y": 3 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    return \"wait\"\n",
+  "solutionCode": "def routes(tiles, start):\n    width = len(tiles[0])\n    origin = start[1] * width + start[0]\n    reached = {origin: [0, \"wait\"]}\n    pending = [origin]\n    for cell in pending:\n        for edge in [[-width, \"up\"], [1, \"right\"], [width, \"down\"], [-1, \"left\"]]:\n            other = cell + edge[0]\n            if other in reached or tiles[other // width][other % width] == \"#\":\n                continue\n            first = reached[cell][1]\n            if cell == origin:\n                first = edge[1]\n            reached[other] = [reached[cell][0] + 1, first]\n            pending.append(other)\n    return reached\n\ndef difference(a, b):\n    if a < b:\n        return b - a\n    return a - b\n\ndef decide(state):\n    here = state[\"player\"]\n    tiles = state[\"tiles\"]\n    ways = routes(tiles, here)\n    best_cost = 1000\n    action = \"wait\"\n    for flag in state[\"items\"]:\n        x = flag[\"x\"]\n        y = flag[\"y\"]\n        if [x, y] == here:\n            return \"pick\"\n        cell = y * len(tiles[0]) + x\n        if cell not in ways:\n            continue\n        distance = ways[cell][0]\n        cost = distance * 3\n        for rival in state[\"opponents\"]:\n            rival_distance = difference(x, rival[\"x\"]) + difference(y, rival[\"y\"])\n            if rival_distance <= distance:\n                cost += 2\n        if cost < best_cost:\n            best_cost = cost\n            action = ways[cell][1]\n    return action\n",
+  "snippets": [
+    {
+      "label": { "zh": "检查脚下货物", "en": "Find cargo underfoot" },
+      "code": "def cargo_here(state):\n    for cargo in state[\"items\"]:\n        if [cargo[\"x\"], cargo[\"y\"]] == state[\"player\"]:\n            return cargo[\"id\"]\n    return None"
+    },
+    {
+      "label": { "zh": "距下次换场还有几拍", "en": "Count turns to the next shift" },
+      "code": "def turns_to_shift(state):\n    change = state[\"nextShift\"]\n    if change is None:\n        return None\n    return change - state[\"turn\"]"
+    }
+  ]
+}

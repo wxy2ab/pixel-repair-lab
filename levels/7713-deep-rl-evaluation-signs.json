@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-evaluation-signs",
+  "order": 7713,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-evaluation",
+    "order": 2,
+    "title": {
+      "zh": "固定策略的贝尔曼评估",
+      "en": "Bellman evaluation of a fixed policy"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "两种奖金，一套路线牌",
+    "en": "One set of signs for two payouts"
+  },
+  "brief": {
+    "zh": "为两种仓台奖金设置 B 站牌和折扣。三轮后，同一台估值器要还原两张工单的 A、B 价值。",
+    "en": "Set the B sign and discount for two dock payouts. After three sweeps the same evaluator must recover both orders’ A and B values."
+  },
+  "concept": {
+    "zh": "固定策略的贝尔曼评估",
+    "en": "Bellman evaluation of a fixed policy"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-evaluation",
+    "initial": {
+      "payout": 12,
+      "sweeps": 3,
+      "discount": 50,
+      "stop": 1
+    },
+    "controls": [
+      {
+        "key": "stop",
+        "label": {
+          "zh": "B 站的路线牌",
+          "en": "Sign at B"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "继续到仓台",
+              "en": "Continue to dock"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "就地领两分",
+              "en": "Cash out for two"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "a": 5.75,
+      "b": 9
+    },
+    "solution": {
+      "stop": 0,
+      "discount": 75
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "八分仓台",
+          "en": "Eight-point dock"
+        },
+        "inputs": {
+          "payout": 8
+        },
+        "goal": {
+          "a": 3.5,
+          "b": 6
+        }
+      }
+    ]
+  }
+}

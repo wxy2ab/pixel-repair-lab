@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-sensor-pwm-repair",
+  "order": 6233,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-pwm",
+    "order": 4,
+    "title": {
+      "zh": "PWM 与执行器",
+      "en": "PWM and actuators"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给驱动器匹配两个参数",
+    "en": "Match two driver settings"
+  },
+  "brief": {
+    "zh": "测试夹具要求每秒 100 个周期，并且每周期 HIGH 恰好 6 ms。设置周期与占空比，再拿波形验证。",
+    "en": "The test fixture needs 100 cycles per second and exactly 6 ms high in each cycle. Set both period and duty and check the waveform."
+  },
+  "concept": {
+    "zh": "执行器、PWM 周期、频率与占空比",
+    "en": "Actuators, PWM period, frequency and duty cycle"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "pwm",
+    "initial": {
+      "duty": 30,
+      "periodMs": 20
+    },
+    "controls": [
+      {
+        "key": "periodMs",
+        "label": {
+          "zh": "一个周期",
+          "en": "Cycle length"
+        },
+        "options": [
+          {
+            "value": 5,
+            "label": {
+              "zh": "5 ms",
+              "en": "5 ms"
+            }
+          },
+          {
+            "value": 10,
+            "label": {
+              "zh": "10 ms",
+              "en": "10 ms"
+            }
+          },
+          {
+            "value": 20,
+            "label": {
+              "zh": "20 ms",
+              "en": "20 ms"
+            }
+          }
+        ]
+      },
+      {
+        "key": "duty",
+        "label": {
+          "zh": "高电平占比",
+          "en": "High-time fraction"
+        },
+        "options": [
+          {
+            "value": 30,
+            "label": {
+              "zh": "30 %",
+              "en": "30 %"
+            }
+          },
+          {
+            "value": 60,
+            "label": {
+              "zh": "60 %",
+              "en": "60 %"
+            }
+          },
+          {
+            "value": 90,
+            "label": {
+              "zh": "90 %",
+              "en": "90 %"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "frequency": 100,
+      "highMs": 6
+    },
+    "solution": {
+      "periodMs": 10,
+      "duty": 60
+    }
+  }
+}

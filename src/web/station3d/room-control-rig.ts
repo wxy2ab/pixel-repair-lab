@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { edgeImages } from '../../engine/modelSequence'
+import { tickets } from '../../engine/modelLanguage'
 import type { LessonRoomFamily } from './lessonRoom'
 import type { RoomActivityReading, RoomActivityState, RoomTarget } from './roomActivity'
 import { lessonRoomEquipment } from './lesson-room-equipment'
@@ -104,6 +106,21 @@ function instrumentScreen(width: number, height: number) {
         ctx.textAlign = 'right'
         ctx.fillText(String(output[0]), w - 10, 34)
       }
+    } else if (kind === 'dot-product' || kind === 'neuron' || kind === 'reward' || kind === 'token') {
+      const setting = reading.setting
+      let formula: string
+      if (kind === 'dot-product') formula = input[0] + '×2 + ' + input[1] + '×' + setting
+      else if (kind === 'neuron') formula = 'ReLU(' + (2 * input[0] + input[1] + setting) + ')'
+      else if (kind === 'reward') formula = 'Q ' + input[0] + ' → R ' + input[1] + '  (' + setting + '%)'
+      else formula = tickets[input[0]].split(' ')[setting] + ' → ID'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillStyle = amber
+      ctx.font = 'bold 39px monospace'
+      ctx.fillText(formula, w / 2, 33, w - 16)
+      ctx.fillStyle = output ? mint : '#89a6a5'
+      ctx.font = 'bold 73px monospace'
+      ctx.fillText(output ? String(output[0]) : '?', w / 2, 98)
     } else if (kind === 'coding') {
       ctx.strokeStyle = mint
       ctx.lineWidth = 5
@@ -185,7 +202,19 @@ export function createRoomControlRig(family: LessonRoomFamily, accent: string, m
       return group
     }
     const samples = new Kit()
-    input.forEach((value, i) => {
+    if (kind === 'convolution') {
+      const pixels = edgeImages[input[0]]
+      samples.casing([0, .57, 0], [.84, .78, .17], ink, .035)
+      pixels.forEach((value, i) => samples.box([((i % 3) - 1) * .21, .79 - Math.floor(i / 3) * .21, .10],
+        [.18, .18, .035], value ? ivory : '#486369'))
+    } else if (kind === 'token') {
+      tickets[input[0]].split(' ').forEach((word, i) => {
+        const x = slot(i, 3)
+        const selected = i === reading.setting
+        samples.casing([x, selected ? .52 : .43, 0], [.38, .35, .18], word === 'BAT' ? amber : word === 'FAN' ? mint : ivory, .035)
+        if (selected) samples.box([x, .28, .10], [.36, .04, .08], mint, undefined, 'glow')
+      })
+    } else input.forEach((value, i) => {
       const x = slot(i, input.length), z = -.04
       if (pack) {
         const item = piece(cell(value, cellColors[i % 4]), sampleData)
@@ -229,6 +258,14 @@ export function createRoomControlRig(family: LessonRoomFamily, accent: string, m
       // The power pilot stays on while testing, even when the reversed LED stays dark.
       light.box([-.64, .17, .503], [.19, .085, .025], output ? amber : '#546568', undefined, 'glow')
       piece(light, sceneData)
+    } else if (kind === 'convolution') {
+      const map = new Kit()
+      map.casing([0, .31, .52], [.77, .45, .12], ink, .025)
+      for (let i = 0; i < 4; i++) {
+        const color = !output ? '#67828a' : output[i] ? mint : '#283e44'
+        map.box([(i % 2 - .5) * .31, .39 - Math.floor(i / 2) * .17, .595], [.26, .13, .025], color, undefined, 'glow')
+      }
+      piece(map, sceneData)
     } else if (family === 'vision' || family === 'ai') {
       const contacts = new Kit()
       contacts.casing([-.05, .11, .49], [1.26, .18, .15], ink, .035)

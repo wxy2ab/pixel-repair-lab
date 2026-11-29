@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-policy-audit",
+  "order": 7723,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-policy-improvement",
+    "order": 3,
+    "title": {
+      "zh": "贪心改进与策略迭代",
+      "en": "Greedy improvement and policy iteration"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "为两个班次换好派车牌",
+    "en": "Refit the signs for two shifts"
+  },
+  "brief": {
+    "zh": "验收要求晴班在 A 向前、湿班在 A 就地。用同一折扣与换牌轮数达到两班指定的站点价值。",
+    "en": "The dry shift needs A to move onward; the wet shift needs A to stay. Choose one discount and improvement count to match the specified station values."
+  },
+  "concept": {
+    "zh": "贪心改进与策略迭代",
+    "en": "Greedy improvement and policy iteration"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-policy",
+    "initial": {
+      "grip": 3,
+      "gain": 10,
+      "passes": 0,
+      "discount": 50
+    },
+    "controls": [
+      {
+        "key": "passes",
+        "label": {
+          "zh": "换牌轮数",
+          "en": "Policy improvements"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "aAction": 1,
+      "bAction": 1,
+      "a": 5.25,
+      "b": 7
+    },
+    "solution": {
+      "passes": 2,
+      "discount": 75
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "湿班，一块抓稳扇区",
+          "en": "Wet shift, one grip sector"
+        },
+        "inputs": {
+          "grip": 1
+        },
+        "goal": {
+          "aAction": 0,
+          "bAction": 0,
+          "a": 2,
+          "b": 1
+        }
+      }
+    ]
+  }
+}

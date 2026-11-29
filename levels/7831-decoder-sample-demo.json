@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "decoder-sample-demo",
+  "kind": "model",
+  "order": 7831,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "把概率铺成一条抽签带",
+    "en": "Lay probabilities out as a lottery strip"
+  },
+  "brief": {
+    "zh": "换温度、候选数或签号，比较区间的宽度和抽到的词。分数同高时优先保留编号小的词。",
+    "en": "Change the temperature, candidate count or draw. Compare interval widths and the selected word. Ties in ranking favour lower IDs."
+  },
+  "concept": {
+    "zh": "温度、top-k 与抽样",
+    "en": "Temperature, top-k and sampling"
+  },
+  "hints": [],
+  "topic": {
+    "id": "controlled-sampling",
+    "order": 4,
+    "title": {
+      "zh": "温度、top-k 与抽样",
+      "en": "Temperature, top-k and sampling"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-sample",
+    "initial": {
+      "row": 0,
+      "temperature": 100,
+      "keep": 3,
+      "draw": 80
+    },
+    "controls": [
+      {
+        "key": "row",
+        "label": {
+          "zh": "三词分数",
+          "en": "Token scores"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[2,1,0]",
+              "en": "[2,1,0]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[0,2,1]",
+              "en": "[0,2,1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[1,1,0]",
+              "en": "[1,1,0]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "temperature",
+        "label": {
+          "zh": "温度 T",
+          "en": "Temperature T"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "保留候选数 k",
+          "en": "Eligible candidates k"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "draw",
+        "label": {
+          "zh": "签号（0 至 99）",
+          "en": "Draw (0 to 99)"
+        },
+        "options": [
+          {
+            "value": 10,
+            "label": {
+              "zh": "10",
+              "en": "10"
+            }
+          },
+          {
+            "value": 65,
+            "label": {
+              "zh": "65",
+              "en": "65"
+            }
+          },
+          {
+            "value": 80,
+            "label": {
+              "zh": "80",
+              "en": "80"
+            }
+          },
+          {
+            "value": 95,
+            "label": {
+              "zh": "95",
+              "en": "95"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

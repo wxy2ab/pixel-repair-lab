@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "id": "decoder-heads-notes",
+  "kind": "lecture",
+  "order": 7810,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "两只读头能在同一张工单上找什么？",
+    "en": "What can two heads read from one ticket?"
+  },
+  "brief": {
+    "zh": "在冷电池工单上分别找部件和温度，把两份证据交给动作选择器。",
+    "en": "Read the part and its temperature from a cold-battery ticket and pass both clues to the action selector."
+  },
+  "concept": {
+    "zh": "多头注意力与拼接",
+    "en": "Multi-head attention and concatenation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "parallel-heads",
+    "order": 2,
+    "title": {
+      "zh": "多头注意力与拼接",
+      "en": "Multi-head attention and concatenation"
+    }
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "每个头有自己的投影",
+        "en": "Each head uses its own projection"
+      },
+      "body": {
+        "zh": "BAT 的值是 +1，COOL 是 −1，READ 是 0。两个头都从最后一张 READ 发起查询。这里用一维查询 1，把匹配类别的键设成 ln(4)，其余键设为 0。真实模型能从数据中学到不同的投影。",
+        "en": "BAT carries +1, COOL −1 and READ zero. Both heads query from the final READ card. In our one-dimensional example the query is 1, the matching key is ln(4), and the others are 0. A trained model can learn its own projections."
+      }
+    },
+    {
+      "title": {
+        "zh": "同一个值能占不同的份额",
+        "en": "A value can receive a different share in each head"
+      },
+      "body": {
+        "zh": "部件头给三张卡的份额是 4/6、1/6、1/6。读数是 (4−1)/6 = 0.5。温度头把四份给 COOL，读数变成 −0.5。两次 softmax 分别计算。",
+        "en": "The part head gives shares of 4/6, 1/6 and 1/6. Its weighted reading is (4−1)/6 = 0.5. The temperature head gives four shares to COOL, yielding −0.5. Each head has its own softmax."
+      }
+    },
+    {
+      "title": {
+        "zh": "保持两条证据",
+        "en": "Keep both coordinates"
+      },
+      "body": {
+        "zh": "把两头的读数拼成 [0.5, −0.5]，让下一层分别使用它们。两个头都读部件时只留下两份相同的看法。这个小模型让孩子指定分工；大型模型的头并没有预先写好的工种。",
+        "en": "Concatenate the readings as [0.5, −0.5], so the next layer can use them independently. Asking both heads for parts duplicates a reading. Our lab assigns the roles; the heads in a large trained model do not come with preset job names."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "两个头的投影和输入都相同，拼起来会怎样？",
+      "en": "What happens when both heads have identical projections and inputs?"
+    },
+    "options": [
+      {
+        "zh": "一份读数会自动取反",
+        "en": "One reading flips sign"
+      },
+      {
+        "zh": "两个位置的读数相同",
+        "en": "Both coordinates carry the same reading"
+      },
+      {
+        "zh": "词元次序反转",
+        "en": "Token order reverses"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "键、查询和值都相同，两次加权求和得到同一个数。",
+      "en": "Identical keys, queries and values give identical weighted sums."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "三张卡的值分别是 +1、−1、0。",
+          "en": "The three cards carry +1, −1 and 0."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "BAT · COOL · READ",
+              "en": "BAT · COOL · READ"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "末词查询",
+              "en": "Query at READ"
+            }
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "部件头 A",
+              "en": "Part head A"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "温度头 B",
+              "en": "Temperature head B"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "both",
+            "label": {
+              "zh": "拼接向量",
+              "en": "Concatenation"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "部件头把四份给 BAT，把剩下两份分给 COOL 和 READ。",
+          "en": "The part head gives four shares to BAT and one each to COOL and READ."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "+1 · −1 · 0",
+              "en": "+1 · −1 · 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "部件头 A",
+              "en": "Part head A"
+            },
+            "value": {
+              "zh": "[4,1,1]/6 → +0.5",
+              "en": "[4,1,1]/6 → +0.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "加权求和",
+              "en": "Weighted sum"
+            }
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "温度头 B",
+              "en": "Temperature head B"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "both",
+            "label": {
+              "zh": "拼接向量",
+              "en": "Concatenation"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "温度头把四份给 COOL，读数翻到负侧。",
+          "en": "The temperature head gives four shares to COOL, turning its reading negative."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "+1 · −1 · 0",
+              "en": "+1 · −1 · 0"
+            },
+            "state": "done"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "部件头 A",
+              "en": "Part head A"
+            },
+            "value": {
+              "zh": "+0.5",
+              "en": "+0.5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "温度头 B",
+              "en": "Temperature head B"
+            },
+            "value": {
+              "zh": "[1,4,1]/6 → −0.5",
+              "en": "[1,4,1]/6 → −0.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "单独归一化",
+              "en": "Separate softmax"
+            }
+          },
+          {
+            "id": "both",
+            "label": {
+              "zh": "拼接向量",
+              "en": "Concatenation"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把数值并排送往维修动作读出层。",
+          "en": "Send the readings side by side to the action readout."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "工单",
+              "en": "Ticket"
+            },
+            "value": {
+              "zh": "BAT · COOL · READ",
+              "en": "BAT · COOL · READ"
+            },
+            "state": "done"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "部件头 A",
+              "en": "Part head A"
+            },
+            "value": {
+              "zh": "+0.5",
+              "en": "+0.5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "温度头 B",
+              "en": "Temperature head B"
+            },
+            "value": {
+              "zh": "−0.5",
+              "en": "−0.5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "both",
+            "label": {
+              "zh": "拼接向量",
+              "en": "Concatenation"
+            },
+            "value": {
+              "zh": "[+0.5, −0.5]",
+              "en": "[+0.5, −0.5]"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "保留两个维度",
+              "en": "Two coordinates"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "deep-nn-validation-notes",
+  "order": 7520,
+  "kind": "lecture",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-validation",
+    "order": 3,
+    "title": {
+      "zh": "训练集、验证集与检查点",
+      "en": "Training, validation and checkpoints"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "工厂记录越来越准，新班次呢？",
+    "en": "The old log looks better. What about the next shift?"
+  },
+  "concept": {
+    "zh": "训练集、验证集与检查点",
+    "en": "Training, validation and checkpoints"
+  },
+  "brief": {
+    "zh": "同一只仪器的旧记录和下一班的参考件读数不同。保存每轮的旋钮位置，找出在哪一轮交付更合适。",
+    "en": "Old records and next-shift reference items disagree. Save the dial after each epoch and decide which checkpoint to deliver."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先给三种工单不同的工作",
+        "en": "Give the three data sets different jobs"
+      },
+      "body": {
+        "zh": "训练集产生梯度，验证集帮助选择轮次等设置。等到设置选好，才用一直留着的测试集评估。反复根据一张测试单调设置，就失去了原本的独立检验。",
+        "en": "The training set supplies gradients and the validation set helps choose settings such as the epoch. Evaluate the chosen setup on a test set held aside until then. Repeated tuning on a test order consumes its independence."
+      }
+    },
+    {
+      "title": {
+        "zh": "沿同一条训练轨迹看两种损失",
+        "en": "Track both losses along one trajectory"
+      },
+      "body": {
+        "zh": "读出单元的 h 恒为 1，预测就等于 w。旧批标签为 6，验证件为 3。学习率 0.5 从 w=0 持续向 6 前进。在第 1 轮恰好到 3，第 2 轮继续到 4.5。",
+        "en": "With hidden signal h=1 the prediction equals w. Old labels are 6 while the validation item reads 3. From w=0, rate 0.5 moves toward 6, reaching 3 at epoch one and 4.5 at epoch two."
+      }
+    },
+    {
+      "title": {
+        "zh": "找回合适的检查点",
+        "en": "Restore a suitable checkpoint"
+      },
+      "body": {
+        "zh": "保存权重和验证损失，可以在训练走远后取回早先表现好的模型。这台仪器把验证损失最低的最早一轮保存下来。真正部署时，验证数据要尽量代表未来的工况。",
+        "en": "Saving weights and validation scores lets you restore an earlier model after later training steps. This bench keeps the earliest epoch with the lowest validation loss. Validation data should represent the future operating conditions."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "连续三轮的验证损失为 0.8、0.3、0.6，训练损失一直下降。按本台的规则交付哪一轮？",
+      "en": "Three validation losses are 0.8, 0.3 and 0.6 while training loss falls throughout. Which of these checkpoints does the bench keep?"
+    },
+    "options": [
+      {
+        "zh": "第 1 轮",
+        "en": "Epoch 1"
+      },
+      {
+        "zh": "第 2 轮",
+        "en": "Epoch 2"
+      },
+      {
+        "zh": "第 3 轮",
+        "en": "Epoch 3"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "第二轮在未参与更新的验证件上损失最低。",
+      "en": "Epoch two has the lowest loss on the items held out of training."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "起始预测为 0。两类标签分开计分。",
+          "en": "Start at prediction zero and score both labels separately."
+        },
+        "items": [
+          {
+            "id": "checkpoint",
+            "label": {
+              "zh": "检查点",
+              "en": "Checkpoint"
+            },
+            "value": {
+              "zh": "w = 0",
+              "en": "w = 0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "第 0 轮",
+              "en": "Epoch 0"
+            }
+          },
+          {
+            "id": "old",
+            "label": {
+              "zh": "训练件损失",
+              "en": "Training loss"
+            },
+            "value": {
+              "zh": "18",
+              "en": "18"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fresh",
+            "label": {
+              "zh": "验证件损失",
+              "en": "Validation loss"
+            },
+            "value": {
+              "zh": "4.5",
+              "en": "4.5"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第一轮只用旧标签 6 更新到 3。",
+          "en": "Epoch one uses the old label 6 to update to 3."
+        },
+        "items": [
+          {
+            "id": "checkpoint",
+            "label": {
+              "zh": "检查点",
+              "en": "Checkpoint"
+            },
+            "value": {
+              "zh": "w = 3",
+              "en": "w = 3"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "old",
+            "label": {
+              "zh": "训练件损失",
+              "en": "Training loss"
+            },
+            "value": {
+              "zh": "4.5",
+              "en": "4.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fresh",
+            "label": {
+              "zh": "验证件损失",
+              "en": "Validation loss"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "保存最佳",
+              "en": "Save best"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二轮继续追旧标签，训练损失降到 1.125。",
+          "en": "Epoch two moves closer to the old label, reducing training loss to 1.125."
+        },
+        "items": [
+          {
+            "id": "checkpoint",
+            "label": {
+              "zh": "检查点",
+              "en": "Checkpoint"
+            },
+            "value": {
+              "zh": "w = 4.5",
+              "en": "w = 4.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "old",
+            "label": {
+              "zh": "训练件损失",
+              "en": "Training loss"
+            },
+            "value": {
+              "zh": "1.125",
+              "en": "1.125"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "继续下降",
+              "en": "Still falling"
+            }
+          },
+          {
+            "id": "fresh",
+            "label": {
+              "zh": "验证件损失",
+              "en": "Validation loss"
+            },
+            "value": {
+              "zh": "1.125",
+              "en": "1.125"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "交付时取回第一轮，冻结 w=3。",
+          "en": "For delivery restore epoch one and freeze w=3."
+        },
+        "items": [
+          {
+            "id": "checkpoint",
+            "label": {
+              "zh": "检查点",
+              "en": "Checkpoint"
+            },
+            "value": {
+              "zh": "w = 3",
+              "en": "w = 3"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "恢复检查点",
+              "en": "Restore"
+            }
+          },
+          {
+            "id": "old",
+            "label": {
+              "zh": "训练件损失",
+              "en": "Training loss"
+            },
+            "value": {
+              "zh": "4.5",
+              "en": "4.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "fresh",
+            "label": {
+              "zh": "验证件损失",
+              "en": "Validation loss"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

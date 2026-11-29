@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "kind": "embedded",
+  "id": "emb-interface-i2c-demo",
+  "order": 6311,
+  "unit": {
+    "id": "embedded-interfaces",
+    "order": 88,
+    "title": {
+      "zh": "通信接口与整机实验",
+      "en": "Interfaces and Integration"
+    }
+  },
+  "topic": {
+    "id": "interface-i2c",
+    "order": 2,
+    "title": {
+      "zh": "I²C 两线传感器",
+      "en": "I²C two-wire sensors"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "沿两根线读温湿度",
+    "en": "Read climate data on two wires"
+  },
+  "brief": {
+    "zh": "这只虚拟探头的地址是 0x48。轮流读地址、寄存器和数据的步骤，然后改变一个设置看应答停在哪里。",
+    "en": "This virtual probe lives at 0x48. Step through addressing, register selection and data, then change one setting and see where replies stop."
+  },
+  "concept": {
+    "zh": "I²C、上拉、七位地址、ACK、寄存器和重复起始",
+    "en": "I²C, pull-ups, 7-bit addresses, ACK, registers and repeated START"
+  },
+  "hints": [],
+  "embedded": {
+    "mode": "i2c",
+    "initial": {
+      "address": 72,
+      "register": 0,
+      "pullups": 1
+    },
+    "controls": [
+      {
+        "key": "address",
+        "label": {
+          "zh": "七位器件地址",
+          "en": "7-bit device address"
+        },
+        "options": [
+          {
+            "value": 72,
+            "label": {
+              "zh": "0x48",
+              "en": "0x48"
+            }
+          },
+          {
+            "value": 73,
+            "label": {
+              "zh": "0x49",
+              "en": "0x49"
+            }
+          }
+        ]
+      },
+      {
+        "key": "register",
+        "label": {
+          "zh": "读取的寄存器",
+          "en": "Register to read"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0x00",
+              "en": "0x00"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "0x01",
+              "en": "0x01"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "0x02",
+              "en": "0x02"
+            }
+          }
+        ]
+      },
+      {
+        "key": "pullups",
+        "label": {
+          "zh": "SDA 和 SCL 上拉",
+          "en": "SDA and SCL pull-ups"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "接好上拉",
+              "en": "Connected"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "断开上拉",
+              "en": "Disconnected"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

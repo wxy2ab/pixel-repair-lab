@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "deep-rl-episode-notes",
+  "order": 7730,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-episode-estimates",
+    "order": 4,
+    "title": {
+      "zh": "整趟回报与一步时序差分",
+      "en": "Monte Carlo returns and one-step temporal differences"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "车还没回来，现在能学到什么？",
+    "en": "Can the cart learn before it returns?"
+  },
+  "brief": {
+    "zh": "两台记录器观看同一趟 A → B → 终点。看一步时序差分什么时候写表，蒙特卡洛什么时候能用完整的回报。",
+    "en": "Two recorders watch one trip from A through B to the terminal. Watch when TD can write an update and when Monte Carlo can use the complete return."
+  },
+  "concept": {
+    "zh": "整趟回报与一步时序差分",
+    "en": "Monte Carlo returns and one-step temporal differences"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "整趟法要看完记录",
+        "en": "Monte Carlo waits for the whole trip"
+      },
+      "body": {
+        "zh": "A 到 B 花 1 分，B 结单领 8 分，折扣 γ=0.5。从 A 出发这一次实际得到的回报 G 是 −1+0.5×8=3。蒙特卡洛等到结束才知道这个 3；重复采样时可以逐步向每次观察到的回报调整估计。",
+        "en": "The A-to-B move costs one; B ends the trip with eight; γ is 0.5. The observed return from A is −1 + 0.5 × 8 = 3. Monte Carlo knows this three only after the episode ends. Repeated episodes let it move estimates toward their observed returns."
+      }
+    },
+    {
+      "title": {
+        "zh": "一步法借用下一站的旧估计",
+        "en": "TD borrows the next station’s estimate"
+      },
+      "body": {
+        "zh": "刚走到 B，一步法已经看到 −1。若 B 的旧估计是 4，它用 −1+0.5×4=1 当作 A 的目标，这叫自举。对 A 的旧值 2 用半学习率更新，就写下 1.5。同一趟的整趟法用目标 3 写下 2.5。",
+        "en": "At B, TD has already seen the cost of one. If B was valued at four, the one-step target for A is −1 + 0.5 × 4 = 1. This use of a current estimate is bootstrapping. Halfway from A’s old two to one gives 1.5. Monte Carlo moves toward three and writes 2.5."
+      }
+    },
+    {
+      "title": {
+        "zh": "终点没有下一站估计",
+        "en": "The terminal has zero future value"
+      },
+      "body": {
+        "zh": "从 B 到终点，实际奖励为 8，之后的回报是 0。所以两种方法给 B 的目标都是 8；半学习率把旧估计 4 更新为 6。如果只换最后的奖励，A 的整趟目标会变化，而先前写好的这一次 TD(A) 保持原值。",
+        "en": "B earns eight on the terminal transition, with zero future return. Both methods use eight as B’s target, so a half update takes four to six. Changing the final reward changes the Monte Carlo target at A. The earlier TD(A) entry for this episode has already been written."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "B 的旧估计是 4，这趟实际上在 B 扣了 4 分。刚到 B 那一步，TD(A) 用哪一个数估计后程？",
+      "en": "B was valued at four, but this trip ends up costing four there. On first arrival at B, which value does TD(A) use for the future?"
+    },
+    "options": [
+      {
+        "zh": "旧估计 4",
+        "en": "Old estimate of 4"
+      },
+      {
+        "zh": "稍后才看到的 −4",
+        "en": "The later reward of −4"
+      },
+      {
+        "zh": "A 的旧估计 2",
+        "en": "A’s old estimate of 2"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "一步更新只读刚发生的奖励和当时 B 的估计，抵达终点后才知道本趟的最后奖励。",
+      "en": "The one-step update uses the observed transition and B’s estimate at that time. The terminal reward arrives later."
+    }
+  },
+  "animation": {
+    "layout": "grid",
+    "frames": [
+      {
+        "caption": {
+          "zh": "两台记录器先各复制一张 A=2、B=4 的表。",
+          "en": "Both recorders start with A=2 and B=4."
+        },
+        "items": [
+          {
+            "id": "mc-a",
+            "label": {
+              "zh": "整趟 · A",
+              "en": "MC · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mc-b",
+            "label": {
+              "zh": "整趟 · B",
+              "en": "MC · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "td-a",
+            "label": {
+              "zh": "一步 · A",
+              "en": "TD · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "td-b",
+            "label": {
+              "zh": "一步 · B",
+              "en": "TD · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "A 到 B 扣一分。一步法用旧 B 计算目标 1，把 A 从 2 改到 1.5。",
+          "en": "A pays one to reach B. TD uses old B for a target of one, moving A from two to 1.5."
+        },
+        "items": [
+          {
+            "id": "mc-a",
+            "label": {
+              "zh": "整趟 · A",
+              "en": "MC · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mc-b",
+            "label": {
+              "zh": "整趟 · B",
+              "en": "MC · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "td-a",
+            "label": {
+              "zh": "一步 · A",
+              "en": "TD · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "1.5",
+              "en": "1.5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "td-b",
+            "label": {
+              "zh": "一步 · B",
+              "en": "TD · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "4",
+              "en": "4"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "在 B 结单得到 8。两台记录器都把 B 朝 8 移动一半。",
+          "en": "B pays eight and terminates. Both recorders move B halfway toward eight."
+        },
+        "items": [
+          {
+            "id": "mc-a",
+            "label": {
+              "zh": "整趟 · A",
+              "en": "MC · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "mc-b",
+            "label": {
+              "zh": "整趟 · B",
+              "en": "MC · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "active"
+          },
+          {
+            "id": "td-a",
+            "label": {
+              "zh": "一步 · A",
+              "en": "TD · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "1.5",
+              "en": "1.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "td-b",
+            "label": {
+              "zh": "一步 · B",
+              "en": "TD · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "整趟法按 −1+0.5×8 得到目标 3，如今也能写 A。",
+          "en": "Monte Carlo now has target −1+0.5×8 = 3, so it can update A."
+        },
+        "items": [
+          {
+            "id": "mc-a",
+            "label": {
+              "zh": "整趟 · A",
+              "en": "MC · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "2.5",
+              "en": "2.5"
+            },
+            "state": "active"
+          },
+          {
+            "id": "mc-b",
+            "label": {
+              "zh": "整趟 · B",
+              "en": "MC · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "td-a",
+            "label": {
+              "zh": "一步 · A",
+              "en": "TD · A"
+            },
+            "symbol": "A",
+            "value": {
+              "zh": "1.5",
+              "en": "1.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "td-b",
+            "label": {
+              "zh": "一步 · B",
+              "en": "TD · B"
+            },
+            "symbol": "B",
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

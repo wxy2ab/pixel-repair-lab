@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "id": "deep-xor-wires",
+  "order": 7531,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "topic": {
+    "id": "deep-nn-xor",
+    "order": 4,
+    "title": {
+      "zh": "XOR 与非线性边界",
+      "en": "XOR and nonlinear boundaries"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "把对角灯盘接上两种网络",
+    "en": "Wire the diagonal lamp to two networks"
+  },
+  "brief": {
+    "zh": "放大查看一个角的输入与连线，再在最后一帧检查四个角。切换直连和隐藏层，观察同一组读出权重在读什么。",
+    "en": "Inspect the signals at one corner and compare all four at the end. Switch between direct and hidden wiring to see what the same readout weights receive."
+  },
+  "concept": {
+    "zh": "XOR 与非线性边界",
+    "en": "XOR and nonlinear boundaries"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-xor",
+    "initial": {
+      "hidden": 0,
+      "firstGain": 1,
+      "secondGain": 1,
+      "bias": 0,
+      "probe": 3
+    },
+    "controls": [
+      {
+        "key": "hidden",
+        "label": {
+          "zh": "线路",
+          "en": "Wiring"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "开关直连",
+              "en": "Direct switches"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "经过 ReLU 隐藏层",
+              "en": "Through ReLU features"
+            }
+          }
+        ]
+      },
+      {
+        "key": "firstGain",
+        "label": {
+          "zh": "第一路权重 u",
+          "en": "First readout weight u"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "secondGain",
+        "label": {
+          "zh": "第二路权重 v",
+          "en": "Second readout weight v"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "-2",
+              "en": "-2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "label": {
+          "zh": "输出偏置 b",
+          "en": "Output bias b"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "probe",
+        "label": {
+          "zh": "放大查看一格",
+          "en": "Inspect one corner"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "00",
+              "en": "00"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "01",
+              "en": "01"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "10",
+              "en": "10"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "11",
+              "en": "11"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "id": "challenge-postmark-twin-pockets",
+  "order": 7211,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "title": {
+    "zh": "两袋邮戳的快件赛",
+    "en": "Postmark Pocket Race"
+  },
+  "concept": {
+    "zh": "抢收 · 两袋邮戳",
+    "en": "Pickups · Two mail pockets"
+  },
+  "brief": {
+    "zh": "在 13 回合内取齐蓝、黄两袋邮戳。分信机会拿走最近的包裹。邮车沿南袋口往返。第二场的蓝邮袋在北袋口的另一端。",
+    "en": "Collect both postmark bags within 13 turns. The sorter picks up the nearest parcel. The mail cart patrols the south pocket. On the second run the blue bag starts at the far end of the north pocket."
+  },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "#############",
+    "##..........#",
+    "##.###.###..#",
+    "#...........#",
+    "##.##..##...#",
+    "##........#.#",
+    "#############"
+  ],
+  "start": {
+    "x": 2,
+    "y": 2
+  },
+  "items": [
+    {
+      "id": "blue-mail",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "id": "yellow-mail",
+      "x": 5,
+      "y": 3
+    },
+    {
+      "id": "twine",
+      "x": 9,
+      "y": 3
+    },
+    {
+      "id": "label",
+      "x": 10,
+      "y": 4
+    }
+  ],
+  "opponents": [
+    {
+      "id": "sorter",
+      "title": {
+        "zh": "分信机",
+        "en": "Sorter"
+      },
+      "start": {
+        "x": 11,
+        "y": 2
+      },
+      "policy": {
+        "kind": "collect"
+      }
+    },
+    {
+      "id": "mail-cart",
+      "title": {
+        "zh": "邮车",
+        "en": "Mail Cart"
+      },
+      "start": {
+        "x": 5,
+        "y": 5
+      },
+      "policy": {
+        "kind": "patrol",
+        "path": [
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 6,
+            "y": 5
+          },
+          {
+            "x": 7,
+            "y": 5
+          },
+          {
+            "x": 6,
+            "y": 5
+          }
+        ]
+      }
+    }
+  ],
+  "objective": {
+    "kind": "collect",
+    "itemIds": [
+      "blue-mail",
+      "yellow-mail"
+    ]
+  },
+  "maxTurns": 13,
+  "variants": [
+    {
+      "items": [
+        {
+          "id": "blue-mail",
+          "x": 7,
+          "y": 1
+        },
+        {
+          "id": "yellow-mail",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "id": "twine",
+          "x": 9,
+          "y": 3
+        },
+        {
+          "id": "label",
+          "x": 10,
+          "y": 4
+        }
+      ]
+    }
+  ],
+  "helpers": [
+    "shortest_step"
+  ],
+  "starterCode": "state = scan()\n",
+  "solutionCode": "from algorithms import shortest_step\n\ndef decide(state):\n    here = state[\"player\"]\n    board = state[\"tiles\"]\n    for name in [\"blue-mail\", \"yellow-mail\"]:\n        for cargo in state[\"items\"]:\n            if cargo[\"id\"] == name:\n                dock = [cargo[\"x\"], cargo[\"y\"]]\n                if here == dock:\n                    return \"pick\"\n                step = shortest_step(board, here, dock)\n                if step is not None:\n                    return step\n                return \"wait\"\n    return \"wait\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取脚下道具",
+        "en": "Pick up here"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "查看赛场",
+        "en": "Scan arena"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "原地等一拍",
+        "en": "Wait a beat"
+      },
+      "code": "wait()"
+    }
+  ]
+}

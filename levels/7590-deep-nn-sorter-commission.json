@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "deep-nn-sorter-commission",
+  "order": 7590,
+  "kind": "model",
+  "unit": {
+    "id": "ai-neural-training",
+    "order": 231,
+    "title": {
+      "zh": "训练与泛化",
+      "en": "Training and generalization"
+    }
+  },
+  "courseFinal": true,
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目 · 给花纹分拣器换班",
+    "en": "Final project · Commission the tape sorter"
+  },
+  "brief": {
+    "zh": "训练五轮，把亮纹和暗纹的隐藏信号送入 A、B 两个输出。选训练批、学习率和检查点规则，让概率达到验收单读数。两班的验证可靠度不同，检查点随验证结果选择。",
+    "en": "Train for five epochs and send bright and dark hidden signals to outputs A and B. Choose a batch, learning rate and checkpoint rule to match the requested probabilities. The two shifts have different validation reliability, so select checkpoints using each shift’s results."
+  },
+  "concept": {
+    "zh": "训练、选择并交付分类头",
+    "en": "Train, select and deploy a classifier"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-nn-sorter",
+    "initial": {
+      "batch": 0,
+      "rate": 0.5,
+      "keepBest": 0,
+      "shift": 0,
+      "probe": 1
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": {
+          "zh": "参与更新的训练批",
+          "en": "Training batch"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "清晰纹样 4 件",
+              "en": "4 clear patterns"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "含例外的整批 8 件",
+              "en": "All 8 including exceptions"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keepBest",
+        "label": {
+          "zh": "交付规则",
+          "en": "Checkpoint rule"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最后一轮",
+              "en": "Last epoch"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "最低验证损失",
+              "en": "Lowest validation loss"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "batch": 1,
+      "rate": 2,
+      "keepBest": 1
+    },
+    "goal": {
+      "epoch": 1,
+      "routePct": 62.246,
+      "validCE": 0.662
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "同班暗纹新件",
+          "en": "Dark tape on the same shift"
+        },
+        "inputs": {
+          "probe": 0
+        },
+        "goal": {
+          "epoch": 1,
+          "routePct": 37.754,
+          "validCE": 0.662
+        }
+      },
+      {
+        "label": {
+          "zh": "另一班亮纹新件",
+          "en": "Bright tape on the other shift"
+        },
+        "inputs": {
+          "shift": 1,
+          "probe": 1
+        },
+        "goal": {
+          "epoch": 5,
+          "routePct": 73.55,
+          "validCE": 0.563
+        }
+      }
+    ]
+  }
+}

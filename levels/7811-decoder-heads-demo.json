@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "decoder-heads-demo",
+  "kind": "model",
+  "order": 7811,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "交换两只读头的工种",
+    "en": "Swap the roles of two heads"
+  },
+  "brief": {
+    "zh": "先让两个头看同一类卡，然后给 B 换一份工作。比较每一头的份额和末端拼接的两格。",
+    "en": "Start with matching roles, then reassign B. Compare each head’s shares and the final pair of coordinates."
+  },
+  "concept": {
+    "zh": "多头注意力与拼接",
+    "en": "Multi-head attention and concatenation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "parallel-heads",
+    "order": 2,
+    "title": {
+      "zh": "多头注意力与拼接",
+      "en": "Multi-head attention and concatenation"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-heads",
+    "initial": {
+      "ticket": 0,
+      "first": 0,
+      "second": 0
+    },
+    "controls": [
+      {
+        "key": "ticket",
+        "label": {
+          "zh": "工单",
+          "en": "Ticket"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "BAT · COOL · READ",
+              "en": "BAT · COOL · READ"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "HOT · FAN · READ",
+              "en": "HOT · FAN · READ"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "BAT · HOT · READ",
+              "en": "BAT · HOT · READ"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "COOL · FAN · READ",
+              "en": "COOL · FAN · READ"
+            }
+          }
+        ]
+      },
+      {
+        "key": "first",
+        "label": {
+          "zh": "头 A 的投影",
+          "en": "Head A projection"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      },
+      {
+        "key": "second",
+        "label": {
+          "zh": "头 B 的投影",
+          "en": "Head B projection"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

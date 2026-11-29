@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "rl-return-notes",
+  "order": 6911,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "discounted-return",
+    "order": 2,
+    "title": {
+      "zh": "长期回报与折扣",
+      "en": "Return and discounting"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "晚到的大奖值得等吗？",
+    "en": "Is a later payout worth the wait?"
+  },
+  "brief": {
+    "zh": "把沿途扣掉的电量与到站奖励排成一排。一张写着 γ 的折扣卡决定每一步未来奖励的权重。",
+    "en": "Line up the energy costs and the dock reward. A discount card marked γ sets the weight of future rewards."
+  },
+  "concept": {
+    "zh": "长期回报与折扣",
+    "en": "Return and discounting"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "从起点往后数",
+        "en": "Count forward from the start"
+      },
+      "body": {
+        "zh": "起点看见的第一项奖励乘 1，第二项乘 γ，第三项乘 γ²。把它们相加就是从起点看的折扣回报。γ 越小，晚到的奖或罚权重越小。",
+        "en": "From the start, weight the first reward by 1, the second by γ and the third by γ². Their sum is the discounted return at the start. Smaller γ gives a smaller weight to both later gains and later costs."
+      }
+    },
+    {
+      "title": {
+        "zh": "同一个回报尺度作比较",
+        "en": "Compare on the same scale"
+      },
+      "body": {
+        "zh": "快递柜早一步到手，大货仓给得多但要多走一格。要在两条路中选，先固定同一个折扣，再比较各自的回报。",
+        "en": "The quick dock pays sooner. The cargo dock pays more but takes one extra move. Hold the discount fixed while comparing the routes."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "γ = 1 时，奖励序列 −1、−1、6 从起点看值多少？",
+      "en": "With γ = 1, what is the starting return for −1, −1, 6?"
+    },
+    "options": [
+      {
+        "zh": "2",
+        "en": "2"
+      },
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "6",
+        "en": "6"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "每项都乘 1，所以 −1 − 1 + 6 = 4。",
+      "en": "Every multiplier is 1, so −1 − 1 + 6 = 4."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "把这一趟的奖励按到手顺序排好。",
+          "en": "Lay out the rewards in the order they arrive."
+        },
+        "items": [
+          {
+            "id": "cell-step-1",
+            "label": {
+              "zh": "第 1 步",
+              "en": "Step 1"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted",
+            "annotation": {
+              "zh": "γ = 0.5",
+              "en": "γ = 0.5"
+            }
+          },
+          {
+            "id": "cell-step-2",
+            "label": {
+              "zh": "第 2 步",
+              "en": "Step 2"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-step-3",
+            "label": {
+              "zh": "第 3 步",
+              "en": "Step 3"
+            },
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "越晚到手，折扣因子乘得越多。",
+          "en": "Each additional step adds one more discount factor."
+        },
+        "items": [
+          {
+            "id": "cell-step-reward",
+            "label": {
+              "zh": "本步奖励",
+              "en": "Step reward"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-multiplier",
+            "label": {
+              "zh": "折扣因子",
+              "en": "Multiplier"
+            },
+            "value": {
+              "zh": "1",
+              "en": "1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-return-so-far",
+            "label": {
+              "zh": "已累计的回报",
+              "en": "Return so far"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "γ^0 × (-1) = -1",
+              "en": "γ^0 × (-1) = -1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "越晚到手，折扣因子乘得越多。",
+          "en": "Each additional step adds one more discount factor."
+        },
+        "items": [
+          {
+            "id": "cell-step-reward",
+            "label": {
+              "zh": "本步奖励",
+              "en": "Step reward"
+            },
+            "value": {
+              "zh": "-1",
+              "en": "-1"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-multiplier",
+            "label": {
+              "zh": "折扣因子",
+              "en": "Multiplier"
+            },
+            "value": {
+              "zh": "0.5",
+              "en": "0.5"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-return-so-far",
+            "label": {
+              "zh": "已累计的回报",
+              "en": "Return so far"
+            },
+            "value": {
+              "zh": "-1.5",
+              "en": "-1.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "γ^1 × (-1) = -0.5",
+              "en": "γ^1 × (-1) = -0.5"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "越晚到手，折扣因子乘得越多。",
+          "en": "Each additional step adds one more discount factor."
+        },
+        "items": [
+          {
+            "id": "cell-step-reward",
+            "label": {
+              "zh": "本步奖励",
+              "en": "Step reward"
+            },
+            "value": {
+              "zh": "8",
+              "en": "8"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-multiplier",
+            "label": {
+              "zh": "折扣因子",
+              "en": "Multiplier"
+            },
+            "value": {
+              "zh": "0.25",
+              "en": "0.25"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "cell-return-so-far",
+            "label": {
+              "zh": "已累计的回报",
+              "en": "Return so far"
+            },
+            "value": {
+              "zh": "0.5",
+              "en": "0.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "γ^2 × (8) = 2",
+              "en": "γ^2 × (8) = 2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

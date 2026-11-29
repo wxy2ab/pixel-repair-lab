@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "deep-rl-transition-demo",
+  "order": 7701,
+  "unit": {
+    "id": "ai-rl-planning",
+    "order": 233,
+    "title": {
+      "zh": "策略评估与规划",
+      "en": "Policy evaluation and planning"
+    }
+  },
+  "topic": {
+    "id": "planning-transition-model",
+    "order": 1,
+    "title": {
+      "zh": "状态转移与期望奖励",
+      "en": "Stochastic transitions and expected reward"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "换扇区试算两条路",
+    "en": "Swap spinner sectors to compare routes"
+  },
+  "brief": {
+    "zh": "转动抓稳扇区数或卸货奖金。先比较贡献，再看派车规则在什么位置改变选择。",
+    "en": "Change the grip sectors or delivery reward. Compare their contributions, then find the point at which the route decision changes."
+  },
+  "concept": {
+    "zh": "状态转移与期望奖励",
+    "en": "Stochastic transitions and expected reward"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-rl-transition",
+    "initial": {
+      "grip": 3,
+      "gain": 8,
+      "safe": 3,
+      "rule": 2
+    },
+    "controls": [
+      {
+        "key": "grip",
+        "label": {
+          "zh": "四扇区中的抓稳数",
+          "en": "Grip sectors out of four"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          }
+        ]
+      },
+      {
+        "key": "gain",
+        "label": {
+          "zh": "抓稳获得的分数",
+          "en": "Grip reward"
+        },
+        "options": [
+          {
+            "value": 4,
+            "label": {
+              "zh": "4",
+              "en": "4"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          },
+          {
+            "value": 12,
+            "label": {
+              "zh": "12",
+              "en": "12"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rule",
+        "label": {
+          "zh": "选路规则",
+          "en": "Dispatch rule"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "固定稳道",
+              "en": "Always bypass"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "固定坡道",
+              "en": "Always ramp"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "比较期望分",
+              "en": "Compare expectations"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

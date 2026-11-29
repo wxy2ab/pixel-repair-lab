@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-sensor-pwm-notes",
+  "order": 6230,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-pwm",
+    "order": 4,
+    "title": {
+      "zh": "PWM 与执行器",
+      "en": "PWM and actuators"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "只有高和低，灯怎样调亮度？",
+    "en": "How can a high-or-low output dim a lamp?"
+  },
+  "brief": {
+    "zh": "把一个周期放慢。先改高电平所占的时间，再改重复速度，看占空比和频率各控制什么。",
+    "en": "Slow down one period. Change the high-time fraction, then the repetition rate, and see what each controls."
+  },
+  "concept": {
+    "zh": "执行器、PWM 周期、频率与占空比",
+    "en": "Actuators, PWM period, frequency and duty cycle"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "电平没有变小",
+        "en": "The high voltage stays the same"
+      },
+      "body": {
+        "zh": "PWM 让数字引脚在 HIGH 和 LOW 之间反复切换。占空比就是每周期 HIGH 时间除以周期。25% 表示每四份时间里亮一份。示波器仍能看到高、低两种电平。",
+        "en": "PWM repeatedly switches a digital output high and low. Duty cycle is the high time divided by the period. At 25% the LED is on for one quarter of each period. A scope still sees two distinct levels."
+      }
+    },
+    {
+      "title": {
+        "zh": "从灯到风扇",
+        "en": "From a lamp to a fan"
+      },
+      "body": {
+        "zh": "程序可配置 ESP32 的 LEDC 外设产生 PWM，让硬件定时重复脉冲。本课的 LED 有串联限流电阻；整机项目的风扇由驱动器供电，GPIO 只发控制信号。占空比设定是控制量，真实转速还取决于风扇。",
+        "en": "The ESP32 LEDC peripheral can generate repeating PWM pulses in hardware. The teaching LED has a series resistor. A driver supplies the project fan while the GPIO carries its control signal. Actual fan speed depends on the fan as well as the commanded duty."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "周期同样是 10 ms。要每周期亮一半时间，应让 HIGH 持续多久？",
+      "en": "With a 10 ms period, how long must HIGH last for half-time illumination?"
+    },
+    "options": [
+      {
+        "zh": "1 ms",
+        "en": "1 ms"
+      },
+      {
+        "zh": "5 ms",
+        "en": "5 ms"
+      },
+      {
+        "zh": "10 ms",
+        "en": "10 ms"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "5 ÷ 10 = 0.5，所以占空比是 50%。",
+      "en": "5 divided by 10 is 0.5, giving a 50% duty cycle."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "把示波器放慢看，一个周期长 20 ms。开始时引脚输出 HIGH。",
+          "en": "Slow the scope down. One period lasts 20 ms and starts at HIGH."
+        },
+        "items": [
+          {
+            "id": "period",
+            "label": {
+              "zh": "一个周期",
+              "en": "One period"
+            },
+            "value": {
+              "zh": "20 ms",
+              "en": "20 ms"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "周期起点",
+              "en": "Period starts"
+            }
+          },
+          {
+            "id": "high",
+            "label": {
+              "zh": "高电平",
+              "en": "High time"
+            },
+            "value": {
+              "zh": "0…5 ms",
+              "en": "0…5 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "low",
+            "label": {
+              "zh": "低电平",
+              "en": "Low time"
+            },
+            "value": {
+              "zh": "5…20 ms",
+              "en": "5…20 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "高电平占比",
+              "en": "Duty cycle"
+            },
+            "value": {
+              "zh": "25 %",
+              "en": "25 %"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "5 ms 时引脚切换为 LOW，接下来的 15 ms 保持低。",
+          "en": "At 5 ms the pin switches low for the remaining 15 ms."
+        },
+        "items": [
+          {
+            "id": "period",
+            "label": {
+              "zh": "一个周期",
+              "en": "One period"
+            },
+            "value": {
+              "zh": "20 ms",
+              "en": "20 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "high",
+            "label": {
+              "zh": "高电平",
+              "en": "High time"
+            },
+            "value": {
+              "zh": "5 ms",
+              "en": "5 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "low",
+            "label": {
+              "zh": "低电平",
+              "en": "Low time"
+            },
+            "value": {
+              "zh": "15 ms",
+              "en": "15 ms"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "5 + 15 = 20",
+              "en": "5 + 15 = 20"
+            }
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "高电平占比",
+              "en": "Duty cycle"
+            },
+            "value": {
+              "zh": "25 %",
+              "en": "25 %"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "20 ms 一过，定时器从头重复。每秒 1000 ÷ 20，重复 50 次。",
+          "en": "After 20 ms the timer repeats. It runs 1000 ÷ 20, or 50 times per second."
+        },
+        "items": [
+          {
+            "id": "period",
+            "label": {
+              "zh": "一个周期",
+              "en": "One period"
+            },
+            "value": {
+              "zh": "20 ms",
+              "en": "20 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "high",
+            "label": {
+              "zh": "高电平",
+              "en": "High time"
+            },
+            "value": {
+              "zh": "5 ms",
+              "en": "5 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "low",
+            "label": {
+              "zh": "低电平",
+              "en": "Low time"
+            },
+            "value": {
+              "zh": "15 ms",
+              "en": "15 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "高电平占比",
+              "en": "Duty cycle"
+            },
+            "value": {
+              "zh": "25 %",
+              "en": "25 %"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "50 Hz",
+              "en": "50 Hz"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "保持周期不动，把高电平延长到 15 ms；同一只 LED 一般会看起来更亮。",
+          "en": "Keep the period and extend high time to 15 ms. The same LED will usually look brighter."
+        },
+        "items": [
+          {
+            "id": "period",
+            "label": {
+              "zh": "一个周期",
+              "en": "One period"
+            },
+            "value": {
+              "zh": "20 ms",
+              "en": "20 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "high",
+            "label": {
+              "zh": "高电平",
+              "en": "High time"
+            },
+            "value": {
+              "zh": "15 ms",
+              "en": "15 ms"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "亮的时间多了",
+              "en": "More on-time"
+            }
+          },
+          {
+            "id": "low",
+            "label": {
+              "zh": "低电平",
+              "en": "Low time"
+            },
+            "value": {
+              "zh": "5 ms",
+              "en": "5 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "高电平占比",
+              "en": "Duty cycle"
+            },
+            "value": {
+              "zh": "75 %",
+              "en": "75 %"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "把周期减半，占空比保持 75%。每个脉冲变短，每秒重复 100 次。",
+          "en": "Halve the period and keep 75% duty. Each pulse shortens while the rate rises to 100 per second."
+        },
+        "items": [
+          {
+            "id": "period",
+            "label": {
+              "zh": "一个周期",
+              "en": "One period"
+            },
+            "value": {
+              "zh": "10 ms",
+              "en": "10 ms"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "频率翻倍",
+              "en": "Twice the frequency"
+            }
+          },
+          {
+            "id": "high",
+            "label": {
+              "zh": "高电平",
+              "en": "High time"
+            },
+            "value": {
+              "zh": "7.5 ms",
+              "en": "7.5 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "low",
+            "label": {
+              "zh": "低电平",
+              "en": "Low time"
+            },
+            "value": {
+              "zh": "2.5 ms",
+              "en": "2.5 ms"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "output",
+            "label": {
+              "zh": "高电平占比",
+              "en": "Duty cycle"
+            },
+            "value": {
+              "zh": "75 %",
+              "en": "75 %"
+            },
+            "state": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

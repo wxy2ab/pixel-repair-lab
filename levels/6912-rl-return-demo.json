@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "rl-return-demo",
+  "order": 6912,
+  "unit": {
+    "id": "ai-rl",
+    "order": 210,
+    "title": {
+      "zh": "从奖励到 Q 表",
+      "en": "From rewards to Q-tables"
+    }
+  },
+  "topic": {
+    "id": "discounted-return",
+    "order": 2,
+    "title": {
+      "zh": "长期回报与折扣",
+      "en": "Return and discounting"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "给同一条路换一张折扣卡",
+    "en": "Try different discounts on one route"
+  },
+  "brief": {
+    "zh": "比较两个终点。先保持 γ 不变，再把它从 1 调到一半，看看延后的奖励还有多重。",
+    "en": "Compare the docks at one γ, then change γ from 1 to one half to see how much a delayed reward counts."
+  },
+  "concept": {
+    "zh": "长期回报与折扣",
+    "en": "Return and discounting"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "rl-return",
+    "initial": {
+      "route": 0,
+      "discount": 100,
+      "cargo": 8
+    },
+    "controls": [
+      {
+        "key": "route",
+        "label": {
+          "zh": "派送路线",
+          "en": "Delivery route"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "近处快递柜",
+              "en": "Quick dock"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "远处大货仓",
+              "en": "Cargo dock"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "折扣 γ",
+          "en": "Discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

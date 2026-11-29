@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "id": "decoder-heads-inspect",
+  "kind": "model",
+  "order": 7813,
+  "unit": {
+    "id": "ai-transformer-systems",
+    "order": 234,
+    "title": {
+      "zh": "解码器与生成实验",
+      "en": "Decoder and generation lab"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给三份工单分开两条线索",
+    "en": "Separate two clues on three tickets"
+  },
+  "brief": {
+    "zh": "给两个头分工。热风扇要先读出负的部件特征，再读出正的温度特征。换冷电池或热电池后仍须保持两类线索。",
+    "en": "Assign the heads. A hot fan needs negative part evidence followed by positive temperature evidence. Keep both roles when the ticket changes to a cold or hot battery."
+  },
+  "concept": {
+    "zh": "多头注意力与拼接",
+    "en": "Multi-head attention and concatenation"
+  },
+  "hints": [],
+  "topic": {
+    "id": "parallel-heads",
+    "order": 2,
+    "title": {
+      "zh": "多头注意力与拼接",
+      "en": "Multi-head attention and concatenation"
+    }
+  },
+  "lab": {
+    "mode": "deep-lm-heads",
+    "initial": {
+      "ticket": 1,
+      "first": 1,
+      "second": 0
+    },
+    "controls": [
+      {
+        "key": "first",
+        "label": {
+          "zh": "头 A 的投影",
+          "en": "Head A projection"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      },
+      {
+        "key": "second",
+        "label": {
+          "zh": "头 B 的投影",
+          "en": "Head B projection"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "partRead": -50,
+      "statusRead": 50,
+      "independent": 2
+    },
+    "solution": {
+      "first": 0,
+      "second": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "冷电池",
+          "en": "Cold battery"
+        },
+        "inputs": {
+          "ticket": 0
+        },
+        "goal": {
+          "partRead": 50,
+          "statusRead": -50
+        }
+      },
+      {
+        "label": {
+          "zh": "热电池",
+          "en": "Hot battery"
+        },
+        "inputs": {
+          "ticket": 2
+        },
+        "goal": {
+          "partRead": 83,
+          "statusRead": 83,
+          "independent": 2
+        }
+      }
+    ]
+  }
+}

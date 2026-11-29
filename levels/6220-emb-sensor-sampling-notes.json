@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "emb-sensor-sampling-notes",
+  "order": 6220,
+  "unit": {
+    "id": "sensor-signals",
+    "order": 87,
+    "title": {
+      "zh": "传感器与信号",
+      "en": "Sensors and Signals"
+    }
+  },
+  "topic": {
+    "id": "sensor-sampling",
+    "order": 3,
+    "title": {
+      "zh": "采样、噪声与滤波",
+      "en": "Sampling, noise and filtering"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "那一个高读数，是一直都热吗？",
+    "en": "Does one high sample mean it stayed hot?"
+  },
+  "brief": {
+    "zh": "沿时间看三次测温。试试原样读数和三点中值，找出一闪而过的尖峰与持续升温的区别。",
+    "en": "Take three readings over time. Compare raw samples with a three-sample median for a brief spike and a sustained rise."
+  },
+  "concept": {
+    "zh": "采样时刻、时间窗、中值滤波和阈值报警",
+    "en": "Sampling times, windows, median filtering and threshold alarms"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先排时间，再排大小",
+        "en": "Time order and value order"
+      },
+      "body": {
+        "zh": "探头依次采样，时间顺序决定谁进窗口、谁离开。每次计算中值时再按大小排序，取中间那个值。刚开机没有三个历史值，本实验用第一次读数填满起始窗口。",
+        "en": "Samples enter and leave the window in time order. To calculate the median, sort a copy of the window by value and take the middle value. At startup this bench fills its window with the first reading."
+      }
+    },
+    {
+      "title": {
+        "zh": "过滤有代价",
+        "en": "Filtering takes time"
+      },
+      "body": {
+        "zh": "连续的高温会改变中值，但通常要多看一个样本。单独出现的高温既可能是干扰，也可能是真实而短暂的升温。选原样或滤波，要看巡检任务是否需要记录每次短峰。",
+        "en": "A sustained rise changes the median, often one sample later. A single high reading could be noise or a real brief event. Choose raw or filtered readings according to whether the inspection must record every short peak."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "窗口按时间装着 18、35、30。用于报警的中值是多少？",
+      "en": "The time-ordered window holds 18, 35 and 30. Which value does the median alarm test?"
+    },
+    "options": [
+      {
+        "zh": "18 °C",
+        "en": "18 °C"
+      },
+      {
+        "zh": "30 °C",
+        "en": "30 °C"
+      },
+      {
+        "zh": "35 °C",
+        "en": "35 °C"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "按大小排是 18、30、35。中间的 30 同时保留了持续变热的迹象。",
+      "en": "Sorted by value they are 18, 30, 35. The middle value, 30, also reflects the sustained rise."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "程序每隔同样的时间取一个样本。两次采样之间发生的短变化有可能错过。",
+          "en": "The program samples at regular intervals. A short change between samples can be missed."
+        },
+        "items": [
+          {
+            "id": "clock",
+            "label": {
+              "zh": "采样时刻",
+              "en": "Sample time"
+            },
+            "value": {
+              "zh": "t₀",
+              "en": "t₀"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "取一个样本",
+              "en": "Take a sample"
+            }
+          },
+          {
+            "id": "input",
+            "label": {
+              "zh": "探头",
+              "en": "Probe"
+            },
+            "value": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "最近三个值",
+              "en": "Last three values"
+            },
+            "value": {
+              "zh": "20, 20, 20",
+              "en": "20, 20, 20"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alarm",
+            "label": {
+              "zh": "用于判定的值",
+              "en": "Value tested"
+            },
+            "value": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第二次突然读到 38 °C。直接判定时，38 已经超过 25 °C 门槛。",
+          "en": "The second reading jumps to 38 °C. Comparing the raw sample immediately crosses a 25 °C threshold."
+        },
+        "items": [
+          {
+            "id": "clock",
+            "label": {
+              "zh": "采样时刻",
+              "en": "Sample time"
+            },
+            "value": {
+              "zh": "t₁",
+              "en": "t₁"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "input",
+            "label": {
+              "zh": "探头",
+              "en": "Probe"
+            },
+            "value": {
+              "zh": "38 °C",
+              "en": "38 °C"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "短时尖峰",
+              "en": "Brief spike"
+            }
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "最近三个值",
+              "en": "Last three values"
+            },
+            "value": {
+              "zh": "20, 20, 38",
+              "en": "20, 20, 38"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alarm",
+            "label": {
+              "zh": "用于判定的值",
+              "en": "Value tested"
+            },
+            "value": {
+              "zh": "38 °C",
+              "en": "38 °C"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "改用三点中值。把最近三个数按大小排好，取中间的 20。",
+          "en": "With a three-point median, sort the three latest readings and take the middle value, 20."
+        },
+        "items": [
+          {
+            "id": "clock",
+            "label": {
+              "zh": "采样时刻",
+              "en": "Sample time"
+            },
+            "value": {
+              "zh": "t₁",
+              "en": "t₁"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "input",
+            "label": {
+              "zh": "探头",
+              "en": "Probe"
+            },
+            "value": {
+              "zh": "38 °C",
+              "en": "38 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "最近三个值",
+              "en": "Last three values"
+            },
+            "value": {
+              "zh": "20, 20, 38",
+              "en": "20, 20, 38"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "取中间的数",
+              "en": "Take the middle"
+            }
+          },
+          {
+            "id": "alarm",
+            "label": {
+              "zh": "用于判定的值",
+              "en": "Value tested"
+            },
+            "value": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "第三次回到 20 °C。窗口里只有一个高值，中值始终没越过门槛。",
+          "en": "The third sample returns to 20 °C. Only one value in the window is high, so the median remains below the threshold."
+        },
+        "items": [
+          {
+            "id": "clock",
+            "label": {
+              "zh": "采样时刻",
+              "en": "Sample time"
+            },
+            "value": {
+              "zh": "t₂",
+              "en": "t₂"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "input",
+            "label": {
+              "zh": "探头",
+              "en": "Probe"
+            },
+            "value": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "最近三个值",
+              "en": "Last three values"
+            },
+            "value": {
+              "zh": "20, 38, 20",
+              "en": "20, 38, 20"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alarm",
+            "label": {
+              "zh": "用于判定的值",
+              "en": "Value tested"
+            },
+            "value": {
+              "zh": "20 °C",
+              "en": "20 °C"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "滤掉孤立高值",
+              "en": "Reject isolated high"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "如果第三次仍有 32 °C，窗口里两个值都高，中间的值变成 32。",
+          "en": "If the third sample is still high at 32 °C, two values are high. The middle value becomes 32."
+        },
+        "items": [
+          {
+            "id": "clock",
+            "label": {
+              "zh": "采样时刻",
+              "en": "Sample time"
+            },
+            "value": {
+              "zh": "t₂",
+              "en": "t₂"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "input",
+            "label": {
+              "zh": "探头",
+              "en": "Probe"
+            },
+            "value": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "window",
+            "label": {
+              "zh": "最近三个值",
+              "en": "Last three values"
+            },
+            "value": {
+              "zh": "20, 38, 32",
+              "en": "20, 38, 32"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "alarm",
+            "label": {
+              "zh": "用于判定的值",
+              "en": "Value tested"
+            },
+            "value": {
+              "zh": "32 °C",
+              "en": "32 °C"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "持续升温仍能检出",
+              "en": "Sustained rise detected"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

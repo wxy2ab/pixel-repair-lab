@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "model-nn-calibrate",
+  "order": 6790,
+  "unit": {
+    "id": "ai-neural",
+    "order": 190,
+    "title": {
+      "zh": "神经元与反向传播",
+      "en": "Neurons and backpropagation"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "选做 · 训练一台补电估算器",
+    "en": "Optional · Train a charge estimator"
+  },
+  "brief": {
+    "zh": "用一条带标签的工单训练一次：输入 1，实际补电 9 格。修好隐藏单元并选择学习率，让训练损失为零，再用固定的新权重预测不同工单。",
+    "en": "Take one training step on one labeled order. The input is 1 and the recorded charge is 9. Restore the hidden unit and choose a learning rate for zero training loss. Keep the new weights fixed for the test orders."
+  },
+  "concept": {
+    "zh": "选做 · 训练一台补电估算器",
+    "en": "Optional · Train a charge estimator"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "nn-backprop",
+    "initial": {
+      "x": 1,
+      "target": 9,
+      "w": -1,
+      "v": 1,
+      "rate": 0,
+      "probe": 2
+    },
+    "controls": [
+      {
+        "key": "w",
+        "label": {
+          "zh": "输入权重 w",
+          "en": "Input weight w"
+        },
+        "options": [
+          {
+            "value": -1,
+            "label": {
+              "zh": "-1",
+              "en": "-1"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率 η",
+          "en": "Learning rate η"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "loss": 0,
+      "probeOutput": 18
+    },
+    "solution": {
+      "w": 1,
+      "rate": 0.25
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "空工单",
+          "en": "Empty work order"
+        },
+        "inputs": {
+          "probe": 0
+        },
+        "goal": {
+          "probeOutput": 0
+        }
+      },
+      {
+        "label": {
+          "zh": "三份工单",
+          "en": "Triple work order"
+        },
+        "inputs": {
+          "probe": 3
+        },
+        "goal": {
+          "probeOutput": 27
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ai-transformer-course-overview",
+  "order": 7305,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "overview": true,
+  "stage": "explain",
+  "title": {
+    "zh": "为什么换一个词，续写的工单会变？",
+    "en": "How does one word change the next token?"
+  },
+  "concept": {
+    "zh": "一次读取是什么",
+    "en": "What one read does"
+  },
+  "brief": {
+    "zh": "两份工单只差一个温度词。在一颗简化的注意力头上追踪这个差别，看它怎样改变输出分数。",
+    "en": "Two tickets differ by just one temperature token. Track that single difference through a small attention head into the output scores."
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "一次读取是什么",
+        "en": "What one read does"
+      },
+      "body": {
+        "zh": "动画固定了注意力份额，让你单独看值的影响。实际实验里会从查询和键算这些份额，每个头都能学到自己的读取方式。",
+        "en": "This example holds attention shares fixed to isolate the effect of a token’s value. In the lab, queries and keys determine those shares and each head has its own projections."
+      }
+    },
+    {
+      "title": {
+        "zh": "续写还要再算一轮",
+        "en": "Generating again"
+      },
+      "body": {
+        "zh": "选出的词会加入已有上下文。解码器接着算下一词，直到结束词或长度上限。深入实验会比较抽样和复用旧键值时改变了什么。",
+        "en": "The chosen token joins the context. The decoder predicts again until an end token or length limit. The deeper experiments compare sampling choices and reusing cached keys and values."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "如果中间的温度值改成 0，其余值也都是 0，这两个候选的分数会怎样？",
+      "en": "If the middle temperature value becomes zero and all other values are zero too, how do the scores compare?"
+    },
+    "options": [
+      {
+        "zh": "FAN 更高",
+        "en": "FAN is higher"
+      },
+      {
+        "zh": "HEAT 更高",
+        "en": "HEAT is higher"
+      },
+      {
+        "zh": "两者相等",
+        "en": "They are equal"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "加权和 z = 0，两个分数 z 和 −z 都是 0，此时还需一个并列选择规则。",
+      "en": "The weighted sum is zero. Both z and −z score zero, so a tie-breaking rule is needed."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "当前只看到三个词元。把 HOT 的温度值记成 +1，其余两个词在温度这一格是 0。",
+          "en": "Only three tokens are visible. Give HOT the temperature value +1. The other two have zero on this coordinate."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "已有词元",
+              "en": "Tokens so far"
+            },
+            "value": {
+              "zh": "BLUE HOT CHECK",
+              "en": "BLUE HOT CHECK"
+            },
+            "state": "active"
+          },
+          {
+            "id": "share",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Attention shares"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "context",
+            "label": {
+              "zh": "读取的线索 z",
+              "en": "Context z"
+            },
+            "value": {
+              "zh": "0, +1, 0",
+              "en": "0, +1, 0"
+            },
+            "state": "active"
+          },
+          {
+            "id": "scores",
+            "label": {
+              "zh": "FAN / HEAT 分数",
+              "en": "FAN / HEAT scores"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "假设 CHECK 的这个头把 80% 的份额给中间的词。加权后读到 +0.8。",
+          "en": "Suppose this head at CHECK assigns 80% to the middle token. The weighted sum reads +0.8."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "已有词元",
+              "en": "Tokens so far"
+            },
+            "value": {
+              "zh": "BLUE HOT CHECK",
+              "en": "BLUE HOT CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "share",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Attention shares"
+            },
+            "value": {
+              "zh": "0.1, 0.8, 0.1",
+              "en": "0.1, 0.8, 0.1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "context",
+            "label": {
+              "zh": "读取的线索 z",
+              "en": "Context z"
+            },
+            "value": {
+              "zh": "+0.8",
+              "en": "+0.8"
+            },
+            "state": "active"
+          },
+          {
+            "id": "scores",
+            "label": {
+              "zh": "FAN / HEAT 分数",
+              "en": "FAN / HEAT scores"
+            },
+            "value": {
+              "zh": "—",
+              "en": "—"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "这个小输出层把 z 和 −z 分给两个候选。选高分，追加风扇指令 FAN。",
+          "en": "The small output layer scores the two candidates with z and −z. The higher score appends FAN."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "已有词元",
+              "en": "Tokens so far"
+            },
+            "value": {
+              "zh": "BLUE HOT CHECK",
+              "en": "BLUE HOT CHECK"
+            },
+            "state": "done"
+          },
+          {
+            "id": "share",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Attention shares"
+            },
+            "value": {
+              "zh": "0.1, 0.8, 0.1",
+              "en": "0.1, 0.8, 0.1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "context",
+            "label": {
+              "zh": "读取的线索 z",
+              "en": "Context z"
+            },
+            "value": {
+              "zh": "+0.8",
+              "en": "+0.8"
+            },
+            "state": "active"
+          },
+          {
+            "id": "scores",
+            "label": {
+              "zh": "FAN / HEAT 分数",
+              "en": "FAN / HEAT scores"
+            },
+            "value": {
+              "zh": "+0.8, −0.8",
+              "en": "+0.8, −0.8"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "只把 HOT 换成 COLD（−1）。在相同份额下，两个输出分数反转，HEAT 胜出。",
+          "en": "Change just HOT to COLD (−1). With the same shares, the output scores switch sides and HEAT wins."
+        },
+        "items": [
+          {
+            "id": "ticket",
+            "label": {
+              "zh": "已有词元",
+              "en": "Tokens so far"
+            },
+            "value": {
+              "zh": "BLUE COLD CHECK",
+              "en": "BLUE COLD CHECK"
+            },
+            "state": "active"
+          },
+          {
+            "id": "share",
+            "label": {
+              "zh": "注意力份额",
+              "en": "Attention shares"
+            },
+            "value": {
+              "zh": "0.1, 0.8, 0.1",
+              "en": "0.1, 0.8, 0.1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "context",
+            "label": {
+              "zh": "读取的线索 z",
+              "en": "Context z"
+            },
+            "value": {
+              "zh": "−0.8",
+              "en": "−0.8"
+            },
+            "state": "done"
+          },
+          {
+            "id": "scores",
+            "label": {
+              "zh": "FAN / HEAT 分数",
+              "en": "FAN / HEAT scores"
+            },
+            "value": {
+              "zh": "−0.8, +0.8",
+              "en": "−0.8, +0.8"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

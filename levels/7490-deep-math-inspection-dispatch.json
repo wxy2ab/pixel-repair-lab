@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "id": "deep-math-inspection-dispatch",
+  "order": 7490,
+  "kind": "model",
+  "unit": {
+    "id": "ai-math-methods",
+    "order": 230,
+    "title": {
+      "zh": "建模与最优化",
+      "en": "Modeling and optimization"
+    }
+  },
+  "courseFinal": true,
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目 · 风扇复检派工台",
+    "en": "Final project · Fan inspection desk"
+  },
+  "brief": {
+    "zh": "比对风扇档案，综合亮灯证据派工。仓库约定只复检后验概率至少 60% 的货，负载 0 用 1 分钟、负载 2 用 5 分钟。用同一套参数验收三件亮灯货。",
+    "en": "Match the fan profile and schedule using the alert evidence. Inspect when the posterior reaches 60%. Load 0 takes one minute and load 2 takes five. Commission one configuration for three alerted items."
+  },
+  "concept": {
+    "zh": "三批风扇的复检派工",
+    "en": "Inspection scheduling for three batches"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "deep-math-dispatch",
+    "initial": {
+      "speed": 28,
+      "current": 6,
+      "load": 2,
+      "scaled": 0,
+      "cutoff": 20,
+      "slope": 1,
+      "bias": 0
+    },
+    "controls": [
+      {
+        "key": "scaled",
+        "label": {
+          "zh": "两轴使用的尺",
+          "en": "Rulers for the two axes"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "原始单位",
+              "en": "Raw units"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "旧批标准差",
+              "en": "Historical SD"
+            }
+          }
+        ]
+      },
+      {
+        "key": "cutoff",
+        "label": {
+          "zh": "复检门槛",
+          "en": "Inspection threshold"
+        },
+        "options": [
+          {
+            "value": 20,
+            "label": {
+              "zh": "20%",
+              "en": "20%"
+            }
+          },
+          {
+            "value": 60,
+            "label": {
+              "zh": "60%",
+              "en": "60%"
+            }
+          },
+          {
+            "value": 90,
+            "label": {
+              "zh": "90%",
+              "en": "90%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "slope",
+        "label": {
+          "zh": "每格负载增加的工时 w",
+          "en": "Time per load unit w"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "label": {
+          "zh": "零负载工时 b",
+          "en": "Zero-load time b"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "scaled": 1,
+      "cutoff": 60,
+      "slope": 2,
+      "bias": 1
+    },
+    "goal": {
+      "profile": 2,
+      "posterior": 84.211,
+      "inspect": 1,
+      "minutes": 5
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "低风险来件",
+          "en": "Lower-risk arrival"
+        },
+        "inputs": {
+          "speed": 22,
+          "current": 2,
+          "load": 3
+        },
+        "goal": {
+          "profile": 1,
+          "posterior": 47.059,
+          "inspect": 0,
+          "minutes": 0
+        }
+      },
+      {
+        "label": {
+          "zh": "高负载工单",
+          "en": "Heavy load"
+        },
+        "inputs": {
+          "speed": 47,
+          "current": 5,
+          "load": 4
+        },
+        "goal": {
+          "profile": 2,
+          "posterior": 84.211,
+          "inspect": 1,
+          "minutes": 9
+        }
+      }
+    ]
+  }
+}

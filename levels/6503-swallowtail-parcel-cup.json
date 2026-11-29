@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "id": "challenge-swallowtail-parcel-cup",
+  "order": 6503,
+  "kind": "arena",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "title": {
+    "zh": "燕尾空投杯",
+    "en": "Swallowtail Airdrop Cup"
+  },
+  "concept": {
+    "zh": "空投航线",
+    "en": "Airdrop lanes"
+  },
+  "brief": {
+    "zh": "在 36 回合内击退三台对手，芽芽必须留在场上。第 3 回合末，红羽威力芯片会空投到北廊或南廊。第 7 回合末，空投一侧的闸门打开。两张地图的守位也不同。",
+    "en": "Tag out three rivals within 36 turns and keep Sprout running. After turn 3 the red-feather power chip drops into the north or south gallery. After turn 7 the gate on that side opens. The two maps also have different defenders’ posts."
+  },
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "algorithm-advanced",
+      "topic": "rival-strategy"
+    }
+  ],
+  "hints": [],
+  "tiles": [
+    "##################",
+    "#####.############",
+    "###.....##.......#",
+    "###.....#........#",
+    "####..####.......#",
+    "#......#####.#...#",
+    "#......#####.....#",
+    "#......#####.#...#",
+    "####..####.......#",
+    "###.....#........#",
+    "###.....##.......#",
+    "##################",
+    "##################"
+  ],
+  "start": {
+    "x": 2,
+    "y": 6
+  },
+  "items": [
+    {
+      "id": "wing-pad",
+      "x": 3,
+      "y": 6
+    },
+    {
+      "id": "tail-coil",
+      "x": 4,
+      "y": 6
+    },
+    {
+      "id": "red-feather",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "id": "nest-liner",
+      "x": 12,
+      "y": 6
+    }
+  ],
+  "opponents": [
+    {
+      "id": "swift",
+      "title": {
+        "zh": "剪尾",
+        "en": "Swift"
+      },
+      "start": {
+        "x": 11,
+        "y": 2
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "hunter"
+      }
+    },
+    {
+      "id": "pipit",
+      "title": {
+        "zh": "小鹨",
+        "en": "Pipit"
+      },
+      "start": {
+        "x": 15,
+        "y": 9
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    },
+    {
+      "id": "kite",
+      "title": {
+        "zh": "纸鸢",
+        "en": "Kite"
+      },
+      "start": {
+        "x": 16,
+        "y": 6
+      },
+      "policy": {
+        "kind": "duelist",
+        "style": "sentry"
+      }
+    }
+  ],
+  "maxTurns": 36,
+  "combat": {
+    "health": 4,
+    "range": 4,
+    "buffs": [
+      {
+        "id": "wing-pad",
+        "kind": "shield"
+      },
+      {
+        "id": "tail-coil",
+        "kind": "power"
+      },
+      {
+        "id": "red-feather",
+        "kind": "power"
+      },
+      {
+        "id": "nest-liner",
+        "kind": "shield"
+      }
+    ]
+  },
+  "shifts": [
+    {
+      "turn": 3,
+      "moveItems": [
+        {
+          "id": "red-feather",
+          "x": 5,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "open": [
+        {
+          "x": 8,
+          "y": 3
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "tiles": [
+        "##################",
+        "#####.############",
+        "###.....###......#",
+        "###.....#........#",
+        "####..####.....#.#",
+        "#......#####.....#",
+        "#......#####.....#",
+        "#......#####.#...#",
+        "####..###........#",
+        "###.....#........#",
+        "###.....#........#",
+        "##################",
+        "##################"
+      ],
+      "opponents": [
+        {
+          "id": "swift",
+          "title": {
+            "zh": "剪尾",
+            "en": "Swift"
+          },
+          "start": {
+            "x": 11,
+            "y": 10
+          },
+          "policy": {
+            "kind": "duelist",
+            "style": "hunter"
+          }
+        },
+        {
+          "id": "pipit",
+          "title": {
+            "zh": "小鹨",
+            "en": "Pipit"
+          },
+          "start": {
+            "x": 15,
+            "y": 3
+          },
+          "policy": {
+            "kind": "duelist",
+            "style": "sentry"
+          }
+        },
+        {
+          "id": "kite",
+          "title": {
+            "zh": "纸鸢",
+            "en": "Kite"
+          },
+          "start": {
+            "x": 16,
+            "y": 6
+          },
+          "policy": {
+            "kind": "duelist",
+            "style": "sentry"
+          }
+        }
+      ],
+      "shifts": [
+        {
+          "turn": 3,
+          "moveItems": [
+            {
+              "id": "red-feather",
+              "x": 5,
+              "y": 9
+            }
+          ]
+        },
+        {
+          "turn": 7,
+          "open": [
+            {
+              "x": 8,
+              "y": 9
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "objective": {
+    "kind": "eliminate"
+  },
+  "starterCode": "state = scan()\n",
+  "solutionCode": "def pulse(state):\n    for ray in [[\"up\", 0, -1], [\"right\", 1, 0], [\"down\", 0, 1], [\"left\", -1, 0]]:\n        x = state[\"player\"][0]\n        y = state[\"player\"][1]\n        for step in range(state[\"range\"]):\n            x += ray[1]\n            y += ray[2]\n            if state[\"tiles\"][y][x] == \"#\":\n                break\n            for robot in state[\"opponents\"]:\n                if robot[\"hp\"] > 0 and robot[\"x\"] == x and robot[\"y\"] == y:\n                    return \"shoot-\" + ray[0]\n    return None\n\ndef decide(state):\n    x = state[\"player\"][0]\n    y = state[\"player\"][1]\n    for chip in state[\"items\"]:\n        if chip[\"x\"] == x and chip[\"y\"] == y:\n            return \"pick\"\n    aiming = pulse(state)\n    if aiming is not None:\n        return aiming\n    if x < 5:\n        return \"right\"\n    lane = 3\n    if state[\"tiles\"][9][8] == \".\":\n        lane = 9\n    for chip in state[\"items\"]:\n        if chip[\"id\"] == \"red-feather\":\n            lane = chip[\"y\"]\n    if x < 8 and y != lane:\n        if y < lane:\n            return \"down\"\n        return \"up\"\n    if x < 12:\n        return \"right\"\n    if x == 12 and y != 6:\n        if y < 6:\n            return \"down\"\n        return \"up\"\n    if x == 14 and state[\"opponents\"][1][\"y\"] < y:\n        return \"up\"\n    if x < 15:\n        return \"right\"\n    if state[\"opponents\"][1][\"y\"] > y:\n        return \"down\"\n    return \"up\"\n",
+  "snippets": [
+    {
+      "label": {
+        "zh": "向上走",
+        "en": "Move up"
+      },
+      "code": "move(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右走",
+        "en": "Move right"
+      },
+      "code": "move(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下走",
+        "en": "Move down"
+      },
+      "code": "move(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左走",
+        "en": "Move left"
+      },
+      "code": "move(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "向上发脉冲",
+        "en": "Pulse up"
+      },
+      "code": "shoot(\"up\")"
+    },
+    {
+      "label": {
+        "zh": "向右发脉冲",
+        "en": "Pulse right"
+      },
+      "code": "shoot(\"right\")"
+    },
+    {
+      "label": {
+        "zh": "向下发脉冲",
+        "en": "Pulse down"
+      },
+      "code": "shoot(\"down\")"
+    },
+    {
+      "label": {
+        "zh": "向左发脉冲",
+        "en": "Pulse left"
+      },
+      "code": "shoot(\"left\")"
+    },
+    {
+      "label": {
+        "zh": "拾取",
+        "en": "Pick up"
+      },
+      "code": "pick()"
+    },
+    {
+      "label": {
+        "zh": "防御",
+        "en": "Guard"
+      },
+      "code": "guard()"
+    },
+    {
+      "label": {
+        "zh": "扫描棋盘",
+        "en": "Scan the board"
+      },
+      "code": "state = scan()"
+    },
+    {
+      "label": {
+        "zh": "等待一回合",
+        "en": "Wait one turn"
+      },
+      "code": "wait()"
+    }
+  ]
+}

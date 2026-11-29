@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "lm-attention-mask",
+  "order": 7012,
+  "unit": {
+    "id": "ai-transformer",
+    "order": 220,
+    "title": {
+      "zh": "从词元到逐词生成",
+      "en": "From tokens to generation"
+    }
+  },
+  "topic": {
+    "id": "lm-attention",
+    "order": 2,
+    "title": {
+      "zh": "有遮罩的自注意力",
+      "en": "Masked self-attention"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "盖好未来的格子",
+    "en": "Cover the future slot"
+  },
+  "brief": {
+    "zh": "站在位置 1 读卡。让当前位置和它之前的卡参与计算，右边的 CHECK 分不到任何注意力。",
+    "en": "Read at slot 1. Include that slot and all earlier cards, giving the CHECK on its right no attention."
+  },
+  "concept": {
+    "zh": "查询、键、值与因果遮罩",
+    "en": "Queries, keys, values and causal masking"
+  },
+  "hints": [],
+  "lab": {
+    "mode": "lm-attention",
+    "initial": {
+      "ticket": 3,
+      "cursor": 1,
+      "causal": 0,
+      "recency": 0
+    },
+    "controls": [
+      {
+        "key": "causal",
+        "label": {
+          "zh": "因果遮罩",
+          "en": "Causal mask"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "移开",
+              "en": "Remove"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "盖住未来",
+              "en": "Hide future"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "visible": 2,
+      "futurePct": 0
+    },
+    "solution": {
+      "causal": 1
+    }
+  }
+}
