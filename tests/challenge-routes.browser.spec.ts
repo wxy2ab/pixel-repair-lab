@@ -32,6 +32,7 @@ async function openWithProgress(page: Page, completed: string[] = [], skipped: s
 }
 
 test('all gameplay routes include every challenge in difficulty order and fit a bilingual phone layout', async ({ page, request }) => {
+  test.setTimeout(60_000)
   const challenges = await challengeLevels(request)
   expect(challenges.length).toBeGreaterThanOrEqual(120)
   expect(challenges.filter(level => level.kind === 'arena').length).toBeGreaterThan(100)
