@@ -121,7 +121,7 @@ test('the 3D arena camera and picking preserve the playable replay state', async
   expect(await tiles.innerHTML()).toBe(savedFrame)
 })
 
-test('warehouse background motion and character taps leave every crate in place', async ({ page }) => {
+test('warehouse scenery, Sprout and a distant crate can be inspected without taking a turn', async ({ page }) => {
   test.slow()
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -184,12 +184,13 @@ test('warehouse background motion and character taps leave every crate in place'
   await expect.poll(async () => (await closeup(.493, .612)).equals(atStart)).toBe(true)
   await expect.poll(async () => (await closeup(.480, .516)).equals(atEnd)).toBe(true)
   await expect(inspections).toHaveCount(0)
-  await tap('crate', -.070, .399)
-  await expect(inspections).toHaveText('(3, 2) 货箱')
+  // Sprout starts at (4, 2). A distant crate can be inspected without pushing it.
+  await tap('crate', .192, .485)
+  await expect(inspections).toHaveText('(6, 3) 货箱')
   // Keep the same selection outline while checking that the crate itself tilts and settles.
   await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'))
   await page.clock.runFor(64)
-  const crateLid = () => closeup(-.070, .383, 26)
+  const crateLid = () => closeup(.194, .468, 26)
   const levelLid = await crateLid()
   await canvas.press('Enter')
   await page.clock.runFor(64)

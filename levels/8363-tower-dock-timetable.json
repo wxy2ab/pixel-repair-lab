@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-dock-timetable",
+  "order": 8363,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "错班装卸桥",
+    "en": "Shift Change Bridge"
+  },
+  "concept": {
+    "zh": "利用击退奖励重新部署",
+    "en": "Building with rewards from stopped carts"
+  },
+  "brief": {
+    "zh": "守住错班装卸桥的核心，撑过 6 波来车。装卸桥接连迎来不同间隔的班车。第 2 波每击退一台可获得 3 点能量。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Shift Change Bridge running through 6 waves. Successive shifts approach the loading bridge at different intervals. Each cart stopped in wave 2 yields 3 energy. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 12,
+    "height": 9,
+    "path": [
+      { "x": 10, "y": 4 },
+      { "x": 9, "y": 4 },
+      { "x": 8, "y": 4 },
+      { "x": 7, "y": 4 },
+      { "x": 7, "y": 5 },
+      { "x": 7, "y": 6 },
+      { "x": 7, "y": 7 },
+      { "x": 6, "y": 7 },
+      { "x": 5, "y": 7 },
+      { "x": 4, "y": 7 },
+      { "x": 3, "y": 7 },
+      { "x": 3, "y": 6 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 4 },
+      { "x": 3, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 5, "y": 3 },
+      { "x": 5, "y": 2 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 8
+      },
+      {
+        "id": "E",
+        "x": 6,
+        "y": 3
+      },
+      {
+        "id": "F",
+        "x": 9,
+        "y": 5
+      },
+      {
+        "id": "G",
+        "x": 0,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 3,
+        "count": 8,
+        "hp": 11,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 24,
+        "interval": 3,
+        "count": 7,
+        "hp": 15,
+        "speed": 0.75,
+        "bounty": 3
+      },
+      {
+        "start": 41,
+        "interval": 2,
+        "count": 9,
+        "hp": 10,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 55,
+        "interval": 3,
+        "count": 7,
+        "hp": 18,
+        "speed": 1,
+        "bounty": 3
+      },
+      {
+        "start": 74,
+        "interval": 4,
+        "count": 7,
+        "hp": 21,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 98,
+        "interval": 1,
+        "count": 11,
+        "hp": 12,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 1,
+    "credits": 9,
+    "allowedTowers": [
+      "pulse",
+      "burst",
+      "prism",
+      "arc"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"arc\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"burst\", \"E\"],\n        [\"prism\", \"G\"],\n        [\"upgrade\", \"G\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"E\"],\n        [\"arc\", \"F\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"G\"],\n    ]\n    prices = {\"pulse\": 4, \"upgrade\": 3, \"arc\": 5, \"burst\": 5, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

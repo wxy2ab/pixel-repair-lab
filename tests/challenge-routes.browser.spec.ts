@@ -10,7 +10,7 @@ const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
   ['grid', 'grid'], ['warehouse', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
-  ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'], ['ai', 'ai'],
+  ['tower-defense', 'tower-defense'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'], ['ai', 'ai'],
 ] as const
 
 async function challengeLevels(request: APIRequestContext) {

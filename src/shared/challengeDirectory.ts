@@ -1,7 +1,7 @@
 import type { Catalog, ChallengeDifficulty, Level } from './types'
 import { challengeZoneId } from './coursePrerequisites'
 
-export const challengeTypes = ['grid', 'warehouse', 'arena', 'runner', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
+export const challengeTypes = ['grid', 'warehouse', 'arena', 'runner', 'tower-defense', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
 export type ChallengeType = typeof challengeTypes[number]
 export const challengeDifficulties = ['starter', 'intermediate', 'advanced', 'expert'] as const satisfies readonly ChallengeDifficulty[]
 
@@ -10,6 +10,7 @@ export function challengeType(level: Level): ChallengeType {
     case 'grid': return level.warehouse ? 'warehouse' : 'grid'
     case 'arena':
     case 'runner':
+    case 'tower-defense':
     case 'algorithm':
     case 'data':
     case 'vision':

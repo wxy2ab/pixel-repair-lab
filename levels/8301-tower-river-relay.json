@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-river-relay",
+  "order": 8301,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "河湾中继站",
+    "en": "Riverbend Relay"
+  },
+  "concept": {
+    "zh": "在河湾第一次布塔",
+    "en": "Build a defense at the bend"
+  },
+  "brief": {
+    "zh": "挡住两波巡线机器人，让河湾中继站的核心坚持到最后。核心起始有 3 点耐久，每漏过一台扣 1 点。击退一台可获得 1 点能量，用来建塔或升级。",
+    "en": "Keep the river relay online through two waves of patrol robots. The core starts with 3 health and loses 1 for each escape. Each robot stopped earns 1 energy to build or upgrade towers."
+  },
+  "hints": [],
+  "defense": {
+    "width": 8,
+    "height": 5,
+    "core": 3,
+    "credits": 4,
+    "path": [
+      { "x": 0, "y": 2 },
+      { "x": 1, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 }
+    ],
+    "pads": [
+      { "id": "A", "x": 2, "y": 1 },
+      { "id": "B", "x": 4, "y": 2 },
+      { "id": "C", "x": 6, "y": 2 }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 3,
+        "hp": 4,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 12,
+        "interval": 2,
+        "count": 5,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      }
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    if state[\"turn\"] == 0:\n        return \"pulse:A\"\n    if state[\"pads\"][\"A\"] == 1 and state[\"credits\"] >= 3:\n        return \"upgrade:A\"\n    return \"wait\""
+}

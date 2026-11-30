@@ -37,7 +37,7 @@ function groupLabel({ score }: ChallengeScoreSeries, level: Level, locale: Local
     const track = level.kind === 'runner' && level.tracks.find(candidate => candidate.id === score.trackId)
     return [modeOf(score, locale), track ? track.label[locale] : score.trackId].join(' · ')
   }
-  if (score.kind === 'ai') return modeOf(score, locale)
+  if (score.kind === 'ai' || score.kind === 'tower-defense') return modeOf(score, locale)
   const count = score.kind === 'data' ? tr(locale, `${score.total} 个步骤`, `${score.total} steps`)
     : score.kind === 'grid' || score.kind === 'arena' ? tr(locale, `${score.total} 个场景`, `${score.total} maps`)
       : tr(locale, `${score.total} 个用例`, `${score.total} cases`)
@@ -216,7 +216,7 @@ export function ChallengeScoreHistory({
           {aiModes.map(mode => <option value={mode} key={mode}>{modeOf(aiScores.find(score => score.mode === mode)!, locale)}</option>)}
         </select>
       </label>}
-      {series && (groups.length > 1 || level.kind === 'runner') && <label>{level.kind === 'runner' ? t('操控方式与赛道', 'Controls and track') : t('测试范围', 'Test set')}
+      {series && (groups.length > 1 || level.kind === 'runner' || level.kind === 'tower-defense') && <label>{level.kind === 'runner' ? t('操控方式与赛道', 'Controls and track') : level.kind === 'tower-defense' ? t('操控方式', 'Controls') : t('测试范围', 'Test set')}
         <select value={series.id} onChange={event => setSelectedGroup(event.currentTarget.value)}>
           {groups.map(group => <option key={group.id} value={group.id}>{groupLabel(group, level, locale)}</option>)}
         </select>

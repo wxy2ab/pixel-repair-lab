@@ -8,9 +8,9 @@ export function metricLabel(id: ChallengeScoreMetric['id'], score: ChallengeScor
   const multipleScenes = (score.kind === 'grid' || score.kind === 'arena') && score.total > 1
   const labels: Record<ChallengeScoreMetric['id'], string> = {
     turns: multipleScenes ? t('主场景回合', 'Main map turns') : t('回合', 'Turns'),
-    score: score.kind === 'arena' && score.goal !== 'score' ? t('收集物品', 'Items collected')
+    score: score.kind === 'tower-defense' ? t('核心耐久', 'Core health') : score.kind === 'arena' && score.goal !== 'score' ? t('收集物品', 'Items collected')
       : multipleScenes ? t('主场景得分', 'Main map points') : t('得分', 'Points'),
-    cases: score.kind === 'data' ? t('通过步骤', 'Steps passed')
+    cases: score.kind === 'tower-defense' ? t('守住波次', 'Waves cleared') : score.kind === 'data' ? t('通过步骤', 'Steps passed')
       : score.kind === 'arena' || score.kind === 'grid' ? t('通过场景', 'Maps passed')
         : t('通过用例', 'Cases passed'),
     checks: t('检查次数', 'Checks'),
@@ -28,7 +28,7 @@ export function valueOf(metric?: ChallengeScoreMetric) {
 
 export function modeOf(score: ChallengeScore, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
-  if (score.kind === 'runner') return score.mode === 'manual' ? t('手动', 'Manual') : 'Python'
+  if (score.kind === 'runner' || score.kind === 'tower-defense') return score.mode === 'manual' ? t('手动', 'Manual') : 'Python'
   if (score.kind === 'arena') return score.mode === 'timed' ? t('紧张', 'Timed') : t('从容', 'Relaxed')
   if (score.kind === 'ai') {
     if (score.mode === 'mixed') return t('模拟与在线', 'Simulator and online')

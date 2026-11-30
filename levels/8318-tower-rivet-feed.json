@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-rivet-feed",
+  "order": 8318,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "铆钉送料器",
+    "en": "Rivet Feeder"
+  },
+  "concept": {
+    "zh": "处理车队中的重载车",
+    "en": "Dealing with heavy carriers in a convoy"
+  },
+  "brief": {
+    "zh": "守住铆钉送料器的核心，撑过 4 波来车。送料器之间隔着窄巷，身后的车也在射程附近。第 1 波有 5 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Rivet Feeder running through 4 waves. Narrow aisles put following carts near the firing lanes. Wave 1 sends 5 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 10,
+    "height": 7,
+    "path": [
+      { "x": 1, "y": 5 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 4, "y": 2 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 8, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 1
+      },
+      {
+        "id": "E",
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 3,
+        "count": 5,
+        "hp": 6,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 19,
+        "interval": 4,
+        "count": 5,
+        "hp": 16,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 39,
+        "interval": 3,
+        "count": 5,
+        "hp": 8,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 55,
+        "interval": 4,
+        "count": 6,
+        "hp": 19,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 2,
+    "credits": 4,
+    "allowedTowers": [
+      "pulse",
+      "arc",
+      "burst"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 4:\n            return \"pulse:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"burst:B\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 5:\n            return \"arc:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 4:\n            return \"pulse:D\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"B\"] == 1:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    return \"wait\""
+}

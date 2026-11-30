@@ -16,3 +16,10 @@ button.victory-action {
   font-weight: 500;
 }
 .victory-action svg { flex: none; margin-inline-start: auto; }
+.victory-action kbd {
+  flex: none;
+  padding: .12em .35em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: 600 .76em/1 var(--mono);
+}

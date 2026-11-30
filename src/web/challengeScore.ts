@@ -9,6 +9,7 @@ export function isArenaGoalKind(value: unknown): value is ArenaGoalKind {
 }
 
 export type ChallengeScore =
+  | { kind: 'tower-defense'; mode: 'manual' | 'python'; health: number; maxHealth: number; turns: number; passed: number; total: number }
   | { kind: 'grid'; turns: number; passed: number; total: number }
   | { kind: 'arena'; mode: 'relaxed' | 'timed'; goal: ArenaGoalKind; turns: number; score: number; passed: number; total: number }
   | { kind: 'runner'; mode: 'manual' | 'python'; trackId: string; ticks: number; cells: number; maxCells: number; passed: number; total: 1 }
@@ -66,6 +67,8 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
   const cases: ChallengeScoreMetric = { id: 'cases', value: score.passed, total: score.total, preference: 'higher' }
   switch (score.kind) {
+    case 'tower-defense':
+      return [{ id: 'score', value: score.health, total: score.maxHealth, preference: 'higher' }, countMetric('turns', score.turns), cases]
     case 'runner':
       return [countMetric('seconds', score.ticks * RUNNER_TICK_MS / 1000), { id: 'cells', value: score.cells, preference: 'higher' }]
     case 'grid':
@@ -85,6 +88,7 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
 function signature(score: ChallengeScore) {
   switch (score.kind) {
+    case 'tower-defense': return `${score.kind}:${score.mode}:${score.total}`
     case 'runner': return `${score.kind}:${score.mode}:${score.trackId}`
     case 'ai': return `${score.kind}:${score.mode}`
     case 'arena': return `${score.kind}:${score.mode}:${score.goal}:${score.total}`
@@ -162,6 +166,12 @@ function readScore(value: unknown): ChallengeScore | undefined {
 
   if (!count(passed) || !count(total, 1) || passed > total) return
   switch (kind) {
+    case 'tower-defense':
+      if ((mode === 'manual' || mode === 'python') && count(turns) && count(value.maxHealth, 1)
+        && count(value.health) && value.health <= value.maxHealth) {
+        return { kind, mode, turns, health: value.health, maxHealth: value.maxHealth, passed, total }
+      }
+      break
     case 'runner':
       if ((mode === 'manual' || mode === 'python') && typeof value.trackId === 'string'
         && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(value.trackId) && count(value.ticks) && count(value.cells)

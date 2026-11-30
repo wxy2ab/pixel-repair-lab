@@ -16,6 +16,7 @@ import { cargoArrivalDuration, type StationCamera, type StationFrame, type Wareh
 
 type RendererCallbacks = {
   onInspect: (cell: Position | undefined) => void
+  onMouseCell?: (cell: Position) => void
   onFailure: () => void
   onMapFootprint?: (points: Position[]) => void
 }
@@ -1174,6 +1175,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     } else {
       touchObject(hit?.object)
       inspectCell(hit?.cell)
+      return hit?.cell
     }
   }
   function stopHover() {
@@ -1226,7 +1228,10 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     const clicked = !drag.moved
     drag = undefined
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
-    if (clicked) pick(event.clientX, event.clientY, event.pointerType !== 'touch')
+    if (clicked) {
+      const cell = pick(event.clientX, event.clientY, event.pointerType !== 'touch')
+      if (cell && event.pointerType === 'mouse') callbacks.onMouseCell?.(cell)
+    }
   }
   function cancelDrag(event: PointerEvent) {
     if (drag?.id === event.pointerId) drag = undefined

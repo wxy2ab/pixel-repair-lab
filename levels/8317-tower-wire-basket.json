@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-wire-basket",
+  "order": 8317,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "铜丝篮",
+    "en": "Copper Basket"
+  },
+  "concept": {
+    "zh": "连续进场的机器人",
+    "en": "Handling closely spaced arrivals"
+  },
+  "brief": {
+    "zh": "守住铜丝篮的核心，撑过 3 波来车。装配道从篮口绕到篮底。第 1 波每回合进场一台，共 9 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Copper Basket running through 3 waves. The track wraps around the rim and down to the basket floor. Wave 1 sends 9 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 9,
+    "height": 9,
+    "path": [
+      { "x": 7, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 6 },
+      { "x": 4, "y": 7 },
+      { "x": 3, "y": 7 },
+      { "x": 2, "y": 7 },
+      { "x": 1, "y": 7 },
+      { "x": 1, "y": 6 },
+      { "x": 1, "y": 5 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 1,
+        "y": 8
+      },
+      {
+        "id": "C",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 6
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 1,
+        "count": 9,
+        "hp": 6,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 14,
+        "interval": 3,
+        "count": 5,
+        "hp": 5,
+        "speed": 1.5,
+        "bounty": 1
+      },
+      {
+        "start": 30,
+        "interval": 1,
+        "count": 9,
+        "hp": 5,
+        "speed": 0.75,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 5,
+    "allowedTowers": [
+      "arc",
+      "frost"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"arc:A\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 3:\n            return \"frost:C\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 5:\n            return \"arc:D\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+}

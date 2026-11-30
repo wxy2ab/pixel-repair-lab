@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-winding-head",
+  "order": 8350,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "绕线机主轴",
+    "en": "Winding Head"
+  },
+  "concept": {
+    "zh": "分配有限的开局能量",
+    "en": "Spending limited starting energy"
+  },
+  "brief": {
+    "zh": "守住绕线机主轴的核心，撑过 4 波来车。路线围住主轴两次，最后才沿底座离开。开场能量只有 6，下一笔能量要靠击退来车获得。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Winding Head running through 4 waves. The route curls twice around the shaft before leaving along its base. You start with 6 energy and earn more by stopping carts. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 10,
+    "height": 9,
+    "path": [
+      { "x": 1, "y": 7 },
+      { "x": 2, "y": 7 },
+      { "x": 3, "y": 7 },
+      { "x": 4, "y": 7 },
+      { "x": 5, "y": 7 },
+      { "x": 6, "y": 7 },
+      { "x": 6, "y": 6 },
+      { "x": 6, "y": 5 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 4 },
+      { "x": 3, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 2, "y": 4 },
+      { "x": 2, "y": 3 },
+      { "x": 2, "y": 2 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 8, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 6,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 7,
+        "y": 5
+      },
+      {
+        "id": "E",
+        "x": 1,
+        "y": 3
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 2,
+        "count": 7,
+        "hp": 5,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 15,
+        "interval": 3,
+        "count": 7,
+        "hp": 8,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 33,
+        "interval": 2,
+        "count": 7,
+        "hp": 7,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 44,
+        "interval": 1,
+        "count": 10,
+        "hp": 7,
+        "speed": 0.75,
+        "bounty": 1
+      }
+    ],
+    "core": 2,
+    "credits": 6,
+    "allowedTowers": [
+      "prism",
+      "burst",
+      "frost"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"A\"],\n        [\"burst\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"frost\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"burst\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"prism\": 6, \"burst\": 5, \"upgrade\": 3, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

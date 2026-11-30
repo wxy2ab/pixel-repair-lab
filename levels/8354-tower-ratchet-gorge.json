@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-ratchet-gorge",
+  "order": 8354,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "棘轮峡口",
+    "en": "Ratchet Gorge"
+  },
+  "concept": {
+    "zh": "连续进场的机器人",
+    "en": "Handling closely spaced arrivals"
+  },
+  "brief": {
+    "zh": "守住棘轮峡口的核心，撑过 6 波来车。峡口只供应震波、连锁与冰霜塔。第 1 波每回合进场一台，共 10 台。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Ratchet Gorge running through 6 waves. The gorge supplies shockwave, arc and frost towers. Wave 1 sends 10 carts, one per turn. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 12,
+    "height": 9,
+    "path": [
+      { "x": 1, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 4, "y": 2 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 4 },
+      { "x": 3, "y": 4 },
+      { "x": 2, "y": 4 },
+      { "x": 2, "y": 5 },
+      { "x": 2, "y": 6 },
+      { "x": 2, "y": 7 },
+      { "x": 3, "y": 7 },
+      { "x": 4, "y": 7 },
+      { "x": 5, "y": 7 },
+      { "x": 6, "y": 7 },
+      { "x": 7, "y": 7 },
+      { "x": 7, "y": 6 },
+      { "x": 7, "y": 5 },
+      { "x": 7, "y": 4 },
+      { "x": 7, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 9, "y": 3 },
+      { "x": 10, "y": 3 },
+      { "x": 10, "y": 4 },
+      { "x": 10, "y": 5 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "E",
+        "x": 8,
+        "y": 6
+      },
+      {
+        "id": "F",
+        "x": 3,
+        "y": 0
+      },
+      {
+        "id": "G",
+        "x": 11,
+        "y": 4
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 1,
+        "count": 10,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 13,
+        "interval": 3,
+        "count": 8,
+        "hp": 8,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 34,
+        "interval": 1,
+        "count": 10,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 42,
+        "interval": 3,
+        "count": 8,
+        "hp": 12,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 61,
+        "interval": 1,
+        "count": 11,
+        "hp": 8,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 72,
+        "interval": 2,
+        "count": 9,
+        "hp": 12,
+        "speed": 1.75,
+        "bounty": 1
+      }
+    ],
+    "core": 1,
+    "credits": 6,
+    "allowedTowers": [
+      "burst",
+      "arc",
+      "frost"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"D\"],\n        [\"upgrade\", \"D\"],\n        [\"arc\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"frost\", \"A\"],\n        [\"frost\", \"F\"],\n        [\"arc\", \"B\"],\n        [\"arc\", \"E\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"F\"],\n    ]\n    prices = {\"burst\": 5, \"upgrade\": 3, \"arc\": 5, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

@@ -13,6 +13,7 @@ import { runAlgorithm } from '../engine/algorithms'
 import { runPatternTrial } from '../engine/patternLab'
 import { runArena } from '../engine/arena'
 import { runRunnerProgram } from '../shared/runner'
+import { runTowerProgram } from '../engine/towerDefense'
 import { ProgramError } from '../engine/python'
 import { runFerryRace } from '../engine/ferryRace'
 import { runMirrorRace } from '../engine/mirrorRace'
@@ -660,6 +661,23 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
     }
     case 'ai':
       return verifyAiLevel(level).map(message => ({ path: path + '/examplePrompts', code: 'ai-examples', message }))
+    case 'tower-defense': {
+      summary.totalCases = 1
+      summary.passedCases = 0
+      try {
+        const state = runTowerProgram(level.defense, level.solutionCode)
+        if (state.rejected) return [{ path: path + '/solutionCode', code: 'tower-reference',
+          message: 'The defense order on turn ' + state.turn + ' was rejected (' + state.rejected + ').' }]
+        if (state.status === 'won') {
+          summary.passedCases = 1
+          return []
+        }
+        return [{ path: path + '/solutionCode', code: 'tower-reference', message: 'The reference must defend the core through every wave.' }]
+      } catch (error) {
+        if (!(error instanceof ProgramError)) throw error
+        return [{ path: path + '/solutionCode', code: error.issue.code, message: 'The defense policy failed at line ' + (error.issue.line ?? 1) + '.' }]
+      }
+    }
     case 'runner': {
       summary.totalCases = level.tracks.length
       const errors: Issue[] = []

@@ -7,7 +7,7 @@ function sessionFor(surface: HTMLElement): Session {
   return { surface, scrollX: window.scrollX, scrollY: window.scrollY, native: document.fullscreenElement === surface }
 }
 
-export function useRunnerFullscreen() {
+export function useGameFullscreen() {
   const hostRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const session = useRef<Session | null>(null)
@@ -38,13 +38,13 @@ export function useRunnerFullscreen() {
     try {
       await entry.surface.requestFullscreen()
     } catch {
-      return // The runner is already filling the application viewport.
+      return // The game is already filling the application viewport.
     }
     if (session.current === entry) {
       entry.native = true
       if (document.fullscreenElement !== entry.surface) leave()
     } else if (!session.current && !advancingMapStages.has(entry.surface)
-      && !entry.surface.querySelector('[data-runner-fullscreen], [data-map-fullscreen]')) {
+      && !entry.surface.querySelector('[data-runner-fullscreen], [data-tower-fullscreen], [data-map-fullscreen]')) {
       // Entry completed after a rapid exit or unmount. A successor may already own the same stage.
       exitNative(entry.surface)
     }
@@ -79,7 +79,7 @@ export function useRunnerFullscreen() {
         session.current = null
         return
       }
-      // An effect can reconnect to the same mounted race. Release its native stage after a real detach.
+      // An effect can reconnect to the same game. Release its native stage after a real detach.
       queueMicrotask(() => {
         if (hostRef.current || session.current !== previous) return
         session.current = null

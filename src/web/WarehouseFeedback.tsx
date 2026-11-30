@@ -67,7 +67,7 @@ export function WarehouseReceipt({ locale, crates, moves, pushes, hasSummary }: 
     </svg>
     <div role="status"><strong>{tr(locale, '整仓交付！', 'Shipment complete!')}</strong>
       <span>{warehouseDeliveryText(crates, moves, pushes)[locale]}</span></div>
-    <MapVictoryAction />
+    <MapVictoryAction nextShortcut />
     {hasSummary && !fullscreen && <button type="button" className="text-button" onClick={() => {
       const summary = document.getElementById('challenge-completion-title')?.closest<HTMLElement>('.challenge-completion')
       summary?.focus({ preventScroll: true })

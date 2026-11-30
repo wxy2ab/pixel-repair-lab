@@ -139,6 +139,13 @@ export default function WarehouseChallenge(props: Props) {
     takeStep(first)
   }
 
+  function clickCell(cell: Position) {
+    if (level.tiles[cell.y]?.[cell.x] !== '.') return
+    const distance = Math.abs(cell.x - last.state.player.x) + Math.abs(cell.y - last.state.player.y)
+    if (distance > 1 && last.state.boxes?.some(box => box.x === cell.x && box.y === cell.y)) return
+    tapCell(cell)
+  }
+
   // Start the next step only after the previous position has reached the board and draft.
   const continueWalk = useEffectEvent(() => {
     const direction = remainingWalk.current.shift()
@@ -180,7 +187,8 @@ export default function WarehouseChallenge(props: Props) {
       <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false}
         touchControl={{ move, tap: tapCell, onDeactivate: stopWalk }} modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
         <div className="play-column"><section className="panel board-panel">
-          <Board level={level} locale={locale} snapshot={last.state} trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
+          <Board level={level} locale={locale} snapshot={last.state} onMouseCell={won ? undefined : clickCell}
+            trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
             warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : last.direction ? { action: 'move', token: last, value: last.direction } : undefined} />
         </section></div>
         <PlayToolbar locale={locale} trail={trail} result={won && <WarehouseReceipt locale={locale} crates={parked}

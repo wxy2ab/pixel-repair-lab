@@ -28,6 +28,9 @@
       "$ref": "#/$defs/runner"
     },
     {
+      "$ref": "#/$defs/tower-defense"
+    },
+    {
       "$ref": "#/$defs/circuit"
     },
     {
@@ -3040,6 +3043,66 @@
         "objective": { "$ref": "#/$defs/arenaObjective" }
       },
       "required": []
+    },
+    "tower-defense": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "id", "order", "unit", "stage", "difficulty", "prerequisites", "title", "brief", "concept", "hints", "defense", "starterCode", "solutionCode"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "tower-defense" },
+        "id": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "stage": { "const": "challenge" },
+        "difficulty": { "$ref": "#/$defs/difficulty" },
+        "prerequisites": { "$ref": "#/$defs/prerequisites" },
+        "title": { "$ref": "#/$defs/localized" },
+        "brief": { "$ref": "#/$defs/localized" },
+        "concept": { "$ref": "#/$defs/localized" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/localized" }, "maxItems": 12 },
+        "starterCode": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "solutionCode": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "defense": {
+          "type": "object", "additionalProperties": false,
+          "required": ["width", "height", "path", "pads", "core", "credits", "waves"],
+          "properties": {
+            "allowedTowers": {
+              "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true,
+              "items": { "enum": ["pulse", "frost", "burst", "arc", "prism"] }
+            },
+            "width": { "type": "integer", "minimum": 3, "maximum": 16 },
+            "height": { "type": "integer", "minimum": 3, "maximum": 12 },
+            "core": { "type": "integer", "minimum": 1, "maximum": 30 },
+            "credits": { "type": "integer", "minimum": 0, "maximum": 99 },
+            "path": { "type": "array", "minItems": 2, "maxItems": 96, "items": { "$ref": "#/$defs/position" } },
+            "pads": {
+              "type": "array", "minItems": 1, "maxItems": 24,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "x", "y"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,3}$" },
+                  "x": { "type": "integer", "minimum": 0, "maximum": 15 },
+                  "y": { "type": "integer", "minimum": 0, "maximum": 11 }
+                }
+              }
+            },
+            "waves": {
+              "type": "array", "minItems": 1, "maxItems": 12,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["start", "interval", "count", "hp", "speed", "bounty"],
+                "properties": {
+                  "start": { "type": "integer", "minimum": 1, "maximum": 360 },
+                  "interval": { "type": "integer", "minimum": 1, "maximum": 12 },
+                  "count": { "type": "integer", "minimum": 1, "maximum": 24 },
+                  "hp": { "type": "integer", "minimum": 1, "maximum": 80 },
+                  "speed": { "type": "number", "minimum": 0.5, "maximum": 2, "multipleOf": 0.25 },
+                  "bounty": { "type": "integer", "minimum": 0, "maximum": 12 }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "runner": {
       "type": "object", "additionalProperties": false,

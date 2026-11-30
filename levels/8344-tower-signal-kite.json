@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-signal-kite",
+  "order": 8344,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "巡线风筝站",
+    "en": "Signal Kite"
+  },
+  "concept": {
+    "zh": "快车追上慢车",
+    "en": "Fast scouts catching slow carriers"
+  },
+  "brief": {
+    "zh": "守住巡线风筝站的核心，撑过 4 波来车。折成风筝线的内圈会让后车靠近先头车。第 1 波有 6 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Signal Kite running through 4 waves. The folded inner line brings trailing carts close to the leaders. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 9,
+    "height": 9,
+    "path": [
+      { "x": 1, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 5 },
+      { "x": 5, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 2, "y": 4 },
+      { "x": 2, "y": 5 },
+      { "x": 2, "y": 6 },
+      { "x": 2, "y": 7 },
+      { "x": 3, "y": 7 },
+      { "x": 4, "y": 7 },
+      { "x": 5, "y": 7 },
+      { "x": 6, "y": 7 },
+      { "x": 7, "y": 7 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "E",
+        "x": 1,
+        "y": 4
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 6,
+        "hp": 5,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 16,
+        "interval": 2,
+        "count": 8,
+        "hp": 5,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 28,
+        "interval": 3,
+        "count": 6,
+        "hp": 5,
+        "speed": 1.5,
+        "bounty": 1
+      },
+      {
+        "start": 44,
+        "interval": 3,
+        "count": 7,
+        "hp": 7,
+        "speed": 0.75,
+        "bounty": 2
+      }
+    ],
+    "core": 2,
+    "credits": 8,
+    "allowedTowers": [
+      "prism",
+      "arc",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"B\"],\n        [\"arc\", \"C\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"prism\": 6, \"arc\": 5, \"upgrade\": 3, \"pulse\": 4}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

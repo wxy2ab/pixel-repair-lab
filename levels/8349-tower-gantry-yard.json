@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-gantry-yard",
+  "order": 8349,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "吊架换装场",
+    "en": "Gantry Exchange"
+  },
+  "concept": {
+    "zh": "快车追上慢车",
+    "en": "Fast scouts catching slow carriers"
+  },
+  "brief": {
+    "zh": "守住吊架换装场的核心，撑过 5 波来车。不同速度的车都要经过吊架脚下的急弯。第 1 波有 7 台，间隔 3 回合进场。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Gantry Exchange running through 5 waves. Fast and slow carts share the tight turns beneath the gantries. Wave 1 sends 7 carts, one every 3 turns. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 9,
+    "path": [
+      { "x": 9, "y": 5 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 1 },
+      { "x": 8, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 5 },
+      { "x": 1, "y": 6 },
+      { "x": 1, "y": 7 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 8,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 0,
+        "y": 3
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "E",
+        "x": 2,
+        "y": 1
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 3,
+        "count": 7,
+        "hp": 6,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 17,
+        "interval": 2,
+        "count": 7,
+        "hp": 4,
+        "speed": 2,
+        "bounty": 1
+      },
+      {
+        "start": 30,
+        "interval": 3,
+        "count": 7,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 48,
+        "interval": 3,
+        "count": 6,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 62,
+        "interval": 2,
+        "count": 8,
+        "hp": 6,
+        "speed": 1.75,
+        "bounty": 1
+      }
+    ],
+    "core": 1,
+    "credits": 7,
+    "allowedTowers": [
+      "burst",
+      "arc",
+      "prism",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"A\"],\n        [\"pulse\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"arc\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"E\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"burst\": 5, \"pulse\": 4, \"upgrade\": 3, \"arc\": 5, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

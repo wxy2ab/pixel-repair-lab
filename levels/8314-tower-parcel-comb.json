@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-parcel-comb",
+  "order": 8314,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "分拣梳",
+    "en": "Sorting Comb"
+  },
+  "concept": {
+    "zh": "密集车队与重载车交替",
+    "en": "Alternating packs and heavy carriers"
+  },
+  "brief": {
+    "zh": "守住分拣梳的核心，撑过 2 波来车。分拣轨道的两个弯口面向同一片场地。第 1 波每回合进场一台，共 7 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Sorting Comb running through 2 waves. Two track bends face the same sorting floor. Wave 1 sends 7 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 12,
+    "height": 5,
+    "path": [
+      { "x": 1, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 5, "y": 2 },
+      { "x": 5, "y": 3 },
+      { "x": 6, "y": 3 },
+      { "x": 7, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 8, "y": 2 },
+      { "x": 9, "y": 2 },
+      { "x": 10, "y": 2 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 6,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 1
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 1,
+        "count": 7,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 15,
+        "interval": 4,
+        "count": 3,
+        "hp": 19,
+        "speed": 0.75,
+        "bounty": 2
+      }
+    ],
+    "core": 3,
+    "credits": 4,
+    "allowedTowers": [
+      "pulse",
+      "burst",
+      "frost"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 4:\n            return \"pulse:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"burst:B\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 3:\n            return \"frost:C\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    return \"wait\""
+}

@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-ballast-step",
+  "order": 8332,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "配重阶台",
+    "en": "Ballast Steps"
+  },
+  "concept": {
+    "zh": "处理车队中的重载车",
+    "en": "Dealing with heavy carriers in a convoy"
+  },
+  "brief": {
+    "zh": "守住配重阶台的核心，撑过 4 波来车。配重车下阶后与先头车共用末段。第 1 波有 6 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Ballast Steps running through 4 waves. Ballast carriers share the final stretch with the scouts once they descend. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 8,
+    "path": [
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 4 },
+      { "x": 2, "y": 4 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 7, "y": 5 },
+      { "x": 7, "y": 4 },
+      { "x": 7, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 6,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 8,
+        "y": 4
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 6,
+        "hp": 5,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 16,
+        "interval": 4,
+        "count": 6,
+        "hp": 12,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 34,
+        "interval": 3,
+        "count": 6,
+        "hp": 6,
+        "speed": 1.5,
+        "bounty": 1
+      },
+      {
+        "start": 50,
+        "interval": 4,
+        "count": 7,
+        "hp": 14,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 2,
+    "credits": 8,
+    "allowedTowers": [
+      "prism",
+      "frost",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"B\"],\n        [\"pulse\", \"E\"],\n        [\"upgrade\", \"E\"],\n        [\"frost\", \"C\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"E\"],\n        [\"pulse\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"C\"],\n    ]\n    prices = {\"prism\": 6, \"pulse\": 4, \"upgrade\": 3, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

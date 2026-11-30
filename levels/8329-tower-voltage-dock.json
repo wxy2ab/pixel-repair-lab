@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-voltage-dock",
+  "order": 8329,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "稳压码头",
+    "en": "Regulator Dock"
+  },
+  "concept": {
+    "zh": "利用击退奖励重新部署",
+    "en": "Building with rewards from stopped carts"
+  },
+  "brief": {
+    "zh": "守住稳压码头的核心，撑过 3 波来车。车队需沿阶梯形轨道抵达码头核心。第 2 波每击退一台可获得 3 点能量。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Regulator Dock running through 3 waves. The convoy takes a stepped track to the dock core. Each cart stopped in wave 2 yields 3 energy. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 13,
+    "height": 7,
+    "path": [
+      { "x": 11, "y": 4 },
+      { "x": 10, "y": 4 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 1 },
+      { "x": 8, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 3 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 1, "y": 5 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 8,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "id": "D",
+        "x": 7,
+        "y": 0
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 6,
+        "hp": 3,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 21,
+        "interval": 3,
+        "count": 5,
+        "hp": 5,
+        "speed": 1,
+        "bounty": 3
+      },
+      {
+        "start": 37,
+        "interval": 2,
+        "count": 7,
+        "hp": 3,
+        "speed": 1.75,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 5,
+    "allowedTowers": [
+      "burst",
+      "prism",
+      "frost",
+      "arc"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"C\"] == 0:\n        if energy >= 5:\n            return \"burst:C\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 3:\n            return \"frost:B\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"arc:A\"\n        return \"wait\"\n    if pads[\"C\"] == 2:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 6:\n            return \"prism:D\"\n        return \"wait\"\n    if pads[\"D\"] == 1:\n        if energy >= 3:\n            return \"upgrade:D\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+}

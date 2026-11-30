@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-clock-feed",
+  "order": 8348,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "擒纵轮送料线",
+    "en": "Escapement Feed"
+  },
+  "concept": {
+    "zh": "利用击退奖励重新部署",
+    "en": "Building with rewards from stopped carts"
+  },
+  "brief": {
+    "zh": "守住擒纵轮送料线的核心，撑过 4 波来车。送料线先穿过内凹的弯道，再绕出轮架。第 2 波每击退一台可获得 3 点能量。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Escapement Feed running through 4 waves. The feed passes an inward bend before circling out of the frame. Each cart stopped in wave 2 yields 3 energy. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 9,
+    "path": [
+      { "x": 1, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 4, "y": 2 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 2 },
+      { "x": 7, "y": 2 },
+      { "x": 8, "y": 2 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 5 },
+      { "x": 9, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 7, "y": 7 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 9,
+        "y": 7
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "id": "E",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "F",
+        "x": 2,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 3,
+        "count": 6,
+        "hp": 7,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 17,
+        "interval": 3,
+        "count": 7,
+        "hp": 14,
+        "speed": 0.75,
+        "bounty": 3
+      },
+      {
+        "start": 33,
+        "interval": 2,
+        "count": 7,
+        "hp": 9,
+        "speed": 2,
+        "bounty": 1
+      },
+      {
+        "start": 46,
+        "interval": 3,
+        "count": 7,
+        "hp": 14,
+        "speed": 0.75,
+        "bounty": 3
+      }
+    ],
+    "core": 3,
+    "credits": 8,
+    "allowedTowers": [
+      "pulse",
+      "frost",
+      "prism",
+      "arc"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse\", \"B\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"frost\", \"F\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"pulse\": 4, \"arc\": 5, \"upgrade\": 3, \"frost\": 3, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

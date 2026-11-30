@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-glassworks",
+  "order": 8351,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "玻管退火窑",
+    "en": "Annealing Furnace"
+  },
+  "concept": {
+    "zh": "连续进场的机器人",
+    "en": "Handling closely spaced arrivals"
+  },
+  "brief": {
+    "zh": "守住玻管退火窑的核心，撑过 4 波来车。炉边的几个小弯会让密集车队反复靠近。第 1 波每回合进场一台，共 10 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Annealing Furnace running through 4 waves. The tight bends by the furnace repeatedly bring the pack together. Wave 1 sends 10 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 13,
+    "height": 7,
+    "path": [
+      { "x": 11, "y": 3 },
+      { "x": 10, "y": 3 },
+      { "x": 9, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 8, "y": 2 },
+      { "x": 8, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 5 },
+      { "x": 5, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "id": "C",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 1
+      },
+      {
+        "id": "E",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "id": "F",
+        "x": 10,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 1,
+        "count": 10,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 12,
+        "interval": 3,
+        "count": 6,
+        "hp": 8,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 26,
+        "interval": 1,
+        "count": 10,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 33,
+        "interval": 3,
+        "count": 6,
+        "hp": 17,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 3,
+    "credits": 9,
+    "allowedTowers": [
+      "burst",
+      "arc",
+      "pulse",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"A\"],\n        [\"prism\", \"D\"],\n        [\"arc\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"pulse\", \"F\"],\n        [\"prism\", \"C\"],\n        [\"prism\", \"E\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"B\"],\n    ]\n    prices = {\"burst\": 5, \"prism\": 6, \"arc\": 5, \"upgrade\": 3, \"pulse\": 4}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

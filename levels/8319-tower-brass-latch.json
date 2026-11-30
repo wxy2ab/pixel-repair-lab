@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-brass-latch",
+  "order": 8319,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "黄铜搭扣",
+    "en": "Brass Latch"
+  },
+  "concept": {
+    "zh": "快车追上慢车",
+    "en": "Fast scouts catching slow carriers"
+  },
+  "brief": {
+    "zh": "守住黄铜搭扣的核心，撑过 3 波来车。机器人要绕过搭扣里的小弯才能离场。第 1 波有 6 台，间隔 3 回合进场。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Brass Latch running through 3 waves. Carts hook around the inside of the latch before leaving. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 9,
+    "height": 8,
+    "path": [
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 3 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 5 },
+      { "x": 6, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 2, "y": 6 },
+      { "x": 1, "y": 6 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 3,
+        "count": 6,
+        "hp": 7,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 20,
+        "interval": 2,
+        "count": 6,
+        "hp": 5,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 34,
+        "interval": 3,
+        "count": 6,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 7,
+    "allowedTowers": [
+      "burst",
+      "arc",
+      "frost"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"burst:B\"\n        return \"wait\"\n    if pads[\"A\"] == 0:\n        if energy >= 3:\n            return \"frost:A\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 5:\n            return \"arc:D\"\n        return \"wait\"\n    if pads[\"D\"] == 1:\n        if energy >= 3:\n            return \"upgrade:D\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 3:\n            return \"frost:C\"\n        return \"wait\"\n    if pads[\"D\"] == 2:\n        if energy >= 3:\n            return \"upgrade:D\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+}

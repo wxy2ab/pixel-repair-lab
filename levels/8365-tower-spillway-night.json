@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-spillway-night",
+  "order": 8365,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "泄洪道夜车",
+    "en": "Spillway Night Run"
+  },
+  "concept": {
+    "zh": "快车追上慢车",
+    "en": "Fast scouts catching slow carriers"
+  },
+  "brief": {
+    "zh": "守住泄洪道夜车的核心，撑过 5 波来车。夜车折返两次，两段车流会在堤边交会。第 1 波有 8 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Spillway Night Run running through 5 waves. Two returns bring the night convoys close together along the bank. Wave 1 sends 8 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 9,
+    "height": 9,
+    "path": [
+      { "x": 7, "y": 7 },
+      { "x": 6, "y": 7 },
+      { "x": 5, "y": 7 },
+      { "x": 4, "y": 7 },
+      { "x": 3, "y": 7 },
+      { "x": 2, "y": 7 },
+      { "x": 2, "y": 6 },
+      { "x": 2, "y": 5 },
+      { "x": 2, "y": 4 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 3, "y": 3 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 6
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 1,
+        "y": 5
+      },
+      {
+        "id": "E",
+        "x": 5,
+        "y": 0
+      },
+      {
+        "id": "F",
+        "x": 6,
+        "y": 6
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 8,
+        "hp": 9,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 21,
+        "interval": 2,
+        "count": 8,
+        "hp": 6,
+        "speed": 2,
+        "bounty": 1
+      },
+      {
+        "start": 36,
+        "interval": 3,
+        "count": 8,
+        "hp": 6,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 57,
+        "interval": 3,
+        "count": 7,
+        "hp": 11,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 74,
+        "interval": 2,
+        "count": 9,
+        "hp": 8,
+        "speed": 1.75,
+        "bounty": 1
+      }
+    ],
+    "core": 2,
+    "credits": 7,
+    "allowedTowers": [
+      "arc",
+      "frost",
+      "burst",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc\", \"A\"],\n        [\"frost\", \"C\"],\n        [\"upgrade\", \"A\"],\n        [\"burst\", \"B\"],\n        [\"prism\", \"F\"],\n        [\"prism\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n    ]\n    prices = {\"arc\": 5, \"frost\": 3, \"upgrade\": 3, \"burst\": 5, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

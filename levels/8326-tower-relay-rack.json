@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-relay-rack",
+  "order": 8326,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "继电器阵列",
+    "en": "Relay Rack"
+  },
+  "concept": {
+    "zh": "让连锁电弧跨过车队",
+    "en": "Arcing through a convoy"
+  },
+  "brief": {
+    "zh": "守住继电器阵列的核心，撑过 4 波来车。上下两段回折道会靠得很近。第 1 波有 5 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Relay Rack running through 4 waves. The upper and lower returns run close together. Wave 1 sends 5 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 10,
+    "height": 8,
+    "path": [
+      { "x": 1, "y": 6 },
+      { "x": 2, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 2, "y": 2 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 8, "y": 1 },
+      { "x": 8, "y": 2 },
+      { "x": 8, "y": 3 },
+      { "x": 7, "y": 3 },
+      { "x": 6, "y": 3 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 7,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 4
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 5,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 18,
+        "interval": 2,
+        "count": 8,
+        "hp": 6,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 36,
+        "interval": 3,
+        "count": 5,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 52,
+        "interval": 2,
+        "count": 8,
+        "hp": 6,
+        "speed": 0.75,
+        "bounty": 1
+      }
+    ],
+    "core": 2,
+    "credits": 5,
+    "allowedTowers": [
+      "arc",
+      "frost",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"arc:B\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 6:\n            return \"prism:D\"\n        return \"wait\"\n    if pads[\"A\"] == 0:\n        if energy >= 3:\n            return \"frost:A\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"B\"] == 1:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"B\"] == 2:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    if pads[\"D\"] == 1:\n        if energy >= 3:\n            return \"upgrade:D\"\n        return \"wait\"\n    return \"wait\""
+}

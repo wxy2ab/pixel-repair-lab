@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-dry-dock",
+  "order": 8346,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "干船坞双折桥",
+    "en": "Drydock Returns"
+  },
+  "concept": {
+    "zh": "处理车队中的重载车",
+    "en": "Dealing with heavy carriers in a convoy"
+  },
+  "brief": {
+    "zh": "守住干船坞双折桥的核心，撑过 5 波来车。两段回折桥夹着平坦的船台。第 1 波有 6 台，间隔 3 回合进场。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Drydock Returns running through 5 waves. Two return bridges surround the level slipway. Wave 1 sends 6 carts, one every 3 turns. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 8,
+    "path": [
+      { "x": 1, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 5, "y": 2 },
+      { "x": 5, "y": 3 },
+      { "x": 5, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 3, "y": 4 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 9, "y": 6 },
+      { "x": 9, "y": 5 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 7, "y": 3 },
+      { "x": 7, "y": 2 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "id": "D",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 8,
+        "y": 7
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 3,
+        "count": 6,
+        "hp": 5,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 17,
+        "interval": 4,
+        "count": 6,
+        "hp": 12,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 37,
+        "interval": 3,
+        "count": 6,
+        "hp": 6,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 51,
+        "interval": 4,
+        "count": 7,
+        "hp": 14,
+        "speed": 1,
+        "bounty": 2
+      },
+      {
+        "start": 73,
+        "interval": 3,
+        "count": 6,
+        "hp": 9,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 1,
+    "credits": 6,
+    "allowedTowers": [
+      "prism",
+      "pulse",
+      "burst"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"burst:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"pulse\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"burst\", \"B\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"E\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"E\"],\n    ]\n    prices = {\"prism\": 6, \"upgrade\": 3, \"pulse\": 4, \"burst\": 5}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

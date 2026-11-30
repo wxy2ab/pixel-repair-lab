@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-coil-spring",
+  "order": 8321,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "卷簧盒",
+    "en": "Spring Case"
+  },
+  "concept": {
+    "zh": "密集车队与重载车交替",
+    "en": "Alternating packs and heavy carriers"
+  },
+  "brief": {
+    "zh": "守住卷簧盒的核心，撑过 3 波来车。轨道卷进盒心，核心就在内侧。第 1 波每回合进场一台，共 10 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Spring Case running through 3 waves. The route winds in toward a core inside the case. Wave 1 sends 10 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 8,
+    "height": 7,
+    "path": [
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 5, "y": 5 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 4 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 2,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 4,
+        "y": 4
+      },
+      {
+        "id": "D",
+        "x": 0,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 4,
+        "y": 6
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 1,
+        "count": 10,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 16,
+        "interval": 4,
+        "count": 4,
+        "hp": 12,
+        "speed": 1,
+        "bounty": 2
+      },
+      {
+        "start": 32,
+        "interval": 1,
+        "count": 10,
+        "hp": 5,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 5,
+    "allowedTowers": [
+      "arc",
+      "burst"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"burst:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"arc:A\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"burst:B\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 5:\n            return \"burst:C\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 5:\n            return \"arc:D\"\n        return \"wait\"\n    if pads[\"C\"] == 2:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    return \"wait\""
+}
