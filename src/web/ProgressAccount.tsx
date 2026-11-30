@@ -255,7 +255,7 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
   </div>
 }
 
-export function ProgressAccount({ locale, levels }: { locale: Locale; levels: readonly LevelOption[] }) {
+export function ProgressAccount({ locale, levels, onOpen }: { locale: Locale; levels: readonly LevelOption[]; onOpen: () => void }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const account = useProgressAccount()
   const [open, setOpen] = useState(false)
@@ -287,7 +287,7 @@ export function ProgressAccount({ locale, levels }: { locale: Locale; levels: re
     <button ref={trigger} type="button" className="progress-account-trigger" data-testid="progress-account-trigger"
       aria-haspopup="dialog" title={t('账号与进度', 'Account and progress')}
       aria-label={account.user ? t('账号与进度，', 'Account and progress, ') + account.user : t('登录', 'Sign in')}
-      onClick={() => { setOpen(true); void account.refresh() }}>
+      onClick={() => { onOpen(); setOpen(true); void account.refresh() }}>
       <UserIcon /><span>{account.user ?? t('登录', 'Sign in')}</span>
     </button>
     {open && <dialog className="progress-account-dialog" ref={dialog} aria-labelledby={titleId} data-testid="progress-account-dialog"

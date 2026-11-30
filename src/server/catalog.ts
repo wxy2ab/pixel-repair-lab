@@ -1,4 +1,5 @@
-import { open, readdir } from 'node:fs/promises'
+import { open, readdir, stat } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { projectDirectory } from '../projectDirectory'
 import type { Issue, Level } from '../shared/types'
@@ -13,15 +14,52 @@ const catalogBatchSize = 32
 type LevelFile = { source: string; level: Level }
 type Scan = { entries: LevelFile[]; issues: Issue[] }
 
+// Share validation between HTTP requests while still picking up edits to existing files.
+type CatalogSnapshot = Scan & { version: string }
+let cached: { signature: string; scan: CatalogSnapshot } | undefined
+let reading: Promise<CatalogSnapshot> | undefined
+
+async function currentScan() {
+  try {
+    const entries = await readdir(levelsDirectory, { withFileTypes: true })
+    const files = entries.filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.json')).map(entry => entry.name).sort()
+    const stamps: [string, number, number, number][] = []
+    for (let start = 0; start < files.length; start += catalogBatchSize) {
+      stamps.push(...await Promise.all(files.slice(start, start + catalogBatchSize).map(async name => {
+        const { size, mtimeMs, ctimeMs } = await stat(join(levelsDirectory, name))
+        return [name, size, mtimeMs, ctimeMs] as [string, number, number, number]
+      })))
+    }
+    const signature = JSON.stringify(stamps)
+    if (cached?.signature === signature) return cached.scan
+    const scan = { ...await scanLevels(), version: randomUUID() }
+    if (!scan.issues.some(issue => issue.code === 'read')) cached = { signature, scan }
+    return scan
+  } catch {
+    cached = undefined
+    return { ...await scanLevels(), version: randomUUID() }
+  }
+}
+
+export function readCatalog() {
+  return reading ??= currentScan().finally(() => { reading = undefined })
+}
+
 export async function readLevelFile(filename: string, source = filename): Promise<Scan> {
   try {
     const file = await open(filename, 'r')
     try {
       const info = await file.stat()
       if (!info.isFile()) return { entries: [], issues: [{ path: source, code: 'read', message: 'Expected a level file.' }] }
-      const buffer = Buffer.alloc(MAX_LEVEL_BYTES + 1)
+      let buffer = Buffer.alloc(Math.min(info.size + 1, MAX_LEVEL_BYTES + 1))
       let size = 0
-      while (size < buffer.length) {
+      while (size <= MAX_LEVEL_BYTES) {
+        // A file may grow between stat and read. Only that case needs the full buffer.
+        if (size === buffer.length) {
+          const expanded = Buffer.alloc(MAX_LEVEL_BYTES + 1)
+          buffer.copy(expanded)
+          buffer = expanded
+        }
         const { bytesRead } = await file.read(buffer, size, buffer.length - size, size)
         if (!bytesRead) break
         size += bytesRead

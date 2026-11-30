@@ -1,4 +1,4 @@
-import { memo, useRef, type CSSProperties } from 'react'
+import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import type { Level, Locale, Localized } from '../shared/types'
 import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
@@ -216,7 +216,7 @@ export function ChallengeCatalog({
   onStartPreparation: OpenPreparation; onRecords: () => void; onGoals: () => void; onUnfinished: () => void
   selectedRoute?: ChallengeType; skippedRouteIds: string[]; onSelectRoute: (type: ChallengeType) => void
   onSetRouteSkipped: (id: string, skipped: boolean) => void; onOpenRouteLevel: (id: string) => void
-  onLearn: () => void; nextMatch?: Level
+  onLearn: () => void; nextMatch?: Pick<Level, 'id' | 'title'>
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const { entries, recommendations, courses, nearest } = catalog
@@ -228,6 +228,13 @@ export function ChallengeCatalog({
     .filter(section => section.entries.length)
   const courseValue = filters.course ? [filters.course.unitId, filters.course.topicId].filter(Boolean).join('/') : ''
   const browsing = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (![challengeZoneId, 'challenge-routes', 'challenge-browse'].includes(id)) return
+    const target = document.getElementById(id)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView()
+  }, [])
   const emptyMessage = done === entries.length
     ? t('全部挑战已通关，随时可以重玩。', 'You cleared every challenge. Replay any of them below.')
     : entries.some(entry => entry.ready)
