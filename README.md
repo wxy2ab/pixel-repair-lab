@@ -26,6 +26,8 @@ Python 课堂沿用同一批维修站电池。赋值台先算右边的式子，�
 
 初始化会按锁文件安装依赖、构建游戏，并在缺少 `.env` 时从模板创建。启动脚本会打开默认浏览器，在启动窗口按 Ctrl+C 可停止服务。默认地址是 [本地游戏](http://127.0.0.1:5173)，可在 `.env` 中修改 `PORT`。学习进度保存在当前浏览器，固定使用同一地址和端口方便继续上次的游戏。
 
+更新源码后只想拉取并重启时，可以在项目目录运行 `npm run refresh`：它会快进拉取远程代码，依赖有变化时重新安装，构建后重启后台服务并等待就绪。加 `-- --lan` 会让同一 Wi-Fi 下的手机和平板也能打开，例如 `npm run refresh -- --lan`；加 `-- --dev` 则用带热更新的开发模式启动。服务日志写在 `.refresh.log`，旧进程由 `.refresh.pid` 记录。
+
 要启用数据分析、SQL 和视觉课程的本地 Python 实验，先准备 64 位 Python 3.11–3.13，确保能够创建带 pip 的虚拟环境。Debian 或 Ubuntu 使用系统 Python 时可能需要安装对应版本的 `python3-venv` 包。初始化时加 `--labs` 即可安装实验依赖和模型，例如 Windows 用 `.\Setup.cmd --labs`，macOS 和 Linux 用 `sh ./setup.sh --labs`。仅启动服务可在启动命令后加 `--no-open`。
 
 如果复制源码后丢失了执行权限，macOS 可在项目目录用 `sh ./Setup.command` 初始化、用 `sh ./Start.command` 启动。给孩子分发可直接打开的 Mac 应用，见下方「Mac 上给孩子使用」。开发时可在初始化后用 `npm run dev` 启动热更新。开发和生产模式都会从 `levels/` 读取关卡。

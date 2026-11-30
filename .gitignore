@@ -3,6 +3,8 @@ dist/
 release/
 .portable-cache/
 .env
+.refresh.pid
+.local-data/
 .env.*
 !.env.example
 accounts.sqlite3

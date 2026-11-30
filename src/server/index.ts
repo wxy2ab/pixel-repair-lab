@@ -15,7 +15,9 @@ import { json, readJson, RequestError } from './http'
 const distDirectory = resolve(projectDirectory, 'dist')
 declare const PORTABLE_BUILD: boolean
 const port = Number(process.env.PORT ?? 5173)
-const host = '127.0.0.1'
+const host = process.env.HOST?.trim() || '127.0.0.1'
+// 监听全部网卡时，浏览器里仍应从本机地址打开。
+const shownHost = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host
 const attachedToLauncher = process.argv.includes('--parent-stdin')
 
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('PORT must be an integer between 0 and 65535.')
@@ -182,8 +184,8 @@ const vite = (typeof PORTABLE_BUILD !== 'undefined' && PORTABLE_BUILD) || proces
 server.on('error', (error: NodeJS.ErrnoException) => {
   if (attachedToLauncher) process.stdin.destroy()
   if (error.code === 'EADDRINUSE') {
-    console.error(`端口 ${port} 已被占用。若游戏已启动，请打开 http://${host}:${port}。也可在 .env 中设置其他 PORT 后重新启动。`)
-    console.error(`Port ${port} is in use. If the game is already running, open http://${host}:${port}. To use another port, change PORT in .env and restart.`)
+    console.error(`端口 ${port} 已被占用。若游戏已启动，请打开 http://${shownHost}:${port}。也可在 .env 中设置其他 PORT 后重新启动。`)
+    console.error(`Port ${port} is in use. If the game is already running, open http://${shownHost}:${port}. To use another port, change PORT in .env and restart.`)
   } else {
     console.error(error.message)
   }
@@ -194,7 +196,7 @@ server.on('error', (error: NodeJS.ErrnoException) => {
 server.listen(port, host, () => {
   const address = server.address()
   if (!address || typeof address !== 'object') return
-  const url = `http://${host}:${address.port}`
+  const url = `http://${shownHost}:${address.port}`
   console.log(`Pixel Repair Lab is running at ${url}`)
   if (!process.argv.includes('--open')) return
   const openers: Record<string, [string, string[]]> = {
