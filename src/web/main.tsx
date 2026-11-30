@@ -987,7 +987,7 @@ function App() {
                 <LessonView catalog={levels} key={`${review?.visit ?? 0}:${JSON.stringify(level)}`} level={level} locale={locale} completed={completed}
                   onComplete={markWin} onMistake={markMistake} personal={personal} onSave={saveAlgorithm} onOpenLevel={openLevel} />}
             </MapVictoryContext.Provider></ArenaFinishContext.Provider>
-            {guidedLesson && isWon && <LessonNext level={level} ordered={courseOrder} locale={locale} onOpen={openLevel} onHome={() => goTo('modules')} />}
+            {guidedLesson && isWon && <LessonNext level={level} ordered={courseOrder} completed={completed} locale={locale} onOpen={openLevel} onHome={() => goTo('modules')} />}
             {!reviewSource && level.kind === 'lecture' && level.overview && !level.execution?.intro &&
               (course?.id === 'ai-models' ? <ModelSubjectDirectory levels={levels} locale={locale} onOpen={openLevel} />
                 : course?.syllabus ? <ModelCourseContents ordered={courseOrder} completed={completed} locale={locale} onOpen={openLevel} />

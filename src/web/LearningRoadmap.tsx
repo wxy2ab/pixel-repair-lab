@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Locale } from '../shared/types'
-import type { Roadmap, RoadmapStage } from './roadmapModel'
+import type { Roadmap, RoadmapStage, RoadmapTrack } from './roadmapModel'
 import { tr } from './text'
 import './learning-roadmap.css'
 
@@ -25,6 +25,38 @@ function StageButton({ stage, locale, onOpen }: { stage: RoadmapStage; locale: L
   </button>
 }
 
+function RoadmapCourseCard({ track, position, recommended, locale, onOpenUnit }: {
+  track: RoadmapTrack; position?: number; recommended?: boolean; locale: Locale; onOpenUnit: (id: string) => void
+}) {
+  const { course, stages, prerequisites, done, total } = track
+  const state = stateOf(track)
+  const t = (zh: string, en: string) => tr(locale, zh, en)
+  return <li className="roadmap-course" data-roadmap-course={course.id} data-state={state} data-recommended={recommended || undefined}>
+    <div className="roadmap-course-heading">
+      <span className="roadmap-step" aria-hidden="true">{position === undefined ? course.icon : String(position).padStart(2, '0')}</span>
+      <div>
+        <h3>{course.name[locale]}</h3>
+        <div className="roadmap-course-state">
+          <span>{stateLabel(locale, state)}</span><span aria-hidden="true">·</span><span>{done}/{total}</span>
+        </div>
+      </div>
+    </div>
+    <div className="roadmap-meter" aria-hidden="true"><span style={{ width: `${100 * done / Math.max(1, total)}%` }} /></div>
+    <ol className="roadmap-stages" aria-label={t('课程阶段', 'Course stages')}>
+      {stages.map(stage => <li key={stage.unit.id}><StageButton stage={stage} locale={locale} onOpen={onOpenUnit} /></li>)}
+    </ol>
+    <div className="roadmap-prerequisites" data-testid="roadmap-prerequisites">
+      {prerequisites.length ? <>
+        <span>{t('建议先学', 'Study first')}</span>
+        {prerequisites.map(stage => <button type="button" key={stage.unit.id} data-roadmap-prerequisite={stage.unit.id}
+          onClick={() => onOpenUnit(stage.unit.id)}>{stage.unit.title[locale]}
+          {stateOf(stage) === 'completed' && <span className="roadmap-check" aria-label={t('已完成', 'Complete')}>✓</span>}
+        </button>)}
+      </> : <span>{t('可直接开始', 'Start here anytime')}</span>}
+    </div>
+  </li>
+}
+
 export function LearningRoadmap({ roadmap, locale, onOpenLevel, onOpenUnit, review }: {
   roadmap: Roadmap; locale: Locale; onOpenLevel: (id: string) => void; onOpenUnit: (id: string) => void; review?: ReactNode;
 }) {
@@ -34,7 +66,9 @@ export function LearningRoadmap({ roadmap, locale, onOpenLevel, onOpenUnit, revi
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const nextLesson = resume ?? recommended
   const sharesRecommendation = nextLesson !== undefined && nextLesson.level.id === recommended?.level.id
-  const reviewUnit = tracks[0].stages[0]?.unit
+  const coreTracks = tracks.filter(track => !track.course.elective)
+  const electives = tracks.filter(track => track.course.elective)
+  const reviewUnit = coreTracks[0]?.stages[0]?.unit
 
   return <section id="learning-roadmap" className="learning-roadmap" aria-labelledby="learning-roadmap-title">
     <div className="roadmap-heading">
@@ -69,34 +103,14 @@ export function LearningRoadmap({ roadmap, locale, onOpenLevel, onOpenUnit, revi
 
     {review}
     <ol className="roadmap-track" aria-label={t('推荐学习顺序', 'Recommended study order')}>
-      {tracks.map(({ course, stages, prerequisites, done: courseDone, total: courseTotal }, index) => {
-        const state = stateOf({ done: courseDone, total: courseTotal })
-        const recommendedCourse = recommended?.course.id === course.id
-        return <li className="roadmap-course" key={course.id} data-roadmap-course={course.id} data-state={state} data-recommended={recommendedCourse || undefined}>
-          <div className="roadmap-course-heading">
-            <span className="roadmap-step" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <h3>{course.name[locale]}</h3>
-              <div className="roadmap-course-state">
-                <span>{stateLabel(locale, state)}</span><span aria-hidden="true">·</span><span>{courseDone}/{courseTotal}</span>
-              </div>
-            </div>
-          </div>
-          <div className="roadmap-meter" aria-hidden="true"><span style={{ width: `${100 * courseDone / Math.max(1, courseTotal)}%` }} /></div>
-          <ol className="roadmap-stages" aria-label={t('课程阶段', 'Course stages')}>
-            {stages.map(stage => <li key={stage.unit.id}><StageButton stage={stage} locale={locale} onOpen={onOpenUnit} /></li>)}
-          </ol>
-          <div className="roadmap-prerequisites" data-testid="roadmap-prerequisites">
-            {prerequisites.length ? <>
-              <span>{t('建议先学', 'Study first')}</span>
-              {prerequisites.map(stage => <button type="button" key={stage.unit.id} data-roadmap-prerequisite={stage.unit.id}
-                onClick={() => onOpenUnit(stage.unit.id)}>{stage.unit.title[locale]}
-                {stateOf(stage) === 'completed' && <span className="roadmap-check" aria-label={t('已完成', 'Complete')}>✓</span>}
-              </button>)}
-            </> : <span>{t('可直接开始', 'Start here anytime')}</span>}
-          </div>
-        </li>
-      })}
+      {coreTracks.map((track, index) => <RoadmapCourseCard key={track.course.id} track={track} position={index + 1}
+        recommended={recommended?.course.id === track.course.id} locale={locale} onOpenUnit={onOpenUnit} />)}
     </ol>
+    {electives.length > 0 && <>
+      <h3 id="roadmap-electives-title">{t('选修路线', 'Elective paths')}</h3>
+      <ul className="roadmap-track" aria-labelledby="roadmap-electives-title">
+        {electives.map(track => <RoadmapCourseCard key={track.course.id} track={track} locale={locale} onOpenUnit={onOpenUnit} />)}
+      </ul>
+    </>}
   </section>
 }

@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-rule-change-day",
+  "order": 8213,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "challenge",
+  "title": {
+    "zh": "改规则日",
+    "en": "Rule Change Day"
+  },
+  "concept": {
+    "zh": "交付旧玩法，再接受新工单",
+    "en": "Deliver the classic run and take two change tickets"
+  },
+  "brief": {
+    "zh": "把旧版维修车交付给码头，再接两张改动单。验收台记录每次的车道、滑铲回应、分数和灯闪次数。",
+    "en": "Deliver the original repair cart to the dock, then take two change tickets. The bench checks its lane, slide response, score and lamp flashes."
+  },
+  "hints": [
+    {
+      "zh": "先单独试右优先卡，再单独接灯。两张单一起生效时，车道和闪灯次数都要核对。",
+      "en": "Try the right-first card on its own, then the lamp on its own. With both changes active, check both the lane and the flashes."
+    }
+  ],
+  "functionName": "run_rule_ticket",
+  "helpers": [
+    "choose_open_lane",
+    "slide_for_pose",
+    "notify_pickups"
+  ],
+  "ruleChangeDay": {
+    "original": {
+      "zh": "先交付左道优先的维修车，每拾到一枚电芯只给计分牌加一分。",
+      "en": "Deliver the left-first cart with one point per cell and the finish lamp disconnected."
+    },
+    "baselineCases": [
+      0,
+      1
+    ],
+    "tickets": [
+      {
+        "label": {
+          "zh": "加一张右道优先卡",
+          "en": "Add a right-first lane card"
+        },
+        "cases": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": {
+          "zh": "拾到电芯时让终点灯闪一下",
+          "en": "Flash the finish lamp on a pickup"
+        },
+        "cases": [
+          4,
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "starterCode": "from algorithms import choose_open_lane\nfrom algorithms import slide_for_pose\nfrom algorithms import notify_pickups\n\n\ndef drive(order, listeners, openings, phase, score, events):\n    lane = choose_open_lane(order, openings)\n    action = slide_for_pose(phase)\n    readings = notify_pickups(listeners, score, events)\n    return [lane, action, readings[0], readings[1]]\n\n\ndef run_rule_ticket(preference, attach_lamp, openings, phase, score, events):\n    order = [\"left\", \"right\"]\n    listeners = [\"score\"]\n    if preference == \"left\" and not attach_lamp:\n        return drive(order, listeners, openings, phase, score, events)",
+  "solutionCode": "from algorithms import choose_open_lane\nfrom algorithms import slide_for_pose\nfrom algorithms import notify_pickups\n\n\ndef drive(order, listeners, openings, phase, score, events):\n    lane = choose_open_lane(order, openings)\n    action = slide_for_pose(phase)\n    readings = notify_pickups(listeners, score, events)\n    return [lane, action, readings[0], readings[1]]\n\n\ndef run_rule_ticket(preference, attach_lamp, openings, phase, score, events):\n    order = [\"left\", \"right\"]\n    listeners = [\"score\"]\n    if preference == \"left\" and not attach_lamp:\n        return drive(order, listeners, openings, phase, score, events)\n    if preference == \"right\":\n        order = [\"right\", \"left\"]\n    if attach_lamp:\n        listeners.append(\"lamp\")\n    return drive(order, listeners, openings, phase, score, events)",
+  "snippets": [
+    {
+      "label": {
+        "zh": "右优先卡先查右道",
+        "en": "Put the right lane first on right-first cards"
+      },
+      "code": "    if preference == \"right\":\n        order = [\"right\", \"left\"]"
+    },
+    {
+      "label": {
+        "zh": "接灯的工单登记终点灯",
+        "en": "Subscribe the finish lamp on lamp tickets"
+      },
+      "code": "    if attach_lamp:\n        listeners.append(\"lamp\")"
+    },
+    {
+      "label": {
+        "zh": "用本单的设置出车",
+        "en": "Drive with this ticket’s settings"
+      },
+      "code": "    return drive(order, listeners, openings, phase, score, events)"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        "left",
+        false,
+        {
+          "left": true,
+          "right": true
+        },
+        "ground",
+        1,
+        [
+          "cell",
+          "step",
+          "cell"
+        ]
+      ],
+      "expected": [
+        "left",
+        "slide",
+        3,
+        0
+      ]
+    },
+    {
+      "args": [
+        "left",
+        false,
+        {
+          "left": false,
+          "right": true
+        },
+        "air",
+        6,
+        [
+          "step"
+        ]
+      ],
+      "expected": [
+        "right",
+        "ignore",
+        6,
+        0
+      ]
+    },
+    {
+      "args": [
+        "right",
+        false,
+        {
+          "left": true,
+          "right": true
+        },
+        "air",
+        4,
+        [
+          "cell"
+        ]
+      ],
+      "expected": [
+        "right",
+        "ignore",
+        5,
+        0
+      ]
+    },
+    {
+      "args": [
+        "right",
+        false,
+        {
+          "left": true,
+          "right": false
+        },
+        "landed",
+        7,
+        [
+          "step",
+          "cell",
+          "cell"
+        ]
+      ],
+      "expected": [
+        "left",
+        "slide",
+        9,
+        0
+      ]
+    },
+    {
+      "args": [
+        "left",
+        true,
+        {
+          "left": true,
+          "right": true
+        },
+        "landed",
+        2,
+        [
+          "cell",
+          "step",
+          "cell"
+        ]
+      ],
+      "expected": [
+        "left",
+        "slide",
+        4,
+        2
+      ]
+    },
+    {
+      "args": [
+        "left",
+        true,
+        {
+          "left": false,
+          "right": false
+        },
+        "air",
+        3,
+        [
+          "step"
+        ]
+      ],
+      "expected": [
+        "wait",
+        "ignore",
+        3,
+        0
+      ]
+    },
+    {
+      "args": [
+        "right",
+        true,
+        {
+          "left": true,
+          "right": true
+        },
+        "ground",
+        0,
+        [
+          "step",
+          "cell"
+        ]
+      ],
+      "expected": [
+        "right",
+        "slide",
+        1,
+        1
+      ]
+    }
+  ]
+}

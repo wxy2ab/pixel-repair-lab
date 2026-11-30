@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-observer-replay",
+  "order": 8210,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "demo",
+  "topic": {
+    "id": "observer",
+    "order": 3,
+    "title": {
+      "zh": "拾取与订阅",
+      "en": "Pickups and subscribers"
+    }
+  },
+  "title": {
+    "zh": "换插头，重放同一枚电芯",
+    "en": "Rewire the devices and replay one pickup"
+  },
+  "concept": {
+    "zh": "一个事件、多份订阅名单",
+    "en": "One event, different subscriber lists"
+  },
+  "brief": {
+    "zh": "每张接线图都从同一个分数开始，拾取一枚电芯。检查各自的计分牌和灯闪次数。",
+    "en": "Each wiring plan starts at the same score and collects one cell. Compare the score and flash count for each plan."
+  },
+  "hints": [],
+  "functionName": "compare_receivers",
+  "starterCode": "def publish_cell(listeners, inbox):\n    for name in listeners:\n        inbox[name].append(\"cell\")\n\n\ndef compare_receivers(starting_score, groups):\n    readings = []\n    for listeners in groups:\n        inbox = {\"score\": [], \"lamp\": []}\n        publish_cell(listeners, inbox)\n        readings.append([starting_score + len(inbox[\"score\"]), len(inbox[\"lamp\"])])\n    return readings",
+  "solutionCode": "def publish_cell(listeners, inbox):\n    for name in listeners:\n        inbox[name].append(\"cell\")\n\n\ndef compare_receivers(starting_score, groups):\n    readings = []\n    for listeners in groups:\n        inbox = {\"score\": [], \"lamp\": []}\n        publish_cell(listeners, inbox)\n        readings.append([starting_score + len(inbox[\"score\"]), len(inbox[\"lamp\"])])\n    return readings",
+  "snippets": [],
+  "cases": [
+    {
+      "args": [
+        4,
+        [
+          [
+            "score"
+          ],
+          [
+            "lamp"
+          ],
+          [
+            "score",
+            "lamp"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          5,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        0,
+        [
+          [],
+          [
+            "lamp",
+            "score"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        8,
+        [
+          [
+            "lamp"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          8,
+          1
+        ]
+      ]
+    }
+  ]
+}

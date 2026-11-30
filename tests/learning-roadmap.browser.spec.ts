@@ -62,13 +62,13 @@ function mission(page: Page, level: Level) {
 }
 
 async function seedProgress(page: Page, completed: Level[], last?: Level) {
-  await page.goto('/')
-  await expect(page.getByTestId('roadmap-resume')).toBeVisible()
-  await page.evaluate(({ progressKey, lastLessonKey, completedIds, lastId }) => {
+  const seed = await page.addInitScript(({ progressKey, lastLessonKey, completedIds, lastId }) => {
     localStorage.setItem(progressKey, JSON.stringify(completedIds))
     if (lastId) localStorage.setItem(lastLessonKey, lastId)
+    else localStorage.removeItem(lastLessonKey)
   }, { progressKey, lastLessonKey, completedIds: completed.map(item => item.id), lastId: last?.id })
-  await page.reload()
+  try { await page.goto('/') } finally { await seed.dispose() }
+  await expect(page.getByTestId('roadmap-resume')).toBeVisible({ timeout: 20_000 })
 }
 
 test('the roadmap presents all courses in order, prerequisites, and a live first recommendation', async ({ page, request }) => {
@@ -79,7 +79,8 @@ test('the roadmap presents all courses in order, prerequisites, and a live first
   await page.goto('/')
   const roadmap = page.getByRole('region', { name: '总学习路线图', exact: true })
   await expect(roadmap).toBeVisible()
-  await expect.poll(() => roadmap.locator('[data-roadmap-course]').evaluateAll(cards =>
+  const coreRoute = roadmap.getByRole('list', { name: '推荐学习顺序' })
+  await expect.poll(() => coreRoute.locator('[data-roadmap-course]').evaluateAll(cards =>
     cards.map(card => card.getAttribute('data-roadmap-course')))).toEqual(route.map(([id]) => id))
 
   for (const [id, units] of route) {
@@ -125,6 +126,34 @@ test('the roadmap presents all courses in order, prerequisites, and a live first
   await expect(heading(page, second)).toBeVisible()
 })
 
+test('the design patterns elective is freely accessible after Python and keeps separate progress', async ({ page, request }) => {
+  const levels = await catalog(request)
+  const elective = levels.filter(level => level.unit?.id === 'design-patterns')
+  const first = elective.find(level => level.topic?.id === 'strategy' && level.stage === 'explain')!
+  const next = elective.find(level => level.topic?.id === 'strategy' && level.stage === 'demo')!
+  const capstone = elective.find(level => level.stage === 'challenge' && !level.topic)!
+  const coreTotal = levels.filter(isCore).length
+  await seedProgress(page, [first], first)
+  const electivePath = page.getByRole('list', { name: '选修路线' })
+  await expect(electivePath.locator('[data-roadmap-unit="design-patterns"]')).toHaveAttribute('data-state', 'in-progress')
+  await expect(electivePath.locator('[data-roadmap-prerequisite="python-advanced"]')).toBeVisible()
+  await expect(page.locator('.roadmap-total strong')).toHaveText(`0 / ${coreTotal}`)
+  await expect(page.getByTestId('roadmap-recommendation')).toContainText(lesson(levels, 'python-program-basics').title.zh)
+  await page.getByTestId('roadmap-resume').click()
+  await expect(heading(page, next)).toBeVisible()
+  await action(page, '学习模块').click()
+  await page.getByRole('link', { name: '设计模式', exact: true }).click()
+  await expect(page).toHaveURL(/#track-design-patterns$/)
+  const catalogSection = page.getByRole('region', { name: '设计模式', exact: true })
+  await catalogSection.locator('.model-course-contents > summary').click()
+  await catalogSection.locator(`[data-outline-lesson="${capstone.id}"]`).click()
+  await expect(heading(page, capstone)).toBeVisible()
+  await action(page, '跳过选做挑战').click()
+  await expect(page.locator('.roadmap-total strong')).toHaveText(`0 / ${coreTotal}`)
+  await page.getByTestId('roadmap-resume').click()
+  await expect(heading(page, next)).toBeVisible()
+})
+
 test('the English mobile roadmap inherits existing progress and fits a narrow screen', async ({ page, request }) => {
   const levels = await catalog(request)
   const first = lesson(levels, 'python-program-basics')
@@ -142,6 +171,19 @@ test('the English mobile roadmap inherits existing progress and fits a narrow sc
   await expect(resume).toHaveAccessibleName('Continue learning')
   await resume.click()
   await expect(page.getByRole('heading', { level: 1, name: next.title.en, exact: true })).toBeVisible()
+})
+
+test('clearing the elective project first points back to its unfinished lessons', async ({ page, request }) => {
+  const levels = await catalog(request)
+  const first = lesson(levels, 'pattern-strategy-fork')
+  const project = lesson(levels, 'pattern-rule-change-day')
+  await seedProgress(page, [project])
+  await unit(page, 'design-patterns').click()
+  await mission(page, project).click()
+  const next = page.getByTestId('lesson-next')
+  await expect(next).toContainText(first.title.zh)
+  await next.getByRole('button', { name: '继续前进' }).click()
+  await expect(heading(page, first)).toBeVisible()
 })
 
 test('freely chosen lessons are available and continue in the chosen course after reload', async ({ page, request }) => {

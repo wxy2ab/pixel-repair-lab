@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-state-button-log",
+  "order": 8208,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "exercise",
+  "topic": {
+    "id": "state",
+    "order": 2,
+    "title": {
+      "zh": "滑铲与状态",
+      "en": "Sliding and states"
+    }
+  },
+  "title": {
+    "zh": "跟踪两次腾空之间的按键",
+    "en": "Track button presses between jumps"
+  },
+  "concept": {
+    "zh": "根据事件更新状态",
+    "en": "Update the state when events arrive"
+  },
+  "brief": {
+    "zh": "依次处理 jump、land、press。只把按键的回应加入清单；没有再次按键时，落地不会多出滑铲。",
+    "en": "Process jump, land and press in order. Record one response per press. Landing alone adds no slide."
+  },
+  "hints": [
+    {
+      "zh": "沿着事件列表找两次 press。留心它们中间的 land 怎样改变下一次回应。",
+      "en": "Find two press events. Watch how a land between them changes the next response."
+    }
+  ],
+  "functionName": "trace_slide_requests",
+  "helpers": [
+    "slide_for_pose"
+  ],
+  "starterCode": "from algorithms import slide_for_pose\n\n\ndef next_pose(phase, event):\n    if event == \"jump\" and phase != \"air\":\n        return \"air\"\n    if event == \"land\" and phase == \"air\":\n        return \"landed\"\n    return phase\n\n\ndef trace_slide_requests(events):\n    phase = \"ground\"\n    replies = []",
+  "solutionCode": "from algorithms import slide_for_pose\n\n\ndef next_pose(phase, event):\n    if event == \"jump\" and phase != \"air\":\n        return \"air\"\n    if event == \"land\" and phase == \"air\":\n        return \"landed\"\n    return phase\n\n\ndef trace_slide_requests(events):\n    phase = \"ground\"\n    replies = []\n    for event in events:\n        if event == \"press\":\n            replies.append(slide_for_pose(phase))\n        else:\n            phase = next_pose(phase, event)\n    return replies",
+  "snippets": [
+    {
+      "label": {
+        "zh": "逐个读事件，按键就记录回应",
+        "en": "Read each event and log each button press"
+      },
+      "code": "    for event in events:\n        if event == \"press\":\n            replies.append(slide_for_pose(phase))"
+    },
+    {
+      "label": {
+        "zh": "其余事件交给状态转换",
+        "en": "Send other events to the state transition"
+      },
+      "code": "        else:\n            phase = next_pose(phase, event)"
+    },
+    {
+      "label": {
+        "zh": "交回按键记录",
+        "en": "Return the list of responses"
+      },
+      "code": "    return replies"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        [
+          "press",
+          "jump",
+          "press",
+          "land",
+          "press"
+        ]
+      ],
+      "expected": [
+        "slide",
+        "ignore",
+        "slide"
+      ]
+    },
+    {
+      "args": [
+        [
+          "jump",
+          "press",
+          "land"
+        ]
+      ],
+      "expected": [
+        "ignore"
+      ]
+    },
+    {
+      "args": [
+        [
+          "jump",
+          "land",
+          "jump",
+          "press",
+          "land",
+          "press"
+        ]
+      ],
+      "expected": [
+        "ignore",
+        "slide"
+      ]
+    },
+    {
+      "args": [
+        [
+          "jump",
+          "land"
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    }
+  ]
+}

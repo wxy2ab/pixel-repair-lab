@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type { Level, Locale } from '../shared/types'
 import type { RealtimeArenaCheckpoint } from '../engine/realtimeProtocol'
-import { resolveCourseHelpers } from '../shared/courseHelpers'
+import { resolveCourseHelpers, standaloneAlgorithm } from '../shared/courseHelpers'
 import { breadboardProgram, type BreadboardLevel } from '../shared/breadboard'
 import { boardForArduino, saveBreadboardDraft } from './breadboardDraft'
 import { challengeZoneId } from '../shared/coursePrerequisites'
@@ -147,7 +147,7 @@ function LessonContent({ level, locale, onComplete, onMistake, preview = false, 
       const course = resolveCourseHelpers(level, catalog)
       if (level.batteryPipeline) {
         const exercises = catalog.filter((candidate): candidate is Extract<Level, { kind: 'algorithm' }> =>
-          candidate.kind === 'algorithm' && candidate.stage !== 'challenge' && !candidate.helpers?.length
+          standaloneAlgorithm(candidate)
           && Object.hasOwn(course, candidate.functionName) && typeof course[candidate.functionName] === 'string')
         return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在加载电池工单…', 'Loading the battery work order…')}</p>}>
           <BatteryPipelineActivity level={level} locale={locale} personal={personal} course={course}
@@ -161,8 +161,8 @@ function LessonContent({ level, locale, onComplete, onMistake, preview = false, 
       }
       if (level.chargingChallenge) {
         const name = level.helpers?.[0]
-        const helper = name && Object.hasOwn(course, name) ? catalog.find(candidate => candidate.kind === 'algorithm'
-          && candidate.functionName === name && candidate.stage !== 'challenge' && !candidate.helpers?.length) : undefined
+        const helper = name && Object.hasOwn(course, name) ? catalog.find(candidate => standaloneAlgorithm(candidate)
+          && candidate.functionName === name) : undefined
         return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在加载补电挑战…', 'Loading the charging challenge…')}</p>}>
           <ChargingChallengeActivity level={level} locale={locale} personal={personal} course={course}
             onOpenHelper={onOpenLevel && helper ? () => onOpenLevel(helper.id) : undefined} onComplete={onComplete} onMistake={reportMistake} />
@@ -170,7 +170,7 @@ function LessonContent({ level, locale, onComplete, onMistake, preview = false, 
       }
       return <AlgorithmPractice level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} personal={personal} challenge={challengeRun}
         initialDraft={initialDraft?.kind === 'algorithm' ? initialDraft : undefined} onDraftChange={onDraftChange}
-        course={course} onSave={preview || level.helpers?.length || level.stage === 'challenge' ? undefined : onSave} />
+        course={course} onSave={!preview && standaloneAlgorithm(level) ? onSave : undefined} />
     }
     case 'arena': return <ArenaPlay level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} personal={personal}
       course={resolveCourseHelpers(level, catalog)} challenge={challengeRun} initialArenaMode={initialArenaMode}

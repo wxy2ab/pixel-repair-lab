@@ -24,6 +24,7 @@ import { runIssueText, tr } from './text'
 
 type LearningProps = { locale: Locale; onComplete: () => void }
 const ProgramWalkthrough = lazy(() => import('./ProgramWalkthrough').then(module => ({ default: module.ProgramWalkthrough })))
+const PatternWorkbench = lazy(() => import('./PatternWorkbench'))
 const VisualProgramGuide = lazy(() => import('./VisualProgramGuide').then(module => ({ default: module.VisualProgramGuide })))
 const ProgramBasics = lazy(() => import('./ProgramBasics').then(module => ({ default: module.ProgramBasics })))
 const ProgramInterfaces = lazy(() => import('./ProgramInterfaces').then(module => ({ default: module.ProgramInterfaces })))
@@ -94,7 +95,7 @@ export function Lecture({ level, locale, onComplete, preview, done = false }: Le
   const [passed, setPassed] = useState(false)
   const correct = selected === level.question.correct
   const execution = level.execution
-  const flow = lessonFlow(execution)
+  const flow = lessonFlow(execution, level.patternLab)
   const complete = useCallback(() => {
     setPassed(true)
     onComplete()
@@ -103,6 +104,11 @@ export function Lecture({ level, locale, onComplete, preview, done = false }: Le
   const frame = (phase: number, activity: ReactNode) => flow
     ? <LessonFrame level={level} locale={locale} flow={flow} phase={phase} finished={done || passed}>{activity}</LessonFrame>
     : <div className="lecture-layout">{activity}</div>
+  if (level.patternLab) {
+    return <Suspense fallback={<p role="status" className="loading">{tr(locale, '正在打开试跑台…', 'Opening the test track…')}</p>}>
+      {frame(activityPhase, <PatternWorkbench key={level.id} level={level} locale={locale} onComplete={complete} onPhase={setActivityPhase} />)}
+    </Suspense>
+  }
   if (execution?.variableCups) {
     return <Suspense fallback={<p role="status" className="loading">{tr(locale, '正在摆放记忆杯…', 'Setting up the memory cups…')}</p>}>
       {frame(activityPhase, <VariableCupsLesson execution={execution} locale={locale} onComplete={complete} onPhase={setActivityPhase} />)}

@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-strategy-priority",
+  "order": 8204,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "exercise",
+  "topic": {
+    "id": "strategy",
+    "order": 1,
+    "title": {
+      "zh": "岔路口的策略",
+      "en": "Fork strategies"
+    }
+  },
+  "title": {
+    "zh": "让维修车认新策略卡",
+    "en": "Teach the cart to read a new strategy card"
+  },
+  "concept": {
+    "zh": "按卡片顺序挑开放的车道",
+    "en": "Choose the first open lane on the card"
+  },
+  "brief": {
+    "zh": "策略卡把候选车道按偏好排成一列。交回第一条开放的车道，整张卡都走不通就返回 \"wait\"。",
+    "en": "The card lists lanes in order of preference. Return the first open lane on it, or \"wait\" when every listed lane is closed."
+  },
+  "hints": [
+    {
+      "zh": "把卡换成只写右道和中道的一张。左道即使开放，也没有印在卡上。",
+      "en": "Try a card that lists only right and center. An open left lane is still missing from that card."
+    }
+  ],
+  "functionName": "choose_open_lane",
+  "starterCode": "def choose_open_lane(priority, openings):\n    choice = \"wait\"",
+  "solutionCode": "def choose_open_lane(priority, openings):\n    choice = \"wait\"\n    for lane in priority:\n        if openings[lane]:\n            return lane\n    return choice",
+  "snippets": [
+    {
+      "label": {
+        "zh": "逐个检查卡上的车道",
+        "en": "Read the lanes in card order"
+      },
+      "code": "    for lane in priority:\n        if openings[lane]:\n            return lane"
+    },
+    {
+      "label": {
+        "zh": "交回等待信号",
+        "en": "Return the waiting signal"
+      },
+      "code": "    return choice"
+    },
+    {
+      "label": {
+        "zh": "只看卡片第一项",
+        "en": "Pick only the first item on the card"
+      },
+      "code": "    return priority[0]"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        [
+          "right",
+          "left"
+        ],
+        {
+          "left": true,
+          "right": true
+        }
+      ],
+      "expected": "right"
+    },
+    {
+      "args": [
+        [
+          "left",
+          "right"
+        ],
+        {
+          "left": false,
+          "right": true
+        }
+      ],
+      "expected": "right"
+    },
+    {
+      "args": [
+        [
+          "center",
+          "right",
+          "left"
+        ],
+        {
+          "center": true,
+          "right": true,
+          "left": true
+        }
+      ],
+      "expected": "center"
+    },
+    {
+      "args": [
+        [
+          "right",
+          "center"
+        ],
+        {
+          "right": false,
+          "center": false,
+          "left": true
+        }
+      ],
+      "expected": "wait"
+    },
+    {
+      "args": [
+        [],
+        {
+          "left": true
+        }
+      ],
+      "expected": "wait"
+    }
+  ]
+}

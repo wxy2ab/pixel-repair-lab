@@ -2075,6 +2075,40 @@
       "then": { "properties": { "cases": { "type": "array", "maxItems": 0 } } },
       "else": { "properties": { "cases": { "type": "array", "minItems": 1 } } }
     },
+    "ruleCaseIndices": {
+      "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 0, "maximum": 15 }
+    },
+    "patternLab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "functionName", "options", "trials"],
+      "properties": {
+        "kind": { "enum": ["strategy", "state", "observer"] },
+        "functionName": { "$ref": "#/$defs/programName" },
+        "options": {
+          "type": "array", "minItems": 2, "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "source"],
+            "properties": {
+              "label": { "$ref": "#/$defs/localized" },
+              "source": { "type": "string", "minLength": 1, "maxLength": 12000 }
+            }
+          }
+        },
+        "trials": {
+          "type": "array", "minItems": 2, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "args", "expected"],
+            "properties": {
+              "label": { "$ref": "#/$defs/localized" },
+              "args": { "type": "array", "minItems": 1, "maxItems": 2 },
+              "expected": { "type": "array", "minItems": 2, "maxItems": 6 }
+            }
+          }
+        }
+      }
+    },
     "lecture": {
       "type": "object",
       "additionalProperties": false,
@@ -2172,6 +2206,7 @@
           "$ref": "#/$defs/lectureAnimation"
         },
         "overview": { "const": true },
+        "patternLab": { "$ref": "#/$defs/patternLab" },
         "execution": { "$ref": "#/$defs/programWalkthrough" },
         "topic": {
           "$ref": "#/$defs/courseTopic"
@@ -2643,6 +2678,7 @@
         },
         "stage": {
           "enum": [
+            "demo",
             "exercise",
             "challenge"
           ]
@@ -2651,6 +2687,20 @@
           "const": "algorithm"
         },
         "pathGrading": { "const": "shortest" },
+        "ruleChangeDay": {
+          "type": "object", "additionalProperties": false, "required": ["original", "baselineCases", "tickets"],
+          "properties": {
+            "original": { "$ref": "#/$defs/localized" },
+            "baselineCases": { "$ref": "#/$defs/ruleCaseIndices" },
+            "tickets": {
+              "type": "array", "minItems": 2, "maxItems": 2,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["label", "cases"],
+                "properties": { "label": { "$ref": "#/$defs/localized" }, "cases": { "$ref": "#/$defs/ruleCaseIndices" } }
+              }
+            }
+          }
+        },
         "chargingChallenge": { "$ref": "#/$defs/chargingChallenge" },
         "batteryDispatch": { "$ref": "#/$defs/batteryDispatch" },
         "batteryPipeline": { "$ref": "#/$defs/batteryPipeline" },

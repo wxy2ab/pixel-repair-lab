@@ -15,6 +15,7 @@ export type Course = {
   resume: Localized
   review: Localized
   syllabus?: boolean
+  elective?: boolean
 }
 
 export const learningCourses: Course[] = [
@@ -26,6 +27,15 @@ export const learningCourses: Course[] = [
     start: { zh: '开始 Python 课程', en: 'Start the Python course' },
     resume: { zh: '继续 Python 课程', en: 'Continue the Python course' },
     review: { zh: '复习 Python 课程', en: 'Review the Python course' },
+  },
+  {
+    id: 'design-patterns', units: ['design-patterns'], prerequisites: ['python-advanced'], elective: true, syllabus: true,
+    name: { zh: '设计模式', en: 'Design patterns' }, icon: '⇄',
+    title: { zh: '给机器人换规则', en: 'Change the Robot’s Rules' },
+    path: { zh: 'Python 高级选修 · 策略 → 状态 → 观察者', en: 'Advanced Python elective · Strategy → State → Observer' },
+    start: { zh: '开始设计模式选修课', en: 'Start the design patterns elective' },
+    resume: { zh: '继续学习设计模式', en: 'Continue design patterns' },
+    review: { zh: '复习设计模式', en: 'Review design patterns' },
   },
   {
     id: 'algorithms', units: ['structures', 'algorithm-intro', 'routing', 'algorithm-advanced'],
@@ -136,7 +146,7 @@ export function CourseStart({ course, ordered, completed, lastLesson, locale, on
   return <div className="course-path-start">
     <div>
       <h3>{course.title[locale]}</h3>
-      <p>{course.path[locale]} · {done}/{required.length} {tr(locale, '节主线课', 'core lessons')}</p>
+      <p>{course.path[locale]} · {done}/{required.length} {course.elective ? tr(locale, '节选修课', 'elective lessons') : tr(locale, '节主线课', 'core lessons')}</p>
     </div>
     <div className="course-start-actions">
       {overview && (next ?? required[0]).id !== overview.id && <button type="button" className="subtle-button" onClick={() => onOpen(overview.id)}>
@@ -161,12 +171,13 @@ export function CourseNavigation({ course, level, ordered, completed, locale, on
     && (!next || isCourseFinal(next) || next.unit?.id !== level.unit?.id)
   const optional = endsStage && ordered.find(candidate => candidate.unit?.id === level.unit?.id && isOptionalChallenge(candidate))
   const canSkipChallenge = !completed.includes(level.id) && (
-    ((level.kind === 'embedded' || level.kind === 'model') && isOptionalChallenge(level)) ||
+    ((course.elective || level.kind === 'embedded' || level.kind === 'model') && isOptionalChallenge(level)) ||
     (level.kind === 'algorithm' && (level.chargingChallenge || level.batteryDispatch || level.batteryPipeline))
   )
   const overview = !isCourseOverview(level) && ordered.find(candidate =>
     isCourseOverview(candidate) && (course.syllabus || candidate.unit?.id === level.unit?.id))
   const stage = course.units.indexOf(level.unit?.id ?? '') + 1
+  const progressLabel = course.elective ? t('选修进度', 'Elective progress') : t('主线进度', 'Core progress')
 
   return <section className={'course-route-nav ' + (course.id === 'algorithms' ? 'algorithm' : course.id) + '-route-nav'} aria-label={course.title[locale]}>
     <div className="course-progress-summary">
@@ -175,8 +186,8 @@ export function CourseNavigation({ course, level, ordered, completed, locale, on
         {completed.includes(level.id) && <span className="complete-tag">{t('已完成', 'Complete')}</span>}
       </div>
       <strong>{course.title[locale]}</strong>
-      <small>{t('阶段', 'Stage')} {stage}/{course.units.length} · {t('主线进度', 'Core progress')} {done}/{required.length}</small>
-      <progress className="course-progress-meter" max={required.length || 1} value={done} aria-label={t('课程主线进度', 'Core course progress')} />
+      <small>{t('阶段', 'Stage')} {stage}/{course.units.length} · {progressLabel} {done}/{required.length}</small>
+      <progress className="course-progress-meter" max={required.length || 1} value={done} aria-label={course.elective ? progressLabel : t('课程主线进度', 'Core course progress')} />
     </div>
     <nav aria-label={t('课程顺序', 'Lesson order')}>
       {overview && <button type="button" className="subtle-button" onClick={() => onOpen(overview.id)}>{t('课程全貌', 'Course overview')}</button>}

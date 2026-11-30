@@ -8,6 +8,13 @@ export type Stage = 'explain' | 'demo' | 'exercise' | 'challenge'
 export type Unit = { id: string; order: number; title: Localized }
 export type CourseTopic = { id: string; order: number; title: Localized }
 
+export type PatternLab = {
+  kind: 'strategy' | 'state' | 'observer'
+  functionName: string
+  options: { label: Localized; source: string }[]
+  trials: { label: Localized; args: Json[]; expected: Json[] }[]
+}
+
 export type LectureAnimationItem = {
   id: string
   label: Localized
@@ -32,6 +39,7 @@ export type LectureAnimation = {
 }
 
 export type LectureLevel = LevelMetadata & {
+  patternLab?: PatternLab
   animation?: LectureAnimation
   overview?: true
   execution?: ProgramWalkthrough
@@ -61,6 +69,7 @@ export type ChargingChallengeConfig = {
 
 export type AlgorithmLevel = LevelMetadata & {
   kind: 'algorithm'
+  ruleChangeDay?: { original: Localized; baselineCases: number[]; tickets: { label: Localized; cases: number[] }[] }
   pathGrading?: 'shortest'
   functionName: string
   helpers?: string[]
