@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-print-room",
+  "order": 8119,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "轮转印刷房",
+    "en": "Pressroom Rollers"
+  },
+  "concept": {
+    "zh": "低顶连廊",
+    "en": "Offset roller tunnels"
+  },
+  "brief": {
+    "zh": "穿过轮转机，把报纸送到收纸台。连续低廊中间只有一扇天窗，下一段纸带有三排孔。掉进缺口或第二次碰撞就会停机。",
+    "en": "Carry the paper through the press to the delivery tray. A single skylight divides a pair of roller tunnels before three rows of holes. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "print-room",
+      "label": {
+        "zh": "轮转印刷房",
+        "en": "Pressroom Rollers"
+      },
+      "setting": "alpine",
+      "length": 1638,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 42 },
+        { "kind": "beam", "x": 408, "width": 60 },
+        { "kind": "beam", "x": 570, "width": 60 },
+        { "kind": "gap", "x": 732, "width": 12 },
+        { "kind": "gap", "x": 756, "width": 12 },
+        { "kind": "gap", "x": 780, "width": 24 },
+        { "kind": "crate", "x": 918, "width": 8 },
+        { "kind": "crate", "x": 942, "width": 8 },
+        { "kind": "crate", "x": 966, "width": 8 },
+        { "kind": "beam", "x": 1086, "width": 12 },
+        { "kind": "beam", "x": 1110, "width": 12 },
+        { "kind": "beam", "x": 1140, "width": 12 },
+        { "kind": "crate", "x": 1248, "width": 18 },
+        { "kind": "gap", "x": 1284, "width": 36 },
+        { "kind": "beam", "x": 1428, "width": 66 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 420, "y": 8 },
+        { "x": 588, "y": 8 },
+        { "x": 744, "y": 69 },
+        { "x": 930, "y": 69 },
+        { "x": 1098, "y": 8 },
+        { "x": 1260, "y": 69 },
+        { "x": 1440, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

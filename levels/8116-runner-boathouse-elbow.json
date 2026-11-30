@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-boathouse-elbow",
+  "order": 8116,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "船棚曲尺道", "en": "Boathouse Elbow" },
+  "concept": { "zh": "交错弯折", "en": "Offset elbows" },
+  "brief": { "zh": "把桨送回弯道后面的船棚。一道弯里横着两只错开的货箱，另一道弯沿着外侧的长缺口。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Return the oar to the boathouse past the bend. Two offset crates mark one bend. A long cut along the outside marks the other. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "boathouse-elbow",
+      "label": { "zh": "船棚曲尺道", "en": "Boathouse Elbow" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2220,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 90, "lane": 0 },
+        { "kind": "crate", "x": 264, "width": 72, "lane": 1 },
+        { "kind": "crate", "x": 450, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 528, "width": 66, "lane": 1 },
+        { "kind": "gap", "x": 744, "width": 210, "lane": 2 },
+        { "kind": "crate", "x": 750, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 918, "width": 66, "lane": 0 },
+        { "kind": "gap", "x": 1158, "width": 90, "lane": 2 },
+        { "kind": "crate", "x": 1170, "width": 72, "lane": 1 },
+        { "kind": "crate", "x": 1356, "width": 78, "lane": 0 },
+        { "kind": "gap", "x": 1434, "width": 66, "lane": 1 },
+        { "kind": "crate", "x": 1650, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1662, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1830, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1848, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 1992, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1992, "width": 48, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 294, "lane": 2 },
+        { "x": 564, "lane": 0 },
+        { "x": 780, "lane": 0 },
+        { "x": 948, "lane": 1 },
+        { "x": 1200, "lane": 0 },
+        { "x": 1470, "lane": 2 },
+        { "x": 1680, "lane": 0 },
+        { "x": 1854, "lane": 2 },
+        { "x": 2016, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

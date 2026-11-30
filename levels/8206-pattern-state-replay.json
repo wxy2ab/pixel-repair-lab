@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-state-replay",
+  "order": 8206,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "demo",
+  "topic": {
+    "id": "state",
+    "order": 2,
+    "title": {
+      "zh": "滑铲与状态",
+      "en": "Sliding and states"
+    }
+  },
+  "title": {
+    "zh": "重放滑铲键的记录",
+    "en": "Replay the slide button log"
+  },
+  "concept": {
+    "zh": "状态、输入和响应",
+    "en": "State, input and response"
+  },
+  "brief": {
+    "zh": "回放一串跳起、按键和落地事件。每次按键记录芽芽当时的状态和实际动作。",
+    "en": "Replay jumps, presses and landings. Each button press records Sprout’s state and action."
+  },
+  "hints": [],
+  "functionName": "inspect_button_log",
+  "starterCode": "def next_pose(phase, event):\n    if event == \"jump\" and phase != \"air\":\n        return \"air\"\n    if event == \"land\" and phase == \"air\":\n        return \"landed\"\n    return phase\n\n\ndef slide_for_pose(phase):\n    actions = {\"ground\": \"slide\", \"air\": \"ignore\", \"landed\": \"slide\"}\n    return actions[phase]\n\n\ndef inspect_button_log(events):\n    phase = \"ground\"\n    log = []\n    for event in events:\n        if event == \"press\":\n            log.append([phase, slide_for_pose(phase)])\n        else:\n            phase = next_pose(phase, event)\n    return log",
+  "solutionCode": "def next_pose(phase, event):\n    if event == \"jump\" and phase != \"air\":\n        return \"air\"\n    if event == \"land\" and phase == \"air\":\n        return \"landed\"\n    return phase\n\n\ndef slide_for_pose(phase):\n    actions = {\"ground\": \"slide\", \"air\": \"ignore\", \"landed\": \"slide\"}\n    return actions[phase]\n\n\ndef inspect_button_log(events):\n    phase = \"ground\"\n    log = []\n    for event in events:\n        if event == \"press\":\n            log.append([phase, slide_for_pose(phase)])\n        else:\n            phase = next_pose(phase, event)\n    return log",
+  "snippets": [],
+  "cases": [
+    {
+      "args": [
+        [
+          "press",
+          "jump",
+          "press",
+          "land",
+          "press"
+        ]
+      ],
+      "expected": [
+        [
+          "ground",
+          "slide"
+        ],
+        [
+          "air",
+          "ignore"
+        ],
+        [
+          "landed",
+          "slide"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          "jump",
+          "press",
+          "press",
+          "land"
+        ]
+      ],
+      "expected": [
+        [
+          "air",
+          "ignore"
+        ],
+        [
+          "air",
+          "ignore"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          "jump",
+          "land",
+          "jump",
+          "press"
+        ]
+      ],
+      "expected": [
+        [
+          "air",
+          "ignore"
+        ]
+      ]
+    }
+  ]
+}

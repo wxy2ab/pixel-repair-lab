@@ -72,6 +72,8 @@
 - `circuit` 配置二进制、逻辑门和组合实验。每个案例提供初始开关 `bits`，有门时再提供初始 `gate`。练习和挑战声明 `goal` 与可通过的 `solution`。
 - 电路模式 `diode` 和 `transistor` 都用两位 `bits`。第一位表示开关闭合，第二位分别表示二极管正向或晶体管基极为高电平。`goal.output` 是指示灯的亮灭，可再指定开关、方向或基极状态。
 - `arduino` 的 `sketch.mode` 可选 `blink` 或 `button`。前者配置亮灭时长和可选毫秒数，后者用 `lightWhen` 选择按下或松开时点灯。演示只给初始值，练习和挑战在 `sketch.goal` 给出目标。结课项目用 `courseFinal: true` 计入主线进度。
+- 设计模式讲解在 `patternLab` 中用 `kind` 选择岔路策略（`strategy`）、滑铲状态（`state`）或电芯通知（`observer`）。每个 `options` 项提供双语规则名和 Python 源码，`functionName` 是共同入口。每组 `trials` 填双语场景名、参数 `args` 和依选项顺序排列的 `expected`；至少一组要能观察到换规则后的不同结果。参考[同一个岔口，两种跑法](levels/8201-pattern-strategy-fork.json)。
+- 算法演示可用 `stage: "demo"`；起始程序与参考程序都应通过全部用例。算法挑战的 `ruleChangeDay.original` 说明原玩法，`baselineCases` 引用交付时必须通过的旧用例；两张 `tickets` 用双语 `label` 和 `cases` 指定改动及新增用例。索引从 0 开始，每个用例只归一组。参考[改规则日](levels/8213-pattern-rule-change-day.json)。
 - `breadboard` 的 `board.initialParts` 与 `solutionParts` 用 `{kind, pins: [第一脚, 第二脚]}` 配置按钮、电阻和 LED，LED 的第一脚是阳极。空数组表示空板。省略初始元件时沿用旧版 A1–A6 的安装位置；省略参考元件时使用初始位置。`board.initialWires` 与 `solutionWires` 配置跳线。编号 1 至 6 各自连通同编号的 A–E 孔，每孔只能插一只元件脚或一根跳线。`series` 使用 `5V` 和 `GND`，`call-lamp` 使用 `uno-D2`、`uno-D13` 和 `GND`。`programId` 引用按下点亮的 Arduino 课程，`carryFrom` 可引用一关串联电路以带入玩家的元件和板内跳线。参考搭建需在两种按钮状态下都通过模拟。
 - 呼叫灯故障挑战在 `board.faults` 中配置维修单。每张维修单从同一份参考搭建开始。`{"kind":"reversed-led"}` 对调 LED 的两只脚。`{"kind":"wrong-jumper","wire":["B6","C2"],"wrongPin":"C5"}` 保留跳线的第一端，将第二端移到另一编号的空孔。校验器运行呼叫灯程序检查每张故障板按下按钮时灯灭，修复后的参考板按下点亮、松开熄灭。
 - `machine` 配置允许运行的 `allowedOps`、初始内存和可选初始累加器。演示的 `starterCode` 应能运行至 HALT。练习和挑战声明每一个案例的 `goal`，并提供能通过所有案例的 `solutionCode`。

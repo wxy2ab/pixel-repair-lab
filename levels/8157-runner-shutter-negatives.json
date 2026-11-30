@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-shutter-negatives",
+  "order": 8157,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "快门底片",
+    "en": "Shutter Negatives"
+  },
+  "concept": {
+    "zh": "反转顶梁",
+    "en": "Reversed canopies"
+  },
+  "brief": {
+    "zh": "把拍好的底片送到快门另一端。去程先遇长顶再跨碎桥，第二种排列把长顶挪到桥的落点旁。碰到障碍就停机。",
+    "en": "Carry the exposed film through the shutter. The first layout puts a long cover before a broken span and the second puts cover beside the landing. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "shutter-negatives",
+      "label": {
+        "zh": "曝光侧",
+        "en": "Exposure side"
+      },
+      "setting": "observatory",
+      "length": 1986,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 60 },
+        { "kind": "beam", "x": 414, "width": 60 },
+        { "kind": "gap", "x": 588, "width": 12 },
+        { "kind": "gap", "x": 612, "width": 12 },
+        { "kind": "gap", "x": 636, "width": 24 },
+        { "kind": "crate", "x": 756, "width": 8 },
+        { "kind": "crate", "x": 780, "width": 8 },
+        { "kind": "crate", "x": 804, "width": 8 },
+        { "kind": "beam", "x": 924, "width": 12 },
+        { "kind": "beam", "x": 972, "width": 18 },
+        { "kind": "gap", "x": 1098, "width": 96 },
+        { "kind": "beam", "x": 1272, "width": 12 },
+        { "kind": "beam", "x": 1296, "width": 12 },
+        { "kind": "beam", "x": 1326, "width": 12 },
+        { "kind": "crate", "x": 1440, "width": 18 },
+        { "kind": "gap", "x": 1476, "width": 36 },
+        { "kind": "beam", "x": 1608, "width": 42 },
+        { "kind": "crate", "x": 1776, "width": 12 },
+        { "kind": "gap", "x": 1800, "width": 18 },
+        { "kind": "crate", "x": 1824, "width": 12 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 432, "y": 8 },
+        { "x": 600, "y": 69 },
+        { "x": 768, "y": 69 },
+        { "x": 936, "y": 8 },
+        { "x": 1110, "y": 69 },
+        { "x": 1284, "y": 8 },
+        { "x": 1452, "y": 69 },
+        { "x": 1620, "y": 8 },
+        { "x": 1788, "y": 69 }
+      ]
+    },
+    {
+      "id": "shutter-negatives-return",
+      "label": {
+        "zh": "暗袋侧",
+        "en": "Film sleeve"
+      },
+      "setting": "observatory",
+      "length": 2028,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 276, "width": 18 },
+        { "kind": "gap", "x": 318, "width": 36 },
+        { "kind": "beam", "x": 444, "width": 60 },
+        { "kind": "beam", "x": 606, "width": 60 },
+        { "kind": "crate", "x": 786, "width": 72 },
+        { "kind": "beam", "x": 960, "width": 12 },
+        { "kind": "beam", "x": 984, "width": 12 },
+        { "kind": "beam", "x": 1014, "width": 12 },
+        { "kind": "crate", "x": 1134, "width": 12 },
+        { "kind": "gap", "x": 1158, "width": 18 },
+        { "kind": "crate", "x": 1182, "width": 12 },
+        { "kind": "gap", "x": 1308, "width": 12 },
+        { "kind": "gap", "x": 1332, "width": 12 },
+        { "kind": "gap", "x": 1356, "width": 24 },
+        { "kind": "beam", "x": 1476, "width": 60 },
+        { "kind": "beam", "x": 1638, "width": 60 },
+        { "kind": "gap", "x": 1818, "width": 96 }
+      ],
+      "cells": [
+        { "x": 288, "y": 69 },
+        { "x": 456, "y": 8 },
+        { "x": 624, "y": 8 },
+        { "x": 798, "y": 69 },
+        { "x": 972, "y": 8 },
+        { "x": 1146, "y": 69 },
+        { "x": 1320, "y": 69 },
+        { "x": 1488, "y": 8 },
+        { "x": 1656, "y": 8 },
+        { "x": 1830, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

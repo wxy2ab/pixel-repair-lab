@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-tack-shop",
+  "order": 8101,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "铆钉铺的三联箱",
+    "en": "Riveters' Triplets"
+  },
+  "concept": {
+    "zh": "成组矮箱",
+    "en": "Grouped crates"
+  },
+  "brief": {
+    "zh": "穿过铆钉铺，把零件送到装配台。三只矮箱成一组，箱组之间垂着两截梁。掉进缺口或第二次碰撞就会停机。",
+    "en": "Bring the parts through the rivet shop to the assembly bench. Crates come in threes, with two short beams between the stacks. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "tack-shop",
+      "label": {
+        "zh": "铆钉铺的三联箱",
+        "en": "Riveters' Triplets"
+      },
+      "setting": "harbor",
+      "length": 1758,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 8 },
+        { "kind": "crate", "x": 276, "width": 8 },
+        { "kind": "crate", "x": 300, "width": 8 },
+        { "kind": "beam", "x": 456, "width": 12 },
+        { "kind": "beam", "x": 504, "width": 18 },
+        { "kind": "crate", "x": 630, "width": 8 },
+        { "kind": "crate", "x": 654, "width": 8 },
+        { "kind": "crate", "x": 678, "width": 8 },
+        { "kind": "crate", "x": 798, "width": 18 },
+        { "kind": "gap", "x": 834, "width": 36 },
+        { "kind": "beam", "x": 996, "width": 42 },
+        { "kind": "crate", "x": 1158, "width": 12 },
+        { "kind": "crate", "x": 1200, "width": 18 },
+        { "kind": "beam", "x": 1368, "width": 12 },
+        { "kind": "beam", "x": 1416, "width": 18 },
+        { "kind": "gap", "x": 1548, "width": 72 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 468, "y": 8 },
+        { "x": 642, "y": 69 },
+        { "x": 810, "y": 69 },
+        { "x": 1008, "y": 8 },
+        { "x": 1170, "y": 69 },
+        { "x": 1380, "y": 8 },
+        { "x": 1560, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

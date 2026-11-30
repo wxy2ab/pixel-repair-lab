@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-cork-return",
+  "order": 8136,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "浮标回流口", "en": "Buoy Return Channel" },
+  "concept": { "zh": "同岸折返与异岸出口", "en": "Same-bank bends and opposite exits" },
+  "brief": { "zh": "把浮标送回收集渠。前排浮台把跑道推回同一边，下一排却把出口放到对岸。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Bring the buoy back to the collection channel. The front pontoons send the course back to the first bank. The next row puts its exit on the opposite bank. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "cork-return",
+      "label": { "zh": "浮标回流口", "en": "Buoy Return Channel" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2376,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 258, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 408, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 420, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 558, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 558, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 744, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 744, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 882, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 894, "width": 30, "lane": 0 },
+        { "kind": "crate", "x": 1026, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1032, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1200, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1212, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 1356, "width": 306, "lane": 0 },
+        { "kind": "gap", "x": 1356, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1506, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1638, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1824, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1836, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 2004, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 2022, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 2166, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 2166, "width": 48, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 282, "lane": 0 },
+        { "x": 438, "lane": 1 },
+        { "x": 582, "lane": 0 },
+        { "x": 768, "lane": 0 },
+        { "x": 900, "lane": 1 },
+        { "x": 1050, "lane": 0 },
+        { "x": 1224, "lane": 2 },
+        { "x": 1380, "lane": 2 },
+        { "x": 1524, "lane": 1 },
+        { "x": 1656, "lane": 2 },
+        { "x": 1854, "lane": 0 },
+        { "x": 2028, "lane": 2 },
+        { "x": 2190, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

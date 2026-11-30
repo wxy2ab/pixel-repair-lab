@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-facet-gallery",
+  "order": 8128,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "棱镜侧廊", "en": "Prism Gallery" },
+  "concept": { "zh": "并道后分岔", "en": "Merge before the fork" },
+  "brief": { "zh": "把棱镜送到侧廊出口。前半段只有中道和侧槽轮流开放，后半段能绕到另一侧取电芯。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Deliver the prism to the end of the gallery. Only the center and the side slot take turns opening at first. The far end has a detour to another cell. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "facet-gallery",
+      "label": { "zh": "棱镜侧廊", "en": "Prism Gallery" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2424,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 336, "lane": 0 },
+        { "kind": "crate", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 396, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 564, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 780, "width": 228, "lane": 0 },
+        { "kind": "crate", "x": 780, "width": 102, "lane": 2 },
+        { "kind": "crate", "x": 984, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 1200, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 1428, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 1644, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1656, "width": 42, "lane": 2 },
+        { "kind": "crate", "x": 1848, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1848, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1998, "width": 78, "lane": 1 },
+        { "kind": "gap", "x": 2190, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 2202, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 282, "lane": 1 },
+        { "x": 426, "lane": 2 },
+        { "x": 582, "lane": 1 },
+        { "x": 846, "lane": 1 },
+        { "x": 1014, "lane": 2 },
+        { "x": 1236, "lane": 0 },
+        { "x": 1470, "lane": 2 },
+        { "x": 2022, "lane": 0 },
+        { "x": 2214, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-tidal-drawers",
+  "order": 8137,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "潮汐抽屉",
+    "en": "Tidal Drawers"
+  },
+  "concept": {
+    "zh": "宽箱与分段顶棚",
+    "en": "Shipside crates and shelters"
+  },
+  "brief": {
+    "zh": "把潮位表送过船边的储物架。宽箱后是双棚，另一边的箱子后面只有一截短梁。碰到障碍就停机。",
+    "en": "Carry the tide chart past the ship's storage racks. A broad crate leads into twin shelters, while another rack ends in a single bar. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "tidal-drawers",
+      "label": {
+        "zh": "潮汐抽屉",
+        "en": "Tidal Drawers"
+      },
+      "setting": "harbor",
+      "length": 1848,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 258, "width": 72 },
+        { "kind": "beam", "x": 432, "width": 60 },
+        { "kind": "beam", "x": 594, "width": 60 },
+        { "kind": "gap", "x": 756, "width": 12 },
+        { "kind": "gap", "x": 780, "width": 12 },
+        { "kind": "gap", "x": 804, "width": 24 },
+        { "kind": "crate", "x": 924, "width": 42 },
+        { "kind": "beam", "x": 1092, "width": 42 },
+        { "kind": "gap", "x": 1266, "width": 96 },
+        { "kind": "beam", "x": 1440, "width": 12 },
+        { "kind": "beam", "x": 1488, "width": 18 },
+        { "kind": "crate", "x": 1638, "width": 8 },
+        { "kind": "crate", "x": 1662, "width": 8 },
+        { "kind": "crate", "x": 1686, "width": 8 }
+      ],
+      "cells": [
+        { "x": 270, "y": 69 },
+        { "x": 444, "y": 8 },
+        { "x": 612, "y": 8 },
+        { "x": 768, "y": 69 },
+        { "x": 936, "y": 69 },
+        { "x": 1104, "y": 8 },
+        { "x": 1278, "y": 69 },
+        { "x": 1452, "y": 8 },
+        { "x": 1650, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

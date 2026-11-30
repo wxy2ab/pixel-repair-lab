@@ -1,4 +1,5 @@
 import type { ProgramWalkthrough } from '../shared/programWalkthrough'
+import type { PatternLab } from '../shared/advanced'
 import type { Localized } from '../shared/types'
 
 type Flow = readonly Localized[]
@@ -36,6 +37,13 @@ const flows: [key: keyof ProgramWalkthrough, phases: Flow][] = [
 ]
 
 /** The activity phases of an interactive lecture, or nothing for lectures that show their notes beside an animation. */
-export function lessonFlow(execution: ProgramWalkthrough | undefined): Flow | undefined {
+const patternFlows = {
+  strategy: flow(['选择岔路', 'Pick a fork'], ['换个策略再跑', 'Race with another strategy']),
+  state: flow(['按下滑铲', 'Press slide'], ['换个状态试试', 'Try a different state']),
+  observer: flow(['拾取电芯', 'Pick up a cell'], ['接上提示灯再试', 'Connect the lamp and try again']),
+}
+
+export function lessonFlow(execution: ProgramWalkthrough | undefined, patternLab?: PatternLab): Flow | undefined {
+  if (patternLab) return patternFlows[patternLab.kind]
   return execution && flows.find(([key]) => execution[key])?.[1]
 }

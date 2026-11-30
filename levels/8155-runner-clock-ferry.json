@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-clock-ferry",
+  "order": 8155,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "摆渡钟码头",
+    "en": "Clock Ferry"
+  },
+  "concept": {
+    "zh": "交错的宽沟",
+    "en": "Staggered wide gaps"
+  },
+  "brief": {
+    "zh": "穿过钟楼下的栈道，跑到摆渡船舷。宽沟之间的踏板有两种长度，矮顶有时在踏板前有时在后。碰到障碍就停机。",
+    "en": "Run under the bell tower to reach the ferry rail. Two lengths of board divide the wide cuts, with low roofs before or after the boards. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "clock-ferry",
+      "label": {
+        "zh": "摆渡钟码头",
+        "en": "Clock Ferry"
+      },
+      "setting": "harbor",
+      "length": 1860,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 258, "width": 96 },
+        { "kind": "beam", "x": 432, "width": 12 },
+        { "kind": "beam", "x": 480, "width": 18 },
+        { "kind": "gap", "x": 600, "width": 24 },
+        { "kind": "crate", "x": 642, "width": 12 },
+        { "kind": "gap", "x": 786, "width": 96 },
+        { "kind": "beam", "x": 960, "width": 66 },
+        { "kind": "crate", "x": 1134, "width": 12 },
+        { "kind": "crate", "x": 1176, "width": 18 },
+        { "kind": "beam", "x": 1302, "width": 12 },
+        { "kind": "beam", "x": 1326, "width": 12 },
+        { "kind": "beam", "x": 1356, "width": 12 },
+        { "kind": "crate", "x": 1482, "width": 72 },
+        { "kind": "gap", "x": 1650, "width": 72 }
+      ],
+      "cells": [
+        { "x": 270, "y": 69 },
+        { "x": 444, "y": 8 },
+        { "x": 612, "y": 69 },
+        { "x": 798, "y": 69 },
+        { "x": 972, "y": 8 },
+        { "x": 1146, "y": 69 },
+        { "x": 1314, "y": 8 },
+        { "x": 1494, "y": 69 },
+        { "x": 1662, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

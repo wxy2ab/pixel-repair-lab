@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-split-ice-dock",
+  "order": 8106,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "冰面装卸岔口", "en": "Split Ice Dock" },
+  "concept": { "zh": "岔口取芯", "en": "Fork pickups" },
+  "brief": { "zh": "把工具送过冰面装卸区。中道在岔口断开，两侧都能通过，电芯只挂在一侧。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Deliver the tools across the icy loading dock. The center deck breaks at the fork. Both outer lanes are open, with a cell on just one side. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "split-ice-dock",
+      "label": { "zh": "冰面装卸岔口", "en": "Split Ice Dock" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2340,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 432, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 642, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 654, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 828, "width": 102, "lane": 0 },
+        { "kind": "gap", "x": 828, "width": 228, "lane": 2 },
+        { "kind": "crate", "x": 1032, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 1248, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1248, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1428, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 1638, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1650, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 1824, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1830, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1968, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1980, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 2112, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 2130, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 468, "lane": 0 },
+        { "x": 666, "lane": 1 },
+        { "x": 894, "lane": 1 },
+        { "x": 1062, "lane": 0 },
+        { "x": 1464, "lane": 2 },
+        { "x": 1662, "lane": 1 },
+        { "x": 1848, "lane": 2 },
+        { "x": 2004, "lane": 1 },
+        { "x": 2142, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

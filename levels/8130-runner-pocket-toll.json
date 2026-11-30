@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-pocket-toll",
+  "order": 8130,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "口袋收费亭", "en": "Pocket Tollbooths" },
+  "concept": { "zh": "岔路抢芯", "en": "Fork pickups under pressure" },
+  "brief": { "zh": "把通行证送到最后一座收费亭。成对收费亭之间的电芯分挂在两侧，中道能从两个岔口之间穿过。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Carry the pass to the last tollbooth. Between each pair of booths the cells sit on opposite banks. The center lane connects the forks. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "pocket-toll",
+      "label": { "zh": "主线", "en": "Main span" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2592,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 432, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 642, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 654, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 810, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 1038, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 1254, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1266, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1440, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1464, "width": 24, "lane": 1 },
+        { "kind": "crate", "x": 1608, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1626, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1788, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1806, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1980, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1980, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 2136, "width": 132, "lane": 2 },
+        { "kind": "gap", "x": 2382, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 2394, "width": 48, "lane": 0 }
+      ],
+      "cells": [
+        { "x": 468, "lane": 2 },
+        { "x": 666, "lane": 1 },
+        { "x": 846, "lane": 2 },
+        { "x": 1080, "lane": 0 },
+        { "x": 1464, "lane": 0 },
+        { "x": 1632, "lane": 2 },
+        { "x": 1812, "lane": 0 },
+        { "x": 2190, "lane": 0 }
+      ]
+    },
+    {
+      "id": "pocket-toll-return",
+      "label": { "zh": "平码头", "en": "Level quay" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2610,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 270, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 498, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 714, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 726, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 900, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 900, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1056, "width": 132, "lane": 2 },
+        { "kind": "gap", "x": 1302, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1314, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1488, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1512, "width": 24, "lane": 1 },
+        { "kind": "crate", "x": 1656, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1674, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1836, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1854, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 2028, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 2028, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 2208, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 2418, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2430, "width": 36, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 306, "lane": 2 },
+        { "x": 540, "lane": 0 },
+        { "x": 1110, "lane": 0 },
+        { "x": 1512, "lane": 2 },
+        { "x": 1680, "lane": 0 },
+        { "x": 1860, "lane": 2 },
+        { "x": 2244, "lane": 2 },
+        { "x": 2442, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

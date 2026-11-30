@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-spill-counter",
+  "order": 8125,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "泄洪口计数台",
+    "en": "Spillway Counter"
+  },
+  "concept": {
+    "zh": "连续双跳",
+    "en": "Double jumps between roofs"
+  },
+  "brief": {
+    "zh": "带着读数跑回泄洪口计数台。缺口总是成双出现，夹在两组缺口之间的梁比它们更低。掉进缺口或第二次碰撞就会停机。",
+    "en": "Bring the gauge reading back to the spillway counter. The gaps come in pairs with low beams between each pair. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "spill-counter",
+      "label": {
+        "zh": "泄洪口计数台",
+        "en": "Spillway Counter"
+      },
+      "setting": "alpine",
+      "length": 1626,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 18 },
+        { "kind": "gap", "x": 294, "width": 36 },
+        { "kind": "gap", "x": 408, "width": 72 },
+        { "kind": "beam", "x": 588, "width": 12 },
+        { "kind": "beam", "x": 636, "width": 18 },
+        { "kind": "gap", "x": 756, "width": 18 },
+        { "kind": "crate", "x": 780, "width": 12 },
+        { "kind": "gap", "x": 810, "width": 18 },
+        { "kind": "gap", "x": 918, "width": 12 },
+        { "kind": "gap", "x": 942, "width": 12 },
+        { "kind": "gap", "x": 966, "width": 24 },
+        { "kind": "beam", "x": 1092, "width": 42 },
+        { "kind": "crate", "x": 1254, "width": 18 },
+        { "kind": "gap", "x": 1290, "width": 36 },
+        { "kind": "gap", "x": 1416, "width": 18 },
+        { "kind": "gap", "x": 1458, "width": 36 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 420, "y": 69 },
+        { "x": 600, "y": 8 },
+        { "x": 768, "y": 69 },
+        { "x": 930, "y": 69 },
+        { "x": 1104, "y": 8 },
+        { "x": 1266, "y": 69 },
+        { "x": 1428, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

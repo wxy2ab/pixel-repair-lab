@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-coil-crown",
+  "order": 8135,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "线圈塔顶",
+    "en": "Coil Crown"
+  },
+  "concept": {
+    "zh": "连续高位电芯",
+    "en": "Two bonus jumps"
+  },
+  "brief": {
+    "zh": "把备用线圈送到塔顶。两枚高电芯各悬在一处低梁入口外，下方都有完整的路面。碰到障碍就停机。",
+    "en": "Deliver the spare coil to the tower roof. Two high cells sit over clear ground just before separate low beam entrances. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "coil-crown",
+      "label": {
+        "zh": "绕线台",
+        "en": "Winding bench"
+      },
+      "setting": "observatory",
+      "length": 1698,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 42 },
+        { "kind": "crate", "x": 402, "width": 8 },
+        { "kind": "crate", "x": 426, "width": 8 },
+        { "kind": "crate", "x": 450, "width": 8 },
+        { "kind": "beam", "x": 708, "width": 12 },
+        { "kind": "beam", "x": 756, "width": 18 },
+        { "kind": "gap", "x": 870, "width": 18 },
+        { "kind": "crate", "x": 894, "width": 12 },
+        { "kind": "gap", "x": 924, "width": 18 },
+        { "kind": "crate", "x": 1026, "width": 18 },
+        { "kind": "gap", "x": 1062, "width": 36 },
+        { "kind": "beam", "x": 1332, "width": 12 },
+        { "kind": "beam", "x": 1356, "width": 12 },
+        { "kind": "beam", "x": 1386, "width": 12 },
+        { "kind": "gap", "x": 1488, "width": 72 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 414, "y": 69 },
+        { "x": 570, "y": 85 },
+        { "x": 720, "y": 8 },
+        { "x": 882, "y": 69 },
+        { "x": 1038, "y": 69 },
+        { "x": 1194, "y": 85 },
+        { "x": 1344, "y": 8 },
+        { "x": 1500, "y": 69 }
+      ]
+    },
+    {
+      "id": "coil-crown-return",
+      "label": {
+        "zh": "拾线台",
+        "en": "Spool bench"
+      },
+      "setting": "observatory",
+      "length": 1740,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 276, "width": 18 },
+        { "kind": "crate", "x": 300, "width": 12 },
+        { "kind": "gap", "x": 330, "width": 18 },
+        { "kind": "beam", "x": 594, "width": 66 },
+        { "kind": "crate", "x": 744, "width": 8 },
+        { "kind": "crate", "x": 768, "width": 8 },
+        { "kind": "crate", "x": 792, "width": 8 },
+        { "kind": "beam", "x": 900, "width": 12 },
+        { "kind": "beam", "x": 924, "width": 12 },
+        { "kind": "beam", "x": 954, "width": 12 },
+        { "kind": "gap", "x": 1062, "width": 18 },
+        { "kind": "gap", "x": 1104, "width": 36 },
+        { "kind": "beam", "x": 1368, "width": 42 },
+        { "kind": "crate", "x": 1530, "width": 18 },
+        { "kind": "gap", "x": 1566, "width": 36 }
+      ],
+      "cells": [
+        { "x": 288, "y": 69 },
+        { "x": 450, "y": 85 },
+        { "x": 606, "y": 8 },
+        { "x": 756, "y": 69 },
+        { "x": 912, "y": 8 },
+        { "x": 1074, "y": 69 },
+        { "x": 1230, "y": 85 },
+        { "x": 1380, "y": 8 },
+        { "x": 1542, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-strategy-spare-lane",
+  "order": 8203,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "exercise",
+  "topic": {
+    "id": "strategy",
+    "order": 1,
+    "title": {
+      "zh": "岔路口的策略",
+      "en": "Fork strategies"
+    }
+  },
+  "title": {
+    "zh": "左边不通就试右边",
+    "en": "Try the right side when the left is closed"
+  },
+  "concept": {
+    "zh": "选择与备用路线",
+    "en": "A first choice and a fallback"
+  },
+  "brief": {
+    "zh": "左探头已经接好。补上右探头的处理，两边都封住时让芽芽等待。",
+    "en": "The left probe is wired. Handle the right probe and make Sprout wait when both sides are closed."
+  },
+  "hints": [
+    {
+      "zh": "试一次只开放右边的工况，再把两道门都关上。两次应该得到不同的回应。",
+      "en": "Try the right gate alone, then shut both gates. Those runs should give different responses."
+    }
+  ],
+  "functionName": "choose_left_first",
+  "starterCode": "def choose_left_first(left_open, right_open):\n    if left_open:\n        return \"left\"",
+  "solutionCode": "def choose_left_first(left_open, right_open):\n    if left_open:\n        return \"left\"\n    if right_open:\n        return \"right\"\n    return \"wait\"",
+  "snippets": [
+    {
+      "label": {
+        "zh": "再看右探头",
+        "en": "Check the right probe"
+      },
+      "code": "    if right_open:\n        return \"right\""
+    },
+    {
+      "label": {
+        "zh": "无路时等待",
+        "en": "Wait when both are closed"
+      },
+      "code": "    return \"wait\""
+    },
+    {
+      "label": {
+        "zh": "直接走右边",
+        "en": "Always go right"
+      },
+      "code": "    return \"right\""
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        true,
+        true
+      ],
+      "expected": "left"
+    },
+    {
+      "args": [
+        false,
+        true
+      ],
+      "expected": "right"
+    },
+    {
+      "args": [
+        false,
+        false
+      ],
+      "expected": "wait"
+    },
+    {
+      "args": [
+        true,
+        false
+      ],
+      "expected": "left"
+    }
+  ]
+}

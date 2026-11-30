@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-switch-room-sockets",
+  "order": 8122,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "机房插槽", "en": "Switch Room Slots" },
+  "concept": { "zh": "口袋与回道", "en": "Pockets and return lanes" },
+  "brief": { "zh": "把保险丝送进机房。两个侧槽分别开在左边和右边，槽口的货箱截住中道。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Deliver the fuse through the switch room. One side slot opens on the left and the other on the right. A crate cuts off the center at each opening. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "switch-room-sockets",
+      "label": { "zh": "机房插槽", "en": "Switch Room Slots" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2352,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 252, "width": 336, "lane": 2 },
+        { "kind": "crate", "x": 396, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 564, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 780, "width": 210, "lane": 2 },
+        { "kind": "crate", "x": 786, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 954, "width": 66, "lane": 0 },
+        { "kind": "gap", "x": 1194, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1194, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1350, "width": 132, "lane": 2 },
+        { "kind": "gap", "x": 1596, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1608, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1800, "width": 336, "lane": 0 },
+        { "kind": "crate", "x": 1800, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1944, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 2112, "width": 54, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 282, "lane": 1 },
+        { "x": 426, "lane": 0 },
+        { "x": 582, "lane": 1 },
+        { "x": 816, "lane": 0 },
+        { "x": 984, "lane": 1 },
+        { "x": 1404, "lane": 0 },
+        { "x": 1830, "lane": 1 },
+        { "x": 1974, "lane": 2 },
+        { "x": 2130, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

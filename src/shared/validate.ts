@@ -17,10 +17,31 @@ import { collectionRecordsMatch, isProgramOrder, nestedRowsMatch, programGraphic
 import { dispatchOrdersMatch, readDispatchCase, readDispatchResult, type DispatchCase, type DispatchResult } from './batteryDispatch'
 import { batteryPipelineHelpers, readBatteryPipelineCase, readBatteryPipelineResult, type BatteryPipelineCase } from './batteryPipeline'
 import { breadthFirstReference, sameBreadthCell, walkableBreadthCell, type BreadthCell, type BreadthFirstMap } from './breadthFirstLesson'
-import type { AlgorithmLevel, ArenaScenario } from './advanced'
+import type { AlgorithmLevel, ArenaScenario, PatternLab } from './advanced'
 import type { AiLevel, CardInstance, GridLevel, Issue, Json, Level, Position, RunnerLevel, Scenario } from './types'
 
 export const MAX_LEVEL_BYTES = 256 * 1024
+
+function patternLabIssues(lab: PatternLab, issues: Issue[]) {
+  for (const [index, { args, expected }] of lab.trials.entries()) {
+    const path = '/patternLab/trials/' + index
+    const validInput = lab.kind === 'strategy' ? args.length === 2 && args.every(value => typeof value === 'boolean')
+      : lab.kind === 'state' ? args.length === 1 && ['ground', 'air', 'landed'].some(phase => phase === args[0])
+      : args.length === 1 && Number.isSafeInteger(args[0])
+    if (!validInput) issues.push({ path: path + '/args', code: 'pattern-input', message: 'Provide the sensor inputs used by this workbench.' })
+    const validResults = expected.every(value => {
+      if (lab.kind === 'strategy') return value === 'left' || value === 'right' || value === 'wait'
+      if (lab.kind === 'state') return value === 'slide' || value === 'ignore'
+      return Array.isArray(value) && value.length === 2 && value.every(Number.isSafeInteger)
+    })
+    if (expected.length !== lab.options.length || !validResults) {
+      issues.push({ path: path + '/expected', code: 'pattern-output', message: 'Provide one workbench result for each rule, in option order.' })
+    }
+  }
+  if (!lab.trials.some(trial => new Set(trial.expected.map(value => JSON.stringify(value))).size > 1)) {
+    issues.push({ path: '/patternLab/trials', code: 'pattern-comparison', message: 'At least one trial must show how changing the rule changes the result.' })
+  }
+}
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
@@ -1420,6 +1441,14 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
     case 'data': dataIssues(level, issues); break
     case 'vision': visionIssues(level, issues); break
     case 'algorithm':
+      if (level.ruleChangeDay) {
+        const { baselineCases, tickets } = level.ruleChangeDay
+        const groups = [...baselineCases, ...tickets.flatMap(ticket => ticket.cases)]
+        if (level.stage !== 'challenge' || groups.length !== level.cases.length ||
+          level.cases.some((_, index) => !groups.includes(index))) {
+          issues.push({ path: '/ruleChangeDay', code: 'change-orders', message: 'Assign every challenge case to exactly one delivery or change order.' })
+        }
+      }
       if (level.pathGrading === 'shortest') level.cases.forEach(({ args, expected }, index) => {
         const map = readRouteMap(args)
         if (!map || !isShortestRoute(map, expected)) issues.push({ path: '/cases/' + index, code: 'shortest-path-case',
@@ -1433,6 +1462,7 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
       batteryPipelineIssues(level, issues)
       break
     case 'lecture':
+      if (level.patternLab) patternLabIssues(level.patternLab, issues)
       if (level.overview && (!level.unit || level.topic || !(level.animation || level.execution))) {
         issues.push({ path: '/overview', code: 'course-overview', message: 'A course overview needs a unit and an animation or execution, without a topic.' })
       }

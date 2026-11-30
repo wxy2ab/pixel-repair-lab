@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-parcel-pinball",
+  "order": 8110,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "包裹折返台", "en": "Parcel Switchbacks" },
+  "concept": { "zh": "外侧折返", "en": "Outer-bank rebounds" },
+  "brief": { "zh": "把急件送到码头的分拣台。第一组箱墙把通道从左挤到右，第二组又在中间留出落脚处。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Take the express parcel to the sorting table. The first pair of walls squeezes the route from left to right. The next pair leaves a landing in the center. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "parcel-pinball",
+      "label": { "zh": "包裹折返台", "en": "Parcel Switchbacks" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2178,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 264, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 450, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 450, "width": 72, "lane": 1 },
+        { "kind": "crate", "x": 684, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 696, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 864, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 882, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1026, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1026, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1230, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1236, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1386, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1398, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1536, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1536, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1740, "width": 210, "lane": 2 },
+        { "kind": "crate", "x": 1746, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1914, "width": 66, "lane": 0 }
+      ],
+      "cells": [
+        { "x": 288, "lane": 0 },
+        { "x": 480, "lane": 2 },
+        { "x": 714, "lane": 2 },
+        { "x": 888, "lane": 0 },
+        { "x": 1050, "lane": 1 },
+        { "x": 1260, "lane": 0 },
+        { "x": 1416, "lane": 1 },
+        { "x": 1560, "lane": 0 },
+        { "x": 1776, "lane": 0 },
+        { "x": 1944, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-switch-glass",
+  "order": 8121,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "折光天窗",
+    "en": "Prism Skylight"
+  },
+  "concept": {
+    "zh": "单双开口",
+    "en": "Single and double openings"
+  },
+  "brief": {
+    "zh": "把棱镜送到天窗的另一端。有的天窗是一整道缺口，有的窗框把缺口分成两段。掉进缺口或第二次碰撞就会停机。",
+    "en": "Bring the prism across the skylight. Some panes are missing end to end, while others leave a narrow frame between two openings. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "switch-glass",
+      "label": {
+        "zh": "折光天窗",
+        "en": "Prism Skylight"
+      },
+      "setting": "observatory",
+      "length": 1644,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 72 },
+        { "kind": "gap", "x": 414, "width": 18 },
+        { "kind": "gap", "x": 456, "width": 36 },
+        { "kind": "beam", "x": 594, "width": 42 },
+        { "kind": "gap", "x": 756, "width": 18 },
+        { "kind": "crate", "x": 780, "width": 12 },
+        { "kind": "gap", "x": 810, "width": 18 },
+        { "kind": "crate", "x": 924, "width": 12 },
+        { "kind": "crate", "x": 966, "width": 18 },
+        { "kind": "beam", "x": 1110, "width": 60 },
+        { "kind": "beam", "x": 1272, "width": 60 },
+        { "kind": "gap", "x": 1434, "width": 12 },
+        { "kind": "gap", "x": 1458, "width": 12 },
+        { "kind": "gap", "x": 1482, "width": 24 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 426, "y": 69 },
+        { "x": 606, "y": 8 },
+        { "x": 768, "y": 69 },
+        { "x": 936, "y": 69 },
+        { "x": 1122, "y": 8 },
+        { "x": 1290, "y": 8 },
+        { "x": 1446, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

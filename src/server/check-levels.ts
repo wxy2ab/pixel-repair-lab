@@ -10,6 +10,7 @@ import { breadboardFaultBuild, breadboardProgram, breadboardProgramIssues } from
 import { resolve } from 'node:path'
 import { verifyAiLevel } from '../ai/core'
 import { runAlgorithm } from '../engine/algorithms'
+import { runPatternTrial } from '../engine/patternLab'
 import { runArena } from '../engine/arena'
 import { runRunnerProgram } from '../shared/runner'
 import { ProgramError } from '../engine/python'
@@ -572,6 +573,22 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
 
   switch (level.kind) {
     case 'lecture': {
+      if (level.patternLab) {
+        const lab = level.patternLab
+        const errors: Issue[] = []
+        for (const [i, trial] of lab.trials.entries()) {
+          for (const [j, option] of lab.options.entries()) {
+            const { actual, issue } = runPatternTrial(lab, j, i)
+            if (actual === undefined || !valuesEqual(actual, trial.expected[j])) {
+              errors.push({ path: path + '/patternLab/trials/' + i + '/expected/' + j, code: 'pattern-trial',
+                message: option.label.en + ' / ' + trial.label.en + (issue ? ' raised ' + issue.code : ' produced a different result') })
+            }
+          }
+        }
+        summary.totalCases = lab.trials.length * lab.options.length
+        summary.passedCases = summary.totalCases - errors.length
+        return errors
+      }
       const hardware = level.animation?.hardware
       if (hardware?.kind === 'cpu') {
         const run = runCpuLecture(hardware)
@@ -684,6 +701,16 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
       }
       if (level.kind === 'arena') return record(runArena(level, level.solutionCode, undefined, course), '/solutionCode')
       const result = runAlgorithm(level, level.solutionCode, undefined, course)
+      if (level.ruleChangeDay) {
+        const initial = runAlgorithm(level, level.starterCode, undefined, course)
+        const { baselineCases, tickets } = level.ruleChangeDay
+        if (baselineCases.some(i => !initial.cases[i]?.passed) || tickets.some(ticket => ticket.cases.every(i => initial.cases[i]?.passed))) {
+          return [{ path: path + '/starterCode', code: 'change-delivery', message: 'Deliver all original cases and leave work for each change order.' }]
+        }
+      }
+      if (level.stage === 'demo' && !runAlgorithm(level, level.starterCode, undefined, course).won) {
+        return [{ path: path + '/starterCode', code: 'algorithm-demo', message: 'The demonstration must run all examples with its starting code.' }]
+      }
       const errors = record({
         won: result.won, passedCases: result.cases.filter(entry => entry.passed).length, totalCases: level.cases.length, issue: result.issue,
       }, '/solutionCode')

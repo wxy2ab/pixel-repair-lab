@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-strategy-replay",
+  "order": 8202,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "demo",
+  "topic": {
+    "id": "strategy",
+    "order": 1,
+    "title": {
+      "zh": "岔路口的策略",
+      "en": "Fork strategies"
+    }
+  },
+  "title": {
+    "zh": "把两张卡放上试车台",
+    "en": "Put both cards on the test bench"
+  },
+  "concept": {
+    "zh": "同一组车道，两次调用",
+    "en": "Two calls with the same lanes"
+  },
+  "brief": {
+    "zh": "每一组输入都是当前开放的车道。运行程序，左优先车和右优先车按顺序各报出自己的方向。",
+    "en": "Each input lists the open lanes. Run the program to see the left-first robot’s choice followed by the right-first robot’s choice."
+  },
+  "hints": [],
+  "functionName": "compare_lane_cards",
+  "starterCode": "def choose_lane(order, open_lanes):\n    for lane in order:\n        if lane in open_lanes:\n            return lane\n    return \"wait\"\n\n\ndef compare_lane_cards(open_lanes):\n    left_trip = choose_lane([\"left\", \"right\"], open_lanes)\n    right_trip = choose_lane([\"right\", \"left\"], open_lanes)\n    return [left_trip, right_trip]",
+  "solutionCode": "def choose_lane(order, open_lanes):\n    for lane in order:\n        if lane in open_lanes:\n            return lane\n    return \"wait\"\n\n\ndef compare_lane_cards(open_lanes):\n    left_trip = choose_lane([\"left\", \"right\"], open_lanes)\n    right_trip = choose_lane([\"right\", \"left\"], open_lanes)\n    return [left_trip, right_trip]",
+  "snippets": [],
+  "cases": [
+    {
+      "args": [
+        [
+          "right",
+          "left"
+        ]
+      ],
+      "expected": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "args": [
+        [
+          "left"
+        ]
+      ],
+      "expected": [
+        "left",
+        "left"
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": [
+        "wait",
+        "wait"
+      ]
+    }
+  ]
+}

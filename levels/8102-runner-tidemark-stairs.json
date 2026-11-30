@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-tidemark-stairs",
+  "order": 8102,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "潮尺三级台", "en": "Tide Gauge Steps" },
+  "concept": { "zh": "阶梯换道", "en": "Staircase crossings" },
+  "brief": { "zh": "把潮位尺送过三级码头。箱墙间唯一完整的桥面从左岸挪到中间，再挪到右岸。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Carry the tide gauge past all three docks. The only intact strip of deck moves from the left bank to the center and then to the right bank. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "tidemark-stairs",
+      "label": { "zh": "潮尺三级台", "en": "Tide Gauge Steps" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2184,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 258, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 396, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 408, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 540, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 558, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 744, "width": 210, "lane": 2 },
+        { "kind": "crate", "x": 750, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 918, "width": 66, "lane": 0 },
+        { "kind": "crate", "x": 1158, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1164, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1302, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1314, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 1446, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1464, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1650, "width": 144, "lane": 1 },
+        { "kind": "crate", "x": 1650, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1938, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 1950, "width": 48, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 276, "lane": 0 },
+        { "x": 432, "lane": 1 },
+        { "x": 570, "lane": 2 },
+        { "x": 780, "lane": 0 },
+        { "x": 948, "lane": 1 },
+        { "x": 1182, "lane": 2 },
+        { "x": 1338, "lane": 1 },
+        { "x": 1476, "lane": 0 },
+        { "x": 1692, "lane": 0 },
+        { "x": 1968, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

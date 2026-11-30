@@ -1,0 +1,8 @@
+.rule-delivery { padding: clamp(12px, 3vw, 28px); }
+.rule-delivery h3 { margin: 0; }
+.rule-delivery details { margin-block: 1rem; }
+.rule-delivery pre { overflow: auto; }
+.rule-orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; margin-bottom: .8rem; }
+.rule-orders button { display: grid; gap: .45rem; padding: .75rem; text-align: start; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.rule-orders button[aria-pressed="true"] { border-color: var(--mint, #73dbbc); }
+.rule-orders span { font-size: .8rem; }

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-darkroom-trap",
+  "order": 8133,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "暗房遮光帘",
+    "en": "Darkroom Baffles"
+  },
+  "concept": {
+    "zh": "长廊接短拱",
+    "en": "Long tunnel to short arch"
+  },
+  "brief": {
+    "zh": "把底片送进暗房。两段遮光帘之间能站起来，黑帘出口正对一排断板。碰到障碍就停机。",
+    "en": "Bring the film into the darkroom. There is standing room between baffles and a broken deck at their exit. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "darkroom-trap",
+      "label": {
+        "zh": "暗房遮光帘",
+        "en": "Darkroom Baffles"
+      },
+      "setting": "observatory",
+      "length": 1902,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 60 },
+        { "kind": "beam", "x": 414, "width": 60 },
+        { "kind": "gap", "x": 576, "width": 18 },
+        { "kind": "crate", "x": 600, "width": 12 },
+        { "kind": "gap", "x": 630, "width": 18 },
+        { "kind": "beam", "x": 732, "width": 42 },
+        { "kind": "beam", "x": 888, "width": 66 },
+        { "kind": "gap", "x": 1050, "width": 24 },
+        { "kind": "crate", "x": 1092, "width": 12 },
+        { "kind": "crate", "x": 1206, "width": 18 },
+        { "kind": "gap", "x": 1242, "width": 36 },
+        { "kind": "beam", "x": 1368, "width": 60 },
+        { "kind": "beam", "x": 1530, "width": 60 },
+        { "kind": "gap", "x": 1692, "width": 12 },
+        { "kind": "gap", "x": 1716, "width": 12 },
+        { "kind": "gap", "x": 1740, "width": 24 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 432, "y": 8 },
+        { "x": 588, "y": 69 },
+        { "x": 744, "y": 8 },
+        { "x": 900, "y": 8 },
+        { "x": 1062, "y": 69 },
+        { "x": 1218, "y": 69 },
+        { "x": 1380, "y": 8 },
+        { "x": 1548, "y": 8 },
+        { "x": 1704, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

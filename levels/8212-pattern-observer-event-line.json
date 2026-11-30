@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-observer-event-line",
+  "order": 8212,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "exercise",
+  "topic": {
+    "id": "observer",
+    "order": 3,
+    "title": {
+      "zh": "拾取与订阅",
+      "en": "Pickups and subscribers"
+    }
+  },
+  "title": {
+    "zh": "只让拾取事件点亮灯",
+    "en": "Flash the lamp only for pickups"
+  },
+  "concept": {
+    "zh": "筛选事件，分别更新设备",
+    "en": "Filter events and update each device"
+  },
+  "brief": {
+    "zh": "车轮会发来 step，电芯会发来 cell。只转发 cell，返回最终分数和灯闪次数。",
+    "en": "The wheels send step and a pickup sends cell. Forward only cell and return the final score and number of flashes."
+  },
+  "hints": [
+    {
+      "zh": "让只有灯接线的车拾取一枚电芯。灯闪了，计分牌应该还停在原来的分数。",
+      "en": "Collect one cell with just the lamp connected. The lamp should flash while the score stays where it started."
+    }
+  ],
+  "functionName": "notify_pickups",
+  "starterCode": "def publish_cell(listeners, inbox):\n    for name in listeners:\n        inbox[name].append(\"cell\")\n\n\ndef notify_pickups(listeners, starting_score, events):\n    inbox = {\"score\": [], \"lamp\": []}",
+  "solutionCode": "def publish_cell(listeners, inbox):\n    for name in listeners:\n        inbox[name].append(\"cell\")\n\n\ndef notify_pickups(listeners, starting_score, events):\n    inbox = {\"score\": [], \"lamp\": []}\n    for event in events:\n        if event == \"cell\":\n            publish_cell(listeners, inbox)\n    score = starting_score + len(inbox[\"score\"])\n    return [score, len(inbox[\"lamp\"])]",
+  "snippets": [
+    {
+      "label": {
+        "zh": "只转发拾取事件",
+        "en": "Forward pickup events only"
+      },
+      "code": "    for event in events:\n        if event == \"cell\":\n            publish_cell(listeners, inbox)"
+    },
+    {
+      "label": {
+        "zh": "计分牌读取自己的收件箱",
+        "en": "Let the scoreboard read its inbox"
+      },
+      "code": "    score = starting_score + len(inbox[\"score\"])"
+    },
+    {
+      "label": {
+        "zh": "灯读取自己的收件箱",
+        "en": "Let the lamp read its inbox"
+      },
+      "code": "    return [score, len(inbox[\"lamp\"])]"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        [
+          "score",
+          "lamp"
+        ],
+        3,
+        [
+          "step",
+          "cell",
+          "cell"
+        ]
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          "lamp"
+        ],
+        6,
+        [
+          "cell",
+          "step"
+        ]
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          "score"
+        ],
+        0,
+        [
+          "cell",
+          "step",
+          "cell",
+          "cell"
+        ]
+      ],
+      "expected": [
+        3,
+        0
+      ]
+    },
+    {
+      "args": [
+        [],
+        4,
+        [
+          "cell"
+        ]
+      ],
+      "expected": [
+        4,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          "score",
+          "lamp"
+        ],
+        8,
+        [
+          "step"
+        ]
+      ],
+      "expected": [
+        8,
+        0
+      ]
+    }
+  ]
+}

@@ -15,7 +15,8 @@ export const roomNames = {
 
 export function lessonRoomFor(level: Level): LessonRoomFamily {
   switch (courseFor(level)?.id) {
-    case 'python': return 'coding'
+    case 'python':
+    case 'design-patterns': return 'coding'
     case 'computer': return 'systems'
     case 'embedded':
     case 'digital-circuits': return 'electronics'

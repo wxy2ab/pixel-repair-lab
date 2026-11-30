@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-steam-comb",
+  "order": 8147,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "蒸汽梳齿",
+    "en": "Steam Comb"
+  },
+  "concept": {
+    "zh": "分段窄缝",
+    "en": "Broken spans between ducts"
+  },
+  "brief": {
+    "zh": "穿过蒸汽管架，到压力表旁报到。成排的吊管下面只能滑行，管架之间是几乎连起来的裂口。碰到障碍就停机。",
+    "en": "Cross the pipe rack to the pressure gauge. The low suspended pipes stand between clusters of nearly touching cuts. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "steam-comb",
+      "label": {
+        "zh": "蒸汽梳齿",
+        "en": "Steam Comb"
+      },
+      "setting": "alpine",
+      "length": 1710,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 66 },
+        { "kind": "gap", "x": 408, "width": 12 },
+        { "kind": "gap", "x": 432, "width": 12 },
+        { "kind": "gap", "x": 456, "width": 24 },
+        { "kind": "gap", "x": 564, "width": 18 },
+        { "kind": "gap", "x": 606, "width": 36 },
+        { "kind": "beam", "x": 720, "width": 12 },
+        { "kind": "beam", "x": 744, "width": 12 },
+        { "kind": "beam", "x": 774, "width": 12 },
+        { "kind": "gap", "x": 876, "width": 18 },
+        { "kind": "crate", "x": 900, "width": 12 },
+        { "kind": "gap", "x": 930, "width": 18 },
+        { "kind": "gap", "x": 1032, "width": 72 },
+        { "kind": "beam", "x": 1188, "width": 12 },
+        { "kind": "beam", "x": 1236, "width": 18 },
+        { "kind": "crate", "x": 1344, "width": 12 },
+        { "kind": "gap", "x": 1368, "width": 18 },
+        { "kind": "crate", "x": 1392, "width": 12 },
+        { "kind": "beam", "x": 1500, "width": 66 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 420, "y": 69 },
+        { "x": 576, "y": 69 },
+        { "x": 732, "y": 8 },
+        { "x": 888, "y": 69 },
+        { "x": 1044, "y": 69 },
+        { "x": 1200, "y": 8 },
+        { "x": 1356, "y": 69 },
+        { "x": 1512, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

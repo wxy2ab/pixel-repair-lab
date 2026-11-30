@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-weavers-shoe",
+  "order": 8145,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "织带梭口",
+    "en": "Shuttle Shed"
+  },
+  "concept": {
+    "zh": "错拍收窄",
+    "en": "Changing intervals"
+  },
+  "brief": {
+    "zh": "带着引线穿过织带机。前半段宽箱之间夹着窄梁，后半段两列短箱之间藏着两段低门。碰到障碍就停机。",
+    "en": "Carry the leader thread through the weaving machine. Narrow beams divide the broad crates up front, with two low gates between shorter crate rows near the end. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "weavers-shoe",
+      "label": {
+        "zh": "织带梭口",
+        "en": "Shuttle Shed"
+      },
+      "setting": "alpine",
+      "length": 1692,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 258, "width": 72 },
+        { "kind": "beam", "x": 438, "width": 42 },
+        { "kind": "crate", "x": 618, "width": 72 },
+        { "kind": "gap", "x": 804, "width": 18 },
+        { "kind": "crate", "x": 828, "width": 12 },
+        { "kind": "gap", "x": 858, "width": 18 },
+        { "kind": "beam", "x": 972, "width": 12 },
+        { "kind": "beam", "x": 996, "width": 12 },
+        { "kind": "beam", "x": 1026, "width": 12 },
+        { "kind": "beam", "x": 1140, "width": 12 },
+        { "kind": "beam", "x": 1188, "width": 18 },
+        { "kind": "crate", "x": 1314, "width": 8 },
+        { "kind": "crate", "x": 1338, "width": 8 },
+        { "kind": "crate", "x": 1362, "width": 8 },
+        { "kind": "gap", "x": 1482, "width": 24 },
+        { "kind": "crate", "x": 1524, "width": 12 }
+      ],
+      "cells": [
+        { "x": 270, "y": 69 },
+        { "x": 450, "y": 8 },
+        { "x": 630, "y": 69 },
+        { "x": 816, "y": 69 },
+        { "x": 984, "y": 8 },
+        { "x": 1152, "y": 8 },
+        { "x": 1326, "y": 69 },
+        { "x": 1494, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

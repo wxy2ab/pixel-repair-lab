@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "pattern-observer-cell",
+  "order": 8209,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "explain",
+  "topic": {
+    "id": "observer",
+    "order": 3,
+    "title": {
+      "zh": "拾取与订阅",
+      "en": "Pickups and subscribers"
+    }
+  },
+  "title": {
+    "zh": "一枚电芯能通知谁？",
+    "en": "Who hears about a pickup?"
+  },
+  "concept": {
+    "zh": "观察者模式",
+    "en": "Observer pattern"
+  },
+  "brief": {
+    "zh": "先让计分牌收到拾取消息，再把终点灯接到同一条消息线上。",
+    "en": "Let the scoreboard receive a pickup, then connect the finish lamp to the same event."
+  },
+  "hints": [],
+  "patternLab": {
+    "kind": "observer",
+    "functionName": "pick_cell",
+    "options": [
+      {
+        "label": {
+          "zh": "只接计分牌",
+          "en": "Scoreboard only"
+        },
+        "source": "def subscriptions():\n    return [\"score\"]\n\n\ndef publish_cell(listeners, inbox):\n    for name in listeners:\n        inbox[name].append(\"cell\")\n\n\ndef pick_cell(starting_score):\n    inbox = {\"score\": [], \"lamp\": []}\n    publish_cell(subscriptions(), inbox)\n    return [starting_score + len(inbox[\"score\"]), len(inbox[\"lamp\"])]"
+      },
+      {
+        "label": {
+          "zh": "再接终点灯",
+          "en": "Add the finish lamp"
+        },
+        "source": "def subscriptions():\n    return [\"score\", \"lamp\"]\n\n\ndef publish_cell(listeners, inbox):\n    for name in listeners:\n        inbox[name].append(\"cell\")\n\n\ndef pick_cell(starting_score):\n    inbox = {\"score\": [], \"lamp\": []}\n    publish_cell(subscriptions(), inbox)\n    return [starting_score + len(inbox[\"score\"]), len(inbox[\"lamp\"])]"
+      }
+    ],
+    "trials": [
+      {
+        "label": {
+          "zh": "从 2 分开始",
+          "en": "Start at 2 points"
+        },
+        "args": [
+          2
+        ],
+        "expected": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "label": {
+          "zh": "从 7 分开始",
+          "en": "Start at 7 points"
+        },
+        "args": [
+          7
+        ],
+        "expected": [
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "拾到一枚电芯，发送一次消息。",
+          "en": "Collect one cell and send one message."
+        },
+        "items": [
+          {
+            "id": "event",
+            "label": {
+              "zh": "电芯拾取",
+              "en": "Cell pickup"
+            },
+            "value": {
+              "zh": "拾取 ×1",
+              "en": "Pickup ×1"
+            },
+            "state": "active"
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "计分牌",
+              "en": "Scoreboard"
+            },
+            "value": {
+              "zh": "2 分",
+              "en": "2 points"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "终点灯",
+              "en": "Finish lamp"
+            },
+            "value": {
+              "zh": "未接线",
+              "en": "Disconnected"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "只有计分牌接线时，它单独收到消息。",
+          "en": "With only the scoreboard connected, it gets the only notification."
+        },
+        "items": [
+          {
+            "id": "event",
+            "label": {
+              "zh": "电芯拾取",
+              "en": "Cell pickup"
+            },
+            "value": {
+              "zh": "已送达",
+              "en": "Delivered"
+            },
+            "state": "done"
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "计分牌",
+              "en": "Scoreboard"
+            },
+            "value": {
+              "zh": "3 分",
+              "en": "3 points"
+            },
+            "state": "active"
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "终点灯",
+              "en": "Finish lamp"
+            },
+            "value": {
+              "zh": "无闪光",
+              "en": "No flash"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "接上灯后再拾一枚，计分牌加分，灯也闪了一下。",
+          "en": "Connect the lamp and collect another cell. The score rises and the lamp flashes once."
+        },
+        "items": [
+          {
+            "id": "event",
+            "label": {
+              "zh": "电芯拾取",
+              "en": "Cell pickup"
+            },
+            "value": {
+              "zh": "再次拾取",
+              "en": "Pickup again"
+            },
+            "state": "active"
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "计分牌",
+              "en": "Scoreboard"
+            },
+            "value": {
+              "zh": "4 分",
+              "en": "4 points"
+            },
+            "state": "done"
+          },
+          {
+            "id": "lamp",
+            "label": {
+              "zh": "终点灯",
+              "en": "Finish lamp"
+            },
+            "value": {
+              "zh": "闪 1 次",
+              "en": "1 flash"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "拾取只发一条消息",
+        "en": "One message per pickup"
+      },
+      "body": {
+        "zh": "publish_cell 把消息送到订阅名单上的每个收件箱。拾取时只调用这一次。",
+        "en": "publish_cell delivers the same message to every subscribed inbox. The pickup calls it once."
+      }
+    },
+    {
+      "title": {
+        "zh": "每个设备自己响应",
+        "en": "Each device responds independently"
+      },
+      "body": {
+        "zh": "计分牌收到消息就加分，灯收到消息就闪。多接一盏灯只要更改订阅名单。",
+        "en": "The scoreboard adds a point for a message. The lamp flashes for a message. Connect the lamp by changing the subscriber list."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "把计分牌拔掉，只留终点灯。拾到一枚电芯后会怎样？",
+      "en": "Disconnect the scoreboard and leave the lamp plugged in. What happens on the next pickup?"
+    },
+    "options": [
+      {
+        "zh": "仍加 1 分，灯不闪",
+        "en": "One point and no flash"
+      },
+      {
+        "zh": "分数不变，灯闪一下",
+        "en": "Same score and one flash"
+      },
+      {
+        "zh": "两台设备都没有反应",
+        "en": "Neither device responds"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "名单里只有灯，只有它收到这次消息。",
+      "en": "Only the lamp is on the list, so only its inbox receives the event."
+    }
+  }
+}

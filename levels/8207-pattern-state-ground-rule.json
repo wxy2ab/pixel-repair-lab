@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-state-ground-rule",
+  "order": 8207,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "exercise",
+  "topic": {
+    "id": "state",
+    "order": 2,
+    "title": {
+      "zh": "滑铲与状态",
+      "en": "Sliding and states"
+    }
+  },
+  "title": {
+    "zh": "装上贴地滑铲规则",
+    "en": "Fit a grounded slide rule"
+  },
+  "concept": {
+    "zh": "用状态表响应按键",
+    "en": "Look up the button response by state"
+  },
+  "brief": {
+    "zh": "地面和刚落地的两格已经接好。补上空中这一格，再让滑铲键读出当前状态对应的动作。",
+    "en": "The ground and landed entries are wired. Fill the air entry, then read the button response for the current state."
+  },
+  "hints": [
+    {
+      "zh": "用 air 和 landed 各跑一次。这两个时刻，一个还没落地，一个已经落地。",
+      "en": "Try air and landed. One press happens before the wheels touch down and one happens after."
+    }
+  ],
+  "functionName": "slide_for_pose",
+  "starterCode": "def slide_for_pose(phase):\n    actions = {\"ground\": \"slide\", \"landed\": \"slide\"}",
+  "solutionCode": "def slide_for_pose(phase):\n    actions = {\"ground\": \"slide\", \"landed\": \"slide\"}\n    actions[\"air\"] = \"ignore\"\n    return actions[phase]",
+  "snippets": [
+    {
+      "label": {
+        "zh": "空中忽略按键",
+        "en": "Ignore a midair press"
+      },
+      "code": "    actions[\"air\"] = \"ignore\""
+    },
+    {
+      "label": {
+        "zh": "按当前状态查表",
+        "en": "Look up the current state"
+      },
+      "code": "    return actions[phase]"
+    },
+    {
+      "label": {
+        "zh": "空中也滑铲",
+        "en": "Slide in midair too"
+      },
+      "code": "    actions[\"air\"] = \"slide\""
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        "ground"
+      ],
+      "expected": "slide"
+    },
+    {
+      "args": [
+        "air"
+      ],
+      "expected": "ignore"
+    },
+    {
+      "args": [
+        "landed"
+      ],
+      "expected": "slide"
+    }
+  ]
+}

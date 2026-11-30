@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-knife-pleats",
+  "order": 8141,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "百褶遮阳棚",
+    "en": "Pleated Awning"
+  },
+  "concept": {
+    "zh": "连续滑行",
+    "en": "Series of shallow roofs"
+  },
+  "brief": {
+    "zh": "穿过百褶棚，到尽头收好帆布。成串的短棚和带天窗的双棚之间夹着一道碎桥。碰到障碍就停机。",
+    "en": "Reach the end of the awning to collect the canvas. A broken bridge separates strings of short roofs from a paired shelter with a skylight. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "knife-pleats",
+      "label": {
+        "zh": "百褶遮阳棚",
+        "en": "Pleated Awning"
+      },
+      "setting": "harbor",
+      "length": 1746,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 60 },
+        { "kind": "beam", "x": 414, "width": 60 },
+        { "kind": "beam", "x": 576, "width": 12 },
+        { "kind": "beam", "x": 600, "width": 12 },
+        { "kind": "beam", "x": 630, "width": 12 },
+        { "kind": "beam", "x": 732, "width": 42 },
+        { "kind": "gap", "x": 888, "width": 12 },
+        { "kind": "gap", "x": 912, "width": 12 },
+        { "kind": "gap", "x": 936, "width": 24 },
+        { "kind": "beam", "x": 1056, "width": 60 },
+        { "kind": "beam", "x": 1218, "width": 60 },
+        { "kind": "beam", "x": 1380, "width": 66 },
+        { "kind": "gap", "x": 1536, "width": 18 },
+        { "kind": "crate", "x": 1560, "width": 12 },
+        { "kind": "gap", "x": 1590, "width": 18 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 432, "y": 8 },
+        { "x": 588, "y": 8 },
+        { "x": 744, "y": 8 },
+        { "x": 900, "y": 69 },
+        { "x": 1068, "y": 8 },
+        { "x": 1236, "y": 8 },
+        { "x": 1392, "y": 8 },
+        { "x": 1548, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

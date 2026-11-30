@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-needle-aisle",
+  "order": 8112,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "机针备件巷", "en": "Needle Aisle" },
+  "concept": { "zh": "长墙夹道", "en": "Running beside a long wall" },
+  "brief": { "zh": "把备用机针送过织机走廊。两段长墙旁各有小缺口，电芯藏在墙与缺口夹出的空位里。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Bring the spare needle through the loom aisle. Each long wall runs alongside small cuts in the deck. Cells sit in the slots between them. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "needle-aisle",
+      "label": { "zh": "机针备件巷", "en": "Needle Aisle" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2268,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 252, "width": 306, "lane": 2 },
+        { "kind": "gap", "x": 402, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 534, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 738, "width": 336, "lane": 0 },
+        { "kind": "crate", "x": 738, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 882, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 1050, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1266, "width": 306, "lane": 0 },
+        { "kind": "gap", "x": 1266, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1416, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1548, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1752, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1758, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1896, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1908, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 2040, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 2058, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 276, "lane": 0 },
+        { "x": 420, "lane": 1 },
+        { "x": 552, "lane": 0 },
+        { "x": 768, "lane": 1 },
+        { "x": 912, "lane": 2 },
+        { "x": 1068, "lane": 1 },
+        { "x": 1290, "lane": 2 },
+        { "x": 1434, "lane": 1 },
+        { "x": 1566, "lane": 2 },
+        { "x": 1776, "lane": 0 },
+        { "x": 1932, "lane": 1 },
+        { "x": 2070, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "pattern-strategy-fork",
+  "order": 8201,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "explain",
+  "topic": {
+    "id": "strategy",
+    "order": 1,
+    "title": {
+      "zh": "岔路口的策略",
+      "en": "Fork strategies"
+    }
+  },
+  "title": {
+    "zh": "同一个岔口，两种跑法",
+    "en": "One fork, two ways to run"
+  },
+  "concept": {
+    "zh": "策略模式",
+    "en": "Strategy pattern"
+  },
+  "brief": {
+    "zh": "在同一个岔口换张策略卡，看看两次的脚印。",
+    "en": "Swap strategy cards at the same fork and compare the two sets of tracks."
+  },
+  "hints": [],
+  "patternLab": {
+    "kind": "strategy",
+    "functionName": "run_fork",
+    "options": [
+      {
+        "label": {
+          "zh": "优先走左",
+          "en": "Prefer left"
+        },
+        "source": "def choose_lane(left_open, right_open):\n    if left_open:\n        return \"left\"\n    if right_open:\n        return \"right\"\n    return \"wait\"\n\n\ndef run_fork(left_open, right_open):\n    return choose_lane(left_open, right_open)"
+      },
+      {
+        "label": {
+          "zh": "优先走右",
+          "en": "Prefer right"
+        },
+        "source": "def choose_lane(left_open, right_open):\n    if right_open:\n        return \"right\"\n    if left_open:\n        return \"left\"\n    return \"wait\"\n\n\ndef run_fork(left_open, right_open):\n    return choose_lane(left_open, right_open)"
+      }
+    ],
+    "trials": [
+      {
+        "label": {
+          "zh": "两边都通",
+          "en": "Both sides open"
+        },
+        "args": [
+          true,
+          true
+        ],
+        "expected": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "label": {
+          "zh": "只通右边",
+          "en": "Only the right side is open"
+        },
+        "args": [
+          false,
+          true
+        ],
+        "expected": [
+          "right",
+          "right"
+        ]
+      },
+      {
+        "label": {
+          "zh": "两边都封住",
+          "en": "Both sides closed"
+        },
+        "args": [
+          false,
+          false
+        ],
+        "expected": [
+          "wait",
+          "wait"
+        ]
+      }
+    ]
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "岔口左右都可以走。",
+          "en": "Both sides of the fork are open."
+        },
+        "items": [
+          {
+            "id": "fork",
+            "label": {
+              "zh": "岔路口",
+              "en": "Fork"
+            },
+            "value": {
+              "zh": "左 ✓　右 ✓",
+              "en": "L ✓　R ✓"
+            },
+            "state": "active"
+          },
+          {
+            "id": "card",
+            "label": {
+              "zh": "车道策略",
+              "en": "Lane strategy"
+            },
+            "value": {
+              "zh": "优先走左",
+              "en": "Prefer left"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "trail",
+            "label": {
+              "zh": "芽芽的路线",
+              "en": "Sprout’s path"
+            },
+            "value": {
+              "zh": "起点",
+              "en": "Start"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "左优先卡在岔口留下左侧脚印。",
+          "en": "The left-first card sends Sprout down the left path."
+        },
+        "items": [
+          {
+            "id": "fork",
+            "label": {
+              "zh": "岔路口",
+              "en": "Fork"
+            },
+            "value": {
+              "zh": "左 ✓　右 ✓",
+              "en": "L ✓　R ✓"
+            },
+            "state": "done"
+          },
+          {
+            "id": "card",
+            "label": {
+              "zh": "车道策略",
+              "en": "Lane strategy"
+            },
+            "value": {
+              "zh": "优先走左",
+              "en": "Prefer left"
+            },
+            "state": "active"
+          },
+          {
+            "id": "trail",
+            "label": {
+              "zh": "芽芽的路线",
+              "en": "Sprout’s path"
+            },
+            "value": {
+              "zh": "← 左",
+              "en": "← Left"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "换上右优先卡，同一个岔口留下右侧脚印。",
+          "en": "Swap in the right-first card and the same fork gets a trail on the right."
+        },
+        "items": [
+          {
+            "id": "fork",
+            "label": {
+              "zh": "岔路口",
+              "en": "Fork"
+            },
+            "value": {
+              "zh": "左 ✓　右 ✓",
+              "en": "L ✓　R ✓"
+            },
+            "state": "done"
+          },
+          {
+            "id": "card",
+            "label": {
+              "zh": "车道策略",
+              "en": "Lane strategy"
+            },
+            "value": {
+              "zh": "优先走右",
+              "en": "Prefer right"
+            },
+            "state": "active"
+          },
+          {
+            "id": "trail",
+            "label": {
+              "zh": "芽芽的路线",
+              "en": "Sprout’s path"
+            },
+            "value": {
+              "zh": "右 →",
+              "en": "Right →"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "谁选方向？",
+        "en": "Who picks the direction?"
+      },
+      "body": {
+        "zh": "跑道把两侧的开关交给 choose_lane。换掉这个函数里的选择顺序，跑道就会执行另一种策略。",
+        "en": "The track passes both gate readings to choose_lane. Changing the order inside that function gives the track a different strategy."
+      }
+    },
+    {
+      "title": {
+        "zh": "两种脚印会重合",
+        "en": "When the trails overlap"
+      },
+      "body": {
+        "zh": "只通右边时，两张卡都让芽芽走右。两侧都封住时，芽芽会等。",
+        "en": "With only the right side open, both cards send Sprout right. With both sides closed, Sprout waits."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "现在左边开放，右边封住。换上右优先卡会怎样？",
+      "en": "The left side is open and the right side is closed. What will the right-first card do?"
+    },
+    "options": [
+      {
+        "zh": "走左边",
+        "en": "Go left"
+      },
+      {
+        "zh": "走右边",
+        "en": "Go right"
+      },
+      {
+        "zh": "一直等",
+        "en": "Keep waiting"
+      }
+    ],
+    "correct": 0,
+    "feedback": {
+      "zh": "它先试右边，遇到封路就检查左边。",
+      "en": "It tries the right side first, finds it closed and checks the left."
+    }
+  }
+}

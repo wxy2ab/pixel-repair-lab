@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "pattern-observer-addresses",
+  "order": 8211,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "exercise",
+  "topic": {
+    "id": "observer",
+    "order": 3,
+    "title": {
+      "zh": "拾取与订阅",
+      "en": "Pickups and subscribers"
+    }
+  },
+  "title": {
+    "zh": "给报名的设备投递消息",
+    "en": "Deliver an event to subscribed devices"
+  },
+  "concept": {
+    "zh": "向订阅者分发一次拾取",
+    "en": "Dispatch one pickup to the subscribers"
+  },
+  "brief": {
+    "zh": "名单里可以有计分牌 score、终点灯 lamp，也可以是空的。只往报名设备的收件箱各放一条 \"cell\" 消息。",
+    "en": "The list can include score, lamp or neither. Put one \"cell\" message in each subscribed device’s inbox."
+  },
+  "hints": [
+    {
+      "zh": "试试只登记灯的名单，再试空名单。检查两个收件箱里各有几条消息。",
+      "en": "Try a lamp-only list, then an empty one. Count the messages in each inbox."
+    }
+  ],
+  "functionName": "deliver_cell",
+  "starterCode": "def deliver_cell(listeners):\n    inbox = {\"score\": [], \"lamp\": []}",
+  "solutionCode": "def deliver_cell(listeners):\n    inbox = {\"score\": [], \"lamp\": []}\n    for name in listeners:\n        inbox[name].append(\"cell\")\n    return inbox",
+  "snippets": [
+    {
+      "label": {
+        "zh": "给名单里的每台设备投递",
+        "en": "Deliver to each device on the list"
+      },
+      "code": "    for name in listeners:\n        inbox[name].append(\"cell\")"
+    },
+    {
+      "label": {
+        "zh": "交回两个收件箱",
+        "en": "Return the two inboxes"
+      },
+      "code": "    return inbox"
+    },
+    {
+      "label": {
+        "zh": "只投到计分牌",
+        "en": "Deliver only to the scoreboard"
+      },
+      "code": "    inbox[\"score\"].append(\"cell\")"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        [
+          "score"
+        ]
+      ],
+      "expected": {
+        "score": [
+          "cell"
+        ],
+        "lamp": []
+      }
+    },
+    {
+      "args": [
+        [
+          "lamp"
+        ]
+      ],
+      "expected": {
+        "score": [],
+        "lamp": [
+          "cell"
+        ]
+      }
+    },
+    {
+      "args": [
+        [
+          "lamp",
+          "score"
+        ]
+      ],
+      "expected": {
+        "score": [
+          "cell"
+        ],
+        "lamp": [
+          "cell"
+        ]
+      }
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": {
+        "score": [],
+        "lamp": []
+      }
+    }
+  ]
+}

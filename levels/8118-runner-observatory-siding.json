@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-observatory-siding",
+  "order": 8118,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "星台卸货侧线", "en": "Observatory Siding" },
+  "concept": { "zh": "支线电芯", "en": "Siding pickups" },
+  "brief": { "zh": "把镜架送到星台的卸货口。直行能穿过卸货区，侧线电芯后面的两排障碍又把跑道并为一道。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Bring the mirror mount to the observatory unloading bay. The loading bay has a straight-through lane. Beyond the siding cell, two banks of obstacles merge the lanes. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "observatory-siding",
+      "label": { "zh": "星台卸货侧线", "en": "Observatory Siding" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2400,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 408, "width": 132, "lane": 2 },
+        { "kind": "gap", "x": 654, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 666, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 858, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 864, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1002, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1014, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 1146, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 1164, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1350, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1350, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1506, "width": 132, "lane": 0 },
+        { "kind": "gap", "x": 1752, "width": 60, "lane": 0 },
+        { "kind": "crate", "x": 1764, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1956, "width": 228, "lane": 0 },
+        { "kind": "crate", "x": 1956, "width": 102, "lane": 2 },
+        { "kind": "crate", "x": 2160, "width": 60, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 462, "lane": 0 },
+        { "x": 882, "lane": 0 },
+        { "x": 1038, "lane": 1 },
+        { "x": 1176, "lane": 2 },
+        { "x": 1560, "lane": 2 },
+        { "x": 2022, "lane": 1 },
+        { "x": 2190, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

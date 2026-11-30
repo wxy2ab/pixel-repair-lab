@@ -36,7 +36,8 @@ export function buildRoadmap(groups: LearningGroup[], completed: string[], remem
   }
 
   const pending = (entry: RoadmapLesson) => !passed.has(entry.level.id)
-  const recommended = lessons.find(pending)
+  const core = lessons.filter(entry => !entry.course.elective)
+  const recommended = core.find(pending)
   const positionById = new Map(lessons.map((entry, index) => [entry.level.id, index]))
   const recentId = remembered && positionById.has(remembered) ? remembered : completed.findLast(id => positionById.has(id))
   const recentIndex = recentId === undefined ? undefined : positionById.get(recentId)
@@ -48,5 +49,5 @@ export function buildRoadmap(groups: LearningGroup[], completed: string[], remem
     resume = lessons.find((entry, index) => index >= recentIndex && pendingInCourse(entry)) ?? lessons.find(pendingInCourse) ?? recommended
   }
 
-  return { tracks, done: lessons.filter(entry => !pending(entry)).length, total: lessons.length, resume, recommended }
+  return { tracks, done: core.filter(entry => !pending(entry)).length, total: core.length, resume, recommended }
 }

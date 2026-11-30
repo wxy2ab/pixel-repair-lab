@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-quayside-braid",
+  "order": 8126,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "缆绳编股道", "en": "Quayside Braid" },
+  "concept": { "zh": "交叉收口", "en": "Crossing and merging" },
+  "brief": { "zh": "把绳索带到码头的绞盘。成对箱堆把通道编成左右交叉的路线，最后一段只留外侧通道。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Take the rope to the quay winch. Paired stacks make the open lane weave across the quay. The last section leaves an outer passage. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "quayside-braid",
+      "label": { "zh": "主线", "en": "Main span" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2358,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 258, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 396, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 408, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 540, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 558, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 744, "width": 90, "lane": 0 },
+        { "kind": "crate", "x": 756, "width": 72, "lane": 1 },
+        { "kind": "crate", "x": 942, "width": 78, "lane": 2 },
+        { "kind": "gap", "x": 1020, "width": 66, "lane": 1 },
+        { "kind": "crate", "x": 1236, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1248, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1416, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1434, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1578, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1578, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1782, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1782, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1932, "width": 78, "lane": 1 },
+        { "kind": "gap", "x": 2124, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 2136, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 276, "lane": 2 },
+        { "x": 432, "lane": 1 },
+        { "x": 570, "lane": 0 },
+        { "x": 786, "lane": 2 },
+        { "x": 1056, "lane": 0 },
+        { "x": 1266, "lane": 2 },
+        { "x": 1440, "lane": 0 },
+        { "x": 1602, "lane": 1 },
+        { "x": 1956, "lane": 0 },
+        { "x": 2148, "lane": 0 }
+      ]
+    },
+    {
+      "id": "quayside-braid-return",
+      "label": { "zh": "北绞盘", "en": "North winch" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2388,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 270, "width": 90, "lane": 2 },
+        { "kind": "crate", "x": 282, "width": 72, "lane": 1 },
+        { "kind": "crate", "x": 468, "width": 78, "lane": 0 },
+        { "kind": "gap", "x": 546, "width": 66, "lane": 1 },
+        { "kind": "crate", "x": 762, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 768, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 906, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 918, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 1050, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 1068, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1254, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1254, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1404, "width": 78, "lane": 1 },
+        { "kind": "gap", "x": 1596, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1608, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1806, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1830, "width": 24, "lane": 1 },
+        { "kind": "crate", "x": 1974, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1992, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 2154, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 2172, "width": 36, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 312, "lane": 0 },
+        { "x": 582, "lane": 2 },
+        { "x": 786, "lane": 0 },
+        { "x": 942, "lane": 1 },
+        { "x": 1080, "lane": 2 },
+        { "x": 1428, "lane": 0 },
+        { "x": 1620, "lane": 0 },
+        { "x": 1830, "lane": 0 },
+        { "x": 1998, "lane": 2 },
+        { "x": 2178, "lane": 0 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

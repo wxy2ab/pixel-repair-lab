@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "pattern-state-slide",
+  "order": 8205,
+  "unit": {
+    "id": "design-patterns",
+    "order": 35,
+    "title": {
+      "zh": "给机器人换规则",
+      "en": "Change the Robot’s Rules"
+    }
+  },
+  "stage": "explain",
+  "topic": {
+    "id": "state",
+    "order": 2,
+    "title": {
+      "zh": "滑铲与状态",
+      "en": "Sliding and states"
+    }
+  },
+  "title": {
+    "zh": "为什么这一下滑铲没生效？",
+    "en": "Why didn’t that slide happen?"
+  },
+  "concept": {
+    "zh": "状态模式",
+    "en": "State pattern"
+  },
+  "brief": {
+    "zh": "把芽芽放在地面、空中或落地点，再按同一个滑铲键。",
+    "en": "Place Sprout on the ground, in the air or just at landing. Then press the same slide button."
+  },
+  "hints": [],
+  "patternLab": {
+    "kind": "state",
+    "functionName": "press_slide",
+    "options": [
+      {
+        "label": {
+          "zh": "原型机 · 空中也响应",
+          "en": "Prototype · slides in midair"
+        },
+        "source": "def slide_actions():\n    return {\"ground\": \"slide\", \"air\": \"slide\", \"landed\": \"slide\"}\n\n\ndef press_slide(phase):\n    actions = slide_actions()\n    return actions[phase]"
+      },
+      {
+        "label": {
+          "zh": "贴地滑铲",
+          "en": "Grounded slides"
+        },
+        "source": "def slide_actions():\n    return {\"ground\": \"slide\", \"air\": \"ignore\", \"landed\": \"slide\"}\n\n\ndef press_slide(phase):\n    actions = slide_actions()\n    return actions[phase]"
+      }
+    ],
+    "trials": [
+      {
+        "label": {
+          "zh": "地面",
+          "en": "On the ground"
+        },
+        "args": [
+          "ground"
+        ],
+        "expected": [
+          "slide",
+          "slide"
+        ]
+      },
+      {
+        "label": {
+          "zh": "空中",
+          "en": "In the air"
+        },
+        "args": [
+          "air"
+        ],
+        "expected": [
+          "slide",
+          "ignore"
+        ]
+      },
+      {
+        "label": {
+          "zh": "刚落地",
+          "en": "Just landed"
+        },
+        "args": [
+          "landed"
+        ],
+        "expected": [
+          "slide",
+          "slide"
+        ]
+      }
+    ]
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "在地面，按键让芽芽放低身体。",
+          "en": "On the ground, the button lowers Sprout into a slide."
+        },
+        "items": [
+          {
+            "id": "key",
+            "label": {
+              "zh": "滑铲键",
+              "en": "Slide button"
+            },
+            "value": {
+              "zh": "按下",
+              "en": "Pressed"
+            },
+            "state": "active"
+          },
+          {
+            "id": "pose",
+            "label": {
+              "zh": "芽芽的状态",
+              "en": "Sprout’s state"
+            },
+            "value": {
+              "zh": "地面",
+              "en": "Ground"
+            },
+            "state": "active"
+          },
+          {
+            "id": "act",
+            "label": {
+              "zh": "这次动作",
+              "en": "Action"
+            },
+            "value": {
+              "zh": "滑铲",
+              "en": "Slide"
+            },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "芽芽跳起。同一个键在空中被忽略。",
+          "en": "Sprout jumps. The same button press is ignored in midair."
+        },
+        "items": [
+          {
+            "id": "key",
+            "label": {
+              "zh": "滑铲键",
+              "en": "Slide button"
+            },
+            "value": {
+              "zh": "按下",
+              "en": "Pressed"
+            },
+            "state": "active"
+          },
+          {
+            "id": "pose",
+            "label": {
+              "zh": "芽芽的状态",
+              "en": "Sprout’s state"
+            },
+            "value": {
+              "zh": "空中",
+              "en": "Air"
+            },
+            "state": "active"
+          },
+          {
+            "id": "act",
+            "label": {
+              "zh": "这次动作",
+              "en": "Action"
+            },
+            "value": {
+              "zh": "忽略这次按键",
+              "en": "Ignore this press"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "落地后再次按键，这一刻可以滑铲了。",
+          "en": "Press again after landing. A slide can begin now."
+        },
+        "items": [
+          {
+            "id": "key",
+            "label": {
+              "zh": "滑铲键",
+              "en": "Slide button"
+            },
+            "value": {
+              "zh": "再按一次",
+              "en": "Press again"
+            },
+            "state": "active"
+          },
+          {
+            "id": "pose",
+            "label": {
+              "zh": "芽芽的状态",
+              "en": "Sprout’s state"
+            },
+            "value": {
+              "zh": "刚落地",
+              "en": "Just landed"
+            },
+            "state": "done"
+          },
+          {
+            "id": "act",
+            "label": {
+              "zh": "这次动作",
+              "en": "Action"
+            },
+            "value": {
+              "zh": "滑铲",
+              "en": "Slide"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": {
+        "zh": "同一键由当前状态处理",
+        "en": "The current state handles the button"
+      },
+      "body": {
+        "zh": "地面和刚落地都可以滑。空中的芽芽忽略这次按键，落地后再按才会滑。",
+        "en": "On the ground and just after landing, Sprout can slide. A midair press is ignored. Press again after landing to slide."
+      }
+    },
+    {
+      "title": {
+        "zh": "换一项规则",
+        "en": "Change one rule"
+      },
+      "body": {
+        "zh": "试验机和贴地滑铲规则只在 air 这一项不同。按钮都调用 press_slide。",
+        "en": "The prototype and grounded rules differ in the air entry. Both buttons call press_slide."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "芽芽在空中按过一次滑铲，又落地了。之后一直没按键，会自动滑吗？",
+      "en": "Sprout taps slide in midair and lands. There are no more button presses. Will Sprout slide automatically?"
+    },
+    "options": [
+      {
+        "zh": "落地就自动滑",
+        "en": "Slide automatically on landing"
+      },
+      {
+        "zh": "继续跑",
+        "en": "Keep running"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "空中的请求已被忽略。刚落地的状态可以处理下一次按键。",
+      "en": "The midair request was ignored. The landed state can handle the next press."
+    }
+  }
+}

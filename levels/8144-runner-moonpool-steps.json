@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-moonpool-steps",
+  "order": 8144,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "月池折阶", "en": "Moon Pool Steps" },
+  "concept": { "zh": "连续四门折阶", "en": "Four-gate staircases" },
+  "brief": { "zh": "把探针送到月池的尽头。四道门开在不同的车道上，后半段台阶转向另一边。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Bring the probe to the far end of the moon pool. Four gates open in different lanes. The second flight of steps turns toward the other bank. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "moonpool-steps",
+      "label": { "zh": "月池折阶", "en": "Moon Pool Steps" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2466,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 252, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 390, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 402, "width": 30, "lane": 2 },
+        { "kind": "crate", "x": 534, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 540, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 708, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 720, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 864, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 870, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1008, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1020, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 1152, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1170, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1338, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1338, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1476, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1488, "width": 30, "lane": 0 },
+        { "kind": "crate", "x": 1620, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1626, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1794, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1806, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1950, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1956, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 2106, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 2118, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 2256, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 2256, "width": 54, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 276, "lane": 2 },
+        { "x": 408, "lane": 1 },
+        { "x": 558, "lane": 2 },
+        { "x": 732, "lane": 0 },
+        { "x": 888, "lane": 2 },
+        { "x": 1044, "lane": 1 },
+        { "x": 1182, "lane": 0 },
+        { "x": 1362, "lane": 0 },
+        { "x": 1494, "lane": 1 },
+        { "x": 1644, "lane": 0 },
+        { "x": 1818, "lane": 2 },
+        { "x": 1980, "lane": 2 },
+        { "x": 2136, "lane": 1 },
+        { "x": 2280, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

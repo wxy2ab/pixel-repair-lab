@@ -19,6 +19,7 @@ import { useLessonWorker, useReplayCursor } from './lessonTools'
 import { ReplayControls } from './ReplayControls'
 import { useClassroom, CommandDesk } from './Classroom'
 import { DeviceWindow } from './DeviceWindow'
+import { ChangeOrders, OriginalDelivery } from './RuleChangeDay'
 import { FunctionInspector } from './FunctionInspector'
 import { AlgorithmCases } from './AlgorithmCases'
 import { CodeField } from './CodeField'
@@ -156,6 +157,7 @@ export function AlgorithmPractice({ level, locale, onComplete, onMistake, person
   const [result, setResult] = useState<AlgorithmResult>()
   const [verified, setVerified] = useState<string>()
   const [saved, setSaved] = useState(false)
+  const [delivered, setDelivered] = useState(false)
   const editor = useRef<HTMLTextAreaElement>(null)
   const checks = useRef(0)
   const worker = useLessonWorker<AlgorithmResult>()
@@ -167,6 +169,21 @@ export function AlgorithmPractice({ level, locale, onComplete, onMistake, person
   const next = debug?.run.steps[debug.position + 1]
   const debugOutcome = debug && !next ? debug.run.outcome : undefined
   const trail = useTrailPreference()
+
+  function deliverOriginal() {
+    const orders = level.ruleChangeDay
+    if (!orders) return
+    worker.run(() => new Worker(new URL('../engine/advanced.worker.ts', import.meta.url), { type: 'module' }),
+      { level, source: level.starterCode, personal, course }, outcome => {
+        if (orders.baselineCases.every(i => outcome.cases[i]?.passed)) {
+          setDelivered(true)
+          setResult(outcome)
+        } else {
+          const first = orders.baselineCases.map(i => outcome.cases[i]).find(item => !item?.passed)
+          setResult({ ...outcome, issue: first?.issue ?? outcome.issue ?? { code: 'wrongAnswer' } })
+        }
+      }, issue => setResult({ won: false, cases: [], issue }))
+  }
 
   function selectCase(index: number) {
     if (index === caseIndex) return
@@ -220,6 +237,9 @@ export function AlgorithmPractice({ level, locale, onComplete, onMistake, person
       }, issue => setResult({ won: false, cases: [], issue }))
   }
 
+  if (level.ruleChangeDay && !delivered) return <OriginalDelivery level={level} locale={locale} pending={worker.pending}
+    issue={result?.issue} onDeliver={deliverOriginal} />
+  const orders = level.ruleChangeDay && <ChangeOrders config={level.ruleChangeDay} locale={locale} result={result} index={caseIndex} select={selectCase} />
   const programEditor = <PracticeEditor level={level} locale={locale} code={code} setCode={updateCode} onRun={code.trim() ? run : undefined}
     pending={worker.pending} inputRef={editor} execution={<ExecutionSource locale={locale} code={code} personal={personal} course={course}
       current={current} next={next} />}>
@@ -251,13 +271,14 @@ export function AlgorithmPractice({ level, locale, onComplete, onMistake, person
     selectCase={selectCase} checkedOverride={debugOutcome} showTrail={trail.visible} stepping={Boolean(debug)} current={current}
     pending={worker.pending} previous={debug?.run.steps[debug.position - 1]} />
   if (classroom) return <><DeviceWindow locale={locale} title={t('Python 函数工作区', 'Python function workspace')} className="function-device">
+    {orders}
     <div className="function-workspace">
       {programEditor}
       {inspector}
     </div>
     {feedback}
   </DeviceWindow>{toolbar}</>
-  return <><div className={'lesson-layout' + (level.pathGrading ? '' : ' lesson-layout--code')}>
+  return <>{orders}<div className={'lesson-layout' + (level.pathGrading ? '' : ' lesson-layout--code')}>
     {level.pathGrading ? inspector : <AlgorithmCases level={level} locale={locale} index={caseIndex} selectCase={selectCase}
       outcomes={result?.cases} stepped={debugOutcome} />}
     <div className="play-column">{programEditor}{feedback}</div>
