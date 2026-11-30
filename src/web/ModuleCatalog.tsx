@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { lazy, useMemo, type ReactNode } from 'react'
+import type { ChallengeListing } from '../shared/challengeDirectory'
 import type { Level, Locale } from '../shared/types'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import { arenaStartMode, readArenaMatch, type ArenaMatchMode } from './arenaMatchProgress'
-import { ChallengeCatalog } from './ChallengeCatalog'
 import { supportsChallengeDraft, type ChallengeDraft } from './challengeDraft'
 import { ContinueChallenge } from './ContinueChallenge'
 import { buildChallengeCatalog, type ChallengeFilters, type ChallengeType } from './challengeModel'
@@ -16,12 +16,15 @@ import { RecentArenaMatch } from './RecentArenaMatch'
 import { WorkshopHub } from './station3d/WorkshopHub'
 import { buildRoadmap, modulesForCourse, type LearningGroup } from './roadmapModel'
 
+const ChallengeCatalog = lazy(() => import('./ChallengeCatalog').then(module => ({ default: module.ChallengeCatalog })))
+
 const known = new Set(learningCourses.flatMap(course => course.units))
 
-export function ModuleCatalog({ groups, levels, completed, lastLesson, locale, challengeFilters, onChallengeFiltersChange,
+export function ModuleCatalog({ showChallenges, hasChallenges, challengeIndex, groups, levels, completed, lastLesson, locale, challengeFilters, onChallengeFiltersChange,
   lastChallenge, selectedRoute, skippedRouteIds, onSelectRoute, onSetRouteSkipped, onOpenRouteLevel, onChooseChallengeRoute, onBrowseChallenges,
   readDraft, onRestartChallenge, onEnterArena,
   onStartPreparation, onOpen, onOpenLevel, onChallengeRecords, onChallengeGoals, onUnfinishedMatches, onOpenUnfinishedMatch, review }: {
+  showChallenges: boolean; hasChallenges: boolean; challengeIndex: ChallengeListing[];
   groups: LearningGroup[]; levels: readonly Level[]; completed: string[]; lastLesson?: string; locale: Locale;
   challengeFilters: ChallengeFilters; onChallengeFiltersChange: (filters: ChallengeFilters) => void;
   lastChallenge?: LastChallenge; selectedRoute?: ChallengeType; skippedRouteIds: string[]; onSelectRoute: (type: ChallengeType) => void;
@@ -36,11 +39,21 @@ export function ModuleCatalog({ groups, levels, completed, lastLesson, locale, c
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const challenges = groups.find(group => group.unit.id === challengeZoneId)
-  const moduleGroups = groups.filter(group => group.unit.id !== challengeZoneId)
-  const roadmap = buildRoadmap(moduleGroups, completed, lastLesson)
-  const challengeCatalog = challenges && buildChallengeCatalog(challenges.levels, moduleGroups, completed)
-  const routes = challengeCatalog ? buildChallengeRoutes(challengeCatalog.entries, skippedRouteIds) : []
-  const continuation = resumeChallengeRoute(routes, lastChallenge, skippedRouteIds)
+  const moduleGroups = useMemo(() => groups.filter(group => group.unit.id !== challengeZoneId), [groups])
+  const roadmap = useMemo(() => buildRoadmap(moduleGroups, completed, lastLesson), [moduleGroups, completed, lastLesson])
+  const challengeCatalog = useMemo(() => showChallenges && challenges ? buildChallengeCatalog(challenges.levels, moduleGroups, completed) : undefined,
+    [showChallenges, challenges, moduleGroups, completed])
+  const routes = useMemo(() => challengeCatalog ? buildChallengeRoutes(challengeCatalog.entries, skippedRouteIds) : [], [challengeCatalog, skippedRouteIds])
+  const continuation = useMemo(() => {
+    if (!lastChallenge) return
+    if (challengeCatalog) return resumeChallengeRoute(routes, lastChallenge, skippedRouteIds)
+    const passed = new Set(completed)
+    const type = challengeIndex.find(level => level.id === lastChallenge.levelId)?.type ?? lastChallenge.routeType
+    const entries = challengeIndex.filter(level => level.type === type).map(level => ({
+      level, type, difficulty: level.difficulty, won: passed.has(level.id),
+    }))
+    return resumeChallengeRoute(buildChallengeRoutes(entries, skippedRouteIds), lastChallenge, skippedRouteIds)
+  }, [challengeIndex, challengeCatalog, routes, lastChallenge, skippedRouteIds, completed])
   const nextLesson = roadmap.resume ?? roadmap.recommended
   const arenaRoute = routes.find(route => route.type === 'arena')
   const nextMatch = (continuation?.route.type === 'arena' ? continuation.target : undefined)
@@ -50,27 +63,37 @@ export function ModuleCatalog({ groups, levels, completed, lastLesson, locale, c
     else if (moduleGroups.length) onOpen(moduleGroups[0].unit.id)
     else onEnterArena()
   }
-  const resumeLevel = continuation?.status === 'resume' ? continuation.target?.level : undefined
+  const resumeLevel = continuation?.status === 'resume' ? levels.find(level => level.id === continuation.target?.level.id) : undefined
   const savedDraft = resumeLevel?.kind === 'arena' ? readDraft(resumeLevel) : undefined
   const arenaMode = resumeLevel?.kind === 'arena' ? arenaStartMode(resumeLevel, savedDraft) : undefined
   const hasArenaMatch = resumeLevel?.kind === 'arena' && arenaMode !== undefined && Boolean(readArenaMatch(resumeLevel, arenaMode))
-  const sections = [
-    ...learningCourses.map(course => ({ id: course.id, title: course.name, icon: course.icon, course, modules: modulesForCourse(course, moduleGroups) })),
-    { id: 'other', title: { zh: '其他模块', en: 'Other modules' }, icon: '◇', course: undefined, modules: moduleGroups.filter(group => !known.has(group.unit.id)) },
-  ].filter(section => section.modules.length > 0)
-  return <>
-    <WorkshopHub locale={locale} variant="learning" onLearn={visitWorkbench} onChallenge={challenges ? onEnterArena : undefined}>
-      <h1>{t('学习模块', 'Learning modules')}</h1>
-      <p className="workshop-intro-stat">{t(`维修站开放了 ${roadmap.tracks.length} 门课程。`, `Explore ${roadmap.tracks.length} courses at the repair station.`)}</p>
-      {nextLesson && <p className="workshop-intro-next">{t('下一课', 'Next lesson')} · <strong>{nextLesson.level.title[locale]}</strong></p>}
-    </WorkshopHub>
-    {challengeCatalog && <div className="home-challenge-entries">
+  const homeEntries = hasChallenges && <div className="home-challenge-entries">
       <ContinueChallenge continuation={continuation} locale={locale} onPlay={onOpenRouteLevel} arenaMode={arenaMode}
         hasArenaMatch={hasArenaMatch}
         onRestart={resumeLevel && supportsChallengeDraft(resumeLevel) ? () => onRestartChallenge(resumeLevel.id) : undefined}
         onRoutes={() => onChooseChallengeRoute(continuation?.route.type)} onBrowse={onBrowseChallenges} />
       <RecentArenaMatch levels={levels} locale={locale} onOpen={onOpenUnfinishedMatch} onAll={onUnfinishedMatches} />
-    </div>}
+    </div>
+  if (showChallenges && challenges && challengeCatalog) return <>
+    <ChallengeCatalog title={challenges.unit.title} catalog={challengeCatalog} routes={routes} locale={locale}
+      onLearn={visitWorkbench} nextMatch={nextMatch?.level}
+      filters={challengeFilters} onFiltersChange={onChallengeFiltersChange} onStartPreparation={onStartPreparation}
+      selectedRoute={selectedRoute} skippedRouteIds={skippedRouteIds} onSelectRoute={onSelectRoute}
+      onSetRouteSkipped={onSetRouteSkipped} onOpenRouteLevel={onOpenRouteLevel}
+      onOpenLevel={onOpenLevel} onRecords={onChallengeRecords} onGoals={onChallengeGoals} onUnfinished={onUnfinishedMatches} />
+    {homeEntries}
+  </>
+  const sections = [
+    ...learningCourses.map(course => ({ id: course.id, title: course.name, icon: course.icon, course, modules: modulesForCourse(course, moduleGroups) })),
+    { id: 'other', title: { zh: '其他模块', en: 'Other modules' }, icon: '◇', course: undefined, modules: moduleGroups.filter(group => !known.has(group.unit.id)) },
+  ].filter(section => section.modules.length > 0)
+  return <>
+    <WorkshopHub locale={locale} variant="learning" onLearn={visitWorkbench} onChallenge={hasChallenges ? onEnterArena : undefined}>
+      <h1>{t('学习模块', 'Learning modules')}</h1>
+      <p className="workshop-intro-stat">{t(`维修站开放了 ${roadmap.tracks.length} 门课程。`, `Explore ${roadmap.tracks.length} courses at the repair station.`)}</p>
+      {nextLesson && <p className="workshop-intro-next">{t('下一课', 'Next lesson')} · <strong>{nextLesson.level.title[locale]}</strong></p>}
+    </WorkshopHub>
+    {homeEntries}
     {roadmap.tracks.length > 0
       ? <LearningRoadmap roadmap={roadmap} locale={locale} onOpenLevel={onOpenLevel} onOpenUnit={onOpen} review={review} />
       : review}
@@ -106,11 +129,6 @@ export function ModuleCatalog({ groups, levels, completed, lastLesson, locale, c
         </div>
       </section>
     })}
-    {challenges && challengeCatalog && <ChallengeCatalog title={challenges.unit.title} catalog={challengeCatalog} routes={routes} locale={locale}
-      onLearn={visitWorkbench} nextMatch={nextMatch?.level}
-      filters={challengeFilters} onFiltersChange={onChallengeFiltersChange} onStartPreparation={onStartPreparation}
-      selectedRoute={selectedRoute} skippedRouteIds={skippedRouteIds} onSelectRoute={onSelectRoute}
-      onSetRouteSkipped={onSetRouteSkipped} onOpenRouteLevel={onOpenRouteLevel}
-      onOpenLevel={onOpenLevel} onRecords={onChallengeRecords} onGoals={onChallengeGoals} onUnfinished={onUnfinishedMatches} />}
+
   </>
 }

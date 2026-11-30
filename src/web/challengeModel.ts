@@ -4,9 +4,8 @@ import type { ChallengeDifficulty, Level, Localized, RunnerLevel } from '../shar
 import { isOptionalChallenge } from './lessonTools'
 import type { LearningGroup } from './roadmapModel'
 
-export const challengeTypes = ['grid', 'warehouse', 'arena', 'runner', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
-export type ChallengeType = typeof challengeTypes[number]
-export const challengeDifficulties = ['starter', 'intermediate', 'advanced', 'expert'] as const satisfies readonly ChallengeDifficulty[]
+import { challengeTypes, challengeDifficulties, challengeType, type ChallengeType } from '../shared/challengeDirectory'
+export { challengeTypes, challengeDifficulties, challengeType, type ChallengeType } from '../shared/challengeDirectory'
 
 export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   grid: { zh: '网格解谜', en: 'Grid puzzles' },
@@ -74,26 +73,6 @@ export type ChallengeEntry = {
   preparation: ChallengePreparation
 }
 
-export function challengeType(level: Level): ChallengeType {
-  switch (level.kind) {
-    case 'grid': return level.warehouse ? 'warehouse' : 'grid'
-    case 'arena':
-    case 'runner':
-    case 'algorithm':
-    case 'data':
-    case 'vision':
-    case 'ai': return level.kind
-    case 'circuit':
-    case 'arduino':
-    case 'embedded':
-    case 'breadboard':
-    case 'machine': return 'systems'
-    case 'model': return 'ai'
-    case 'lab': return level.recipe === 'opencv' || level.recipe === 'yolox' ? 'vision' : 'data'
-    default: return 'other'
-  }
-}
-
 function lessonProgress(lessons: Level[], completed: ReadonlySet<string>): LessonProgress {
   const missingLessons = lessons.filter(lesson => !completed.has(lesson.id))
   return { totalLessons: lessons.length, completedLessons: lessons.length - missingLessons.length, missingLessons }
@@ -138,7 +117,9 @@ function courseFilterOptions(groups: LearningGroup[], entries: ChallengeEntry[])
   })
 }
 
-export function compareDifficulty(left: ChallengeEntry, right: ChallengeEntry) {
+type SortableChallenge = { difficulty: ChallengeDifficulty; level: Pick<Level, 'order' | 'id'> }
+
+export function compareDifficulty(left: SortableChallenge, right: SortableChallenge) {
   return challengeDifficulties.indexOf(left.difficulty) - challengeDifficulties.indexOf(right.difficulty)
     || left.level.order - right.level.order || left.level.id.localeCompare(right.level.id, 'en')
 }

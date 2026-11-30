@@ -1,0 +1,35 @@
+import type { Catalog, ChallengeDifficulty, Level } from './types'
+import { challengeZoneId } from './coursePrerequisites'
+
+export const challengeTypes = ['grid', 'warehouse', 'arena', 'runner', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
+export type ChallengeType = typeof challengeTypes[number]
+export const challengeDifficulties = ['starter', 'intermediate', 'advanced', 'expert'] as const satisfies readonly ChallengeDifficulty[]
+
+export function challengeType(level: Level): ChallengeType {
+  switch (level.kind) {
+    case 'grid': return level.warehouse ? 'warehouse' : 'grid'
+    case 'arena':
+    case 'runner':
+    case 'algorithm':
+    case 'data':
+    case 'vision':
+    case 'ai': return level.kind
+    case 'circuit':
+    case 'arduino':
+    case 'embedded':
+    case 'breadboard':
+    case 'machine': return 'systems'
+    case 'model': return 'ai'
+    case 'lab': return level.recipe === 'opencv' || level.recipe === 'yolox' ? 'vision' : 'data'
+    default: return 'other'
+  }
+}
+
+export type ChallengeListing = Pick<Level, 'id' | 'title' | 'order'> & { type: ChallengeType; difficulty: ChallengeDifficulty }
+export type HomeCatalog = Catalog & { challengeCount: number; challengeIndex: ChallengeListing[]; version?: string }
+
+export function challengeDirectory(levels: readonly Level[]): ChallengeListing[] {
+  return levels.filter(level => level.unit?.id === challengeZoneId).map(level => ({
+    id: level.id, title: level.title, order: level.order, type: challengeType(level), difficulty: level.difficulty ?? 'intermediate',
+  }))
+}

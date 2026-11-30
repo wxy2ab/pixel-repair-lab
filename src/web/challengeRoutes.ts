@@ -1,19 +1,22 @@
+import type { ChallengeListing } from '../shared/challengeDirectory'
 import { challengeTypes, compareDifficulty, type ChallengeEntry, type ChallengeType } from './challengeModel'
 
-export type ChallengeRoute = {
+type RouteEntry = { level: Pick<ChallengeListing, 'id' | 'title' | 'order'>; type: ChallengeType; difficulty: ChallengeListing['difficulty']; won: boolean }
+
+export type ChallengeRoute<T extends RouteEntry = ChallengeEntry> = {
   type: ChallengeType
-  entries: ChallengeEntry[]
+  entries: T[]
   completed: number
   skipped: number
-  next?: ChallengeEntry
+  next?: T
 }
 
 export type LastChallenge = { levelId: string; routeType: ChallengeType }
 
 export type ChallengeContinuation = {
-  route: ChallengeRoute
-  last?: ChallengeEntry
-  target?: ChallengeEntry
+  route: ChallengeRoute<RouteEntry>
+  last?: RouteEntry
+  target?: RouteEntry
   status: 'resume' | 'next' | 'cleared' | 'skipped'
 }
 
@@ -43,7 +46,7 @@ export function loadLastChallenge(raw: string | null | undefined): LastChallenge
   }
 }
 
-export function buildChallengeRoutes(entries: readonly ChallengeEntry[], skippedIds: readonly string[]): ChallengeRoute[] {
+export function buildChallengeRoutes<T extends RouteEntry>(entries: readonly T[], skippedIds: readonly string[]): ChallengeRoute<T>[] {
   const skippedIdsSet = new Set(skippedIds)
   return challengeTypes.flatMap(type => {
     const ordered = entries.filter(entry => entry.type === type).sort(compareDifficulty)
@@ -59,10 +62,10 @@ export function buildChallengeRoutes(entries: readonly ChallengeEntry[], skipped
   })
 }
 
-export function resumeChallengeRoute(routes: readonly ChallengeRoute[], saved: LastChallenge | undefined,
+export function resumeChallengeRoute(routes: readonly ChallengeRoute<RouteEntry>[], saved: LastChallenge | undefined,
   skippedIds: readonly string[]): ChallengeContinuation | undefined {
   if (!saved) return undefined
-  const matchesLast = (entry: ChallengeEntry) => entry.level.id === saved.levelId
+  const matchesLast = (entry: RouteEntry) => entry.level.id === saved.levelId
   const route = routes.find(candidate => candidate.entries.some(matchesLast))
     ?? routes.find(candidate => candidate.type === saved.routeType)
   if (!route) return undefined

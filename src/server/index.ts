@@ -6,11 +6,13 @@ import { projectDirectory } from '../projectDirectory'
 import { parseCandidate, maxPromptLength } from '../ai/core'
 import { AiProviderError, hasAiProvider, requestAiTurn } from '../ai/provider'
 import type { AiTurnInput } from '../shared/types'
-import { scanLevels } from './catalog'
+import { readCatalog } from './catalog'
+import { challengeDirectory } from '../shared/challengeDirectory'
+import { challengeZoneId } from '../shared/coursePrerequisites'
 import { handleLabApi } from '../labs/server'
 import { runProgramWalkthrough } from '../engine/programWalkthrough'
 import { handleAccountApi, privateAccountFile } from './progressAccount'
-import { json, readJson, RequestError } from './http'
+import { acceptsGzip, catalogJson, compressedBody, json, readJson, RequestError } from './http'
 
 const distDirectory = resolve(projectDirectory, 'dist')
 declare const PORTABLE_BUILD: boolean
@@ -62,7 +64,7 @@ async function aiTurn(request: IncomingMessage, response: ServerResponse) {
     || typeof prompt !== 'string' || !prompt.trim() || prompt.length > maxPromptLength) {
     throw new RequestError(400, 'invalid-input')
   }
-  const { entries } = await scanLevels()
+  const { entries } = await readCatalog()
   const level = entries.find(({ level }) => level.id === levelId)?.level
   if (level?.kind !== 'ai') throw new RequestError(404, 'invalid-input')
 
@@ -82,7 +84,7 @@ async function runProgramSample(request: IncomingMessage, response: ServerRespon
     throw new RequestError(400, 'invalid-input')
   }
   const { levelId, input } = body
-  const { entries } = await scanLevels()
+  const { entries } = await readCatalog()
   const level = entries.find(({ level }) => level.id === levelId)?.level
   const execution = level?.kind === 'lecture' ? level.execution : undefined
   if (execution?.intro?.interface !== 'web') throw new RequestError(404, 'unknown-program')
@@ -100,7 +102,7 @@ async function api(request: IncomingMessage, response: ServerResponse, pathname:
   }
   if (pathname.startsWith('/api/labs/')) return handleLabApi(request, response, pathname)
   if (pathname.startsWith('/api/account/')) return handleAccountApi(request, response, pathname)
-  const method = pathname === '/api/ai/turn' || pathname === '/api/program/run' ? 'POST'
+  const method = pathname === '/api/ai/turn' || pathname === '/api/program/run' || pathname === '/api/levels/home' ? 'POST'
     : pathname === '/api/levels' || pathname === '/api/ai/status' ? 'GET' : undefined
   if (!method) return json(response, 404, { error: 'unknown-route' })
   if (request.method !== method) {
@@ -108,9 +110,28 @@ async function api(request: IncomingMessage, response: ServerResponse, pathname:
     response.setHeader('Allow', method)
     return json(response, 405, { error: 'method' })
   }
-  if (pathname === '/api/levels') {
-    const { entries, issues } = await scanLevels()
-    return json(response, 200, { levels: entries.map(({ level }) => level), issues })
+  if (pathname === '/api/levels' || pathname === '/api/levels/home') {
+    let homeIds: Set<string> | undefined
+    let includeIndex = false
+    if (pathname === '/api/levels/home') {
+      const body = await readJson(request, 512 * 1024)
+      if (!body || typeof body !== 'object' || !('details' in body) || !Array.isArray(body.details)
+        || !body.details.every(id => typeof id === 'string' && id.length <= 64)
+        || !('index' in body) || typeof body.index !== 'boolean') throw new RequestError(400, 'invalid-input')
+      homeIds = new Set(body.details)
+      includeIndex = body.index
+    }
+    const { entries, issues, version } = await readCatalog()
+    const levels = entries.map(({ level }) => level)
+    if (homeIds) {
+      const challenges = levels.filter(level => level.unit?.id === challengeZoneId)
+      return catalogJson(request, response, { levels: levels.filter(level => level.unit?.id !== challengeZoneId || homeIds.has(level.id)),
+        challengeCount: challenges.length, challengeIndex: includeIndex ? challengeDirectory(challenges) : [], version, issues })
+    }
+    if (request.headers['x-course-catalog'] === version) {
+      return catalogJson(request, response, { levels: levels.filter(level => level.unit?.id === challengeZoneId), coursesUnchanged: version, issues })
+    }
+    return catalogJson(request, response, { levels, issues })
   }
   if (pathname === '/api/ai/status') return json(response, 200, { available: hasAiProvider(process.env) })
   if (pathname === '/api/program/run') return runProgramSample(request, response)
@@ -136,12 +157,20 @@ async function serveProduction(request: IncomingMessage, response: ServerRespons
   if (!extname(filename) || !path) filename = resolve(distDirectory, 'index.html')
   try {
     const buffer = await readFile(filename)
+    const extension = extname(filename)
+    const compressible = buffer.length >= 1024 && ['.js', '.mjs', '.css', '.html', '.json', '.svg'].includes(extension)
+    const encoded = compressible && acceptsGzip(request)
+    const bytes = encoded ? await compressedBody(buffer) : buffer
+    const fingerprinted = /^\/assets\/[^/]+-[\w-]{8}\.[a-z0-9]+$/i.test(decoded)
     response.writeHead(200, {
-      'Content-Type': contentTypes[extname(filename)] ?? 'application/octet-stream',
-      'Content-Length': buffer.length,
+      'Content-Type': contentTypes[extension] ?? 'application/octet-stream',
+      'Content-Length': bytes.length,
+      'Cache-Control': fingerprinted ? 'public, max-age=31536000, immutable' : 'no-cache',
+      ...(compressible && { Vary: 'Accept-Encoding' }),
+      ...(encoded && { 'Content-Encoding': 'gzip' }),
       'X-Content-Type-Options': 'nosniff',
     })
-    response.end(request.method === 'HEAD' ? undefined : buffer)
+    response.end(request.method === 'HEAD' ? undefined : bytes)
   } catch {
     text(response, 404, 'Not found')
   }

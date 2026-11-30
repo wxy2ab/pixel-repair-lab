@@ -52,10 +52,12 @@ test('standalone challenges open directly without changing learning roadmap prog
   await expect(clearedCard).toHaveAttribute('data-completed', 'true')
   await expect(clearedCard.getByLabel('已完成')).toBeVisible()
   await expect(clearedCard).toContainText('再挑战')
+  await page.getByRole('button', { name: '学习模块', exact: true }).click()
   await expect(page.locator('[data-unit="challenge-zone"]')).toHaveCount(0)
   await expect(roadmap.locator('[data-roadmap-unit="challenge-zone"], [data-roadmap-prerequisite="challenge-zone"]')).toHaveCount(0)
   await expect(roadmap.locator('.roadmap-total strong')).toHaveText(/^0\s*\/\s*\d+$/)
 
+  await page.getByRole('button', { name: '挑战场', exact: true }).click()
   await clearedCard.click()
   await expect(page.getByRole('heading', { level: 1, name: cleared.title.zh, exact: true })).toBeVisible()
   await page.getByRole('button', { name: '挑战场', exact: true }).click()

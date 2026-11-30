@@ -85,6 +85,7 @@ test('arena mode and both scripts survive reload, and starting over resets the c
   await expect(relaxedCode).toHaveValue(relaxedDraft)
 
   await timed.click()
+  await timedCode.fill(timedDraft + '    return "wait"')
   await start.click()
   await expect(page.getByTestId('arena-turn')).toContainText('1/')
   await page.getByRole('button', { name: '重新开始', exact: true }).click()

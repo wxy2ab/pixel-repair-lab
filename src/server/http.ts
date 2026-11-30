@@ -1,4 +1,29 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { promisify } from 'node:util'
+import { gzip } from 'node:zlib'
+
+const gzipAsync = promisify(gzip)
+
+export function acceptsGzip(request: IncomingMessage) {
+  const accepts = request.headers['accept-encoding'] ?? ''
+  return accepts.split(',').some(entry => {
+    const [coding, quality] = entry.trim().toLowerCase().split(/\s*;\s*q\s*=\s*/)
+    return coding === 'gzip' && (quality === undefined || Number(quality) > 0)
+  })
+}
+
+export function compressedBody(value: string | Buffer) {
+  return gzipAsync(value, { level: 4 })
+}
+
+export async function catalogJson(request: IncomingMessage, response: ServerResponse, value: unknown) {
+  response.setHeader('Vary', 'Accept-Encoding, X-Course-Catalog')
+  if (!acceptsGzip(request)) return json(response, 200, value)
+  const bytes = await compressedBody(JSON.stringify(value))
+  response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip',
+    'Cache-Control': 'no-store', 'Content-Length': bytes.length })
+  response.end(bytes)
+}
 
 export function json(response: ServerResponse, status: number, value: unknown) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
