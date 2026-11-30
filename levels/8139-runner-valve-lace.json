@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-valve-lace",
+  "order": 8139,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "水阀花边",
+    "en": "Valve Lace"
+  },
+  "concept": {
+    "zh": "密集跳滑串",
+    "en": "Tight alternating chain"
+  },
+  "brief": {
+    "zh": "穿过阀门栈道去取扳手。桥面和头顶的空隙交替变化，中央留有两块相邻的起跳板。碰到障碍就停机。",
+    "en": "Cross the valve catwalk to fetch a wrench. Overhead and floor openings alternate around two neighboring launch boards. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "valve-lace",
+      "label": {
+        "zh": "水阀花边",
+        "en": "Valve Lace"
+      },
+      "setting": "alpine",
+      "length": 1710,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 12 },
+        { "kind": "beam", "x": 276, "width": 12 },
+        { "kind": "beam", "x": 306, "width": 12 },
+        { "kind": "gap", "x": 408, "width": 24 },
+        { "kind": "crate", "x": 450, "width": 12 },
+        { "kind": "beam", "x": 564, "width": 12 },
+        { "kind": "beam", "x": 612, "width": 18 },
+        { "kind": "gap", "x": 720, "width": 18 },
+        { "kind": "gap", "x": 762, "width": 36 },
+        { "kind": "crate", "x": 876, "width": 12 },
+        { "kind": "gap", "x": 900, "width": 18 },
+        { "kind": "crate", "x": 924, "width": 12 },
+        { "kind": "beam", "x": 1032, "width": 66 },
+        { "kind": "gap", "x": 1188, "width": 18 },
+        { "kind": "crate", "x": 1212, "width": 12 },
+        { "kind": "gap", "x": 1242, "width": 18 },
+        { "kind": "beam", "x": 1344, "width": 42 },
+        { "kind": "crate", "x": 1500, "width": 8 },
+        { "kind": "crate", "x": 1524, "width": 8 },
+        { "kind": "crate", "x": 1548, "width": 8 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 420, "y": 69 },
+        { "x": 576, "y": 8 },
+        { "x": 732, "y": 69 },
+        { "x": 888, "y": 69 },
+        { "x": 1044, "y": 8 },
+        { "x": 1200, "y": 69 },
+        { "x": 1356, "y": 8 },
+        { "x": 1512, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

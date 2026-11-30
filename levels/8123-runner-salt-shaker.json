@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-salt-shaker",
+  "order": 8123,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "盐筛上的短桥",
+    "en": "Salt Sifter"
+  },
+  "concept": {
+    "zh": "筛孔与连梁",
+    "en": "Holes and close-set bars"
+  },
+  "brief": {
+    "zh": "沿盐筛把样品送回码头。三连孔之后是三连梁，后半段还夹着两列紧邻的箱子。掉进缺口或第二次碰撞就会停机。",
+    "en": "Carry a sample along the salt sifter to the dock. Three holes lead into three bars, with two close-set crate clusters farther on. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "salt-shaker",
+      "label": {
+        "zh": "盐筛上的短桥",
+        "en": "Salt Sifter"
+      },
+      "setting": "harbor",
+      "length": 1488,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 12 },
+        { "kind": "gap", "x": 276, "width": 12 },
+        { "kind": "gap", "x": 300, "width": 24 },
+        { "kind": "beam", "x": 414, "width": 12 },
+        { "kind": "beam", "x": 438, "width": 12 },
+        { "kind": "beam", "x": 468, "width": 12 },
+        { "kind": "gap", "x": 576, "width": 72 },
+        { "kind": "crate", "x": 756, "width": 12 },
+        { "kind": "gap", "x": 780, "width": 18 },
+        { "kind": "crate", "x": 804, "width": 12 },
+        { "kind": "crate", "x": 918, "width": 8 },
+        { "kind": "crate", "x": 942, "width": 8 },
+        { "kind": "crate", "x": 966, "width": 8 },
+        { "kind": "beam", "x": 1080, "width": 66 },
+        { "kind": "gap", "x": 1278, "width": 18 },
+        { "kind": "gap", "x": 1320, "width": 36 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 426, "y": 8 },
+        { "x": 588, "y": 69 },
+        { "x": 768, "y": 69 },
+        { "x": 930, "y": 69 },
+        { "x": 1092, "y": 8 },
+        { "x": 1290, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-telescope-turnout",
+  "order": 8104,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "望远镜会车湾", "en": "Telescope Turnout" },
+  "concept": { "zh": "避车湾折返", "en": "Passing bays" },
+  "brief": { "zh": "把镜片送到观测塔。两处避车湾各有一个箱子封住原车道，最里面的电芯在弯道上。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Deliver the lens to the observation tower. A crate blocks the approach to each passing bay, with a cell tucked inside the bend. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "telescope-turnout",
+      "label": { "zh": "望远镜会车湾", "en": "Telescope Turnout" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 1824,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 258, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 408, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 420, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 558, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 558, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 762, "width": 336, "lane": 0 },
+        { "kind": "crate", "x": 762, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 906, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 1074, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1290, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1296, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1446, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1458, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 1596, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1596, "width": 54, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 282, "lane": 0 },
+        { "x": 438, "lane": 1 },
+        { "x": 582, "lane": 0 },
+        { "x": 792, "lane": 1 },
+        { "x": 936, "lane": 2 },
+        { "x": 1092, "lane": 1 },
+        { "x": 1320, "lane": 2 },
+        { "x": 1476, "lane": 1 },
+        { "x": 1620, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

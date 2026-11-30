@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-sundial-cache",
+  "order": 8109,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "日晷上的电芯",
+    "en": "Sundial Cache"
+  },
+  "concept": {
+    "zh": "落点与高电芯",
+    "en": "Bonus jump before cover"
+  },
+  "brief": {
+    "zh": "把日晷的读数带回塔内。空中电芯悬在完整桥面上，低横梁紧接在后。掉进缺口或第二次碰撞就会停机。",
+    "en": "Bring the sundial reading back to the tower. A high cell hangs over solid ground just before a low crossbar. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "sundial-cache",
+      "label": {
+        "zh": "日晷上的电芯",
+        "en": "Sundial Cache"
+      },
+      "setting": "observatory",
+      "length": 1536,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 18 },
+        { "kind": "gap", "x": 288, "width": 36 },
+        { "kind": "beam", "x": 420, "width": 42 },
+        { "kind": "beam", "x": 780, "width": 12 },
+        { "kind": "beam", "x": 804, "width": 12 },
+        { "kind": "beam", "x": 834, "width": 12 },
+        { "kind": "gap", "x": 966, "width": 24 },
+        { "kind": "crate", "x": 1008, "width": 12 },
+        { "kind": "gap", "x": 1128, "width": 72 },
+        { "kind": "beam", "x": 1326, "width": 42 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 432, "y": 8 },
+        { "x": 636, "y": 85 },
+        { "x": 792, "y": 8 },
+        { "x": 978, "y": 69 },
+        { "x": 1140, "y": 69 },
+        { "x": 1338, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

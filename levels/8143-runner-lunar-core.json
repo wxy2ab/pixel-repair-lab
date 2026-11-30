@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-lunar-core",
+  "order": 8143,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "月面样品管",
+    "en": "Lunar Sample Tube"
+  },
+  "concept": {
+    "zh": "宽沟与空中样品",
+    "en": "Deep cuts and bonus pickup"
+  },
+  "brief": {
+    "zh": "沿样品管把月岩送回舱门。宽沟之后有一枚悬空电芯，电芯后面就是三截低管。碰到障碍就停机。",
+    "en": "Bring the moon rock through the sample tube to the hatch. A high cell beyond the wide cut leads into three sections of low pipe. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "lunar-core",
+      "label": {
+        "zh": "取样口",
+        "en": "Sample inlet"
+      },
+      "setting": "observatory",
+      "length": 1740,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 258, "width": 96 },
+        { "kind": "crate", "x": 450, "width": 72 },
+        { "kind": "gap", "x": 636, "width": 12 },
+        { "kind": "gap", "x": 660, "width": 12 },
+        { "kind": "gap", "x": 684, "width": 24 },
+        { "kind": "beam", "x": 996, "width": 12 },
+        { "kind": "beam", "x": 1020, "width": 12 },
+        { "kind": "beam", "x": 1050, "width": 12 },
+        { "kind": "gap", "x": 1170, "width": 18 },
+        { "kind": "crate", "x": 1194, "width": 12 },
+        { "kind": "gap", "x": 1224, "width": 18 },
+        { "kind": "beam", "x": 1338, "width": 42 },
+        { "kind": "gap", "x": 1530, "width": 96 }
+      ],
+      "cells": [
+        { "x": 270, "y": 69 },
+        { "x": 462, "y": 69 },
+        { "x": 648, "y": 69 },
+        { "x": 834, "y": 85 },
+        { "x": 1008, "y": 8 },
+        { "x": 1182, "y": 69 },
+        { "x": 1350, "y": 8 },
+        { "x": 1542, "y": 69 }
+      ]
+    },
+    {
+      "id": "lunar-core-return",
+      "label": {
+        "zh": "回收口",
+        "en": "Return hatch"
+      },
+      "setting": "observatory",
+      "length": 1740,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 282, "width": 72 },
+        { "kind": "gap", "x": 462, "width": 18 },
+        { "kind": "crate", "x": 486, "width": 12 },
+        { "kind": "gap", "x": 516, "width": 18 },
+        { "kind": "gap", "x": 642, "width": 96 },
+        { "kind": "beam", "x": 1008, "width": 12 },
+        { "kind": "beam", "x": 1032, "width": 12 },
+        { "kind": "beam", "x": 1062, "width": 12 },
+        { "kind": "gap", "x": 1176, "width": 18 },
+        { "kind": "gap", "x": 1218, "width": 36 },
+        { "kind": "beam", "x": 1350, "width": 66 },
+        { "kind": "gap", "x": 1530, "width": 96 }
+      ],
+      "cells": [
+        { "x": 294, "y": 69 },
+        { "x": 474, "y": 69 },
+        { "x": 654, "y": 69 },
+        { "x": 846, "y": 85 },
+        { "x": 1020, "y": 8 },
+        { "x": 1188, "y": 69 },
+        { "x": 1362, "y": 8 },
+        { "x": 1542, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

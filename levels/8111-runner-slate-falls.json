@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-slate-falls",
+  "order": 8111,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "石板瀑布",
+    "en": "Slate Falls"
+  },
+  "concept": {
+    "zh": "跃过碎石缝",
+    "en": "Broken ledges"
+  },
+  "brief": {
+    "zh": "跑过碎裂的石台，到瀑布边取样。石台有时先缺一角再遇上箱子，有时先遇上箱子再缺一角。掉进缺口或第二次碰撞就会停机。",
+    "en": "Cross the broken terraces to the waterfall gauge. Some ledges have a gap before the crate and others have one after it. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "slate-falls",
+      "label": {
+        "zh": "上游",
+        "en": "Upper falls"
+      },
+      "setting": "alpine",
+      "length": 1500,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 24 },
+        { "kind": "crate", "x": 294, "width": 12 },
+        { "kind": "crate", "x": 414, "width": 18 },
+        { "kind": "gap", "x": 450, "width": 36 },
+        { "kind": "gap", "x": 570, "width": 12 },
+        { "kind": "gap", "x": 594, "width": 12 },
+        { "kind": "gap", "x": 618, "width": 24 },
+        { "kind": "beam", "x": 774, "width": 42 },
+        { "kind": "crate", "x": 966, "width": 18 },
+        { "kind": "gap", "x": 1002, "width": 36 },
+        { "kind": "gap", "x": 1128, "width": 24 },
+        { "kind": "crate", "x": 1170, "width": 12 },
+        { "kind": "beam", "x": 1290, "width": 12 },
+        { "kind": "beam", "x": 1338, "width": 18 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 426, "y": 69 },
+        { "x": 582, "y": 69 },
+        { "x": 786, "y": 8 },
+        { "x": 978, "y": 69 },
+        { "x": 1140, "y": 69 },
+        { "x": 1302, "y": 8 }
+      ]
+    },
+    {
+      "id": "slate-falls-return",
+      "label": {
+        "zh": "下游",
+        "en": "Lower falls"
+      },
+      "setting": "alpine",
+      "length": 1494,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 276, "width": 18 },
+        { "kind": "gap", "x": 312, "width": 36 },
+        { "kind": "gap", "x": 444, "width": 24 },
+        { "kind": "crate", "x": 486, "width": 12 },
+        { "kind": "beam", "x": 606, "width": 42 },
+        { "kind": "gap", "x": 774, "width": 12 },
+        { "kind": "gap", "x": 798, "width": 12 },
+        { "kind": "gap", "x": 822, "width": 24 },
+        { "kind": "crate", "x": 954, "width": 18 },
+        { "kind": "gap", "x": 990, "width": 36 },
+        { "kind": "gap", "x": 1116, "width": 24 },
+        { "kind": "crate", "x": 1158, "width": 12 },
+        { "kind": "beam", "x": 1284, "width": 66 }
+      ],
+      "cells": [
+        { "x": 288, "y": 69 },
+        { "x": 456, "y": 69 },
+        { "x": 618, "y": 8 },
+        { "x": 786, "y": 69 },
+        { "x": 966, "y": 69 },
+        { "x": 1128, "y": 69 },
+        { "x": 1296, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-beacon-orbit",
+  "order": 8154,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "航标环道", "en": "Beacon Orbit" },
+  "concept": { "zh": "回环与岔口", "en": "Return gates with forks" },
+  "brief": { "zh": "把灯芯绕过环道送到航标底座。窄口连续两次折回原岸，环道上的电芯却落在两个不同的侧道。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Take the wick around the loop to the beacon base. Narrow mouths turn back to the same bank twice. The cells on the loop lie on two different side lanes. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "beacon-orbit",
+      "label": { "zh": "航标环道", "en": "Beacon Orbit" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2478,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 258, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 408, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 420, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 558, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 558, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 744, "width": 306, "lane": 0 },
+        { "kind": "gap", "x": 744, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 894, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1026, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1194, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 1422, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 1638, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1650, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 1824, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1824, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1962, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1974, "width": 30, "lane": 0 },
+        { "kind": "crate", "x": 2106, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 2112, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 2280, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 2292, "width": 30, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 282, "lane": 0 },
+        { "x": 438, "lane": 1 },
+        { "x": 582, "lane": 0 },
+        { "x": 768, "lane": 2 },
+        { "x": 912, "lane": 1 },
+        { "x": 1044, "lane": 2 },
+        { "x": 1230, "lane": 2 },
+        { "x": 1464, "lane": 0 },
+        { "x": 1848, "lane": 0 },
+        { "x": 1980, "lane": 1 },
+        { "x": 2130, "lane": 0 },
+        { "x": 2304, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

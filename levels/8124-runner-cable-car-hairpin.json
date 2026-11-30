@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-cable-car-hairpin",
+  "order": 8124,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "吊厢回头弯", "en": "Cable Car Hairpin" },
+  "concept": { "zh": "横穿后折回", "en": "Cross and double back" },
+  "brief": { "zh": "赶到吊厢的上客门。两道外侧小门开在对岸，经过第二道以后，中道还有一道门。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Reach the boarding gate of the cable car. The first two outside gates open on opposite banks. A third gate opens in the center beyond them. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "cable-car-hairpin",
+      "label": { "zh": "吊厢回头弯", "en": "Cable Car Hairpin" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2256,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 264, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 432, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 450, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 594, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 594, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 798, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 810, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 996, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 996, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 1230, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1236, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1386, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1398, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 1536, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1536, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1740, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1746, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1884, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1896, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 2028, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 2046, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 282, "lane": 2 },
+        { "x": 456, "lane": 0 },
+        { "x": 618, "lane": 1 },
+        { "x": 834, "lane": 0 },
+        { "x": 1026, "lane": 2 },
+        { "x": 1260, "lane": 2 },
+        { "x": 1416, "lane": 1 },
+        { "x": 1560, "lane": 2 },
+        { "x": 1764, "lane": 0 },
+        { "x": 1920, "lane": 1 },
+        { "x": 2058, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

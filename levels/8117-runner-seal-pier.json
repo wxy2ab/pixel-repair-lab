@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-seal-pier",
+  "order": 8117,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "海豹码头的鱼篓",
+    "en": "Fish Basket Pier"
+  },
+  "concept": {
+    "zh": "高处分叉",
+    "en": "High-cell detour"
+  },
+  "brief": {
+    "zh": "沿鱼篓栈道跑到泊位。两处高挂的电芯下方都有路，第一处后面是窄沟，第二处后面是低棚。掉进缺口或第二次碰撞就会停机。",
+    "en": "Run the fish-basket pier to the berth. Both high cells hang over solid planks, with a ditch after the first and a low awning after the second. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "seal-pier",
+      "label": {
+        "zh": "海豹码头的鱼篓",
+        "en": "Fish Basket Pier"
+      },
+      "setting": "harbor",
+      "length": 1524,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 12 },
+        { "kind": "crate", "x": 294, "width": 18 },
+        { "kind": "gap", "x": 606, "width": 18 },
+        { "kind": "gap", "x": 648, "width": 36 },
+        { "kind": "beam", "x": 792, "width": 42 },
+        { "kind": "gap", "x": 960, "width": 24 },
+        { "kind": "crate", "x": 1002, "width": 12 },
+        { "kind": "beam", "x": 1314, "width": 66 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 450, "y": 85 },
+        { "x": 618, "y": 69 },
+        { "x": 804, "y": 8 },
+        { "x": 972, "y": 69 },
+        { "x": 1158, "y": 85 },
+        { "x": 1326, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

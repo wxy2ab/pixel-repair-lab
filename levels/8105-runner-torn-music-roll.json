@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-torn-music-roll",
+  "order": 8105,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "漏孔的琴谱",
+    "en": "Punched Paper Roll"
+  },
+  "concept": {
+    "zh": "连续小断口",
+    "en": "Perforated deck"
+  },
+  "brief": {
+    "zh": "沿着打孔纸带跑到卷筒。前三个孔挤在一起，后面的两组孔中间留着一段着陆带。掉进缺口或第二次碰撞就会停机。",
+    "en": "Reach the spool at the end of the punched tape. The first three holes are close together, then two clusters have a landing strip between them. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "torn-music-roll",
+      "label": {
+        "zh": "漏孔的琴谱",
+        "en": "Punched Paper Roll"
+      },
+      "setting": "observatory",
+      "length": 1536,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 12 },
+        { "kind": "gap", "x": 276, "width": 12 },
+        { "kind": "gap", "x": 300, "width": 24 },
+        { "kind": "gap", "x": 420, "width": 18 },
+        { "kind": "gap", "x": 462, "width": 36 },
+        { "kind": "beam", "x": 618, "width": 12 },
+        { "kind": "beam", "x": 666, "width": 18 },
+        { "kind": "crate", "x": 798, "width": 12 },
+        { "kind": "gap", "x": 822, "width": 18 },
+        { "kind": "crate", "x": 846, "width": 12 },
+        { "kind": "beam", "x": 960, "width": 66 },
+        { "kind": "gap", "x": 1164, "width": 12 },
+        { "kind": "gap", "x": 1188, "width": 12 },
+        { "kind": "gap", "x": 1212, "width": 24 },
+        { "kind": "gap", "x": 1326, "width": 18 },
+        { "kind": "gap", "x": 1368, "width": 36 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 432, "y": 69 },
+        { "x": 630, "y": 8 },
+        { "x": 810, "y": 69 },
+        { "x": 972, "y": 8 },
+        { "x": 1176, "y": 69 },
+        { "x": 1338, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

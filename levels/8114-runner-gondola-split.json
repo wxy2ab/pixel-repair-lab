@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-gondola-split",
+  "order": 8114,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "缆车双岔站", "en": "Gondola Junction" },
+  "concept": { "zh": "双岔选边", "en": "Successive fork choices" },
+  "brief": { "zh": "把检票器送到缆车站。相邻两个岔口都封住中道，电芯轮流挂在两侧。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Bring the ticket reader to the gondola station. Two neighboring forks block the center. Their cells hang on opposite sides. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "gondola-split",
+      "label": { "zh": "主线", "en": "Main span" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2448,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 480, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 696, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 708, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 900, "width": 144, "lane": 1 },
+        { "kind": "crate", "x": 900, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1200, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 1212, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1416, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1416, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1596, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 1806, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1818, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 1992, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 2004, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 2190, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 2190, "width": 72, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 288, "lane": 0 },
+        { "x": 522, "lane": 2 },
+        { "x": 990, "lane": 0 },
+        { "x": 1218, "lane": 1 },
+        { "x": 1632, "lane": 0 },
+        { "x": 1830, "lane": 1 },
+        { "x": 2028, "lane": 2 },
+        { "x": 2220, "lane": 0 }
+      ]
+    },
+    {
+      "id": "gondola-split-return",
+      "label": { "zh": "站台回线", "en": "Platform return" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2610,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 270, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 270, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 450, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 660, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 672, "width": 36, "lane": 0 },
+        { "kind": "crate", "x": 882, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 1110, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 1326, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 1338, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1530, "width": 144, "lane": 1 },
+        { "kind": "crate", "x": 1530, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 1818, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 1830, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 2040, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 2052, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 2220, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 2238, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 2382, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 2382, "width": 48, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 486, "lane": 0 },
+        { "x": 684, "lane": 1 },
+        { "x": 918, "lane": 2 },
+        { "x": 1152, "lane": 0 },
+        { "x": 1572, "lane": 0 },
+        { "x": 1848, "lane": 2 },
+        { "x": 2070, "lane": 0 },
+        { "x": 2244, "lane": 2 },
+        { "x": 2406, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

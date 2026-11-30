@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-echo-furnace",
+  "order": 8153,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "回声炉口",
+    "en": "Echo Furnace"
+  },
+  "concept": {
+    "zh": "回环短句",
+    "en": "Reversed rhythm"
+  },
+  "brief": {
+    "zh": "穿过两座相对的炉门。入口先遇箱再遇梁，出口把这串障碍倒过来排。碰到障碍就停机。",
+    "en": "Cross the two facing furnace doors. The exit reverses the order of the crate, beam and broken deck at the entrance. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "echo-furnace",
+      "label": {
+        "zh": "回声炉口",
+        "en": "Echo Furnace"
+      },
+      "setting": "alpine",
+      "length": 2052,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 12 },
+        { "kind": "gap", "x": 276, "width": 18 },
+        { "kind": "crate", "x": 300, "width": 12 },
+        { "kind": "beam", "x": 420, "width": 12 },
+        { "kind": "beam", "x": 444, "width": 12 },
+        { "kind": "beam", "x": 474, "width": 12 },
+        { "kind": "gap", "x": 588, "width": 12 },
+        { "kind": "gap", "x": 612, "width": 12 },
+        { "kind": "gap", "x": 636, "width": 24 },
+        { "kind": "beam", "x": 762, "width": 12 },
+        { "kind": "beam", "x": 810, "width": 18 },
+        { "kind": "crate", "x": 930, "width": 72 },
+        { "kind": "crate", "x": 1146, "width": 72 },
+        { "kind": "beam", "x": 1320, "width": 12 },
+        { "kind": "beam", "x": 1368, "width": 18 },
+        { "kind": "gap", "x": 1500, "width": 12 },
+        { "kind": "gap", "x": 1524, "width": 12 },
+        { "kind": "gap", "x": 1548, "width": 24 },
+        { "kind": "beam", "x": 1674, "width": 12 },
+        { "kind": "beam", "x": 1698, "width": 12 },
+        { "kind": "beam", "x": 1728, "width": 12 },
+        { "kind": "crate", "x": 1842, "width": 12 },
+        { "kind": "gap", "x": 1866, "width": 18 },
+        { "kind": "crate", "x": 1890, "width": 12 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 432, "y": 8 },
+        { "x": 600, "y": 69 },
+        { "x": 774, "y": 8 },
+        { "x": 942, "y": 69 },
+        { "x": 1158, "y": 69 },
+        { "x": 1332, "y": 8 },
+        { "x": 1512, "y": 69 },
+        { "x": 1686, "y": 8 },
+        { "x": 1854, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

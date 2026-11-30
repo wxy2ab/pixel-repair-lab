@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-tuning-fork-rail",
+  "order": 8156,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "音叉校准轨", "en": "Tuning Fork Rails" },
+  "concept": { "zh": "双岔再合轨", "en": "Split rails and center merges" },
+  "brief": { "zh": "把音叉送回校准台。两道分岔让两侧都能通行，合轨后的三座短门只开放一条道。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Return the tuning fork to the calibration stand. Both banks are open at the two forks. Three short gates beyond the merge each leave a single lane. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "tuning-fork-rail",
+      "label": { "zh": "音叉校准轨", "en": "Tuning Fork Rails" },
+      "orientation": "vertical",
+      "setting": "observatory",
+      "length": 2562,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 480, "width": 78, "lane": 1 },
+        { "kind": "crate", "x": 696, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 708, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 882, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 882, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1062, "width": 84, "lane": 1 },
+        { "kind": "gap", "x": 1272, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 1284, "width": 36, "lane": 0 },
+        { "kind": "gap", "x": 1422, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1446, "width": 24, "lane": 1 },
+        { "kind": "crate", "x": 1590, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1608, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1770, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1788, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 1944, "width": 36, "lane": 0 },
+        { "kind": "gap", "x": 1950, "width": 30, "lane": 2 },
+        { "kind": "crate", "x": 2076, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 2094, "width": 24, "lane": 1 },
+        { "kind": "gap", "x": 2238, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2250, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 2376, "width": 36, "lane": 0 },
+        { "kind": "gap", "x": 2376, "width": 36, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 288, "lane": 0 },
+        { "x": 522, "lane": 2 },
+        { "x": 1098, "lane": 0 },
+        { "x": 1296, "lane": 1 },
+        { "x": 1446, "lane": 2 },
+        { "x": 1614, "lane": 0 },
+        { "x": 1794, "lane": 2 },
+        { "x": 1962, "lane": 1 },
+        { "x": 2094, "lane": 0 },
+        { "x": 2262, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

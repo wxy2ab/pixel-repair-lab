@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-glacier-paperclip",
+  "order": 8158,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "冰川回形桥", "en": "Glacier Paperclip" },
+  "concept": { "zh": "反向交叠的弯", "en": "Interlocking return bends" },
+  "brief": { "zh": "绕过两段回形桥，把冰芯送回站里。去程和回程的缺口咬住不同侧道，每次折返后都会遇见另一个急弯。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Carry the ice core around both return spans to the station. Cuts on the outward and return spans bite into different lanes. Another tight bend follows each turnback. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "glacier-paperclip",
+      "label": { "zh": "冰川回形桥", "en": "Glacier Paperclip" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2682,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 390, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 402, "width": 30, "lane": 0 },
+        { "kind": "crate", "x": 534, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 540, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 708, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 720, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 864, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 864, "width": 42, "lane": 2 },
+        { "kind": "crate", "x": 1062, "width": 132, "lane": 1 },
+        { "kind": "gap", "x": 1098, "width": 108, "lane": 2 },
+        { "kind": "crate", "x": 1338, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1344, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1518, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1518, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1656, "width": 42, "lane": 0 },
+        { "kind": "gap", "x": 1668, "width": 30, "lane": 2 },
+        { "kind": "crate", "x": 1800, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1806, "width": 42, "lane": 1 },
+        { "kind": "crate", "x": 1974, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1986, "width": 30, "lane": 1 },
+        { "kind": "crate", "x": 2130, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 2142, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 2310, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 2328, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 2472, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 2472, "width": 48, "lane": 2 }
+      ],
+      "cells": [
+        { "x": 276, "lane": 0 },
+        { "x": 408, "lane": 1 },
+        { "x": 558, "lane": 0 },
+        { "x": 732, "lane": 2 },
+        { "x": 1134, "lane": 0 },
+        { "x": 1356, "lane": 1 },
+        { "x": 1542, "lane": 2 },
+        { "x": 1674, "lane": 1 },
+        { "x": 1824, "lane": 2 },
+        { "x": 1998, "lane": 0 },
+        { "x": 2160, "lane": 2 },
+        { "x": 2334, "lane": 0 },
+        { "x": 2496, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

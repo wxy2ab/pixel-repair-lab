@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-dock-staples",
+  "order": 8107,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "装订桥的书钉",
+    "en": "Staple Bridge"
+  },
+  "concept": {
+    "zh": "双道低拱",
+    "en": "Double archways"
+  },
+  "brief": {
+    "zh": "穿过装订桥，把账本送上船。成对的长拱要分两段穿过，拱外有断开的桥页。掉进缺口或第二次碰撞就会停机。",
+    "en": "Carry the ledger across the binding bridge. Each pair of long arches has two passages, with missing deck panels beyond them. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "dock-staples",
+      "label": {
+        "zh": "内港",
+        "en": "Inner harbor"
+      },
+      "setting": "harbor",
+      "length": 1668,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 60 },
+        { "kind": "beam", "x": 414, "width": 60 },
+        { "kind": "crate", "x": 576, "width": 18 },
+        { "kind": "gap", "x": 612, "width": 36 },
+        { "kind": "crate", "x": 738, "width": 12 },
+        { "kind": "crate", "x": 780, "width": 18 },
+        { "kind": "beam", "x": 942, "width": 60 },
+        { "kind": "beam", "x": 1104, "width": 60 },
+        { "kind": "gap", "x": 1266, "width": 18 },
+        { "kind": "gap", "x": 1308, "width": 36 },
+        { "kind": "crate", "x": 1458, "width": 42 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 432, "y": 8 },
+        { "x": 588, "y": 69 },
+        { "x": 750, "y": 69 },
+        { "x": 954, "y": 8 },
+        { "x": 1122, "y": 8 },
+        { "x": 1278, "y": 69 },
+        { "x": 1470, "y": 69 }
+      ]
+    },
+    {
+      "id": "dock-staples-return",
+      "label": {
+        "zh": "外港",
+        "en": "Outer harbor"
+      },
+      "setting": "harbor",
+      "length": 1638,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 276, "width": 18 },
+        { "kind": "gap", "x": 318, "width": 36 },
+        { "kind": "beam", "x": 444, "width": 60 },
+        { "kind": "beam", "x": 606, "width": 60 },
+        { "kind": "crate", "x": 768, "width": 42 },
+        { "kind": "beam", "x": 936, "width": 60 },
+        { "kind": "beam", "x": 1098, "width": 60 },
+        { "kind": "gap", "x": 1260, "width": 18 },
+        { "kind": "gap", "x": 1302, "width": 36 },
+        { "kind": "crate", "x": 1428, "width": 18 },
+        { "kind": "gap", "x": 1464, "width": 36 }
+      ],
+      "cells": [
+        { "x": 288, "y": 69 },
+        { "x": 456, "y": 8 },
+        { "x": 624, "y": 8 },
+        { "x": 780, "y": 69 },
+        { "x": 948, "y": 8 },
+        { "x": 1116, "y": 8 },
+        { "x": 1272, "y": 69 },
+        { "x": 1440, "y": 69 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

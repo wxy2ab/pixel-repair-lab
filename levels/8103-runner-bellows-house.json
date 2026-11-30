@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-bellows-house",
+  "order": 8103,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "风箱房的长短气管",
+    "en": "Bellows Works"
+  },
+  "concept": {
+    "zh": "长短顶梁",
+    "en": "Long and short ducts"
+  },
+  "brief": {
+    "zh": "穿过风箱房，赶到出风口。长管贴着地面，两截短管之间夹着一个起跳口。掉进缺口或第二次碰撞就会停机。",
+    "en": "Cross the bellows room to the air outlet. Long ducts hang low, with a jump between two banks of shorter pipes. A fall or a second collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "bellows-house",
+      "label": {
+        "zh": "风箱房的长短气管",
+        "en": "Bellows Works"
+      },
+      "setting": "alpine",
+      "length": 1542,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "beam", "x": 252, "width": 66 },
+        { "kind": "crate", "x": 426, "width": 18 },
+        { "kind": "gap", "x": 462, "width": 36 },
+        { "kind": "beam", "x": 588, "width": 12 },
+        { "kind": "beam", "x": 636, "width": 18 },
+        { "kind": "gap", "x": 792, "width": 72 },
+        { "kind": "beam", "x": 954, "width": 12 },
+        { "kind": "beam", "x": 978, "width": 12 },
+        { "kind": "beam", "x": 1008, "width": 12 },
+        { "kind": "gap", "x": 1122, "width": 24 },
+        { "kind": "crate", "x": 1164, "width": 12 },
+        { "kind": "beam", "x": 1332, "width": 66 }
+      ],
+      "cells": [
+        { "x": 264, "y": 8 },
+        { "x": 438, "y": 69 },
+        { "x": 600, "y": 8 },
+        { "x": 804, "y": 69 },
+        { "x": 966, "y": 8 },
+        { "x": 1134, "y": 69 },
+        { "x": 1344, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

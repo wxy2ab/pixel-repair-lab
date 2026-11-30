@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-sluice-throat",
+  "order": 8108,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "泄洪闸细颈", "en": "Sluice Narrows" },
+  "concept": { "zh": "长缺口收窄", "en": "Long-gap narrows" },
+  "brief": { "zh": "穿过两座泄洪闸到达检修口。两侧障碍把入口夹成一条窄道，长缺口一直延伸到出口的箱旁。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Reach the service hatch beyond both sluice gates. Two banks of obstacles pinch the entrance to one lane. A long gap extends to the crate at the exit. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "sluice-throat",
+      "label": { "zh": "泄洪闸细颈", "en": "Sluice Narrows" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2076,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 102, "lane": 0 },
+        { "kind": "gap", "x": 252, "width": 228, "lane": 2 },
+        { "kind": "crate", "x": 456, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 672, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 684, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 870, "width": 72, "lane": 1 },
+        { "kind": "gap", "x": 870, "width": 72, "lane": 2 },
+        { "kind": "gap", "x": 1104, "width": 228, "lane": 0 },
+        { "kind": "crate", "x": 1104, "width": 102, "lane": 2 },
+        { "kind": "crate", "x": 1308, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 1524, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 1524, "width": 336, "lane": 2 },
+        { "kind": "crate", "x": 1668, "width": 60, "lane": 1 },
+        { "kind": "crate", "x": 1836, "width": 54, "lane": 0 }
+      ],
+      "cells": [
+        { "x": 318, "lane": 1 },
+        { "x": 486, "lane": 0 },
+        { "x": 708, "lane": 2 },
+        { "x": 900, "lane": 0 },
+        { "x": 1170, "lane": 1 },
+        { "x": 1338, "lane": 2 },
+        { "x": 1554, "lane": 1 },
+        { "x": 1698, "lane": 0 },
+        { "x": 1854, "lane": 1 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

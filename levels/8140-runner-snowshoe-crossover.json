@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-snowshoe-crossover",
+  "order": 8140,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "雪鞋横渡", "en": "Snowshoe Crossover" },
+  "concept": { "zh": "跨岸连转", "en": "Back-to-back bank crossings" },
+  "brief": { "zh": "把一双雪鞋送过断开的雪桥。桥板在两岸间来回换边，几处完整桥板刚好容得下一次并道。撞箱或落入桥洞就会停机。电芯可选收集。", "en": "Deliver the snowshoes across the broken snow bridge. The planks switch banks repeatedly. A few intact landings have room for a single merge. Hitting a crate or entering a gap stops the run. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "snowshoe-crossover",
+      "label": { "zh": "雪鞋横渡", "en": "Snowshoe Crossover" },
+      "orientation": "vertical",
+      "setting": "alpine",
+      "length": 2322,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 48, "lane": 2 },
+        { "kind": "crate", "x": 276, "width": 24, "lane": 1 },
+        { "kind": "crate", "x": 420, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 438, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 600, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 618, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 792, "width": 48, "lane": 0 },
+        { "kind": "gap", "x": 804, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 972, "width": 54, "lane": 2 },
+        { "kind": "crate", "x": 990, "width": 36, "lane": 1 },
+        { "kind": "gap", "x": 1134, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1134, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1302, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1326, "width": 24, "lane": 1 },
+        { "kind": "crate", "x": 1470, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1488, "width": 30, "lane": 1 },
+        { "kind": "gap", "x": 1650, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 1668, "width": 36, "lane": 1 },
+        { "kind": "crate", "x": 1824, "width": 48, "lane": 2 },
+        { "kind": "gap", "x": 1830, "width": 42, "lane": 1 },
+        { "kind": "gap", "x": 1968, "width": 48, "lane": 0 },
+        { "kind": "crate", "x": 1980, "width": 36, "lane": 2 },
+        { "kind": "crate", "x": 2112, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 2130, "width": 42, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 276, "lane": 0 },
+        { "x": 444, "lane": 2 },
+        { "x": 624, "lane": 0 },
+        { "x": 822, "lane": 2 },
+        { "x": 996, "lane": 0 },
+        { "x": 1158, "lane": 1 },
+        { "x": 1326, "lane": 2 },
+        { "x": 1494, "lane": 0 },
+        { "x": 1674, "lane": 2 },
+        { "x": 1848, "lane": 0 },
+        { "x": 2004, "lane": 1 },
+        { "x": 2142, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}

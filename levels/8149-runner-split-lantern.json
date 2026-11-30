@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-split-lantern",
+  "order": 8149,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "分光灯室",
+    "en": "Split Lantern"
+  },
+  "concept": {
+    "zh": "平台上的高分线",
+    "en": "High line before a double roof"
+  },
+  "brief": {
+    "zh": "穿过分光室，把灯芯送上台座。一枚高电芯悬在两道灯罩的入口外，另一枚悬在宽缝之前。碰到障碍就停机。",
+    "en": "Bring the filament through the lantern room to its pedestal. One high cell hangs before the twin shades and another before a broad gap. Any collision ends the run."
+  },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "split-lantern",
+      "label": {
+        "zh": "分光灯室",
+        "en": "Split Lantern"
+      },
+      "setting": "observatory",
+      "length": 1842,
+      "maxHits": 1,
+      "obstacles": [
+        { "kind": "crate", "x": 252, "width": 12 },
+        { "kind": "gap", "x": 276, "width": 18 },
+        { "kind": "crate", "x": 300, "width": 12 },
+        { "kind": "beam", "x": 594, "width": 60 },
+        { "kind": "beam", "x": 756, "width": 60 },
+        { "kind": "crate", "x": 918, "width": 18 },
+        { "kind": "gap", "x": 954, "width": 36 },
+        { "kind": "beam", "x": 1086, "width": 12 },
+        { "kind": "beam", "x": 1110, "width": 12 },
+        { "kind": "beam", "x": 1140, "width": 12 },
+        { "kind": "gap", "x": 1458, "width": 96 },
+        { "kind": "beam", "x": 1632, "width": 66 }
+      ],
+      "cells": [
+        { "x": 264, "y": 69 },
+        { "x": 438, "y": 85 },
+        { "x": 606, "y": 8 },
+        { "x": 774, "y": 8 },
+        { "x": 930, "y": 69 },
+        { "x": 1098, "y": 8 },
+        { "x": 1278, "y": 85 },
+        { "x": 1470, "y": 69 },
+        { "x": 1644, "y": 8 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if not state[\"floor_ahead\"]:\n        return \"jump\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if not state[\"grounded\"] or state[\"sliding\"]:\n        return \"run\"\n    if state[\"tick\"] % 4 != 0:\n        return \"run\"\n    if not state[\"floor_ahead\"] or state[\"low_blocked\"]:\n        return \"jump\"\n    if state[\"high_blocked\"]:\n        return \"slide\"\n    return \"run\""
+}

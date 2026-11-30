@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "runner",
+  "id": "runner-reedbed-slalom",
+  "order": 8120,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": { "zh": "挑战场", "en": "Challenge Arena" }
+  },
+  "prerequisites": [
+    { "unit": "foundations", "topic": "booleans" },
+    { "unit": "python-intermediate", "topic": "branches" }
+  ],
+  "title": { "zh": "芦滩踏板", "en": "Reed Bed Slalom" },
+  "concept": { "zh": "来回过中道", "en": "Alternating center crossings" },
+  "brief": { "zh": "带着水样穿过芦滩踏板。窄踏板先贴着一岸延伸，再把两岸相通的中段缩成一小截。第二次撞箱会停机。落入桥洞会立即停机。电芯可选收集。", "en": "Carry the water sample across the reed bed. The narrow deck first hugs one bank. Only a short stretch in the middle connects the banks. A second crate hit stops the run. Entering a gap ends it immediately. Energy cells are optional." },
+  "hints": [],
+  "tracks": [
+    {
+      "id": "reedbed-slalom",
+      "label": { "zh": "芦滩踏板", "en": "Reed Bed Slalom" },
+      "orientation": "vertical",
+      "setting": "harbor",
+      "length": 2214,
+      "maxHits": 2,
+      "obstacles": [
+        { "kind": "gap", "x": 252, "width": 144, "lane": 1 },
+        { "kind": "crate", "x": 252, "width": 60, "lane": 2 },
+        { "kind": "crate", "x": 540, "width": 60, "lane": 0 },
+        { "kind": "gap", "x": 552, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 762, "width": 54, "lane": 0 },
+        { "kind": "crate", "x": 768, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 918, "width": 54, "lane": 2 },
+        { "kind": "gap", "x": 930, "width": 42, "lane": 0 },
+        { "kind": "crate", "x": 1068, "width": 54, "lane": 0 },
+        { "kind": "gap", "x": 1068, "width": 54, "lane": 1 },
+        { "kind": "crate", "x": 1272, "width": 306, "lane": 0 },
+        { "kind": "gap", "x": 1272, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1422, "width": 42, "lane": 2 },
+        { "kind": "gap", "x": 1554, "width": 48, "lane": 1 },
+        { "kind": "crate", "x": 1758, "width": 60, "lane": 2 },
+        { "kind": "gap", "x": 1770, "width": 48, "lane": 1 },
+        { "kind": "gap", "x": 1956, "width": 72, "lane": 0 },
+        { "kind": "crate", "x": 1956, "width": 72, "lane": 1 }
+      ],
+      "cells": [
+        { "x": 294, "lane": 0 },
+        { "x": 570, "lane": 2 },
+        { "x": 792, "lane": 2 },
+        { "x": 948, "lane": 1 },
+        { "x": 1092, "lane": 2 },
+        { "x": 1296, "lane": 2 },
+        { "x": 1440, "lane": 1 },
+        { "x": 1572, "lane": 2 },
+        { "x": 1794, "lane": 0 },
+        { "x": 1986, "lane": 2 }
+      ]
+    }
+  ],
+  "starterCode": "def decide(state):\n    if state[\"front_blocked\"] and not state[\"left_blocked\"]:\n        return \"left\"\n    return \"run\"",
+  "solutionCode": "def decide(state):\n    if state[\"changing\"]:\n        return \"run\"\n    lane = state[\"lane\"]\n    if state[\"front_blocked\"]:\n        if lane == 1:\n            if not state[\"left_blocked\"]:\n                return \"left\"\n            if not state[\"right_blocked\"]:\n                return \"right\"\n        elif lane == 0:\n            return \"right\"\n        else:\n            return \"left\"\n    return \"run\""
+}
