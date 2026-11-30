@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-bucket-lift",
+  "order": 8311,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "吊桶栈桥",
+    "en": "Bucket Lift"
+  },
+  "concept": {
+    "zh": "快车追上慢车",
+    "en": "Fast scouts catching slow carriers"
+  },
+  "brief": {
+    "zh": "守住吊桶栈桥的核心，撑过 2 波来车。上桥和下桥的车会从同一段平台旁经过。第 1 波有 4 台，间隔 4 回合进场。第 4 台漏过时核心停机。",
+    "en": "Keep the core at Bucket Lift running through 2 waves. Arriving and departing robots both pass the bridge deck. Wave 1 sends 4 carts, one every 4 turns. The core shuts down after 4 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 9,
+    "height": 5,
+    "path": [
+      { "x": 7, "y": 1 },
+      { "x": 7, "y": 2 },
+      { "x": 7, "y": 3 },
+      { "x": 6, "y": 3 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "id": "C",
+        "x": 3,
+        "y": 0
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 4,
+        "count": 4,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 21,
+        "interval": 2,
+        "count": 4,
+        "hp": 5,
+        "speed": 1.75,
+        "bounty": 1
+      }
+    ],
+    "core": 4,
+    "credits": 7,
+    "allowedTowers": [
+      "frost",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 3:\n            return \"frost:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 4:\n            return \"pulse:B\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 4:\n            return \"pulse:C\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+}

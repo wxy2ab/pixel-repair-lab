@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-busbar-yard",
+  "order": 8347,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "母线排广场",
+    "en": "Busbar Square"
+  },
+  "concept": {
+    "zh": "让连锁电弧跨过车队",
+    "en": "Arcing through a convoy"
+  },
+  "brief": {
+    "zh": "守住母线排广场的核心，撑过 4 波来车。母线排两侧的车可以同时进入连锁距离。第 1 波有 7 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Busbar Square running through 4 waves. Carts on either side of the busbar can come within chaining distance. Wave 1 sends 7 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 12,
+    "height": 8,
+    "path": [
+      { "x": 10, "y": 3 },
+      { "x": 9, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 8, "y": 4 },
+      { "x": 8, "y": 5 },
+      { "x": 8, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 7,
+        "y": 4
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 3
+      },
+      {
+        "id": "C",
+        "x": 5,
+        "y": 0
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "id": "E",
+        "x": 7,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 7,
+        "hp": 8,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 20,
+        "interval": 2,
+        "count": 8,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 33,
+        "interval": 3,
+        "count": 7,
+        "hp": 11,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 49,
+        "interval": 2,
+        "count": 8,
+        "hp": 11,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 2,
+    "credits": 9,
+    "allowedTowers": [
+      "arc",
+      "burst",
+      "frost",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc\", \"A\"],\n        [\"frost\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"prism\", \"B\"],\n        [\"upgrade\", \"D\"],\n        [\"burst\", \"E\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n    ]\n    prices = {\"arc\": 5, \"frost\": 3, \"upgrade\": 3, \"prism\": 6, \"burst\": 5}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

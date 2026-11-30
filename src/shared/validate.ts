@@ -10,6 +10,7 @@ import schema from '../../level.schema.json'
 import { parameterNames } from './cards'
 import { blockingGridDevice } from './gridDevices'
 import { ferryIssues } from './ferry'
+import { towerDefenseIssues } from './towerDefense'
 import { laserTrialIssues } from './laserTrial'
 import { isShortestRoute, readRouteMap } from './routeMap'
 import { parseCandidate } from '../ai/core'
@@ -45,7 +46,7 @@ function patternLabIssues(lab: PatternLab, issues: Issue[]) {
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -1427,6 +1428,7 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
   switch (level.kind) {
     case 'grid': gridIssues(level, issues); break
     case 'runner': runnerIssues(level, issues); break
+    case 'tower-defense': issues.push(...towerDefenseIssues(level.defense)); break
     case 'ai': aiIssues(level, issues); break
     case 'arena':
       arenaIssues(level, '', issues)

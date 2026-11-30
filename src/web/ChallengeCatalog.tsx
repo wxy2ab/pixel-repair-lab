@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import type { Level, Locale, Localized } from '../shared/types'
 import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
@@ -128,6 +128,7 @@ function ChallengeRules({ id, level, locale }: { id: string; level: Level; local
   const steps = level.kind === 'data' ? level.steps.length : 0
 
   return <span id={id} className="challenge-rules">
+    {level.kind === 'tower-defense' && <span>{t(`${level.defense.waves.length} 波来袭`, `${level.defense.waves.length} waves`)}</span>}
     {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
     {level.kind === 'runner' && level.tracks.length > 1 && <span>{t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`)}</span>}
     {level.kind === 'arena' && <span>{arenaObjectiveLabels[level.objective.kind][locale]}</span>}
@@ -142,7 +143,7 @@ function ChallengeDifficulty({ difficulty, locale }: Pick<ChallengeEntry, 'diffi
   return <span className="challenge-difficulty" data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</span>
 }
 
-function ChallengeCard({ entry, locale, onOpen }: { entry: ChallengeEntry; locale: Locale; onOpen: () => void }) {
+function ChallengeCard({ entry, locale }: { entry: ChallengeEntry; locale: Locale }) {
   const { level, type, difficulty, won, preparation } = entry
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const title = 'challenge-title-' + level.id
@@ -155,7 +156,7 @@ function ChallengeCard({ entry, locale, onOpen }: { entry: ChallengeEntry; local
   const description = [difficultyId, ...(courses.length ? [prerequisiteId] : []), brief, rules, ...(won ? [status] : [])]
 
   return <button type="button" className="challenge-card" data-challenge-level={level.id} data-completed={won || undefined}
-    data-type={type} data-difficulty={difficulty} aria-labelledby={title} aria-describedby={description.join(' ')} onClick={onOpen}>
+    data-type={type} data-difficulty={difficulty} aria-labelledby={title} aria-describedby={description.join(' ')}>
     <span className="challenge-card-top">
       <ChallengeMap level={level} />
       <span className="challenge-card-title">
@@ -182,6 +183,22 @@ function ChallengeCard({ entry, locale, onOpen }: { entry: ChallengeEntry; local
     <span className="challenge-open">{won ? t('再挑战', 'Play again') : t('进入挑战', 'Play challenge')} <span aria-hidden="true">→</span></span>
   </button>
 }
+
+const BrowseCards = memo(function BrowseCards({ entries, locale }: {
+  entries: ChallengeEntry[]; locale: Locale
+}) {
+  if (!entries.length) return <p className="challenge-filter-empty">{tr(locale, '没有符合筛选条件的挑战。', 'No challenges match these filters.')}</p>
+  return <>{challengeTypes.map(type => {
+    const group = entries.filter(entry => entry.type === type)
+    if (!group.length) return null
+    return <section className="challenge-type" aria-labelledby={'challenge-type-' + type} key={type}>
+      <h4 id={'challenge-type-' + type}>{challengeTypeLabels[type][locale]}</h4>
+      <ul className="challenge-cards">{group.map(entry => <li key={entry.level.id}>
+        <ChallengeCard entry={entry} locale={locale}/>
+      </li>)}</ul>
+    </section>
+  })}</>
+})
 
 function NearestChallenge({ entry, locale, onStartPreparation, onOpenLevel }: {
   entry: ChallengeEntry; locale: Locale; onStartPreparation: OpenPreparation; onOpenLevel: (id: string) => void
@@ -221,11 +238,9 @@ export function ChallengeCatalog({
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const { entries, recommendations, courses, nearest } = catalog
   const done = entries.filter(entry => entry.won).length
-  const filtered = filterChallenges(entries, filters)
+  const filtered = useMemo(() => filterChallenges(entries, filters), [entries, filters])
   const seriesEntries = filters.type || filters.difficulty || filters.course ? []
     : entries.filter(({ level }) => shortSeries(level)).sort((a, b) => a.level.order - b.level.order)
-  const sets = challengeTypes.map(type => ({ type, entries: filtered.filter(entry => entry.type === type) }))
-    .filter(section => section.entries.length)
   const courseValue = filters.course ? [filters.course.unitId, filters.course.topicId].filter(Boolean).join('/') : ''
   const browsing = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -359,15 +374,12 @@ export function ChallengeCatalog({
         {(filters.type || filters.difficulty || filters.course) && <button type="button" className="subtle-button"
           onClick={() => onFiltersChange({})}>{t('清除筛选', 'Clear filters')}</button>}
       </div>
-      {!sets.length && <p className="challenge-filter-empty">{t('没有符合筛选条件的挑战。', 'No challenges match these filters.')}</p>}
-      {sets.map(section => <section className="challenge-type" aria-labelledby={`challenge-type-${section.type}`} key={section.type}>
-        <h4 id={`challenge-type-${section.type}`}>{challengeTypeLabels[section.type][locale]}</h4>
-        <ul className="challenge-cards">
-          {section.entries.map(entry => <li key={entry.level.id}>
-            <ChallengeCard entry={entry} locale={locale} onOpen={() => onOpenLevel(entry.level.id)} />
-          </li>)}
-        </ul>
-      </section>)}
+      <div className="challenge-card-groups" onClick={event => {
+        const card = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-challenge-level]') : null
+        if (card?.dataset.challengeLevel) onOpenLevel(card.dataset.challengeLevel)
+      }}>
+        <BrowseCards entries={filtered} locale={locale}/>
+      </div>
     </section>
   </section>
 }

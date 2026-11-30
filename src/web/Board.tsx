@@ -28,13 +28,14 @@ function literal(value: unknown) {
   return JSON.stringify(value, null, 0)
 }
 
-export function MapTiles({ locale, batteries, trail, onSurfaceVisible, ...scene }: Omit<StationFrame, 'trailEdges'> & {
+export function MapTiles({ locale, batteries, trail, onSurfaceVisible, onMouseCell, ...scene }: Omit<StationFrame, 'trailEdges'> & {
   locale: Locale; batteries?: boolean; trail?: readonly Position[]; onSurfaceVisible?: (visible: boolean) => void
+  onMouseCell?: (cell: Position) => void
 }) {
   const trailEdges = useMemo(() => visibleTrailEdges(trail), [trail])
   const frame: StationFrame = { ...scene, trailEdges }
   return (
-    <StationViewport frame={frame} locale={locale} batteries={batteries} onSurfaceVisible={onSurfaceVisible}>
+    <StationViewport frame={frame} locale={locale} batteries={batteries} onSurfaceVisible={onSurfaceVisible} onMouseCell={onMouseCell}>
       {(cell, visible) => <FlatMap frame={frame} locale={locale} selected={cell} showMotion={visible} />}
     </StationViewport>
   )
@@ -132,9 +133,10 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
   )
 }
 
-export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel }: {
+export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel, onMouseCell }: {
   level: Scenario & Pick<GridLevel, 'ferry'>; snapshot: GridSnapshot; locale: Locale; trail?: readonly Position[]; activity?: StationFrame['activity']; showHardware?: boolean; exitLabel?: string
   warehouseArrival?: StationFrame['warehouseArrival']
+  onMouseCell?: (cell: Position) => void
 }) {
   const mapMode = useArenaMapMode()
   const exit = level.objectives.find(goal => goal.type === 'exit')
@@ -146,7 +148,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
     <>
       <MapTiles tiles={level.tiles} exit={exit} ferryDock={Boolean(level.ferry)} playerPosition={snapshot.player} opponents={snapshot.enemies} items={snapshot.items}
         warehouse={level.warehouse && { boxes: snapshot.boxes ?? level.warehouse.boxes, targets: level.warehouse.targets }}
-        warehouseArrival={warehouseArrival}
+        warehouseArrival={warehouseArrival} onMouseCell={onMouseCell}
         mapTargets={mapMode ? gridMapTargets(level, snapshot) : undefined}
         activity={activity}
         devices={devices} hazards={state?.hazards} locale={locale} trail={trail} />

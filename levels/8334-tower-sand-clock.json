@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-sand-clock",
+  "order": 8334,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "砂钟井",
+    "en": "Sandglass Well"
+  },
+  "concept": {
+    "zh": "分配有限的开局能量",
+    "en": "Spending limited starting energy"
+  },
+  "brief": {
+    "zh": "守住砂钟井的核心，撑过 5 波来车。本班只有短程塔件，砂钟的细腰连接两段轨道。开场能量只有 4，下一笔能量要靠击退来车获得。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Sandglass Well running through 5 waves. Only short-range towers are available at the narrow waist of the clock. You start with 4 energy and earn more by stopping carts. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 10,
+    "height": 7,
+    "path": [
+      { "x": 1, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 5, "y": 5 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 6, "y": 2 },
+      { "x": 7, "y": 2 },
+      { "x": 8, "y": 2 },
+      { "x": 8, "y": 3 },
+      { "x": 8, "y": 4 },
+      { "x": 8, "y": 5 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 5
+      },
+      {
+        "id": "E",
+        "x": 7,
+        "y": 1
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 2,
+        "count": 7,
+        "hp": 2,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 14,
+        "interval": 3,
+        "count": 7,
+        "hp": 4,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 32,
+        "interval": 2,
+        "count": 7,
+        "hp": 4,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 43,
+        "interval": 1,
+        "count": 10,
+        "hp": 3,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 50,
+        "interval": 4,
+        "count": 5,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 1,
+    "credits": 4,
+    "allowedTowers": [
+      "frost",
+      "burst",
+      "arc"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"frost\", \"B\"],\n        [\"burst\", \"C\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"A\"],\n    ]\n    prices = {\"frost\": 3, \"burst\": 5, \"arc\": 5, \"upgrade\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

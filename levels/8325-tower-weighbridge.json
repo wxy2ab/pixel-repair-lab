@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-weighbridge",
+  "order": 8325,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "秤盘驿站",
+    "en": "Weighbridge"
+  },
+  "concept": {
+    "zh": "处理车队中的重载车",
+    "en": "Dealing with heavy carriers in a convoy"
+  },
+  "brief": {
+    "zh": "守住秤盘驿站的核心，撑过 3 波来车。秤盘两侧的平台可以交替接手同一辆车。第 1 波有 6 台，间隔 3 回合进场。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Weighbridge running through 3 waves. Pads on opposite sides of the scale can cover the same cart in turn. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 10,
+    "height": 8,
+    "path": [
+      { "x": 8, "y": 4 },
+      { "x": 7, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 5 },
+      { "x": 5, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 2, "y": 6 },
+      { "x": 1, "y": 6 },
+      { "x": 1, "y": 5 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 2,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 1,
+        "y": 1
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 5
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 3,
+        "count": 6,
+        "hp": 2,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 20,
+        "interval": 4,
+        "count": 4,
+        "hp": 4,
+        "speed": 1,
+        "bounty": 2
+      },
+      {
+        "start": 36,
+        "interval": 3,
+        "count": 6,
+        "hp": 2,
+        "speed": 1.25,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 5,
+    "allowedTowers": [
+      "frost",
+      "prism",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 3:\n            return \"frost:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 6:\n            return \"prism:B\"\n        return \"wait\"\n    if pads[\"B\"] == 1:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 4:\n            return \"pulse:D\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+}

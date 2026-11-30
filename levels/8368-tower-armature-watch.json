@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-armature-watch",
+  "order": 8368,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "电枢总检站",
+    "en": "Armature Inspection"
+  },
+  "concept": {
+    "zh": "密集车队与重载车交替",
+    "en": "Alternating packs and heavy carriers"
+  },
+  "brief": {
+    "zh": "守住电枢总检站的核心，撑过 5 波来车。各批检修车必须先沿电枢的长槽排队。第 1 波每回合进场一台，共 11 台。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Armature Inspection running through 5 waves. Every inspection crew lines up along the long armature slots. Wave 1 sends 11 carts, one per turn. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 8,
+    "path": [
+      { "x": 1, "y": 1 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 2 },
+      { "x": 5, "y": 2 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 5 },
+      { "x": 6, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 9, "y": 6 },
+      { "x": 9, "y": 5 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 1 },
+      { "x": 8, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 2,
+        "y": 4
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "E",
+        "x": 7,
+        "y": 7
+      },
+      {
+        "id": "F",
+        "x": 0,
+        "y": 2
+      },
+      {
+        "id": "G",
+        "x": 7,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 1,
+        "count": 11,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 11,
+        "interval": 4,
+        "count": 7,
+        "hp": 17,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 33,
+        "interval": 1,
+        "count": 11,
+        "hp": 9,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 44,
+        "interval": 3,
+        "count": 8,
+        "hp": 11,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 65,
+        "interval": 3,
+        "count": 7,
+        "hp": 13,
+        "speed": 0.75,
+        "bounty": 2
+      }
+    ],
+    "core": 1,
+    "credits": 8,
+    "allowedTowers": [
+      "burst",
+      "prism",
+      "arc",
+      "frost",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"B\"],\n        [\"arc\", \"C\"],\n        [\"frost\", \"G\"],\n        [\"upgrade\", \"B\"],\n        [\"pulse\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"prism\", \"E\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"D\"],\n        [\"pulse\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"F\"],\n    ]\n    prices = {\"burst\": 5, \"arc\": 5, \"frost\": 3, \"upgrade\": 3, \"pulse\": 4, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

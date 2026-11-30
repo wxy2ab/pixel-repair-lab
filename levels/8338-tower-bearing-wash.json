@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-bearing-wash",
+  "order": 8338,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "轴承清洗槽",
+    "en": "Bearing Wash"
+  },
+  "concept": {
+    "zh": "处理车队中的重载车",
+    "en": "Dealing with heavy carriers in a convoy"
+  },
+  "brief": {
+    "zh": "守住轴承清洗槽的核心，撑过 4 波来车。清洗架的低速重车和后到的小车走同一条槽道。第 1 波有 6 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Bearing Wash running through 4 waves. Slow carriers and the following carts use the same wash channel. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 8,
+    "path": [
+      { "x": 1, "y": 6 },
+      { "x": 2, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 5, "y": 5 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 2, "y": 2 },
+      { "x": 2, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 7, "y": 2 },
+      { "x": 8, "y": 2 },
+      { "x": 9, "y": 2 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 1
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 3,
+        "y": 0
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 3,
+        "count": 6,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 18,
+        "interval": 4,
+        "count": 6,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 38,
+        "interval": 3,
+        "count": 6,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 52,
+        "interval": 4,
+        "count": 7,
+        "hp": 10,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 2,
+    "credits": 6,
+    "allowedTowers": [
+      "burst",
+      "frost",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"B\"],\n        [\"frost\", \"C\"],\n        [\"prism\", \"D\"],\n        [\"burst\", \"A\"],\n        [\"prism\", \"E\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"burst\": 5, \"frost\": 3, \"prism\": 6, \"upgrade\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

@@ -56,7 +56,8 @@ test('a Python win on a phone offers the next unskipped board in English with th
   await first.getByRole('button', { name: 'Run', exact: true }).click()
   const advance = first.getByRole('button', { name: 'Next level', exact: true })
   await expect(advance).toBeInViewport()
-  await advance.click()
+  await expect(advance).toHaveAttribute('aria-keyshortcuts', 'N')
+  await page.keyboard.press('n')
 
   const next = page.getByRole('dialog', { name: 'Platform Loop', exact: true })
   await expect(next).toBeVisible()
@@ -77,6 +78,8 @@ test('finishing the last pending warehouse offers free selection and exits fulls
   await board.locator('[data-push-direction="right"]').click()
   await expect(board.getByTestId('warehouse-receipt')).toBeVisible()
   await expect(board.getByRole('button', { name: '下一关', exact: true })).toBeHidden()
+  await page.keyboard.press('n')
+  await expect(board).toBeVisible()
   await board.getByRole('button', { name: '返回选关', exact: true }).click()
   await expect(board).toBeHidden()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)

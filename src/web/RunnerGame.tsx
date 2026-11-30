@@ -14,7 +14,7 @@ import { lastRunnerGhost, saveRunnerGhost, type RunnerGhost } from './runnerGhos
 import { RunnerScene } from './RunnerScene'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { runIssueText, tr } from './text'
-import { useRunnerFullscreen } from './useRunnerFullscreen'
+import { useGameFullscreen } from './useGameFullscreen'
 import { MapVictoryContext, VictoryAction } from './VictoryAction'
 import type { RunnerVerification } from './runnerVerification.worker'
 import './runner.css'
@@ -106,22 +106,22 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   const editor = useRef<HTMLTextAreaElement>(null)
   const playArea = useRef<HTMLDivElement>(null)
   const restart = useRef<() => void>(() => {})
-  const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useRunnerFullscreen()
-  const toolbarTouch = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number }>(undefined)
+  const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
+  const buttonTouch = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number }>(undefined)
   const [consoleOpen, setConsoleOpen] = useState(false)
   const consoleId = useId()
   const nextDestination = useContext(MapVictoryContext).fullscreen
 
-  function beginToolbarTouch(event: TouchEvent<HTMLDivElement>) {
+  function beginButtonTouch(event: TouchEvent<HTMLDivElement>) {
     const button = event.target instanceof Element ? event.target.closest('button') : null
     const touch = event.touches[0]
-    toolbarTouch.current = button && event.touches.length === 1
+    buttonTouch.current = button && event.touches.length === 1
       ? { button, id: touch.identifier, x: touch.clientX, y: touch.clientY } : undefined
   }
 
-  function finishToolbarTouch(event: TouchEvent<HTMLDivElement>) {
-    const start = toolbarTouch.current
-    toolbarTouch.current = undefined
+  function finishButtonTouch(event: TouchEvent<HTMLDivElement>) {
+    const start = buttonTouch.current
+    buttonTouch.current = undefined
     const touch = event.changedTouches[0]
     if (!start || !touch || !event.cancelable || event.touches.length || touch.identifier !== start.id ||
       Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10 ||
@@ -129,6 +129,10 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     // Browsers can suppress the click following a track swipe. Activate one tap exactly once.
     event.preventDefault()
     start.button.click()
+  }
+  const touchButtons = {
+    onTouchStart: beginButtonTouch, onTouchEnd: finishButtonTouch,
+    onTouchCancel: () => { buttonTouch.current = undefined },
   }
 
   useLayoutEffect(() => {
@@ -212,10 +216,8 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   }
   function start() {
     challenge?.onStart()
-    if (fullscreen) {
-      setConsoleOpen(false)
-      hostRef.current?.focus({ preventScroll: true })
-    }
+    if (fullscreen) setConsoleOpen(false)
+    hostRef.current?.focus({ preventScroll: true })
     const next = newLap(track, mode, source)
     next.phase = 'running'
     if (ghostOn && savedGhost) next.ghost = savedGhost
@@ -231,6 +233,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     const live = current.current
     if (live.phase !== 'running' && live.phase !== 'paused') return
     live.phase = live.phase === 'running' ? 'paused' : 'running'
+    if (live.phase === 'running') hostRef.current?.focus({ preventScroll: true })
     live.pending = 'run'
     setPhase(live.phase)
   }
@@ -276,15 +279,29 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   useEffect(() => {
     function key(event: KeyboardEvent) {
       const live = current.current
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || live.phase !== 'running' || live.mode !== 'manual') return
-      if (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable="true"],dialog,.runner-game[data-runner-fullscreen] .runner-details')) return
+      const host = hostRef.current
+      if (!host?.isConnected || host.closest('[hidden],[inert]') || event.defaultPrevented || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target && target !== document.body && target !== document.documentElement && !host.contains(target)) return
+      if (target?.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog,.runner-game[data-runner-fullscreen] .runner-details')) return
       const pressed = event.code || event.key
+      const space = pressed === 'Space' || event.key === ' '
+      const enter = event.key === 'Enter'
+      // Leave activation of a deliberately focused control to the browser.
+      if ((enter || space) && target?.closest('button,a[href],summary,[role="button"]')) return
+      if (enter || pressed === 'KeyR' || event.key.toLowerCase() === 'r' || (space && live.phase !== 'running' && live.phase !== 'paused')) {
+        event.preventDefault()
+        if (!event.repeat) restart.current()
+        return
+      }
+      if (live.phase !== 'running' || live.mode !== 'manual') return
       let move: Exclude<RunnerAction, 'run'> | undefined
       if (live.track.orientation === 'vertical') {
         if (pressed === 'ArrowLeft') move = 'left'
         if (pressed === 'ArrowRight') move = 'right'
       } else {
-        if (pressed === 'Space' || pressed === 'ArrowUp' || event.key === ' ') move = 'jump'
+        if (space || pressed === 'ArrowUp') move = 'jump'
         if (pressed === 'ArrowDown') move = 'slide'
       }
       if (!move) return
@@ -293,7 +310,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [])
+  }, [hostRef])
 
   function verify() {
     stopChecking()
@@ -381,8 +398,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     data-high-blocked={sensors.state.high_blocked} data-sliding={sensors.state.sliding} data-ghost={Boolean(playGhost)}>
     <header className="runner-toolbar">
       {fullscreen ? <strong className="runner-fullscreen-title">{level.title[locale]}</strong> : modeControls}
-      <div className="runner-screen-tools" onTouchStart={beginToolbarTouch} onTouchEnd={finishToolbarTouch}
-        onTouchCancel={() => { toolbarTouch.current = undefined }}>
+      <div className="runner-screen-tools" {...touchButtons}>
         {fullscreen && <button type="button" className="subtle-button" data-testid="runner-fullscreen-console"
           aria-controls={consoleId} aria-expanded={consoleOpen} onClick={() => {
             setConsoleOpen(!consoleOpen)
@@ -415,11 +431,14 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
           <i style={{ width: Math.min(100, 100 * show.x / track.length) + '%' }} />
         </div>
       </div>
-      <div className="runner-controls">
+      <div className="runner-controls" {...touchButtons}>
         <div className="runner-launch">
-          <button type="button" data-testid="runner-start" className={busy ? 'subtle-button' : 'primary-button'} onClick={start}>
+          <button type="button" data-testid="runner-start" className={busy ? 'subtle-button' : 'primary-button'}
+            aria-keyshortcuts={busy ? 'Enter R' : 'Enter Space R'}
+            title={t('Enter 或空格起跑 · R 重跑', 'Enter or Space to start · R to retry')} onClick={start}>
             {busy || finished ? <Icon name="refresh" /> : <span aria-hidden="true">▶</span>}
             {busy || finished ? t('再跑一次', 'Run again') : mode === 'manual' ? t('手动起跑', 'Start manual run') : t('运行 Python', 'Run Python')}
+            <kbd className="runner-key-hint" aria-hidden="true">{busy || finished ? 'R' : 'Enter'}</kbd>
           </button>
           {busy && <button type="button" data-testid="runner-pause" className="subtle-button" onClick={pause}>{phase === 'paused' ? t('继续', 'Resume') : t('暂停', 'Pause')}</button>}
         </div>

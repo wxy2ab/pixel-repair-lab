@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-lens-bench",
+  "order": 8322,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "磨镜台",
+    "en": "Lens Bench"
+  },
+  "concept": {
+    "zh": "处理车队中的重载车",
+    "en": "Dealing with heavy carriers in a convoy"
+  },
+  "brief": {
+    "zh": "守住磨镜台的核心，撑过 4 波来车。高耐久车通过磨镜台时，棱镜塔会优先照向它。第 1 波有 5 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Lens Bench running through 4 waves. The prism tracks the healthiest robot as it passes the lens bench. Wave 1 sends 5 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 13,
+    "height": 6,
+    "path": [
+      { "x": 1, "y": 4 },
+      { "x": 2, "y": 4 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 2 },
+      { "x": 4, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 8, "y": 1 },
+      { "x": 8, "y": 2 },
+      { "x": 8, "y": 3 },
+      { "x": 9, "y": 3 },
+      { "x": 10, "y": 3 },
+      { "x": 11, "y": 3 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 7,
+        "y": 0
+      },
+      {
+        "id": "C",
+        "x": 9,
+        "y": 4
+      },
+      {
+        "id": "D",
+        "x": 3,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 3,
+        "count": 5,
+        "hp": 5,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 17,
+        "interval": 4,
+        "count": 5,
+        "hp": 13,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 37,
+        "interval": 3,
+        "count": 5,
+        "hp": 7,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 53,
+        "interval": 4,
+        "count": 6,
+        "hp": 16,
+        "speed": 1,
+        "bounty": 2
+      }
+    ],
+    "core": 2,
+    "credits": 6,
+    "allowedTowers": [
+      "prism",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 6:\n            return \"prism:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 4:\n            return \"pulse:B\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 6:\n            return \"prism:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 4:\n            return \"pulse:D\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"D\"] == 1:\n        if energy >= 3:\n            return \"upgrade:D\"\n        return \"wait\"\n    if pads[\"B\"] == 1:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    return \"wait\""
+}

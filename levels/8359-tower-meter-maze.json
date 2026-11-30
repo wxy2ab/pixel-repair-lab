@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-meter-maze",
+  "order": 8359,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "流量计矩阵",
+    "en": "Flowmeter Matrix"
+  },
+  "concept": {
+    "zh": "分配有限的开局能量",
+    "en": "Spending limited starting energy"
+  },
+  "brief": {
+    "zh": "守住流量计矩阵的核心，撑过 5 波来车。矩阵里的凹角让短程塔能照看不同路段。开场能量只有 7，下一笔能量要靠击退来车获得。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Flowmeter Matrix running through 5 waves. Recessed corners offer short-range coverage over separated stretches. You start with 7 energy and earn more by stopping carts. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 13,
+    "height": 8,
+    "path": [
+      { "x": 11, "y": 2 },
+      { "x": 10, "y": 2 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 5 },
+      { "x": 9, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 6, "y": 5 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 7, "y": 3 },
+      { "x": 7, "y": 2 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 4 },
+      { "x": 2, "y": 4 },
+      { "x": 1, "y": 4 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "id": "C",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 7,
+        "y": 7
+      },
+      {
+        "id": "E",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "F",
+        "x": 9,
+        "y": 1
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 2,
+        "count": 9,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 18,
+        "interval": 3,
+        "count": 7,
+        "hp": 7,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 35,
+        "interval": 2,
+        "count": 9,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 49,
+        "interval": 1,
+        "count": 10,
+        "hp": 8,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 59,
+        "interval": 4,
+        "count": 7,
+        "hp": 13,
+        "speed": 0.75,
+        "bounty": 2
+      }
+    ],
+    "core": 1,
+    "credits": 7,
+    "allowedTowers": [
+      "frost",
+      "arc",
+      "burst",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"frost\", \"A\"],\n        [\"pulse\", \"B\"],\n        [\"arc\", \"C\"],\n        [\"burst\", \"D\"],\n        [\"arc\", \"E\"],\n        [\"pulse\", \"F\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"F\"],\n    ]\n    prices = {\"frost\": 3, \"pulse\": 4, \"arc\": 5, \"burst\": 5, \"upgrade\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

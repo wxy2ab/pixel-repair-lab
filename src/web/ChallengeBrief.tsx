@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { Level, Locale } from '../shared/types'
+import { availableTowerKinds } from '../shared/towerDefense'
+import { towerNames } from './towerDefenseText'
 import { briefParts, briefSentences, declaredNames } from './briefText'
 import { challengeDifficultyLabels, challengeType, challengeTypeLabels } from './challengeModel'
 import { tr } from './text'
@@ -15,6 +17,11 @@ function facts(level: Level, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
   const list: string[] = []
+  if (level.kind === 'tower-defense') {
+    list.push(t(`${level.defense.waves.length} 波来袭`, plural(level.defense.waves.length, 'wave', 'waves')),
+      t(`${level.defense.pads.length} 个塔位`, plural(level.defense.pads.length, 'tower pad', 'tower pads')))
+    list.push(availableTowerKinds(level.defense).map(kind => towerNames[kind][locale]).join(t('、', ', ')))
+  }
   if (level.kind === 'runner' && level.tracks.length > 1) {
     list.push(t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`))
   }

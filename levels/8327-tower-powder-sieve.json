@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-powder-sieve",
+  "order": 8327,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "粉末筛桥",
+    "en": "Sieve Crossing"
+  },
+  "concept": {
+    "zh": "连续进场的机器人",
+    "en": "Handling closely spaced arrivals"
+  },
+  "brief": {
+    "zh": "守住粉末筛桥的核心，撑过 3 波来车。巡检车从筛桥的一头往另一头挤。第 1 波每回合进场一台，共 9 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Sieve Crossing running through 3 waves. Inspection carts crowd from one end of the sieve to the other. Wave 1 sends 9 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 13,
+    "height": 7,
+    "path": [
+      { "x": 11, "y": 3 },
+      { "x": 10, "y": 3 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 1 },
+      { "x": 8, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 5 },
+      { "x": 5, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 4 },
+      { "x": 3, "y": 3 },
+      { "x": 2, "y": 3 },
+      { "x": 1, "y": 3 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 8,
+        "y": 2
+      },
+      {
+        "id": "B",
+        "x": 5,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 1
+      },
+      {
+        "id": "E",
+        "x": 5,
+        "y": 6
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 1,
+        "count": 9,
+        "hp": 6,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 15,
+        "interval": 3,
+        "count": 5,
+        "hp": 6,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 31,
+        "interval": 1,
+        "count": 9,
+        "hp": 6,
+        "speed": 0.75,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 7,
+    "allowedTowers": [
+      "burst",
+      "pulse",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"burst:A\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 4:\n            return \"pulse:B\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 6:\n            return \"prism:D\"\n        return \"wait\"\n    if pads[\"D\"] == 1:\n        if energy >= 3:\n            return \"upgrade:D\"\n        return \"wait\"\n    return \"wait\""
+}

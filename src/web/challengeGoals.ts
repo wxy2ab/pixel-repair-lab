@@ -78,7 +78,8 @@ export function challengeGoalMetrics(score: ChallengeScore): ChallengeGoalMetric
   for (const metric of scoreMetrics(score)) {
     const { id, value, preference } = metric
     if (id === 'cases' || id === 'seconds' || !validCount(value, metricMinimum[id])) continue
-    const maximum = id === 'cells' && score.kind === 'runner' ? score.maxCells : Number.MAX_SAFE_INTEGER
+    const maximum = id === 'cells' && score.kind === 'runner' ? score.maxCells
+      : id === 'score' && score.kind === 'tower-defense' ? score.maxHealth : Number.MAX_SAFE_INTEGER
     const improvementLimit = preference === 'higher' ? maximum - value : value - metricMinimum[id]
     if (improvementLimit > 0) available.push({ id, value, preference, improvementLimit })
   }
@@ -229,6 +230,7 @@ export function archiveChallengeGoal(history: ChallengeGoalHistory, achievement:
 
 export function matchesCurrentChallenge(level: Level, score: ChallengeScore): boolean {
   switch (score.kind) {
+    case 'tower-defense': return level.kind === score.kind && score.total === level.defense.waves.length && score.maxHealth === level.defense.core
     case 'runner': return level.kind === 'runner' && level.tracks.some(track => track.id === score.trackId)
     case 'grid': return level.kind === 'grid' && score.total === 1 + (level.variants?.length ?? 0)
     case 'arena':
@@ -316,6 +318,7 @@ function metricFitsSeries(metricId: ChallengeGoalMetricId, series: string): bool
   const total = parts[parts.length - 1]
   if (!/^[1-9]\d*$/.test(total) || !validCount(Number(total), 1)) return false
   const [kind, mode, objective] = parts
+  if (kind === 'tower-defense') return parts.length === 3 && (mode === 'manual' || mode === 'python') && (metricId === 'score' || metricId === 'turns')
   if (kind === 'arena') {
     return parts.length === 4 && (mode === 'relaxed' || mode === 'timed')
       && isArenaGoalKind(objective)

@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-magnet-shelf",
+  "order": 8339,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "磁铁分层架",
+    "en": "Magnet Shelves"
+  },
+  "concept": {
+    "zh": "利用击退奖励重新部署",
+    "en": "Building with rewards from stopped carts"
+  },
+  "brief": {
+    "zh": "守住磁铁分层架的核心，撑过 4 波来车。车队从层架上沿滑到下沿。第 2 波每击退一台可获得 3 点能量。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Magnet Shelves running through 4 waves. The convoy rolls off the upper shelf and onto the lower shelf. Each cart stopped in wave 2 yields 3 energy. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 12,
+    "height": 8,
+    "path": [
+      { "x": 10, "y": 5 },
+      { "x": 9, "y": 5 },
+      { "x": 8, "y": 5 },
+      { "x": 7, "y": 5 },
+      { "x": 7, "y": 4 },
+      { "x": 7, "y": 3 },
+      { "x": 7, "y": 2 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 5, "y": 3 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 5 },
+      { "x": 5, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 2, "y": 6 },
+      { "x": 1, "y": 6 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 6,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "E",
+        "x": 6,
+        "y": 5
+      },
+      {
+        "id": "F",
+        "x": 9,
+        "y": 4
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 3,
+        "count": 7,
+        "hp": 11,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 21,
+        "interval": 3,
+        "count": 6,
+        "hp": 15,
+        "speed": 0.75,
+        "bounty": 3
+      },
+      {
+        "start": 35,
+        "interval": 2,
+        "count": 8,
+        "hp": 10,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 47,
+        "interval": 3,
+        "count": 6,
+        "hp": 19,
+        "speed": 1,
+        "bounty": 3
+      }
+    ],
+    "core": 3,
+    "credits": 9,
+    "allowedTowers": [
+      "arc",
+      "frost",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc\", \"A\"],\n        [\"pulse\", \"E\"],\n        [\"upgrade\", \"A\"],\n        [\"frost\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"arc\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"arc\", \"D\"],\n        [\"pulse\", \"F\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"C\"],\n    ]\n    prices = {\"arc\": 5, \"pulse\": 4, \"upgrade\": 3, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

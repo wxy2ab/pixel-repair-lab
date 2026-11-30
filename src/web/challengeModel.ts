@@ -12,6 +12,7 @@ export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   warehouse: { zh: '推箱子', en: 'Sokoban' },
   arena: { zh: '机器人对抗', en: 'Robot battles' },
   runner: { zh: '机器人跑酷', en: 'Robot Runner' },
+  'tower-defense': { zh: '维修站塔防', en: 'Tower Defense' },
   algorithm: { zh: '算法编程', en: 'Python algorithms' },
   systems: { zh: '计算机系统', en: 'Computer systems' },
   data: { zh: '数据分析', en: 'Data analysis' },

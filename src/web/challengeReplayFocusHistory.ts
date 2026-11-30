@@ -149,7 +149,7 @@ function worthRetrying({ plan, before, after, status }: ReplayFocusEvaluation, l
   if (plan.kind === 'case') return value === 0
   if (plan.kind === 'route') return value > 0
   if (plan.metricId === 'cases') return 'total' in score && value < score.total
-  if (plan.metricId === 'score') return level.kind === 'arena' && value < level.items.length
+  if (plan.metricId === 'score') return level.kind === 'tower-defense' ? value < level.defense.core : level.kind === 'arena' && value < level.items.length
   if (plan.metricId === 'cells') return score.kind === 'runner' && value < score.maxCells
   const minimum = plan.metricId === 'rounds' && score.kind === 'ai' && score.mode === 'mixed' ? 2
     : plan.metricId === 'checks' || plan.metricId === 'rounds' ? 1 : 0

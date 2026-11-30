@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-valve-hall",
+  "order": 8345,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "阀芯回廊",
+    "en": "Valve Hall"
+  },
+  "concept": {
+    "zh": "连续进场的机器人",
+    "en": "Handling closely spaced arrivals"
+  },
+  "brief": {
+    "zh": "守住阀芯回廊的核心，撑过 4 波来车。核心藏在阀芯背后的短轨尽头。第 1 波每回合进场一台，共 10 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Valve Hall running through 4 waves. The core sits at the end of a short rail behind the valve. Wave 1 sends 10 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 10,
+    "height": 9,
+    "path": [
+      { "x": 8, "y": 4 },
+      { "x": 7, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 3 },
+      { "x": 5, "y": 2 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 5 },
+      { "x": 1, "y": 6 },
+      { "x": 2, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 6 },
+      { "x": 4, "y": 7 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "id": "D",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "E",
+        "x": 2,
+        "y": 7
+      },
+      {
+        "id": "F",
+        "x": 6,
+        "y": 3
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 1,
+        "count": 10,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 10,
+        "interval": 3,
+        "count": 6,
+        "hp": 8,
+        "speed": 1.5,
+        "bounty": 1
+      },
+      {
+        "start": 26,
+        "interval": 1,
+        "count": 10,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 35,
+        "interval": 3,
+        "count": 6,
+        "hp": 17,
+        "speed": 0.75,
+        "bounty": 2
+      }
+    ],
+    "core": 3,
+    "credits": 7,
+    "allowedTowers": [
+      "burst",
+      "frost",
+      "arc",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"C\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"prism\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"frost\", \"E\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"F\"],\n        [\"upgrade\", \"C\"],\n        [\"prism\", \"D\"],\n    ]\n    prices = {\"burst\": 5, \"arc\": 5, \"upgrade\": 3, \"prism\": 6, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

@@ -5,6 +5,8 @@ import type { ModelLevel } from './modelLab'
 import type { BreadboardLevel } from './breadboard'
 import type { DataLevel } from './dataCourse'
 import type { VisionLevel } from './vision'
+import type { TowerDefenseLevel } from './towerDefense'
+export type { TowerDefenseLevel } from './towerDefense'
 import type { AdvancedLevel, CourseTopic, Stage, Unit } from './advanced'
 
 export type Locale = 'zh' | 'en'
@@ -170,7 +172,7 @@ export type AiLevel = LevelMetadata & {
   examplePrompts: Record<Locale, string[]>
 }
 
-export type Level = GridLevel | AiLevel | RunnerLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
+export type Level = GridLevel | AiLevel | RunnerLevel | TowerDefenseLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
 export type Candidate = { items: { id: string; quantity: number }[] }
 export type AiTurnInput = { levelId: string; locale: Locale; prompt: string; previousCandidate?: Candidate }
 export type Issue = { path: string; message: string; code?: string }

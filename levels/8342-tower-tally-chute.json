@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-tally-chute",
+  "order": 8342,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "计数落料槽",
+    "en": "Counting Chute"
+  },
+  "concept": {
+    "zh": "密集车队与重载车交替",
+    "en": "Alternating packs and heavy carriers"
+  },
+  "brief": {
+    "zh": "守住计数落料槽的核心，撑过 4 波来车。落料槽连续转了两次方向才接上升降轨。第 1 波每回合进场一台，共 10 台。第 3 台漏过时核心停机。",
+    "en": "Keep the core at Counting Chute running through 4 waves. Two quick turns feed the chute into the lift rail. Wave 1 sends 10 carts, one per turn. The core shuts down after 3 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 9,
+    "path": [
+      { "x": 1, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 6 },
+      { "x": 4, "y": 7 },
+      { "x": 5, "y": 7 },
+      { "x": 6, "y": 7 },
+      { "x": 6, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 9, "y": 6 },
+      { "x": 9, "y": 5 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 7, "y": 3 },
+      { "x": 7, "y": 2 },
+      { "x": 7, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "id": "B",
+        "x": 8,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 8,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 7,
+        "y": 7
+      },
+      {
+        "id": "E",
+        "x": 10,
+        "y": 4
+      },
+      {
+        "id": "F",
+        "x": 2,
+        "y": 6
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 1,
+        "count": 10,
+        "hp": 4,
+        "speed": 1.25,
+        "bounty": 1
+      },
+      {
+        "start": 13,
+        "interval": 4,
+        "count": 6,
+        "hp": 12,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 33,
+        "interval": 1,
+        "count": 10,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 41,
+        "interval": 3,
+        "count": 7,
+        "hp": 7,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 3,
+    "credits": 6,
+    "allowedTowers": [
+      "burst",
+      "pulse",
+      "frost",
+      "arc"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"A\"],\n        [\"frost\", \"B\"],\n        [\"arc\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"pulse\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"B\"],\n    ]\n    prices = {\"burst\": 5, \"frost\": 3, \"arc\": 5, \"upgrade\": 3, \"pulse\": 4}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

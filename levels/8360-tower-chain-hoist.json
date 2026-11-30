@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-chain-hoist",
+  "order": 8360,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "链式提升机",
+    "en": "Chain Hoist"
+  },
+  "concept": {
+    "zh": "快车追上慢车",
+    "en": "Fast scouts catching slow carriers"
+  },
+  "brief": {
+    "zh": "守住链式提升机的核心，撑过 6 波来车。快车可以在提升机的平行轨上追近重车。第 1 波有 7 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Chain Hoist running through 6 waves. Scouts catch up to carriers on the parallel hoist rails. Wave 1 sends 7 carts, one every 3 turns. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 8,
+    "path": [
+      { "x": 1, "y": 6 },
+      { "x": 1, "y": 5 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 4, "y": 2 },
+      { "x": 4, "y": 3 },
+      { "x": 4, "y": 4 },
+      { "x": 4, "y": 5 },
+      { "x": 4, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 7, "y": 5 },
+      { "x": 7, "y": 4 },
+      { "x": 7, "y": 3 },
+      { "x": 6, "y": 3 },
+      { "x": 6, "y": 2 },
+      { "x": 6, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 8, "y": 1 },
+      { "x": 9, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 6,
+        "y": 5
+      },
+      {
+        "id": "C",
+        "x": 7,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "id": "F",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "id": "G",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "H",
+        "x": 5,
+        "y": 7
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 3,
+        "count": 7,
+        "hp": 9,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 20,
+        "interval": 2,
+        "count": 9,
+        "hp": 9,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 34,
+        "interval": 3,
+        "count": 7,
+        "hp": 8,
+        "speed": 1.5,
+        "bounty": 1
+      },
+      {
+        "start": 53,
+        "interval": 3,
+        "count": 8,
+        "hp": 12,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 74,
+        "interval": 2,
+        "count": 8,
+        "hp": 9,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 87,
+        "interval": 1,
+        "count": 11,
+        "hp": 12,
+        "speed": 1.75,
+        "bounty": 1
+      }
+    ],
+    "core": 2,
+    "credits": 8,
+    "allowedTowers": [
+      "arc",
+      "prism",
+      "burst",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc\", \"A\"],\n        [\"burst\", \"B\"],\n        [\"pulse\", \"D\"],\n        [\"prism\", \"C\"],\n        [\"prism\", \"E\"],\n        [\"pulse\", \"F\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"A\"],\n    ]\n    prices = {\"arc\": 5, \"burst\": 5, \"pulse\": 4, \"prism\": 6, \"upgrade\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

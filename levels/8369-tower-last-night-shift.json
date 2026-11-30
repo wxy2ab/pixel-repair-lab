@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-last-night-shift",
+  "order": 8369,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "最后一班夜巡",
+    "en": "Last Night Shift"
+  },
+  "concept": {
+    "zh": "多种塔的协同防线",
+    "en": "Coordinating a mixed defense"
+  },
+  "brief": {
+    "zh": "守住最后一班夜巡的核心，撑过 6 波来车。五种塔都能上场，末班车队会挤进先到的慢车之间。第 1 波有 8 台，间隔 3 回合进场。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Last Night Shift running through 6 waves. All five towers are available as the last patrol catches up to earlier slow carriers. Wave 1 sends 8 carts, one every 3 turns. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 12,
+    "height": 10,
+    "path": [
+      { "x": 10, "y": 6 },
+      { "x": 9, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 5, "y": 5 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 3 },
+      { "x": 6, "y": 3 },
+      { "x": 7, "y": 3 },
+      { "x": 8, "y": 3 },
+      { "x": 8, "y": 2 },
+      { "x": 8, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 2, "y": 2 },
+      { "x": 2, "y": 3 },
+      { "x": 2, "y": 4 },
+      { "x": 2, "y": 5 },
+      { "x": 2, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 4, "y": 7 },
+      { "x": 4, "y": 8 },
+      { "x": 3, "y": 8 },
+      { "x": 2, "y": 8 },
+      { "x": 1, "y": 8 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 6,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 3,
+        "y": 7
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 2
+      },
+      {
+        "id": "E",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "id": "F",
+        "x": 8,
+        "y": 5
+      },
+      {
+        "id": "G",
+        "x": 5,
+        "y": 7
+      }
+    ],
+    "waves": [
+      {
+        "start": 3,
+        "interval": 3,
+        "count": 8,
+        "hp": 8,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 22,
+        "interval": 4,
+        "count": 7,
+        "hp": 16,
+        "speed": 1.25,
+        "bounty": 2
+      },
+      {
+        "start": 47,
+        "interval": 1,
+        "count": 12,
+        "hp": 7,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 58,
+        "interval": 2,
+        "count": 8,
+        "hp": 10,
+        "speed": 1.75,
+        "bounty": 1
+      },
+      {
+        "start": 71,
+        "interval": 3,
+        "count": 8,
+        "hp": 13,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 90,
+        "interval": 1,
+        "count": 10,
+        "hp": 10,
+        "speed": 2,
+        "bounty": 1
+      }
+    ],
+    "core": 1,
+    "credits": 7,
+    "allowedTowers": [
+      "pulse",
+      "arc",
+      "prism",
+      "burst",
+      "frost"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"E\"],\n        [\"burst\", \"D\"],\n        [\"frost\", \"G\"],\n        [\"upgrade\", \"G\"],\n        [\"burst\", \"C\"],\n        [\"upgrade\", \"G\"],\n        [\"prism\", \"F\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"pulse\": 4, \"upgrade\": 3, \"arc\": 5, \"prism\": 6, \"burst\": 5, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

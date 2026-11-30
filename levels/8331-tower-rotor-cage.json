@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-rotor-cage",
+  "order": 8331,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "转子笼",
+    "en": "Rotor Cage"
+  },
+  "concept": {
+    "zh": "让连锁电弧跨过车队",
+    "en": "Arcing through a convoy"
+  },
+  "brief": {
+    "zh": "守住转子笼的核心，撑过 5 波来车。最内一截轨道旁也留有塔位。第 1 波有 7 台，间隔 3 回合进场。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Rotor Cage running through 5 waves. The innermost section still passes the build area. Wave 1 sends 7 carts, one every 3 turns. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 9,
+    "height": 7,
+    "path": [
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 },
+      { "x": 1, "y": 2 },
+      { "x": 1, "y": 3 },
+      { "x": 1, "y": 4 },
+      { "x": 1, "y": 5 },
+      { "x": 2, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 5, "y": 5 },
+      { "x": 6, "y": 5 },
+      { "x": 6, "y": 4 },
+      { "x": 6, "y": 3 },
+      { "x": 5, "y": 3 },
+      { "x": 4, "y": 3 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 4 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 4
+      },
+      {
+        "id": "C",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "D",
+        "x": 0,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 4,
+        "y": 6
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 3,
+        "count": 7,
+        "hp": 9,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 19,
+        "interval": 2,
+        "count": 8,
+        "hp": 9,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 32,
+        "interval": 3,
+        "count": 7,
+        "hp": 12,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 48,
+        "interval": 2,
+        "count": 8,
+        "hp": 12,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 63,
+        "interval": 1,
+        "count": 11,
+        "hp": 10,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 1,
+    "credits": 9,
+    "allowedTowers": [
+      "arc",
+      "pulse",
+      "prism"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc\", \"A\"],\n        [\"pulse\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"prism\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"arc\": 5, \"pulse\": 4, \"upgrade\": 3, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

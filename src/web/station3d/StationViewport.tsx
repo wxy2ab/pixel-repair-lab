@@ -59,9 +59,10 @@ function cellContents(frame: StationFrame, cell: Position, locale: Locale, batte
   return labels.length ? labels.join(' · ') : frame.tiles[cell.y]?.[cell.x] === '#' ? t('墙', 'Wall') : t('地板', 'Floor')
 }
 
-export function StationViewport({ frame, locale, batteries = false, children, onSurfaceVisible }: {
+export function StationViewport({ frame, locale, batteries = false, children, onSurfaceVisible, onMouseCell }: {
   frame: StationFrame; locale: Locale; batteries?: boolean; children: (selected: Position | undefined, visible: boolean) => ReactNode
   onSurfaceVisible?: (visible: boolean) => void
+  onMouseCell?: (cell: Position) => void
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const [view, setView] = useState<BoardView>(() => graphicsUnavailable ? '2d' : readBoardView())
@@ -72,6 +73,8 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof createStationRenderer> | null>(null)
   const latest = useRef(frame)
+  const flatMouseDown = useRef(false)
+  const clickCell3D = useEffectEvent((cell: Position) => onMouseCell?.(cell))
   const hintId = useId()
   const mapNavigation = useArenaMapMode()
   const touchMove = useArenaTouchMove()
@@ -167,7 +170,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
     void import('./renderer').then(({ createStationRenderer }) => {
       if (!active) return
       engine.current = createStationRenderer(surface, latest.current, {
-        onInspect: setCell, onFailure: fallback, onMapFootprint: updateFootprint,
+        onInspect: setCell, onFailure: fallback, onMapFootprint: updateFootprint, onMouseCell: clickCell3D,
       })
       if (selectionOnOpen.current) engine.current.inspectCell(selectionOnOpen.current)
       setReady(true)
@@ -276,9 +279,14 @@ export function StationViewport({ frame, locale, batteries = false, children, on
       aria-label={flatInteractive ? boardLabel : undefined}
       aria-describedby={flatInteractive ? hintId : undefined}
       data-inspectable={flatInteractive || undefined} onKeyDown={flatInteractive ? event => navigateGrid(event.nativeEvent) : undefined}
+      onPointerDownCapture={onMouseCell && (event => {
+        flatMouseDown.current = event.isPrimary && event.button === 0 && event.pointerType === 'mouse'
+      })}
       onClick={flatInteractive ? event => {
         const cell = flatCellAt(event.target)
-        if (cell) setCell(cell)
+        if (!cell) return
+        setCell(cell)
+        if (flatMouseDown.current && event.detail > 0) onMouseCell?.(cell)
       } : undefined}>{flatContent}</div>
     {mapNavigation && <StationMinimap frame={frame} locale={locale} footprint={footprint}
       ready={view === '2d' || ready} onCenter={(cell, focusMap?: boolean) => {
@@ -286,11 +294,12 @@ export function StationViewport({ frame, locale, batteries = false, children, on
         if (focusMap) (view === '2d' ? mapCamera.flat.current : canvas.current)?.focus({ preventScroll: true })
       }} />}
     {(view === '3d' || flatInteractive) && <div className="station-caption">
-      <span id={hintId}>{touchTap ? t('点空地走过去 · 点相邻箱子或滑动推箱', 'Tap floor to walk · Tap a neighboring crate or swipe to push')
-        : touchMove ? t('滑动让芽芽走一格', 'Swipe to move Sprout one square')
-        : hasMapCamera ? <><span className="station-touch-hint">{t('单指平移 · 双指缩放', 'Drag to pan · Pinch to zoom')}</span>
-          <span className="station-pointer-hint">{view === '3d' && inlineMap ? t('拖动旋转 · 点选格子', 'Drag to rotate · Click a cell') : t('拖动平移 · 点 ＋ 或 − 缩放', 'Drag to pan · Click + or − to zoom')}</span></>
-          : view === '3d' ? t('拖动旋转 · 点选格子', 'Drag to rotate · Tap a cell') : t(frame.warehouse ? '点选格子' : '点格子查看机关', 'Tap a cell to inspect it')}</span>
+      <span id={hintId}>{hasMapCamera ? <>
+        <span className="station-touch-hint">{touchTap ? t('点空地走过去 · 点相邻箱子或滑动推箱', 'Tap floor to walk · Tap a neighboring crate or swipe to push')
+          : touchMove ? t('滑动让芽芽走一格', 'Swipe to move Sprout one square') : t('单指平移 · 双指缩放', 'Drag to pan · Pinch to zoom')}</span>
+        <span className="station-pointer-hint">{onMouseCell ? t('点击空地走过去 · 点击身旁的箱子推一格', 'Click floor to walk there · Click an adjacent crate to push')
+          : view === '3d' && inlineMap ? t('拖动旋转 · 点选格子', 'Drag to rotate · Click a cell') : t('拖动平移 · 点 ＋ 或 − 缩放', 'Drag to pan · Click + or − to zoom')}</span>
+      </> : view === '3d' ? t('拖动旋转 · 点选格子', 'Drag to rotate · Tap a cell') : t(frame.warehouse ? '点选格子' : '点格子查看机关', 'Tap a cell to inspect it')}</span>
       {inspected && <span className="station-inspection" role="status" data-testid="station-cell-inspection">
         <b>({inspected.x}, {inspected.y})</b> {cellContents(frame, inspected, locale, batteries)}
       </span>}

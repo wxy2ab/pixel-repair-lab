@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-roller-weir",
+  "order": 8353,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "辊筒溢流坝",
+    "en": "Roller Weir"
+  },
+  "concept": {
+    "zh": "密集车队与重载车交替",
+    "en": "Alternating packs and heavy carriers"
+  },
+  "brief": {
+    "zh": "守住辊筒溢流坝的核心，撑过 4 波来车。横跨坝身的三段轨道共用一组塔位。第 1 波每回合进场一台，共 11 台。第 2 台漏过时核心停机。",
+    "en": "Keep the core at Roller Weir running through 4 waves. Three runs across the weir share a single set of pads. Wave 1 sends 11 carts, one per turn. The core shuts down after 2 escapes."
+  },
+  "hints": [],
+  "defense": {
+    "width": 11,
+    "height": 8,
+    "path": [
+      { "x": 9, "y": 6 },
+      { "x": 8, "y": 6 },
+      { "x": 7, "y": 6 },
+      { "x": 6, "y": 6 },
+      { "x": 5, "y": 6 },
+      { "x": 4, "y": 6 },
+      { "x": 3, "y": 6 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 6, "y": 4 },
+      { "x": 7, "y": 4 },
+      { "x": 8, "y": 4 },
+      { "x": 8, "y": 3 },
+      { "x": 8, "y": 2 },
+      { "x": 8, "y": 1 },
+      { "x": 7, "y": 1 },
+      { "x": 6, "y": 1 },
+      { "x": 5, "y": 1 },
+      { "x": 4, "y": 1 },
+      { "x": 4, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 1, "y": 2 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "id": "B",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "C",
+        "x": 3,
+        "y": 1
+      },
+      {
+        "id": "D",
+        "x": 4,
+        "y": 3
+      },
+      {
+        "id": "E",
+        "x": 8,
+        "y": 0
+      }
+    ],
+    "waves": [
+      {
+        "start": 2,
+        "interval": 1,
+        "count": 11,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 10,
+        "interval": 4,
+        "count": 5,
+        "hp": 13,
+        "speed": 1,
+        "bounty": 2
+      },
+      {
+        "start": 27,
+        "interval": 1,
+        "count": 11,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 1
+      },
+      {
+        "start": 37,
+        "interval": 3,
+        "count": 6,
+        "hp": 10,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 2,
+    "credits": 7,
+    "allowedTowers": [
+      "arc",
+      "burst",
+      "prism",
+      "frost",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc\", \"A\"],\n        [\"burst\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"prism\", \"B\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"frost\", \"C\"],\n        [\"pulse\", \"E\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"B\"],\n    ]\n    prices = {\"arc\": 5, \"burst\": 5, \"upgrade\": 3, \"prism\": 6, \"frost\": 3, \"pulse\": 4}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}

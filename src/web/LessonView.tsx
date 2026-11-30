@@ -30,6 +30,7 @@ const VisionLesson = lazy(() => import('./VisionLesson'))
 const LabDemo = lazy(() => import('../labs/LabDemo'))
 const AiLesson = lazy(() => import('../ai/AiLesson'))
 const RunnerGame = lazy(() => import('./RunnerGame'))
+const TowerDefenseGame = lazy(() => import('./TowerDefenseGame'))
 const FerryRace = lazy(() => import('./FerryRace').then(module => ({ default: module.FerryRace })))
 const MirrorRace = lazy(() => import('./MirrorRace').then(module => ({ default: module.MirrorRace })))
 const ChargingChallengeActivity = lazy(() => import('./ChargingChallengeActivity'))
@@ -72,6 +73,11 @@ function LessonContent({ level, locale, onComplete, onMistake, preview = false, 
   const reportMistake = !preview && isGradedPractice(level) ? onMistake : undefined
   const challengeRun = !preview && level.unit?.id === challengeZoneId ? challenge : undefined
   switch (level.kind) {
+    case 'tower-defense': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开防线…', 'Opening the defense map…')}</p>}>
+      <TowerDefenseGame key={level.id} level={level} locale={locale} challenge={challengeRun}
+        onComplete={onComplete} onMistake={reportMistake} initialDraft={initialDraft?.kind === 'tower-defense' ? initialDraft : undefined}
+        onDraftChange={onDraftChange} />
+    </Suspense>
     case 'runner': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开赛道…', 'Opening the track…')}</p>}>
       <RunnerGame key={level.id} level={level} locale={locale} preview={preview} challenge={challengeRun}
         onComplete={onComplete} onMistake={reportMistake} initialDraft={initialDraft?.kind === 'runner' ? initialDraft : undefined}

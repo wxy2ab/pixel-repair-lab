@@ -4,6 +4,8 @@ import { cardsToPython } from '../src/shared/cards'
 import { gridOffsets } from '../src/shared/gridDevices'
 import type { Catalog, Direction, GridLevel } from '../src/shared/types'
 
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
+
 async function warehouses(request: APIRequestContext, difficulty: 'advanced' | 'expert') {
   const { levels, issues } = await (await request.get('/api/levels')).json() as Catalog
   expect(issues).toEqual([])
@@ -128,4 +130,62 @@ test('landing feedback follows a real forward push in both control modes and sta
   await page.getByRole('button', { name: '查看结果' }).click()
   await expect(page.getByTestId('warehouse-receipt')).toContainText('2 箱全部就位 · 4 步 · 推箱 2 次')
   await expect(page.locator('.cargo-arrival')).toHaveCount(0)
+})
+
+test.describe('desktop warehouse controls', () => {
+  for (const view of ['2d', '3d'] as const) {
+    test(`mouse walks around and pushes the crate, then N advances in ${view}`, async ({ page }) => {
+      test.slow()
+      await page.addInitScript(view => localStorage.setItem('pixel-repair-lab:board-view', view), view)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/#challenge-zone')
+      await page.locator('[data-challenge-route="warehouse"]').click()
+      await page.locator('[data-route-step="challenge-sokoban-platform-loop"] .challenge-route-step-open').click()
+      const board = page.getByTestId('arena-map-workspace')
+      const tilemap = board.locator('.tilemap')
+      const canvas = board.getByTestId('station-3d-canvas')
+      if (view === '3d') {
+        await board.getByRole('button', { name: '全屏地图', exact: true }).click()
+        await expect(board.locator('.station-viewport')).toHaveAttribute('data-ready', 'true')
+      }
+      async function clickCell(x: number, y: number) {
+        if (view === '2d') return board.locator(`.tile[data-x="${x}"][data-y="${y}"]`).click()
+        // Center the camera with the minimap and click the physical WebGL surface.
+        const minimap = board.getByTestId('minimap-surface')
+        const point = await minimap.evaluate((node, { x, y }) => {
+          const matrix = (node as SVGSVGElement).getScreenCTM()!
+          const pixel = new DOMPoint(x + .5, y + .5).matrixTransform(matrix)
+          return { x: pixel.x, y: pixel.y }
+        }, { x, y })
+        await page.mouse.click(point.x, point.y)
+        await expect(canvas).toHaveAttribute('data-camera-center', `${x.toFixed(2)},${y.toFixed(2)}`)
+        await canvas.click()
+      }
+
+      const readout = board.getByTestId('warehouse-readout')
+      await expect(readout).toBeVisible({ timeout: 20_000 })
+      await page.keyboard.press('n')
+      await expect(readout).toContainText('步数 0')
+      await clickCell(2, 2)
+      await expect(tilemap).toHaveAttribute('aria-label', '机器人位于 2，2')
+      await expect(readout).toContainText('步数 4')
+      await expect(readout).toContainText('推箱 0')
+      await clickCell(3, 2)
+      await expect(readout).toContainText('推箱 1')
+      await expect(tilemap.locator('[data-crate][data-x="4"][data-y="2"]')).toHaveCount(1)
+      await clickCell(4, 2)
+      const receipt = board.getByTestId('warehouse-receipt')
+      await expect(receipt).toContainText('6 步 · 推箱 2 次')
+      const next = receipt.getByRole('button', { name: '下一关', exact: true })
+      await expect(next).toHaveAttribute('aria-keyshortcuts', /\bN\b/i)
+      const title = await next.getAttribute('title')
+      expect(title).toBeTruthy()
+      await page.keyboard.press('Shift+N')
+      await expect(receipt).toBeVisible()
+      await page.keyboard.press('n')
+      if (view === '3d') await expect(page.getByRole('dialog', { name: title!, exact: true })).toBeVisible()
+      else await expect(page.getByRole('heading', { name: title!, level: 1, exact: true })).toBeVisible()
+      await expect(board.getByTestId('warehouse-readout')).toContainText('步数 0')
+    })
+  }
 })

@@ -36,6 +36,10 @@ function minimumAiRounds(level: AiLevel, score: Extract<ChallengeScore, { kind: 
 }
 
 function fitsChallenge(level: Level, score: ChallengeScore, goal: ChallengeGoal): boolean {
+  if (level.kind === 'tower-defense') {
+    return goal.metricId === 'score' ? goal.target <= level.defense.core
+      : goal.target >= Math.max(...level.defense.waves.map(wave => wave.start + (wave.count - 1) * wave.interval))
+  }
   if (level.kind === 'runner' && score.kind === 'runner') {
     const track = level.tracks.find(candidate => candidate.id === score.trackId)
     return !!track && goal.metricId === 'cells' && goal.target <= track.cells.length

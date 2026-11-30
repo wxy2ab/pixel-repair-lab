@@ -63,6 +63,7 @@ function canImprove(metric: ChallengeScoreMetric, entry: PendingChallengeGoal, c
     return level.kind === 'runner' && score.kind === 'runner'
       && metric.value < (level.tracks.find(track => track.id === score.trackId)?.cells.length ?? 0)
   }
+  if (metric.id === 'score' && entry.level.kind === 'tower-defense') return metric.value < entry.level.defense.core
   if (metric.id === 'score') return entry.level.kind === 'arena'
     && metric.value < entry.level.items.length
   if (metric.id === 'cases') return (entry.level.kind === 'algorithm' || entry.level.kind === 'machine' || entry.level.kind === 'vision')

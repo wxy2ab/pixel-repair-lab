@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "tower-defense",
+  "id": "tower-cooling-fins",
+  "order": 8361,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "for-loops"
+    },
+    {
+      "unit": "python-intermediate",
+      "topic": "collections"
+    }
+  ],
+  "title": {
+    "zh": "散热鳍片谷",
+    "en": "Cooling Fins"
+  },
+  "concept": {
+    "zh": "连续进场的机器人",
+    "en": "Handling closely spaced arrivals"
+  },
+  "brief": {
+    "zh": "守住散热鳍片谷的核心，撑过 5 波来车。鳍片间的窄直道使成群小车多次从塔边经过。第 1 波每回合进场一台，共 11 台。任意一台漏过都会使核心停机。",
+    "en": "Keep the core at Cooling Fins running through 5 waves. The narrow lanes between fins repeatedly carry the pack past the towers. Wave 1 sends 11 carts, one per turn. A single escape shuts down the core."
+  },
+  "hints": [],
+  "defense": {
+    "width": 13,
+    "height": 7,
+    "path": [
+      { "x": 11, "y": 1 },
+      { "x": 10, "y": 1 },
+      { "x": 9, "y": 1 },
+      { "x": 9, "y": 2 },
+      { "x": 9, "y": 3 },
+      { "x": 9, "y": 4 },
+      { "x": 9, "y": 5 },
+      { "x": 8, "y": 5 },
+      { "x": 7, "y": 5 },
+      { "x": 7, "y": 4 },
+      { "x": 7, "y": 3 },
+      { "x": 7, "y": 2 },
+      { "x": 6, "y": 2 },
+      { "x": 5, "y": 2 },
+      { "x": 5, "y": 3 },
+      { "x": 5, "y": 4 },
+      { "x": 5, "y": 5 },
+      { "x": 4, "y": 5 },
+      { "x": 3, "y": 5 },
+      { "x": 3, "y": 4 },
+      { "x": 3, "y": 3 },
+      { "x": 3, "y": 2 },
+      { "x": 3, "y": 1 },
+      { "x": 2, "y": 1 },
+      { "x": 1, "y": 1 }
+    ],
+    "pads": [
+      {
+        "id": "A",
+        "x": 8,
+        "y": 3
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 3
+      },
+      {
+        "id": "C",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "id": "D",
+        "x": 6,
+        "y": 4
+      },
+      {
+        "id": "E",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "id": "F",
+        "x": 10,
+        "y": 2
+      }
+    ],
+    "waves": [
+      {
+        "start": 1,
+        "interval": 1,
+        "count": 11,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 9,
+        "interval": 3,
+        "count": 7,
+        "hp": 8,
+        "speed": 1.5,
+        "bounty": 1
+      },
+      {
+        "start": 28,
+        "interval": 1,
+        "count": 11,
+        "hp": 8,
+        "speed": 0.75,
+        "bounty": 1
+      },
+      {
+        "start": 38,
+        "interval": 3,
+        "count": 7,
+        "hp": 15,
+        "speed": 0.75,
+        "bounty": 2
+      },
+      {
+        "start": 55,
+        "interval": 1,
+        "count": 12,
+        "hp": 11,
+        "speed": 1,
+        "bounty": 1
+      }
+    ],
+    "core": 1,
+    "credits": 7,
+    "allowedTowers": [
+      "burst",
+      "frost",
+      "arc",
+      "pulse"
+    ]
+  },
+  "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"arc\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"pulse\", \"B\"],\n        [\"upgrade\", \"D\"],\n        [\"frost\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"pulse\", \"E\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"B\"],\n    ]\n    prices = {\"burst\": 5, \"upgrade\": 3, \"arc\": 5, \"pulse\": 4, \"frost\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+}
