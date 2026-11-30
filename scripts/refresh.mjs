@@ -281,6 +281,11 @@ async function main() {
   const options = parseArgs(process.argv.slice(2))
   if (options.help) return console.log(help)
 
+  const [major, minor] = process.versions.node.split('.').map(Number)
+  if (major < 22 || (major === 22 && minor < 12)) {
+    throw new Error(`需要 Node.js 22.12 或更新版本，当前是 ${process.versions.node}。请切换 Node 版本后重试。`)
+  }
+
   const started = Date.now()
   const { changed } = pull(options)
   install(changed, options)
