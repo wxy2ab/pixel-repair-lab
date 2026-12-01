@@ -20,6 +20,7 @@ export function flowActivity(flow: PythonFlowEvent): StationActivity {
 }
 
 export type StationFrame = {
+  gridTurn?: number
   ambientPaused?: boolean
   activity?: StationActivity
   location?: 'workshop' | 'arena'

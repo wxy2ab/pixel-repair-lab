@@ -40,6 +40,90 @@ type Point = { x: number; y: number }
 
 const flatCell = (board: Locator, x: number, y: number) => board.locator(`.tile[data-x="${x}"][data-y="${y}"]`)
 
+test('on a phone Sprout breathes after switching to 2D and travels between the tapped squares', async ({ page }) => {
+  test.slow()
+  const board = await openInlineLevel(page, 'challenge-sokoban-lift-delivery', '3d')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const viewport = board.locator('.station-viewport')
+  await expect(viewport).toHaveAttribute('data-ready', 'true')
+  await viewport.getByRole('button', { name: '2D', exact: true }).tap()
+  await viewport.getByRole('button', { name: '移动芽芽', exact: true }).tap()
+  const field = viewport.locator('.tilemap')
+  const sprout = field.locator('.sprout-figure')
+  await field.scrollIntoViewIfNeeded()
+  let highest = Infinity
+  let lowest = -Infinity
+  await expect.poll(async () => {
+    const centerY = await sprout.evaluate(node => {
+      const box = node.getBoundingClientRect()
+      return box.top + box.height / 2 - node.closest('.tilemap')!.getBoundingClientRect().top
+    })
+    highest = Math.min(highest, centerY)
+    lowest = Math.max(lowest, centerY)
+    return lowest - highest
+  }, { intervals: [80], timeout: 6000 }).toBeGreaterThan(1.5)
+
+  await expectTappedStepRight(board, { x: 1, y: 4 })
+  await expect(board.getByTestId('warehouse-readout')).toContainText('步数 1')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await flatCell(board, 2, 3).tap()
+  await expect(board.getByTestId('warehouse-readout')).toContainText('推箱 1')
+  await expect(sprout).toHaveCSS('animation-name', 'none')
+  expect(await flatCell(board, 2, 3).locator('.pixel-bot').evaluate(node => node.getAnimations().length)).toBe(0)
+})
+
+test('a winning push on a fullscreen phone 2D board carries Sprout between squares and parks the crate', async ({ page }) => {
+  const board = await openLevel(page, 'challenge-sokoban-first-nut-crate', '2d')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await board.getByRole('button', { name: '移动芽芽', exact: true }).tap()
+  await expect(flatCell(board, 2, 1)).toHaveAttribute('data-crate', 'loose')
+  await expectTappedStepRight(board, { x: 1, y: 1 }, 1)
+  await expect(board.locator('.tilemap')).toHaveAttribute('aria-label', '机器人位于 2，1')
+  await expect(flatCell(board, 3, 1)).toHaveAttribute('data-crate', 'parked')
+  await expect(board.getByTestId('warehouse-receipt')).toContainText('1 步 · 推箱 1 次')
+})
+
+async function expectTappedStepRight(board: Locator, origin: Point, playbackRate = .3) {
+  // Watch the painted figure relative to the tile centers, even if the camera moves.
+  // Slow the ordinary step for sampling; the winning push must stay visible at game speed.
+  const page = board.page()
+  const animationClock = await page.context().newCDPSession(page)
+  await animationClock.send('Animation.enable')
+  await animationClock.send('Animation.setPlaybackRate', { playbackRate })
+  const samples = await board.locator('.tilemap').evaluateHandle((map, origin) => {
+    const center = (node: Element) => {
+      const box = node.getBoundingClientRect()
+      return box.left + box.width / 2
+    }
+    const from = map.querySelector(`.tile[data-x="${origin.x}"][data-y="${origin.y}"]`)!
+    const to = map.querySelector(`.tile[data-x="${origin.x + 1}"][data-y="${origin.y}"]`)!
+    const progress = new Promise<number[]>(resolve => {
+      map.addEventListener('touchstart', () => {
+        const values: number[] = []
+        const start = performance.now()
+        function sample() {
+          const figure = map.querySelector('.sprout-figure')!
+          const x = (center(figure) - center(from)) / (center(to) - center(from))
+          values.push(x)
+          if (x >= .97 || performance.now() - start > 1500) resolve(values)
+          else requestAnimationFrame(sample)
+        }
+        sample()
+      }, { once: true, passive: true })
+    })
+    return { progress }
+  }, origin)
+  await flatCell(board, origin.x + 1, origin.y).tap()
+  const path = await samples.evaluate(record => record.progress)
+  await samples.dispose()
+  await animationClock.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  await animationClock.detach()
+  expect(path[0]).toBeLessThan(.1)
+  expect(path.some(x => x > .1 && x < .9), `Fraction of a square across frames: ${path}`).toBe(true)
+  expect(path.at(-1)).toBeGreaterThan(.95)
+}
+
 async function tapWarehouseCell(board: Locator, view: '2d' | '3d', x: number, y: number) {
   if (view === '2d') return flatCell(board, x, y).tap()
   // Aim the real camera using the minimap, then touch the actual 3D scene.

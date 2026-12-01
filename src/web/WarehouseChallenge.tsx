@@ -65,12 +65,23 @@ export default function WarehouseChallenge(props: Props) {
   const targets = level.warehouse!.targets
   const parked = warehouseParked(last.state.boxes!, targets)
   const won = parked === targets.length
-  const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, last.state)
+  const [beforeDelivery, setBeforeDelivery] = useState<ManualTurn>()
+  const displayed = won && beforeDelivery ? beforeDelivery : last
+  const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, displayed.state)
   const trail = useTrailPreference()
   const consoleControl = useArenaConsole()
   const host = useRef<HTMLDivElement>(null)
   const remainingWalk = useRef<Direction[]>([])
   const stopWalk = useCallback(() => { remainingWalk.current = [] }, [])
+
+  // Let the score and receipt paint before starting the final sprite and crate animations.
+  useLayoutEffect(() => {
+    if (!beforeDelivery) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setBeforeDelivery(undefined))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [beforeDelivery])
 
   function save(next: GridChallengeDraft) {
     draft.current = next
@@ -94,6 +105,7 @@ export default function WarehouseChallenge(props: Props) {
   function restart() {
     stopWalk()
     challenge?.onStart()
+    setBeforeDelivery(undefined)
     setIssue(undefined)
     setTurns(restoreTurns(level, ''))
     savePlay('direct', '')
@@ -113,6 +125,9 @@ export default function WarehouseChallenge(props: Props) {
     savePlay('direct', complete ? '' : priorPath + direction[0])
     if (complete) {
       stopWalk()
+      if (host.current?.querySelector('.station-viewport[data-view="2d"]') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setBeforeDelivery(last)
+      }
       const frames = updated.slice(1).map(({ state, direction }) => ({ state, value: direction, line: 0, action: 'move' as const }))
       onWin()
       challenge?.onWin({ kind: 'grid', turns: next.state.turn, passed: 1, total: 1 }, restart,
@@ -181,15 +196,15 @@ export default function WarehouseChallenge(props: Props) {
     <button type="button" aria-pressed={controls === 'program'} onClick={() => switchControls('program')}>{t('指令卡 / Python', 'Cards / Python')}</button>
   </div>
   const soundControl = <ChallengeSoundControl locale={locale} warehouse />
-  return <div className="warehouse-challenge" ref={host}>
+  return <div className="warehouse-challenge" ref={host} data-delivered={won || undefined}>
     <div className="warehouse-challenge__header">{switches}{soundControl}</div>
     {controls === 'program' ? <GridLesson {...props} initialDraft={draft.current} onDraftChange={save} mapModeControl={soundControl} revealEditor={revealEditor} /> :
       <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false} hasOwnSoundToggle
         touchControl={{ move, tap: tapCell, onDeactivate: stopWalk }} modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
         <div className="play-column"><section className="panel board-panel">
-          <Board level={level} locale={locale} snapshot={last.state} ambientPaused={won} onMouseCell={won ? undefined : clickCell}
+          <Board level={level} locale={locale} snapshot={displayed.state} ambientPaused={won} onMouseCell={won ? undefined : clickCell}
             trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
-            warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : last.direction ? { action: 'move', token: last, value: last.direction } : undefined} />
+            warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : displayed.direction ? { action: 'move', token: displayed, value: displayed.direction } : undefined} />
         </section></div>
         <PlayToolbar locale={locale} trail={trail} compactLandscape result={won && <WarehouseReceipt locale={locale} crates={parked}
           moves={last.state.turn} pushes={last.pushes} hasSummary={!!challenge} />}
