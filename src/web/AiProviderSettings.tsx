@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Locale } from '../shared/types'
+import { Icon } from './icons'
 import { tr } from './text'
-import './creator.css'
+import './settings-dialog.css'
 
 type Settings = { canManage: boolean; available: boolean; hasKey?: boolean; baseUrl?: string; model?: string }
 
@@ -23,7 +24,10 @@ export function providerError(code: string | undefined, locale: Locale) {
 export function AiProviderSettings({ locale, onSaved }: { locale: Locale; onSaved?: (available: boolean) => void }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const titleId = useId()
+  const keyNoteId = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
   const operation = useRef<AbortController | null>(null)
   const [open, setOpen] = useState(false)
   const [settings, setSettings] = useState<Settings>()
@@ -32,9 +36,9 @@ export function AiProviderSettings({ locale, onSaved }: { locale: Locale; onSave
   useEffect(() => {
     if (!open) return
     dialog.current?.showModal()
+    title.current?.focus({ preventScroll: true })
     const c = new AbortController()
     operation.current = c
-    setSettings(undefined); setFeedback(''); setKey(''); setBusy(true)
     void (async () => {
       try {
         const response = await fetch('/api/ai/settings', { signal: c.signal, cache: 'no-store' })
@@ -46,7 +50,20 @@ export function AiProviderSettings({ locale, onSaved }: { locale: Locale; onSave
     })()
     return () => { c.abort(); operation.current?.abort() }
   }, [open])
-  function close() { operation.current?.abort(); dialog.current?.close(); setKey(''); setOpen(false) }
+  function show() {
+    setSettings(undefined)
+    setFeedback('')
+    setKey('')
+    setBusy(true)
+    setOpen(true)
+  }
+  function close() {
+    operation.current?.abort()
+    dialog.current?.close()
+    setKey('')
+    setOpen(false)
+    trigger.current?.focus({ preventScroll: true })
+  }
   async function submit(test: boolean) {
     if (busy || !settings?.canManage) return
     const c = new AbortController()
@@ -64,22 +81,36 @@ export function AiProviderSettings({ locale, onSaved }: { locale: Locale; onSave
     } catch (e) { if (!c.signal.aborted) setFeedback(e instanceof Error ? e.message : 'network') }
     finally { if (!c.signal.aborted) setBusy(false) }
   }
-  return <><button type="button" className="subtle-button" onClick={() => setOpen(true)}>{t('模型连接设置', 'Model settings')}</button>
-    {open && createPortal(<dialog ref={dialog} className="creator-dialog" aria-labelledby={titleId}
+  const success = feedback === 'tested' || feedback === 'saved'
+  const settingTitle = t('模型连接设置', 'Model settings')
+  return <><button ref={trigger} type="button" className="subtle-button" aria-haspopup="dialog" onClick={show}>
+    <Icon name="sliders" />{settingTitle}
+  </button>
+    {open && createPortal(<dialog ref={dialog} className="settings-dialog" aria-labelledby={titleId}
       onCancel={event => { event.preventDefault(); close() }}>
-      <div className="creator-dialog-heading"><h2 id={titleId}>{t('模型连接设置', 'Model settings')}</h2>
-        <button type="button" className="subtle-button" onClick={close}>{t('关闭', 'Close')}</button></div>
-      {settings?.canManage && <form className="creator-fields" onChange={() => setFeedback('')} onSubmit={e => { e.preventDefault(); e.stopPropagation(); void submit(false) }}>
-        <label>{t('服务地址', 'Service URL')}<input type="url" required value={url} onChange={e => setUrl(e.target.value)} placeholder="https://…/v1" /></label>
-        <label>{t('模型名称', 'Model name')}<input required value={model} onChange={e => setModel(e.target.value)} /></label>
-        <label>{t('服务密钥', 'API key')}<input type="password" autoComplete="new-password" value={key} onChange={e => setKey(e.target.value)}
-          placeholder={settings.hasKey ? t('已设置，留空沿用', 'Key saved · leave blank to reuse') : ''} /></label>
-        <p>{t('密钥保存在运行维修站的电脑上。', 'The key is stored on the computer running the station.')}</p>
-        <div className="creator-actions"><button type="button" className="subtle-button" disabled={busy || !model.trim() || !url.trim()} onClick={() => void submit(true)}>{t('测试连接', 'Test connection')}</button>
-          <button type="submit" className="primary-button" disabled={busy}>{t('保存设置', 'Save settings')}</button></div>
-      </form>}
-      {settings && !settings.canManage && <p>{providerError('host-only', locale)}</p>}
-      <p role="status">{busy ? t('正在连接…', 'Connecting…') : feedback === 'tested' ? t('测试成功，模型已响应。', 'Connection tested. The model responded.')
-        : feedback === 'saved' ? t('设置已生效。', 'Settings are active.') : feedback ? providerError(feedback, locale) : ''}</p>
+      <header className="settings-dialog-heading">
+        <Icon name="sliders" size={20} /><h2 id={titleId} ref={title} tabIndex={-1}>{settingTitle}</h2>
+        <button type="button" className="icon-button" aria-label={t('关闭', 'Close')} onClick={close}><Icon name="close" /></button>
+      </header>
+      <div className="settings-dialog-body">
+        {settings?.canManage && <form className="settings-form" onChange={() => setFeedback('')} onSubmit={e => { e.preventDefault(); e.stopPropagation(); void submit(false) }}>
+          <label>{t('服务地址', 'Service URL')}<input type="url" required value={url} onChange={e => setUrl(e.target.value)}
+            disabled={busy} spellCheck={false} autoCapitalize="none" placeholder="https://…/v1" /></label>
+          <label>{t('模型名称', 'Model name')}<input required value={model} onChange={e => setModel(e.target.value)}
+            disabled={busy} spellCheck={false} autoCapitalize="none" /></label>
+          <label>{t('服务密钥', 'API key')}<input type="password" autoComplete="new-password" value={key} onChange={e => setKey(e.target.value)}
+            disabled={busy} aria-describedby={keyNoteId} placeholder={settings.hasKey ? t('已设置，留空沿用', 'Key saved · leave blank to reuse') : ''} /></label>
+          <p id={keyNoteId} className="settings-form-note">{t('密钥保存在运行维修站的电脑上。', 'The key is stored on the computer running the station.')}</p>
+          <div className="model-settings-actions">
+            <button type="button" className="subtle-button" disabled={busy || !model.trim() || !url.trim()} onClick={() => void submit(true)}>{t('测试连接', 'Test connection')}</button>
+            <button type="submit" className="primary-button" disabled={busy}>{t('保存设置', 'Save settings')}</button>
+          </div>
+        </form>}
+        {settings && !settings.canManage && <p>{providerError('host-only', locale)}</p>}
+        {(busy || feedback) && <p className="model-settings-feedback" data-tone={busy ? undefined : success ? 'success' : 'error'}
+          role={busy || success ? 'status' : 'alert'}>{busy ? (settings ? t('正在连接…', 'Connecting…') : t('正在读取设置…', 'Loading settings…'))
+            : feedback === 'tested' ? t('测试成功，模型已响应。', 'Connection tested. The model responded.')
+            : feedback === 'saved' ? t('设置已生效。', 'Settings are active.') : providerError(feedback, locale)}</p>}
+      </div>
     </dialog>, document.body)}</>
 }

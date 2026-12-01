@@ -32,6 +32,33 @@ test('narrow home keeps the brand and account controls separate in both language
   await expect(actions.locator('.progress-account-trigger')).toBeFocused()
 })
 
+test('model settings use the account dialog theme and keep the controls reachable on a phone', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:locale', 'en'))
+  await page.route('**/api/ai/settings', route => route.fulfill({ json: {
+    canManage: true, available: true, hasKey: true, baseUrl: 'http://localhost:9191/v1', model: 'workshop',
+  } }))
+  await page.goto('/')
+  await page.getByTestId('progress-account-trigger').tap()
+  const account = page.getByTestId('progress-account-dialog')
+  const background = (control: Locator) => control.evaluate(el => getComputedStyle(el).backgroundColor)
+  const surface = await background(account)
+  const field = await background(account.getByLabel('Username'))
+  await account.getByRole('button', { name: 'Close', exact: true }).tap()
+  await page.getByRole('button', { name: 'Level preview', exact: true }).tap()
+  const trigger = page.getByRole('button', { name: 'Model settings', exact: true })
+  await trigger.tap()
+  const dialog = page.getByRole('dialog', { name: 'Model settings' })
+  await expect(dialog).toHaveCSS('background-color', surface)
+  await expect(dialog.getByLabel('Service URL')).toHaveCSS('background-color', field)
+  await expect(dialog.getByLabel('API key')).toHaveValue('')
+  await expectUncovered(dialog.getByRole('button', { name: 'Save settings' }))
+  await page.setViewportSize({ width: 320, height: 300 })
+  await dialog.getByLabel('API key').focus()
+  await expectUncovered(dialog.getByRole('button', { name: 'Close', exact: true }))
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})
+
 test('narrow defense keeps exit and playback reachable while building and editing', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('pixel-repair-lab:board-view', '2d')

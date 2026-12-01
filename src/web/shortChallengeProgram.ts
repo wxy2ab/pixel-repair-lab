@@ -1,4 +1,5 @@
 import type { GridLevel } from '../shared/types'
+import { writeGameStorage } from './progressStorage'
 import { shortCrossing } from '../shared/shortChallenges'
 import { parseChallengeDraft, type GridChallengeDraft } from './challengeDraft'
 
@@ -10,7 +11,7 @@ export function saveCrossingProgram(level: GridLevel, draft: GridChallengeDraft)
   const program = JSON.stringify(draft)
   const key = keyFor(level, level.id)
   try {
-    localStorage.setItem(key, program)
+    writeGameStorage(key, program)
     unsaved.delete(key)
   } catch {
     unsaved.set(key, program)

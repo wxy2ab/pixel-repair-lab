@@ -1,5 +1,21 @@
 import { isProgressEntries, progressCategoryForKey, removeSelectedProgress, type ProgressCategory, type ProgressEntries } from '../shared/progressBackup'
 
+const listeners = new Set<() => void>()
+
+export function observeProgressWrites(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+// A native storage event only reaches other tabs. Notify the tab that actually made the move.
+export function writeGameStorage(key: string, value: string | null) {
+  const observed = listeners.size > 0 && progressCategoryForKey(key)
+  if (observed && localStorage.getItem(key) === value) return
+  if (value === null) localStorage.removeItem(key)
+  else localStorage.setItem(key, value)
+  if (observed) for (const listener of listeners) listener()
+}
+
 export function readProgressEntries(): ProgressEntries {
   const result: ProgressEntries = {}
   for (let i = 0; i < localStorage.length; i++) {

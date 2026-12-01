@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { ProgressAccount } from './ProgressAccount'
+import { writeGameStorage } from './progressStorage'
 import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { matchWasReplaced, readProgressGeneration } from './useProgressAccount'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -153,7 +154,7 @@ function currentReplayFocusHistory(cache: ReplayFocusHistoryCache | undefined, s
 
 function writeStorage(key: string, value: string) {
   try {
-    localStorage.setItem(key, value)
+    writeGameStorage(key, value)
     return true
   } catch {
     return false
@@ -180,7 +181,7 @@ function resetChallengeDraft(level: Level, arenaMode?: ArenaMode) {
   } else if (shortCrossing(level)?.carryFrom) {
     writeChallengeDraft(level.id, { kind: 'grid', mode: 'cards', cards: [] })
   } else {
-    try { localStorage.removeItem(challengeDraftKey(level.id)) } catch { /* Storage may be unavailable. */ }
+    try { writeGameStorage(challengeDraftKey(level.id), null) } catch { /* Storage may be unavailable. */ }
   }
 }
 

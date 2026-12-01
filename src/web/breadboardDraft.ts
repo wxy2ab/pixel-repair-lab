@@ -1,3 +1,4 @@
+import { writeGameStorage } from './progressStorage'
 import {
   canAddBreadboardWire, canPlaceBreadboardPart, isBreadboardSocket, legacyBreadboardParts,
   type BreadboardBuild, type BreadboardLevel, type BreadboardMode, type BreadboardWire,
@@ -39,7 +40,7 @@ const draftKey = (level: BreadboardLevel) => 'pixel-repair-lab:breadboard:' + le
 export function writeBoardStorage(key: string, data: object) {
   const raw = JSON.stringify(data)
   try {
-    localStorage.setItem(key, raw)
+    writeGameStorage(key, raw)
     memoryDrafts.delete(key)
   } catch {
     memoryDrafts.set(key, raw)
@@ -68,7 +69,7 @@ export function boardStorageKeys(prefix: string): string[] {
 
 export function removeBoardStorage(key: string) {
   memoryDrafts.delete(key)
-  try { localStorage.removeItem(key) } catch { /* Storage may be disabled in this browser. */ }
+  try { writeGameStorage(key, null) } catch { /* Storage may be disabled in this browser. */ }
 }
 
 export function saveBreadboardDraft(level: BreadboardLevel, build: BreadboardBuild) {

@@ -1,4 +1,5 @@
 import type { ArenaLevel } from '../shared/advanced'
+import { writeGameStorage } from './progressStorage'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import { readBoardTouchMode } from './boardTouchPreference'
 import type { ChallengeDraft } from './challengeDraft'
@@ -80,8 +81,8 @@ export function saveArenaMatch(level: ArenaLevel, mode: ArenaMatchMode, progress
       const existing = readArenaMatchRecord(level, mode)
       const next = parseMatchProgress(level, mode, progress)
       if (existing && next && JSON.stringify(existing.progress) === JSON.stringify(next)) return true
-      localStorage.setItem(key, JSON.stringify({ scenario: scenarioKey(level), progress, savedAt: Date.now() }))
-    } else localStorage.removeItem(key)
+      writeGameStorage(key, JSON.stringify({ scenario: scenarioKey(level), progress, savedAt: Date.now() }))
+    } else writeGameStorage(key, null)
     return true
   } catch {
     return false

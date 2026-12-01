@@ -1,5 +1,6 @@
 import { isRunnerInputAction, replayRunner, runnerTrackKey, type RunnerInput } from '../shared/runner'
 import type { RunnerTrack } from '../shared/types'
+import { writeGameStorage } from './progressStorage'
 
 type SavedGhost = { course: string; inputs: RunnerInput[] }
 export type RunnerGhost = ReturnType<typeof replayRunner>
@@ -30,6 +31,6 @@ export function saveRunnerGhost(levelId: string, track: RunnerTrack, inputs: Run
   const shelf = readShelf(levelId)
   const entry: SavedGhost = { course: runnerTrackKey(track), inputs }
   try {
-    localStorage.setItem('pixel-repair-lab:runner-ghost:' + levelId, JSON.stringify({ ...shelf, [track.id]: entry }))
+    writeGameStorage('pixel-repair-lab:runner-ghost:' + levelId, JSON.stringify({ ...shelf, [track.id]: entry }))
   } catch { /* The current page can still race its in-memory recording. */ }
 }

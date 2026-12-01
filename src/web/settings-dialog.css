@@ -1,0 +1,59 @@
+.settings-dialog {
+  width: min(28rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: #e9eef7;
+  box-shadow: 0 20px 64px #030913b0;
+}
+.settings-dialog::backdrop { background: #050b15b8; }
+.settings-dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #1a2d3a;
+}
+.settings-dialog-heading > svg { flex: none; color: var(--mint); }
+.settings-dialog-heading h2 { margin: 0; font-size: 1.1rem; }
+.settings-dialog-heading h2:focus { outline: 0; }
+.settings-dialog-heading .icon-button { flex: none; width: 40px; height: 40px; margin-inline-start: auto; border-radius: var(--radius-sm); }
+.settings-dialog-heading .icon-button:hover { background: #263c4a; }
+.settings-dialog-body, .settings-form { display: grid; gap: 14px; min-width: 0; }
+.settings-dialog-body { padding: clamp(14px, 4vw, 22px); }
+.settings-dialog p { margin: 0; line-height: 1.5; }
+.settings-dialog :is(.primary-button, .subtle-button, .text-button) { min-height: 40px; }
+.settings-form > label { display: grid; gap: 5px; min-width: 0; font-size: .88rem; font-weight: 600; }
+.settings-form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #0e1929;
+  color: #f2f6fc;
+  font: inherit;
+}
+.settings-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.settings-form textarea { resize: vertical; }
+.settings-form-note { color: var(--muted); font-size: .8rem; }
+.model-settings-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.model-settings-feedback { color: var(--muted); overflow-wrap: anywhere; font-size: .88rem; }
+.model-settings-feedback[data-tone="success"] { color: var(--mint); }
+.model-settings-feedback[data-tone="error"] { color: var(--danger); }
+@media (max-width: 420px) {
+  .settings-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .settings-dialog :is(.primary-button, .subtle-button, .text-button) { min-height: 44px; }
+  .settings-form :is(input, select, textarea) { font-size: 16px; }
+}
