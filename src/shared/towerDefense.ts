@@ -3,9 +3,18 @@ import type { Issue, LevelMetadata, Position } from './types'
 export type TowerKind = keyof typeof TOWER_RULES
 export type TowerAction = string
 export type TowerActionIssue = 'pad' | 'occupied' | 'credits' | 'empty' | 'max' | 'action' | 'unavailable'
+
+export const towerOrderIssues: Record<TowerActionIssue, [string, string]> = {
+  action: ['这条指令无法执行。', 'Unknown order.'], pad: ['地图上没有这个塔位。', 'This pad is not on the map.'],
+  occupied: ['这里已经有一座塔。', 'This pad already has a tower.'], empty: ['空塔位需要先建塔。', 'Build a tower here first.'],
+  max: ['这座塔已经满级。', 'This tower is fully upgraded.'], credits: ['能量不足。击退机器人可获得能量。', 'Earn more energy by stopping robots.'],
+  unavailable: ['这关没有配备这种塔。看看本关的可用指令。', 'This tower is not equipped here. Check the orders for this map.'],
+}
+
 export type TowerPad = Position & { id: string }
 export type TowerWave = { start: number; interval: number; count: number; hp: number; speed: number; bounty: number }
 export type TowerDefenseConfig = {
+  setting?: 'freight' | 'cooling' | 'night'
   width: number
   height: number
   path: Position[]

@@ -33,6 +33,7 @@
   },
   "hints": [],
   "defense": {
+    "setting": "cooling",
     "width": 9,
     "height": 5,
     "path": [

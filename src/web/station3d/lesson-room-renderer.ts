@@ -277,6 +277,9 @@ export function createLessonRoomRenderer(canvas: HTMLCanvasElement, family: Less
   function draw(now: number) {
     frame = 0
     if (disposed || !visible || document.hidden) return
+    // A scroll or CSS transform can precede the intersection observer's delivery by a frame.
+    const bounds = canvas.getBoundingClientRect()
+    if (bounds.bottom <= 0 || bounds.top >= innerHeight || bounds.right <= 0 || bounds.left >= innerWidth) return
     if (!reduced.matches && lastDraw !== undefined) {
       const dt = Math.min(.25, (now - lastDraw) / 1000)
       elapsed += dt
@@ -290,7 +293,10 @@ export function createLessonRoomRenderer(canvas: HTMLCanvasElement, family: Less
     rig.animate(lastTarget, progress)
     if (lastTarget && progress < 1) {
       models.gesture(hero, lastTarget === 'sample' ? 'pick' : lastTarget === 'setting' ? 'step' : 'scan', progress)
-    } else models.pose(hero, done ? 'wave' : 'work', .39)
+    } else {
+      models.pose(hero, done ? 'wave' : 'idle', done || reduced.matches ? .39 : elapsed)
+      if (!done && !reduced.matches) models.robotRig(hero)!.head.rotation.y += .21 * (1 - Math.cos(elapsed * .68))
+    }
     const marked = ghost ? 'run' : hover
     halo.visible = false
     if (marked && marked !== 'fan' && marked !== 'lamp') {

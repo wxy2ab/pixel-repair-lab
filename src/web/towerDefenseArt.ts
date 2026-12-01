@@ -3,6 +3,12 @@ import type { Position } from '../shared/types'
 
 type Pen = CanvasRenderingContext2D
 type Enemy = TowerState['enemies'][number]
+export const towerSurfaces = {
+  freight: { tiles: ['#586c62', '#62796c'], light: '#ffd998', backdrop: '#4e554c' },
+  cooling: { tiles: ['#466c72', '#537d80'], light: '#9de9ee', backdrop: '#213f4a' },
+  night: { tiles: ['#474f6a', '#565f79'], light: '#c3b3ff', backdrop: '#41465e' },
+} as const
+
 export function robotShell(enemy: Enemy) {
   if (enemy.maxHp >= 12) return '#c98d74'
   return enemy.speed >= 1.5 ? '#edb15f' : '#ec865f'
@@ -345,8 +351,9 @@ function unit(p: Pen, { pos, enemy, scale, hit }: RobotPicture) {
 export function paintTowerMap(p: Pen, width: number, height: number, config: TowerDefenseConfig, frame: TowerFrame) {
   const { state, selected, amount } = frame
   const fit = flatBoard(config, width, height)
+  const surface = towerSurfaces[config.setting ?? 'freight']
   const backdrop = p.createLinearGradient(0, 0, width, height)
-  backdrop.addColorStop(0, '#213f4a')
+  backdrop.addColorStop(0, surface.backdrop)
   backdrop.addColorStop(1, '#132932')
   p.fillStyle = backdrop
   p.fillRect(0, 0, width, height)
@@ -356,7 +363,7 @@ export function paintTowerMap(p: Pen, width: number, height: number, config: Tow
   rect(p, -.52, -.50, config.width + .04, config.height + .055, '#172e39', .14)
   for (let y = 0; y < config.height; y++) {
     for (let x = 0; x < config.width; x++) {
-      rect(p, x - .48, y - .48, .96, .96, (x + y) % 2 ? '#436567' : '#496d6c', .07)
+      rect(p, x - .48, y - .48, .96, .96, surface.tiles[(x + y) % 2], .07)
       disc(p, x - .36, y - .36, .024, '#76938c')
       if ((x + 3 * y) % 5 === 0) {
         for (let j = 0; j < 3; j++) rect(p, x + .15, y + .15 + j * .064, .19, .028, '#365657')

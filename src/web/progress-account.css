@@ -137,7 +137,7 @@
 }
 @media (max-width: 420px) {
   .topbar-progress-actions { gap: 4px; }
-  .progress-account-trigger { min-width: 40px; min-height: 40px; padding: 4px; }
+  .progress-account-trigger { min-width: 44px; min-height: 44px; padding: 4px; }
   .progress-account-trigger span { display: none; }
   .progress-account-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   .progress-account-dialog :is(.primary-button, .subtle-button, .text-button), .progress-auth-switch button,

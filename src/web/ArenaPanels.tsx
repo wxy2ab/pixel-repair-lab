@@ -178,10 +178,10 @@ function CombatStatus({ level, locale, snapshot, events }: { level: ArenaLevel; 
 
 type ArenaPlayfieldProps = {
   level: ArenaLevel; locale: Locale; snapshot: ArenaSnapshot; frame?: ArenaFrame; latestShift?: ArenaShift
-  trail?: readonly Position[]; activity?: StationActivity
+  trail?: readonly Position[]; activity?: StationActivity; ambientPaused?: boolean
 }
 
-const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, frame, latestShift, trail, activity, motion, integrity, onSurfaceVisible }: ArenaPlayfieldProps & {
+const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, frame, latestShift, trail, activity, motion, integrity, onSurfaceVisible, ambientPaused }: ArenaPlayfieldProps & {
   motion: ArenaTurnPresentation['motion']; integrity?: ArenaSnapshot['actors']
   onSurfaceVisible?: (visible: boolean) => void
 }) {
@@ -191,7 +191,7 @@ const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, f
   for (const event of frame?.events ?? []) {
     for (const position of event.opened ?? []) changedCells.push({ position, state: 'opened' })
   }
-  return <MapTiles location="arena" activity={activity} arenaMotion={motion} tiles={snapshot.tiles ?? level.tiles} onSurfaceVisible={onSurfaceVisible}
+  return <MapTiles location="arena" activity={activity} arenaMotion={motion} tiles={snapshot.tiles ?? level.tiles} onSurfaceVisible={onSurfaceVisible} ambientPaused={ambientPaused}
     arenaIntegrity={namedActors} arenaMaxHealth={level.combat?.health}
     exit={level.objective.kind === 'escape' ? level.objective.exit : undefined} items={snapshot.items} trail={trail}
     mapTargets={mapMode ? arenaMapTargets(level, snapshot) : undefined}
@@ -202,7 +202,7 @@ const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, f
       actor.hp === 0 ? [] : [{ ...actor, label: String(index + 1), index, name: actorTitle(level, locale, actor.id) }])} locale={locale} />
 })
 
-export function ArenaBoard({ level, locale, snapshot, frame, presentation, latestShift, finished, mapPicker, trail, activity, scan, children }: ArenaPlayfieldProps & {
+export function ArenaBoard({ level, locale, snapshot, frame, presentation, latestShift, finished, mapPicker, trail, activity, scan, children, ambientPaused }: ArenaPlayfieldProps & {
   finished?: boolean; mapPicker?: ReactNode; children?: ReactNode; scan?: ArenaScan; presentation: ArenaTurnPresentation
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
@@ -226,7 +226,7 @@ export function ArenaBoard({ level, locale, snapshot, frame, presentation, lates
       </p>}
       <ArenaPlayfield level={level} locale={locale} snapshot={snapshot} frame={frame} motion={motion} integrity={level.combat && hud.actors}
         onSurfaceVisible={level.combat && presentation.setSurfaceVisible}
-        latestShift={latestShift} trail={trail} activity={activity} />
+        latestShift={latestShift} trail={trail} activity={activity} ambientPaused={ambientPaused || finished} />
       {scan && <ArenaSensor scan={scan} locale={locale} />}
       {!level.combat && <ul className="scoreboard" aria-label={dynamic ? t('已收集电池数', 'Batteries collected') : t('对抗比分', 'Arena scores')}>
         {snapshot.actors.map((actor, index) => <li key={actor.id}>

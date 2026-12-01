@@ -143,6 +143,7 @@ private final class Launcher: NSObject, NSApplicationDelegate {
                                           attributes: [.posixPermissions: 0o700])
                 child.currentDirectoryURL = support
                 let config = support.appendingPathComponent(".env")
+                environment["PIXEL_REPAIR_ENV_FILE"] = config.path
                 if files.fileExists(atPath: config.path) { envOption = ["--env-file=" + config.path] }
             }
             child.executableURL = node

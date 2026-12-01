@@ -133,10 +133,11 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
   )
 }
 
-export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel, onMouseCell }: {
+export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel, onMouseCell, ambientPaused }: {
   level: Scenario & Pick<GridLevel, 'ferry'>; snapshot: GridSnapshot; locale: Locale; trail?: readonly Position[]; activity?: StationFrame['activity']; showHardware?: boolean; exitLabel?: string
   warehouseArrival?: StationFrame['warehouseArrival']
   onMouseCell?: (cell: Position) => void
+  ambientPaused?: boolean
 }) {
   const mapMode = useArenaMapMode()
   const exit = level.objectives.find(goal => goal.type === 'exit')
@@ -150,7 +151,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
         warehouse={level.warehouse && { boxes: snapshot.boxes ?? level.warehouse.boxes, targets: level.warehouse.targets }}
         warehouseArrival={warehouseArrival} onMouseCell={onMouseCell}
         mapTargets={mapMode ? gridMapTargets(level, snapshot) : undefined}
-        activity={activity}
+        activity={activity} ambientPaused={ambientPaused}
         devices={devices} hazards={state?.hazards} locale={locale} trail={trail} />
       <div className="board-legend" aria-label={tr(locale, '图例', 'Legend')}>
         <span><i className="legend-player" />{tr(locale, '芽芽', 'Sprout')}</span>

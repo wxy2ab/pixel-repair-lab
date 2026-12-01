@@ -85,10 +85,6 @@
   padding-inline-start: 21px;
 }
 
-.ai-config-keys {
-  overflow-wrap: anywhere;
-}
-
 .ai-workspace {
   display: grid;
   min-width: 0;

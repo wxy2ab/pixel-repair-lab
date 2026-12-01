@@ -3066,6 +3066,7 @@
           "type": "object", "additionalProperties": false,
           "required": ["width", "height", "path", "pads", "core", "credits", "waves"],
           "properties": {
+            "setting": { "enum": ["freight", "cooling", "night"] },
             "allowedTowers": {
               "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true,
               "items": { "enum": ["pulse", "frost", "burst", "arc", "prism"] }

@@ -101,6 +101,20 @@ for (const locale of ['zh', 'en'] as const) {
   })
 }
 
+test('saving the model in an AI lesson keeps the unsent prompt and enables online play', async ({ page }) => {
+  await page.route('**/api/ai/settings', route => route.fulfill({ json: { canManage: true, available: route.request().method() === 'PUT', hasKey: true, baseUrl: 'http://localhost:9090/v1', model: 'demo' } }))
+  await openMission(page, ai, 'en')
+  await page.getByRole('textbox').fill('Bring one battery pack')
+  await page.getByText('Configure online AI', { exact: true }).click()
+  await page.getByRole('button', { name: 'Model settings' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Settings are active.')
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('textbox')).toHaveValue('Bring one battery pack')
+  await expect(page.getByRole('heading', { name: 'Packing list 1' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Online AI', exact: true })).toBeEnabled()
+})
+
 test('online AI failure retains the prompt for a simulator retry', async ({ page }) => {
   await page.route('**/api/ai/status', route => route.fulfill({ json: { available: true } }))
   await page.route('**/api/ai/turn', route => route.fulfill({ status: 502, json: { error: 'network' } }))

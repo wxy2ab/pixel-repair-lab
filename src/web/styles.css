@@ -106,6 +106,10 @@ code, pre { font-family: var(--mono); }
 }
 .brand:hover .brand-mark { transform: rotate(-4deg) scale(1.04); box-shadow: 0 0 0 4px #65efbd24; }
 .brand-mark .pixel-bot { width: 100%; background-position: 48% 14%; background-size: 138%; }
+@media (max-width: 420px) {
+  .topbar .brand { min-width: 44px; min-height: 44px; justify-content: center; }
+  .topbar .brand > span:last-child { display: none; }
+}
 .top-nav { display: flex; align-items: center; gap: 3px; padding: 4px; border: 1px solid #25354c; border-radius: 12px; background: #0f182799; }
 .top-nav button, .text-button, .icon-button {
   border: 0;

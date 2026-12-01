@@ -1,4 +1,4 @@
-import type { Locale, RunIssue } from '../shared/types'
+import type { Issue, Locale, RunIssue } from '../shared/types'
 
 export function tr(locale: Locale, zh: string, en: string): string {
   return locale === 'zh' ? zh : en
@@ -57,6 +57,19 @@ const issueLabels: Record<string, string> = {
   patrol: '巡逻每一步必须原地停留或移动到相邻格。',
   'patrol-start': '巡逻路线的第一格必须和机器人的起点一致。',
   'arena-shift': '请检查变阵回合、通道坐标和电池换位设置。',
+  'arena-combat': '这种对手或目标需要配置机器人对抗规则。',
+  'arena-score': '在地图上放至少一件可以得分的道具。',
+  'arena-buff': '每个强化芯片都要对应地图上的一件不同道具。',
+  'arena-switch': '开关要单独占一件道具，并连到地图上的墙格。',
+  'runner-bounds': '把这件物品放在终点线前，整个障碍也要能放得下。',
+  'tower-bounds': '把这个格子放在塔防地图内。',
+  'tower-overlap': '行进路线和塔位需要各占一格。',
+  'tower-path': '路线的下一步必须紧挨着上一步。',
+  'tower-pad': '每个塔位都要有自己的名字。',
+  'tower-wave': '新一波机器人的出发回合要比上一波晚。',
+  'tower-count': '所有波次合起来最多能放 96 台机器人。',
+  'challenge-zone': '把这关放在挑战场单元，并选用挑战阶段。',
+  difficulty: '使用你刚刚选定的难度。',
   'course-prerequisite': '找不到指定的前序课程或知识点。',
   'question-answer': '正确答案的序号应指向一个已有选项。',
   'enemy-start': '敌人和玩家不能从同一格出发。',
@@ -140,6 +153,7 @@ const issueLabels: Record<string, string> = {
   complexity: 'JSON 嵌套太深。',
 }
 
-export function configMessage(locale: Locale, issue: { code?: string; message: string }) {
-  return locale === 'zh' ? issueLabels[issue.code ?? ''] ?? issue.message : issue.message
+export function configMessage(locale: Locale, issue: Omit<Issue, 'path'>) {
+  const explanation = locale === 'zh' ? issue.messageZh ?? issueLabels[issue.code ?? ''] ?? issue.message : issue.message
+  return issue.cause ? explanation + ' ' + runIssueText(locale, issue.cause) : explanation
 }

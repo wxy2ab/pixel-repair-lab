@@ -1,0 +1,114 @@
+import { runArena } from '../engine/arena'
+import { runRunnerProgram } from '../shared/runner'
+import { runTowerProgram, towerOrderIssues } from '../engine/towerDefense'
+import { ProgramError } from '../engine/python'
+import { runFerryRace } from '../engine/ferryRace'
+import { runMirrorRace } from '../engine/mirrorRace'
+import { runProgram } from '../engine/run'
+import { cardsToPython } from '../shared/cards'
+import { resolveCourseHelpers } from '../shared/courseHelpers'
+import type { Issue, Level, RunIssue } from '../shared/types'
+
+export type ReferenceSummary = { path: string; passedCases?: number; totalCases?: number }
+type ReferenceResult = {
+  won: boolean; passedCases: number; totalCases: number; issue?: RunIssue
+  failure?: { turn: number; issue?: RunIssue }
+}
+
+export function recordReference(summary: ReferenceSummary, result: ReferenceResult, field: string): Issue[] {
+  summary.passedCases = result.passedCases
+  summary.totalCases = result.totalCases
+  if (result.won) return []
+  const issue = result.issue
+  const cause = result.failure?.issue ?? issue
+  const map = result.passedCases + 1
+  return [{
+    path: summary.path + field,
+    code: issue?.code ?? 'solution',
+    message: 'The reference cleared ' + result.passedCases + ' of ' + result.totalCases + ' cases.'
+      + (result.failure ? ' It stopped on map ' + map + ', turn ' + result.failure.turn + '.' : ''),
+    messageZh: '参考方案通过了 ' + result.passedCases + '/' + result.totalCases + ' 组测试。'
+      + (result.failure ? '在地图 ' + map + ' 的第 ' + result.failure.turn + ' 回合停下了。' : ''),
+    ...(cause && { cause }),
+  }]
+}
+
+export function checkGameReference(
+  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' }>, summary: ReferenceSummary, catalog: Level[],
+): Issue[] {
+  const { path } = summary
+  switch (level.kind) {
+    case 'tower-defense': {
+      summary.totalCases = 1
+      summary.passedCases = 0
+      try {
+        const state = runTowerProgram(level.defense, level.solutionCode)
+        if (state.rejected) {
+          const [zh, en] = towerOrderIssues[state.rejected]
+          return [{ path: path + '/solutionCode', code: 'tower-reference',
+            message: 'Turn ' + state.turn + ' · ' + en, messageZh: '第 ' + state.turn + ' 回合 · ' + zh }]
+        }
+        if (state.status === 'won') {
+          summary.passedCases = 1
+          return []
+        }
+        const wave = state.failedWave ?? state.wave
+        return [{ path: path + '/solutionCode', code: 'tower-reference',
+          message: 'Wave ' + wave + ' reached the core on turn ' + state.turn + '.',
+          messageZh: '第 ' + wave + ' 波机器人在第 ' + state.turn + ' 回合突破了核心。' }]
+      } catch (error) {
+        if (!(error instanceof ProgramError)) throw error
+        return [{ path: path + '/solutionCode', code: error.issue.code, message: 'The defense program stopped.',
+          messageZh: '塔防程序停下来了。', cause: error.issue }]
+      }
+    }
+    case 'runner': {
+      summary.totalCases = level.tracks.length
+      const errors: Issue[] = []
+      for (const track of level.tracks) {
+        try {
+          const { state, frames } = runRunnerProgram(track, level.solutionCode)
+          if (state.status === 'finished' && state.hits === 0) continue
+          const hit = frames.find(frame => frame.collision)
+          const tick = hit?.after.tick ?? state.tick
+          const obstacle = hit?.collision
+          const zh = obstacle === 'gap' ? '掉进了断桥' : obstacle === 'beam' ? '撞到了横梁' : obstacle === 'crate' ? '撞到了矮箱' : '未能顺利完成赛道'
+          const en = obstacle === 'gap' ? 'fell into a gap' : obstacle === 'beam' ? 'hit a beam' : obstacle === 'crate' ? 'hit a crate' : 'did not clear the track'
+          const line = hit?.decision.line
+          errors.push({ path: path + '/solutionCode', code: 'runner-reference',
+            message: track.label.en + ' (' + track.id + ') · Sprout ' + en + ' on tick ' + tick + '.' + (line ? ' Check line ' + line + '.' : ''),
+            messageZh: track.label.zh + '（' + track.id + '）· 芽芽在第 ' + tick + ' 拍' + zh + '。' + (line ? '看看程序第 ' + line + ' 行。' : '') })
+        } catch (error) {
+          if (!(error instanceof ProgramError)) throw error
+          errors.push({ path: path + '/solutionCode', code: error.issue.code, cause: error.issue,
+            message: 'The program stopped on ' + track.label.en + ' (' + track.id + ').',
+            messageZh: '程序在' + track.label.zh + '（' + track.id + '）停下来了。' })
+        }
+      }
+      summary.passedCases = level.tracks.length - errors.length
+      return errors
+    }
+    case 'grid':
+    case 'arena': {
+      const course = resolveCourseHelpers(level, catalog)
+      const missing = (level.helpers ?? []).flatMap((name, index) => typeof course[name] !== 'string'
+        ? [{ path: path + '/helpers/' + index, code: 'missing-helper', message: 'Could not find a unique course exercise defining ' + name + '.',
+          messageZh: '课程里找不到唯一提供 ' + name + ' 的函数练习。' }]
+        : [])
+      if (missing.length) return missing
+      if (level.kind === 'grid') {
+        const source = cardsToPython(level.cards, level.solutionCards)
+        if (level.laserTrial?.kind === 'race') {
+          const { won } = runMirrorRace(level, level.laserTrial.solutionMirrors, source)
+          return recordReference(summary, { won, passedCases: Number(won), totalCases: 1 }, '/solutionCards')
+        }
+        if (level.ferry?.kind === 'race') {
+          const { won } = runFerryRace(level, level.ferry.solutionLayout, source)
+          return recordReference(summary, { won, passedCases: Number(won), totalCases: 1 }, '/solutionCards')
+        }
+        return recordReference(summary, runProgram(level, source, undefined, course), '/solutionCards')
+      }
+      return recordReference(summary, runArena(level, level.solutionCode, undefined, course), '/solutionCode')
+    }
+  }
+}

@@ -28,7 +28,7 @@ export async function buildPortableServer(destination) {
   const directory = resolve(destination, 'server')
   const result = await build({
     absWorkingDir: project,
-    entryPoints: ['src/server/index.ts'],
+    entryPoints: ['src/server/index.ts', 'src/server/authoringWorker.ts'],
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -36,7 +36,8 @@ export async function buildPortableServer(destination) {
     define: { PORTABLE_BUILD: 'true' },
     metafile: true,
     write: false,
-    outfile: join(directory, 'index.mjs'),
+    outdir: directory,
+    outExtension: { '.js': '.mjs' },
   })
   for (const output of Object.values(result.metafile.outputs)) {
     for (const dependency of output.imports) {
@@ -44,6 +45,6 @@ export async function buildPortableServer(destination) {
     }
   }
   await mkdir(directory, { recursive: true })
-  await writeFile(join(directory, 'index.mjs'), result.outputFiles[0].contents)
+  await Promise.all(result.outputFiles.map(file => writeFile(file.path, file.contents)))
   await writeServerLicenses(result.metafile.inputs, directory)
 }

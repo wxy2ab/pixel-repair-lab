@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { TOWER_RULES, type TowerDefenseConfig, type TowerEnemy, type TowerKind } from '../shared/towerDefense'
 import type { Position } from '../shared/types'
-import { robotShell, towerLamps, towerFireEffects, towerRobots, towerVolley, type TowerFrame } from './towerDefenseArt'
+import { robotShell, towerLamps, towerFireEffects, towerRobots, towerSurfaces, towerVolley, type TowerFrame } from './towerDefenseArt'
 
 export function createTowerMap3D(canvas: HTMLCanvasElement, config: TowerDefenseConfig) {
   const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
@@ -55,16 +55,18 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
   }
   const scenery = new THREE.Group()
   const steel = '#314952', jade = '#41736f', gold = '#ffc879'
+  const setting = config.setting ?? 'freight'
+  const { tiles: deck, light: edgeLight } = towerSurfaces[setting]
   part(scenery, 'box', steel, center.x, -.31, center.z, config.width + .12, .52, config.height + .12)
   part(scenery, 'box', '#3e8990', center.x, -.32, center.z, config.width + .15, .065, config.height + .15)
   for (let x = 0; x < config.width; x += 2) {
     part(scenery, 'box', '#263c4a', x, -.25, config.height - .42, .53, .24, .08)
-    part(scenery, 'box', '#90e9d5', x, -.245, config.height - .37, .3, .048, .025, false)
+    part(scenery, 'box', edgeLight, x, -.245, config.height - .37, .3, .048, .025, false)
   }
   const free = new Set([...config.path, ...config.pads].map(tile => tile.x + ',' + tile.y))
   for (let z = 0; z < config.height; z++) {
     for (let x = 0; x < config.width; x++) {
-      part(scenery, 'box', (x + z) % 2 ? '#476c69' : '#4d7772', x, -.027, z, .975, .06, .975)
+      part(scenery, 'box', deck[(x + z) % 2], x, -.027, z, .975, .06, .975)
       if (free.has(x + ',' + z)) continue
       const detail = (x * 3 + z * 7) % 9
       if (detail === 0 || detail === 3) {
@@ -115,6 +117,12 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
   part(scenery, 'drum', '#b0ffdf', end.x, .46, end.y, .74, .07, .74, false)
   part(scenery, 'drum', '#335c68', end.x, .52, end.y, .72, .09, .72)
   const core = part(world, 'gem', '#92ffdd', end.x, .83, end.y, .53, .7, .53, false)
+  const cage = new THREE.Group()
+  cage.position.set(end.x, .72, end.y)
+  world.add(cage)
+  const orbit = part(cage, 'rail', edgeLight, 0, 0, 0, .70, 2, .70, false)
+  orbit.rotation.z = .28
+  for (const side of [-1, 1]) part(cage, 'sphere', edgeLight, side * .34, side * .097, 0, .073, .073, .073, false)
   for (const side of [-1, 1]) {
     part(scenery, 'box', '#547981', end.x + side * .32, .56, end.y, .13, .52, .22)
     part(scenery, 'box', '#bcffdf', end.x + side * .32, .79, end.y, .14, .08, .23, false)
@@ -122,11 +130,59 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     stripe.rotation.y = -.4
   }
   for (const pad of config.pads) {
+    part(scenery, 'drum', '#344e53', pad.x + .024, .011, pad.y + .029, .94, .022, .92)
     part(scenery, 'drum', steel, pad.x, .065, pad.y, .84, .13, .84)
     part(scenery, 'drum', '#9db9a7', pad.x, .135, pad.y, .79, .065, .79)
     part(scenery, 'drum', jade, pad.x, .175, pad.y, .68, .035, .68)
     part(scenery, 'box', '#d8e4bb', pad.x, .199, pad.y, .26, .02, .057)
     part(scenery, 'box', '#d8e4bb', pad.x, .199, pad.y, .057, .02, .26)
+  }
+  // Fixtures sit on the rear service sill so towers, roads and hit targets remain clear.
+  part(scenery, 'box', steel, center.x, -.18, -.70, config.width, .25, .52)
+  if (setting === 'cooling') {
+    const pipe = part(scenery, 'drum', '#649da1', center.x, .10, -.88, .13, config.width - .18, .13)
+    pipe.rotation.z = Math.PI / 2
+  }
+  for (let x = .48; x < config.width - .55; x += 2.15) {
+    if (setting === 'freight') {
+      part(scenery, 'box', '#946a4e', x, .13, -.73, 1.10, .47, .38)
+      part(scenery, 'box', '#d3aa77', x, .39, -.73, 1.13, .065, .40)
+      for (const dx of [-.4, -.2, 0, .2, .4]) part(scenery, 'box', '#bd9064', x + dx, .14, -.53, .036, .37, .03)
+      if (x < 1) {
+        for (const dx of [-.45, .45]) {
+          part(scenery, 'box', steel, x + dx, .40, -.93, .08, .92, .09)
+          part(scenery, 'box', '#c79a5c', x + dx, .86, -.73, .09, .085, .48)
+        }
+        part(scenery, 'box', '#c79a5c', x, .86, -.55, 1.04, .11, .12)
+        part(scenery, 'box', steel, x + .14, .73, -.55, .09, .26, .06)
+        part(scenery, 'box', gold, x + .14, .58, -.55, .31, .065, .09)
+      }
+    } else if (setting === 'cooling') {
+      for (const dx of [-.24, .24]) {
+        part(scenery, 'drum', '#5d99a6', x + dx, .26, -.74, .38, .64, .38)
+        for (const y of [.13, .48]) part(scenery, 'drum', '#c1dbcd', x + dx, y, -.74, .40, .055, .40)
+        part(scenery, 'dish', steel, x + dx, .61, -.74, .39, .10, .39)
+        part(scenery, 'drum', '#748e91', x + dx, .666, -.74, .25, .027, .25)
+      }
+      part(scenery, 'box', '#83bdc4', x, .45, -.74, .53, .11, .12)
+    } else {
+      part(scenery, 'box', '#586077', x, .01, -.72, .54, .15, .36)
+      part(scenery, 'drum', steel, x, .34, -.72, .08, .62, .08)
+      if (x < 1) {
+        const dish = new THREE.Group()
+        dish.position.set(x, .66, -.73)
+        dish.rotation.set(.78, 0, -.25)
+        scenery.add(dish)
+        part(dish, 'dish', '#9395ac', 0, 0, 0, .62, .15, .62)
+        part(dish, 'drum', '#636982', 0, .083, 0, .49, .015, .49)
+        part(dish, 'drum', '#d2c1da', 0, .18, 0, .039, .20, .039)
+        part(dish, 'sphere', edgeLight, 0, .29, 0, .081, .081, .081, false)
+      } else {
+        const lamp = part(scenery, 'box', '#687788', x, .69, -.72, .51, .30, .16)
+        lamp.rotation.x = -.16
+        part(scenery, 'box', edgeLight, x, .68, -.626, .40, .16, .028, false)
+      }
+    }
   }
   // The platform shares a small number of draw calls even on a board with many tiles.
   scenery.updateMatrixWorld()
@@ -235,7 +291,6 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
   function paint(frame: TowerFrame) {
     const { state, amount, selected } = frame
     core.material = material(state.health > 0 ? '#92ffdd' : '#ed795a', false)
-    core.rotation.y = (state.turn + amount) * .14
     const site = config.pads.find(pad => pad.id === selected)
     ring.visible = !!site
     range.visible = false
@@ -316,7 +371,7 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     gl.setPixelRatio(ratio)
     gl.setSize(w, h, false)
     let extentX = 0, extentY = 0
-    for (const x of [-.66, config.width - .34]) for (const z of [-.66, config.height - .34]) for (const y of [-.60, 1]) {
+    for (const x of [-.66, config.width - .34]) for (const z of [-.99, config.height - .34]) for (const y of [-.60, 1]) {
       const v = new THREE.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse)
       extentX = Math.max(extentX, Math.abs(v.x))
       extentY = Math.max(extentY, Math.abs(v.y))
@@ -329,6 +384,12 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     camera.updateProjectionMatrix()
   }
   return { resize, paint,
+    ambient(time: number, render: boolean) {
+      core.rotation.y = time * .55
+      core.position.y = .84 + .045 * Math.sin(time * 1.62)
+      cage.rotation.y = -time * .67
+      if (render) gl.render(world, camera)
+    },
     project(pad: Position) {
       const v = new THREE.Vector3(pad.x, .27, pad.y).project(camera)
       return { x: (v.x + 1) * width / 2, y: (1 - v.y) * height / 2 }

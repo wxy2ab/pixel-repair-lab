@@ -639,7 +639,7 @@ function RelaxedArena({ level, locale, onComplete, onMistake, personal, course, 
     <div className="play-column">
       {observing ? <ArenaObservationBoard level={level} locale={locale} initialMap={mapIndex} onExit={() => setObserving(false)} consoleControl={consoleControl} /> : <>
       <ArenaBoard level={shownLevel} locale={locale} snapshot={snapshot} frame={previous} presentation={presentation} latestShift={latestShift} finished={showEnd} trail={route}
-        activity={beat?.activity} scan={beat?.scan ?? (beat?.beforeTurn ? undefined : turnFrame?.scan)}
+        activity={beat?.activity} ambientPaused={snapshot.turn > 0 && !replayPlaying} scan={beat?.scan ?? (beat?.beforeTurn ? undefined : turnFrame?.scan)}
         mapPicker={<MapScenarioPicker locale={locale} index={mapIndex} count={1 + (level.variants?.length ?? 0)} onChange={changeMap} />}>
         {result && result.totalCases > 1 && (showEnd || !frames) && <p data-testid="arena-map-result">{!frames
           ? t('前面的地图未通过，本次还没检查这张地图。', 'An earlier map failed, so this map was not checked in this run.')

@@ -21,13 +21,26 @@ export function lessonRoomEquipment(family: LessonRoomFamily, accent: string) {
   const kit = new Kit()
   if (family === 'coding' || family === 'data') {
     display(kit)
-    kit.casing([-.06, .047, .37], [1.28, .08, .40], graphite, .035)
-    for (let row = 0; row < 3; row++) for (let col = 0; col < 8; col++)
-      kit.box([-.57 + col * .147, .095, .25 + row * .103], [.113, .031, .067], col === 7 ? brass : cream)
+    if (family === 'coding') {
+      kit.casing([-.18, .047, .37], [1.13, .08, .40], graphite, .035)
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 7; col++)
+        kit.box([-.63 + col * .147, .095, .25 + row * .103], [.113, .031, .067], col === 6 ? brass : cream)
+      kit.casing([.54, .10, .30], [.25, .20, .47], enamel, .035)
+      kit.box([.54, .212, .30], [.14, .032, .33], graphite)
+    } else {
+      // The readout drives a second, physical strip display below the graph.
+      kit.casing([-.07, .105, .32], [1.48, .21, .48], graphite, .04)
+      kit.casing([-.17, .225, .32], [1.06, .042, .38], cream, .014)
+      for (const x of [-.73, .49]) kit.cylinder([x, .24, .32], .081, .081, .17, brass, [0, 0, Math.PI / 2])
+    }
   } else if (family === 'algorithms') {
     kit.casing([0, .1, 0], [1.88, .20, .79], graphite, .065)
     kit.casing([0, .224, -.04], [1.71, .09, .65], enamel, .04)
-    for (let i = 0; i < 4; i++) kit.box([-.62 + i * .41, .28, -.06], [.35, .025, .43], graphite)
+    for (let i = 0; i < 4; i++) {
+      const x = -.62 + i * .41
+      kit.box([x, .28, -.06], [.35, .025, .43], graphite)
+      for (const z of [-.29, .17]) kit.box([x, .30, z], [.22, .05, .035], brass)
+    }
     kit.rod([-.79, .19, .36], [.79, .19, .36], .027, brass)
   } else if (family === 'systems') {
     // A freestanding motherboard, large enough to read the heat sink and edge connector.
@@ -44,11 +57,17 @@ export function lessonRoomEquipment(family: LessonRoomFamily, accent: string) {
     }
     for (const x of [-.65, .65]) for (const y of [.35, 1.13])
       kit.cylinder([x, y, -.017], .034, .034, .05, cream, front)
+    for (const x of [-.54, .54]) {
+      kit.casing([x, .52, -.006], [.20, .19, .065], graphite, .023)
+      for (const side of [-1, 1]) for (const y of [.48, .55]) kit.box([x + side * .117, y, -.016], [.049, .027, .034], cream)
+    }
   } else if (family === 'electronics') {
     kit.casing([0, .105, .02], [1.86, .21, .96], graphite, .06)
     kit.casing([0, .235, .02], [1.71, .11, .83], cream, .04)
     for (const z of [-.24, -.11, .11, .24]) for (let i = 0; i < 12; i++)
       kit.box([-.72 + i * .13, .294, z], [.046, .012, .046], graphite)
+    for (const [z, color] of [[-.34, '#b66c58'], [.34, '#5889a3']] as const)
+      kit.box([0, .294, z], [1.47, .015, .027], color)
     kit.rod([-.05, .30, .10], [-.05, .66, .10], .028, enamel)
     kit.rod([.18, .30, .10], [.18, .66, .10], .028, enamel)
     kit.rod([-.59, .30, -.23], [-.59, .93, -.23], .034, '#ce7257')
@@ -65,11 +84,17 @@ export function lessonRoomEquipment(family: LessonRoomFamily, accent: string) {
     kit.cylinder([.06, .78, .491], .142, .142, .02, accent, front, 'glow')
     kit.cylinder([.012, .83, .504], .057, .059, .016, '#d8f9ea', front, 'glow')
     kit.box([.47, .98, .171], [.16, .09, .03], brass)
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4
+      kit.cylinder([.06 + Math.cos(angle) * .304, .78 + Math.sin(angle) * .304, .405], .023, .023, .036, cream, front, 'glow')
+    }
   } else {
     kit.cylinder([0, .09, -.03], .50, .59, .18, graphite)
     kit.ring([0, .195, -.03], .39, .027, accent, 'glow')
     kit.cylinder([0, .34, -.03], .15, .25, .31, enamel)
     kit.casing([0, .74, -.03], [.92, .61, .54], '#aa9bc4', .12)
+    for (const x of [-.27, -.14, 0, .14, .27])
+      kit.box([x, .535, .24], [.053, .035, .026], graphite)
     kit.casing([0, .76, .235], [.72, .39, .093], graphite, .055)
     for (const side of [-1, 1]) {
       kit.casing([side * .163, .78, .29], [.080, .114, .019], accent, .013)

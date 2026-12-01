@@ -342,6 +342,8 @@ npm run dev
 
 ## 用 AI 或手工编写关卡
 
+在 **关卡预览** 可以创作推箱子、机器人跑酷、塔防和机器人对抗关卡。从模板开始，或连接在线模型后写下想改变的玩法。服务会校验关卡配置并运行参考解，包括所有地图变体，再交给孩子试玩。
+
 1. 将 [JSON Schema](level.schema.json) 和 [编写约定](AGENTS.md) 交给编写关卡的 AI，再给出最相近的示例。讲解可参考 [四种整理方法](levels/103-structures-notes.json)，演示可参考 [打开计算机的观察窗](levels/106-computer-replay.json)，鼠标练习可参考 [把路线装进口袋](levels/03-pocket-route.json)，AI 协作可参考 [AI 补给搭档](levels/11-ai-supply-box.json)。
 2. 让 AI 生成符合 Schema 的 UTF-8 JSON，写入唯一的 `id`、所在的 `unit`、课程阶段 `stage`，并为面向玩家的文字提供 `zh` 和 `en`。网格用 `.` 表示地板、`#` 表示墙，坐标从左上角 `(0, 0)` 开始。网格练习用 `cards` 提供鼠标操作，并在 `solutionCards` 中写出能通过主场景和全部变体的解法。
 3. 在项目目录验证草稿。`--json` 可把错误路径和结果交回给 AI 修订。
@@ -358,6 +360,8 @@ npm run dev
 
 AI 协作练习默认使用内置模拟，无需 API 密钥。关卡可以安排零次、一次或多次模拟错误。导入预览也可使用练习模拟。
 
-如需在正式关卡使用在线 AI，将 [.env.example](.env.example) 复制为项目根目录的 `.env`，填写 `AI_API_BASE_URL`、`AI_API_MODEL`、`AI_API_KEY`，重启游戏后选择 **在线 AI**。服务支持兼容 Chat Completions 的 JSON 模式，会把 `/chat/completions` 补到接口地址后面。远程地址使用 HTTPS，本地回环地址可用 HTTP。
+在运行游戏服务的电脑上，用 `127.0.0.1` 或 `localhost` 打开游戏，进入 **关卡预览 → 模型连接设置**。填写接口地址、模型名和密钥，可先测试连接，再保存。保存后立即生效，局域网里的手机和平板也能使用该模型。调整模型名时可以把密钥留空以沿用原密钥，更换接口地址时需重新填写。
 
-密钥保存在 Node 服务。在线模式会向配置的服务发送提示词、可用物品和上一轮清单。有预置草稿时，首轮会把草稿一起发给模型。请让孩子使用游戏里的虚构物品和任务信息来写提示词。
+接口需支持 Chat Completions 的 JSON 模式。服务会把 `/chat/completions` 补到接口地址后面。远程地址使用 HTTPS，本地回环地址可用 HTTP。设置保存在项目或便携包根目录的 `.env`，Mac 应用保存在 `~/Library/Application Support/PixelRepairLab/.env`。也可以按 [.env.example](.env.example) 手工设置 `AI_API_BASE_URL`、`AI_API_MODEL` 和 `AI_API_KEY` 后重启。
+
+密钥由 Node 服务使用，设置页面只显示是否已填写。AI 协作练习向配置的服务发送提示词、可用物品和上一轮清单。有预置草稿时，首轮会把草稿一起发给模型。在线创作关卡会发送本次要求和作为起点的关卡配置。请让孩子使用游戏里的虚构物品和任务信息来写提示词。

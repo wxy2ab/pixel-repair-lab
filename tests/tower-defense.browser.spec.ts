@@ -17,6 +17,27 @@ async function openDefense(page: Page) {
   return selectDefense(page, 'tower-river-relay')
 }
 
+test('the cooling station core idles at turn zero and stops when the child steps the map', async ({ page }) => {
+  test.slow()
+  const game = await openDefense(page)
+  await game.getByRole('button', { name: '3D', exact: true }).click()
+  const scene = game.getByTestId('tower-scene')
+  await expect(scene).toHaveAttribute('data-view', '3d')
+  await expect(scene).toHaveAttribute('data-setting', 'cooling')
+  const canvas = scene.getByTestId('tower-3d-canvas')
+  await canvas.scrollIntoViewIfNeeded()
+  const original = await canvas.screenshot()
+  await expect.poll(async () => !(await canvas.screenshot()).equals(original)).toBe(true)
+  await expect(game).toHaveAttribute('data-turn', '0')
+  await game.getByTestId('tower-step').click()
+  await expect(game).toHaveAttribute('data-turn', '1')
+  await canvas.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(700)
+  const still = await canvas.screenshot()
+  await page.waitForTimeout(550)
+  expect((await canvas.screenshot()).equals(still)).toBe(true)
+})
+
 test('defends the same route by hand and Python, saves the editor and replays either record', async ({ page }) => {
   test.setTimeout(110_000)
   const level: TowerDefenseLevel = JSON.parse(await readFile(new URL('../levels/8301-tower-river-relay.json', import.meta.url), 'utf8'))

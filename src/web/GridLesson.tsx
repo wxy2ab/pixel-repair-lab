@@ -278,7 +278,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
       before={displayedAction ? mapRun?.frames[shownFrame - 1]?.state ?? initialSnapshot(scenario) : snapshot} frame={displayedAction}
       submitted={mapRun?.frames.slice(0, shownFrame + 1).findLast(item => item.action === 'submit')?.value}
       onStep={hasCommands && !observation.active && phase !== 'running' && phase !== 'done' ? pulseClock : undefined} />}
-    <Board level={scenario} locale={locale} snapshot={snapshot} activity={gridStepActivity(currentStep)} showHardware={!bench} warehouseArrival={warehouseArrival}
+    <Board level={scenario} locale={locale} snapshot={snapshot} activity={gridStepActivity(currentStep)} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={phase === 'paused' || phase === 'done'}
       exitLabel={ferry ? t('登船点', 'Ferry dock') : undefined}
       trail={trail.visible && !observation.active ? gridTrailAt(scenario, mapRun, shownFrame) : undefined} />
     {crossingResult && <p role="status" className="grid-map-outcome" data-testid={ferry ? 'ferry-crossing-result' : 'laser-crossing-result'}>{crossingResult}</p>}

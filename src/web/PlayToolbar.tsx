@@ -37,14 +37,23 @@ export function useTrailPreference() {
   return { visible, toggle: toggleTrail }
 }
 
-export function PlayToolbar({ locale, children, trail, status, guided, quickActions, result }: {
+export function PlayToolbar({ locale, children, trail, status, guided, quickActions, result, compactLandscape = false }: {
   locale: Locale; children: ReactNode; trail?: ReturnType<typeof useTrailPreference>; status?: ReactNode; guided?: boolean; quickActions?: ReactNode; result?: ReactNode
+  compactLandscape?: boolean
 }) {
   const toolbar = useRef<HTMLDivElement>(null)
   const mapMode = useArenaMapMode()
   const [compact, setCompact] = useState(false)
   const folded = mapMode && compact
   const actionsId = useId()
+  useLayoutEffect(() => {
+    if (!mapMode || !compactLandscape) return
+    const landscape = window.matchMedia('(orientation: landscape) and (max-height: 480px)')
+    const matchLayout = () => setCompact(landscape.matches)
+    matchLayout()
+    landscape.addEventListener('change', matchLayout)
+    return () => landscape.removeEventListener('change', matchLayout)
+  }, [mapMode, compactLandscape])
   useLayoutEffect(() => {
     const element = toolbar.current
     if (!element) return
@@ -69,7 +78,7 @@ export function PlayToolbar({ locale, children, trail, status, guided, quickActi
     }}>
     {result}
     {!folded && quickActions}
-    {!folded && status && <div className="play-toolbar__status" role="status">{status}</div>}
+    {(!folded || compactLandscape) && status && <div className="play-toolbar__status" role="status">{status}</div>}
     <div className="play-toolbar__actions" id={actionsId}>{children}
       {trail && <button type="button" className="subtle-button play-toolbar__trail" aria-pressed={trail.visible}
         data-testid="trail-toggle" onClick={trail.toggle}
