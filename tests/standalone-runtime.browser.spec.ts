@@ -60,8 +60,9 @@ test('home resumes a selected challenge, the Web lesson runs its source, and cre
   expect((await api(page, 'program/run', 'POST', { levelId: web.id, input: 6 })).body).toEqual({ input: 6, output: '9' })
   expect((await api(page, 'program/run', 'POST', { levelId: web.id, input: 11 })).status).toBe(400)
   expect((await api(page, 'ai/settings')).body).toMatchObject({ canManage: false, offline: true })
-  const accepted = await api(page, 'ai/levels/validate', 'POST', { level: warehouse })
-  expect(accepted.body.level?.id).toBe(warehouse.id)
+  const copy = { ...warehouse, id: 'work-another-name' }
+  const accepted = await api(page, 'ai/levels/validate', 'POST', { level: copy })
+  expect(accepted.body).toEqual({ level: copy, duplicateMap: { id: warehouse.id, title: warehouse.title } })
   const rejected = await api(page, 'ai/levels/validate', 'POST', { level: { ...warehouse, solutionCards: [{ cardId: 'left' }] } })
   expect(rejected.status).toBe(422)
   expect(rejected.body.issues[0].path).toBe('/solutionCards')

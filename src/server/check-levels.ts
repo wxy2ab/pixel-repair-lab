@@ -8,7 +8,9 @@ import { runEmbedded, runEmbeddedChecks } from '../engine/embedded'
 import { modelExperiments, runModelChecks } from '../engine/modelLab'
 import { breadboardWorks, readBreadboard, stepBreadboardUno } from '../engine/breadboard'
 import { breadboardFaultBuild, breadboardProgram, breadboardProgramIssues } from '../shared/breadboard'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
+import { projectDirectory } from '../projectDirectory'
+import { duplicateMapIssue, isMapChallenge } from '../shared/mapIdentity'
 import { verifyAiLevel } from '../ai/core'
 import { runAlgorithm } from '../engine/algorithms'
 import { runPatternTrial } from '../engine/patternLab'
@@ -49,7 +51,7 @@ import { dataMeetsGoal, type DataLevel } from '../shared/dataCourse'
 import { runDataCourseBatch, runVisionCourseBatch } from '../labs/server'
 import { visionMeetsGoal, type VisionLevel } from '../shared/vision'
 import type { GridLevel, Issue, Level } from '../shared/types'
-import { readLevelFile, scanLevels } from './catalog'
+import { matchingCatalogMaps, readLevelFile, scanLevels } from './catalog'
 
 type Check = { path: string; id: string; kind: Level['kind']; passedCases?: number; totalCases?: number }
 
@@ -867,16 +869,23 @@ if (filenames.length > 1 || unknownFlags.length) {
   const file = filenames[0]
   const scan = file ? await readLevelFile(resolve(file), file) : await scanLevels()
   issues.push(...scan.issues)
-  const needsCourse = file && scan.entries.some(({ level }) => level.prerequisites?.length || shortCrossing(level)
+  const needsCourse = file && scan.entries.some(({ level }) => isMapChallenge(level) || level.prerequisites?.length || shortCrossing(level)
     || (level.kind === 'breadboard' && (level.board.programId || level.board.carryFrom))
     || ((level.kind === 'algorithm' || level.kind === 'arena' || level.kind === 'grid') && level.helpers?.length))
-  const catalog = (needsCourse ? (await scanLevels()).entries : scan.entries).map(({ level }) => level)
+  const library = needsCourse ? await scanLevels() : scan
+  const catalog = library.entries.map(({ level }) => level)
   const dataChecks: { level: DataLevel; summary: Check }[] = []
   const visionChecks: { level: VisionLevel; summary: Check }[] = []
   for (const { source, level } of scan.entries) {
     if (file) {
       const references = [...prerequisiteIssues(level, catalog), ...breadboardProgramIssues(level, catalog), ...shortChallengeLinkIssues(level, catalog)]
       issues.push(...references.map(issue => ({ ...issue, path: source + issue.path })))
+      const match = matchingCatalogMaps(level, library.entries).find(entry => relative(resolve(file), resolve(projectDirectory, entry.source)) !== '')
+      if (match) issues.push(duplicateMapIssue(match.level, source))
+      // The directory scan omits conflicting IDs from its playable entries.
+      const idIssue = library.issues.find(issue => issue.code === 'duplicate-id'
+        && !relative(resolve(file) + '/id', resolve(projectDirectory, issue.path)))
+      if (idIssue) issues.push({ ...idIssue, path: source + '/id' })
     }
     const summary: Check = { path: source, id: level.id, kind: level.kind }
     levels.push(summary)

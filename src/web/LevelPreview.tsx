@@ -6,12 +6,14 @@ import type { parseLevel } from '../shared/validate'
 import { tr } from './text'
 import { AiProviderSettings } from './AiProviderSettings'
 import { LevelCreator } from './LevelCreator'
+import { importedMapMatch, type MapMatch } from './creationStore'
+import { MapMatchNotice } from './MapMatchNotice'
 import { PlayablePreview, IssueList } from './PlayablePreview'
 export { IssueList } from './PlayablePreview'
 
 export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Level[] }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
-  const [imported, setImported] = useState<{ name: string; level?: Level; issues: Issue[] }>()
+  const [imported, setImported] = useState<{ name: string; level?: Level; issues: Issue[]; match?: MapMatch }>()
   const [tab, setTab] = useState<'import' | 'create' | 'works'>('import')
   const [connectionVersion, setConnectionVersion] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -21,6 +23,7 @@ export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Lev
   async function open(file?: File) {
     if (!file) return
     const token = ++request.current
+    setImported(undefined)
     let parsed: ReturnType<typeof parseLevel>
     try {
       const { MAX_LEVEL_BYTES, parseLevel } = await import('../shared/validate')
@@ -34,9 +37,12 @@ export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Lev
     } catch {
       parsed = { issues: [{ path: '/', message: t('无法读取这个文件。', 'This file could not be read.') }] }
     }
-    if (request.current === token) {
-      setImported({ name: file.name, ...parsed })
-    }
+    if (request.current !== token) return
+    const next = { name: file.name, ...parsed }
+    setImported(next)
+    if (!parsed.level) return
+    const match = await importedMapMatch(parsed.level, catalog).catch(() => undefined)
+    if (match && request.current === token) setImported({ ...next, match })
   }
 
   const level = imported?.level
@@ -60,6 +66,7 @@ export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Lev
       <span className="import-symbol" aria-hidden="true">{'{ }'}</span>
       <div><h2>{imported?.name ?? t('拖入关卡 JSON', 'Drop a level JSON')}</h2>
         <p>{level ? t('配置校验通过', 'Configuration valid') : imported ? t('配置需要修改', 'Configuration needs changes') : t('支持 256 KiB 以内的关卡文件。', 'Level files up to 256 KiB.')}</p>
+        {imported?.match && <MapMatchNotice match={imported.match} locale={locale} />}
       </div>
       <button type="button" className="subtle-button" onClick={() => input.current?.click()}>{t('选择 JSON 文件', 'Choose JSON file')}</button>
     </section>

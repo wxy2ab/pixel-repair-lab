@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChallengeDifficulty, Issue, Level, Locale } from '../shared/types'
 import { challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels } from './challengeModel'
 import { buildTemplate, creatorKind, creatorKinds, creatorTemplates, newWorkId, templateDetail, type CreativeLevel, type CreatorKind } from './creatorTemplates'
-import { exportCreation, listCreations, saveCreation, type SavedCreation } from './creationStore'
+import { creationMatch, exportCreation, listCreations, saveCreation, type MapMatch, type SavedCreation } from './creationStore'
 import { providerError } from './AiProviderSettings'
+import { MapMatchNotice } from './MapMatchNotice'
 import { IssueList, PlayablePreview } from './PlayablePreview'
 import { tr } from './text'
 import './creator.css'
 
 const variations = {
-  warehouse: ['左右翻转仓库', 'Mirror the warehouse'],
+  warehouse: ['从新的出发格进仓', 'Enter from a new starting square'],
   'tower-defense': ['增援棱镜塔和起始能量', 'Add prism tower support and starting energy'],
   runner: ['延长起跑缓冲区', 'Add space before the first obstacle'],
   arena: ['增加应对回合', 'Allow extra response turns'],
@@ -26,6 +27,7 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
   const [customize, setCustomize] = useState(true), [online, setOnline] = useState(false), [available, setAvailable] = useState(false)
   const [prompt, setPrompt] = useState(''), [revision, setRevision] = useState('')
   const [work, setWork] = useState<CreativeLevel>()
+  const [match, setMatch] = useState<MapMatch>()
   const [edition, setEdition] = useState(0)
   const [works, setWorks] = useState<SavedCreation[]>([])
   const [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [saved, setSaved] = useState(false)
@@ -59,8 +61,8 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
     return () => { active = false; pending.current?.abort() }
   }, [page])
 
-  function show(level: CreativeLevel, fromShelf: boolean) {
-    setWork(level); setEdition(n => n + 1); setRevision(''); setSaved(fromShelf)
+  function show(level: CreativeLevel, fromShelf: boolean, duplicate?: MapMatch) {
+    setWork(level); setEdition(n => n + 1); setRevision(''); setSaved(fromShelf); setMatch(duplicate)
   }
   async function generate(revise: boolean) {
     const source = revise ? work : template
@@ -79,14 +81,19 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
       const result = await response.json()
       if (c.signal.aborted) return
       if (!response.ok || !result.level) { setError(result.error || 'invalid-response'); setIssues(result.issues ?? []); return }
-      show({ ...result.level, id }, false)
+      const level: CreativeLevel = { ...result.level, id }
+      const rows = await listCreations().catch(() => [])
+      if (!c.signal.aborted) show(level, false, creationMatch(level, rows, result.duplicateMap))
     } catch { if (!c.signal.aborted) setError('network') }
     finally { if (!c.signal.aborted) { pending.current = null; setLoading(false) } }
   }
   async function save() {
     if (!work || !validName || saving) return
     setSaving(true); setError('')
-    try { await saveCreation(work); setSaved(true) } catch { setError('storage') }
+    try {
+      const duplicate = await saveCreation(work, catalog)
+      setMatch(duplicate); setSaved(!duplicate)
+    } catch { setError('storage') }
     finally { setSaving(false) }
   }
   if (page === 'import') return null
@@ -135,8 +142,9 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
       <label>{t('作品名称', 'Creation name')}<input maxLength={80} value={work.title[locale]} onChange={e => {
         setWork({ ...work, title: { ...work.title, [locale]: e.target.value } }); setSaved(false)
       }} /></label>
-      <div className="creator-actions"><button className="primary-button" disabled={!validName || saved} type="button" onClick={() => void save()}>
-        {saved ? t('已保存', 'Saved') : t('保存作品', 'Save creation')}</button>
+      {match && <MapMatchNotice match={match} locale={locale} creating />}
+      <div className="creator-actions"><button className="primary-button" disabled={!validName || saved || match?.source === 'catalog'} type="button" onClick={() => void save()}>
+        {saved ? t('已保存', 'Saved') : match?.source === 'shelf' ? t('重新检查并保存', 'Recheck and save') : t('保存作品', 'Save creation')}</button>
         <button className="subtle-button" type="button" disabled={!validName} onClick={() => exportCreation(work)}>{t('导出 JSON', 'Export JSON')}</button></div>
       {available && <><label>{t('请 AI 修改这个作品', 'Ask AI to revise this creation')}<textarea rows={2} maxLength={2000} value={revision} onChange={e => setRevision(e.target.value)} /></label>
         <div><button className="subtle-button" type="button" disabled={!revision.trim() || !validName} onClick={() => void generate(true)}>{t('修改并验关', 'Revise and playcheck')}</button></div></>}
