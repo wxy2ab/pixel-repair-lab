@@ -1,11 +1,12 @@
+import { recordGameAudio } from './helpers/gameAudio'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { ARENA_TURN_MS } from '../src/engine/realtimeProtocol'
 
 test.use({ launchOptions: { args: [
   '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-  // On Windows a GPU-composited SwiftShader canvas can freeze Chromium's entire
-  // frame timeline when scrolled back into view. Keep WebGL, composite in software.
-  ...(process.platform === 'win32' ? ['--disable-gpu-compositing'] : []),
+  // A GPU-composited SwiftShader canvas can freeze Chromium's entire frame timeline
+  // after scrolling back into view on macOS and Windows. Keep WebGL and composite in software.
+  ...(['darwin', 'win32'].includes(process.platform) ? ['--disable-gpu-compositing'] : []),
 ] } })
 
 async function openCup(page: Page) {
@@ -74,6 +75,7 @@ test('a phone duel places its editor below the board and brings the shot into vi
 })
 
 test('an unobstructed desktop duel keeps the inline console open while firing', async ({ page }) => {
+  const voices = await recordGameAudio(page)
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.goto('/#challenge-browse')
@@ -84,9 +86,11 @@ test('an unobstructed desktop duel keeps the inline console open while firing', 
   await expect(page.getByTestId('arena-turn')).toHaveText('回合 1/12')
   await expect(page.getByTestId('arena-console-toggle')).toHaveAttribute('aria-expanded', 'true')
   await expect(editor).toBeVisible()
+  await expect.poll(voices).toContain('triangle')
 })
 
 test('a desktop single step uncovers the whole duel and waits if only a strip of the field remains onscreen', async ({ page }) => {
+  test.slow()
   await page.setViewportSize({ width: 1791, height: 750 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/#challenge-browse')
@@ -96,10 +100,14 @@ test('a desktop single step uncovers the whole duel and waits if only a strip of
   const canvas = page.getByTestId('station-3d-canvas')
   await expect(canvas).toBeAttached()
   const step = page.getByTestId('play-toolbar').getByRole('button', { name: '单步执行' })
-  await step.click()
-  await expect(page.getByTestId('arena-console-toggle')).toHaveAttribute('aria-expanded', 'false')
-  await expect(canvas).toBeInViewport({ ratio: .6 })
-  await expect(canvas).toHaveAttribute('data-arena-motion', 'windup')
+  // Start watching the short windup before clicking. Software WebGL can take
+  // several frames to answer each layout assertion when a trace is recorded.
+  await Promise.all([
+    expect(canvas).toHaveAttribute('data-arena-motion', 'windup', { timeout: 15_000 }),
+    expect(page.getByTestId('arena-console-toggle')).toHaveAttribute('aria-expanded', 'false'),
+    expect(canvas).toBeInViewport({ ratio: .6 }),
+    step.click(),
+  ])
   // Leave a sliver of the canvas onscreen, behind the fixed run toolbar.
   await canvas.evaluate(surface => window.scrollBy({
     top: surface.getBoundingClientRect().top - window.innerHeight + 18, behavior: 'instant',
@@ -107,8 +115,8 @@ test('a desktop single step uncovers the whole duel and waits if only a strip of
   await page.waitForTimeout(4100)
   await expect(step).toBeDisabled()
   await canvas.scrollIntoViewIfNeeded()
-  await expect(canvas).toHaveAttribute('data-arena-motion', 'flight', { timeout: 5000 })
-  await expect(step).toBeEnabled()
+  await expect(canvas).toHaveAttribute('data-arena-motion', 'flight', { timeout: 15_000 })
+  await expect(step).toBeEnabled({ timeout: 20_000 })
 })
 
 test('map controls sit above the board and the floating console preserves Python combat, replay position and draft', async ({ page }) => {

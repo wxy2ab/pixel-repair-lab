@@ -37,7 +37,9 @@ import { shortCrossing } from '../shared/shortChallenges'
 import { LaserStatus, laserCrossingResult } from './LaserCrossing'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
 import { warehouseRunPushes } from '../shared/warehouse'
-import { soundWarehouseCue } from './warehouseSound'
+import { gridMoveCue, playChallengeSound } from './challengeSound'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
+import { challengeZoneId } from '../shared/coursePrerequisites'
 
 type Phase = 'idle' | 'running' | 'replaying' | 'paused' | 'done'
 type GridPlayback = RunResult & { inspected?: { index: number; run: GridMapRun } }
@@ -107,6 +109,23 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
   }, [phase, result, scenario, mapRun, mapCount])
   const bench = classroom && gridBenchKind(level.unit?.id, scenario)
   const displayedAction = currentStep?.action
+  const hasSound = Boolean(level.warehouse || level.unit?.id === challengeZoneId)
+  const soundControl = hasSound && <ChallengeSoundControl locale={locale} warehouse={!!level.warehouse} />
+  const heard = useRef<{ run?: GridMapRun; step: number }>({ step: -1 })
+  useEffect(() => {
+    const before = heard.current
+    heard.current = { run: mapRun, step: playbackIndex }
+    if (!hasSound || !mapRun || !displayedAction || (phase !== 'paused' && phase !== 'replaying')) return
+    if (playbackIndex !== (before.run === mapRun ? before.step : -1) + 1) return
+    if (displayedAction.issue) playChallengeSound('blocked')
+    else if (displayedAction.action === 'pick') playChallengeSound('pickup')
+    else if (displayedAction.action === 'move') {
+      const prior = mapRun.frames[shownFrame - 1]?.state ?? initialSnapshot(scenario)
+      const cue = gridMoveCue(prior, displayedAction.state, scenario.warehouse)
+      if (cue === 'arrival' && result?.won && mapCount === 1 && shownFrame === mapRun.frames.length - 1) return
+      playChallengeSound(cue)
+    }
+  }, [displayedAction, hasSound, mapCount, mapRun, phase, playbackIndex, result, scenario, shownFrame])
   const observedHazard = observation.active && snapshot.devices?.hazards.find(cell => cell.x === snapshot.player.x && cell.y === snapshot.player.y)
   const disabled = phase === 'running' || phase === 'replaying'
   const review = !observation.active && phase === 'done' && result && !result.won ? gridFailureReview(result) : undefined
@@ -176,14 +195,15 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     if (result.won) {
       if (crossing && challenge) saveCrossingProgram(level, draft)
       onWin()
-      if (shipment) soundWarehouseCue('complete')
+      if (hasSound) playChallengeSound('complete')
       challenge?.onWin(score, retry, gridGoalReplayEvidence(level, result),
         shipment && warehouseDeliveryText(shipment.crates, shipment.moves, shipment.pushes))
     } else if (result.issue?.code !== 'internal') {
+      if (hasSound) playChallengeSound('blocked')
       onMistake?.()
       challenge?.onFailure(score, gridGoalReplayEvidence(level, result))
     }
-  }, [challenge, crossing, draft, level, onWin, onMistake, phase, result, retry, shipment])
+  }, [challenge, crossing, draft, hasSound, level, onWin, onMistake, phase, result, retry, shipment])
 
   function run(singleStep: boolean, clock = false) {
     if (!hasCommands || disabled) return
@@ -359,6 +379,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     status={scenario.warehouse && !observation.active && !shipment ? <>
       <WarehousePads targets={scenario.warehouse.targets} boxes={snapshot.boxes ?? []} arrival={warehouseArrival} locale={locale} />
       {stepStatus}</> : stepStatus}>
+    {!mapModeControl && !consoleControl.mapMode && soundControl}
     {observation.active ? <button type="button" className="primary-button" onClick={exitObservation}>{t('返回程序', 'Back to program')}</button> : <>
       {observeOnly ? <button type="button" className="primary-button play-toolbar__run" data-testid="map-observe-start"
         onClick={() => observation.start(mapIndex)}>{t('观察地图', 'Observe map')}</button> :
@@ -415,7 +436,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     </DeviceWindow>
     {toolbar}
   </div>
-  return <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} dockedConsole={crossing} modeControl={mapModeControl}
+  return <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} dockedConsole={crossing} modeControl={mapModeControl ?? soundControl}
     shortcutHelp={<MapShortcutGuide locale={locale} />}>
     <ArenaMapOutcome won={phase === 'done' && result?.won} text={observation.active || shipment ? undefined : crossingResult ?? errorText ?? (phase === 'done' && result?.won
       ? t('任务完成！', 'Mission complete!') : undefined)} />

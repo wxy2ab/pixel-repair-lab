@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { GridSnapshot, Locale, Position, Warehouse } from '../shared/types'
-import { warehouseParked, warehousePushDestination } from '../shared/warehouse'
+import { warehousePushDestination } from '../shared/warehouse'
 import type { WarehouseArrival } from './station3d/types'
 import { useArenaMapMode } from './ArenaMapMode'
 import { MapVictoryAction } from './VictoryAction'
-import { soundWarehouseCue } from './warehouseSound'
 import { tr } from './text'
 import './warehouse-feedback.css'
 
@@ -24,7 +23,6 @@ export function useWarehouseArrival(warehouse: Warehouse | undefined, snapshot: 
     const destination = warehousePushDestination(before.snapshot, snapshot)
     if (destination && warehouse.targets.some(pad => pad.x === destination.x && pad.y === destination.y)) {
       setArrival({ ...destination, id: performance.now() })
-      if (warehouseParked(snapshot.boxes!, warehouse.targets) < warehouse.targets.length) soundWarehouseCue('arrival')
     }
   }, [warehouse, snapshot])
   useEffect(() => {

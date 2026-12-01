@@ -1,3 +1,4 @@
+import { recordGameAudio } from './helpers/gameAudio'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { runProgram } from '../src/engine/run'
 import { cardsToPython } from '../src/shared/cards'
@@ -24,6 +25,7 @@ async function openRoute(page: Page, level: GridLevel) {
 
 test('warehouse buttons, arrows and undo restore real box positions, resume a draft and earn one route win', async ({ page, request }) => {
   test.setTimeout(90000)
+  await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:warehouse-sound', 'off'))
   const [level] = await warehouses(request, 'advanced')
   const answer = runProgram(level, cardsToPython(level.cards, level.solutionCards))
   expect(answer.won).toBe(true)
@@ -42,6 +44,7 @@ test('warehouse buttons, arrows and undo restore real box positions, resume a dr
   expect(firstPush).toBeGreaterThanOrEqual(0)
   await page.setViewportSize({ width: 390, height: 844 })
   await openRoute(page, level)
+  await expect(page.getByRole('button', { name: '推箱音效' })).toHaveAttribute('aria-pressed', 'false')
   const readout = page.getByTestId('warehouse-readout')
   const move = (dir: Direction) => page.locator(`[data-push-direction="${dir}"]`)
   for (const dir of directions.slice(0, firstPush + 1)) await move(dir).click()
@@ -87,7 +90,7 @@ test('the final warehouse can be cleared with the same moves in Python and reope
   await expect(page.getByRole('textbox', { name: '编写 Python' })).toHaveValue(source)
 })
 
-test('landing feedback follows a real forward push in both control modes and stays quiet on undo or rewind', async ({ page, request }) => {
+test('warehouse audio follows real pushes, honors mute and does not repeat landing sounds on undo or rewind', async ({ page, request }) => {
   const [base] = await warehouses(request, 'advanced')
   const level: GridLevel = {
     ...base, tiles: ['#######', '#.....#', '#.....#', '#.....#', '#######'], start: { x: 1, y: 2 },
@@ -96,6 +99,7 @@ test('landing feedback follows a real forward push in both control modes and sta
   }
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  const voices = await recordGameAudio(page)
   await page.goto('/')
   await page.getByRole('button', { name: '关卡预览', exact: true }).click()
   await page.getByLabel('关卡 JSON 文件').setInputFiles({ name: 'dock.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(level)) })
@@ -106,30 +110,46 @@ test('landing feedback follows a real forward push in both control modes and sta
   await expect(seal).toHaveCount(0)
   await right.click()
   await expect(seal).toBeVisible()
+  await expect.poll(voices).toEqual(['triangle', 'sine', 'sine'])
   await expect(lit).toHaveCount(1)
   await right.click()
+  await expect.poll(voices).toEqual(['triangle', 'sine', 'sine', 'noise', 'triangle'])
   await expect(seal).toHaveCount(0)
   await page.getByRole('button', { name: '撤销一步' }).click()
+  await expect.poll(voices).toHaveLength(6)
   await expect(page.getByTestId('warehouse-readout')).toContainText('1/2')
   await expect(seal).toHaveCount(0)
   await expect(lit).toHaveCount(0)
   const sound = page.getByRole('button', { name: '推箱音效' })
-  await expect(sound).toHaveAttribute('aria-pressed', 'false')
-  await sound.click()
   await expect(sound).toHaveAttribute('aria-pressed', 'true')
   await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+  await page.locator('[data-push-direction="left"]').click()
+  expect(await voices()).toHaveLength(6)
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('[data-push-direction="left"]').press('ArrowLeft')
+  await expect.poll(voices).toHaveLength(8)
   await page.getByRole('button', { name: '指令卡 / Python' }).click()
   await page.getByRole('tab', { name: 'Python', exact: true }).click()
   await page.getByRole('textbox', { name: '编写 Python' }).fill(cardsToPython(level.cards, level.solutionCards))
   const step = page.getByTestId('grid-single-step')
   await step.click()
   await expect(seal).toBeVisible()
+  await expect.poll(voices).toHaveLength(11)
   await step.click()
+  await expect.poll(voices).toHaveLength(12)
   await page.getByRole('button', { name: '回看上一步' }).click()
   await expect(seal).toHaveCount(0)
+  expect(await voices()).toHaveLength(12)
   await page.getByRole('button', { name: '查看结果' }).click()
   await expect(page.getByTestId('warehouse-receipt')).toContainText('2 箱全部就位 · 4 步 · 推箱 2 次')
   await expect(page.locator('.cargo-arrival')).toHaveCount(0)
+  await sound.click()
+  await page.goto('/#challenge-browse')
+  await page.reload()
+  await page.locator('[data-challenge-level][data-type="runner"]').first().click()
+  await expect(page.getByTestId('runner-game').getByRole('button', { name: '挑战音效' })).toHaveAttribute('aria-pressed', 'false')
 })
 
 test.describe('desktop warehouse controls', () => {

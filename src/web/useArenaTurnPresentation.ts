@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffectEvent, useLayoutEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import { createContext, useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { arenaTurnCue, playChallengeSound } from './challengeSound'
 import type { ArenaFrame, ArenaSnapshot } from '../shared/advanced'
 import { arenaElapsed, arenaShotImpactMs, arenaTurnTiming, ArenaVolleyClock, type ArenaTurnMotion } from './arenaTurnMotion'
 import { readArenaAttackPlayback, useSystemReducedMotion } from './ArenaAttackSpeed'
@@ -6,6 +7,7 @@ import { readArenaAttackPlayback, useSystemReducedMotion } from './ArenaAttackSp
 type ShownTurn = {
   scene: number; snapshot: ArenaSnapshot; frame?: ArenaFrame; previousFrame?: ArenaFrame; allowMotion: boolean; motion?: ArenaTurnMotion
   explicitAttack?: boolean
+  soundFrame?: ArenaFrame
   volleyFrame?: ArenaFrame
   resumeOffset?: number
 }
@@ -17,7 +19,7 @@ function timedMotion(fields: Omit<ArenaTurnMotion, 'startedAt'>, offset = 0, hel
 }
 
 /** Only animate an actual advance from the board the child was looking at. */
-export function useArenaTurnPresentation(scene: number, snapshot: ArenaSnapshot, frame: ArenaFrame | undefined, allowMotion: boolean, onVolleyStart: () => void) {
+export function useArenaTurnPresentation(scene: number, snapshot: ArenaSnapshot, frame: ArenaFrame | undefined, allowMotion: boolean, onVolleyStart: () => void, sound = false) {
   const reduced = useSystemReducedMotion()
   const [surfaceVisible, setSurfaceVisible] = useState(false)
   const [last, setLast] = useState<ShownTurn>({ scene, snapshot, frame, allowMotion })
@@ -26,6 +28,7 @@ export function useArenaTurnPresentation(scene: number, snapshot: ArenaSnapshot,
     || (reduced && last.motion && !last.explicitAttack)) {
     shown = { scene, snapshot, frame, allowMotion }
     if (allowMotion && frame?.state === snapshot && scene === last.scene && snapshot.turn === last.snapshot.turn + 1) {
+      if (sound) shown.soundFrame = frame
       const { speed, explicit } = readArenaAttackPlayback()
       const timing = arenaTurnTiming(frame.events, snapshot.actors, speed)
       if (timing.fireAtMs) shown.volleyFrame = frame
@@ -50,7 +53,14 @@ export function useArenaTurnPresentation(scene: number, snapshot: ArenaSnapshot,
   }
   if (shown !== last) setLast(shown)
 
-  const { volleyFrame } = shown
+  const { volleyFrame, soundFrame } = shown
+  const animatedVolley = Boolean(shown.motion?.fireAtMs)
+  useEffect(() => {
+    if (!soundFrame) return
+    const action = arenaTurnCue(soundFrame.events)
+    if (!animatedVolley && soundFrame.events.some(shot => shot.targetId === 'player' && shot.damage)) playChallengeSound('hit')
+    else if (!animatedVolley || action !== 'pulse') playChallengeSound(action)
+  }, [soundFrame, animatedVolley])
   const uncoverVolley = useEffectEvent(onVolleyStart)
   useLayoutEffect(() => {
     if (volleyFrame) uncoverVolley()
@@ -66,9 +76,13 @@ export function useArenaTurnPresentation(scene: number, snapshot: ArenaSnapshot,
       const milestones = [motion.durationMs, ...motion.events
         .filter(shot => shot.action === 'shoot' && shot.targetId)
         .map(shot => arenaShotImpactMs(motion, shot))]
+      const hits = soundFrame?.events.filter(shot => shot.targetId === 'player' && shot.damage)
+        .map(shot => arenaShotImpactMs(motion, shot)) ?? []
       const draw = (now: number) => {
         const previous = clock.elapsed
         clock.draw(now)
+        if (soundFrame && previous < motion.fireAtMs && clock.elapsed >= motion.fireAtMs) playChallengeSound('pulse')
+        if (hits.some(time => previous < time && clock.elapsed >= time)) playChallengeSound('hit')
         // React only updates when a hit is visible or the turn settles.
         if (milestones.some(time => previous < time && clock.elapsed >= time)) {
           setMark({ motion, elapsed: clock.elapsed })
@@ -81,12 +95,21 @@ export function useArenaTurnPresentation(scene: number, snapshot: ArenaSnapshot,
     const timer = window.setTimeout(() => setMark({ motion, elapsed: motion.durationMs }),
       Math.max(0, motion.durationMs - arenaElapsed(motion, performance.now())))
     return () => window.clearTimeout(timer)
-  }, [motion, heldAt])
+  }, [motion, heldAt, soundFrame])
   const elapsed = heldAt ?? (motion && mark?.motion === motion ? mark.elapsed : resumeOffset)
   const pendingShots = useMemo(() => motion?.events.filter(shot => shot.action === 'shoot' && shot.targetId
     && elapsed < arenaShotImpactMs(motion, shot)) ?? [], [motion, elapsed])
   const inFlight = !!motion && elapsed < motion.durationMs
   return { motion, pendingShots, inFlight, setSurfaceVisible, reportedFrame: inFlight ? shown.previousFrame : frame }
+}
+
+export function useArenaResultSound(result: { won: boolean } | undefined, ready: boolean) {
+  const heard = useRef<typeof result>(undefined)
+  useEffect(() => {
+    if (!ready || !result || result === heard.current) return
+    heard.current = result
+    playChallengeSound(result.won ? 'complete' : 'blocked')
+  }, [result, ready])
 }
 
 export type ArenaTurnPresentation = ReturnType<typeof useArenaTurnPresentation>

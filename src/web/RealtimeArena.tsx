@@ -1,3 +1,4 @@
+import { challengeZoneId } from '../shared/coursePrerequisites'
 import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
   ARENA_TURN_MS, type ArenaChoice, type RealtimeArenaCheckpoint, type RealtimeArenaProgress, type RealtimeArenaResult, type RealtimePolicyStep,
@@ -9,7 +10,7 @@ import type { ArenaFrame, ArenaLevel, PersonalAlgorithms } from '../shared/advan
 import type { Direction, Locale, Position, RunIssue } from '../shared/types'
 import { ArenaBoard, ArenaStateReference, ArenaTurnEvents, arenaResultText } from './ArenaPanels'
 import { arenaPlayerActivity } from './arenaActivities'
-import { useArenaFinishPresentation, useArenaTurnPresentation } from './useArenaTurnPresentation'
+import { useArenaFinishPresentation, useArenaResultSound, useArenaTurnPresentation } from './useArenaTurnPresentation'
 import { ArenaObservationBoard } from './ArenaObservationBoard'
 import { ArenaConsolePanel, ArenaConsoleToggle, type ArenaConsoleControl } from './ArenaConsole'
 import { ArenaMapOutcome, ArenaMatchKeys } from './ArenaMapShortcuts'
@@ -227,13 +228,14 @@ function RealtimeMatch({ level, locale, onComplete, onMistake, personal, course,
   const preview = mapIndex > 0
   const readOnlyMap = observing || preview
   const visibleSnapshot = preview ? initialArenaSnapshot(shownLevel) : snapshot
-  const presentation = useArenaTurnPresentation(mapIndex, visibleSnapshot, preview ? undefined : frame, !readOnlyMap && frame === activityFrame, consoleControl.uncoverVolley)
+  const presentation = useArenaTurnPresentation(mapIndex, visibleSnapshot, preview ? undefined : frame, !readOnlyMap && frame === activityFrame, consoleControl.uncoverVolley, level.unit?.id === challengeZoneId)
   useEffect(() => {
     if (frame && !presentation.inFlight && frame.events.some(event => event.action === 'shoot')) {
       worker.current?.postMessage({ type: 'presented', turn: frame.state.turn } satisfies RealtimeArenaRequest)
     }
   }, [frame, presentation.inFlight])
   const showResult = phase === 'done' && !presentation.inFlight
+  useArenaResultSound(result, level.unit?.id === challengeZoneId && phase === 'done' && !presentation.inFlight && !readOnlyMap)
   useArenaFinishPresentation(level.id, phase === 'done' && presentation.inFlight)
   const boardState: ArenaBoardState = readOnlyMap ? 'preview' : phase === 'done' || phase === 'failed' ? 'finished' : 'match'
   const playerControls = keyboardMode === 'player' && !readOnlyMap

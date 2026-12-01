@@ -476,7 +476,7 @@ button[aria-expanded="true"] > .arena-map-chevron { transform: rotate(225deg); m
 }
 @media (min-width: 701px) and (max-width: 1150px) {
   .arena-map-utilities :is(.arena-map-size-toggle, .arena-map-key-help) span,
-  .arena-map-modes .warehouse-sound span { display: none; }
+  .arena-map-modes .challenge-sound span { display: none; }
 }
 @media (min-width: 701px) and (max-width: 960px) {
   .arena-map-workspace[data-map-fullscreen] .arena-map-bar { column-gap: 6px; }
