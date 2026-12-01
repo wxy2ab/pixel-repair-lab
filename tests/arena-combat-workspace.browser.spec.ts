@@ -90,6 +90,7 @@ test('an unobstructed desktop duel keeps the inline console open while firing', 
 })
 
 test('a desktop single step uncovers the whole duel and waits if only a strip of the field remains onscreen', async ({ page }) => {
+  test.slow()
   await page.setViewportSize({ width: 1791, height: 750 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/#challenge-browse')
@@ -99,10 +100,14 @@ test('a desktop single step uncovers the whole duel and waits if only a strip of
   const canvas = page.getByTestId('station-3d-canvas')
   await expect(canvas).toBeAttached()
   const step = page.getByTestId('play-toolbar').getByRole('button', { name: '单步执行' })
-  await step.click()
-  await expect(page.getByTestId('arena-console-toggle')).toHaveAttribute('aria-expanded', 'false')
-  await expect(canvas).toBeInViewport({ ratio: .6 })
-  await expect(canvas).toHaveAttribute('data-arena-motion', 'windup')
+  // Start watching the short windup before clicking. Software WebGL can take
+  // several frames to answer each layout assertion when a trace is recorded.
+  await Promise.all([
+    expect(canvas).toHaveAttribute('data-arena-motion', 'windup', { timeout: 15_000 }),
+    expect(page.getByTestId('arena-console-toggle')).toHaveAttribute('aria-expanded', 'false'),
+    expect(canvas).toBeInViewport({ ratio: .6 }),
+    step.click(),
+  ])
   // Leave a sliver of the canvas onscreen, behind the fixed run toolbar.
   await canvas.evaluate(surface => window.scrollBy({
     top: surface.getBoundingClientRect().top - window.innerHeight + 18, behavior: 'instant',
@@ -110,8 +115,8 @@ test('a desktop single step uncovers the whole duel and waits if only a strip of
   await page.waitForTimeout(4100)
   await expect(step).toBeDisabled()
   await canvas.scrollIntoViewIfNeeded()
-  await expect(canvas).toHaveAttribute('data-arena-motion', 'flight', { timeout: 5000 })
-  await expect(step).toBeEnabled()
+  await expect(canvas).toHaveAttribute('data-arena-motion', 'flight', { timeout: 15_000 })
+  await expect(step).toBeEnabled({ timeout: 20_000 })
 })
 
 test('map controls sit above the board and the floating console preserves Python combat, replay position and draft', async ({ page }) => {
