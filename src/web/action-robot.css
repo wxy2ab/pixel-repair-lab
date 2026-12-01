@@ -1,8 +1,32 @@
-.pixel-bot.action-robot { background: none; pointer-events: none; }
-.action-robot__pose, .action-robot__body { position: absolute; inset: 0; display: block; }
-.action-robot__body {
+.pixel-bot.action-robot, .pixel-bot.pixel-bot--sprout { background: none; pointer-events: none; }
+.action-robot__pose, .action-robot__body, .sprout-figure { position: absolute; inset: 0; display: block; }
+.action-robot__body { transform-origin: 50% 85%; }
+.sprout-figure {
   background: center / contain no-repeat url('./station3d/sprout-portrait.webp');
-  transform-origin: 50% 85%;
+  transform-origin: 50% 91%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sprout-figure[data-idle] { animation: sprout-breathe 3.4s ease-in-out infinite; }
+  /* After a tap, let the outer action pose settle before the next breath. */
+  .action-robot__body .sprout-figure[data-idle] { animation-delay: .75s; }
+  .sprout-figure[data-idle]::before, .sprout-figure[data-idle]::after {
+    content: ''; position: absolute; pointer-events: none; opacity: 0;
+    width: var(--lid-width, 5.4%); height: 7.7%;
+    top: var(--left-lid-y, 36.7%); left: var(--left-lid-x, 34.5%);
+    border-radius: 32%; transform: rotate(-5deg);
+    background: linear-gradient(to bottom, #0d1c1f 57%, #9bf4d4 59% 72%, #0d1c1f 74%);
+    animation: sprout-blink 5.1s linear infinite;
+  }
+  .sprout-figure[data-idle]::after { top: var(--right-lid-y, 35.5%); left: var(--right-lid-x, 49.4%); }
+}
+@keyframes sprout-breathe {
+  0%, 100% { transform: none; }
+  42% { transform: rotate(.8deg) scale(.988, 1.038); }
+  74% { transform: rotate(-.4deg) scale(1.008, .986); }
+}
+@keyframes sprout-blink {
+  0%, 72%, 76%, 100% { opacity: 0; }
+  73%, 75% { opacity: 1; }
 }
 .action-robot__effect, .action-robot__badge { position: absolute; pointer-events: none; }
 .action-robot__badge {

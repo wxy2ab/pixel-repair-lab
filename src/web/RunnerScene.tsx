@@ -22,16 +22,16 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
   const spatial = useRef<HTMLCanvasElement>(null)
   const animator = useRef<() => void>(undefined)
   const idleDraw = useRef<(time: number) => void>(undefined)
-  useSceneIdle(surface, idle && view === '3d' && readyTrack === track, idleDraw)
-  const scene = useRef({ picture, playing, start: 0 })
+  useSceneIdle(surface, idle && (view === '2d' || readyTrack === track), idleDraw)
+  const scene = useRef({ picture, playing, idle, start: 0 })
   const pointer = useRef<{ id: number; x: number; y: number }>(undefined)
 
   useLayoutEffect(() => {
     const old = scene.current
     const start = old.picture.state !== picture.state || !old.playing ? performance.now() : old.start
-    scene.current = { picture, playing, start }
+    scene.current = { picture, playing, idle, start }
     animator.current?.()
-  }, [picture, playing])
+  }, [picture, playing, idle])
 
   useLayoutEffect(() => {
     const host = surface.current!
@@ -40,6 +40,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
     const pen = canvas.getContext('2d')
     let engine: ReturnType<typeof createRunner3D> | undefined
     let background: HTMLImageElement | undefined
+    let paintRestingPlayer: ((seconds: number) => void) | undefined
     let width = 1, height = 1, ratio = 1, frame = 0, active = true, idleTime = 0
 
     function fallback() {
@@ -54,7 +55,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
     }
     function paint() {
       cancelAnimationFrame(frame)
-      const { picture, playing, start } = scene.current
+      const { picture, playing, idle, start } = scene.current
       if (!active || picture.track !== track) return
       const smooth = playing && !picture.rays && picture.previous
       const amount = smooth ? Math.max(0, Math.min(1, (performance.now() - start) / RUNNER_TICK_MS)) : 1
@@ -62,7 +63,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
         try { engine.paint(picture, amount, idleTime) } catch { fallback(); return }
       } else if (pen) {
         pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-        paintRunner(pen, width, height, picture, amount, background)
+        paintRestingPlayer = paintRunner(pen, width, height, picture, amount, background, idle && view === '2d')
       }
       if (amount < 1) frame = requestAnimationFrame(paint)
     }
@@ -79,6 +80,12 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
     }
 
     animator.current = paint
+    idleDraw.current = seconds => {
+      if (!scene.current.idle || scene.current.picture.track !== track) return
+      idleTime = seconds
+      if (engine) paint()
+      else paintRestingPlayer?.(seconds)
+    }
     if (view === '2d' && track.orientation !== 'vertical') {
       background = loadRunnerScenery(track.setting ?? 'harbor', paint)
     }
@@ -90,11 +97,6 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
       void import('./runner3d').then(({ createRunner3D }) => {
         if (!active) return
         engine = createRunner3D(webglCanvas, track)
-        idleDraw.current = time => {
-          if (scene.current.playing || scene.current.picture.track !== track) return
-          idleTime = time
-          paint()
-        }
         engine.resize(width, height, ratio)
         engine.paint(scene.current.picture, 1)
         setReadyTrack(track)

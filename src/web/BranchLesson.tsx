@@ -5,6 +5,7 @@ import { runBranchLesson } from '../engine/programBranch'
 import type { ProgramWalkthrough } from '../shared/programWalkthrough'
 import type { Locale } from '../shared/types'
 import { Robot } from './Board'
+import { ActionRobot } from './ActionRobot'
 import { tr } from './text'
 import { StepCount } from './LessonFrame'
 import { StepExplanation } from './LessonNotes'
@@ -30,7 +31,7 @@ function BranchDiagram({ lesson, locale, condition, selected, action, t }: {
   lesson: Lesson; locale: Locale; condition?: boolean; selected?: Path; action?: string; t: Translate;
 }) {
   return <div className="branch-diagram" role="group" aria-label={t('出发分岔图', 'Departure fork')}>
-    <div className="branch-start"><span className="branch-robot">{action === undefined && <Robot />}</span>
+    <div className="branch-start"><span className="branch-robot">{action === undefined && <ActionRobot locale={locale} idle />}</span>
       <span>{t('补电站', 'Charging station')}</span></div>
     <div className="branch-approach" aria-hidden="true" />
     <div className="branch-question" data-branch-part="condition" data-value={condition}>

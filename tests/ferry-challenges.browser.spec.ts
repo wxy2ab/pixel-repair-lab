@@ -86,9 +86,11 @@ test('moving the batteries and wall creates a counterexample on two synchronized
   const racer = (id: string) => page.locator(`[data-ferry-racer="${id}"]`)
   const finish = page.getByRole('button', { name: '跳到结尾', exact: true })
 
+  await expect(page.locator('.ferry-setup .sprout-figure[data-idle]')).toBeVisible()
   await command('left').click()
   await run.click()
   await finish.click()
+  await expect(racer('player').locator('.sprout-figure[data-idle]')).toHaveCount(0)
   await expect(result).toHaveAttribute('data-won', 'false')
   await expect(summary(page)).toHaveCount(0)
   await page.getByTestId('ferry-race-edit').click()

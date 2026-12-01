@@ -3,13 +3,14 @@ import { runPatternTrial } from '../engine/patternLab'
 import type { LectureLevel, PatternLab } from '../shared/advanced'
 import type { Json, Locale } from '../shared/types'
 import { CommandDesk, TeachingScreen } from './Classroom'
+import { ActionRobot } from './ActionRobot'
 import { Icon } from './icons'
 import { runIssueText, tr } from './text'
 import './pattern-workbench.css'
 
 type T = (zh: string, en: string) => string
 type Run = { trial: number; option: number; actual: Json; line?: number }
-type Scene = { args: Json[]; actual?: Json; t: T }
+type Scene = { args: Json[]; actual?: Json; locale: Locale; t: T }
 
 function direction(value: Json | undefined, t: T) {
   if (value === 'left') return t('左道', 'Left lane')
@@ -17,7 +18,7 @@ function direction(value: Json | undefined, t: T) {
   return t('原地等待', 'Wait here')
 }
 
-function Fork({ args, actual, previous, t }: Scene & { previous?: Run }) {
+function Fork({ args, actual, previous, locale, t }: Scene & { previous?: Run }) {
   return <div className="pattern-stage pattern-fork" aria-hidden="true">
     <div className="pattern-fork-road" />
     {['left', 'right'].map((side, i) => <div key={side} className="pattern-fork-lane" data-side={side}
@@ -27,10 +28,10 @@ function Fork({ args, actual, previous, t }: Scene & { previous?: Run }) {
         <span>{args[i] === true ? t('开放', 'Open') : t('封闭', 'Closed')}</span></div>
     </div>)}
     {previous && previous.actual !== actual && <div className="pattern-fork-runner pattern-shadow" data-end={String(previous.actual)}>
-      <i className="pattern-bot" /><small>{t('上次', 'Last run')}</small>
+      <ActionRobot locale={locale} /><small>{t('上次', 'Last run')}</small>
     </div>}
     <div className="pattern-fork-runner" data-end={typeof actual === 'string' ? actual : undefined}>
-      <i className="pattern-bot" />
+      <ActionRobot locale={locale} idle={actual === undefined} />
     </div>
   </div>
 }
@@ -39,23 +40,23 @@ function poseName(pose: Json, t: T) {
   return pose === 'air' ? t('空中', 'Airborne') : pose === 'landed' ? t('刚落地', 'Just landed') : t('地面', 'On the ground')
 }
 
-function Slide({ args, actual, t }: Scene) {
+function Slide({ args, actual, locale, t }: Scene) {
   const pose = args[0]
   return <div className="pattern-stage pattern-slide" data-pose={String(pose)} data-action={actual} aria-hidden="true">
     <span className="pattern-instrument-tag">{poseName(pose, t)}</span>
     <span className="pattern-floor" /><span className="pattern-side-shadow" />
-    <div className="pattern-side-runner"><i className="pattern-bot" /></div>
+    <div className="pattern-side-runner"><ActionRobot locale={locale} idle={pose === 'ground' && actual === undefined} /></div>
     {actual !== undefined && <span className="pattern-command-pulse">↓</span>}
     <span className="pattern-distance-mark" />
   </div>
 }
 
-function Receivers({ args, actual, t }: Scene) {
+function Receivers({ args, actual, locale, t }: Scene) {
   const score = Array.isArray(actual) ? actual[0] : args[0]
   const flashes = Array.isArray(actual) ? actual[1] : 0
   return <div className="pattern-stage pattern-circuit" data-sent={actual !== undefined}
     data-lit={typeof flashes === 'number' && flashes > 0} aria-hidden="true">
-    <div className="pattern-pickup"><i className="pattern-bot" /><i className="pattern-cell" /></div>
+    <div className="pattern-pickup"><ActionRobot locale={locale} idle={actual === undefined} /><i className="pattern-cell" /></div>
     <span className="pattern-bus" /><span className="pattern-wire pattern-wire-score" /><span className="pattern-wire pattern-wire-lamp" />
     <div className="pattern-receiver pattern-score"><small>{t('计分牌', 'Scoreboard')}</small>
       <span className="pattern-digits"><b>{String(args[0])}</b>{actual !== undefined && <b>{String(score)}</b>}</span></div>
@@ -102,7 +103,7 @@ export default function PatternWorkbench({ level, locale, onComplete, onPhase }:
   const complete = useRef(false)
   const experiment = lab.trials[trial]
   const current = shown?.current
-  const scene = { args: experiment.args, actual: current?.actual, t }
+  const scene = { args: experiment.args, actual: current?.actual, locale, t }
   const compared = (history: Run[]) => history.some(a => history.some(b => a.trial === b.trial &&
     a.option !== b.option && JSON.stringify(a.actual) !== JSON.stringify(b.actual)))
   const comparisonTrial = lab.trials.find(item => new Set(item.expected.map(value => JSON.stringify(value))).size > 1)

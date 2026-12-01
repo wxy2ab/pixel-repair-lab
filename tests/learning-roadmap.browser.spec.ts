@@ -101,6 +101,9 @@ test('the roadmap presents all courses in order, prerequisites, and a live first
     ['vision', ['numpy']],
   ] as const) {
     const preparation = course(page, id).getByTestId('roadmap-prerequisites')
+    await expect(preparation.locator('[data-roadmap-prerequisite]').first()).toBeHidden()
+    await preparation.locator('summary').click()
+    await expect(preparation.locator('[data-roadmap-prerequisite]').first()).toBeVisible()
     expect(await preparation.locator('[data-roadmap-prerequisite]').evaluateAll(chips =>
       chips.map(chip => chip.getAttribute('data-roadmap-prerequisite')))).toEqual([...prerequisites])
     for (const prerequisite of prerequisites) {
@@ -136,6 +139,7 @@ test('the design patterns elective is freely accessible after Python and keeps s
   await seedProgress(page, [first], first)
   const electivePath = page.getByRole('list', { name: '选修路线' })
   await expect(electivePath.locator('[data-roadmap-unit="design-patterns"]')).toHaveAttribute('data-state', 'in-progress')
+  await electivePath.locator('[data-roadmap-course="design-patterns"] summary').click()
   await expect(electivePath.locator('[data-roadmap-prerequisite="python-advanced"]')).toBeVisible()
   await expect(page.locator('.roadmap-total strong')).toHaveText(`0 / ${coreTotal}`)
   await expect(page.getByTestId('roadmap-recommendation')).toContainText(lesson(levels, 'python-program-basics').title.zh)

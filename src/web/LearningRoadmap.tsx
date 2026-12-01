@@ -46,13 +46,15 @@ function RoadmapCourseCard({ track, position, recommended, locale, onOpenUnit }:
       {stages.map(stage => <li key={stage.unit.id}><StageButton stage={stage} locale={locale} onOpen={onOpenUnit} /></li>)}
     </ol>
     <div className="roadmap-prerequisites" data-testid="roadmap-prerequisites">
-      {prerequisites.length ? <>
-        <span>{t('建议先学', 'Study first')}</span>
-        {prerequisites.map(stage => <button type="button" key={stage.unit.id} data-roadmap-prerequisite={stage.unit.id}
-          onClick={() => onOpenUnit(stage.unit.id)}>{stage.unit.title[locale]}
-          {stateOf(stage) === 'completed' && <span className="roadmap-check" aria-label={t('已完成', 'Complete')}>✓</span>}
-        </button>)}
-      </> : <span>{t('可直接开始', 'Start here anytime')}</span>}
+      {prerequisites.length ? <details>
+        <summary aria-label={t(course.name.zh + ' · 建议先学', course.name.en + ' · Study first')}>{t('建议先学', 'Study first')}</summary>
+        <div className="roadmap-prerequisite-links">
+          {prerequisites.map(stage => <button type="button" key={stage.unit.id} data-roadmap-prerequisite={stage.unit.id}
+            onClick={() => onOpenUnit(stage.unit.id)}>{stage.unit.title[locale]}
+            {stateOf(stage) === 'completed' && <span className="roadmap-check" aria-label={t('已完成', 'Complete')}>✓</span>}
+          </button>)}
+        </div>
+      </details> : <span>{t('可直接开始', 'Start here anytime')}</span>}
     </div>
   </li>
 }

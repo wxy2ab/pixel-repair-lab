@@ -139,7 +139,40 @@ function cell(p: Pen, x: number, y: number, tick: number) {
   p.restore()
 }
 
-function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number, ghost: boolean) {
+function restingPose(seconds: number) {
+  const lift = (1 - Math.cos(seconds * Math.PI * 2 / 3.6)) * .8
+  const blink = Math.max(0, 1 - Math.abs(seconds % 4.8 - 3.2) / .18)
+  return { lift, eyes: 1 - blink * .82 }
+}
+
+// Only this small patch changes while the child is at the starting line.
+function paintPlayer(p: Pen, x: number, y: number, idle: boolean, draw: (seconds: number) => void) {
+  let redraw: typeof draw | undefined
+  if (idle) {
+    const matrix = p.getTransform()
+    const left = Math.floor((x - 20) * matrix.a + matrix.e)
+    const top = Math.floor((y - 44) * matrix.d + matrix.f)
+    const background = document.createElement('canvas')
+    background.width = Math.ceil((x + 20) * matrix.a + matrix.e) - left
+    background.height = Math.ceil((y + 23) * matrix.d + matrix.f) - top
+    const patch = background.getContext('2d')
+    if (patch) {
+      patch.drawImage(p.canvas, left, top, background.width, background.height, 0, 0, background.width, background.height)
+      redraw = seconds => {
+        p.save()
+        p.resetTransform()
+        p.drawImage(background, left, top)
+        p.setTransform(matrix)
+        draw(seconds)
+        p.restore()
+      }
+    }
+  }
+  draw(0)
+  return redraw
+}
+
+function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number, ghost: boolean, idleSeconds = 0) {
   const sliding = state.slideTicks > 0
   const airborne = state.y > 0
   const stride = airborne || sliding ? 0 : Math.sin(tick * .82) * 3.6
@@ -169,6 +202,8 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
     stroke(p, light, 2.9, [[-4.5 + back, -2.3], [-1 + back, -2.3]])
     stroke(p, shell, 3.6, [[2.5, -10], [3.3 + front, -6], [3 + front, -2]])
     stroke(p, light, 3.1, [[2.7 + front, -2], [6.4 + front, -2]])
+    const pose = restingPose(idleSeconds)
+    p.translate(0, -pose.lift)
     panel(p, shadow, -7.4, -21, 12.8, 11.8, 3)
     panel(p, shell, -4.8, -21, 10.8, 9.3, 2.6)
     rect(p, light, -.5, -18.4, 4, 2)
@@ -177,8 +212,9 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
     panel(p, dark, -9.3, -32.2, 19.2, 13.1, 3.9)
     panel(p, shell, -8.7, -33, 18.4, 12, 3.7)
     panel(p, dark, -3.8, -30.7, 12.6, 6.9, 2.1)
-    rect(p, light, .2, -29.1, 2.1, 3.4)
-    rect(p, light, 5.1, -29.1, 2, 3.4)
+    const eyeY = -29.1 + (1 - pose.eyes) * 1.7
+    rect(p, light, .2, eyeY, 2.1, 3.4 * pose.eyes)
+    rect(p, light, 5.1, eyeY, 2, 3.4 * pose.eyes)
     stroke(p, shell, 1.8, [[-1.8, -32.5], [-3, -36.7]])
     p.fillStyle = light
     p.beginPath()
@@ -195,11 +231,10 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
   p.restore()
 }
 
-export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number, background?: HTMLImageElement) {
+export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number, background?: HTMLImageElement, idle = false) {
   const { state, track, previous, ghost, previousGhost, rays, collisionAt, collectedAt } = picture
   if (track.orientation === 'vertical') {
-    paintLaneTrack(p, width, height, picture, track, amount)
-    return
+    return paintLaneTrack(p, width, height, picture, track, amount, idle)
   }
   const robotX = blend(previous?.x ?? state.x, state.x, amount)
   const robotY = blend(previous?.y ?? state.y, state.y, amount)
@@ -317,7 +352,8 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
     p.fillStyle = '#0c26365e'
     p.beginPath(); p.ellipse(screenX, floor + 1, Math.max(4, 10 - robotY * .09), 2, 0, 0, 2 * Math.PI); p.fill()
   }
-  robot(p, screenX, floor - robotY, state, tick, false)
+  const feet = floor - robotY
+  const redraw = paintPlayer(p, screenX, feet, idle, seconds => robot(p, screenX, feet, state, tick, false, seconds))
   const hitAge = collisionAt === undefined ? Infinity : tick - collisionAt
   const cellAge = collectedAt === undefined ? Infinity : tick - collectedAt
   if ((hitAge >= 0 && hitAge < 10) || (cellAge >= 0 && cellAge < 10)) {
@@ -332,9 +368,10 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
     }
   }
   p.restore()
+  return redraw
 }
 
-function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerState, tick: number, ghost: boolean) {
+function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerState, tick: number, ghost: boolean, idleSeconds = 0) {
   const shell = ghost ? '#c4a6ff' : '#91e6af'
   const light = ghost ? '#ecdcff' : '#d8ffe2'
   const shade = ghost ? '#61507d' : '#467c79'
@@ -357,11 +394,14 @@ function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerStat
     panel(p, shade, side * 5 - 3.5, 6 - stride * side, 7, 9, 2)
     rect(p, light, side * 5 - 2.5, 12 - stride * side, 5, 2)
   }
+  const pose = restingPose(idleSeconds)
+  p.translate(0, -pose.lift)
   panel(p, shade, -9, -8, 18, 19, 5)
   panel(p, shell, -10, -14, 20, 21, 5)
   panel(p, '#1a3c47', -8, -10, 16, 8, 2.5)
-  rect(p, light, -5.5, -8, 3, 3)
-  rect(p, light, 2.5, -8, 3, 3)
+  const eyeY = -8 + (1 - pose.eyes) * 1.5
+  rect(p, light, -5.5, eyeY, 3, 3 * pose.eyes)
+  rect(p, light, 2.5, eyeY, 3, 3 * pose.eyes)
   stroke(p, shade, 1.7, [[0, 3], [-1.2, -1], [-3.5, -2]])
   for (const side of [-1, 1]) {
     p.fillStyle = side < 0 ? light : shell
@@ -372,7 +412,7 @@ function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerStat
   p.restore()
 }
 
-function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack, amount: number) {
+function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack, amount: number, idle: boolean) {
   const { state, previous, ghost, previousGhost, rays, collisionAt, collectedAt } = picture
   const x = blend(previous?.x ?? state.x, state.x, amount)
   const lane = blend(previous?.lanePosition ?? state.lanePosition, state.lanePosition, amount)
@@ -525,7 +565,7 @@ function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPi
     }
   }
   const playerX = laneX(lane), playerY = screenY(x)
-  laneRobot(p, playerX, playerY, lane, state, tick, false)
+  const redraw = paintPlayer(p, playerX, playerY, idle, seconds => laneRobot(p, playerX, playerY, lane, state, tick, false, seconds))
   const hitAge = tick - (collisionAt ?? -Infinity), cellAge = tick - (collectedAt ?? -Infinity)
   const age = Math.min(hitAge, cellAge)
   if (age >= 0 && age < 11) {
@@ -537,4 +577,5 @@ function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPi
     p.stroke()
   }
   p.restore()
+  return redraw
 }

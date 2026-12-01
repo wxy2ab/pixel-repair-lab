@@ -138,13 +138,18 @@
 }
 .arena-wreck-chip:nth-of-type(2n) { background: #ffb76c; box-shadow: 0 0 3px #ffb76c99; }
 .arena-fallen-art { transform-origin: 50% 70%; }
-.tile[data-arena-player] > .pixel-bot:not(.action-robot),
-.tile[data-arena-player] .action-robot__body,
+.tile[data-arena-player] .sprout-figure,
 .rival-marker[data-arena-rival] .pixel-bot,
 .arena-fallen-art .pixel-bot,
 .tile .arena-wreck-model {
   background: url('./station3d/arena-robot-states.webp') var(--arena-livery-x) var(--arena-state-y) / 500% 300% no-repeat;
 }
+.tile[data-arena-player] .sprout-figure {
+  --left-lid-x: 46%; --left-lid-y: 39%;
+  --right-lid-x: 61.4%; --right-lid-y: 37.6%; --lid-width: 4.6%;
+}
+/* The left display is cracked in the damaged portrait. */
+.tile[data-damaged-actor='player'] .sprout-figure::before { content: none; }
 .tile[data-arena-player] > .pixel-bot, .rival-marker[data-arena-rival] .pixel-bot, .arena-fallen-art .pixel-bot {
   width: 94%;
   max-width: 60px;

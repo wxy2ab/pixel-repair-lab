@@ -11,7 +11,11 @@ export function useSceneIdle(surface: RefObject<HTMLElement | null>, enabled: bo
     let timer: number | undefined
     function sync() {
       window.clearInterval(timer)
-      if (!visible || document.hidden || motion.matches) return
+      if (!visible || document.hidden) return
+      if (motion.matches) {
+        draw.current?.(0)
+        return
+      }
       let last = performance.now()
       timer = window.setInterval(() => {
         const now = performance.now()

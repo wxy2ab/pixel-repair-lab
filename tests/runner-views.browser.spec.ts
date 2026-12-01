@@ -10,7 +10,7 @@ async function enter(page: Page, id: string) {
   await expect(route).toBeVisible({ timeout: 30_000 })
   await route.click()
   await page.locator(`[data-route-step="${id}"] .challenge-route-step-open`).click()
-  await expect(page.getByTestId('runner-game')).toHaveAttribute('data-status', 'ready')
+  await expect(page.getByTestId('runner-game')).toHaveAttribute('data-status', 'ready', { timeout: 25_000 })
 }
 
 async function freeze(page: Page) {
@@ -43,6 +43,52 @@ test('the runner waits at the start in 3D and rests under reduced motion', async
   expect((await canvas.screenshot()).equals(still)).toBe(true)
   await expect(game).toHaveAttribute('data-status', 'ready')
 })
+
+for (const vertical of [false, true]) {
+  test('2D Sprout idles at tick zero and freezes on pause in ' + (vertical ? 'fullscreen lanes' : 'the side view'), async ({ page }) => {
+    test.slow()
+    await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+    if (vertical) await page.setViewportSize({ width: 390, height: 844 })
+    await enter(page, vertical ? 'runner-switchyard' : 'runner-rooftop-delivery')
+    const game = page.getByTestId('runner-game')
+    if (vertical) await game.getByTestId('runner-fullscreen-toggle').click()
+    const canvas = game.getByTestId('runner-scene').locator('canvas').first()
+    await canvas.scrollIntoViewIfNeeded()
+    // Compare the mint shell itself, independent of the panorama loading or the start lights.
+    const pose = () => canvas.evaluate((element: HTMLCanvasElement, lanes) => {
+      const { width, height } = element
+      const worldWidth = Math.max(356, Math.min(900, element.clientWidth / 1.21))
+      const x = width * (lanes ? .5 : Math.min(.17, 112 / worldWidth))
+      const y = height * (lanes ? .79 : .72)
+      const pixels = element.getContext('2d')!.getImageData(Math.floor(x) - 40, Math.floor(y) - 80, 80, 120).data
+      const [r, g, b] = lanes ? [145, 230, 175] : [137, 233, 160]
+      const shell = []
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] === r && pixels[i + 1] === g && pixels[i + 2] === b) shell.push(i)
+      }
+      return shell.join(',')
+    }, vertical)
+    const initial = await pose()
+    expect(initial).not.toBe('')
+    await expect.poll(pose).not.toEqual(initial)
+    await expect(game).toHaveAttribute('data-tick', '0')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForTimeout(150)
+    const reducedPose = await pose()
+    await page.waitForTimeout(350)
+    expect(await pose()).toBe(reducedPose)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await game.getByTestId('runner-start').click()
+    await expect(game).not.toHaveAttribute('data-tick', '0')
+    await game.getByTestId('runner-pause').click()
+    await expect(game).toHaveAttribute('data-status', 'paused')
+    const pausedPose = await pose()
+    const tick = await game.getAttribute('data-tick')
+    await page.waitForTimeout(350)
+    expect(await pose()).toBe(pausedPose)
+    await expect(game).toHaveAttribute('data-tick', tick!)
+  })
+}
 
 test('the desktop view switch preserves a running horizontal race and falls back after WebGL context loss', async ({ page }, info) => {
   test.setTimeout(90_000)
