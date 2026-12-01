@@ -2,7 +2,7 @@ import { checkGameReference } from '../server/challengeReference'
 import { parseDraft } from '../shared/creatorDraft'
 import { prerequisiteIssues } from '../shared/coursePrerequisites'
 import { shortChallengeLinkIssues } from '../shared/shortChallenges'
-import { duplicateMapInfo, findDuplicateMap, isMapChallenge } from '../shared/mapIdentity'
+import { inspectMap, findDuplicateMap, isMapChallenge } from '../shared/mapIdentity'
 import type { Catalog } from '../shared/types'
 
 // The Worker has no HTTP server and can only load the catalog bundled with the app.
@@ -16,8 +16,8 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
       issues.push(...prerequisiteIssues(level, levels), ...shortChallengeLinkIssues(level, levels))
       if (!issues.length) issues.push(...checkGameReference(level, { path: '' }, levels))
       if (!issues.length) {
-        const match = findDuplicateMap(level, levels.filter(isMapChallenge))
-        self.postMessage({ status: 200, body: { level, ...duplicateMapInfo(match) } })
+        const challenges = levels.filter(isMapChallenge)
+        self.postMessage({ status: 200, body: { level, ...inspectMap(level, challenges, findDuplicateMap(level, challenges)) } })
         return
       }
     }

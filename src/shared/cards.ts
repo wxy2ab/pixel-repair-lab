@@ -1,5 +1,7 @@
 import type { CardDefinition, CardInstance } from './types'
 
+export const threeStepTemplate = 'for step in [{{first}}, {{second}}, {{third}}]: move(step)'
+
 export function parameterNames(template: string) {
   return Array.from(template.matchAll(/\{\{([A-Za-z0-9_-]+)\}\}/g), match => match[1])
 }

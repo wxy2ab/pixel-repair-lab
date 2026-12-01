@@ -1,0 +1,131 @@
+.warehouse-editor {
+  display: grid;
+  gap: .8rem;
+  min-width: 0;
+  margin-top: .9rem;
+  padding: clamp(.65rem, 2vw, 1.15rem);
+  border: 1px solid var(--border-strong);
+  border-radius: .8rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.warehouse-editor__header, .warehouse-editor__dimensions, .warehouse-editor__dimensions label,
+.warehouse-editor__tools, .warehouse-editor__edit-actions, .warehouse-editor__verify {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .6rem;
+}
+.warehouse-editor__header { justify-content: space-between; }
+.warehouse-editor__header h3 { margin: 0; font-size: 1.05rem; }
+.warehouse-editor .warehouse-editor__dimensions label {
+  display: inline-flex;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.warehouse-editor .warehouse-editor__dimensions select {
+  width: auto;
+  min-height: 2.35rem;
+  padding: .25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: .4rem;
+  font: inherit;
+  color: #ebf4ff;
+  background: #203448;
+}
+.warehouse-editor__tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.65rem;
+  padding: .2rem .55rem .2rem .35rem;
+  border: 1px solid #526679;
+  border-radius: .55rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: .87rem;
+  color: #e4edf5;
+  background: #263849;
+}
+.warehouse-editor__tools button[aria-pressed=true] {
+  border-color: #90e3c0;
+  box-shadow: inset 0 0 0 1px #90e3c0;
+  background: #244a45;
+  color: #ecfff4;
+}
+.warehouse-editor__swatch, .warehouse-editor__board button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #4e6b7e 0 1px, transparent 1.2px), #293e4e;
+}
+.warehouse-editor__swatch { width: 1.65rem; aspect-ratio: 1; border-radius: .18rem; }
+.warehouse-editor__rubber, .warehouse-editor__pan-icon { font-size: 1.25rem; }
+.warehouse-editor__viewport {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: .35rem;
+  border: 1px solid #384f60;
+  border-radius: .6rem;
+  background: #101d2a;
+}
+.warehouse-editor__board {
+  display: grid;
+  grid-template-columns: repeat(var(--warehouse-columns), minmax(0, 1fr));
+  width: clamp(calc(var(--warehouse-columns) * 1.9rem), 100%, calc(var(--warehouse-columns) * 2.8rem));
+  margin-inline: auto;
+  gap: 1px;
+  padding: 2px;
+  box-sizing: border-box;
+  background: #162735;
+  touch-action: none;
+  user-select: none;
+}
+.warehouse-editor__board[data-pan] { touch-action: pan-x pan-y; }
+.warehouse-editor__board button {
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  appearance: none;
+  cursor: crosshair;
+  opacity: 1;
+}
+.warehouse-editor .warehouse-editor__board[data-pan] button { cursor: grab; }
+.warehouse-editor [data-tile='#'] {
+  background: linear-gradient(150deg, #526b81, #344b60);
+  box-shadow: inset 0 1px #738da0, inset 0 -2px #293e51;
+}
+.warehouse-editor [data-tile='#']::before {
+  content: '';
+  width: 60%; height: 43%;
+  border: 1px solid #668196;
+  border-radius: 1px;
+}
+.warehouse-editor__board button:disabled { cursor: default; }
+.warehouse-editor__board button:disabled::before { border-color: #607489; }
+.warehouse-editor__board button:not(:disabled):hover { outline: 1px solid #a0e6ca; outline-offset: -2px; }
+.warehouse-editor__board button:focus-visible { outline: 2px solid #ffdc81; outline-offset: -2px; z-index: 2; }
+.warehouse-editor .pixel-bot { width: 75%; }
+.warehouse-editor .cargo-glyph { z-index: 1; }
+.warehouse-editor__edit-actions > span { margin-inline-end: auto; color: var(--muted); font-size: .88rem; }
+.warehouse-editor__edit-actions button { font-size: .85rem; }
+.warehouse-editor__verify {
+  padding-top: .7rem;
+  border-top: 1px solid var(--border);
+}
+.warehouse-editor .warehouse-editor__verify p { margin: 0; font-size: .88rem; color: var(--muted); }
+.warehouse-editor .warehouse-editor__verify [data-result=solved] { color: #91e6bb; }
+.warehouse-editor .warehouse-editor__verify [data-result=unsolvable],
+.warehouse-editor .warehouse-editor__verify [data-result=limit],
+.warehouse-editor .warehouse-editor__verify [data-result=too-long],
+.warehouse-editor .warehouse-editor__verify [data-result=error] { color: #ffd38d; }
+@media (max-width: 500px) {
+  .warehouse-editor { padding: .55rem; gap: .65rem; }
+  .warehouse-editor__tools { gap: .3rem; }
+  .warehouse-editor__tools button { min-height: 2.5rem; }
+}

@@ -8,7 +8,7 @@ import { shortChallengeLinkIssues } from '../shared/shortChallenges'
 import type { ChallengeDifficulty, Issue, Level } from '../shared/types'
 import { MAX_LEVEL_BYTES } from '../shared/validate'
 import { creatorKind, parseDraft, playableRules, type Draft, type Game } from '../shared/creatorDraft'
-import { duplicateMapInfo } from '../shared/mapIdentity'
+import { inspectMap, type MapInspection } from '../shared/mapIdentity'
 import { matchingCatalogMaps, readCatalog } from './catalog'
 import { json, readJson, RequestError } from './http'
 
@@ -47,7 +47,7 @@ function checkReference(level: Game, catalog: Level[], signal: AbortSignal): Pro
 // A class can submit together. Queue CPU work so a small host runs one verifier at a time.
 let lastCheck: Promise<void> = Promise.resolve()
 
-async function verify(draft: Draft, signal: AbortSignal): Promise<Draft & { duplicateMap?: Pick<Level, 'id' | 'title'> }> {
+async function verify(draft: Draft, signal: AbortSignal): Promise<Draft & MapInspection> {
   if (!draft.level) return draft
   const { level } = draft
   const { entries } = await readCatalog()
@@ -58,7 +58,7 @@ async function verify(draft: Draft, signal: AbortSignal): Promise<Draft & { dupl
     lastCheck = job.then(() => {}, () => {})
     issues.push(...await job)
   }
-  return issues.length ? { issues } : { ...draft, ...duplicateMapInfo(matchingCatalogMaps(level, entries)[0]?.level) }
+  return issues.length ? { issues } : { ...draft, ...inspectMap(level, catalog, matchingCatalogMaps(level, entries)[0]?.level) }
 }
 
 async function generate(body: unknown, signal: AbortSignal): Promise<Draft> {
@@ -106,9 +106,9 @@ export async function handleAiAuthoring(request: IncomingMessage, response: Serv
       if (!body || typeof body !== 'object' || !('level' in body)) throw new RequestError(400, 'invalid-input')
       draft = parseDraft(body.level)
     }
-    const { level, issues, duplicateMap } = await verify(draft, controller.signal)
+    const { level, issues, ...inspection } = await verify(draft, controller.signal)
     if (!level) return json(response, 422, { error: 'invalid-level', issues })
-    return json(response, 200, { level, duplicateMap })
+    return json(response, 200, { level, ...inspection })
   } finally {
     response.off('close', cancel)
   }

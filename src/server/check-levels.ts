@@ -867,12 +867,12 @@ if (filenames.length > 1 || unknownFlags.length) {
   issues.push({ path: 'command', code: 'usage', message: 'Usage: npm run --silent levels:check -- [file] [--json] [--structure-only]' })
 } else {
   const file = filenames[0]
-  const scan = file ? await readLevelFile(resolve(file), file) : await scanLevels()
+  const scan = file ? await readLevelFile(resolve(file), file) : await scanLevels(undefined, { structureOnly })
   issues.push(...scan.issues)
   const needsCourse = file && scan.entries.some(({ level }) => isMapChallenge(level) || level.prerequisites?.length || shortCrossing(level)
     || (level.kind === 'breadboard' && (level.board.programId || level.board.carryFrom))
     || ((level.kind === 'algorithm' || level.kind === 'arena' || level.kind === 'grid') && level.helpers?.length))
-  const library = needsCourse ? await scanLevels() : scan
+  const library = needsCourse ? await scanLevels(undefined, { structureOnly }) : scan
   const catalog = library.entries.map(({ level }) => level)
   const dataChecks: { level: DataLevel; summary: Check }[] = []
   const visionChecks: { level: VisionLevel; summary: Check }[] = []

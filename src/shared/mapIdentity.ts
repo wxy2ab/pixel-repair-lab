@@ -2,6 +2,7 @@ import { challengeMapIdentity } from './challengeMapIdentity'
 import { challengeZoneId } from './coursePrerequisites'
 import { gridMapIdentity } from './gridMapIdentity'
 import type { Issue, Level } from './types'
+import { findSimilarWarehouse, type WarehouseSimilarity } from './warehouseSimilarity'
 
 export function isMapChallenge(level: Level) {
   return level.unit?.id === challengeZoneId && level.stage === 'challenge' &&
@@ -29,6 +30,13 @@ export function duplicateMapIssue(other: Level, path: string): Issue {
     messageZh: `地图布局和玩法规则与《${other.title.zh}》（${other.id}）相同。` }
 }
 
-export function duplicateMapInfo(match?: Level) {
-  return match ? { duplicateMap: { id: match.id, title: match.title } } : {}
+export type MapInspection = {
+  duplicateMap?: Pick<Level, 'id' | 'title'>
+  similarMap?: WarehouseSimilarity
+}
+
+export function inspectMap(level: Level, candidates: readonly Level[], exact: Level | undefined): MapInspection {
+  if (exact) return { duplicateMap: { id: exact.id, title: exact.title } }
+  const similarMap = findSimilarWarehouse(level, candidates)
+  return similarMap ? { similarMap } : {}
 }

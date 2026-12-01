@@ -63,6 +63,10 @@ test('home resumes a selected challenge, the Web lesson runs its source, and cre
   const copy = { ...warehouse, id: 'work-another-name' }
   const accepted = await api(page, 'ai/levels/validate', 'POST', { level: copy })
   expect(accepted.body).toEqual({ level: copy, duplicateMap: { id: warehouse.id, title: warehouse.title } })
+  const near = await api(page, 'ai/levels/validate', 'POST', { level: { ...copy, tiles: ['#.###', ...copy.tiles.slice(1)] } })
+  expect(near.status).toBe(200)
+  expect(near.body.duplicateMap).toBeUndefined()
+  expect(near.body.similarMap).toMatchObject({ id: warehouse.id, kind: 'wall', changed: [expect.anything()] })
   const rejected = await api(page, 'ai/levels/validate', 'POST', { level: { ...warehouse, solutionCards: [{ cardId: 'left' }] } })
   expect(rejected.status).toBe(422)
   expect(rejected.body.issues[0].path).toBe('/solutionCards')

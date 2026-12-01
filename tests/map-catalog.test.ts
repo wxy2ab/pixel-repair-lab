@@ -25,14 +25,41 @@ test('directory validation reports the renamed map and allows new goals, changed
   delete teaching.prerequisites
   const changedGoal: GridLevel = { ...original, id: 'exit-too', objectives: [...original.objectives, { type: 'exit', x: 2, y: 1 }] }
   const rename = { ...original, id: 'copy', order: original.order + 1, title: { zh: '另一个名字', en: 'A different name' } }
-  const files = { 'original.json': original, 'copy.json': rename, 'lesson.json': teaching,
+  const oneWall = { ...original, id: 'one-wall', tiles: ['#.###', ...original.tiles.slice(1)] }
+  const files = { 'original.json': original, 'copy.json': rename, 'lesson.json': teaching, 'one-wall.json': oneWall,
     'goal.json': changedGoal, 'timed.json': { ...original, id: 'timed', turnLimit: 1 } }
   await Promise.all(Object.entries(files).map(([name, level]) => writeFile(join(dir, name), JSON.stringify(level))))
   const scan = await scanLevels(dir)
   assert.deepEqual(scan.issues.map(({ code, path }) => ({ code, path })), [{ code: 'duplicate-map', path: 'levels/copy.json' }])
   assert.ok(scan.issues[0].message.includes(original.id))
   assert.ok(scan.issues[0].messageZh?.includes(original.title.zh))
-  assert.deepEqual(scan.entries.map(({ level }) => level.id).sort(), [original.id, teaching.id, changedGoal.id, 'timed'].sort())
+  assert.deepEqual(scan.entries.map(({ level }) => level.id).sort(), [original.id, teaching.id, changedGoal.id, oneWall.id, 'timed'].sort())
+})
+
+test('the catalog admits only warehouse challenges whose solution clears every map, before choosing duplicate originals', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'pixel-warehouse-proof-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const original = await readWarehouse()
+  delete original.prerequisites
+  const wrongRoute = { ...original, id: 'broken-copy', order: 1, solutionCards: [{ cardId: 'up' }] }
+  const failedVariant = { ...original, id: 'failed-variant', variants: [
+    { start: { x: 3, y: 1 }, warehouse: { boxes: [{ x: 2, y: 1 }], targets: [{ x: 1, y: 1 }] } },
+  ] }
+  const impossible = { ...original, id: 'corner-crate', start: { x: 2, y: 1 },
+    warehouse: { boxes: [{ x: 1, y: 1 }], targets: [{ x: 3, y: 1 }] } }
+  const works = { 'valid.json': original, 'bad-copy.json': wrongRoute, 'variant.json': failedVariant, 'corner.json': impossible }
+  await Promise.all(Object.entries(works).map(([file, level]) => writeFile(join(dir, file), JSON.stringify(level))))
+  const scan = await scanLevels(dir)
+  assert.deepEqual(scan.entries.map(entry => entry.level.id), [original.id])
+  assert.deepEqual(scan.issues.map(issue => issue.path).sort(), [
+    'levels/bad-copy.json/solutionCards', 'levels/corner.json/solutionCards', 'levels/variant.json/solutionCards',
+  ])
+  const variant = scan.issues.find(issue => issue.path === 'levels/variant.json/solutionCards')!
+  assert.match(variant.message, /1 of 2 cases/)
+  assert.match(variant.messageZh!, /1\/2/)
+  const structure = await scanLevels(dir, { structureOnly: true })
+  assert.ok(structure.entries.some(entry => entry.level.id === impossible.id))
+  assert.equal(structure.issues.some(issue => issue.path.endsWith('/solutionCards')), false)
 })
 
 function checkFile(path: string, expectedExit: number) {

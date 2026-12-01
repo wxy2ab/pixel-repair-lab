@@ -1,4 +1,5 @@
 import { canonicalValue } from './mapIdentityValue'
+import { threeStepTemplate } from './cards'
 import { mapScenarioAt } from './mapScenarios'
 import type { CardDefinition, GridLevel, Position, Scenario } from './types'
 
@@ -12,6 +13,8 @@ function symmetricPalette(cards: CardDefinition[]): boolean {
   const moves = new Set<string>()
   for (const card of cards) {
     const template = card.template.trim()
+    if (template === threeStepTemplate && card.parameters?.length === 3 && card.parameters.every(parameter =>
+      parameter.choices.map(choice => directionLiteral.exec(choice.code)?.[2] ?? '').sort().join(',') === fullDirections)) continue
     const literal = moveLiteral.exec(template)
     if (literal) {
       moves.add(literal[2])
@@ -46,7 +49,7 @@ function cardRule(card: CardDefinition) {
 }
 
 // The same cell may contain a target and a crate (*) or the player (+).
-function boardMatrix(scenario: Scenario): string[] {
+export function boardMatrix(scenario: Scenario): string[] {
   const board = scenario.tiles.map(row => Array.from(row, tile => tile === '.' ? ' ' : tile))
   for (const { x, y } of scenario.warehouse?.targets ?? []) board[y][x] = '.'
   for (const { x, y } of scenario.warehouse?.boxes ?? []) board[y][x] = board[y][x] === '.' ? '*' : '$'
@@ -55,26 +58,34 @@ function boardMatrix(scenario: Scenario): string[] {
   return board.map(row => row.join(''))
 }
 
-function warehouseViews(board: string[]): string[] {
+function trimWarehousePadding(board: string[]): string[] {
   // Bounding all floor cells removes only solid padding. Interior walls and empty corridors stay.
   const occupiedRows = board.filter(row => /[^#]/.test(row))
   const top = board.indexOf(occupiedRows[0])
   const bottom = board.lastIndexOf(occupiedRows[occupiedRows.length - 1])
   const left = Math.min(...occupiedRows.map(row => row.search(/[^#]/)))
   const right = Math.max(...occupiedRows.map(row => row.replace(/#+$/, '').length))
-  let rows = board.slice(top, bottom + 1).map(row => row.slice(left, right))
-  const views: string[] = []
+  return board.slice(top, bottom + 1).map(row => row.slice(left, right))
+}
+
+export function warehouseViews(rows: string[]): string[][] {
+  const views: string[][] = []
   for (let rotation = 0; rotation < 4; rotation++) {
-    views.push(rows.join('\n'), rows.map(row => [...row].reverse().join('')).join('\n'))
+    views.push(rows, rows.map(row => [...row].reverse().join('')))
     rows = Array.from({ length: rows[0].length }, (_, x) => rows.map(row => row[x]).reverse().join(''))
   }
   return views
 }
 
-function simpleWarehouse(scenario: Scenario): boolean {
+export function simpleWarehouse(scenario: Scenario): boolean {
   return !!scenario.warehouse && scenario.objectives.length === 1 && scenario.objectives[0].type === 'parkBoxes'
     && !scenario.enemies?.length && !scenario.devices?.length && !scenario.items?.length
     && scenario.input === undefined && !scenario.memory?.length && !scenario.instructions?.length
+}
+
+export function symmetricWarehouse(level: GridLevel, scenarios: Scenario[]): boolean {
+  return !level.ferry && !level.laserTrial && !level.helpers?.length && level.allowedApi.includes('move')
+    && scenarios.every(simpleWarehouse) && symmetricPalette(level.cards)
 }
 
 function byPosition(a: Position, b: Position) {
@@ -109,9 +120,8 @@ function scenarioRules(scenario: Scenario, ferryRace: boolean, movableMirrors: r
 export function gridMapIdentity(level: GridLevel): string {
   const scenarios = [level, ...(level.variants ?? []).map((_, i) => mapScenarioAt(level, i + 1))]
   const { ferry, laserTrial } = level
-  const symmetric = !ferry && !laserTrial && !level.helpers?.length && level.allowedApi.includes('move')
-    && scenarios.every(simpleWarehouse) && symmetricPalette(level.cards)
-  const views = scenarios.map(boardMatrix).map(board => symmetric ? warehouseViews(board) : [board.join('\n')])
+  const symmetric = symmetricWarehouse(level, scenarios)
+  const views = scenarios.map(boardMatrix).map(board => (symmetric ? warehouseViews(trimWarehousePadding(board)) : [board]).map(rows => rows.join('\n')))
   // One program plays every variant, so all boards rotate or reflect together.
   const layout = views[0].map((_, direction) => views.map(board => board[direction]).join('\0')).sort()[0]
   return canonicalValue({
