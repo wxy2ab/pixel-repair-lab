@@ -8,9 +8,22 @@ import { tr } from './text'
 import './mission-brief.css'
 
 const pinKey = 'pixel-repair-lab:pin-brief'
+const openKey = 'pixel-repair-lab:brief-open'
+const unsavedChoices = new Map<string, boolean>()
 
-function readPinned() {
-  try { return localStorage.getItem(pinKey) === 'on' } catch { return false }
+function readChoice(key: string) {
+  if (unsavedChoices.has(key)) return unsavedChoices.get(key)
+  try {
+    const value = localStorage.getItem(key)
+    if (value === 'on' || value === 'off') return value === 'on'
+  } catch { /* No saved choice is available. */ }
+}
+
+function saveChoice(key: string, value: boolean) {
+  try {
+    localStorage.setItem(key, value ? 'on' : 'off')
+    unsavedChoices.delete(key)
+  } catch { unsavedChoices.set(key, value) }
 }
 
 function facts(level: Level, locale: Locale) {
@@ -69,19 +82,24 @@ export function BriefBody({ text, names = [], className = 'mission-brief__goal' 
  */
 export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale }) {
   const laser = level.kind === 'grid' && Boolean(level.laserTrial)
-  const [pinned, setPinned] = useState(readPinned)
-  const [open, setOpen] = useState(() => pinned || !laser || !window.matchMedia('(max-width: 700px)').matches)
+  const [pinned, setPinned] = useState(() => readChoice(pinKey) ?? false)
+  const [open, setOpen] = useState(() => readChoice(openKey) ?? (pinned || !laser || !window.matchMedia('(max-width: 700px)').matches))
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const difficulty = level.difficulty ?? 'intermediate'
   // In Chinese text a Latin name can only be an identifier. English prose shares too many of these words.
   const names = locale === 'zh' && 'starterCode' in level && typeof level.starterCode === 'string' ? declaredNames(level.starterCode) : []
   const [laserGoal, ...laserRules] = laser ? briefSentences(level.brief[locale]) : []
 
+  function changeOpen(next: boolean) {
+    setOpen(next)
+    saveChoice(openKey, next)
+  }
+
   function togglePin() {
     const next = !pinned
     setPinned(next)
-    if (next) setOpen(true)
-    try { localStorage.setItem(pinKey, next ? 'on' : 'off') } catch { /* The choice still applies to this visit. */ }
+    saveChoice(pinKey, next)
+    if (next && readChoice(openKey) === undefined) setOpen(true)
   }
 
   return <section className="mission-brief" data-laser={laser || undefined} data-pinned={pinned || undefined} data-open={open || undefined}
@@ -100,7 +118,7 @@ export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale
           title={t('滚动页面时，简报留在顶部', 'Keep the brief at the top while you scroll')}>
           <span aria-hidden="true">{pinned ? '◆' : '◇'}</span> {pinned ? t('取消固定', 'Unpin') : t('固定简报', 'Pin brief')}
         </button>
-        <button type="button" className="text-button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className="text-button" aria-expanded={open} onClick={() => changeOpen(!open)}>
           {laser ? (open ? t('收起规则', 'Hide rules') : t('查看规则', 'Show rules'))
             : (open ? t('收起', 'Collapse') : t('展开', 'Expand'))}
         </button>

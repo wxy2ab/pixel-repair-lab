@@ -15,6 +15,38 @@ async function openFirstWarehouse(page: Page, skipped: string[] = []) {
   await page.locator(`[data-route-step="${firstCrate}"] .challenge-route-step-open`).click()
 }
 
+for (const entry of ['summary', 'receipt', 'shortcut'] as const) {
+  test(`the ${entry} opens the next warehouse at the ${entry === 'summary' ? 'mission heading' : 'playable map'}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 })
+    await openFirstWarehouse(page)
+    await page.locator('[data-push-direction="right"]').click()
+    const receipt = page.getByTestId('warehouse-receipt')
+    await expect(receipt).toBeVisible()
+    if (entry === 'summary') {
+      await page.getByRole('region', { name: '通关总结' }).getByRole('button', { name: '挑战下一关' }).click()
+    } else if (entry === 'receipt') {
+      await receipt.getByRole('button', { name: '下一关', exact: true }).click()
+    } else {
+      await page.keyboard.press('n')
+    }
+
+    const title = page.getByRole('heading', { name: '升降台送件', level: 1, exact: true })
+    await expect(title).toBeVisible()
+    if (entry === 'summary') {
+      await expect(title).toBeInViewport({ ratio: 1 })
+      await expect.poll(() => title.evaluate(node => node.getBoundingClientRect().top / window.innerHeight)).toBeLessThan(0.25)
+      await expect(title).toBeFocused()
+    } else {
+      await expect(page.getByTestId('arena-map-workspace').locator('.tilemap')).toBeInViewport({ ratio: 0.9 })
+      await expect(title).not.toBeInViewport()
+      if (entry === 'shortcut') {
+        await page.keyboard.press('ArrowRight')
+        await expect(page.getByTestId('warehouse-readout')).toContainText('步数 1')
+      }
+    }
+  })
+}
+
 test('a warehouse win opens the next playable board in native fullscreen and exits back to that challenge', async ({ page }) => {
   await openFirstWarehouse(page)
   await page.getByRole('button', { name: '全屏地图', exact: true }).click()

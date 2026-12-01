@@ -1,8 +1,48 @@
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
 import type { AlgorithmLevel } from '../src/shared/advanced'
 import type { Catalog } from '../src/shared/types'
 
 const challengeId = 'challenge-quiet-power-window'
+
+async function openFromCatalog(page: Page) {
+  await page.getByRole('button', { name: '挑战场', exact: true }).click()
+  await page.locator(`#challenge-browse [data-challenge-level="${challengeId}"]`).click()
+  await expect(page.getByTestId('mission-brief')).toBeVisible({ timeout: 20_000 })
+}
+
+test('mission brief visibility follows the player across challenge types, imports and reloads', async ({ page }) => {
+  test.slow()
+  const brief = page.getByTestId('mission-brief')
+  const body = brief.locator('.mission-brief__body')
+  await page.goto('/')
+  await openFromCatalog(page)
+  await brief.getByRole('button', { name: '收起', exact: true }).click()
+  await brief.getByRole('button', { name: '固定简报', exact: true }).click()
+  await expect(body).toHaveCount(0)
+
+  await page.locator('.mission-list').getByRole('button', { name: /以更正单为准/ }).click()
+  await expect(brief.getByRole('button', { name: '展开', exact: true })).toHaveAttribute('aria-expanded', 'false')
+  await expect(body).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '可用物品', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: '关卡预览', exact: true }).click()
+  await page.getByLabel('关卡 JSON 文件').setInputFiles(fileURLToPath(new URL('../levels/1858-repair-bulletin-manifest.json', import.meta.url)))
+  await expect(brief.getByRole('button', { name: '展开', exact: true })).toHaveAttribute('aria-expanded', 'false')
+  await page.getByRole('button', { name: '一键试玩', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '可用物品', exact: true })).toBeVisible()
+  await expect(page.locator('.ai-brief')).toHaveCount(0)
+  await brief.getByRole('button', { name: '展开', exact: true }).click()
+  await expect(body).toContainText('请 AI 修订清单')
+  await brief.getByRole('button', { name: '取消固定', exact: true }).click()
+
+  // A phone laser challenge usually starts folded. The explicit open choice wins after reload.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#challenge-browse')
+  await page.reload()
+  await page.locator('#challenge-browse [data-challenge-level="challenge-laser-turned-mirror"]').click()
+  await expect(brief.getByRole('button', { name: '收起规则', exact: true })).toHaveAttribute('aria-expanded', 'true')
+})
 
 async function challenge(request: APIRequestContext) {
   const catalog = await (await request.get('/api/levels')).json() as Catalog
@@ -91,9 +131,10 @@ test('each case shows named arguments, its verdict after a run, and the whole se
 })
 
 test('the mission brief lists its rules, pins to the top, and the mission panel folds away and comes back', async ({ page, request }) => {
+  test.slow()
   const level = await challenge(request)
   await page.goto('/')
-  await page.locator(`[data-challenge-level="${challengeId}"]`).click()
+  await openFromCatalog(page)
   const brief = page.getByRole('region', { name: '任务简报', exact: true })
   await expect(brief.getByRole('list', { name: '规则速览' })).toContainText(`${level.cases.length} 组用例全部通过`)
   await expect(brief.locator('.mission-brief__rules li').first()).toBeVisible()
@@ -105,7 +146,7 @@ test('the mission brief lists its rules, pins to the top, and the mission panel 
   await expect.poll(async () => (await brief.boundingBox())?.y).toBeLessThan(20)
   await expect(brief).toBeInViewport()
   await page.reload()
-  await page.locator(`[data-challenge-level="${challengeId}"]`).click()
+  await openFromCatalog(page)
   const pinned = page.getByRole('region', { name: '任务简报', exact: true })
   await expect(pinned.getByRole('button', { name: '取消固定', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await pinned.getByRole('button', { name: '取消固定', exact: true }).click()
@@ -124,7 +165,7 @@ test('the mission brief lists its rules, pins to the top, and the mission panel 
   await expect(list).toBeHidden()
   expect((await page.locator('.content').boundingBox())?.width ?? 0).toBeGreaterThan(wide + 150)
   await page.reload()
-  await page.locator(`[data-challenge-level="${challengeId}"]`).click()
+  await openFromCatalog(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(level.title.zh)
   await expect(page.locator('.mission-list')).toBeHidden()
   await page.getByRole('button', { name: '展开任务列表栏', exact: true }).click()

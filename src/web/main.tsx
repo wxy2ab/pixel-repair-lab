@@ -40,6 +40,7 @@ import { Icon } from './icons'
 import { adjacentCoreLessons, courseFor, CourseNavigation, OverviewTopics } from './LearningCourse'
 import { ModelCourseContents, ModelSubjectDirectory } from './ModelCourseContents'
 import { MissionRail, type MissionRailMode } from './MissionRail'
+import { scrollToMissionLanding, type MissionLanding } from './missionLanding'
 import { modulesForCourse } from './roadmapModel'
 import { Robot } from './Board'
 import { WorkshopForLesson } from './station3d/LessonWorkbench'
@@ -206,6 +207,8 @@ function App() {
   const [challengeRecordsRoute, setChallengeRecordsRoute] = useState(readChallengeRecordsRoute)
   const [challengeGoalTab, setChallengeGoalTab] = useState<ChallengeGoalTab>(() => readChallengeGoalTab() ?? 'pending')
   const [activeId, setActiveId] = useState(studyRoute?.lessonId ?? arenaReload?.levelId)
+  const content = useRef<HTMLElement>(null)
+  const nextLanding = useRef<{ id: string; location: MissionLanding }>(undefined)
   const [challengeCampaign, setChallengeCampaign] = useState(Boolean(arenaReload))
   const [challengeReplay, setChallengeReplay] = useState<ChallengeReplay | undefined>(() =>
     arenaReload && { kind: 'arena', mode: arenaReload.mode })
@@ -309,6 +312,13 @@ function App() {
 
   const levels = catalog?.levels ?? emptyLevels
   const level = levels.find(candidate => candidate.id === activeId) ?? levels[0]
+  const levelId = level?.id
+  useLayoutEffect(() => {
+    const landing = nextLanding.current
+    if (section !== 'campaign' || !landing || landing.id !== levelId || !content.current) return
+    nextLanding.current = undefined
+    return scrollToMissionLanding(content.current, landing.location)
+  }, [section, levelId])
   const groups = useMemo(() => groupLevels(levels), [levels])
   const challenges = groups.find(group => group.unit.id === challengeZoneId)
   const hasChallenges = Boolean(catalog?.challengeCount)
@@ -374,7 +384,11 @@ function App() {
     .slice(currentRoute.entries.findIndex(entry => entry.level.id === level.id) + 1)
     .find(entry => !entry.won && !skippedRouteIds.includes(entry.level.id))
   const recommended = currentSummary && challengeEntries && (linkedChallenge ?? (isRouteAttempt ? currentRoute?.next : nextChallenge(challengeEntries, currentSummary.levelId)))
-  const openNextChallenge = isRouteAttempt ? openRouteLevel : openLevel
+  function openNextMission(id: string, location: MissionLanding = 'heading') {
+    nextLanding.current = { id, location }
+    if (isRouteAttempt) openRouteLevel(id)
+    else openLevel(id)
+  }
   const scorePanel = section === 'challenge-records' || section === 'challenge-goals'
   const challengePanel = scorePanel || section === 'unfinished-matches'
   const scoreHistory = scorePanel ? currentChallengeScores(scoreCache.current, readStorage(challengeScoresKey)) : undefined
@@ -537,7 +551,7 @@ function App() {
     setChallengeReplay(replay)
     setSection('campaign')
     setActiveId(id)
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (nextLanding.current?.id !== id) window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   function rememberChallenge(target: Level) {
@@ -813,10 +827,10 @@ function App() {
   const nextLabel = t('下一关', 'Next level')
   const nextLesson = adjacent.next
   const courseVictory: VictoryDestination | undefined = !courseMap ? undefined : nextLesson
-    ? { label: nextLabel, nextTitle: nextLesson.title[locale], open: () => openLevel(nextLesson.id) }
+    ? { label: nextLabel, nextTitle: nextLesson.title[locale], open: () => openNextMission(nextLesson.id, 'map') }
     : { label: t('返回选课', 'Browse lessons'), open: () => openCatalogSection('free-choices') }
   function challengeVictory(target?: Level): VictoryDestination {
-    return target ? { label: nextLabel, nextTitle: target.title[locale], open: () => openNextChallenge(target.id) }
+    return target ? { label: nextLabel, nextTitle: target.title[locale], open: () => openNextMission(target.id, 'map') }
       : { label: t('返回选关', 'Back to challenges'), open: () => openCatalogSection('challenge-browse') }
   }
   const victoryNavigation = currentSummary
@@ -918,7 +932,7 @@ function App() {
         </div>
       </MissionRail>}
 
-      <main className="content" data-map-stage={courseMap || undefined}>
+      <main ref={content} className="content" data-map-stage={courseMap || undefined}>
         <Suspense fallback={<p className="loading" role="status">{t('正在加载…', 'Loading…')}</p>}>
         {!outline && <div className="content-progress">{progress}</div>}
         {section === 'preview' && catalog ? <LevelPreview locale={locale} catalog={levels} /> : section === 'algorithms' ?
@@ -976,13 +990,13 @@ function App() {
             <div className="mission-heading">
               <div>
                 <div className="mission-meta">{activeGroup && <span>{activeGroup.unit.title[locale]} · {stageLabel(level, locale)}</span>}<span className="concept-tag">{level.topic?.title[locale] ?? level.concept[locale]}</span></div>
-                <h1>{level.title[locale]}</h1>
-                {level.kind !== 'ai' && level.kind !== 'lecture' && !isChallenge && <p>{level.brief[locale]}</p>}
+                <h1 tabIndex={-1}>{level.title[locale]}</h1>
+                {level.kind !== 'ai' && level.kind !== 'lecture' && !inChallengeZone && <p>{level.brief[locale]}</p>}
               </div>
               {(showCompletionTag || isRouteAttempt || canRestartChallenge) && <div className="mission-finish">
                 {showCompletionTag && <span className="complete-tag">{t('已完成', 'Complete')}</span>}
                 {isWon && (!isRouteAttempt || seriesNextId) && !course && !reviewSource && !currentSummary && nextMission && <button type="button" className="subtle-button"
-                  onClick={() => isRouteAttempt ? openRouteLevel(nextMission.id) : openLevel(nextMission.id)}>{t('下一关', 'Next mission')}</button>}
+                  onClick={() => openNextMission(nextMission.id)}>{t('下一关', 'Next mission')}</button>}
                 {isRouteAttempt && !currentSummary && <>
                   <button type="button" className="subtle-button" onClick={() => openCatalogSection('challenge-routes')}>{t('返回闯关路线', 'Back to challenge routes')}</button>
                   {!isWon && !skippedRouteIds.includes(level.id) && <button type="button" className="subtle-button"
@@ -994,7 +1008,7 @@ function App() {
               </div>}
               {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
             </div>
-            {isChallenge && level.kind !== 'ai' && <ChallengeBrief key={level.id} level={level} locale={locale} />}
+            {inChallengeZone && <ChallengeBrief key={level.id} level={level} locale={locale} />}
             {guidedLesson && <TopicSteps level={level} ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />}
             {currentSummary && <ChallengeCompletion missionTitle={level.title[locale]} comparison={currentSummary.comparison} goalResult={currentSummary.goalResult} locale={locale} next={recommended}
               keepBoardInView={level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'grid' && !!level.warehouse && !level.variants?.length && level.objectives.some(goal => goal.type === 'parkBoxes')}
@@ -1003,7 +1017,7 @@ function App() {
               replayFocusResult={currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
                 reference={currentReplayFocus.reference} locale={locale} inSummary />}
               onReplay={() => { clearChallengeSummary(); currentSummary.replay() }}
-              onBrowse={() => openCatalogSection('challenge-browse')} onNext={openNextChallenge}
+              onBrowse={() => openCatalogSection('challenge-browse')} onNext={openNextMission}
               onRoutes={isRouteAttempt ? () => openCatalogSection('challenge-routes') : undefined}
               onRecords={() => openChallengeRecords(currentSummary.levelId,
                 currentSummary.comparison.current.kind === 'arena' ? currentSummary.comparison.current.mode : undefined)} />}

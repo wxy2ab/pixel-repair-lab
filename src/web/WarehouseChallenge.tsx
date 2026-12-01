@@ -230,7 +230,7 @@ function MovePad({ locale, onMove, won }: { locale: Locale; onMove: (dir: Direct
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-  return <div ref={pad} className="warehouse-pad" role="group" aria-label={tr(locale, '移动方向', 'Move direction')}
+  return <div ref={pad} className="warehouse-pad" role="group" tabIndex={-1} aria-label={tr(locale, '移动方向', 'Move direction')}
     onKeyDown={event => { if (moveWithKey(event.nativeEvent)) event.stopPropagation() }}>
     {(Object.keys(arrows) as Direction[]).map(dir => {
       const [icon, zh, en] = arrows[dir]
