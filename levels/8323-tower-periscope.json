@@ -33,6 +33,7 @@
   },
   "hints": [],
   "defense": {
+    "setting": "night",
     "width": 11,
     "height": 7,
     "path": [

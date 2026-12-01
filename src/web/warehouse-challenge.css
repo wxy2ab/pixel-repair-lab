@@ -10,8 +10,33 @@
 .warehouse-pad button[data-push-direction="up"] { grid-column: 2; }
 .warehouse-pad button[data-push-direction="left"] { grid-column: 1; }
 .warehouse-challenge .play-toolbar:has(.warehouse-pad) .play-toolbar__actions { align-items: center; flex-wrap: wrap; justify-content: center; }
+.warehouse-challenge .play-toolbar[data-folded] .play-toolbar__actions > .warehouse-undo { display: inline-flex; }
 @media (max-width: 600px) {
   .warehouse-challenge .play-toolbar:has(.warehouse-pad) .play-toolbar__actions { display: grid; grid-template-columns: auto 1fr 1fr; }
   .warehouse-pad { grid-row: span 2; grid-template-rows: repeat(2, 2.75rem); grid-template-columns: repeat(3, 2.75rem); }
   .warehouse-challenge .play-toolbar:has(.warehouse-pad) .play-toolbar__actions > button { min-width: 0; white-space: normal; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .warehouse-challenge .arena-map-workspace[data-map-fullscreen] .arena-map-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 5px;
+  }
+  .warehouse-challenge .arena-map-settings {
+    grid-area: 1 / 2; flex-wrap: nowrap; margin: 0; padding: 0; border: 0;
+  }
+  .warehouse-challenge .arena-map-utilities { grid-area: 1 / 3; }
+  .warehouse-challenge .arena-map-bar .arena-touch-switch > span,
+  .warehouse-challenge .arena-map-bar .arena-touch-switch button > span { display: none; }
+  .warehouse-challenge .arena-map-bar .arena-touch-switch .arena-map-compact-label { display: inline; font: inherit; }
+  .warehouse-challenge .arena-map-workspace[data-map-fullscreen] .play-toolbar[data-folded]:has(.warehouse-pad) {
+    width: max-content; display: grid; grid-template-columns: minmax(0, 1fr) max-content auto;
+  }
+  .warehouse-challenge .arena-map-workspace[data-map-fullscreen] .play-toolbar[data-folded] .play-toolbar__actions {
+    grid-area: 1 / 2; display: flex; align-items: center; padding: 0; border: 0;
+  }
+  .warehouse-challenge .play-toolbar[data-folded] .warehouse-pad {
+    display: flex; align-items: center; gap: 2px;
+  }
+  .warehouse-challenge .play-toolbar[data-folded] .warehouse-pad button { width: 44px; min-height: 44px; }
+  .warehouse-challenge .play-toolbar[data-folded] .play-toolbar__fold { grid-area: 1 / 3; min-height: 44px; }
 }

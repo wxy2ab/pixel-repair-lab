@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useEffectEvent, useId, useRef, useS
 import { ProgramError } from '../engine/python'
 import {
   availableTowerKinds, compileTowerPolicy, createTowerState, stepTowerDefense, towerActionIssue, towerWavesCleared,
-  TOWER_MAX_LEVEL, TOWER_RULES, TOWER_UPGRADE_COST, type TowerActionIssue, type TowerDefenseLevel,
+  TOWER_MAX_LEVEL, TOWER_RULES, TOWER_UPGRADE_COST, towerOrderIssues, type TowerDefenseLevel,
 } from '../engine/towerDefense'
 import type { Locale, RunIssue } from '../shared/types'
 import { readBoardView, rememberBoardView, type BoardView } from './boardViewPreference'
@@ -26,12 +26,6 @@ type Props = {
   challenge?: ChallengeRunHandlers
 }
 const turnMs = 560
-const issues: Record<TowerActionIssue, [string, string]> = {
-  action: ['这条指令无法执行。', 'Unknown order.'], pad: ['地图上没有这个塔位。', 'This pad is not on the map.'],
-  occupied: ['这里已经有一座塔。', 'This pad already has a tower.'], empty: ['空塔位需要先建塔。', 'Build a tower here first.'],
-  max: ['这座塔已经满级。', 'This tower is fully upgraded.'], credits: ['能量不足。击退机器人可获得能量。', 'Earn more energy by stopping robots.'],
-  unavailable: ['这关没有配备这种塔。看看本关的可用指令。', 'This tower is not equipped here. Check the orders for this map.'],
-}
 
 export default function TowerDefenseGame({ level, locale, initialDraft, onDraftChange, onComplete, onMistake, challenge }: Props) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
@@ -48,7 +42,9 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
   const policy = useRef<ReturnType<typeof compileTowerPolicy>>(undefined)
   const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
   const [editorOpen, setEditorOpen] = useState(false)
+  const [buildOpen, setBuildOpen] = useState(false)
   const editorId = useId()
+  const buildId = useId()
   const destination = useContext(MapVictoryContext).fullscreen
   const kinds = availableTowerKinds(config)
   const finished = state.status !== 'playing'
@@ -65,6 +61,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
     setState(next)
     setAuto(false)
     setSelected(null)
+    setBuildOpen(false)
     setLastOrder('')
     setError(undefined)
     policy.current = undefined
@@ -113,6 +110,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
       return !next.rejected
     }
     setAuto(false)
+    setBuildOpen(false)
     const score = { kind: 'tower-defense' as const, mode, health: next.health, maxHealth: config.core,
       turns: next.turn, passed: towerWavesCleared(config, next), total: config.waves.length }
     if (next.status === 'won') {
@@ -141,7 +139,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
     if (auto) setAuto(false)
     else if (advance()) {
       setAuto(true)
-      if (fullscreen) setEditorOpen(false)
+      if (fullscreen) { setEditorOpen(false); setBuildOpen(false) }
     }
   }
 
@@ -179,10 +177,15 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
       <div><dt>{t('波次', 'Wave')}</dt><dd>{state.wave}<small> / {config.waves.length}</small></dd></div>
       <div><dt>{t('回合', 'Turn')}</dt><dd>{state.turn}</dd></div>
     </dl>
-    <TowerDefenseScene config={config} state={state} view={view} selected={selected} onSelect={setSelected}
-      locale={locale} onViewFallback={fallback} stepMs={turnMs}/>
+    <TowerDefenseScene config={config} state={state} view={view} selected={selected} onSelect={id => { setSelected(id); setBuildOpen(true) }}
+      locale={locale} onViewFallback={fallback} stepMs={turnMs} idle={state.status === 'playing' && (state.turn === 0 || auto)}/>
     <div className="tower-game-deck">
-      {mode === 'manual' ? <div className="tower-game-build">
+      {mode === 'manual' ? <>
+        {fullscreen && <button type="button" className="subtle-button tower-build-toggle" aria-controls={buildId} aria-expanded={buildOpen}
+          onClick={() => setBuildOpen(!buildOpen)}>
+          <Icon name="sliders"/>{t('塔位与建造', 'Tower controls')}{selected && ' · ' + selected}<span aria-hidden="true">{buildOpen ? '▴' : '▾'}</span>
+        </button>}
+        <div className="tower-game-build" id={buildId} data-expanded={buildOpen}>
         <div className="tower-game-pad">{selected === null ? t('点地图上的塔位', 'Tap a pad on the map') :
           <><strong>{t('塔位', 'Pad')} {selected}</strong><span>{tower ? towerNames[tower.kind][locale] + ' · Lv.' + tower.level : t('可建造', 'Available')}</span></>}</div>
         {kinds.map(kind => <button type="button" key={kind} data-kind={kind} data-testid={'tower-build-' + kind}
@@ -198,7 +201,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
                 `Base damage ${rule.damage} · Range ${rule.range} · Fires every ${rule.cooldown} turn${rule.cooldown === 1 ? '' : 's'}`)}</small></dd></div>
           })}</dl>
         </details>
-      </div> : <>
+      </div></> : <>
         {fullscreen && <button type="button" className="subtle-button tower-editor-toggle" aria-controls={editorId} aria-expanded={editorOpen}
           onClick={() => setEditorOpen(!editorOpen)}><Icon name="algorithms"/>{editorOpen ? t('收起程序', 'Hide program') : t('编辑程序', 'Edit program')}</button>}
         <div className="tower-game-editor" id={editorId} hidden={fullscreen && !editorOpen}>
@@ -218,16 +221,10 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
           ].map(([code, label]) => <div key={code}><dt><code>{code}</code></dt><dd>{label}</dd></div>)}</dl>
         </details>
       </div></>}
-      <div className="tower-game-play">
-        <button type="button" className="primary-button" data-testid="tower-play" disabled={finished} onClick={toggleAuto}>{playLabel}</button>
-        <button type="button" className="subtle-button" data-testid="tower-step" disabled={auto || finished} onClick={() => advance()}>{t('单步', 'Step')}</button>
-        <button type="button" className="subtle-button" data-testid="tower-restart" onClick={reset}><Icon name="refresh"/>{t('重新开始', 'Restart')}</button>
-        <span>{t('击退', 'Stopped')} {state.kills} · {t('漏过', 'Escaped')} {state.escaped}</span>
-      </div>
       {error && <p className="tower-game-alert" role="alert">{error.code === 'wrongAnswer' && error.detail === 'decide'
         ? t(`第 ${error.line ?? 1} 行：请返回一种可用的塔防指令。`, `Line ${error.line ?? 1}: return one of the available defense orders.`)
         : runIssueText(locale, error)}</p>}
-      {state.rejected && !error && <p className="tower-game-alert" role="status"><code>{lastOrder}</code> · {t(...issues[state.rejected])}</p>}
+      {state.rejected && !error && <p className="tower-game-alert" role="status"><code>{lastOrder}</code> · {t(...towerOrderIssues[state.rejected])}</p>}
       {finished && <p className="tower-game-outcome" role="status" data-status={state.status}>{state.status === 'won'
         ? t('防守成功，核心安全！', 'Defense complete. Core secured!') : t('核心耐久耗尽', 'The core ran out of health')}</p>}
       {fullscreen && state.status === 'won' && destination && <VictoryAction fullscreen destination={destination}/>}
@@ -235,6 +232,12 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
         location: { zh: `第 ${state.turn} 回合，第 ${state.failedWave} 波有机器人到达核心。`, en: `A robot from wave ${state.failedWave} reached the core on turn ${state.turn}.` },
         gaps: [{ zh: `共有 ${state.escaped} 台通过防线。需要让核心坚持到最后一波结束。`, en: `${state.escaped} robots passed the defenses. The core must survive the last wave.` }],
       }}/>}
+    </div>
+    <div className="tower-game-play">
+      <button type="button" className="primary-button" data-testid="tower-play" disabled={finished} onClick={toggleAuto}>{playLabel}</button>
+      <button type="button" className="subtle-button" data-testid="tower-step" disabled={auto || finished} onClick={() => advance()}>{t('单步', 'Step')}</button>
+      <button type="button" className="subtle-button" data-testid="tower-restart" onClick={reset}><Icon name="refresh"/>{t('重新开始', 'Restart')}</button>
+      <span>{t('击退', 'Stopped')} {state.kills} · {t('漏过', 'Escaped')} {state.escaped}</span>
     </div>
   </section>
 }

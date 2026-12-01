@@ -122,7 +122,7 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     ghostArrow.scale.setScalar(overlayHeight * 8 / height)
   }
 
-  function rider(object: THREE.Group, state: RunnerState, prior: RunnerState | undefined, amount: number, ghost: boolean) {
+  function rider(object: THREE.Group, state: RunnerState, prior: RunnerState | undefined, amount: number, ghost: boolean, idleTime = 0) {
     const before = prior ?? state
     const distance = THREE.MathUtils.lerp(before.x, state.x, amount)
     const lane = THREE.MathUtils.lerp(before.lanePosition, state.lanePosition, amount)
@@ -130,7 +130,7 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     const tick = THREE.MathUtils.lerp(before.tick, state.tick, amount)
     const crouch = THREE.MathUtils.lerp(Number(before.slideTicks > 0), Number(state.slideTicks > 0), amount)
     const active = state.tick > 0 && state.status === 'running'
-    models.pose(object, active ? 'walk' : state.status === 'finished' ? 'wave' : 'idle', tick * RUNNER_TICK_MS / 780)
+    models.pose(object, active ? 'walk' : state.status === 'finished' ? 'wave' : 'idle', tick * RUNNER_TICK_MS / 780 + idleTime)
     const rig = models.robotRig(object)!
     if (crouch) {
       rig.spine.rotation.x = .34 * crouch
@@ -151,9 +151,9 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     return { distance, lateral, y, tick }
   }
 
-  function paint(picture: RunnerPicture, amount: number) {
+  function paint(picture: RunnerPicture, amount: number, idleTime = 0) {
     const { state, previous, ghost, rays } = picture
-    const { distance, lateral, y, tick } = rider(bot, state, previous, amount, false)
+    const { distance, lateral, y, tick } = rider(bot, state, previous, amount, false, state.tick === 0 ? idleTime : 0)
     models.setRobotDamaged(bot, state.hits > 0)
     streaks.visible = !rays && state.status === 'running' && (state.jumpTick > 0 || state.slideTicks > 0 || state.shiftTicks > 0)
     if (streaks.visible) {
@@ -169,7 +169,7 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
       streaks.instanceMatrix.needsUpdate = true
     }
     sky.offset.x = 610 / 2048 - sky.repeat.x * .69 + (vertical ? 0 : distance / 17_500)
-    course.animate(tick, vertical ? 0 : distance * .42)
+    course.animate(tick + idleTime * 1000 / RUNNER_TICK_MS, vertical ? 0 : distance * .42)
     if (vertical) {
       chase.position.set(0, chaseDistance * .87, -distance + chaseDistance * .73)
       chase.lookAt(0, 2, -distance - 115)

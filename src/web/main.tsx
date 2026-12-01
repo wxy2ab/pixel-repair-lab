@@ -832,7 +832,7 @@ function App() {
     <CompletionFeedback event={!showingFinalTurn && section === 'campaign' && milestone?.levelId === level?.id ? milestone : undefined}
       locale={locale} destination={victoryNavigation.inline} onDismiss={dismissMilestone} />
     <header className="topbar">
-      <button type="button" className="brand" onClick={() => goTo('modules')}>
+      <button type="button" className="brand" aria-label={t('像素维修站', 'Pixel Repair Lab')} onClick={() => goTo('modules')}>
         <span className="brand-mark"><Robot /></span>
         <span>{t('像素维修站', 'Pixel Repair Lab')}<small>{t('PIXEL REPAIR LAB', 'CODE & COMPUTER SCIENCE')}</small></span>
       </button>

@@ -545,7 +545,7 @@ function RealtimeMatch({ level, locale, onComplete, onMistake, personal, course,
     <div className="play-column">
       {observing ? <ArenaObservationBoard level={level} locale={locale} initialMap={mapIndex} onExit={() => setObserving(false)} consoleControl={consoleControl} /> : <>
       <ArenaBoard level={shownLevel} locale={locale} snapshot={visibleSnapshot} frame={preview ? undefined : frame} presentation={presentation}
-        activity={!preview ? activity : undefined}
+        activity={!preview ? activity : undefined} ambientPaused={!preview && phase === 'paused'}
         trail={trail.visible && !preview ? playerPositions : undefined}
         latestShift={preview ? undefined : latestShift} finished={!preview && (phase === 'done' || phase === 'failed')}
         mapPicker={<MapScenarioPicker locale={locale} count={1 + (level.variants?.length ?? 0)} index={mapIndex} onChange={changeMap} />}>

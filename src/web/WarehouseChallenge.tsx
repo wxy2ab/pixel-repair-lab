@@ -191,7 +191,7 @@ export default function WarehouseChallenge(props: Props) {
             trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
             warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : last.direction ? { action: 'move', token: last, value: last.direction } : undefined} />
         </section></div>
-        <PlayToolbar locale={locale} trail={trail} result={won && <WarehouseReceipt locale={locale} crates={parked}
+        <PlayToolbar locale={locale} trail={trail} compactLandscape result={won && <WarehouseReceipt locale={locale} crates={parked}
           moves={last.state.turn} pushes={last.pushes} hasSummary={!!challenge} />}
           status={<div className="warehouse-readout" data-testid="warehouse-readout" data-won={won || undefined} hidden={won}>
           <WarehousePads targets={targets} boxes={last.state.boxes!} arrival={arrival} locale={locale} />
@@ -200,7 +200,7 @@ export default function WarehouseChallenge(props: Props) {
           {issue && <strong>{runIssueText(locale, issue)}</strong>}
         </div>}>
           {!won && <><MovePad locale={locale} onMove={move} won={won} />
-            <button type="button" className="subtle-button" disabled={!last.state.turn} onClick={undo}>{t('撤销一步', 'Undo move')}</button></>}
+            <button type="button" className="subtle-button warehouse-undo" disabled={!last.state.turn} onClick={undo}>{t('撤销一步', 'Undo move')}</button></>}
           <button type="button" className="subtle-button" disabled={!last.state.turn && !issue} onClick={restart}>{won ? t('再推一次', 'Push again') : t('重新开始', 'Restart')}</button>
           <SaveMovesToCode locale={locale} disabled={!last.state.turn} draft={draft.current.source}
             getCode={() => turns.slice(1).map(turn => `move("${turn.direction}")`).join('\n')}

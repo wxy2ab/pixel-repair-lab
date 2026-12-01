@@ -1,3 +1,4 @@
+import { checkGameReference, recordReference } from './challengeReference'
 import { circuitMeetsGoal } from '../engine/circuit'
 import { fieldWalkthrough } from '../engine/fieldWalkthrough'
 import { runMachine } from '../engine/machine'
@@ -11,12 +12,6 @@ import { resolve } from 'node:path'
 import { verifyAiLevel } from '../ai/core'
 import { runAlgorithm } from '../engine/algorithms'
 import { runPatternTrial } from '../engine/patternLab'
-import { runArena } from '../engine/arena'
-import { runRunnerProgram } from '../shared/runner'
-import { runTowerProgram } from '../engine/towerDefense'
-import { ProgramError } from '../engine/python'
-import { runFerryRace } from '../engine/ferryRace'
-import { runMirrorRace } from '../engine/mirrorRace'
 import { shortChallengeLinkIssues, shortCrossing } from '../shared/shortChallenges'
 import { runBatteryDispatchTrial } from '../engine/batteryDispatch'
 import { runBatteryPipelineTrial } from '../engine/batteryPipeline'
@@ -46,7 +41,6 @@ import { runProgramWalkthrough } from '../engine/programWalkthrough'
 import { runWhileLesson } from '../engine/programWhile'
 import { valuesEqual } from '../engine/values'
 import { collectionRecordsMatch, nestedRowsMatch, programGraphics, reorderProgramSource, structureKinds, type ProgramWalkthrough, type ProgramWalkthroughFrame } from '../shared/programWalkthrough'
-import { cardsToPython } from '../shared/cards'
 import { breadthFirstReference } from '../shared/breadthFirstLesson'
 import { readDispatchCase } from '../shared/batteryDispatch'
 import { resolveCourseHelpers } from '../shared/courseHelpers'
@@ -54,11 +48,10 @@ import { prerequisiteIssues } from '../shared/coursePrerequisites'
 import { dataMeetsGoal, type DataLevel } from '../shared/dataCourse'
 import { runDataCourseBatch, runVisionCourseBatch } from '../labs/server'
 import { visionMeetsGoal, type VisionLevel } from '../shared/vision'
-import type { GridLevel, Issue, Level, RunIssue } from '../shared/types'
+import type { GridLevel, Issue, Level } from '../shared/types'
 import { readLevelFile, scanLevels } from './catalog'
 
 type Check = { path: string; id: string; kind: Level['kind']; passedCases?: number; totalCases?: number }
-type ReferenceResult = { won: boolean; passedCases: number; totalCases: number; issue?: RunIssue }
 
 function verifySequence(execution: ProgramWalkthrough, summary: Check): Issue[] {
   const { sequence, visual, cases } = execution
@@ -559,19 +552,6 @@ function verifyDebuggingLesson(execution: ProgramWalkthrough, summary: Check): I
 
 function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[] {
   const { path } = summary
-  function record(result: ReferenceResult, field: string): Issue[] {
-    summary.passedCases = result.passedCases
-    summary.totalCases = result.totalCases
-    if (result.won) return []
-    const issue = result.issue
-    return [{
-      path: path + field,
-      code: issue?.code ?? 'solution',
-      message: 'Reference passed ' + result.passedCases + ' of ' + result.totalCases + ' scenarios.'
-        + (issue ? ' ' + issue.code + (issue.line ? ' on line ' + issue.line : '') + (issue.detail ? ' (' + issue.detail + ')' : '') + '.' : ''),
-    }]
-  }
-
   switch (level.kind) {
     case 'lecture': {
       if (level.patternLab) {
@@ -661,63 +641,17 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
     }
     case 'ai':
       return verifyAiLevel(level).map(message => ({ path: path + '/examplePrompts', code: 'ai-examples', message }))
-    case 'tower-defense': {
-      summary.totalCases = 1
-      summary.passedCases = 0
-      try {
-        const state = runTowerProgram(level.defense, level.solutionCode)
-        if (state.rejected) return [{ path: path + '/solutionCode', code: 'tower-reference',
-          message: 'The defense order on turn ' + state.turn + ' was rejected (' + state.rejected + ').' }]
-        if (state.status === 'won') {
-          summary.passedCases = 1
-          return []
-        }
-        return [{ path: path + '/solutionCode', code: 'tower-reference', message: 'The reference must defend the core through every wave.' }]
-      } catch (error) {
-        if (!(error instanceof ProgramError)) throw error
-        return [{ path: path + '/solutionCode', code: error.issue.code, message: 'The defense policy failed at line ' + (error.issue.line ?? 1) + '.' }]
-      }
-    }
-    case 'runner': {
-      summary.totalCases = level.tracks.length
-      const errors: Issue[] = []
-      for (const track of level.tracks) {
-        try {
-          const { state } = runRunnerProgram(track, level.solutionCode)
-          if (state.status === 'finished' && state.hits === 0) continue
-          errors.push({ path: path + '/solutionCode', code: 'runner-reference',
-            message: 'The reference must finish ' + track.id + ' without a collision or fall.' })
-        } catch (error) {
-          if (!(error instanceof ProgramError)) throw error
-          const { code, line } = error.issue
-          errors.push({ path: path + '/solutionCode', code,
-            message: 'Reference failed on ' + track.id + (line ? ' at line ' + line : '') + ': ' + code + '.' })
-        }
-      }
-      summary.passedCases = level.tracks.length - errors.length
-      return errors
-    }
+    case 'tower-defense':
+    case 'runner':
     case 'grid':
     case 'arena':
+      return checkGameReference(level, summary, catalog)
     case 'algorithm': {
       const course = resolveCourseHelpers(level, catalog)
       const missing = (level.helpers ?? []).flatMap((name, index) => typeof course[name] !== 'string'
         ? [{ path: path + '/helpers/' + index, code: 'missing-helper', message: 'Expected one standalone reference exercise for ' + name + '.' }]
         : [])
       if (missing.length) return missing
-      if (level.kind === 'grid') {
-        const source = cardsToPython(level.cards, level.solutionCards)
-        if (level.laserTrial?.kind === 'race') {
-          const { won } = runMirrorRace(level, level.laserTrial.solutionMirrors, source)
-          return record({ won, passedCases: Number(won), totalCases: 1 }, '/solutionCards')
-        }
-        if (level.ferry?.kind === 'race') {
-          const { won } = runFerryRace(level, level.ferry.solutionLayout, source)
-          return record({ won, passedCases: Number(won), totalCases: 1 }, '/solutionCards')
-        }
-        return record(runProgram(level, source, undefined, course), '/solutionCards')
-      }
-      if (level.kind === 'arena') return record(runArena(level, level.solutionCode, undefined, course), '/solutionCode')
       const result = runAlgorithm(level, level.solutionCode, undefined, course)
       if (level.ruleChangeDay) {
         const initial = runAlgorithm(level, level.starterCode, undefined, course)
@@ -729,7 +663,7 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
       if (level.stage === 'demo' && !runAlgorithm(level, level.starterCode, undefined, course).won) {
         return [{ path: path + '/starterCode', code: 'algorithm-demo', message: 'The demonstration must run all examples with its starting code.' }]
       }
-      const errors = record({
+      const errors = recordReference(summary, {
         won: result.won, passedCases: result.cases.filter(entry => entry.passed).length, totalCases: level.cases.length, issue: result.issue,
       }, '/solutionCode')
       if (level.batteryDispatch) {
@@ -843,7 +777,7 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
       const results = level.cases.map((_, index) => runMachine(level, level.solutionCode ?? level.starterCode, index))
       const passedCases = results.filter(result => result.won).length
       const failed = results.find(result => !result.won)
-      return record({ won: !failed, passedCases, totalCases: results.length, issue: failed?.issue }, level.solutionCode === undefined ? '/starterCode' : '/solutionCode')
+      return recordReference(summary, { won: !failed, passedCases, totalCases: results.length, issue: failed?.issue }, level.solutionCode === undefined ? '/starterCode' : '/solutionCode')
     }
     case 'replay': {
       if (level.mode === 'ai') {
@@ -976,6 +910,10 @@ if (jsonRequested) {
     const scenarios = check.totalCases ? ' (' + check.totalCases + (check.totalCases === 1 ? ' scenario)' : ' scenarios)') : ''
     console.log('OK ' + check.path + scenarios)
   }
-  for (const issue of issues) console.error(issue.path + ' [' + issue.code + '] ' + issue.message)
+  for (const issue of issues) {
+    const cause = issue.cause
+    const location = cause ? ' ' + cause.code + (cause.line ? ' on line ' + cause.line : '') + (cause.detail ? ' (' + cause.detail + ')' : '') : ''
+    console.error(issue.path + ' [' + issue.code + '] ' + issue.message + location)
+  }
 }
 process.exitCode = issues.length ? 1 : 0

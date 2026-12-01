@@ -239,7 +239,24 @@ export function createRoomControlRig(family: LessonRoomFamily, accent: string, m
       }
     })
     piece(samples, sampleData)
-    if (family === 'algorithms') {
+    if (family === 'coding' || family === 'data') {
+      const instrument = new Kit()
+      if (family === 'coding') {
+        const charge = output?.[0] ?? 0
+        for (let i = 0; i < 4; i++) instrument.box([.54, .232, .205 + i * .068], [.10, .017, .047],
+          i * 2 < charge ? mint : '#54696c', undefined, i * 2 < charge ? 'glow' : 'metal')
+      } else {
+        const values = output ?? []
+        const high = Math.max(1, ...values.map(Math.abs))
+        values.forEach((value, i) => {
+          if (!value) return
+          const width = .91 / values.length
+          const depth = Math.abs(value) / high * .27
+          instrument.box([-.625 + (i + .5) * width, .255, .46 - depth / 2], [width * .60, .017, depth], '#416b77')
+        })
+      }
+      if (family === 'coding' || output?.length) piece(instrument, sceneData)
+    } else if (family === 'algorithms') {
       const used = new Set<number>()
       input.forEach((value, i) => {
         const model = piece(cell(value, cellColors[i % 4]), sceneData)

@@ -427,7 +427,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         <RunnerScene picture={{ track, state: show, previous: !inspect && phase === 'running' ? last?.before : undefined,
           ghost: ghostAt(displayedTicks), previousGhost: ghostAt(Math.max(0, displayedTicks - 1)),
           rays: sensorsOn || inspect ? sensors.rays : undefined, collectedAt: !inspect ? lap.cellAt : undefined,
-          collisionAt: !inspect ? lap.hitAt : undefined }} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}
+          collisionAt: !inspect ? lap.hitAt : undefined }} idle={phase === 'ready'} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}
           locale={locale} label={vertical ? t('维修站三车道跑道，左右滑动换道', 'Three-lane station track. Swipe left or right to change lanes.')
             : t('维修站跑道，上滑跳跃、下滑滑铲', 'Station track. Swipe up to jump or down to slide.')} onAction={action} />
         <div className="runner-hud">

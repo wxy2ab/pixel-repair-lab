@@ -41,6 +41,7 @@
   },
   "hints": [],
   "defense": {
+    "setting": "cooling",
     "width": 10,
     "height": 8,
     "path": [

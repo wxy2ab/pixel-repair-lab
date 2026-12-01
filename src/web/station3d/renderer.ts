@@ -37,10 +37,10 @@ type Entity = {
   fade?: ReturnType<typeof fadeDisabledRobot>
   fromYaw: number
   toYaw: number
-  activeAt: number
   workingAt?: number
   parked?: boolean
   pushing?: boolean
+  resting?: boolean
   signature: string
 }
 const defaultYaw = 0.48
@@ -730,7 +730,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         else if (id.startsWith('cargo:')) object.userData.touchKind = 'crate'
         else if (id.startsWith('item:')) object.userData.touchKind = 'item'
         object.position.copy(target)
-        entry = { object, cell, from: target.clone(), to: target, started: 0, travelMs: moveDuration, fromYaw: 0, toYaw: 0, activeAt: now, signature }
+        entry = { object, cell, from: target.clone(), to: target, started: 0, travelMs: moveDuration, fromYaw: 0, toYaw: 0, signature }
         actors.add(object)
         entities.set(id, entry)
       } else if (!entry.to.equals(target)) {
@@ -741,7 +741,6 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         entry.started = animateTravel ? motion?.startedAt ?? now : 0
         entry.travelMs = motion ? Math.max(1, motion.moveMs) : moveDuration
         if (id.startsWith('cargo:') && Math.abs(entry.cell.x - cell.x) + Math.abs(entry.cell.y - cell.y) !== 1) entry.started = 0
-        entry.activeAt = now
         entry.workingAt = undefined
         if (id.startsWith('bot:') && !sameCell(entry.cell, cell)) {
           entry.fromYaw = entry.object.rotation.y
@@ -889,7 +888,6 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
           const picker = entities.get(nearby[0].key)
           if (picker && !(nearby[0].key === 'bot:player' && next.activity)) {
             picker.workingAt = now
-            picker.activeAt = now
           }
         }
         const mesh = new THREE.Mesh(shockwave, new THREE.MeshBasicMaterial({
@@ -903,7 +901,6 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     if (newAction) {
       const player = entities.get('bot:player')
       if (player) {
-        player.activeAt = now
         player.workingAt = undefined
         // Seeking to a non-movement command puts the pose on its recorded cell immediately.
         if (!motion && (next.activity?.action !== 'move' || next.activity?.failed)) player.started = 0
@@ -942,14 +939,17 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   function draw(now: number) {
     request = 0
     if (disposed || !visible || document.hidden) return
-    const ambient = sceneryInView && !reducedMotion
-    const elapsed = ambient && lastSceneryDraw !== undefined ? Math.max(0, now - lastSceneryDraw) / 1000 : 0
+    const ambient = !frame.ambientPaused && !reducedMotion
+    const elapsed = ambient && lastSceneryDraw !== undefined ? Math.min(.25, Math.max(0, now - lastSceneryDraw) / 1000) : 0
     lastSceneryDraw = ambient ? now : undefined
     scenerySeconds += elapsed
     environment?.update(scenerySeconds)
     let moving = scenery?.update(now, reducedMotion, elapsed, scenerySeconds) ?? false
     if (idleFrame) {
-      // The hangar runs between game turns. Reuse the board pose and its shadow map.
+      for (const entry of entities.values()) {
+        if (entry.resting && mapFrustum.containsPoint(entry.to)) models.pose(entry.object, 'idle', scenerySeconds + entry.cell.x * .43)
+      }
+      // Small joint motions can reuse the board's cached shadow map.
       if (render(false)) scheduleIdle()
       return
     }
@@ -1000,7 +1000,8 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
           : Math.min(1, step * 2.3)
         entry.object.rotation.y = THREE.MathUtils.lerp(entry.fromYaw, entry.toYaw, turning)
         const workSeconds = entry.workingAt === undefined ? Infinity : Math.max(0, now - entry.workingAt) / 1000
-        const idleSeconds = reducedMotion ? 0 : Math.min(1.2, Math.max(0, now - entry.activeAt) / 1000)
+        const idleSeconds = ambient ? scenerySeconds + entry.cell.x * .43 : 0
+        entry.resting = false
         const action = id === 'bot:player' ? frame.activity : undefined
         const gesture = action?.failed ? 'failed' : action?.pickupKind === 'chest' ? 'open-chest'
           : action?.pickupKind === 'key' && step >= 1 ? 'collect-key' : action && action.action !== 'move' ? action.action : undefined
@@ -1032,7 +1033,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
           if (!reducedMotion) moving = true
         } else {
           models.pose(entry.object, 'idle', idleSeconds)
-          if (!reducedMotion && idleSeconds < 1.2) moving = true
+          entry.resting = ambient && !knockedOut
         }
         const rig = liveTurn && models.robotRig(entry.object)
         if (liveTurn && rig) {
@@ -1111,7 +1112,8 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     }
   }
   function scheduleIdle() {
-    if (reducedMotion || !sceneryInView) return
+    if (reducedMotion || frame.ambientPaused) return
+    if (!sceneryInView && ![...entities.values()].some(entry => entry.resting && mapFrustum.containsPoint(entry.to))) return
     idleTimer = window.setTimeout(() => {
       if (!request && visible && !document.hidden && !disposed) {
         idleFrame = true

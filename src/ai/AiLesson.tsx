@@ -1,3 +1,4 @@
+import { AiProviderSettings } from '../web/AiProviderSettings'
 import { playGameSound } from '../web/challengeSound'
 import { useClassroom, CommandDesk } from '../web/Classroom'
 import { ExperimentWindow } from '../web/ExperimentWindow'
@@ -23,7 +24,7 @@ const copy = {
     cards: '拼提示词', draft: '起始清单', submitted: '本轮发给 AI 的提示词',
     mode: 'AI 模式', offline: '练习模拟', online: '在线 AI', connect: '配置在线 AI',
     preview: '试玩时可使用练习模拟。',
-    setup: '在服务器的 .env 中填写下面三项，然后重新启动游戏。',
+    setup: '连接模型后，这里就能切换到在线 AI。',
     configured: '服务端已配置连接，可以选择在线 AI。',
     onlineNote: '在线模式会把这次的提示词和清单发送给已配置的 AI 服务。',
     goalMixed: '这个小目标需要用练习模拟和在线 AI 各完成至少一轮。',
@@ -52,7 +53,7 @@ const copy = {
     cards: 'Build a prompt', draft: 'Starting list', submitted: 'Prompt sent in this round',
     mode: 'AI mode', offline: 'Practice simulator', online: 'Online AI', connect: 'Configure online AI',
     preview: 'The practice simulator is available in preview.',
-    setup: 'Set these three values in the server’s .env file and restart the game.',
+    setup: 'Connect a model to enable Online AI here.',
     configured: 'The server has connection settings. You can select Online AI.',
     onlineNote: 'Online mode sends this prompt and packing list to the configured AI service.',
     goalMixed: 'For this goal, complete at least one round each with the simulator and Online AI.',
@@ -409,16 +410,8 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
       {review && <ChallengeFailureReview review={review} onRetry={retry} />}
       <details className="ai-details">
         <summary>{t.connect}</summary>
-        {preview ? <p>{t.preview}</p> : available ? <p>{t.configured}</p> : (
-          <>
-            <p>{t.setup}</p>
-            <ul className="ai-config-keys">
-              <li><code>AI_API_BASE_URL</code></li>
-              <li><code>AI_API_MODEL</code></li>
-              <li><code>AI_API_KEY</code></li>
-            </ul>
-          </>
-        )}
+        {!preview && <AiProviderSettings locale={locale} onSaved={setAvailable} />}
+        <p>{preview ? t.preview : available ? t.configured : t.setup}</p>
       </details>
     </form>
 

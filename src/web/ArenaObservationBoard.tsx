@@ -40,7 +40,7 @@ export function ArenaObservationBoard({ level, locale, initialMap, onExit, conso
   const latestShift = frames?.findLast((entry, i) => i < observation.step && entry.shift)?.shift
   return <>
     <ArenaBoard level={map} locale={locale} snapshot={snapshot} frame={frame} presentation={presentation}
-      finished={!!frames && observation.step === frames.length} latestShift={latestShift}
+      finished={!!frames && observation.step === frames.length} latestShift={latestShift} ambientPaused={observation.active && !observation.playing}
       mapPicker={observation.active && <MapScenarioPicker locale={locale} index={index} count={count} onChange={observation.selectMap} />}>
       {observation.active ? <MapObservationControls observation={{ ...observation, exit: onExit }} locale={locale} nextBusy={presentation.inFlight} revealBoard={consoleControl.revealBoard} /> : <>
         <p role="status">{failed ? t('地图观察暂时无法打开，请再试一次。', 'The observation could not open. Please try again.')

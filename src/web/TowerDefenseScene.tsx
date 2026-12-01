@@ -7,6 +7,7 @@ import { flatBoard, paintTowerMap, type TowerFrame } from './towerDefenseArt'
 import type { createTowerMap3D } from './towerDefense3d'
 import { towerTurnSounds } from './towerDefenseSound'
 import { tr } from './text'
+import { useSceneIdle } from './useSceneIdle'
 import './tower-defense-scene.css'
 
 type SceneProps = {
@@ -18,15 +19,18 @@ type SceneProps = {
   locale: Locale
   onViewFallback: () => void
   stepMs?: number
+  idle: boolean
 }
 
-export function TowerDefenseScene({ config, state, view, selected, onSelect, locale, onViewFallback, stepMs = 350 }: SceneProps) {
+export function TowerDefenseScene({ config, state, view, selected, onSelect, locale, onViewFallback, stepMs = 350, idle }: SceneProps) {
   const host = useRef<HTMLDivElement>(null)
   const flat = useRef<HTMLCanvasElement>(null)
   const spatial = useRef<HTMLDivElement>(null)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
   const [ready, setReady] = useState<TowerDefenseConfig>()
   const animator = useRef<() => void>(undefined)
+  const idleDraw = useRef<(time: number) => void>(undefined)
+  useSceneIdle(host, idle && view === '3d' && ready === config, idleDraw)
   const fallback = useRef(onViewFallback)
   const picture = useRef({ state, previous: state, config, selected, start: 0, duration: 0 })
   const sounds = useRef<ReturnType<typeof towerTurnSounds>>([])
@@ -119,6 +123,10 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
       void import('./towerDefense3d').then(({ createTowerMap3D }) => {
         if (!active) return
         engine = createTowerMap3D(webgl, config)
+        idleDraw.current = time => {
+          const { start, duration } = picture.current
+          try { engine?.ambient(time, performance.now() >= start + duration) } catch { unavailable() }
+        }
         resize()
         setReady(config)
       }).catch(unavailable)
@@ -126,6 +134,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
     return () => {
       active = false
       animator.current = undefined
+      idleDraw.current = undefined
       cancelAnimationFrame(pending)
       observer.disconnect()
       document.removeEventListener('visibilitychange', clearHiddenSounds)
@@ -136,7 +145,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
   }, [config, view])
 
   const rendered = ready === config && view === '3d' ? '3d' : '2d'
-  return <div className="tower-board-scene" ref={host} data-testid="tower-scene" data-view={rendered}
+  return <div className="tower-board-scene" ref={host} data-testid="tower-scene" data-view={rendered} data-setting={config.setting ?? 'freight'}
     role="group" aria-label={tr(locale, '维修站防守地图', 'Workshop defense map')}
     style={{ '--tower-aspect': Math.max(1, Math.min(2.1, (config.width + .55) / (config.height + .55))) } as CSSProperties}>
     <canvas className="tower-flat-canvas" ref={flat} aria-hidden="true" />

@@ -17,6 +17,7 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
   const laneWidth = vertical ? RUNNER_LANE_WIDTH : 62
   const half = lanes.length * laneWidth / 2
   const end = track.length + 320
+  const stripe = { harbor: 0xe7c795, alpine: 0x9ec5ad, observatory: 0xbaafce }[setting]
   const steel: Block[] = [], lights: Block[] = [], drums: Block[] = [], domes: Block[] = []
   const backgroundSteel: Block[] = [], backgroundLights: Block[] = []
   let behindTrack = false
@@ -88,6 +89,19 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
     }
   }
 
+  // Start timing mats sit flush on the road. The signal mast is on the far shoulder.
+  for (let i = 0; i < lanes.length * 8; i++) {
+    const w = half * 2 / (lanes.length * 8)
+    for (const row of [0, 1]) box(-half + (i + .5) * w, .19, -12 - row * 4, w, .32, 4, (i + row) % 2 ? 0x334658 : stripe)
+  }
+  const mastX = -half - 6
+  box(mastX, -1, -24, 11, 5, 17, 0x365269)
+  box(mastX, 17, -24, 3.7, 34, 4.5, 0x506575)
+  box(mastX, 37, -24, 7.6, 11, 20, 0x304955)
+  for (const offset of [-6, 0, 6]) {
+    box(mastX + 4, 37, -24 + offset, 1.1, 4.6, 3.6, 0x9be4bd, true)
+  }
+  box(mastX, 37, -13.6, 3.6, 1.4, 1.2, 0x9be4bd, true)
   // A series of separate islands, with open water and sky between landmarks.
   behindTrack = true
   for (const side of vertical ? [-1, 1] : [-1]) {
@@ -127,6 +141,9 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
           box(quay, -104, bow, 21, 9, 65, 0x4d6877)
           box(quay, -99, bow, 22, 3, 72, 0xd5b399)
           box(quay, -91, bow - 21, 17, 13, 13, 0xbec9bb)
+          box(quay, -83, bow - 21, 18.5, 2.4, 15, 0x666f78)
+          box(quay, -78, bow - 21, 2.2, 10, 2.2, 0x8f9a99)
+          box(quay, -72, bow - 21, 2.6, 1.5, 2.6, 0xe4c6a3, true)
           box(quay - side * 9, -89, bow - 21, 1.2, 3, 9, 0x466e83)
           for (const offset of [0, 14]) box(quay, -93, bow + offset, 17, 10, 12, offset ? 0xa37865 : 0x6d9394)
         }
@@ -139,6 +156,8 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
           tankPart(drums, x, -46, d + offset, 8, 26, 0x789b97)
           tankPart(domes, x, -33, d + offset, 8.3, 3.2, 0xa7b5a1)
         }
+        // A pair of penstocks follows the slope into the powerhouse below the deck.
+        for (const offset of [-7, 7]) brace(x + offset, -33, d + 30, -93, d + 79, 5.2, 0x77969c)
       } else {
         tankPart(drums, x, -38, d - 14, 23, 45, 0x6f8398)
         tankPart(drums, x, -17, d - 14, 25, 4, 0xb5c9cc)
@@ -150,6 +169,10 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
         box(x, 0, antenna, 2.4, 66, 2.4, 0x91aab9)
         for (const offset of [-13, 13]) brace(x, -37, antenna + offset, 14, antenna, 1.4, 0x6c859b)
         box(x, 33, antenna, 3.2, 3.2, 3.2, 0xffbd92, true)
+        for (const tier of [5, 17]) {
+          box(x, tier, antenna, 2.7, 1.8, 19, 0x93a9b8)
+          for (const tip of [-8, 8]) box(x, tier + 2.1, antenna + tip, 1.8, 5.8, 1.8, 0xa6bed1)
+        }
       }
     }
   }

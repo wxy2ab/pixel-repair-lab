@@ -175,7 +175,7 @@ export type AiLevel = LevelMetadata & {
 export type Level = GridLevel | AiLevel | RunnerLevel | TowerDefenseLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
 export type Candidate = { items: { id: string; quantity: number }[] }
 export type AiTurnInput = { levelId: string; locale: Locale; prompt: string; previousCandidate?: Candidate }
-export type Issue = { path: string; message: string; code?: string }
+export type Issue = { path: string; message: string; code?: string; messageZh?: string; cause?: RunIssue }
 export type Catalog = { levels: Level[]; issues: Issue[] }
 
 export type GridSnapshot = {

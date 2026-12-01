@@ -10,7 +10,7 @@ export class AiProviderError extends Error {
   }
 }
 
-function providerConfig(env: NodeJS.ProcessEnv) {
+export function providerConfig(env: NodeJS.ProcessEnv) {
   const baseUrl = env.AI_API_BASE_URL?.trim()
   const key = env.AI_API_KEY?.trim()
   const model = env.AI_API_MODEL?.trim()
@@ -36,7 +36,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-async function readCompletion(response: Response): Promise<unknown> {
+async function readCompletion(response: Response, maxBytes: number): Promise<unknown> {
   const reader = response.body?.getReader()
   if (!reader) throw new AiProviderError('invalid-response')
   const decoder = new TextDecoder()
@@ -47,7 +47,7 @@ async function readCompletion(response: Response): Promise<unknown> {
       const { done, value } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > 65536) {
+      if (size > maxBytes) {
         await reader.cancel()
         throw new AiProviderError('invalid-response')
       }
@@ -65,20 +65,17 @@ async function readCompletion(response: Response): Promise<unknown> {
   }
 }
 
-function completionCandidate(level: AiLevel, result: unknown): Candidate {
+function completionJson(result: unknown): unknown {
   const choice: unknown = isRecord(result) && Array.isArray(result.choices) ? result.choices[0] : undefined
   const content = isRecord(choice) && isRecord(choice.message) ? choice.message.content : undefined
   if (typeof content !== 'string') throw new AiProviderError('invalid-response')
 
-  let candidate: Candidate | null
   try {
     const json = content.trim().match(/^```(?:json)?\s*([\s\S]*?)\s*```$/iu)?.[1] ?? content
-    candidate = parseCandidate(level, JSON.parse(json))
+    return JSON.parse(json)
   } catch {
     throw new AiProviderError('invalid-response')
   }
-  if (!candidate) throw new AiProviderError('invalid-response')
-  return candidate
 }
 
 export async function requestAiTurn(level: AiLevel, input: AiTurnInput, env: NodeJS.ProcessEnv): Promise<Candidate> {
@@ -93,38 +90,51 @@ export async function requestAiTurn(level: AiLevel, input: AiTurnInput, env: Nod
   if (previous === null) throw new AiProviderError('invalid-input')
 
   const inventory = level.inventory.map(({ id, label, aliases }) => ({ id, label: label[input.locale], aliases }))
-  const timeout = AbortSignal.timeout(15000)
+  const result = await requestProviderJson(env, [
+    {
+      role: 'system',
+      content: [
+        'You are a packing assistant in a puzzle. Follow the learner\'s packing request.',
+        'If it is a correction, preserve other items from the previous manifest.',
+        'Use only item IDs in the inventory. Omit items with zero quantity. Do not invent items.',
+        `Return only a JSON object {"items":[{"id":"item-id","quantity":1}]} with unique IDs and integer quantities 1–${maxItemQuantity}.`,
+        `Inventory: ${JSON.stringify(inventory)}`,
+        `Previous manifest: ${JSON.stringify(previous ?? { items: [] })}`,
+      ].join('\n'),
+    },
+    { role: 'user', content: input.prompt.trim() },
+  ])
+  const candidate = parseCandidate(level, result)
+  if (!candidate) throw new AiProviderError('invalid-response')
+  return candidate
+}
+
+export async function requestProviderJson(
+  env: NodeJS.ProcessEnv,
+  messages: { role: 'system' | 'user'; content: string }[],
+  options: { timeoutMs?: number; maxBytes?: number; signal?: AbortSignal } = {},
+): Promise<unknown> {
+  const config = providerConfig(env)
+  if (!config) throw new AiProviderError('unavailable')
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? 15000)
   try {
     const response = await fetch(config.endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${config.key}` },
       redirect: 'error',
-      signal: timeout,
+      signal: options.signal ? AbortSignal.any([timeout, options.signal]) : timeout,
       body: JSON.stringify({
         model: config.model,
         stream: false,
         response_format: { type: 'json_object' },
-        messages: [
-          {
-            role: 'system',
-            content: [
-              'You are a packing assistant in a puzzle. Follow the learner\'s packing request.',
-              'If it is a correction, preserve other items from the previous manifest.',
-              'Use only item IDs in the inventory. Omit items with zero quantity. Do not invent items.',
-              `Return only a JSON object {"items":[{"id":"item-id","quantity":1}]} with unique IDs and integer quantities 1–${maxItemQuantity}.`,
-              `Inventory: ${JSON.stringify(inventory)}`,
-              `Previous manifest: ${JSON.stringify(previous ?? { items: [] })}`,
-            ].join('\n'),
-          },
-          { role: 'user', content: input.prompt.trim() },
-        ],
+        messages,
       }),
     })
     if (!response.ok) {
       await response.body?.cancel()
       throw new AiProviderError('network')
     }
-    return completionCandidate(level, await readCompletion(response))
+    return completionJson(await readCompletion(response, options.maxBytes ?? 65536))
   } catch (error) {
     if (error instanceof AiProviderError) throw error
     throw new AiProviderError(timeout.aborted ? 'timeout' : 'network')

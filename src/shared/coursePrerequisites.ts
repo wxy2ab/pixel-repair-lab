@@ -16,6 +16,7 @@ export function prerequisiteIssues(level: Level, catalog: Level[]): Issue[] {
       code: 'course-prerequisite',
       path: '/prerequisites/' + index,
       message: 'No course or topic matches "' + target + '".',
+      messageZh: '找不到前序课程或知识点「' + target + '」。',
     }]
   })
 }

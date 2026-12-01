@@ -26,6 +26,24 @@ async function toTick(page: Page, tick: number) {
   expect(await read()).toBe(tick)
 }
 
+test('the runner waits at the start in 3D and rests under reduced motion', async ({ page }) => {
+  test.slow()
+  await enter(page, 'runner-rooftop-delivery')
+  const game = page.getByTestId('runner-game'), scene = page.getByTestId('runner-scene')
+  await game.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(scene).toHaveAttribute('data-view', '3d')
+  const canvas = scene.getByTestId('runner-3d-canvas')
+  await canvas.scrollIntoViewIfNeeded()
+  const original = await canvas.screenshot()
+  await expect.poll(async () => !(await canvas.screenshot()).equals(original)).toBe(true)
+  await expect(game).toHaveAttribute('data-tick', '0')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const still = await canvas.screenshot()
+  await page.waitForTimeout(500)
+  expect((await canvas.screenshot()).equals(still)).toBe(true)
+  await expect(game).toHaveAttribute('data-status', 'ready')
+})
+
 test('the desktop view switch preserves a running horizontal race and falls back after WebGL context loss', async ({ page }, info) => {
   test.setTimeout(90_000)
   await enter(page, 'runner-rooftop-delivery')

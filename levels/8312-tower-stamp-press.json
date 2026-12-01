@@ -33,6 +33,7 @@
   },
   "hints": [],
   "defense": {
+    "setting": "freight",
     "width": 9,
     "height": 6,
     "path": [
