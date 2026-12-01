@@ -26,6 +26,7 @@
 .map-coordinate--x { grid-area: 1 / 2; }
 .map-coordinate--y { grid-area: 2 / 1; flex-direction: column; }
 .tilemap {
+  --grid-step-ms: 170;
   grid-area: 2 / 2;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));

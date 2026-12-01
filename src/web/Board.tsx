@@ -1,7 +1,8 @@
-import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { GridLevel, GridSnapshot, Locale, Position, Scenario } from '../shared/types'
 import { ActionRobot } from './ActionRobot'
 import { ArenaShotMarker, ArenaTurnEffects } from './ArenaTurnEffects'
+import { flatCellStride } from './flatBoardGeometry'
 import { ArenaWreck, arenaPortraitStyle, isArenaDamaged } from './ArenaRobotPortrait'
 import { StationViewport } from './station3d/StationViewport'
 import { gridMapTargets } from './station3d/mapTargets'
@@ -41,12 +42,43 @@ export function MapTiles({ locale, batteries, trail, onSurfaceVisible, onMouseCe
   )
 }
 
+// The figure belongs to its logical tile for inspection and input. Start its drawing at the
+// previously displayed position, including an unfinished step when directions arrive quickly.
+function useGridWalk(board: RefObject<HTMLDivElement | null>, { x, y }: Position, turn: number | undefined, walking: boolean) {
+  const last = useRef({ x, y, turn, drawnX: x, drawnY: y })
+  useLayoutEffect(() => {
+    const from = last.current
+    const here = { x, y, turn, drawnX: x, drawnY: y }
+    last.current = here
+    if (!walking || from.turn === undefined || turn !== from.turn + 1 || Math.abs(x - from.x) + Math.abs(y - from.y) !== 1
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const map = board.current
+    const sprite = map?.querySelector<HTMLElement>('.tile > .action-robot')
+    if (!map || !sprite?.animate) return
+    const stride = flatCellStride(map)
+    const dx = from.drawnX - x, dy = from.drawnY - y
+    const duration = Number(getComputedStyle(map).getPropertyValue('--grid-step-ms'))
+    const step = sprite.animate([
+      { transform: `translate(${dx * stride.width}px, ${dy * stride.height}px)` }, { transform: 'none' },
+    ], { duration, easing: 'ease-in-out', fill: 'backwards' })
+    const layer = sprite.parentElement?.animate([{ zIndex: 1 }, { zIndex: 1 }], duration)
+    return () => {
+      const remaining = 1 - (step.effect?.getComputedTiming().progress ?? 1)
+      here.drawnX = x + dx * remaining
+      here.drawnY = y + dy * remaining
+      step.cancel()
+      layer?.cancel()
+    }
+  }, [board, x, y, turn, walking])
+}
+
 export function FlatMap({ frame, locale, selected, cellControl, showMotion = true, idle = true }: {
   frame: StationFrame; locale: Locale; selected?: Position; cellControl?: (position: Position) => ReactNode; showMotion?: boolean; idle?: boolean
 }) {
   const { tiles, exit, playerPosition, opponents, items, cellChanges } = frame
   const columns = tiles[0].length
   const board = useRef<HTMLDivElement>(null)
+  useGridWalk(board, playerPosition, frame.gridTurn, showMotion && frame.activity?.action === 'move' && !frame.activity.failed)
   const arms = useMemo(() => trailArmsByCell(frame.trailEdges ?? [], columns), [frame.trailEdges, columns])
   const roster = useMemo(() => new Map(frame.arenaIntegrity?.map((actor, index) => [actor.id, { actor, index }])), [frame.arenaIntegrity])
   const wrecks = useMemo(() => [...roster.values()].filter(({ actor }) => actor.hp === 0), [roster])
@@ -148,6 +180,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
   return (
     <>
       <MapTiles tiles={level.tiles} exit={exit} ferryDock={Boolean(level.ferry)} playerPosition={snapshot.player} opponents={snapshot.enemies} items={snapshot.items}
+        gridTurn={snapshot.turn}
         warehouse={level.warehouse && { boxes: snapshot.boxes ?? level.warehouse.boxes, targets: level.warehouse.targets }}
         warehouseArrival={warehouseArrival} onMouseCell={onMouseCell}
         mapTargets={mapMode ? gridMapTargets(level, snapshot) : undefined}

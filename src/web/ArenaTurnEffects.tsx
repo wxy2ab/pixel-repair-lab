@@ -4,6 +4,7 @@ import type { ArenaActor, ArenaEvent } from '../shared/advanced'
 import { gridOffsets } from '../shared/gridDevices'
 import { arenaElapsed, arenaPulseFlightMs, arenaPulseTravel, arenaShotImpactMs, syncArenaAnimation, type ArenaTurnMotion } from './arenaTurnMotion'
 import { arenaPortraitStyle, isArenaDamaged } from './ArenaRobotPortrait'
+import { flatCellStride } from './flatBoardGeometry'
 import './arena-turn-effects.css'
 
 function cellStyle({ x, y }: Position): CSSProperties {
@@ -117,10 +118,8 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
     if (!map || !effects || !map.animate) return
     const elapsed = arenaElapsed(motion, performance.now())
     if (elapsed >= motion.durationMs) return
-    const mapStyle = getComputedStyle(map)
-    const width = (map.clientWidth + parseFloat(mapStyle.columnGap)) / Number(mapStyle.getPropertyValue('--cols'))
-    const height = (map.clientHeight + parseFloat(mapStyle.rowGap)) / Number(mapStyle.getPropertyValue('--rows'))
-    effects.style.setProperty('--tile-gap', mapStyle.columnGap)
+    const { width, height, gap } = flatCellStride(map)
+    effects.style.setProperty('--tile-gap', gap)
     const pixels = (x: number, y: number) => `${x * width}px ${y * height}px`
     const releaseAnimations: (() => void)[] = []
     function animate(node: Element | null | undefined, frames: Keyframe[], start: number, duration: number) {

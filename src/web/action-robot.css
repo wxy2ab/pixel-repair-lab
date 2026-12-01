@@ -19,9 +19,16 @@
   }
   .sprout-figure[data-idle]::after { top: var(--right-lid-y, 35.5%); left: var(--right-lid-x, 49.4%); }
 }
+/* Keep the weight shift readable when a phone fits a whole map into small tiles. */
+@media (pointer: coarse), (max-width: 700px) {
+  .sprout-figure {
+    --idle-lift: clamp(-3px, -8%, -2px);
+    --idle-lean: 2.5deg;
+  }
+}
 @keyframes sprout-breathe {
   0%, 100% { transform: none; }
-  42% { transform: rotate(.8deg) scale(.988, 1.038); }
+  42% { transform: translateY(var(--idle-lift, 0px)) rotate(var(--idle-lean, .8deg)) scale(.988, 1.038); }
   74% { transform: rotate(-.4deg) scale(1.008, .986); }
 }
 @keyframes sprout-blink {
@@ -123,5 +130,6 @@
 @keyframes robot-lid { from { transform: rotate(0); } to { transform: rotate(-26deg); } }
 @keyframes robot-lift-key { from { transform: translateY(85%) rotate(-45deg); } to { transform: rotate(-25deg); } }
 @media (prefers-reduced-motion: reduce) {
+  .tilemap:not([data-motion-turn]) .tile > .action-robot[data-robot-action=move] { transform: none !important; }
   .pixel-bot.action-robot .action-robot__pose > * { animation: none; }
 }
