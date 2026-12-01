@@ -1,11 +1,12 @@
+import { recordGameAudio } from './helpers/gameAudio'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { ARENA_TURN_MS } from '../src/engine/realtimeProtocol'
 
 test.use({ launchOptions: { args: [
   '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-  // On Windows a GPU-composited SwiftShader canvas can freeze Chromium's entire
-  // frame timeline when scrolled back into view. Keep WebGL, composite in software.
-  ...(process.platform === 'win32' ? ['--disable-gpu-compositing'] : []),
+  // A GPU-composited SwiftShader canvas can freeze Chromium's entire frame timeline
+  // after scrolling back into view on macOS and Windows. Keep WebGL and composite in software.
+  ...(['darwin', 'win32'].includes(process.platform) ? ['--disable-gpu-compositing'] : []),
 ] } })
 
 async function openCup(page: Page) {
@@ -74,6 +75,7 @@ test('a phone duel places its editor below the board and brings the shot into vi
 })
 
 test('an unobstructed desktop duel keeps the inline console open while firing', async ({ page }) => {
+  const voices = await recordGameAudio(page)
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.goto('/#challenge-browse')
@@ -84,6 +86,7 @@ test('an unobstructed desktop duel keeps the inline console open while firing', 
   await expect(page.getByTestId('arena-turn')).toHaveText('回合 1/12')
   await expect(page.getByTestId('arena-console-toggle')).toHaveAttribute('aria-expanded', 'true')
   await expect(editor).toBeVisible()
+  await expect.poll(voices).toContain('triangle')
 })
 
 test('a desktop single step uncovers the whole duel and waits if only a strip of the field remains onscreen', async ({ page }) => {

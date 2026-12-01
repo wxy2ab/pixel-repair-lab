@@ -1,8 +1,5 @@
 .warehouse-challenge__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; }
 .warehouse-challenge__header .warehouse-play-modes { margin: 0; }
-.warehouse-sound { display: inline-flex; align-items: center; gap: .35rem; }
-.warehouse-sound svg { width: 1.1rem; height: 1.1rem; }
-.warehouse-sound[aria-pressed="true"] { color: #bcf6dc; border-color: #729e8e; }
 .warehouse-readout[hidden], .play-toolbar__status:has(> .warehouse-readout[hidden]) { display: none; }
 .warehouse-pads { display: inline-flex; align-items: center; gap: .32rem; font-variant-numeric: tabular-nums; }
 .warehouse-pads__lights { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: 10rem; }

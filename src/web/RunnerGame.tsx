@@ -11,6 +11,8 @@ import type { ChallengeRunHandlers } from './challengeScore'
 import { CodeField } from './CodeField'
 import { Icon } from './icons'
 import { lastRunnerGhost, saveRunnerGhost, type RunnerGhost } from './runnerGhost'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
+import { playChallengeSound, type ChallengeCue } from './challengeSound'
 import { RunnerScene } from './RunnerScene'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { runIssueText, tr } from './text'
@@ -242,12 +244,17 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     if (live.phase === 'running' && live.mode === 'manual') live.pending = value
   }
   const step = useEffectEvent((live: Lap, count: number) => {
+    let cue: ChallengeCue | undefined
     for (let i = 0; i < count && live.phase === 'running'; i++) {
       try {
         const sensors = describeRunnerSensors(live.track, live.state)
         const decision = live.policy ? live.policy(sensors.state) : { action: live.pending }
         live.pending = 'run'
         const frame = stepRunner(live.track, live.state, decision, sensors)
+        if (frame.after.status === 'finished') cue = 'complete'
+        else if (frame.collision) cue = 'hit'
+        else if (frame.collected.length && cue !== 'hit') cue = 'pickup'
+        else if (!cue && frame.executed !== 'run') cue = frame.executed === 'left' || frame.executed === 'right' ? 'shift' : frame.executed
         live.state = frame.after
         live.frames.push(frame)
         if (frame.collision) live.hitAt = frame.after.tick
@@ -259,6 +266,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         }
       } catch (error) { problem(live, error) }
     }
+    playChallengeSound(cue)
     setState(live.state)
   })
   useEffect(() => {
@@ -399,6 +407,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     <header className="runner-toolbar">
       {fullscreen ? <strong className="runner-fullscreen-title">{level.title[locale]}</strong> : modeControls}
       <div className="runner-screen-tools" {...touchButtons}>
+        <ChallengeSoundControl locale={locale} />
         {fullscreen && <button type="button" className="subtle-button" data-testid="runner-fullscreen-console"
           aria-controls={consoleId} aria-expanded={consoleOpen} onClick={() => {
             setConsoleOpen(!consoleOpen)

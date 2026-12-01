@@ -1,4 +1,5 @@
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test'
+import { recordGameAudio } from './helpers/gameAudio'
 
 async function swipe(page: Page, touch: CDPSession, scene: Locator, direction: 'up' | 'down') {
   await scene.scrollIntoViewIfNeeded()
@@ -26,6 +27,7 @@ for (const [device, viewport, minimumHeight] of [
 
     test('browse the runner and finish Shutter Shift with swipes and touch buttons', async ({ page, context }, testInfo) => {
       test.setTimeout(90_000)
+      const voices = await recordGameAudio(page)
       await page.goto('/#challenge-zone')
       const browse = page.getByRole('region', { name: '自由选关', exact: true })
       await expect(browse).toBeVisible({ timeout: 25_000 })
@@ -79,6 +81,7 @@ for (const [device, viewport, minimumHeight] of [
       await expect(game).toHaveAttribute('data-mode', 'manual')
       await expect(game).toHaveAttribute('data-hits', '0')
       await expect(game).toHaveAttribute('data-cells', '4')
+      expect(await voices()).toEqual(expect.arrayContaining(['noise', 'triangle', 'sine']))
       await expect(game.getByTestId('runner-result')).toHaveText('手动 · 9.76 s · 电芯 4/4')
       const summary = page.getByRole('region', { name: '通关总结' })
       await expect(summary).toContainText('手动')

@@ -12,7 +12,8 @@ import { GridLesson } from './GridLesson'
 import { PlayToolbar, useTrailPreference } from './PlayToolbar'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
-import { armWarehouseSound, soundWarehouseCue, toggleWarehouseSound, warehouseSoundEnabled } from './warehouseSound'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
+import { gridMoveCue, playChallengeSound } from './challengeSound'
 import { runIssueText, tr } from './text'
 import './warehouse-challenge.css'
 
@@ -64,7 +65,6 @@ export default function WarehouseChallenge(props: Props) {
   const parked = warehouseParked(last.state.boxes!, targets)
   const won = parked === targets.length
   const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, last.state)
-  const [soundOn, setSoundOn] = useState(warehouseSoundEnabled)
   const trail = useTrailPreference()
   const consoleControl = useArenaConsole()
   const remainingWalk = useRef<Direction[]>([])
@@ -100,18 +100,18 @@ export default function WarehouseChallenge(props: Props) {
   function takeStep(direction: Direction) {
     if (won) return
     const next = advance(level, last, direction)
-    if ('code' in next) { stopWalk(); setIssue(next); return }
+    if ('code' in next) { stopWalk(); setIssue(next); playChallengeSound('blocked'); return }
     const updated = [...turns, next]
     setIssue(undefined)
     setTurns(updated)
     const complete = warehouseParked(next.state.boxes!, targets) === targets.length
     const priorPath = (draft.current.warehouse?.path ?? '').slice(0, last.state.turn)
     savePlay('direct', complete ? '' : priorPath + direction[0])
+    playChallengeSound(complete ? 'complete' : gridMoveCue(last.state, next.state, level.warehouse))
     if (complete) {
       stopWalk()
       const frames = updated.slice(1).map(({ state, direction }) => ({ state, value: direction, line: 0, action: 'move' as const }))
       onWin()
-      soundWarehouseCue('complete')
       challenge?.onWin({ kind: 'grid', turns: next.state.turn, passed: 1, total: 1 }, restart,
         gridGoalReplayEvidence(level, { won: true, frames, final: next.state, passedCases: 1, totalCases: 1 }),
         warehouseDeliveryText(targets.length, next.state.turn, next.pushes))
@@ -133,6 +133,7 @@ export default function WarehouseChallenge(props: Props) {
     const [first, ...rest] = warehouseTapRoute(level.tiles, last.state, cell)
     if (!first) {
       setIssue({ code: 'noWalkingRoute' })
+      playChallengeSound('blocked')
       return
     }
     remainingWalk.current = rest
@@ -167,6 +168,7 @@ export default function WarehouseChallenge(props: Props) {
     if (won || !last.state.turn) return
     setIssue(undefined)
     setTurns(turns.slice(0, -1))
+    playChallengeSound('undo')
     savePlay('direct', (draft.current.warehouse?.path ?? '').slice(0, last.state.turn - 1))
   }
 
@@ -174,14 +176,8 @@ export default function WarehouseChallenge(props: Props) {
     <button type="button" aria-pressed={controls === 'direct'} onClick={() => switchControls('direct')}>{t('直接推箱', 'Push by hand')}</button>
     <button type="button" aria-pressed={controls === 'program'} onClick={() => switchControls('program')}>{t('指令卡 / Python', 'Cards / Python')}</button>
   </div>
-  const soundControl = <button type="button" className="subtle-button warehouse-sound" aria-pressed={soundOn}
-    aria-label={t('推箱音效', 'Warehouse sound')} onClick={() => setSoundOn(toggleWarehouseSound())}>
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 8h3l4-4v12l-4-4H2z" />
-      {soundOn ? <path d="M12 7q3 3 0 6m2-9q6 6 0 12" /> : <path d="m12 8 5 5m0-5-5 5" />}
-    </svg><span>{t('音效', 'Sound')}</span>
-  </button>
-  return <div className="warehouse-challenge" onPointerDownCapture={armWarehouseSound} onKeyDownCapture={armWarehouseSound}>
+  const soundControl = <ChallengeSoundControl locale={locale} warehouse />
+  return <div className="warehouse-challenge">
     <div className="warehouse-challenge__header">{switches}{soundControl}</div>
     {controls === 'program' ? <GridLesson {...props} initialDraft={draft.current} onDraftChange={save} mapModeControl={soundControl} revealEditor={revealEditor} /> :
       <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false}

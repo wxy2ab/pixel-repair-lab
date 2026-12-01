@@ -1,3 +1,4 @@
+import { recordGameAudio } from './helpers/gameAudio'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import type { RunnerLevel } from '../src/shared/types'
@@ -34,6 +35,7 @@ async function runToTick(page: Page, target: number) {
 
 test('the rooftop course can start directly in Python with English controls', async ({ page }) => {
   test.setTimeout(60_000)
+  const voices = await recordGameAudio(page)
   const level = await levelFromFile('7901-runner-rooftop-delivery.json')
   await openRoute(page, level)
   await page.getByRole('button', { name: 'EN', exact: true }).click()
@@ -45,6 +47,7 @@ test('the rooftop course can start directly in Python with English controls', as
   await runToTick(page, runRunnerProgram(level.tracks[0], level.solutionCode).state.tick)
   await expect(game).toHaveAttribute('data-status', 'finished')
   await expect(game).toHaveAttribute('data-hits', '0')
+  expect(await voices()).toEqual(expect.arrayContaining(['triangle', 'sine']))
   await expect(page.getByTestId('runner-result')).toContainText('Python')
   await expect(page.getByRole('region', { name: 'Challenge summary' })).toContainText('Time (seconds)')
 })
