@@ -1,10 +1,12 @@
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
-import { basename, join, resolve } from 'node:path'
+import { copyFile, cp, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+
+import { buildCommon, run } from './portable/game.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const mac = ['macos-arm64', 'macos-x64']
@@ -12,19 +14,12 @@ const linux = ['linux-x64', 'linux-arm64']
 const all = [...mac, ...linux]
 const groups = { mac, linux, all }
 const usage = `npm run package -- [--target mac|linux|all|macos-arm64|macos-x64|linux-x64|linux-arm64]
-                   [--format portable] [--output DIRECTORY] [--cache DIRECTORY]
+                   [--format portable|local-app] [--output DIRECTORY] [--cache DIRECTORY]
 
 Default: create both Mac publisher kits in release/. Publish the signed, notarized DMG on a Mac.
 Linux targets produce runnable offline archives. --format portable selects the shell-based archive.
+On a Mac with Xcode, --format local-app builds and tests an application for the current Mac.
 The build machine needs Node, Python 3 and tar.`
-
-function run(program, args) {
-  return new Promise((accept, reject) => {
-    const child = spawn(program, args, { cwd: root, stdio: 'inherit', windowsHide: true })
-    child.once('error', reject)
-    child.once('exit', (code, signal) => code === 0 ? accept() : reject(new Error(`${basename(program)} exited with ${signal ?? code}`)))
-  })
-}
 
 function archivePython() {
   for (const [name, args] of [['python3', []], ['python', []], ['py', ['-3']]]) {
@@ -38,22 +33,6 @@ async function hashFile(path) {
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(path)) hash.update(chunk)
   return hash.digest('hex')
-}
-
-async function buildCommon(destination) {
-  const { buildPortableServer } = await import('./portable/server-bundle.mjs')
-  await run(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '--noEmit'])
-  await run(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', join(destination, 'dist')])
-  await mkdir(join(destination, 'levels'), { recursive: true })
-  for (const file of await readdir(join(root, 'levels'), { withFileTypes: true })) {
-    if (file.isFile() && file.name.toLowerCase().endsWith('.json')) {
-      await copyFile(join(root, 'levels', file.name), join(destination, 'levels', file.name))
-    }
-  }
-  for (const name of ['level.schema.json', '.env.example']) {
-    await copyFile(join(root, name), join(destination, name))
-  }
-  await buildPortableServer(destination)
 }
 
 async function preparePublisherKit(directory, target, version) {
@@ -76,8 +55,13 @@ async function main() {
     cache: { type: 'string' }, format: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   } })
   if (values.help) return console.log(usage)
-  if (values.format !== undefined && values.format !== 'portable') throw new Error(`Unknown format: ${values.format}\n${usage}`)
-  const targets = all.includes(values.target) ? [values.target] : Object.hasOwn(groups, values.target) ? groups[values.target] : undefined
+  if (values.format && !['portable', 'local-app'].includes(values.format)) throw new Error(`Unknown format: ${values.format}\n${usage}`)
+  const local = values.format === 'local-app'
+  const nativeMac = 'macos-' + process.arch
+  if (local && (process.platform !== 'darwin' || !mac.includes(nativeMac) || !['mac', nativeMac].includes(values.target))) {
+    throw new Error('Build --format local-app on the target Mac with Xcode. Use --target mac to prepare a Mac publisher kit on another system.')
+  }
+  const targets = local ? [nativeMac] : all.includes(values.target) ? [values.target] : Object.hasOwn(groups, values.target) ? groups[values.target] : undefined
   if (!targets) throw new Error(`Unknown target: ${values.target}\n${usage}`)
   const [python, pythonArgs] = archivePython()
   const { prepareNodeRuntime, DEFAULT_NODE_CACHE } = await import('./portable/node-runtime.mjs')
@@ -116,6 +100,10 @@ async function main() {
       }
       await prepareNodeRuntime(target, payload, nodeCache)
       await prepareLabs(target, game, labCache)
+      if (local) {
+        await run(process.execPath, [join(directory, 'release-tools/publish.mjs'), '--local', '--output', output])
+        continue
+      }
       const archive = join(work, filename)
       await run(python, [...pythonArgs, join(root, 'scripts/portable/archive.py'), directory, archive])
       const checksum = await hashFile(archive)

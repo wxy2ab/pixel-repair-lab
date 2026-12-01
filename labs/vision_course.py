@@ -120,7 +120,7 @@ class Workbench:
 
     def photo(self, id_):
         if id_ not in self.photos:
-            photo = cv.imread(str(PHOTOS[id_]))
+            photo = cv.imdecode(np.frombuffer(PHOTOS[id_].read_bytes(), dtype=np.uint8), cv.IMREAD_COLOR)
             if photo is None:
                 raise ValueError('Could not load classroom photo')
             self.photos[id_] = photo

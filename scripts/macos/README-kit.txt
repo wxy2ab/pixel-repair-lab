@@ -1,5 +1,9 @@
 像素维修站 · Mac 发布工具包
 
+仅在自己的 Mac 使用时，可在装有 Xcode 的目标 Mac 上执行 /bin/sh ./publish.sh --local。
+脚本会编译、做本机签名、启动应用自检，并在 output 中生成 *-local.app.zip。解压后双击应用。
+分发给其他家庭使用下述 Developer ID 签名和公证流程。
+
 本工具包供持有签名身份的发布者使用。将整个目录解压到可写位置。发布成功后，给孩子的是 output 目录中的 .dmg。孩子打开磁盘映像，将应用拖进「应用程序」，双击图标即可开始。首次打开时，macOS 可能显示常规的下载确认。
 
 发布者在 Mac 上准备
@@ -24,5 +28,8 @@ https://developer.apple.com/help/account/certificates/create-developer-id-certif
 https://developer.apple.com/documentation/security/customizing-the-notarization-workflow
 
 Mac publisher kit
+
+For use on your own Mac with Xcode, run /bin/sh ./publish.sh --local. Unzip the resulting
+*-local.app.zip and open the app. To distribute to other Macs, use the notarized DMG workflow below.
 
 Use Xcode on a Mac, an active Apple Developer Program team, a Developer ID Application signing identity with its private key, and a notarytool profile in the local keychain. In the extracted directory, run the commands above. The release Mac must be able to execute the target architecture and reach Apple for notarization. Only distribute the verified DMG in output. Children drag the app to Applications and open it normally. The terminal and developer credentials are used only by the publisher.

@@ -132,6 +132,7 @@ private final class Launcher: NSObject, NSApplicationDelegate {
         let output = Pipe()
         do {
             var environment = ProcessInfo.processInfo.environment
+            environment["HOST"] = "127.0.0.1"
             var envOption: [String] = []
             if smokeTest {
                 environment["PORT"] = "0"

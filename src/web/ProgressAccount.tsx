@@ -49,7 +49,9 @@ const notices: Messages = {
 }
 
 function noticeText(locale: Locale, code: string) {
-  if (code.startsWith('reported:')) return tr(locale, '已提交，记录号 ', 'Submitted. Report ID ') + code.slice('reported:'.length)
+  if (code.startsWith('reported:')) return (import.meta.env.MODE === 'standalone'
+    ? tr(locale, '已保存在本机，记录号 ', 'Saved on this device. Report ID ')
+    : tr(locale, '已提交，记录号 ', 'Submitted. Report ID ')) + code.slice('reported:'.length)
   return notices[code] ? tr(locale, ...notices[code]) : undefined
 }
 
@@ -232,7 +234,9 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
         <button type="button" data-account-action="clear-panel" disabled={blocked} onClick={showClearPanel}>{t('按类别清除', 'Clear by category')}<Icon name="next" size={15} /></button>
         <button type="button" data-account-action="report-panel" disabled={blocked} onClick={() => setPanel('report')}>{t('反馈进度问题', 'Report a progress issue')}<Icon name="next" size={15} /></button>
       </div>
-      <p className="progress-account-note">{t('换设备时，请打开同一个游戏服务。退出账号后，本机进度仍会保留。', 'To recover on another device, open the same game server. Signing out keeps progress on this device.')}</p>
+      <p className="progress-account-note">{import.meta.env.MODE === 'standalone'
+        ? t('账号和备份保存在这台设备的应用中。卸载应用会一并清除。', 'Accounts and backups are stored in this app on this device. Uninstalling the app clears them.')
+        : t('换设备时，请打开同一个游戏服务。退出账号后，本机进度仍会保留。', 'To recover on another device, open the same game server. Signing out keeps progress on this device.')}</p>
     </> : panel === 'clear' ? <section className="progress-account-manage">
       <div className="segmented progress-auth-switch" role="group" aria-label={t('清除范围', 'Clear scope')}>
         <button type="button" aria-pressed={!oneLevel} disabled={blocked} onClick={() => setOneLevel(false)}>{t('所有关卡', 'All levels')}</button>
@@ -254,6 +258,7 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
       if (!blocked && message.trim()) void account.report(reportType, message.trim())
     }}>
       <h3>{t('反馈进度问题', 'Report a progress issue')}</h3>
+      {import.meta.env.MODE === 'standalone' && <p>{t('这份问题记录会保存在本机。', 'This issue report will be saved on this device.')}</p>}
       <label>{t('进度类别', 'Progress category')}<select value={reportType} disabled={blocked}
         onChange={event => setReportType(event.target.value as ProgressCategory)}>
         {progressCategories.map(key => <option key={key} value={key}>{categoryName(key)}</option>)}

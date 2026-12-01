@@ -411,7 +411,9 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
       <details className="ai-details">
         <summary>{t.connect}</summary>
         {!preview && <AiProviderSettings locale={locale} onSaved={setAvailable} />}
-        <p>{preview ? t.preview : available ? t.configured : t.setup}</p>
+        <p>{preview ? t.preview : import.meta.env.MODE === 'standalone'
+          ? (locale === 'zh' ? '内置 AI 可以离线完成本课。' : 'The built-in AI can complete this lesson offline.')
+          : available ? t.configured : t.setup}</p>
       </details>
     </form>
 

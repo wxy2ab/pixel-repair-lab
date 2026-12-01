@@ -29,7 +29,9 @@ function runPython(script: string, args: string[], stdin?: string): Promise<stri
 
   return new Promise((resolve, reject) => {
     const child = execFile(python, ['-I', '-B', script, ...args], {
-      env, timeout: 15000, killSignal: 'SIGKILL', maxBuffer: 768 * 1024, windowsHide: true,
+      // Scanning newly extracted native wheels can slow the first run on Windows.
+      env, timeout: process.platform === 'win32' ? 45000 : 15000,
+      killSignal: 'SIGKILL', maxBuffer: 768 * 1024, windowsHide: true,
     }, (error, stdout) => error ? reject(error) : resolve(stdout))
     child.stdin?.on('error', () => { /* The process reports a failed start or early exit through its callback. */ })
     child.stdin?.end(stdin)

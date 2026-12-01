@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel Repair Lab</string>
+    <string name="file_error">Could not open or save this file.</string>
+</resources>
