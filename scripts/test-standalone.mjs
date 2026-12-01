@@ -30,6 +30,15 @@ try {
   await page.getByTestId('warehouse-receipt').waitFor()
   await page.reload()
   assert.match(await page.evaluate(() => localStorage.getItem('pixel-repair-lab:completed')), /challenge-sokoban-first-nut-crate/)
+  const warehouse = JSON.parse(await readFile(new URL('../levels/2161-sokoban-first-nut-crate.json', import.meta.url), 'utf8'))
+  const match = await page.evaluate(async level => {
+    const response = await fetch('/api/ai/levels/validate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level })
+    })
+    if (!response.ok) throw new Error('Offline map validation failed: ' + response.status)
+    return (await response.json()).duplicateMap
+  }, { ...warehouse, id: 'work-offline-map-copy' })
+  assert.deepEqual(match, { id: warehouse.id, title: warehouse.title })
   const track = JSON.parse(await readFile(new URL('../levels/7901-runner-rooftop-delivery.json', import.meta.url), 'utf8'))
   await page.goto(url + '#challenge-zone')
   await page.locator('[data-challenge-route="runner"]').tap()

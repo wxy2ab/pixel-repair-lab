@@ -1,6 +1,6 @@
 import type { ArenaLevel } from '../shared/advanced'
 import { availableTowerKinds, type TowerDefenseLevel } from '../shared/towerDefense'
-import type { CardInstance, ChallengeDifficulty, GridLevel, Level, Locale, Position, RunnerLevel } from '../shared/types'
+import type { CardInstance, ChallengeDifficulty, GridLevel, Level, Locale, RunnerLevel } from '../shared/types'
 
 export const creatorKinds = ['warehouse', 'tower-defense', 'runner', 'arena'] as const
 export type CreatorKind = typeof creatorKinds[number]
@@ -32,11 +32,16 @@ export function templateDetail(level: CreativeLevel, locale: Locale) {
   return goals[level.objective.kind][zh ? 0 : 1] + ' · ' + level.opponents.length + (zh ? ' 台对手' : ' rivals')
 }
 
+function countCards(cards: CardInstance[]): number {
+  return cards.reduce((total, card) => total + 1 + (card.children ? countCards(card.children) : 0), 0)
+}
+
 export function creatorTemplates(catalog: Level[], kind: CreatorKind, difficulty: ChallengeDifficulty) {
   const matches = catalog.filter((level): level is CreativeLevel =>
     level.unit?.id === 'challenge-zone' && level.difficulty === difficulty && creatorKind(level) === kind
     && (level.kind !== 'grid' || (!level.variants?.length && !level.devices?.length && !level.enemies?.length && !level.items?.length
-      && level.objectives.every(o => o.type === 'parkBoxes') && level.cards.every(c => ['left','right','up','down','repeat','stride'].includes(c.id))))
+      && level.objectives.every(o => o.type === 'parkBoxes') && level.cards.every(c => ['left','right','up','down','repeat','stride'].includes(c.id))
+      && countCards(level.solutionCards) < 100 && (level.turnLimit ?? 0) < 240 && warehouseEntrance(level)))
     && (level.kind !== 'arena' || (level.objective.kind !== 'score' && level.maxTurns < 60)))
     .sort((a,b) => a.order - b.order)
   // Show a mix of course orientations or mission goals before variations of the same one.
@@ -51,12 +56,16 @@ export function newWorkId() {
   return 'work-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-function mirrorCard(card: CardInstance): CardInstance {
-  const flipDirection = (id: string) => id === 'left' ? 'right' : id === 'right' ? 'left' : id
-  const copy = { ...card, cardId: flipDirection(card.cardId) }
-  if (card.values?.direction) copy.values = { ...card.values, direction: flipDirection(card.values.direction) }
-  if (card.children) copy.children = card.children.map(mirrorCard)
-  return copy
+function warehouseEntrance(level: GridLevel) {
+  const steps = [[0, -1, 'down'], [-1, 0, 'right'], [1, 0, 'left'], [0, 1, 'up']] as const
+  const choices = steps.flatMap(([dx, dy, back]) => {
+    const x = level.start.x + dx, y = level.start.y + dy
+    const tile = level.tiles[y]?.[x]
+    if (!tile || level.warehouse?.boxes.some(box => box.x === x && box.y === y)
+      || !level.cards.some(card => card.id === back)) return []
+    return [{ x, y, back, tile }]
+  })
+  return choices.find(choice => choice.tile === '#') ?? choices[0]
 }
 
 export function buildTemplate(source: CreativeLevel, id: string, customize: boolean): CreativeLevel {
@@ -65,14 +74,15 @@ export function buildTemplate(source: CreativeLevel, id: string, customize: bool
   level.title = { zh: '我的' + source.title.zh, en: 'My ' + source.title.en }
   if (!customize) return level
   if (level.kind === 'grid' && level.warehouse) {
-    const flip = (p: Position) => ({ x: level.tiles[0].length - 1 - p.x, y: p.y })
-    level.tiles = level.tiles.map(row => [...row].reverse().join(''))
-    level.start = flip(level.start)
-    level.warehouse.boxes = level.warehouse.boxes.map(flip)
-    level.warehouse.targets = level.warehouse.targets.map(flip)
-    level.solutionCards = level.solutionCards.map(mirrorCard)
-    level.brief = { zh: '把镜面仓库里的每只箱子推到货位上。一次只能推一只箱子。箱子不能拉动。',
-      en: 'Cover every marked bay in the mirrored warehouse. Push one crate at a time. Crates cannot be pulled.' }
+    const entrance = warehouseEntrance(level)
+    if (!entrance) return level
+    const { x, y, back } = entrance
+    level.tiles[y] = level.tiles[y].slice(0, x) + '.' + level.tiles[y].slice(x + 1)
+    level.start = { x, y }
+    level.solutionCards.unshift({ cardId: back })
+    if (level.turnLimit !== undefined) level.turnLimit++
+    level.brief = { zh: '从新入口进入仓库，把每只箱子推到货位上。一次只能推一箱。箱子不能拉动。',
+      en: 'Start at the new entrance and push each crate onto a marked bay. Push one crate at a time. Crates cannot be pulled.' }
   }
   if (level.kind === 'tower-defense') {
     level.defense.allowedTowers = [...new Set([...availableTowerKinds(level.defense), 'prism' as const])]

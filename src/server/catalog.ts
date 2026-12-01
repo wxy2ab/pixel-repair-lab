@@ -7,12 +7,35 @@ import { prerequisiteIssues } from '../shared/coursePrerequisites'
 import { breadboardProgramIssues } from '../shared/breadboard'
 import { shortChallengeLinkIssues } from '../shared/shortChallenges'
 import { MAX_LEVEL_BYTES, parseLevel } from '../shared/validate'
+import { duplicateMapIssue, isMapChallenge, mapIdentity } from '../shared/mapIdentity'
 
 export const levelsDirectory = join(projectDirectory, 'levels')
 const catalogBatchSize = 32
 
 type LevelFile = { source: string; level: Level }
 type Scan = { entries: LevelFile[]; issues: Issue[] }
+
+// A scan owns these immutable entries. Editing a file produces a new snapshot and index.
+const mapIndexes = new WeakMap<LevelFile[], Map<string, LevelFile[]>>()
+function indexMaps(entries: LevelFile[]) {
+  const cached = mapIndexes.get(entries)
+  if (cached) return cached
+  const index = new Map<string, LevelFile[]>()
+  for (const entry of entries) {
+    if (!isMapChallenge(entry.level)) continue
+    const key = mapIdentity(entry.level)!
+    const matches = index.get(key)
+    if (matches) matches.push(entry)
+    else index.set(key, [entry])
+  }
+  mapIndexes.set(entries, index)
+  return index
+}
+
+export function matchingCatalogMaps(level: Level, entries: LevelFile[]): readonly LevelFile[] {
+  if (!isMapChallenge(level)) return []
+  return indexMaps(entries).get(mapIdentity(level)!) ?? []
+}
 
 // Share validation between HTTP requests while still picking up edits to existing files.
 type CatalogSnapshot = Scan & { version: string }
@@ -103,13 +126,24 @@ export async function scanLevels(directory = levelsDirectory): Promise<Scan> {
       return false
     })
     unique.sort((a, b) => a.level.order - b.level.order || a.level.id.localeCompare(b.level.id, 'en'))
-    const catalog = unique.map(({ level }) => level)
-    for (const { level, source } of unique) {
+    const index = indexMaps(unique)
+    const repeated = new Set<LevelFile>()
+    for (const [original, ...copies] of index.values()) {
+      for (const copy of copies) {
+        repeated.add(copy)
+        issues.push(duplicateMapIssue(original.level, copy.source))
+      }
+    }
+    const playable = repeated.size ? unique.filter(entry => !repeated.has(entry)) : unique
+    // Keep every original file in the comparison index for single-file audits.
+    mapIndexes.set(playable, index)
+    const catalog = playable.map(({ level }) => level)
+    for (const { level, source } of playable) {
       issues.push(...prerequisiteIssues(level, catalog).map(issue => ({ ...issue, path: source + issue.path })))
       issues.push(...breadboardProgramIssues(level, catalog).map(issue => ({ ...issue, path: source + issue.path })))
       issues.push(...shortChallengeLinkIssues(level, catalog).map(issue => ({ ...issue, path: source + issue.path })))
     }
-    return { entries: unique, issues }
+    return { entries: playable, issues }
   } catch {
     return { entries: [], issues: [{ path: 'levels/', code: 'read', message: 'Could not read the levels folder.' }] }
   }

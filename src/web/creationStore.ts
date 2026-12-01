@@ -1,6 +1,28 @@
+import { findDuplicateMap, isMapChallenge } from '../shared/mapIdentity'
+import type { Level } from '../shared/types'
 import type { CreativeLevel } from './creatorTemplates'
 
 export type SavedCreation = { id: string; level: CreativeLevel; updated: number }
+export type MapMatch = Pick<Level, 'id' | 'title'> & { source: 'catalog' | 'shelf' }
+
+function mapMatch(level: Level, rows: SavedCreation[], catalogMatch?: Pick<Level, 'id' | 'title'>): MapMatch | undefined {
+  if (catalogMatch) return { id: catalogMatch.id, title: catalogMatch.title, source: 'catalog' }
+  const match = findDuplicateMap(level, rows.map(row => row.level))
+  if (match) return { id: match.id, title: match.title, source: 'shelf' }
+}
+
+export async function importedMapMatch(level: Level, catalog: readonly Level[]): Promise<MapMatch | undefined> {
+  if (!isMapChallenge(level)) return
+  const builtIn = findDuplicateMap(level, catalog.filter(isMapChallenge))
+  return mapMatch(level, builtIn ? [] : await listCreations(), builtIn)
+}
+
+export function creationMatch(level: CreativeLevel, rows: SavedCreation[], catalogMatch?: Pick<Level, 'id' | 'title'>): MapMatch | undefined {
+  const previous = rows.find(row => row.id === level.id)
+  // Existing works, including copies saved before map checking, can still be renamed.
+  if (previous && findDuplicateMap(level, [previous.level])) return
+  return mapMatch(level, rows, catalogMatch)
+}
 
 async function openStore(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -11,14 +33,22 @@ async function openStore(): Promise<IDBDatabase> {
   })
 }
 
-export async function saveCreation(level: CreativeLevel) {
+export async function saveCreation(level: CreativeLevel, catalog: readonly Level[]): Promise<MapMatch | undefined> {
+  const catalogMatch = findDuplicateMap(level, catalog.filter(isMapChallenge))
   const db = await openStore()
   try {
-    await new Promise<void>((resolve, reject) => {
+    return await new Promise<MapMatch | undefined>((resolve, reject) => {
+      let match: MapMatch | undefined
       const tx = db.transaction('works', 'readwrite')
-      tx.oncomplete = () => resolve()
+      tx.oncomplete = () => resolve(match)
       tx.onabort = () => reject(tx.error)
-      tx.objectStore('works').put({ id: level.id, updated: Date.now(), level } satisfies SavedCreation)
+      const store = tx.objectStore('works')
+      // Other tabs must finish their writes before this check and insert can run.
+      const read = store.getAll()
+      read.onsuccess = () => {
+        match = creationMatch(level, read.result, catalogMatch)
+        if (!match) store.put({ id: level.id, updated: Date.now(), level } satisfies SavedCreation)
+      }
     })
   } finally { db.close() }
 }

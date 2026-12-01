@@ -117,14 +117,19 @@ test('host edits live provider settings; local and generated challenges run the 
   for (const name of examples) {
     const level: Level = JSON.parse(await readFile(join(project, 'levels', name + '.json'), 'utf8'))
     drafts.push(level)
-    assert.deepEqual(await call('levels/validate', 'POST', { level }), { status: 200, body: { level } })
+    const copy = { ...level, id: 'work-' + drafts.length }
+    assert.deepEqual(await call('levels/validate', 'POST', { level: copy }), {
+      status: 200, body: { level: copy, duplicateMap: { id: level.id, title: level.title } },
+    })
   }
   const runner = drafts.at(-1)!
   assert.ok(runner.kind === 'runner')
   const changed = { ...runner, title: { zh: '回声赛道', en: 'Echo relay' } }
   result = { level: { ...changed, id: 'changed-by-model' } }
   const spec = { kind: 'runner', difficulty: runner.difficulty, prompt: 'Name the track Echo relay', base: runner }
-  assert.deepEqual(await call('levels/generate', 'POST', spec), { status: 200, body: { level: changed } })
+  assert.deepEqual(await call('levels/generate', 'POST', spec), {
+    status: 200, body: { level: changed, duplicateMap: { id: runner.id, title: runner.title } },
+  })
   assert.equal(calls.at(-1)?.auth, 'Bearer ' + key)
   assert.equal(calls.at(-1)?.model, 'class-2')
   assert.deepEqual(JSON.parse(calls.at(-1)!.messages[1].content), { request: spec.prompt, base: runner })
