@@ -1,0 +1,27 @@
+.saved-moves-notice {
+  position: fixed;
+  z-index: 116;
+  inset-block-start: calc(max(8px, env(safe-area-inset-top)) + var(--arena-map-heading, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+}
+.saved-moves-notice button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  border: 1px solid #477265;
+  border-radius: var(--radius);
+  background: #18332f;
+  color: #e6f5f0;
+  box-shadow: 0 3px 12px #07101855;
+  font-size: .85rem;
+}
+.saved-moves-notice :is(span, strong) { color: var(--mint); }
+.saved-moves-notice strong { border-inline-start: 1px solid #477265; padding-inline-start: 8px; }
+@media (pointer: coarse) {
+  .saved-moves-notice button { min-height: 44px; }
+}

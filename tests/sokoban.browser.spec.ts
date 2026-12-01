@@ -192,6 +192,36 @@ test('warehouse audio follows real pushes, honors mute and does not repeat landi
 })
 
 test.describe('desktop warehouse controls', () => {
+  test('saving a partial warehouse route keeps the editor in the same native fullscreen session', async ({ page }) => {
+    await openRoute(page, { id: 'challenge-sokoban-lift-delivery' })
+    const board = page.getByTestId('arena-map-workspace')
+    await board.getByRole('button', { name: '全屏地图', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+    const surface = await page.evaluateHandle(() => document.fullscreenElement!)
+    const fullscreen = page.getByRole('dialog', { name: '升降台送件' })
+    const editor = fullscreen.getByRole('textbox', { name: '编写 Python' })
+    await board.locator('[data-push-direction="right"]').click()
+    await board.getByRole('button', { name: '保存步骤到代码' }).click()
+    await expect(editor).toBeHidden()
+    await expect(fullscreen.getByTestId('warehouse-readout')).toContainText('步数 1')
+    await expect(fullscreen.locator('.tilemap')).toHaveAttribute('aria-label', '机器人位于 2，4')
+    await fullscreen.getByRole('button', { name: '查看代码', exact: true }).click()
+    await expect(editor).toHaveValue('move("right")')
+    await editor.fill('move("right")\nmove("up")')
+    expect(await surface.evaluate(node => node === document.fullscreenElement && node.contains(document.activeElement))).toBe(true)
+    await fullscreen.getByTestId('arena-console-toggle').click()
+    await expect(editor).toBeHidden()
+    await expect(fullscreen.locator('.tile[data-x="1"][data-y="4"] [data-trail="recent"][data-direction="right"]')).toBeVisible()
+    await fullscreen.locator('[data-push-direction="up"]').click()
+    await expect(fullscreen.getByTestId('warehouse-readout')).toContainText('推箱 1')
+    await expect(fullscreen.locator('.tile[data-x="2"][data-y="2"]')).toHaveAttribute('data-crate', 'loose')
+    expect(await surface.evaluate(node => node === document.fullscreenElement)).toBe(true)
+    await fullscreen.getByRole('button', { name: '退出全屏', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBe(null)
+    await expect(board.getByRole('button', { name: '全屏地图', exact: true })).toBeVisible()
+    await surface.dispose()
+  })
+
   for (const view of ['2d', '3d'] as const) {
     test(`mouse walks around and pushes the crate, then N advances in ${view}`, async ({ page }) => {
       test.slow()
