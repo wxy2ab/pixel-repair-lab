@@ -12,6 +12,7 @@ import { initialArenaSnapshot, initialSnapshot } from '../engine/snapshot'
 import { LessonView } from './LessonView'
 import { groupLevels, stageLabel } from './lessonTools'
 import { ChallengePrerequisites } from './ChallengeCatalog'
+import { ChallengeBrief } from './ChallengeBrief'
 import { RunnerScene } from './RunnerScene'
 import { createRunnerState } from '../shared/runner'
 import { createTowerState } from '../engine/towerDefense'
@@ -37,17 +38,19 @@ export function PlayablePreview({ level, locale, catalog }: { level: Level; loca
   const [mapIndex, setMapIndex] = useState(0)
   const [importedWin, setImportedWin] = useState(false)
   const runner = useMemo(createRunnerState, [])
+  const isChallenge = level.unit?.id === challengeZoneId
   const map = level.kind === 'grid' && level.ferry?.kind === 'race' ? ferryGrid(level, initialFerryLayout(level))
     : level.kind === 'grid' || level.kind === 'arena' ? mapScenarioAt(level, mapIndex) : undefined
   return <>
       <div className="mission-heading preview-heading">
-        <div><span className="concept-tag">{stageLabel(level, locale)}</span><h2>{level.title[locale]}</h2><p>{level.brief[locale]}</p></div>
+        <div><span className="concept-tag">{stageLabel(level, locale)}</span><h2>{level.title[locale]}</h2>{!isChallenge && <p>{level.brief[locale]}</p>}</div>
         {importedWin && <span className="complete-tag">{t('试玩成功', 'Playtest complete')}</span>}
         <button type="button" className={playing ? 'subtle-button' : 'primary-button'} onClick={() => setPlaying(!playing)}>
           {playing ? t('返回预览', 'Back to preview') : t('一键试玩', 'Playtest level')}
         </button>
-        {(!playing || level.unit?.id === challengeZoneId) && <WorkshopForLesson level={level} locale={locale} completed={Boolean(importedWin)} />}
+        {(!playing || isChallenge) && <WorkshopForLesson level={level} locale={locale} completed={Boolean(importedWin)} />}
       </div>
+      {isChallenge && <ChallengeBrief key={level.id} level={level} locale={locale} />}
       {level.prerequisites && <ChallengePrerequisites level={level} groups={groupLevels(catalog)} locale={locale} />}
       {playing ? <LessonView level={level} locale={locale} preview catalog={catalog} completed={importedWin ? [level.id] : []} onComplete={() => setImportedWin(true)} /> : <div className="lesson-layout">
           {level.kind === 'tower-defense' && <section className="panel board-panel"><h2>{t('防守路线', 'Defense route')}</h2><TowerPreview level={level} locale={locale} /></section>}

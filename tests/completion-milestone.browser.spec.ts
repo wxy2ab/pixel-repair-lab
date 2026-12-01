@@ -41,10 +41,15 @@ test('finishing a missing topic lesson celebrates once and stays quiet on later 
   await expect(notice).toHaveCount(0)
 })
 
-test('finishing a missing ferry challenge celebrates the series once and still scores a replay', async ({ page }) => {
+test('the ferry series notice opens the next map and stays quiet on a scored replay', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.setViewportSize({ width: 800, height: 650 })
   await startWithProgress(page, ['challenge-ferry-early-pulse', 'challenge-ferry-robot-race'])
   await page.goto('/#challenge-browse')
   await page.getByRole('navigation', { name: '渡口短挑战' }).getByRole('button', { name: '渡口一 · 赶船' }).click()
+  const brief = page.getByTestId('mission-brief')
+  await brief.getByRole('button', { name: '固定简报', exact: true }).click()
+  await brief.getByRole('button', { name: '收起', exact: true }).click()
   const notice = page.getByTestId('completion-feedback')
   const summary = page.getByRole('region', { name: '通关总结', exact: true })
   const run = async () => {
@@ -60,7 +65,19 @@ test('finishing a missing ferry challenge celebrates the series once and still s
   await expect(notice).toHaveAttribute('data-scope', 'series')
   await expect(notice).toContainText('3 / 3')
   await expect(summary).toBeVisible()
-  await summary.getByRole('button', { name: '再玩一次' }).click()
+  await notice.getByRole('button', { name: '下一关', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('渡口二 · 早一拍')
+  const board = page.locator('.station-flat-board .tilemap')
+  await expect(board).toBeInViewport({ ratio: 0.8 })
+  await expect.poll(async () => {
+    const top = await board.evaluate(node => node.getBoundingClientRect().top)
+    const pinnedEdge = await brief.evaluate(node => node.getBoundingClientRect().bottom)
+    return top - pinnedEdge
+  }).toBeGreaterThanOrEqual(-1)
+  await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport()
+  await page.getByRole('button', { name: '任务列表', exact: true }).click()
+  const missions = page.getByRole('dialog', { name: '任务列表' })
+  await missions.getByRole('button').filter({ hasText: '渡口一 · 赶船' }).click()
   await expect(notice).toHaveCount(0)
   await run()
   await expect(summary.locator('[data-score-metric="turns"] td').nth(1)).toHaveText('7')

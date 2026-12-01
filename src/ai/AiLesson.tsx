@@ -347,10 +347,10 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
   </div>
 
   const mission = <aside className="ai-mission">
-    <h2>{t.mission}</h2>
-    <BriefBody text={level.brief[locale]} className="ai-brief" />
+    <h2>{standaloneChallenge ? t.inventory : t.mission}</h2>
+    {!standaloneChallenge && <BriefBody text={level.brief[locale]} className="ai-brief" />}
     {!classroom && <><p>{level.concept[locale]}</p>
-    <h3>{t.inventory}</h3><ul className="ai-inventory">
+    {!standaloneChallenge && <h3>{t.inventory}</h3>}<ul className="ai-inventory">
       {level.inventory.map(({ id, label }) => <li key={id}>{label[locale]}</li>)}
     </ul></>}
     {draft && <><h3>{t.draft}</h3><ul className="ai-inventory" data-testid="ai-draft">
