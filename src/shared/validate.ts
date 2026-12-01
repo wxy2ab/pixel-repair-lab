@@ -8,6 +8,7 @@ import { parseVisionRequest, validVisionGoal, type VisionLevel } from './vision'
 import Ajv2020 from 'ajv/dist/2020.js'
 import schema from '../../level.schema.json'
 import { parameterNames } from './cards'
+import { maxProgramCards } from './gridLimits'
 import { blockingGridDevice } from './gridDevices'
 import { ferryIssues } from './ferry'
 import { towerDefenseIssues } from './towerDefense'
@@ -172,7 +173,7 @@ function gridIssues(level: GridLevel, issues: Issue[]) {
     }
     for (const [index, item] of cards.entries()) {
       cardCount += 1
-      if (cardCount > 100) {
+      if (cardCount > maxProgramCards) {
         report(prefix, 'card-count', 'A program may use up to 100 cards.')
         return
       }

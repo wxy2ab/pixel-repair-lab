@@ -5,6 +5,7 @@ import type {
 } from '../shared/types'
 import { algorithmModules } from './algorithms'
 import { mapScenarioAt } from '../shared/mapScenarios'
+import { maxGridActions } from '../shared/gridLimits'
 import { blockingGridDevice, gridOffsets as offsets } from '../shared/gridDevices'
 import { readGridMap } from './readGridMap'
 import { warehouseParked } from '../shared/warehouse'
@@ -21,7 +22,6 @@ const argumentCounts: Record<ApiName, number> = {
 }
 
 const equals = (left: Position, right: Position) => left.x === right.x && left.y === right.y
-const MAX_FRAMES = 240
 
 type SubmissionGoal = Extract<Objective, { type: 'submit' }>
 
@@ -117,7 +117,7 @@ class GridSession {
     const action = name as ApiName
     if (!this.allowedApi.includes(action)) this.fail('apiDisabled', line, name, action)
     if (args.length !== argumentCounts[action]) this.fail('wrongArguments', line, name, action)
-    if (this.frames.length >= MAX_FRAMES) this.fail('limit', line)
+    if (this.frames.length >= maxGridActions) this.fail('limit', line)
     let output = bare(null)
     let visible: Json | undefined
     let memoryAddress: number | undefined

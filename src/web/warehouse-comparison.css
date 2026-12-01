@@ -1,0 +1,152 @@
+.warehouse-comparison {
+  min-width: 0;
+  padding: clamp(.65rem, 2vw, 1.1rem);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--warm);
+  border-radius: .75rem;
+  background: var(--surface);
+}
+.warehouse-comparison__header, .warehouse-comparison__description {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+}
+.warehouse-comparison__header h3 {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.warehouse-comparison__header h3 strong {
+  color: #edf5ff;
+  margin-inline-start: .15rem;
+}
+.warehouse-comparison__header > span {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.warehouse-comparison__description {
+  justify-content: space-between;
+  align-items: center;
+  margin-block: .5rem;
+}
+.warehouse-comparison .warehouse-comparison__description p {
+  margin: 0;
+  font-weight: 700;
+  color: var(--warm);
+}
+.warehouse-comparison__description .subtle-button {
+  margin: 0;
+  min-height: 2rem;
+  padding: .25rem .55rem;
+  font-size: .85rem;
+}
+.warehouse-comparison__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.35rem, 1.3vw, .75rem);
+}
+.warehouse-comparison__pair figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  background: #101d2d;
+  overflow: hidden;
+}
+.warehouse-comparison__pair figcaption {
+  border-bottom: 1px solid var(--border);
+  padding: .3rem .55rem;
+  background: #24354a;
+  color: #dce8f4;
+  font-size: .85rem;
+  font-weight: 650;
+}
+.warehouse-comparison__pair figure:last-child figcaption {
+  color: #cdf5de;
+  background: #1e3a37;
+}
+.warehouse-comparison__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding: clamp(3px, 1vw, 8px);
+}
+.warehouse-comparison__board {
+  display: grid;
+  width: min(100%, calc(var(--columns) * 2.45rem));
+  margin-inline: auto;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  border-radius: 3px;
+  background: #1b2d40;
+}
+.warehouse-comparison__pair[data-zoom] .warehouse-comparison__board {
+  min-width: calc(var(--columns) * 1.8rem);
+}
+.warehouse-comparison__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: radial-gradient(circle at center, #3e5769 0 .85px, transparent 1.25px), #263a49;
+  container-type: inline-size;
+}
+.warehouse-comparison__cell[data-tile='#'] {
+  background: linear-gradient(145deg, #546880, #3b5066);
+  box-shadow: inset 0 1px #718499, inset 0 -2px #314356;
+}
+.warehouse-comparison__cell[data-tile='#']::before {
+  content: '';
+  width: 56%;
+  height: 43%;
+  border: 1px solid #607589;
+  border-radius: 1px;
+}
+.warehouse-comparison__cell[data-changed] {
+  outline: 2px solid #ffdc81;
+  outline-offset: -2px;
+}
+.warehouse-comparison__cell .cargo-glyph, .warehouse-comparison__cell .pixel-bot {
+  z-index: 1;
+}
+.warehouse-comparison__cell b, .warehouse-comparison__changes b {
+  color: #30291a;
+  background: #ffdc81;
+  font-family: var(--mono);
+  font-weight: 800;
+  line-height: 1;
+}
+.warehouse-comparison__cell b {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  padding: 0 1px;
+  border-radius: 1px 0 2px 0;
+  font-size: clamp(6px, 33cqw, 12px);
+}
+.warehouse-comparison__legend {
+  margin: .65rem 0 .25rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.warehouse-comparison__changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+  padding: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: .85rem;
+  list-style: none;
+}
+.warehouse-comparison__changes li { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .35rem; }
+.warehouse-comparison__changes b { padding: .15rem .25rem; border-radius: 2px; }
+.warehouse-comparison__changes strong { color: #edf5ff; font-weight: 550; }

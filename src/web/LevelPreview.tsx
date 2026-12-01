@@ -6,14 +6,15 @@ import type { parseLevel } from '../shared/validate'
 import { tr } from './text'
 import { AiProviderSettings } from './AiProviderSettings'
 import { LevelCreator } from './LevelCreator'
-import { importedMapMatch, type MapMatch } from './creationStore'
+import { importedMapMatch, type MapReview } from './creationStore'
 import { MapMatchNotice } from './MapMatchNotice'
+import { WarehouseComparison } from './WarehouseComparison'
 import { PlayablePreview, IssueList } from './PlayablePreview'
 export { IssueList } from './PlayablePreview'
 
 export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Level[] }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
-  const [imported, setImported] = useState<{ name: string; level?: Level; issues: Issue[]; match?: MapMatch }>()
+  const [imported, setImported] = useState<{ name: string; level?: Level; issues: Issue[]; match?: MapReview }>()
   const [tab, setTab] = useState<'import' | 'create' | 'works'>('import')
   const [connectionVersion, setConnectionVersion] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -46,6 +47,7 @@ export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Lev
   }
 
   const level = imported?.level
+  const match = imported?.match
 
   return <>
     <div className="mission-heading">
@@ -66,10 +68,11 @@ export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Lev
       <span className="import-symbol" aria-hidden="true">{'{ }'}</span>
       <div><h2>{imported?.name ?? t('拖入关卡 JSON', 'Drop a level JSON')}</h2>
         <p>{level ? t('配置校验通过', 'Configuration valid') : imported ? t('配置需要修改', 'Configuration needs changes') : t('支持 256 KiB 以内的关卡文件。', 'Level files up to 256 KiB.')}</p>
-        {imported?.match && <MapMatchNotice match={imported.match} locale={locale} />}
+        {match && !('comparison' in match) && <MapMatchNotice match={match} locale={locale} />}
       </div>
       <button type="button" className="subtle-button" onClick={() => input.current?.click()}>{t('选择 JSON 文件', 'Choose JSON file')}</button>
     </section>
+    {match && 'comparison' in match && <WarehouseComparison match={match.comparison} source={match.source} locale={locale} />}
     {imported && imported.issues.length > 0 && <section className="panel preview-details"><IssueList issues={imported.issues} locale={locale} /></section>}
     {level && <PlayablePreview key={request.current} level={level} locale={locale} catalog={catalog} />}</>}
     <LevelCreator page={tab} openEditor={() => setTab('create')} connectionVersion={connectionVersion} locale={locale} catalog={catalog} />

@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { initialSnapshot, moveGridPlayer } from '../src/engine/snapshot'
+import type { Direction, Position } from '../src/shared/types'
+import { warehouseParked } from '../src/shared/warehouse'
+import { solveWarehouse, type WarehouseSolverBoard } from '../src/shared/warehouseSolver'
+
+function room(rows: string[]): WarehouseSolverBoard {
+  let start: Position | undefined
+  const boxes: Position[] = [], targets: Position[] = []
+  for (const [y, row] of rows.entries()) {
+    for (const [x, tile] of [...row].entries()) {
+      if ('@+'.includes(tile)) start = { x, y }
+      if ('$*'.includes(tile)) boxes.push({ x, y })
+      if ('.*+'.includes(tile)) targets.push({ x, y })
+    }
+  }
+  assert.ok(start)
+  return { tiles: rows.map(row => row.replace(/[^#]/g, '.')), start, warehouse: { boxes, targets } }
+}
+
+function checkRoute(board: WarehouseSolverBoard) {
+  const before = structuredClone(board)
+  const result = solveWarehouse(board)
+  assert.equal(result.status, 'solved')
+  const scenario = { ...board, objectives: [{ type: 'parkBoxes' as const }] }
+  const state = initialSnapshot(scenario)
+  let pushes = 0
+  for (const move of result.moves) {
+    const old = state.boxes!.map(box => ({ ...box }))
+    assert.equal(moveGridPlayer(scenario, state, move), undefined)
+    if (state.boxes!.some((box, i) => box.x !== old[i].x || box.y !== old[i].y)) pushes++
+  }
+  assert.equal(warehouseParked(state.boxes!, board.warehouse.targets), board.warehouse.boxes.length)
+  assert.deepEqual(board, before)
+  assert.equal(result.pushes, pushes)
+  return result
+}
+
+test('solver walks around a crate before pushing it, using the same moves as the game engine', () => {
+  const result = checkRoute(room(['######', '#    #', '# $ +#', '######']))
+  assert.equal(result.pushes, 2)
+  assert.ok(result.moves.length > result.pushes)
+})
+
+test('multiple crates can reach different bays and a crate already parked costs no pushes', () => {
+  checkRoute(room(['########', '#.   ###', '#  $$  #', '##  @ .#', '########']))
+  const parked = checkRoute(room(['#####', '#@* #', '#####']))
+  assert.deepEqual(parked.moves, [])
+  assert.equal(parked.pushes, 0)
+})
+
+test('a static dead square and a player trapped on the wrong side are provably unsolvable', () => {
+  assert.deepEqual(solveWarehouse(room(['######', '#$@ .#', '######'])), { status: 'unsolvable' })
+  assert.deepEqual(solveWarehouse(room(['#######', '# $@ .#', '#######'])), { status: 'unsolvable' })
+})
+
+test('state or time budget exhaustion is explicitly inconclusive for a solvable room', () => {
+  const board = room(['########', '#.   ###', '#  $$  #', '##  @ .#', '########'])
+  assert.deepEqual(solveWarehouse(board, { maxStates: 1 }), { status: 'limit' })
+  assert.deepEqual(solveWarehouse(board, { maxMs: 0 }), { status: 'limit' })
+  checkRoute(board)
+})
+
+test('the push search agrees with all legal one-step game states in a small two-crate room', () => {
+  const board = room(['#####', '#.  #', '# $$#', '# @.#', '#####'])
+  const cells = board.tiles.flatMap((row, y) => [...row].flatMap((tile, x) => tile === '.' ? [{ x, y }] : []))
+  const key = (player: Position, boxes: Position[]) => {
+    const id = ({ x, y }: Position) => y * 5 + x
+    return id(player) + '/' + boxes.map(id).sort((a, b) => a - b).join(',')
+  }
+  const boards = new Map<string, WarehouseSolverBoard>()
+  const previous = new Map<string, string[]>()
+  const winning: string[] = []
+  for (const [i, first] of cells.entries()) {
+    for (const second of cells.slice(i + 1)) {
+      for (const player of cells) {
+        if (player === first || player === second) continue
+        const boxes = [first, second]
+        const scenario = { ...board, start: player, warehouse: { boxes, targets: board.warehouse.targets }, objectives: [] }
+        const id = key(player, boxes)
+        boards.set(id, scenario)
+        if (warehouseParked(boxes, board.warehouse.targets) === boxes.length) winning.push(id)
+        for (const direction of ['up', 'right', 'down', 'left'] as Direction[]) {
+          const state = initialSnapshot(scenario)
+          if (moveGridPlayer(scenario, state, direction)) continue
+          const next = key(state.player, state.boxes!)
+          if (!previous.has(next)) previous.set(next, [])
+          previous.get(next)!.push(id)
+        }
+      }
+    }
+  }
+  const canWin = new Set(winning)
+  for (let i = 0; i < winning.length; i++) {
+    for (const parent of previous.get(winning[i]) ?? []) {
+      if (!canWin.has(parent)) { canWin.add(parent); winning.push(parent) }
+    }
+  }
+  assert.equal(boards.size, 252)
+  assert.ok(canWin.size > 7 && canWin.size < boards.size)
+  for (const [id, board] of boards) {
+    if (canWin.has(id)) checkRoute(board)
+    else assert.equal(solveWarehouse(board).status, 'unsolvable', id)
+  }
+})

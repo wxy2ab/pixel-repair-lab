@@ -59,10 +59,11 @@ test('create, clear, name, reopen and export a separate warehouse at the real pr
 
 test('renaming a built-in map leaves it playable and exportable without adding a shelf copy', async ({ page }) => {
   test.setTimeout(80_000)
-  await page.getByLabel('从新的出发格进仓').uncheck()
+  await page.getByLabel('地图改动').selectOption('original')
   await page.getByRole('button', { name: '生成并验关' }).click()
   const duplicate = page.getByRole('status').filter({ hasText: '与内置关卡《第一箱螺母》相同' })
   await expect(duplicate).toBeVisible({ timeout: 40_000 })
+  await expect(page.getByTestId('warehouse-comparison')).toHaveCount(0)
   await page.getByLabel('作品名称').fill('新名字')
   await expect(page.getByRole('button', { name: '保存作品' })).toBeDisabled()
   await expect(page.getByRole('button', { name: '导出 JSON' })).toBeEnabled()

@@ -8,6 +8,7 @@ import { breadboardProgramIssues } from '../shared/breadboard'
 import { shortChallengeLinkIssues } from '../shared/shortChallenges'
 import { MAX_LEVEL_BYTES, parseLevel } from '../shared/validate'
 import { duplicateMapIssue, isMapChallenge, mapIdentity } from '../shared/mapIdentity'
+import { checkGameReference } from './challengeReference'
 
 export const levelsDirectory = join(projectDirectory, 'levels')
 const catalogBatchSize = 32
@@ -103,7 +104,7 @@ export async function readLevelFile(filename: string, source = filename): Promis
   }
 }
 
-export async function scanLevels(directory = levelsDirectory): Promise<Scan> {
+export async function scanLevels(directory = levelsDirectory, { structureOnly = false } = {}): Promise<Scan> {
   try {
     const directoryEntries = await readdir(directory, { withFileTypes: true })
     const files = directoryEntries
@@ -126,7 +127,22 @@ export async function scanLevels(directory = levelsDirectory): Promise<Scan> {
       return false
     })
     unique.sort((a, b) => a.level.order - b.level.order || a.level.id.localeCompare(b.level.id, 'en'))
-    const index = indexMaps(unique)
+    // A broken copy must not displace a playable original in the duplicate index.
+    // Replaying the supplied witness also checks crates, controls and variants under the runtime's rules.
+    const candidates = unique.map(entry => entry.level)
+    const checked = structureOnly ? unique : unique.filter(({ level, source }) => {
+      if (level.kind !== 'grid' || !level.warehouse || !isMapChallenge(level)) return true
+      try {
+        const errors = checkGameReference(level, { path: source }, candidates)
+        issues.push(...errors)
+        return errors.length === 0
+      } catch {
+        issues.push({ path: source + '/solutionCards', code: 'solution', message: 'Could not run the warehouse reference solution.',
+          messageZh: '无法运行这张推箱子地图的参考解。' })
+        return false
+      }
+    })
+    const index = indexMaps(checked)
     const repeated = new Set<LevelFile>()
     for (const [original, ...copies] of index.values()) {
       for (const copy of copies) {
@@ -134,8 +150,8 @@ export async function scanLevels(directory = levelsDirectory): Promise<Scan> {
         issues.push(duplicateMapIssue(original.level, copy.source))
       }
     }
-    const playable = repeated.size ? unique.filter(entry => !repeated.has(entry)) : unique
-    // Keep every original file in the comparison index for single-file audits.
+    const playable = repeated.size ? checked.filter(entry => !repeated.has(entry)) : checked
+    // Keep each verified copy in the comparison index for single-file audits.
     mapIndexes.set(playable, index)
     const catalog = playable.map(({ level }) => level)
     for (const { level, source } of playable) {

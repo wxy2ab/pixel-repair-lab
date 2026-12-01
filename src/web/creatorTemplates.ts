@@ -68,12 +68,33 @@ function warehouseEntrance(level: GridLevel) {
   return choices.find(choice => choice.tile === '#') ?? choices[0]
 }
 
-export function buildTemplate(source: CreativeLevel, id: string, customize: boolean): CreativeLevel {
+// Open a wall beside an existing corridor so the draft still accepts the original solution.
+export function warehouseWallOpening(level: GridLevel) {
+  const bordersFloor = (x: number, y: number) =>
+    level.tiles[y][x] === '#' && (level.tiles[y - 1]?.[x] === '.' || level.tiles[y + 1]?.[x] === '.'
+      || level.tiles[y][x - 1] === '.' || level.tiles[y][x + 1] === '.')
+  let closest: { x: number; y: number } | undefined
+  let distance = Infinity
+  for (let y = 0; y < level.tiles.length; y++) {
+    for (let x = 0; x < level.tiles[y].length; x++) {
+      const steps = Math.abs(x - level.start.x) + Math.abs(y - level.start.y)
+      if (steps < distance && bordersFloor(x, y)) { closest = { x, y }; distance = steps }
+    }
+  }
+  return closest
+}
+
+export function buildTemplate(source: CreativeLevel, id: string, customize: boolean, warehouseChange: 'entrance' | 'wall' = 'entrance'): CreativeLevel {
   const level = structuredClone(source)
   level.id = id
   level.title = { zh: '我的' + source.title.zh, en: 'My ' + source.title.en }
   if (!customize) return level
   if (level.kind === 'grid' && level.warehouse) {
+    if (warehouseChange === 'wall') {
+      const wall = warehouseWallOpening(level)
+      if (wall) level.tiles[wall.y] = level.tiles[wall.y].slice(0, wall.x) + '.' + level.tiles[wall.y].slice(wall.x + 1)
+      return level
+    }
     const entrance = warehouseEntrance(level)
     if (!entrance) return level
     const { x, y, back } = entrance

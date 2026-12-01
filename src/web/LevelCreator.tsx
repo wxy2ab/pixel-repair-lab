@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ChallengeDifficulty, Issue, Level, Locale } from '../shared/types'
+import type { ChallengeDifficulty, GridLevel, Issue, Level, Locale } from '../shared/types'
+import { simpleWarehouse } from '../shared/gridMapIdentity'
 import { challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels } from './challengeModel'
-import { buildTemplate, creatorKind, creatorKinds, creatorTemplates, newWorkId, templateDetail, type CreativeLevel, type CreatorKind } from './creatorTemplates'
-import { creationMatch, exportCreation, listCreations, saveCreation, type MapMatch, type SavedCreation } from './creationStore'
+import { buildTemplate, creatorKind, creatorKinds, creatorTemplates, newWorkId, templateDetail, warehouseWallOpening, type CreativeLevel, type CreatorKind } from './creatorTemplates'
+import { creationMatch, exportCreation, InvalidWarehouseSolution, listCreations, saveCreation, type MapReview, type SavedCreation, type SimilarMapMatch } from './creationStore'
 import { providerError } from './AiProviderSettings'
 import { MapMatchNotice } from './MapMatchNotice'
+import { WarehouseComparison } from './WarehouseComparison'
+import { ManualWarehouseEditor } from './ManualWarehouseEditor'
+import { canEditWarehouseBoard, type ManualVerification, type ManualWarehouseBoard } from './warehouseEditorBoard'
+import { manualWarehouseLevel, type WarehouseWork } from './manualWarehouseDesign'
+import { solveWarehouseDraft } from './solveWarehouseDraft'
 import { IssueList, PlayablePreview } from './PlayablePreview'
 import { tr } from './text'
 import './creator.css'
 
 const variations = {
-  warehouse: ['从新的出发格进仓', 'Enter from a new starting square'],
   'tower-defense': ['增援棱镜塔和起始能量', 'Add prism tower support and starting energy'],
   runner: ['延长起跑缓冲区', 'Add space before the first obstacle'],
   arena: ['增加应对回合', 'Allow extra response turns'],
@@ -21,13 +26,24 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const [kind, setKind] = useState<CreatorKind>('warehouse')
   const [difficulty, setDifficulty] = useState<ChallengeDifficulty>('starter')
+  const currentDifficulty = useRef(difficulty)
   const templates = useMemo(() => creatorTemplates(catalog, kind, difficulty), [catalog, kind, difficulty])
   const [templateId, setTemplateId] = useState('')
   const template = templates.find(l => l.id === templateId) ?? templates[0]
+  const [warehouseChange, setWarehouseChange] = useState<'entrance' | 'wall' | 'original'>('entrance')
+  const canOpenWall = useMemo(() => template?.kind === 'grid' && Boolean(warehouseWallOpening(template)), [template])
+  const change = warehouseChange === 'wall' && !canOpenWall ? 'entrance' : warehouseChange
   const [customize, setCustomize] = useState(true), [online, setOnline] = useState(false), [available, setAvailable] = useState(false)
   const [prompt, setPrompt] = useState(''), [revision, setRevision] = useState('')
   const [work, setWork] = useState<CreativeLevel>()
-  const [match, setMatch] = useState<MapMatch>()
+  const [drawnWork, setDrawnWork] = useState(false)
+  const [drawing, setDrawing] = useState<(WarehouseWork & { board?: ManualWarehouseBoard })>()
+  const lastDrawing = useRef<string[] | undefined>(undefined)
+  const lastCheck = useRef<ManualVerification | undefined>(undefined)
+  const [review, setReview] = useState<MapReview>()
+  const [deferred, setDeferred] = useState(false)
+  const similar = review && 'comparison' in review ? review : undefined
+  const exact = review && !('comparison' in review) ? review : undefined
   const [edition, setEdition] = useState(0)
   const [works, setWorks] = useState<SavedCreation[]>([])
   const [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [saved, setSaved] = useState(false)
@@ -61,8 +77,59 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
     return () => { active = false; pending.current?.abort() }
   }, [page])
 
-  function show(level: CreativeLevel, fromShelf: boolean, duplicate?: MapMatch) {
-    setWork(level); setEdition(n => n + 1); setRevision(''); setSaved(fromShelf); setMatch(duplicate)
+  function show(level: CreativeLevel, fromShelf: boolean, next?: MapReview, handDrawn = false) {
+    setWork(level); setEdition(n => n + 1); setRevision(''); setSaved(fromShelf); setReview(next); setDeferred(false)
+    setDrawnWork(handDrawn)
+  }
+  function invalidateDrawing(rows?: string[]) {
+    lastDrawing.current = rows
+    lastCheck.current = undefined
+    setWork(undefined); setSaved(false); setReview(undefined); setError(''); setIssues([])
+  }
+  function openDrawing(base?: GridLevel) {
+    invalidateDrawing()
+    setOnline(false); setKind('warehouse')
+    if (base?.difficulty) { currentDifficulty.current = base.difficulty; setDifficulty(base.difficulty) }
+    const sameWork = Boolean(base && drawnWork)
+    setDrawing({
+      id: base && sameWork ? base.id : newWorkId(),
+      title: base && sameWork ? base.title : { zh: '我的手绘仓库', en: 'My hand-drawn warehouse' },
+      order: base && sameWork ? base.order : Math.min(9999, catalog.reduce((max, level) => Math.max(max, level.order), 0) + 1),
+      board: base?.warehouse && { tiles: base.tiles, start: base.start, warehouse: base.warehouse },
+    })
+  }
+  function leaveDrawing() {
+    if (!drawing) return
+    invalidateDrawing()
+    setDrawing(undefined)
+  }
+  async function playcheck(endpoint: 'generate' | 'validate', body: unknown, id: string, signal: AbortSignal) {
+    const response = await fetch('/api/ai/levels/' + endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal, body: JSON.stringify(body),
+    })
+    const result = await response.json()
+    signal.throwIfAborted()
+    if (!response.ok || !result.level) { setError(result.error || 'invalid-response'); setIssues(result.issues ?? []); return }
+    const level: CreativeLevel = { ...result.level, id }
+    const rows = await listCreations().catch(() => [])
+    signal.throwIfAborted()
+    return { level, match: creationMatch(level, rows, result) }
+  }
+  async function verifyDrawing(board: ManualWarehouseBoard, signal: AbortSignal): Promise<ManualVerification> {
+    if (!drawing) return { status: 'error' }
+    setError(''); setIssues([])
+    const solution = await solveWarehouseDraft(board, signal)
+    signal.throwIfAborted()
+    if (solution.status !== 'solved') return solution
+    const { id, order, title } = drawing
+    const level = manualWarehouseLevel(board, solution.moves, { id, order, title }, difficulty)
+    if (!level) return { status: 'too-long' }
+    const checked = await playcheck('validate', { level }, id, signal)
+    if (!checked) return { status: 'error' }
+    signal.throwIfAborted()
+    show({ ...checked.level, difficulty: currentDifficulty.current }, false, checked.match, true)
+    lastCheck.current = { status: 'solved', steps: solution.moves.length, pushes: solution.pushes }
+    return lastCheck.current
   }
   async function generate(revise: boolean) {
     const source = revise ? work : template
@@ -72,65 +139,74 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
     setLoading(true); setError(''); setIssues([])
     try {
       const id = revise ? source.id : newWorkId()
-      const base = revise ? source : buildTemplate(source, id, customize)
+      const base = revise ? source : buildTemplate(source, id, kind === 'warehouse' ? change !== 'original' : customize,
+        change === 'wall' ? 'wall' : 'entrance')
       const withAi = revise || online
-      const response = await fetch('/api/ai/levels/' + (withAi ? 'generate' : 'validate'), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: c.signal,
-        body: JSON.stringify(withAi ? { kind: creatorKind(base), difficulty: base.difficulty, prompt: (revise ? revision : prompt).trim(), base } : { level: base }),
-      })
-      const result = await response.json()
-      if (c.signal.aborted) return
-      if (!response.ok || !result.level) { setError(result.error || 'invalid-response'); setIssues(result.issues ?? []); return }
-      const level: CreativeLevel = { ...result.level, id }
-      const rows = await listCreations().catch(() => [])
-      if (!c.signal.aborted) show(level, false, creationMatch(level, rows, result.duplicateMap))
+      const body = withAi ? { kind: creatorKind(base), difficulty: base.difficulty, prompt: (revise ? revision : prompt).trim(), base } : { level: base }
+      const checked = await playcheck(withAi ? 'generate' : 'validate', body, id, c.signal)
+      if (checked && !c.signal.aborted) show(checked.level, false, checked.match)
     } catch { if (!c.signal.aborted) setError('network') }
     finally { if (!c.signal.aborted) { pending.current = null; setLoading(false) } }
   }
-  async function save() {
+  async function save(accepted?: SimilarMapMatch) {
     if (!work || !validName || saving) return
     setSaving(true); setError('')
     try {
-      const duplicate = await saveCreation(work, catalog)
-      setMatch(duplicate); setSaved(!duplicate)
-    } catch { setError('storage') }
+      const next = await saveCreation(work, catalog, accepted, drawnWork)
+      setReview(next); setDeferred(false); setSaved(!next)
+    } catch (cause) {
+      if (cause instanceof InvalidWarehouseSolution) { setError('invalid-solution'); setIssues(cause.issues) }
+      else setError('storage')
+    }
     finally { setSaving(false) }
   }
   if (page === 'import') return null
   const problem = error && <div role="alert" className="creator-error">
-    {error === 'storage' ? t('浏览器无法读写作品。可以先导出 JSON 保留一份。', 'Browser storage is unavailable. Export JSON to keep a copy.') : providerError(error, locale)}
+    {error === 'invalid-solution' ? t('这张图的解法未能通关，请重新验关。', 'This route did not clear the map. Playcheck it again.')
+      : error === 'storage' ? t('浏览器无法读写作品。可以先导出 JSON 保留一份。', 'Browser storage is unavailable. Export JSON to keep a copy.') : providerError(error, locale)}
     {issues.length > 0 && <IssueList issues={issues} locale={locale} />}
   </div>
   if (page === 'works') return <section className="panel creator-panel"><h2>{t('我的作品', 'My creations')}</h2>
     <p>{t('作品保存在这个浏览器里。导出 JSON 就能带到另一台设备试玩。', 'Creations are saved in this browser. Export JSON to play them on another device.')}</p>
     {problem}{loading ? <p role="status">{t('正在打开作品…', 'Opening creations…')}</p> : works.length ? <ul className="creator-shelf">{works.map(row =>
       <li key={row.id}><div><strong>{row.level.title[locale]}</strong><small>{challengeTypeLabels[creatorKind(row.level)!][locale]} · {templateDetail(row.level, locale)}</small></div>
-        <button type="button" className="subtle-button" onClick={() => { show(row.level, true); openEditor() }}>{t('打开作品', 'Open creation')}</button>
+        <button type="button" className="subtle-button" onClick={() => { setDrawing(undefined); show(row.level, true, undefined, row.handDrawn); openEditor() }}>{t('打开作品', 'Open creation')}</button>
         <button type="button" className="subtle-button" onClick={() => exportCreation(row.level)}>{t('导出 JSON', 'Export JSON')}</button></li>)}</ul>
       : !error && <p>{t('还没有保存的作品。', 'No saved creations yet.')} <button className="subtle-button" type="button" onClick={openEditor}>{t('去创作', 'Create a level')}</button></p>}
   </section>
   return <><section className="panel creator-panel" aria-label={t('创作关卡', 'Create a level')}>
     <h2>{t('设计新关卡', 'Design a new level')}</h2>
     <fieldset disabled={loading || saving} className="creator-fields"><div className="creator-columns">
-      <label>{t('玩法', 'Game type')}<select aria-label={t('玩法', 'Game type')} value={kind} onChange={e => setKind(e.target.value as CreatorKind)}>
+      <label>{t('玩法', 'Game type')}<select aria-label={t('玩法', 'Game type')} value={kind} onChange={e => { leaveDrawing(); setKind(e.target.value as CreatorKind) }}>
         {creatorKinds.map(k => <option key={k} value={k}>{challengeTypeLabels[k][locale]}</option>)}</select></label>
-      <label>{t('难度', 'Difficulty')}<select aria-label={t('难度', 'Difficulty')} value={difficulty} onChange={e => setDifficulty(e.target.value as ChallengeDifficulty)}>
+      <label>{t('难度', 'Difficulty')}<select aria-label={t('难度', 'Difficulty')} value={difficulty} onChange={e => {
+        const next = e.target.value as ChallengeDifficulty
+        currentDifficulty.current = next; setDifficulty(next)
+        if (drawing && work) { setWork({ ...work, difficulty: next }); setSaved(false) }
+      }}>
         {challengeDifficulties.map(d => <option key={d} value={d}>{challengeDifficultyLabels[d][locale]}</option>)}</select></label></div>
-      <label>{t('起始设计', 'Starting design')}<select aria-label={t('起始设计', 'Starting design')} value={template?.id ?? ''} onChange={e => setTemplateId(e.target.value)}>
-        {templates.map(l => <option value={l.id} key={l.id}>{l.title[locale]} · {templateDetail(l, locale)}</option>)}</select></label>
-      <label className="creator-toggle"><input type="checkbox" checked={customize} onChange={e => setCustomize(e.target.checked)} />
-        {variations[kind][locale === 'zh' ? 0 : 1]}</label>
       <div className="creator-tabs" role="group" aria-label={t('创作方式', 'Design method')}>
-        <button type="button" aria-pressed={!online} onClick={() => setOnline(false)}>{t('本地模板', 'Local template')}</button>
-        <button type="button" aria-pressed={online} disabled={!available} onClick={() => setOnline(true)}>{t('AI 提示词', 'AI prompt')}</button>
+        <button type="button" aria-pressed={!online && !drawing} onClick={() => { leaveDrawing(); setOnline(false) }}>{t('本地模板', 'Local template')}</button>
+        {kind === 'warehouse' && <button type="button" aria-pressed={!!drawing} onClick={() => { if (!drawing) openDrawing() }}>{t('手绘地图', 'Draw a map')}</button>}
+        <button type="button" aria-pressed={online} disabled={!available} onClick={() => { leaveDrawing(); setOnline(true) }}>{t('AI 提示词', 'AI prompt')}</button>
       </div>
+      {!drawing && <><label>{t('起始设计', 'Starting design')}<select aria-label={t('起始设计', 'Starting design')} value={template?.id ?? ''} onChange={e => setTemplateId(e.target.value)}>
+        {templates.map(l => <option value={l.id} key={l.id}>{l.title[locale]} · {templateDetail(l, locale)}</option>)}</select></label>
+      {kind === 'warehouse' ? <label>{t('地图改动', 'Map change')}<select value={change} onChange={e => setWarehouseChange(e.target.value as typeof warehouseChange)}>
+        <option value="entrance">{t('从新的出发格进仓', 'Enter from a new starting square')}</option>
+        {canOpenWall && <option value="wall">{t('打通一格墙', 'Open one wall tile')}</option>}
+        <option value="original">{t('沿用原图', 'Use the original map')}</option>
+      </select></label> : <label className="creator-toggle"><input type="checkbox" checked={customize} onChange={e => setCustomize(e.target.checked)} />
+        {variations[kind][locale === 'zh' ? 0 : 1]}</label>}
       {!available && <small>{import.meta.env.MODE === 'standalone'
         ? t('在本机可以用模板创作。用 AI 提示词创作请打开桌面版。', 'Create from templates on this device. Open the desktop edition to design with AI prompts.')
         : t('连接模型后可以用提示词创作。', 'Connect a model to design with prompts.')}</small>}
       {online && <label>{t('你想设计什么挑战？', 'What challenge would you like?')}<textarea value={prompt} maxLength={2000} rows={3}
         placeholder={t('例如：让两条路线在出口前交汇。', 'For example, let two routes meet near the exit.')} onChange={e => setPrompt(e.target.value)} /></label>}
       <div><button className="primary-button" type="button" disabled={!template || (online && !prompt.trim())} onClick={() => void generate(false)}>
-        {t('生成并验关', 'Generate and playcheck')}</button></div>
+        {t('生成并验关', 'Generate and playcheck')}</button></div></>}
+      {drawing && <ManualWarehouseEditor key={drawing.id} locale={locale} initialBoard={drawing.board}
+        initialDrawing={lastDrawing.current} initialResult={lastCheck.current} onChange={invalidateDrawing} onVerify={verifyDrawing} />}
     </fieldset>
     {loading && <div className="creator-actions"><span role="status">{t('正在准备关卡，并试跑参考解…', 'Preparing the level and testing its solution…')}</span>
       <button className="subtle-button" type="button" onClick={() => { pending.current?.abort(); setLoading(false) }}>{t('取消', 'Cancel')}</button></div>}
@@ -140,13 +216,25 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
       <span className="complete-tag">{t('已通过验关', 'Playcheck passed')}</span></div>
     <fieldset className="creator-fields" disabled={loading || saving}>
       <label>{t('作品名称', 'Creation name')}<input maxLength={80} value={work.title[locale]} onChange={e => {
-        setWork({ ...work, title: { ...work.title, [locale]: e.target.value } }); setSaved(false)
+        const title = { ...work.title, [locale]: e.target.value }
+        setWork({ ...work, title }); setSaved(false)
+        if (drawing) setDrawing({ ...drawing, title })
       }} /></label>
-      {match && <MapMatchNotice match={match} locale={locale} creating />}
-      <div className="creator-actions"><button className="primary-button" disabled={!validName || saved || match?.source === 'catalog'} type="button" onClick={() => void save()}>
-        {saved ? t('已保存', 'Saved') : match?.source === 'shelf' ? t('重新检查并保存', 'Recheck and save') : t('保存作品', 'Save creation')}</button>
+      {exact && <MapMatchNotice match={exact} locale={locale} creating />}
+      {similar && !deferred && <WarehouseComparison match={similar.comparison} source={similar.source} locale={locale} />}
+      <div className="creator-actions">
+        {similar && !deferred && <button type="button" className="primary-button" disabled={!validName} onClick={() => void save(similar)}>
+          {t('保留并保存', 'Keep and save')}</button>}
+        {similar ? <button className="subtle-button" type="button" aria-expanded={!deferred} onClick={() => setDeferred(!deferred)}>
+          {deferred ? t('查看相似地图', 'View similar map') : t('暂不保存', 'Not now')}</button>
+          : <button className="primary-button" disabled={!validName || saved || exact?.source === 'catalog'} type="button" onClick={() => void save()}>
+            {saved ? t('已保存', 'Saved') : exact?.source === 'shelf' ? t('重新检查并保存', 'Recheck and save') : t('保存作品', 'Save creation')}</button>}
         <button className="subtle-button" type="button" disabled={!validName} onClick={() => exportCreation(work)}>{t('导出 JSON', 'Export JSON')}</button></div>
-      {available && <><label>{t('请 AI 修改这个作品', 'Ask AI to revise this creation')}<textarea rows={2} maxLength={2000} value={revision} onChange={e => setRevision(e.target.value)} /></label>
+      {!drawing && work.kind === 'grid' && work.warehouse && !work.variants?.length && simpleWarehouse(work)
+        && canEditWarehouseBoard({ tiles: work.tiles, start: work.start, warehouse: work.warehouse }) &&
+        <div><button type="button" className="subtle-button" onClick={() => openDrawing(work)}>
+          {drawnWork ? t('编辑这张地图', 'Edit this map') : t('用这个布局手绘新图', 'Draw a new map from this layout')}</button></div>}
+      {!drawing && available && <><label>{t('请 AI 修改这个作品', 'Ask AI to revise this creation')}<textarea rows={2} maxLength={2000} value={revision} onChange={e => setRevision(e.target.value)} /></label>
         <div><button className="subtle-button" type="button" disabled={!revision.trim() || !validName} onClick={() => void generate(true)}>{t('修改并验关', 'Revise and playcheck')}</button></div></>}
     </fieldset></section>
     <PlayablePreview key={edition} level={work} locale={locale} catalog={catalog} />

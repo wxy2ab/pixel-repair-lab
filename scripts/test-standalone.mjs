@@ -31,14 +31,27 @@ try {
   await page.reload()
   assert.match(await page.evaluate(() => localStorage.getItem('pixel-repair-lab:completed')), /challenge-sokoban-first-nut-crate/)
   const warehouse = JSON.parse(await readFile(new URL('../levels/2161-sokoban-first-nut-crate.json', import.meta.url), 'utf8'))
-  const match = await page.evaluate(async level => {
+  const validateWarehouse = level => page.evaluate(async draft => {
     const response = await fetch('/api/ai/levels/validate', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: draft })
     })
     if (!response.ok) throw new Error('Offline map validation failed: ' + response.status)
-    return (await response.json()).duplicateMap
-  }, { ...warehouse, id: 'work-offline-map-copy' })
-  assert.deepEqual(match, { id: warehouse.id, title: warehouse.title })
+    return response.json()
+  }, level)
+  const copy = { ...warehouse, id: 'work-offline-map-copy' }
+  assert.deepEqual((await validateWarehouse(copy)).duplicateMap, { id: warehouse.id, title: warehouse.title })
+  const { similarMap } = await validateWarehouse({ ...copy, tiles: ['#.###', ...copy.tiles.slice(1)] })
+  assert.equal(similarMap.id, warehouse.id)
+  assert.equal(similarMap.changed.length, 1)
+  await page.goto(url)
+  await page.getByRole('button', { name: '关卡预览', exact: true }).tap()
+  await page.getByRole('button', { name: '创作关卡', exact: true }).tap()
+  await page.getByRole('button', { name: '手绘地图', exact: true }).tap()
+  await page.getByTestId('warehouse-verify').tap()
+  await page.locator('[data-testid="warehouse-editor-status"][data-result="solved"]').waitFor()
+  assert.equal(await page.getByRole('button', { name: '导出 JSON', exact: true }).isEnabled(), true)
+  await page.getByRole('button', { name: /^(保存作品|保留并保存)$/ }).tap()
+  await page.getByRole('button', { name: '已保存', exact: true }).waitFor()
   const track = JSON.parse(await readFile(new URL('../levels/7901-runner-rooftop-delivery.json', import.meta.url), 'utf8'))
   await page.goto(url + '#challenge-zone')
   await page.locator('[data-challenge-route="runner"]').tap()

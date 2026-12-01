@@ -122,6 +122,15 @@ test('host edits live provider settings; local and generated challenges run the 
       status: 200, body: { level: copy, duplicateMap: { id: level.id, title: level.title } },
     })
   }
+  const warehouse = drafts[0]
+  assert.ok(warehouse.kind === 'grid')
+  const opened = { ...warehouse, id: 'work-open-wall', tiles: ['#.###', ...warehouse.tiles.slice(1)] }
+  const near = await call('levels/validate', 'POST', { level: opened })
+  assert.equal(near.status, 200)
+  assert.equal(near.body.duplicateMap, undefined)
+  assert.equal(near.body.similarMap.id, warehouse.id)
+  assert.equal(near.body.similarMap.kind, 'wall')
+  assert.equal(near.body.similarMap.changed.length, 1)
   const runner = drafts.at(-1)!
   assert.ok(runner.kind === 'runner')
   const changed = { ...runner, title: { zh: '回声赛道', en: 'Echo relay' } }
