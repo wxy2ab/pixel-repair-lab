@@ -1,10 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { progressCategories, type ProgressCategory } from '../shared/progressBackup'
 import type { Level, Locale } from '../shared/types'
 import { Icon } from './icons'
 import { tr } from './text'
 import { useProgressAccount } from './useProgressAccount'
 import './progress-account.css'
+import './settings-dialog.css'
 
 type Account = ReturnType<typeof useProgressAccount>
 type LevelOption = Pick<Level, 'id' | 'title'>
@@ -76,7 +78,7 @@ function SignInForm({ account, locale, dismiss }: { account: Account; locale: Lo
       <button type="button" aria-pressed={!creating} disabled={account.busy} onClick={() => setCreating(false)}>{t('已有账号', 'Existing account')}</button>
       <button type="button" aria-pressed={creating} disabled={account.busy} onClick={() => setCreating(true)}>{t('创建账号', 'Create account')}</button>
     </div>
-    <form className="progress-account-form" onSubmit={submit}>
+    <form className="settings-form progress-account-form" onSubmit={submit}>
       <label>{t('用户名', 'Username')}
         <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required disabled={account.busy}
           value={username} onChange={event => setUsername(event.target.value)} />
@@ -106,7 +108,7 @@ function LevelPicker({ levels, locale, value, onChange, disabled }: {
     const query = search.trim().toLowerCase()
     return query ? levels.filter(level => [level.title.zh, level.title.en, level.id].some(text => text.toLowerCase().includes(query))) : levels
   }, [levels, search])
-  return <div className="progress-account-form progress-level-picker">
+  return <div className="settings-form progress-account-form progress-level-picker">
     <label>{t('搜索关卡', 'Search levels')}
       <input type="search" value={search} disabled={disabled} placeholder={t('关卡名称或 ID', 'Level name or ID')}
         onChange={event => { setSearch(event.target.value); onChange('') }} />
@@ -122,6 +124,7 @@ function LevelPicker({ levels, locale, value, onChange, disabled }: {
 
 function AccountProgress({ account, levels, locale, dismiss }: { account: Account; levels: readonly LevelOption[]; locale: Locale; dismiss: () => void }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
+  const autoSaveHint = useId()
   const categoryName = (key: ProgressCategory) => tr(locale, ...categories[key])
   const [panel, setPanel] = useState<Panel>('overview')
   const [confirm, setConfirm] = useState<Operation>()
@@ -216,6 +219,14 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
           <button type="button" className="subtle-button" disabled={blocked || account.conflict || !account.hasBackup}
             data-account-action="restore" onClick={() => setConfirm('restore')}>{t('恢复进度', 'Restore progress')}</button>
         </div>
+        <div className="progress-auto-setting">
+          <label>
+            <input type="checkbox" role="switch" checked={account.autoSave} aria-describedby={autoSaveHint}
+              disabled={blocked || (!account.autoSave && account.conflict)} onChange={event => account.setAutoSave(event.target.checked)} />
+            <span>{t('自动保存', 'Auto-save')}</span>
+          </label>
+          <p id={autoSaveHint}>{t('把这台设备的进度备份到当前账号，之后有变化时自动更新。', 'Back up this device’s progress to your account and update the backup when progress changes.')}</p>
+        </div>
       </section>
       <div className="progress-account-links">
         <button type="button" data-account-action="clear-panel" disabled={blocked} onClick={showClearPanel}>{t('按类别清除', 'Clear by category')}<Icon name="next" size={15} /></button>
@@ -238,7 +249,7 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
       </fieldset>
       <button type="button" className="subtle-button progress-account-delete" disabled={blocked || !canClear || account.conflict}
         data-account-action="clear" onClick={() => setConfirm('clear')}>{t('清除所选进度', 'Clear selected progress')}</button>
-    </section> : <form className="progress-account-form" onSubmit={event => {
+    </section> : <form className="settings-form progress-account-form" onSubmit={event => {
       event.preventDefault()
       if (!blocked && message.trim()) void account.report(reportType, message.trim())
     }}>
@@ -253,6 +264,30 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
       <button className="primary-button" type="submit" disabled={blocked || !message.trim()}>{t('提交反馈', 'Submit report')}</button>
     </form>}
   </div>
+}
+
+function AutoSaveToast({ notice, locale, dialog, open, conflict }: {
+  notice: NonNullable<Account['autoSaveNotice']>; locale: Locale; dialog: RefObject<HTMLDialogElement | null>; open: boolean; conflict: boolean
+}) {
+  const [visible, setVisible] = useState(true)
+  const [surface, setSurface] = useState<Element>(document.body)
+  useLayoutEffect(() => {
+    if (!visible) return
+    const followSurface = () => setSurface((open && dialog.current) || document.fullscreenElement || document.body)
+    followSurface()
+    document.addEventListener('fullscreenchange', followSurface)
+    return () => document.removeEventListener('fullscreenchange', followSurface)
+  }, [open, dialog, visible])
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), notice.kind === 'saved' ? 2500 : 4500)
+    return () => window.clearTimeout(timer)
+  }, [notice.kind])
+  return visible && createPortal(<div className="progress-autosave-toast" data-kind={notice.kind} data-testid="progress-autosave-toast" role="status">
+    <span aria-hidden="true">{notice.kind === 'saved' ? '✓' : '!'}</span>
+    {notice.kind === 'saved' ? tr(locale, '进度已自动保存', 'Progress auto-saved')
+      : conflict ? tr(locale, '备份在别处更新，自动保存已暂停', 'Backup changed elsewhere. Auto-save paused.')
+      : tr(locale, '自动保存未完成，请查看账号备份', 'Couldn’t auto-save. Check your account backup.')}
+  </div>, surface)
 }
 
 export function ProgressAccount({ locale, levels, onOpen }: { locale: Locale; levels: readonly LevelOption[]; onOpen: () => void }) {
@@ -290,13 +325,13 @@ export function ProgressAccount({ locale, levels, onOpen }: { locale: Locale; le
       onClick={() => { onOpen(); setOpen(true); void account.refresh() }}>
       <UserIcon /><span>{account.user ?? t('登录', 'Sign in')}</span>
     </button>
-    {open && <dialog className="progress-account-dialog" ref={dialog} aria-labelledby={titleId} data-testid="progress-account-dialog"
+    {open && <dialog className="settings-dialog progress-account-dialog" ref={dialog} aria-labelledby={titleId} data-testid="progress-account-dialog"
       onCancel={event => { event.preventDefault(); setOpen(false) }}>
-      <header className="progress-account-heading">
+      <header className="settings-dialog-heading progress-account-heading">
         <UserIcon /><h2 id={titleId} ref={title} tabIndex={-1}>{t('账号与进度', 'Account and progress')}</h2>
         <button className="icon-button" type="button" aria-label={t('关闭', 'Close')} onClick={() => setOpen(false)}><Icon name="close" /></button>
       </header>
-      <div className="progress-account-body">
+      <div className="settings-dialog-body progress-account-body">
         {!loadingAccount && <AccountProgress key={account.user ? 'user:' + account.user : 'guest'} account={account} levels={levels} locale={locale} dismiss={() => setOpen(false)} />}
         {error ? <div className="progress-account-feedback" role="alert"><p>{error}</p>
           {(account.conflict || !account.ready || account.error === 'account-changed' || account.error === 'unavailable') &&
@@ -305,5 +340,7 @@ export function ProgressAccount({ locale, levels, onOpen }: { locale: Locale; le
           : loadingAccount && <p role="status">{t('正在读取账号…', 'Loading account…')}</p>}
       </div>
     </dialog>}
+    {account.autoSaveNotice && <AutoSaveToast key={account.autoSaveNotice.id} notice={account.autoSaveNotice} locale={locale}
+      dialog={dialog} open={open} conflict={account.conflict} />}
   </>
 }

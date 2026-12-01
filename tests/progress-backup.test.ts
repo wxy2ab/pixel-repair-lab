@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { isProgressEntries, isProgressLevelId, maxProgressBytes, progressCategories, progressCategoryForKey, removeSelectedProgress, type ProgressCategory } from '../src/shared/progressBackup'
-import { clearProgressCategories, readProgressEntries, replaceProgressEntries } from '../src/web/progressStorage'
+import { clearProgressCategories, observeProgressWrites, readProgressEntries, replaceProgressEntries, writeGameStorage } from '../src/web/progressStorage'
 
 const key = (suffix: string) => 'pixel-repair-lab:' + suffix
 
@@ -22,6 +22,24 @@ function installStore(context: TestContext, name: 'localStorage' | 'sessionStora
   })
   return storage
 }
+
+test('only changed game progress wakes the automatic backup in the writing tab', context => {
+  installStore(context, 'localStorage', {})
+  let changes = 0
+  const stop = observeProgressWrites(() => { changes++ })
+  context.after(stop)
+  writeGameStorage(key('board-view'), '3d')
+  writeGameStorage(key('challenge-draft:first-steps'), null)
+  assert.equal(changes, 0)
+  writeGameStorage(key('challenge-draft:first-steps'), '{"mode":"cards"}')
+  writeGameStorage(key('challenge-draft:first-steps'), '{"mode":"cards"}')
+  assert.equal(changes, 1)
+  writeGameStorage(key('challenge-draft:first-steps'), null)
+  assert.equal(changes, 2)
+  stop()
+  writeGameStorage(key('last-lesson'), 'new-lesson')
+  assert.equal(changes, 2)
+})
 
 test('progress categories include older winning programs, both match modes and all repair evidence', () => {
   const groups: Record<ProgressCategory, string[]> = {

@@ -16,7 +16,7 @@ async function openArena(page: Page) {
 async function boardLayout(tilemap: Locator) {
   return tilemap.evaluate(board => {
     const copy = board.cloneNode(true) as HTMLElement
-    const active = copy.querySelector('.action-robot')
+    const active = copy.querySelector('.action-robot, .pixel-bot--sprout')
     if (active) {
       const player = document.createElement('span')
       player.className = 'pixel-bot'
@@ -69,6 +69,8 @@ test('a timed match restores the exact checkpoint and waits for an explicit resu
   await expect(turn).toHaveText('回合 1/20')
   await expect(timer).toHaveAttribute('value', frozen!)
   await page.getByRole('button', { name: '保存步骤到代码' }).click()
+  await expect(page.getByRole('button', { name: '查看代码', exact: true })).toBeVisible()
+  await expect(timer).toHaveAttribute('value', frozen!)
   // The next pickup is queued in this checkpoint. Only the first move has played.
   await expect(page.locator('#realtime-python')).toHaveValue(/actions = \[\s*"right",\s*\]/)
   await page.getByRole('button', { name: '学习模块', exact: true }).click()

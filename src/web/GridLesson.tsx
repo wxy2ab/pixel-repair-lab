@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { compileCards } from '../shared/cards'
 import { mapScenarioAt } from '../shared/mapScenarios'
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type { GridLevel, GridMapRun, Locale, RunResult, Scenario } from '../shared/types'
 import { Board } from './Board'
 import { useClassroom } from './Classroom'
-import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole } from './ArenaConsole'
+import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole, type ArenaConsoleControl } from './ArenaConsole'
 import { ArenaMapWorkspace } from './ArenaMapWorkspace'
 import { ArenaMapOutcome, MapShortcutGuide } from './ArenaMapShortcuts'
 import { DeviceWindow } from './DeviceWindow'
@@ -58,19 +58,35 @@ function soundForwardStep(scenario: Scenario, run: GridMapRun | undefined, step:
   if (cue) playGameSound(cue)
 }
 
-export function GridLesson({ level, locale, onWin, onMistake, personal = {}, course = {}, challenge, initialDraft, onDraftChange, mapModeControl, revealEditor = false }: {
+export type GridLessonProps = {
   level: GridLevel; locale: Locale; onWin: () => void; onMistake?: () => void; personal?: PersonalAlgorithms; course?: PersonalAlgorithms;
   challenge?: ChallengeRunHandlers;
-  mapModeControl?: ReactNode
-  revealEditor?: boolean
   initialDraft?: GridChallengeDraft; onDraftChange?: (draft: GridChallengeDraft) => void;
+}
+
+export function GridLesson(props: GridLessonProps) {
+  const { level, locale } = props
+  const classroom = useClassroom()
+  const crossing = shortCrossing(level)
+  const consoleKey = crossing ? (level.ferry ? 'ferry' : 'laser') : 'grid'
+  const consoleControl = useArenaConsole('pixel-repair-lab:' + consoleKey + '-console')
+  const sound = (level.warehouse || level.unit?.id === challengeZoneId) && <ChallengeSoundControl locale={locale} warehouse={!!level.warehouse} />
+  const program = <GridProgram {...props} classroom={classroom} consoleControl={consoleControl} soundControl={sound} />
+  if (classroom) return program
+  return <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} dockedConsole={!!crossing}
+    modeControl={sound} hasOwnSoundToggle={!!sound} shortcutHelp={<MapShortcutGuide locale={locale} />}>
+    {program}
+  </ArenaMapWorkspace>
+}
+
+export function GridProgram({ level, locale, onWin, onMistake, personal = {}, course = {}, challenge, initialDraft, onDraftChange,
+  consoleControl, classroom = false, soundControl, runOnMount = false }: GridLessonProps & {
+  consoleControl: ArenaConsoleControl; classroom?: boolean; soundControl?: ReactNode; runOnMount?: boolean
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
-  const classroom = useClassroom()
   const crossing = Boolean(shortCrossing(level))
   const ferry = level.ferry?.kind === 'crossing'
   const laser = level.laserTrial?.kind === 'crossing'
-  const consoleControl = useArenaConsole('pixel-repair-lab:' + (ferry ? 'ferry' : laser ? 'laser' : 'grid') + '-console', revealEditor)
   const [carriedProgram] = useState(() => challenge && carriedCrossingProgram(level))
   const [draft, setDraft] = useState<GridChallengeDraft>(() => initialDraft ?? carriedProgram ?? { kind: 'grid', mode: 'cards', cards: [] })
   const { mode, cards, source: typedCode } = draft
@@ -83,9 +99,10 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
   const workerTimeout = useRef<number | undefined>(undefined)
   const creditedResult = useRef<RunResult | undefined>(undefined)
   const editor = useRef<HTMLElement>(null)
+  const startRequestedRun = useEffectEvent(() => run(false))
   useEffect(() => {
-    if (revealEditor) editor.current?.querySelector('textarea')?.focus()
-  }, [revealEditor])
+    if (runOnMount) startRequestedRun()
+  }, [runOnMount])
   const trail = useTrailPreference()
   const { source: generated, linePaths } = useMemo(() => compileCards(level.cards, cards), [level.cards, cards])
   const activeCode = mode === 'cards' ? generated : typedCode ?? ''
@@ -118,7 +135,6 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
   }, [phase, result, scenario, mapRun, mapCount])
   const bench = classroom && gridBenchKind(level.unit?.id, scenario)
   const displayedAction = currentStep?.action
-  const soundControl = (level.warehouse || level.unit?.id === challengeZoneId) && <ChallengeSoundControl locale={locale} warehouse={!!level.warehouse} />
   const observedHazard = observation.active && snapshot.devices?.hazards.find(cell => cell.x === snapshot.player.x && cell.y === snapshot.player.y)
   const disabled = phase === 'running' || phase === 'replaying'
   const review = !observation.active && phase === 'done' && result && !result.won ? gridFailureReview(result) : undefined
@@ -380,7 +396,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     status={scenario.warehouse && !observation.active && !shipment ? <>
       <WarehousePads targets={scenario.warehouse.targets} boxes={snapshot.boxes ?? []} arrival={warehouseArrival} locale={locale} />
       {stepStatus}</> : stepStatus}>
-    {!mapModeControl && !consoleControl.mapMode && soundControl}
+    {!consoleControl.mapMode && soundControl}
     {observation.active ? <button type="button" className="primary-button" onClick={exitObservation}>{t('返回程序', 'Back to program')}</button> : <>
       {observeOnly ? <button type="button" className="primary-button play-toolbar__run" data-testid="map-observe-start"
         onClick={() => observation.start(mapIndex)}>{t('观察地图', 'Observe map')}</button> :
@@ -437,9 +453,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     </DeviceWindow>
     {toolbar}
   </div>
-  return <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} dockedConsole={crossing} modeControl={mapModeControl ?? soundControl}
-    hasOwnSoundToggle={Boolean(mapModeControl || soundControl)}
-    shortcutHelp={<MapShortcutGuide locale={locale} />}>
+  return <>
     <ArenaMapOutcome won={phase === 'done' && result?.won} text={observation.active || shipment ? undefined : crossingResult ?? errorText ?? (phase === 'done' && result?.won
       ? t('任务完成！', 'Mission complete!') : undefined)} />
     <div className="play-column">{board}</div>
@@ -447,5 +461,5 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
       <div className="play-column">{guide}{programEditor}{feedback}</div>
     </ArenaConsolePanel>
     {toolbar}
-  </ArenaMapWorkspace>
+  </>
 }

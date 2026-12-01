@@ -6,6 +6,7 @@ import { exportCreation, listCreations, saveCreation, type SavedCreation } from 
 import { providerError } from './AiProviderSettings'
 import { IssueList, PlayablePreview } from './PlayablePreview'
 import { tr } from './text'
+import './creator.css'
 
 const variations = {
   warehouse: ['左右翻转仓库', 'Mirror the warehouse'],

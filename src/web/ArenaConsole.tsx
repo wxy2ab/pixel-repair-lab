@@ -4,13 +4,21 @@ import { Icon } from './icons'
 import { tr } from './text'
 import { arenaBoardInView, arenaBoardSurface } from './arenaBoardVisibility'
 
-export function useArenaConsole(storageKey = 'pixel-repair-lab:arena-console', initiallyOpen = false) {
+export function useArenaConsole(storageKey = 'pixel-repair-lab:arena-console') {
   const id = useId()
   const [standardOpen, setStandardOpen] = useState(() => {
-    if (initiallyOpen) return true
     try { return localStorage.getItem(storageKey) !== 'hidden' } catch { return true }
   })
   const [mapConsoleOpen, setMapConsoleOpen] = useState<boolean | null>(null)
+  function show() {
+    if (mapConsoleOpen === null) setStandardOpen(true)
+    else setMapConsoleOpen(true)
+  }
+  function hide() {
+    if (mapConsoleOpen === null) setStandardOpen(false)
+    else setMapConsoleOpen(false)
+  }
+
   function toggle() {
     if (mapConsoleOpen !== null) {
       setMapConsoleOpen(!mapConsoleOpen)
@@ -44,7 +52,7 @@ export function useArenaConsole(storageKey = 'pixel-repair-lab:arena-console', i
       else setStandardOpen(false) // Manual toggles own the saved preference.
     }
   }
-  return { id, open: mapConsoleOpen ?? standardOpen, toggle, revealBoard, uncoverVolley, mapMode: mapConsoleOpen !== null, setMapConsoleOpen }
+  return { id, open: mapConsoleOpen ?? standardOpen, show, hide, toggle, revealBoard, uncoverVolley, mapMode: mapConsoleOpen !== null, setMapConsoleOpen }
 }
 
 export type ArenaConsoleControl = ReturnType<typeof useArenaConsole>

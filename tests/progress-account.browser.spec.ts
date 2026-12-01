@@ -43,6 +43,154 @@ async function remoteBackup(page: Page, username: string) {
   return response.json() as Promise<{ revision: number; entries: Record<string, string> }>
 }
 
+test('auto-save keeps a live warehouse draft in the account only while the device switch is on', async ({ page }) => {
+  test.slow()
+  await page.clock.install()
+  const username = 'sprout-' + randomUUID().slice(0, 12)
+  const levelId = 'challenge-sokoban-lift-delivery'
+  const warehouseDraft = 'pixel-repair-lab:challenge-draft:' + levelId
+  const dialog = await openAccount(page, { 'pixel-repair-lab:board-view': '2d' })
+  await register(dialog, username, randomUUID())
+  const autoSave = dialog.getByRole('switch', { name: '自动保存', exact: true })
+  const toast = page.getByTestId('progress-autosave-toast')
+  await expect(autoSave).not.toBeChecked()
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.goto('/#challenge-browse')
+  await page.locator(`[data-challenge-level="${levelId}"]`).click()
+  await page.locator('[data-push-direction="right"]').click()
+  await expect(page.getByTestId('warehouse-readout')).toContainText('步数 1')
+  await page.clock.fastForward(15_000)
+  expect((await remoteBackup(page, username)).revision).toBe(0)
+
+  const account = page.getByTestId('progress-account-trigger')
+  await account.click()
+  await autoSave.check()
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  const saved = page.waitForResponse(response => {
+    if (!response.url().endsWith('/api/account/progress') || response.request().method() !== 'PUT') return false
+    const entry = response.request().postDataJSON().entries[warehouseDraft]
+    return !!entry && JSON.parse(entry).warehouse.path === 'ru'
+  })
+  const up = page.locator('[data-push-direction="up"]')
+  await up.click()
+  expect((await saved).ok()).toBe(true)
+  await expect(toast).toContainText('进度已自动保存')
+  await expect(up).toBeFocused()
+  await expect(dialog).toBeHidden()
+  const backup = await remoteBackup(page, username)
+  expect(JSON.parse(backup.entries[warehouseDraft]).warehouse.path).toBe('ru')
+  await expect(toast).toBeHidden({ timeout: 10_000 })
+
+  await page.reload()
+  await page.locator(`[data-continue-challenge="${levelId}"]`).click()
+  await account.click()
+  await expect(autoSave).toBeChecked()
+  await autoSave.uncheck()
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.getByRole('button', { name: '撤销一步' }).click()
+  await expect(page.getByTestId('warehouse-readout')).toContainText('步数 1')
+  expect(JSON.parse((await localValue(page, warehouseDraft))!).warehouse.path).toBe('r')
+  await page.clock.fastForward(15_000)
+  expect((await remoteBackup(page, username)).entries[warehouseDraft]).toBe(backup.entries[warehouseDraft])
+})
+
+test('two players sharing a browser keep separate auto-save choices and backups', async ({ page }) => {
+  await page.clock.install()
+  const first = 'sprout-' + randomUUID().slice(0, 12)
+  const second = 'sprout-' + randomUUID().slice(0, 12)
+  const password = randomUUID()
+  const dialog = await openAccount(page, { ...guestProgress, 'pixel-repair-lab:board-view': '2d' })
+  const autoSave = dialog.getByRole('switch', { name: '自动保存', exact: true })
+  const logout = dialog.getByRole('button', { name: '退出登录', exact: true })
+  await register(dialog, first, password)
+  await autoSave.check()
+  await expect.poll(async () => (await remoteBackup(page, first)).entries[completedKey]).toBe(completions)
+  const firstBackup = await remoteBackup(page, first)
+  await logout.click()
+  await register(dialog, second, randomUUID())
+  await expect(autoSave).not.toBeChecked()
+
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.goto('/#challenge-browse')
+  await page.locator('[data-challenge-level="challenge-sokoban-lift-delivery"]').click()
+  await page.locator('[data-push-direction="right"]').click()
+  await expect(page.getByTestId('warehouse-readout')).toContainText('步数 1')
+  await page.clock.fastForward(15_000)
+  expect((await remoteBackup(page, second)).entries).toEqual({})
+
+  await page.getByTestId('progress-account-trigger').click()
+  await logout.click()
+  await credentials(dialog, first, password)
+  await dialog.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(autoSave).toBeChecked()
+  await page.clock.fastForward(15_000)
+  expect(await remoteBackup(page, first)).toEqual(firstBackup)
+})
+
+test('turning off auto-save during an upload still lets the player save manually', async ({ page }) => {
+  const username = 'sprout-' + randomUUID().slice(0, 12)
+  const dialog = await openAccount(page, guestProgress)
+  await register(dialog, username, randomUUID())
+  const autoSave = dialog.getByRole('switch', { name: '自动保存', exact: true })
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/api/account/progress', async route => {
+    await held
+    await route.continue()
+  }, { times: 1 })
+  const uploading = page.waitForRequest(request => request.method() === 'PUT' && request.url().endsWith('/api/account/progress'))
+  await autoSave.check()
+  await uploading
+  try {
+    await autoSave.uncheck()
+    await dialog.getByRole('button', { name: '保存进度', exact: true }).click()
+    await dialog.getByRole('button', { name: '确认保存', exact: true }).click()
+  } finally { release() }
+  await expect(dialog.getByRole('status')).toContainText('进度已保存到账号')
+  const backup = await remoteBackup(page, username)
+  expect(backup.revision).toBe(2)
+  expect(backup.entries).toMatchObject(guestProgress)
+  await expect(autoSave).not.toBeChecked()
+})
+
+test('a conflicting auto-save preserves the newer backup and lets the player restore it', async ({ page }) => {
+  test.slow()
+  const username = 'sprout-' + randomUUID().slice(0, 12)
+  const levelId = 'challenge-sokoban-lift-delivery'
+  const warehouseDraft = 'pixel-repair-lab:challenge-draft:' + levelId
+  const dialog = await openAccount(page, { ...guestProgress, 'pixel-repair-lab:board-view': '2d' })
+  await register(dialog, username, randomUUID())
+  await dialog.getByRole('switch', { name: '自动保存', exact: true }).check()
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.goto('/#challenge-browse')
+  await page.locator(`[data-challenge-level="${levelId}"]`).click()
+  await page.locator('[data-push-direction="right"]').click()
+  await expect.poll(async () => {
+    const entry = (await remoteBackup(page, username)).entries[warehouseDraft]
+    return entry && JSON.parse(entry).warehouse.path
+  }).toBe('r')
+  const base = await remoteBackup(page, username)
+  const newer = { [completedKey]: JSON.stringify(['challenge-sokoban-first-nut-crate']) }
+  const updated = await page.request.put('/api/account/progress', {
+    headers: { 'X-Progress-User': encodeURIComponent(username) }, data: { revision: base.revision, entries: newer },
+  })
+  expect(updated.ok()).toBe(true)
+  const rejected = page.waitForResponse(response => response.url().endsWith('/api/account/progress')
+    && response.request().method() === 'PUT' && response.status() === 409)
+  await page.locator('[data-push-direction="up"]').click()
+  await rejected
+  await expect(page.getByTestId('progress-autosave-toast')).toContainText('自动保存已暂停')
+  await expect(dialog).toBeHidden()
+  expect((await remoteBackup(page, username)).entries).toEqual(newer)
+  expect(await localValue(page, completedKey)).toBe(completions)
+  await page.getByTestId('progress-account-trigger').click()
+  await dialog.getByRole('button', { name: '恢复进度', exact: true }).click()
+  await dialog.getByRole('button', { name: '确认恢复', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('进度已恢复到本机')
+  expect(await localValue(page, completedKey)).toBe(newer[completedKey])
+  expect((await remoteBackup(page, username)).entries).toEqual(newer)
+})
+
 test('a guest saves existing progress, recovers on another device and clears only the chosen category', async ({ page, browser, baseURL }) => {
   test.slow()
   const username = 'sprout-' + randomUUID().slice(0, 12)

@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { initialSnapshot, moveGridPlayer } from '../engine/snapshot'
 import type { Direction, GridLevel, GridSnapshot, Locale, Position, RunIssue } from '../shared/types'
 import { warehouseParked, warehousePushDestination, warehouseTapRoute } from '../shared/warehouse'
-import { useArenaConsole } from './ArenaConsole'
+import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole } from './ArenaConsole'
 import { MapShortcutGuide } from './ArenaMapShortcuts'
 import { ArenaMapWorkspace } from './ArenaMapWorkspace'
 import { Board } from './Board'
+import { useClassroom } from './Classroom'
+import { CodeField } from './CodeField'
 import type { GridChallengeDraft } from './challengeDraft'
 import { gridGoalReplayEvidence } from './goalReplayEvidence'
-import { GridLesson } from './GridLesson'
+import { GridProgram, type GridLessonProps } from './GridLesson'
 import { PlayToolbar, useTrailPreference } from './PlayToolbar'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
@@ -25,7 +27,6 @@ const arrows = {
 const pathDirections: Record<string, Direction> = { u: 'up', d: 'down', l: 'left', r: 'right' }
 const autoWalkStepMs = 220
 const keys = new Map<string, Direction>([['ArrowUp', 'up'], ['ArrowDown', 'down'], ['ArrowLeft', 'left'], ['ArrowRight', 'right']])
-type Props = ComponentProps<typeof GridLesson>
 type ManualTurn = { state: GridSnapshot; pushes: number; direction?: Direction }
 
 // Mixed-objective or multi-map imports use the grid runner, which checks every objective on every map.
@@ -53,12 +54,14 @@ function restoreTurns(level: GridLevel, path: string): ManualTurn[] {
   return turns
 }
 
-export default function WarehouseChallenge(props: Props) {
+export default function WarehouseChallenge(props: GridLessonProps) {
   const { level, locale, challenge, onWin, onDraftChange } = props
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const draft = useRef<GridChallengeDraft>(props.initialDraft ?? { kind: 'grid', mode: 'cards', cards: [] })
   const [controls, setControls] = useState(draft.current.warehouse?.controls ?? 'direct')
-  const [revealEditor, setRevealEditor] = useState(false)
+  const [savedEditor, setSavedEditor] = useState<string>()
+  const [runSavedCode, setRunSavedCode] = useState(false)
+  const editor = useRef<HTMLTextAreaElement>(null)
   const [turns, setTurns] = useState(() => restoreTurns(level, draft.current.warehouse?.path ?? ''))
   const [issue, setIssue] = useState<RunIssue>()
   const last = turns.at(-1)!
@@ -69,7 +72,8 @@ export default function WarehouseChallenge(props: Props) {
   const displayed = won && beforeDelivery ? beforeDelivery : last
   const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, displayed.state)
   const trail = useTrailPreference()
-  const consoleControl = useArenaConsole()
+  const classroom = useClassroom()
+  const consoleControl = useArenaConsole('pixel-repair-lab:grid-console')
   const host = useRef<HTMLDivElement>(null)
   const remainingWalk = useRef<Direction[]>([])
   const stopWalk = useCallback(() => { remainingWalk.current = [] }, [])
@@ -92,14 +96,20 @@ export default function WarehouseChallenge(props: Props) {
     save({ ...draft.current, warehouse: { controls: nextControls, path } })
   }
 
-  function switchControls(next: typeof controls, source?: string) {
+  function switchControls(next: typeof controls, run = false) {
     if (next === controls) return
     stopWalk()
     challenge?.onStart()
-    setRevealEditor(source !== undefined)
+    if (consoleControl.mapMode) consoleControl.setMapConsoleOpen(false)
+    setRunSavedCode(run)
+    setSavedEditor(undefined)
     setControls(next)
-    save({ ...draft.current, ...(source !== undefined && { source, mode: 'python' }),
-      warehouse: { controls: next, path: draft.current.warehouse?.path ?? '' } })
+    savePlay(next, draft.current.warehouse?.path ?? '')
+  }
+
+  function saveSource(source: string) {
+    setSavedEditor(source)
+    save({ ...draft.current, mode: 'python', source })
   }
 
   function restart() {
@@ -196,16 +206,32 @@ export default function WarehouseChallenge(props: Props) {
     <button type="button" aria-pressed={controls === 'program'} onClick={() => switchControls('program')}>{t('指令卡 / Python', 'Cards / Python')}</button>
   </div>
   const soundControl = <ChallengeSoundControl locale={locale} warehouse />
+  const classroomProgram = classroom && !consoleControl.mapMode
+  const program = controls === 'program' && <GridProgram {...props} initialDraft={draft.current} onDraftChange={save}
+    consoleControl={consoleControl} classroom={classroomProgram} runOnMount={runSavedCode} />
   return <div className="warehouse-challenge" ref={host} data-delivered={won || undefined}>
     <div className="warehouse-challenge__header">{switches}{soundControl}</div>
-    {controls === 'program' ? <GridLesson {...props} initialDraft={draft.current} onDraftChange={save} mapModeControl={soundControl} revealEditor={revealEditor} /> :
-      <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false} hasOwnSoundToggle
-        touchControl={{ move, tap: tapCell, onDeactivate: stopWalk }} modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
+    {program && classroomProgram ? program :
+      <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={controls === 'program' || savedEditor !== undefined} hasOwnSoundToggle
+        touchControl={controls === 'direct' ? { move, tap: tapCell, onDeactivate: stopWalk } : undefined}
+        modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
+        {program || <>
         <div className="play-column"><section className="panel board-panel">
           <Board level={level} locale={locale} snapshot={displayed.state} ambientPaused={won} onMouseCell={won ? undefined : clickCell}
             trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
             warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : displayed.direction ? { action: 'move', token: displayed, value: displayed.direction } : undefined} />
         </section></div>
+        {savedEditor !== undefined && <ArenaConsolePanel control={consoleControl} locale={locale}>
+          <section className="panel editor-panel">
+            <div className="panel-heading"><h2>Python</h2></div>
+            <div className="editor-body">
+              <CodeField locale={locale} value={savedEditor} inputRef={editor} aria-label={t('编写 Python', 'Write Python')}
+                onChange={saveSource} onRun={() => switchControls('program', true)} />
+              <button type="button" className="primary-button" disabled={!savedEditor.trim()}
+                onClick={() => switchControls('program', true)}>{t('运行', 'Run')}</button>
+            </div>
+          </section>
+        </ArenaConsolePanel>}
         <PlayToolbar locale={locale} trail={trail} compactLandscape result={won && <WarehouseReceipt locale={locale} crates={parked}
           moves={last.state.turn} pushes={last.pushes} hasSummary={!!challenge} />}
           status={<div className="warehouse-readout" data-testid="warehouse-readout" data-won={won || undefined} hidden={won}>
@@ -219,8 +245,14 @@ export default function WarehouseChallenge(props: Props) {
           <button type="button" className="subtle-button" disabled={!last.state.turn && !issue} onClick={restart}>{won ? t('再推一次', 'Push again') : t('重新开始', 'Restart')}</button>
           <SaveMovesToCode locale={locale} disabled={!last.state.turn} draft={draft.current.source}
             getCode={() => turns.slice(1).map(turn => `move("${turn.direction}")`).join('\n')}
-            onSave={source => switchControls('program', source)} />
+            onSave={source => { if (savedEditor === undefined) consoleControl.hide(); saveSource(source) }}
+            onOpen={() => {
+              consoleControl.show()
+              requestAnimationFrame(() => editor.current?.focus({ preventScroll: consoleControl.mapMode }))
+            }} />
+          {savedEditor !== undefined && consoleControl.mapMode && <ArenaConsoleToggle control={consoleControl} locale={locale} />}
         </PlayToolbar>
+        </>}
       </ArenaMapWorkspace>}
   </div>
 }

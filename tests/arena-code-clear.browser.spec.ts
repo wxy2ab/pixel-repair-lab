@@ -109,6 +109,7 @@ test('a keyboard pulse victory is practice and a fresh Python victory earns the 
   await expect(editor).toBeFocused()
   await expect(match.getByRole('button', { name: '暂停对局' })).toBeHidden()
   await match.getByRole('button', { name: '保存步骤到代码' }).click()
+  await expect(page.getByRole('button', { name: '查看代码', exact: true })).toBeVisible()
   await expect(editor).toHaveValue(/"right",\s*"pick",\s*"right",\s*"shoot-right",/)
   await match.getByRole('button', { name: '用 Python 从头挑战', exact: true }).click()
   await expect(match.getByRole('button', { name: '暂停对局' })).toBeEnabled()

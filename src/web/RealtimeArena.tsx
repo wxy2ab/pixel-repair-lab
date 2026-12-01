@@ -618,10 +618,10 @@ function RealtimeMatch({ level, locale, onComplete, onMistake, personal, course,
         {!preview && practice && progress.actions.length > 0 &&
           <SaveMovesToCode locale={locale} draft={hasDraftPolicy ? code : undefined}
             getCode={() => recordedPolicy(progress.actions)}
-            onSave={source => {
+            onSave={setCode}
+            onOpen={() => {
               if (phase === 'playing') send({ type: 'pause' })
-              setCode(source)
-              if (!consoleControl.open) consoleControl.toggle()
+              consoleControl.show()
               requestAnimationFrame(() => policyEditor.current?.focus())
             }} />}
         {preview && <button type="button" className="primary-button" onClick={() => changeMap(0)}>{t('返回对局地图', 'Return to match map')}</button>}

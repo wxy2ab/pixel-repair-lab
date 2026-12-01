@@ -1,6 +1,7 @@
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type { Locale } from '../shared/types'
 import { tr } from './text'
+import { writeGameStorage } from './progressStorage'
 
 const storageKey = 'pixel-repair-lab:algorithms'
 const validName = /^[a-zA-Z][a-zA-Z0-9_]{0,47}$/
@@ -18,7 +19,7 @@ export function readAlgorithms(): PersonalAlgorithms {
 
 export function persistAlgorithms(algorithms: PersonalAlgorithms): boolean {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(algorithms))
+    writeGameStorage(storageKey, JSON.stringify(algorithms))
     return true
   } catch {
     return false

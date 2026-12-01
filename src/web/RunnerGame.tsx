@@ -112,6 +112,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
   const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
   const buttonTouch = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number }>(undefined)
   const [consoleOpen, setConsoleOpen] = useState(false)
+  const [viewingSavedCode, setViewingSavedCode] = useState(false)
   const consoleId = useId()
   const nextDestination = useContext(MapVictoryContext).fullscreen
 
@@ -158,6 +159,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     setState(next.state)
     setPhase(next.phase)
     setReview(undefined)
+    setViewingSavedCode(false)
   }
   function stopChecking() {
     worker.current?.terminate()
@@ -218,15 +220,21 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     playGameSound('blocked')
     report(next)
   }
-  function start() {
+  function start(runMode: Mode = mode) {
     challenge?.onStart()
     if (fullscreen) setConsoleOpen(false)
+    if (runMode !== mode) {
+      if (lap.mode === 'manual' && lap.frames.length) manual.current.set(track.id, lap.frames)
+      stopChecking()
+      setMode(runMode)
+      writeDraft({ mode: runMode })
+    }
     hostRef.current?.focus({ preventScroll: true })
-    const next = newLap(track, mode, source)
+    const next = newLap(track, runMode, source)
     next.phase = 'running'
     if (ghostOn && savedGhost) next.ghost = savedGhost
     setCurrent(next)
-    if (mode === 'python') {
+    if (runMode === 'python') {
       try { next.policy = compileRunnerProgram(source) }
       catch (error) { problem(next, error) }
     }
@@ -237,7 +245,10 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     const live = current.current
     if (live.phase !== 'running' && live.phase !== 'paused') return
     live.phase = live.phase === 'running' ? 'paused' : 'running'
-    if (live.phase === 'running') hostRef.current?.focus({ preventScroll: true })
+    if (live.phase === 'running') {
+      setViewingSavedCode(false)
+      hostRef.current?.focus({ preventScroll: true })
+    }
     live.pending = 'run'
     setPhase(live.phase)
   }
@@ -361,14 +372,22 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     : phase === 'finished' ? t('冲线成功', 'Finished') : phase === 'error' ? t('程序暂停', 'Program stopped')
     : phase === 'ready' ? t('准备起跑', 'Ready to run') : modeName(mode, t)
   const displayedTicks = show.tick
-  const applyExport = (code: string) => {
-    challenge?.onStart()
-    stopChecking()
-    if (mode === 'manual' && lap.frames.length) manual.current.set(track.id, lap.frames)
-    setSource(code)
-    setMode('python')
-    writeDraft({ mode: 'python', source: code })
-    setCurrent(newLap(track, 'python', code))
+  function saveMoves(code: string) {
+    changeSource(code)
+    setViewingSavedCode(false)
+    if (fullscreen) setConsoleOpen(false)
+  }
+  function openSavedCode() {
+    if (current.current.phase === 'running') pause()
+    if (fullscreen) setConsoleOpen(true)
+    setViewingSavedCode(true)
+    requestAnimationFrame(() => editor.current?.focus())
+  }
+  function closeSavedCode() {
+    setViewingSavedCode(false)
+    if (fullscreen) setConsoleOpen(false)
+    hostRef.current?.focus({ preventScroll: true })
+    if (!fullscreen) playArea.current?.scrollIntoView({ block: 'nearest' })
   }
   const sizeLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏跑酷', 'Fullscreen runner')
   const modeControls = <div className="runner-mode-controls">
@@ -411,7 +430,10 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         {fullscreen && <button type="button" className="subtle-button" data-testid="runner-fullscreen-console"
           aria-controls={consoleId} aria-expanded={consoleOpen} onClick={() => {
             setConsoleOpen(!consoleOpen)
-            if (consoleOpen) hostRef.current?.focus({ preventScroll: true })
+            if (consoleOpen) {
+              setViewingSavedCode(false)
+              hostRef.current?.focus({ preventScroll: true })
+            }
           }}>
           <Icon name="sliders" /><span>{t('控制台', 'Console')}</span>
         </button>}
@@ -444,7 +466,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         <div className="runner-launch">
           <button type="button" data-testid="runner-start" className={busy ? 'subtle-button' : 'primary-button'}
             aria-keyshortcuts={busy ? 'Enter R' : 'Enter Space R'}
-            title={t('Enter 或空格起跑 · R 重跑', 'Enter or Space to start · R to retry')} onClick={start}>
+            title={t('Enter 或空格起跑 · R 重跑', 'Enter or Space to start · R to retry')} onClick={() => start()}>
             {busy || finished ? <Icon name="refresh" /> : <span aria-hidden="true">▶</span>}
             {busy || finished ? t('再跑一次', 'Run again') : mode === 'manual' ? t('手动起跑', 'Start manual run') : t('运行 Python', 'Run Python')}
             <kbd className="runner-key-hint" aria-hidden="true">{busy || finished ? 'R' : 'Enter'}</kbd>
@@ -487,8 +509,8 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
       {(sensorsOn || inspect) && <Sensors sensors={sensors} t={t} />}
       {!fullscreen && resultStrip}
       <div className="runner-replay-actions">
-        {mode === 'manual' && <SaveMovesToCode locale={locale} disabled={phase === 'running' || !recorded?.length}
-          draft={draft.current.source} getCode={() => exportRunnerCode(runnerActions(recorded ?? []))} onSave={applyExport} />}
+        {mode === 'manual' && <SaveMovesToCode key={track.id} locale={locale} disabled={phase === 'running' || !recorded?.length}
+          draft={draft.current.source} getCode={() => exportRunnerCode(runnerActions(recorded ?? []))} onSave={saveMoves} onOpen={openSavedCode} />}
         {canReview && <button type="button" className="subtle-button" data-testid="runner-review" aria-expanded={review !== undefined}
           onClick={() => setReview(review !== undefined ? undefined : (traceIndices.at(-1) ?? lap.frames.length - 1))}>
           <Icon name="record" />{review !== undefined ? t('收起回放', 'Close replay') : t('回看关键时刻', 'Review key moments')}
@@ -513,10 +535,13 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         </div>
         {viewLine !== undefined && <pre className="runner-source-line" data-testid="runner-review-line"><b>L{viewLine}</b><code>{lap.source.split('\n')[viewLine - 1]}</code></pre>}
       </section>}
-      {mode === 'python' && <section className="runner-editor">
-        <header><label htmlFor="runner-code">{t('驾驶程序', 'Driving program')}</label><code>decide(state)</code></header>
+      {(mode === 'python' || viewingSavedCode) && <section className="runner-editor">
+        <header><label htmlFor="runner-code">{t('驾驶程序', 'Driving program')}</label>
+          {viewingSavedCode ? <button type="button" className="subtle-button" onClick={closeSavedCode}>{t('返回跑道', 'Back to track')}</button> : <code>decide(state)</code>}</header>
         <CodeField id="runner-code" data-testid="runner-code" value={source} onChange={changeSource} locale={locale}
-          inputRef={editor} disabled={busy} onRun={busy ? undefined : start} maxLength={12000} rows={Math.min(12, Math.max(5, source.split('\n').length))} />
+          inputRef={editor} disabled={busy && !viewingSavedCode} onRun={busy && !viewingSavedCode ? undefined : () => start('python')}
+          maxLength={12000} rows={Math.min(12, Math.max(5, source.split('\n').length))} />
+        {viewingSavedCode && <button type="button" className="primary-button" onClick={() => start('python')}>{t('运行 Python', 'Run Python')}</button>}
         <details className="runner-api"><summary>{t('可读取的传感器与状态', 'Sensors and robot state')}</summary>
           <dl>{(vertical ? verticalInputs : horizontalInputs).map(([key, zh, en]) =>
             <div key={key}><dt><code>{key}</code></dt><dd>{t(zh, en)}</dd></div>)}
