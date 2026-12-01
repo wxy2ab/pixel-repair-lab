@@ -9,7 +9,7 @@ const source = fileURLToPath(new URL('../../labs/', import.meta.url))
 const lock = JSON.parse(await readFile(new URL('./labs-lock.json', import.meta.url), 'utf8'))
 const model = JSON.parse(await readFile(join(source, 'yolox-model.json'), 'utf8'))
 
-async function modelSource(cacheDir) {
+export async function modelSource(cacheDir) {
   const installed = join(source, '.cache', model.name)
   if ((await stat(installed).catch(() => null))?.size === model.size) {
     const hash = createHash('sha256')

@@ -1,0 +1,17 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Pixel Repair Lab
+Name[zh_CN]=像素维修站
+Comment=Learn programming and play offline challenges
+Comment[zh_CN]=离线学习编程，体验维修站挑战
+Exec=/usr/bin/pixel-repair-lab
+Icon=pixel-repair-lab
+Categories=Education;Game;
+Terminal=false
+Actions=Stop;
+
+[Desktop Action Stop]
+Name=Quit Pixel Repair Lab
+Name[zh_CN]=退出维修站
+Exec=/usr/bin/pixel-repair-lab --stop

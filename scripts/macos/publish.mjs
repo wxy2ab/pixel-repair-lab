@@ -10,10 +10,11 @@ import { smokeTestApp } from './smoke-app.mjs'
 
 const tools = fileURLToPath(new URL('./', import.meta.url))
 const kit = resolve(tools, '..')
-const usage = `publish.sh [--check] [--output DIRECTORY]
+const usage = `publish.sh [--check | --local] [--output DIRECTORY]
 MAC_SIGN_IDENTITY: Developer ID Application certificate name or SHA-1 fingerprint
 MAC_NOTARY_PROFILE: local notarytool keychain profile (default: PixelRepairLab-notary)
 --check validates the release environment without submitting software to Apple.
+--local builds and tests an app for this Mac, using an ad-hoc signature.
 The default action submits the signed build to Apple and publishes the verified DMG.`
 
 function run(command, args) {
@@ -63,7 +64,7 @@ async function assembleApp(app, work, target, version, bundleId) {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { check: { type: 'boolean' }, output: { type: 'string' }, help: { type: 'boolean', short: 'h' } } })
+  const { values } = parseArgs({ options: { check: { type: 'boolean' }, local: { type: 'boolean' }, output: { type: 'string' }, help: { type: 'boolean', short: 'h' } } })
   if (values.help) return console.log(usage)
   if (process.platform !== 'darwin') throw new Error('请在装有 Xcode 的发布 Mac 上运行。 / Use a release Mac with Xcode.')
   const { target, version } = JSON.parse(await readFile(join(kit, 'release.json'), 'utf8'))
@@ -71,10 +72,11 @@ async function main() {
   if (!['macos-arm64', 'macos-x64'].includes(target) || !/^\d+(\.\d+){1,2}$/.test(version)) throw new Error('Invalid release metadata')
   if (!/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(bundleId)) throw new Error('Invalid MAC_BUNDLE_ID')
   const identity = process.env.MAC_SIGN_IDENTITY
-  if (!identity) throw new Error('请设置 MAC_SIGN_IDENTITY。需要钥匙串中的 Developer ID Application 签名身份。')
+  if (values.local && values.check) throw new Error('Choose either --local or --check.')
+  if (!values.local && !identity) throw new Error('请设置 MAC_SIGN_IDENTITY。需要钥匙串中的 Developer ID Application 签名身份。')
   const profile = process.env.MAC_NOTARY_PROFILE || 'PixelRepairLab-notary'
   await run('/usr/bin/xcrun', ['--sdk', 'macosx', '--show-sdk-path'])
-  const signing = await checkMacSigning({ identity, profile })
+  const signing = values.local ? { local: true } : await checkMacSigning({ identity, profile })
   if (values.check) return console.log('发布环境检查通过。 / Publisher credentials and tools are ready.')
 
   const output = resolve(values.output ?? join(kit, 'output'))
@@ -85,15 +87,19 @@ async function main() {
     await assembleApp(app, work, target, version, bundleId)
     await signMacApp(app, signing)
     await smokeTestApp(app)
-    const name = `PixelRepairLab-${version}-${target}.dmg`
+    const name = `PixelRepairLab-${version}-${target}` + (values.local ? '-local.app.zip' : '.dmg')
     const image = join(work, name)
-    await notarizeMacDiskImage(app, image, signing)
+    if (values.local) {
+      await run('/usr/bin/ditto', ['-c', '-k', '--keepParent', app, image])
+    } else {
+      await notarizeMacDiskImage(app, image, signing)
+    }
     const hash = createHash('sha256')
     for await (const chunk of createReadStream(image)) hash.update(chunk)
     await writeFile(image + '.sha256', `${hash.digest('hex')}  ${name}\n`)
     await rename(image, join(output, name))
     await rename(image + '.sha256', join(output, name + '.sha256'))
-    console.log(`发布完成 / Ready for distribution: ${join(output, name)}`)
+    console.log(`${values.local ? '本机应用 / Local application' : '发布完成 / Ready for distribution'}: ${join(output, name)}`)
   } finally {
     await rm(work, { recursive: true, force: true })
   }

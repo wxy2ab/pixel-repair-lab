@@ -12,11 +12,18 @@
     "refresh": "node scripts/refresh.mjs",
     "build": "tsc --noEmit && vite build",
     "package": "node scripts/package-portable.mjs",
+    "build:standalone": "node --import tsx scripts/build-standalone.mjs",
+    "package:android": "npm run build:standalone && node scripts/android/build.mjs",
+    "package:windows": "node scripts/package-windows.mjs",
+    "package:mac": "node scripts/package-portable.mjs --target mac",
+    "package:mac:local": "node scripts/package-portable.mjs --format local-app",
+    "package:linux": "node scripts/package-portable.mjs --target linux && node scripts/linux/package-deb.mjs",
     "test": "node --import tsx --test tests/*.test.ts src/engine/*.test.ts src/ai/*.test.ts",
     "test:browser": "playwright test",
     "levels:check": "tsx src/server/check-levels.ts",
     "labs:setup": "python labs/setup.py",
-    "test:labs": "node --import tsx --test src/labs/*.test.ts"
+    "test:labs": "node --import tsx --test src/labs/*.test.ts",
+    "test:standalone": "node --import tsx scripts/test-standalone.mjs"
   },
   "dependencies": {
     "@lezer/python": "^1.1.18",

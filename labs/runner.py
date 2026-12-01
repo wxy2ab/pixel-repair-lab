@@ -125,9 +125,7 @@ def query_supplies(connection, query, values):
     return connection.execute(query, values).fetchall()
 
 
-def sql(parameters):
-    import duckdb
-
+def sqlite_supplies(parameters):
     minimum = integer(parameters, 'minimum', 0, 10)
     zone = parameters.get('zone')
     if zone not in ('all', 'hangar', 'workshop', 'storage'):
@@ -141,12 +139,20 @@ ORDER BY stock DESC, item;'''
         rows = query_supplies(connection, query, (minimum, zone, zone))
     finally:
         connection.close()
+    return {'recipe': 'sql', 'engine': f'SQLite {sqlite3.sqlite_version}',
+            'query': query, 'rows': rows, 'input': SUPPLIES}
+
+
+def sql(parameters):
+    import duckdb
+
+    result = sqlite_supplies(parameters)
+    minimum, zone = parameters['minimum'], parameters['zone']
     with duckdb.connect(':memory:', config={'threads': 1, 'enable_external_access': 'false'}) as connection:
-        duck_rows = query_supplies(connection, query, (minimum, zone, zone))
-    return {
-        'recipe': 'sql', 'engine': f'SQLite {sqlite3.sqlite_version} · DuckDB {duckdb.__version__}',
-        'query': query, 'rows': rows, 'input': SUPPLIES, 'duckRows': duck_rows, 'comparisonMatches': rows == duck_rows,
-    }
+        duck_rows = query_supplies(connection, result['query'], (minimum, zone, zone))
+    result.update(engine=f'SQLite {sqlite3.sqlite_version} · DuckDB {duckdb.__version__}',
+                  duckRows=duck_rows, comparisonMatches=result['rows'] == duck_rows)
+    return result
 
 
 def image_data(cv, image, extension, parameters=()):
@@ -188,7 +194,9 @@ def opencv(parameters):
 
 
 def create_yolox_network(cv):
-    network = cv.dnn.readNetFromONNX(str(MODEL))
+    import numpy as np
+
+    network = cv.dnn.readNetFromONNX(np.frombuffer(MODEL.read_bytes(), dtype=np.uint8))
     network.setPreferableBackend(cv.dnn.DNN_BACKEND_OPENCV)
     network.setPreferableTarget(cv.dnn.DNN_TARGET_CPU)
     return network
@@ -274,7 +282,7 @@ def yolox(parameters):
 
     confidence = integer(parameters, 'confidence', 10, 95) / 100
     cv.setNumThreads(2)
-    original = cv.imread(str(PHOTO))
+    original = cv.imdecode(np.frombuffer(PHOTO.read_bytes(), dtype=np.uint8), cv.IMREAD_COLOR)
     if original is None:
         raise RuntimeError('Could not load demo photograph')
     photo = resize_longest(cv, original, 640)

@@ -52,7 +52,34 @@ Python 课堂沿用同一批维修站电池。赋值台先算右边的式子，�
 
 30 个大地图挑战分布在 **网格解谜** 和 **机器人对抗** 两条路线。想试机关，可以进「雾钟渡口」，在脉冲北桥和需要踏板的南浮桥之间选路。想跑远征，可以进「极光双营地的无线电」，在上下翻转的两张图上把天线和电芯送到电台。想和对手抢时间，可以进「发条花车巡游」，在三辆花车换位置的途中收齐面具。
 
-## 打包并带到 Mac 或 Linux
+## 把单机版带到另一台设备
+
+课程、挑战、图片、模型和内置 AI 模拟器随包提供。首次进入游戏也可以断网。桌面版自动启动本机服务，在默认浏览器中打开；Android 版直接在 App 里玩。玩家设备无需另装 Node 或 Python。
+
+| 目标设备 | 给玩家的文件 | 如何开始 |
+| --- | --- | --- |
+| Windows 10/11 x64 | `*-windows-x64.zip` | 完整解压，双击 `PixelRepairLab.exe`。关闭启动器窗口会停止服务。 |
+| Android 手机或平板 | `PixelRepairLab-android-*.apk` | 安装后点「像素维修站」。支持 Android 8 及以上，需较新的 Android System WebView。 |
+| Ubuntu / Debian | `pixel-repair-lab_*_amd64.deb` 或 `*_arm64.deb` | 用软件安装器打开，在应用菜单启动「像素维修站」。关闭浏览器后可从应用菜单再次进入，应用的「退出维修站」操作可停止服务。 |
+| Mac（macOS 13+） | 与芯片对应的签名、公证 `.dmg` | 打开映像，将应用拖入「应用程序」，双击启动。发布者的构建步骤见下文。 |
+
+每台设备分别记录进度。桌面版使用同一系统用户、浏览器和游戏地址可继续上次的进度；Android 的草稿、成绩和本机账号在应用数据中，使用同一签名覆盖更新会沿用它们。卸载或清除 Android 的应用数据会清掉本机记录。桌面版可配置联网模型，Android 的 AI 协作使用内置模拟器。
+
+### 开发者打包
+
+在仓库根目录执行 `npm ci`。以下命令将成品放进 `release/`。首次构建需要联网获取并校验依赖，游戏运行时使用随包资源。
+
+| 命令 | 打包机与结果 |
+| --- | --- |
+| `npm run package:windows` | 在 Windows x64 编译图形启动器、测试随包运行时并生成便携 ZIP。 |
+| `npm run package:android` | 使用 JDK 17+、Android SDK Platform 35、Build Tools 35.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME`。默认生成开发签名 APK，可安装试玩。 |
+| `npm run package:linux` | 为 amd64 和 arm64 生成 Debian 安装包及通用 Linux 便携包。构建需要 Python 3 和 tar。 |
+| `npm run package:mac` | 可在 Windows、Mac 或 Linux 上生成 Apple 芯片和 Intel 两份发布工具包，交给发布 Mac 生成 DMG。 |
+| `npm run package:mac:local` | 在装有 Xcode 的目标 Mac 上编译、做本机签名并运行自检，解压生成的 `*-local.app.zip` 即可在该机双击使用。 |
+
+Android 的 `npm run build:standalone` 也可以单独运行。它从经过校验的关卡生成目录，将 Python、NumPy、pandas、SQLite、DuckDB、OpenCV 和 YOLOX 模型放入 `dist-standalone/`。实验在独立 Worker 中按需加载。执行 `npm run test:standalone` 可以在仅提供静态文件的 Chromium 中测试触控过关、刷新、Python 跑酷、数据分析和视觉实验，使用系统 Chrome 时可设置 `PLAYWRIGHT_CHANNEL=chrome`。运行环境采用 [Pyodide](https://pyodide.org/en/stable/usage/loading-packages.html)。
+
+正式分发 Android 包时，配置 `ANDROID_KEYSTORE`、`ANDROID_KEY_ALIAS`、`ANDROID_STORE_PASSWORD` 以及可选的 `ANDROID_KEY_PASSWORD`，使用 `npm run package:android -- --release`。请保管好自己的签名密钥，后续覆盖安装需同一签名；开发签名和正式签名应在交付前选定。项目中的密码和模型密钥由玩家在自己的设备上配置。
 
 ### Mac 上给孩子使用
 
@@ -61,6 +88,8 @@ Python 课堂沿用同一批维修站电池。赋值台先算右边的式子，�
 ### 为 Mac 生成签名、公证的 DMG
 
 已有发布工具包时，从下面第 2 步开始。
+
+只在自己的 Mac 运行时，也可将匹配的工具包解压后，在装有 Xcode 的该机执行 `/bin/sh ./publish.sh --local`。它在 `output/` 中生成经过本机启动自检的应用压缩包。分发给其他家庭时请使用下面的签名、公证流程。
 
 1. 在 Windows、macOS 或 Linux 的项目目录用 `npm ci` 安装依赖，然后执行以下命令。需要 Node 22.12+、Python 3.8+ 和 `tar`。首次打包联网下载并校验运行时和实验依赖，之后会复用缓存。
 

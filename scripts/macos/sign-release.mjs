@@ -107,14 +107,14 @@ export async function macSigningPlan(appPath, readExecutable = mainExecutable) {
   return entries
 }
 
-export async function signMacApp(appPath, { identity }) {
-  const signer = await signingIdentity(identity)
+export async function signMacApp(appPath, { identity, local = false }) {
+  const signer = local ? '-' : await signingIdentity(identity)
   const bundle = await realpath(appPath)
   const bundleID = await run('/usr/bin/plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(bundle, 'Contents/Info.plist')])
   const plan = await macSigningPlan(bundle)
-  console.log(`Signing ${plan.length} native code items with Developer ID Application…`)
+  console.log(`Signing ${plan.length} native code items (${local ? 'local build' : 'Developer ID Application'})…`)
   for (const item of plan) {
-    const args = ['--force', '--sign', signer, '--options', 'runtime', '--timestamp']
+    const args = ['--force', '--sign', signer, ...(local ? ['--timestamp=none'] : ['--options', 'runtime', '--timestamp'])]
     if (!item.isBundle) {
       const leaf = basename(item.path).replace(/[^a-zA-Z0-9-]+/g, '-')
       const tag = createHash('sha256').update(relative(bundle, item.path)).digest('hex').slice(0, 12)

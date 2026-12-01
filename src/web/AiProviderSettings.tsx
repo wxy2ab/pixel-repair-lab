@@ -5,10 +5,11 @@ import { Icon } from './icons'
 import { tr } from './text'
 import './settings-dialog.css'
 
-type Settings = { canManage: boolean; available: boolean; hasKey?: boolean; baseUrl?: string; model?: string }
+type Settings = { canManage: boolean; available: boolean; offline?: boolean; hasKey?: boolean; baseUrl?: string; model?: string }
 
 export function providerError(code: string | undefined, locale: Locale) {
   const errors: Record<string, [string, string]> = {
+    offline: ['单机版使用内置 AI 模拟器。需要连接自己的模型时，请打开桌面版。', 'This app uses the built-in AI simulator. Open the desktop edition to connect your own model.'],
     'invalid-input': ['检查服务地址、模型名和输入内容。更换服务地址时请重新填写密钥。', 'Check the endpoint, model and input. Enter a fresh key when changing the endpoint.'],
     'host-only': ['请在运行维修站的电脑上，用本机地址打开设置。', 'Open settings using the local address on the computer running the station.'],
     unavailable: ['模型还没有连接。你可以先用本地模板。', 'The model is not connected. You can use a local template.'],
@@ -106,7 +107,7 @@ export function AiProviderSettings({ locale, onSaved }: { locale: Locale; onSave
             <button type="submit" className="primary-button" disabled={busy}>{t('保存设置', 'Save settings')}</button>
           </div>
         </form>}
-        {settings && !settings.canManage && <p>{providerError('host-only', locale)}</p>}
+        {settings && !settings.canManage && <p>{providerError(settings.offline ? 'offline' : 'host-only', locale)}</p>}
         {(busy || feedback) && <p className="model-settings-feedback" data-tone={busy ? undefined : success ? 'success' : 'error'}
           role={busy || success ? 'status' : 'alert'}>{busy ? (settings ? t('正在连接…', 'Connecting…') : t('正在读取设置…', 'Loading settings…'))
             : feedback === 'tested' ? t('测试成功，模型已响应。', 'Connection tested. The model responded.')

@@ -2,17 +2,19 @@
 set -eu
 labs=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
 revision=$(cat "$labs/portable/revision")
-active="$labs/.venv"
+runtime_root=${PIXEL_REPAIR_LABS_RUNTIME_DIR:-"$labs"}
+mkdir -p "$runtime_root"
+active="$runtime_root/.venv"
 if [ -x "$active/bin/python" ] && [ -f "$active/.portable-ready" ] &&
    [ "$(cat "$active/.portable-ready")" = "$revision" ]; then
   exit 0
 fi
 
 printf '%s\n' '正在准备本机 Python 实验，首次启动请稍候。' 'Preparing the offline Python labs for first use…'
-staging=$(mktemp -d "$labs/.prepare.XXXXXXXX")
+staging=$(mktemp -d "$runtime_root/.prepare.XXXXXXXX")
 trap 'rm -rf "$staging"' EXIT
 trap 'exit 1' HUP INT TERM
-installed="$labs/.runtime-$revision"
+installed="$runtime_root/.runtime-$revision"
 if [ -x "$installed/bin/python" ] && [ -f "$installed/.portable-ready" ]; then
   python="$installed/bin/python"
 else
@@ -27,7 +29,7 @@ fi
 
 # Publish complete installations atomically; two simultaneous launches may finish together.
 # The relative .venv link still resolves after the game directory has been moved.
-"$python" -I -B -S - "$labs" "$staging" "$installed" <<'PY'
+"$python" -I -B -S - "$runtime_root" "$staging" "$installed" <<'PY'
 from pathlib import Path
 import errno
 import os
