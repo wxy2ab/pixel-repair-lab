@@ -11,6 +11,7 @@
 .tower-game-toolbar { justify-content: space-between; padding: 12px clamp(10px, 2vw, 20px); }
 .tower-game-view-tools, .tower-screen-toggle, .tower-editor-toggle { display: flex; align-items: center; gap: 7px; }
 .tower-screen-toggle, .tower-editor-toggle { justify-content: center; min-height: 44px; touch-action: manipulation; }
+.tower-game .tower-sound-toggle { min-height: 44px; }
 .tower-screen-toggle svg { flex: none; }
 .tower-screen-toggle small { display: none; }
 .tower-game-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--tower-line); border-radius: 10px; background: #0c1e2a; }
@@ -62,6 +63,7 @@
 .tower-game-alert, .tower-game-outcome { margin: 0; border-inline-start: 3px solid #e0ad72; padding: 7px 10px; color: #ffdbb2; background: #372e27; }
 .tower-game-outcome[data-status="won"] { border-color: #75d7aa; color: #a6f2cf; background: #1b3a35; }
 @media (max-width: 560px) {
+  .tower-sound-toggle span { display: none; }
   .tower-game-toolbar { gap: 4px; }
   .tower-game-switch button { padding-inline: 8px; }
   .tower-game-build { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }

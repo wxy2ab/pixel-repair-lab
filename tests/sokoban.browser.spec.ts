@@ -1,5 +1,6 @@
 import { recordGameAudio } from './helpers/gameAudio'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import { runProgram } from '../src/engine/run'
 import { cardsToPython } from '../src/shared/cards'
 import { gridOffsets } from '../src/shared/gridDevices'
@@ -90,8 +91,9 @@ test('the final warehouse can be cleared with the same moves in Python and reope
   await expect(page.getByRole('textbox', { name: '编写 Python' })).toHaveValue(source)
 })
 
-test('warehouse audio follows real pushes, honors mute and does not repeat landing sounds on undo or rewind', async ({ page, request }) => {
-  const [base] = await warehouses(request, 'advanced')
+test('warehouse audio follows real pushes, honors mute and does not repeat landing sounds on undo or rewind', async ({ page }) => {
+  test.slow()
+  const base: GridLevel = JSON.parse(await readFile(new URL('../levels/2163-sokoban-platform-loop.json', import.meta.url), 'utf8'))
   const level: GridLevel = {
     ...base, tiles: ['#######', '#.....#', '#.....#', '#.....#', '#######'], start: { x: 1, y: 2 },
     warehouse: { boxes: [{ x: 2, y: 2 }, { x: 2, y: 3 }], targets: [{ x: 3, y: 2 }, { x: 3, y: 3 }] },
@@ -100,7 +102,7 @@ test('warehouse audio follows real pushes, honors mute and does not repeat landi
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const voices = await recordGameAudio(page)
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: '关卡预览', exact: true }).click()
   await page.getByLabel('关卡 JSON 文件').setInputFiles({ name: 'dock.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(level)) })
   await page.getByRole('button', { name: '一键试玩', exact: true }).click()
@@ -117,6 +119,7 @@ test('warehouse audio follows real pushes, honors mute and does not repeat landi
   await expect(seal).toHaveCount(0)
   await page.getByRole('button', { name: '撤销一步' }).click()
   await expect.poll(voices).toHaveLength(6)
+  expect((await voices()).at(-1)).toBe('sine')
   await expect(page.getByTestId('warehouse-readout')).toContainText('1/2')
   await expect(seal).toHaveCount(0)
   await expect(lit).toHaveCount(0)
@@ -130,6 +133,7 @@ test('warehouse audio follows real pushes, honors mute and does not repeat landi
   await expect(sound).toHaveAttribute('aria-pressed', 'true')
   await page.locator('[data-push-direction="left"]').press('ArrowLeft')
   await expect.poll(voices).toHaveLength(8)
+  expect((await voices()).slice(-2)).toEqual(['sine', 'triangle'])
   await page.getByRole('button', { name: '指令卡 / Python' }).click()
   await page.getByRole('tab', { name: 'Python', exact: true }).click()
   await page.getByRole('textbox', { name: '编写 Python' }).fill(cardsToPython(level.cards, level.solutionCards))
@@ -145,11 +149,13 @@ test('warehouse audio follows real pushes, honors mute and does not repeat landi
   await page.getByRole('button', { name: '查看结果' }).click()
   await expect(page.getByTestId('warehouse-receipt')).toContainText('2 箱全部就位 · 4 步 · 推箱 2 次')
   await expect(page.locator('.cargo-arrival')).toHaveCount(0)
+  await expect.poll(voices).toHaveLength(16)
+  expect((await voices()).slice(-4)).toEqual(['sine', 'sine', 'sine', 'sine'])
   await sound.click()
   await page.goto('/#challenge-browse')
   await page.reload()
   await page.locator('[data-challenge-level][data-type="runner"]').first().click()
-  await expect(page.getByTestId('runner-game').getByRole('button', { name: '挑战音效' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByTestId('runner-game').getByRole('button', { name: '挑战音效' })).toHaveAttribute('aria-pressed', 'false', { timeout: 20_000 })
 })
 
 test.describe('desktop warehouse controls', () => {

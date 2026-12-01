@@ -65,6 +65,57 @@ test('defends the same route by hand and Python, saves the editor and replays ei
 
 test.describe('touch deployment', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  test('live tower actions produce audio, and switching views or playing muted stays quiet', async ({ page }) => {
+    test.setTimeout(75_000)
+    await page.addInitScript(() => {
+      localStorage.setItem('pixel-repair-lab:board-view', '2d')
+      const meter = { peak: 0, voices: 0 }
+      Reflect.set(window, 'defenseAudioMeter', meter)
+      const gain = AudioContext.prototype.createGain
+      let attached = false
+      AudioContext.prototype.createGain = function () {
+        const node = gain.call(this)
+        if (!attached) {
+          attached = true
+          const analyser = this.createAnalyser()
+          node.connect(analyser)
+          const samples = new Float32Array(analyser.fftSize)
+          setInterval(() => {
+            analyser.getFloatTimeDomainData(samples)
+            for (const sample of samples) meter.peak = Math.max(meter.peak, Math.abs(sample))
+          }, 16)
+        }
+        return node
+      }
+      const oscillator = AudioContext.prototype.createOscillator
+      AudioContext.prototype.createOscillator = function () {
+        meter.voices++
+        return oscillator.call(this)
+      }
+    })
+    const meter = () => page.evaluate(() => Reflect.get(window, 'defenseAudioMeter') as { peak: number; voices: number })
+    const game = await openDefense(page)
+    await game.getByTestId('tower-fullscreen').tap()
+    const toggle = game.getByRole('button', { name: '塔防音效' })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await game.getByTestId('tower-pad-A').tap()
+    expect((await meter()).voices).toBe(0)
+    await game.getByTestId('tower-build-pulse').tap()
+    await expect.poll(async () => (await meter()).peak).toBeGreaterThan(.001)
+    const built = (await meter()).voices
+    await game.getByRole('button', { name: '3D', exact: true }).tap()
+    await expect(game.getByTestId('tower-scene')).toHaveAttribute('data-view', '3d')
+    expect((await meter()).voices).toBe(built)
+    await toggle.tap()
+    await game.getByTestId('tower-step').tap()
+    await expect(game).toHaveAttribute('data-turn', '2')
+    await game.getByRole('button', { name: '2D', exact: true }).tap()
+    expect((await meter()).voices).toBe(built)
+    await toggle.tap()
+    await expect.poll(async () => (await meter()).voices).toBe(built + 1)
+    await game.getByTestId('tower-step').tap()
+    await expect.poll(async () => (await meter()).voices).toBeGreaterThan(built + 1)
+  })
   test('taps build pads in both views, pauses and restarts without a keyboard', async ({ page }) => {
     test.setTimeout(75_000)
     const game = await openDefense(page)

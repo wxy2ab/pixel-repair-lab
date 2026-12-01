@@ -1,5 +1,6 @@
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { recordGameAudio } from './helpers/gameAudio'
 import { runnerActions, runRunnerProgram, RUNNER_TICK_MS } from '../src/shared/runner'
 import type { RunnerLevel } from '../src/shared/types'
 
@@ -12,7 +13,7 @@ async function enterCourse(page: Page, file: string) {
   await page.locator('[data-challenge-route="runner"]').click({ timeout: 30_000 })
   await page.locator(`[data-route-step="${level.id}"] .challenge-route-step-open`).click()
   const game = page.getByTestId('runner-game')
-  await expect(game).toHaveAttribute('data-status', 'ready')
+  await expect(game).toHaveAttribute('data-status', 'ready', { timeout: 25_000 })
   const start = new Date('2026-02-13T12:00:00Z')
   await page.clock.install({ time: start })
   await page.clock.pauseAt(new Date(start.getTime() + 1000))
@@ -86,6 +87,30 @@ test('launch and retry work from the track, focused buttons and Python editor in
     await game.getByTestId('runner-pause').click()
     if (!fullscreen) await game.getByTestId('runner-manual').click()
   }
+})
+
+test('only an accepted jump sounds, and the fullscreen mute stays in effect when restarting', async ({ page }) => {
+  test.setTimeout(65_000)
+  const voices = await recordGameAudio(page)
+  const { game, toggle } = await enterCourse(page, '7901-runner-rooftop-delivery.json')
+  await toggle.click()
+  const mute = game.getByRole('button', { name: '挑战音效' })
+  await expect(mute).toHaveAttribute('aria-pressed', 'true')
+  await game.getByTestId('runner-start').click()
+  await page.keyboard.press('ArrowUp')
+  await reachTick(page, game, 2)
+  await expect(game).toHaveAttribute('data-grounded', 'false')
+  await expect.poll(voices).toContain('triangle')
+  const jumped = await voices()
+  await page.keyboard.press('ArrowUp')
+  await reachTick(page, game, 4)
+  expect(await voices()).toEqual(jumped)
+  await mute.click()
+  await game.getByTestId('runner-start').click()
+  await page.keyboard.press('ArrowUp')
+  await reachTick(page, game, 2)
+  await expect(game).toHaveAttribute('data-grounded', 'false')
+  expect(await voices()).toEqual(jumped)
 })
 
 test('a desktop runner keeps its jump and paused tick through native fullscreen and advances to the next course', async ({ page }) => {

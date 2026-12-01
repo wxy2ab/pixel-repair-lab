@@ -1,41 +1,54 @@
-import type { ArenaEvent } from '../shared/advanced'
-import type { GridSnapshot, Warehouse } from '../shared/types'
-import { warehousePushDestination } from '../shared/warehouse'
-
 // Short synthesized sounds keep the games playable offline without audio downloads.
 type Voice = [wave: OscillatorType | 'noise', fromHz: number, toHz: number, seconds: number, gain: number, delay?: number]
 const sounds = {
-  step: [['triangle', 146, 78, .055, .045]],
+  walk: [['triangle', 146, 78, .055, .045]],
   push: [['noise', 1400, 450, .14, .095], ['triangle', 155, 65, .12, .075, .025]],
   blocked: [['triangle', 112, 53, .10, .10]],
   undo: [['sine', 440, 280, .12, .065]],
-  arrival: [['triangle', 160, 75, .08, .07], ['sine', 740, 740, .13, .07, .035], ['sine', 988, 988, .16, .065, .105]],
-  complete: [523, 659, 784, 1047].map((hz, i): Voice => ['sine', hz, hz, .20, .07, i * .09]),
-  pickup: [['sine', 660, 1050, .12, .065]],
+  stuck: [['noise', 1050, 160, .13, .09], ['triangle', 156, 92, .13, .08], ['triangle', 105, 61, .14, .075, .14]],
+  park: [['triangle', 160, 75, .08, .07], ['sine', 740, 740, .13, .07, .035], ['sine', 988, 988, .16, .065, .105]],
+  win: [523, 659, 784, 1047].map((hz, i): Voice => ['sine', hz, hz, .20, .07, i * .09]),
+  lose: [392, 330, 262].map((hz, i): Voice => ['sine', hz, hz, .22, .065, i * .15]),
+  pick: [['sine', 660, 1050, .12, .065]],
   jump: [['triangle', 240, 580, .13, .065]],
   slide: [['noise', 2200, 520, .12, .085]],
-  shift: [['triangle', 390, 235, .075, .055]],
+  dodge: [['triangle', 390, 235, .075, .055]],
+  towerMove: [['triangle', 105, 85, .06, .052], ['noise', 510, 240, .05, .05, .065]],
   pulse: [['triangle', 780, 130, .095, .075]],
+  frost: [['noise', 2600, 660, .17, .09], ['sine', 1120, 740, .18, .05]],
+  burst: [['noise', 1400, 115, .22, .12], ['sine', 122, 40, .23, .11]],
+  arc: [['sawtooth', 760, 270, .07, .04], ['square', 530, 980, .075, .025, .075]],
+  prism: [['sine', 380, 970, .10, .065], ['triangle', 1120, 360, .16, .058, .08]],
+  build: [['noise', 1300, 210, .065, .09], ['sine', 330, 330, .1, .065, .035], ['sine', 495, 495, .15, .065, .12]],
+  upgrade: [392, 523, 784].map((hz, i): Voice => ['sine', hz, hz, .18, .07, i * .075]),
+  intercept: [['noise', 2200, 170, .115, .085], ['sine', 290, 105, .1, .07]],
+  leak: [['triangle', 510, 330, .15, .09], ['triangle', 405, 215, .17, .075, .14]],
+  shoot: [['triangle', 780, 130, .095, .075], ['noise', 1350, 290, .075, .04]],
+  scan: [['sine', 540, 890, .10, .06], ['sine', 940, 740, .09, .045, .10]],
+  activate: [['noise', 1500, 500, .043, .06], ['triangle', 350, 535, .085, .055]],
+  action: [['triangle', 400, 315, .065, .05]],
   guard: [['sine', 310, 440, .14, .065]],
   hit: [['noise', 1300, 160, .15, .12], ['triangle', 162, 55, .16, .09]],
 } satisfies Record<string, Voice[]>
 
-export type ChallengeCue = keyof typeof sounds
+export type GameSoundCue = keyof typeof sounds
 const key = 'pixel-repair-lab:challenge-sound'
 const oldKey = 'pixel-repair-lab:warehouse-sound'
+const gameKey = 'pixel-repair-lab:game-sound'
 function readEnabled(fallback = true) {
-  try { return (localStorage.getItem(key) ?? localStorage.getItem(oldKey)) !== 'off' } catch { return fallback }
+  try { return (localStorage.getItem(key) ?? localStorage.getItem(gameKey) ?? localStorage.getItem(oldKey)) !== 'off' } catch { return fallback }
 }
 let enabled = readEnabled()
 let context: AudioContext | undefined
 let output: GainNode | undefined
 let noise: AudioBuffer | undefined
 let resuming: Promise<void> | undefined
-let lastCue: ChallengeCue | undefined
-let lastAt = -1
+const lastPlayed = new Map<GameSoundCue, number>()
+const activeVoices = new Set<AudioScheduledSourceNode>()
+const cooldowns: Partial<Record<GameSoundCue, number>> = { walk: .075, towerMove: .25, shoot: .09, hit: .09, intercept: .12, leak: .18, blocked: .10 }
 const listeners = new Set<() => void>()
 const activationEvents = ['pointerup', 'touchend', 'keydown', 'click']
-export const challengeSoundEnabled = () => enabled
+export const gameSoundEnabled = () => enabled
 
 function arm() {
   if (!enabled || document.hidden) return
@@ -57,13 +70,25 @@ function arm() {
 }
 
 function releaseAudio() {
+  silence()
   output?.disconnect()
   output = undefined
   void context?.close().catch(() => {})
   context = undefined
   noise = undefined
   resuming = undefined
-  lastCue = undefined
+}
+
+function silence() {
+  for (const source of activeVoices) {
+    try { source.stop() } catch { /* The voice already ended. */ }
+  }
+  activeVoices.clear()
+  lastPlayed.clear()
+}
+
+function onVisibility() {
+  if (document.hidden) silence()
 }
 
 function setEnabled(next: boolean) {
@@ -75,17 +100,18 @@ function setEnabled(next: boolean) {
 export function toggleChallengeSound() {
   setEnabled(!enabled)
   try { localStorage.setItem(key, enabled ? 'on' : 'off') } catch { /* This visit still uses the setting. */ }
-  if (enabled) { arm(); playChallengeSound('pickup') }
+  if (enabled) { arm(); playGameSound('pick') }
 }
 
 function syncPreference(event: StorageEvent) {
-  if (!event.key || event.key === key || event.key === oldKey) setEnabled(readEnabled(enabled))
+  if (!event.key || event.key === key || event.key === gameKey || event.key === oldKey) setEnabled(readEnabled(enabled))
 }
 
 export function subscribeChallengeSound(update: () => void) {
   if (!listeners.size) {
     setEnabled(readEnabled(enabled))
     window.addEventListener('storage', syncPreference)
+    document.addEventListener('visibilitychange', onVisibility)
     for (const name of activationEvents) window.addEventListener(name, arm, true)
   }
   listeners.add(update)
@@ -93,6 +119,7 @@ export function subscribeChallengeSound(update: () => void) {
     listeners.delete(update)
     if (!listeners.size) {
       window.removeEventListener('storage', syncPreference)
+      document.removeEventListener('visibilitychange', onVisibility)
       for (const name of activationEvents) window.removeEventListener(name, arm, true)
       // The fullscreen toolbar can replace the inline control in the same commit.
       queueMicrotask(() => { if (!listeners.size) releaseAudio() })
@@ -111,7 +138,7 @@ function playVoice(audio: AudioContext, bus: GainNode, [wave, from, to, duration
   let filter: BiquadFilterNode | undefined
   if (wave === 'noise') {
     if (!noise) {
-      noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .2), audio.sampleRate)
+      noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .3), audio.sampleRate)
       const samples = noise.getChannelData(0)
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
     }
@@ -129,40 +156,25 @@ function playVoice(audio: AudioContext, bus: GainNode, [wave, from, to, duration
     source.frequency.exponentialRampToValueAtTime(to, at + duration)
     source.connect(envelope)
   }
-  source.onended = () => { source.disconnect(); filter?.disconnect(); envelope.disconnect() }
+  activeVoices.add(source)
+  source.onended = () => { activeVoices.delete(source); source.disconnect(); filter?.disconnect(); envelope.disconnect() }
   source.start(at)
   source.stop(at + duration)
 }
 
-export function playChallengeSound(cue: ChallengeCue | undefined) {
+export function playGameSound(cue: GameSoundCue | undefined) {
   if (!cue || !enabled || !context || !output || document.hidden) return
   const audio = context, bus = output
   const voices = sounds[cue]
   const requestedAt = performance.now()
-  function play() {
+  const play = () => {
     if (!enabled || output !== bus || document.hidden || audio.state !== 'running' || performance.now() - requestedAt > 200) return
-    if (lastCue === cue && audio.currentTime - lastAt < .06) return
-    lastCue = cue
-    lastAt = audio.currentTime
+    const last = lastPlayed.get(cue)
+    if (last !== undefined && audio.currentTime - last < (cooldowns[cue] ?? .045)) return
+    if (activeVoices.size >= 20 && cue !== 'win' && cue !== 'lose') return
+    lastPlayed.set(cue, audio.currentTime)
     for (const voice of voices) playVoice(audio, bus, voice)
   }
   if (audio.state === 'running') play()
   else if (resuming) void resuming.then(play)
-}
-
-export function gridMoveCue(before: GridSnapshot, after: GridSnapshot, warehouse?: Warehouse): ChallengeCue | undefined {
-  if (before.player.x === after.player.x && before.player.y === after.player.y) return
-  const box = warehousePushDestination(before, after)
-  if (!box) return 'step'
-  return warehouse?.targets.some(target => target.x === box.x && target.y === box.y) ? 'arrival' : 'push'
-}
-
-export function arenaTurnCue(events: ArenaEvent[]): ChallengeCue | undefined {
-  const player = events.find(event => event.actorId === 'player')
-  if (!player) return
-  if (player.blocked) return 'blocked'
-  if (player.itemId) return 'pickup'
-  if (player.action === 'shoot') return 'pulse'
-  if (player.action === 'guard') return 'guard'
-  if (player.action === 'move') return 'step'
 }

@@ -119,15 +119,7 @@ export function towerFireEffects(config: TowerDefenseConfig, volley: Volley, amo
   return marks
 }
 
-export function towerRobots(config: TowerDefenseConfig, frame: TowerFrame, volley: Volley): RobotPicture[] {
-  const { state, previous, amount } = frame
-  function robot(enemy: Enemy, progress: number, scale: number, hit: boolean): RobotPicture {
-    const index = Math.min(config.path.length - 2, Math.floor(progress))
-    const a = config.path[index], b = config.path[index + 1]
-    return { enemy, pos: towerEnemyPosition(config, progress), angle: Math.atan2(b.x - a.x, b.y - a.y), scale, hit }
-  }
-  if (amount >= 1) return state.enemies.map(enemy => robot(enemy, enemy.progress, 1, false))
-
+export function towerEnemiesBeforeVolley(config: TowerDefenseConfig, previous: TowerState, state: TowerState) {
   const enemies = [...previous.enemies]
   if (state.spawned > previous.spawned) {
     let id = previous.spawned
@@ -137,6 +129,18 @@ export function towerRobots(config: TowerDefenseConfig, frame: TowerFrame, volle
       enemies.push({ id: ++id, wave: index + 1, hp, maxHp: hp, speed, bounty, progress: 0, slow: 0 })
     })
   }
+  return enemies
+}
+
+export function towerRobots(config: TowerDefenseConfig, frame: TowerFrame, volley: Volley): RobotPicture[] {
+  const { state, previous, amount } = frame
+  function robot(enemy: Enemy, progress: number, scale: number, hit: boolean): RobotPicture {
+    const index = Math.min(config.path.length - 2, Math.floor(progress))
+    const a = config.path[index], b = config.path[index + 1]
+    return { enemy, pos: towerEnemyPosition(config, progress), angle: Math.atan2(b.x - a.x, b.y - a.y), scale, hit }
+  }
+  if (amount >= 1) return state.enemies.map(enemy => robot(enemy, enemy.progress, 1, false))
+  const enemies = towerEnemiesBeforeVolley(config, previous, state)
   const afterTurn = new Map(state.enemies.map(enemy => [enemy.id, enemy]))
   const towers = new Map(state.towers.map(tower => [tower.pad, tower]))
   const hitsByRobot = new Map<number, Volley>()

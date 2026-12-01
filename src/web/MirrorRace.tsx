@@ -14,6 +14,8 @@ import { boardDevice, describeDevice } from './gridDeviceDisplay'
 import { useReplayCursor } from './lessonTools'
 import { RaceRouteEditor } from './RaceRouteEditor'
 import { ReplayControls } from './ReplayControls'
+import { playGameSound } from './challengeSound'
+import { useRaceMoveSound } from './useRaceMoveSound'
 import { tr } from './text'
 import './mirror-race.css'
 
@@ -72,6 +74,7 @@ export function MirrorRace({ level, locale, initialDraft, onDraftChange, onCompl
   const count = race ? race.frames.length - 1 : 0
   const cursor = useReplayCursor(count, 470)
   const scene = useMemo(() => mirrorGrid(level, mirrors), [level, mirrors])
+  const raceBoard = useRaceMoveSound(scene, race?.frames, cursor.step)
   const startState = useMemo(() => initialSnapshot(scene), [scene])
   const exit = scene.objectives.find(goal => goal.type === 'exit')!
   const routeMap = useMemo(() => ({
@@ -88,6 +91,7 @@ export function MirrorRace({ level, locale, initialDraft, onDraftChange, onCompl
   useEffect(() => {
     if (!race || cursor.step !== count || credited.current === race) return
     credited.current = race
+    if (raceBoard.current?.isConnected) playGameSound(race.won ? 'win' : 'lose')
     const score = { kind: 'grid' as const, turns: race.playerOutcome.turn, passed: Number(race.won), total: 1 }
     const evidence = gridGoalReplayEvidence(scene, { ...race.playerRun, won: race.won })
     if (race.won) {
@@ -108,7 +112,7 @@ export function MirrorRace({ level, locale, initialDraft, onDraftChange, onCompl
       onMistake?.()
       challenge?.onFailure(score, evidence)
     }
-  }, [race, count, cursor.step, scene, challenge, edit, onComplete, onMistake])
+  }, [race, count, cursor.step, scene, challenge, edit, onComplete, onMistake, raceBoard])
 
   function save(nextMirrors: MirrorPlacement[], nextCommands: Direction[]) {
     const next = { mirrors: nextMirrors, commands: nextCommands }
@@ -119,6 +123,7 @@ export function MirrorRace({ level, locale, initialDraft, onDraftChange, onCompl
   function changeMirror(index: number, patch: Partial<MirrorPlacement>) {
     const next = mirrors.map((mirror, i) => index === i ? { ...mirror, ...patch } : mirror)
     const valid = isMirrorLayout(level, next)
+    playGameSound(valid ? 'activate' : 'blocked')
     setPlacementError(!valid)
     if (valid) save(next, commands)
   }
@@ -194,7 +199,7 @@ export function MirrorRace({ level, locale, initialDraft, onDraftChange, onCompl
   </section>
 
   const frame = race.frames[cursor.step] ?? race.frames[0]
-  return <section className="panel ferry-workshop mirror-race">
+  return <section className="panel ferry-workshop mirror-race" ref={raceBoard}>
     <header className="panel-heading"><h2>{t('光廊赛况', 'Laser hall race')}</h2>
       <span className="ferry-race-clock">{t('回合', 'Turn')} {frame.turn} / {level.turnLimit}</span></header>
     <div className="ferry-runners">{(['player', 'bot'] as const).map(which => {

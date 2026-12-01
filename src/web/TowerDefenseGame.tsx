@@ -10,6 +10,8 @@ import type { TowerDefenseChallengeDraft } from './challengeDraft'
 import { ChallengeFailureReview } from './ChallengeFailureReview'
 import type { ChallengeRunHandlers } from './challengeScore'
 import { CodeField } from './CodeField'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
+import { playGameSound } from './challengeSound'
 import { Icon } from './icons'
 import { runIssueText, tr } from './text'
 import { towerAbilities, towerNames, towerRoles } from './towerDefenseText'
@@ -93,6 +95,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
         policy.current ??= compileTowerPolicy(source)
         order = policy.current(config, before)
       } catch (exception) {
+        playGameSound('blocked')
         setError(exception instanceof ProgramError ? exception.issue : { code: 'internal' })
         setAuto(false)
         setEditorOpen(true)
@@ -157,6 +160,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
       </div>
       {fullscreen && <strong className="tower-game-title">{level.title[locale]}</strong>}
       <div className="tower-game-view-tools">
+        <ChallengeSoundControl locale={locale} label={t('塔防音效', 'Tower defense sound')} className="tower-sound-toggle"/>
         <div className="tower-game-switch" role="group" aria-label={t('地图视图', 'Map view')}>
           {(['2d', '3d'] as const).map(option => <button type="button" key={option} aria-pressed={view === option}
             onClick={() => changeView(option)}>{option.toUpperCase()}</button>)}

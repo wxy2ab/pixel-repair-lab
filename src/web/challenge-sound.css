@@ -1,3 +1,8 @@
 .challenge-sound { display: inline-flex; align-items: center; gap: .35rem; }
 .challenge-sound svg { width: 1.1rem; height: 1.1rem; }
 .challenge-sound[aria-pressed="true"] { color: #bcf6dc; border-color: #729e8e; }
+.topbar-progress-actions .challenge-sound { justify-content: center; min-width: 36px; min-height: 36px; padding: 4px 8px; }
+.topbar-progress-actions .challenge-sound span { display: none; }
+@media (any-pointer: coarse) {
+  .topbar-progress-actions .challenge-sound { min-width: 44px; min-height: 44px; }
+}

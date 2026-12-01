@@ -1,3 +1,4 @@
+import { playGameSound } from './challengeSound'
 import { useClassroom, CommandDesk } from './Classroom'
 import { ExperimentWindow } from './ExperimentWindow'
 import { TeachingModel } from './station3d/TeachingModel'
@@ -262,6 +263,7 @@ function VisionExperiment({ level, scenario, locale, scenarioPicker, onPass, onF
         return
       }
       setLatest({ result: payload.result, request, graded })
+      if (action === 'prepare') playGameSound('scan')
       if (graded) {
         if (!scenario.goal || visionMeetsGoal(payload.result, scenario.goal)) onPass()
         else onFail(payload.result)
@@ -400,6 +402,7 @@ export default function VisionLesson({ level, locale, onComplete, onMistake, cha
     setPassed(next)
     if (failure) onMistake?.()
     if (next.length === total && !passed.includes(index)) onComplete()
+    else if (!failure) playGameSound('pick')
     if (challenge) {
       challenge.onStart()
       checks.current++

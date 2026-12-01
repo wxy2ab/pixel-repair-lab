@@ -1,4 +1,5 @@
 .runner-game:not([data-runner-fullscreen]) .runner-screen-tools { margin-inline-start: auto; }
+@media (max-width: 700px) { .runner-screen-tools .challenge-sound span { display: none; } }
 .runner-mode-controls, .runner-screen-tools, .runner-screen-tools button {
   display: flex;
   align-items: center;

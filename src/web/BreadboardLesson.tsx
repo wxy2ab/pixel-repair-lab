@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { playGameSound } from './challengeSound'
 import type { ArduinoSketch } from '../shared/arduino'
 import { breadboardFaultBuild, canAddBreadboardWire, canPlaceBreadboardPart, type BreadboardBuild, type BreadboardLevel,
   type BreadboardPart, type BreadboardPartKind, type BreadboardWire } from '../shared/breadboard'
@@ -218,11 +219,13 @@ function BreadboardWorkbench({ level, locale, sketch, onComplete, onMistake, sou
   }
 
   function replaceWires(next: BreadboardWire[]) {
+    playGameSound('activate')
     changeBuild({ parts, wires: next })
   }
 
   function install(part: BreadboardPart) {
     if (!canPlaceBreadboardPart(parts, wires, part)) return
+    playGameSound('activate')
     const nextParts = parts.some(existing => existing.kind === part.kind)
       ? parts.map(existing => existing.kind === part.kind ? part : existing) : [...parts, part]
     changeBuild({ parts: nextParts, wires }, false, part.kind === 'button' ? false : closed)
@@ -230,6 +233,7 @@ function BreadboardWorkbench({ level, locale, sketch, onComplete, onMistake, sou
   }
 
   function removePart(kind: BreadboardPartKind) {
+    playGameSound('action')
     changeBuild({ parts: parts.filter(existing => existing.kind !== kind), wires }, false, kind === 'button' ? false : closed)
     if (kind === 'button') setClosed(false)
   }
@@ -247,6 +251,7 @@ function BreadboardWorkbench({ level, locale, sketch, onComplete, onMistake, sou
     }
     const wire: BreadboardWire = [selectedPin, pin]
     if (!canAddBreadboardWire(board.mode, wires, wire, parts)) {
+      playGameSound('blocked')
       setSelectedPin(undefined)
       setBadWire(true)
       return
@@ -255,6 +260,7 @@ function BreadboardWorkbench({ level, locale, sketch, onComplete, onMistake, sou
   }
 
   function toggleContact() {
+    playGameSound('activate')
     lastTest.current = undefined
     if (ticket) repair.switched('button', captureBench({ pressed: !closed }))
     if (!arduino || !powered) disconnect()

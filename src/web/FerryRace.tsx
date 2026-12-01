@@ -11,6 +11,8 @@ import { FerryDockIcon } from './icons'
 import { useReplayCursor } from './lessonTools'
 import { ReplayControls } from './ReplayControls'
 import { RaceRouteEditor } from './RaceRouteEditor'
+import { playGameSound } from './challengeSound'
+import { useRaceMoveSound } from './useRaceMoveSound'
 import { tr } from './text'
 import './ferry-race.css'
 
@@ -157,6 +159,7 @@ export function FerryRace({ level, locale, onComplete, onMistake, challenge, ini
   const credited = useRef<FerryRaceResult | undefined>(undefined)
   const exit = level.objectives.find(goal => goal.type === 'exit')!
   const scene = useMemo(() => ferryGrid(level, layout), [level, layout])
+  const raceBoard = useRaceMoveSound(scene, race?.frames, cursor.step)
   const preview = useMemo(() => walkRoute({ tiles: scene.tiles, start: scene.start, goal: exit },
     commands.filter(command => command !== 'wait' && command !== 'pick')).positions, [scene, exit, commands])
   const edit = useCallback(() => {
@@ -168,6 +171,7 @@ export function FerryRace({ level, locale, onComplete, onMistake, challenge, ini
   useEffect(() => {
     if (!race || cursor.step !== count || credited.current === race) return
     credited.current = race
+    if (raceBoard.current?.isConnected) playGameSound(race.won ? 'win' : 'lose')
     const score = { kind: 'grid' as const, turns: Math.min(race.playerArrival ?? race.frames[count].player.turn, race.deadline),
       passed: Number(race.won), total: 1 }
     const evidence = gridGoalReplayEvidence(scene, { ...race.playerRun, won: race.won, final: race.frames[count].player,
@@ -189,7 +193,7 @@ export function FerryRace({ level, locale, onComplete, onMistake, challenge, ini
       onMistake?.()
       challenge?.onFailure(score, evidence)
     }
-  }, [race, count, cursor.step, scene, challenge, edit, onComplete, onMistake])
+  }, [race, count, cursor.step, scene, challenge, edit, onComplete, onMistake, raceBoard])
 
   function save(nextLayout: FerryRaceLayout, nextCommands: FerryCommand[]) {
     const next = { layout: nextLayout, commands: nextCommands }
@@ -202,6 +206,7 @@ export function FerryRace({ level, locale, onComplete, onMistake, challenge, ini
     if (piece === 'wall') next.wall = cell
     else next.batteries[piece === 'a' ? 0 : 1] = cell
     const valid = isFerryLayout(level, next)
+    playGameSound(valid ? 'activate' : 'blocked')
     setPlacementError(!valid)
     if (valid) { save(next, commands); setSelected(undefined) }
   }
@@ -237,7 +242,7 @@ export function FerryRace({ level, locale, onComplete, onMistake, challenge, ini
     : botOnTime ? t('就近机器人赶上了船，芽芽误船了。', 'The nearest-first bot caught the ferry. Sprout missed it.')
     : t('两台都误船了。', 'Both robots missed the ferry.')
 
-  return <section className="panel ferry-workshop">
+  return <section className="panel ferry-workshop" ref={raceBoard}>
     <header className="panel-heading"><h2>{t('渡口赛况', 'Ferry race')}</h2>
       <span className="ferry-race-clock">{t('回合', 'Turn')} {frame.turn} / {race.deadline}</span></header>
     <div className="ferry-runners">{(['player', 'bot'] as const).map(which => {

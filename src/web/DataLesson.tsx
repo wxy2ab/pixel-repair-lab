@@ -1,3 +1,4 @@
+import { playGameSound } from './challengeSound'
 import { useClassroom, CommandDesk } from './Classroom'
 import { ExperimentWindow } from './ExperimentWindow'
 import { TeachingModel } from './station3d/TeachingModel'
@@ -293,6 +294,7 @@ export default function DataLesson({ level, locale, onComplete, onMistake, chall
     const rawRequest = { steps: level.steps.slice(0, cursor + 1).map(({ operation, input }, index) => ({ operation, input, params: params[index] })) }
     const request = parseDataRequest(rawRequest)
     if (!request) {
+      playGameSound('blocked')
       setError(step.operation === 'array' ? 'slice' : 'invalid-input')
       return
     }
@@ -331,6 +333,7 @@ export default function DataLesson({ level, locale, onComplete, onMistake, chall
             replayIssue.current ? { issue: replayIssue.current } : undefined)
         }
       }
+      else playGameSound('scan')
     } catch {
       if (!controller.signal.aborted) setError('lab-failed')
     } finally {

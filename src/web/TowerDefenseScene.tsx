@@ -2,8 +2,10 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { TowerDefenseConfig, TowerState } from '../shared/towerDefense'
 import type { Locale } from '../shared/types'
 import type { BoardView } from './boardViewPreference'
+import { gameSoundEnabled, playGameSound } from './challengeSound'
 import { flatBoard, paintTowerMap, type TowerFrame } from './towerDefenseArt'
 import type { createTowerMap3D } from './towerDefense3d'
+import { towerTurnSounds } from './towerDefenseSound'
 import { tr } from './text'
 import './tower-defense-scene.css'
 
@@ -27,12 +29,14 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
   const animator = useRef<() => void>(undefined)
   const fallback = useRef(onViewFallback)
   const picture = useRef({ state, previous: state, config, selected, start: 0, duration: 0 })
+  const sounds = useRef<ReturnType<typeof towerTurnSounds>>([])
 
   useLayoutEffect(() => { fallback.current = onViewFallback }, [onViewFallback])
   useLayoutEffect(() => {
     const old = picture.current
     if (old.state !== state || config !== old.config) {
       const sequential = old.config === config && old.state.turn + 1 === state.turn
+      sounds.current = sequential && gameSoundEnabled() ? towerTurnSounds(config, old.state, state) : []
       picture.current = { config, state, previous: sequential ? old.state : state, selected,
         start: performance.now(), duration: sequential ? Math.max(0, stepMs) : 0 }
     } else {
@@ -77,6 +81,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
       fallback.current()
     }
     function lost(event: Event) { event.preventDefault(); unavailable() }
+    function clearHiddenSounds() { if (document.hidden) sounds.current = [] }
     function paint() {
       cancelAnimationFrame(pending)
       if (!active || picture.current.config !== config) return
@@ -89,6 +94,8 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
         pen.setTransform(ratio, 0, 0, ratio, 0, 0)
         paintTowerMap(pen, width, height, config, frame)
       }
+      if (!surface.isConnected || document.hidden || !gameSoundEnabled()) sounds.current = []
+      while (sounds.current.length && sounds.current[0].at <= amount) playGameSound(sounds.current.shift()!.cue)
       if (amount < 1) pending = requestAnimationFrame(paint)
     }
     function resize() {
@@ -106,6 +113,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(surface)
+    document.addEventListener('visibilitychange', clearHiddenSounds)
     if (view === '3d' && webgl) {
       webgl.addEventListener('webglcontextlost', lost)
       void import('./towerDefense3d').then(({ createTowerMap3D }) => {
@@ -120,6 +128,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
       animator.current = undefined
       cancelAnimationFrame(pending)
       observer.disconnect()
+      document.removeEventListener('visibilitychange', clearHiddenSounds)
       webgl?.removeEventListener('webglcontextlost', lost)
       engine?.dispose()
       webgl?.remove()

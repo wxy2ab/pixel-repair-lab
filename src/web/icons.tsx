@@ -1,4 +1,6 @@
 const paths = {
+  sound: <><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></>,
+  mute: <><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="m13 8 4 4m0-4-4 4"/></>,
   touch: <><path d="M7.5 10V4.7a1.4 1.4 0 0 1 2.8 0v4.5l.8-.2a1.7 1.7 0 0 1 2 .6 1.9 1.9 0 0 1 2.5.9c1.6-.3 2.4.8 2.1 2.4l-.7 3.3a3 3 0 0 1-3 2.3h-2.5a4 4 0 0 1-3-1.4l-4.4-5a1.4 1.4 0 0 1 1.9-2Z" /></>,
   sliders: <><path d="M3 6h6m4 0h4M3 14h2m4 0h8" /><circle cx="11" cy="6" r="2" /><circle cx="7" cy="14" r="2" /></>,
   modules: <><rect x="2.5" y="2.5" width="6" height="6" rx="1.6" /><rect x="11.5" y="2.5" width="6" height="6" rx="1.6" /><rect x="2.5" y="11.5" width="6" height="6" rx="1.6" /><rect x="11.5" y="11.5" width="6" height="6" rx="1.6" /></>,
