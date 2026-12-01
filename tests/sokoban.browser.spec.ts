@@ -17,12 +17,45 @@ async function warehouses(request: APIRequestContext, difficulty: 'advanced' | '
   return pack.sort((a, b) => a.order - b.order)
 }
 
-async function openRoute(page: Page, level: GridLevel) {
+async function openRoute(page: Page, level: Pick<GridLevel, 'id'>) {
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.goto('/#challenge-zone')
   await page.locator('[data-challenge-route="warehouse"]').click()
   await page.locator(`[data-route-step="${level.id}"] .challenge-route-step-open`).click()
 }
+
+test('2D Sprout breathes and blinks while waiting, then yields to the push and reduced-motion setting', async ({ page }) => {
+  test.slow()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await openRoute(page, { id: 'challenge-sokoban-twin-service-bays' })
+  const sprite = page.locator('.station-flat-board .pixel-bot--sprout')
+  const figure = page.locator('.station-flat-board .sprout-figure')
+  await expect(figure).toBeVisible({ timeout: 25_000 })
+  const idlePose = async (breathe: number, blink: number) => {
+    await figure.evaluate((node, times) => {
+      for (const animation of node.getAnimations({ subtree: true })) {
+        if (!(animation instanceof CSSAnimation)) continue
+        animation.pause()
+        animation.currentTime = animation.animationName === 'sprout-breathe' ? times[0] : times[1]
+      }
+    }, [breathe, blink])
+    return sprite.screenshot({ animations: 'allow' })
+  }
+  await expect(figure).toHaveCSS('animation-name', 'sprout-breathe')
+  const awake = await idlePose(0, 0)
+  expect((await idlePose(1400, 0)).equals(awake)).toBe(false)
+  expect((await idlePose(0, 3770)).equals(awake)).toBe(false)
+  const readout = page.getByTestId('warehouse-readout')
+  await expect(readout).toContainText('步数 0')
+  await page.locator('[data-push-direction="right"]').click()
+  await page.locator('[data-push-direction="up"]').click()
+  await expect(readout).toContainText('推箱 1')
+  await expect(page.locator('.station-flat-board .action-robot__body')).toHaveCSS('animation-name', 'robot-move')
+  await expect(figure).toHaveCSS('animation-delay', '0.75s')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(figure).toHaveCSS('animation-name', 'none')
+  expect(await figure.evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none')
+})
 
 test('warehouse buttons, arrows and undo restore real box positions, resume a draft and earn one route win', async ({ page, request }) => {
   test.setTimeout(90000)

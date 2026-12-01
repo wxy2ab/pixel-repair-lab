@@ -28,21 +28,21 @@ function literal(value: unknown) {
   return JSON.stringify(value, null, 0)
 }
 
-export function MapTiles({ locale, batteries, trail, onSurfaceVisible, onMouseCell, ...scene }: Omit<StationFrame, 'trailEdges'> & {
+export function MapTiles({ locale, batteries, trail, onSurfaceVisible, onMouseCell, flatIdle = true, ...scene }: Omit<StationFrame, 'trailEdges'> & {
   locale: Locale; batteries?: boolean; trail?: readonly Position[]; onSurfaceVisible?: (visible: boolean) => void
-  onMouseCell?: (cell: Position) => void
+  onMouseCell?: (cell: Position) => void; flatIdle?: boolean
 }) {
   const trailEdges = useMemo(() => visibleTrailEdges(trail), [trail])
   const frame: StationFrame = { ...scene, trailEdges }
   return (
     <StationViewport frame={frame} locale={locale} batteries={batteries} onSurfaceVisible={onSurfaceVisible} onMouseCell={onMouseCell}>
-      {(cell, visible) => <FlatMap frame={frame} locale={locale} selected={cell} showMotion={visible} />}
+      {(cell, visible) => <FlatMap frame={frame} locale={locale} selected={cell} showMotion={visible} idle={flatIdle} />}
     </StationViewport>
   )
 }
 
-export function FlatMap({ frame, locale, selected, cellControl, showMotion = true }: {
-  frame: StationFrame; locale: Locale; selected?: Position; cellControl?: (position: Position) => ReactNode; showMotion?: boolean
+export function FlatMap({ frame, locale, selected, cellControl, showMotion = true, idle = true }: {
+  frame: StationFrame; locale: Locale; selected?: Position; cellControl?: (position: Position) => ReactNode; showMotion?: boolean; idle?: boolean
 }) {
   const { tiles, exit, playerPosition, opponents, items, cellChanges } = frame
   const columns = tiles[0].length
@@ -122,7 +122,7 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
                 <Robot enemy />{rival.label && <small>{rival.label}</small>}
               </span>
             })}
-            {player && <ActionRobot activity={frame.activity} locale={locale} />}
+            {player && <ActionRobot activity={frame.activity} locale={locale} idle={showMotion && idle && !frame.ambientPaused} />}
             {cellControl?.({ x, y })}
           </span>
         }))}

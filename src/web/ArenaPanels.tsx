@@ -181,8 +181,9 @@ type ArenaPlayfieldProps = {
   trail?: readonly Position[]; activity?: StationActivity; ambientPaused?: boolean
 }
 
-const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, frame, latestShift, trail, activity, motion, integrity, onSurfaceVisible, ambientPaused }: ArenaPlayfieldProps & {
+const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, frame, latestShift, trail, activity, motion, inFlight, integrity, onSurfaceVisible, ambientPaused }: ArenaPlayfieldProps & {
   motion: ArenaTurnPresentation['motion']; integrity?: ArenaSnapshot['actors']
+  inFlight: boolean
   onSurfaceVisible?: (visible: boolean) => void
 }) {
   const mapMode = useArenaMapMode()
@@ -191,7 +192,7 @@ const ArenaPlayfield = memo(function ArenaPlayfield({ level, locale, snapshot, f
   for (const event of frame?.events ?? []) {
     for (const position of event.opened ?? []) changedCells.push({ position, state: 'opened' })
   }
-  return <MapTiles location="arena" activity={activity} arenaMotion={motion} tiles={snapshot.tiles ?? level.tiles} onSurfaceVisible={onSurfaceVisible} ambientPaused={ambientPaused}
+  return <MapTiles location="arena" activity={activity} arenaMotion={motion} tiles={snapshot.tiles ?? level.tiles} onSurfaceVisible={onSurfaceVisible} ambientPaused={ambientPaused} flatIdle={!inFlight}
     arenaIntegrity={namedActors} arenaMaxHealth={level.combat?.health}
     exit={level.objective.kind === 'escape' ? level.objective.exit : undefined} items={snapshot.items} trail={trail}
     mapTargets={mapMode ? arenaMapTargets(level, snapshot) : undefined}
@@ -224,7 +225,7 @@ export function ArenaBoard({ level, locale, snapshot, frame, presentation, lates
       {next !== undefined && <p className="arena-shift-countdown" data-testid="arena-shift-countdown" data-next-turn={next} data-turns-remaining={next - snapshot.turn}>
         <strong>{t(`第 ${next} 回合变阵`, `Shift on turn ${next}`)}</strong><span>{t(`还剩 ${next - snapshot.turn} 回合`, `${next - snapshot.turn} turns to go`)}</span>
       </p>}
-      <ArenaPlayfield level={level} locale={locale} snapshot={snapshot} frame={frame} motion={motion} integrity={level.combat && hud.actors}
+      <ArenaPlayfield level={level} locale={locale} snapshot={snapshot} frame={frame} motion={motion} inFlight={presentation.inFlight} integrity={level.combat && hud.actors}
         onSurfaceVisible={level.combat && presentation.setSurfaceVisible}
         latestShift={latestShift} trail={trail} activity={activity} ambientPaused={ambientPaused || finished} />
       {scan && <ArenaSensor scan={scan} locale={locale} />}

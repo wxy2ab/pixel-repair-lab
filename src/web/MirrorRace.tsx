@@ -31,7 +31,7 @@ function MirrorBoard({ scene, snapshot, trail, rival, hit, locale, cellControl }
   return <div className="mirror-map" data-hit={hit || undefined}>
     <FlatMap locale={locale} cellControl={cellControl} frame={{
       tiles: scene.tiles, exit: scene.objectives.find(goal => goal.type === 'exit'), items: snapshot.items,
-      playerPosition: snapshot.player, playerDown: rival, opponents: rival ? [snapshot.player] : [],
+      playerPosition: snapshot.player, playerDown: rival, opponents: rival ? [snapshot.player] : [], ambientPaused: !cellControl,
       devices: state && scene.devices?.map(device => boardDevice(device, state, snapshot.turn)),
       hazards: state?.hazards, trailEdges: visibleTrailEdges(trail),
     }} />

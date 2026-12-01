@@ -18,6 +18,8 @@ async function openBell(page: Page, view: '2d' | '3d', motion: 'reduce' | 'no-pr
 test('the flat replay moves Sprout between cells and shows both pulses travelling before the rival powers down', async ({ page }) => {
   await recordGameAudio(page)
   await openBell(page, '2d', 'no-preference')
+  const figure = page.locator('.station-flat-board [data-arena-player] .sprout-figure')
+  await expect(figure).toHaveCSS('animation-name', 'sprout-breathe')
   await page.locator('#advanced-python').fill(program)
   const run = page.getByTestId('play-toolbar').getByRole('button', { name: 'Run', exact: true })
   // Sample the actual sprite positions relative to the printed grid, including during page scroll.
@@ -55,6 +57,7 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
       }
       if (opacity('[data-shot-from="player"] .arena-pulse-emitter') > .2) seen.add('muzzle flash')
       if (bolt > 3.4 && bolt < 6.6) {
+        if (!well.querySelector('[data-arena-player] .sprout-figure[data-idle]')) seen.add('idle stopped for shot')
         seen.add('player in flight')
         if (voicesBeforeLaunch !== undefined && voices > voicesBeforeLaunch) {
           seen.add('audible launch')
@@ -82,7 +85,7 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
   await run.click()
   expect(await recording).toEqual(expect.arrayContaining([
     'moving', 'charging', 'muzzle flash', 'player in flight', 'rival in flight', 'original hull in flight', 'impact', 'fading wreck',
-    'audible launch', 'audible impact',
+    'audible launch', 'audible impact', 'idle stopped for shot',
   ]))
   await expect(page.getByRole('region', { name: 'Challenge summary' })).toBeVisible()
   await expect(page.locator('.station-flat-board .rival-marker')).toHaveCount(0)

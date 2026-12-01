@@ -20,13 +20,14 @@ const actions: Record<StationCommand, [symbol: string, zh: string, en: string]> 
 }
 const arrows: Record<string, string> = { up: '↑', down: '↓', left: '←', right: '→' }
 
-export function ActionRobot({ activity, locale }: { activity?: StationActivity; locale: Locale }) {
+export function ActionRobot({ activity, locale, idle = false }: { activity?: StationActivity; locale: Locale; idle?: boolean }) {
   const token = activity?.token
   const [frame, setFrame] = useState({ token, number: 0 })
   // Remount the moving parts only for a fresh frame. A second pick() has its own
   // gesture even if its arguments and the player's square stay the same.
   if (token !== frame.token) setFrame({ token, number: frame.number + 1 })
-  if (!activity) return <span className="pixel-bot" aria-hidden="true" />
+  const figure = <i className="sprout-figure" data-idle={idle || undefined} />
+  if (!activity) return <span className="pixel-bot pixel-bot--sprout" aria-hidden="true">{figure}</span>
   const { action, value, failed } = activity
   const direction = action === 'move' && typeof value === 'string' && Object.hasOwn(arrows, value) ? value : undefined
   let label: string
@@ -48,7 +49,7 @@ export function ActionRobot({ activity, locale }: { activity?: StationActivity; 
     data-condition={activity.flow?.condition}
     data-direction={direction} role="img" aria-label={label} title={label}>
     <span key={frame.number} className="action-robot__pose" aria-hidden="true">
-      <i className="action-robot__body" />
+      <i className="action-robot__body">{figure}</i>
       <i className="action-robot__effect" />
       <b className="action-robot__badge">{badge}</b>
     </span>

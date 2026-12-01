@@ -187,7 +187,7 @@ export default function WarehouseChallenge(props: Props) {
       <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false} hasOwnSoundToggle
         touchControl={{ move, tap: tapCell, onDeactivate: stopWalk }} modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
         <div className="play-column"><section className="panel board-panel">
-          <Board level={level} locale={locale} snapshot={last.state} onMouseCell={won ? undefined : clickCell}
+          <Board level={level} locale={locale} snapshot={last.state} ambientPaused={won} onMouseCell={won ? undefined : clickCell}
             trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
             warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : last.direction ? { action: 'move', token: last, value: last.direction } : undefined} />
         </section></div>

@@ -147,14 +147,16 @@
 .roadmap-check { color: var(--mint); font-weight: 700; }
 
 .roadmap-prerequisites {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 1px 7px;
   border-top: 1px solid #30465c;
   padding-top: 5px;
   color: var(--muted);
   font-size: 12px;
+}
+.roadmap-prerequisites summary { padding: 5px 0; cursor: pointer; }
+.roadmap-prerequisites summary:hover { color: var(--mint); }
+.roadmap-prerequisite-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 7px; }
+@media (pointer: coarse) {
+  .roadmap-prerequisites summary { padding-block: 13px; }
 }
 
 .roadmap-prerequisites button { padding: 2px 0; min-height: 24px; border: 0; background: none; color: #d4e7f7; text-decoration: underline dotted; text-underline-offset: 3px; }

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Level, Locale, Localized } from '../shared/types'
 import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
@@ -59,33 +59,35 @@ export function ChallengePrerequisites({ level, groups, locale, completed, onOpe
   const preparation = buildChallengePreparation(level, groups, new Set(completed))
   if (!preparation.prerequisites.length) return null
   return <section className="panel challenge-prerequisites" aria-labelledby="challenge-prerequisites-title">
-    <div className="challenge-prerequisites-heading">
-      <h2 id="challenge-prerequisites-title">{tr(locale, '建议先学', 'Recommended before playing')}</h2>
-      {completed && <PreparationProgress preparation={preparation} locale={locale} />}
-    </div>
-    <ul className="challenge-prep-courses">
-      {preparation.prerequisites.map(course => {
-        const next = course.missingLessons[0]
-        const review = course.lessonId
-        const name = courseName(course, locale)
-        const status = 'challenge-course-status-' + level.id + '-' + courseKey(course)
-        const open = next && onStartPreparation ? () => onStartPreparation(level.id, next.id)
-          : review && onOpenLevel ? () => onOpenLevel(review) : undefined
-        return <li className="challenge-prep-course" key={courseKey(course)} data-prep-status={courseStatus(course)}
-          data-prep-unit={course.unitId} data-prep-topic={course.topicId}>
-          {open
-            ? <button className="subtle-button challenge-prep-course-name" type="button" aria-describedby={completed && status} onClick={open}>
-              {name}<span aria-hidden="true"> →</span>
-            </button>
-            : <span className="challenge-prep-course-name">{name}</span>}
-          {completed && <span id={status}><PrerequisiteStatus course={course} locale={locale} /></span>}
-        </li>
-      })}
-    </ul>
-    {completed && preparation.missingLessons.length > 0 && <details className="challenge-prep-remaining">
-      <summary>{tr(locale, '查看待补课节', 'See remaining lessons')}</summary>
-      <ol>{preparation.missingLessons.map(lesson => <li key={lesson.id}>{lesson.title[locale]}</li>)}</ol>
-    </details>}
+    <details key={level.id} className="challenge-prep-disclosure">
+      <summary id="challenge-prerequisites-title">{tr(locale, '建议先学', 'Recommended before playing')}</summary>
+      <div className="challenge-prep-body">
+        {completed && <PreparationProgress preparation={preparation} locale={locale} />}
+        <ul className="challenge-prep-courses">
+          {preparation.prerequisites.map(course => {
+            const next = course.missingLessons[0]
+            const review = course.lessonId
+            const name = courseName(course, locale)
+            const status = 'challenge-course-status-' + level.id + '-' + courseKey(course)
+            const open = next && onStartPreparation ? () => onStartPreparation(level.id, next.id)
+              : review && onOpenLevel ? () => onOpenLevel(review) : undefined
+            return <li className="challenge-prep-course" key={courseKey(course)} data-prep-status={courseStatus(course)}
+              data-prep-unit={course.unitId} data-prep-topic={course.topicId}>
+              {open
+                ? <button className="subtle-button challenge-prep-course-name" type="button" aria-describedby={completed && status} onClick={open}>
+                  {name}<span aria-hidden="true"> →</span>
+                </button>
+                : <span className="challenge-prep-course-name">{name}</span>}
+              {completed && <span id={status}><PrerequisiteStatus course={course} locale={locale} /></span>}
+            </li>
+          })}
+        </ul>
+        {completed && preparation.missingLessons.length > 0 && <details className="challenge-prep-remaining">
+          <summary>{tr(locale, '查看待补课节', 'See remaining lessons')}</summary>
+          <ol>{preparation.missingLessons.map(lesson => <li key={lesson.id}>{lesson.title[locale]}</li>)}</ol>
+        </details>}
+      </div>
+    </details>
   </section>
 }
 
@@ -145,43 +147,48 @@ function ChallengeDifficulty({ difficulty, locale }: Pick<ChallengeEntry, 'diffi
 
 function ChallengeCard({ entry, locale }: { entry: ChallengeEntry; locale: Locale }) {
   const { level, type, difficulty, won, preparation } = entry
+  const [coursesOpen, setCoursesOpen] = useState(false)
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const title = 'challenge-title-' + level.id
   const brief = 'challenge-brief-' + level.id
   const rules = 'challenge-rules-' + level.id
   const status = 'challenge-status-' + level.id
   const difficultyId = 'challenge-difficulty-' + level.id
-  const prerequisiteId = 'challenge-prerequisites-' + level.id
+  const progressId = 'challenge-progress-' + level.id
   const courses = preparation.prerequisites
-  const description = [difficultyId, ...(courses.length ? [prerequisiteId] : []), brief, rules, ...(won ? [status] : [])]
+  const description = [difficultyId, ...(preparation.totalLessons ? [progressId] : []), brief, rules, ...(won ? [status] : [])]
 
-  return <button type="button" className="challenge-card" data-challenge-level={level.id} data-completed={won || undefined}
-    data-type={type} data-difficulty={difficulty} aria-labelledby={title} aria-describedby={description.join(' ')}>
-    <span className="challenge-card-top">
-      <ChallengeMap level={level} />
-      <span className="challenge-card-title">
-        <span className="challenge-card-head">
-          <strong id={title}>{level.title[locale]}</strong>
-          {won && <span id={status} className="challenge-check" role="img" aria-label={t('已完成', 'Complete')}>✓</span>}
+  return <>
+    <button type="button" className="challenge-card" data-challenge-level={level.id} data-completed={won || undefined}
+      data-type={type} data-difficulty={difficulty} aria-labelledby={title} aria-describedby={description.join(' ')}>
+      <span className="challenge-card-top">
+        <ChallengeMap level={level} />
+        <span className="challenge-card-title">
+          <span className="challenge-card-head">
+            <strong id={title}>{level.title[locale]}</strong>
+            {won && <span id={status} className="challenge-check" role="img" aria-label={t('已完成', 'Complete')}>✓</span>}
+          </span>
+          <span id={difficultyId} className="challenge-card-tags"><ChallengeDifficulty difficulty={difficulty} locale={locale} /></span>
         </span>
-        <span id={difficultyId} className="challenge-card-tags"><ChallengeDifficulty difficulty={difficulty} locale={locale} /></span>
       </span>
-    </span>
-    {courses.length > 0 && <span id={prerequisiteId} className="challenge-card-courses">
-      <PreparationProgress preparation={preparation} locale={locale} />
-      <strong>{t('建议先学', 'Recommended before playing')}</strong>
-      <span className="challenge-prep-courses">
+      {preparation.totalLessons > 0 && <span id={progressId}>
+        <PreparationProgress preparation={preparation} locale={locale} />
+      </span>}
+      <span id={brief} className="challenge-brief">{level.brief[locale]}</span>
+      <ChallengeRules id={rules} level={level} locale={locale} />
+      <span className="challenge-open">{won ? t('再挑战', 'Play again') : t('进入挑战', 'Play challenge')} <span aria-hidden="true">→</span></span>
+    </button>
+    {courses.length > 0 && <details className="challenge-card-courses" onToggle={event => setCoursesOpen(event.currentTarget.open)}>
+      <summary aria-label={t(level.title.zh + ' · 建议先学', level.title.en + ' · Recommended before playing')}>{t('建议先学', 'Recommended before playing')}</summary>
+      {coursesOpen && <span className="challenge-prep-courses">
         {courses.map(course => <span className="challenge-prep-course" key={courseKey(course)} data-prep-status={courseStatus(course)}
           data-prep-unit={course.unitId} data-prep-topic={course.topicId}>
           <span className="challenge-prep-course-name">{courseName(course, locale)}</span>
           <PrerequisiteStatus course={course} locale={locale} />
         </span>)}
-      </span>
-    </span>}
-    <span id={brief} className="challenge-brief">{level.brief[locale]}</span>
-    <ChallengeRules id={rules} level={level} locale={locale} />
-    <span className="challenge-open">{won ? t('再挑战', 'Play again') : t('进入挑战', 'Play challenge')} <span aria-hidden="true">→</span></span>
-  </button>
+      </span>}
+    </details>}
+  </>
 }
 
 const BrowseCards = memo(function BrowseCards({ entries, locale }: {

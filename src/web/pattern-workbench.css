@@ -14,9 +14,8 @@
   background-color: #142b3b;
   color: #eaf7ff;
 }
-.pattern-bot {
-  display: block; width: 100%; height: 100%;
-  background: url('./station3d/sprout-portrait.webp') center / contain no-repeat;
+.pattern-stage .pixel-bot {
+  width: 100%; max-width: none;
   filter: drop-shadow(0 4px 3px #07191ac2);
 }
 .pattern-fork {
@@ -65,7 +64,7 @@
   100% { left: var(--end-x); top: var(--end-y); }
 }
 .pattern-shadow { opacity: .65; }
-.pattern-shadow .pattern-bot { filter: grayscale(1) sepia(.7); }
+.pattern-shadow .pixel-bot { filter: grayscale(1) sepia(.7); }
 .pattern-shadow small {
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
   font-size: .72rem; color: var(--pattern-gold); white-space: nowrap;
@@ -122,7 +121,7 @@
   position: absolute; z-index: 2; left: 2%; top: 50%; transform: translateY(-50%); width: 29%; height: 72px;
   display: flex; align-items: center; justify-content: center; gap: 4px;
 }
-.pattern-pickup .pattern-bot { width: min(68%, 70px); }
+.pattern-pickup .pixel-bot { width: min(68%, 70px); }
 .pattern-cell {
   display: block; position: relative; width: 16px; height: 27px; flex: none; border-radius: 4px; border: 2px solid #513e25;
   background: linear-gradient(100deg, #ffdb88 12%, #d3984b 13% 27%, #f3bb69 28%); box-shadow: 0 0 12px #f4c27070;

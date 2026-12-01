@@ -13,6 +13,7 @@ import { ReplayControls } from './ReplayControls'
 import { RaceRouteEditor } from './RaceRouteEditor'
 import { playGameSound } from './challengeSound'
 import { useRaceMoveSound } from './useRaceMoveSound'
+import { ActionRobot } from './ActionRobot'
 import { tr } from './text'
 import './ferry-race.css'
 
@@ -102,7 +103,9 @@ function FerryBoard({ level, locale, layout, state, trail, rival, placement }: {
           data-direction={arm.direction} data-trail={arm.recent ? 'recent' : 'history'} />)}
         {exit && <FerryDockIcon />}
         {piece && <FerryPiece piece={piece} />}
-        {here && <span className={'pixel-bot' + (rival ? ' pixel-bot--enemy' : '')} aria-hidden="true" />}
+        {here && (rival
+          ? <span className="pixel-bot pixel-bot--enemy" aria-hidden="true" />
+          : <ActionRobot locale={locale} idle={Boolean(placement)} />)}
         {hover === key && placement?.selected && !piece && tile === '.' && !exit && !here &&
           <span className="ferry-drop-ghost"><FerryPiece piece={placement.selected}/></span>}
       </>
