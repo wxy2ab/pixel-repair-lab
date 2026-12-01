@@ -1,3 +1,4 @@
+import { playGameSound } from './challengeSound'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { LectureLevel, ReplayExample, ReplayLevel } from '../shared/advanced'
 import type { Candidate, GridLevel, Locale, RunIssue, RunResult } from '../shared/types'
@@ -184,6 +185,7 @@ export function Lecture({ level, locale, onComplete, preview, done = false }: Le
         aria-pressed={selected === index} data-result={selected === index ? correct ? 'right' : 'wrong' : undefined} onClick={() => {
           setSelected(index)
           if (index === level.question.correct) onComplete()
+          else playGameSound('blocked')
         }}>
         {option[locale]}
       </button>)}

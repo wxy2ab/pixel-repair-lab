@@ -9,10 +9,11 @@ import type { Locale, RunIssue, RunnerLevel, RunnerTrack } from '../shared/types
 import type { RunnerChallengeDraft } from './challengeDraft'
 import type { ChallengeRunHandlers } from './challengeScore'
 import { CodeField } from './CodeField'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
+import { playGameSound } from './challengeSound'
+import { runnerFrameSounds } from './runnerFrameSounds'
 import { Icon } from './icons'
 import { lastRunnerGhost, saveRunnerGhost, type RunnerGhost } from './runnerGhost'
-import { ChallengeSoundControl } from './ChallengeSoundControl'
-import { playChallengeSound, type ChallengeCue } from './challengeSound'
 import { RunnerScene } from './RunnerScene'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { runIssueText, tr } from './text'
@@ -214,6 +215,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     next.issue = error instanceof ProgramError ? error.issue : { code: error instanceof RangeError ? 'limit' : 'internal' }
     next.phase = 'error'
     setPhase(next.phase)
+    playGameSound('blocked')
     report(next)
   }
   function start() {
@@ -244,17 +246,16 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     if (live.phase === 'running' && live.mode === 'manual') live.pending = value
   }
   const step = useEffectEvent((live: Lap, count: number) => {
-    let cue: ChallengeCue | undefined
     for (let i = 0; i < count && live.phase === 'running'; i++) {
       try {
         const sensors = describeRunnerSensors(live.track, live.state)
         const decision = live.policy ? live.policy(sensors.state) : { action: live.pending }
         live.pending = 'run'
         const frame = stepRunner(live.track, live.state, decision, sensors)
-        if (frame.after.status === 'finished') cue = 'complete'
-        else if (frame.collision) cue = 'hit'
-        else if (frame.collected.length && cue !== 'hit') cue = 'pickup'
-        else if (!cue && frame.executed !== 'run') cue = frame.executed === 'left' || frame.executed === 'right' ? 'shift' : frame.executed
+        // After a stalled animation frame, only sound the part of the run still on screen.
+        if (count - i <= 3 || frame.after.status !== 'running') {
+          for (const cue of runnerFrameSounds(frame)) playGameSound(cue)
+        }
         live.state = frame.after
         live.frames.push(frame)
         if (frame.collision) live.hitAt = frame.after.tick
@@ -266,7 +267,6 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         }
       } catch (error) { problem(live, error) }
     }
-    playChallengeSound(cue)
     setState(live.state)
   })
   useEffect(() => {

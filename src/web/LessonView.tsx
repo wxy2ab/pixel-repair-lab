@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useCallback } from 'react'
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type { Level, Locale } from '../shared/types'
 import type { RealtimeArenaCheckpoint } from '../engine/realtimeProtocol'
@@ -16,6 +16,7 @@ import WarehouseChallenge, { isDirectWarehouse } from './WarehouseChallenge'
 import { Classroom } from './Classroom'
 import { lessonRoomFor } from './station3d/lessonRoom'
 import { isGradedPractice } from './learningRecordModel'
+import { playGameSound } from './challengeSound'
 
 import { tr } from './text'
 
@@ -67,10 +68,20 @@ export function LessonView(props: LessonProps) {
   </Classroom>
 }
 
-function LessonContent({ level, locale, onComplete, onMistake, preview = false, personal = {}, onSave, onOpenLevel, catalog = [], challenge, completed = [],
+function LessonContent({ level, locale, onComplete: recordComplete, onMistake, preview = false, personal = {}, onSave, onOpenLevel, catalog = [], challenge, completed = [],
   initialArenaMode, replayAiMode, initialDraft, onDraftChange,
   initialTimedCheckpoint, onTimedCheckpointChange, initialReplayProgress, onReplayProgressChange }: LessonProps) {
-  const reportMistake = !preview && isGradedPractice(level) ? onMistake : undefined
+  // Board games time their result sounds to the last visible action.
+  const ownsResultAudio = level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense'
+  const onComplete = useCallback(() => {
+    if (!ownsResultAudio) playGameSound('win')
+    recordComplete()
+  }, [ownsResultAudio, recordComplete])
+  const onIncorrect = useCallback(() => {
+    if (!ownsResultAudio) playGameSound('blocked')
+    if (!preview) onMistake?.()
+  }, [ownsResultAudio, onMistake, preview])
+  const reportMistake = isGradedPractice(level) && (!ownsResultAudio || !preview && onMistake) ? onIncorrect : undefined
   const challengeRun = !preview && level.unit?.id === challengeZoneId ? challenge : undefined
   switch (level.kind) {
     case 'tower-defense': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开防线…', 'Opening the defense map…')}</p>}>

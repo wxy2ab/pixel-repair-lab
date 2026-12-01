@@ -12,8 +12,9 @@ import { GridLesson } from './GridLesson'
 import { PlayToolbar, useTrailPreference } from './PlayToolbar'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
+import { playGameSound } from './challengeSound'
 import { ChallengeSoundControl } from './ChallengeSoundControl'
-import { gridMoveCue, playChallengeSound } from './challengeSound'
+import { gridMoveSound } from './gridSounds'
 import { runIssueText, tr } from './text'
 import './warehouse-challenge.css'
 
@@ -67,6 +68,7 @@ export default function WarehouseChallenge(props: Props) {
   const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, last.state)
   const trail = useTrailPreference()
   const consoleControl = useArenaConsole()
+  const host = useRef<HTMLDivElement>(null)
   const remainingWalk = useRef<Direction[]>([])
   const stopWalk = useCallback(() => { remainingWalk.current = [] }, [])
 
@@ -100,14 +102,15 @@ export default function WarehouseChallenge(props: Props) {
   function takeStep(direction: Direction) {
     if (won) return
     const next = advance(level, last, direction)
-    if ('code' in next) { stopWalk(); setIssue(next); playChallengeSound('blocked'); return }
+    if ('code' in next) { stopWalk(); setIssue(next); playGameSound('blocked'); return }
     const updated = [...turns, next]
     setIssue(undefined)
     setTurns(updated)
     const complete = warehouseParked(next.state.boxes!, targets) === targets.length
+    const cue = complete ? 'win' : gridMoveSound(level, last.state, next.state)
+    if (cue) playGameSound(cue)
     const priorPath = (draft.current.warehouse?.path ?? '').slice(0, last.state.turn)
     savePlay('direct', complete ? '' : priorPath + direction[0])
-    playChallengeSound(complete ? 'complete' : gridMoveCue(last.state, next.state, level.warehouse))
     if (complete) {
       stopWalk()
       const frames = updated.slice(1).map(({ state, direction }) => ({ state, value: direction, line: 0, action: 'move' as const }))
@@ -133,7 +136,7 @@ export default function WarehouseChallenge(props: Props) {
     const [first, ...rest] = warehouseTapRoute(level.tiles, last.state, cell)
     if (!first) {
       setIssue({ code: 'noWalkingRoute' })
-      playChallengeSound('blocked')
+      playGameSound('blocked')
       return
     }
     remainingWalk.current = rest
@@ -149,6 +152,7 @@ export default function WarehouseChallenge(props: Props) {
 
   // Start the next step only after the previous position has reached the board and draft.
   const continueWalk = useEffectEvent(() => {
+    if (!host.current?.isConnected) { stopWalk(); return }
     const direction = remainingWalk.current.shift()
     if (direction) takeStep(direction)
   })
@@ -168,7 +172,7 @@ export default function WarehouseChallenge(props: Props) {
     if (won || !last.state.turn) return
     setIssue(undefined)
     setTurns(turns.slice(0, -1))
-    playChallengeSound('undo')
+    playGameSound('undo')
     savePlay('direct', (draft.current.warehouse?.path ?? '').slice(0, last.state.turn - 1))
   }
 
@@ -177,10 +181,10 @@ export default function WarehouseChallenge(props: Props) {
     <button type="button" aria-pressed={controls === 'program'} onClick={() => switchControls('program')}>{t('指令卡 / Python', 'Cards / Python')}</button>
   </div>
   const soundControl = <ChallengeSoundControl locale={locale} warehouse />
-  return <div className="warehouse-challenge">
+  return <div className="warehouse-challenge" ref={host}>
     <div className="warehouse-challenge__header">{switches}{soundControl}</div>
     {controls === 'program' ? <GridLesson {...props} initialDraft={draft.current} onDraftChange={save} mapModeControl={soundControl} revealEditor={revealEditor} /> :
-      <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false}
+      <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={false} hasOwnSoundToggle
         touchControl={{ move, tap: tapCell, onDeactivate: stopWalk }} modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
         <div className="play-column"><section className="panel board-panel">
           <Board level={level} locale={locale} snapshot={last.state} onMouseCell={won ? undefined : clickCell}

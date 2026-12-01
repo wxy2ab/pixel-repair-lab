@@ -1,3 +1,4 @@
+import { playGameSound } from '../web/challengeSound'
 import { useClassroom, CommandDesk } from '../web/Classroom'
 import { ExperimentWindow } from '../web/ExperimentWindow'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -246,6 +247,7 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
         AbortSignal.any([request.signal, AbortSignal.timeout(20000)]))
 
       if (request.signal.aborted) return
+      playGameSound('scan')
       setSelected([])
       setAudited(false)
       setAuditError(false)
@@ -318,7 +320,7 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
     if (!latest || !needsReview) return
     const correct = checkAudit(level, latest.candidate, selected)
     setAuditError(!correct)
-    if (correct) setAudited(true)
+    if (correct) { setAudited(true); playGameSound('pick') }
     else {
       if (challenge && !firstAuditIssue.current) {
         const { location, gaps } = packingReview(attempts.length, differences, selected)

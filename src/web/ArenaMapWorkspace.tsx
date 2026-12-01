@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef,
 import { flushSync } from 'react-dom'
 import type { Locale } from '../shared/types'
 import { ArenaConsoleToggle, type ArenaConsoleControl } from './ArenaConsole'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { setBoardTouchMode, useBoardTouchMode } from './boardTouchPreference'
 import { advancingMapStages, arenaControlKey, ArenaKeyboardModeContext, ArenaMapControlsContext, ArenaMapModeContext, ArenaTouchMoveContext, focusArenaBoard, mapStageSelector, type ArenaKeyboardMode, type BoardTouchActions } from './ArenaMapMode'
 import { Icon } from './icons'
@@ -28,6 +29,7 @@ type Props = {
   shortcutHelp?: ReactNode
   dockedConsole?: boolean
   hasConsole?: boolean
+  hasOwnSoundToggle?: boolean
   className?: string
   children: ReactNode
 }
@@ -53,7 +55,7 @@ function anchorConsole(controls: HTMLDivElement | null) {
   return () => observer.disconnect()
 }
 
-export function ArenaMapWorkspace({ locale, title, consoleControl, modeControl, keyboardControl, touchControl, shortcutHelp, dockedConsole, hasConsole = true, className = '', children }: Props) {
+export function ArenaMapWorkspace({ locale, title, consoleControl, modeControl, keyboardControl, touchControl, shortcutHelp, dockedConsole, hasConsole = true, hasOwnSoundToggle, className = '', children }: Props) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const { mapMode, open, setMapConsoleOpen } = consoleControl
   const [drawer, setDrawer] = useState<'report' | 'keys' | 'mode' | 'camera'>()
@@ -313,6 +315,7 @@ export function ArenaMapWorkspace({ locale, title, consoleControl, modeControl, 
           {touchSwitch}
         </div>}
         <div className="arena-map-utilities">
+          {!hasOwnSoundToggle && <ChallengeSoundControl locale={locale} />}
           <button type="button" className="subtle-button" data-testid="arena-map-report-toggle"
             aria-expanded={drawer === 'report'} onClick={() => showDrawer('report')}>
             <Icon name="record" />{t('战况', 'Status')}

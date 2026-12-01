@@ -1,3 +1,4 @@
+import { playGameSound } from './challengeSound'
 import { useClassroom, CommandDesk } from './Classroom'
 import { ExperimentWindow } from './ExperimentWindow'
 import { CircuitSignalBench, flipCircuitBit } from './CircuitSignalBench'
@@ -55,6 +56,7 @@ export default function CircuitLesson({ level, locale, onComplete, onMistake }: 
   const passed = level.cases.filter((_, index) => reviews[index] === true).length
 
   function change(next: CircuitInput) {
+    playGameSound('activate')
     setHistories(previous => previous.map((items, index) => index === selected ? [...items, next] : items))
     setTouched(previous => previous.includes(selected) ? previous : [...previous, selected])
     setReviews(previous => ({ ...previous, [selected]: undefined }))
@@ -83,6 +85,7 @@ export default function CircuitLesson({ level, locale, onComplete, onMistake }: 
     setReviews(next)
     if (!demo && !met) onMistake?.()
     if (level.cases.every((_, index) => next[index] === true)) onComplete()
+    else if (met) playGameSound('pick')
   }
 
   const classroom = useClassroom()

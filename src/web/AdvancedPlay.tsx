@@ -1,7 +1,7 @@
-import { ChallengeSoundControl } from './ChallengeSoundControl'
-import { challengeZoneId } from '../shared/coursePrerequisites'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { AlgorithmLevel, AlgorithmResult, ArenaLevel, ArenaResult, PersonalAlgorithms } from '../shared/advanced'
+import { challengeZoneId } from '../shared/coursePrerequisites'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
 import type { Direction, Json, Locale, RunIssue } from '../shared/types'
 import { ARENA_TURN_MS, type RealtimeArenaCheckpoint } from '../engine/realtimeProtocol'
 import { initialArenaSnapshot } from '../engine/snapshot'
@@ -9,7 +9,7 @@ import { mapScenarioAt } from '../shared/mapScenarios'
 import MapScenarioPicker from './MapScenarioPicker'
 import { ArenaBoard, ArenaStateReference, ArenaTurnEvents, arenaResultText, describeEvent } from './ArenaPanels'
 import { arenaViewingDelay, firstArenaLine, programBeatMs, useArenaActivities } from './arenaActivities'
-import { useArenaFinishPresentation, useArenaResultSound, useArenaTurnPresentation } from './useArenaTurnPresentation'
+import { useArenaFinishPresentation, useArenaOutcomeSound, useArenaTurnPresentation } from './useArenaTurnPresentation'
 import { ArenaObservationBoard } from './ArenaObservationBoard'
 import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole, type ArenaConsoleControl } from './ArenaConsole'
 import { ArenaMapWorkspace } from './ArenaMapWorkspace'
@@ -339,7 +339,6 @@ export function ArenaPlay({ initialDraft, onDraftChange, initialTimedCheckpoint,
     <button type="button" aria-pressed={!timed} onClick={() => changePace('relaxed')}>{t('从容', 'Relaxed')}</button>
     <button type="button" aria-pressed={timed} onClick={() => changePace('timed')}>{t('紧张', 'Timed')}</button>
   </div>
-  const soundControl = level.unit?.id === challengeZoneId && <ChallengeSoundControl locale={locale} />
   const paceRule = timed
     ? t(`每回合有 ${secondsPerTurn} 秒选动作。${level.combat ? '交火播完后开始下一次倒计时。' : ''}写好 decide(state)，点「开始」让 Python 从第 1 回合接手。手动操作可以练习。`,
       `You have ${secondsPerTurn} seconds to choose each action. ${level.combat ? 'The next countdown starts when the volley ends. ' : ''}Write decide(state) and choose Start to let Python play from turn 1. Use manual controls for practice.`)
@@ -351,7 +350,7 @@ export function ArenaPlay({ initialDraft, onDraftChange, initialTimedCheckpoint,
       <section className="panel arena-pace">
         <div className="arena-pace-heading">
           <h2>{t('对抗节奏', 'Arena pace')}</h2>
-          {paceControl}{soundControl}
+          {paceControl}{level.unit?.id === challengeZoneId && <ChallengeSoundControl locale={locale} />}
         </div>
         <p>{paceRule}</p>
         {timed && <details>
@@ -363,7 +362,7 @@ export function ArenaPlay({ initialDraft, onDraftChange, initialTimedCheckpoint,
     <ArenaMapWorkspace locale={locale} consoleControl={consoleControl} title={level.title[locale]}
       keyboardControl={{ mode: effectiveKeyboardMode, choose: chooseKeyboard, viewOnly: keyboardViewOnly, playerTitle }}
       touchControl={{ move: moveWithTouch, activePlayer: timed, viewOnly: boardState !== 'match', onChoosePlayer: () => changePace('timed') }}
-      modeControl={<>{paceControl}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} keyboardMode={effectiveKeyboardMode} viewOnly={keyboardViewOnly} combat={Boolean(level.combat)} />}>
+      modeControl={paceControl} shortcutHelp={<MapShortcutGuide locale={locale} keyboardMode={effectiveKeyboardMode} viewOnly={keyboardViewOnly} combat={Boolean(level.combat)} />}>
     {timed
       ? <RealtimeArena {...props} touchMove={touchMove} onBoardStateChange={setBoardState} consoleControl={consoleControl} code={draft.policy} setCode={policy => updateDraft({ ...draft, policy })}
         initialCheckpoint={timedCheckpoint.current} onCheckpointChange={onTimedCheckpointChange && (checkpoint => {
@@ -428,9 +427,10 @@ function RelaxedArena({ level, locale, onComplete, onMistake, personal, course, 
   const { beat } = program
   const shownTurns = cursor.step - Number(Boolean(beat?.beforeTurn))
   const previous = frames?.[Math.min(shownTurns, frames.length) - 1]
+  const pausedSound = useRef<typeof previous>(undefined)
   const initial = useMemo(() => initialArenaSnapshot(shownLevel), [shownLevel])
   const snapshot = previous?.state ?? initial
-  const presentation = useArenaTurnPresentation(mapIndex, snapshot, previous, !observing && !suppressed && (!turnOnly || sought.animate), consoleControl.uncoverVolley, level.unit?.id === challengeZoneId)
+  const presentation = useArenaTurnPresentation(mapIndex, snapshot, previous, !observing && !suppressed && (!turnOnly || sought.animate), consoleControl.uncoverVolley, !!previous && pausedSound.current === previous)
   const dwell = arenaViewingDelay(turnFrame, !!presentation.motion)
   useEffect(() => {
     if (presentation.inFlight) return
@@ -446,8 +446,9 @@ function RelaxedArena({ level, locale, onComplete, onMistake, personal, course, 
   const atEnd = Boolean(frames && cursor.step === count && !program.more)
   const finishRun = atEnd && (mapIndex === 0 || mapIndex === session?.runMap)
   const showEnd = atEnd && !presentation.inFlight
-  useArenaResultSound(result, level.unit?.id === challengeZoneId && finishRun && !presentation.inFlight)
   useArenaFinishPresentation(level.id, finishRun && presentation.inFlight)
+  useArenaOutcomeSound(result, !observing && !suppressed && (!turnOnly || sought.animate) &&
+    ((showEnd && finishRun) || (mapIndex === session?.runMap && !frames?.length)))
   const mainStep = mapIndex === 0 ? shownTurns : mapSteps.current.get(0) ?? 0
   const review = result && (showEnd || !frames) && !result.won ? arenaFailureReview(result) : undefined
   const dynamic = Boolean(level.shifts?.length)
@@ -602,9 +603,11 @@ function RelaxedArena({ level, locale, onComplete, onMistake, personal, course, 
 
   function runOrContinue() {
     if (currentSession && replayPlaying) {
+      pausedSound.current = previous
       setStepping(true)
       cursor.seek(cursor.step)
     } else if (currentSession && frames && stepping && !atEnd) {
+      pausedSound.current = undefined
       consoleControl.revealBoard()
       setStepping(false)
       cursor.restart(true, cursor.step)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { playGameSound } from './challengeSound'
 import { arduinoMeetsGoal, buildUnoProgram, pin2Level, powerOnUno, stepUno, type UnoProgram, type UnoState } from '../engine/arduino'
 import type { ArduinoLevel, ArduinoSketch } from '../shared/arduino'
 import type { Locale } from '../shared/types'
@@ -116,6 +117,7 @@ export default function ArduinoLesson({ level, locale, onComplete, onMistake }: 
   return <div className="classroom-split uno-workbench">
     <DeviceWindow locale={locale} kind="instrument" title={t('Arduino Uno R3 模拟板', 'Arduino Uno R3 simulator')}>
       <PinBoard state={state} instruction={program.steps[currentStep]?.instruction} sketch={sketch} t={t} toggle={() => {
+        playGameSound('activate')
         setChecked(undefined)
         setState(previous => ({ ...previous, pressed: !previous.pressed }))
       }} />
@@ -146,6 +148,7 @@ export default function ArduinoLesson({ level, locale, onComplete, onMistake }: 
           <button type="button" className="primary-button" data-testid="uno-run" onClick={() => setPlaying(!playing)}>
             {playing ? t('暂停运行', 'Pause') : t('慢速运行', 'Run slowly')}</button>
           <button type="button" className="subtle-button" data-testid="uno-step" onClick={() => {
+            playGameSound('action')
             setPlaying(false)
             setState(previous => stepUno(program, previous))
           }}>{t('执行一步', 'Step once')}</button>

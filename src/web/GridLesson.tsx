@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { compileCards } from '../shared/cards'
 import { mapScenarioAt } from '../shared/mapScenarios'
 import type { PersonalAlgorithms } from '../shared/advanced'
-import type { GridLevel, GridMapRun, Locale, RunResult } from '../shared/types'
+import type { GridLevel, GridMapRun, Locale, RunResult, Scenario } from '../shared/types'
 import { Board } from './Board'
 import { useClassroom } from './Classroom'
 import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole } from './ArenaConsole'
@@ -37,9 +37,10 @@ import { shortCrossing } from '../shared/shortChallenges'
 import { LaserStatus, laserCrossingResult } from './LaserCrossing'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
 import { warehouseRunPushes } from '../shared/warehouse'
-import { gridMoveCue, playChallengeSound } from './challengeSound'
-import { ChallengeSoundControl } from './ChallengeSoundControl'
+import { playGameSound } from './challengeSound'
+import { gridFrameSound } from './gridSounds'
 import { challengeZoneId } from '../shared/coursePrerequisites'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
 
 type Phase = 'idle' | 'running' | 'replaying' | 'paused' | 'done'
 type GridPlayback = RunResult & { inspected?: { index: number; run: GridMapRun } }
@@ -47,6 +48,14 @@ type GridPlayback = RunResult & { inspected?: { index: number; run: GridMapRun }
 function currentRun(result: GridPlayback | undefined, index: number) {
   if (!result) return
   return result.mapRuns?.[index] ?? (index === 0 ? result : result.inspected?.index === index ? result.inspected.run : undefined)
+}
+
+function soundForwardStep(scenario: Scenario, run: GridMapRun | undefined, step: ReturnType<typeof gridPlayback>[number] | undefined, result?: RunResult) {
+  if (!step?.action || !run) return
+  const before = run.frames[step.frameIndex - 1]?.state ?? initialSnapshot(scenario)
+  const cue = gridFrameSound(scenario, before, step.action)
+  if (cue === 'park' && result?.won && result.totalCases === 1 && step.frameIndex === run.frames.length - 1) return
+  if (cue) playGameSound(cue)
 }
 
 export function GridLesson({ level, locale, onWin, onMistake, personal = {}, course = {}, challenge, initialDraft, onDraftChange, mapModeControl, revealEditor = false }: {
@@ -88,7 +97,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
   const observation = useMapObservation(mapCount, observeMap)
   const exitObservation = observation.exit
   const shownMap = observation.active ? observation.mapIndex : mapIndex
-  const scenario = mapScenarioAt(level, shownMap)
+  const scenario = useMemo(() => mapScenarioAt(level, shownMap), [level, shownMap])
   const mapRun = observation.active ? undefined : currentRun(result, mapIndex)
   const playback = useMemo(() => gridPlayback(mapRun), [mapRun])
   const lastStep = playback.length - 1
@@ -109,23 +118,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
   }, [phase, result, scenario, mapRun, mapCount])
   const bench = classroom && gridBenchKind(level.unit?.id, scenario)
   const displayedAction = currentStep?.action
-  const hasSound = Boolean(level.warehouse || level.unit?.id === challengeZoneId)
-  const soundControl = hasSound && <ChallengeSoundControl locale={locale} warehouse={!!level.warehouse} />
-  const heard = useRef<{ run?: GridMapRun; step: number }>({ step: -1 })
-  useEffect(() => {
-    const before = heard.current
-    heard.current = { run: mapRun, step: playbackIndex }
-    if (!hasSound || !mapRun || !displayedAction || (phase !== 'paused' && phase !== 'replaying')) return
-    if (playbackIndex !== (before.run === mapRun ? before.step : -1) + 1) return
-    if (displayedAction.issue) playChallengeSound('blocked')
-    else if (displayedAction.action === 'pick') playChallengeSound('pickup')
-    else if (displayedAction.action === 'move') {
-      const prior = mapRun.frames[shownFrame - 1]?.state ?? initialSnapshot(scenario)
-      const cue = gridMoveCue(prior, displayedAction.state, scenario.warehouse)
-      if (cue === 'arrival' && result?.won && mapCount === 1 && shownFrame === mapRun.frames.length - 1) return
-      playChallengeSound(cue)
-    }
-  }, [displayedAction, hasSound, mapCount, mapRun, phase, playbackIndex, result, scenario, shownFrame])
+  const soundControl = (level.warehouse || level.unit?.id === challengeZoneId) && <ChallengeSoundControl locale={locale} warehouse={!!level.warehouse} />
   const observedHazard = observation.active && snapshot.devices?.hazards.find(cell => cell.x === snapshot.player.x && cell.y === snapshot.player.y)
   const disabled = phase === 'running' || phase === 'replaying'
   const review = !observation.active && phase === 'done' && result && !result.won ? gridFailureReview(result) : undefined
@@ -151,11 +144,14 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     }
     const delay = actionViewingDelay(currentStep?.flow?.kind ?? displayedAction?.action, lastStep + 1) ?? Math.min(330, Math.max(65, 4400 / (lastStep + 1)))
     const timer = window.setTimeout(() => {
-      if (frameIndex < lastStep) setFrameIndex(frameIndex + 1)
+      if (frameIndex < lastStep) {
+        if (editor.current?.isConnected) soundForwardStep(scenario, mapRun, playback[frameIndex + 1], result)
+        setFrameIndex(frameIndex + 1)
+      }
       else setPhase('done')
     }, delay)
     return () => window.clearTimeout(timer)
-  }, [phase, lastStep, frameIndex, currentStep, displayedAction])
+  }, [phase, lastStep, frameIndex, currentStep, displayedAction, playback, scenario, mapRun, result])
 
   function selectMap(index: number) {
     if (index === mapIndex) return
@@ -195,15 +191,15 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     if (result.won) {
       if (crossing && challenge) saveCrossingProgram(level, draft)
       onWin()
-      if (hasSound) playChallengeSound('complete')
+      if (editor.current?.isConnected) playGameSound('win')
       challenge?.onWin(score, retry, gridGoalReplayEvidence(level, result),
         shipment && warehouseDeliveryText(shipment.crates, shipment.moves, shipment.pushes))
     } else if (result.issue?.code !== 'internal') {
-      if (hasSound) playChallengeSound('blocked')
+      if (editor.current?.isConnected) playGameSound('lose')
       onMistake?.()
       challenge?.onFailure(score, gridGoalReplayEvidence(level, result))
     }
-  }, [challenge, crossing, draft, hasSound, level, onWin, onMistake, phase, result, retry, shipment])
+  }, [challenge, crossing, draft, level, onWin, onMistake, phase, result, retry, shipment])
 
   function run(singleStep: boolean, clock = false) {
     if (!hasCommands || disabled) return
@@ -215,9 +211,11 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
       window.clearTimeout(workerTimeout.current)
       setResult(outcome)
       if (singleStep) {
-        const steps = gridPlayback(currentRun(outcome, mapIndex))
+        const run = currentRun(outcome, mapIndex)
+        const steps = gridPlayback(run)
         const tick = clock ? steps.findIndex(item => item.action?.action === 'step' || item.action?.issue) : 0
         const index = tick < 0 ? steps.length - 1 : tick
+        if (editor.current?.isConnected) soundForwardStep(scenario, run, steps[index], outcome)
         setFrameIndex(index)
         setPhase(index >= steps.length - 1 ? 'done' : 'paused')
       } else {
@@ -247,6 +245,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     if (phase === 'idle' || phase === 'done') return run(true)
     if (phase !== 'paused' && phase !== 'replaying') return
     const next = Math.min(frameIndex + 1, lastStep)
+    if (next > frameIndex) soundForwardStep(scenario, mapRun, playback[next], result)
     setFrameIndex(next)
     setPhase(next >= lastStep ? 'done' : 'paused')
   }
@@ -254,7 +253,9 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
   function pulseClock() {
     if (phase === 'idle') return run(true, true)
     const tick = playback.findIndex((item, index) => index > playbackIndex && (item.action?.action === 'step' || item.action?.issue))
-    setFrameIndex(tick < 0 ? lastStep : tick)
+    const index = tick < 0 ? lastStep : tick
+    if (index > playbackIndex) soundForwardStep(scenario, mapRun, playback[index], result)
+    setFrameIndex(index)
     setPhase(tick < 0 || tick === lastStep ? 'done' : 'paused')
   }
 
@@ -437,6 +438,7 @@ export function GridLesson({ level, locale, onWin, onMistake, personal = {}, cou
     {toolbar}
   </div>
   return <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} dockedConsole={crossing} modeControl={mapModeControl ?? soundControl}
+    hasOwnSoundToggle={Boolean(mapModeControl || soundControl)}
     shortcutHelp={<MapShortcutGuide locale={locale} />}>
     <ArenaMapOutcome won={phase === 'done' && result?.won} text={observation.active || shipment ? undefined : crossingResult ?? errorText ?? (phase === 'done' && result?.won
       ? t('任务完成！', 'Mission complete!') : undefined)} />

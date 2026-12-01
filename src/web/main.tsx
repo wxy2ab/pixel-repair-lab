@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { ProgressAccount } from './ProgressAccount'
+import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { matchWasReplaced, readProgressGeneration } from './useProgressAccount'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ArenaLevel } from '../shared/advanced'
@@ -854,6 +855,7 @@ function App() {
         </button>
       </nav>
       <div className="topbar-progress-actions">
+        <ChallengeSoundControl locale={locale} label={t('游戏音效', 'Game sound')} />
         <ProgressAccount onOpen={() => setAccountDirectory(true)} locale={locale} levels={listedLevels} />
         <div className="language-switch segmented" role="group" aria-label={t('语言', 'Language')}>
           <button type="button" aria-pressed={locale === 'zh'} onClick={() => setLocale('zh')}>中文</button>

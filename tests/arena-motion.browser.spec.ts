@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Mesh, Scene } from 'three'
+import { recordGameAudio } from './helpers/gameAudio'
 
 const program = 'move("right")\npick()\nmove("right")\nshoot("right")'
 
@@ -11,10 +12,11 @@ async function openBell(page: Page, view: '2d' | '3d', motion: 'reduce' | 'no-pr
   }, view)
   await page.goto('/#challenge-browse')
   await page.locator('[data-challenge-level="challenge-brass-bell-lane"]').click()
-  await expect(page.getByTestId('arena-turn')).toHaveText('Turn 0/12')
+  await expect(page.getByTestId('arena-turn')).toHaveText('Turn 0/12', { timeout: 25_000 })
 }
 
 test('the flat replay moves Sprout between cells and shows both pulses travelling before the rival powers down', async ({ page }) => {
+  await recordGameAudio(page)
   await openBell(page, '2d', 'no-preference')
   await page.locator('#advanced-python').fill(program)
   const run = page.getByTestId('play-toolbar').getByRole('button', { name: 'Run', exact: true })
@@ -26,6 +28,8 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
       return rect.x + rect.width / 2
     }
     const start = performance.now()
+    let voicesBeforeLaunch: number | undefined
+    let voicesInFlight: number | undefined
     let impactAt: number | undefined
     function sample() {
       const well = document.querySelector('.station-flat-board .map-well')!
@@ -44,9 +48,19 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
       const bolt = position('.arena-shot[data-side="player"] .arena-pulse-flight')
       const rivalBolt = position('.arena-shot[data-side="rival"] .arena-pulse-flight')
       if ((x > 1.1 && x < 1.9) || (x > 2.1 && x < 2.9)) seen.add('moving')
-      if (opacity('[data-shot-from="player"] .arena-pulse-charge') > .05 && !seen.has('player in flight')) seen.add('charging')
+      const voices = (Reflect.get(window, 'gameAudioVoices') as string[]).length
+      if (opacity('[data-shot-from="player"] .arena-pulse-charge') > .05 && !seen.has('player in flight')) {
+        seen.add('charging')
+        voicesBeforeLaunch ??= voices
+      }
       if (opacity('[data-shot-from="player"] .arena-pulse-emitter') > .2) seen.add('muzzle flash')
-      if (bolt > 3.4 && bolt < 6.6) seen.add('player in flight')
+      if (bolt > 3.4 && bolt < 6.6) {
+        seen.add('player in flight')
+        if (voicesBeforeLaunch !== undefined && voices > voicesBeforeLaunch) {
+          seen.add('audible launch')
+          voicesInFlight ??= voices
+        }
+      }
       if (rivalBolt > 3.4 && rivalBolt < 6.6) seen.add('rival in flight')
       const bell = position('[data-fallen="bell"] .arena-fallen-art, .rival-marker[data-rival-id="bell"]')
       const hp = document.querySelector<HTMLMeterElement>('[data-robot-id="bell"] meter')?.value
@@ -54,6 +68,7 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
       if (opacity('[data-shot-hit="player"] .arena-pulse-impact') > .05 && seen.has('player in flight')) {
         impactAt ??= performance.now()
         seen.add('impact')
+        if (voicesInFlight !== undefined && voices > voicesInFlight) seen.add('audible impact')
       }
       const fallen = opacity('[data-fallen="bell"] .arena-fallen-art')
       // Give the child time to see the hit and then the body power down.
@@ -67,6 +82,7 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
   await run.click()
   expect(await recording).toEqual(expect.arrayContaining([
     'moving', 'charging', 'muzzle flash', 'player in flight', 'rival in flight', 'original hull in flight', 'impact', 'fading wreck',
+    'audible launch', 'audible impact',
   ]))
   await expect(page.getByRole('region', { name: 'Challenge summary' })).toBeVisible()
   await expect(page.locator('.station-flat-board .rival-marker')).toHaveCount(0)

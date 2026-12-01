@@ -475,7 +475,7 @@ button[aria-expanded="true"] > .arena-map-chevron { transform: rotate(225deg); m
   background: #89e9b9; color: #143329; border-radius: 50%;
 }
 @media (min-width: 701px) and (max-width: 1150px) {
-  .arena-map-utilities :is(.arena-map-size-toggle, .arena-map-key-help) span,
+  .arena-map-utilities :is(.arena-map-size-toggle, .arena-map-key-help, .challenge-sound) span,
   .arena-map-modes .challenge-sound span { display: none; }
 }
 @media (min-width: 701px) and (max-width: 960px) {
@@ -488,7 +488,7 @@ button[aria-expanded="true"] > .arena-map-chevron { transform: rotate(225deg); m
   .arena-map-identity { gap: 7px; }
   .arena-map-emblem { width: 26px; height: 26px; border-radius: 7px; }
   .arena-map-utilities { grid-column: 2; grid-row: 1; padding-inline-start: 0; border: 0; gap: 2px; }
-  .arena-map-utilities :is(.arena-map-size-toggle, .arena-map-key-help) span { display: none; }
+  .arena-map-utilities :is(.arena-map-size-toggle, .arena-map-key-help, .challenge-sound) span { display: none; }
   .arena-map-utilities :is(.arena-map-size-toggle, .arena-map-key-help) { width: 40px; }
   .arena-map-settings {
     grid-row: 2;

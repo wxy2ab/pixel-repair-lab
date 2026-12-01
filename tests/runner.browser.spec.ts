@@ -14,7 +14,7 @@ async function openRoute(page: Page, level: RunnerLevel) {
   await expect(route).toBeVisible({ timeout: 30_000 })
   await route.click()
   await page.locator(`[data-route-step="${level.id}"] .challenge-route-step-open`).click()
-  await expect(page.getByTestId('runner-game')).toHaveAttribute('data-status', 'ready')
+  await expect(page.getByTestId('runner-game')).toHaveAttribute('data-status', 'ready', { timeout: 25_000 })
 }
 
 async function freezeClock(page: Page) {

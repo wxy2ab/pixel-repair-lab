@@ -1,3 +1,4 @@
+import { playGameSound } from './challengeSound'
 import { useClassroom, CommandDesk } from './Classroom'
 import { ExperimentWindow } from './ExperimentWindow'
 import { CpuDatapath } from './CpuDatapath'
@@ -251,6 +252,7 @@ function Session({ level, locale, onComplete, onMistake, challenge, initialDraft
 
   function step() {
     if (!next) return
+    if (cursor + 1 < result.frames.length) playGameSound('action')
     setCursor(cursor + 1)
     if (cursor + 1 === result.frames.length) record({ ...checked, [scenario]: result })
   }
