@@ -44,3 +44,9 @@ export function warehouseRunPushes(start: GridSnapshot, frames: readonly RunFram
   }
   return pushes
 }
+
+export function warehouseMoveFrames(frames: readonly RunFrame[]) {
+  return frames.filter((frame): frame is RunFrame & { value: Direction } =>
+    frame.action === 'move' && !frame.issue &&
+    (frame.value === 'up' || frame.value === 'right' || frame.value === 'down' || frame.value === 'left'))
+}

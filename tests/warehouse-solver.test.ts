@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { initialSnapshot, moveGridPlayer } from '../src/engine/snapshot'
-import type { Direction, Position } from '../src/shared/types'
+import { solveWarehousePosition } from '../src/engine/solveWarehousePosition'
+import type { Direction, GridLevel, Position } from '../src/shared/types'
+import platformLoop from '../levels/2163-sokoban-platform-loop.json'
 import { warehouseParked } from '../src/shared/warehouse'
 import { solveWarehouse, type WarehouseSolverBoard } from '../src/shared/warehouseSolver'
 
@@ -53,6 +55,25 @@ test('multiple crates can reach different bays and a crate already parked costs 
 test('a static dead square and a player trapped on the wrong side are provably unsolvable', () => {
   assert.deepEqual(solveWarehouse(room(['######', '#$@ .#', '######'])), { status: 'unsolvable' })
   assert.deepEqual(solveWarehouse(room(['#######', '# $@ .#', '#######'])), { status: 'unsolvable' })
+})
+
+test('in-game solving uses the current player, crates and remaining turns', () => {
+  const level = platformLoop as GridLevel
+  for (const [opening, remaining] of [
+    [[], 6], [['up', 'left', 'left', 'down', 'right'], 1], [['left'], 7],
+  ] as [Direction[], number][]) {
+    const state = initialSnapshot(level)
+    for (const direction of opening) assert.equal(moveGridPlayer(level, state, direction), undefined)
+    const budgeted = { ...level, turnLimit: state.turn + remaining }
+    const result = solveWarehousePosition({ level: budgeted, state: structuredClone(state) })
+    assert.equal(result.status, 'solved')
+    assert.equal(result.moves.length, remaining)
+    for (const direction of result.moves) assert.equal(moveGridPlayer(budgeted, state, direction), undefined)
+    assert.equal(warehouseParked(state.boxes!, level.warehouse!.targets), 1)
+  }
+  const trapped = initialSnapshot(level)
+  for (const direction of ['left', 'left'] as const) assert.equal(moveGridPlayer(level, trapped, direction), undefined)
+  assert.deepEqual(solveWarehousePosition({ level, state: trapped }), { status: 'unsolvable' })
 })
 
 test('state or time budget exhaustion is explicitly inconclusive for a solvable room', () => {

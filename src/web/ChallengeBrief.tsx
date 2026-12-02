@@ -84,6 +84,7 @@ export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale
   const laser = level.kind === 'grid' && Boolean(level.laserTrial)
   const [pinned, setPinned] = useState(() => readChoice(pinKey) ?? false)
   const [open, setOpen] = useState(() => readChoice(openKey) ?? (pinned || !laser || !window.matchMedia('(max-width: 700px)').matches))
+  const [entryPulse, setEntryPulse] = useState(() => open && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const difficulty = level.difficulty ?? 'intermediate'
   // In Chinese text a Latin name can only be an identifier. English prose shares too many of these words.
@@ -91,6 +92,7 @@ export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale
   const [laserGoal, ...laserRules] = laser ? briefSentences(level.brief[locale]) : []
 
   function changeOpen(next: boolean) {
+    setEntryPulse(false)
     setOpen(next)
     saveChoice(openKey, next)
   }
@@ -103,6 +105,9 @@ export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale
   }
 
   return <section className="mission-brief" data-laser={laser || undefined} data-pinned={pinned || undefined} data-open={open || undefined}
+    data-entry-pulse={entryPulse || undefined} onAnimationEnd={event => {
+      if (event.target === event.currentTarget) setEntryPulse(false)
+    }}
     data-testid="mission-brief" aria-label={t('任务简报', 'Mission brief')}>
     <div className="mission-brief__bar">
       {laser ? <p className="mission-brief__goal">{laserGoal}</p> : <>

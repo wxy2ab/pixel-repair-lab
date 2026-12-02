@@ -8,7 +8,7 @@ import type { StationCamera, StationFrame } from './types'
 import { StationActionCue } from '../StationActionCue'
 import { ArenaAttackSpeedControl } from '../ArenaAttackSpeed'
 import { arenaBoardInView } from '../arenaBoardVisibility'
-import { ArenaMapControlsContext, isWorkspaceShortcut, useArenaKeyboardMode, useArenaMapMode, useArenaTouchMove, useArenaTouchTap } from '../ArenaMapMode'
+import { ArenaCellTapContext, ArenaMapControlsContext, isWorkspaceShortcut, useArenaKeyboardMode, useArenaMapMode, useArenaTouchMove, useArenaTouchTap } from '../ArenaMapMode'
 import { useMapCameraControls } from './useMapCameraControls'
 import { useMapTouchGestures } from './useMapTouchGestures'
 import { useBoardTouchMove } from './useBoardTouchMove'
@@ -74,7 +74,12 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   const engine = useRef<ReturnType<typeof createStationRenderer> | null>(null)
   const latest = useRef(frame)
   const flatMouseDown = useRef(false)
-  const clickCell3D = useEffectEvent((cell: Position) => onMouseCell?.(cell))
+  const onCellTap = useContext(ArenaCellTapContext)
+  function clickCell(cell: Position) {
+    onCellTap?.(cell)
+    onMouseCell?.(cell)
+  }
+  const clickCell3D = useEffectEvent(clickCell)
   const hintId = useId()
   const mapNavigation = useArenaMapMode()
   const touchMove = useArenaTouchMove()
@@ -93,19 +98,25 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   const mapCamera = useMapCameraControls(mapNavigation, inlineMap, inspectWithKeys, view, canvas, engine, showOverview,
     frame.tiles[0].length, frame.tiles.length, updateFootprint)
   const surfaceRef = view === '3d' ? canvas : mapCamera.flat
+  function cellAt(x: number, y: number) {
+    const target = document.elementFromPoint(x, y)
+    if (!target || !surfaceRef.current?.contains(target)) return
+    return view === '3d' ? engine.current?.cellAt(x, y) : flatCellAt(target)
+  }
   useMapTouchGestures(surfaceRef, hasMapCamera && !touchMove, mapCamera.pan, mapCamera.zoom, point => {
-    if (view === '3d') engine.current?.pick(point.x, point.y)
-    // Flat tiles already receive their native tap as a click.
+    // The flat map's native click handles inspection. Count touch only on gesture release.
+    const cell = view === '3d' ? engine.current?.pick(point.x, point.y) : onCellTap && cellAt(point.x, point.y)
+    if (cell) onCellTap?.(cell)
   })
   function tapBoard(x: number, y: number) {
-    const target = document.elementFromPoint(x, y)
-    const surface = view === '3d' ? canvas.current : mapCamera.flat.current
-    if (!target || !surface?.contains(target)) return
-    const cell = view === '3d' ? engine.current?.cellAt(x, y) : flatCellAt(target)
-    if (cell) touchTap?.(cell)
+    const cell = cellAt(x, y)
+    if (cell) {
+      onCellTap?.(cell)
+      touchTap?.(cell)
+    }
   }
   useBoardTouchMove(surfaceRef, view === '2d' || ready ? touchMove : null, hasMapCamera,
-    view === '3d' ? (dx, dy) => engine.current?.swipeDirection(dx, dy) : undefined, touchTap ? tapBoard : undefined)
+    view === '3d' ? (dx, dy) => engine.current?.swipeDirection(dx, dy) : undefined, touchTap || onCellTap ? tapBoard : undefined)
   const inspectFlat = Boolean(keyboardMode || hasMapCamera || frame.devices?.length || frame.arenaBuffs || frame.warehouse)
   const flatInteractive = view === '2d' && inspectFlat
   const inspected = cell && frame.tiles[cell.y]?.[cell.x] !== undefined ? cell : undefined
@@ -279,14 +290,14 @@ export function StationViewport({ frame, locale, batteries = false, children, on
       aria-label={flatInteractive ? boardLabel : undefined}
       aria-describedby={flatInteractive ? hintId : undefined}
       data-inspectable={flatInteractive || undefined} onKeyDown={flatInteractive ? event => navigateGrid(event.nativeEvent) : undefined}
-      onPointerDownCapture={onMouseCell && (event => {
+      onPointerDownCapture={(onMouseCell || onCellTap) && (event => {
         flatMouseDown.current = event.isPrimary && event.button === 0 && event.pointerType === 'mouse'
       })}
       onClick={flatInteractive ? event => {
         const cell = flatCellAt(event.target)
         if (!cell) return
         setCell(cell)
-        if (flatMouseDown.current && event.detail > 0) onMouseCell?.(cell)
+        if (flatMouseDown.current && event.detail > 0) clickCell(cell)
       } : undefined}>{flatContent}</div>
     {mapNavigation && <StationMinimap frame={frame} locale={locale} footprint={footprint}
       ready={view === '2d' || ready} onCenter={(cell, focusMap?: boolean) => {
