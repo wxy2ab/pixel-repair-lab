@@ -1,6 +1,7 @@
 import type { WarehouseSolveResult, WarehouseSolverBoard } from '../shared/warehouseSolver'
+import type { WarehousePosition } from '../engine/solveWarehousePosition'
 
-export async function solveWarehouseDraft(board: WarehouseSolverBoard, signal: AbortSignal) {
+export async function solveWarehouseDraft(board: WarehouseSolverBoard | WarehousePosition, signal: AbortSignal) {
   signal.throwIfAborted()
   const worker = new Worker(new URL('./warehouseSolve.worker.ts', import.meta.url), { type: 'module' })
   let abort: (() => void) | undefined

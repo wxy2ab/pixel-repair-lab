@@ -44,6 +44,43 @@ test('mission brief visibility follows the player across challenge types, import
   await expect(brief.getByRole('button', { name: '收起规则', exact: true })).toHaveAttribute('aria-expanded', 'true')
 })
 
+test('an expanded brief pulses once on entry and respects reduced motion', async ({ page }) => {
+  test.slow()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    document.addEventListener('animationstart', event => {
+      if (event.animationName === 'mission-brief-arrival') {
+        const root = document.documentElement
+        root.dataset.briefPulses = String(Number(root.dataset.briefPulses ?? 0) + 1)
+      }
+    })
+  })
+  await page.goto('/')
+  await openFromCatalog(page)
+  const brief = page.getByTestId('mission-brief')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-brief-pulses', '1')
+  await expect(brief).not.toHaveAttribute('data-entry-pulse', 'true')
+  await brief.getByRole('button', { name: '固定简报' }).click()
+
+  await page.locator('.mission-list').getByRole('button', { name: /以更正单为准/ }).click()
+  await expect(root).toHaveAttribute('data-brief-pulses', '2')
+  await brief.getByRole('button', { name: '收起', exact: true }).click()
+  await page.getByRole('button', { name: '关卡预览', exact: true }).click()
+  await page.getByLabel('关卡 JSON 文件').setInputFiles(fileURLToPath(new URL('../levels/1858-repair-bulletin-manifest.json', import.meta.url)))
+  await expect(brief.getByRole('button', { name: '展开', exact: true })).toBeVisible()
+  await brief.getByRole('button', { name: '展开', exact: true }).click()
+  await expect(brief.locator('.mission-brief__body')).toBeVisible()
+  await expect(brief).toHaveCSS('animation-name', 'none')
+  await expect(root).toHaveAttribute('data-brief-pulses', '2')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openFromCatalog(page)
+  await expect(brief.locator('.mission-brief__body')).toBeVisible()
+  await expect(brief).toHaveCSS('animation-name', 'none')
+  await expect(root).toHaveAttribute('data-brief-pulses', '2')
+})
+
 async function challenge(request: APIRequestContext) {
   const catalog = await (await request.get('/api/levels')).json() as Catalog
   const level = catalog.levels.find(candidate => candidate.id === challengeId)

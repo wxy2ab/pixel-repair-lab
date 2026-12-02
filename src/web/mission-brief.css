@@ -13,6 +13,12 @@
   background: #17263a;
   box-shadow: 0 10px 28px #030812a6;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .mission-brief[data-entry-pulse] { animation: mission-brief-arrival 1.2s ease-in-out; }
+}
+@keyframes mission-brief-arrival {
+  45% { border-color: var(--mint); box-shadow: 0 0 0 3px #74dbbf45, 0 4px 24px #74dbbf2b; }
+}
 .mission-brief__bar {
   display: flex;
   align-items: center;

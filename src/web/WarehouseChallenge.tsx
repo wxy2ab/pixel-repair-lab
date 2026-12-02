@@ -17,6 +17,8 @@ import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseRec
 import { playGameSound } from './challengeSound'
 import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { gridMoveSound } from './gridSounds'
+import { solveWarehouseDraft } from './solveWarehouseDraft'
+import { useWarehouseCornerUnlock } from './useWarehouseCornerUnlock'
 import { runIssueText, tr } from './text'
 import './warehouse-challenge.css'
 
@@ -28,6 +30,13 @@ const pathDirections: Record<string, Direction> = { u: 'up', d: 'down', l: 'left
 const autoWalkStepMs = 220
 const keys = new Map<string, Direction>([['ArrowUp', 'up'], ['ArrowDown', 'down'], ['ArrowLeft', 'left'], ['ArrowRight', 'right']])
 type ManualTurn = { state: GridSnapshot; pushes: number; direction?: Direction }
+const solveMessages = {
+  searching: ['正在求解…', 'Finding a route…'],
+  unsolvable: ['当前局面无解，可以撤销或重新开始。', 'These crates cannot reach all the bays. Undo a move or restart.'],
+  limit: ['暂时没找到路线，可以撤销一步再试。', 'The search reached its limit. Try undoing a move.'],
+  overBudget: ['找到的路线超过剩余回合，可以撤销或重新开始。', 'The route needs more turns than remain. Undo a move or restart.'],
+  error: ['求解中断了，可以再试一次。', 'The search was interrupted. Try again.'],
+} as const
 
 // Mixed-objective or multi-map imports use the grid runner, which checks every objective on every map.
 export function isDirectWarehouse(level: GridLevel) {
@@ -76,7 +85,15 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   const consoleControl = useArenaConsole('pixel-repair-lab:grid-console')
   const host = useRef<HTMLDivElement>(null)
   const remainingWalk = useRef<Direction[]>([])
-  const stopWalk = useCallback(() => { remainingWalk.current = [] }, [])
+  const { unlocked: solveUnlocked, onCellTap } = useWarehouseCornerUnlock(host)
+  const activeSolve = useRef<AbortController | null>(null)
+  const [solveStatus, setSolveStatus] = useState<keyof typeof solveMessages | 'idle' | 'playing'>('idle')
+  const stopWalk = useCallback(() => {
+    remainingWalk.current = []
+    activeSolve.current?.abort()
+    activeSolve.current = null
+    setSolveStatus('idle')
+  }, [])
 
   // Let the score and receipt paint before starting the final sprite and crate animations.
   useLayoutEffect(() => {
@@ -96,7 +113,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     save({ ...draft.current, warehouse: { controls: nextControls, path } })
   }
 
-  function switchControls(next: typeof controls, run = false) {
+  function switchControls(next: typeof controls, run = false, path = draft.current.warehouse?.path ?? '') {
     if (next === controls) return
     stopWalk()
     challenge?.onStart()
@@ -104,7 +121,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     setRunSavedCode(run)
     setSavedEditor(undefined)
     setControls(next)
-    savePlay(next, draft.current.warehouse?.path ?? '')
+    savePlay(next, path)
   }
 
   function saveSource(source: string) {
@@ -121,22 +138,23 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     savePlay('direct', '')
   }
 
-  function takeStep(direction: Direction) {
-    if (won) return
-    const next = advance(level, last, direction)
+  function takeStep(direction: Direction, history = turns) {
+    const before = history.at(-1)!
+    if (warehouseParked(before.state.boxes!, targets) === targets.length) return
+    const next = advance(level, before, direction)
     if ('code' in next) { stopWalk(); setIssue(next); playGameSound('blocked'); return }
-    const updated = [...turns, next]
+    const updated = [...history, next]
     setIssue(undefined)
     setTurns(updated)
     const complete = warehouseParked(next.state.boxes!, targets) === targets.length
-    const cue = complete ? 'win' : gridMoveSound(level, last.state, next.state)
+    const cue = complete ? 'win' : gridMoveSound(level, before.state, next.state)
     if (cue) playGameSound(cue)
-    const priorPath = (draft.current.warehouse?.path ?? '').slice(0, last.state.turn)
+    const priorPath = (draft.current.warehouse?.path ?? '').slice(0, before.state.turn)
     savePlay('direct', complete ? '' : priorPath + direction[0])
     if (complete) {
       stopWalk()
       if (host.current?.querySelector('.station-viewport[data-view="2d"]') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setBeforeDelivery(last)
+        setBeforeDelivery(before)
       }
       const frames = updated.slice(1).map(({ state, direction }) => ({ state, value: direction, line: 0, action: 'move' as const }))
       onWin()
@@ -151,7 +169,44 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     takeStep(direction)
   }
 
+  async function startSolving(history = turns) {
+    stopWalk()
+    setIssue(undefined)
+    const state = history.at(-1)!.state
+    const controller = new AbortController()
+    activeSolve.current = controller
+    setSolveStatus('searching')
+    try {
+      const result = await solveWarehouseDraft({ level, state }, controller.signal)
+      if (controller.signal.aborted) return
+      if (result.status !== 'solved' || state.turn + result.moves.length > (level.turnLimit ?? Infinity)) {
+        activeSolve.current = null
+        setSolveStatus(result.status === 'solved' ? 'overBudget' : result.status)
+        return
+      }
+      const [first, ...rest] = result.moves
+      if (!first) { stopWalk(); return }
+      setSolveStatus('playing')
+      remainingWalk.current = rest
+      takeStep(first, history)
+    } catch {
+      if (controller.signal.aborted) return
+      activeSolve.current = null
+      setSolveStatus('error')
+    }
+  }
+
+  function solveFromProgram(moves: Direction[]) {
+    const path = moves.map(dir => dir[0]).join('')
+    const history = restoreTurns(level, path)
+    switchControls('direct', false, path)
+    setTurns(history)
+    setBeforeDelivery(undefined)
+    void startSolving(history)
+  }
+
   function tapCell(cell: Position) {
+    if (cell.x === 0 && cell.y === 0 && level.tiles[0][0] === '#') return
     stopWalk()
     if (won) return
     if (cell.x === last.state.player.x && cell.y === last.state.player.y) {
@@ -184,13 +239,17 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   useLayoutEffect(() => {
     if (!remainingWalk.current.length) return
     const timer = window.setTimeout(continueWalk, autoWalkStepMs)
+    return () => window.clearTimeout(timer)
+  }, [last])
+  useEffect(() => {
     const onVisibilityChange = () => { if (document.hidden) stopWalk() }
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
-      window.clearTimeout(timer)
+      remainingWalk.current = []
+      activeSolve.current?.abort()
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [last, stopWalk])
+  }, [stopWalk])
 
   function undo() {
     stopWalk()
@@ -208,11 +267,15 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   const soundControl = <ChallengeSoundControl locale={locale} warehouse />
   const classroomProgram = classroom && !consoleControl.mapMode
   const program = controls === 'program' && <GridProgram {...props} initialDraft={draft.current} onDraftChange={save}
+    onAutoSolveWarehouse={solveUnlocked ? solveFromProgram : undefined}
     consoleControl={consoleControl} classroom={classroomProgram} runOnMount={runSavedCode} />
+  const solving = solveStatus === 'playing' || solveStatus === 'searching'
+  const message = solveStatus !== 'idle' && solveStatus !== 'playing' ? solveMessages[solveStatus] : undefined
   return <div className="warehouse-challenge" ref={host} data-delivered={won || undefined}>
     <div className="warehouse-challenge__header">{switches}{soundControl}</div>
     {program && classroomProgram ? program :
       <ArenaMapWorkspace locale={locale} title={level.title[locale]} consoleControl={consoleControl} hasConsole={controls === 'program' || savedEditor !== undefined} hasOwnSoundToggle
+        onCellTap={onCellTap}
         touchControl={controls === 'direct' ? { move, tap: tapCell, onDeactivate: stopWalk } : undefined}
         modeControl={<>{switches}{soundControl}</>} shortcutHelp={<MapShortcutGuide locale={locale} />}>
         {program || <>
@@ -239,8 +302,11 @@ export default function WarehouseChallenge(props: GridLessonProps) {
           <span>{t('步数', 'Moves')} <b>{last.state.turn}</b></span>
           <span>{t('推箱', 'Pushes')} <b>{last.pushes}</b></span>
           {issue && <strong>{runIssueText(locale, issue)}</strong>}
+          {message && <strong>{t(message[0], message[1])}</strong>}
         </div>}>
           {!won && <><MovePad locale={locale} onMove={move} won={won} />
+            {solveUnlocked && <button type="button" className="primary-button warehouse-auto-solve" data-testid="warehouse-auto-solve"
+              onClick={() => solving ? stopWalk() : void startSolving()}>{solving ? t('停止求解', 'Stop solving') : t('自动求解', 'Auto-solve')}</button>}
             <button type="button" className="subtle-button warehouse-undo" disabled={!last.state.turn} onClick={undo}>{t('撤销一步', 'Undo move')}</button></>}
           <button type="button" className="subtle-button" disabled={!last.state.turn && !issue} onClick={restart}>{won ? t('再推一次', 'Push again') : t('重新开始', 'Restart')}</button>
           <SaveMovesToCode locale={locale} disabled={!last.state.turn} draft={draft.current.source}

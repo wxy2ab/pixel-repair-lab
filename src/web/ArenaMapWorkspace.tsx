@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import type { Locale } from '../shared/types'
+import type { Locale, Position } from '../shared/types'
 import { ArenaConsoleToggle, type ArenaConsoleControl } from './ArenaConsole'
 import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { setBoardTouchMode, useBoardTouchMode } from './boardTouchPreference'
-import { advancingMapStages, arenaControlKey, ArenaKeyboardModeContext, ArenaMapControlsContext, ArenaMapModeContext, ArenaTouchMoveContext, focusArenaBoard, mapStageSelector, type ArenaKeyboardMode, type BoardTouchActions } from './ArenaMapMode'
+import { advancingMapStages, arenaControlKey, ArenaCellTapContext, ArenaKeyboardModeContext, ArenaMapControlsContext, ArenaMapModeContext, ArenaTouchMoveContext, focusArenaBoard, mapStageSelector, type ArenaKeyboardMode, type BoardTouchActions } from './ArenaMapMode'
 import { Icon } from './icons'
 import { tr } from './text'
 import './arena-map-workspace.css'
@@ -13,6 +13,7 @@ type Props = {
   locale: Locale
   title: string
   consoleControl: ArenaConsoleControl
+  onCellTap?: (cell: Position) => void
   modeControl?: ReactNode
   keyboardControl?: {
     mode: ArenaKeyboardMode
@@ -55,7 +56,7 @@ function anchorConsole(controls: HTMLDivElement | null) {
   return () => observer.disconnect()
 }
 
-export function ArenaMapWorkspace({ locale, title, consoleControl, modeControl, keyboardControl, touchControl, shortcutHelp, dockedConsole, hasConsole = true, hasOwnSoundToggle, className = '', children }: Props) {
+export function ArenaMapWorkspace({ locale, title, consoleControl, onCellTap, modeControl, keyboardControl, touchControl, shortcutHelp, dockedConsole, hasConsole = true, hasOwnSoundToggle, className = '', children }: Props) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const { mapMode, open, setMapConsoleOpen } = consoleControl
   const [drawer, setDrawer] = useState<'report' | 'keys' | 'mode' | 'camera'>()
@@ -295,7 +296,9 @@ export function ArenaMapWorkspace({ locale, title, consoleControl, modeControl, 
       data-map-drawer={mapMode ? drawer : undefined} role={mapMode ? 'dialog' : undefined}
       aria-modal={mapMode || undefined} aria-label={mapMode ? title : undefined} tabIndex={-1}>
       <ArenaTouchMoveContext.Provider value={touchEnabled ? touchControl : null}>
-        <ArenaMapControlsContext.Provider value={inlineControls}>{children}</ArenaMapControlsContext.Provider>
+        <ArenaCellTapContext.Provider value={onCellTap}>
+          <ArenaMapControlsContext.Provider value={inlineControls}>{children}</ArenaMapControlsContext.Provider>
+        </ArenaCellTapContext.Provider>
       </ArenaTouchMoveContext.Provider>
       {mapMode && <div ref={bar} className="arena-map-bar">
         <div className="arena-map-identity">

@@ -4,6 +4,7 @@ import type { Direction, Position } from '../shared/types'
 
 export const ArenaMapModeContext = createContext(false)
 export const ArenaMapControlsContext = createContext<ReactNode>(null)
+export const ArenaCellTapContext = createContext<((cell: Position) => void) | undefined>(undefined)
 export type ArenaKeyboardMode = 'map' | 'player'
 export const ArenaKeyboardModeContext = createContext<ArenaKeyboardMode | null>(null)
 export type BoardTouchActions = { move: (direction: Direction) => void; tap?: (cell: Position) => void }

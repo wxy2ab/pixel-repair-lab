@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type
 import { compileCards } from '../shared/cards'
 import { mapScenarioAt } from '../shared/mapScenarios'
 import type { PersonalAlgorithms } from '../shared/advanced'
-import type { GridLevel, GridMapRun, Locale, RunResult, Scenario } from '../shared/types'
+import type { Direction, GridLevel, GridMapRun, Locale, RunResult, Scenario } from '../shared/types'
 import { Board } from './Board'
 import { useClassroom } from './Classroom'
 import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole, type ArenaConsoleControl } from './ArenaConsole'
@@ -36,7 +36,7 @@ import { carriedCrossingProgram, saveCrossingProgram } from './shortChallengePro
 import { shortCrossing } from '../shared/shortChallenges'
 import { LaserStatus, laserCrossingResult } from './LaserCrossing'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
-import { warehouseRunPushes } from '../shared/warehouse'
+import { warehouseMoveFrames, warehouseRunPushes } from '../shared/warehouse'
 import { playGameSound } from './challengeSound'
 import { gridFrameSound } from './gridSounds'
 import { challengeZoneId } from '../shared/coursePrerequisites'
@@ -80,8 +80,9 @@ export function GridLesson(props: GridLessonProps) {
 }
 
 export function GridProgram({ level, locale, onWin, onMistake, personal = {}, course = {}, challenge, initialDraft, onDraftChange,
-  consoleControl, classroom = false, soundControl, runOnMount = false }: GridLessonProps & {
+  consoleControl, classroom = false, soundControl, runOnMount = false, onAutoSolveWarehouse }: GridLessonProps & {
   consoleControl: ArenaConsoleControl; classroom?: boolean; soundControl?: ReactNode; runOnMount?: boolean
+  onAutoSolveWarehouse?: (moves: Direction[]) => void
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const crossing = Boolean(shortCrossing(level))
@@ -414,6 +415,10 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
         canObserve && !observeOnly && <button type="button" className="subtle-button" data-testid="map-observe-start"
           disabled={phase === 'running'} onClick={() => observation.start(mapIndex)}>{t('观察地图', 'Observe map')}</button>}
       <button type="button" className="subtle-button" onClick={reset}>{active || phase === 'running' ? t('停止', 'Stop') : t('重置棋盘', 'Reset board')}</button>
+      {onAutoSolveWarehouse && !shipment && <button type="button" className="primary-button warehouse-auto-solve" data-testid="warehouse-auto-solve"
+        disabled={disabled} onClick={() => onAutoSolveWarehouse(warehouseMoveFrames(
+          mapRun?.frames.slice(0, phase === 'done' ? undefined : shownFrame + 1) ?? [],
+        ).map(frame => frame.value))}>{t('自动求解', 'Auto-solve')}</button>}
     </>}
     {!classroom && consoleControl.mapMode && <ArenaConsoleToggle control={consoleControl} locale={locale} />}
   </PlayToolbar>
