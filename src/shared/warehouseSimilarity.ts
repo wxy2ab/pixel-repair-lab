@@ -1,3 +1,4 @@
+import { drawingTile } from './warehouseDrawingTile'
 import { challengeZoneId } from './coursePrerequisites'
 import { boardMatrix, simpleWarehouse, symmetricWarehouse, warehouseViews } from './gridMapIdentity'
 import { mapScenarioAt } from './mapScenarios'
@@ -38,18 +39,17 @@ function floors(scenario: Scenario): number {
   return count
 }
 
-const hasTarget = (cell: string) => cell === '.' || cell === '*' || cell === '+'
 function occupant(cell: string): Edit | undefined {
   if (cell === '#') return 'wall'
-  if (cell === '$' || cell === '*') return 'box'
-  if (cell === '@' || cell === '+') return 'start'
+  if (drawingTile(cell).crate) return 'box'
+  if (drawingTile(cell).start) return 'start'
 }
 
 // The targets cannot have moved. In each orientation their first row-major cell
 // gives the only possible translation, even when a wall edit changes the bounds.
 function targetAnchor(board: string[]): Position {
   for (let y = 0; y < board.length; y++) {
-    const x = board[y].search(/[.*+]/)
+    const x = [...board[y]].findIndex(symbol => drawingTile(symbol).bay)
     if (x >= 0) return { x, y }
   }
   throw new Error('A validated warehouse must contain a target.')
@@ -65,7 +65,7 @@ function boardDifference(original: string[], draft: string[], offset: Position):
       const a = original[y - offset.y]?.[x - offset.x] ?? '#'
       const b = draft[y]?.[x] ?? '#'
       if (a === b) continue
-      if (hasTarget(a) !== hasTarget(b)) return 'different'
+      if (drawingTile(a).bay !== drawingTile(b).bay) return 'different'
       const from = occupant(a), to = occupant(b)
       const kind = from ?? to
       if (!kind || (from && to) || (edit && edit.kind !== kind)) return 'different'
@@ -77,6 +77,11 @@ function boardDifference(original: string[], draft: string[], offset: Position):
   }
   if (!edit) return 'same'
   if (edit.kind !== 'wall' && (!edit.before || !edit.after)) return 'different'
+  if (edit.kind === 'box' && edit.before && edit.after) {
+    const from = original[edit.before.y - offset.y][edit.before.x - offset.x]
+    const to = draft[edit.after.y][edit.after.x]
+    if (drawingTile(from).crate !== drawingTile(to).crate) return 'different'
+  }
   return edit
 }
 

@@ -32,7 +32,9 @@ export type RackBinding = { name: string; value: Json }
 export type RackStep = { line: number; sourceName: string; bindings?: RackBinding[]; boardActions?: number }
 export type Direction = 'up' | 'down' | 'left' | 'right'
 export type Position = { x: number; y: number }
-export type Warehouse = { boxes: Position[]; targets: Position[] }
+export type WarehouseColor = 'red' | 'blue'
+export type WarehouseCell = Position & { color?: WarehouseColor }
+export type Warehouse = { boxes: WarehouseCell[]; targets: WarehouseCell[] }
 export type FerryRaceLayout = { batteries: [Position, Position]; wall: Position }
 export type FerryCommand = Direction | 'pick' | 'wait'
 export type ChallengeCrossing = { kind: 'crossing'; next?: string; carryFrom?: string }
@@ -180,7 +182,7 @@ export type Catalog = { levels: Level[]; issues: Issue[] }
 
 export type GridSnapshot = {
   devices?: GridDeviceState
-  boxes?: Position[]
+  boxes?: WarehouseCell[]
   player: Position
   enemies: Position[]
   items: Item[]

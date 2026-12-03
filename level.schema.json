@@ -131,7 +131,14 @@
     },
     "warehousePositions": {
       "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
-      "items": { "$ref": "#/$defs/position" }
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["x", "y"],
+        "properties": {
+          "x": { "$ref": "#/$defs/position/properties/x" },
+          "y": { "$ref": "#/$defs/position/properties/y" },
+          "color": { "enum": ["red", "blue"] }
+        }
+      }
     },
     "origin": {
       "enum": [

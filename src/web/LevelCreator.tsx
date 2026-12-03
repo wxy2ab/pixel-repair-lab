@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChallengeDifficulty, GridLevel, Issue, Level, Locale } from '../shared/types'
 import { simpleWarehouse } from '../shared/gridMapIdentity'
 import { challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels } from './challengeModel'
-import { buildTemplate, creatorKind, creatorKinds, creatorTemplates, newWorkId, templateDetail, warehouseWallOpening, type CreativeLevel, type CreatorKind } from './creatorTemplates'
+import { buildTemplate, canColorWarehouse, creatorKind, creatorKinds, creatorTemplates, newWorkId, templateDetail, warehouseWallOpening, type CreativeLevel, type CreatorKind } from './creatorTemplates'
 import { creationMatch, exportCreation, InvalidWarehouseSolution, listCreations, saveCreation, type MapReview, type SavedCreation, type SimilarMapMatch } from './creationStore'
 import { providerError } from './AiProviderSettings'
 import { MapMatchNotice } from './MapMatchNotice'
@@ -30,9 +30,10 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
   const templates = useMemo(() => creatorTemplates(catalog, kind, difficulty), [catalog, kind, difficulty])
   const [templateId, setTemplateId] = useState('')
   const template = templates.find(l => l.id === templateId) ?? templates[0]
-  const [warehouseChange, setWarehouseChange] = useState<'entrance' | 'wall' | 'original'>('entrance')
+  const [warehouseChange, setWarehouseChange] = useState<'entrance' | 'wall' | 'colors' | 'original'>('entrance')
   const canOpenWall = useMemo(() => template?.kind === 'grid' && Boolean(warehouseWallOpening(template)), [template])
-  const change = warehouseChange === 'wall' && !canOpenWall ? 'entrance' : warehouseChange
+  const canColor = canColorWarehouse(template)
+  const change = (warehouseChange === 'wall' && !canOpenWall) || (warehouseChange === 'colors' && !canColor) ? 'entrance' : warehouseChange
   const [customize, setCustomize] = useState(true), [online, setOnline] = useState(false), [available, setAvailable] = useState(false)
   const [prompt, setPrompt] = useState(''), [revision, setRevision] = useState('')
   const [work, setWork] = useState<CreativeLevel>()
@@ -140,7 +141,7 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
     try {
       const id = revise ? source.id : newWorkId()
       const base = revise ? source : buildTemplate(source, id, kind === 'warehouse' ? change !== 'original' : customize,
-        change === 'wall' ? 'wall' : 'entrance')
+        change === 'original' ? 'entrance' : change)
       const withAi = revise || online
       const body = withAi ? { kind: creatorKind(base), difficulty: base.difficulty, prompt: (revise ? revision : prompt).trim(), base } : { level: base }
       const checked = await playcheck(withAi ? 'generate' : 'validate', body, id, c.signal)
@@ -195,6 +196,7 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
       {kind === 'warehouse' ? <label>{t('地图改动', 'Map change')}<select value={change} onChange={e => setWarehouseChange(e.target.value as typeof warehouseChange)}>
         <option value="entrance">{t('从新的出发格进仓', 'Enter from a new starting square')}</option>
         {canOpenWall && <option value="wall">{t('打通一格墙', 'Open one wall tile')}</option>}
+        {canColor && <option value="colors">{t('为箱子和货位配色', 'Add matching crate and bay colors')}</option>}
         <option value="original">{t('沿用原图', 'Use the original map')}</option>
       </select></label> : <label className="creator-toggle"><input type="checkbox" checked={customize} onChange={e => setCustomize(e.target.checked)} />
         {variations[kind][locale === 'zh' ? 0 : 1]}</label>}

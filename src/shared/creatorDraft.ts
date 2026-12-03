@@ -3,7 +3,7 @@ import type { ChallengeDifficulty, Issue, Level } from './types'
 import { parseLevel } from './validate'
 
 export const playableRules = {
-  warehouse: 'Use kind grid with warehouse.boxes, warehouse.targets and the parkBoxes objective. Update solutionCards to park every box using available cards.',
+  warehouse: 'Use kind grid with warehouse.boxes, warehouse.targets and the parkBoxes objective. For color matching, set color to red or blue on corresponding boxes and targets, with equal counts per color. Uncolored crates match uncolored targets. Update solutionCards to park every crate on a matching bay using available cards.',
   runner: 'Keep the demonstrated track orientation and sensor API. solutionCode must finish every track with zero hits.',
   'tower-defense': 'Keep the demonstrated defense API. solutionCode must defend the core through every wave without a rejected order.',
   arena: 'Work within the supplied robot arena rules. solutionCode must win on the main map and every variant.',

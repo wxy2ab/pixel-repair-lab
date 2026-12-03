@@ -39,3 +39,14 @@ for (const kind of creatorKinds) test('custom ' + kind + ' designs pass every re
     }
   }
 })
+
+test('coloring an ordinary template follows its reference deliveries and creates a distinct design', () => {
+  const original = levels.find(level => level.kind === 'grid' && level.warehouse?.boxes.length === 3 && level.id.startsWith('challenge-sokoban-'))
+  assert.ok(original?.kind === 'grid')
+  const draft = buildTemplate(original, 'work-color-match', true, 'colors')
+  assert.ok(draft.kind === 'grid')
+  assert.deepEqual(draft.warehouse!.boxes.map(box => box.color), ['red', 'blue', 'red'])
+  assert.ok(original.warehouse!.boxes.every(box => !box.color))
+  assert.equal(findDuplicateMap(draft, [original]), undefined)
+  assert.deepEqual(checkGameReference(draft, { path: '' }, levels), [])
+})

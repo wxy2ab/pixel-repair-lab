@@ -102,3 +102,27 @@ test('warehouse validation accepts occupied targets and rejects malformed base o
   invalid({ ...level, warehouse: { ...level.warehouse, targets: [at(0), at(4)] } }, '/warehouse/targets/0')
   invalid({ ...level, variants: [{ start: at(2) }] }, '/variants/0/warehouse/boxes/0')
 })
+
+test('Python can read current colors and only matching deliveries count', () => {
+  const board = structuredClone(level)
+  board.warehouse!.boxes[0].color = 'red'
+  board.warehouse!.targets[0].color = 'red'
+  const mismatch = runProgram(board, 'move("right")\nread_map()')
+  assert.equal(mismatch.won, false)
+  assert.equal(mismatch.final.boxes![0].color, 'red')
+  assert.deepEqual(mismatch.failure?.gaps, [{ type: 'parkBoxes', remaining: 2 }])
+  assert.deepEqual(mismatch.frames.at(-1)!.value, {
+    tiles: board.tiles, start: [2, 1], goal: null, boxes: [[3, 1], [3, 2]], targets: [[3, 2], [3, 1]],
+    box_colors: ['red', null], target_colors: ['red', null],
+  })
+  board.warehouse!.targets.reverse()
+  board.warehouse!.targets[0].color = 'red'
+  delete board.warehouse!.targets[1].color
+  const match = runProgram(board, 'm = read_map()\nif m["box_colors"][0] == m["target_colors"][0]:\n    move("right")')
+  assert.ok(match.won)
+  assert.deepEqual(validateLevel(board).issues, [])
+  board.warehouse!.targets[0].color = 'blue'
+  assert.ok(validateLevel(board).issues.some(issue => issue.code === 'warehouse-colors'))
+  board.warehouse!.boxes[1] = { ...board.warehouse!.boxes[0], color: 'blue' }
+  assert.ok(validateLevel(board).issues.some(issue => issue.code === 'warehouse-overlap'))
+})

@@ -1,5 +1,5 @@
 import { breadthFirstReference } from './breadthFirstLesson'
-import type { Direction, GridSnapshot, Position, RunFrame } from './types'
+import type { Direction, GridSnapshot, Position, RunFrame, Warehouse, WarehouseCell } from './types'
 
 function stepDirection(dx: number, dy: number): Direction {
   if (dx !== 0) return dx > 0 ? 'right' : 'left'
@@ -22,12 +22,21 @@ export function warehouseTapRoute(tiles: string[], { player, boxes }: Pick<GridS
   return path.slice(1).map(([x, y], i) => stepDirection(x - path[i][0], y - path[i][1]))
 }
 
-export function warehouseParked(boxes: readonly Position[], targets: readonly Position[]): number {
-  return targets.filter(target => boxes.some(box => box.x === target.x && box.y === target.y)).length
+export function warehouseMatches(box: WarehouseCell, target: WarehouseCell) {
+  return box.x === target.x && box.y === target.y && box.color === target.color
+}
+
+export function warehouseColorsBalanced({ boxes, targets }: Warehouse) {
+  return boxes.length === targets.length && (['red', 'blue'] as const).every(color =>
+    boxes.filter(box => box.color === color).length === targets.filter(target => target.color === color).length)
+}
+
+export function warehouseParked(boxes: readonly WarehouseCell[], targets: readonly WarehouseCell[]): number {
+  return targets.filter(target => boxes.some(box => warehouseMatches(box, target))).length
 }
 
 /** Box order in a snapshot is stable, including when another box later occupies the same pad. */
-export function warehousePushDestination(before: GridSnapshot, after: GridSnapshot): Position | undefined {
+export function warehousePushDestination(before: GridSnapshot, after: GridSnapshot): WarehouseCell | undefined {
   if (after.turn !== before.turn + 1 || !before.boxes || before.boxes.length !== after.boxes?.length) return
   const dx = after.player.x - before.player.x, dy = after.player.y - before.player.y
   if (Math.abs(dx) + Math.abs(dy) !== 1) return

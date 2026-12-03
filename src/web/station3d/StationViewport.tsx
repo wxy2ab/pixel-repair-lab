@@ -51,7 +51,7 @@ function cellContents(frame: StationFrame, cell: Position, locale: Locale, batte
     ...new Set(frame.arenaShots?.filter(shot => shot.path?.some(here)).map(shot =>
       shot.actorId === 'player' ? t('芽芽的脉冲', 'Sprout’s pulse') : t('对手的脉冲', 'Rival pulse'))),
     ...(frame.devices ?? []).filter(here).map(device => describeDevice(device, locale)),
-    frame.warehouse && cargoLabel(frame.warehouse.boxes.some(here), frame.warehouse.targets.some(here), locale),
+    frame.warehouse && cargoLabel(frame.warehouse.boxes.find(here), frame.warehouse.targets.find(here), locale),
     ...new Set(frame.hazards?.filter(here).map(hazard => hazardName(hazard.kind, locale))),
     here(frame.exit) && (frame.ferryDock ? t('渡口', 'Ferry dock') : t('出口', 'Exit')),
     frame.gates?.some(here) && (frame.tiles[cell.y]?.[cell.x] === '#' ? t('通道已关', 'Gate closed') : t('通道已开', 'Gate open')),

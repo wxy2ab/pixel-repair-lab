@@ -1,3 +1,4 @@
+import { warehouseColorsBalanced } from './warehouse'
 import type { CircuitLevel, MachineLevel } from './hardware'
 import { arduinoIssues } from './arduino'
 import { embeddedIssues } from './embedded'
@@ -96,6 +97,13 @@ function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
   if (warehouse) {
     if (warehouse.boxes.length !== warehouse.targets.length) {
       report('/warehouse/targets', 'warehouse-count', 'Each box needs one parking target.')
+    }
+    if (warehouse.boxes.length === warehouse.targets.length && !warehouseColorsBalanced(warehouse)) {
+      report('/warehouse/targets', 'warehouse-colors', 'Match the number of crates and bays of each color.')
+    }
+    for (const layer of ['boxes', 'targets'] as const) {
+      const positions = warehouse[layer].map(cell => cell.x + ',' + cell.y)
+      if (new Set(positions).size !== positions.length) report('/warehouse/' + layer, 'warehouse-overlap', 'Use a separate square for each entry.')
     }
     warehouse.boxes.forEach((box, index) => {
       const path = '/warehouse/boxes/' + index

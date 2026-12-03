@@ -38,7 +38,10 @@ export function manualWarehouseLevel(board: WarehouseSolverBoard, moves: Directi
     ...work, ...board, kind: 'grid', version: 1, stage: 'challenge', difficulty,
     unit: { id: challengeZoneId, order: 90, title: { zh: '挑战场', en: 'Challenge Arena' } },
     prerequisites: [{ unit: 'foundations', topic: 'sequence' }],
-    brief: { zh: '把所有箱子推到货位上。每次只能推一个箱子。', en: 'Park every crate on a bay. Push one crate at a time.' },
+    brief: board.warehouse.boxes.some(box => box.color) ? {
+      zh: '把每只箱子推到同色货位。普通箱子要放在普通货位上。每次只能推一个箱子。',
+      en: 'Push each crate onto a bay of its own color. Plain crates go on plain bays. Push one crate at a time.',
+    } : { zh: '把所有箱子推到货位上。每次只能推一个箱子。', en: 'Park every crate on a bay. Push one crate at a time.' },
     concept: { zh: '推箱子', en: 'Sokoban' }, hints: [], allowedApi: ['move', 'read_map'],
     objectives: [{ type: 'parkBoxes' }], cards, solutionCards,
   }

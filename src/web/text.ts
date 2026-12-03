@@ -78,6 +78,8 @@ const issueLabels: Record<string, string> = {
   'shortest-path-case': '请检查地图、起终点及最短参考路线，无法到达时填写空列表。',
   'device-overlap': '每格只能放一件机关。',
   'warehouse-count': '箱子和货位的数量要相同。',
+  'warehouse-colors': '每种颜色的箱子和货位数量要相同。',
+  'warehouse-overlap': '每只箱子需要独立的起始格，每个货位也要单独占一格。',
   'warehouse-occupied': '箱子的起点不能与机器人或挡路的机关重叠。',
   'warehouse-missing': '请先放置箱子和货位，再设置推箱子的通关目标。',
   'device-link': '请检查机关关联的钥匙或开关是否存在，类型是否正确。',

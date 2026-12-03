@@ -4,7 +4,7 @@ import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import {
   arenaObjectiveLabels, buildChallengePreparation, challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels, type buildChallengeCatalog,
-  challengeTypes, filterChallenges, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
+  challengeTypes, filterChallenges, warehouseStyle, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
   type ChallengePrerequisite, type ChallengeType,
 } from './challengeModel'
 import type { ChallengeRoute } from './challengeRoutes'
@@ -102,8 +102,11 @@ const ChallengeMap = memo(function ChallengeMap({ level }: { level: Level }) {
   const size = { '--challenge-columns': columns, '--challenge-rows': rows } as CSSProperties
   const warehouse = level.kind === 'grid' ? level.warehouse : undefined
   const cells: string[][] = level.tiles.map(row => Array.from(row, tile => tile === '#' ? 'wall' : 'floor'))
-  for (const { x, y } of warehouse?.targets ?? []) cells[y][x] = 'target'
-  for (const { x, y } of warehouse?.boxes ?? []) cells[y][x] = cells[y][x] === 'target' ? 'parked' : 'box'
+  for (const { x, y, color } of warehouse?.targets ?? []) cells[y][x] = color ? 'target-' + color : 'target'
+  for (const { x, y, color } of warehouse?.boxes ?? []) {
+    const pad = color ? 'target-' + color : 'target'
+    cells[y][x] = cells[y][x] === pad ? 'parked' : color ? 'box-' + color : 'box'
+  }
   for (const { x, y } of level.items ?? []) cells[y][x] = 'item'
   for (const { x, y } of opponents) cells[y][x] = 'opponent'
   if (exit) cells[exit.y][exit.x] = 'exit'
@@ -130,6 +133,7 @@ function ChallengeRules({ id, level, locale }: { id: string; level: Level; local
   const steps = level.kind === 'data' ? level.steps.length : 0
 
   return <span id={id} className="challenge-rules">
+    {warehouseStyle(level) === 'colored' && <span>{t('同色配对', 'Color matching')}</span>}
     {level.kind === 'tower-defense' && <span>{t(`${level.defense.waves.length} 波来袭`, `${level.defense.waves.length} waves`)}</span>}
     {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
     {level.kind === 'runner' && level.tracks.length > 1 && <span>{t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`)}</span>}
@@ -327,13 +331,23 @@ export function ChallengeCatalog({
       <div className="challenge-filters">
         <label>{t('类型', 'Type')}
           <select value={filters.type ?? ''} onChange={event => onFiltersChange({
-            ...filters, type: challengeTypes.find(type => type === event.target.value), arenaObjective: undefined, runnerOrientation: undefined,
+            ...filters, type: challengeTypes.find(type => type === event.target.value), warehouseStyle: undefined, arenaObjective: undefined, runnerOrientation: undefined,
           })}>
             <option value="">{t('全部类型', 'All types')}</option>
             {challengeTypes.filter(type => entries.some(entry => entry.type === type)).map(type =>
               <option value={type} key={type}>{challengeTypeLabels[type][locale]}</option>)}
           </select>
         </label>
+        {filters.type === 'warehouse' && <label>{t('推箱玩法', 'Crate rules')}
+          <select value={filters.warehouseStyle ?? ''} onChange={event => {
+            const style = event.target.value
+            onFiltersChange({ ...filters, warehouseStyle: style === 'colored' || style === 'classic' ? style : undefined })
+          }}>
+            <option value="">{t('全部玩法', 'All rules')}</option>
+            <option value="classic">{t('普通推箱', 'Classic')}</option>
+            <option value="colored">{t('同色配对', 'Color matching')}</option>
+          </select>
+        </label>}
         {filters.type === 'arena' && <label>{t('对抗目标', 'Battle objective')}
           <select value={filters.arenaObjective ?? ''} onChange={event => {
             const objective = event.target.value

@@ -1,11 +1,11 @@
 import type { GridSnapshot, RunFrame, Scenario } from '../shared/types'
-import { warehousePushDestination } from '../shared/warehouse'
+import { warehouseMatches, warehousePushDestination } from '../shared/warehouse'
 import type { GameSoundCue } from './challengeSound'
 
 export function gridMoveSound(scenario: Scenario, before: GridSnapshot, after: GridSnapshot): GameSoundCue | undefined {
   const box = warehousePushDestination(before, after)
   if (box) {
-    if (scenario.warehouse?.targets.some(pad => pad.x === box.x && pad.y === box.y)) return 'park'
+    if (scenario.warehouse?.targets.some(pad => warehouseMatches(box, pad))) return 'park'
     // Only a permanent corner traps a crate. Another crate or a closed door can move later.
     const wall = (x: number, y: number) => scenario.tiles[y]?.[x] !== '.'
     if ((wall(box.x - 1, box.y) || wall(box.x + 1, box.y)) && (wall(box.x, box.y - 1) || wall(box.x, box.y + 1))) return 'stuck'

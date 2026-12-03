@@ -172,3 +172,28 @@ test('a one-wall change in a new hand-drawn work keeps the author’s similarity
   await page.getByRole('button', { name: '我的作品', exact: true }).click()
   await expect(page.locator('.creator-shelf li')).toHaveCount(2)
 })
+
+test('touch authors can paint colors, playcheck the pairs, export and deliver both marked crates', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const editor = await openEditor(page)
+  await editor.getByRole('button', { name: '载入红蓝配对示例' }).tap()
+  await editor.locator('[data-tool="box"]').tap()
+  await editor.locator('[data-paint="blue"]').tap()
+  await cell(editor, 2, 3).tap()
+  await expect(editor.getByTestId('warehouse-editor-status')).toContainText('每种颜色')
+  await expect(editor.getByTestId('warehouse-verify')).toBeDisabled()
+  await editor.locator('[data-paint="red"]').tap()
+  await cell(editor, 2, 3).tap()
+  await editor.getByTestId('warehouse-verify').tap()
+  await expect(editor.getByTestId('warehouse-editor-status')).toContainText('找到解法', { timeout: 30_000 })
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出 JSON', exact: true }).tap()
+  const level: GridLevel = JSON.parse(await readFile((await (await downloaded).path())!, 'utf8'))
+  expect(level.warehouse!.boxes.map(box => box.color)).toEqual(['red', 'blue'])
+  expect(level.warehouse!.targets.map(pad => pad.color)).toEqual(['red', 'blue'])
+  await page.getByRole('button', { name: '一键试玩', exact: true }).tap()
+  for (const move of ['left', 'up', 'down', 'right', 'right', 'up']) {
+    await page.locator('[data-push-direction="' + move + '"]').tap()
+  }
+  await expect(page.getByText('试玩成功', { exact: true })).toBeVisible()
+})

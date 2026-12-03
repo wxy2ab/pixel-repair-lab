@@ -61,9 +61,15 @@ export function runnerOrientations(level: RunnerLevel): RunnerOrientation[] {
   return [...new Set(level.tracks.map(track => track.orientation ?? 'horizontal'))]
 }
 
+export function warehouseStyle(level: Level) {
+  if (level.kind !== 'grid' || !level.warehouse) return
+  return level.warehouse.boxes.some(box => box.color) || level.variants?.some(variant => variant.warehouse?.boxes.some(box => box.color))
+    ? 'colored' : 'classic'
+}
+
 export type ChallengeFilters = {
   type?: ChallengeType; difficulty?: ChallengeDifficulty; course?: CourseFilter
-  arenaObjective?: ArenaObjective; runnerOrientation?: RunnerOrientation
+  warehouseStyle?: 'colored' | 'classic'; arenaObjective?: ArenaObjective; runnerOrientation?: RunnerOrientation
 }
 export type ChallengeEntry = {
   level: Level
@@ -143,9 +149,10 @@ export function buildChallengeCatalog(levels: Level[], courseGroups: LearningGro
   return { entries, recommendations, nearest, courses: courseFilterOptions(courseGroups, entries) }
 }
 
-export function filterChallenges(entries: ChallengeEntry[], { type, difficulty, course, arenaObjective, runnerOrientation }: ChallengeFilters) {
+export function filterChallenges(entries: ChallengeEntry[], { type, difficulty, course, arenaObjective, runnerOrientation, warehouseStyle: style }: ChallengeFilters) {
   return entries.filter(entry => (!type || type === entry.type) && (!difficulty || difficulty === entry.difficulty)
     && (!arenaObjective || entry.level.kind === 'arena' && entry.level.objective.kind === arenaObjective)
+    && (!style || warehouseStyle(entry.level) === style)
     && (!runnerOrientation || entry.level.kind === 'runner' && runnerOrientations(entry.level).includes(runnerOrientation))
     && (!course || entry.preparation.prerequisites.some(({ unitId, topicId }) => unitId === course.unitId
       && (course.topicId === undefined || topicId === course.topicId))))

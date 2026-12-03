@@ -1,3 +1,4 @@
+import type { WarehouseColor } from '../../shared/types'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -247,11 +248,12 @@ function poseRobot(rig: RobotRig, action: RobotAction, seconds: number) {
   }
 }
 
-function makeCargoCrate() {
+function makeCargoCrate(color?: WarehouseColor) {
+  const tint = color === 'red' ? '#ef675d' : color === 'blue' ? '#539de1' : undefined
   const p = new ModelParts()
-  p.box([.70, .48, .70], [0, .30, 0], '#ac663e', .037)
+  p.box([.70, .48, .70], [0, .30, 0], tint ?? '#ac663e', .037)
   for (const height of [.09, .52]) {
-    p.box([.76, .09, .76], [0, height, 0], '#efaa60', .025)
+    p.box([.76, .09, .76], [0, height, 0], tint ?? '#efaa60', .025)
   }
   for (const x of [-.32, .32]) for (const z of [-.32, .32]) {
     p.box([.082, .44, .082], [x, .295, z], '#f4bd78', .013)
@@ -260,9 +262,13 @@ function makeCargoCrate() {
     p.box([.63, .067, .032], [0, .306, side * .353], '#e9ab6e', 0, [0, 0, side * .48])
     p.box([.032, .067, .63], [side * .353, .306, 0], '#e9ab6e', 0, [side * .48, 0, 0])
   }
-  p.box([.60, .018, .60], [0, .568, 0], '#985637', .008)
-  for (const angle of [-Math.PI / 4, Math.PI / 4]) {
-    p.box([.70, .025, .075], [0, .585, 0], '#ffd08b', .008, [0, angle, 0])
+  p.box([.60, .018, .60], [0, .568, 0], tint ?? '#985637', .008)
+  if (color) {
+    p.add(new THREE.CylinderGeometry(.23, .23, .022, color === 'red' ? 3 : 20), '#233545', [0, .590, 0])
+  } else {
+    for (const angle of [-Math.PI / 4, Math.PI / 4]) {
+      p.box([.70, .025, .075], [0, .585, 0], '#ffd08b', .008, [0, angle, 0])
+    }
   }
   return p
 }
@@ -506,8 +512,8 @@ export function createStationModels() {
       poseGesture(rig, action, progress, condition)
     },
     battery: () => instance('battery', makeBattery),
-    cargoCrate() {
-      const model = instance('cargo-crate', makeCargoCrate)
+    cargoCrate(color?: WarehouseColor) {
+      const model = instance('cargo-crate-' + (color ?? 'plain'), () => makeCargoCrate(color))
       const badge = instance('cargo-parked', makeParkedBadge)
       model.add(badge)
       model.userData.parkedBadge = badge

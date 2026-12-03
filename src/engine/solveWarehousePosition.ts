@@ -1,6 +1,6 @@
 import { cardsToPython } from '../shared/cards'
 import type { GridLevel, GridSnapshot } from '../shared/types'
-import { warehouseMoveFrames, warehouseRunPushes, warehouseTapRoute } from '../shared/warehouse'
+import { warehouseMatches, warehouseMoveFrames, warehouseRunPushes, warehouseTapRoute } from '../shared/warehouse'
 import { solveWarehouse, type WarehouseSolveResult } from '../shared/warehouseSolver'
 import { runProgram } from './run'
 import { initialSnapshot } from './snapshot'
@@ -15,14 +15,13 @@ function rejoinSolution({ level, state }: WarehousePosition): WarehouseSolveResu
   if (!run.won) return
   const frames = warehouseMoveFrames(run.frames)
   const start = initialSnapshot(level)
-  const occupied = new Set(state.boxes!.map(box => box.y * level.tiles[0].length + box.x))
   let best: Extract<WarehouseSolveResult, { status: 'solved' }> | undefined
   const budget = (level.turnLimit ?? Infinity) - state.turn
   for (let index = frames.length; index >= 0; index--) {
     const remaining = frames.length - index
     if (remaining > budget || (best && remaining >= best.moves.length)) break
     const checkpoint = index ? frames[index - 1].state : start
-    if (!checkpoint.boxes?.every(box => occupied.has(box.y * level.tiles[0].length + box.x))) continue
+    if (!checkpoint.boxes?.every(box => state.boxes!.some(actual => warehouseMatches(actual, box)))) continue
     const walk = warehouseTapRoute(level.tiles, state, checkpoint.player)
     if (!walk.length && (state.player.x !== checkpoint.player.x || state.player.y !== checkpoint.player.y)) continue
     const length = remaining + walk.length

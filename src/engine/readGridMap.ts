@@ -7,6 +7,10 @@ export function readGridMap(scenario: Scenario, state: GridSnapshot): Json {
     blockingGridDevice(scenario, state.devices, { x, y }) ? '#' : tile).join(''))
   return { tiles, start: [state.player.x, state.player.y], goal: exit ? [exit.x, exit.y] : null,
     ...(scenario.warehouse && {
+      ...(scenario.warehouse.boxes.some(box => box.color) && {
+        box_colors: (state.boxes ?? []).map(box => box.color ?? null),
+        target_colors: scenario.warehouse.targets.map(target => target.color ?? null),
+      }),
       boxes: (state.boxes ?? []).map(box => [box.x, box.y]),
       targets: scenario.warehouse.targets.map(target => [target.x, target.y]),
     }),

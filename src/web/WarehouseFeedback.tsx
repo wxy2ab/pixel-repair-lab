@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { GridSnapshot, Locale, Position, Warehouse } from '../shared/types'
-import { warehousePushDestination } from '../shared/warehouse'
+import type { GridSnapshot, Locale, WarehouseCell, Warehouse } from '../shared/types'
+import { warehouseMatches, warehousePushDestination } from '../shared/warehouse'
 import type { WarehouseArrival } from './station3d/types'
 import { useArenaMapMode } from './ArenaMapMode'
 import { MapVictoryAction } from './VictoryAction'
@@ -21,7 +21,7 @@ export function useWarehouseArrival(warehouse: Warehouse | undefined, snapshot: 
       return
     }
     const destination = warehousePushDestination(before.snapshot, snapshot)
-    if (destination && warehouse.targets.some(pad => pad.x === destination.x && pad.y === destination.y)) {
+    if (destination && warehouse.targets.some(pad => warehouseMatches(destination, pad))) {
       setArrival({ ...destination, id: performance.now() })
     }
   }, [warehouse, snapshot])
@@ -34,9 +34,9 @@ export function useWarehouseArrival(warehouse: Warehouse | undefined, snapshot: 
 }
 
 export function WarehousePads({ targets, boxes, arrival, locale }: {
-  targets: readonly Position[]; boxes: readonly Position[]; arrival?: WarehouseArrival; locale: Locale
+  targets: readonly WarehouseCell[]; boxes: readonly WarehouseCell[]; arrival?: WarehouseArrival; locale: Locale
 }) {
-  const occupied = targets.map(pad => boxes.some(box => box.x === pad.x && box.y === pad.y))
+  const occupied = targets.map(pad => boxes.some(box => warehouseMatches(box, pad)))
   const parked = occupied.filter(Boolean).length
   return <span className="warehouse-pads">{tr(locale, '货位', 'Pads')} <b>{parked}/{targets.length}</b>
     <span className="warehouse-pads__lights" aria-hidden="true">{targets.map(({ x, y }, index) => {
