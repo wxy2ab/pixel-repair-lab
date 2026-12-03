@@ -308,6 +308,10 @@
 .challenge-preview-map [data-tile='start'] { fill: #78dda9; }
 .challenge-preview-map [data-tile='exit'], .challenge-preview-map [data-tile='target'] { fill: #86b8ee; }
 .challenge-preview-map [data-tile='opponent'] { fill: #ed9a88; }
+.challenge-preview-map [data-tile='box-red'] { fill: #ff8178; }
+.challenge-preview-map [data-tile='box-blue'] { fill: #6dbbff; }
+.challenge-preview-map [data-tile='target-red'] { fill: #7e4242; }
+.challenge-preview-map [data-tile='target-blue'] { fill: #375e8b; }
 .challenge-preview-map [data-tile='item'], .challenge-preview-map [data-tile='box'] { fill: #edc275; }
 .challenge-preview-map [data-tile='parked'] { fill: #e2ef9c; }
 .top-nav button.challenge-jump:not(.active) { color: var(--warm); }

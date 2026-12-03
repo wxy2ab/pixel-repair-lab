@@ -278,3 +278,24 @@ test.describe('desktop warehouse controls', () => {
     })
   }
 })
+
+test('the exchange warehouse starts with two mismatches and credits keyboard play only after the swap', async ({ page }) => {
+  const level: GridLevel = JSON.parse(await readFile('levels/3206-sokoban-color-exchange.json', 'utf8'))
+  await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+  await page.goto('/#challenge-zone')
+  const browse = page.getByRole('region', { name: '自由选关', exact: true })
+  await browse.getByRole('combobox', { name: '类型', exact: true }).selectOption('warehouse')
+  await browse.getByRole('combobox', { name: '推箱玩法', exact: true }).selectOption('colored')
+  await expect(browse.locator('[data-challenge-level="challenge-sokoban-signal-bays"]')).toBeVisible()
+  await expect(browse.locator('[data-challenge-level="challenge-sokoban-twin-service-bays"]')).toHaveCount(0)
+  await browse.locator('[data-challenge-level="' + level.id + '"]').click()
+  const board = page.locator('.station-flat-board')
+  await expect(board.locator('[data-crate="loose"][data-target-color]')).toHaveCount(2)
+  await expect(board.locator('[data-box-color="red"][data-target-color="blue"]')).toHaveAttribute('title', /颜色不匹配/)
+  await expect(page.getByTestId('warehouse-readout')).toContainText('0/2')
+  for (const { cardId } of level.solutionCards) {
+    await page.locator('[data-push-direction="up"]').press('Arrow' + cardId[0].toUpperCase() + cardId.slice(1))
+  }
+  await expect(page.getByTestId('warehouse-receipt')).toBeVisible()
+  await expect(board.locator('[data-crate="parked"]')).toHaveCount(2)
+})

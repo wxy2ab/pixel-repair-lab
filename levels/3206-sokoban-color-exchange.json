@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
+  "stage": "challenge",
+  "prerequisites": [{"unit": "foundations", "topic": "sequence"}],
+  "allowedApi": ["move", "read_map"],
+  "objectives": [{"type": "parkBoxes"}],
+  "id": "challenge-sokoban-color-exchange",
+  "order": 3206,
+  "difficulty": "intermediate",
+  "title": {"zh": "错位换箱仓", "en": "Crate Exchange"},
+  "concept": {"zh": "彩色推箱子 · 2 箱 · 最少推 6 次", "en": "Color Sokoban · 2 crates · 6 pushes minimum"},
+  "brief": {
+    "zh": "交换两只箱子，让每只箱子停在同色货位。开局时两只箱子都停在对方的货位上。",
+    "en": "Swap the crates so that each rests on its own color. Both crates start on the other color’s bay."
+  },
+  "hints": [
+    {
+      "zh": "read_map() 返回箱子和货位坐标。box_colors 和 target_colors 按相同顺序给出颜色。",
+      "en": "read_map() lists the crate and bay coordinates. box_colors and target_colors give the colors in the same order."
+    }
+  ],
+  "tiles": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#######"],
+  "start": {"x": 3, "y": 3},
+  "warehouse": {
+    "boxes": [{"x": 2, "y": 3, "color": "red"}, {"x": 4, "y": 3, "color": "blue"}],
+    "targets": [{"x": 4, "y": 3, "color": "red"}, {"x": 2, "y": 3, "color": "blue"}]
+  },
+  "cards": [
+    {"id": "up", "label": {"zh": "向上", "en": "Move up"}, "template": "move(\"up\")"},
+    {"id": "right", "label": {"zh": "向右", "en": "Move right"}, "template": "move(\"right\")"},
+    {"id": "down", "label": {"zh": "向下", "en": "Move down"}, "template": "move(\"down\")"},
+    {"id": "left", "label": {"zh": "向左", "en": "Move left"}, "template": "move(\"left\")"}
+  ],
+  "solutionCards": [
+    {"cardId": "up"},
+    {"cardId": "right"},
+    {"cardId": "down"},
+    {"cardId": "right"},
+    {"cardId": "down"},
+    {"cardId": "left"},
+    {"cardId": "left"},
+    {"cardId": "up"},
+    {"cardId": "up"},
+    {"cardId": "left"},
+    {"cardId": "left"},
+    {"cardId": "down"},
+    {"cardId": "right"},
+    {"cardId": "right"},
+    {"cardId": "down"},
+    {"cardId": "down"},
+    {"cardId": "left"},
+    {"cardId": "up"}
+  ]
+}

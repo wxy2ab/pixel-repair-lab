@@ -22,8 +22,8 @@ function issueWithoutLine(issue: RunIssue): Localized {
 function gridGap(gap: GridGoalGap): Localized {
   switch (gap.type) {
     case 'parkBoxes': return {
-      zh: `还有 ${gap.remaining} 个货位没有放上箱子。`,
-      en: `Empty loading pads: ${gap.remaining}.`,
+      zh: `还有 ${gap.remaining} 个货位需要放上匹配的箱子。`,
+      en: `Bays still needing a matching crate: ${gap.remaining}.`,
     }
     case 'collect': return {
       zh: `还有 ${gap.remaining} 件目标物品未拾取。`,

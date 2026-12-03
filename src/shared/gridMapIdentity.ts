@@ -1,3 +1,4 @@
+import { drawingSymbol, drawingTile } from './warehouseDrawingTile'
 import { canonicalValue } from './mapIdentityValue'
 import { threeStepTemplate } from './cards'
 import { mapScenarioAt } from './mapScenarios'
@@ -49,12 +50,14 @@ function cardRule(card: CardDefinition) {
 }
 
 // The same cell may contain a target and a crate (*) or the player (+).
-export function boardMatrix(scenario: Scenario): string[] {
+export function boardMatrix(scenario: Pick<Scenario, 'tiles' | 'start' | 'warehouse'>): string[] {
   const board = scenario.tiles.map(row => Array.from(row, tile => tile === '.' ? ' ' : tile))
-  for (const { x, y } of scenario.warehouse?.targets ?? []) board[y][x] = '.'
-  for (const { x, y } of scenario.warehouse?.boxes ?? []) board[y][x] = board[y][x] === '.' ? '*' : '$'
+  for (const { x, y, color } of scenario.warehouse?.targets ?? []) board[y][x] = drawingSymbol({ bay: color ?? 'plain' })
+  for (const { x, y, color } of scenario.warehouse?.boxes ?? []) {
+    board[y][x] = drawingSymbol({ ...drawingTile(board[y][x]), crate: color ?? 'plain' })
+  }
   const { x, y } = scenario.start
-  board[y][x] = board[y][x] === '.' ? '+' : '@'
+  board[y][x] = drawingSymbol({ ...drawingTile(board[y][x]), start: true })
   return board.map(row => row.join(''))
 }
 

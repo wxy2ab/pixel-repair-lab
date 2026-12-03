@@ -1,29 +1,69 @@
 import { useState, type CSSProperties } from 'react'
-import type { Locale, Position } from '../shared/types'
+import type { Locale, WarehouseCell, WarehouseColor } from '../shared/types'
 import { cargoArrivalDuration, type WarehouseArrival } from './station3d/types'
 import { tr } from './text'
+import { warehouseMatches } from '../shared/warehouse'
+import { drawingTile, paintColor } from '../shared/warehouseDrawingTile'
 import './warehouse-tiles.css'
 
-export function cargoLabel(hasBox: boolean, hasPad: boolean, locale: Locale) {
-  if (hasBox && hasPad) return tr(locale, '已归位的货箱', 'Parked crate')
-  if (hasBox) return tr(locale, '货箱', 'Crate')
-  if (hasPad) return tr(locale, '空货位', 'Empty loading pad')
+export const warehouseTints = { red: '#ff8178', blue: '#6dbbff' }
+
+function paintName(color: WarehouseColor | undefined, locale: Locale) {
+  if (color === 'red') return tr(locale, '红色三角', 'Red triangle')
+  if (color === 'blue') return tr(locale, '蓝色圆形', 'Blue circle')
+  return tr(locale, '普通', 'Plain')
 }
 
-export function LoadingPadGlyph() {
-  return <svg className="loading-pad" aria-hidden="true" viewBox="0 0 32 32" fill="none">
+type CargoMark = Pick<WarehouseCell, 'color'>
+
+export function cargoLabel(box: CargoMark | undefined, pad: CargoMark | undefined, locale: Locale) {
+  if (box?.color || pad?.color) {
+    const labels = []
+    if (box) labels.push(paintName(box.color, locale) + tr(locale, '箱', ' crate'))
+    if (pad) labels.push(paintName(pad.color, locale) + tr(locale, '货位', ' bay'))
+    if (box && pad) labels.push(box.color === pad.color ? tr(locale, '已归位', 'Parked') : tr(locale, '颜色不匹配', 'Color mismatch'))
+    return labels.join(' · ')
+  }
+  if (box && pad) return tr(locale, '已归位的货箱', 'Parked crate')
+  if (box) return tr(locale, '货箱', 'Crate')
+  if (pad) return tr(locale, '空货位', 'Empty loading pad')
+}
+
+export function drawingTileLabel(symbol: string, locale: Locale) {
+  const { crate, bay, start } = drawingTile(symbol)
+  const label = cargoLabel(crate && { color: paintColor(crate) }, bay && { color: paintColor(bay) }, locale)
+  return [start && tr(locale, '芽芽的起点', 'Start'), label].filter(Boolean).join(' · ')
+}
+
+function ColorMark({ color }: { color: WarehouseColor }) {
+  return color === 'red' ? <path d="m16 8 8 14H8z" /> : <circle cx="16" cy="16" r="7" />
+}
+
+export function DrawingCargo({ symbol }: { symbol: string }) {
+  const { crate, bay, start } = drawingTile(symbol)
+  return <>
+    {bay && <LoadingPadGlyph color={paintColor(bay)} />}
+    {crate && <CargoGlyph color={paintColor(crate)} parked={crate === bay} />}
+    {start && <span className="pixel-bot" aria-hidden="true" />}
+  </>
+}
+
+export function LoadingPadGlyph({ color }: { color?: WarehouseColor }) {
+  return <svg className="loading-pad" style={color && { color: warehouseTints[color] }} aria-hidden="true" viewBox="0 0 32 32" fill="none">
     <path d="M3 11V3h8m10 0h8v8m0 10v8h-8m-10 0H3v-8" stroke="currentColor" strokeWidth="3" />
-    <path d="m16 10 6 6-6 6-6-6z" stroke="currentColor" strokeWidth="2" />
+    {color ? <g stroke="currentColor" strokeWidth="2.5"><ColorMark color={color} /></g> : <path d="m16 10 6 6-6 6-6-6z" stroke="currentColor" strokeWidth="2" />}
   </svg>
 }
 
-export function CargoGlyph({ parked = false }: { parked?: boolean }) {
+export function CargoGlyph({ parked = false, color }: { parked?: boolean; color?: WarehouseColor }) {
   return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-parked={parked || undefined}>
     <rect x="2" y="4" width="28" height="26" rx="3" fill="#50382c" />
-    <rect x="2" y="2" width="28" height="25" rx="3" fill="#f3af62" stroke="#573a2a" strokeWidth="1.5" />
-    <path d="M6 6h20v17H6z" fill="#ab653c" />
-    <path d="m7 7 18 15M25 7 7 22" fill="none" stroke="#ffd194" strokeWidth="3" />
-    {parked && <g>
+    <rect x="2" y="2" width="28" height="25" rx="3" fill={color ? warehouseTints[color] : "#f3af62"} stroke="#573a2a" strokeWidth="1.5" />
+    {color ? <g fill="#17293a"><ColorMark color={color} /></g> : <>
+      <path d="M6 6h20v17H6z" fill="#ab653c" />
+      <path d="m7 7 18 15M25 7 7 22" fill="none" stroke="#ffd194" strokeWidth="3" />
+    </>}
+    {parked && <g transform={color ? "translate(15 14) scale(.54)" : undefined}>
       <rect x="5" y="5" width="22" height="19" rx="3" fill="#256852" stroke="#acffd1" strokeWidth="1.5" />
       <path d="m10 14 4 4 8-9" fill="none" stroke="#d8ffde" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
     </g>}
@@ -48,12 +88,11 @@ function CargoArrival({ arrival }: { arrival: WarehouseArrival }) {
 }
 
 // Stable elements let the crates slide between the tiles that carry their inspection coordinates.
-export function CargoOverlay({ boxes, targets, arrival }: { boxes: readonly Position[]; targets: readonly Position[]; arrival?: WarehouseArrival }) {
-  return <div className="cargo-overlay" aria-hidden="true">{boxes.map(({ x, y }, index) =>
-    <span key={index} style={{ '--crate-x': x, '--crate-y': y } as CSSProperties}>
-      <CargoGlyph parked={targets.some(pad => pad.x === x && pad.y === y)} />
+export function CargoOverlay({ boxes, targets, arrival }: { boxes: readonly WarehouseCell[]; targets: readonly WarehouseCell[]; arrival?: WarehouseArrival }) {
+  return <div className="cargo-overlay" aria-hidden="true">{boxes.map((box, index) =>
+    <span key={index} style={{ '--crate-x': box.x, '--crate-y': box.y } as CSSProperties}>
+      <CargoGlyph color={box.color} parked={targets.some(pad => warehouseMatches(box, pad))} />
     </span>)}
-    {arrival && boxes.some(box => box.x === arrival.x && box.y === arrival.y)
-      && targets.some(pad => pad.x === arrival.x && pad.y === arrival.y) && <CargoArrival key={arrival.id} arrival={arrival} />}
+    {arrival && boxes.some(box => box.x === arrival.x && box.y === arrival.y && targets.some(pad => warehouseMatches(box, pad))) && <CargoArrival key={arrival.id} arrival={arrival} />}
   </div>
 }

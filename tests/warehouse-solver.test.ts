@@ -3,6 +3,7 @@ import test from 'node:test'
 import { initialSnapshot, moveGridPlayer } from '../src/engine/snapshot'
 import { solveWarehousePosition } from '../src/engine/solveWarehousePosition'
 import type { Direction, GridLevel, Position } from '../src/shared/types'
+import exchange from '../levels/3206-sokoban-color-exchange.json'
 import platformLoop from '../levels/2163-sokoban-platform-loop.json'
 import { warehouseParked } from '../src/shared/warehouse'
 import { solveWarehouse, type WarehouseSolverBoard } from '../src/shared/warehouseSolver'
@@ -124,4 +125,18 @@ test('the push search agrees with all legal one-step game states in a small two-
     if (canWin.has(id)) checkRoute(board)
     else assert.equal(solveWarehouse(board).status, 'unsolvable', id)
   }
+})
+
+test('swapped crates occupy both bays but still require pushes of their own colors', () => {
+  const level = exchange as GridLevel & WarehouseSolverBoard
+  const state = initialSnapshot(level)
+  assert.equal(warehouseParked(state.boxes!, level.warehouse.targets), 0)
+  assert.ok(checkRoute(level).pushes >= 6)
+  const result = solveWarehousePosition({ level, state })
+  assert.equal(result.status, 'solved')
+  for (const direction of result.moves) assert.equal(moveGridPlayer(level, state, direction), undefined)
+  assert.equal(warehouseParked(state.boxes!, level.warehouse.targets), 2)
+  const trapped = room(['######', '#* @*#', '######'])
+  trapped.warehouse.boxes[0].color = trapped.warehouse.targets[1].color = 'red'
+  assert.deepEqual(solveWarehouse(trapped), { status: 'unsolvable' })
 })

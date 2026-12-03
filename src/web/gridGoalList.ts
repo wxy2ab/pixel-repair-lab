@@ -27,7 +27,8 @@ export function gridGoals(scenario: Scenario & Pick<GridLevel, 'ferry'>, shown: 
       case 'parkBoxes': {
         const targets = scenario.warehouse?.targets ?? []
         const parked = warehouseParked(snapshot.boxes ?? [], targets)
-        return { key, label: t('把货箱推上所有货位', 'Fill every loading pad'), done: targets.length > 0 && parked === targets.length,
+        const label = targets.some(pad => pad.color) ? t('把每只货箱推上同色货位', 'Park each crate on a matching bay') : t('把货箱推上所有货位', 'Fill every loading pad')
+        return { key, label, done: targets.length > 0 && parked === targets.length,
           progress: parked + ' / ' + targets.length }
       }
       case 'exit': return {

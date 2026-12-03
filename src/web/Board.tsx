@@ -1,3 +1,4 @@
+import { warehouseMatches } from '../shared/warehouse'
 import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { GridLevel, GridSnapshot, Locale, Position, Scenario } from '../shared/types'
 import { ActionRobot } from './ActionRobot'
@@ -109,8 +110,8 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
           const shots = frame.arenaShots?.filter(event => event.path?.some(cell => at(cell, x, y)))
           const changes = cellChanges?.filter(change => at(change.position, x, y)).map(change => change.state).join(' ')
           const device = frame.devices?.find(device => at(device, x, y))
-          const box = frame.warehouse?.boxes.some(box => at(box, x, y)) ?? false
-          const pad = frame.warehouse?.targets.some(pad => at(pad, x, y)) ?? false
+          const box = frame.warehouse?.boxes.find(box => at(box, x, y))
+          const pad = frame.warehouse?.targets.find(pad => at(pad, x, y))
           const emitter = emittingRay(device, frame.hazards)
           const hazards = frame.hazards?.filter(hazard => at(hazard, x, y))
           return <span key={x + ':' + y} className={'tile ' + (tile === '#' ? 'tile--wall' : 'tile--floor') + (goal ? ' tile--exit' : '')}
@@ -120,7 +121,7 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
             data-buff={buff?.kind} data-target-item={target || undefined}
             data-gate-switch={control?.itemId} data-switch-gate={gateState}
             data-device-id={device?.id} data-device={device?.kind} data-device-state={device?.status}
-            data-crate={box ? (pad ? 'parked' : 'loose') : undefined} data-loading-pad={pad || undefined}
+            data-crate={box ? (pad && warehouseMatches(box, pad) ? 'parked' : 'loose') : undefined} data-loading-pad={pad && true} data-target-color={pad?.color} data-box-color={box?.color}
             data-hazard={hazards?.length ? [...new Set(hazards.map(h => h.kind))].join(' ') : undefined}
             data-inspected={selected && at(selected, x, y) || undefined}
             title={control || gate || device || hazards?.length || box || pad ? [control && switchDescription(control.open, locale),
@@ -132,7 +133,7 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
             {hazards?.flatMap((hazard, i) => hazard.kind === 'bomb' ? <span key={i} className="device-burst" aria-hidden="true" />
               : rayArms(hazard, device).map(arm => <span key={i + arm} className="device-ray" data-kind={hazard.kind} data-arm={arm} aria-hidden="true" />))}
             {goal && (frame.ferryDock ? <FerryDockIcon /> : <span className="exit-icon" aria-hidden="true">↥</span>)}
-            {pad && <LoadingPadGlyph />}
+            {pad && <LoadingPadGlyph color={pad.color} />}
             {device && <GridDeviceGlyph device={device} />}
             {gate && gateState && <GridDeviceGlyph device={{ x, y, id: gate.itemId, kind: 'door', status: gateState }} />}
             {wrecks.filter(({ actor }) => at(actor, x, y)).map(({ actor, index }, slot, here) => <ArenaWreck key={actor.id} id={actor.id} index={index} slot={slot} count={here.length}
@@ -191,6 +192,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
         {exit && <span><i className="legend-exit" />{exitLabel ?? tr(locale, '出口', 'Exit')}</span>}
         {drops && <span><i className="legend-item" />{tr(locale, '零件', 'Part')}</span>}
         {level.warehouse && <>
+          {level.warehouse.targets.some(pad => pad.color) && <span>{tr(locale, '同色配对 · ▲ 红色 · ● 蓝色', 'Match colors · ▲ Red · ● Blue')}</span>}
           <span><CargoGlyph />{tr(locale, '货箱', 'Crate')}</span>
           <span><LoadingPadGlyph />{tr(locale, '货位', 'Loading pad')}</span>
         </>}

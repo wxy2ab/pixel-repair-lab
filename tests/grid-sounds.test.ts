@@ -27,6 +27,14 @@ test('warehouse sounds follow actual steps, pushes, parked crates, trapped crate
   assert.deepEqual(footsteps(level, 'move("left")'), ['blocked'])
 })
 
+test('pushing across a wrong-color bay plays a push, then a matching bay plays a delivery', () => {
+  const map: GridLevel = { ...level, warehouse: {
+    boxes: [{ x: 3, y: 1, color: 'red' }, { x: 2, y: 2, color: 'blue' }],
+    targets: [{ x: 4, y: 1, color: 'blue' }, { x: 5, y: 1, color: 'red' }],
+  } }
+  assert.deepEqual(footsteps(map, 'move("right")\n'.repeat(3)), ['walk', 'push', 'park'])
+})
+
 test('grid steps distinguish scans, key pickups, first switch activation and blocked moves', () => {
   const map: GridLevel = { ...level, warehouse: undefined, objectives: [{ type: 'exit', x: 5, y: 1 }], devices: [
     { kind: 'key', id: 'k', x: 2, y: 1 }, { kind: 'switch', id: 's', x: 3, y: 1 },

@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type UIEvent } from 'react'
 import type { Locale, Position } from '../shared/types'
 import type { WarehouseSimilarity } from '../shared/warehouseSimilarity'
-import { CargoGlyph, LoadingPadGlyph } from './WarehouseTiles'
+import { DrawingCargo, drawingTileLabel } from './WarehouseTiles'
 import { tr } from './text'
 import './warehouse-comparison.css'
 
@@ -26,6 +26,7 @@ function positionLabel({ x, y }: Position, locale: Locale) {
 export function WarehouseComparison({ match, locale, source }: {
   match: WarehouseSimilarity; locale: Locale; source: 'shelf' | 'catalog'
 }) {
+  const tileLabel = (tile: string) => tileNames[tile] ? tr(locale, ...tileNames[tile]) : drawingTileLabel(tile, locale)
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const titleId = useId()
   const [zoom, setZoom] = useState(false)
@@ -72,9 +73,7 @@ export function WarehouseComparison({ match, locale, source }: {
                 const marker = match.changed.findIndex(pos => pos.x === x && pos.y === y)
                 return <span key={y * columns + x} className="warehouse-comparison__cell" data-tile={tile} data-x={x} data-y={y}
                   data-changed={marker >= 0 || undefined} aria-hidden="true">
-                  {'.*+'.includes(tile) && <LoadingPadGlyph />}
-                  {'$*'.includes(tile) && <CargoGlyph parked={tile === '*'} />}
-                  {'@+'.includes(tile) && <span className="pixel-bot" />}
+                  <DrawingCargo symbol={tile} />
                   {marker >= 0 && <b>{marker === 0 ? 'A' : 'B'}</b>}
                 </span>
               }))}
@@ -88,8 +87,8 @@ export function WarehouseComparison({ match, locale, source }: {
       {match.changed.map((pos, index) => <li key={index}>
         <b aria-hidden="true">{index === 0 ? 'A' : 'B'}</b>
         <span>{positionLabel(pos, locale)}</span>
-        <strong>{t(...tileNames[match.original[pos.y][pos.x]])} <span aria-hidden="true">→</span>
-          <span className="sr-only"> {t('变为', 'became')} </span> {t(...tileNames[match.draft[pos.y][pos.x]])}</strong>
+        <strong>{tileLabel(match.original[pos.y][pos.x])} <span aria-hidden="true">→</span>
+          <span className="sr-only"> {t('变为', 'became')} </span> {tileLabel(match.draft[pos.y][pos.x])}</strong>
       </li>)}
     </ul>
   </section>

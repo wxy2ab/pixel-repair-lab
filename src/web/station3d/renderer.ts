@@ -1,3 +1,4 @@
+import { warehouseMatches } from '../../shared/warehouse'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { Direction, Position } from '../../shared/types'
@@ -367,7 +368,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     const rows = frame.tiles.length
     const cx = (columns - 1) / 2, cz = (rows - 1) / 2
     const gates = new Set((frame.gates ?? []).map(positionKey))
-    const loadingPads = new Set(frame.warehouse?.targets.map(positionKey))
+    const loadingPads = new Map(frame.warehouse?.targets.map(pad => [positionKey(pad), pad]))
     const batches = { panels: [] as Block[], trim: [] as Block[], lamps: [] as Block[] }
     function part(batch: keyof typeof batches, x: number, y: number, z: number,
       width: number, height: number, depth: number, tint: number, cell?: Position) {
@@ -436,13 +437,18 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       } else {
         part('trim', x - 0.34, 0.004, y - 0.35, 0.13, 0.01, 0.023, 0x7497a4, cell)
         part('trim', x + 0.34, 0.004, y + 0.35, 0.13, 0.01, 0.023, 0x7497a4, cell)
-        if (loadingPads.has(positionKey(cell))) {
-          part('trim', x, .015, y, .88, .025, .88, 0x246467, cell)
+        const pad = loadingPads.get(positionKey(cell))
+        if (pad) {
+          const light = pad.color === 'red' ? 0xff8178 : pad.color === 'blue' ? 0x6dbbff : 0x9ef8e3
+          part('trim', x, .015, y, .88, .025, .88, pad.color === 'red' ? 0x783f43 : pad.color === 'blue' ? 0x305780 : 0x246467, cell)
           for (const dx of [-1, 1]) for (const dz of [-1, 1]) {
-            part('lamps', x + dx * .29, .04, y + dz * .40, .27, .02, .057, 0x9ef8e3, cell)
-            part('lamps', x + dx * .40, .04, y + dz * .29, .057, .02, .27, 0x9ef8e3, cell)
+            part('lamps', x + dx * .29, .04, y + dz * .40, .27, .02, .057, light, cell)
+            part('lamps', x + dx * .40, .04, y + dz * .29, .057, .02, .27, light, cell)
           }
-          part('lamps', x, .04, y, .13, .02, .13, 0x9ef8e3, cell)
+          if (pad.color) {
+            const widths = pad.color === 'red' ? [.08, .17, .26, .35, .44] : [.22, .38, .44, .38, .22]
+            widths.forEach((width, i) => part('lamps', x, .04, y + (i - 2) * .073, width, .02, .074, light, cell))
+          } else part('lamps', x, .04, y, .13, .02, .13, light, cell)
         }
       }
       if (gate) {
@@ -680,7 +686,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.11 / Math.max(9, rows, columns)
     }
     const tilesKey = next.tiles.join('|') + ':' + (next.gates ?? []).map(positionKey).join(';')
-      + ':' + (next.warehouse?.targets.map(positionKey).join(';') ?? '')
+      + ':' + (next.warehouse?.targets.map(pad => positionKey(pad) + (pad.color ?? '')).join(';') ?? '')
     if (tilesKey !== terrainKey) {
       terrainKey = tilesKey
       buildTerrain()
@@ -846,12 +852,12 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     }
     const warehouse = next.warehouse
     warehouse?.boxes.forEach((cell, index) => {
-      const entry = place('cargo:' + index, cell, 0, 0, 1, 'cargo', models.cargoCrate)
-      entry.parked = warehouse.targets.some(target => sameCell(target, cell))
+      const entry = place('cargo:' + index + (cell.color ?? ''), cell, 0, 0, 1, 'cargo', () => models.cargoCrate(cell.color))
+      entry.parked = warehouse.targets.some(target => warehouseMatches(cell, target))
     })
     const arrival = next.warehouseArrival
-    const liveArrival = arrival && now - arrival.id < cargoArrivalDuration && warehouse?.boxes.some(box => sameCell(box, arrival))
-      && warehouse.targets.some(pad => sameCell(pad, arrival)) ? arrival : undefined
+    const liveArrival = arrival && now - arrival.id < cargoArrivalDuration && warehouse?.boxes.some(box => sameCell(box, arrival)
+      && warehouse.targets.some(pad => warehouseMatches(box, pad))) ? arrival : undefined
     if (liveArrival?.id !== delivering?.id) {
       window.clearTimeout(deliveryTimer)
       delivering = liveArrival

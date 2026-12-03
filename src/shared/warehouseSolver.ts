@@ -62,7 +62,7 @@ function solution(board: WarehouseSolverBoard, stride: number, last?: Push): War
     const delta = gridOffsets[direction]
     moves.push(...warehouseTapRoute(board.tiles, state, { x: x - delta.x, y: y - delta.y }), direction)
     const crate = state.boxes.findIndex(box => box.x === x && box.y === y)
-    state.boxes[crate] = { x: x + delta.x, y: y + delta.y }
+    state.boxes[crate] = { ...state.boxes[crate], x: x + delta.x, y: y + delta.y }
     state.player = { x, y }
   }
   return { status: 'solved', moves, pushes: pushes.length }
@@ -78,10 +78,16 @@ export function solveWarehouse(board: WarehouseSolverBoard, { maxStates = 60_000
     for (let x = 0; x < row.length; x++) if (row[x] === '.') floor[address({ x, y })] = 1
   }
   const offsets = directions.map(direction => gridOffsets[direction].y * stride + gridOffsets[direction].x)
-  const pull = reversePushDistances(floor, board.warehouse.targets.map(address), offsets)
-  const boxes = board.warehouse.boxes.map(address).sort((a, b) => a - b)
-  if (boxes.some(box => pull[box] < 0)) return { status: 'unsolvable' }
-  const distance = boxes.reduce((sum, box) => sum + pull[box], 0)
+  const { targets } = board.warehouse
+  const colors = [...new Set(board.warehouse.boxes.map(box => box.color))]
+  const pullTables = colors.map(color => reversePushDistances(floor, targets.filter(pad => pad.color === color).map(address), offsets))
+  const groups = board.warehouse.boxes.map(box => colors.indexOf(box.color))
+  const boxes = board.warehouse.boxes.map(address)
+  // Crates of the same color are interchangeable. Preserve different colors in the search key.
+  const stateKey = (cells: number[], region: number) =>
+    cells.map((cell, i) => groups[i] * floor.length + cell).sort((a, b) => a - b).join(',') + ':' + region
+  if (boxes.some((box, i) => pullTables[groups[i]][box] < 0)) return { status: 'unsolvable' }
+  const distance = boxes.reduce((sum, box, i) => sum + pullTables[groups[i]][box], 0)
   if (!distance) return solution(board, stride)
 
   // Favor moves toward a bay. Buckets keep priority ordering inexpensive; any
@@ -93,13 +99,14 @@ export function solveWarehouse(board: WarehouseSolverBoard, { maxStates = 60_000
   const region = new Uint8Array(floor.length), nextRegion = new Uint8Array(floor.length)
   const queue = new Int16Array(floor.length)
   const initialRegion = markRegion(player, boxes, floor, offsets, region, queue)
-  const visited = new Set([boxes.join(',') + ':' + initialRegion])
+  const visited = new Set([stateKey(boxes, initialRegion)])
   while (priority < buckets.length) {
     const state = buckets[priority]?.pop()
     if (!state) { priority++; continue }
     if (performance.now() >= deadline || maxStates < 1) return { status: 'limit' }
     markRegion(state.player, state.boxes, floor, offsets, region, queue)
     for (const [index, box] of state.boxes.entries()) {
+      const pull = pullTables[groups[index]]
       for (const [side, step] of offsets.entries()) {
         const to = box + step
         if (region[box - step] !== 1 || pull[to] < 0 || region[to] === 2) continue
@@ -108,9 +115,8 @@ export function solveWarehouse(board: WarehouseSolverBoard, { maxStates = 60_000
         if (!remaining) return solution(board, stride, push)
         const nextBoxes = state.boxes.slice()
         nextBoxes[index] = to
-        nextBoxes.sort((a, b) => a - b)
         const reachable = markRegion(box, nextBoxes, floor, offsets, nextRegion, queue)
-        const key = nextBoxes.join(',') + ':' + reachable
+        const key = stateKey(nextBoxes, reachable)
         if (visited.has(key)) continue
         if (visited.size >= maxStates) return { status: 'limit' }
         visited.add(key)

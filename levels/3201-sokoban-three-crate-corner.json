@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-sokoban-three-crate-corner",
+  "order": 3201,
+  "difficulty": "intermediate",
+  "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
+  "stage": "challenge",
+  "prerequisites": [{"unit": "foundations", "topic": "sequence"}],
+  "title": {"zh": "转角三箱仓", "en": "Three-Crate Corner"},
+  "concept": {"zh": "推箱子 · 3 箱 · 最少推 7 次", "en": "Sokoban · 3 crates · 7 pushes minimum"},
+  "brief": {
+    "zh": "把转角仓的三个箱子推到标记货位。每次只能向前推一箱。三个货位同时有箱子即通关。",
+    "en": "Push the three crates onto the marked bays. Push one crate at a time. Fill all three bays at the same time to finish."
+  },
+  "hints": [],
+  "tiles": [
+    "########",
+    "###...##",
+    "#...#.##",
+    "#.#....#",
+    "#......#",
+    "##.....#",
+    "########"
+  ],
+  "start": {"x": 3, "y": 4},
+  "warehouse": {
+    "boxes": [{"x": 2, "y": 2}, {"x": 4, "y": 4}, {"x": 4, "y": 5}],
+    "targets": [{"x": 5, "y": 3}, {"x": 2, "y": 4}, {"x": 5, "y": 5}]
+  },
+  "allowedApi": ["move", "read_map"],
+  "objectives": [{"type": "parkBoxes"}],
+  "cards": [
+    {"id": "up", "label": {"zh": "向上", "en": "Move up"}, "template": "move(\"up\")"},
+    {"id": "right", "label": {"zh": "向右", "en": "Move right"}, "template": "move(\"right\")"},
+    {"id": "down", "label": {"zh": "向下", "en": "Move down"}, "template": "move(\"down\")"},
+    {"id": "left", "label": {"zh": "向左", "en": "Move left"}, "template": "move(\"left\")"}
+  ],
+  "solutionCards": [
+    {"cardId": "left"}, {"cardId": "left"}, {"cardId": "up"}, {"cardId": "up"},
+    {"cardId": "right"}, {"cardId": "left"}, {"cardId": "down"}, {"cardId": "down"},
+    {"cardId": "right"}, {"cardId": "right"}, {"cardId": "up"}, {"cardId": "right"},
+    {"cardId": "right"}, {"cardId": "up"}, {"cardId": "up"}, {"cardId": "left"},
+    {"cardId": "left"}, {"cardId": "down"}, {"cardId": "down"}, {"cardId": "up"},
+    {"cardId": "left"}, {"cardId": "left"}, {"cardId": "down"}, {"cardId": "down"},
+    {"cardId": "right"}, {"cardId": "down"}, {"cardId": "right"}, {"cardId": "right"},
+    {"cardId": "up"}, {"cardId": "right"}, {"cardId": "up"}, {"cardId": "up"},
+    {"cardId": "up"}, {"cardId": "left"}, {"cardId": "left"}, {"cardId": "down"},
+    {"cardId": "down"}, {"cardId": "right"}, {"cardId": "down"}, {"cardId": "left"}
+  ]
+}

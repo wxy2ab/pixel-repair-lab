@@ -1,9 +1,10 @@
+import type { WarehousePaint } from '../shared/warehouseDrawingTile'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Locale, Position } from '../shared/types'
-import { CargoGlyph, LoadingPadGlyph } from './WarehouseTiles'
+import { DrawingCargo, drawingTileLabel } from './WarehouseTiles'
 import { tr } from './text'
 import {
-  firstWarehouseDrawing, inspectWarehouseDrawing, maxWarehouseSide, minWarehouseSide, paintWarehouseCell,
+  colorWarehouseDrawing, firstWarehouseDrawing, inspectWarehouseDrawing, maxWarehouseSide, minWarehouseSide, paintWarehouseCell,
   resizeWarehouseDrawing, warehouseDrawing, type ManualVerification, type ManualWarehouseBoard, type WarehouseBrush,
 } from './warehouseEditorBoard'
 import './warehouse-editor.css'
@@ -30,6 +31,7 @@ const issueText = {
   start: ['给芽芽放一个起点。', 'Place a start for Sprout.'], box: ['放一只要推的箱子。', 'Place a crate to push.'],
   target: ['给箱子放一个货位。', 'Place a bay for the crate.'],
   count: ['每只箱子需要一个货位，请把数量配齐。', 'Give each crate one bay.'],
+  colors: ['请为每种颜色配齐相同数量的箱子和货位。', 'Match the crate and bay counts for each color.'],
   max: ['每张地图最多放 32 只箱子。', 'A map can hold up to 32 crates.'],
   parked: ['箱子都已归位。挪出一只，让芽芽有箱子可推。', 'All crates are parked. Move one off its bay to make a puzzle.'],
 } satisfies Record<string, [string, string]>
@@ -42,9 +44,7 @@ const resultText = {
 
 function TileArt({ tile }: { tile: string }) {
   return <>
-    {'.*+'.includes(tile) && <LoadingPadGlyph />}
-    {'$*'.includes(tile) && <CargoGlyph parked={tile === '*'} />}
-    {'@+'.includes(tile) && <span className="pixel-bot" aria-hidden="true" />}
+    <DrawingCargo symbol={tile} />
     {tile === 'erase' && <span className="warehouse-editor__rubber" aria-hidden="true">⌫</span>}
   </>
 }
@@ -58,6 +58,7 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
   const current = useRef(rows)
   const [history, setHistory] = useState<string[][]>([])
   const [brush, setBrush] = useState<WarehouseBrush>('wall')
+  const [paint, setPaint] = useState<WarehousePaint>('plain')
   const [pan, setPan] = useState(false)
   const [focusCell, setFocusCell] = useState<Position>({ x: 1, y: 1 })
   const stroke = useRef<Stroke | undefined>(undefined)
@@ -114,7 +115,7 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     const y = Math.floor((event.clientY - rect.top) * height / rect.height)
     return x >= 0 && x < width && y >= 0 && y < height ? { x, y } : undefined
   }
-  function paint(at: Position, active: Stroke) {
+  function paintStroke(at: Position, active: Stroke) {
     const previous = active.last ?? at
     if (active.last && at.x === previous.x && at.y === previous.y) return
     let next = current.current
@@ -128,7 +129,7 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
         next = paintWarehouseCell(next, brush, {
           x: Math.round(previous.x + (at.x - previous.x) * i / steps),
           y: Math.round(previous.y + (at.y - previous.y) * i / steps),
-        })
+        }, paint)
       }
     }
     active.last = at
@@ -148,7 +149,7 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     const active: Stroke = { id: event.pointerId, before: current.current, recorded: false }
     stroke.current = active
     event.currentTarget.setPointerCapture(event.pointerId)
-    paint(at, active)
+    paintStroke(at, active)
   }
   function drag(event: PointerEvent<HTMLDivElement>) {
     const slide = panGesture.current
@@ -159,7 +160,7 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     const active = stroke.current
     if (!active || active.id !== event.pointerId) return
     const at = cellAt(event)
-    if (at) paint(at, active)
+    if (at) paintStroke(at, active)
     else active.last = undefined
   }
   function end(event: PointerEvent<HTMLDivElement>) {
@@ -198,18 +199,24 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
       {width >= 9 && <button type="button" aria-pressed={scrollMap} onClick={() => setPan(!pan)}>
         <span className="warehouse-editor__pan-icon" aria-hidden="true">↔</span>{t('平移', 'Pan')}</button>}
     </div>
+    {(brush === 'box' || brush === 'target') && <div className="warehouse-editor__tools" role="group" aria-label={t('配对颜色', 'Matching color')}>
+      {(['plain', 'red', 'blue'] as const).map(color => <button type="button" key={color} data-paint={color}
+        aria-pressed={paint === color} onClick={() => setPaint(color)}>
+        {color === 'red' ? t('▲ 红色', '▲ Red') : color === 'blue' ? t('● 蓝色', '● Blue') : t('普通', 'Plain')}
+      </button>)}
+    </div>}
     <div className="warehouse-editor__viewport">
       <div className="warehouse-editor__board" data-pan={scrollMap || undefined} role="group" aria-label={t('仓库格子', 'Warehouse squares')}
         style={{ '--warehouse-columns': width } as CSSProperties}
         onPointerDown={begin} onPointerMove={drag} onLostPointerCapture={end} onPointerUp={end} onPointerCancel={end}>
         {rows.flatMap((row, y) => [...row].map((tile, x) => {
           const edge = x === 0 || y === 0 || x === width - 1 || y === height - 1
-          const label = edge ? t('固定外墙', 'Fixed border') : t(...tileNames[tile])
+          const label = edge ? t('固定外墙', 'Fixed border') : tileNames[tile] ? t(...tileNames[tile]) : drawingTileLabel(tile, locale)
           return <button type="button" key={y * width + x} disabled={edge} data-tile={tile} data-x={x} data-y={y}
             tabIndex={x === Math.min(focusCell.x, width - 2) && y === Math.min(focusCell.y, height - 2) ? 0 : -1}
             aria-label={t(`第 ${y + 1} 行第 ${x + 1} 列，${label}`, `Row ${y + 1}, column ${x + 1}, ${label}`)}
             onFocus={() => setFocusCell({ x, y })} onKeyDown={event => arrow(event, x, y)}
-            onClick={event => { if (!scrollMap && event.detail === 0) commit(paintWarehouseCell(current.current, brush, { x, y })) }}>
+            onClick={event => { if (!scrollMap && event.detail === 0) commit(paintWarehouseCell(current.current, brush, { x, y }, paint)) }}>
             <TileArt tile={tile} />
           </button>
         }))}
@@ -218,6 +225,8 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     <div className="warehouse-editor__edit-actions">
       <span>{t(`${inspection.boxes} 箱 · ${inspection.targets} 货位`, `Crates ${inspection.boxes} · Bays ${inspection.targets}`)}</span>
       <button type="button" className="subtle-button" data-testid="warehouse-undo" onClick={undo} disabled={!history.length}>{t('撤销', 'Undo')}</button>
+      <button type="button" className="subtle-button" onClick={() => commit(colorWarehouseDrawing)}>
+        {t('载入红蓝配对示例', 'Load red and blue example')}</button>
       <button type="button" className="subtle-button" data-testid="warehouse-clear" onClick={() => commit(resizeWarehouseDrawing([], width, height))}>
         {t('清空内部', 'Clear interior')}</button>
     </div>

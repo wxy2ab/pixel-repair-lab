@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
+  "stage": "challenge",
+  "prerequisites": [{"unit": "foundations", "topic": "sequence"}],
+  "allowedApi": ["move", "read_map"],
+  "objectives": [{"type": "parkBoxes"}],
+  "id": "challenge-sokoban-signal-bays",
+  "order": 3205,
+  "difficulty": "starter",
+  "title": {"zh": "红蓝分拣台", "en": "Signal Bays"},
+  "concept": {"zh": "彩色推箱子 · 2 箱 · 最少推 2 次", "en": "Color Sokoban · 2 crates · 2 pushes minimum"},
+  "brief": {
+    "zh": "把红色三角箱和蓝色圆箱分别推到同标记的货位。每次只能推一箱。",
+    "en": "Push the red triangle crate and the blue circle crate onto their matching bays. Push one crate at a time."
+  },
+  "hints": [
+    {
+      "zh": "read_map() 返回箱子和货位坐标。box_colors 和 target_colors 按相同顺序给出颜色。",
+      "en": "read_map() lists the crate and bay coordinates. box_colors and target_colors give the colors in the same order."
+    }
+  ],
+  "tiles": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#######"],
+  "start": {"x": 1, "y": 3},
+  "warehouse": {
+    "boxes": [{"x": 2, "y": 3, "color": "red"}, {"x": 4, "y": 2, "color": "blue"}],
+    "targets": [{"x": 3, "y": 3, "color": "red"}, {"x": 4, "y": 1, "color": "blue"}]
+  },
+  "cards": [
+    {"id": "up", "label": {"zh": "向上", "en": "Move up"}, "template": "move(\"up\")"},
+    {"id": "right", "label": {"zh": "向右", "en": "Move right"}, "template": "move(\"right\")"},
+    {"id": "down", "label": {"zh": "向下", "en": "Move down"}, "template": "move(\"down\")"},
+    {"id": "left", "label": {"zh": "向左", "en": "Move left"}, "template": "move(\"left\")"}
+  ],
+  "solutionCards": [
+    {"cardId": "right"},
+    {"cardId": "down"},
+    {"cardId": "right"},
+    {"cardId": "right"},
+    {"cardId": "up"},
+    {"cardId": "up"}
+  ]
+}

@@ -57,3 +57,17 @@ test('loading older maps encloses open edges without changing the arrangement or
   assert.deepEqual(inspectWarehouseDrawing(rows).board?.warehouse.boxes, [{ x: 2, y: 2 }])
   assert.equal(canEditWarehouseBoard({ ...board, tiles: ['.'.repeat(20)] }), false)
 })
+
+test('colored layers round-trip with a crate or the player on a differently colored bay', () => {
+  const draft: ManualWarehouseBoard = { tiles: ['######', '#....#', '#....#', '######'], start: { x: 1, y: 1 },
+    warehouse: { boxes: [{ x: 2, y: 1, color: 'red' }, { x: 2, y: 2, color: 'blue' }],
+      targets: [{ x: 1, y: 1, color: 'red' }, { x: 2, y: 1, color: 'blue' }] } }
+  const rows = warehouseDrawing(draft)
+  assert.deepEqual(inspectWarehouseDrawing(rows).board, draft)
+  const moved = paintWarehouseCell(rows, 'start', { x: 3, y: 2 })
+  const erased = paintWarehouseCell(moved, 'erase', { x: 2, y: 1 })
+  const wrong = paintWarehouseCell(erased, 'box', { x: 3, y: 1 }, 'blue')
+  assert.equal(inspectWarehouseDrawing(wrong).issue, 'colors')
+  const fixed = paintWarehouseCell(wrong, 'box', { x: 3, y: 1 }, 'red')
+  assert.deepEqual(inspectWarehouseDrawing(fixed).board?.warehouse.targets, draft.warehouse.targets)
+})

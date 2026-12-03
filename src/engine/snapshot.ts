@@ -40,7 +40,7 @@ export function moveGridPlayer(scenario: Scenario, state: GridSnapshot, directio
         || blockingGridDevice(scenario, state.devices, destination) || state.enemies.some(enemy => sameCell(enemy, destination))) {
         return { code: 'boxBlocked', detail: direction }
       }
-      boxes[index] = destination
+      boxes[index] = { ...boxes[index], ...destination }
     }
   }
   state.player = next
