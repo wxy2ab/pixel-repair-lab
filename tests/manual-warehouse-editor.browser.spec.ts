@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { checkGameReference } from '../src/server/challengeReference'
 import type { GridLevel } from '../src/shared/types'
+import { forceWarehouseSearchLimit } from './helpers/warehouseSearch'
 
 test.use({ hasTouch: true })
 test.setTimeout(100_000)
@@ -30,6 +31,28 @@ async function center(locator: Locator) {
 function enabledOutputs(page: Page) {
   return page.getByRole('button', { name: /^(保存作品|保留并保存|导出 JSON|一键试玩)$/ }).and(page.locator(':enabled'))
 }
+
+test('an editor search can be expanded once, cancelled, and started afresh after a map edit', async ({ page }) => {
+  await forceWarehouseSearchLimit(page, ['hold', 'limit'])
+  const editor = await openEditor(page)
+  const verify = editor.getByRole('button', { name: '自动求解并验关', exact: true })
+  const expand = editor.getByRole('button', { name: '扩大搜索范围', exact: true })
+  await verify.click()
+  await expand.click()
+  await editor.getByRole('button', { name: '取消求解', exact: true }).click()
+  await expand.click()
+  await expect(editor.getByTestId('warehouse-editor-status')).toHaveAttribute('data-result', 'expanded-limit')
+  await expect(expand).toHaveCount(0)
+  await expect(verify).toBeDisabled()
+  await expect(enabledOutputs(page)).toHaveCount(0)
+
+  await editor.locator('[data-tool="wall"]').click()
+  await cell(editor, 1, 1).click()
+  await verify.click()
+  await expand.click()
+  await expect(editor.getByTestId('warehouse-editor-status')).toHaveAttribute('data-result', 'solved', { timeout: 30_000 })
+  await expect(page.getByRole('button', { name: '导出 JSON', exact: true })).toBeEnabled()
+})
 
 test('draw a warehouse, solve and play it, then export and reload the saved proof', async ({ page }) => {
   const editor = await openEditor(page)

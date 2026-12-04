@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { initialSnapshot, moveGridPlayer } from '../engine/snapshot'
 import type { Direction, GridLevel, GridSnapshot, Locale, Position, RunIssue } from '../shared/types'
 import { warehouseParked, warehousePushDestination, warehouseTapRoute } from '../shared/warehouse'
+import type { WarehouseSearchMode } from '../shared/warehouseSolver'
 import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole } from './ArenaConsole'
 import { MapShortcutGuide } from './ArenaMapShortcuts'
 import { ArenaMapWorkspace } from './ArenaMapWorkspace'
@@ -32,8 +33,10 @@ const keys = new Map<string, Direction>([['ArrowUp', 'up'], ['ArrowDown', 'down'
 type ManualTurn = { state: GridSnapshot; pushes: number; direction?: Direction }
 const solveMessages = {
   searching: ['正在求解…', 'Finding a route…'],
+  expanding: ['正在扩大搜索范围…', 'Searching more positions…'],
   unsolvable: ['当前局面无解，可以撤销或重新开始。', 'These crates cannot reach all the bays. Undo a move or restart.'],
-  limit: ['暂时没找到路线，可以撤销一步再试。', 'The search reached its limit. Try undoing a move.'],
+  limit: ['暂时没找到路线。', 'No route found yet.'],
+  expandedLimit: ['扩大范围后仍未找到路线。可以继续手动推箱。', 'The wider search found no route. You can keep pushing by hand.'],
   overBudget: ['找到的路线超过剩余回合，可以撤销或重新开始。', 'The route needs more turns than remain. Undo a move or restart.'],
   error: ['求解中断了，可以再试一次。', 'The search was interrupted. Try again.'],
 } as const
@@ -88,11 +91,16 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   const { unlocked: solveUnlocked, onCellTap } = useWarehouseCornerUnlock(host)
   const activeSolve = useRef<AbortController | null>(null)
   const [solveStatus, setSolveStatus] = useState<keyof typeof solveMessages | 'idle' | 'playing'>('idle')
+  const searchFinished = solveStatus === 'unsolvable' || solveStatus === 'expandedLimit'
   const stopWalk = useCallback(() => {
     remainingWalk.current = []
     activeSolve.current?.abort()
     activeSolve.current = null
-    setSolveStatus('idle')
+    setSolveStatus(status => {
+      if (status === 'expanding') return 'limit'
+      if (status === 'searching' || status === 'playing') return 'idle'
+      return status
+    })
   }, [])
 
   // Let the score and receipt paint before starting the final sprite and crate animations.
@@ -131,6 +139,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
 
   function restart() {
     stopWalk()
+    setSolveStatus('idle')
     challenge?.onStart()
     setBeforeDelivery(undefined)
     setIssue(undefined)
@@ -144,6 +153,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     const next = advance(level, before, direction)
     if ('code' in next) { stopWalk(); setIssue(next); playGameSound('blocked'); return }
     const updated = [...history, next]
+    if (!activeSolve.current) setSolveStatus('idle')
     setIssue(undefined)
     setTurns(updated)
     const complete = warehouseParked(next.state.boxes!, targets) === targets.length
@@ -169,19 +179,21 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     takeStep(direction)
   }
 
-  async function startSolving(history = turns) {
+  async function startSolving(history = turns, mode: WarehouseSearchMode = 'standard') {
     stopWalk()
     setIssue(undefined)
     const state = history.at(-1)!.state
     const controller = new AbortController()
     activeSolve.current = controller
-    setSolveStatus('searching')
+    setSolveStatus(mode === 'expanded' ? 'expanding' : 'searching')
     try {
-      const result = await solveWarehouseDraft({ level, state }, controller.signal)
+      const result = await solveWarehouseDraft({ level, state }, controller.signal, mode)
       if (controller.signal.aborted) return
       if (result.status !== 'solved' || state.turn + result.moves.length > (level.turnLimit ?? Infinity)) {
         activeSolve.current = null
-        setSolveStatus(result.status === 'solved' ? 'overBudget' : result.status)
+        if (result.status === 'solved') setSolveStatus('overBudget')
+        else if (result.status === 'limit' && mode === 'expanded') setSolveStatus('expandedLimit')
+        else setSolveStatus(result.status)
         return
       }
       const [first, ...rest] = result.moves
@@ -199,9 +211,11 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   function solveFromProgram(moves: Direction[]) {
     const path = moves.map(dir => dir[0]).join('')
     const history = restoreTurns(level, path)
+    const samePath = path === (draft.current.warehouse?.path ?? '')
     switchControls('direct', false, path)
     setTurns(history)
     setBeforeDelivery(undefined)
+    if (samePath && (solveStatus === 'limit' || searchFinished)) return
     void startSolving(history)
   }
 
@@ -254,6 +268,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   function undo() {
     stopWalk()
     if (won || !last.state.turn) return
+    setSolveStatus('idle')
     setIssue(undefined)
     setTurns(turns.slice(0, -1))
     playGameSound('undo')
@@ -269,7 +284,9 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   const program = controls === 'program' && <GridProgram {...props} initialDraft={draft.current} onDraftChange={save}
     onAutoSolveWarehouse={solveUnlocked ? solveFromProgram : undefined}
     consoleControl={consoleControl} classroom={classroomProgram} runOnMount={runSavedCode} />
-  const solving = solveStatus === 'playing' || solveStatus === 'searching'
+  const solving = solveStatus === 'playing' || solveStatus === 'searching' || solveStatus === 'expanding'
+  const solveLabel = solving ? t('停止求解', 'Stop solving')
+    : solveStatus === 'limit' ? t('扩大搜索范围', 'Expand search') : t('自动求解', 'Auto-solve')
   const message = solveStatus !== 'idle' && solveStatus !== 'playing' ? solveMessages[solveStatus] : undefined
   return <div className="warehouse-challenge" ref={host} data-delivered={won || undefined}>
     <div className="warehouse-challenge__header">{switches}{soundControl}</div>
@@ -305,10 +322,10 @@ export default function WarehouseChallenge(props: GridLessonProps) {
           {message && <strong>{t(message[0], message[1])}</strong>}
         </div>}>
           {!won && <><MovePad locale={locale} onMove={move} won={won} />
-            {solveUnlocked && <button type="button" className="primary-button warehouse-auto-solve" data-testid="warehouse-auto-solve"
-              onClick={() => solving ? stopWalk() : void startSolving()}>{solving ? t('停止求解', 'Stop solving') : t('自动求解', 'Auto-solve')}</button>}
+            {solveUnlocked && !searchFinished && <button type="button" className="primary-button warehouse-auto-solve" data-testid="warehouse-auto-solve"
+              onClick={() => solving ? stopWalk() : void startSolving(turns, solveStatus === 'limit' ? 'expanded' : 'standard')}>{solveLabel}</button>}
             <button type="button" className="subtle-button warehouse-undo" disabled={!last.state.turn} onClick={undo}>{t('撤销一步', 'Undo move')}</button></>}
-          <button type="button" className="subtle-button" disabled={!last.state.turn && !issue} onClick={restart}>{won ? t('再推一次', 'Push again') : t('重新开始', 'Restart')}</button>
+          <button type="button" className="subtle-button" disabled={!last.state.turn && !issue && solveStatus === 'idle'} onClick={restart}>{won ? t('再推一次', 'Push again') : t('重新开始', 'Restart')}</button>
           <SaveMovesToCode locale={locale} disabled={!last.state.turn} draft={draft.current.source}
             getCode={() => turns.slice(1).map(turn => `move("${turn.direction}")`).join('\n')}
             onSave={source => { if (savedEditor === undefined) consoleControl.hide(); saveSource(source) }}

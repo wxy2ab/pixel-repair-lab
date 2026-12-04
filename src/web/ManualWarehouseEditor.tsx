@@ -1,4 +1,5 @@
 import type { WarehousePaint } from '../shared/warehouseDrawingTile'
+import type { WarehouseSearchMode } from '../shared/warehouseSolver'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Locale, Position } from '../shared/types'
 import { DrawingCargo, drawingTileLabel } from './WarehouseTiles'
@@ -14,7 +15,7 @@ type Props = {
   initialBoard?: ManualWarehouseBoard
   initialDrawing?: string[]
   initialResult?: ManualVerification
-  onVerify: (board: ManualWarehouseBoard, signal: AbortSignal) => Promise<ManualVerification>
+  onVerify: (board: ManualWarehouseBoard, signal: AbortSignal, search: WarehouseSearchMode) => Promise<ManualVerification>
   onChange: (rows: string[]) => void
 }
 
@@ -38,7 +39,8 @@ const issueText = {
 } satisfies Record<string, [string, string]>
 const resultText = {
   unsolvable: ['这张地图没有解，试着挪动箱子或打开一条通道。', 'This map has no solution. Try moving a crate or opening a passage.'],
-  limit: ['本次搜索已用完，尚未找到解法。可以简化地图再试。', 'The search limit was reached. Try a simpler layout.'],
+  limit: ['暂时没找到路线，可以扩大搜索范围再试一次。', 'No route found yet. You can try a wider search once.'],
+  'expanded-limit': ['扩大搜索后仍没找到路线。你可以调整地图再验关。', 'The wider search finished without finding a route. Edit the map to try again.'],
   'too-long': ['找到了路线，但超出关卡的指令容量。请缩短路线再验关。', 'A route was found, but it exceeds the level’s instruction limit. Try a shorter route.'],
   error: ['验关未完成，请再试一次。', 'The playcheck could not finish. Please try again.'],
 } satisfies Record<string, [string, string]>
@@ -67,6 +69,8 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
   const controller = useRef<AbortController | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<ManualVerification | undefined>(initialResult)
+  const canExpand = result?.status === 'limit'
+  const checkedLayout = result?.status === 'solved' || result?.status === 'expanded-limit' || result?.status === 'unsolvable'
   const inspection = useMemo(() => inspectWarehouseDrawing(rows), [rows])
   const width = rows[0].length, height = rows.length
   const scrollMap = pan && width >= 9
@@ -96,12 +100,12 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     }
   }
   async function verify() {
-    if (!inspection.board || controller.current) return
+    if (!inspection.board || controller.current || checkedLayout) return
     const pending = new AbortController()
     controller.current = pending
-    setBusy(true); setResult(undefined)
+    setBusy(true)
     try {
-      const checked = await onVerify(inspection.board, pending.signal)
+      const checked = await onVerify(inspection.board, pending.signal, canExpand ? 'expanded' : 'standard')
       if (!pending.signal.aborted) setResult(checked)
     } catch {
       if (!pending.signal.aborted) setResult({ status: 'error' })
@@ -175,7 +179,8 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     const destY = Math.max(1, Math.min(height - 2, y + Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp')))
     event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-x="${destX}"][data-y="${destY}"]`)?.focus()
   }
-  const status = busy ? t('正在寻找解法并试跑…', 'Finding a route and playchecking…')
+  const status = busy && canExpand ? t('正在扩大范围寻找路线…', 'Searching a wider range of moves…')
+    : busy ? t('正在寻找解法并试跑…', 'Finding a route and playchecking…')
     : inspection.issue ? t(...issueText[inspection.issue])
     : result?.status === 'solved' ? t(`找到解法，共 ${result.steps} 步，推箱 ${result.pushes} 次。`, `Solution found in ${result.steps} steps with ${result.pushes} pushes.`)
     : result ? t(...resultText[result.status]) : t('等待求解', 'Ready to solve')
@@ -234,9 +239,10 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
     </div>
     <div className="warehouse-editor__verify">
       <button type="button" className="primary-button" data-testid="warehouse-verify"
-        onClick={() => void verify()} disabled={!inspection.board || busy || result?.status === 'solved'}>{t('自动求解并验关', 'Solve and playcheck')}</button>
+        onClick={() => void verify()} disabled={!inspection.board || busy || checkedLayout}>
+        {canExpand ? t('扩大搜索范围', 'Expand search') : t('自动求解并验关', 'Solve and playcheck')}</button>
       {busy && <button type="button" className="subtle-button" onClick={cancel}>{t('取消求解', 'Cancel search')}</button>}
-      <p role="status" data-testid="warehouse-editor-status" data-result={result?.status}>{status}</p>
+      <p role="status" data-testid="warehouse-editor-status" data-result={busy ? undefined : result?.status}>{status}</p>
     </div>
   </section>
 }

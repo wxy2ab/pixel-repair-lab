@@ -1,5 +1,9 @@
-import { solveWarehouse, type WarehouseSolverBoard } from '../shared/warehouseSolver'
+import { solveWarehouse, warehouseSearchBudgets, type WarehouseSearchMode, type WarehouseSolverBoard } from '../shared/warehouseSolver'
 import { solveWarehousePosition, type WarehousePosition } from '../engine/solveWarehousePosition'
 
-self.onmessage = ({ data }: MessageEvent<WarehouseSolverBoard | WarehousePosition>) =>
-  self.postMessage('level' in data ? solveWarehousePosition(data) : solveWarehouse(data))
+export type WarehouseSearchRequest = { board: WarehouseSolverBoard | WarehousePosition; search: WarehouseSearchMode }
+
+self.onmessage = ({ data: { board, search } }: MessageEvent<WarehouseSearchRequest>) => {
+  const budget = warehouseSearchBudgets[search]
+  self.postMessage('level' in board ? solveWarehousePosition(board, budget) : solveWarehouse(board, budget))
+}

@@ -122,6 +122,7 @@
 .warehouse-editor .warehouse-editor__verify [data-result=solved] { color: #91e6bb; }
 .warehouse-editor .warehouse-editor__verify [data-result=unsolvable],
 .warehouse-editor .warehouse-editor__verify [data-result=limit],
+.warehouse-editor .warehouse-editor__verify [data-result=expanded-limit],
 .warehouse-editor .warehouse-editor__verify [data-result=too-long],
 .warehouse-editor .warehouse-editor__verify [data-result=error] { color: #ffd38d; }
 @media (max-width: 500px) {

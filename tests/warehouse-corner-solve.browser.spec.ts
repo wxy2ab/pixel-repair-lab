@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { forceWarehouseSearchLimit } from './helpers/warehouseSearch'
 
 const platformLoop = 'challenge-sokoban-platform-loop'
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
@@ -13,6 +14,30 @@ async function openWarehouse(page: Page, view: '2d' | '3d') {
   await expect(board.getByTestId('warehouse-readout')).toContainText('步数 0', { timeout: 30_000 })
   return board
 }
+
+test('a limited search can be expanded on the current board and is reset by a legal move', async ({ page }) => {
+  test.slow()
+  await forceWarehouseSearchLimit(page, ['hold', 'limit'])
+  const board = await openWarehouse(page, '2d')
+  const corner = board.locator('.tile[data-x="0"][data-y="0"]')
+  for (let i = 0; i < 11; i++) await corner.click()
+  const solve = board.getByRole('button', { name: '自动求解', exact: true })
+  const expand = board.getByRole('button', { name: '扩大搜索范围', exact: true })
+  await solve.click()
+  await expand.click()
+  await board.getByRole('button', { name: '停止求解', exact: true }).click()
+  await expand.click()
+  await expect(board.getByText(/扩大范围后仍未找到路线/)).toBeVisible()
+  await expect(expand).toHaveCount(0)
+  await expect(solve).toHaveCount(0)
+  await expect(board.getByTestId('warehouse-readout')).toContainText('步数 0')
+
+  await board.locator('[data-push-direction="up"]').click()
+  await expect(board.getByTestId('warehouse-readout')).toContainText('步数 1')
+  await solve.click()
+  await expand.click()
+  await expect(board.getByTestId('warehouse-receipt')).toContainText('6 步 · 推箱 2 次', { timeout: 15_000 })
+})
 
 test('eleven corner clicks unlock solving the current board, including after undo', async ({ page }) => {
   test.slow()

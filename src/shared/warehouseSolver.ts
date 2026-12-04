@@ -3,6 +3,11 @@ import type { Direction, Position, Warehouse } from './types'
 import { warehouseTapRoute } from './warehouse'
 
 export type WarehouseSolverBoard = { tiles: string[]; start: Position; warehouse: Warehouse }
+export const warehouseSearchBudgets = {
+  standard: { maxStates: 60_000, maxMs: 3_000 },
+  expanded: { maxStates: 480_000, maxMs: 24_000 },
+}
+export type WarehouseSearchMode = keyof typeof warehouseSearchBudgets
 export type WarehouseSolveResult =
   | { status: 'solved'; moves: Direction[]; pushes: number }
   | { status: 'unsolvable' }
@@ -69,7 +74,9 @@ function solution(board: WarehouseSolverBoard, stride: number, last?: Push): War
 }
 
 /** Find a playable route for a structurally validated ordinary warehouse. Budget exhaustion is inconclusive. */
-export function solveWarehouse(board: WarehouseSolverBoard, { maxStates = 60_000, maxMs = 3_000 } = {}): WarehouseSolveResult {
+export function solveWarehouse(board: WarehouseSolverBoard, {
+  maxStates = warehouseSearchBudgets.standard.maxStates, maxMs = warehouseSearchBudgets.standard.maxMs,
+} = {}): WarehouseSolveResult {
   const deadline = performance.now() + maxMs
   const stride = board.tiles[0].length + 2
   const floor = new Uint8Array(stride * (board.tiles.length + 2))
