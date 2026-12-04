@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import type { Level, Locale, Localized } from '../shared/types'
+import type { Level, Locale, Localized, WarehouseColor } from '../shared/types'
 import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import { warehouseMatches } from '../shared/warehouse'
@@ -98,6 +98,31 @@ export function ChallengePrerequisites({ level, groups, locale, completed, onOpe
   </section>
 }
 
+type PreviewCargoKind = 'box' | 'parked' | 'target' | 'blocker'
+
+function previewCargoTile(kind: PreviewCargoKind, color?: WarehouseColor) {
+  return color ? kind + '-' + color : kind
+}
+
+// Each patterned path paints all cells of one kind with a single copy of the board artwork.
+function WarehousePreviewPaints() {
+  function paint(kind: PreviewCargoKind, color?: WarehouseColor) {
+    const tile = previewCargoTile(kind, color)
+    const pad = kind === 'target'
+    return <pattern key={tile} id={'challenge-preview-' + tile} width="6" height="6" patternUnits="userSpaceOnUse">
+      <svg x={pad ? 0 : .55} y={pad ? 0 : .55} width={pad ? 5.8 : 4.7} height={pad ? 5.8 : 4.7}>
+        {pad ? <LoadingPadGlyph color={color} /> : <CargoGlyph color={color} parked={kind === 'parked'} blocker={kind === 'blocker'} />}
+      </svg>
+    </pattern>
+  }
+  return <svg className="challenge-preview-paints" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      {paint('blocker')}
+      {([undefined, 'red', 'blue'] as const).flatMap(color => [paint('target', color), paint('box', color), paint('parked', color)])}
+    </defs>
+  </svg>
+}
+
 const ChallengeMap = memo(function ChallengeMap({ level, locale }: { level: Level; locale: Locale }) {
   if (level.kind !== 'grid' && level.kind !== 'arena') return null
   if (level.kind === 'grid' && level.warehouse?.enhanced) return <span className="challenge-preview enh-preview" aria-hidden="true">
@@ -111,14 +136,7 @@ const ChallengeMap = memo(function ChallengeMap({ level, locale }: { level: Leve
   const columns = level.tiles[0].length, rows = level.tiles.length
   const size = { '--challenge-columns': columns, '--challenge-rows': rows } as CSSProperties
   const warehouse = level.kind === 'grid' ? level.warehouse : undefined
-  const coloredWarehouse = warehouse?.targets.some(pad => pad.color) ? warehouse : undefined
   const cells: string[][] = level.tiles.map(row => Array.from(row, tile => tile === '#' ? 'wall' : 'floor'))
-  if (warehouse && !coloredWarehouse) {
-    for (const { x, y } of warehouse.targets) cells[y][x] = 'target'
-    for (const { x, y, type } of warehouse.boxes) {
-      cells[y][x] = type === 'blocker' ? 'blocker' : cells[y][x] === 'target' ? 'parked' : 'box'
-    }
-  }
   for (const { x, y } of level.items ?? []) cells[y][x] = 'item'
   for (const { x, y } of opponents) cells[y][x] = 'opponent'
   if (exit) cells[exit.y][exit.x] = 'exit'
@@ -129,19 +147,23 @@ const ChallengeMap = memo(function ChallengeMap({ level, locale }: { level: Leve
     paths[kind] = (paths[kind] ?? '') + `M${x * 6} ${y * 6}h5v5h-5Z`
   }))
   const { floor, wall, ...markers } = paths
+  const cargoPaths: Record<string, string> = {}
+  function addCargo(tile: string, x: number, y: number) {
+    cargoPaths[tile] = (cargoPaths[tile] ?? '') + `M${x * 6} ${y * 6}h6v6h-6Z`
+  }
+  if (warehouse) {
+    for (const pad of warehouse.targets) addCargo(previewCargoTile('target', pad.color), pad.x, pad.y)
+    for (const box of warehouse.boxes) {
+      const parked = warehouse.targets.some(pad => warehouseMatches(box, pad))
+      addCargo(box.type === 'blocker' ? 'blocker' : previewCargoTile(parked ? 'parked' : 'box', box.color), box.x, box.y)
+    }
+  }
 
   return <span className="challenge-preview" aria-hidden="true">
-    <svg className="challenge-preview-map" style={size} viewBox={`0 0 ${columns * 6} ${rows * 6}`} focusable="false">
+    <svg className="challenge-preview-map" data-warehouse={warehouse && true} style={size} viewBox={`0 0 ${columns * 6} ${rows * 6}`} focusable="false">
       <path data-tile="floor" d={floor} />
       <path data-tile="wall" d={wall} />
-      {coloredWarehouse && <g className="challenge-preview-cargo">
-        {coloredWarehouse.targets.map(({ x, y, color }) => <svg key={`${x},${y}`} x={x * 6} y={y * 6} width="5.8" height="5.8">
-          <LoadingPadGlyph color={color} />
-        </svg>)}
-        {coloredWarehouse.boxes.map((box, index) => <svg key={index} x={box.x * 6 + .55} y={box.y * 6 + .55} width="4.7" height="4.7">
-          <CargoGlyph color={box.color} blocker={box.type === 'blocker'} parked={coloredWarehouse.targets.some(pad => warehouseMatches(box, pad))} />
-        </svg>)}
-      </g>}
+      {Object.entries(cargoPaths).map(([kind, d]) => <path key={kind} data-tile={kind} d={d} fill={`url(#challenge-preview-${kind})`} />)}
       {Object.entries(markers).map(([kind, d]) => <path key={kind} data-tile={kind} d={d} />)}
     </svg>
   </span>
@@ -222,7 +244,7 @@ const BrowseCards = memo(function BrowseCards({ entries, locale }: {
   entries: ChallengeEntry[]; locale: Locale
 }) {
   if (!entries.length) return <p className="challenge-filter-empty">{tr(locale, '没有符合筛选条件的挑战。', 'No challenges match these filters.')}</p>
-  return <>{challengeTypes.map(type => {
+  return <><WarehousePreviewPaints />{challengeTypes.map(type => {
     const group = entries.filter(entry => entry.type === type)
     if (!group.length) return null
     return <section className="challenge-type" aria-labelledby={'challenge-type-' + type} key={type}>
