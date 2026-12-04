@@ -7,6 +7,10 @@ import { drawingTile, paintColor } from '../shared/warehouseDrawingTile'
 import './warehouse-tiles.css'
 
 export const warehouseTints = { red: '#ff8178', blue: '#6dbbff' }
+const cratePaint = {
+  red: { lid: '#ffa381', front: '#ba4a3e', side: '#743535', strap: '#ffe1b2' },
+  blue: { lid: '#8fd5ff', front: '#3075a5', side: '#244c70', strap: '#d6f4ff' },
+}
 
 function paintName(color: WarehouseColor | undefined, locale: Locale) {
   if (color === 'red') return tr(locale, '红色三角', 'Red triangle')
@@ -54,9 +58,16 @@ export function DrawingCargo({ symbol }: { symbol: string }) {
 }
 
 export function LoadingPadGlyph({ color }: { color?: WarehouseColor }) {
-  return <svg className="loading-pad" style={color && { color: warehouseTints[color] }} aria-hidden="true" viewBox="0 0 32 32" fill="none">
-    <path d="M3 11V3h8m10 0h8v8m0 10v8h-8m-10 0H3v-8" stroke="currentColor" strokeWidth="3" />
-    {color ? <g stroke="currentColor" strokeWidth="2.5"><ColorMark color={color} /></g> : <path d="m16 10 6 6-6 6-6-6z" stroke="currentColor" strokeWidth="2" />}
+  return <svg className="loading-pad" data-color={color} style={color && { color: warehouseTints[color] }} aria-hidden="true" viewBox="0 0 32 32" fill="none">
+    {color ? <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <path d={color === 'red'
+        ? 'M2 10V6l4-4h4m12 0h4l4 4v4m0 12v4l-4 4h-4m-12 0H6l-4-4v-4'
+        : 'M2 10V7a5 5 0 0 1 5-5h3m12 0h3a5 5 0 0 1 5 5v3m0 12v3a5 5 0 0 1-5 5h-3m-12 0H7a5 5 0 0 1-5-5v-3'} />
+      <ColorMark color={color} />
+    </g> : <>
+      <path d="M3 11V3h8m10 0h8v8m0 10v8h-8m-10 0H3v-8" stroke="currentColor" strokeWidth="3" />
+      <path d="m16 10 6 6-6 6-6-6z" stroke="currentColor" strokeWidth="2" />
+    </>}
   </svg>
 }
 
@@ -68,14 +79,29 @@ export function CargoGlyph({ parked = false, color, blocker }: { parked?: boolea
     <path d="M11 11c0-5 10-5 10 0 0 3-5 3-5 7" stroke="#f7fafc" fill="none" strokeWidth="3" strokeLinecap="round" />
     <circle cx="16" cy="21.5" r="1.6" fill="#f7fafc" />
   </svg>
+  if (color) {
+    const paint = cratePaint[color]
+    return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-parked={parked || undefined}>
+      <g stroke="#182a35" strokeWidth="1.25" strokeLinejoin="round">
+        <path d="M2 9 7 3h20l3 4-4 4Z" fill={paint.lid} />
+        <path d="m26 11 4-4v17l-4 5Z" fill={paint.side} />
+        <path d="m2 9 24 2v18L2 27Z" fill={paint.front} />
+      </g>
+      <path d="m11 9 5-5h5l-5 6v4l-5-.4Z" fill={paint.strap} />
+      <path d="m4 23 20 1.6v2L4 25Z" fill={paint.side} />
+      <g transform="translate(5.2 10) scale(.54)" fill="#fff5dd"><ColorMark color={color} /></g>
+      {parked && <g>
+        <circle cx="25" cy="25" r="6" fill="#195e4a" stroke="#abffd0" strokeWidth="1.3" />
+        <path d="m22 25 2 2 4-4.5" fill="none" stroke="#effff1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </g>}
+    </svg>
+  }
   return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-parked={parked || undefined}>
     <rect x="2" y="4" width="28" height="26" rx="3" fill="#50382c" />
-    <rect x="2" y="2" width="28" height="25" rx="3" fill={color ? warehouseTints[color] : "#f3af62"} stroke="#573a2a" strokeWidth="1.5" />
-    {color ? <g fill="#17293a"><ColorMark color={color} /></g> : <>
-      <path d="M6 6h20v17H6z" fill="#ab653c" />
-      <path d="m7 7 18 15M25 7 7 22" fill="none" stroke="#ffd194" strokeWidth="3" />
-    </>}
-    {parked && <g transform={color ? "translate(15 14) scale(.54)" : undefined}>
+    <rect x="2" y="2" width="28" height="25" rx="3" fill="#f3af62" stroke="#573a2a" strokeWidth="1.5" />
+    <path d="M6 6h20v17H6z" fill="#ab653c" />
+    <path d="m7 7 18 15M25 7 7 22" fill="none" stroke="#ffd194" strokeWidth="3" />
+    {parked && <g>
       <rect x="5" y="5" width="22" height="19" rx="3" fill="#256852" stroke="#acffd1" strokeWidth="1.5" />
       <path d="m10 14 4 4 8-9" fill="none" stroke="#d8ffde" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
     </g>}

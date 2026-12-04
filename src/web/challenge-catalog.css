@@ -303,18 +303,16 @@
 .challenge-preview-map {
   display: block;
   fill: #203249;
-  width: min(100%, 164px, calc(50px * var(--challenge-columns) / var(--challenge-rows)));
+  width: min(100%, 164px, calc(var(--preview-height, 50px) * var(--challenge-columns) / var(--challenge-rows)));
   aspect-ratio: var(--challenge-columns) / var(--challenge-rows);
 }
 .challenge-preview-map [data-tile='wall'] { fill: #536481; }
 .challenge-preview-map [data-tile='start'] { fill: #78dda9; }
 .challenge-preview-map [data-tile='exit'], .challenge-preview-map [data-tile='target'] { fill: #86b8ee; }
 .challenge-preview-map [data-tile='opponent'] { fill: #ed9a88; }
-.challenge-preview-map [data-tile='box-red'] { fill: #ff8178; }
 .challenge-preview-map [data-tile='blocker'] { fill: #a3acb6; }
-.challenge-preview-map [data-tile='box-blue'] { fill: #6dbbff; }
-.challenge-preview-map [data-tile='target-red'] { fill: #7e4242; }
-.challenge-preview-map [data-tile='target-blue'] { fill: #375e8b; }
+.challenge-preview-map:has(.challenge-preview-cargo) { --preview-height: 78px; }
+.challenge-preview-cargo :is(.loading-pad, .cargo-glyph) { position: static; width: 100%; height: 100%; filter: none; }
 .challenge-preview-map [data-tile='item'], .challenge-preview-map [data-tile='box'] { fill: #edc275; }
 .challenge-preview-map [data-tile='parked'] { fill: #e2ef9c; }
 .top-nav button.challenge-jump:not(.active) { color: var(--warm); }

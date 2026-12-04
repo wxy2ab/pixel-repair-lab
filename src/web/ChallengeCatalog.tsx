@@ -2,6 +2,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } 
 import type { Level, Locale, Localized } from '../shared/types'
 import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
+import { warehouseMatches } from '../shared/warehouse'
 import {
   arenaObjectiveLabels, buildChallengePreparation, challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels, type buildChallengeCatalog,
   challengeTypes, filterChallenges, warehouseStyles, warehouseStyleLabels, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
@@ -11,6 +12,7 @@ import type { ChallengeRoute } from './challengeRoutes'
 import { isArenaGoalKind } from './challengeScore'
 import { ChallengeRouteList } from './ChallengeRouteList'
 import { ChallengeLevelRange } from './ChallengeLevelRange'
+import { CargoGlyph, LoadingPadGlyph } from './WarehouseTiles'
 import type { LearningGroup } from './roadmapModel'
 import { tr } from './text'
 import './challenge-catalog.css'
@@ -102,15 +104,13 @@ const ChallengeMap = memo(function ChallengeMap({ level }: { level: Level }) {
   const columns = level.tiles[0].length, rows = level.tiles.length
   const size = { '--challenge-columns': columns, '--challenge-rows': rows } as CSSProperties
   const warehouse = level.kind === 'grid' ? level.warehouse : undefined
+  const coloredWarehouse = warehouse?.targets.some(pad => pad.color) ? warehouse : undefined
   const cells: string[][] = level.tiles.map(row => Array.from(row, tile => tile === '#' ? 'wall' : 'floor'))
-  for (const { x, y, color } of warehouse?.targets ?? []) cells[y][x] = color ? 'target-' + color : 'target'
-  for (const { x, y, color, type } of warehouse?.boxes ?? []) {
-    if (type === 'blocker') {
-      cells[y][x] = 'blocker'
-      continue
+  if (warehouse && !coloredWarehouse) {
+    for (const { x, y } of warehouse.targets) cells[y][x] = 'target'
+    for (const { x, y, type } of warehouse.boxes) {
+      cells[y][x] = type === 'blocker' ? 'blocker' : cells[y][x] === 'target' ? 'parked' : 'box'
     }
-    const pad = color ? 'target-' + color : 'target'
-    cells[y][x] = cells[y][x] === pad ? 'parked' : color ? 'box-' + color : 'box'
   }
   for (const { x, y } of level.items ?? []) cells[y][x] = 'item'
   for (const { x, y } of opponents) cells[y][x] = 'opponent'
@@ -121,10 +121,21 @@ const ChallengeMap = memo(function ChallengeMap({ level }: { level: Level }) {
   cells.forEach((row, y) => row.forEach((kind, x) => {
     paths[kind] = (paths[kind] ?? '') + `M${x * 6} ${y * 6}h5v5h-5Z`
   }))
+  const { floor, wall, ...markers } = paths
 
   return <span className="challenge-preview" aria-hidden="true">
     <svg className="challenge-preview-map" style={size} viewBox={`0 0 ${columns * 6} ${rows * 6}`} focusable="false">
-      {Object.entries(paths).map(([kind, d]) => <path key={kind} data-tile={kind} d={d} />)}
+      <path data-tile="floor" d={floor} />
+      <path data-tile="wall" d={wall} />
+      {coloredWarehouse && <g className="challenge-preview-cargo">
+        {coloredWarehouse.targets.map(({ x, y, color }) => <svg key={`${x},${y}`} x={x * 6} y={y * 6} width="5.8" height="5.8">
+          <LoadingPadGlyph color={color} />
+        </svg>)}
+        {coloredWarehouse.boxes.map((box, index) => <svg key={index} x={box.x * 6 + .55} y={box.y * 6 + .55} width="4.7" height="4.7">
+          <CargoGlyph color={box.color} blocker={box.type === 'blocker'} parked={coloredWarehouse.targets.some(pad => warehouseMatches(box, pad))} />
+        </svg>)}
+      </g>}
+      {Object.entries(markers).map(([kind, d]) => <path key={kind} data-tile={kind} d={d} />)}
     </svg>
   </span>
 })
