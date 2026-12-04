@@ -14,6 +14,8 @@ import { useMapTouchGestures } from './useMapTouchGestures'
 import { useBoardTouchMove } from './useBoardTouchMove'
 import { StationMinimap } from './StationMinimap'
 import { cargoLabel } from '../WarehouseTiles'
+import { enhancedCellLabel } from '../EnhancedWarehouseTile'
+import { enhancedPinned } from '../../shared/enhancedWarehouse'
 import { readBoardView, rememberBoardView, type BoardView } from '../boardViewPreference'
 import './station-viewport.css'
 
@@ -26,6 +28,11 @@ function flatCellAt(target: EventTarget | null) {
 
 function cellContents(frame: StationFrame, cell: Position, locale: Locale, batteries: boolean) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
+  if (frame.enhanced) {
+    const { board, peek } = frame.enhanced
+    const at = cell.y * board.width + cell.x
+    return enhancedCellLabel(board.tiles[at], peek ? null : board.objects[at], board.states[at], locale, enhancedPinned(board, at))
+  }
   const here = (position?: Position) => position?.x === cell.x && position.y === cell.y
   const robots = frame.arenaIntegrity ? frame.arenaIntegrity.flatMap((actor, index) => {
     if (!here(actor)) return []
@@ -208,7 +215,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
 
   function navigateGrid(event: KeyboardEvent) {
     if (!inspectWithKeys || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229) return
-    const origin = inspected ?? frame.playerPosition
+    const origin = inspected ?? frame.focusPosition ?? frame.playerPosition
     if (view === '3d' && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
       if (!event.repeat) engine.current?.activateCell(origin)
@@ -253,13 +260,21 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   }
 
   const dimension = t(view === '3d' ? '三维' : '二维', view.toUpperCase())
+  const hasPartner = Boolean(frame.enhanced && frame.opponents.length)
+  const touchInstructions = t('点空地走过去 · 点相邻箱子或滑动推箱', 'Tap floor to walk · Tap a neighboring crate or swipe to push')
+    + (hasPartner ? t(' · 点同伴换人', ' · Tap the other robot to switch') : '')
+  const clickInstructions = t('点击空地走过去 · 点击身旁的箱子推一格', 'Click floor to walk there · Click an adjacent crate to push')
+    + (hasPartner ? t(' · 点同伴换人', ' · Click the other robot to switch') : '')
+  const moveKeys = hasPartner ? t('棋盘，方向键移动当前角色', ' board. Use arrow keys to move the active worker')
+    : t('棋盘，方向键移动芽芽', ' board. Use arrow keys to move Sprout')
   const boardLabel = dimension + (keyboardMode === 'player'
-    ? t('棋盘，方向键移动芽芽', ' board. Use arrow keys to move Sprout')
+    ? moveKeys
     : mapNavigation ? t('地图，W A S D 平移', ' map. Pan with W A S D')
       : t('棋盘，方向键查看格子', ' board. Use arrow keys to inspect cells'))
 
   return <div className="station-viewport" data-view={view} data-map-navigation={mapNavigation || undefined} data-inline-map={inlineMap || undefined} data-touch-player={touchMove ? true : undefined}
     data-warehouse={frame.warehouse ? true : undefined}
+    data-enhanced={frame.enhanced ? true : undefined} data-terrain-only={frame.enhanced?.peek || undefined}
     data-camera={view === '3d' ? cameraMode : undefined} data-ready={view === '3d' && ready}>
     <div className="station-tools">
       <div className="station-view-switch" role="group" aria-label={t('棋盘视图', 'Board view')}>
@@ -267,7 +282,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
       </div>
       {view === '3d' && <div className="station-view-switch station-lens" role="group" aria-label={t('观察视角', 'Camera view')}>
         <button type="button" disabled={!ready} aria-pressed={cameraMode === 'overview'} onClick={() => chooseCamera('overview')}>{t('现场全景', 'Overview')}</button>
-        <button type="button" disabled={!ready} aria-pressed={cameraMode === 'follow'} onClick={() => chooseCamera('follow')}>{t('跟随芽芽', 'Follow Sprout')}</button>
+        <button type="button" disabled={!ready} aria-pressed={cameraMode === 'follow'} onClick={() => chooseCamera('follow')}>{hasPartner ? t('跟随当前角色', 'Follow worker') : t('跟随芽芽', 'Follow Sprout')}</button>
       </div>}
       {(view === '3d' || hasMapCamera) && <div className="station-camera" role="group" aria-label={t('镜头控制', 'Camera controls')}>
         {(view === '3d' ? tools : tools.slice(2)).map(tool => <button key={tool.mark} type="button" aria-label={tool.label} title={tool.label}
@@ -306,9 +321,9 @@ export function StationViewport({ frame, locale, batteries = false, children, on
       }} />}
     {(view === '3d' || flatInteractive) && <div className="station-caption">
       <span id={hintId}>{hasMapCamera ? <>
-        <span className="station-touch-hint">{touchTap ? t('点空地走过去 · 点相邻箱子或滑动推箱', 'Tap floor to walk · Tap a neighboring crate or swipe to push')
+        <span className="station-touch-hint">{touchTap ? touchInstructions
           : touchMove ? t('滑动让芽芽走一格', 'Swipe to move Sprout one square') : t('单指平移 · 双指缩放', 'Drag to pan · Pinch to zoom')}</span>
-        <span className="station-pointer-hint">{onMouseCell ? t('点击空地走过去 · 点击身旁的箱子推一格', 'Click floor to walk there · Click an adjacent crate to push')
+        <span className="station-pointer-hint">{onMouseCell ? clickInstructions
           : view === '3d' && inlineMap ? t('拖动旋转 · 点选格子', 'Drag to rotate · Click a cell') : t('拖动平移 · 点 ＋ 或 − 缩放', 'Drag to pan · Click + or − to zoom')}</span>
       </> : view === '3d' ? t('拖动旋转 · 点选格子', 'Drag to rotate · Tap a cell') : t(frame.warehouse ? '点选格子' : '点格子查看机关', 'Tap a cell to inspect it')}</span>
       {inspected && <span className="station-inspection" role="status" data-testid="station-cell-inspection">

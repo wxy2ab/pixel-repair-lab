@@ -15,8 +15,7 @@ import { ChallengeLevelRange } from './ChallengeLevelRange'
 import { CargoGlyph, LoadingPadGlyph } from './WarehouseTiles'
 import { EnhancedWarehouseImport } from './EnhancedWarehouseImport'
 import { saveEnhancedImports } from './enhancedImportStore'
-import { createEnhancedState } from '../shared/enhancedWarehouse'
-import { EnhancedWarehouseBoard } from './EnhancedWarehouseTile'
+import { EnhancedWarehousePreview } from './EnhancedWarehouseTile'
 import type { LearningGroup } from './roadmapModel'
 import { tr } from './text'
 import './challenge-catalog.css'
@@ -125,9 +124,8 @@ function WarehousePreviewPaints() {
 
 const ChallengeMap = memo(function ChallengeMap({ level, locale }: { level: Level; locale: Locale }) {
   if (level.kind !== 'grid' && level.kind !== 'arena') return null
-  if (level.kind === 'grid' && level.warehouse?.enhanced) return <span className="challenge-preview enh-preview" aria-hidden="true">
-    <EnhancedWarehouseBoard board={createEnhancedState(level.warehouse.enhanced.design)} locale={locale} />
-  </span>
+  if (level.kind === 'grid' && level.warehouse?.enhanced) return <EnhancedWarehousePreview className="challenge-preview"
+    design={level.warehouse.enhanced.design} locale={locale} />
 
   const opponents = level.kind === 'grid' ? level.enemies?.map(enemy => enemy.path[0]) ?? []
     : level.opponents.map(opponent => opponent.start)

@@ -10,6 +10,7 @@ import { MapMatchNotice } from './MapMatchNotice'
 import { WarehouseComparison } from './WarehouseComparison'
 import { ManualWarehouseEditor } from './ManualWarehouseEditor'
 import { EnhancedWarehouseEditor } from './EnhancedWarehouseEditor'
+import { EnhancedWarehousePreview } from './EnhancedWarehouseTile'
 import type { EnhancedLayout } from './enhancedWarehouseDesign'
 import { solveEnhancedWarehouseDraft } from './solveEnhancedWarehouseDraft'
 import { buildEnhancedWarehouseLevel } from '../shared/enhancedWarehouseImport'
@@ -228,8 +229,10 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
           onClick={() => { if (!drawing) openDrawing(kind === 'warehouse-enhanced' && template?.kind === 'grid' ? template : undefined) }}>{t('手绘地图', 'Draw a map')}</button>}
         <button type="button" aria-pressed={online} disabled={!available} onClick={() => { leaveDrawing(); setOnline(true) }}>{t('AI 提示词', 'AI prompt')}</button>
       </div>
-      {!drawing && <><label>{t('起始设计', 'Starting design')}<select aria-label={t('起始设计', 'Starting design')} value={template?.id ?? ''} onChange={e => setTemplateId(e.target.value)}>
+      {!drawing && <><div className="creator-template-choice"><label>{t('起始设计', 'Starting design')}<select aria-label={t('起始设计', 'Starting design')} value={template?.id ?? ''} onChange={e => setTemplateId(e.target.value)}>
         {templates.map(l => <option value={l.id} key={l.id}>{l.title[locale]} · {templateDetail(l, locale)}</option>)}</select></label>
+        {template?.kind === 'grid' && template.warehouse?.enhanced && <EnhancedWarehousePreview className="challenge-preview"
+          design={template.warehouse.enhanced.design} locale={locale} />}</div>
       {kind === 'warehouse' ? <label>{t('地图改动', 'Map change')}<select value={change} onChange={e => setWarehouseChange(e.target.value as typeof warehouseChange)}>
         <option value="entrance">{t('从新的出发格进仓', 'Enter from a new starting square')}</option>
         {canOpenWall && <option value="wall">{t('打通一格墙', 'Open one wall tile')}</option>}

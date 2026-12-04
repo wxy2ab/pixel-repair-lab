@@ -1,10 +1,12 @@
 import { warehouseMatches } from '../../shared/warehouse'
+import { enhancedPinned } from '../../shared/enhancedWarehouse'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { Direction, Position } from '../../shared/types'
 import { gridOffsets } from '../../shared/gridDevices'
 import { emittingRay, rayArms } from '../gridDeviceDisplay'
 import { createStationModels } from './models'
+import { createEnhancedScene } from './enhancedWarehouseScene'
 import { createRobotSignals } from './robotActivity'
 import { makeCargoArrival } from './cargoArrival'
 import { createArenaPulses } from './arenaPulses'
@@ -129,6 +131,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   scene.add(keyLight, keyLight.target, rimLight)
 
   const models = createStationModels()
+  const enhancedScene = createEnhancedScene(models)
   const box = new THREE.BoxGeometry()
   const bevel = new RoundedBoxGeometry(1, 1, 1, 1, 0.09)
   const plate = new THREE.MeshStandardMaterial({ roughness: 0.69, metalness: 0.18 })
@@ -217,7 +220,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   let viewportWidth = 1
   let viewportHeight = 1
   let drag: { id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean } | undefined
-  scene.add(deckShadow, terrain, labels, actors, selection, marks)
+  scene.add(deckShadow, terrain, labels, enhancedScene.group, actors, selection, marks)
 
   function outline(group: THREE.Group, material: THREE.Material, extent: number) {
     const half = extent / 2
@@ -253,9 +256,11 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     let cx = (columns - 1) / 2, cz = (rows - 1) / 2, height = 0.34
     let distance: number
     if (cameraMode === 'follow') {
-      const player = entities.get('bot:player')?.object.position
-      cx = player?.x ?? frame.playerPosition.x
-      cz = player?.z ?? frame.playerPosition.y
+      const id = frame.enhanced?.board.active === 2 ? 'bot:rival:worker-2' : 'bot:player'
+      const player = entities.get(id)?.object.position
+      const focus = frame.focusPosition ?? frame.playerPosition
+      cx = player?.x ?? focus.x
+      cz = player?.z ?? focus.y
     }
     if ((pinnedLens ?? cameraMode) === 'follow') {
       height = 0.57
@@ -318,7 +323,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
 
   function swipeDirection(dx: number, dy: number): Direction | undefined {
     // Project the grid axes at Sprout's feet, where the child sees the move.
-    const { x, y } = frame.playerPosition
+    const { x, y } = frame.focusPosition ?? frame.playerPosition
     const project = (column: number, row: number) => new THREE.Vector3(column, 0, row).project(camera)
     const origin = project(x, y)
     if (Math.abs(origin.z) > 1) return
@@ -368,7 +373,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     const rows = frame.tiles.length
     const cx = (columns - 1) / 2, cz = (rows - 1) / 2
     const gates = new Set((frame.gates ?? []).map(positionKey))
-    const loadingPads = new Map(frame.warehouse?.targets.map(pad => [positionKey(pad), pad]))
+    const loadingPads = new Map(frame.enhanced ? [] : frame.warehouse?.targets.map(pad => [positionKey(pad), pad]))
     const batches = { panels: [] as Block[], trim: [] as Block[], lamps: [] as Block[] }
     function part(batch: keyof typeof batches, x: number, y: number, z: number,
       width: number, height: number, depth: number, tint: number, cell?: Position) {
@@ -402,6 +407,8 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       const wall = tile === '#'
       const gate = gates.has(positionKey(cell))
       const interior = x > 0 && y > 0 && x < columns - 1 && y < rows - 1
+      // Leave the recessed well visible through the hatch rim.
+      if (frame.enhanced?.board.tiles[y * columns + x] === 'OO') return
       part('panels', x, -0.05, y, 0.977, 0.10, 0.977, wall ? 0x273746 :
         [0x315663, 0x365c68, 0x345865, 0x3b5e69][seed % 4], cell)
       if (wall) {
@@ -685,8 +692,10 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       keyLight.shadow.camera.updateProjectionMatrix()
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.11 / Math.max(9, rows, columns)
     }
+    const enhanced = next.enhanced
     const tilesKey = next.tiles.join('|') + ':' + (next.gates ?? []).map(positionKey).join(';')
-      + ':' + (next.warehouse?.targets.map(pad => positionKey(pad) + (pad.color ?? '')).join(';') ?? '')
+      + ':' + (enhanced ? 'enhanced:' + enhanced.board.tiles.flatMap((t, i) => t === 'OO' ? i : []).join(',')
+        : next.warehouse?.targets.map(pad => positionKey(pad) + (pad.color ?? '')).join(';') ?? '')
     if (tilesKey !== terrainKey) {
       terrainKey = tilesKey
       buildTerrain()
@@ -746,13 +755,18 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         const animateTravel = location === 'arena' ? motion && (!reducedMotion || id.startsWith('bot:')) : !reducedMotion
         entry.started = animateTravel ? motion?.startedAt ?? now : 0
         entry.travelMs = motion ? Math.max(1, motion.moveMs) : moveDuration
-        if (id.startsWith('cargo:') && Math.abs(entry.cell.x - cell.x) + Math.abs(entry.cell.y - cell.y) !== 1) entry.started = 0
+        const distance = Math.abs(entry.cell.x - cell.x) + Math.abs(entry.cell.y - cell.y)
+        if ((id.startsWith('cargo:') || enhanced) && distance > 1) entry.started = 0
         entry.workingAt = undefined
         if (id.startsWith('bot:') && !sameCell(entry.cell, cell)) {
           entry.fromYaw = entry.object.rotation.y
           const facing = Math.atan2(cell.x - entry.cell.x, cell.y - entry.cell.y)
           entry.toYaw = entry.fromYaw + Math.atan2(Math.sin(facing - entry.fromYaw), Math.cos(facing - entry.fromYaw))
-          if (id === 'bot:player' && next.warehouse) {
+          if (enhanced && previous.enhanced) {
+            const index = cell.y * enhanced.board.width + cell.x
+            const obstacle = previous.enhanced.board.objects[index]
+            entry.pushing = distance === 1 && (obstacle?.[0] === '$' || obstacle === 'ob')
+          } else if (id === 'bot:player' && next.warehouse) {
             const ahead = { x: 2 * cell.x - entry.cell.x, y: 2 * cell.y - entry.cell.y }
             entry.pushing = previous.warehouse?.boxes.some((box, i) => sameCell(box, cell) && sameCell(next.warehouse?.boxes[i], ahead))
           }
@@ -768,7 +782,8 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       entry.cell = cell
       return entry
     }
-    const bots: BoardRobot[] = [...(next.playerDown ? [] : [{ cell: next.playerPosition, key: 'bot:player', enemy: false }]),
+    const hasPartner = Boolean(enhanced && next.opponents.length)
+    const bots: BoardRobot[] = enhanced?.peek ? [] : [...(next.playerDown ? [] : [{ cell: next.playerPosition, key: 'bot:player', enemy: false, label: hasPartner ? '1' : undefined }]),
       ...next.opponents.map((bot, i) => ({ cell: bot, key: 'bot:rival:' + (bot.id ?? i), label: bot.label, index: bot.index ?? i, enemy: true }))]
     if (motion) {
       // The engine already settled damage. Keep newly disabled robots on the board until the pulse arrives.
@@ -791,7 +806,16 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       const radius = group.length > 1 ? 0.28 : 0
       const entry = place(bot.key, bot.cell, radius * Math.cos(angle), radius * Math.sin(angle),
         group.length > 1 ? Math.min(0.68, 1.45 / Math.sqrt(group.length)) : 1,
-        bot.label ?? '', () => models.robot(bot.enemy, bot.index, bot.label))
+        (hasPartner ? 'crew:' : '') + (bot.label ?? ''), () => {
+          const model = models.robot(bot.enemy, bot.index, bot.label)
+          if (hasPartner) {
+            const ring = models.enhancedWorkerRing()
+            model.add(ring)
+            model.userData.activeRing = ring
+          }
+          return model
+        })
+      if (hasPartner && enhanced) entry.object.userData.activeRing.visible = enhanced.board.active === (bot.enemy ? 2 : 1)
       const actorId = bot.enemy ? bot.key.slice('bot:rival:'.length) : 'player'
       const hull = next.arenaIntegrity?.find(actor => actor.id === actorId)
       models.setRobotDamaged(entry.object, hull?.hp !== undefined && next.arenaMaxHealth !== undefined && hull.hp < next.arenaMaxHealth)
@@ -851,14 +875,38 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         () => chip ? models.chip(chip.kind) : next.arenaBuffs ? models.arenaLoot(target) : models.battery())
     }
     const warehouse = next.warehouse
-    warehouse?.boxes.forEach((cell, index) => {
+    const payloads = enhancedScene.update(enhanced?.board, enhanced?.peek)
+    if (enhanced && !enhanced.peek) for (const { key, token, cell: index } of payloads) {
+      const { board } = enhanced
+      const cell = { x: index % board.width, y: Math.floor(index / board.width) }
+      const entry = place('cargo:enhanced:' + key, cell, 0, 0, 1, token, () => {
+        const model = token === 'ob' ? models.enhancedMechanism('ob')
+          : token === '$X' ? models.cargoCrate('blocker') : models.cargoCrate(undefined, token[1])
+        const lock = models.enhancedLock()
+        if (token === 'ob') {
+          lock.scale.setScalar(.72)
+          lock.position.z = -.07
+        }
+        model.add(lock)
+        model.userData.lock = lock
+        return model
+      })
+      entry.object.userData.lock.visible = enhancedPinned(board, index)
+      const tile = board.tiles[index]
+      if (token !== 'ob') entry.parked = '.i'.includes(tile[0]) && tile[1] === token[1]
+    }
+    if (!enhanced) warehouse?.boxes.forEach((cell, index) => {
       const finish = cell.type ?? cell.color
       const entry = place('cargo:' + index + (finish ?? ''), cell, 0, 0, 1, 'cargo', () => models.cargoCrate(finish))
       entry.parked = warehouse.targets.some(target => warehouseMatches(cell, target))
     })
     const arrival = next.warehouseArrival
-    const liveArrival = arrival && now - arrival.id < cargoArrivalDuration && warehouse?.boxes.some(box => sameCell(box, arrival)
-      && warehouse.targets.some(pad => warehouseMatches(box, pad))) ? arrival : undefined
+    const deliveryCell = enhanced && arrival ? arrival.y * enhanced.board.width + arrival.x : -1
+    const deliveryTile = enhanced?.board.tiles[deliveryCell]
+    const matched = enhanced ? !enhanced.peek && deliveryTile && '.i'.includes(deliveryTile[0])
+      && enhanced.board.objects[deliveryCell] === '$' + deliveryTile[1]
+      : arrival && warehouse?.boxes.some(box => sameCell(box, arrival) && warehouse.targets.some(pad => warehouseMatches(box, pad)))
+    const liveArrival = arrival && now - arrival.id < cargoArrivalDuration && matched ? arrival : undefined
     if (liveArrival?.id !== delivering?.id) {
       window.clearTimeout(deliveryTimer)
       delivering = liveArrival
@@ -1154,7 +1202,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     pointer.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2)
     scene.updateMatrixWorld()
     raycaster.setFromCamera(pointer, camera)
-    const hits = raycaster.intersectObjects([actors, ...(scenery?.hitTargets ?? [])], true)
+    const hits = raycaster.intersectObjects([actors, enhancedScene.group, ...(scenery?.hitTargets ?? [])], true)
     // Most of a large map is floor. Only check its instances on hover if a prop is in the ray.
     if (hover && !hits.length) return
     raycaster.intersectObject(terrain, true, hits)

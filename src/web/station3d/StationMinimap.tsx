@@ -4,6 +4,9 @@ import type { Locale, Position } from '../../shared/types'
 import { tr } from '../text'
 import type { StationFrame } from './types'
 import { cargoLabel, warehouseTints } from '../WarehouseTiles'
+import { enhancedSuitTint } from '../enhancedWarehouseArt'
+import { enhancedCellLabel } from '../EnhancedWarehouseTile'
+import { enhancedPinned } from '../../shared/enhancedWarehouse'
 import { switchDescription } from '../arenaGates'
 import './station-minimap.css'
 
@@ -35,8 +38,11 @@ export function StationMinimap({ frame, locale, footprint, onCenter, ready = tru
   const id = useId()
   const width = frame.tiles[0].length, height = frame.tiles.length
   const walls = useMemo(() => wallPath(frame.tiles), [frame.tiles])
-  const player = t('芽芽', 'Sprout'), rival = t('对手', 'Rival'), target = t('目标', 'Goal'), sight = t('视野', 'View')
-  const back = t('回到芽芽', 'Back to Sprout')
+  const enhanced = frame.enhanced?.board, peek = frame.enhanced?.peek
+  const player = t('芽芽', 'Sprout'), rival = enhanced ? t('二号机器人', 'Worker 2') : t('对手', 'Rival')
+  const target = t('目标', 'Goal'), sight = t('视野', 'View')
+  const focus = frame.focusPosition ?? frame.playerPosition
+  const back = enhanced && frame.opponents.length ? t('回到当前角色', 'Back to active worker') : t('回到芽芽', 'Back to Sprout')
   const toggleLabel = collapsed ? t('展开小地图', 'Show minimap') : t('收起小地图', 'Hide minimap')
 
   function toggle() {
@@ -66,7 +72,7 @@ export function StationMinimap({ frame, locale, footprint, onCenter, ready = tru
     const step = directions[event.key]
     if (!step) return
     event.preventDefault()
-    const cell = cursor ?? frame.playerPosition
+    const cell = cursor ?? focus
     center(cell.x + step.x, cell.y + step.y)
   }
 
@@ -78,9 +84,9 @@ export function StationMinimap({ frame, locale, footprint, onCenter, ready = tru
         <svg aria-hidden="true" viewBox="0 0 16 16"><path d={collapsed ? 'm4 6 4 4 4-4' : 'm4 10 4-4 4 4'} /></svg>
         {t('小地图', 'Map')}
       </button>
-      <button type="button" disabled={!ready} onClick={event => center(frame.playerPosition.x, frame.playerPosition.y, event.detail > 0)} aria-label={back} title={back}>
+      <button type="button" disabled={!ready} onClick={event => center(focus.x, focus.y, event.detail > 0)} aria-label={back} title={back}>
         <svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" /><path d="M8 1v4m0 6v4M1 8h4m6 0h4" /></svg>
-        {t('回到芽芽', 'Sprout')}
+        {enhanced && frame.opponents.length ? t('当前角色', 'Worker') : t('回到芽芽', 'Sprout')}
       </button>
     </div>
     <div hidden={collapsed} id={id}>
@@ -104,21 +110,29 @@ export function StationMinimap({ frame, locale, footprint, onCenter, ready = tru
           {frame.mapTargets?.map(({ x, y, id: itemId }, index) => <path key={itemId ?? index} data-minimap-marker="target"
             data-id={itemId} data-x={x} data-y={y} transform={`translate(${x + .5} ${y + .5})`}
             d="M0,-.59 L.59,0 L0,.59 L-.59,0 Z" className="station-minimap__target"><title>{target} ({x}, {y})</title></path>)}
-          {frame.warehouse?.targets.map(({ x, y, color }) => <rect key={x + ',' + y} data-minimap-marker="loading-pad" style={color && { stroke: warehouseTints[color] }}
-            x={x + .08} y={y + .08} width=".84" height=".84" className="station-minimap__pad">
-            <title>{cargoLabel(undefined, { color }, locale)} ({x}, {y})</title></rect>)}
-          {frame.warehouse?.boxes.map((box, i) => {
+          {frame.warehouse?.targets.map(({ x, y, color }) => {
+            const i = y * width + x, terrain = enhanced?.tiles[i]
+            const stroke = terrain ? enhancedSuitTint(terrain[1]) : color && warehouseTints[color]
+            const label = enhanced && terrain ? enhancedCellLabel(terrain, null, enhanced.states[i], locale) : cargoLabel(undefined, { color }, locale)
+            return <rect key={x + ',' + y} data-minimap-marker="loading-pad" style={{ stroke }}
+              x={x + .08} y={y + .08} width=".84" height=".84" className="station-minimap__pad">
+              <title>{label} ({x}, {y})</title></rect>
+          })}
+          {!peek && frame.warehouse?.boxes.map((box, i) => {
             const { x, y, color } = box
             const pad = frame.warehouse?.targets.find(pad => pad.x === x && pad.y === y)
-            const parked = pad && warehouseMatches(box, pad)
-            return <rect key={i} data-minimap-marker="crate" data-box-type={box.type} style={color && { fill: warehouseTints[color] }} data-parked={parked || undefined}
+            const index = y * width + x, object = enhanced?.objects[index]
+            const parked = pad && (enhanced ? enhanced.tiles[index][1] === object?.[1] : warehouseMatches(box, pad))
+            const fill = object ? enhancedSuitTint(object[1]) : color && warehouseTints[color]
+            const label = enhanced ? enhancedCellLabel(enhanced.tiles[index], object, enhanced.states[index], locale, enhancedPinned(enhanced, index)) : cargoLabel(box, pad, locale)
+            return <rect key={i} data-minimap-marker="crate" data-box-type={box.type} style={{ fill }} data-parked={parked || undefined}
               x={x + .19} y={y + .19} width=".62" height=".62" rx=".07" className="station-minimap__crate">
-              <title>{cargoLabel(box, pad, locale)} ({x}, {y})</title></rect>
+              <title>{label} ({x}, {y})</title></rect>
           })}
-          {frame.opponents.map((opponent, index) => <rect key={opponent.id ?? index} data-minimap-marker="rival" data-id={opponent.id}
+          {!peek && frame.opponents.map((opponent, index) => <rect key={opponent.id ?? index} data-minimap-marker="rival" data-id={opponent.id}
             data-x={opponent.x} data-y={opponent.y} x={opponent.x + .19} y={opponent.y + .19} width=".62" height=".62" rx=".11"
             className="station-minimap__rival"><title>{opponent.name ?? rival} ({opponent.x}, {opponent.y})</title></rect>)}
-          {!frame.playerDown && <circle data-minimap-marker="player" data-x={frame.playerPosition.x} data-y={frame.playerPosition.y}
+          {!frame.playerDown && !peek && <circle data-minimap-marker="player" data-x={frame.playerPosition.x} data-y={frame.playerPosition.y}
             cx={frame.playerPosition.x + .5} cy={frame.playerPosition.y + .5} r=".40" className="station-minimap__player">
             <title>{player} ({frame.playerPosition.x}, {frame.playerPosition.y})</title></circle>}
           {frame.arenaSwitches?.map(control => {
