@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { GridSnapshot, Locale, WarehouseCell, Warehouse } from '../shared/types'
+import type { EnhancedState } from '../shared/enhancedWarehouse'
 import { warehouseMatches, warehousePushDestination } from '../shared/warehouse'
+import { newEnhancedDelivery } from './enhancedStationFrame'
 import type { WarehouseArrival } from './station3d/types'
 import { useArenaMapMode } from './ArenaMapMode'
 import { MapVictoryAction } from './VictoryAction'
@@ -20,6 +22,11 @@ export function useWarehouseArrival(warehouse: Warehouse | undefined, snapshot: 
       setArrival(undefined)
       return
     }
+    if (snapshot.enhanced) {
+      const delivery = before.snapshot.enhanced && newEnhancedDelivery(before.snapshot.enhanced, snapshot.enhanced)
+      if (delivery) setArrival({ ...delivery, id: performance.now() })
+      return
+    }
     const destination = warehousePushDestination(before.snapshot, snapshot)
     if (destination && warehouse.targets.some(pad => warehouseMatches(destination, pad))) {
       setArrival({ ...destination, id: performance.now() })
@@ -33,16 +40,19 @@ export function useWarehouseArrival(warehouse: Warehouse | undefined, snapshot: 
   return { arrival, clear }
 }
 
-export function WarehousePads({ targets, boxes, arrival, locale }: {
-  targets: readonly WarehouseCell[]; boxes: readonly WarehouseCell[]; arrival?: WarehouseArrival; locale: Locale
-}) {
-  const occupied = targets.map(pad => boxes.some(box => warehouseMatches(box, pad)))
-  const parked = occupied.filter(Boolean).length
+type PadLayout = { targets: readonly WarehouseCell[]; boxes: readonly WarehouseCell[] } | { board: EnhancedState }
+
+export function WarehousePads(props: PadLayout & { arrival?: WarehouseArrival; locale: Locale }) {
+  const { arrival, locale } = props
+  const targets = 'board' in props ? props.board.tiles.flatMap((tile, i) => tile[0] === '.' || tile[0] === 'i'
+    ? [{ x: i % props.board.width, y: Math.floor(i / props.board.width), parked: props.board.objects[i] === '$' + tile[1] }] : [])
+    : props.targets.map(pad => ({ ...pad, parked: props.boxes.some(box => warehouseMatches(box, pad)) }))
+  const parked = targets.filter(pad => pad.parked).length
   return <span className="warehouse-pads">{tr(locale, '货位', 'Pads')} <b>{parked}/{targets.length}</b>
-    <span className="warehouse-pads__lights" aria-hidden="true">{targets.map(({ x, y }, index) => {
-      const active = occupied[index] && arrival?.x === x && arrival.y === y
-      return <i key={active ? 'lit-' + arrival.id : index} data-filled={occupied[index] || undefined} data-lit={active || undefined}>
-        {occupied[index] && '✓'}
+    <span className="warehouse-pads__lights" aria-hidden="true">{targets.map(({ x, y, parked }, index) => {
+      const active = parked && arrival?.x === x && arrival.y === y
+      return <i key={active ? 'lit-' + arrival.id : index} data-filled={parked || undefined} data-lit={active || undefined}>
+        {parked && '✓'}
       </i>
     })}</span>
   </span>

@@ -1,8 +1,20 @@
 import type { GridSnapshot, RunFrame, Scenario } from '../shared/types'
+import type { EnhancedState } from '../shared/enhancedWarehouse'
 import { warehouseMatches, warehousePushDestination } from '../shared/warehouse'
 import type { GameSoundCue } from './challengeSound'
+import { newEnhancedDelivery } from './enhancedStationFrame'
+
+export function enhancedMoveSound(before: EnhancedState, after: EnhancedState): GameSoundCue | undefined {
+  if (after.fallen) return 'lose'
+  if (newEnhancedDelivery(before, after)) return 'park'
+  if (after.pushes > before.pushes) return 'push'
+  if (after.active !== before.active) return 'activate'
+  if (after.steps > before.steps) return 'walk'
+  if (after.tiles.some((tile, i) => tile !== before.tiles[i])) return 'activate'
+}
 
 export function gridMoveSound(scenario: Scenario, before: GridSnapshot, after: GridSnapshot): GameSoundCue | undefined {
+  if (before.enhanced && after.enhanced) return enhancedMoveSound(before.enhanced, after.enhanced)
   const box = warehousePushDestination(before, after)
   if (box) {
     if (scenario.warehouse?.targets.some(pad => warehouseMatches(box, pad))) return 'park'

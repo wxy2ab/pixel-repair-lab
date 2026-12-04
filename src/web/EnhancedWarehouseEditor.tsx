@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { createEnhancedState, enhancedObjects, enhancedTiles, isEnhancedSolved } from '../shared/enhancedWarehouse'
+import { createEnhancedState, enhancedObjects, enhancedPinned, enhancedTiles, isEnhancedSolved } from '../shared/enhancedWarehouse'
 import type { solveEnhancedWarehouse } from '../shared/enhancedWarehouseSolver'
 import type { Locale } from '../shared/types'
 import type { WarehouseSearchMode } from '../shared/warehouseSolver'
 import { enhancedCells, joinEnhancedCells, paintEnhancedCell, readEnhancedDrawing, type EnhancedLayout } from './enhancedWarehouseDesign'
-import { EnhancedWarehouseTile, enhancedTokenLabel } from './EnhancedWarehouseTile'
+import { EnhancedWarehouseTile, enhancedCellLabel, enhancedTokenLabel } from './EnhancedWarehouseTile'
 import './warehouse-editor.css'
 
 type Layer = 'terrain' | 'object'
@@ -30,6 +30,8 @@ export function EnhancedWarehouseEditor({ locale, initialLayout, verifiedActions
   const fileRead = useRef(0)
   useEffect(() => () => { search.current?.abort(); fileRead.current++ }, [])
   const rows = enhancedCells(layout.design), h = rows.length, w = rows[0].length
+  const twoPlayers = rows.some(row => row.some(cell => cell.slice(2) === '@2'))
+  const floor = { tiles: rows.flatMap(row => row.map(cell => cell.slice(0, 2))), width: w }
   function stop() { search.current?.abort(); search.current = undefined; setBusy(false) }
   function replace(next: EnhancedLayout, remember = true) {
     fileRead.current++
@@ -71,16 +73,20 @@ export function EnhancedWarehouseEditor({ locale, initialLayout, verifiedActions
           {sizes.map(s => <option key={s}>{s}</option>)}</select></label>)}</div></div>
     <div className="creator-columns"><label>{t('图层', 'Layer')}<select aria-label={t('图层', 'Layer')} value={layer} onChange={e => setLayer(e.target.value as Layer)}>
       <option value="terrain">{t('地形与机关', 'Terrain and mechanisms')}</option><option value="object">{t('玩家、箱子与物体', 'Players, crates and objects')}</option>
-    </select></label><label>{t('画笔', 'Brush')}<select aria-label={t('画笔', 'Brush')} value={token} onChange={e => layer === 'terrain' ? setTerrain(e.target.value) : setObject(e.target.value)}>
+    </select></label><label>{t('画笔', 'Brush')}<span className="enh-brush">
+      <span className="enh-brush-swatch" aria-hidden="true"><EnhancedWarehouseTile terrain={layer === 'terrain' ? token : '__'}
+        object={layer === 'object' ? token : null} locale={locale} showPlayerNumber /></span>
+      <select aria-label={t('画笔', 'Brush')} value={token} onChange={e => layer === 'terrain' ? setTerrain(e.target.value) : setObject(e.target.value)}>
       {(layer === 'terrain' ? enhancedTiles : enhancedObjects).map(code => <option key={code} value={code}>{enhancedTokenLabel(code, layer, locale)} · {code}</option>)}
-    </select></label></div>
+    </select></span></label></div>
     <div className="warehouse-editor__viewport"><div className="warehouse-editor__board enhanced-editor-board" data-pan="true"
       style={{ '--warehouse-columns': w } as CSSProperties}>
       {rows.map((row, y) => row.map((cell, x) => {
-        const tile = cell.slice(0, 2), obj = cell.slice(2), desc = (x + 1) + ', ' + (y + 1) + ' · ' + enhancedTokenLabel(tile, 'terrain', locale) + (obj === '__' ? '' : ' · ' + enhancedTokenLabel(obj, 'object', locale))
+        const tile = cell.slice(0, 2), obj = cell.slice(2), pinned = enhancedPinned(floor, y * w + x)
+        const desc = (x + 1) + ', ' + (y + 1) + ' · ' + enhancedCellLabel(tile, obj, undefined, locale, pinned)
         return <button type="button" key={x + ',' + y} title={desc} aria-label={desc} data-terrain={tile} data-object={obj}
           onClick={() => { const next = paintEnhancedCell(rows, x, y, layer, token); if (next !== rows) replace({ design: joinEnhancedCells(next) }) }}>
-          <EnhancedWarehouseTile terrain={tile} object={obj === '__' ? null : obj} active={obj === '@1'} locale={locale} />
+          <EnhancedWarehouseTile terrain={tile} object={obj} active={obj === '@1'} locale={locale} showPlayerNumber={twoPlayers} pinned={pinned} />
         </button>
       }))}</div></div>
     <div className="warehouse-editor__edit-actions"><button type="button" className="subtle-button" disabled={!history.length} onClick={() => {

@@ -1,5 +1,5 @@
 import { warehouseMatches } from '../shared/warehouse'
-import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { GridLevel, GridSnapshot, Locale, Position, Scenario } from '../shared/types'
 import { ActionRobot } from './ActionRobot'
 import { ArenaShotMarker, ArenaTurnEffects } from './ArenaTurnEffects'
@@ -8,14 +8,16 @@ import { ArenaWreck, arenaPortraitStyle, isArenaDamaged } from './ArenaRobotPort
 import { StationViewport } from './station3d/StationViewport'
 import { gridMapTargets } from './station3d/mapTargets'
 import { useArenaMapMode } from './ArenaMapMode'
-import { EnhancedWarehouseBoard } from './EnhancedWarehouseTile'
+import { EnhancedTerrainGlyph, EnhancedObjectGlyph, enhancedCellLabel } from './EnhancedWarehouseTile'
+import { enhancedCargoLayout, enhancedStationFrame, newEnhancedDelivery } from './enhancedStationFrame'
+import { enhancedPinned, type EnhancedState } from '../shared/enhancedWarehouse'
 import type { StationFrame } from './station3d/types'
 import { tr } from './text'
 import { boardDevice, describeDevice, deviceName, emittingRay, hazardName, rayArms } from './gridDeviceDisplay'
 import { GridDeviceGlyph } from './GridDeviceGlyph'
 import { switchDescription } from './arenaGates'
 import { FerryDockIcon } from './icons'
-import { CargoGlyph, CargoOverlay, LoadingPadGlyph, cargoLabel } from './WarehouseTiles'
+import { CargoArrival, CargoGlyph, CargoOverlay, CargoSprite, LoadingPadGlyph, cargoLabel } from './WarehouseTiles'
 import './arena-chips.css'
 import { trailArmsByCell, visibleTrailEdges } from './boardTrail'
 
@@ -44,18 +46,38 @@ export function MapTiles({ locale, batteries, trail, onSurfaceVisible, onMouseCe
   )
 }
 
+function EnhancedCargoOverlay({ board, arrival, peek }: { board: EnhancedState; arrival?: StationFrame['warehouseArrival']; peek: boolean }) {
+  const [layout, setLayout] = useState(() => enhancedCargoLayout(board))
+  if (layout.board !== board) {
+    setLayout(enhancedCargoLayout(board, layout))
+    return null
+  }
+  if (peek) return null
+  const cell = arrival ? arrival.y * board.width + arrival.x : -1
+  const ground = board.tiles[cell]
+  const arrived = ground && (ground[0] === '.' || ground[0] === 'i') && board.objects[cell] === '$' + ground[1]
+  return <div className="cargo-overlay" aria-hidden="true">
+    {layout.slots.map(({ cell, token, key }) => {
+      const tile = board.tiles[cell], suit = token[1]
+      return <CargoSprite key={key} x={cell % board.width} y={Math.floor(cell / board.width)} suit={suit === 'X' ? undefined : suit}
+        blocker={suit === 'X'} parked={(tile[0] === '.' || tile[0] === 'i') && tile[1] === suit} pinned={enhancedPinned(board, cell)} />
+    })}
+    {arrived && arrival && <CargoArrival key={arrival.id} arrival={arrival} />}
+  </div>
+}
+
 // The figure belongs to its logical tile for inspection and input. Start its drawing at the
 // previously displayed position, including an unfinished step when directions arrive quickly.
-function useGridWalk(board: RefObject<HTMLDivElement | null>, { x, y }: Position, turn: number | undefined, walking: boolean) {
-  const last = useRef({ x, y, turn, drawnX: x, drawnY: y })
+function useGridWalk(board: RefObject<HTMLDivElement | null>, { x, y }: Position, turn: number | undefined, walking: boolean, worker?: 1 | 2) {
+  const last = useRef({ x, y, turn, worker, drawnX: x, drawnY: y })
   useLayoutEffect(() => {
     const from = last.current
-    const here = { x, y, turn, drawnX: x, drawnY: y }
+    const here = { x, y, turn, worker, drawnX: x, drawnY: y }
     last.current = here
-    if (!walking || from.turn === undefined || turn !== from.turn + 1 || Math.abs(x - from.x) + Math.abs(y - from.y) !== 1
+    if (!walking || from.worker !== worker || from.turn === undefined || turn !== from.turn + 1 || Math.abs(x - from.x) + Math.abs(y - from.y) !== 1
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const map = board.current
-    const sprite = map?.querySelector<HTMLElement>('.tile > .action-robot')
+    const sprite = map?.querySelector<HTMLElement>(worker ? '[data-player="' + worker + '"]' : '.tile > .action-robot')
     if (!map || !sprite?.animate) return
     const stride = flatCellStride(map)
     const dx = from.drawnX - x, dy = from.drawnY - y
@@ -71,7 +93,7 @@ function useGridWalk(board: RefObject<HTMLDivElement | null>, { x, y }: Position
       step.cancel()
       layer?.cancel()
     }
-  }, [board, x, y, turn, walking])
+  }, [board, x, y, turn, walking, worker])
 }
 
 export function FlatMap({ frame, locale, selected, cellControl, showMotion = true, idle = true }: {
@@ -80,7 +102,11 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
   const { tiles, exit, playerPosition, opponents, items, cellChanges } = frame
   const columns = tiles[0].length
   const board = useRef<HTMLDivElement>(null)
-  useGridWalk(board, playerPosition, frame.gridTurn, showMotion && frame.activity?.action === 'move' && !frame.activity.failed)
+  const focus = frame.focusPosition ?? playerPosition
+  const { board: enhanced, peek = false } = frame.enhanced ?? {}
+  const twoWorkers = Boolean(enhanced && opponents.length && !frame.playerDown)
+  const arrival = frame.warehouseArrival
+  useGridWalk(board, focus, frame.gridTurn, showMotion && frame.activity?.action === 'move' && !frame.activity.failed, enhanced?.active)
   const arms = useMemo(() => trailArmsByCell(frame.trailEdges ?? [], columns), [frame.trailEdges, columns])
   const roster = useMemo(() => new Map(frame.arenaIntegrity?.map((actor, index) => [actor.id, { actor, index }])), [frame.arenaIntegrity])
   const wrecks = useMemo(() => [...roster.values()].filter(({ actor }) => actor.hp === 0), [roster])
@@ -94,9 +120,27 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
         {tiles.map((_, index) => <span key={index}>{index}</span>)}
       </div>
       <div ref={board} className="tilemap" role={cellControl ? 'group' : 'img'} data-motion-turn={frame.arenaMotion?.turn}
-        aria-label={tr(locale, '机器人位于 ' + playerPosition.x + '，' + playerPosition.y, 'Robot at ' + playerPosition.x + ', ' + playerPosition.y)}
+        aria-label={tr(locale, '机器人位于 ' + focus.x + '，' + focus.y, 'Robot at ' + focus.x + ', ' + focus.y)}
       >
         {tiles.flatMap((row, y) => [...row].map((tile, x) => {
+          if (enhanced) {
+            const index = y * columns + x, ground = enhanced.tiles[index], state = enhanced.states[index]
+            const object = peek ? null : enhanced.objects[index]
+            const active = object === '@' + enhanced.active
+            const suit = ground[0] === '.' || ground[0] === 'i' ? ground[1] : undefined
+            return <span key={index} className={'tile ' + (tile === '#' ? 'tile--wall' : 'tile--floor')}
+              data-x={x} data-y={y} data-inspected={selected && at(selected, x, y) || undefined}
+              data-crate={object?.[0] === '$' ? (suit === object[1] ? 'parked' : 'loose') : undefined}
+              data-loading-pad={suit ? true : undefined} title={enhancedCellLabel(ground, object, state, locale, !!object && enhancedPinned(enhanced, index))}>
+              <EnhancedTerrainGlyph terrain={ground} state={state} />
+              {arms.get(index)?.map(arm => <span key={arm.direction} className="board-trail-arm"
+                data-trail={arm.recent ? 'recent' : 'history'} data-direction={arm.direction} aria-hidden="true" />)}
+              {object && object[0] !== '$' && <EnhancedObjectGlyph terrain={ground} object={object} active={active} locale={locale}
+                pinned={enhancedPinned(enhanced, index)} showPlayerNumber={twoWorkers}
+                activity={active ? frame.activity : undefined} idle={showMotion && idle && !frame.ambientPaused} />}
+              {cellControl?.({ x, y })}
+            </span>
+          }
           const goal = exit && at(exit, x, y)
           const rivalsHere = opponents.filter(opponent => at(opponent, x, y))
           const item = items.find(candidate => at(candidate, x, y))
@@ -161,11 +205,36 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
             {cellControl?.({ x, y })}
           </span>
         }))}
-        {frame.warehouse && <CargoOverlay {...frame.warehouse} arrival={frame.warehouseArrival} />}
+        {frame.warehouse && !enhanced && <CargoOverlay {...frame.warehouse} arrival={arrival} />}
+        {enhanced && <EnhancedCargoOverlay board={enhanced} peek={peek} arrival={arrival} />}
       </div>
       {showMotion && frame.arenaMotion && <ArenaTurnEffects board={board} motion={frame.arenaMotion} integrity={frame.arenaIntegrity} maxHealth={frame.arenaMaxHealth} />}
     </div>
   )
+}
+
+export function EnhancedStationBoard({ board, locale, peek = false, onMouseCell, activity, ambientPaused, trail, warehouseArrival }: {
+  board: EnhancedState; locale: Locale; peek?: boolean; onMouseCell?: (cell: Position) => void
+  activity?: StationFrame['activity']; ambientPaused?: boolean; trail?: readonly Position[]; warehouseArrival?: StationFrame['warehouseArrival']
+}) {
+  const frame = useMemo(() => enhancedStationFrame(board, locale, peek), [board, locale, peek])
+  const before = useRef(board)
+  const [arrival, setArrival] = useState<StationFrame['warehouseArrival']>()
+  useLayoutEffect(() => {
+    const previous = before.current
+    before.current = board
+    if (previous === board) return
+    if (board.steps < previous.steps || !activity) { setArrival(undefined); return }
+    const delivered = !activity.failed && activity.action === 'move' && newEnhancedDelivery(previous, board)
+    if (delivered) setArrival({ ...delivered, id: performance.now() })
+  }, [board, activity])
+  useEffect(() => {
+    if (!arrival) return
+    const timeout = window.setTimeout(() => setArrival(undefined), 1150)
+    return () => window.clearTimeout(timeout)
+  }, [arrival])
+  return <MapTiles {...frame} locale={locale} activity={activity} ambientPaused={ambientPaused}
+    trail={trail} warehouseArrival={warehouseArrival ?? arrival} onMouseCell={onMouseCell} />
 }
 
 export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel, onMouseCell, ambientPaused }: {
@@ -175,7 +244,8 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
   ambientPaused?: boolean
 }) {
   const mapMode = useArenaMapMode()
-  if (snapshot.enhanced) return <EnhancedWarehouseBoard board={snapshot.enhanced} locale={locale} />
+  if (snapshot.enhanced) return <EnhancedStationBoard board={snapshot.enhanced} locale={locale}
+    onMouseCell={onMouseCell} trail={trail} activity={activity} warehouseArrival={warehouseArrival} ambientPaused={ambientPaused} />
   const exit = level.objectives.find(goal => goal.type === 'exit')
   const drops = snapshot.items.length > 0 || Boolean(level.items?.length)
   const state = snapshot.devices

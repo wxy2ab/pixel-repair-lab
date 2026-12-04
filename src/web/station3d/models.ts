@@ -6,6 +6,8 @@ import { deviceModel } from './deviceModels'
 import type { BoardDevice } from '../gridDeviceDisplay'
 import { poseGesture, type RobotGesture, type RobotRig } from './robotActivity'
 import { damagedHelmet, damagedHull, robotWreckParts } from './arenaDamageModels'
+import { enhancedFacing, enhancedLock, enhancedMechanism, enhancedWorkerRing, suitStamp } from './enhancedWarehouseModels'
+import { enhancedSuitTints } from '../enhancedWarehouseArt'
 
 type XYZ = [number, number, number]
 type Finish = 'shell' | 'light'
@@ -248,8 +250,8 @@ function poseRobot(rig: RobotRig, action: RobotAction, seconds: number) {
   }
 }
 
-function makeCargoCrate(color?: WarehouseColor) {
-  const tint = color === 'red' ? '#ef675d' : color === 'blue' ? '#539de1' : undefined
+function makeCargoCrate(color?: WarehouseColor, suit?: string) {
+  const tint = suit ? enhancedSuitTints[suit] : color === 'red' ? '#ef675d' : color === 'blue' ? '#539de1' : undefined
   const p = new ModelParts()
   p.box([.70, .48, .70], [0, .30, 0], tint ?? '#ac663e', .037)
   for (const height of [.09, .52]) {
@@ -263,7 +265,12 @@ function makeCargoCrate(color?: WarehouseColor) {
     p.box([.032, .067, .63], [side * .353, .306, 0], '#e9ab6e', 0, [side * .48, 0, 0])
   }
   p.box([.60, .018, .60], [0, .568, 0], tint ?? '#985637', .008)
-  if (color) {
+  if (suit) {
+    p.box([.47, .025, .47], [0, .59, 0], graphite, .02)
+    p.box([.34, .32, .024], [0, .305, .374], graphite, .012)
+    suitStamp(p, suit, .202, [0, .605, 0])
+    suitStamp(p, suit, .134, [0, .305, .39], true)
+  } else if (color) {
     p.add(new THREE.CylinderGeometry(.23, .23, .022, color === 'red' ? 3 : 20), '#233545', [0, .590, 0])
   } else {
     for (const angle of [-Math.PI / 4, Math.PI / 4]) {
@@ -486,7 +493,7 @@ export function createStationModels() {
       rigs.set(robot, rig)
       poseRobot(rig, 'idle', 0)
       const number = label || (index === undefined ? '' : String(index + 1))
-      if (enemy && number) addNumber(robot, number, 1.19)
+      if (number) addNumber(robot, number, 1.19)
       return robot
     },
     robotRig(robot: THREE.Group) { return rigs.get(robot) },
@@ -528,13 +535,25 @@ export function createStationModels() {
       poseGesture(rig, action, progress, condition)
     },
     battery: () => instance('battery', makeBattery),
-    cargoCrate(finish?: WarehouseColor | 'blocker') {
-      const model = instance('cargo-crate-' + (finish ?? 'plain'), () => finish === 'blocker' ? makeBlockerCrate() : makeCargoCrate(finish))
+    cargoCrate(finish?: WarehouseColor | 'blocker', suit?: string) {
+      const model = instance('cargo-crate-' + (suit ?? finish ?? 'plain'), () => finish === 'blocker' ? makeBlockerCrate() : makeCargoCrate(finish, suit))
       const badge = instance('cargo-parked', makeParkedBadge)
+      if (suit) {
+        // Leave the identifying suit visible after parking the crate.
+        badge.scale.setScalar(.48)
+        badge.position.set(-.22, .34, .23)
+      }
       model.add(badge)
       model.userData.parkedBadge = badge
       return model
     },
+    enhancedMechanism(code: string, state: boolean | string = false) {
+      const model = instance('enhanced-' + code + '-' + state, () => enhancedMechanism(new ModelParts(), code, state))
+      if ('cpw'.includes(code[0])) model.rotation.y = enhancedFacing[code[1]]
+      return model
+    },
+    enhancedLock: () => instance('enhanced-lock', () => enhancedLock(new ModelParts())),
+    enhancedWorkerRing: () => instance('enhanced-worker-ring', () => enhancedWorkerRing(new ModelParts())),
     chip: (kind: 'power' | 'shield') => instance('chip-' + kind, () => makeChip(kind)),
     arenaLoot: (target: boolean) => instance(target ? 'arena-parcel' : 'arena-token', () => makeArenaLoot(target)),
     device(device: BoardDevice) {

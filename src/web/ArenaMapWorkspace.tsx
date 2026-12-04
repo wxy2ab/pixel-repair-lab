@@ -24,6 +24,8 @@ type Props = {
   touchControl?: BoardTouchActions & {
     viewOnly?: boolean
     activePlayer?: boolean
+    playerLabel?: string
+    tapHint?: string
     onChoosePlayer?: () => void
     onDeactivate?: () => void
   }
@@ -264,12 +266,12 @@ export function ArenaMapWorkspace({ locale, title, consoleControl, onCellTap, mo
     <button type="button" aria-pressed={!touchEnabled} aria-label={t('操作地图', 'Map gestures')} onClick={() => setBoardTouchMode('map')}>
       <span>{t('操作地图', 'Map gestures')}</span><small className="arena-map-compact-label" aria-hidden="true">{t('操作地图', 'Map')}</small>
     </button>
-    <button type="button" aria-pressed={touchEnabled} disabled={touchControl.viewOnly} aria-label={t('移动芽芽', 'Move Sprout')}
-      title={touchControl.tap ? t('点空地走过去，点身旁的箱子或滑动推一格', 'Tap open floor to walk there. Tap a box next to Sprout or swipe toward it to push.')
+    <button type="button" aria-pressed={touchEnabled} disabled={touchControl.viewOnly} aria-label={touchControl.playerLabel ?? t('移动芽芽', 'Move Sprout')}
+      title={touchControl.tap ? touchControl.tapHint ?? t('点空地走过去，点身旁的箱子或滑动推一格', 'Tap open floor to walk there. Tap a box next to Sprout or swipe toward it to push.')
         : touchControl.activePlayer === false ? t('切到紧张练习，在棋盘上滑动移动芽芽', 'Switch to timed practice and swipe to move Sprout')
           : t('在棋盘上滑动，让芽芽走一格', 'Swipe the board to move Sprout one square')}
       onClick={() => { touchControl.onChoosePlayer?.(); setBoardTouchMode('player') }}>
-      <span>{t('移动芽芽', 'Move Sprout')}</span><small className="arena-map-compact-label" aria-hidden="true">{t('移动芽芽', 'Sprout')}</small>
+      <span>{touchControl.playerLabel ?? t('移动芽芽', 'Move Sprout')}</span><small className="arena-map-compact-label" aria-hidden="true">{touchControl.playerLabel ?? t('移动芽芽', 'Sprout')}</small>
     </button>
   </div>
   const inlineControls = !mapMode && <>

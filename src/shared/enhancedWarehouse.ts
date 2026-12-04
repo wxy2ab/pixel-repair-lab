@@ -92,6 +92,13 @@ export function enhancedRemaining(s: EnhancedState): number {
 export function isEnhancedSolved(s: EnhancedState): boolean {
   return !s.fallen && s.tiles.some(isGoal) && enhancedRemaining(s) === 0
 }
+/** A crate or bomb on this cell cannot leave under its own push while pinned. */
+export function enhancedPinned(board: Pick<EnhancedState, 'tiles' | 'width'>, i: number): boolean {
+  const { tiles, width } = board
+  if (i < 0 || i >= tiles.length || tiles[i][0] === 't') return false
+  return tiles[i - width] === 'cv' || tiles[i + width] === 'c^'
+    || (i % width > 0 && tiles[i - 1] === 'c>') || (i % width < width - 1 && tiles[i + 1] === 'c<')
+}
 export function enhancedProjection(s: EnhancedState): { tiles: string[]; start: Position; boxes: WarehouseCell[]; targets: WarehouseTarget[] } {
   const position = (i: number): Position => ({ x: i % s.width, y: Math.floor(i / s.width) })
   const colored = (id: string) => id[1] === 'H' ? { color: 'red' as const } : id[1] === 'D' ? { color: 'blue' as const } : {}
@@ -169,13 +176,10 @@ class Transition {
     }
     this.pending.push(...changed)
   }
-  private pinned(cell: number) {
-    return clockwise.some((d, i) => this.state.tiles[this.at(cell, opposite(d))] === 'c' + arrows[i])
-  }
   private permits(source: number, dest: number, d: Move, object: string) {
     if (!onRails(object)) return true
     const a = enhancedRailPorts[this.state.tiles[source]], b = enhancedRailPorts[this.state.tiles[dest]]
-    return (this.state.tiles[source][0] === 't' || !this.pinned(source)) &&
+    return !enhancedPinned(this.state, source) &&
       (!a || a.includes(d)) && (!b || b.includes(opposite(d)))
   }
   private canMove(from: number, d: Move, canPush: boolean) {

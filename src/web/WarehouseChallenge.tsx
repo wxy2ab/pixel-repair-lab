@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { initialSnapshot, moveGridPlayer } from '../engine/snapshot'
-import type { Direction, GridLevel, GridSnapshot, Locale, Position, RunIssue } from '../shared/types'
-import { warehouseParked, warehousePushDestination, warehouseTapRoute } from '../shared/warehouse'
+import type { Direction, GridLevel, GridSnapshot, Position, RunIssue, RunFrame } from '../shared/types'
+import { warehouseMoveFrames, warehouseParked, warehousePushDestination, warehouseTapRoute } from '../shared/warehouse'
 import type { WarehouseSearchMode } from '../shared/warehouseSolver'
 import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole } from './ArenaConsole'
 import { MapShortcutGuide } from './ArenaMapShortcuts'
@@ -12,6 +12,7 @@ import { CodeField } from './CodeField'
 import type { GridChallengeDraft } from './challengeDraft'
 import { gridGoalReplayEvidence } from './goalReplayEvidence'
 import { GridProgram, type GridLessonProps } from './GridLesson'
+import { autoWalkStepMs, WarehouseMovePad, WarehousePlayModes } from './WarehouseControls'
 import { PlayToolbar, useTrailPreference } from './PlayToolbar'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
@@ -23,13 +24,7 @@ import { useWarehouseCornerUnlock } from './useWarehouseCornerUnlock'
 import { runIssueText, tr } from './text'
 import './warehouse-challenge.css'
 
-const arrows = {
-  up: ['↑', '向上', 'Move up'], left: ['←', '向左', 'Move left'],
-  down: ['↓', '向下', 'Move down'], right: ['→', '向右', 'Move right'],
-} as const
 const pathDirections: Record<string, Direction> = { u: 'up', d: 'down', l: 'left', r: 'right' }
-const autoWalkStepMs = 220
-const keys = new Map<string, Direction>([['ArrowUp', 'up'], ['ArrowDown', 'down'], ['ArrowLeft', 'left'], ['ArrowRight', 'right']])
 type ManualTurn = { state: GridSnapshot; pushes: number; direction?: Direction }
 const solveMessages = {
   searching: ['正在求解…', 'Finding a route…'],
@@ -208,7 +203,8 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     }
   }
 
-  function solveFromProgram(moves: Direction[]) {
+  function solveFromProgram(frames: RunFrame[]) {
+    const moves = warehouseMoveFrames(frames).map(frame => frame.value)
     const path = moves.map(dir => dir[0]).join('')
     const history = restoreTurns(level, path)
     const samePath = path === (draft.current.warehouse?.path ?? '')
@@ -275,10 +271,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     savePlay('direct', (draft.current.warehouse?.path ?? '').slice(0, last.state.turn - 1))
   }
 
-  const switches = <div className="warehouse-play-modes segmented" role="group" aria-label={t('推箱方式', 'Sokoban controls')}>
-    <button type="button" aria-pressed={controls === 'direct'} onClick={() => switchControls('direct')}>{t('直接推箱', 'Push by hand')}</button>
-    <button type="button" aria-pressed={controls === 'program'} onClick={() => switchControls('program')}>{t('指令卡 / Python', 'Cards / Python')}</button>
-  </div>
+  const switches = <WarehousePlayModes mode={controls} onChange={switchControls} locale={locale} />
   const soundControl = <ChallengeSoundControl locale={locale} warehouse />
   const classroomProgram = classroom && !consoleControl.mapMode
   const program = controls === 'program' && <GridProgram {...props} initialDraft={draft.current} onDraftChange={save}
@@ -321,7 +314,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
           {issue && <strong>{runIssueText(locale, issue)}</strong>}
           {message && <strong>{t(message[0], message[1])}</strong>}
         </div>}>
-          {!won && <><MovePad locale={locale} onMove={move} won={won} />
+          {!won && <><WarehouseMovePad locale={locale} onMove={move} won={won} />
             {solveUnlocked && !searchFinished && <button type="button" className="primary-button warehouse-auto-solve" data-testid="warehouse-auto-solve"
               onClick={() => solving ? stopWalk() : void startSolving(turns, solveStatus === 'limit' ? 'expanded' : 'standard')}>{solveLabel}</button>}
             <button type="button" className="subtle-button warehouse-undo" disabled={!last.state.turn} onClick={undo}>{t('撤销一步', 'Undo move')}</button></>}
@@ -337,36 +330,5 @@ export default function WarehouseChallenge(props: GridLessonProps) {
         </PlayToolbar>
         </>}
       </ArenaMapWorkspace>}
-  </div>
-}
-
-function MovePad({ locale, onMove, won }: { locale: Locale; onMove: (dir: Direction) => void; won: boolean }) {
-  const pad = useRef<HTMLDivElement>(null)
-  function moveWithKey(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-    const direction = keys.get(event.key)
-    if (!direction || won) return
-    event.preventDefault()
-    event.stopPropagation()
-    onMove(direction)
-    return true
-  }
-  // A new lesson can accept arrows before the first click. Focused board inspection and other controls keep their keys.
-  useEffect(() => {
-    function onKey(event: globalThis.KeyboardEvent) {
-      if (!pad.current?.isConnected || !pad.current.getClientRects().length || pad.current.closest('[inert], [hidden]')) return
-      if (event.target === document.body || event.target instanceof HTMLElement && event.target.matches('.arena-map-workspace[data-map-fullscreen]')) moveWithKey(event)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-  return <div ref={pad} className="warehouse-pad" role="group" tabIndex={-1} aria-label={tr(locale, '移动方向', 'Move direction')}
-    onKeyDown={event => { if (moveWithKey(event.nativeEvent)) event.stopPropagation() }}>
-    {(Object.keys(arrows) as Direction[]).map(dir => {
-      const [icon, zh, en] = arrows[dir]
-      const label = tr(locale, zh, en)
-      return <button key={dir} type="button" className="subtle-button" disabled={won}
-        data-push-direction={dir} aria-label={label} title={label} onClick={() => onMove(dir)}>{icon}</button>
-    })}
   </div>
 }

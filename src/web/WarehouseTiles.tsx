@@ -4,6 +4,7 @@ import { cargoArrivalDuration, type WarehouseArrival } from './station3d/types'
 import { tr } from './text'
 import { warehouseMatches } from '../shared/warehouse'
 import { drawingTile, paintColor } from '../shared/warehouseDrawingTile'
+import { enhancedSuitPaths, enhancedSuitTints } from './enhancedWarehouseArt'
 import './warehouse-tiles.css'
 
 export const warehouseTints = { red: '#ff8178', blue: '#6dbbff' }
@@ -12,7 +13,11 @@ const cratePaint = {
   blocker: { lid: '#c1c8ca', front: '#566168', side: '#394248', strap: '#e8ece6' },
   red: { lid: '#ffa381', front: '#ba4a3e', side: '#743535', strap: '#ffe1b2' },
   blue: { lid: '#8fd5ff', front: '#3075a5', side: '#244c70', strap: '#d6f4ff' },
+  green: { lid: '#99deab', front: '#37805d', side: '#24563e', strap: '#d3f3cb' },
+  purple: { lid: '#cbb3f4', front: '#806197', side: '#58416c', strap: '#efddfb' },
+  amber: { lid: '#f1d388', front: '#a37b36', side: '#765828', strap: '#fff0b6' },
 }
+const suitPaint: Readonly<Record<string, keyof typeof cratePaint>> = { H: 'red', C: 'green', D: 'blue', S: 'purple', A: 'amber' }
 
 function paintName(color: WarehouseColor | undefined, locale: Locale) {
   if (color === 'red') return tr(locale, '红色三角', 'Red triangle')
@@ -59,13 +64,14 @@ export function DrawingCargo({ symbol }: { symbol: string }) {
   </>
 }
 
-export function LoadingPadGlyph({ color }: { color?: WarehouseColor }) {
-  return <svg className="loading-pad" data-color={color} style={color && { color: warehouseTints[color] }} aria-hidden="true" viewBox="0 0 32 32" fill="none">
-    {color ? <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+export function LoadingPadGlyph({ color, suit }: { color?: WarehouseColor; suit?: string }) {
+  const tint = suit ? enhancedSuitTints[suit] : color && warehouseTints[color]
+  return <svg className="loading-pad" data-color={color} data-suit={suit} style={tint ? { color: tint } : undefined} aria-hidden="true" viewBox="0 0 32 32" fill="none">
+    {tint ? <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
       <path d={color === 'red'
         ? 'M2 10V6l4-4h4m12 0h4l4 4v4m0 12v4l-4 4h-4m-12 0H6l-4-4v-4'
         : 'M2 10V7a5 5 0 0 1 5-5h3m12 0h3a5 5 0 0 1 5 5v3m0 12v3a5 5 0 0 1-5 5h-3m-12 0H7a5 5 0 0 1-5-5v-3'} />
-      <ColorMark color={color} />
+      {suit ? <path d={enhancedSuitPaths[suit]} transform="translate(5 5) scale(.69)" /> : color && <ColorMark color={color} />}
     </g> : <>
       <path d="M3 11V3h8m10 0h8v8m0 10v8h-8m-10 0H3v-8" stroke="currentColor" strokeWidth="3" />
       <path d="m16 10 6 6-6 6-6-6z" stroke="currentColor" strokeWidth="2" />
@@ -73,17 +79,26 @@ export function LoadingPadGlyph({ color }: { color?: WarehouseColor }) {
   </svg>
 }
 
-export function CargoGlyph({ parked = false, color, blocker }: { parked?: boolean; color?: WarehouseColor; blocker?: boolean }) {
-  const kind = blocker ? 'blocker' : color ?? 'plain'
+type CargoStyle = { parked?: boolean; color?: WarehouseColor; suit?: string; blocker?: boolean; pinned?: boolean }
+
+export function MagnetLock() {
+  return <g fill="#182834" stroke="#ffe0a0" strokeWidth="1.5" strokeLinejoin="round">
+    <path d="M23 8V6a3 3 0 0 1 6 0v2" fill="none" />
+    <rect x="21" y="8" width="10" height="8" rx="1.7" /><path d="M26 10.5v3" />
+  </g>
+}
+
+export function CargoGlyph({ parked = false, color, suit, blocker, pinned }: CargoStyle) {
+  const kind = blocker ? 'blocker' : (suit && suitPaint[suit]) || color || 'plain'
   const paint = cratePaint[kind]
   const delivered = parked && !blocker
-  return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-blocker={blocker || undefined} data-parked={delivered || undefined}>
+  return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-suit={suit} data-blocker={blocker || undefined} data-parked={delivered || undefined}>
     <g stroke="#182a35" strokeWidth="1.25" strokeLinejoin="round">
       <path d="M2 9 7 3h20l3 4-4 4Z" fill={paint.lid} />
       <path d="m26 11 4-4v17l-4 5Z" fill={paint.side} />
       <path d="m2 9 24 2v18L2 27Z" fill={paint.front} />
     </g>
-    <path d={color && !blocker ? 'm11 9 5-5h5l-5 6v4l-5-.4Z' : 'm11 9 5-5h5l-5 6v1.5l-5-.4Z'} fill={paint.strap} />
+    <path d={(color || suit) && !blocker ? 'm11 9 5-5h5l-5 6v4l-5-.4Z' : 'm11 9 5-5h5l-5 6v1.5l-5-.4Z'} fill={paint.strap} />
     <path d="m4 23 20 1.6v2L4 25Z" fill={paint.side} />
     {kind === 'plain' && <path d="m6 14 16 9.5M22 15.3l-16 7"
       fill="none" stroke="#ffda98" strokeWidth="2.6" strokeLinecap="square" />}
@@ -92,15 +107,22 @@ export function CargoGlyph({ parked = false, color, blocker }: { parked?: boolea
         fill="none" stroke="#fff9eb" strokeWidth="2.6" strokeLinecap="round" />
       <circle cx="14" cy="25" r="1.45" fill="#fff9eb" />
     </g>}
-    {(kind === 'red' || kind === 'blue') && <g transform="translate(5.2 10) scale(.54)" fill="#fff5dd"><ColorMark color={kind} /></g>}
+    {suit && !blocker ? <path d={enhancedSuitPaths[suit]} transform="translate(5 10) scale(.55)" fill="#fff5dd" />
+      : (kind === 'red' || kind === 'blue') && <g transform="translate(5.2 10) scale(.54)" fill="#fff5dd"><ColorMark color={kind} /></g>}
     {delivered && <g>
       <circle cx="25" cy="25" r="6" fill="#195e4a" stroke="#abffd0" strokeWidth="1.3" />
       <path d="m22 25 2 2 4-4.5" fill="none" stroke="#effff1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </g>}
+    {pinned && <MagnetLock />}
   </svg>
 }
 
-function CargoArrival({ arrival }: { arrival: WarehouseArrival }) {
+export function CargoSprite({ x, y, ...style }: CargoStyle & { x: number; y: number }) {
+  return <span data-x={x} data-y={y} data-pinned={style.pinned || undefined}
+    style={{ '--crate-x': x, '--crate-y': y } as CSSProperties}><CargoGlyph {...style} /></span>
+}
+
+export function CargoArrival({ arrival }: { arrival: WarehouseArrival }) {
   // Switching board views during a delivery keeps the same point in the animation.
   const [elapsed] = useState(() => Math.max(0, performance.now() - arrival.id))
   if (elapsed >= cargoArrivalDuration) return null
@@ -120,9 +142,8 @@ function CargoArrival({ arrival }: { arrival: WarehouseArrival }) {
 // Stable elements let the crates slide between the tiles that carry their inspection coordinates.
 export function CargoOverlay({ boxes, targets, arrival }: { boxes: readonly WarehouseCell[]; targets: readonly WarehouseCell[]; arrival?: WarehouseArrival }) {
   return <div className="cargo-overlay" aria-hidden="true">{boxes.map((box, index) =>
-    <span key={index} style={{ '--crate-x': box.x, '--crate-y': box.y } as CSSProperties}>
-      <CargoGlyph blocker={box.type === 'blocker'} color={box.color} parked={targets.some(pad => warehouseMatches(box, pad))} />
-    </span>)}
+    <CargoSprite key={index} x={box.x} y={box.y} blocker={box.type === 'blocker'} color={box.color}
+      parked={targets.some(pad => warehouseMatches(box, pad))} />)}
     {arrival && boxes.some(box => box.x === arrival.x && box.y === arrival.y && targets.some(pad => warehouseMatches(box, pad))) && <CargoArrival key={arrival.id} arrival={arrival} />}
   </div>
 }

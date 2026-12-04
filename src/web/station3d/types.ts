@@ -3,6 +3,7 @@ import type { BoardDevice } from '../gridDeviceDisplay'
 import type { TrailEdge } from '../boardTrail'
 import type { ArenaActor, ArenaScenario, ArenaEvent } from '../../shared/advanced'
 import type { ArenaTurnMotion } from '../arenaTurnMotion'
+import type { EnhancedState } from '../../shared/enhancedWarehouse'
 
 export type ArenaCellChange = { position: Position; state: 'opened' | 'closed' | 'blocked' | 'relocated' }
 // A live push stamps performance.now() here. Saved positions and backward steps have no arrival.
@@ -29,6 +30,9 @@ export type StationFrame = {
   ferryDock?: boolean
   gates?: readonly Position[]
   playerPosition: Position
+  /** A handoff moves the camera and controls while each worker keeps their own model. */
+  focusPosition?: Position
+  enhanced?: { board: EnhancedState; peek: boolean }
   warehouse?: Scenario['warehouse']
   warehouseArrival?: WarehouseArrival
   mapTargets?: readonly (Position & { id?: string })[]

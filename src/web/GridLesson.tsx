@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type
 import { compileCards } from '../shared/cards'
 import { mapScenarioAt } from '../shared/mapScenarios'
 import type { PersonalAlgorithms } from '../shared/advanced'
-import type { Direction, GridLevel, GridMapRun, Locale, RunResult, Scenario } from '../shared/types'
+import type { GridLevel, GridMapRun, Locale, RunFrame, RunResult, Scenario } from '../shared/types'
 import { Board } from './Board'
 import { useClassroom } from './Classroom'
 import { ArenaConsolePanel, ArenaConsoleToggle, useArenaConsole, type ArenaConsoleControl } from './ArenaConsole'
@@ -36,7 +36,7 @@ import { carriedCrossingProgram, saveCrossingProgram } from './shortChallengePro
 import { shortCrossing } from '../shared/shortChallenges'
 import { LaserStatus, laserCrossingResult } from './LaserCrossing'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
-import { warehouseMoveFrames, warehouseRunPushes } from '../shared/warehouse'
+import { warehouseRunPushes } from '../shared/warehouse'
 import { playGameSound } from './challengeSound'
 import { gridFrameSound } from './gridSounds'
 import { challengeZoneId } from '../shared/coursePrerequisites'
@@ -82,7 +82,7 @@ export function GridLesson(props: GridLessonProps) {
 export function GridProgram({ level, locale, onWin, onMistake, personal = {}, course = {}, challenge, initialDraft, onDraftChange,
   consoleControl, classroom = false, soundControl, runOnMount = false, onAutoSolveWarehouse }: GridLessonProps & {
   consoleControl: ArenaConsoleControl; classroom?: boolean; soundControl?: ReactNode; runOnMount?: boolean
-  onAutoSolveWarehouse?: (moves: Direction[]) => void
+  onAutoSolveWarehouse?: (frames: RunFrame[]) => void
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const crossing = Boolean(shortCrossing(level))
@@ -132,7 +132,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
   const shipment = useMemo(() => {
     if (phase !== 'done' || !result?.won || !scenario.warehouse || !mapRun || mapCount !== 1) return
     if (!scenario.objectives.some(goal => goal.type === 'parkBoxes')) return
-    return { crates: scenario.warehouse.targets.length, moves: mapRun.final.turn, pushes: warehouseRunPushes(initialSnapshot(scenario), mapRun.frames) }
+    return { crates: scenario.warehouse.targets.length, moves: mapRun.final.turn, pushes: mapRun.final.enhanced?.pushes ?? warehouseRunPushes(initialSnapshot(scenario), mapRun.frames) }
   }, [phase, result, scenario, mapRun, mapCount])
   const bench = classroom && gridBenchKind(level.unit?.id, scenario)
   const displayedAction = currentStep?.action
@@ -397,7 +397,8 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
   const toolbar = <PlayToolbar locale={locale} guided={tutorialStep?.target === 'run'} trail={trail}
     result={shipment && <WarehouseReceipt {...shipment} locale={locale} hasSummary={!!challenge} />}
     status={scenario.warehouse && !observation.active && !shipment ? <>
-      <WarehousePads targets={scenario.warehouse.targets} boxes={snapshot.boxes ?? []} arrival={warehouseArrival} locale={locale} />
+      {snapshot.enhanced ? <WarehousePads board={snapshot.enhanced} locale={locale} />
+        : <WarehousePads targets={scenario.warehouse.targets} boxes={snapshot.boxes ?? []} arrival={warehouseArrival} locale={locale} />}
       {stepStatus}</> : stepStatus}>
     {!consoleControl.mapMode && soundControl}
     {observation.active ? <button type="button" className="primary-button" onClick={exitObservation}>{t('返回程序', 'Back to program')}</button> : <>
@@ -418,9 +419,9 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
           disabled={phase === 'running'} onClick={() => observation.start(mapIndex)}>{t('观察地图', 'Observe map')}</button>}
       <button type="button" className="subtle-button" onClick={reset}>{active || phase === 'running' ? t('停止', 'Stop') : t('重置棋盘', 'Reset board')}</button>
       {onAutoSolveWarehouse && !shipment && <button type="button" className="primary-button warehouse-auto-solve" data-testid="warehouse-auto-solve"
-        disabled={disabled} onClick={() => onAutoSolveWarehouse(warehouseMoveFrames(
+        disabled={disabled} onClick={() => onAutoSolveWarehouse(
           mapRun?.frames.slice(0, phase === 'done' ? undefined : shownFrame + 1) ?? [],
-        ).map(frame => frame.value))}>{t('自动求解', 'Auto-solve')}</button>}
+        )}>{t('自动求解', 'Auto-solve')}</button>}
     </>}
     {!classroom && consoleControl.mapMode && <ArenaConsoleToggle control={consoleControl} locale={locale} />}
   </PlayToolbar>

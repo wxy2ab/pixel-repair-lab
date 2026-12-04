@@ -1,6 +1,7 @@
 import type { GridLevel, GridSnapshot, Locale, Origin, RunFrame, Scenario } from '../shared/types'
 import { initialSnapshot } from '../engine/snapshot'
 import { warehouseParked } from '../shared/warehouse'
+import { enhancedRemaining } from '../shared/enhancedWarehouse'
 import { tr } from './text'
 
 export type GridGoal = { key: string; label: string; done: boolean; progress?: string }
@@ -25,6 +26,12 @@ export function gridGoals(scenario: Scenario & Pick<GridLevel, 'ferry'>, shown: 
     const key = objective.type + index
     switch (objective.type) {
       case 'parkBoxes': {
+        if (snapshot.enhanced) {
+          const board = snapshot.enhanced, total = board.tiles.filter(tile => tile[0] === '.' || tile[0] === 'i').length
+          const parked = total - enhancedRemaining(board)
+          return { key, label: t('按花色把货箱送到货位', 'Park the crates on bays with matching symbols'),
+            done: !board.fallen && total > 0 && parked === total, progress: parked + ' / ' + total }
+        }
         const targets = scenario.warehouse?.targets ?? []
         const parked = warehouseParked(snapshot.boxes ?? [], targets)
         const label = targets.some(pad => pad.color) ? t('把每只货箱推上同色货位', 'Park each crate on a matching bay') : t('把货箱推上所有货位', 'Fill every loading pad')
