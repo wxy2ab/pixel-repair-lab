@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import type { Locale } from '../shared/types'
+import type { Level, Locale } from '../shared/types'
 import { challengeGoalMetrics, scoreAtGoalBaseline, type ChallengeGoal, type CompletedChallengeGoal, type PendingChallengeGoal } from './challengeGoals'
 import type { ChallengeGoalRecommendation } from './challengeGoalRecommendations'
-import { challengeTypeLabels } from './challengeModel'
+import { challengeType, challengeTypeLabels } from './challengeModel'
 import { goalDifference, metricLabel, modeOf } from './challengeScoreDisplay'
 import { ChallengeGoalForm } from './ChallengeGoalEditor'
 import { ChallengeGoalProgress } from './ChallengeGoalProgress'
@@ -31,8 +31,8 @@ type Props = {
   onRecords: () => void
 }
 
-function goalMode(score: PendingChallengeGoal['score'], locale: Locale) {
-  return modeOf(score, locale) ?? challengeTypeLabels[score.kind === 'machine' ? 'systems' : score.kind][locale]
+function goalMode(score: PendingChallengeGoal['score'], level: Level, locale: Locale) {
+  return modeOf(score, locale) ?? challengeTypeLabels[challengeType(level)][locale]
 }
 
 function ChallengeGoalCard({ entry, locale, onReplay, onAdjust }: {
@@ -58,7 +58,7 @@ function ChallengeGoalCard({ entry, locale, onReplay, onAdjust }: {
     aria-labelledby={`${titleId} ${modeId}`}>
     <div className="goal-list-card-heading">
       <h2 id={titleId}>{level.title[locale]}</h2>
-      <span id={modeId}>{goalMode(score, locale)}</span>
+      <span id={modeId}>{goalMode(score, level, locale)}</span>
     </div>
     <dl>
       <div>
@@ -122,7 +122,7 @@ function AchievedGoalCard({ entry, locale, editing, replacing, onEdit, onCancel,
     data-goal-level={level.id} data-goal-series={seriesId} aria-labelledby={`${titleId} ${modeId}`}>
     <div className="goal-list-card-heading">
       <h2 id={titleId}>{level.title[locale]}</h2>
-      <span id={modeId}>{goalMode(score, locale)}</span>
+      <span id={modeId}>{goalMode(score, level, locale)}</span>
     </div>
     <dl className="goal-list-achieved-stats">
       <div><dt>{t('设定时', 'Starting value')} · {metricLabel(goal.metricId, score, locale)}</dt>
@@ -201,7 +201,7 @@ function RecommendedGoalCard({ entry, locale, onSave }: {
     data-goal-level={level.id} data-goal-series={seriesId} aria-labelledby={`${titleId} ${modeId}`}>
     <div className="goal-list-card-heading">
       <h2 id={titleId}>{level.title[locale]}</h2>
-      <span id={modeId}>{goalMode(score, locale)}</span>
+      <span id={modeId}>{goalMode(score, level, locale)}</span>
     </div>
     <dl className="goal-list-recommendation-stats">
       <div>

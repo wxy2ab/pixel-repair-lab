@@ -79,11 +79,15 @@ export function solveWarehouse(board: WarehouseSolverBoard, { maxStates = 60_000
   }
   const offsets = directions.map(direction => gridOffsets[direction].y * stride + gridOffsets[direction].x)
   const { targets } = board.warehouse
-  const colors = [...new Set(board.warehouse.boxes.map(box => box.color))]
-  const pullTables = colors.map(color => reversePushDistances(floor, targets.filter(pad => pad.color === color).map(address), offsets))
-  const groups = board.warehouse.boxes.map(box => colors.indexOf(box.color))
+  const kinds = board.warehouse.boxes.map(box => box.type ?? box.color)
+  const distinctKinds = [...new Set(kinds)]
+  // A grey blocker can finish on any floor, even a corner from which cargo cannot reach a bay.
+  const pullTables = distinctKinds.map(kind => kind === 'blocker'
+    ? Int16Array.from(floor, walkable => walkable ? 0 : -1)
+    : reversePushDistances(floor, targets.filter(pad => pad.color === kind).map(address), offsets))
+  const groups = kinds.map(kind => distinctKinds.indexOf(kind))
   const boxes = board.warehouse.boxes.map(address)
-  // Crates of the same color are interchangeable. Preserve different colors in the search key.
+  // Preserve crate roles and colors while treating crates of the same kind as interchangeable.
   const stateKey = (cells: number[], region: number) =>
     cells.map((cell, i) => groups[i] * floor.length + cell).sort((a, b) => a - b).join(',') + ':' + region
   if (boxes.some((box, i) => pullTables[groups[i]][box] < 0)) return { status: 'unsolvable' }

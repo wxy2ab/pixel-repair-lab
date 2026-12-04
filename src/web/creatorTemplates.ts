@@ -3,6 +3,7 @@ import { cardsToPython } from '../shared/cards'
 import type { ArenaLevel } from '../shared/advanced'
 import { availableTowerKinds, type TowerDefenseLevel } from '../shared/towerDefense'
 import type { CardInstance, ChallengeDifficulty, GridLevel, Level, Locale, RunnerLevel } from '../shared/types'
+import { warehouseDeliveryBrief } from './manualWarehouseDesign'
 
 export const creatorKinds = ['warehouse', 'tower-defense', 'runner', 'arena'] as const
 export type CreatorKind = typeof creatorKinds[number]
@@ -16,9 +17,11 @@ export function creatorKind(level: Level): CreatorKind | undefined {
 export function templateDetail(level: CreativeLevel, locale: Locale) {
   const zh = locale === 'zh'
   if (level.kind === 'grid') {
-    const boxes = level.warehouse!.boxes.length
-    return level.tiles[0].length + ' × ' + level.tiles.length + ' · ' + boxes + (zh ? ' 箱' : ' crates')
-      + (level.warehouse!.boxes.some(box => box.color) ? (zh ? ' · 同色配对' : ' · Color matching') : '')
+    const { boxes } = level.warehouse!
+    const blockers = boxes.filter(box => box.type === 'blocker').length
+    return level.tiles[0].length + ' × ' + level.tiles.length + (zh ? ' · 货箱 ' : ' · Cargo ') + (boxes.length - blockers)
+      + (blockers ? (zh ? ' · 障碍箱 ' : ' · Blockers ') + blockers : '')
+      + (boxes.some(box => box.color) ? (zh ? ' · 同色配对' : ' · Color matching') : '')
   }
   if (level.kind === 'tower-defense') {
     const towers = availableTowerKinds(level.defense)
@@ -54,7 +57,11 @@ export function creatorTemplates(catalog: Level[], kind: CreatorKind, difficulty
   const distinct = matches.filter(l => { const p = profile(l); if (profiles.has(p)) return false; profiles.add(p); return true })
   const choices = [...distinct, ...matches.filter(l => !distinct.includes(l))].slice(0, 4)
   const colored = matches.find(level => level.kind === 'grid' && level.warehouse?.boxes.some(box => box.color))
-  if (colored && !choices.includes(colored)) choices[choices.length - 1] = colored
+  const blocker = matches.find(level => level.kind === 'grid' && level.warehouse?.boxes.some(box => box.type === 'blocker'))
+  const featured = [colored, blocker]
+  for (const level of featured) {
+    if (level && !choices.includes(level)) choices[choices.findLastIndex(choice => !featured.includes(choice))] = level
+  }
   return choices
 }
 
@@ -91,27 +98,32 @@ export function warehouseWallOpening(level: GridLevel) {
 }
 
 export function canColorWarehouse(level: CreativeLevel | undefined) {
-  return level?.kind === 'grid' && level.warehouse && level.warehouse.boxes.length >= 2 && level.warehouse.boxes.every(box => !box.color)
+  return level?.kind === 'grid' && level.warehouse && level.warehouse.targets.length >= 2 && level.warehouse.boxes.every(box => !box.color)
 }
 
 export function buildTemplate(source: CreativeLevel, id: string, customize: boolean, warehouseChange: 'entrance' | 'wall' | 'colors' = 'entrance'): CreativeLevel {
   const level = structuredClone(source)
   level.id = id
   level.title = { zh: '我的' + source.title.zh, en: 'My ' + source.title.en }
+  if (level.kind === 'grid' && level.warehouse) delete level.warehouse.collection
   if (!customize) return level
   if (level.kind === 'grid' && level.warehouse) {
     if (warehouseChange === 'colors' && canColorWarehouse(level)) {
       const run = runProgram(level, cardsToPython(level.cards, level.solutionCards))
       if (!run.won || !run.final.boxes) throw new Error('The template needs a verified crate route.')
       // Pair each crate with the bay it actually reaches in the reference run.
+      let painted = 0
       for (const [index, final] of run.final.boxes.entries()) {
+        if (final.type === 'blocker') continue
         const target = level.warehouse.targets.find(pad => pad.x === final.x && pad.y === final.y)!
-        const color = index % 2 ? 'blue' : 'red'
+        const color = painted % 2 ? 'blue' : 'red'
         level.warehouse.boxes[index].color = color
         target.color = color
+        painted++
       }
-      level.brief = { zh: '把每只箱子推到同色货位。红箱和红色货位标有三角，蓝箱和蓝色货位标有圆形。',
-        en: 'Push every crate onto a matching bay. Red crates and bays use triangles. Blue crates and bays use circles.' }
+      const delivery = warehouseDeliveryBrief(level.warehouse)
+      level.brief = { zh: delivery.zh + '红箱和红色货位标有三角，蓝箱和蓝色货位标有圆形。',
+        en: delivery.en + ' Red crates and bays use triangles. Blue crates and bays use circles.' }
       return level
     }
     if (warehouseChange === 'wall') {
@@ -126,11 +138,8 @@ export function buildTemplate(source: CreativeLevel, id: string, customize: bool
     level.start = { x, y }
     level.solutionCards.unshift({ cardId: back })
     if (level.turnLimit !== undefined) level.turnLimit++
-    level.brief = level.warehouse.boxes.some(box => box.color) ? {
-      zh: '从新入口进入仓库，把每只箱子推到同色货位。每次只能推一箱。',
-      en: 'Start at the new entrance and push each crate onto a matching bay. Push one crate at a time.',
-    } : { zh: '从新入口进入仓库，把每只箱子推到货位上。一次只能推一箱。箱子不能拉动。',
-      en: 'Start at the new entrance and push each crate onto a marked bay. Push one crate at a time. Crates cannot be pulled.' }
+    const delivery = warehouseDeliveryBrief(level.warehouse)
+    level.brief = { zh: '从新入口进仓，' + delivery.zh, en: 'Start at the new entrance. ' + delivery.en }
   }
   if (level.kind === 'tower-defense') {
     level.defense.allowedTowers = [...new Set([...availableTowerKinds(level.defense), 'prism' as const])]

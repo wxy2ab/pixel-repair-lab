@@ -2,7 +2,7 @@ import { challengeZoneId } from '../shared/coursePrerequisites'
 import { threeStepTemplate } from '../shared/cards'
 import { maxGridActions, maxProgramCards } from '../shared/gridLimits'
 import type { WarehouseSolverBoard } from '../shared/warehouseSolver'
-import type { CardDefinition, CardInstance, ChallengeDifficulty, Direction, GridLevel, Localized } from '../shared/types'
+import type { CardDefinition, CardInstance, ChallengeDifficulty, Direction, GridLevel, Localized, Warehouse } from '../shared/types'
 
 const directions: Record<Direction, Localized> = {
   up: { zh: '向上', en: 'Move up' }, right: { zh: '向右', en: 'Move right' },
@@ -10,6 +10,17 @@ const directions: Record<Direction, Localized> = {
 }
 
 export type WarehouseWork = { id: string; order: number; title: Localized }
+
+export function warehouseDeliveryBrief({ boxes }: Warehouse): Localized {
+  const colored = boxes.some(box => box.color)
+  const blocker = boxes.some(box => box.type === 'blocker')
+  return {
+    zh: (colored ? '把货箱推到同色货位。普通货箱放在普通货位上。' : '把货箱推到货位上。')
+      + (blocker ? '灰色问号箱可以推开，停在哪里都可以。' : '') + '每次只能推一箱。',
+    en: (colored ? 'Push cargo onto matching bays. Plain cargo goes on plain bays.' : 'Push the cargo onto the bays.')
+      + (blocker ? ' Push gray question-mark crates out of the way and leave them anywhere.' : '') + ' Push one crate at a time.',
+  }
+}
 
 export function manualWarehouseLevel(board: WarehouseSolverBoard, moves: Direction[], work: WarehouseWork, difficulty: ChallengeDifficulty): GridLevel | undefined {
   if (!moves.length || moves.length > maxGridActions) return
@@ -38,10 +49,7 @@ export function manualWarehouseLevel(board: WarehouseSolverBoard, moves: Directi
     ...work, ...board, kind: 'grid', version: 1, stage: 'challenge', difficulty,
     unit: { id: challengeZoneId, order: 90, title: { zh: '挑战场', en: 'Challenge Arena' } },
     prerequisites: [{ unit: 'foundations', topic: 'sequence' }],
-    brief: board.warehouse.boxes.some(box => box.color) ? {
-      zh: '把每只箱子推到同色货位。普通箱子要放在普通货位上。每次只能推一个箱子。',
-      en: 'Push each crate onto a bay of its own color. Plain crates go on plain bays. Push one crate at a time.',
-    } : { zh: '把所有箱子推到货位上。每次只能推一个箱子。', en: 'Park every crate on a bay. Push one crate at a time.' },
+    brief: warehouseDeliveryBrief(board.warehouse),
     concept: { zh: '推箱子', en: 'Sokoban' }, hints: [], allowedApi: ['move', 'read_map'],
     objectives: [{ type: 'parkBoxes' }], cards, solutionCards,
   }

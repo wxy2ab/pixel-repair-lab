@@ -121,7 +121,8 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
             data-buff={buff?.kind} data-target-item={target || undefined}
             data-gate-switch={control?.itemId} data-switch-gate={gateState}
             data-device-id={device?.id} data-device={device?.kind} data-device-state={device?.status}
-            data-crate={box ? (pad && warehouseMatches(box, pad) ? 'parked' : 'loose') : undefined} data-loading-pad={pad && true} data-target-color={pad?.color} data-box-color={box?.color}
+            data-crate={box ? (pad && warehouseMatches(box, pad) ? 'parked' : 'loose') : undefined} data-loading-pad={pad && true}
+            data-box-type={box?.type} data-target-color={pad?.color} data-box-color={box?.color}
             data-hazard={hazards?.length ? [...new Set(hazards.map(h => h.kind))].join(' ') : undefined}
             data-inspected={selected && at(selected, x, y) || undefined}
             title={control || gate || device || hazards?.length || box || pad ? [control && switchDescription(control.open, locale),
@@ -194,6 +195,8 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
         {level.warehouse && <>
           {level.warehouse.targets.some(pad => pad.color) && <span>{tr(locale, '同色配对 · ▲ 红色 · ● 蓝色', 'Match colors · ▲ Red · ● Blue')}</span>}
           <span><CargoGlyph />{tr(locale, '货箱', 'Crate')}</span>
+          {level.warehouse.boxes.some(box => box.type === 'blocker') &&
+            <span><CargoGlyph blocker />{tr(locale, '灰箱 · 推开让路', 'Gray crate · push aside')}</span>}
           <span><LoadingPadGlyph />{tr(locale, '货位', 'Loading pad')}</span>
         </>}
         {Boolean(level.enemies?.length) && <span><i className="legend-enemy" />{tr(locale, '巡逻机器人', 'Patrol bot')}</span>}

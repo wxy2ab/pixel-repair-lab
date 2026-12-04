@@ -53,8 +53,8 @@ function cardRule(card: CardDefinition) {
 export function boardMatrix(scenario: Pick<Scenario, 'tiles' | 'start' | 'warehouse'>): string[] {
   const board = scenario.tiles.map(row => Array.from(row, tile => tile === '.' ? ' ' : tile))
   for (const { x, y, color } of scenario.warehouse?.targets ?? []) board[y][x] = drawingSymbol({ bay: color ?? 'plain' })
-  for (const { x, y, color } of scenario.warehouse?.boxes ?? []) {
-    board[y][x] = drawingSymbol({ ...drawingTile(board[y][x]), crate: color ?? 'plain' })
+  for (const { x, y, color, type } of scenario.warehouse?.boxes ?? []) {
+    board[y][x] = drawingSymbol({ ...drawingTile(board[y][x]), crate: type ?? color ?? 'plain' })
   }
   const { x, y } = scenario.start
   board[y][x] = drawingSymbol({ ...drawingTile(board[y][x]), start: true })

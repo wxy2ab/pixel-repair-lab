@@ -95,10 +95,9 @@ function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
   }
   const warehouse = scenario.warehouse
   if (warehouse) {
-    if (warehouse.boxes.length !== warehouse.targets.length) {
-      report('/warehouse/targets', 'warehouse-count', 'Each box needs one parking target.')
-    }
-    if (warehouse.boxes.length === warehouse.targets.length && !warehouseColorsBalanced(warehouse)) {
+    if (warehouse.boxes.filter(box => box.type !== 'blocker').length !== warehouse.targets.length) {
+      report('/warehouse/targets', 'warehouse-count', 'Each cargo crate needs one parking target. Grey blockers need none.')
+    } else if (!warehouseColorsBalanced(warehouse)) {
       report('/warehouse/targets', 'warehouse-colors', 'Match the number of crates and bays of each color.')
     }
     for (const layer of ['boxes', 'targets'] as const) {

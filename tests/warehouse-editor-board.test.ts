@@ -22,7 +22,7 @@ test('editing and erasing occupants preserves their bays; moving the start keeps
 })
 
 test('resize preserves interior coordinates and every brush leaves the enclosed boundary intact', () => {
-  for (const brush of ['wall', 'floor', 'box', 'target', 'start', 'erase'] as const) {
+  for (const brush of ['wall', 'floor', 'box', 'blocker', 'target', 'start', 'erase'] as const) {
     assert.equal(paintWarehouseCell(firstWarehouseDrawing, brush, { x: 0, y: 2 }), firstWarehouseDrawing)
   }
   const expanded = resizeWarehouseDrawing(firstWarehouseDrawing, 9, 8)
@@ -70,4 +70,20 @@ test('colored layers round-trip with a crate or the player on a differently colo
   assert.equal(inspectWarehouseDrawing(wrong).issue, 'colors')
   const fixed = paintWarehouseCell(wrong, 'box', { x: 3, y: 1 }, 'red')
   assert.deepEqual(inspectWarehouseDrawing(fixed).board?.warehouse.targets, draft.warehouse.targets)
+})
+
+test('the blocker brush preserves each bay underneath, ignores cargo paint, and counts cargo separately', () => {
+  const pos = { x: 4, y: 2 }
+  for (const paint of ['plain', 'red', 'blue'] as const) {
+    let rows = paintWarehouseCell(firstWarehouseDrawing, 'target', pos, paint)
+    rows = paintWarehouseCell(rows, 'box', { x: 3, y: 2 }, paint)
+    const withBlocker = paintWarehouseCell(rows, 'blocker', pos, 'red')
+    const { board, cargo, targets, blockers } = inspectWarehouseDrawing(withBlocker)
+    assert.ok(board)
+    assert.deepEqual([cargo, targets, blockers], [1, 1, 1])
+    assert.deepEqual(board.warehouse.boxes[1], { ...pos, type: 'blocker' })
+    assert.deepEqual(warehouseDrawing(board), withBlocker)
+    assert.deepEqual(paintWarehouseCell(withBlocker, 'erase', pos), rows)
+    assert.equal(inspectWarehouseDrawing(paintWarehouseCell(withBlocker, 'erase', { x: 3, y: 2 })).issue, 'box')
+  }
 })

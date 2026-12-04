@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import firstCrate from '../levels/2161-sokoban-first-nut-crate.json'
 import { findSimilarWarehouse, type WarehouseSimilarity } from '../src/shared/warehouseSimilarity'
+import { mapIdentity } from '../src/shared/mapIdentity'
+import { drawingSymbol, drawingTile } from '../src/shared/warehouseDrawingTile'
 import type { GridLevel, Position } from '../src/shared/types'
 
 function warehouse(overrides: Partial<GridLevel> = {}): GridLevel {
@@ -39,8 +41,29 @@ function transform(level: GridLevel, rotate: boolean, mirror: boolean): GridLeve
     board[point.y][point.x] = tile
   }))
   return { ...level, tiles: board.map(row => row.join('')), start: convert(level.start),
-    warehouse: { boxes: level.warehouse!.boxes.map(convert), targets: level.warehouse!.targets.map(convert) } }
+    warehouse: { boxes: level.warehouse!.boxes.map(box => ({ ...box, ...convert(box) })),
+      targets: level.warehouse!.targets.map(bay => ({ ...bay, ...convert(bay) })) } }
 }
+
+test('a blocker keeps its identity across rotations, moves and every underlying bay', () => {
+  for (const bay of [undefined, 'plain', 'red', 'blue'] as const) {
+    const glyph = drawingSymbol({ bay, crate: 'blocker' })
+    assert.equal(drawingTile(glyph).crate, 'blocker')
+    assert.equal(drawingTile(glyph).bay, bay)
+    assert.notEqual(glyph, drawingSymbol({ bay, crate: 'plain' }))
+  }
+  const original = warehouse()
+  original.warehouse!.boxes.push({ x: 4, y: 1, type: 'blocker' })
+  const rotated = transform(original, true, true)
+  assert.equal(mapIdentity(original), mapIdentity(rotated))
+  const moved = structuredClone(original)
+  moved.warehouse!.boxes[2].x = 6
+  assert.deepEqual(changedTiles(findSimilarWarehouse(moved, [rotated])), ['? ', '.!'])
+  const swapped = structuredClone(original)
+  delete swapped.warehouse!.boxes[2].type
+  swapped.warehouse!.boxes[1].type = 'blocker'
+  assert.notEqual(mapIdentity(original), mapIdentity(swapped))
+})
 
 test('added, removed and relocated walls are isolated, including edits that change the outer floor bounds', () => {
   const original = warehouse()

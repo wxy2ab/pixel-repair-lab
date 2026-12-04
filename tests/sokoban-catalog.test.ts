@@ -1,17 +1,26 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { createHash } from 'node:crypto'
+import test, { before } from 'node:test'
 import { runProgram } from '../src/engine/run'
 import { initialSnapshot } from '../src/engine/snapshot'
 import { scanLevels } from '../src/server/catalog'
 import { cardsToPython } from '../src/shared/cards'
+import { challengeDirectory } from '../src/shared/challengeDirectory'
 import { prerequisiteIssues } from '../src/shared/coursePrerequisites'
-import type { GridLevel, Position, Warehouse } from '../src/shared/types'
+import { boardMatrix } from '../src/shared/gridMapIdentity'
+import type { GridLevel, Level, Position, Warehouse } from '../src/shared/types'
 import { warehouseParked, warehouseRunPushes } from '../src/shared/warehouse'
 import { buildChallengeCatalog, filterChallenges } from '../src/web/challengeModel'
-import { buildChallengeRoutes } from '../src/web/challengeRoutes'
+import { buildChallengeRoutes, loadLastChallenge, resumeChallengeRoute } from '../src/web/challengeRoutes'
 import { groupLevels } from '../src/web/lessonTools'
 
 type WarehouseLevel = GridLevel & { warehouse: Warehouse }
+let catalog: Level[]
+
+before(async () => {
+  const { entries } = await scanLevels()
+  catalog = entries.map(entry => entry.level)
+})
 
 // Compare playable layouts independent of padding, facing and which box appears first in JSON.
 function layoutKey(level: WarehouseLevel): string {
@@ -39,8 +48,6 @@ function layoutKey(level: WarehouseLevel): string {
 }
 
 test('the warehouse route progresses from starter to expert with distinct layouts and working mouse cards', async () => {
-  const { entries } = await scanLevels()
-  const catalog = entries.map(entry => entry.level)
   const pack = catalog.filter((level): level is WarehouseLevel => level.kind === 'grid' && !!level.warehouse && level.id.startsWith('challenge-sokoban-'))
   const challengeCatalog = buildChallengeCatalog(pack, groupLevels(catalog), [])
   const route = buildChallengeRoutes(challengeCatalog.entries, []).find(route => route.type === 'warehouse')
@@ -92,5 +99,62 @@ test('the warehouse route progresses from starter to expert with distinct layout
     const pushes = Array.from({ length: last - first + 1 }, (_, i) => pushesByOrder.get(first + i)!)
     assert.ok(pushes[0] >= minimum)
     assert.deepEqual(pushes, [...pushes].sort((a, b) => a - b))
+  }
+})
+
+test('the verified Boxoban challenges reproduce all four upstream hard files in order', () => {
+  // SHA-256 of the original hard/000.txt through hard/003.txt at google-deepmind/boxoban-levels
+  // commit 78011d8c86ad423bfb2e1005012393b4c3c24409, including headers, padding and newlines.
+  const upstream = [
+    'c320e8b1f5a26be7a85dff18147a7decae3c5e765c38ff56e30ebf8551d331f4',
+    '713f1b629f44e5203eb129948778439f4ab417680a4c65d58bb7c6530d4988fb',
+    '4e151e4e45fa3d1b2f2863d170b66fa97e103436cef7b98fd9cc23d1ddeec8bc',
+    'ed472bfcdcc06bb1c9a8ceeb2a6611842b182c019c04e95a4851fcdf70170e25',
+  ]
+  // scanLevels admits a warehouse after its reference program succeeds in the game engine.
+  const pack = catalog.filter(level => level.id.startsWith('challenge-boxoban-hard-'))
+  assert.equal(pack.length, 3332)
+  for (const [file, expected] of upstream.entries()) {
+    const digest = createHash('sha256')
+    const levels = pack.slice(file * 1000, (file + 1) * 1000)
+    for (const [number, level] of levels.entries()) {
+      assert.equal(level.id, 'challenge-boxoban-hard-' + String(file).padStart(3, '0') + '-' + String(number).padStart(3, '0'))
+      assert.ok(level.kind === 'grid' && level.warehouse, level.id)
+      assert.equal(level.unit?.id, 'challenge-zone', level.id)
+      assert.equal(level.stage, 'challenge', level.id)
+      assert.equal(level.difficulty, 'expert', level.id)
+      assert.equal(level.warehouse.collection, 'boxoban-hard', level.id)
+      assert.equal(level.warehouse.boxes.length, 4, level.id)
+      assert.equal(level.warehouse.targets.length, 4, level.id)
+      digest.update('; ' + number + '\n' + boardMatrix(level).join('\n') + '\n\n')
+    }
+    assert.equal(digest.digest('hex'), expected, 'Original layouts in hard/' + String(file).padStart(3, '0') + '.txt')
+  }
+})
+
+test('Boxoban is a separate challenge type across filtering, routes and the home continuation index', () => {
+  const warehouses = catalog.filter((level): level is WarehouseLevel => level.kind === 'grid' && !!level.warehouse
+    && level.unit?.id === 'challenge-zone')
+  const boxoban = warehouses.filter(level => level.id.startsWith('challenge-boxoban-hard-')).map(level => level.id)
+  const ordinary = warehouses.filter(level => !level.id.startsWith('challenge-boxoban-hard-')).map(level => level.id).sort()
+  const directory = challengeDirectory(warehouses)
+  assert.deepEqual(directory.filter(entry => entry.type === 'warehouse-hard').map(entry => entry.id), boxoban)
+  assert.deepEqual(directory.filter(entry => entry.type === 'warehouse').map(entry => entry.id).sort(), ordinary)
+  const { entries } = buildChallengeCatalog(warehouses, [], [boxoban[0]])
+  assert.deepEqual(filterChallenges(entries, { type: 'warehouse', difficulty: 'expert' })
+    .map(entry => entry.level.id).sort(), warehouses.filter(level => !level.warehouse.collection && level.difficulty === 'expert')
+    .map(level => level.id).sort())
+  assert.deepEqual(filterChallenges(entries, { type: 'warehouse-hard', difficulty: 'expert' }).map(entry => entry.level.id), boxoban)
+  const routes = buildChallengeRoutes(directory.map(level => ({ level, type: level.type, difficulty: level.difficulty,
+    won: level.id === boxoban[0] })), [])
+  const hardRoute = routes.find(route => route.type === 'warehouse-hard')
+  assert.deepEqual(hardRoute?.entries.map(entry => entry.level.id), boxoban)
+  assert.equal(hardRoute?.completed, 1)
+  for (const [levelId, target, status] of [[boxoban[2], boxoban[2], 'resume'], [boxoban[0], boxoban[1], 'next']]) {
+    const saved = loadLastChallenge(JSON.stringify({ levelId, routeType: 'warehouse-hard' }))
+    const continuation = resumeChallengeRoute(routes, saved, [])
+    assert.equal(continuation?.route.type, 'warehouse-hard')
+    assert.equal(continuation?.target?.level.id, target)
+    assert.equal(continuation?.status, status)
   }
 })

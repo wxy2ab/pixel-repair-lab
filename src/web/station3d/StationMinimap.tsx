@@ -111,7 +111,7 @@ export function StationMinimap({ frame, locale, footprint, onCenter, ready = tru
             const { x, y, color } = box
             const pad = frame.warehouse?.targets.find(pad => pad.x === x && pad.y === y)
             const parked = pad && warehouseMatches(box, pad)
-            return <rect key={i} data-minimap-marker="crate" style={color && { fill: warehouseTints[color] }} data-parked={parked || undefined}
+            return <rect key={i} data-minimap-marker="crate" data-box-type={box.type} style={color && { fill: warehouseTints[color] }} data-parked={parked || undefined}
               x={x + .19} y={y + .19} width=".62" height=".62" rx=".07" className="station-minimap__crate">
               <title>{cargoLabel(box, pad, locale)} ({x}, {y})</title></rect>
           })}
@@ -140,6 +140,7 @@ export function StationMinimap({ frame, locale, footprint, onCenter, ready = tru
           {Boolean(frame.arenaSwitches?.length) && <span><i data-symbol="switch" />{t('开关', 'Switch')}</span>}
           {frame.warehouse && <>
             <span><i data-symbol="crate" />{t('货箱', 'Crate')}</span>
+            {frame.warehouse.boxes.some(box => box.type === 'blocker') && <span><i data-symbol="blocker" />{t('灰箱', 'Gray blocker')}</span>}
             <span><i data-symbol="loading-pad" />{t('货位', 'Loading pad')}</span>
           </>}
           <span><i data-symbol="view" />{sight}</span>

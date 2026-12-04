@@ -25,20 +25,29 @@ test('a fresh home loads courses only and first entry into the arena reuses thos
   expect(requests).toEqual(['/api/levels/home'])
 
   const arenaButton = page.getByRole('button', { name: '挑战场', exact: true })
+  let expansion!: Catalog & { coursesUnchanged: string }
+  // Read the real catalog before forwarding it: the full collection can exceed Chrome's inspector body cache.
+  await page.route('**/api/levels', async route => {
+    const response = await route.fetch()
+    expansion = await response.json()
+    await route.fulfill({ response })
+  })
   const challengeResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/levels')
   await arenaButton.click()
-  const expansion = await (await challengeResponse).json() as Catalog & { coursesUnchanged: string }
+  await challengeResponse
   expect(home.version).toBeTruthy()
   expect(expansion.coursesUnchanged).toBe(home.version)
   expect(expansion.levels).toHaveLength(home.challengeCount)
   expect(expansion.levels.every(level => level.unit?.id === 'challenge-zone')).toBe(true)
   const cards = page.locator('[data-challenge-level]')
-  await expect(cards).toHaveCount(home.challengeCount)
+  const boxobanCount = expansion.levels.filter(level => level.kind === 'grid' && level.warehouse?.collection === 'boxoban-hard').length
+  const visibleCount = home.challengeCount - boxobanCount + Math.min(50, boxobanCount)
+  await expect(cards).toHaveCount(visibleCount)
   await page.goBack()
   await expect(roadmap).toBeVisible()
   await expect(cards).toHaveCount(0)
   await page.goForward()
-  await expect(cards).toHaveCount(home.challengeCount)
+  await expect(cards).toHaveCount(visibleCount)
   expect(requests).toEqual(['/api/levels/home', '/api/levels'])
 })
 

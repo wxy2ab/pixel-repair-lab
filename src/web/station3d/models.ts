@@ -273,6 +273,22 @@ function makeCargoCrate(color?: WarehouseColor) {
   return p
 }
 
+function makeBlockerCrate() {
+  const parts = new ModelParts()
+  parts.box([.70, .52, .70], [0, .31, 0], '#65717c', .04)
+  for (const y of [.09, .53]) parts.box([.76, .08, .76], [0, y, 0], '#9aa7af', .022)
+  parts.box([.58, .028, .58], [0, .571, 0], '#3d4855', .02)
+  parts.box([.41, .36, .026], [0, .31, .352], '#3d4855', .012)
+  // A raised question mark on both the lid and front stays legible from the two camera angles.
+  const mark = ['01110', '10001', '00001', '00010', '00100', '00000', '00100']
+  mark.forEach((row, y) => [...row].forEach((pixel, x) => {
+    if (pixel !== '1') return
+    parts.box([.061, .014, .061], [(x - 2) * .059, .593, (y - 3) * .059], '#f4f8fa', 0, undefined, 'light')
+    parts.box([.041, .041, .012], [(x - 2) * .04, .31 + (3 - y) * .04, .375], '#f4f8fa', 0, undefined, 'light')
+  }))
+  return parts
+}
+
 function makeParkedBadge() {
   const p = new ModelParts()
   p.box([.54, .028, .52], [0, .608, 0], '#277b62', .013)
@@ -512,8 +528,8 @@ export function createStationModels() {
       poseGesture(rig, action, progress, condition)
     },
     battery: () => instance('battery', makeBattery),
-    cargoCrate(color?: WarehouseColor) {
-      const model = instance('cargo-crate-' + (color ?? 'plain'), () => makeCargoCrate(color))
+    cargoCrate(finish?: WarehouseColor | 'blocker') {
+      const model = instance('cargo-crate-' + (finish ?? 'plain'), () => finish === 'blocker' ? makeBlockerCrate() : makeCargoCrate(finish))
       const badge = instance('cargo-parked', makeParkedBadge)
       model.add(badge)
       model.userData.parkedBadge = badge

@@ -23,12 +23,14 @@ export function warehouseTapRoute(tiles: string[], { player, boxes }: Pick<GridS
 }
 
 export function warehouseMatches(box: WarehouseCell, target: WarehouseCell) {
-  return box.x === target.x && box.y === target.y && box.color === target.color
+  return box.type !== 'blocker' && target.type !== 'blocker'
+    && box.x === target.x && box.y === target.y && box.color === target.color
 }
 
 export function warehouseColorsBalanced({ boxes, targets }: Warehouse) {
-  return boxes.length === targets.length && (['red', 'blue'] as const).every(color =>
-    boxes.filter(box => box.color === color).length === targets.filter(target => target.color === color).length)
+  const cargo = boxes.filter(box => box.type !== 'blocker')
+  return cargo.length === targets.length && (['red', 'blue'] as const).every(color =>
+    cargo.filter(box => box.color === color).length === targets.filter(target => target.color === color).length)
 }
 
 export function warehouseParked(boxes: readonly WarehouseCell[], targets: readonly WarehouseCell[]): number {

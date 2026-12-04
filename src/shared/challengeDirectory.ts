@@ -1,13 +1,15 @@
 import type { Catalog, ChallengeDifficulty, Level } from './types'
 import { challengeZoneId } from './coursePrerequisites'
 
-export const challengeTypes = ['grid', 'warehouse', 'arena', 'runner', 'tower-defense', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
+export const challengeTypes = ['grid', 'warehouse', 'warehouse-hard', 'arena', 'runner', 'tower-defense', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
 export type ChallengeType = typeof challengeTypes[number]
 export const challengeDifficulties = ['starter', 'intermediate', 'advanced', 'expert'] as const satisfies readonly ChallengeDifficulty[]
 
 export function challengeType(level: Level): ChallengeType {
   switch (level.kind) {
-    case 'grid': return level.warehouse ? 'warehouse' : 'grid'
+    case 'grid':
+      if (level.warehouse?.collection === 'boxoban-hard') return 'warehouse-hard'
+      return level.warehouse ? 'warehouse' : 'grid'
     case 'arena':
     case 'runner':
     case 'tower-defense':

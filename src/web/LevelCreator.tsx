@@ -204,7 +204,9 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
         ? t('在本机可以用模板创作。用 AI 提示词创作请打开桌面版。', 'Create from templates on this device. Open the desktop edition to design with AI prompts.')
         : t('连接模型后可以用提示词创作。', 'Connect a model to design with prompts.')}</small>}
       {online && <label>{t('你想设计什么挑战？', 'What challenge would you like?')}<textarea value={prompt} maxLength={2000} rows={3}
-        placeholder={t('例如：让两条路线在出口前交汇。', 'For example, let two routes meet near the exit.')} onChange={e => setPrompt(e.target.value)} /></label>}
+        placeholder={kind === 'warehouse'
+          ? t('让一个灰色问号箱挡住通道，推开它才能把货箱送到货位。', 'Block the passage with a grey question-mark crate that must be pushed aside to deliver the cargo.')
+          : t('例如：让两条路线在出口前交汇。', 'For example, let two routes meet near the exit.')} onChange={e => setPrompt(e.target.value)} /></label>}
       <div><button className="primary-button" type="button" disabled={!template || (online && !prompt.trim())} onClick={() => void generate(false)}>
         {t('生成并验关', 'Generate and playcheck')}</button></div></>}
       {drawing && <ManualWarehouseEditor key={drawing.id} locale={locale} initialBoard={drawing.board}

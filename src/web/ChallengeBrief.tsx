@@ -39,8 +39,10 @@ function facts(level: Level, locale: Locale) {
     list.push(t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`))
   }
   if (level.kind === 'grid' && level.warehouse) {
-    const count = level.warehouse.boxes.length
+    const blockers = level.warehouse.boxes.filter(box => box.type === 'blocker').length
+    const count = level.warehouse.boxes.length - blockers
     list.push(t(`${count} 只货箱`, plural(count, 'crate', 'crates')))
+    if (blockers) list.push(t(`${blockers} 只灰色障碍箱`, plural(blockers, 'gray blocker crate', 'gray blocker crates')))
   }
   const turns = level.kind === 'arena' ? level.maxTurns : level.kind === 'grid' ? level.turnLimit : undefined
   const rivals = level.kind === 'arena' ? level.opponents.length : level.kind === 'grid' ? level.enemies?.length ?? 0 : 0

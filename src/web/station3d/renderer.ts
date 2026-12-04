@@ -852,7 +852,8 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     }
     const warehouse = next.warehouse
     warehouse?.boxes.forEach((cell, index) => {
-      const entry = place('cargo:' + index + (cell.color ?? ''), cell, 0, 0, 1, 'cargo', () => models.cargoCrate(cell.color))
+      const finish = cell.type ?? cell.color
+      const entry = place('cargo:' + index + (finish ?? ''), cell, 0, 0, 1, 'cargo', () => models.cargoCrate(finish))
       entry.parked = warehouse.targets.some(target => warehouseMatches(cell, target))
     })
     const arrival = next.warehouseArrival

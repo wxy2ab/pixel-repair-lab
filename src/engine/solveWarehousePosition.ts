@@ -1,6 +1,6 @@
 import { cardsToPython } from '../shared/cards'
 import type { GridLevel, GridSnapshot } from '../shared/types'
-import { warehouseMatches, warehouseMoveFrames, warehouseRunPushes, warehouseTapRoute } from '../shared/warehouse'
+import { warehouseMoveFrames, warehouseRunPushes, warehouseTapRoute } from '../shared/warehouse'
 import { solveWarehouse, type WarehouseSolveResult } from '../shared/warehouseSolver'
 import { runProgram } from './run'
 import { initialSnapshot } from './snapshot'
@@ -21,7 +21,8 @@ function rejoinSolution({ level, state }: WarehousePosition): WarehouseSolveResu
     const remaining = frames.length - index
     if (remaining > budget || (best && remaining >= best.moves.length)) break
     const checkpoint = index ? frames[index - 1].state : start
-    if (!checkpoint.boxes?.every(box => state.boxes!.some(actual => warehouseMatches(actual, box)))) continue
+    if (!checkpoint.boxes?.every(box => state.boxes!.some(actual =>
+      actual.x === box.x && actual.y === box.y && actual.type === box.type && actual.color === box.color))) continue
     const walk = warehouseTapRoute(level.tiles, state, checkpoint.player)
     if (!walk.length && (state.player.x !== checkpoint.player.x || state.player.y !== checkpoint.player.y)) continue
     const length = remaining + walk.length

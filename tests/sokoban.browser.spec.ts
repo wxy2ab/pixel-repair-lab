@@ -12,15 +12,15 @@ async function warehouses(request: APIRequestContext, difficulty: 'advanced' | '
   const { levels, issues } = await (await request.get('/api/levels')).json() as Catalog
   expect(issues).toEqual([])
   const pack = levels.filter((level): level is GridLevel => level.kind === 'grid' && !!level.warehouse
-    && level.unit?.id === 'challenge-zone' && level.difficulty === difficulty)
+    && !level.warehouse.collection && level.unit?.id === 'challenge-zone' && level.difficulty === difficulty)
   expect(pack.length).toBeGreaterThanOrEqual(90)
   return pack.sort((a, b) => a.order - b.order)
 }
 
-async function openRoute(page: Page, level: Pick<GridLevel, 'id'>) {
+async function openRoute(page: Page, level: Pick<GridLevel, 'id'>, type: 'warehouse' | 'warehouse-hard' = 'warehouse') {
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.goto('/#challenge-zone')
-  await page.locator('[data-challenge-route="warehouse"]').click()
+  await page.locator(`[data-challenge-route="${type}"]`).click()
   await page.locator(`[data-route-step="${level.id}"] .challenge-route-step-open`).click()
 }
 
@@ -124,6 +124,35 @@ test('the final warehouse can be cleared with the same moves in Python and reope
   await expect(page.getByRole('textbox', { name: '编写 Python' })).toHaveValue(source)
 })
 
+test.describe('Boxoban on a phone', () => {
+  test.use({ hasTouch: true })
+
+  test('a Boxoban route accepts a touch push and a Python clear, then resumes its next board from home', async ({ page }) => {
+    test.setTimeout(90_000)
+    const level: GridLevel = JSON.parse(await readFile(new URL('../levels/3207-boxoban-hard-000-000.json', import.meta.url), 'utf8'))
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openRoute(page, level, 'warehouse-hard')
+    const readout = page.getByTestId('warehouse-readout')
+    await expect(readout).toContainText('步数 0')
+    await page.locator('[data-push-direction="left"]').tap()
+    await expect(readout).toContainText('推箱 1')
+    await page.getByRole('button', { name: '撤销一步' }).click()
+    await expect(readout).toContainText('推箱 0')
+    await page.getByRole('button', { name: '指令卡 / Python' }).click()
+    await page.getByRole('tab', { name: 'Python', exact: true }).click()
+    await page.getByRole('textbox', { name: '编写 Python' }).fill(cardsToPython(level.cards, level.solutionCards))
+    await page.getByRole('button', { name: '运行', exact: true }).click()
+    await page.getByRole('button', { name: '查看结果' }).click()
+    await expect(page.getByTestId('warehouse-receipt')).toContainText('整仓交付')
+    await page.goto('/')
+    const next = page.locator('[data-continue-challenge="challenge-boxoban-hard-000-001"]')
+    await expect(next).toBeVisible()
+    await expect(page.getByTestId('continue-challenge-progress')).toContainText(/1\s*\/\s*3332/)
+    await next.click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Boxoban 仓库 000-001' })).toBeVisible()
+  })
+})
+
 test('warehouse audio follows real pushes, honors mute and does not repeat landing sounds on undo or rewind', async ({ page }) => {
   test.slow()
   const base: GridLevel = JSON.parse(await readFile(new URL('../levels/2163-sokoban-platform-loop.json', import.meta.url), 'utf8'))
@@ -189,6 +218,40 @@ test('warehouse audio follows real pushes, honors mute and does not repeat landi
   await page.reload()
   await page.locator('[data-challenge-level][data-type="runner"]').first().click()
   await expect(page.getByTestId('runner-game').getByRole('button', { name: '挑战音效' })).toHaveAttribute('aria-pressed', 'false', { timeout: 20_000 })
+})
+
+test('a gray question crate can block a bay in both views, then be pushed aside for delivery', async ({ page }) => {
+  test.slow()
+  const base: GridLevel = JSON.parse(await readFile(new URL('../levels/2163-sokoban-platform-loop.json', import.meta.url), 'utf8'))
+  const route = ['down', 'down', 'up', 'right', 'right', 'down', 'left']
+  const level: GridLevel = {
+    ...base, id: 'test-gray-crate', tiles: ['######', '#....#', '#....#', '#....#', '#....#', '######'],
+    start: { x: 2, y: 1 }, warehouse: {
+      boxes: [{ x: 2, y: 2, type: 'blocker' }, { x: 3, y: 3 }], targets: [{ x: 2, y: 3 }],
+    }, solutionCards: route.map(cardId => ({ cardId })),
+  }
+  await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+  const voices = await recordGameAudio(page)
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: '关卡预览', exact: true }).click()
+  await page.getByLabel('关卡 JSON 文件').setInputFiles({ name: 'gray-crate.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(level)) })
+  await page.getByRole('button', { name: '一键试玩', exact: true }).click()
+  const viewport = page.locator('.station-viewport[data-warehouse]')
+  const readout = page.getByTestId('warehouse-readout')
+  await expect(viewport.locator('.cargo-overlay .cargo-glyph[data-blocker]')).toBeVisible()
+  await page.locator('[data-push-direction="down"]').click()
+  await expect(viewport.locator('.tile[data-box-type="blocker"][data-loading-pad]')).toHaveAttribute('title', /货位被占/)
+  await expect(readout).toContainText('0/1')
+  await expect(viewport.locator('.cargo-arrival')).toHaveCount(0)
+  await expect.poll(voices).toEqual(['noise', 'triangle'])
+  await viewport.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(viewport).toHaveAttribute('data-ready', 'true', { timeout: 25_000 })
+  await page.getByRole('button', { name: '撤销一步' }).click()
+  await expect(viewport.locator('.tile[data-box-type="blocker"]')).toHaveAttribute('data-y', '2')
+  for (const direction of route) await page.locator(`[data-push-direction="${direction}"]`).click()
+  await expect(page.getByTestId('warehouse-receipt')).toContainText('推箱 3 次')
+  await expect(viewport.locator('.tile[data-crate="parked"]')).toHaveCount(1)
+  await expect(viewport.locator('.tile[data-box-type="blocker"]')).toHaveAttribute('data-y', '4')
 })
 
 test.describe('desktop warehouse controls', () => {
@@ -285,7 +348,11 @@ test('the exchange warehouse starts with two mismatches and credits keyboard pla
   await page.goto('/#challenge-zone')
   const browse = page.getByRole('region', { name: '自由选关', exact: true })
   await browse.getByRole('combobox', { name: '类型', exact: true }).selectOption('warehouse')
-  await browse.getByRole('combobox', { name: '推箱玩法', exact: true }).selectOption('colored')
+  const rules = browse.getByRole('combobox', { name: '推箱玩法', exact: true })
+  await rules.selectOption('blocker')
+  await expect(browse.locator('[data-challenge-level="challenge-sokoban-service-alcove"]')).toBeVisible()
+  await expect(browse.locator('[data-challenge-level="challenge-sokoban-color-exchange"]')).toHaveCount(0)
+  await rules.selectOption('colored')
   await expect(browse.locator('[data-challenge-level="challenge-sokoban-signal-bays"]')).toBeVisible()
   await expect(browse.locator('[data-challenge-level="challenge-sokoban-twin-service-bays"]')).toHaveCount(0)
   await browse.locator('[data-challenge-level="' + level.id + '"]').click()
