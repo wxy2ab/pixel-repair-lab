@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChallengeDifficulty, GridLevel, Issue, Level, Locale } from '../shared/types'
 import { simpleWarehouse } from '../shared/gridMapIdentity'
+import type { WarehouseSearchMode } from '../shared/warehouseSolver'
 import { challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels } from './challengeModel'
 import { buildTemplate, canColorWarehouse, creatorKind, creatorKinds, creatorTemplates, newWorkId, templateDetail, warehouseWallOpening, type CreativeLevel, type CreatorKind } from './creatorTemplates'
 import { creationMatch, exportCreation, InvalidWarehouseSolution, listCreations, saveCreation, type MapReview, type SavedCreation, type SimilarMapMatch } from './creationStore'
@@ -116,12 +117,15 @@ export function LevelCreator({ page, openEditor, connectionVersion, locale, cata
     signal.throwIfAborted()
     return { level, match: creationMatch(level, rows, result) }
   }
-  async function verifyDrawing(board: ManualWarehouseBoard, signal: AbortSignal): Promise<ManualVerification> {
+  async function verifyDrawing(board: ManualWarehouseBoard, signal: AbortSignal, search: WarehouseSearchMode): Promise<ManualVerification> {
     if (!drawing) return { status: 'error' }
     setError(''); setIssues([])
-    const solution = await solveWarehouseDraft(board, signal)
+    const solution = await solveWarehouseDraft(board, signal, search)
     signal.throwIfAborted()
-    if (solution.status !== 'solved') return solution
+    if (solution.status !== 'solved') {
+      lastCheck.current = solution.status === 'limit' && search === 'expanded' ? { status: 'expanded-limit' } : solution
+      return lastCheck.current
+    }
     const { id, order, title } = drawing
     const level = manualWarehouseLevel(board, solution.moves, { id, order, title }, difficulty)
     if (!level) return { status: 'too-long' }

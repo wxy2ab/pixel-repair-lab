@@ -6,7 +6,7 @@ import type { Direction, GridLevel, Position, WarehouseCell } from '../src/share
 import exchange from '../levels/3206-sokoban-color-exchange.json'
 import platformLoop from '../levels/2163-sokoban-platform-loop.json'
 import { warehouseParked } from '../src/shared/warehouse'
-import { solveWarehouse, type WarehouseSolverBoard } from '../src/shared/warehouseSolver'
+import { solveWarehouse, warehouseSearchBudgets, type WarehouseSolverBoard } from '../src/shared/warehouseSolver'
 
 function room(rows: string[]): WarehouseSolverBoard {
   let start: Position | undefined
@@ -101,6 +101,21 @@ test('state or time budget exhaustion is explicitly inconclusive for a solvable 
   assert.deepEqual(solveWarehouse(board, { maxStates: 1 }), { status: 'limit' })
   assert.deepEqual(solveWarehouse(board, { maxMs: 0 }), { status: 'limit' })
   checkRoute(board)
+})
+
+test('a wider search can finish a live position with a grey blocker and swapped colored crates', () => {
+  const { standard, expanded } = warehouseSearchBudgets
+  assert.ok(expanded.maxMs > standard.maxMs && expanded.maxStates > standard.maxStates)
+  const level = structuredClone(exchange) as GridLevel & WarehouseSolverBoard
+  level.warehouse.boxes.push({ x: 3, y: 2, type: 'blocker' })
+  level.solutionCards = []
+  const state = initialSnapshot(level)
+  assert.equal(moveGridPlayer(level, state, 'up'), undefined)
+  assert.equal(solveWarehousePosition({ level, state }, { ...standard, maxStates: 1 }).status, 'limit')
+  const retry = solveWarehousePosition({ level, state }, expanded)
+  assert.equal(retry.status, 'solved')
+  for (const move of retry.moves) assert.equal(moveGridPlayer(level, state, move), undefined)
+  assert.equal(warehouseParked(state.boxes!, level.warehouse.targets), 2)
 })
 
 test('the push search agrees with all legal one-step game states in a small two-crate room', () => {

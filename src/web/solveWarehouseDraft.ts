@@ -1,7 +1,8 @@
-import type { WarehouseSolveResult, WarehouseSolverBoard } from '../shared/warehouseSolver'
+import type { WarehouseSearchMode, WarehouseSolveResult, WarehouseSolverBoard } from '../shared/warehouseSolver'
 import type { WarehousePosition } from '../engine/solveWarehousePosition'
+import type { WarehouseSearchRequest } from './warehouseSolve.worker'
 
-export async function solveWarehouseDraft(board: WarehouseSolverBoard | WarehousePosition, signal: AbortSignal) {
+export async function solveWarehouseDraft(board: WarehouseSolverBoard | WarehousePosition, signal: AbortSignal, search: WarehouseSearchMode = 'standard') {
   signal.throwIfAborted()
   const worker = new Worker(new URL('./warehouseSolve.worker.ts', import.meta.url), { type: 'module' })
   let abort: (() => void) | undefined
@@ -11,7 +12,7 @@ export async function solveWarehouseDraft(board: WarehouseSolverBoard | Warehous
       signal.addEventListener('abort', abort, { once: true })
       worker.onmessage = ({ data }: MessageEvent<WarehouseSolveResult>) => resolve(data)
       worker.onerror = () => reject(new Error('warehouse-solver'))
-      worker.postMessage(board)
+      worker.postMessage({ board, search } satisfies WarehouseSearchRequest)
     })
   } finally {
     if (abort) signal.removeEventListener('abort', abort)

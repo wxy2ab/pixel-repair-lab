@@ -5,7 +5,7 @@ import type { Position, Warehouse } from '../shared/types'
 
 export type ManualWarehouseBoard = { tiles: string[]; start: Position; warehouse: Warehouse }
 export type ManualVerification = { status: 'solved'; steps: number; pushes: number }
-  | { status: 'unsolvable' | 'limit' | 'too-long' | 'error' }
+  | { status: 'unsolvable' | 'limit' | 'expanded-limit' | 'too-long' | 'error' }
 export type WarehouseBrush = 'wall' | 'floor' | 'box' | 'blocker' | 'target' | 'start' | 'erase'
 type DrawingIssue = 'start' | 'box' | 'target' | 'count' | 'colors' | 'max' | 'parked'
 

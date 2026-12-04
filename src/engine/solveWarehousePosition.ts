@@ -1,7 +1,7 @@
 import { cardsToPython } from '../shared/cards'
 import type { GridLevel, GridSnapshot } from '../shared/types'
 import { warehouseMoveFrames, warehouseRunPushes, warehouseTapRoute } from '../shared/warehouse'
-import { solveWarehouse, type WarehouseSolveResult } from '../shared/warehouseSolver'
+import { solveWarehouse, warehouseSearchBudgets, type WarehouseSolveResult } from '../shared/warehouseSolver'
 import { runProgram } from './run'
 import { initialSnapshot } from './snapshot'
 
@@ -33,9 +33,9 @@ function rejoinSolution({ level, state }: WarehousePosition): WarehouseSolveResu
   return best
 }
 
-export function solveWarehousePosition(position: WarehousePosition): WarehouseSolveResult {
+export function solveWarehousePosition(position: WarehousePosition, budget = warehouseSearchBudgets.standard): WarehouseSolveResult {
   const { level, state } = position
   return rejoinSolution(position) ?? solveWarehouse({
     tiles: level.tiles, start: state.player, warehouse: { boxes: state.boxes!, targets: level.warehouse!.targets },
-  })
+  }, budget)
 }
