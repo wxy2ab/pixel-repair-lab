@@ -179,6 +179,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
   const state = snapshot.devices
   const devices = state && level.devices?.map(device => boardDevice(device, state, snapshot.turn))
   const deviceLegend = devices?.filter((device, i) => devices.findIndex(other => other.kind === device.kind) === i)
+  const cargoLegendColor = level.warehouse?.targets.find(pad => pad.color)?.color
   return (
     <>
       <MapTiles tiles={level.tiles} exit={exit} ferryDock={Boolean(level.ferry)} playerPosition={snapshot.player} opponents={snapshot.enemies} items={snapshot.items}
@@ -193,11 +194,11 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
         {exit && <span><i className="legend-exit" />{exitLabel ?? tr(locale, '出口', 'Exit')}</span>}
         {drops && <span><i className="legend-item" />{tr(locale, '零件', 'Part')}</span>}
         {level.warehouse && <>
-          {level.warehouse.targets.some(pad => pad.color) && <span>{tr(locale, '同色配对 · ▲ 红色 · ● 蓝色', 'Match colors · ▲ Red · ● Blue')}</span>}
-          <span><CargoGlyph />{tr(locale, '货箱', 'Crate')}</span>
+          {cargoLegendColor && <span>{tr(locale, '同色配对 · ▲ 红色 · ● 蓝色', 'Match colors · ▲ Red · ● Blue')}</span>}
+          <span><CargoGlyph color={cargoLegendColor} />{tr(locale, '货箱', 'Crate')}</span>
           {level.warehouse.boxes.some(box => box.type === 'blocker') &&
             <span><CargoGlyph blocker />{tr(locale, '灰箱 · 推开让路', 'Gray crate · push aside')}</span>}
-          <span><LoadingPadGlyph />{tr(locale, '货位', 'Loading pad')}</span>
+          <span><LoadingPadGlyph color={cargoLegendColor} />{tr(locale, '货位', 'Loading pad')}</span>
         </>}
         {Boolean(level.enemies?.length) && <span><i className="legend-enemy" />{tr(locale, '巡逻机器人', 'Patrol bot')}</span>}
         {deviceLegend?.map(device => <span key={device.kind}><GridDeviceGlyph device={device} legend />{deviceName(device.kind, locale)}</span>)}
