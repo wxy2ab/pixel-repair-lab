@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import type { Locale } from '../shared/types'
 import { ChallengeReplayReminder } from './ChallengeReplayReminder'
-import { challengeTypeLabels } from './challengeModel'
+import { challengeType, challengeTypeLabels } from './challengeModel'
 import { replayFocusLabel, replayFocusValue } from './challengeReplayFocus'
 import { retryReplayFocus, type ReplayFocusHistoryEntry } from './challengeReplayFocusHistory'
 import { modeOf } from './challengeScoreDisplay'
@@ -11,8 +11,9 @@ import './challenge-replay-focus-history.css'
 
 function historyMode(entry: ReplayFocusHistoryEntry, locale: Locale) {
   const { score } = entry
-  const key = score.kind === 'arena' || score.kind === 'ai' ? score.mode : score.kind
-  const label = modeOf(score, locale) ?? challengeTypeLabels[score.kind === 'machine' ? 'systems' : score.kind][locale]
+  const kind = entry.level?.kind === 'grid' ? challengeType(entry.level) : score.kind
+  const key = score.kind === 'arena' || score.kind === 'ai' ? score.mode : kind
+  const label = modeOf(score, locale) ?? challengeTypeLabels[kind === 'machine' ? 'systems' : kind][locale]
   return { key, label }
 }
 

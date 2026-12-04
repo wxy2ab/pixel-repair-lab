@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { initialSnapshot, moveGridPlayer } from '../src/engine/snapshot'
 import { solveWarehousePosition } from '../src/engine/solveWarehousePosition'
-import type { Direction, GridLevel, Position } from '../src/shared/types'
+import type { Direction, GridLevel, Position, WarehouseCell } from '../src/shared/types'
 import exchange from '../levels/3206-sokoban-color-exchange.json'
 import platformLoop from '../levels/2163-sokoban-platform-loop.json'
 import { warehouseParked } from '../src/shared/warehouse'
@@ -10,11 +10,12 @@ import { solveWarehouse, type WarehouseSolverBoard } from '../src/shared/warehou
 
 function room(rows: string[]): WarehouseSolverBoard {
   let start: Position | undefined
-  const boxes: Position[] = [], targets: Position[] = []
+  const boxes: WarehouseCell[] = [], targets: Position[] = []
   for (const [y, row] of rows.entries()) {
     for (const [x, tile] of [...row].entries()) {
       if ('@+'.includes(tile)) start = { x, y }
       if ('$*'.includes(tile)) boxes.push({ x, y })
+      if (tile === '?') boxes.push({ x, y, type: 'blocker' })
       if ('.*+'.includes(tile)) targets.push({ x, y })
     }
   }
@@ -34,7 +35,7 @@ function checkRoute(board: WarehouseSolverBoard) {
     assert.equal(moveGridPlayer(scenario, state, move), undefined)
     if (state.boxes!.some((box, i) => box.x !== old[i].x || box.y !== old[i].y)) pushes++
   }
-  assert.equal(warehouseParked(state.boxes!, board.warehouse.targets), board.warehouse.boxes.length)
+  assert.equal(warehouseParked(state.boxes!, board.warehouse.targets), board.warehouse.targets.length)
   assert.deepEqual(board, before)
   assert.equal(result.pushes, pushes)
   return result
@@ -56,6 +57,24 @@ test('multiple crates can reach different bays and a crate already parked costs 
 test('a static dead square and a player trapped on the wrong side are provably unsolvable', () => {
   assert.deepEqual(solveWarehouse(room(['######', '#$@ .#', '######'])), { status: 'unsolvable' })
   assert.deepEqual(solveWarehouse(room(['#######', '# $@ .#', '#######'])), { status: 'unsolvable' })
+})
+
+test('solving may push a grey crate into a dead corner to make the only delivery', () => {
+  const board = room(['#######', '###@###', '###?$.#', '### ###', '#######'])
+  assert.deepEqual(checkRoute(board).moves, ['down', 'right'])
+  const blocked = room(['#######', '#@?$ .#', '#######'])
+  assert.deepEqual(solveWarehouse(blocked), { status: 'unsolvable' })
+  assert.deepEqual(checkRoute(room(['######', '#@ *?#', '######'])).moves, [])
+})
+
+test('the in-game solver distinguishes ordinary and grey crates on a reference checkpoint', () => {
+  const board = room(['######', '#@$.?#', '######'])
+  const level: GridLevel = { ...platformLoop as GridLevel, ...board, solutionCards: [{ cardId: 'right' }] }
+  const state = initialSnapshot(level)
+  assert.deepEqual(solveWarehousePosition({ level, state }), { status: 'solved', moves: ['right'], pushes: 1 })
+  assert.equal(moveGridPlayer(level, state, 'right'), undefined)
+  state.boxes = [{ x: 4, y: 1 }, { x: 3, y: 1, type: 'blocker' }]
+  assert.deepEqual(solveWarehousePosition({ level, state }), { status: 'unsolvable' })
 })
 
 test('in-game solving uses the current player, crates and remaining turns', () => {

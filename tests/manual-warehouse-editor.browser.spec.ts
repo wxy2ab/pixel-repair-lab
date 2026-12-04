@@ -197,3 +197,38 @@ test('touch authors can paint colors, playcheck the pairs, export and deliver bo
   }
   await expect(page.getByText('试玩成功', { exact: true })).toBeVisible()
 })
+
+test('a touch-drawn blocker can be pushed off a bay after exporting and importing the puzzle', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const editor = await openEditor(page)
+  await editor.locator('[data-tool="floor"]').tap()
+  await cell(editor, 4, 3).tap()
+  await editor.getByRole('button', { name: '灰色障碍箱', exact: true }).tap()
+  const bay = cell(editor, 4, 2)
+  await bay.tap()
+  await expect(bay).toHaveAttribute('data-tile', '!')
+  await expect(bay.locator('svg[data-blocker]')).toBeVisible()
+  await editor.getByTestId('warehouse-undo').tap()
+  await expect(bay).toHaveAttribute('data-tile', '.')
+  await bay.tap()
+  await expect(editor).toContainText('1 货箱 · 1 货位 · 1 障碍箱')
+  await editor.getByTestId('warehouse-verify').tap()
+  await expect(editor.getByTestId('warehouse-editor-status')).toHaveAttribute('data-result', 'solved', { timeout: 30_000 })
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出 JSON', exact: true }).tap()
+  const contents = await readFile((await (await downloaded).path())!)
+  const level: GridLevel = JSON.parse(contents.toString('utf8'))
+  expect(level.warehouse).toEqual({ boxes: [{ x: 3, y: 2 }, { x: 4, y: 2, type: 'blocker' }], targets: [{ x: 4, y: 2 }] })
+  expect(checkGameReference(level, { path: '' }, [])).toEqual([])
+
+  await page.getByRole('button', { name: '导入 JSON', exact: true }).tap()
+  await page.getByLabel('关卡 JSON 文件').setInputFiles({ name: 'gray-warehouse.json', mimeType: 'application/json', buffer: contents })
+  await expect(page.getByText('配置校验通过', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '一键试玩', exact: true }).tap()
+  await expect(page.locator('.station-flat-board [data-box-type="blocker"]')).toHaveAttribute('data-crate', 'loose')
+  await expect(page.getByTestId('warehouse-readout')).toContainText('0/1')
+  for (const direction of ['up', 'right', 'right', 'down', 'up', 'left', 'left', 'down', 'right']) {
+    await page.locator(`[data-push-direction="${direction}"]`).tap()
+  }
+  await expect(page.getByText('试玩成功', { exact: true })).toBeVisible()
+})

@@ -10,6 +10,7 @@ export { challengeTypes, challengeDifficulties, challengeType, type ChallengeTyp
 export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   grid: { zh: '网格解谜', en: 'Grid puzzles' },
   warehouse: { zh: '推箱子', en: 'Sokoban' },
+  'warehouse-hard': { zh: '高难推箱子', en: 'Hard Sokoban' },
   arena: { zh: '机器人对抗', en: 'Robot battles' },
   runner: { zh: '机器人跑酷', en: 'Robot Runner' },
   'tower-defense': { zh: '维修站塔防', en: 'Tower Defense' },
@@ -61,15 +62,25 @@ export function runnerOrientations(level: RunnerLevel): RunnerOrientation[] {
   return [...new Set(level.tracks.map(track => track.orientation ?? 'horizontal'))]
 }
 
-export function warehouseStyle(level: Level) {
-  if (level.kind !== 'grid' || !level.warehouse) return
-  return level.warehouse.boxes.some(box => box.color) || level.variants?.some(variant => variant.warehouse?.boxes.some(box => box.color))
-    ? 'colored' : 'classic'
+export const warehouseStyleLabels = {
+  classic: { zh: '普通推箱', en: 'Classic' },
+  colored: { zh: '同色配对', en: 'Color matching' },
+  blocker: { zh: '灰箱让路', en: 'Pushable blockers' },
+}
+type WarehouseStyle = keyof typeof warehouseStyleLabels
+
+export function warehouseStyles(level: Level): WarehouseStyle[] {
+  if (level.kind !== 'grid' || !level.warehouse) return []
+  const boards = [level.warehouse, ...(level.variants ?? []).map(variant => variant.warehouse)]
+  const styles: WarehouseStyle[] = []
+  if (boards.some(board => board?.boxes.some(box => box.color))) styles.push('colored')
+  if (boards.some(board => board?.boxes.some(box => box.type === 'blocker'))) styles.push('blocker')
+  return styles.length ? styles : ['classic']
 }
 
 export type ChallengeFilters = {
   type?: ChallengeType; difficulty?: ChallengeDifficulty; course?: CourseFilter
-  warehouseStyle?: 'colored' | 'classic'; arenaObjective?: ArenaObjective; runnerOrientation?: RunnerOrientation
+  warehouseStyle?: WarehouseStyle; arenaObjective?: ArenaObjective; runnerOrientation?: RunnerOrientation
 }
 export type ChallengeEntry = {
   level: Level
@@ -152,7 +163,7 @@ export function buildChallengeCatalog(levels: Level[], courseGroups: LearningGro
 export function filterChallenges(entries: ChallengeEntry[], { type, difficulty, course, arenaObjective, runnerOrientation, warehouseStyle: style }: ChallengeFilters) {
   return entries.filter(entry => (!type || type === entry.type) && (!difficulty || difficulty === entry.difficulty)
     && (!arenaObjective || entry.level.kind === 'arena' && entry.level.objective.kind === arenaObjective)
-    && (!style || warehouseStyle(entry.level) === style)
+    && (!style || warehouseStyles(entry.level).includes(style))
     && (!runnerOrientation || entry.level.kind === 'runner' && runnerOrientations(entry.level).includes(runnerOrientation))
     && (!course || entry.preparation.prerequisites.some(({ unitId, topicId }) => unitId === course.unitId
       && (course.topicId === undefined || topicId === course.topicId))))

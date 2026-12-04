@@ -116,6 +116,8 @@
 .challenge-filter-result p, .challenge-filter-empty { margin: 0; color: var(--muted); font-size: 13px; }
 .challenge-filter-empty { padding: 14px 0; }
 .challenge-type + .challenge-type { margin-top: 19px; }
+.challenge-level-range { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .75rem; margin: .25rem 0 .6rem; }
+.challenge-level-range select { max-width: 100%; min-height: 40px; }
 .challenge-type h4 { color: #e4edf9; font-size: 16px; margin: 2px 0 7px; }
 
 .challenge-difficulty {
@@ -309,6 +311,7 @@
 .challenge-preview-map [data-tile='exit'], .challenge-preview-map [data-tile='target'] { fill: #86b8ee; }
 .challenge-preview-map [data-tile='opponent'] { fill: #ed9a88; }
 .challenge-preview-map [data-tile='box-red'] { fill: #ff8178; }
+.challenge-preview-map [data-tile='blocker'] { fill: #a3acb6; }
 .challenge-preview-map [data-tile='box-blue'] { fill: #6dbbff; }
 .challenge-preview-map [data-tile='target-red'] { fill: #7e4242; }
 .challenge-preview-map [data-tile='target-blue'] { fill: #375e8b; }

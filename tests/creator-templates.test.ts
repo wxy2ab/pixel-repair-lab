@@ -6,6 +6,7 @@ import type { Level } from '../src/shared/types'
 import { parseLevel } from '../src/shared/validate'
 import { checkGameReference } from '../src/server/challengeReference'
 import { buildTemplate, creatorKinds, creatorTemplates } from '../src/web/creatorTemplates'
+import { manualWarehouseLevel } from '../src/web/manualWarehouseDesign'
 import { findDuplicateMap, isMapChallenge } from '../src/shared/mapIdentity'
 import { findSimilarWarehouse } from '../src/shared/warehouseSimilarity'
 
@@ -48,5 +49,22 @@ test('coloring an ordinary template follows its reference deliveries and creates
   assert.deepEqual(draft.warehouse!.boxes.map(box => box.color), ['red', 'blue', 'red'])
   assert.ok(original.warehouse!.boxes.every(box => !box.color))
   assert.equal(findDuplicateMap(draft, [original]), undefined)
+  assert.deepEqual(checkGameReference(draft, { path: '' }, levels), [])
+})
+
+test('coloring a mixed template pairs only the cargo and keeps its gray blocker movable', () => {
+  const original = manualWarehouseLevel({
+    tiles: ['#######', '#.....#', '#.....#', '#.....#', '#.....#', '#######'], start: { x: 3, y: 4 },
+    warehouse: {
+      boxes: [{ x: 2, y: 3 }, { x: 1, y: 1, type: 'blocker' }, { x: 4, y: 3 }],
+      targets: [{ x: 2, y: 2 }, { x: 4, y: 2 }],
+    },
+  }, ['left', 'up', 'down', 'right', 'right', 'up'], {
+    id: 'work-mixed-template', order: 9991, title: { zh: '灰箱配色', en: 'Cargo colors' },
+  }, 'starter')!
+  const draft = buildTemplate(original, 'work-colored-cargo', true, 'colors')
+  assert.ok(draft.kind === 'grid' && draft.warehouse)
+  assert.deepEqual(draft.warehouse.boxes, [{ x: 2, y: 3, color: 'red' }, { x: 1, y: 1, type: 'blocker' }, { x: 4, y: 3, color: 'blue' }])
+  assert.deepEqual(parseLevel(JSON.stringify(draft)).issues, [])
   assert.deepEqual(checkGameReference(draft, { path: '' }, levels), [])
 })

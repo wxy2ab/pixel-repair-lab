@@ -20,7 +20,8 @@ type Props = {
 
 const brushes: { id: WarehouseBrush; tile: string; zh: string; en: string }[] = [
   { id: 'wall', tile: '#', zh: '墙', en: 'Wall' }, { id: 'floor', tile: ' ', zh: '地板', en: 'Floor' },
-  { id: 'box', tile: '$', zh: '箱子', en: 'Crate' }, { id: 'target', tile: '.', zh: '货位', en: 'Bay' },
+  { id: 'box', tile: '$', zh: '货箱', en: 'Cargo crate' }, { id: 'target', tile: '.', zh: '货位', en: 'Bay' },
+  { id: 'blocker', tile: '?', zh: '灰色障碍箱', en: 'Gray blocker' },
   { id: 'start', tile: '@', zh: '起点', en: 'Start' }, { id: 'erase', tile: 'erase', zh: '橡皮', en: 'Eraser' },
 ]
 const tileNames: Record<string, [string, string]> = {
@@ -28,12 +29,12 @@ const tileNames: Record<string, [string, string]> = {
   '*': ['货位上的箱子', 'Parked crate'], '@': ['芽芽的起点', 'Start'], '+': ['货位上的起点', 'Start on a bay'],
 }
 const issueText = {
-  start: ['给芽芽放一个起点。', 'Place a start for Sprout.'], box: ['放一只要推的箱子。', 'Place a crate to push.'],
-  target: ['给箱子放一个货位。', 'Place a bay for the crate.'],
-  count: ['每只箱子需要一个货位，请把数量配齐。', 'Give each crate one bay.'],
+  start: ['给芽芽放一个起点。', 'Place a start for Sprout.'], box: ['放一只要送到货位的货箱。', 'Place a cargo crate to deliver.'],
+  target: ['给货箱放一个货位。', 'Place a bay for the cargo crate.'],
+  count: ['每只货箱需要一个货位。', 'Give each cargo crate one bay.'],
   colors: ['请为每种颜色配齐相同数量的箱子和货位。', 'Match the crate and bay counts for each color.'],
   max: ['每张地图最多放 32 只箱子。', 'A map can hold up to 32 crates.'],
-  parked: ['箱子都已归位。挪出一只，让芽芽有箱子可推。', 'All crates are parked. Move one off its bay to make a puzzle.'],
+  parked: ['货箱都已归位。挪出一只，让芽芽有货可送。', 'All cargo is parked. Move a cargo crate off its bay to make a puzzle.'],
 } satisfies Record<string, [string, string]>
 const resultText = {
   unsolvable: ['这张地图没有解，试着挪动箱子或打开一条通道。', 'This map has no solution. Try moving a crate or opening a passage.'],
@@ -223,7 +224,8 @@ export function ManualWarehouseEditor({ locale, initialBoard, initialDrawing, in
       </div>
     </div>
     <div className="warehouse-editor__edit-actions">
-      <span>{t(`${inspection.boxes} 箱 · ${inspection.targets} 货位`, `Crates ${inspection.boxes} · Bays ${inspection.targets}`)}</span>
+      <span>{t(`${inspection.cargo} 货箱 · ${inspection.targets} 货位`, `Cargo ${inspection.cargo} · Bays ${inspection.targets}`)}
+        {inspection.blockers > 0 && t(` · ${inspection.blockers} 障碍箱`, ` · Blockers ${inspection.blockers}`)}</span>
       <button type="button" className="subtle-button" data-testid="warehouse-undo" onClick={undo} disabled={!history.length}>{t('撤销', 'Undo')}</button>
       <button type="button" className="subtle-button" onClick={() => commit(colorWarehouseDrawing)}>
         {t('载入红蓝配对示例', 'Load red and blue example')}</button>

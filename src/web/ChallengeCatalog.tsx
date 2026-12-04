@@ -4,12 +4,13 @@ import { shortSeries } from '../shared/shortChallenges'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import {
   arenaObjectiveLabels, buildChallengePreparation, challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels, type buildChallengeCatalog,
-  challengeTypes, filterChallenges, warehouseStyle, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
+  challengeTypes, filterChallenges, warehouseStyles, warehouseStyleLabels, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
   type ChallengePrerequisite, type ChallengeType,
 } from './challengeModel'
 import type { ChallengeRoute } from './challengeRoutes'
 import { isArenaGoalKind } from './challengeScore'
 import { ChallengeRouteList } from './ChallengeRouteList'
+import { ChallengeLevelRange } from './ChallengeLevelRange'
 import type { LearningGroup } from './roadmapModel'
 import { tr } from './text'
 import './challenge-catalog.css'
@@ -103,7 +104,11 @@ const ChallengeMap = memo(function ChallengeMap({ level }: { level: Level }) {
   const warehouse = level.kind === 'grid' ? level.warehouse : undefined
   const cells: string[][] = level.tiles.map(row => Array.from(row, tile => tile === '#' ? 'wall' : 'floor'))
   for (const { x, y, color } of warehouse?.targets ?? []) cells[y][x] = color ? 'target-' + color : 'target'
-  for (const { x, y, color } of warehouse?.boxes ?? []) {
+  for (const { x, y, color, type } of warehouse?.boxes ?? []) {
+    if (type === 'blocker') {
+      cells[y][x] = 'blocker'
+      continue
+    }
     const pad = color ? 'target-' + color : 'target'
     cells[y][x] = cells[y][x] === pad ? 'parked' : color ? 'box-' + color : 'box'
   }
@@ -133,7 +138,7 @@ function ChallengeRules({ id, level, locale }: { id: string; level: Level; local
   const steps = level.kind === 'data' ? level.steps.length : 0
 
   return <span id={id} className="challenge-rules">
-    {warehouseStyle(level) === 'colored' && <span>{t('同色配对', 'Color matching')}</span>}
+    {warehouseStyles(level).filter(style => style !== 'classic').map(style => <span key={style}>{warehouseStyleLabels[style][locale]}</span>)}
     {level.kind === 'tower-defense' && <span>{t(`${level.defense.waves.length} 波来袭`, `${level.defense.waves.length} waves`)}</span>}
     {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
     {level.kind === 'runner' && level.tracks.length > 1 && <span>{t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`)}</span>}
@@ -204,9 +209,11 @@ const BrowseCards = memo(function BrowseCards({ entries, locale }: {
     if (!group.length) return null
     return <section className="challenge-type" aria-labelledby={'challenge-type-' + type} key={type}>
       <h4 id={'challenge-type-' + type}>{challengeTypeLabels[type][locale]}</h4>
-      <ul className="challenge-cards">{group.map(entry => <li key={entry.level.id}>
-        <ChallengeCard entry={entry} locale={locale}/>
-      </li>)}</ul>
+      <ChallengeLevelRange entries={group} locale={locale} paged={type === 'warehouse-hard'}>
+        {visible => <ul className="challenge-cards">{visible.map(entry => <li key={entry.level.id}>
+          <ChallengeCard entry={entry} locale={locale}/>
+        </li>)}</ul>}
+      </ChallengeLevelRange>
     </section>
   })}</>
 })
@@ -341,11 +348,10 @@ export function ChallengeCatalog({
         {filters.type === 'warehouse' && <label>{t('推箱玩法', 'Crate rules')}
           <select value={filters.warehouseStyle ?? ''} onChange={event => {
             const style = event.target.value
-            onFiltersChange({ ...filters, warehouseStyle: style === 'colored' || style === 'classic' ? style : undefined })
+            onFiltersChange({ ...filters, warehouseStyle: style === 'colored' || style === 'classic' || style === 'blocker' ? style : undefined })
           }}>
             <option value="">{t('全部玩法', 'All rules')}</option>
-            <option value="classic">{t('普通推箱', 'Classic')}</option>
-            <option value="colored">{t('同色配对', 'Color matching')}</option>
+            {Object.entries(warehouseStyleLabels).map(([style, label]) => <option value={style} key={style}>{label[locale]}</option>)}
           </select>
         </label>}
         {filters.type === 'arena' && <label>{t('对抗目标', 'Battle objective')}

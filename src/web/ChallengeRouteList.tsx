@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import type { Locale } from '../shared/types'
 import { challengeDifficultyLabels, challengeTypeLabels, runnerOrientationLabels, runnerOrientations, type ChallengeType } from './challengeModel'
 import type { ChallengeRoute } from './challengeRoutes'
+import { ChallengeLevelRange } from './ChallengeLevelRange'
 import { tr } from './text'
 import './challenge-routes.css'
 
@@ -72,7 +73,7 @@ export function ChallengeRouteList({ routes, skippedIds, selectedType, locale, o
     <section id="challenge-route-detail" className="challenge-route-detail" aria-labelledby="challenge-route-detail-title">
       <div className="challenge-route-detail-heading">
         <h4 id="challenge-route-detail-title" ref={heading} tabIndex={-1}>{challengeTypeLabels[route.type][locale]}</h4>
-        <span>{t('从易到难', 'Easier to harder')}</span>
+        <span>{route.type === 'warehouse-hard' ? t('按原题编号', 'By puzzle number') : t('从易到难', 'Easier to harder')}</span>
       </div>
       <div className="challenge-route-next">
         <p className="challenge-route-next-copy" aria-live="polite">
@@ -90,37 +91,40 @@ export function ChallengeRouteList({ routes, skippedIds, selectedType, locale, o
           </button>
         </div>}
       </div>
-      <ol className="challenge-route-steps">
-        {route.entries.map(({ level, difficulty, won }, index) => {
-          const id = level.id
-          const status = won ? 'cleared' : skipped.has(id) ? 'skipped' : id === nextId ? 'next' : 'pending'
-          const titleId = 'challenge-route-step-title-' + id
-          const statusId = 'challenge-route-step-status-' + id
-          return <li key={id} className="challenge-route-step" data-route-step={id} data-route-status={status}>
-            <button type="button" className="challenge-route-step-open" aria-labelledby={titleId} aria-describedby={statusId}
-              aria-current={status === 'next' ? 'step' : undefined} onClick={() => onOpen(id)}>
-              <span className="challenge-route-step-number" aria-hidden="true">{index + 1}</span>
-              <span className="challenge-route-step-info">
-                <strong id={titleId}>{level.title[locale]}</strong>
-                <span id={statusId} className="challenge-route-step-meta">
-                  <span className="challenge-route-step-status">{stepLabels[status][locale]}</span>
-                  {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
-                  <span className="challenge-difficulty" data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</span>
+      <ChallengeLevelRange key={route.type} entries={route.entries} locale={locale}
+        paged={route.type === 'warehouse-hard'} initialLevelId={nextId}>
+        {(visible, offset) => <ol className="challenge-route-steps" start={offset + 1}>
+          {visible.map(({ level, difficulty, won }, index) => {
+            const id = level.id
+            const status = won ? 'cleared' : skipped.has(id) ? 'skipped' : id === nextId ? 'next' : 'pending'
+            const titleId = 'challenge-route-step-title-' + id
+            const statusId = 'challenge-route-step-status-' + id
+            return <li key={id} className="challenge-route-step" data-route-step={id} data-route-status={status}>
+              <button type="button" className="challenge-route-step-open" aria-labelledby={titleId} aria-describedby={statusId}
+                aria-current={status === 'next' ? 'step' : undefined} onClick={() => onOpen(id)}>
+                <span className="challenge-route-step-number" aria-hidden="true">{offset + index + 1}</span>
+                <span className="challenge-route-step-info">
+                  <strong id={titleId}>{level.title[locale]}</strong>
+                  <span id={statusId} className="challenge-route-step-meta">
+                    <span className="challenge-route-step-status">{stepLabels[status][locale]}</span>
+                    {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
+                    <span className="challenge-difficulty" data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</span>
+                  </span>
                 </span>
-              </span>
-              <span aria-hidden="true" className="challenge-route-step-arrow">→</span>
-            </button>
-            {status === 'skipped' && <button type="button" className="text-button challenge-route-undo" data-route-unskip={id}
-              aria-label={t(`取消跳过 ${level.title.zh}`, `Unskip ${level.title.en}`)}
-              onClick={event => {
-                event.currentTarget.parentElement?.querySelector('button')?.focus()
-                onSetSkipped(id, false)
-              }}>
-              {t('取消跳过', 'Unskip')}
-            </button>}
-          </li>
-        })}
-      </ol>
+                <span aria-hidden="true" className="challenge-route-step-arrow">→</span>
+              </button>
+              {status === 'skipped' && <button type="button" className="text-button challenge-route-undo" data-route-unskip={id}
+                aria-label={t(`取消跳过 ${level.title.zh}`, `Unskip ${level.title.en}`)}
+                onClick={event => {
+                  event.currentTarget.parentElement?.querySelector('button')?.focus()
+                  onSetSkipped(id, false)
+                }}>
+                {t('取消跳过', 'Unskip')}
+              </button>}
+            </li>
+          })}
+        </ol>}
+      </ChallengeLevelRange>
     </section>
   </section>
 }

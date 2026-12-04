@@ -123,6 +123,44 @@ test('Python can read current colors and only matching deliveries count', () => 
   assert.deepEqual(validateLevel(board).issues, [])
   board.warehouse!.targets[0].color = 'blue'
   assert.ok(validateLevel(board).issues.some(issue => issue.code === 'warehouse-colors'))
-  board.warehouse!.boxes[1] = { ...board.warehouse!.boxes[0], color: 'blue' }
+  const { x, y } = board.warehouse!.boxes[0]
+  board.warehouse!.boxes[1] = { x, y, color: 'blue' }
   assert.ok(validateLevel(board).issues.some(issue => issue.code === 'warehouse-overlap'))
+})
+
+test('a grey crate can be pushed aside and read in Python, but occupying a bay with it earns no delivery', () => {
+  const blocker = { ...at(3, 2), type: 'blocker' as const }
+  const cargo = { ...at(4, 2), color: 'red' as const }
+  const bay = { ...at(5, 2), color: 'red' as const }
+  const board: GridLevel = { ...level, tiles: ['#######', '###.###', '###...#', '###.###', '#######'], start: at(3),
+    warehouse: { boxes: [blocker, cargo], targets: [bay] },
+    variants: [{ warehouse: { boxes: [blocker, at(4, 2)], targets: [at(5, 2)] } }],
+  }
+  assert.deepEqual(validateLevel(board).issues, [])
+  const run = runProgram(board, 'm = read_map()\nif m["box_types"][0] == "blocker":\n    move("down")\nmove("right")\nread_map()')
+  assert.equal(run.passedCases, 2)
+  assert.equal(run.won, true)
+  assert.deepEqual(run.frames[0].state.boxes, board.warehouse!.boxes)
+  assert.deepEqual(run.final.boxes, [{ ...blocker, y: 3 }, bay])
+  assert.deepEqual(run.frames.at(-1)!.value, {
+    tiles: board.tiles, start: [4, 2], goal: null, boxes: [[3, 3], [5, 2]], targets: [[5, 2]],
+    box_types: ['blocker', 'cargo'], box_colors: [null, 'red'], target_colors: ['red'],
+  })
+
+  const occupied = runProgram({ ...board, variants: [], warehouse: { boxes: [blocker, at(4, 2)], targets: [at(3, 3)] } },
+    'move("down")')
+  assert.equal(occupied.won, false)
+  assert.deepEqual(occupied.failure?.gaps, [{ type: 'parkBoxes', remaining: 1 }])
+})
+
+test('a blocker takes a box slot, has no color or matching bay, and cannot be pushed through another box', () => {
+  const blocker = { ...at(2), type: 'blocker' as const }
+  const mixed = { ...level, warehouse: { boxes: [blocker, at(3)], targets: [at(4)] } }
+  assert.deepEqual(validateLevel(mixed).issues, [])
+  assert.equal(runProgram(mixed, 'move("right")').issue?.code, 'boxBlocked')
+  for (const warehouse of [
+    { boxes: [{ ...blocker, color: 'blue' }, at(3)], targets: [at(4)] },
+    { boxes: [blocker, at(3)], targets: [{ ...at(4), type: 'blocker' }] },
+    { boxes: [blocker], targets: [at(4)] },
+  ]) assert.ok(validateLevel({ ...mixed, warehouse }).issues.length)
 })

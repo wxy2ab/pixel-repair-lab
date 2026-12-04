@@ -131,6 +131,17 @@ test('host edits live provider settings; local and generated challenges run the 
   assert.equal(near.body.similarMap.id, warehouse.id)
   assert.equal(near.body.similarMap.kind, 'wall')
   assert.equal(near.body.similarMap.changed.length, 1)
+  const alcove = JSON.parse(await readFile(join(project, 'levels/2173-sokoban-service-alcove.json'), 'utf8'))
+  const greyRequest = { kind: 'warehouse', difficulty: 'starter', prompt: '让一只灰箱挡住通道，推开才能交货。', base: warehouse }
+  result = { level: alcove }
+  const generated = await call('levels/generate', 'POST', greyRequest)
+  assert.equal(generated.status, 200)
+  assert.deepEqual(generated.body.level.warehouse, alcove.warehouse)
+  assert.equal(generated.body.duplicateMap.id, alcove.id)
+  assert.match(calls.at(-1)!.messages[0].content, /"type":"blocker"/)
+  // A model can return a valid layout with a route that stops after moving only the blocker.
+  result = { level: { ...alcove, solutionCards: alcove.solutionCards.slice(0, 2) } }
+  assert.equal((await call('levels/generate', 'POST', greyRequest)).status, 422)
   const runner = drafts.at(-1)!
   assert.ok(runner.kind === 'runner')
   const changed = { ...runner, title: { zh: '回声赛道', en: 'Echo relay' } }

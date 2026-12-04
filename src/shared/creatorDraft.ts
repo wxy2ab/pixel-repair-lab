@@ -3,7 +3,13 @@ import type { ChallengeDifficulty, Issue, Level } from './types'
 import { parseLevel } from './validate'
 
 export const playableRules = {
-  warehouse: 'Use kind grid with warehouse.boxes, warehouse.targets and the parkBoxes objective. For color matching, set color to red or blue on corresponding boxes and targets, with equal counts per color. Uncolored crates match uncolored targets. Update solutionCards to park every crate on a matching bay using available cards.',
+  warehouse: [
+    'Use kind grid with warehouse.boxes, warehouse.targets and the parkBoxes objective.',
+    'Provide one matching target for each cargo crate. Plain cargo has no color. Colored cargo and its target use the same color (red or blue).',
+    'For a pushable grey question-mark crate that can be moved out of the way, add {"x":2,"y":3,"type":"blocker"} to warehouse.boxes at the intended coordinates. Omit color. Targets have no type.',
+    'A blocker takes one push like cargo and can stand on any floor or bay. It fills no delivery target, needs no target of its own, and may stay anywhere at the finish.',
+    'Use the available movement cards in solutionCards to clear the way and park all cargo. Only one crate can be pushed per step.',
+  ].join(' '),
   runner: 'Keep the demonstrated track orientation and sensor API. solutionCode must finish every track with zero hits.',
   'tower-defense': 'Keep the demonstrated defense API. solutionCode must defend the core through every wave without a rejected order.',
   arena: 'Work within the supplied robot arena rules. solutionCode must win on the main map and every variant.',
@@ -28,7 +34,7 @@ export function parseDraft(input: unknown, kind?: CreatorKind, difficulty?: Chal
     for (const [index, scenario] of [level, ...(level.variants ?? [])].entries()) {
       if ((scenario.objectives ?? level.objectives).some(objective => objective.type === 'parkBoxes')) continue
       issues.push({ path: (index ? '/variants/' + (index - 1) : '') + '/objectives', code: 'warehouse-goal',
-        message: 'This warehouse needs a goal to park all the crates.', messageZh: '请把所有箱子推到货位设成这张仓库地图的目标。' })
+        message: 'Set the goal to park all cargo crates.', messageZh: '请把「所有货箱归位」设为这张地图的目标。' })
     }
   }
   if (level.unit?.id !== challengeZoneId || level.stage !== 'challenge') {

@@ -1,0 +1,77 @@
+{
+  "id": "challenge-boxoban-hard-002-071",
+  "order": 5282,
+  "title": {"zh": "Boxoban 仓库 002-071", "en": "Boxoban Warehouse 002-071"},
+  "tiles": [
+    "##########",
+    "#####....#",
+    "#####....#",
+    "#####....#",
+    "#####...##",
+    "#######..#",
+    "######...#",
+    "######..##",
+    "######..##",
+    "##########"
+  ],
+  "start": {"x": 7, "y": 8},
+  "warehouse": {
+    "collection": "boxoban-hard",
+    "boxes": [{"x": 6, "y": 1}, {"x": 7, "y": 2}, {"x": 6, "y": 3}, {"x": 7, "y": 7}],
+    "targets": [{"x": 5, "y": 1}, {"x": 7, "y": 1}, {"x": 6, "y": 2}, {"x": 7, "y": 6}]
+  },
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
+  "prerequisites": [{"unit": "foundations", "topic": "sequence"}, {"unit": "routing", "topic": "depth-first"}],
+  "brief": {
+    "zh": "把四只箱子推到四个货位上。每次只能推一箱。四个货位同时有箱子即通关。",
+    "en": "Push the four crates onto the four bays. Push one crate at a time. Fill all four bays at once to finish."
+  },
+  "concept": {
+    "zh": "Boxoban hard/002.txt #71（Apache-2.0）地图改编，已转换为维修站关卡并添加参考路线。",
+    "en": "Adapted from Boxoban hard/002.txt #71 (Apache-2.0), converted to Pixel Repair Lab with a reference route."
+  },
+  "hints": [],
+  "allowedApi": ["move", "read_map"],
+  "objectives": [{"type": "parkBoxes"}],
+  "cards": [
+    {"id": "up", "label": {"zh": "向上", "en": "Move up"}, "template": "move(\"up\")"},
+    {"id": "right", "label": {"zh": "向右", "en": "Move right"}, "template": "move(\"right\")"},
+    {"id": "down", "label": {"zh": "向下", "en": "Move down"}, "template": "move(\"down\")"},
+    {"id": "left", "label": {"zh": "向左", "en": "Move left"}, "template": "move(\"left\")"}
+  ],
+  "solutionCards": [
+    {"cardId": "left"},
+    {"cardId": "up"},
+    {"cardId": "up"},
+    {"cardId": "right"},
+    {"cardId": "up"},
+    {"cardId": "up"},
+    {"cardId": "left"},
+    {"cardId": "up"},
+    {"cardId": "right"},
+    {"cardId": "right"},
+    {"cardId": "up"},
+    {"cardId": "up"},
+    {"cardId": "left"},
+    {"cardId": "left"},
+    {"cardId": "right"},
+    {"cardId": "right"},
+    {"cardId": "down"},
+    {"cardId": "down"},
+    {"cardId": "left"},
+    {"cardId": "up"},
+    {"cardId": "down"},
+    {"cardId": "down"},
+    {"cardId": "down"},
+    {"cardId": "down"},
+    {"cardId": "left"},
+    {"cardId": "down"},
+    {"cardId": "down"},
+    {"cardId": "right"},
+    {"cardId": "up"}
+  ]
+}

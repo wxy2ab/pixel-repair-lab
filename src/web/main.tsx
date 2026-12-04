@@ -12,6 +12,7 @@ import { AlgorithmLibrary, persistAlgorithms, readAlgorithms } from './Algorithm
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import { useLevelCatalog } from './useLevelCatalog'
 import { ChallengeBrief } from './ChallengeBrief'
+import { ChallengeLevelRange } from './ChallengeLevelRange'
 import { ChallengeCompletion } from './ChallengeCompletion'
 import { MapVictoryContext, type VictoryDestination } from './VictoryAction'
 import { ArenaFinishContext } from './useArenaTurnPresentation'
@@ -336,6 +337,17 @@ function App() {
     return [...members].sort((left, right) => challengeTypes.indexOf(challengeType(left)) - challengeTypes.indexOf(challengeType(right))
       || tier(left) - tier(right) || left.order - right.order)
   }, [activeGroup])
+  const missionGroups = useMemo(() => {
+    const byType = new Map<ChallengeType | undefined, Level[]>()
+    if (!inChallengeZone) return byType.set(undefined, ordered)
+    for (const member of ordered) {
+      const type = challengeType(member)
+      const group = byType.get(type)
+      if (group) group.push(member)
+      else byType.set(type, [member])
+    }
+    return byType
+  }, [inChallengeZone, ordered])
   const course = level && courseFor(level)
   const courseOrder = course ? modulesForCourse(course, groups).flatMap(group => group.levels) : []
   const outline = section === 'campaign' && Boolean(activeGroup)
@@ -376,7 +388,14 @@ function App() {
   const currentSummary = !showingFinalTurn && isChallenge && challengeSummary?.levelId === level.id ? challengeSummary : undefined
   const series = shortSeries(level)
   const seriesNextId = shortCrossing(level)?.next
-  const nextMission = seriesNextId ? levels.find(candidate => candidate.id === seriesNextId) : ordered[levelIndex + 1]
+  const warehouseRoute = inChallengeZone && level.kind === 'grid' && level.warehouse ? challengeType(level) : undefined
+  function adjacentMission(offset: number) {
+    const target = ordered[levelIndex + offset]
+    if (target && warehouseRoute && challengeType(target) !== warehouseRoute) return
+    return target
+  }
+  const adjacent = course ? adjacentCoreLessons(courseOrder, level) : { previous: adjacentMission(-1), next: adjacentMission(1) }
+  const nextMission = seriesNextId ? levels.find(candidate => candidate.id === seriesNextId) : adjacentMission(1)
   const currentReplayFocus = isChallenge && replayFocusResult?.levelId === level.id ? replayFocusResult : undefined
   const challengeEntries = currentSummary && challenges && buildChallengeCatalog(challenges.levels, groups, completed).entries
   const currentRoute = challengeEntries && buildChallengeRoutes(challengeEntries, skippedRouteIds).find(route => route.type === challengeType(level))
@@ -384,7 +403,12 @@ function App() {
   const nextOnMap = linkedChallenge ?? currentRoute?.entries
     .slice(currentRoute.entries.findIndex(entry => entry.level.id === level.id) + 1)
     .find(entry => !entry.won && !skippedRouteIds.includes(entry.level.id))
-  const recommended = currentSummary && challengeEntries && (linkedChallenge ?? (isRouteAttempt ? currentRoute?.next : nextChallenge(challengeEntries, currentSummary.levelId)))
+  let recommended = linkedChallenge
+  if (!recommended && currentSummary && challengeEntries) {
+    if (isRouteAttempt) recommended = currentRoute?.next
+    else if (warehouseRoute) recommended = nextOnMap ?? currentRoute?.next
+    else recommended = nextChallenge(challengeEntries, currentSummary.levelId)
+  }
   function openNextMission(id: string, location: MissionLanding = 'heading') {
     nextLanding.current = { id, location }
     if (isRouteAttempt) openRouteLevel(id)
@@ -823,7 +847,6 @@ function App() {
   const guidedLesson = outline && level && course && !invalidStudyRoute && !invalidArenaReload
     && !reviewSource && !(studyChallenge && studyPlan)
   const showCompletionTag = isWon && (!guidedLesson || railMode !== 'pinned')
-  const adjacent = course ? adjacentCoreLessons(courseOrder, level) : { previous: ordered[levelIndex - 1], next: ordered[levelIndex + 1] }
   const courseMap = section === 'campaign' && !inChallengeZone && !review && !studyPlan
   const nextLabel = t('下一关', 'Next level')
   const nextLesson = adjacent.next
@@ -899,35 +922,40 @@ function App() {
           <section className="mission-group" aria-label={activeGroup.unit.title[locale]}>
             <h3>{activeGroup.unit.title[locale]}</h3>
             <ol className="mission-list">
-              {ordered.map((candidate, index) => {
-                const done = completed.includes(candidate.id)
-                const type = inChallengeZone ? challengeType(candidate) : undefined
-                const newType = type && (index === 0 || challengeType(ordered[index - 1]) !== type)
-                const sameType = newType ? ordered.filter(entry => challengeType(entry) === type) : []
-                const difficulty = candidate.difficulty ?? 'intermediate'
-                return <Fragment key={candidate.id}>
-                {newType &&
+              {Array.from(missionGroups, ([type, members]) => <Fragment key={type ?? 'lessons'}>
+                {type &&
                   <li className="course-topic-heading course-topic-heading--count">{challengeTypeLabels[type][locale]}
-                    <span>{sameType.filter(entry => completed.includes(entry.id)).length}/{sameType.length}</span></li>}
-                {isCourseOverview(candidate) && (index === 0 || !isCourseOverview(ordered[index - 1])) &&
-                  <li className="course-topic-heading">{t('课程全貌', 'Course overview')}</li>}
-                {candidate.topic && ordered[index - 1]?.topic?.id !== candidate.topic.id &&
-                  <li className="course-topic-heading">{candidate.topic.title[locale]}</li>}
-                {course && isOptionalChallenge(candidate) &&
-                  <li className="course-topic-heading">{t('阶段综合挑战 · 选做', 'Optional stage challenge')}</li>}
-                {isCourseFinal(candidate) && <li className="course-topic-heading">{t('结课项目', 'Final project')}</li>}
-                <li>
-                <button type="button" className={section === 'campaign' && candidate.id === level?.id ? 'active' : ''}
-                  aria-current={section === 'campaign' && candidate.id === level?.id ? 'step' : undefined}
-                  data-done={done || undefined} onClick={() => openLevel(candidate.id)}>
-                  {type
-                    ? <span className="mission-stage" data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</span>
-                    : <span className="mission-stage" data-stage={isCourseFinal(candidate) ? 'final' : levelStage(candidate)}>{course && isOptionalChallenge(candidate) ? t('选做', 'Optional') : stageLabel(candidate, locale)}</span>}
-                  <span className="mission-name">{candidate.title[locale]}</span>
-                  {done && <span className="mission-check" aria-label={t('已完成', 'Complete')}>✓</span>}
-                </button>
-                </li>
-              </Fragment>})}
+                    <span>{members.filter(entry => passed.has(entry.id)).length}/{members.length}</span></li>}
+                <ChallengeLevelRange entries={members} locale={locale} paged={type === 'warehouse-hard'} inList
+                  key={type === 'warehouse-hard' && warehouseRoute === type ? level.id : type}
+                  initialLevelId={type === 'warehouse-hard' ? level.id : undefined}>
+                  {(visible, offset) => visible.map((candidate, index) => {
+                    const previous = members[offset + index - 1]
+                    const done = passed.has(candidate.id)
+                    const difficulty = candidate.difficulty ?? 'intermediate'
+                    return <Fragment key={candidate.id}>
+                      {isCourseOverview(candidate) && (!previous || !isCourseOverview(previous)) &&
+                        <li className="course-topic-heading">{t('课程全貌', 'Course overview')}</li>}
+                      {candidate.topic && previous?.topic?.id !== candidate.topic.id &&
+                        <li className="course-topic-heading">{candidate.topic.title[locale]}</li>}
+                      {course && isOptionalChallenge(candidate) &&
+                        <li className="course-topic-heading">{t('阶段综合挑战 · 选做', 'Optional stage challenge')}</li>}
+                      {isCourseFinal(candidate) && <li className="course-topic-heading">{t('结课项目', 'Final project')}</li>}
+                      <li>
+                        <button type="button" className={candidate.id === level.id ? 'active' : ''}
+                          aria-current={candidate.id === level.id ? 'step' : undefined}
+                          data-done={done || undefined} onClick={() => openLevel(candidate.id)}>
+                          {type
+                            ? <span className="mission-stage" data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</span>
+                            : <span className="mission-stage" data-stage={isCourseFinal(candidate) ? 'final' : levelStage(candidate)}>{course && isOptionalChallenge(candidate) ? t('选做', 'Optional') : stageLabel(candidate, locale)}</span>}
+                          <span className="mission-name">{candidate.title[locale]}</span>
+                          {done && <span className="mission-check" aria-label={t('已完成', 'Complete')}>✓</span>}
+                        </button>
+                      </li>
+                    </Fragment>
+                  })}
+                </ChallengeLevelRange>
+              </Fragment>)}
             </ol>
           </section>
         </div>

@@ -9,7 +9,7 @@ const secondGridId = 'challenge-two-lane-dispatch'
 const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
-  ['grid', 'grid'], ['warehouse', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
+  ['grid', 'grid'], ['warehouse', 'grid'], ['warehouse-hard', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
   ['tower-defense', 'tower-defense'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'], ['ai', 'ai'],
 ] as const
 
@@ -47,15 +47,32 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
     const select = routes.locator(`[data-challenge-route="${type}"]`)
     await select.click()
     await expect(select).toHaveAttribute('aria-pressed', 'true')
-    const expected = challenges.filter(level => level.kind === kind
-      && (level.kind !== 'grid' || Boolean(level.warehouse) === (type === 'warehouse')))
+    const expected = challenges.filter(level => {
+      if (level.kind !== kind) return false
+      if (level.kind !== 'grid') return true
+      if (level.warehouse?.collection === 'boxoban-hard') return type === 'warehouse-hard'
+      return type === (level.warehouse ? 'warehouse' : 'grid')
+    })
       .sort((left, right) => tiers[left.difficulty ?? 'intermediate'] - tiers[right.difficulty ?? 'intermediate']
         || left.order - right.order || left.id.localeCompare(right.id, 'en'))
       .map(level => level.id)
-    await expect.poll(() => routes.locator('[data-route-step]').evaluateAll(
+    const stepIds = () => routes.locator('[data-route-step]').evaluateAll(
       steps => steps.map(step => step.getAttribute('data-route-step')),
-    )).toEqual(expected)
-    covered.push(...expected)
+    )
+    if (type === 'warehouse-hard') {
+      const range = routes.getByRole('combobox', { name: '关卡范围' })
+      const pageCount = Math.ceil(expected.length / 50)
+      await expect(range.locator('option')).toHaveCount(pageCount)
+      for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+        await range.selectOption(String(pageIndex))
+        const ids = await stepIds()
+        expect(ids).toEqual(expected.slice(pageIndex * 50, (pageIndex + 1) * 50))
+        covered.push(...ids.map(String))
+      }
+    } else {
+      await expect.poll(stepIds).toEqual(expected)
+      covered.push(...expected)
+    }
   }
 
   expect(covered.sort()).toEqual(challenges.map(level => level.id).sort())
@@ -63,6 +80,7 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
   await page.getByRole('button', { name: 'EN', exact: true }).click()
   const english = page.getByRole('region', { name: 'Challenge routes', exact: true })
   await expect(english.getByRole('button', { name: /Robot battles/u })).toBeVisible()
+  await expect(english.getByRole('button', { name: /Hard Sokoban/u })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   const ai = english.locator('[data-challenge-route="ai"]')
   await expect(ai).toHaveAttribute('aria-pressed', 'true')

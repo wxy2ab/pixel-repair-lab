@@ -1,9 +1,18 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { cardsToPython } from '../src/shared/cards'
-import type { Catalog, GridLevel } from '../src/shared/types'
+import type { Catalog, GridLevel, Level } from '../src/shared/types'
 
 function challengeIds(cards: Locator) {
   return cards.evaluateAll(items => items.map(card => card.getAttribute('data-challenge-level')))
+}
+
+function isBoxoban(level: Level) {
+  return level.kind === 'grid' && level.warehouse?.collection === 'boxoban-hard'
+}
+
+function initialCardCount(challenges: Level[]) {
+  const boxobanCount = challenges.filter(isBoxoban).length
+  return challenges.length - boxobanCount + Math.min(50, boxobanCount)
 }
 
 async function finishGridExercise(page: Page, lesson: GridLevel) {
@@ -39,10 +48,10 @@ test('standalone challenges open directly without changing learning roadmap prog
   const clearedCard = browse.getByRole('button', { name: cleared.title.zh, exact: true })
   const roadmap = page.getByRole('region', { name: '总学习路线图', exact: true })
   await expect(arena.getByRole('heading', { name: '挑战场' })).toBeInViewport()
-  await expect(cards).toHaveCount(challenges.length)
+  await expect(cards).toHaveCount(initialCardCount(challenges))
   await expect(browse.getByRole('status')).toHaveText(`显示 ${challenges.length} / ${challenges.length} 关`)
   const courseLists = browse.locator('.challenge-card-courses')
-  await expect(courseLists).toHaveCount(challenges.length)
+  await expect(courseLists).toHaveCount(initialCardCount(challenges))
   await expect(browse.locator('.challenge-card-courses[open]')).toHaveCount(0)
   await expect(courseLists.locator('[data-prep-status]')).toHaveCount(0)
   const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
@@ -61,6 +70,13 @@ test('standalone challenges open directly without changing learning roadmap prog
   await page.getByRole('button', { name: '挑战场', exact: true }).click()
   await clearedCard.click()
   await expect(page.getByRole('heading', { level: 1, name: cleared.title.zh, exact: true })).toBeVisible({ timeout: 15_000 })
+  const missionList = page.getByRole('complementary', { name: '学习进度与任务列表' })
+  const range = missionList.getByRole('combobox', { name: '关卡范围' })
+  const boxobanButtons = missionList.locator('button').filter({ hasText: 'Boxoban 仓库' })
+  await expect(boxobanButtons).toHaveCount(50)
+  await range.selectOption('66')
+  await expect(boxobanButtons).toHaveCount(32)
+  await expect(boxobanButtons.last()).toContainText('003-331')
   await page.getByRole('button', { name: '挑战场', exact: true }).click()
   await expect(arena).toBeFocused()
   await browse.getByRole('button', { name: next.title.zh, exact: true }).click()
@@ -89,6 +105,7 @@ test('challenge filters intersect and distinguish preparation modules from indiv
     (!advancedArena || (level.kind === 'arena' && level.difficulty === 'advanced'))
     && level.prerequisites?.some(course => course.unit === unit && (topic === undefined || course.topic === topic)))
     .map(level => level.id).sort()
+  await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:mission-rail', 'compact'))
   await page.goto('/#challenge-zone')
 
   const browse = page.getByRole('region', { name: '自由选关', exact: true })
@@ -120,9 +137,9 @@ test('challenge filters intersect and distinguish preparation modules from indiv
   await expect(cards).toHaveCount(0)
   await expect(browse.getByText('没有符合筛选条件的挑战。', { exact: true })).toBeVisible()
   await browse.getByRole('button', { name: '清除筛选', exact: true }).click()
-  await expect(cards).toHaveCount(challenges.length)
+  await expect(cards).toHaveCount(initialCardCount(challenges))
 
-  const warehouses = challenges.filter(level => level.kind === 'grid' && level.warehouse && level.difficulty === 'expert')
+  const warehouses = challenges.filter(level => level.kind === 'grid' && level.warehouse && !isBoxoban(level) && level.difficulty === 'expert')
   await type.selectOption('warehouse')
   await difficulty.selectOption({ label: '超难' })
   await expect.poll(filteredIds).toEqual(warehouses.map(level => level.id).sort())
@@ -131,6 +148,33 @@ test('challenge filters intersect and distinguish preparation modules from indiv
   for (const tile of ['wall', 'start', 'box', 'target']) {
     await expect(preview.locator(`path[data-tile="${tile}"]`)).toBeVisible()
   }
+
+  const boxoban = challenges.filter(isBoxoban).sort((a, b) => a.order - b.order)
+  await type.selectOption({ label: '高难推箱子' })
+  const range = browse.getByRole('combobox', { name: '关卡范围' })
+  await expect(browse.getByRole('status')).toHaveText(`显示 ${boxoban.length} / ${challenges.length} 关`)
+  await expect.poll(() => challengeIds(cards)).toEqual(boxoban.slice(0, 50).map(level => level.id))
+  const lastPage = Math.ceil(boxoban.length / 50) - 1
+  await range.selectOption(String(lastPage))
+  await expect.poll(() => challengeIds(cards)).toEqual(boxoban.slice(lastPage * 50).map(level => level.id))
+  await difficulty.selectOption('starter')
+  await expect(cards).toHaveCount(0)
+  await expect(range).toHaveCount(0)
+
+  // Adjacent-level controls stop at each end of the collection even from free selection.
+  const rail = page.getByRole('navigation', { name: '精简导航' })
+  await difficulty.selectOption('expert')
+  await range.selectOption(String(lastPage))
+  await cards.last().click()
+  await expect(rail.getByRole('button', { name: '下一关' })).toBeDisabled()
+  await rail.getByRole('button', { name: '上一关' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: boxoban.at(-2)!.title.zh })).toBeVisible()
+  await page.getByRole('button', { name: '挑战场', exact: true }).click()
+  await range.selectOption('0')
+  await cards.first().click()
+  await expect(rail.getByRole('button', { name: '上一关' })).toBeDisabled()
+  await rail.getByRole('button', { name: '下一关' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: boxoban[1].title.zh })).toBeVisible()
 })
 
 test('recommendations depend on full prerequisite completion and omit cleared challenges', async ({ page, request }) => {

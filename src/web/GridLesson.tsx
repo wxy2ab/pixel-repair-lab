@@ -365,6 +365,8 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
         {t('导入', 'Import')} {name}
       </button>)}</div>}
       <div className="api-list">{level.allowedApi.map(api => <code key={api}>{api}()</code>)}</div>
+      {level.allowedApi.includes('read_map') && scenario.warehouse?.boxes.some(box => box.type === 'blocker') &&
+        <p className="muted"><code>read_map()["box_types"]</code> · {t('按箱子顺序列出类型', 'Types in the same order as the boxes')} · <code>cargo</code> {t('货箱', 'cargo crate')} · <code>blocker</code> {t('灰色障碍箱', 'gray blocker crate')}</p>}
     </div>}
   </section>
   const active = phase === 'paused' || phase === 'replaying'

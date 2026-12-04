@@ -1,12 +1,12 @@
 import { boardMatrix } from '../shared/gridMapIdentity'
 import { warehouseColorsBalanced } from '../shared/warehouse'
 import { drawingSymbol, drawingTile, type WarehousePaint } from '../shared/warehouseDrawingTile'
-import type { Position, Warehouse, WarehouseCell } from '../shared/types'
+import type { Position, Warehouse } from '../shared/types'
 
 export type ManualWarehouseBoard = { tiles: string[]; start: Position; warehouse: Warehouse }
 export type ManualVerification = { status: 'solved'; steps: number; pushes: number }
   | { status: 'unsolvable' | 'limit' | 'too-long' | 'error' }
-export type WarehouseBrush = 'wall' | 'floor' | 'box' | 'target' | 'start' | 'erase'
+export type WarehouseBrush = 'wall' | 'floor' | 'box' | 'blocker' | 'target' | 'start' | 'erase'
 type DrawingIssue = 'start' | 'box' | 'target' | 'count' | 'colors' | 'max' | 'parked'
 
 // Standard Sokoban notation keeps the bay visible beneath a crate (*) or the start (+).
@@ -52,6 +52,7 @@ function tileForBrush(tool: WarehouseBrush, old: string, paint: WarehousePaint) 
     case 'floor': return old === '#' ? ' ' : old
     case 'erase': return drawingSymbol({ bay: tile.crate || tile.start ? tile.bay : undefined })
     case 'box': return drawingSymbol({ bay: tile.bay, crate: paint })
+    case 'blocker': return drawingSymbol({ bay: tile.bay, crate: 'blocker' })
     case 'target': return drawingSymbol({ ...tile, bay: paint })
     case 'start': return drawingSymbol({ bay: tile.bay, start: true })
   }
@@ -70,23 +71,27 @@ export function paintWarehouseCell(rows: string[], tool: WarehouseBrush, { x, y 
 }
 
 export function inspectWarehouseDrawing(rows: string[]): {
-  board?: ManualWarehouseBoard; issue?: DrawingIssue; boxes: number; targets: number
+  board?: ManualWarehouseBoard; issue?: DrawingIssue; cargo: number; blockers: number; targets: number
 } {
-  const boxes: WarehouseCell[] = [], targets: WarehouseCell[] = []
-  let start: Position | undefined, parked = 0
+  const boxes: Warehouse['boxes'] = [], targets: Warehouse['targets'] = []
+  let start: Position | undefined, parked = 0, blockers = 0
   rows.forEach((row, y) => [...row].forEach((tile, x) => {
     const { crate, bay, start: player } = drawingTile(tile)
     if (player) start = { x, y }
-    if (crate) boxes.push(crate === 'plain' ? { x, y } : { x, y, color: crate })
+    if (crate === 'blocker') {
+      boxes.push({ x, y, type: 'blocker' })
+      blockers++
+    } else if (crate) boxes.push(crate === 'plain' ? { x, y } : { x, y, color: crate })
     if (bay) targets.push(bay === 'plain' ? { x, y } : { x, y, color: bay })
     if (crate && crate === bay) parked++
   }))
-  const issue = !start ? 'start' : boxes.length === 0 ? 'box' : targets.length === 0 ? 'target'
-    : boxes.length !== targets.length ? 'count'
+  const cargo = boxes.length - blockers
+  const issue = !start ? 'start' : cargo === 0 ? 'box' : targets.length === 0 ? 'target'
+    : cargo !== targets.length ? 'count'
     : boxes.length > 32 ? 'max' : !warehouseColorsBalanced({ boxes, targets }) ? 'colors'
-    : parked === boxes.length ? 'parked' : undefined
+    : parked === cargo ? 'parked' : undefined
   const board: ManualWarehouseBoard | undefined = !issue && start ? {
     tiles: rows.map(row => row.replace(/[^#]/g, '.')), start, warehouse: { boxes, targets },
   } : undefined
-  return { board, issue, boxes: boxes.length, targets: targets.length }
+  return { board, issue, cargo, blockers, targets: targets.length }
 }
