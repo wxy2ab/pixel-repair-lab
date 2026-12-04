@@ -28,7 +28,7 @@ function scenariosOf(level: GridLevel): Scenario[] {
 
 function warehouseChallenge(level: Level): level is GridLevel {
   return level.kind === 'grid' && level.unit?.id === challengeZoneId && level.stage === 'challenge' &&
-    !!level.warehouse && !level.ferry && !level.laserTrial
+    !!level.warehouse && !level.warehouse.enhanced && !level.ferry && !level.laserTrial
 }
 
 function floors(scenario: Scenario): number {

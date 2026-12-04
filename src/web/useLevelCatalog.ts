@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { enhancedImportsKey, readEnhancedImports, withEnhancedImports } from './enhancedImportStore'
 import { challengeDirectory, type HomeCatalog } from '../shared/challengeDirectory'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import type { Catalog } from '../shared/types'
@@ -19,9 +20,20 @@ function homeDetailIds(lastChallenge: string | undefined, log: LearningLog) {
   return [...ids].filter(id => /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(id))
 }
 
-export function useLevelCatalog(full: boolean, revision: number, includeIndex: boolean, lastChallenge: string | undefined, log: LearningLog) {
+export function useLevelCatalog(full: boolean, revision: number, wantIndex: boolean, lastChallenge: string | undefined, log: LearningLog) {
   const [loaded, setLoaded] = useState<Loaded>()
   const [failed, setFailed] = useState(false)
+  const [imports, setImports] = useState(readEnhancedImports)
+  // The index identifies bundled rooms that have also been imported on this device.
+  const includeIndex = wantIndex || imports.length > 0
+  useEffect(() => {
+    const reload = () => setImports(readEnhancedImports())
+    const onStorage = (event: StorageEvent) => { if (event.key === enhancedImportsKey || event.key === null) reload() }
+    window.addEventListener(enhancedImportsKey, reload)
+    window.addEventListener('storage', onStorage)
+    return () => { window.removeEventListener(enhancedImportsKey, reload); window.removeEventListener('storage', onStorage) }
+  }, [])
+  const catalog = useMemo(() => loaded && withEnhancedImports(loaded.data, imports), [loaded, imports])
   const currentHome = useEffectEvent(() => loaded?.revision === revision && !loaded.full ? loaded.data : undefined)
   const detailIds = useEffectEvent(() => homeDetailIds(lastChallenge, log))
   const [savedMatchRevision, setSavedMatchRevision] = useState(0)
@@ -63,6 +75,6 @@ export function useLevelCatalog(full: boolean, revision: number, includeIndex: b
     return () => abort.abort()
   }, [full, haveFull, haveHome, includeIndex, revision, savedMatchRevision])
 
-  return { catalog: (!full || haveFull) && loaded?.revision === revision ? loaded.data : undefined,
+  return { catalog: (!full || haveFull) && loaded?.revision === revision ? catalog : undefined,
     fullCatalog: haveFull, catalogFailed: failed }
 }

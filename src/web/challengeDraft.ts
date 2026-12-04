@@ -110,7 +110,8 @@ export function parseChallengeDraft(level: Level, raw: string | null | undefined
     const draft: GridChallengeDraft = { kind: 'grid', mode: stored.mode, cards: readGridCards(level, stored.cards), ...(source !== undefined && { source }) }
     const warehouse = stored.warehouse
     if (level.warehouse && isRecord(warehouse) && (warehouse.controls === 'direct' || warehouse.controls === 'program')
-      && typeof warehouse.path === 'string' && warehouse.path.length <= maxWarehousePathLength && /^[udlr]*$/.test(warehouse.path)) {
+      && typeof warehouse.path === 'string' && warehouse.path.length <= maxWarehousePathLength
+      && (level.warehouse.enhanced ? /^[UDLRSudlr]*$/ : /^[udlr]*$/).test(warehouse.path)) {
       draft.warehouse = { controls: warehouse.controls, path: warehouse.path }
     }
     const race = stored.ferryRace

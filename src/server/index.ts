@@ -14,6 +14,7 @@ import { runProgramWalkthrough } from '../engine/programWalkthrough'
 import { handleAccountApi, privateAccountFile } from './progressAccount'
 import { handleAiAuthoring } from './aiAuthoring'
 import { handleAiSettings } from './aiSettings'
+import { handleSokobanOnline } from './sokobanOnline'
 import { acceptsGzip, catalogJson, compressedBody, json, readJson, RequestError } from './http'
 
 const distDirectory = resolve(projectDirectory, 'dist')
@@ -103,6 +104,7 @@ async function api(request: IncomingMessage, response: ServerResponse, pathname:
     return json(response, 403, { error: 'origin' })
   }
   if (pathname.startsWith('/api/labs/')) return handleLabApi(request, response, pathname)
+  if (pathname === '/api/sokoban-online') return handleSokobanOnline(request, response)
   if (pathname.startsWith('/api/account/')) return handleAccountApi(request, response, pathname)
   if (pathname === '/api/ai/settings' || pathname === '/api/ai/settings/test') return handleAiSettings(request, response, pathname)
   if (pathname === '/api/ai/levels/generate' || pathname === '/api/ai/levels/validate') return handleAiAuthoring(request, response, pathname)

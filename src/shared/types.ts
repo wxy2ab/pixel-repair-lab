@@ -5,6 +5,7 @@ import type { ModelLevel } from './modelLab'
 import type { BreadboardLevel } from './breadboard'
 import type { DataLevel } from './dataCourse'
 import type { VisionLevel } from './vision'
+import type { EnhancedState } from './enhancedWarehouse'
 import type { TowerDefenseLevel } from './towerDefense'
 export type { TowerDefenseLevel } from './towerDefense'
 import type { AdvancedLevel, CourseTopic, Stage, Unit } from './advanced'
@@ -35,7 +36,12 @@ export type Position = { x: number; y: number }
 export type WarehouseColor = 'red' | 'blue'
 export type WarehouseTarget = Position & { color?: WarehouseColor; type?: never }
 export type WarehouseCell = WarehouseTarget | (Position & { type: 'blocker'; color?: never })
-export type Warehouse = { boxes: WarehouseCell[]; targets: WarehouseTarget[]; collection?: 'boxoban-hard' }
+export type Warehouse = {
+  boxes: WarehouseCell[]
+  targets: WarehouseTarget[]
+  collection?: 'boxoban-hard' | 'enhanced'
+  enhanced?: { design: string; solution?: string }
+}
 export type FerryRaceLayout = { batteries: [Position, Position]; wall: Position }
 export type FerryCommand = Direction | 'pick' | 'wait'
 export type ChallengeCrossing = { kind: 'crossing'; next?: string; carryFrom?: string }
@@ -182,6 +188,7 @@ export type Issue = { path: string; message: string; code?: string; messageZh?: 
 export type Catalog = { levels: Level[]; issues: Issue[] }
 
 export type GridSnapshot = {
+  enhanced?: EnhancedState
   devices?: GridDeviceState
   boxes?: WarehouseCell[]
   player: Position

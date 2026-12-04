@@ -125,7 +125,14 @@
       "additionalProperties": false,
       "required": ["boxes", "targets"],
       "properties": {
-        "collection": { "const": "boxoban-hard" },
+        "collection": { "enum": ["boxoban-hard", "enhanced"] },
+        "enhanced": {
+          "type": "object", "additionalProperties": false, "required": ["design"],
+          "properties": {
+            "design": { "type": "string", "minLength": 4, "maxLength": 1640 },
+            "solution": { "type": "string", "pattern": "^[UDLRSudlr]*$", "maxLength": 16000 }
+          }
+        },
         "boxes": {
           "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
           "items": {
@@ -485,6 +492,8 @@
       ]
     },
     "grid": {
+      "if": { "type": "object", "required": ["warehouse"], "properties": { "warehouse": { "type": "object", "required": ["enhanced"], "properties": { "enhanced": {} } } } },
+      "else": { "type": "object", "properties": { "solutionCards": { "type": "array", "minItems": 1 } } },
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -668,7 +677,6 @@
           "items": {
             "$ref": "#/$defs/cardInstance"
           },
-          "minItems": 1,
           "maxItems": 100
         },
         "variants": {

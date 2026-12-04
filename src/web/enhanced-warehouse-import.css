@@ -1,0 +1,10 @@
+.enhanced-warehouse-import { margin-block: .8rem; min-width: 0; }
+.enhanced-warehouse-import summary { width: fit-content; cursor: pointer; }
+.enhanced-warehouse-import fieldset { display: grid; gap: .65rem; padding: .75rem 0; margin: 0; border: 0; min-width: 0; }
+.enhanced-warehouse-import label { display: grid; gap: .25rem; }
+.enhanced-warehouse-import input, .enhanced-warehouse-import textarea { min-width: 0; width: 100%; box-sizing: border-box; }
+.enhanced-warehouse-import textarea { font-family: ui-monospace, monospace; resize: vertical; }
+.enhanced-warehouse-import button { justify-self: start; }
+.enhanced-warehouse-import ul { max-height: 13rem; overflow: auto; margin: .4rem 0; padding-inline-start: 1.5rem; }
+.enhanced-warehouse-import p { margin-block: .2rem .5rem; }
+.enhanced-warehouse-import a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }

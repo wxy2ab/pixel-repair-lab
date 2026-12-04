@@ -10,6 +10,7 @@ export { challengeTypes, challengeDifficulties, challengeType, type ChallengeTyp
 export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   grid: { zh: '网格解谜', en: 'Grid puzzles' },
   warehouse: { zh: '推箱子', en: 'Sokoban' },
+  'warehouse-enhanced': { zh: '增强型推箱子', en: 'Enhanced Sokoban' },
   'warehouse-hard': { zh: '高难推箱子', en: 'Hard Sokoban' },
   arena: { zh: '机器人对抗', en: 'Robot battles' },
   runner: { zh: '机器人跑酷', en: 'Robot Runner' },

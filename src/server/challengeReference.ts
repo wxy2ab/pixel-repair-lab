@@ -6,6 +6,8 @@ import { runFerryRace } from '../engine/ferryRace'
 import { runMirrorRace } from '../engine/mirrorRace'
 import { runProgram } from '../engine/run'
 import { cardsToPython } from '../shared/cards'
+import { createEnhancedState, enhancedActions, isEnhancedSolved, stepEnhanced } from '../shared/enhancedWarehouse'
+import { solveEnhancedWarehouse } from '../shared/enhancedWarehouseSolver'
 import { resolveCourseHelpers } from '../shared/courseHelpers'
 import type { Issue, Level, RunIssue } from '../shared/types'
 
@@ -97,6 +99,23 @@ export function checkGameReference(
         : [])
       if (missing.length) return missing
       if (level.kind === 'grid') {
+        const enhanced = level.warehouse?.enhanced
+        if (enhanced) {
+          let state = createEnhancedState(enhanced.design)
+          const route = enhanced.solution ?? solveEnhancedWarehouse(state).actions
+          let valid = true
+          for (const letter of route) {
+            const action = enhancedActions.find(candidate => candidate === letter)
+            if (!action || isEnhancedSolved(state)) { valid = false; break }
+            const step = stepEnhanced(state, action)
+            if (!step.ok || step.state.fallen) { valid = false; break }
+            state = step.state
+          }
+          const won = valid && isEnhancedSolved(state) && state.steps <= (level.turnLimit ?? Infinity)
+          if (!won || !level.solutionCards.length) {
+            return recordReference(summary, { won, passedCases: Number(won), totalCases: 1 }, '/warehouse/enhanced/solution')
+          }
+        }
         const source = cardsToPython(level.cards, level.solutionCards)
         if (level.laserTrial?.kind === 'race') {
           const { won } = runMirrorRace(level, level.laserTrial.solutionMirrors, source)

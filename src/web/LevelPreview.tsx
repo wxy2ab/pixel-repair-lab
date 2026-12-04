@@ -74,7 +74,9 @@ export function LevelPreview({ locale, catalog }: { locale: Locale; catalog: Lev
     </section>
     {match && 'comparison' in match && <WarehouseComparison match={match.comparison} source={match.source} locale={locale} />}
     {imported && imported.issues.length > 0 && <section className="panel preview-details"><IssueList issues={imported.issues} locale={locale} /></section>}
-    {level && <PlayablePreview key={request.current} level={level} locale={locale} catalog={catalog} />}</>}
-    <LevelCreator page={tab} openEditor={() => setTab('create')} connectionVersion={connectionVersion} locale={locale} catalog={catalog} />
+    </>}
+    <LevelCreator page={tab} openEditor={() => setTab('create')} connectionVersion={connectionVersion} locale={locale} catalog={catalog}
+      importedLayout={level?.kind === 'grid' && level.warehouse?.enhanced ? level : undefined} />
+    {tab === 'import' && level && <PlayablePreview key={request.current} level={level} locale={locale} catalog={catalog} />}
   </>
 }
