@@ -53,6 +53,7 @@ test('an imported two-player puzzle survives reload and can be solved after a sw
   await section.getByRole('button', { name: '导入粘贴的布局' }).click()
   await expect(section.getByRole('status')).toContainText('已导入 1 关')
   await page.reload()
+  await page.getByRole('combobox', { name: '类型', exact: true }).selectOption('warehouse-enhanced')
   const available = section.getByRole('combobox', { name: '关卡范围' })
   await expect(available).toBeVisible()
   const imported = section.locator('[data-challenge-level="' + id + '"]')
