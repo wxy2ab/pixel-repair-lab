@@ -8,6 +8,8 @@ import './warehouse-tiles.css'
 
 export const warehouseTints = { red: '#ff8178', blue: '#6dbbff' }
 const cratePaint = {
+  plain: { lid: '#f7cb88', front: '#a46537', side: '#6c452c', strap: '#ffe6b2' },
+  blocker: { lid: '#c1c8ca', front: '#566168', side: '#394248', strap: '#e8ece6' },
   red: { lid: '#ffa381', front: '#ba4a3e', side: '#743535', strap: '#ffe1b2' },
   blue: { lid: '#8fd5ff', front: '#3075a5', side: '#244c70', strap: '#d6f4ff' },
 }
@@ -72,38 +74,28 @@ export function LoadingPadGlyph({ color }: { color?: WarehouseColor }) {
 }
 
 export function CargoGlyph({ parked = false, color, blocker }: { parked?: boolean; color?: WarehouseColor; blocker?: boolean }) {
-  if (blocker) return <svg className="cargo-glyph" data-blocker viewBox="0 0 32 32" aria-hidden="true">
-    <rect x="2" y="4" width="28" height="26" rx="3" fill="#34404a" />
-    <rect x="2" y="2" width="28" height="25" rx="3" fill="#8995a1" stroke="#34404a" strokeWidth="1.5" />
-    <rect x="5" y="5" width="22" height="19" rx="2" fill="#444f5b" />
-    <path d="M11 11c0-5 10-5 10 0 0 3-5 3-5 7" stroke="#f7fafc" fill="none" strokeWidth="3" strokeLinecap="round" />
-    <circle cx="16" cy="21.5" r="1.6" fill="#f7fafc" />
-  </svg>
-  if (color) {
-    const paint = cratePaint[color]
-    return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-parked={parked || undefined}>
-      <g stroke="#182a35" strokeWidth="1.25" strokeLinejoin="round">
-        <path d="M2 9 7 3h20l3 4-4 4Z" fill={paint.lid} />
-        <path d="m26 11 4-4v17l-4 5Z" fill={paint.side} />
-        <path d="m2 9 24 2v18L2 27Z" fill={paint.front} />
-      </g>
-      <path d="m11 9 5-5h5l-5 6v4l-5-.4Z" fill={paint.strap} />
-      <path d="m4 23 20 1.6v2L4 25Z" fill={paint.side} />
-      <g transform="translate(5.2 10) scale(.54)" fill="#fff5dd"><ColorMark color={color} /></g>
-      {parked && <g>
-        <circle cx="25" cy="25" r="6" fill="#195e4a" stroke="#abffd0" strokeWidth="1.3" />
-        <path d="m22 25 2 2 4-4.5" fill="none" stroke="#effff1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </g>}
-    </svg>
-  }
-  return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-parked={parked || undefined}>
-    <rect x="2" y="4" width="28" height="26" rx="3" fill="#50382c" />
-    <rect x="2" y="2" width="28" height="25" rx="3" fill="#f3af62" stroke="#573a2a" strokeWidth="1.5" />
-    <path d="M6 6h20v17H6z" fill="#ab653c" />
-    <path d="m7 7 18 15M25 7 7 22" fill="none" stroke="#ffd194" strokeWidth="3" />
-    {parked && <g>
-      <rect x="5" y="5" width="22" height="19" rx="3" fill="#256852" stroke="#acffd1" strokeWidth="1.5" />
-      <path d="m10 14 4 4 8-9" fill="none" stroke="#d8ffde" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+  const kind = blocker ? 'blocker' : color ?? 'plain'
+  const paint = cratePaint[kind]
+  const delivered = parked && !blocker
+  return <svg className="cargo-glyph" viewBox="0 0 32 32" aria-hidden="true" data-blocker={blocker || undefined} data-parked={delivered || undefined}>
+    <g stroke="#182a35" strokeWidth="1.25" strokeLinejoin="round">
+      <path d="M2 9 7 3h20l3 4-4 4Z" fill={paint.lid} />
+      <path d="m26 11 4-4v17l-4 5Z" fill={paint.side} />
+      <path d="m2 9 24 2v18L2 27Z" fill={paint.front} />
+    </g>
+    <path d={color && !blocker ? 'm11 9 5-5h5l-5 6v4l-5-.4Z' : 'm11 9 5-5h5l-5 6v1.5l-5-.4Z'} fill={paint.strap} />
+    <path d="m4 23 20 1.6v2L4 25Z" fill={paint.side} />
+    {kind === 'plain' && <path d="m6 14 16 9.5M22 15.3l-16 7"
+      fill="none" stroke="#ffda98" strokeWidth="2.6" strokeLinecap="square" />}
+    {kind === 'blocker' && <g>
+      <path d="M10.4 16.6c.2-4.5 8-4.5 8-.2 0 3.2-4.4 2.9-4.4 5.1"
+        fill="none" stroke="#fff9eb" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="14" cy="25" r="1.45" fill="#fff9eb" />
+    </g>}
+    {(kind === 'red' || kind === 'blue') && <g transform="translate(5.2 10) scale(.54)" fill="#fff5dd"><ColorMark color={kind} /></g>}
+    {delivered && <g>
+      <circle cx="25" cy="25" r="6" fill="#195e4a" stroke="#abffd0" strokeWidth="1.3" />
+      <path d="m22 25 2 2 4-4.5" fill="none" stroke="#effff1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </g>}
   </svg>
 }

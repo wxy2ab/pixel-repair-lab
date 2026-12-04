@@ -308,13 +308,12 @@
 }
 .challenge-preview-map [data-tile='wall'] { fill: #536481; }
 .challenge-preview-map [data-tile='start'] { fill: #78dda9; }
-.challenge-preview-map [data-tile='exit'], .challenge-preview-map [data-tile='target'] { fill: #86b8ee; }
+.challenge-preview-map [data-tile='exit'] { fill: #86b8ee; }
 .challenge-preview-map [data-tile='opponent'] { fill: #ed9a88; }
-.challenge-preview-map [data-tile='blocker'] { fill: #a3acb6; }
-.challenge-preview-map:has(.challenge-preview-cargo) { --preview-height: 78px; }
-.challenge-preview-cargo :is(.loading-pad, .cargo-glyph) { position: static; width: 100%; height: 100%; filter: none; }
-.challenge-preview-map [data-tile='item'], .challenge-preview-map [data-tile='box'] { fill: #edc275; }
-.challenge-preview-map [data-tile='parked'] { fill: #e2ef9c; }
+.challenge-preview-map[data-warehouse] { --preview-height: 78px; }
+.challenge-preview-paints { position: absolute; pointer-events: none; }
+.challenge-preview-paints :is(.loading-pad, .cargo-glyph) { position: static; width: 100%; height: 100%; filter: none; }
+.challenge-preview-map [data-tile='item'] { fill: #edc275; }
 .top-nav button.challenge-jump:not(.active) { color: var(--warm); }
 
 @media (1000px < width <= 1160px) {
