@@ -13,6 +13,7 @@ import type { ArenaReplayProgress } from './arenaReplayProgress'
 import type { ChallengeRunHandlers, ChallengeScore } from './challengeScore'
 import { GridLesson } from './GridLesson'
 import WarehouseChallenge, { isDirectWarehouse } from './WarehouseChallenge'
+import EnhancedWarehouseChallenge from './EnhancedWarehouseChallenge'
 import { Classroom } from './Classroom'
 import { lessonRoomFor } from './station3d/lessonRoom'
 import { isGradedPractice } from './learningRecordModel'
@@ -95,6 +96,9 @@ function LessonContent({ level, locale, onComplete: recordComplete, onMistake, p
         onDraftChange={onDraftChange} />
     </Suspense>
     case 'grid':
+      if (level.warehouse?.enhanced) return <EnhancedWarehouseChallenge key={level.id} level={level} locale={locale}
+        onWin={onComplete} onMistake={reportMistake} challenge={challengeRun}
+        initialDraft={initialDraft?.kind === 'grid' ? initialDraft : undefined} onDraftChange={onDraftChange} />
       if (isDirectWarehouse(level)) return <WarehouseChallenge key={level.id} level={level} locale={locale} onWin={onComplete}
         onMistake={reportMistake} personal={personal} course={resolveCourseHelpers(level, catalog)} challenge={challengeRun}
         initialDraft={initialDraft?.kind === 'grid' ? initialDraft : undefined} onDraftChange={onDraftChange} />

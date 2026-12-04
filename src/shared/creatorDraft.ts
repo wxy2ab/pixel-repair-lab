@@ -3,6 +3,20 @@ import type { ChallengeDifficulty, Issue, Level } from './types'
 import { parseLevel } from './validate'
 
 export const playableRules = {
+  'warehouse-enhanced': [
+    'Design a modern Sokoban puzzle. Return {"level":{"title":{"zh":"...","en":"..."},"design":"...","solution":"..."}}. Use the supplied enhanced design as a starting point.',
+    'design is a rectangle up to 20 by 20, one row per newline. Each cell has exactly four ASCII characters: two for terrain then two for its occupant. ____ is empty floor, ##__ a wall, __@1 the first player, --$H a red crate on horizontal rail.',
+    'Use one @1 and optionally @2. Crate and goal suits H/C/D/S/A mean Heart, Club, Diamond, Spade and Star. Portal colors R/G/B/P/T mean red, green, blue, purple and teal. Cargo $H etc must fill every like-suit goal .H etc; gray $X can clear obstacles or fill pits.',
+    'Terrain includes OO pit, 00 fragile floor, ~~ ice, iH etc ice goals, bH etc pressure plates, dH/eH etc initially closed/open gates, c^ c> cv c< directional magnets, w^ w> wv w< one-way paths.',
+    'Rails are -- || v> <v <^ ^> -^ -v <| |>. q0/q1 are rail valves. Use paired same-color portals tR/tG/tB/tP/tT. x0/x1 are armed/spent detonators.',
+    'Occupants are __, @1, @2, $H/$C/$D/$S/$A/$X, p^/p>/pv/p< magnet levers and ob bombs. Place a lever adjacent to accessible floor. Preserve mechanisms below occupants.',
+    'Players walk across rails. Crates and bombs must use the connected rail ports when entering or leaving. Nudging a valve rotates tracks unless a crate or bomb holds the track in place.',
+    'A magnet pins a crate or bomb on the square its arrow points at. Nudging a lever rotates all magnets clockwise. Put the lever on a wall so the adjacent player can operate it.',
+    'Cover every plate of a suit to toggle its gates. A gate that starts open is passable at the beginning. An occupied open gate delays switching. Either player can hold a plate while the other pushes.',
+    'Entering a portal sends a player or a crate through its matching portal if an exit is available. Exit priority starts in the incoming direction, then turns clockwise. Leave space beyond the exit.',
+    'Ice slides players and crates. Fragile floors crack under a player and turn into pits after departure. A crate fills a pit. A detonator triggers bombs at the bomb square and its four neighbors. Keep required cargo clear.',
+    'An optional solution uses UDLR to move and push, S to swap players, and lowercase udlr to interact in a direction without walking. The game will independently solve or replay it. Design a small reachable puzzle.',
+  ].join(' '),
   warehouse: [
     'Use kind grid with warehouse.boxes, warehouse.targets and the parkBoxes objective.',
     'Provide one matching target for each cargo crate. Plain cargo has no color. Colored cargo and its target use the same color (red or blue).',
@@ -28,7 +42,8 @@ export function parseDraft(input: unknown, kind?: CreatorKind, difficulty?: Chal
   if (level.kind !== 'grid' && level.kind !== 'runner' && level.kind !== 'arena' && level.kind !== 'tower-defense') {
     return { issues: [{ path: '/kind', code: 'kind', message: 'Choose a supported challenge type.' }] }
   }
-  const actual = level.kind === 'grid' && level.warehouse ? 'warehouse' : level.kind
+  const actual = level.kind === 'grid' && level.warehouse
+    ? level.warehouse.collection === 'enhanced' ? 'warehouse-enhanced' : 'warehouse' : level.kind
   if (!creatorKind(actual) || (kind && actual !== kind)) issues.push({ path: '/kind', code: 'kind', message: 'Use the selected challenge type.' })
   if (level.kind === 'grid' && level.warehouse) {
     for (const [index, scenario] of [level, ...(level.variants ?? [])].entries()) {

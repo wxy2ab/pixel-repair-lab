@@ -12,7 +12,8 @@ function isBoxoban(level: Level) {
 
 function initialCardCount(challenges: Level[]) {
   const boxobanCount = challenges.filter(isBoxoban).length
-  return challenges.length - boxobanCount + Math.min(50, boxobanCount)
+  const enhancedCount = challenges.filter(level => level.kind === 'grid' && level.warehouse?.collection === 'enhanced').length
+  return challenges.length - Math.max(0, boxobanCount - 50) - Math.max(0, enhancedCount - 50)
 }
 
 async function finishGridExercise(page: Page, lesson: GridLevel) {
@@ -71,7 +72,7 @@ test('standalone challenges open directly without changing learning roadmap prog
   await clearedCard.click()
   await expect(page.getByRole('heading', { level: 1, name: cleared.title.zh, exact: true })).toBeVisible({ timeout: 15_000 })
   const missionList = page.getByRole('complementary', { name: '学习进度与任务列表' })
-  const range = missionList.getByRole('combobox', { name: '关卡范围' })
+  const range = missionList.getByRole('combobox', { name: '高难推箱子 · 关卡范围' })
   const boxobanButtons = missionList.locator('button').filter({ hasText: 'Boxoban 仓库' })
   await expect(boxobanButtons).toHaveCount(50)
   await range.selectOption('66')
@@ -139,7 +140,7 @@ test('challenge filters intersect and distinguish preparation modules from indiv
   await browse.getByRole('button', { name: '清除筛选', exact: true }).click()
   await expect(cards).toHaveCount(initialCardCount(challenges))
 
-  const warehouses = challenges.filter(level => level.kind === 'grid' && level.warehouse && !isBoxoban(level) && level.difficulty === 'expert')
+  const warehouses = challenges.filter(level => level.kind === 'grid' && level.warehouse && !level.warehouse.collection && level.difficulty === 'expert')
   await type.selectOption('warehouse')
   await difficulty.selectOption({ label: '超难' })
   await expect.poll(filteredIds).toEqual(warehouses.map(level => level.id).sort())

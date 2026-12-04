@@ -1,22 +1,36 @@
 import { runProgram } from '../engine/run'
 import { cardsToPython } from '../shared/cards'
+import { maxGridActions } from '../shared/gridLimits'
 import type { ArenaLevel } from '../shared/advanced'
 import { availableTowerKinds, type TowerDefenseLevel } from '../shared/towerDefense'
 import type { CardInstance, ChallengeDifficulty, GridLevel, Level, Locale, RunnerLevel } from '../shared/types'
 import { warehouseDeliveryBrief } from './manualWarehouseDesign'
+import { buildEnhancedWarehouseLevel } from '../shared/enhancedWarehouseImport'
+import { enhancedEntrance, enhancedStartingDesigns } from './enhancedWarehouseDesign'
 
-export const creatorKinds = ['warehouse', 'tower-defense', 'runner', 'arena'] as const
+export const creatorKinds = ['warehouse', 'warehouse-enhanced', 'tower-defense', 'runner', 'arena'] as const
 export type CreatorKind = typeof creatorKinds[number]
 export type CreativeLevel = GridLevel | TowerDefenseLevel | RunnerLevel | ArenaLevel
 
 export function creatorKind(level: Level): CreatorKind | undefined {
-  if (level.kind === 'grid' && level.warehouse) return 'warehouse'
+  if (level.kind === 'grid' && level.warehouse) return level.warehouse.collection === 'enhanced' ? 'warehouse-enhanced' : 'warehouse'
   if (level.kind === 'tower-defense' || level.kind === 'runner' || level.kind === 'arena') return level.kind
 }
 
 export function templateDetail(level: CreativeLevel, locale: Locale) {
   const zh = locale === 'zh'
   if (level.kind === 'grid') {
+    if (level.warehouse?.enhanced) {
+      const layout = level.warehouse.enhanced.design.split(/\r?\n/)
+      const cells = layout.flatMap(row => row.match(/.{4}/g) ?? [])
+      const groups: [RegExp, string, string][] = [
+        [/^t/, '传送门', 'Portals'], [/^c/, '磁铁', 'Magnets'], [/^[deb]/, '压板与栅栏', 'Plates and gates'],
+        [/^[<>|^v-]/, '轨道', 'Rails'], [/^(?:~~|i)/, '冰面', 'Ice'], [/^w/, '单向地板', 'One-way floors'],
+        [/^(?:00|OO)/, '易碎地板与坑洞', 'Fragile floors and pits'], [/^x|ob$/, '爆破', 'Blasts'],
+      ]
+      return [layout[0].length / 4 + ' × ' + layout.length, ...(cells.some(c => c.endsWith('@2')) ? [zh ? '双人' : 'Two players'] : []),
+        ...groups.filter(([pattern]) => cells.some(c => pattern.test(c))).slice(0, 3).map(([, ch, en]) => zh ? ch : en)].join(' · ')
+    }
     const { boxes } = level.warehouse!
     const blockers = boxes.filter(box => box.type === 'blocker').length
     return level.tiles[0].length + ' × ' + level.tiles.length + (zh ? ' · 货箱 ' : ' · Cargo ') + (boxes.length - blockers)
@@ -43,6 +57,12 @@ function countCards(cards: CardInstance[]): number {
 }
 
 export function creatorTemplates(catalog: Level[], kind: CreatorKind, difficulty: ChallengeDifficulty) {
+  if (kind === 'warehouse-enhanced') {
+    const entries = catalog.filter((l): l is GridLevel => l.kind === 'grid' && l.difficulty === difficulty
+      && !!l.warehouse?.enhanced?.solution && (l.turnLimit === undefined || l.turnLimit < maxGridActions)
+      && !!enhancedEntrance(l.warehouse.enhanced.design))
+    return [...enhancedStartingDesigns(difficulty), ...entries.sort((a, b) => a.order - b.order).slice(0, 2)]
+  }
   const matches = catalog.filter((level): level is CreativeLevel =>
     level.unit?.id === 'challenge-zone' && level.difficulty === difficulty && creatorKind(level) === kind
     && (level.kind !== 'grid' || (!level.variants?.length && !level.devices?.length && !level.enemies?.length && !level.items?.length
@@ -98,13 +118,28 @@ export function warehouseWallOpening(level: GridLevel) {
 }
 
 export function canColorWarehouse(level: CreativeLevel | undefined) {
-  return level?.kind === 'grid' && level.warehouse && level.warehouse.targets.length >= 2 && level.warehouse.boxes.every(box => !box.color)
+  return level?.kind === 'grid' && level.warehouse && !level.warehouse.enhanced && level.warehouse.targets.length >= 2 && level.warehouse.boxes.every(box => !box.color)
 }
 
 export function buildTemplate(source: CreativeLevel, id: string, customize: boolean, warehouseChange: 'entrance' | 'wall' | 'colors' = 'entrance'): CreativeLevel {
   const level = structuredClone(source)
   level.id = id
   level.title = { zh: '我的' + source.title.zh, en: 'My ' + source.title.en }
+  if (level.kind === 'grid' && level.warehouse?.enhanced) {
+    const { design, solution } = level.warehouse.enhanced
+    const entrance = customize && (level.turnLimit === undefined || level.turnLimit < maxGridActions) && enhancedEntrance(design)
+    const { id, order, title } = level
+    if (entrance && solution) {
+      const board = buildEnhancedWarehouseLevel(entrance.design, entrance.back + solution, { id, order, title }, level.difficulty)
+      level.tiles = board.tiles
+      level.start = board.start
+      level.warehouse = board.warehouse
+      level.cards = board.cards
+      level.solutionCards = board.solutionCards
+      if (level.turnLimit !== undefined) level.turnLimit++
+    }
+    return level
+  }
   if (level.kind === 'grid' && level.warehouse) delete level.warehouse.collection
   if (!customize) return level
   if (level.kind === 'grid' && level.warehouse) {

@@ -13,6 +13,10 @@ import { isArenaGoalKind } from './challengeScore'
 import { ChallengeRouteList } from './ChallengeRouteList'
 import { ChallengeLevelRange } from './ChallengeLevelRange'
 import { CargoGlyph, LoadingPadGlyph } from './WarehouseTiles'
+import { EnhancedWarehouseImport } from './EnhancedWarehouseImport'
+import { saveEnhancedImports } from './enhancedImportStore'
+import { createEnhancedState } from '../shared/enhancedWarehouse'
+import { EnhancedWarehouseBoard } from './EnhancedWarehouseTile'
 import type { LearningGroup } from './roadmapModel'
 import { tr } from './text'
 import './challenge-catalog.css'
@@ -94,8 +98,11 @@ export function ChallengePrerequisites({ level, groups, locale, completed, onOpe
   </section>
 }
 
-const ChallengeMap = memo(function ChallengeMap({ level }: { level: Level }) {
+const ChallengeMap = memo(function ChallengeMap({ level, locale }: { level: Level; locale: Locale }) {
   if (level.kind !== 'grid' && level.kind !== 'arena') return null
+  if (level.kind === 'grid' && level.warehouse?.enhanced) return <span className="challenge-preview enh-preview" aria-hidden="true">
+    <EnhancedWarehouseBoard board={createEnhancedState(level.warehouse.enhanced.design)} locale={locale} />
+  </span>
 
   const opponents = level.kind === 'grid' ? level.enemies?.map(enemy => enemy.path[0]) ?? []
     : level.opponents.map(opponent => opponent.start)
@@ -182,7 +189,7 @@ function ChallengeCard({ entry, locale }: { entry: ChallengeEntry; locale: Local
     <button type="button" className="challenge-card" data-challenge-level={level.id} data-completed={won || undefined}
       data-type={type} data-difficulty={difficulty} aria-labelledby={title} aria-describedby={description.join(' ')}>
       <span className="challenge-card-top">
-        <ChallengeMap level={level} />
+        <ChallengeMap level={level} locale={locale} />
         <span className="challenge-card-title">
           <span className="challenge-card-head">
             <strong id={title}>{level.title[locale]}</strong>
@@ -220,7 +227,8 @@ const BrowseCards = memo(function BrowseCards({ entries, locale }: {
     if (!group.length) return null
     return <section className="challenge-type" aria-labelledby={'challenge-type-' + type} key={type}>
       <h4 id={'challenge-type-' + type}>{challengeTypeLabels[type][locale]}</h4>
-      <ChallengeLevelRange entries={group} locale={locale} paged={type === 'warehouse-hard'}>
+      {type === 'warehouse-enhanced' && <EnhancedWarehouseImport locale={locale} onImport={saveEnhancedImports} />}
+      <ChallengeLevelRange entries={group} locale={locale} type={type}>
         {visible => <ul className="challenge-cards">{visible.map(entry => <li key={entry.level.id}>
           <ChallengeCard entry={entry} locale={locale}/>
         </li>)}</ul>}

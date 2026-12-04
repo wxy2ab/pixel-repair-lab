@@ -7,14 +7,14 @@ import { standaloneAlgorithm } from '../shared/courseHelpers'
 import { shortChallengeLinkIssues } from '../shared/shortChallenges'
 import type { ChallengeDifficulty, Issue, Level } from '../shared/types'
 import { MAX_LEVEL_BYTES } from '../shared/validate'
-import { creatorKind, parseDraft, playableRules, type Draft, type Game } from '../shared/creatorDraft'
+import { creatorKind, parseDraft, playableRules, type Draft } from '../shared/creatorDraft'
 import { inspectMap, type MapInspection } from '../shared/mapIdentity'
 import { matchingCatalogMaps, readCatalog } from './catalog'
 import { json, readJson, RequestError } from './http'
 
 declare const PORTABLE_BUILD: boolean
 // Run submitted reference programs off the HTTP event loop; cap even expensive valid policies.
-function checkReference(level: Game, catalog: Level[], signal: AbortSignal): Promise<Issue[]> {
+function runAuthoringJob<Result>(work: object, signal: AbortSignal): Promise<Result> {
   signal.throwIfAborted()
   const packaged = typeof PORTABLE_BUILD !== 'undefined' && PORTABLE_BUILD
   const entry = new URL(packaged ? './authoringWorker.mjs' : './authoringWorker.ts', import.meta.url)
@@ -22,9 +22,7 @@ function checkReference(level: Game, catalog: Level[], signal: AbortSignal): Pro
     execArgv: packaged ? [] : ['--import', 'tsx'], stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     env: { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH },
   })
-  const helpers = (level.kind === 'grid' || level.kind === 'arena') && level.helpers?.length
-    ? catalog.filter(entry => standaloneAlgorithm(entry) && level.helpers!.includes(entry.functionName)) : []
-  return new Promise<Issue[]>((resolve, reject) => {
+  return new Promise<Result>((resolve, reject) => {
     let settled = false
     const abort = () => finish(() => reject(new RequestError(504, 'timeout')))
     const timer = setTimeout(abort, 15_000)
@@ -37,15 +35,21 @@ function checkReference(level: Game, catalog: Level[], signal: AbortSignal): Pro
       done()
     }
     signal.addEventListener('abort', abort, { once: true })
-    worker.once('message', issues => finish(() => resolve(issues as Issue[])))
+    worker.once('message', result => finish(() => resolve(result as Result)))
     worker.once('error', () => finish(() => reject(new RequestError(500, 'internal'))))
     worker.once('exit', () => finish(() => reject(new RequestError(500, 'internal'))))
-    worker.send({ level, helpers }, error => { if (error) finish(() => reject(new RequestError(500, 'internal'))) })
+    worker.send(work, error => { if (error) finish(() => reject(new RequestError(500, 'internal'))) })
   })
 }
 
 // A class can submit together. Queue CPU work so a small host runs one verifier at a time.
 let lastCheck: Promise<void> = Promise.resolve()
+
+function queueAuthoringJob<Result>(work: object, signal: AbortSignal) {
+  const job = lastCheck.then(() => runAuthoringJob<Result>(work, signal))
+  lastCheck = job.then(() => {}, () => {})
+  return job
+}
 
 async function verify(draft: Draft, signal: AbortSignal): Promise<Draft & MapInspection> {
   if (!draft.level) return draft
@@ -54,9 +58,9 @@ async function verify(draft: Draft, signal: AbortSignal): Promise<Draft & MapIns
   const catalog = entries.map(entry => entry.level)
   const issues = [...prerequisiteIssues(level, catalog), ...shortChallengeLinkIssues(level, catalog)]
   if (!issues.length) {
-    const job = lastCheck.then(() => checkReference(level, catalog, signal))
-    lastCheck = job.then(() => {}, () => {})
-    issues.push(...await job)
+    const helpers = (level.kind === 'grid' || level.kind === 'arena') && level.helpers?.length
+      ? catalog.filter(entry => standaloneAlgorithm(entry) && level.helpers!.includes(entry.functionName)) : []
+    issues.push(...await queueAuthoringJob<Issue[]>({ level, helpers }, signal))
   }
   return issues.length ? { issues } : { ...draft, ...inspectMap(level, catalog, matchingCatalogMaps(level, entries)[0]?.level) }
 }
@@ -73,7 +77,8 @@ async function generate(body: unknown, signal: AbortSignal): Promise<Draft> {
   if (!hasAiProvider(process.env)) throw new RequestError(503, 'unavailable')
   const answer = await requestProviderJson(process.env, [
     { role: 'system', content: [
-      'You design child-friendly playable challenges for Pixel Repair Lab. Return JSON {"level": <complete level object>}.',
+      kind === 'warehouse-enhanced' ? 'You design child-friendly enhanced Sokoban puzzles. Return JSON using the design format below.'
+        : 'You design child-friendly playable challenges for Pixel Repair Lab. Return JSON {"level": <complete level object>}.',
       'Adapt the supplied level to the requested gameplay. Preserve its id, unit, stage, schema version and API. Use the supplied schema fields and the optional fields in the gameplay rules below.',
       'When designing a new challenge, change its playable layout or rules. Renaming, relabeling or mirroring a warehouse alone repeats the same puzzle.',
       'Use short Chinese and English strings for titles, goals, rules and hints. Maintain a valid winning reference for every variation.',
@@ -83,6 +88,10 @@ async function generate(body: unknown, signal: AbortSignal): Promise<Draft> {
     { role: 'user', content: JSON.stringify({ request: prompt.trim(), base: base.level }) },
   ], { maxBytes: MAX_LEVEL_BYTES * 2, timeoutMs: 60_000, signal })
   if (!answer || typeof answer !== 'object' || !('level' in answer)) throw new RequestError(502, 'invalid-response')
+  if (kind === 'warehouse-enhanced') {
+    const prepared = await queueAuthoringJob<Draft>({ proposal: answer.level, base: base.level, difficulty }, signal)
+    return prepared.level ? parseDraft(prepared.level, kind, difficulty) : prepared
+  }
   // A revision keeps its local identity even if the model invents a new id.
   const proposed = answer.level && typeof answer.level === 'object' && !Array.isArray(answer.level)
     ? { ...answer.level, id: base.level.id, unit: base.level.unit, stage: base.level.stage, order: base.level.order } : answer.level

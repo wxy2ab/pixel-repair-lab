@@ -1,8 +1,13 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import type { Level, Locale } from '../shared/types'
+import type { ChallengeType } from '../shared/challengeDirectory'
+import { challengeTypeLabels } from './challengeModel'
 import { tr } from './text'
 
 const pageSize = 50
+export function usesChallengeRanges(type?: ChallengeType) {
+  return type === 'warehouse-enhanced' || type === 'warehouse-hard'
+}
 type RangeLevel = Pick<Level, 'id' | 'title'>
 type RangeEntry = RangeLevel | { level: RangeLevel }
 
@@ -11,19 +16,19 @@ function levelOf(entry: RangeEntry) {
 }
 
 /** Let players jump to any range in a large collection without mounting every board preview. */
-export function ChallengeLevelRange<T extends RangeEntry>({ entries, locale, paged, initialLevelId, inList, children }: {
+export function ChallengeLevelRange<T extends RangeEntry>({ entries, locale, type, initialLevelId, inList, children }: {
   entries: T[]
   locale: Locale
-  paged: boolean
+  type?: ChallengeType
   initialLevelId?: string
   inList?: boolean
   children: (visible: T[], offset: number) => ReactNode
 }) {
-  const [page, setPage] = useState(() => {
-    const index = initialLevelId ? entries.findIndex(entry => levelOf(entry).id === initialLevelId) : 0
-    return Math.floor(Math.max(0, index) / pageSize)
-  })
-  if (!paged || entries.length <= pageSize) return children(entries, 0)
+  const index = initialLevelId && usesChallengeRanges(type) ? entries.findIndex(entry => levelOf(entry).id === initialLevelId) : 0
+  const suggestedPage = Math.floor(Math.max(0, index) / pageSize)
+  const [page, setPage] = useState(suggestedPage)
+  useEffect(() => setPage(suggestedPage), [suggestedPage])
+  if (!usesChallengeRanges(type) || entries.length <= pageSize) return children(entries, 0)
   const pages = Math.ceil(entries.length / pageSize)
   const selected = Math.min(page, pages - 1)
   const offset = selected * pageSize
@@ -31,7 +36,7 @@ export function ChallengeLevelRange<T extends RangeEntry>({ entries, locale, pag
   return <>
     <Controls>
       <label className="challenge-level-range">
-        {tr(locale, '关卡范围', 'Level range')}
+        {inList && type ? challengeTypeLabels[type][locale] + ' · ' : ''}{tr(locale, '关卡范围', 'Level range')}
         <select value={selected} onChange={event => setPage(Number(event.target.value))}>
           {Array.from({ length: pages }, (_, index) => {
             const start = index * pageSize

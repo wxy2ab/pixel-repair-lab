@@ -121,6 +121,9 @@ function scenarioRules(scenario: Scenario, ferryRace: boolean, movableMirrors: r
 }
 
 export function gridMapIdentity(level: GridLevel): string {
+  if (level.warehouse?.enhanced) {
+    return canonicalValue({ enhanced: level.warehouse.enhanced.design.replace(/\r\n/g, '\n').trimEnd(), turnLimit: level.turnLimit })
+  }
   const scenarios = [level, ...(level.variants ?? []).map((_, i) => mapScenarioAt(level, i + 1))]
   const { ferry, laserTrial } = level
   const symmetric = symmetricWarehouse(level, scenarios)

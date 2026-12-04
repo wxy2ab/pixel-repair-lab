@@ -12,7 +12,7 @@ import { AlgorithmLibrary, persistAlgorithms, readAlgorithms } from './Algorithm
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import { useLevelCatalog } from './useLevelCatalog'
 import { ChallengeBrief } from './ChallengeBrief'
-import { ChallengeLevelRange } from './ChallengeLevelRange'
+import { ChallengeLevelRange, usesChallengeRanges } from './ChallengeLevelRange'
 import { ChallengeCompletion } from './ChallengeCompletion'
 import { MapVictoryContext, type VictoryDestination } from './VictoryAction'
 import { ArenaFinishContext } from './useArenaTurnPresentation'
@@ -926,9 +926,9 @@ function App() {
                 {type &&
                   <li className="course-topic-heading course-topic-heading--count">{challengeTypeLabels[type][locale]}
                     <span>{members.filter(entry => passed.has(entry.id)).length}/{members.length}</span></li>}
-                <ChallengeLevelRange entries={members} locale={locale} paged={type === 'warehouse-hard'} inList
-                  key={type === 'warehouse-hard' && warehouseRoute === type ? level.id : type}
-                  initialLevelId={type === 'warehouse-hard' ? level.id : undefined}>
+                <ChallengeLevelRange entries={members} locale={locale} type={type} inList
+                  key={usesChallengeRanges(type) && warehouseRoute === type ? level.id : type}
+                  initialLevelId={warehouseRoute && warehouseRoute === type ? level.id : undefined}>
                   {(visible, offset) => visible.map((candidate, index) => {
                     const previous = members[offset + index - 1]
                     const done = passed.has(candidate.id)

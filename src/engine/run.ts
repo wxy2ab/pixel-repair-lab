@@ -1,6 +1,6 @@
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type {
-  ApiName, Direction, GridFailure, GridFlowEvent, GridGoalGap, GridLevel, GridMapRun, GridSnapshot, Json, Objective, Origin, Position,
+  ApiName, GridFailure, GridFlowEvent, GridGoalGap, GridLevel, GridMapRun, GridSnapshot, Json, Objective, Origin, Position,
   RunFrame, RunIssue, RunResult, Scenario,
 } from '../shared/types'
 import { algorithmModules } from './algorithms'
@@ -9,6 +9,7 @@ import { maxGridActions } from '../shared/gridLimits'
 import { blockingGridDevice, gridOffsets as offsets } from '../shared/gridDevices'
 import { readGridMap } from './readGridMap'
 import { warehouseParked } from '../shared/warehouse'
+import { enhancedProgramMoves, enhancedProjection, enhancedRemaining, isEnhancedSolved, type EnhancedProgramMove } from '../shared/enhancedWarehouse'
 import { RackRecorder } from './rackRecorder'
 import { executeCpuInstruction, isMemoryAddress } from './cpu'
 import { ProgramError, PythonProgram, type PythonModules } from './python'
@@ -95,7 +96,7 @@ class GridSession {
     switch (objective.type) {
       case 'exit': return equals(this.state.player, objective)
       case 'collect': return objective.itemIds.every((id) => this.picked.has(id))
-      case 'parkBoxes': return !!this.scenario.warehouse && this.boxesRemaining() === 0
+      case 'parkBoxes': return this.state.enhanced ? isEnhancedSolved(this.state.enhanced) : !!this.scenario.warehouse && this.boxesRemaining() === 0
       case 'moves': return this.moves > 0
       case 'submit': return this.submissionProgress.get(objective)?.count === objective.values.length
       case 'memory': return this.state.memory[objective.address] === objective.value
@@ -104,6 +105,7 @@ class GridSession {
   }
 
   private boxesRemaining(): number {
+    if (this.state.enhanced) return enhancedRemaining(this.state.enhanced)
     const targets = this.scenario.warehouse?.targets ?? []
     return targets.length - warehouseParked(this.state.boxes ?? [], targets)
   }
@@ -126,7 +128,9 @@ class GridSession {
     const keyCount = devices?.keys.length ?? 0
     const chestCount = devices?.openedChests.length ?? 0
     try {
-      if (this.turnsExhausted && (action === 'move' || action === 'pick' || action === 'step' || action === 'wait')) this.fail('turnLimit', line)
+      // moveGridPlayer checks its own limit because a switch or handoff is free.
+      if (this.turnsExhausted && ((action === 'move' && !this.state.enhanced) ||
+          action === 'pick' || action === 'step' || action === 'wait')) this.fail('turnLimit', line)
       switch (action) {
         case 'wait':
           this.advanceTurn(line)
@@ -195,14 +199,15 @@ class GridSession {
   }
 
   private move(direction: Value, line: number): void {
-    if (typeof direction.data !== 'string' || !Object.hasOwn(offsets, direction.data)) this.fail('wrongArguments', line, 'move')
+    const commands = this.state.enhanced ? enhancedProgramMoves : offsets
+    if (typeof direction.data !== 'string' || !Object.hasOwn(commands, direction.data)) this.fail('wrongArguments', line, 'move')
     for (const objective of this.scenario.objectives) {
       if (objective.type === 'moves' && !this.containers(direction, objective.origin).size) {
         this.fail('requiredOrigin', line, objective.origin)
       }
     }
     const turnBeforeMove = this.state.turn
-    const issue = moveGridPlayer(this.scenario, this.state, direction.data as Direction)
+    const issue = moveGridPlayer(this.scenario, this.state, direction.data as EnhancedProgramMove)
     if (this.state.turn > turnBeforeMove) this.moves++
     if (issue) this.fail(issue.code, line, issue.detail)
   }
@@ -233,10 +238,12 @@ class GridSession {
   private scan(): Json {
     if (this.scenario.input !== undefined) return this.scenario.input
     const { x, y } = this.state.player
+    const current = this.state.enhanced && enhancedProjection(this.state.enhanced)
     return Object.fromEntries(Object.entries(offsets).map(([direction, offset]) => {
       const neighbor = { x: x + offset.x, y: y + offset.y }
       let tile = 'floor'
-      if (!this.passable(neighbor) || blockingGridDevice(this.scenario, this.state.devices, neighbor)) tile = 'wall'
+      if ((current ? current.tiles[neighbor.y]?.[neighbor.x] !== '.' : !this.passable(neighbor)) ||
+          blockingGridDevice(this.scenario, this.state.devices, neighbor)) tile = 'wall'
       else if (this.state.enemies.some((position) => equals(position, neighbor))) tile = 'enemy'
       else if (this.state.boxes?.some(box => equals(box, neighbor))) tile = 'box'
       else if (this.state.items.some((position) => equals(position, neighbor))) tile = 'item'

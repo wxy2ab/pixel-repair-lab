@@ -1,6 +1,7 @@
 import type { ArenaScenario, ArenaSnapshot } from '../shared/advanced'
 import type { Direction, GridSnapshot, Position, RunIssue, Scenario } from '../shared/types'
 import { blockingGridDevice, gridOffsets, updateGridDevices } from '../shared/gridDevices'
+import { createEnhancedState, enhancedProgramMoves, enhancedProjection, stepEnhanced, type EnhancedProgramMove } from '../shared/enhancedWarehouse'
 
 export function initialSnapshot(scenario: Scenario): GridSnapshot {
   const state: GridSnapshot = {
@@ -13,7 +14,12 @@ export function initialSnapshot(scenario: Scenario): GridSnapshot {
     halted: false,
     turn: 0,
   }
-  if (scenario.warehouse) state.boxes = scenario.warehouse.boxes.map(box => ({ ...box }))
+  if (scenario.warehouse?.enhanced) {
+    state.enhanced = createEnhancedState(scenario.warehouse.enhanced.design)
+    const projection = enhancedProjection(state.enhanced)
+    state.player = projection.start
+    state.boxes = projection.boxes
+  } else if (scenario.warehouse) state.boxes = scenario.warehouse.boxes.map(box => ({ ...box }))
   if (scenario.devices?.length) {
     state.devices = { keys: [], switches: [], openedChests: [], hazards: [] }
     updateGridDevices(scenario, state)
@@ -24,9 +30,30 @@ export function initialSnapshot(scenario: Scenario): GridSnapshot {
 const sameCell = (a: Position, b: Position) => a.x === b.x && a.y === b.y
 
 /** A successful push moves one box and the player together in a single turn. */
-export function moveGridPlayer(scenario: Scenario, state: GridSnapshot, direction: Direction): RunIssue | undefined {
+export function moveGridPlayer(scenario: Scenario, state: GridSnapshot, direction: EnhancedProgramMove): RunIssue | undefined {
+  if (state.enhanced) {
+    const action = enhancedProgramMoves[direction]
+    if (scenario.turnLimit !== undefined && state.turn >= scenario.turnLimit && /^[UDLR]$/.test(action)) return { code: 'turnLimit' }
+    const step = stepEnhanced(state.enhanced, action)
+    if (!step.ok) return {
+      code: step.loop ? 'enhancedLoop' : action === 'S' ? 'enhancedSwap' :
+        action === action.toLowerCase() ? 'enhancedNudge' : 'enhancedBlocked', detail: direction,
+    }
+    const spentTurn = step.state.steps > state.enhanced.steps
+    state.enhanced = step.state
+    const current = enhancedProjection(step.state)
+    state.boxes = current.boxes
+    if (current.start.y >= 0) state.player = current.start
+    else {
+      const fall = step.events.findLast(event => event.kind === 'fall' && event.cell !== undefined)
+      if (fall?.cell !== undefined) state.player = { x: fall.cell % step.state.width, y: Math.floor(fall.cell / step.state.width) }
+    }
+    const issue = spentTurn ? advanceGridTurn(scenario,state) : undefined
+    return step.state.fallen ? {code:'enhancedFallen'} : issue
+  }
+  if (!Object.hasOwn(gridOffsets, direction)) return { code:'wrongArguments', detail:'move' }
   if (scenario.turnLimit !== undefined && state.turn >= scenario.turnLimit) return { code: 'turnLimit' }
-  const offset = gridOffsets[direction]
+  const offset = gridOffsets[direction as Direction]
   const next = { x: state.player.x + offset.x, y: state.player.y + offset.y }
   const obstruction = blockingGridDevice(scenario, state.devices, next)
   if (obstruction) return { code: obstruction.kind === 'door' ? 'lockedDoor' : 'fixtureBlocked', detail: obstruction.id }

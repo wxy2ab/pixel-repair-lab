@@ -1,4 +1,6 @@
 import { warehouseColorsBalanced } from './warehouse'
+import { createEnhancedState, enhancedProjection } from './enhancedWarehouse'
+import { canonicalValue } from './mapIdentityValue'
 import type { CircuitLevel, MachineLevel } from './hardware'
 import { arduinoIssues } from './arduino'
 import { embeddedIssues } from './embedded'
@@ -94,7 +96,26 @@ function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
     report('/start', 'device-start', 'The starting tile must be open to the robot.')
   }
   const warehouse = scenario.warehouse
-  if (warehouse) {
+  if (warehouse && (warehouse.collection === 'enhanced' || warehouse.enhanced)) {
+    if (warehouse.collection !== 'enhanced' || !warehouse.enhanced) {
+      report('/warehouse/enhanced', 'enhanced-design', 'An enhanced warehouse needs its collection and a four-character design.')
+    } else {
+      try {
+        const projection = enhancedProjection(createEnhancedState(warehouse.enhanced.design))
+        for (const field of ['tiles', 'start', 'boxes', 'targets'] as const) {
+          const actual = field === 'tiles' || field === 'start' ? scenario[field] : warehouse[field]
+          if (canonicalValue(actual) !== canonicalValue(projection[field])) {
+            report('/warehouse/enhanced/design', 'enhanced-projection', 'The enhanced design and its ' + field + ' do not match.')
+          }
+        }
+      } catch (error) {
+        report('/warehouse/enhanced/design', 'enhanced-design', error instanceof Error ? error.message : 'Invalid enhanced warehouse.')
+      }
+    }
+    if (scenario.objectives.length !== 1 || scenario.objectives[0].type !== 'parkBoxes' || devices.length || scenario.enemies?.length || scenario.items?.length) {
+      report('/objectives', 'enhanced-objectives', 'Use the enhanced board layers and one parkBoxes objective.')
+    }
+  } else if (warehouse) {
     if (warehouse.boxes.filter(box => box.type !== 'blocker').length !== warehouse.targets.length) {
       report('/warehouse/targets', 'warehouse-count', 'Each cargo crate needs one parking target. Grey blockers need none.')
     } else if (!warehouseColorsBalanced(warehouse)) {
@@ -151,6 +172,10 @@ function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
 
 function gridIssues(level: GridLevel, issues: Issue[]) {
   scenarioIssues(level, '', issues)
+  if ((level.variants?.some(v => v.warehouse?.enhanced) || level.warehouse?.enhanced && level.variants?.length) ||
+      level.warehouse?.enhanced && (level.ferry || level.laserTrial)) {
+    issues.push({ path: '/warehouse/enhanced', code: 'enhanced-scenario', message: 'An enhanced challenge runs one warehouse design.' })
+  }
   issues.push(...ferryIssues(level), ...laserTrialIssues(level))
   level.variants?.forEach((variant, index) => scenarioIssues({ ...level, ...variant }, '/variants/' + index, issues))
   const report = (path: string, code: string, message: string) => issues.push({ path, code, message })

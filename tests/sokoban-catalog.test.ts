@@ -136,8 +136,10 @@ test('Boxoban is a separate challenge type across filtering, routes and the home
   const warehouses = catalog.filter((level): level is WarehouseLevel => level.kind === 'grid' && !!level.warehouse
     && level.unit?.id === 'challenge-zone')
   const boxoban = warehouses.filter(level => level.id.startsWith('challenge-boxoban-hard-')).map(level => level.id)
-  const ordinary = warehouses.filter(level => !level.id.startsWith('challenge-boxoban-hard-')).map(level => level.id).sort()
+  const ordinary = warehouses.filter(level => !level.warehouse.collection).map(level => level.id).sort()
   const directory = challengeDirectory(warehouses)
+  assert.deepEqual(directory.filter(entry => entry.type === 'warehouse-enhanced').map(entry => entry.id),
+    warehouses.filter(level => level.warehouse.collection === 'enhanced').map(level => level.id))
   assert.deepEqual(directory.filter(entry => entry.type === 'warehouse-hard').map(entry => entry.id), boxoban)
   assert.deepEqual(directory.filter(entry => entry.type === 'warehouse').map(entry => entry.id).sort(), ordinary)
   const { entries } = buildChallengeCatalog(warehouses, [], [boxoban[0]])

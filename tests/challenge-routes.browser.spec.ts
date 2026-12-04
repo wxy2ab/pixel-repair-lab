@@ -9,7 +9,7 @@ const secondGridId = 'challenge-two-lane-dispatch'
 const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
-  ['grid', 'grid'], ['warehouse', 'grid'], ['warehouse-hard', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
+  ['grid', 'grid'], ['warehouse', 'grid'], ['warehouse-enhanced', 'grid'], ['warehouse-hard', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
   ['tower-defense', 'tower-defense'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'], ['ai', 'ai'],
 ] as const
 
@@ -32,7 +32,8 @@ async function openWithProgress(page: Page, completed: string[] = [], skipped: s
 }
 
 test('all gameplay routes include every challenge in difficulty order and fit a bilingual phone layout', async ({ page, request }) => {
-  test.setTimeout(60_000)
+  // The hard warehouse catalogue alone spans around a hundred real page changes.
+  test.setTimeout(180_000)
   const challenges = await challengeLevels(request)
   expect(challenges.length).toBeGreaterThanOrEqual(120)
   expect(challenges.filter(level => level.kind === 'arena').length).toBeGreaterThan(100)
@@ -51,6 +52,7 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
       if (level.kind !== kind) return false
       if (level.kind !== 'grid') return true
       if (level.warehouse?.collection === 'boxoban-hard') return type === 'warehouse-hard'
+      if (level.warehouse?.collection === 'enhanced') return type === 'warehouse-enhanced'
       return type === (level.warehouse ? 'warehouse' : 'grid')
     })
       .sort((left, right) => tiers[left.difficulty ?? 'intermediate'] - tiers[right.difficulty ?? 'intermediate']
@@ -59,7 +61,7 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
     const stepIds = () => routes.locator('[data-route-step]').evaluateAll(
       steps => steps.map(step => step.getAttribute('data-route-step')),
     )
-    if (type === 'warehouse-hard') {
+    if ((type === 'warehouse-hard' || type === 'warehouse-enhanced') && expected.length > 50) {
       const range = routes.getByRole('combobox', { name: '关卡范围' })
       const pageCount = Math.ceil(expected.length / 50)
       await expect(range.locator('option')).toHaveCount(pageCount)

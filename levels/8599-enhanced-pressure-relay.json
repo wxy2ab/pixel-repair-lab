@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-enhanced-pressure-relay",
+  "order": 8599,
+  "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [{"unit": "foundations", "topic": "sequence"}],
+  "title": {"zh": "双班开门", "en": "Two-Shift Gate"},
+  "brief": {
+    "zh": "把红心箱送到红心货位。一号角色可以踩住上层压板，让二号角色从下层推箱穿过栅栏。",
+    "en": "Park the heart crate on the heart bay. The first worker can hold the upper plate while the second pushes the crate through the lower gate."
+  },
+  "concept": {"zh": "踩住压板后换人推箱", "en": "Hold a pressure plate and switch workers"},
+  "hints": [],
+  "tiles": ["######", "#..###", "######", "#..#.#", "######"],
+  "start": {"x": 1, "y": 1},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x": 2, "y": 3, "color": "red"}],
+    "targets": [{"x": 4, "y": 3, "color": "red"}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__\n##____@1bH__##__##__##__\n##__##__##__##__##__##__\n##____@2__$HdH__.H__##__\n##__##__##__##__##__##__",
+      "solution": "RSRR"
+    }
+  },
+  "allowedApi": ["move", "read_map"],
+  "objectives": [{"type": "parkBoxes"}],
+  "cards": [
+    {"id": "up", "label": {"zh": "向上", "en": "Move up"}, "template": "move(\"up\")"},
+    {"id": "right", "label": {"zh": "向右", "en": "Move right"}, "template": "move(\"right\")"},
+    {"id": "down", "label": {"zh": "向下", "en": "Move down"}, "template": "move(\"down\")"},
+    {"id": "left", "label": {"zh": "向左", "en": "Move left"}, "template": "move(\"left\")"},
+    {"id": "swap", "label": {"zh": "切换角色", "en": "Switch workers"}, "template": "move(\"swap\")"}
+  ],
+  "solutionCards": [{"cardId":"right"},{"cardId":"swap"},{"cardId":"right"},{"cardId":"right"}]
+}

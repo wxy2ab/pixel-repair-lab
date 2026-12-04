@@ -41,7 +41,8 @@ test('a fresh home loads courses only and first entry into the arena reuses thos
   expect(expansion.levels.every(level => level.unit?.id === 'challenge-zone')).toBe(true)
   const cards = page.locator('[data-challenge-level]')
   const boxobanCount = expansion.levels.filter(level => level.kind === 'grid' && level.warehouse?.collection === 'boxoban-hard').length
-  const visibleCount = home.challengeCount - boxobanCount + Math.min(50, boxobanCount)
+  const enhancedCount = expansion.levels.filter(level => level.kind === 'grid' && level.warehouse?.collection === 'enhanced').length
+  const visibleCount = home.challengeCount - Math.max(0, boxobanCount - 50) - Math.max(0, enhancedCount - 50)
   await expect(cards).toHaveCount(visibleCount)
   await page.goBack()
   await expect(roadmap).toBeVisible()

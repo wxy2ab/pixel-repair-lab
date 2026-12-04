@@ -92,7 +92,7 @@ export function ChallengeRouteList({ routes, skippedIds, selectedType, locale, o
         </div>}
       </div>
       <ChallengeLevelRange key={route.type} entries={route.entries} locale={locale}
-        paged={route.type === 'warehouse-hard'} initialLevelId={nextId}>
+        type={route.type} initialLevelId={nextId}>
         {(visible, offset) => <ol className="challenge-route-steps" start={offset + 1}>
           {visible.map(({ level, difficulty, won }, index) => {
             const id = level.id

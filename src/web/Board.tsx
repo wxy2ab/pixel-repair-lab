@@ -8,6 +8,7 @@ import { ArenaWreck, arenaPortraitStyle, isArenaDamaged } from './ArenaRobotPort
 import { StationViewport } from './station3d/StationViewport'
 import { gridMapTargets } from './station3d/mapTargets'
 import { useArenaMapMode } from './ArenaMapMode'
+import { EnhancedWarehouseBoard } from './EnhancedWarehouseTile'
 import type { StationFrame } from './station3d/types'
 import { tr } from './text'
 import { boardDevice, describeDevice, deviceName, emittingRay, hazardName, rayArms } from './gridDeviceDisplay'
@@ -174,6 +175,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
   ambientPaused?: boolean
 }) {
   const mapMode = useArenaMapMode()
+  if (snapshot.enhanced) return <EnhancedWarehouseBoard board={snapshot.enhanced} locale={locale} />
   const exit = level.objectives.find(goal => goal.type === 'exit')
   const drops = snapshot.items.length > 0 || Boolean(level.items?.length)
   const state = snapshot.devices
