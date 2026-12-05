@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { Locale } from '../shared/types'
-import type { StationActivity, StationCommand } from './station3d/types'
+import { stationVictoryDuration, type StationActivity, type StationCommand } from './station3d/types'
 import { describeFlow } from './stationFlowCue'
 import { tr } from './text'
 import './action-robot.css'
@@ -20,14 +20,32 @@ const actions: Record<StationCommand, [symbol: string, zh: string, en: string]> 
 }
 const arrows: Record<string, string> = { up: '↑', down: '↓', left: '←', right: '→' }
 
-export function ActionRobot({ activity, locale, idle = false }: { activity?: StationActivity; locale: Locale; idle?: boolean }) {
+function VictoryPose({ startedAt }: { startedAt: number }) {
+  const [elapsed] = useState(() => Math.max(0, performance.now() - startedAt))
+  if (elapsed >= stationVictoryDuration) return <i className="sprout-figure" />
+  return <span className="robot-victory" data-robot-action="celebrate" aria-hidden="true"
+    style={{ '--victory-duration': stationVictoryDuration + 'ms', '--victory-delay': -elapsed + 'ms' } as CSSProperties}>
+    <i className="sprout-figure" />
+    <svg className="robot-victory-sparks" viewBox="0 0 48 48" fill="none" shapeRendering="crispEdges">
+      <path fill="#ffda86" d="M4 11h2v3h3v2H6v3H4v-3H1v-2h3zM38 1h2v2h2v2h-2v2h-2V5h-2V3h2z" />
+      <path fill="#9cf9cf" d="M42 19h2v2h2v2h-2v2h-2v-2h-2v-2h2zM10 1h2v2h-2z" />
+    </svg>
+  </span>
+}
+
+export function ActionRobot({ activity, locale, idle = false, victoryAt }: {
+  activity?: StationActivity; locale: Locale; idle?: boolean; victoryAt?: number
+}) {
   const token = activity?.token
   const [frame, setFrame] = useState({ token, number: 0 })
   // Remount the moving parts only for a fresh frame. A second pick() has its own
   // gesture even if its arguments and the player's square stay the same.
   if (token !== frame.token) setFrame({ token, number: frame.number + 1 })
-  const figure = <i className="sprout-figure" data-idle={idle || undefined} />
-  if (!activity) return <span className="pixel-bot pixel-bot--sprout" aria-hidden="true">{figure}</span>
+  const figure = victoryAt === undefined ? <i className="sprout-figure" data-idle={idle || undefined} />
+    : <VictoryPose key={victoryAt} startedAt={victoryAt} />
+  const cheer = victoryAt === undefined ? undefined : tr(locale, '通关欢呼', 'Cheering')
+  if (!activity) return <span className="pixel-bot pixel-bot--sprout" aria-hidden={!cheer || undefined}
+    role={cheer ? 'img' : undefined} aria-label={cheer}>{figure}</span>
   const { action, value, failed } = activity
   const direction = action === 'move' && typeof value === 'string' && Object.hasOwn(arrows, value) ? value : undefined
   let label: string
@@ -47,7 +65,7 @@ export function ActionRobot({ activity, locale, idle = false }: { activity?: Sta
   return <span className="pixel-bot action-robot" data-robot-action={action} data-failed={failed || undefined}
     data-pickup={!failed ? activity.pickupKind : undefined}
     data-condition={activity.flow?.condition}
-    data-direction={direction} role="img" aria-label={label} title={label}>
+    data-direction={direction} role="img" aria-label={cheer ?? label} title={cheer ?? label}>
     <span key={frame.number} className="action-robot__pose" aria-hidden="true">
       <i className="action-robot__body">{figure}</i>
       <i className="action-robot__effect" />

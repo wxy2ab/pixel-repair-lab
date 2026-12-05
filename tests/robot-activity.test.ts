@@ -1,9 +1,51 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Vector3 } from 'three'
 import { createStationModels } from '../src/web/station3d/models'
 import { createRobotSignals } from '../src/web/station3d/robotActivity'
 import { flowActivity, type StationAction } from '../src/web/station3d/types'
 import { describeFlow } from '../src/web/stationFlowCue'
+
+test('both warehouse robots crouch, jump with both hands raised, then land on their tile', () => {
+  const models = createStationModels()
+  try {
+    for (const partner of [false, true]) {
+      const robot = models.robot(partner)
+      const rig = models.robotRig(robot)!
+      const floor = rig.legs[0].getWorldPosition(new Vector3()).y
+      models.celebrate(robot, .12, false)
+      assert.ok(rig.spine.position.y < -.08)
+      models.celebrate(robot, .42, false)
+      for (const [i, hand] of rig.hands.entries()) {
+        assert.ok(hand.getWorldPosition(new Vector3()).y > rig.arms[i].getWorldPosition(new Vector3()).y)
+        assert.ok(rig.legs[i].getWorldPosition(new Vector3()).y > floor + .4)
+      }
+      models.celebrate(robot, 1, false)
+      assert.equal(rig.legs[0].getWorldPosition(new Vector3()).y, floor)
+      assert.ok(Math.abs(rig.arms[0].rotation.z) < .2)
+      models.celebrate(robot, .42, false)
+      models.pose(robot, 'push', .15)
+      assert.equal(rig.body.position.y, 0)
+    }
+  } finally { models.dispose() }
+})
+
+test('reduced motion holds both arms up with feet on the ground throughout the celebration', () => {
+  const models = createStationModels()
+  try {
+    const robot = models.robot()
+    const rig = models.robotRig(robot)!
+    models.celebrate(robot, 0, true)
+    const arms = rig.arms.map(arm => arm.quaternion.toArray())
+    assert.ok(rig.arms[0].rotation.z < -2 && rig.arms[1].rotation.z > 2)
+    for (const moment of [.12, .42, .68, 1]) {
+      models.celebrate(robot, moment, true)
+      assert.equal(rig.body.position.y, 0)
+      assert.equal(rig.spine.position.y, 0)
+      assert.deepEqual(rig.arms.map(arm => arm.quaternion.toArray()), arms)
+    }
+  } finally { models.dispose() }
+})
 
 test('seeking back to a scan restores the head and both arms after a delivery or a failed action', () => {
   const models = createStationModels()

@@ -130,6 +130,19 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   const selectionOnOpen = useRef<Position | undefined>(undefined)
   const flatContent = useMemo(() => children(flatInteractive ? inspected : undefined, view === '2d'), [children, flatInteractive, inspected, view])
 
+  const revealWarehouseWin = useEffectEvent(() => {
+    const surface = surfaceRef.current
+    if (!surface || mapNavigation || !(frame.enhanced || frame.warehouse)) return
+    const board = view === '2d' ? surface.querySelector<HTMLElement>('.tilemap') ?? surface : surface
+    const worker = view === '2d' ? board.querySelector<HTMLElement>('[data-robot-action="celebrate"]') : null
+    if (arenaBoardInView(board) && (!worker || arenaBoardInView(worker))) return
+    const target = worker && board.getBoundingClientRect().height > window.innerHeight ? worker : board
+    target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+  })
+  useLayoutEffect(() => {
+    if (frame.victoryAt !== undefined) revealWarehouseWin()
+  }, [frame.victoryAt])
+
   useLayoutEffect(() => {
     if (!onSurfaceVisible) return
     const surface = view === '3d' ? canvas.current : hasMapCamera ? mapCamera.flat.current : mapCamera.flat.current?.querySelector<HTMLElement>('.tilemap')

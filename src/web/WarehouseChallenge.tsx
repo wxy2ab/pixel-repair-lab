@@ -21,6 +21,7 @@ import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { gridMoveSound } from './gridSounds'
 import { solveWarehouseDraft } from './solveWarehouseDraft'
 import { useWarehouseCornerUnlock } from './useWarehouseCornerUnlock'
+import { useStationVictory } from './useStationVictory'
 import { runIssueText, tr } from './text'
 import './warehouse-challenge.css'
 
@@ -75,6 +76,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   const targets = level.warehouse!.targets
   const parked = warehouseParked(last.state.boxes!, targets)
   const won = parked === targets.length
+  const { victoryAt, celebrate, clearVictory } = useStationVictory()
   const [beforeDelivery, setBeforeDelivery] = useState<ManualTurn>()
   const displayed = won && beforeDelivery ? beforeDelivery : last
   const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, displayed.state)
@@ -134,6 +136,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
 
   function restart() {
     stopWalk()
+    clearVictory()
     setSolveStatus('idle')
     challenge?.onStart()
     setBeforeDelivery(undefined)
@@ -157,6 +160,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     const priorPath = (draft.current.warehouse?.path ?? '').slice(0, before.state.turn)
     savePlay('direct', complete ? '' : priorPath + direction[0])
     if (complete) {
+      celebrate()
       stopWalk()
       if (host.current?.querySelector('.station-viewport[data-view="2d"]') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         setBeforeDelivery(before)
@@ -291,6 +295,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
         {program || <>
         <div className="play-column"><section className="panel board-panel">
           <Board level={level} locale={locale} snapshot={displayed.state} ambientPaused={won} onMouseCell={won ? undefined : clickCell}
+            victoryAt={won && !beforeDelivery ? victoryAt : undefined}
             trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
             warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : displayed.direction ? { action: 'move', token: displayed, value: displayed.direction } : undefined} />
         </section></div>

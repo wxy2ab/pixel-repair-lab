@@ -3,12 +3,35 @@ import type { StationAction } from './types'
 
 export type RobotGesture = Exclude<StationAction, 'move'> | 'failed' | 'collect-key' | 'open-chest'
 export type RobotRig = {
+  body: THREE.Object3D
   spine: THREE.Object3D
   head: THREE.Object3D
   eyes: THREE.Object3D
   arms: THREE.Object3D[]
   hands: THREE.Object3D[]
   legs: THREE.Object3D[]
+}
+
+export function poseVictory(rig: RobotRig, progress: number, reducedMotion: boolean) {
+  const { smoothstep } = THREE.MathUtils
+  const takeoff = smoothstep(progress, .18, .42)
+  const landing = smoothstep(progress, .42, .68)
+  const jump = reducedMotion ? 0 : takeoff - landing
+  const crouch = reducedMotion ? 0 : smoothstep(progress, 0, .12) - smoothstep(progress, .12, .23)
+    + .68 * (smoothstep(progress, .59, .68) - smoothstep(progress, .68, .82))
+  const cheer = reducedMotion ? 1 : smoothstep(progress, .12, .36) - smoothstep(progress, .78, 1)
+
+  rig.body.position.y = .49 * jump
+  rig.spine.position.y -= .10 * crouch
+  rig.spine.rotation.x += .29 * crouch - .09 * cheer
+  rig.head.rotation.z += .14 * cheer
+  for (let i = 0; i < rig.arms.length; i++) {
+    const side = i === 0 ? -1 : 1
+    rig.arms[i].rotation.z += side * 2.37 * cheer
+    rig.arms[i].rotation.x -= .28 * cheer
+    rig.hands[i].rotation.z += side * .24 * cheer
+    rig.legs[i].rotation.x += .38 * crouch + side * .35 * jump
+  }
 }
 
 // Reach the readable silhouette early so short consecutive commands remain visible.

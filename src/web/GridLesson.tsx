@@ -36,6 +36,7 @@ import { carriedCrossingProgram, saveCrossingProgram } from './shortChallengePro
 import { shortCrossing } from '../shared/shortChallenges'
 import { LaserStatus, laserCrossingResult } from './LaserCrossing'
 import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
+import { useStationVictory } from './useStationVictory'
 import { warehouseRunPushes } from '../shared/warehouse'
 import { playGameSound } from './challengeSound'
 import { gridFrameSound } from './gridSounds'
@@ -99,6 +100,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
   const worker = useRef<Worker | null>(null)
   const workerTimeout = useRef<number | undefined>(undefined)
   const creditedResult = useRef<RunResult | undefined>(undefined)
+  const { victoryAt, celebrate, clearVictory } = useStationVictory()
   const editor = useRef<HTMLElement>(null)
   const startRequestedRun = useEffectEvent(() => run(false))
   useEffect(() => {
@@ -172,6 +174,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
 
   function selectMap(index: number) {
     if (index === mapIndex) return
+    clearVictory()
     clearArrival()
     if (phase === 'running' || phase === 'replaying' || phase === 'paused') reset()
     setMapIndex(index)
@@ -185,6 +188,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
   }
 
   const reset = useCallback(() => {
+    clearVictory()
     challenge?.onStart()
     clearArrival()
     exitObservation()
@@ -194,7 +198,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
     setResult(undefined)
     setFrameIndex(-1)
     setPhase('idle')
-  }, [challenge, exitObservation, clearArrival])
+  }, [challenge, exitObservation, clearArrival, clearVictory])
 
   const retry = useCallback(() => {
     reset()
@@ -206,6 +210,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
     creditedResult.current = result
     const score = { kind: 'grid' as const, turns: result.final.turn, passed: result.passedCases, total: result.totalCases }
     if (result.won) {
+      celebrate()
       if (crossing && challenge) saveCrossingProgram(level, draft)
       onWin()
       if (editor.current?.isConnected) playGameSound('win')
@@ -216,7 +221,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
       onMistake?.()
       challenge?.onFailure(score, gridGoalReplayEvidence(level, result))
     }
-  }, [challenge, crossing, draft, level, onWin, onMistake, phase, result, retry, shipment])
+  }, [challenge, celebrate, crossing, draft, level, onWin, onMistake, phase, result, retry, shipment])
 
   function run(singleStep: boolean, clock = false) {
     if (!hasCommands || disabled) return
@@ -296,6 +301,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
       submitted={mapRun?.frames.slice(0, shownFrame + 1).findLast(item => item.action === 'submit')?.value}
       onStep={hasCommands && !observation.active && phase !== 'running' && phase !== 'done' ? pulseClock : undefined} />}
     <Board level={scenario} locale={locale} snapshot={snapshot} activity={gridStepActivity(currentStep)} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={phase === 'paused' || phase === 'done'}
+      victoryAt={!observation.active && phase === 'done' && result?.won ? victoryAt : undefined}
       exitLabel={ferry ? t('登船点', 'Ferry dock') : undefined}
       trail={trail.visible && !observation.active ? gridTrailAt(scenario, mapRun, shownFrame) : undefined} />
     {crossingResult && <p role="status" className="grid-map-outcome" data-testid={ferry ? 'ferry-crossing-result' : 'laser-crossing-result'}>{crossingResult}</p>}
