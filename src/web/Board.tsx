@@ -137,7 +137,8 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
                 data-trail={arm.recent ? 'recent' : 'history'} data-direction={arm.direction} aria-hidden="true" />)}
               {object && object[0] !== '$' && <EnhancedObjectGlyph terrain={ground} object={object} active={active} locale={locale}
                 pinned={enhancedPinned(enhanced, index)} showPlayerNumber={twoWorkers}
-                activity={active ? frame.activity : undefined} idle={showMotion && idle && !frame.ambientPaused} />}
+                activity={active ? frame.activity : undefined} idle={showMotion && idle && !frame.ambientPaused}
+                victoryAt={showMotion ? frame.victoryAt : undefined} />}
               {cellControl?.({ x, y })}
             </span>
           }
@@ -201,7 +202,8 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
                 <Robot enemy />{rival.label && <small>{rival.label}</small>}
               </span>
             })}
-            {player && <ActionRobot activity={frame.activity} locale={locale} idle={showMotion && idle && !frame.ambientPaused} />}
+            {player && <ActionRobot activity={frame.activity} locale={locale} idle={showMotion && idle && !frame.ambientPaused}
+              victoryAt={showMotion ? frame.victoryAt : undefined} />}
             {cellControl?.({ x, y })}
           </span>
         }))}
@@ -213,9 +215,9 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
   )
 }
 
-export function EnhancedStationBoard({ board, locale, peek = false, onMouseCell, activity, ambientPaused, trail, warehouseArrival }: {
+export function EnhancedStationBoard({ board, locale, peek = false, onMouseCell, activity, ambientPaused, trail, warehouseArrival, victoryAt }: {
   board: EnhancedState; locale: Locale; peek?: boolean; onMouseCell?: (cell: Position) => void
-  activity?: StationFrame['activity']; ambientPaused?: boolean; trail?: readonly Position[]; warehouseArrival?: StationFrame['warehouseArrival']
+  activity?: StationFrame['activity']; ambientPaused?: boolean; trail?: readonly Position[]; warehouseArrival?: StationFrame['warehouseArrival']; victoryAt?: number
 }) {
   const frame = useMemo(() => enhancedStationFrame(board, locale, peek), [board, locale, peek])
   const before = useRef(board)
@@ -233,19 +235,19 @@ export function EnhancedStationBoard({ board, locale, peek = false, onMouseCell,
     const timeout = window.setTimeout(() => setArrival(undefined), 1150)
     return () => window.clearTimeout(timeout)
   }, [arrival])
-  return <MapTiles {...frame} locale={locale} activity={activity} ambientPaused={ambientPaused}
+  return <MapTiles {...frame} locale={locale} activity={activity} ambientPaused={ambientPaused} victoryAt={victoryAt}
     trail={trail} warehouseArrival={warehouseArrival ?? arrival} onMouseCell={onMouseCell} />
 }
 
-export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel, onMouseCell, ambientPaused }: {
+export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, showHardware = true, exitLabel, onMouseCell, ambientPaused, victoryAt }: {
   level: Scenario & Pick<GridLevel, 'ferry'>; snapshot: GridSnapshot; locale: Locale; trail?: readonly Position[]; activity?: StationFrame['activity']; showHardware?: boolean; exitLabel?: string
-  warehouseArrival?: StationFrame['warehouseArrival']
+  warehouseArrival?: StationFrame['warehouseArrival']; victoryAt?: number
   onMouseCell?: (cell: Position) => void
   ambientPaused?: boolean
 }) {
   const mapMode = useArenaMapMode()
   if (snapshot.enhanced) return <EnhancedStationBoard board={snapshot.enhanced} locale={locale}
-    onMouseCell={onMouseCell} trail={trail} activity={activity} warehouseArrival={warehouseArrival} ambientPaused={ambientPaused} />
+    onMouseCell={onMouseCell} trail={trail} activity={activity} warehouseArrival={warehouseArrival} ambientPaused={ambientPaused} victoryAt={victoryAt} />
   const exit = level.objectives.find(goal => goal.type === 'exit')
   const drops = snapshot.items.length > 0 || Boolean(level.items?.length)
   const state = snapshot.devices
@@ -259,7 +261,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
         warehouse={level.warehouse && { boxes: snapshot.boxes ?? level.warehouse.boxes, targets: level.warehouse.targets }}
         warehouseArrival={warehouseArrival} onMouseCell={onMouseCell}
         mapTargets={mapMode ? gridMapTargets(level, snapshot) : undefined}
-        activity={activity} ambientPaused={ambientPaused}
+        activity={activity} ambientPaused={ambientPaused} victoryAt={victoryAt}
         devices={devices} hazards={state?.hazards} locale={locale} trail={trail} />
       <div className="board-legend" aria-label={tr(locale, '图例', 'Legend')}>
         <span><i className="legend-player" />{tr(locale, '芽芽', 'Sprout')}</span>

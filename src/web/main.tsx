@@ -866,6 +866,20 @@ function App() {
     if (challengeType(target) === challengeType(level)) return () => openRouteLevel(target.id)
   }
 
+  const warehouseBoard = level?.kind === 'grid' && !!level.warehouse && !level.variants?.length
+    && level.objectives.some(goal => goal.type === 'parkBoxes')
+  const summaryPanel = currentSummary && level && <ChallengeCompletion missionTitle={level.title[locale]}
+    comparison={currentSummary.comparison} goalResult={currentSummary.goalResult} locale={locale} next={recommended}
+    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense'}
+    outcome={currentSummary.outcome?.[locale]} seriesNext={seriesNextId && recommended?.level.id === seriesNextId ? series : undefined}
+    replayFocusResult={currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
+      reference={currentReplayFocus.reference} locale={locale} inSummary />}
+    onReplay={() => { clearChallengeSummary(); currentSummary.replay() }}
+    onBrowse={() => openCatalogSection('challenge-browse')} onNext={openNextMission}
+    onRoutes={isRouteAttempt ? () => openCatalogSection('challenge-routes') : undefined}
+    onRecords={() => openChallengeRecords(currentSummary.levelId,
+      currentSummary.comparison.current.kind === 'arena' ? currentSummary.comparison.current.mode : undefined)} />
+
   return <div className="app-shell">
     <CompletionFeedback event={!showingFinalTurn && section === 'campaign' && milestone?.levelId === level?.id ? milestone : undefined}
       locale={locale} destination={victoryNavigation.inline} onDismiss={dismissMilestone} />
@@ -1039,17 +1053,7 @@ function App() {
             </div>
             {inChallengeZone && <ChallengeBrief key={level.id} level={level} locale={locale} />}
             {guidedLesson && <TopicSteps level={level} ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />}
-            {currentSummary && <ChallengeCompletion missionTitle={level.title[locale]} comparison={currentSummary.comparison} goalResult={currentSummary.goalResult} locale={locale} next={recommended}
-              keepBoardInView={level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'grid' && !!level.warehouse && !level.variants?.length && level.objectives.some(goal => goal.type === 'parkBoxes')}
-              outcome={currentSummary.outcome?.[locale]}
-              seriesNext={seriesNextId && recommended?.level.id === seriesNextId ? series : undefined}
-              replayFocusResult={currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
-                reference={currentReplayFocus.reference} locale={locale} inSummary />}
-              onReplay={() => { clearChallengeSummary(); currentSummary.replay() }}
-              onBrowse={() => openCatalogSection('challenge-browse')} onNext={openNextMission}
-              onRoutes={isRouteAttempt ? () => openCatalogSection('challenge-routes') : undefined}
-              onRecords={() => openChallengeRecords(currentSummary.levelId,
-                currentSummary.comparison.current.kind === 'arena' ? currentSummary.comparison.current.mode : undefined)} />}
+            {!warehouseBoard && summaryPanel}
             {!currentSummary && currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
               reference={currentReplayFocus.reference} locale={locale} />}
             {level.prerequisites && !series && <ChallengePrerequisites level={level} groups={groups} locale={locale}
@@ -1080,6 +1084,7 @@ function App() {
                 <LessonView catalog={levels} key={`${review?.visit ?? 0}:${JSON.stringify(level)}`} level={level} locale={locale} completed={completed}
                   onComplete={markWin} onMistake={markMistake} personal={personal} onSave={saveAlgorithm} onOpenLevel={openLevel} />}
             </MapVictoryContext.Provider></ArenaFinishContext.Provider>
+            {warehouseBoard && summaryPanel}
             {guidedLesson && isWon && <LessonNext level={level} ordered={courseOrder} completed={completed} locale={locale} onOpen={openLevel} onHome={() => goTo('modules')} />}
             {!reviewSource && level.kind === 'lecture' && level.overview && !level.execution?.intro &&
               (course?.id === 'ai-models' ? <ModelSubjectDirectory levels={levels} locale={locale} onOpen={openLevel} />

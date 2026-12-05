@@ -15,7 +15,7 @@ import { arenaElapsed } from '../arenaTurnMotion'
 import { createBoardScenery, type BoardSceneryProp } from './boardScenery'
 import { createWorkshopSet } from './workshop'
 import { visibleMapFloor } from './mapFootprint'
-import { cargoArrivalDuration, type StationCamera, type StationFrame, type WarehouseArrival } from './types'
+import { cargoArrivalDuration, stationVictoryDuration, type StationCamera, type StationFrame, type WarehouseArrival } from './types'
 
 type RendererCallbacks = {
   onInspect: (cell: Position | undefined) => void
@@ -1022,6 +1022,11 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     const turnTime = turn ? arenaElapsed(turn, now) : 0
     const liveTurn = !!turn && turnTime < turn.durationMs
     if (volley) volley.group.visible = liveTurn
+    const victoryElapsed = frame.victoryAt === undefined ? Infinity : Math.max(0, now - frame.victoryAt)
+    const victoryDelay = reducedMotion ? 0 : moveDuration
+    const victoryLive = victoryElapsed < stationVictoryDuration
+    let victoryPose: 'jump' | 'pose' | undefined
+    if (victoryLive && !reducedMotion) moving = true
     for (const [id, entry] of entities) {
       const robot = id.startsWith('bot:')
       let shadowScale = 1
@@ -1072,6 +1077,12 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         } else if (event?.action === 'guard' || (event?.action === 'pick' && !action)) {
           const moment = Math.min(1, turnTime / turn!.durationMs)
           models.gesture(entry.object, event.action, moment)
+        } else if (victoryLive && victoryElapsed >= victoryDelay && step >= 1 && !knockedOut
+          && (id === 'bot:player' || (frame.enhanced && id === 'bot:rival:worker-2'))) {
+          const moment = (victoryElapsed - victoryDelay) / (stationVictoryDuration - victoryDelay)
+          const height = models.celebrate(entry.object, moment, reducedMotion)
+          shadowScale -= height * .42
+          victoryPose = reducedMotion ? 'pose' : 'jump'
         } else if (gesture && (progress < 1 || (reducedMotion && !tapped))) {
           const moment = reducedMotion ? .47 : progress
           models.gesture(entry.object, gesture, moment, action?.flow?.condition)
@@ -1116,6 +1127,10 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       contactTransform.scale.set(radius, radius * 0.85, 1)
       contactTransform.updateMatrix()
       contacts?.setMatrixAt(contactIndex++, contactTransform.matrix)
+    }
+    if (victoryPose !== canvas.dataset.robotVictory) {
+      if (victoryPose) canvas.dataset.robotVictory = victoryPose
+      else delete canvas.dataset.robotVictory
     }
     if (contacts) {
       contacts.count = contactIndex

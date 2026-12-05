@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { deviceModel } from './deviceModels'
 import type { BoardDevice } from '../gridDeviceDisplay'
-import { poseGesture, type RobotGesture, type RobotRig } from './robotActivity'
+import { poseGesture, poseVictory, type RobotGesture, type RobotRig } from './robotActivity'
 import { damagedHelmet, damagedHull, robotWreckParts } from './arenaDamageModels'
 import { enhancedFacing, enhancedLock, enhancedMechanism, enhancedWorkerRing, suitStamp } from './enhancedWarehouseModels'
 import { enhancedSuitTints } from '../enhancedWarehouseArt'
@@ -220,6 +220,7 @@ function poseRobot(rig: RobotRig, action: RobotAction, seconds: number) {
   const breathing = Math.sin(seconds * 2.6)
   const wave = action === 'wave'
   const tapping = action === 'work' ? (1 - Math.cos(seconds * 10)) / 2 : 0
+  rig.body.position.y = 0
   rig.spine.position.y = .005 * breathing + .019 * Math.abs(stride) - .030 * tapping
   rig.spine.rotation.set(tapping * .093, 0, stride * .042)
   if (pushing) rig.spine.rotation.x = .19
@@ -462,8 +463,11 @@ export function createStationModels() {
       const colors = liveries[style]
       const robot = new THREE.Group()
       robot.name = enemy ? 'rival-' + style : 'sprout'
+      // The robot can leave the floor while its selection ring stays on the board.
+      const body = new THREE.Group()
+      robot.add(body)
       const spine = instance(robot.name + '-chassis', () => chassis(colors))
-      robot.add(spine)
+      body.add(spine)
       const head = instance(robot.name + '-helmet', () => helmet(style, colors))
       // Keep the original shell meshes separate from anything subsequently mounted on these joints.
       shells.set(robot, { style, original: [...spine.children, ...head.children] })
@@ -486,14 +490,14 @@ export function createStationModels() {
         hands.push(elbow)
         const boot = instance(robot.name + '-boot', () => leg(colors))
         boot.position.set(side * .115, .201, 0)
-        robot.add(boot)
+        body.add(boot)
         legs.push(boot)
       }
-      const rig = { spine, head, eyes: face, arms, hands, legs }
+      const rig = { body, spine, head, eyes: face, arms, hands, legs }
       rigs.set(robot, rig)
       poseRobot(rig, 'idle', 0)
       const number = label || (index === undefined ? '' : String(index + 1))
-      if (number) addNumber(robot, number, 1.19)
+      if (number) addNumber(body, number, 1.19)
       return robot
     },
     robotRig(robot: THREE.Group) { return rigs.get(robot) },
@@ -533,6 +537,13 @@ export function createStationModels() {
       if (!rig) return
       poseRobot(rig, 'idle', 0)
       poseGesture(rig, action, progress, condition)
+    },
+    celebrate(robot: THREE.Group, progress: number, reducedMotion: boolean) {
+      const rig = rigs.get(robot)
+      if (!rig) return 0
+      poseRobot(rig, 'idle', 0)
+      poseVictory(rig, progress, reducedMotion)
+      return rig.body.position.y
     },
     battery: () => instance('battery', makeBattery),
     cargoCrate(finish?: WarehouseColor | 'blocker', suit?: string) {

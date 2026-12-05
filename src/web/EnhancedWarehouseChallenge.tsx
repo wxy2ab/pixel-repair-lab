@@ -19,6 +19,7 @@ import { SaveMovesToCode } from './SaveMovesToCode'
 import { autoWalkStepMs, WarehouseMovePad, WarehousePlayModes } from './WarehouseControls'
 import { warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
 import { useWarehouseCornerUnlock } from './useWarehouseCornerUnlock'
+import { useStationVictory } from './useStationVictory'
 import './warehouse-challenge.css'
 
 const moveNames = Object.fromEntries(Object.entries(enhancedProgramMoves).map(([name, action]) => [action, name])) as Record<EnhancedAction, EnhancedProgramMove>
@@ -75,6 +76,7 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
   const { unlocked, onCellTap } = useWarehouseCornerUnlock(host)
   const visibleTrail = useMemo(() => trail.visible ? actorTrail(history) : undefined, [history, trail.visible])
   const won = isEnhancedSolved(board)
+  const { victoryAt, celebrate, clearVictory } = useStationVictory()
   const stop = useCallback(() => { job.current?.abort(); job.current = null; setBusy(false) }, [])
   useEffect(() => () => { job.current?.abort() }, [])
   function saveDraft(next: GridChallengeDraft) {
@@ -96,6 +98,7 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
     saveDraft({ ...draft.current, warehouse: { controls: 'direct', path: turns.slice(1).map(x => x.action).join('') } })
   }
   function restart() {
+    clearVictory()
     stop(); setWider(false); setMessage(''); challenge?.onStart()
     save([{ board: createEnhancedState(enhanced.design) }])
   }
@@ -118,6 +121,8 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
     const cue = complete ? 'win' : enhancedMoveSound(before, step.state)
     if (cue) playGameSound(cue)
     if (complete) {
+      setPeek(false)
+      celebrate()
       setMessage(t('全部货箱已到位。', 'All bays are filled.')); onWin()
       challenge?.onWin({ kind: 'grid', turns: step.state.steps, passed: 1, total: 1 }, restart, undefined,
         warehouseDeliveryText(level.warehouse!.targets.length, step.state.steps, step.state.pushes))
@@ -267,7 +272,7 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
         </dl></>}>
         {program || <>
           <div className="play-column"><section className="panel board-panel">
-            <EnhancedStationBoard board={board} locale={locale} peek={peek} onMouseCell={finished ? undefined : tap} ambientPaused={finished}
+            <EnhancedStationBoard board={board} locale={locale} peek={peek} onMouseCell={finished ? undefined : tap} ambientPaused={finished} victoryAt={won ? victoryAt : undefined}
               trail={visibleTrail} activity={last.action ? { action: 'move', token: last, value: moveNames[last.action] } : undefined} />
           </section></div>
           <PlayToolbar locale={locale} trail={trail} compactLandscape

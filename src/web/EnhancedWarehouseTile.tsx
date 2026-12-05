@@ -121,9 +121,9 @@ export function EnhancedTerrainGlyph({ terrain, state }: { terrain: string; stat
 
 type ObjectProps = {
   terrain: string; object?: string | null; active?: boolean; locale: Locale
-  activity?: StationActivity; idle?: boolean; showPlayerNumber?: boolean; pinned?: boolean
+  activity?: StationActivity; idle?: boolean; victoryAt?: number; showPlayerNumber?: boolean; pinned?: boolean
 }
-export function EnhancedObjectGlyph({ terrain, object, active, locale, activity, idle, showPlayerNumber, pinned }: ObjectProps) {
+export function EnhancedObjectGlyph({ terrain, object, active, locale, activity, idle, victoryAt, showPlayerNumber, pinned }: ObjectProps) {
   if (!object || object === '__') return null
   const { kind } = objectPart(object)
   const parked = kind === 'crate' && (terrain[0] === '.' || terrain[0] === 'i') && terrain[1] === object[1]
@@ -131,7 +131,7 @@ export function EnhancedObjectGlyph({ terrain, object, active, locale, activity,
     data-active={kind === 'actor' && active || undefined} data-parked={parked || undefined}
     data-pinned={(kind === 'crate' || kind === 'bomb') && pinned || undefined} aria-hidden="true">
     {kind === 'crate' ? <CargoGlyph suit={object === '$X' ? undefined : object[1]} blocker={object === '$X'} parked={parked} pinned={pinned} />
-      : kind === 'actor' ? <><ActionRobot activity={activity} locale={locale} idle={idle} />
+      : kind === 'actor' ? <><ActionRobot activity={activity} locale={locale} idle={idle} victoryAt={victoryAt} />
         {(showPlayerNumber || object === '@2') && <b className="enh-player-number">{object[1]}</b>}</>
       : <svg viewBox="0 0 32 32" className="enh-device" aria-hidden="true">{kind === 'lever'
         ? <g transform={'rotate(' + degrees[object[1]] + ' 16 16)'}><rect x="5" y="4" width="22" height="24" rx="4" fill="#2f424f" stroke="#a3b2b6" strokeWidth="1.6" /><circle cx="16" cy="20" r="4.4" fill="#101e29" stroke="#a4b5bb" /><path d="M16 20V8" stroke="#e2b179" strokeWidth="3.4" /><path d="m11 10 5-6 5 6Z" fill="#ff9a77" /></g>

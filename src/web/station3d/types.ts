@@ -9,6 +9,7 @@ export type ArenaCellChange = { position: Position; state: 'opened' | 'closed' |
 // A live push stamps performance.now() here. Saved positions and backward steps have no arrival.
 export type WarehouseArrival = Position & { id: number }
 export const cargoArrivalDuration = 960
+export const stationVictoryDuration = 1500
 export type StationCamera = 'overview' | 'follow'
 export type StationCommand = ApiName | 'shoot' | 'guard'
 export type StationAction = StationCommand | PythonFlowEvent['kind']
@@ -23,6 +24,8 @@ export function flowActivity(flow: PythonFlowEvent): StationActivity {
 export type StationFrame = {
   gridTurn?: number
   ambientPaused?: boolean
+  /** Start time of a live win, shared by both board views. */
+  victoryAt?: number
   activity?: StationActivity
   location?: 'workshop' | 'arena'
   tiles: readonly string[]
