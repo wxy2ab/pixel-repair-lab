@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "challenge-ai-decode-archive",
+  "order": 8234,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "ai-transformer-systems",
+      "topic": "parallel-heads"
+    },
+    {
+      "unit": "ai-transformer-systems",
+      "topic": "controlled-sampling"
+    },
+    {
+      "unit": "ai-transformer-systems",
+      "topic": "key-value-cache"
+    }
+  ],
+  "title": {
+    "zh": "复原解码器的抽签记录",
+    "en": "Reproduce the decoder's sampling log"
+  },
+  "brief": {
+    "zh": "重现离线解码器的五次抽签记录。同一份工单换一个签号，首个动作可以不同。每次生成动作后都要输出结束符，两轮合计只可投影四行键和值。",
+    "en": "Reproduce five entries from an offline decoder's sampling log. The same ticket can yield different first actions under different draws. Each action must be followed by END, with four key/value rows projected across both rounds."
+  },
+  "concept": {
+    "zh": "联合校验注意力投影、候选采样和键值缓存",
+    "en": "Audit attention projections, token sampling and the K/V cache together"
+  },
+  "hints": [
+    {
+      "zh": "先对照同一工单的两个签号，看它们应落在哪些候选区间。再检查头 B 是否读取了与头 A 不同的信息。",
+      "en": "Compare the two draws on the same ticket and see which token intervals they must hit. Then check whether head B reads different evidence from head A."
+    },
+    {
+      "zh": "第二轮的前缀只比第一轮多一张卡，观察重算了哪些行。",
+      "en": "The second prefix contains just one new card. Check which rows are projected again."
+    }
+  ],
+  "lab": {
+    "mode": "deep-lm-dispatch",
+    "initial": {
+      "ticket": 0,
+      "draw": 52,
+      "second": 0,
+      "keep": 1,
+      "cache": 0
+    },
+    "controls": [
+      {
+        "key": "second",
+        "label": {
+          "zh": "头 B 读取的信息",
+          "en": "Evidence read by head B"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "部件",
+              "en": "Part"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "温度",
+              "en": "Temperature"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "保留候选数 k",
+          "en": "Shortlist size k"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "3",
+              "en": "3"
+            }
+          },
+          {
+            "value": 5,
+            "label": {
+              "zh": "5",
+              "en": "5"
+            }
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "label": {
+          "zh": "前缀的键和值",
+          "en": "Prefix keys and values"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "每轮重算",
+              "en": "Recompute each round"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "复用已有行",
+              "en": "Reuse cached rows"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "action": 1,
+      "finalId": 5,
+      "projections": 4
+    },
+    "solution": {
+      "second": 1,
+      "keep": 2,
+      "cache": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "冷电池 · 95 号签",
+          "en": "Cool battery · draw 95"
+        },
+        "inputs": {
+          "ticket": 0,
+          "draw": 95
+        },
+        "goal": {
+          "action": 2,
+          "finalId": 5,
+          "projections": 4
+        }
+      },
+      {
+        "label": {
+          "zh": "热风扇 · 15 号签",
+          "en": "Hot fan · draw 15"
+        },
+        "inputs": {
+          "ticket": 1,
+          "draw": 15
+        },
+        "goal": {
+          "action": 2,
+          "finalId": 5,
+          "projections": 4
+        }
+      },
+      {
+        "label": {
+          "zh": "热风扇 · 80 号签",
+          "en": "Hot fan · draw 80"
+        },
+        "inputs": {
+          "ticket": 1,
+          "draw": 80
+        },
+        "goal": {
+          "action": 4,
+          "finalId": 5,
+          "projections": 4
+        }
+      },
+      {
+        "label": {
+          "zh": "冷风扇 · 15 号签",
+          "en": "Cool fan · draw 15"
+        },
+        "inputs": {
+          "ticket": 3,
+          "draw": 15
+        },
+        "goal": {
+          "action": 1,
+          "finalId": 5,
+          "projections": 4
+        }
+      }
+    ]
+  }
+}

@@ -237,6 +237,7 @@ export function matchesCurrentChallenge(level: Level, score: ChallengeScore): bo
       return level.kind === 'arena' && score.goal === level.objective.kind
         && score.total === (score.mode === 'timed' ? 1 : 1 + (level.variants?.length ?? 0))
     case 'algorithm': return level.kind === 'algorithm' && score.total === level.cases.length
+    case 'model': return level.kind === 'model' && score.total === 1 + (level.lab.cases?.length ?? 0)
     case 'vision': return level.kind === 'vision' && score.total === level.cases.length
     case 'machine': return level.kind === 'machine' && score.total === level.cases.length
     case 'data': return level.kind === 'data' && score.total === level.steps.length
@@ -327,7 +328,7 @@ function metricFitsSeries(metricId: ChallengeGoalMetricId, series: string): bool
   if (parts.length !== 2) return false
   return (kind === 'grid' && metricId === 'turns')
     || (kind === 'machine' && metricId === 'instructions')
-    || ((kind === 'algorithm' || kind === 'data' || kind === 'vision') && metricId === 'checks')
+    || ((kind === 'algorithm' || kind === 'data' || kind === 'vision' || kind === 'model') && metricId === 'checks')
 }
 
 function readReplayDetails(goal: ChallengeGoal, series: string, actual: number | null, value: unknown) {
@@ -441,6 +442,7 @@ function legacyScore(seriesId: string, goal: ChallengeGoal, actual: number): Cha
   switch (kind) {
     case 'grid': return { kind, total, passed: total, turns: actual }
     case 'algorithm':
+    case 'model':
     case 'vision':
     case 'data': return { kind, total, passed: total, checks: actual }
     case 'machine': return { kind, total, passed: total, instructions: actual }

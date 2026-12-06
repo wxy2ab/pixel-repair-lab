@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "challenge-ai-shift-checkpoints",
+  "order": 8231,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "ai-neural-training",
+      "topic": "deep-nn-validation"
+    }
+  ],
+  "title": {
+    "zh": "为三个班次挑训练快照",
+    "en": "Choose checkpoints for three shifts"
+  },
+  "brief": {
+    "zh": "给三班分拣机交付各自验证误差最小的训练快照。每班从权重零开始训练四轮。三班共用学习率和快照选择规则，但验收的轮次和权重各不相同。",
+    "en": "Deliver the checkpoint with the lowest validation error for each of three sorting shifts. Each starts at weight zero and trains for four epochs. Use one learning rate and one checkpoint rule to meet the epoch and weight targets for all shifts."
+  },
+  "concept": {
+    "zh": "用验证集挑选训练检查点",
+    "en": "Select training checkpoints on held-out data"
+  },
+  "hints": [
+    {
+      "zh": "先看哪一轮的验证损失最低，再比较这一轮的权重与工单目标。",
+      "en": "Find the lowest point on the validation curve. Compare that checkpoint's weight with the target."
+    }
+  ],
+  "lab": {
+    "mode": "deep-nn-validation",
+    "initial": {
+      "trainLabel": 8,
+      "validLabel": 2,
+      "rate": 1,
+      "epochs": 4,
+      "keepBest": 0
+    },
+    "controls": [
+      {
+        "key": "rate",
+        "label": {
+          "zh": "学习率",
+          "en": "Learning rate"
+        },
+        "options": [
+          {
+            "value": 0.25,
+            "label": {
+              "zh": "0.25",
+              "en": "0.25"
+            }
+          },
+          {
+            "value": 0.5,
+            "label": {
+              "zh": "0.5",
+              "en": "0.5"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keepBest",
+        "label": {
+          "zh": "交付快照",
+          "en": "Checkpoint to deliver"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "最后一轮",
+              "en": "Last epoch"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "验证损失最低的一轮",
+              "en": "Lowest validation loss"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "epoch": 1,
+      "weight": 2
+    },
+    "solution": {
+      "rate": 0.25,
+      "keepBest": 1
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "第二班 · 训练 8，验证 4",
+          "en": "Shift two · train 8, validate 4"
+        },
+        "inputs": {
+          "trainLabel": 8,
+          "validLabel": 4
+        },
+        "goal": {
+          "epoch": 2,
+          "weight": 3.5
+        }
+      },
+      {
+        "label": {
+          "zh": "第三班 · 训练 6，验证 4",
+          "en": "Shift three · train 6, validate 4"
+        },
+        "inputs": {
+          "trainLabel": 6,
+          "validLabel": 4
+        },
+        "goal": {
+          "epoch": 4,
+          "weight": 4.102
+        }
+      }
+    ]
+  }
+}

@@ -66,7 +66,7 @@ function canImprove(metric: ChallengeScoreMetric, entry: PendingChallengeGoal, c
   if (metric.id === 'score' && entry.level.kind === 'tower-defense') return metric.value < entry.level.defense.core
   if (metric.id === 'score') return entry.level.kind === 'arena'
     && metric.value < entry.level.items.length
-  if (metric.id === 'cases') return (entry.level.kind === 'algorithm' || entry.level.kind === 'machine' || entry.level.kind === 'vision')
+  if (metric.id === 'cases') return (entry.level.kind === 'algorithm' || entry.level.kind === 'machine' || entry.level.kind === 'vision' || entry.level.kind === 'model')
     && metric.total !== undefined && metric.value < metric.total
   const minimum = metric.id === 'checks' || metric.id === 'rounds' ? 1 : 0
   return cleared && metric.value > minimum

@@ -16,9 +16,11 @@ export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   runner: { zh: '机器人跑酷', en: 'Robot Runner' },
   'tower-defense': { zh: '维修站塔防', en: 'Tower Defense' },
   algorithm: { zh: '算法编程', en: 'Python algorithms' },
+  'design-patterns': { zh: '设计模式', en: 'Design patterns' },
   systems: { zh: '计算机系统', en: 'Computer systems' },
   data: { zh: '数据分析', en: 'Data analysis' },
   vision: { zh: '计算机视觉', en: 'Computer vision' },
+  'artificial-intelligence': { zh: '人工智能', en: 'Artificial intelligence' },
   ai: { zh: 'AI 协作', en: 'AI collaboration' },
   other: { zh: '其他挑战', en: 'Other challenges' },
 }

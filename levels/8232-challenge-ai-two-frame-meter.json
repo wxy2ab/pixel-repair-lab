@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "challenge-ai-two-frame-meter",
+  "order": 8232,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "ai-sequence-design",
+      "topic": "sequence-window-placement"
+    },
+    {
+      "unit": "ai-sequence-design",
+      "topic": "sequence-memory-gates"
+    }
+  ],
+  "title": {
+    "zh": "标定双帧亮度计",
+    "en": "Calibrate the two-frame light meter"
+  },
+  "brief": {
+    "zh": "让巡检相机重现三段校准影片的亮度记录。探头把红绿读数合成一条特征带，在每帧取三格窗口的最高总值。最后一格记忆要同时反映本帧峰值和上帧余量。",
+    "en": "Match the recorded brightness of three two-frame calibration films. Combine the red and green channels, then take the largest three-pixel window sum from each frame. The final memory combines the second peak with a share of the first."
+  },
+  "concept": {
+    "zh": "结合卷积窗口和跨帧记忆",
+    "en": "Combine convolution windows with recurrent memory"
+  },
+  "hints": [
+    {
+      "zh": "先匹配两帧的峰值，再调保留比例。第二段影片可以检验窗口是否漏扫了一格。",
+      "en": "Match both frame peaks before adjusting retention. The second film reveals whether the window skips a position."
+    }
+  ],
+  "lab": {
+    "mode": "deep-seq-inspection",
+    "initial": {
+      "film": 0,
+      "mix": 0,
+      "stride": 1,
+      "keep": 0
+    },
+    "controls": [
+      {
+        "key": "mix",
+        "label": {
+          "zh": "探头的红绿权重",
+          "en": "Red and green probe weights"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "[1, 0]",
+              "en": "[1, 0]"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "[1, −1]",
+              "en": "[1, −1]"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "[1, 1]",
+              "en": "[1, 1]"
+            }
+          }
+        ]
+      },
+      {
+        "key": "stride",
+        "label": {
+          "zh": "窗口步幅",
+          "en": "Window stride"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "keep",
+        "label": {
+          "zh": "保留上帧峰值",
+          "en": "Previous peak retained"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "first": 14,
+      "second": 14,
+      "final": 24.5
+    },
+    "solution": {
+      "mix": 2,
+      "stride": 2,
+      "keep": 75
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "校准带乙 · 中段亮起",
+          "en": "Film B · bright middle"
+        },
+        "inputs": {
+          "film": 1
+        },
+        "goal": {
+          "first": 12,
+          "second": 20,
+          "final": 29
+        }
+      },
+      {
+        "label": {
+          "zh": "校准带丙 · 前沿亮起",
+          "en": "Film C · bright leading edge"
+        },
+        "inputs": {
+          "film": 2
+        },
+        "goal": {
+          "first": 14,
+          "second": 16,
+          "final": 26.5
+        }
+      }
+    ]
+  }
+}

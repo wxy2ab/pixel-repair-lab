@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "challenge-ai-sorter-score",
+  "order": 8230,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "ai-math",
+      "topic": "math-dot"
+    }
+  ],
+  "title": {
+    "zh": "找回分拣台的权重",
+    "en": "Recover the sorter's scoring weights"
+  },
+  "brief": {
+    "zh": "用四张历史工单找回分拣台的计分规则。每件蓝件和黄件分别乘一个固定分值。四张工单必须用同一组权重算出各自的总分。",
+    "en": "Recover the sorter's scoring rule from four archived orders. Each blue or amber part contributes its color's fixed number of points. One pair of weights must reproduce all four totals."
+  },
+  "concept": {
+    "zh": "从样本反推线性模型的权重",
+    "en": "Infer a linear model's weights from samples"
+  },
+  "hints": [
+    {
+      "zh": "先选只有一种颜色的工单，用总分除以件数，再用混装工单核对。",
+      "en": "Start with a single-color order and divide its total by its count. Check both weights on a mixed order."
+    }
+  ],
+  "lab": {
+    "mode": "math-dot",
+    "initial": {
+      "blue": 2,
+      "amber": 2,
+      "blueWeight": 1,
+      "amberWeight": 0
+    },
+    "controls": [
+      {
+        "key": "blueWeight",
+        "label": {
+          "zh": "每个蓝件的分值",
+          "en": "Points per blue part"
+        },
+        "options": [
+          {
+            "value": 1,
+            "label": {
+              "zh": "+1",
+              "en": "+1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "+2",
+              "en": "+2"
+            }
+          },
+          {
+            "value": 3,
+            "label": {
+              "zh": "+3",
+              "en": "+3"
+            }
+          }
+        ]
+      },
+      {
+        "key": "amberWeight",
+        "label": {
+          "zh": "每个黄件的分值",
+          "en": "Points per amber part"
+        },
+        "options": [
+          {
+            "value": -2,
+            "label": {
+              "zh": "−2",
+              "en": "−2"
+            }
+          },
+          {
+            "value": -1,
+            "label": {
+              "zh": "−1",
+              "en": "−1"
+            }
+          },
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "+1",
+              "en": "+1"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "score": 2
+    },
+    "solution": {
+      "blueWeight": 3,
+      "amberWeight": -2
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "蓝件单 · 2 蓝",
+          "en": "Blue order · 2 blue"
+        },
+        "inputs": {
+          "blue": 2,
+          "amber": 0
+        },
+        "goal": {
+          "score": 6
+        }
+      },
+      {
+        "label": {
+          "zh": "黄件单 · 3 黄",
+          "en": "Amber order · 3 amber"
+        },
+        "inputs": {
+          "blue": 0,
+          "amber": 3
+        },
+        "goal": {
+          "score": -6
+        }
+      },
+      {
+        "label": {
+          "zh": "混装单 · 3 蓝 2 黄",
+          "en": "Mixed order · 3 blue, 2 amber"
+        },
+        "inputs": {
+          "blue": 3,
+          "amber": 2
+        },
+        "goal": {
+          "score": 5
+        }
+      }
+    ]
+  }
+}

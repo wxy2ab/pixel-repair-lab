@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "challenge-pattern-dispatch-retrofit",
+  "order": 8223,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "challengeCategory": "design-patterns",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "design-patterns",
+      "topic": "strategy"
+    },
+    {
+      "unit": "design-patterns",
+      "topic": "state"
+    },
+    {
+      "unit": "design-patterns",
+      "topic": "observer"
+    }
+  ],
+  "title": {
+    "zh": "急件货站改造夜",
+    "en": "Refit the overnight dispatch dock"
+  },
+  "concept": {
+    "zh": "保留旧班次，改造派单策略与订阅回执",
+    "en": "Extend dispatch and notification rules while preserving the old shift"
+  },
+  "brief": {
+    "zh": "给夜班货站交付两张改动单，全部班次验收通过即可通关。tools、cells 和 med 是到货，stop 暂停发车，go 恢复，起初可以发车。每个 send 最多发一箱，停运期间仍可收货。fifo 按到货顺序出库，urgent 优先取第一箱 med，其余保持原序。订阅项 [设备, 货类] 只接收匹配的发货回执，any 匹配所有货类，回执按登记顺序发送。返回 [发货清单, 等待队列, 回执列表]，每条回执为 [设备, 货类]。",
+    "en": "Deliver two changes to the night dispatch dock and pass every shift. The tools, cells and med events add a crate, stop pauses departures and go resumes them. The shift starts running. Each send ships at most one crate, and arrivals continue during a stop. The fifo policy uses arrival order, while urgent takes the earliest med crate first and preserves the order of the others. Each [device, cargo type] subscription gets matching shipment receipts in registration order, with any matching all types. Return [shipments, waiting queue, receipts], where each receipt is [device, cargo type]."
+  },
+  "hints": [
+    {
+      "zh": "起始程序已经负责收货和停发车。把取件策略放入 dispatch_index，订阅通知放入 notify_shipment。",
+      "en": "The starter handles arrivals and the stop signal. Implement selection in dispatch_index and fan out receipts in notify_shipment."
+    },
+    {
+      "zh": "在暂停状态依次送入 tools、med，再恢复发车。比较两种策略的首箱以及两台设备收到的回执。",
+      "en": "Queue tools and med during a stop, then resume. Compare the first crate under each policy and the receipts for two devices."
+    }
+  ],
+  "functionName": "dispatch_shift",
+  "ruleChangeDay": {
+    "original": {
+      "zh": "先交付按到货顺序发一箱的货站。暂停时允许进货，订阅名单为空。",
+      "en": "Deliver the original dock with FIFO dispatch, arrivals during stops and an empty subscription list."
+    },
+    "baselineCases": [
+      0,
+      1
+    ],
+    "tickets": [
+      {
+        "label": {
+          "zh": "急件策略优先发药箱",
+          "en": "Give medical crates dispatch priority"
+        },
+        "cases": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "label": {
+          "zh": "按订阅发回执并联测急件班次",
+          "en": "Deliver filtered receipts under both policies"
+        },
+        "cases": [
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  "starterCode": "def dispatch_index(policy, queue):\n    return 0\n\n\ndef notify_shipment(cargo, subscriptions, receipts):\n    return receipts\n\n\ndef dispatch_shift(policy, subscriptions, events):\n    queue = []\n    shipped = []\n    receipts = []\n    running = True\n    for event in events:\n        if event in [\"tools\", \"cells\", \"med\"]:\n            queue.append(event)\n        if event == \"stop\":\n            running = False\n        if event == \"go\":\n            running = True\n        if event == \"send\" and running and len(queue) > 0:\n            index = dispatch_index(policy, queue)\n            cargo = queue.pop(index)\n            shipped.append(cargo)\n            notify_shipment(cargo, subscriptions, receipts)\n    return [shipped, queue, receipts]",
+  "solutionCode": "def dispatch_index(policy, queue):\n    if policy == \"urgent\":\n        for index in range(len(queue)):\n            if queue[index] == \"med\":\n                return index\n    return 0\n\n\ndef notify_shipment(cargo, subscriptions, receipts):\n    for sub in subscriptions:\n        if sub[1] == \"any\" or sub[1] == cargo:\n            receipts.append([sub[0], cargo])\n    return receipts\n\n\ndef dispatch_shift(policy, subscriptions, events):\n    queue = []\n    shipped = []\n    receipts = []\n    running = True\n    for event in events:\n        if event in [\"tools\", \"cells\", \"med\"]:\n            queue.append(event)\n        if event == \"stop\":\n            running = False\n        if event == \"go\":\n            running = True\n        if event == \"send\" and running and len(queue) > 0:\n            index = dispatch_index(policy, queue)\n            cargo = queue.pop(index)\n            shipped.append(cargo)\n            notify_shipment(cargo, subscriptions, receipts)\n    return [shipped, queue, receipts]",
+  "snippets": [
+    {
+      "label": {
+        "zh": "插在 dispatch_index 的 return 前",
+        "en": "Insert before the return in dispatch_index"
+      },
+      "code": "    if policy == \"urgent\":\n        for index in range(len(queue)):\n            if queue[index] == \"med\":\n                return index"
+    },
+    {
+      "label": {
+        "zh": "插在 notify_shipment 的 return 前",
+        "en": "Insert before the return in notify_shipment"
+      },
+      "code": "    for sub in subscriptions:\n        if sub[1] == \"any\" or sub[1] == cargo:\n            receipts.append([sub[0], cargo])"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        "fifo",
+        [],
+        [
+          "tools",
+          "med",
+          "send",
+          "cells",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "tools",
+          "med"
+        ],
+        [
+          "cells"
+        ],
+        []
+      ]
+    },
+    {
+      "args": [
+        "fifo",
+        [],
+        [
+          "send",
+          "stop",
+          "med",
+          "send",
+          "go",
+          "go",
+          "send",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "med"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "args": [
+        "urgent",
+        [],
+        [
+          "cells",
+          "tools",
+          "med",
+          "send",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "med",
+          "cells"
+        ],
+        [
+          "tools"
+        ],
+        []
+      ]
+    },
+    {
+      "args": [
+        "urgent",
+        [],
+        [
+          "stop",
+          "tools",
+          "med",
+          "send",
+          "med",
+          "go",
+          "send",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "med",
+          "med"
+        ],
+        [
+          "tools"
+        ],
+        []
+      ]
+    },
+    {
+      "args": [
+        "urgent",
+        [],
+        [
+          "tools",
+          "cells",
+          "send",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "tools",
+          "cells"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "args": [
+        "fifo",
+        [
+          [
+            "log",
+            "any"
+          ],
+          [
+            "clinic",
+            "med"
+          ]
+        ],
+        [
+          "med",
+          "tools",
+          "send",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "med",
+          "tools"
+        ],
+        [],
+        [
+          [
+            "log",
+            "med"
+          ],
+          [
+            "clinic",
+            "med"
+          ],
+          [
+            "log",
+            "tools"
+          ]
+        ]
+      ]
+    },
+    {
+      "args": [
+        "urgent",
+        [
+          [
+            "clinic",
+            "med"
+          ],
+          [
+            "log",
+            "any"
+          ],
+          [
+            "bench",
+            "tools"
+          ]
+        ],
+        [
+          "tools",
+          "stop",
+          "med",
+          "send",
+          "cells",
+          "go",
+          "send",
+          "send"
+        ]
+      ],
+      "expected": [
+        [
+          "med",
+          "tools"
+        ],
+        [
+          "cells"
+        ],
+        [
+          [
+            "clinic",
+            "med"
+          ],
+          [
+            "log",
+            "med"
+          ],
+          [
+            "log",
+            "tools"
+          ],
+          [
+            "bench",
+            "tools"
+          ]
+        ]
+      ]
+    },
+    {
+      "args": [
+        "urgent",
+        [
+          [
+            "clinic",
+            "med"
+          ]
+        ],
+        [
+          "send",
+          "stop",
+          "med",
+          "send"
+        ]
+      ],
+      "expected": [
+        [],
+        [
+          "med"
+        ],
+        []
+      ]
+    }
+  ]
+}

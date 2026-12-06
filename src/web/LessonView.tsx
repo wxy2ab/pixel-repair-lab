@@ -138,7 +138,7 @@ function LessonContent({ level, locale, onComplete: recordComplete, onMistake, p
     }
     case 'model':
       return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开模型实验台…', 'Opening the model workbench…')}</p>}>
-        <ModelLesson key={level.id} level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} />
+        <ModelLesson key={level.id} level={level} locale={locale} onComplete={onComplete} onMistake={reportMistake} challenge={challengeRun} />
       </Suspense>
     case 'embedded':
       return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开 ESP32 实验台…', 'Opening the ESP32 workbench…')}</p>}>

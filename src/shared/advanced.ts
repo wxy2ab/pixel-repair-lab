@@ -69,6 +69,7 @@ export type ChargingChallengeConfig = {
 
 export type AlgorithmLevel = LevelMetadata & {
   kind: 'algorithm'
+  challengeCategory?: 'design-patterns' | 'artificial-intelligence'
   ruleChangeDay?: { original: Localized; baselineCases: number[]; tickets: { label: Localized; cases: number[] }[] }
   pathGrading?: 'shortest'
   functionName: string

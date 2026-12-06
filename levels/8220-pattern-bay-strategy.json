@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "challenge-pattern-bay-strategy",
+  "order": 8220,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "challengeCategory": "design-patterns",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "design-patterns",
+      "topic": "strategy"
+    }
+  ],
+  "title": {
+    "zh": "给维修车选工位",
+    "en": "Choose a service bay"
+  },
+  "concept": {
+    "zh": "同一组工位按不同策略排序",
+    "en": "Choose a bay by a replaceable ranking rule"
+  },
+  "brief": {
+    "zh": "按本班的策略卡为维修车选一个工位。每个工位依次给出名字、排队数和温度。short 选排队数最少的工位，cool 选温度最低的工位。遇到并列，选输入中靠前的那个。没有工位时返回 \"wait\"。",
+    "en": "Choose a service bay using the shift’s strategy card. Each bay lists its name, queue length and temperature. The short card chooses the shortest queue and the cool card chooses the lowest temperature. Ties go to the earlier bay in the input. Return \"wait\" if there are no bays."
+  },
+  "hints": [
+    {
+      "zh": "同一辆车可以换卡。先选卡片要比较的那一列，再让 pick_lowest 读这一列。",
+      "en": "The cart can swap cards. Choose the column for the active card, then let pick_lowest compare that column."
+    }
+  ],
+  "functionName": "choose_service_bay",
+  "starterCode": "def pick_lowest(bays, column):\n    if len(bays) == 0:\n        return \"wait\"\n    best = bays[0]\n    for bay in bays:\n        if bay[column] < best[column]:\n            best = bay\n    return best[0]\n\n\ndef choose_service_bay(card, bays):\n    column = 1",
+  "solutionCode": "def pick_lowest(bays, column):\n    if len(bays) == 0:\n        return \"wait\"\n    best = bays[0]\n    for bay in bays:\n        if bay[column] < best[column]:\n            best = bay\n    return best[0]\n\n\ndef choose_service_bay(card, bays):\n    column = 1\n    if card == \"cool\":\n        column = 2\n    return pick_lowest(bays, column)",
+  "snippets": [
+    {
+      "label": {
+        "zh": "低温卡比较温度",
+        "en": "Use temperature for the cool card"
+      },
+      "code": "    if card == \"cool\":\n        column = 2"
+    },
+    {
+      "label": {
+        "zh": "交给选位器",
+        "en": "Apply the chosen ranking"
+      },
+      "code": "    return pick_lowest(bays, column)"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        "short",
+        [
+          [
+            "A",
+            3,
+            19
+          ],
+          [
+            "B",
+            1,
+            28
+          ]
+        ]
+      ],
+      "expected": "B"
+    },
+    {
+      "args": [
+        "cool",
+        [
+          [
+            "A",
+            3,
+            19
+          ],
+          [
+            "B",
+            1,
+            28
+          ]
+        ]
+      ],
+      "expected": "A"
+    },
+    {
+      "args": [
+        "short",
+        [
+          [
+            "R",
+            1,
+            36
+          ],
+          [
+            "L",
+            1,
+            11
+          ],
+          [
+            "C",
+            2,
+            8
+          ]
+        ]
+      ],
+      "expected": "R"
+    },
+    {
+      "args": [
+        "cool",
+        [
+          [
+            "K",
+            2,
+            31
+          ],
+          [
+            "J",
+            8,
+            16
+          ],
+          [
+            "H",
+            1,
+            16
+          ]
+        ]
+      ],
+      "expected": "J"
+    },
+    {
+      "args": [
+        "cool",
+        []
+      ],
+      "expected": "wait"
+    },
+    {
+      "args": [
+        "short",
+        [
+          [
+            "west",
+            0,
+            42
+          ]
+        ]
+      ],
+      "expected": "west"
+    }
+  ]
+}

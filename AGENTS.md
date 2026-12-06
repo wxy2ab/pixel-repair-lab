@@ -45,6 +45,7 @@
 - 从同类型的现有关卡开始。网格任务参考 [把路线装进口袋](levels/03-pocket-route.json)，带敌人的网格参考 [先来的先发货](levels/05-arrival-queue.json)，AI 协作参考 [AI 补给搭档](levels/11-ai-supply-box.json)。修改地形、实体、可用指令、目标或初始数据时，使用配置里的字段。
 - 所有本地化文字都提供 `zh` 和 `en`。网格任务应能通过鼠标组合指令卡过关，因此 `cards` 要覆盖参考解法。数据结构目标用 `origin` 检查实际操作来源，并用 `variants` 检查同一解法能适应的数据变化。
 - 独立闯关任务放在 `challenge-zone` 单元，单元排序为 90，双语标题为「挑战场」和「Challenge Arena」。用 `stage: "challenge"`，任务说明写目标和胜负规则。网格可用 `turnLimit` 限制回合，移动、拾取和 CPU 单步各耗一回合，扫描免费。最后一回合刚好完成有效。
+- 设计模式挑战使用 `kind: "algorithm"` 并填 `challengeCategory: "design-patterns"`，用多个场景验收替换策略、状态转换或订阅通知等行为。人工智能挑战使用 `kind: "model"`，同一套控件设置要通过起始样本与全部 `lab.cases`。用 Python 编写模型算法的挑战也可在算法关填写 `challengeCategory: "artificial-intelligence"`。提示词与清单核对沿用 `kind: "ai"` 的「AI 协作」路线。
 - 渡口关用 `ferry.kind` 选择过桥（`crossing`）或双路线竞赛（`race`）。过桥关的 `next` 指向同一单元的下一场，`carryFrom` 指定要带入哪一场的通关程序。竞赛用 `items` 摆两块电池，`ferry.wall` 摆活动墙，`turnLimit` 指定开船回合。验关会在 `ferry.solutionLayout` 上运行 `solutionCards`，检查玩家拿齐电池准时登船且就近机器人误船。
 - 激光短挑战用 `laserTrial.kind` 选择路径关（`crossing`）或摆镜竞赛（`race`）。路径关用同系列的 `next` 和 `carryFrom` 衔接。竞赛在 `devices` 摆放激光器和镜子，在 `mirrorIds` 列出可移动镜子的 ID，按相同顺序填写参考摆法 `solutionMirrors`。验关会同时检查芽芽安全到达出口、走最短路的机器人被光束照到。
 - 挑战场的 `brief` 会显示为任务简报：第一句作为目标，其余每句各占一行规则。每句只写一条规则，用句号结束。函数调用、下划线命名和形如 `[起点, 终点]` 的返回格式会显示为代码，中文说明里出现的起始代码参数名也是。网格关卡的 `objectives` 会生成棋盘下方的目标清单，按配置顺序逐项显示。

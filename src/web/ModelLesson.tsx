@@ -1,9 +1,11 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { modelExperiments, runModelChecks } from '../engine/modelLab'
 import type { ModelLevel } from '../shared/modelLab'
 import type { LabValues } from '../shared/numericLab'
 import type { Locale, Localized } from '../shared/types'
 import { CommandDesk } from './Classroom'
+import { ChallengeFailureReview, type ChallengeReviewData } from './ChallengeFailureReview'
+import type { ChallengeRunHandlers } from './challengeScore'
 import { DeviceWindow } from './DeviceWindow'
 import { useReplayCursor } from './lessonTools'
 import { ModelFigure } from './ModelFigure'
@@ -26,14 +28,16 @@ function Measurements({ labels, goal, outputs, locale }: {
   </table>
 }
 
-export default function ModelLesson({ level, locale, onComplete, onMistake }: {
-  level: ModelLevel; locale: Locale; onComplete: () => void; onMistake?: () => void
+export default function ModelLesson({ level, locale, onComplete, onMistake, challenge }: {
+  level: ModelLevel; locale: Locale; onComplete: () => void; onMistake?: () => void; challenge?: ChallengeRunHandlers
 }) {
   const { lab } = level
   const experiment = modelExperiments[lab.mode]
   const [settings, setSettings] = useState(lab.initial)
   const [sample, setSample] = useState(0)
   const [checks, setChecks] = useState<ReturnType<typeof runModelChecks>>()
+  const [review, setReview] = useState<ChallengeReviewData>()
+  const attempts = useRef(0)
   const scenario = lab.cases?.[sample - 1]
   const run = useMemo(() => experiment.run({ ...settings, ...scenario?.inputs }), [experiment, settings, scenario])
   const end = run.frames.length - 1
@@ -43,16 +47,39 @@ export default function ModelLesson({ level, locale, onComplete, onMistake }: {
   const t = (zh: string, en: string) => tr(locale, zh, en)
 
   function change(values: LabValues) {
+    if (checks?.every(check => check.passed)) attempts.current = 0
+    challenge?.onStart()
     cursor.restart(false)
     setChecks(undefined)
+    setReview(undefined)
     setSettings(values)
+  }
+  function reset() {
+    change(lab.initial)
+    attempts.current = 0
+    setSample(0)
   }
   function verify() {
     if (!finished || checks) return
     const result = runModelChecks(lab, settings)
     setChecks(result)
-    if (result.every(check => check.passed)) onComplete()
-    else onMistake?.()
+    const failed = result.find(check => !check.passed)
+    if (failed) onMistake?.()
+    else onComplete()
+    if (!challenge) return
+    const evidence = { cases: result.map((check, i) => ({ index: i + 1, passed: check.passed })) }
+    const score = { kind: 'model' as const, passed: result.filter(check => check.passed).length, total: result.length, checks: ++attempts.current }
+    if (failed) {
+      const issue = {
+        location: failed.label ?? { zh: '起始样本', en: 'Starting sample' },
+        gaps: Object.entries(failed.goal).filter(([key, value]) => failed.outputs[key] !== value).map(([key, value]) => ({
+          zh: `${experiment.metrics[key].zh}实测为 ${failed.outputs[key]}，目标为 ${value}。`,
+          en: `${experiment.metrics[key].en} measured ${failed.outputs[key]}. The target was ${value}.`,
+        })),
+      }
+      setReview(issue)
+      challenge.onFailure(score, { ...evidence, issue })
+    } else challenge.onWin(score, reset, evidence)
   }
 
   return <div className="classroom-split model-workbench" data-testid="model-workbench" data-mode={lab.mode}>
@@ -88,9 +115,7 @@ export default function ModelLesson({ level, locale, onComplete, onMistake }: {
       <Measurements labels={experiment.metrics} goal={scenario?.goal ?? lab.goal} outputs={finished ? run.outputs : undefined} locale={locale} />
       <div className="model-actions"><button type="button" className="primary-button" onClick={verify} disabled={!finished || !!checks}>
         {lab.goal ? t('验证设置', 'Check settings') : t('记录观察', 'Record observation')}
-      </button><button type="button" className="subtle-button" onClick={() => {
-        change(lab.initial); setSample(0)
-      }}>{t('重置实验', 'Reset experiment')}</button></div>
+      </button><button type="button" className="subtle-button" onClick={reset}>{t('重置实验', 'Reset experiment')}</button></div>
       {checks && <div className="model-report">
         <p role="status" data-task-success={checks.every(c => c.passed) || undefined}>
           {!lab.goal ? t('观察已记录。', 'Observation recorded.') : checks.every(c => c.passed)
@@ -101,6 +126,7 @@ export default function ModelLesson({ level, locale, onComplete, onMistake }: {
           <Measurements labels={experiment.metrics} goal={c.goal} outputs={c.outputs} locale={locale} />
         </details>)}
       </div>}
+      {review && <ChallengeFailureReview review={review} onRetry={reset} />}
     </CommandDesk>
   </div>
 }

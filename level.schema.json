@@ -2679,6 +2679,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "challengeCategory": { "enum": ["design-patterns", "artificial-intelligence"] },
         "version": {
           "const": 1
         },

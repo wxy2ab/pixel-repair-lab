@@ -72,6 +72,7 @@ test('each mode ranks its own goals and displays the actual metric values', () =
 
   for (const [before, after] of [
     [{ kind: 'algorithm', passed: 6, total: 6, checks: 3 }, { kind: 'algorithm', passed: 6, total: 6, checks: 1 }],
+    [{ kind: 'model', passed: 4, total: 4, checks: 2 }, { kind: 'model', passed: 4, total: 4, checks: 1 }],
     [{ kind: 'data', passed: 3, total: 3, checks: 5 }, { kind: 'data', passed: 3, total: 3, checks: 4 }],
     [{ kind: 'machine', passed: 3, total: 3, instructions: 7 }, { kind: 'machine', passed: 3, total: 3, instructions: 6 }],
     [{ kind: 'ai', mode: 'offline', rounds: 5 }, { kind: 'ai', mode: 'offline', rounds: 3 }],

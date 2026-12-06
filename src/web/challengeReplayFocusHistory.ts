@@ -54,7 +54,7 @@ function readPlan(value: unknown, score: ChallengeScore): ReplayFocusPlan | unde
       && before <= goalReplayTurnLimit && isCount(sourceTurn, 1, goalReplayTurnLimit)
       && key === `route/${from.x},${from.y}/${to.x},${to.y}`) return { ...scope, kind, start, from, to, sourceTurn }
   }
-  if (kind === 'case' && (score.kind === 'algorithm' || score.kind === 'machine' || score.kind === 'vision')) {
+  if (kind === 'case' && (score.kind === 'algorithm' || score.kind === 'machine' || score.kind === 'vision' || score.kind === 'model')) {
     const { index } = value
     if (isCount(index, 1, score.total) && before <= 1 && key === `case/${index}`) return { ...scope, kind, index }
   }

@@ -10,7 +10,8 @@ const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
   ['grid', 'grid'], ['warehouse', 'grid'], ['warehouse-enhanced', 'grid'], ['warehouse-hard', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
-  ['tower-defense', 'tower-defense'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'], ['ai', 'ai'],
+  ['tower-defense', 'tower-defense'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'],
+  ['design-patterns', 'algorithm'], ['artificial-intelligence', 'model'], ['ai', 'ai'],
 ] as const
 
 async function challengeLevels(request: APIRequestContext) {
@@ -49,6 +50,7 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
     await select.click()
     await expect(select).toHaveAttribute('aria-pressed', 'true')
     const expected = challenges.filter(level => {
+      if (level.kind === 'algorithm') return (level.challengeCategory ?? 'algorithm') === type
       if (level.kind !== kind) return false
       if (level.kind !== 'grid') return true
       if (level.warehouse?.collection === 'boxoban-hard') return type === 'warehouse-hard'
@@ -83,12 +85,71 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
   const english = page.getByRole('region', { name: 'Challenge routes', exact: true })
   await expect(english.getByRole('button', { name: /Robot battles/u })).toBeVisible()
   await expect(english.getByRole('button', { name: /Hard Sokoban/u })).toBeVisible()
+  await expect(english.getByRole('button', { name: 'Design patterns', exact: true })).toBeVisible()
+  await expect(english.getByRole('button', { name: 'Artificial intelligence', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   const ai = english.locator('[data-challenge-route="ai"]')
   await expect(ai).toHaveAttribute('aria-pressed', 'true')
   await english.locator('[data-route-next]').click()
   await page.getByRole('button', { name: 'Back to challenge routes', exact: true }).click()
   await expect(ai).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the design patterns route opens from home and records a strategy challenge win', async ({ page }) => {
+  test.slow()
+  const id = 'challenge-pattern-bay-strategy'
+  await page.goto('/')
+  await page.getByRole('region', { name: '继续闯关', exact: true }).getByRole('button', { name: '选择路线', exact: true }).click()
+  const routes = page.getByRole('region', { name: '闯关路线', exact: true })
+  await routes.getByRole('button', { name: '设计模式', exact: true }).click()
+  const browse = page.getByRole('region', { name: '自由选关', exact: true })
+  const type = browse.getByRole('combobox', { name: '类型', exact: true })
+  const card = browse.locator(`[data-challenge-level="${id}"]`)
+  await type.selectOption({ label: '算法编程' })
+  await expect(card).toHaveCount(0)
+  await type.selectOption({ label: '设计模式' })
+  await expect(card).toBeVisible()
+  await routes.locator(`[data-route-next="${id}"]`).click()
+  await expect(page.getByRole('heading', { level: 1, name: '给维修车选工位', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '低温卡比较温度', exact: true }).click()
+  await page.getByRole('button', { name: '交给选位器', exact: true }).click()
+  await page.getByRole('button', { name: '运行', exact: true }).click()
+  await page.getByRole('region', { name: '通关总结', exact: true }).getByRole('button', { name: '返回闯关路线', exact: true }).click()
+  await expect(routes.locator(`[data-route-step="${id}"]`)).toHaveAttribute('data-route-status', 'cleared')
+})
+
+test('free choice keeps AI collaboration separate and grades the model settings on all samples', async ({ page }) => {
+  test.slow()
+  await page.goto('/#challenge-browse')
+  const browse = page.getByRole('region', { name: '自由选关', exact: true })
+  const type = browse.getByRole('combobox', { name: '类型', exact: true })
+  const id = 'challenge-ai-sorter-score'
+  const card = browse.locator(`[data-challenge-level="${id}"]`)
+  await type.selectOption({ label: 'AI 协作' })
+  await expect(card).toHaveCount(0)
+  await type.selectOption({ label: '人工智能' })
+  await browse.getByRole('combobox', { name: '难度', exact: true }).selectOption('starter')
+  await card.click()
+  const bench = page.getByTestId('model-workbench')
+  const end = bench.getByRole('button', { name: '跳到结尾' })
+  const check = bench.getByRole('button', { name: '验证设置' })
+  await end.click()
+  await check.click()
+  await expect(bench.locator('.model-report p')).toContainText('有读数和目标不同')
+  await expect(page.getByRole('region', { name: '失败复盘', exact: true })).toBeVisible()
+  await bench.getByRole('group', { name: '每个蓝件的分值' }).getByRole('button', { name: '+3', exact: true }).click()
+  await bench.getByRole('group', { name: '每个黄件的分值' }).getByRole('button', { name: '−2', exact: true }).click()
+  await end.click()
+  await check.click()
+  await expect(bench.locator('.model-report p')).toHaveText('所有目标都达到了。')
+  const summary = page.getByRole('region', { name: '通关总结', exact: true })
+  await expect(summary.locator('[data-score-metric="cases"]').getByRole('cell').first()).toHaveText(/4\s*\/\s*4/)
+  await expect(summary.locator('[data-score-metric="checks"]').getByRole('cell').first()).toHaveText('2')
+  await page.goto('/#challenge-routes')
+  await page.reload()
+  const routes = page.getByRole('region', { name: '闯关路线', exact: true })
+  await routes.getByRole('button', { name: '人工智能', exact: true }).click()
+  await expect(routes.locator(`[data-route-step="${id}"]`)).toHaveAttribute('data-route-status', 'cleared')
 })
 
 test('skipping persists without counting as a win and still allows free play and restoration', async ({ page, request }) => {
