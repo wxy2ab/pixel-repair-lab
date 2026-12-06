@@ -1,0 +1,361 @@
+{
+  "id": "challenge-fieldworks-18",
+  "order": 8868,
+  "title": {
+    "zh": "磁力维修间 18 · 两次校轨",
+    "en": "Fieldworks 18 · Gauge and Regauge"
+  },
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    }
+  ],
+  "brief": {
+    "zh": "把红心、方块和梅花箱分别送到同花色的货位。开关让空轨转过直角。箱子压住的轨道保持原方向，先后推动不同的箱子会留下不同的接轨方式。",
+    "en": "Deliver the heart, diamond and club crates to their matching bays. The track control turns empty rails a quarter turn. A rail under a crate stays in place, so the order of the pushes changes which lines will connect."
+  },
+  "concept": {
+    "zh": "压住一段轨道，转动其余空轨",
+    "en": "Hold an occupied rail while turning empty track"
+  },
+  "hints": [
+    {
+      "zh": "可以把 (4, 3) 当作周转位。一种走法先让梅花箱占用它，之后再换红心箱经过。",
+      "en": "Use (4, 3) as a staging square. One route lets the club crate use it first and the heart crate pass through later."
+    },
+    {
+      "zh": "轨道开关在 (3, 5)。一条最省推动的路线先把红心箱从 (5, 3) 推到 (5, 2)。",
+      "en": "Locate the track control at (3, 5). For a minimum-push route, begin by pushing the heart crate from (5, 3) to (5, 2)."
+    }
+  ],
+  "tiles": [
+    "#########",
+    "#..#....#",
+    "##.....##",
+    "#.......#",
+    "#..#....#",
+    "#..#....#",
+    "#########"
+  ],
+  "start": {
+    "x": 3,
+    "y": 2
+  },
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [
+      {
+        "x": 5,
+        "y": 1,
+        "color": "blue"
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "color": "red"
+      },
+      {
+        "x": 4,
+        "y": 4
+      }
+    ],
+    "targets": [
+      {
+        "x": 7,
+        "y": 1,
+        "color": "blue"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "color": "red"
+      },
+      {
+        "x": 2,
+        "y": 5
+      }
+    ],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##__________##________$D||__.D__##__\n##__##________@1____________##__##__\n##__________--________$H________##__\n##______.H__##____$C____________##__\n##______.C__q0__________________##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "RRRDDDLLlRUULUURLDDRRULURDDDDLLlURULLRRUULDRDLULLDDUURRDLULD"
+    }
+  },
+  "allowedApi": [
+    "move",
+    "read_map"
+  ],
+  "objectives": [
+    {
+      "type": "parkBoxes"
+    }
+  ],
+  "cards": [
+    {
+      "id": "up",
+      "label": {
+        "zh": "向上",
+        "en": "Move up"
+      },
+      "template": "move(\"up\")"
+    },
+    {
+      "id": "right",
+      "label": {
+        "zh": "向右",
+        "en": "Move right"
+      },
+      "template": "move(\"right\")"
+    },
+    {
+      "id": "down",
+      "label": {
+        "zh": "向下",
+        "en": "Move down"
+      },
+      "template": "move(\"down\")"
+    },
+    {
+      "id": "left",
+      "label": {
+        "zh": "向左",
+        "en": "Move left"
+      },
+      "template": "move(\"left\")"
+    },
+    {
+      "id": "swap",
+      "label": {
+        "zh": "切换角色",
+        "en": "Switch workers"
+      },
+      "template": "move(\"swap\")"
+    },
+    {
+      "id": "nudge_up",
+      "label": {
+        "zh": "向上拨机关",
+        "en": "Nudge up"
+      },
+      "template": "move(\"nudge_up\")"
+    },
+    {
+      "id": "nudge_right",
+      "label": {
+        "zh": "向右拨机关",
+        "en": "Nudge right"
+      },
+      "template": "move(\"nudge_right\")"
+    },
+    {
+      "id": "nudge_down",
+      "label": {
+        "zh": "向下拨机关",
+        "en": "Nudge down"
+      },
+      "template": "move(\"nudge_down\")"
+    },
+    {
+      "id": "nudge_left",
+      "label": {
+        "zh": "向左拨机关",
+        "en": "Nudge left"
+      },
+      "template": "move(\"nudge_left\")"
+    }
+  ],
+  "solutionCards": [
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "nudge_left"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "nudge_left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    }
+  ]
+}

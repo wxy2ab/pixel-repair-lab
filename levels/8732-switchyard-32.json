@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-switchyard-32",
+  "order": 8732,
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "title": {"zh":"轨道工场 · 冷库接货","en":"Switchyard · Cold Store Pickup"},
+  "brief": {"zh":"把方块箱、梅花箱、星形箱推到各自花色的货位。推上冰面的货箱会一直滑到冰面外或障碍前。进出轨道要对准开口。","en":"Deliver the diamond crate, the club crate, and the star crate to their matching bays. A crate pushed onto ice slides until it leaves the ice or meets an obstacle. Crates must follow the open ends of the rails."},
+  "concept": {"zh":"冰面滑行与弯轨接驳","en":"Ice slides and rail transfers"},
+  "hints": [{"zh":"方块箱从 (2, 1) 的冰面向左滑。推之前先沿这条直线找停点。","en":"The diamond crate slides left from the ice at (2, 1). Trace that straight line to find its stopping place."},{"zh":"方块箱到 (3, 1) 时需要改向。绕到它的右侧，向左推。","en":"The diamond crate changes direction at (3, 1). Get behind it and push left."}],
+  "tiles": ["########","#.....##","#......#","#......#","##..##.#","#......#","#......#","########"],
+  "start": {"x":2,"y":6},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":4,"y":3},{"x":2,"y":4},{"x":3,"y":5,"color":"blue"}],
+    "targets": [{"x":1,"y":1,"color":"blue"},{"x":1,"y":3},{"x":4,"y":3}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__\n##__.D__~~______________##__##__\n##______________~~__________##__\n##__.C__________.A$C________##__\n##__##____$A<|__##__##__||__##__\n##__________<|$Dv>__--__<^__##__\n##______~~@1-^__-^__________##__\n##__##__##__##__##__##__##__##__",
+      "solution": "RUUUURDLULRDLLDRDDLURDRUULUR"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"},
+    {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"template":"move(\"swap\")"},
+    {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"template":"move(\"nudge_up\")"},
+    {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"template":"move(\"nudge_right\")"},
+    {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"template":"move(\"nudge_down\")"},
+    {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"template":"move(\"nudge_left\")"}
+  ],
+  "solutionCards": [
+    {"cardId":"right"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"right"},
+    {"cardId":"down"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"right"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"up"},
+    {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"right"}
+  ]
+}

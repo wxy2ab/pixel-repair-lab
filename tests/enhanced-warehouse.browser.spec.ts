@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 
-test('all Factory I rooms and the original enhanced puzzle are reachable across both pages', async ({ page }) => {
+test('the enhanced catalog and route expose every Factory I room and workshop puzzle', async ({ page }) => {
   test.setTimeout(90_000)
   await page.goto('/#challenge-browse')
   const group = page.locator('section[aria-labelledby="challenge-type-warehouse-enhanced"]')
@@ -10,35 +10,45 @@ test('all Factory I rooms and the original enhanced puzzle are reachable across 
   const range = group.getByRole('combobox', { name: '关卡范围' })
   const cards = group.locator('[data-challenge-level]')
   const listIds = () => cards.evaluateAll(els => els.map(el => el.getAttribute('data-challenge-level')!))
-  await expect(range.locator('option')).toHaveCount(2)
-  await expect(cards).toHaveCount(50)
-  const firstPage = await listIds()
-  await range.selectOption('1')
-  await expect(cards).toHaveCount(31)
-  const lastPage = await listIds()
-  const allIds = [...firstPage, ...lastPage]
-  const expected = ['challenge-enhanced-pressure-relay', ...Array.from({ length: 80 }, (_, index) => 'sokoban-online-' + (135544 + index))]
-  expect([...allIds].sort()).toEqual(expected.sort())
+  const expected = ['challenge-enhanced-pressure-relay',
+    ...Array.from({ length: 80 }, (_, index) => 'sokoban-online-' + (135544 + index)),
+    ...['switchyard', 'gatehouse', 'fieldworks', 'transfer-quay'].flatMap(series =>
+      Array.from({ length: 75 }, (_, index) => 'challenge-' + series + '-' + String(index + 1).padStart(2, '0'))),
+  ]
+  const pages: string[][] = []
+  const pageCount = Math.ceil(expected.length / 50)
+  await expect(range.locator('option')).toHaveCount(pageCount)
+  for (let index = 0; index < pageCount; index++) {
+    await range.selectOption(String(index))
+    await expect(cards).toHaveCount(Math.min(50, expected.length - index * 50))
+    pages.push(await listIds())
+  }
+  expect(pages.flat().sort()).toEqual(expected.sort())
   const routes = page.getByRole('region', { name: '闯关路线', exact: true })
   await routes.locator('[data-challenge-route="warehouse-enhanced"]').click()
   const steps = routes.locator('[data-route-step]')
   const stepIds = () => steps.evaluateAll(els => els.map(el => el.getAttribute('data-route-step')!))
-  await expect.poll(stepIds).toEqual(firstPage)
-  await routes.getByRole('combobox', { name: '关卡范围' }).selectOption('1')
-  await expect.poll(stepIds).toEqual(lastPage)
+  const routeRange = routes.getByRole('combobox', { name: '关卡范围' })
+  for (const [index, ids] of pages.entries()) {
+    await routeRange.selectOption(String(index))
+    await expect.poll(stepIds).toEqual(ids)
+  }
+  const factoryPage = String(pages.findIndex(ids => ids.includes('sokoban-online-135623')))
+  await routeRange.selectOption(factoryPage)
   await routes.locator('[data-route-step="sokoban-online-135623"] .challenge-route-step-open').click()
   await expect(page.locator('.enh-game')).toBeVisible()
   const side = page.getByRole('complementary', { name: '学习进度与任务列表' })
-  await expect(side.getByRole('combobox', { name: '增强型推箱子 · 关卡范围' })).toHaveValue('1')
+  await expect(side.getByRole('combobox', { name: '增强型推箱子 · 关卡范围' })).toHaveValue(factoryPage)
   await expect(side.locator('[aria-current="step"]')).toContainText('房间 1-80')
 
+  const [firstPage, secondPage] = pages
   await page.evaluate(ids => localStorage.setItem('pixel-repair-lab:completed', JSON.stringify(ids)), firstPage.slice(0, -1))
   await page.goto('/#challenge-routes')
   await page.reload()
   await routes.locator('[data-challenge-route="warehouse-enhanced"]').click()
   await routes.locator('[data-route-skip="' + firstPage[49] + '"]').click()
   await expect(routes.getByRole('combobox', { name: '关卡范围' })).toHaveValue('1')
-  await expect(routes.locator('[data-route-step="' + lastPage[0] + '"]')).toHaveAttribute('data-route-status', 'next')
+  await expect(routes.locator('[data-route-step="' + secondPage[0] + '"]')).toHaveAttribute('data-route-status', 'next')
 })
 
 test('an imported two-player puzzle survives reload and can be solved after a switch and undo', async ({ page }) => {

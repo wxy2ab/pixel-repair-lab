@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-switchyard-29",
+  "order": 8729,
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "title": {"zh":"轨道工场 · 侧门交接班","en":"Switchyard · Side Door Handover"},
+  "brief": {"zh":"把红心箱、方块箱、黑桃箱推到各自花色的货位。货箱沿轨道开口进出。芽芽离开箭头格时只能顺着箭头走。","en":"Deliver the heart crate, the diamond crate, and the spade crate to their matching bays. Crates follow the open ends of the rails. Sprout must leave an arrow tile in the direction it points."},
+  "concept": {"zh":"单行箭头与轨道推位","en":"One-way approaches to rail pushes"},
+  "hints": [{"zh":"到达 (3, 2) 的箭头后向右离开，沿这个方向去找下一个推位。","en":"Exit the arrow at (3, 2) heading right to reach the next pushing position."},{"zh":"红心箱到 (2, 6) 时需要改向。绕到它的下侧，向上推。","en":"The heart crate changes direction at (2, 6). Get behind it and push up."}],
+  "tiles": ["########","#......#","##.....#","#......#","#......#","##.....#","#.....##","#.....##","########"],
+  "start": {"x":2,"y":7},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":4,"y":2},{"x":3,"y":6,"color":"red"},{"x":4,"y":6,"color":"blue"}],
+    "targets": [{"x":4,"y":2,"color":"red"},{"x":6,"y":2,"color":"blue"},{"x":5,"y":7}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__\n##__________________________##__\n##__##__w>__w>__.H$S____.D__##__\n##__________________________##__\n##__________--__--__<^______##__\n##__##______________________##__\n##____________$H__$D____##__##__\n##________@1________.S__##__##__\n##__##__##__##__##__##__##__##__",
+      "solution": "RRULDLUUULURRURURDDRDLLUDLULDDDLDRRRURULLDLUULURRRRDRU"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"},
+    {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"template":"move(\"swap\")"},
+    {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"template":"move(\"nudge_up\")"},
+    {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"template":"move(\"nudge_right\")"},
+    {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"template":"move(\"nudge_down\")"},
+    {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"template":"move(\"nudge_left\")"}
+  ],
+  "solutionCards": [
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"left"},
+    {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"right"},
+    {"cardId":"right"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"down"},
+    {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"left"}, {"cardId":"up"},
+    {"cardId":"down"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"down"},
+    {"cardId":"down"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"right"}, {"cardId":"right"},
+    {"cardId":"up"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"left"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"right"},
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"up"}
+  ]
+}

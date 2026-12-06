@@ -1,0 +1,336 @@
+{
+  "id": "challenge-transfer-quay-50",
+  "order": 8975,
+  "title": {
+    "zh": "转运码头 50 · 测绘站 · 填坑栈桥",
+    "en": "Transfer Quay 50 · Chart Room · Pit Crossing"
+  },
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    }
+  ],
+  "brief": {
+    "zh": "把隔断两侧的货箱对调，分别停到同花色的货位。把灰箱推入坑中，两只货箱共用这处过道。",
+    "en": "Exchange the two crates across the partition and park each on its matching bay. Fill the pit with the gray crate to make a passage for both deliveries."
+  },
+  "concept": {
+    "zh": "填坑栈桥",
+    "en": "Pit Crossing"
+  },
+  "hints": [
+    {
+      "zh": "先找灰箱能直着推进坑里的位置，给自己留出站在灰箱后面的空格。",
+      "en": "Line up the gray crate with the pit and leave a standing square behind the crate."
+    },
+    {
+      "zh": "两只箱子要穿插着推。先把任意一只送完再动另一只，这两种顺序都会堵住。",
+      "en": "Interleave the two deliveries. Finishing either crate before moving the other will block the route."
+    },
+    {
+      "zh": "一条可行路线会暂时把黑桃箱停在 (2, 5)，先去推梅花箱。",
+      "en": "One route leaves the spade crate at (2, 5) while you start working on the club crate."
+    }
+  ],
+  "tiles": [
+    "#########",
+    "#...#...#",
+    "##.##...#",
+    "#...#...#",
+    "#...#..##",
+    "#.......#",
+    "#...#...#",
+    "#...#.#.#",
+    "#########"
+  ],
+  "start": {
+    "x": 1,
+    "y": 1
+  },
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [
+      {
+        "x": 6,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "blocker"
+      },
+      {
+        "x": 2,
+        "y": 6
+      }
+    ],
+    "targets": [
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 2
+      }
+    ],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##____@1________##______.C______##__\n##__##__.S__##__##________$S____##__\n##______________##______________##__\n##________$X____##__________##__##__\n##______________OO______________##__\n##________$C____##______________##__\n##______________##______##______##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "RDDDLDRRRRUUUURDDDLDDRRULLLLULLDDRDRULUUUDDRRRDRUUUU"
+    }
+  },
+  "allowedApi": [
+    "move",
+    "read_map"
+  ],
+  "objectives": [
+    {
+      "type": "parkBoxes"
+    }
+  ],
+  "cards": [
+    {
+      "id": "up",
+      "label": {
+        "zh": "向上",
+        "en": "Move up"
+      },
+      "template": "move(\"up\")"
+    },
+    {
+      "id": "right",
+      "label": {
+        "zh": "向右",
+        "en": "Move right"
+      },
+      "template": "move(\"right\")"
+    },
+    {
+      "id": "down",
+      "label": {
+        "zh": "向下",
+        "en": "Move down"
+      },
+      "template": "move(\"down\")"
+    },
+    {
+      "id": "left",
+      "label": {
+        "zh": "向左",
+        "en": "Move left"
+      },
+      "template": "move(\"left\")"
+    },
+    {
+      "id": "swap",
+      "label": {
+        "zh": "切换角色",
+        "en": "Switch workers"
+      },
+      "template": "move(\"swap\")"
+    },
+    {
+      "id": "nudge_up",
+      "label": {
+        "zh": "向上拨机关",
+        "en": "Nudge up"
+      },
+      "template": "move(\"nudge_up\")"
+    },
+    {
+      "id": "nudge_right",
+      "label": {
+        "zh": "向右拨机关",
+        "en": "Nudge right"
+      },
+      "template": "move(\"nudge_right\")"
+    },
+    {
+      "id": "nudge_down",
+      "label": {
+        "zh": "向下拨机关",
+        "en": "Nudge down"
+      },
+      "template": "move(\"nudge_down\")"
+    },
+    {
+      "id": "nudge_left",
+      "label": {
+        "zh": "向左拨机关",
+        "en": "Nudge left"
+      },
+      "template": "move(\"nudge_left\")"
+    }
+  ],
+  "solutionCards": [
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "id": "challenge-transfer-quay-42",
+  "order": 8967,
+  "title": {
+    "zh": "转运码头 42 · 夜航站 · 清障货道",
+    "en": "Transfer Quay 42 · Night Ferry · Clearance Run"
+  },
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    }
+  ],
+  "brief": {
+    "zh": "把两只货箱送过隔断，停到各自的花色货位。推动炸弹，拨动引爆器清除通道上的磁铁。",
+    "en": "Move both crates across the partition onto their matching bays. Move the bomb into place and use the detonator to clear the magnet from the passage."
+  },
+  "concept": {
+    "zh": "清障货道",
+    "en": "Clearance Run"
+  },
+  "hints": [
+    {
+      "zh": "爆破会波及炸弹的上下左右四格。确认货箱和机器人都离开这四格，再拨动引爆器。",
+      "en": "The blast reaches the four squares beside the charge. Keep cargo and the worker clear before triggering it."
+    },
+    {
+      "zh": "有时要先把箱子推离货位，才能绕到另一侧重新对准入口。",
+      "en": "Try pushing a crate away from its bay to leave yourself room to approach the entrance from another side."
+    }
+  ],
+  "tiles": [
+    "#########",
+    "##...#..#",
+    "#...#...#",
+    "#...#...#",
+    "#...#.#.#",
+    "#...#...#",
+    "##..#...#",
+    "#########"
+  ],
+  "start": {
+    "x": 1,
+    "y": 2
+  },
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 5
+      }
+    ],
+    "targets": [
+      {
+        "x": 7,
+        "y": 3
+      },
+      {
+        "x": 5,
+        "y": 6
+      }
+    ],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##__x0______________##__________##__\n##____@1______ob##______________##__\n##________$C____c^__________.S__##__\n##______________##______##______##__\n##________$S____##______________##__\n##__##__________##__.C__________##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "RURDLLDDRULUuDRRUULDLDRRRRURRDLULDDDUULLDDDLUULURRRRR"
+    }
+  },
+  "allowedApi": [
+    "move",
+    "read_map"
+  ],
+  "objectives": [
+    {
+      "type": "parkBoxes"
+    }
+  ],
+  "cards": [
+    {
+      "id": "up",
+      "label": {
+        "zh": "向上",
+        "en": "Move up"
+      },
+      "template": "move(\"up\")"
+    },
+    {
+      "id": "right",
+      "label": {
+        "zh": "向右",
+        "en": "Move right"
+      },
+      "template": "move(\"right\")"
+    },
+    {
+      "id": "down",
+      "label": {
+        "zh": "向下",
+        "en": "Move down"
+      },
+      "template": "move(\"down\")"
+    },
+    {
+      "id": "left",
+      "label": {
+        "zh": "向左",
+        "en": "Move left"
+      },
+      "template": "move(\"left\")"
+    },
+    {
+      "id": "swap",
+      "label": {
+        "zh": "切换角色",
+        "en": "Switch workers"
+      },
+      "template": "move(\"swap\")"
+    },
+    {
+      "id": "nudge_up",
+      "label": {
+        "zh": "向上拨机关",
+        "en": "Nudge up"
+      },
+      "template": "move(\"nudge_up\")"
+    },
+    {
+      "id": "nudge_right",
+      "label": {
+        "zh": "向右拨机关",
+        "en": "Nudge right"
+      },
+      "template": "move(\"nudge_right\")"
+    },
+    {
+      "id": "nudge_down",
+      "label": {
+        "zh": "向下拨机关",
+        "en": "Nudge down"
+      },
+      "template": "move(\"nudge_down\")"
+    },
+    {
+      "id": "nudge_left",
+      "label": {
+        "zh": "向左拨机关",
+        "en": "Nudge left"
+      },
+      "template": "move(\"nudge_left\")"
+    }
+  ],
+  "solutionCards": [
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "nudge_up"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    }
+  ]
+}

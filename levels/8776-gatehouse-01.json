@@ -1,0 +1,72 @@
+{
+  "id": "challenge-gatehouse-01",
+  "order": 8776,
+  "title": {"zh":"联锁车间 01 · 秤房初开","en":"Gatehouse 01 · Opening the Weigh House"},
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "brief": {
+    "zh": "把黑桃箱和星形箱送到各自花色的货位。灰箱可以压住梅花压板，为两只货箱留出过闸的通道。",
+    "en": "Park the spade and star crates on their matching bays. The gray crate can hold the club plate and keep the gate available for both deliveries."
+  },
+  "concept": {"zh":"灰箱配重与双箱换位 · 最少推 14 次","en":"Ballast and cargo reordering · 14 pushes minimum"},
+  "hints": [
+    {
+      "zh": "先把灰箱推到 (7, 2)。准备好 (5, 3) 旁的推位，再移动星形箱。",
+      "en": "Set the gray crate on (7, 2). Make room to push beside (5, 3) before moving the star crate."
+    }
+  ],
+  "tiles": ["#########","##.....##","##.#..#.#","#.#..#..#","#...#...#","##..#.#.#","##.#....#","###....##","#########"],
+  "start": {"x":7,"y":5},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":6,"y":3},{"x":7,"y":4,"type":"blocker"},{"x":6,"y":6}],
+    "targets": [{"x":6,"y":1},{"x":5,"y":5}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##__##__________________.A__##__##__\n##__##______##__________##__bC__##__\n##______##__________dC____$S____##__\n##______________##____________$X##__\n##__##__________##__.S__##____@1##__\n##__##______##____________$A____##__\n##__##__##__________________##__##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "UUDDDLDLUUUUUDDRRULDLULUURDDD"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"}
+  ],
+  "solutionCards": [
+    {"cardId":"up"},
+    {"cardId":"up"},
+    {"cardId":"down"},
+    {"cardId":"down"},
+    {"cardId":"down"},
+    {"cardId":"left"},
+    {"cardId":"down"},
+    {"cardId":"left"},
+    {"cardId":"up"},
+    {"cardId":"up"},
+    {"cardId":"up"},
+    {"cardId":"up"},
+    {"cardId":"up"},
+    {"cardId":"down"},
+    {"cardId":"down"},
+    {"cardId":"right"},
+    {"cardId":"right"},
+    {"cardId":"up"},
+    {"cardId":"left"},
+    {"cardId":"down"},
+    {"cardId":"left"},
+    {"cardId":"up"},
+    {"cardId":"left"},
+    {"cardId":"up"},
+    {"cardId":"up"},
+    {"cardId":"right"},
+    {"cardId":"down"},
+    {"cardId":"down"},
+    {"cardId":"down"}
+  ]
+}
