@@ -24,14 +24,23 @@
     "en": "Riverbend Relay"
   },
   "concept": {
-    "zh": "在河湾第一次布塔",
-    "en": "Build a defense at the bend"
+    "zh": "比较两种火力",
+    "en": "Compare the two damage types"
   },
   "brief": {
-    "zh": "挡住两波巡线机器人，让河湾中继站的核心坚持到最后。核心起始有 3 点耐久，每漏过一台扣 1 点。击退一台可获得 1 点能量，用来建塔或升级。",
-    "en": "Keep the river relay online through two waves of patrol robots. The core starts with 3 health and loses 1 for each escape. Each robot stopped earns 1 energy to build or upgrade towers."
+    "zh": "守住河湾中继站的核心，撑过 4 波。河湾内侧的 A 位能照看入口和第一个弯。全队共用一条路线。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Riverbend Relay through 4 waves. Pad A on the inside of the bend covers the entrance and the first turn. All waves follow one route. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 3 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 3 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 3 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 3 brings the first warded units. Use physical attacks against wards."
+    }
+  ],
   "defense": {
     "setting": "cooling",
     "width": 8,
@@ -50,9 +59,21 @@
       { "x": 7, "y": 1 }
     ],
     "pads": [
-      { "id": "A", "x": 2, "y": 1 },
-      { "id": "B", "x": 4, "y": 2 },
-      { "id": "C", "x": 6, "y": 2 }
+      {
+        "id": "A",
+        "x": 2,
+        "y": 1
+      },
+      {
+        "id": "B",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "id": "C",
+        "x": 6,
+        "y": 2
+      }
     ],
     "waves": [
       {
@@ -70,9 +91,35 @@
         "hp": 6,
         "speed": 1,
         "bounty": 1
+      },
+      {
+        "start": 25,
+        "interval": 2,
+        "count": 4,
+        "hp": 5,
+        "speed": 0.75,
+        "bounty": 1,
+        "enemies": [
+          "scout",
+          "armored",
+          "warded"
+        ]
+      },
+      {
+        "start": 33,
+        "interval": 1,
+        "count": 5,
+        "hp": 6,
+        "speed": 1,
+        "bounty": 2,
+        "enemies": [
+          "warded",
+          "scout",
+          "warded"
+        ]
       }
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0:\n        return \"frost:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    if state[\"turn\"] == 0:\n        return \"pulse:A\"\n    if state[\"pads\"][\"A\"] == 1 and state[\"credits\"] >= 3:\n        return \"upgrade:A\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0 and energy >= 4:\n        return \"pulse:A\"\n    if pads[\"A\"] == 1 and energy >= 3:\n        return \"upgrade:A\"\n    if pads[\"B\"] == 0 and energy >= 3:\n        return \"frost:B\"\n    if pads[\"A\"] < 4 and energy >= 3:\n        return \"upgrade:A\"\n    if pads[\"A\"] == 4 and state[\"branch_levels\"][\"A\"] == 0 and energy >= 4:\n        return \"special:A\"\n    return \"wait\""
 }

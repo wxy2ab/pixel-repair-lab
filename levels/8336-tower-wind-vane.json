@@ -32,14 +32,27 @@
     "en": "Wind Vane Turntable"
   },
   "concept": {
-    "zh": "快车追上慢车",
-    "en": "Fast scouts catching slow carriers"
+    "zh": "分配防空火力",
+    "en": "Cover the air approaches"
   },
   "brief": {
-    "zh": "守住风向标转盘的核心，撑过 4 波来车。小车沿风向标的长臂绕回主轴。第 1 波有 6 台，间隔 3 回合进场。第 3 台漏过时核心停机。",
-    "en": "Keep the core at Wind Vane Turntable running through 4 waves. Carts run down the vane arm and back toward its shaft. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 3 escapes."
+    "zh": "守住风向标转盘的核心，撑过 7 波。小车沿风向标的长臂绕回主轴。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Wind Vane Turntable through 7 waves. Carts run down the vane arm and back toward its shaft. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 7 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 7 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 7 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 7 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "第 2 波首次出现飞行单位。预留能覆盖飞行路线的对空塔位。",
+      "en": "Wave 2 brings the first flying units. Reserve a pad with air coverage."
+    }
+  ],
   "defense": {
     "setting": "cooling",
     "width": 11,
@@ -113,35 +126,133 @@
         "start": 17,
         "interval": 2,
         "count": 8,
-        "hp": 5,
+        "hp": 6,
         "speed": 1.75,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "flier"
+        ]
       },
       {
         "start": 29,
         "interval": 3,
         "count": 6,
-        "hp": 5,
+        "hp": 6,
         "speed": 1.5,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "flier"
+        ]
       },
       {
         "start": 45,
         "interval": 3,
         "count": 7,
-        "hp": 7,
+        "hp": 10,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "scout"
+        ]
+      },
+      {
+        "start": 65,
+        "interval": 1,
+        "count": 8,
+        "hp": 12,
+        "speed": 1.25,
+        "bounty": 1,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "flier"
+        ]
+      },
+      {
+        "start": 75,
+        "interval": 2,
+        "count": 6,
+        "hp": 15,
+        "speed": 0.75,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier"
+        ]
+      },
+      {
+        "start": 89,
+        "interval": 1,
+        "count": 7,
+        "hp": 18,
+        "speed": 1,
+        "bounty": 1,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "armored",
+          "flier",
+          "warded",
+          "flier"
+        ]
       }
     ],
     "core": 3,
-    "credits": 8,
+    "credits": 12,
     "allowedTowers": [
       "prism",
       "pulse",
-      "arc"
+      "arc",
+      "flak"
+    ],
+    "routes": [
+      [
+        { "x": 8, "y": 7 },
+        { "x": 8, "y": 6 },
+        { "x": 8, "y": 5 },
+        { "x": 8, "y": 4 },
+        { "x": 8, "y": 3 },
+        { "x": 8, "y": 2 },
+        { "x": 8, "y": 1 },
+        { "x": 7, "y": 1 },
+        { "x": 6, "y": 1 },
+        { "x": 5, "y": 1 },
+        { "x": 4, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 3, "y": 2 },
+        { "x": 3, "y": 3 },
+        { "x": 3, "y": 4 },
+        { "x": 2, "y": 4 },
+        { "x": 1, "y": 4 },
+        { "x": 1, "y": 3 },
+        { "x": 1, "y": 2 },
+        { "x": 0, "y": 2 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"A\"],\n        [\"pulse\", \"F\"],\n        [\"arc\", \"B\"],\n        [\"prism\", \"D\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"A\"],\n    ]\n    prices = {\"prism\": 6, \"pulse\": 4, \"arc\": 5, \"upgrade\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse:B\", 4], [\"arc:D\", 5], [\"prism:A\", 6], [\"flak:E\", 4],\n        [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"special:B\", 4],\n        [\"special:B\", 4], [\"special:B\", 4], [\"prism:F\", 6], [\"upgrade:D\", 3],\n        [\"prism:C\", 6], [\"upgrade:D\", 3], [\"upgrade:C\", 3], [\"upgrade:D\", 3],\n        [\"special:D\", 4], [\"upgrade:A\", 3], [\"special:D\", 4],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

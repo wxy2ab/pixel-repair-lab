@@ -23,6 +23,7 @@ type PythonOptions = {
   rack?: RackRecorder
   modules?: PythonModules
   stepBudget?: number
+  inputSnapshotLimit?: number
   onLine?: (line: number, sourceName: string) => void
   onFlow?: (event: PythonFlowEvent) => void
   onFlowTruncated?: () => void
@@ -497,7 +498,7 @@ export class PythonProgram {
     const loops = this.loops
     const callerName = this.flowFunction
     const callerLine = this.flowLine
-    const argumentsBefore = target.context.pure && !context.pure ? args.map(plain) : undefined
+    const argumentsBefore = target.context.pure && !context.pure ? args.map(arg => plain(arg, this.options.inputSnapshotLimit)) : undefined
     let value = bare(null)
     let returnLine: number | undefined
     let lastBodyLine = target.definitionLine
@@ -530,7 +531,7 @@ export class PythonProgram {
       this.loops = loops
       this.calls--
     }
-    if (argumentsBefore?.some((argument, index) => !valuesEqual(argument, plain(args[index])))) {
+    if (argumentsBefore?.some((argument, index) => !valuesEqual(argument, plain(args[index], this.options.inputSnapshotLimit)))) {
       this.failAtLine('unsupported', line, 'input mutation')
     }
     this.flow?.({ kind: 'return', name, functionName: name, depth: this.calls + 1,

@@ -24,14 +24,27 @@
     "en": "Bucket Lift"
   },
   "concept": {
-    "zh": "快车追上慢车",
-    "en": "Fast scouts catching slow carriers"
+    "zh": "分配防空火力",
+    "en": "Cover the air approaches"
   },
   "brief": {
-    "zh": "守住吊桶栈桥的核心，撑过 2 波来车。上桥和下桥的车会从同一段平台旁经过。第 1 波有 4 台，间隔 4 回合进场。第 4 台漏过时核心停机。",
-    "en": "Keep the core at Bucket Lift running through 2 waves. Arriving and departing robots both pass the bridge deck. Wave 1 sends 4 carts, one every 4 turns. The core shuts down after 4 escapes."
+    "zh": "守住吊桶栈桥的核心，撑过 4 波。上桥和下桥的车会从同一段平台旁经过。全队共用一条路线。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Bucket Lift through 4 waves. Arriving and departing robots both pass the bridge deck. All waves follow one route. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 4 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 4 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 4 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 4 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "第 2 波首次出现飞行单位。预留能覆盖飞行路线的对空塔位。",
+      "en": "Wave 2 brings the first flying units. Reserve a pad with air coverage."
+    }
+  ],
   "defense": {
     "setting": "cooling",
     "width": 9,
@@ -81,16 +94,46 @@
         "count": 4,
         "hp": 5,
         "speed": 1.75,
-        "bounty": 1
+        "bounty": 1,
+        "enemies": [
+          "scout",
+          "flier"
+        ]
+      },
+      {
+        "start": 30,
+        "interval": 2,
+        "count": 5,
+        "hp": 9,
+        "speed": 1,
+        "bounty": 1,
+        "enemies": [
+          "flier"
+        ]
+      },
+      {
+        "start": 42,
+        "interval": 1,
+        "count": 6,
+        "hp": 10,
+        "speed": 1.25,
+        "bounty": 2,
+        "enemies": [
+          "armored",
+          "flier",
+          "warded",
+          "flier"
+        ]
       }
     ],
     "core": 4,
     "credits": 7,
     "allowedTowers": [
       "frost",
-      "pulse"
+      "pulse",
+      "flak"
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 3:\n            return \"frost:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 4:\n            return \"pulse:B\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 4:\n            return \"pulse:C\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse:A\", 4], [\"frost:B\", 3], [\"upgrade:A\", 3], [\"upgrade:A\", 3],\n        [\"upgrade:A\", 3], [\"pierce:A\", 4], [\"flak:C\", 4], [\"pierce:A\", 4],\n        [\"pierce:A\", 4],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

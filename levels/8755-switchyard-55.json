@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-switchyard-55",
+  "order": 8755,
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "title": {"zh":"轨道工场 · 库口腾挪","en":"Switchyard · Room at the Depot"},
+  "brief": {"zh":"把梅花箱、黑桃箱、星形箱推到各自花色的货位。灰箱可以停在任何位置。灰箱和货箱在轨道上都受开口方向限制。","en":"Deliver the club crate, the spade crate, and the star crate to their matching bays. The gray crate can finish anywhere. Both cargo and the gray crate must follow the open ends of the rails."},
+  "concept": {"zh":"灰箱让路与货车调度","en":"Clearing blockers in a rail yard"},
+  "hints": [{"zh":"灰箱在 (2, 3) 时，可以从它的右侧把它向左推，让出通道。","en":"When the gray crate is at (2, 3), push it left to free up the passage."},{"zh":"黑桃箱到 (3, 2) 时需要改向。绕到它的左侧，向右推。","en":"The spade crate changes direction at (3, 2). Get behind it and push right."}],
+  "tiles": ["########","##..#..#","#......#","#...#..#","#.#....#","#.#...##","##.....#","##..#..#","########"],
+  "start": {"x":4,"y":6},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":2,"y":3,"type":"blocker"},{"x":3,"y":4},{"x":4,"y":5},{"x":5,"y":5}],
+    "targets": [{"x":1,"y":2},{"x":6,"y":2},{"x":2,"y":3}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__\n##__##__________##__________##__\n##__.C__________________.S__##__\n##______.A$X____##__________##__\n##______##____$S____________##__\n##______##______v>$C<^$A##__##__\n##__##__________^>@1<v______##__\n##__##__________##__^>______##__\n##__##__##__##__##__##__##__##__",
+      "solution": "RUDLLURLUULURRRDRDLLDLUUDRRUULLULDRDDRDDRULULUURRDRDLLDLUUDRRUULLL"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"},
+    {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"template":"move(\"swap\")"},
+    {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"template":"move(\"nudge_up\")"},
+    {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"template":"move(\"nudge_right\")"},
+    {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"template":"move(\"nudge_down\")"},
+    {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"template":"move(\"nudge_left\")"}
+  ],
+  "solutionCards": [
+    {"cardId":"right"}, {"cardId":"up"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"left"}, {"cardId":"up"},
+    {"cardId":"right"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"},
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"},
+    {"cardId":"down"}, {"cardId":"right"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"left"},
+    {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"},
+    {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"up"},
+    {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"right"},
+    {"cardId":"right"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"left"},
+    {"cardId":"down"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"down"}, {"cardId":"right"},
+    {"cardId":"right"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"left"}, {"cardId":"left"}
+  ]
+}

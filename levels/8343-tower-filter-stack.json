@@ -32,14 +32,23 @@
     "en": "Lamella Filters"
   },
   "concept": {
-    "zh": "分配有限的开局能量",
-    "en": "Spending limited starting energy"
+    "zh": "重甲交给魔法，护盾交给动能",
+    "en": "Use magic against armor and physical hits against wards"
   },
   "brief": {
-    "zh": "守住叠片滤室的核心，撑过 5 波来车。三段长轨相邻，防线的能量要在其间分配。开场能量只有 7，下一笔能量要靠击退来车获得。任意一台漏过都会使核心停机。",
-    "en": "Keep the core at Lamella Filters running through 5 waves. Three long parallel runs compete for the same energy budget. You start with 7 energy and earn more by stopping carts. A single escape shuts down the core."
+    "zh": "守住叠片滤室的核心，撑过 8 波。三段长轨相邻，防线的能量要在其间分配。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Lamella Filters through 8 waves. Three long parallel runs compete for the same energy budget. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 2 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 2 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 6 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 6 brings the first warded units. Use physical attacks against wards."
+    }
+  ],
   "defense": {
     "setting": "cooling",
     "width": 11,
@@ -109,7 +118,14 @@
         "count": 6,
         "hp": 3,
         "speed": 1,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 29,
@@ -117,33 +133,133 @@
         "count": 8,
         "hp": 2,
         "speed": 1,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 41,
         "interval": 1,
         "count": 9,
-        "hp": 3,
+        "hp": 4,
         "speed": 1,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "armored",
+          "armored"
+        ]
       },
       {
         "start": 50,
         "interval": 4,
         "count": 6,
-        "hp": 5,
+        "hp": 7,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "armored",
+          "armored"
+        ]
+      },
+      {
+        "start": 72,
+        "interval": 2,
+        "count": 6,
+        "hp": 9,
+        "speed": 0.75,
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
+      },
+      {
+        "start": 85,
+        "interval": 1,
+        "count": 7,
+        "hp": 10,
+        "speed": 1,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
+      },
+      {
+        "start": 95,
+        "interval": 2,
+        "count": 8,
+        "hp": 12,
+        "speed": 1.25,
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "armored",
+          "warded",
+          "armored",
+          "armored"
+        ]
       }
     ],
     "core": 1,
-    "credits": 7,
+    "credits": 12,
     "allowedTowers": [
       "frost",
       "prism",
-      "burst"
+      "burst",
+      "rune",
+      "cannon"
+    ],
+    "routes": [
+      [
+        { "x": 7, "y": 0 },
+        { "x": 7, "y": 1 },
+        { "x": 8, "y": 1 },
+        { "x": 9, "y": 1 },
+        { "x": 9, "y": 2 },
+        { "x": 8, "y": 2 },
+        { "x": 7, "y": 2 },
+        { "x": 6, "y": 2 },
+        { "x": 6, "y": 3 },
+        { "x": 6, "y": 4 },
+        { "x": 6, "y": 5 },
+        { "x": 6, "y": 6 },
+        { "x": 5, "y": 6 },
+        { "x": 4, "y": 6 },
+        { "x": 4, "y": 5 },
+        { "x": 3, "y": 5 },
+        { "x": 2, "y": 5 },
+        { "x": 2, "y": 6 },
+        { "x": 2, "y": 7 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"burst:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"frost\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"burst\", \"C\"],\n        [\"burst\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"frost\": 3, \"upgrade\": 3, \"prism\": 6, \"burst\": 5}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"rune:A\", 5], [\"cannon:B\", 6], [\"upgrade:B\", 3], [\"frost:C\", 3],\n        [\"upgrade:C\", 3], [\"upgrade:A\", 3], [\"upgrade:A\", 3], [\"upgrade:A\", 3],\n        [\"prism:E\", 6], [\"special:A\", 4], [\"special:A\", 4], [\"special:A\", 4],\n        [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"burst:D\", 5], [\"upgrade:D\", 3],\n        [\"special:B\", 4], [\"special:B\", 4], [\"special:B\", 4], [\"upgrade:C\", 3],\n        [\"upgrade:C\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

@@ -1,0 +1,747 @@
+{
+  "id": "challenge-fieldworks-28",
+  "order": 8878,
+  "title": {
+    "zh": "磁力维修间 28 · 限位工装",
+    "en": "Fieldworks 28 · Travel Stops"
+  },
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    }
+  ],
+  "brief": {
+    "zh": "把红心、方块和梅花箱分别送到同花色的货位。开关让空轨转过直角。箱子压住的轨道保持原方向，先后推动不同的箱子会留下不同的接轨方式。",
+    "en": "Deliver the heart, diamond and club crates to their matching bays. The track control turns empty rails a quarter turn. A rail under a crate stays in place, so the order of the pushes changes which lines will connect."
+  },
+  "concept": {
+    "zh": "压住一段轨道，转动其余空轨",
+    "en": "Hold an occupied rail while turning empty track"
+  },
+  "hints": [
+    {
+      "zh": "可以把 (2, 2) 当作周转位。一种走法先让方块箱占用它，之后再换梅花箱经过。",
+      "en": "Use (2, 2) as a staging square. One route lets the diamond crate use it first and the club crate pass through later."
+    },
+    {
+      "zh": "轨道开关在 (0, 1)。一条最省推动的路线先把方块箱从 (2, 2) 推到 (2, 3)。",
+      "en": "Locate the track control at (0, 1). For a minimum-push route, begin by pushing the diamond crate from (2, 2) to (2, 3)."
+    }
+  ],
+  "tiles": [
+    "########",
+    "#.....##",
+    "#...#.##",
+    "#..#...#",
+    "#......#",
+    "##...#.#",
+    "#....#.#",
+    "########"
+  ],
+  "start": {
+    "x": 1,
+    "y": 3
+  },
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [
+      {
+        "x": 3,
+        "y": 1,
+        "color": "red"
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "color": "blue"
+      },
+      {
+        "x": 4,
+        "y": 4
+      }
+    ],
+    "targets": [
+      {
+        "x": 3,
+        "y": 1,
+        "color": "blue"
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "color": "red"
+      },
+      {
+        "x": 1,
+        "y": 2
+      }
+    ],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__\nq0__________.D$H____.H__##__##__\n##__.C____$D____##______##__##__\n##__--@1____##______________##__\n##__________--____$C||______##__\n##__##______________##______##__\n##__________________##______##__\n##__##__##__##__##__##__##__##__",
+      "solution": "UUlRDLDDRRRURUULLDLDULUlDDDRRLUURURRDDLDURRDLLLDDRULLULUURRURRDDDLDLLULUUURRRLDLLDDRULUURRDLULlDRDDDRRULDLUUULURDDDLU"
+    }
+  },
+  "allowedApi": [
+    "move",
+    "read_map"
+  ],
+  "objectives": [
+    {
+      "type": "parkBoxes"
+    }
+  ],
+  "cards": [
+    {
+      "id": "up",
+      "label": {
+        "zh": "向上",
+        "en": "Move up"
+      },
+      "template": "move(\"up\")"
+    },
+    {
+      "id": "right",
+      "label": {
+        "zh": "向右",
+        "en": "Move right"
+      },
+      "template": "move(\"right\")"
+    },
+    {
+      "id": "down",
+      "label": {
+        "zh": "向下",
+        "en": "Move down"
+      },
+      "template": "move(\"down\")"
+    },
+    {
+      "id": "left",
+      "label": {
+        "zh": "向左",
+        "en": "Move left"
+      },
+      "template": "move(\"left\")"
+    },
+    {
+      "id": "swap",
+      "label": {
+        "zh": "切换角色",
+        "en": "Switch workers"
+      },
+      "template": "move(\"swap\")"
+    },
+    {
+      "id": "nudge_up",
+      "label": {
+        "zh": "向上拨机关",
+        "en": "Nudge up"
+      },
+      "template": "move(\"nudge_up\")"
+    },
+    {
+      "id": "nudge_right",
+      "label": {
+        "zh": "向右拨机关",
+        "en": "Nudge right"
+      },
+      "template": "move(\"nudge_right\")"
+    },
+    {
+      "id": "nudge_down",
+      "label": {
+        "zh": "向下拨机关",
+        "en": "Nudge down"
+      },
+      "template": "move(\"nudge_down\")"
+    },
+    {
+      "id": "nudge_left",
+      "label": {
+        "zh": "向左拨机关",
+        "en": "Nudge left"
+      },
+      "template": "move(\"nudge_left\")"
+    },
+    {
+      "id": "three-steps",
+      "label": {
+        "zh": "做三步",
+        "en": "Three actions"
+      },
+      "template": "for step in [{{first}}, {{second}}, {{third}}]: move(step)",
+      "parameters": [
+        {
+          "name": "first",
+          "label": {
+            "zh": "第 1 步",
+            "en": "Step 1"
+          },
+          "choices": [
+            {
+              "id": "up",
+              "label": {
+                "zh": "向上",
+                "en": "Move up"
+              },
+              "code": "\"up\""
+            },
+            {
+              "id": "right",
+              "label": {
+                "zh": "向右",
+                "en": "Move right"
+              },
+              "code": "\"right\""
+            },
+            {
+              "id": "down",
+              "label": {
+                "zh": "向下",
+                "en": "Move down"
+              },
+              "code": "\"down\""
+            },
+            {
+              "id": "left",
+              "label": {
+                "zh": "向左",
+                "en": "Move left"
+              },
+              "code": "\"left\""
+            },
+            {
+              "id": "swap",
+              "label": {
+                "zh": "切换角色",
+                "en": "Switch workers"
+              },
+              "code": "\"swap\""
+            },
+            {
+              "id": "nudge_up",
+              "label": {
+                "zh": "向上拨机关",
+                "en": "Nudge up"
+              },
+              "code": "\"nudge_up\""
+            },
+            {
+              "id": "nudge_right",
+              "label": {
+                "zh": "向右拨机关",
+                "en": "Nudge right"
+              },
+              "code": "\"nudge_right\""
+            },
+            {
+              "id": "nudge_down",
+              "label": {
+                "zh": "向下拨机关",
+                "en": "Nudge down"
+              },
+              "code": "\"nudge_down\""
+            },
+            {
+              "id": "nudge_left",
+              "label": {
+                "zh": "向左拨机关",
+                "en": "Nudge left"
+              },
+              "code": "\"nudge_left\""
+            }
+          ]
+        },
+        {
+          "name": "second",
+          "label": {
+            "zh": "第 2 步",
+            "en": "Step 2"
+          },
+          "choices": [
+            {
+              "id": "up",
+              "label": {
+                "zh": "向上",
+                "en": "Move up"
+              },
+              "code": "\"up\""
+            },
+            {
+              "id": "right",
+              "label": {
+                "zh": "向右",
+                "en": "Move right"
+              },
+              "code": "\"right\""
+            },
+            {
+              "id": "down",
+              "label": {
+                "zh": "向下",
+                "en": "Move down"
+              },
+              "code": "\"down\""
+            },
+            {
+              "id": "left",
+              "label": {
+                "zh": "向左",
+                "en": "Move left"
+              },
+              "code": "\"left\""
+            },
+            {
+              "id": "swap",
+              "label": {
+                "zh": "切换角色",
+                "en": "Switch workers"
+              },
+              "code": "\"swap\""
+            },
+            {
+              "id": "nudge_up",
+              "label": {
+                "zh": "向上拨机关",
+                "en": "Nudge up"
+              },
+              "code": "\"nudge_up\""
+            },
+            {
+              "id": "nudge_right",
+              "label": {
+                "zh": "向右拨机关",
+                "en": "Nudge right"
+              },
+              "code": "\"nudge_right\""
+            },
+            {
+              "id": "nudge_down",
+              "label": {
+                "zh": "向下拨机关",
+                "en": "Nudge down"
+              },
+              "code": "\"nudge_down\""
+            },
+            {
+              "id": "nudge_left",
+              "label": {
+                "zh": "向左拨机关",
+                "en": "Nudge left"
+              },
+              "code": "\"nudge_left\""
+            }
+          ]
+        },
+        {
+          "name": "third",
+          "label": {
+            "zh": "第 3 步",
+            "en": "Step 3"
+          },
+          "choices": [
+            {
+              "id": "up",
+              "label": {
+                "zh": "向上",
+                "en": "Move up"
+              },
+              "code": "\"up\""
+            },
+            {
+              "id": "right",
+              "label": {
+                "zh": "向右",
+                "en": "Move right"
+              },
+              "code": "\"right\""
+            },
+            {
+              "id": "down",
+              "label": {
+                "zh": "向下",
+                "en": "Move down"
+              },
+              "code": "\"down\""
+            },
+            {
+              "id": "left",
+              "label": {
+                "zh": "向左",
+                "en": "Move left"
+              },
+              "code": "\"left\""
+            },
+            {
+              "id": "swap",
+              "label": {
+                "zh": "切换角色",
+                "en": "Switch workers"
+              },
+              "code": "\"swap\""
+            },
+            {
+              "id": "nudge_up",
+              "label": {
+                "zh": "向上拨机关",
+                "en": "Nudge up"
+              },
+              "code": "\"nudge_up\""
+            },
+            {
+              "id": "nudge_right",
+              "label": {
+                "zh": "向右拨机关",
+                "en": "Nudge right"
+              },
+              "code": "\"nudge_right\""
+            },
+            {
+              "id": "nudge_down",
+              "label": {
+                "zh": "向下拨机关",
+                "en": "Nudge down"
+              },
+              "code": "\"nudge_down\""
+            },
+            {
+              "id": "nudge_left",
+              "label": {
+                "zh": "向左拨机关",
+                "en": "Nudge left"
+              },
+              "code": "\"nudge_left\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "solutionCards": [
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "up",
+        "third": "nudge_left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "down",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "down",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "right",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "up",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "left",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "down",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "up",
+        "third": "nudge_left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "down",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "right",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "up",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "right",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "down",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "up",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "down",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "left",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "right",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "left",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "up",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "right",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "right",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "down",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "left",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "left",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "up",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "right",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "left",
+        "third": "left"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "down",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "left",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "right",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "left",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "nudge_left",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "down",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "right",
+        "third": "right"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "left",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "left",
+        "second": "up",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "up",
+        "second": "left",
+        "third": "up"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "right",
+        "second": "down",
+        "third": "down"
+      }
+    },
+    {
+      "cardId": "three-steps",
+      "values": {
+        "first": "down",
+        "second": "left",
+        "third": "up"
+      }
+    }
+  ]
+}

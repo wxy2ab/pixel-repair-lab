@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { TowerDefenseConfig, TowerState } from '../shared/towerDefense'
 import type { Locale } from '../shared/types'
 import type { BoardView } from './boardViewPreference'
@@ -16,17 +16,22 @@ type SceneProps = {
   view: BoardView
   selected?: string | null
   onSelect: (pad: string) => void
+  padMenu?: ReactNode
+  onDismiss?: () => void
+  hint?: string
   locale: Locale
   onViewFallback: () => void
   stepMs?: number
   idle: boolean
 }
 
-export function TowerDefenseScene({ config, state, view, selected, onSelect, locale, onViewFallback, stepMs = 350, idle }: SceneProps) {
+export function TowerDefenseScene({ config, state, view, selected, onSelect, padMenu, onDismiss, hint, locale, onViewFallback, stepMs = 350, idle }: SceneProps) {
   const host = useRef<HTMLDivElement>(null)
   const flat = useRef<HTMLCanvasElement>(null)
   const spatial = useRef<HTMLDivElement>(null)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
+  const menu = useRef<HTMLDivElement>(null)
+  const menuId = useId()
   const [ready, setReady] = useState<TowerDefenseConfig>()
   const animator = useRef<() => void>(undefined)
   const idleDraw = useRef<(time: number) => void>(undefined)
@@ -35,19 +40,75 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
   const picture = useRef({ state, previous: state, config, selected, start: 0, duration: 0 })
   const sounds = useRef<ReturnType<typeof towerTurnSounds>>([])
 
+  // Choose a position beside the actual projected pad, including on rotated 3D maps.
+  // Prefer space that leaves the other pads accessible for switching towers.
+  function placeMenu() {
+    const panel = menu.current, board = host.current
+    const padId = picture.current.selected
+    const pad = padId && buttons.current.get(padId)
+    if (!panel || !board || !pad) return
+    const x = pad.offsetLeft, y = pad.offsetTop, gap = Math.min(26, pad.offsetWidth / 2) + 4
+    const margin = 4
+    const width = Math.min(270, Math.max(205, board.clientWidth * .54), board.clientWidth - 2 * margin)
+    const sideRoom = Math.max(x, board.clientWidth - x) - gap - margin
+    const endRoom = Math.max(y, board.clientHeight - y) - gap - margin
+    // On a small map a tall list can cover a central pad whichever side it opens on.
+    // Scroll it above/below that pad, or use a narrower column beside it on short maps.
+    const narrow = sideRoom < width && endRoom < 130 && sideRoom >= 100
+    panel.style.width = (narrow ? sideRoom : width) + 'px'
+    panel.style.setProperty('--tower-menu-columns', narrow ? '1' : '2')
+    panel.style.setProperty('--tower-menu-height', !narrow && sideRoom < width ? Math.max(92, endRoom) + 'px' : '100%')
+    const w = panel.offsetWidth, h = panel.offsetHeight
+    const positions = [
+      [x + gap, y - h / 2], [x - gap - w, y - h / 2],
+      [x - w / 2, y - gap - h], [x - w / 2, y + gap],
+    ]
+    let best = Infinity
+    for (const [idealX, idealY] of positions) {
+      const left = Math.max(margin, Math.min(idealX, board.clientWidth - w - margin))
+      const top = Math.max(margin, Math.min(idealY, board.clientHeight - h - margin))
+      let score = Math.abs(left - idealX) + Math.abs(top - idealY)
+      for (const other of buttons.current.values()) {
+        const radius = Math.min(16, other.offsetWidth / 2)
+        if (other.offsetLeft + radius > left && other.offsetLeft - radius < left + w &&
+            other.offsetTop + radius > top && other.offsetTop - radius < top + h) score += other === pad ? 10000 : 1000
+      }
+      if (score < best) {
+        best = score
+        panel.style.left = left + 'px'
+        panel.style.top = top + 'px'
+      }
+    }
+  }
+
+  function dismissMenu() {
+    if (selected && menu.current?.contains(document.activeElement)) buttons.current.get(selected)?.focus({ preventScroll: true })
+    onDismiss?.()
+  }
+
   useLayoutEffect(() => { fallback.current = onViewFallback }, [onViewFallback])
   useLayoutEffect(() => {
     const old = picture.current
-    if (old.state !== state || config !== old.config) {
+    if (old.state.turn !== state.turn || config !== old.config) {
       const sequential = old.config === config && old.state.turn + 1 === state.turn
       sounds.current = sequential && gameSoundEnabled() ? towerTurnSounds(config, old.state, state) : []
       picture.current = { config, state, previous: sequential ? old.state : state, selected,
         start: performance.now(), duration: sequential ? Math.max(0, stepMs) : 0 }
     } else {
+      picture.current.state = state
       picture.current.selected = selected
     }
     animator.current?.()
   }, [config, state, selected, stepMs])
+
+  const showingMenu = Boolean(padMenu)
+  useLayoutEffect(() => {
+    if (!menu.current || !showingMenu) return
+    placeMenu()
+    const observer = new ResizeObserver(placeMenu)
+    observer.observe(menu.current)
+    return () => observer.disconnect()
+  }, [selected, showingMenu])
 
   useLayoutEffect(() => {
     const surface = host.current!, canvas = flat.current!
@@ -78,6 +139,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
         button.style.setProperty('--tower-hit', hit + 'px')
         button.style.setProperty('--tower-badge-y', Math.min(hit / 2 - 4, tile * (engine ? .23 : .31)) + 'px')
       }
+      placeMenu()
     }
     function unavailable() {
       if (!active) return
@@ -147,15 +209,28 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, loc
   const rendered = ready === config && view === '3d' ? '3d' : '2d'
   return <div className="tower-board-scene" ref={host} data-testid="tower-scene" data-view={rendered} data-setting={config.setting ?? 'freight'}
     role="group" aria-label={tr(locale, '维修站防守地图', 'Workshop defense map')}
+    onClick={event => { if (showingMenu && event.target === event.currentTarget) dismissMenu() }}
+    onKeyDown={event => { if (showingMenu && event.key === 'Escape') { event.stopPropagation(); dismissMenu() } }}
     style={{ '--tower-aspect': Math.max(1, Math.min(2.1, (config.width + .55) / (config.height + .55))) } as CSSProperties}>
     <canvas className="tower-flat-canvas" ref={flat} aria-hidden="true" />
     {view === '3d' && <div className="tower-spatial-canvas" ref={spatial} aria-hidden="true" />}
+    {hint && <span className="tower-map-hint">{hint}</span>}
     {config.pads.map(pad => <button type="button" className="tower-pad-hit" key={pad.id}
       ref={node => { if (node) buttons.current.set(pad.id, node); else buttons.current.delete(pad.id) }}
       aria-label={tr(locale, '塔位 ', 'Tower pad ') + pad.id} aria-pressed={pad.id === selected}
-      data-testid={'tower-pad-' + pad.id} onClick={() => onSelect(pad.id)}>
+      aria-controls={pad.id === selected && showingMenu ? menuId : undefined}
+      data-testid={'tower-pad-' + pad.id} onClick={event => {
+        onSelect(pad.id)
+        if (event.detail === 0) requestAnimationFrame(() => menu.current?.focus({ preventScroll: true }))
+      }}>
       <span>{pad.id}</span>
     </button>)}
+    {showingMenu && <div className="tower-pad-menu" id={menuId} ref={menu} tabIndex={-1} role="group" data-testid="tower-pad-menu"
+      aria-label={tr(locale, `塔位 ${selected} 的操作`, `Actions for pad ${selected}`)}>
+      {padMenu}
+      <button type="button" className="tower-menu-close" data-testid="tower-menu-close" onClick={dismissMenu}
+        aria-label={tr(locale, '关闭塔位菜单', 'Close tower menu')}>×</button>
+    </div>}
   </div>
 }
 

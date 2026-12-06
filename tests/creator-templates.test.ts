@@ -5,6 +5,7 @@ import { challengeDifficulties } from '../src/shared/challengeDirectory'
 import type { Level } from '../src/shared/types'
 import { parseLevel } from '../src/shared/validate'
 import { checkGameReference } from '../src/server/challengeReference'
+import { runTowerProgram } from '../src/engine/towerDefense'
 import { buildTemplate, creatorKinds, creatorTemplates } from '../src/web/creatorTemplates'
 import { manualWarehouseLevel } from '../src/web/manualWarehouseDesign'
 import { findDuplicateMap, isMapChallenge } from '../src/shared/mapIdentity'
@@ -39,6 +40,23 @@ for (const kind of creatorKinds) test('custom ' + kind + ' designs pass every re
       assert.deepEqual(checkGameReference(design, { path: '' }, levels), [], original.id)
     }
   }
+})
+
+test('reinforcements preserve the deployment timing of an energy-sensitive defense', () => {
+  const source = levels.find(level => level.kind === 'tower-defense')
+  assert.ok(source?.kind === 'tower-defense')
+  const original = { ...source, defense: {
+    width: 4, height: 3, path: [0, 1, 2, 3].map(x => ({ x, y: 1 })), pads: [{ id: 'A', x: 1, y: 0 }],
+    core: 1, credits: 4, waves: [{ start: 1, interval: 1, count: 3, hp: 2, speed: 1, bounty: 1 }],
+  }, solutionCode: 'def decide(state):\n    if state["credits"] == 4 and state["pads"]["A"] == 0:\n        return "pulse:A"\n    return "wait"' }
+  const draft = buildTemplate(original, 'work-reinforcements', true)
+  assert.ok(draft.kind === 'tower-defense')
+  assert.equal(draft.defense.credits, 6)
+  assert.equal(runTowerProgram(draft.defense, original.solutionCode).status, 'lost')
+  const replay = runTowerProgram(draft.defense, draft.solutionCode)
+  assert.equal(replay.status, 'won')
+  assert.equal(replay.turn, 3)
+  assert.equal(replay.credits, 5)
 })
 
 test('coloring an ordinary template follows its reference deliveries and creates a distinct design', () => {

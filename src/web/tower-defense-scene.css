@@ -73,3 +73,20 @@
   .tower-board-scene .tower-pad-hit:hover { outline: 2px solid #d9f8e3b3; outline-offset: -2px; }
 }
 .tower-board-scene .tower-pad-hit:focus-visible { outline: 3px solid #fff3a6; outline-offset: 0; }
+.tower-map-hint {
+  position: absolute; left: 7px; top: 7px; margin: 0; padding: 3px 8px; border-radius: 5px;
+  color: #e8f5ed; background: #132934eb; font-size: .76rem; pointer-events: none;
+}
+.tower-pad-menu {
+  position: absolute; z-index: 2; box-sizing: border-box;
+  max-width: calc(100% - 8px); max-height: min(83%, 21rem, var(--tower-menu-height, 100%));
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+  color: #eff9ef; background: #142b36; border: 1px solid #cfba83; border-radius: 10px;
+  box-shadow: 0 4px 14px #0b1b26a6;
+}
+.tower-pad-menu:focus-visible { outline: 2px solid #ffe7a0; outline-offset: -2px; }
+.tower-menu-close {
+  position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 8px; background: transparent; color: #d7e8e4;
+  font: 1.35rem/1 sans-serif; cursor: pointer; touch-action: manipulation;
+}

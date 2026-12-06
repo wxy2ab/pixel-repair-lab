@@ -1,4 +1,7 @@
 import { runProgram } from '../engine/run'
+import { ProgramError } from '../engine/python'
+import { compileTowerPolicy, createTowerState, runTowerProgram, stepTowerDefense } from '../engine/towerDefense'
+import { MAX_COLLECTION } from '../engine/values'
 import { cardsToPython } from '../shared/cards'
 import { maxGridActions } from '../shared/gridLimits'
 import type { ArenaLevel } from '../shared/advanced'
@@ -121,6 +124,41 @@ export function canColorWarehouse(level: CreativeLevel | undefined) {
   return level?.kind === 'grid' && level.warehouse && !level.warehouse.enhanced && level.warehouse.targets.length >= 2 && level.warehouse.boxes.every(box => !box.color)
 }
 
+function reinforcedDefenseSolution(original: TowerDefenseLevel, defense: TowerDefenseLevel['defense']): string {
+  try {
+    const result = runTowerProgram(defense, original.solutionCode)
+    if (result.status === 'won' && !result.rejected) return original.solutionCode
+  } catch (error) {
+    if (!(error instanceof ProgramError)) throw error
+  }
+  // Extra starting energy can trigger an otherwise winning deployment a turn too early.
+  // The original orders are still affordable and produce the same combat when played on their original turns.
+  const policy = compileTowerPolicy(original.solutionCode)
+  let state = createTowerState(original.defense)
+  const turnsByOrder = new Map<string, number[]>()
+  while (state.status === 'playing' && !state.rejected) {
+    const order = policy(original.defense, state)
+    if (order !== 'wait') {
+      const turns = turnsByOrder.get(order) ?? []
+      turns.push(state.turn)
+      turnsByOrder.set(order, turns)
+    }
+    state = stepTowerDefense(original.defense, state, order)
+  }
+  if (state.status !== 'won' || state.rejected) throw new Error('The template needs a verified defense program.')
+
+  const lines = ['def decide(state):', '    turn = state["turn"]']
+  for (const [order, turns] of turnsByOrder) {
+    for (let i = 0; i < turns.length; i += MAX_COLLECTION) {
+      const group = turns.slice(i, i + MAX_COLLECTION)
+      const condition = group.length === 1 ? 'turn == ' + group[0] : 'turn in [' + group.join(', ') + ']'
+      lines.push('    if ' + condition + ':', '        return "' + order + '"')
+    }
+  }
+  lines.push('    return "wait"')
+  return lines.join('\n')
+}
+
 export function buildTemplate(source: CreativeLevel, id: string, customize: boolean, warehouseChange: 'entrance' | 'wall' | 'colors' = 'entrance'): CreativeLevel {
   const level = structuredClone(source)
   level.id = id
@@ -176,9 +214,10 @@ export function buildTemplate(source: CreativeLevel, id: string, customize: bool
     const delivery = warehouseDeliveryBrief(level.warehouse)
     level.brief = { zh: '从新入口进仓，' + delivery.zh, en: 'Start at the new entrance. ' + delivery.en }
   }
-  if (level.kind === 'tower-defense') {
+  if (level.kind === 'tower-defense' && source.kind === 'tower-defense') {
     level.defense.allowedTowers = [...new Set([...availableTowerKinds(level.defense), 'prism' as const])]
     level.defense.credits = Math.min(99, level.defense.credits + 2)
+    level.solutionCode = reinforcedDefenseSolution(source, level.defense)
     level.brief = { zh: level.brief.zh + ' 本次增援提供棱镜塔和 2 点额外起始能量。', en: level.brief.en + ' Reinforcements add a prism tower option and 2 starting energy.' }
   }
   if (level.kind === 'runner') {

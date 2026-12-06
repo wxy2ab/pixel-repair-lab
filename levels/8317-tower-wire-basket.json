@@ -24,14 +24,27 @@
     "en": "Copper Basket"
   },
   "concept": {
-    "zh": "连续进场的机器人",
-    "en": "Handling closely spaced arrivals"
+    "zh": "分配防空火力",
+    "en": "Cover the air approaches"
   },
   "brief": {
-    "zh": "守住铜丝篮的核心，撑过 3 波来车。装配道从篮口绕到篮底。第 1 波每回合进场一台，共 9 台。第 3 台漏过时核心停机。",
-    "en": "Keep the core at Copper Basket running through 3 waves. The track wraps around the rim and down to the basket floor. Wave 1 sends 9 carts, one per turn. The core shuts down after 3 escapes."
+    "zh": "守住铜丝篮的核心，撑过 5 波。装配道从篮口绕到篮底。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Copper Basket through 5 waves. The track wraps around the rim and down to the basket floor. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 5 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 5 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 5 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 5 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "第 2 波首次出现飞行单位。预留能覆盖飞行路线的对空塔位。",
+      "en": "Wave 2 brings the first flying units. Reserve a pad with air coverage."
+    }
+  ],
   "defense": {
     "setting": "freight",
     "width": 9,
@@ -93,24 +106,95 @@
         "count": 5,
         "hp": 5,
         "speed": 1.5,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "flier"
+        ]
       },
       {
         "start": 30,
         "interval": 1,
         "count": 9,
-        "hp": 5,
+        "hp": 6,
         "speed": 0.75,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "scout"
+        ]
+      },
+      {
+        "start": 40,
+        "interval": 2,
+        "count": 6,
+        "hp": 9,
+        "speed": 1,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier"
+        ]
+      },
+      {
+        "start": 53,
+        "interval": 1,
+        "count": 7,
+        "hp": 11,
+        "speed": 1.25,
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "armored",
+          "flier",
+          "warded",
+          "flier"
+        ]
       }
     ],
     "core": 3,
-    "credits": 5,
+    "credits": 9,
     "allowedTowers": [
       "arc",
-      "frost"
+      "frost",
+      "flak",
+      "pulse"
+    ],
+    "routes": [
+      [
+        { "x": 5, "y": 8 },
+        { "x": 5, "y": 7 },
+        { "x": 6, "y": 7 },
+        { "x": 6, "y": 6 },
+        { "x": 6, "y": 5 },
+        { "x": 5, "y": 5 },
+        { "x": 5, "y": 4 },
+        { "x": 4, "y": 4 },
+        { "x": 4, "y": 5 },
+        { "x": 4, "y": 6 },
+        { "x": 4, "y": 7 },
+        { "x": 3, "y": 7 },
+        { "x": 2, "y": 7 },
+        { "x": 1, "y": 7 },
+        { "x": 1, "y": 6 },
+        { "x": 0, "y": 6 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"arc:A\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 3:\n            return \"frost:C\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 5:\n            return \"arc:D\"\n        return \"wait\"\n    if pads[\"A\"] == 2:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc:A\", 5], [\"flak:D\", 4], [\"pulse:B\", 4], [\"frost:C\", 3],\n        [\"upgrade:A\", 3], [\"upgrade:A\", 3], [\"upgrade:A\", 3], [\"pierce:A\", 4],\n        [\"pierce:A\", 4], [\"pierce:A\", 4], [\"upgrade:C\", 3], [\"upgrade:B\", 3],\n        [\"upgrade:D\", 3], [\"upgrade:B\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

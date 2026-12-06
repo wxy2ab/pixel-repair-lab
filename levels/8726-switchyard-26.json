@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-switchyard-26",
+  "order": 8726,
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "title": {"zh":"轨道工场 · 班车发车牌","en":"Switchyard · Departure Boards"},
+  "brief": {"zh":"把方块箱、星形箱、梅花箱推到各自花色的货位。货箱沿轨道开口进出。芽芽离开箭头格时只能顺着箭头走。","en":"Deliver the diamond crate, the star crate, and the club crate to their matching bays. Crates follow the open ends of the rails. Sprout must leave an arrow tile in the direction it points."},
+  "concept": {"zh":"单行箭头与轨道推位","en":"One-way approaches to rail pushes"},
+  "hints": [{"zh":"到达 (4, 5) 的箭头后向下离开，沿这个方向去找下一个推位。","en":"Exit the arrow at (4, 5) heading down to reach the next pushing position."},{"zh":"星形箱到 (5, 4) 时需要改向。绕到它的右侧，向左推。","en":"The star crate changes direction at (5, 4). Get behind it and push left."}],
+  "tiles": ["########","##.....#","#....#.#","#....#.#","#......#","#.....##","#......#","#..#...#","########"],
+  "start": {"x":3,"y":2},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":3,"y":3},{"x":5,"y":5},{"x":2,"y":6,"color":"blue"}],
+    "targets": [{"x":4,"y":1,"color":"blue"},{"x":2,"y":5},{"x":1,"y":7}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__\n##__##__________.D__________##__\n##____________@1____##______##__\n##____________$C____##______##__\n##______________w^__________##__\n##______.A______wv____$A##__##__\n##______-v$D-^__--__-^__<v__##__\n##__.C__<^__##__________<^__##__\n##__##__##__##__##__##__##__##__",
+      "solution": "RDLDDRDRUDLLUUUUURRRDDDLLULLULDDDDRRRDRUUDLLUURUUURRDDDLLULULDDLDDRRUUUULUR"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"},
+    {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"template":"move(\"swap\")"},
+    {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"template":"move(\"nudge_up\")"},
+    {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"template":"move(\"nudge_right\")"},
+    {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"template":"move(\"nudge_down\")"},
+    {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"template":"move(\"nudge_left\")"}
+  ],
+  "solutionCards": [
+    {"cardId":"right"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"right"},
+    {"cardId":"down"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"left"},
+    {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"right"},
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"left"},
+    {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"},
+    {"cardId":"down"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"right"},
+    {"cardId":"right"}, {"cardId":"down"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"up"},
+    {"cardId":"up"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"down"},
+    {"cardId":"down"}, {"cardId":"left"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"},
+    {"cardId":"left"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"down"},
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"}, {"cardId":"up"},
+    {"cardId":"left"}, {"cardId":"up"}, {"cardId":"right"}
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "challenge-gatehouse-71",
+  "order": 8846,
+  "title": {"zh":"联锁车间 71 · 装运次序","en":"Gatehouse 71 · Shipping Order"},
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "brief": {
+    "zh": "把红心箱和梅花箱送到各自花色的货位。两种花色的压板分别控制两道栅栏。一号负责换岗，二号要让两只货箱轮流通过。",
+    "en": "Park the heart and club crates on their matching bays. Two different plates control two gates. Worker 1 changes stations while worker 2 maneuvers both crates through."
+  },
+  "concept": {"zh":"异色压板轮换放行 · 最少推 18 次","en":"Alternate gate channels · 18 pushes minimum"},
+  "hints": [
+    {
+      "zh": "一号先踩 (1, 4) 的黑桃压板。二号推箱时，检查下一段要用哪扇门，再让一号移到另一块压板。",
+      "en": "Start worker 1 on the spade plate at (1, 4). Check which gate worker 2 needs next before switching the booth to the other plate."
+    }
+  ],
+  "tiles": ["#########","###....##","####...##","###..#..#","#.#..##.#","#.##....#","#.#.....#","#.#..#.##","#########"],
+  "start": {"x":1,"y":6},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":6,"y":3,"color":"red"},{"x":4,"y":4}],
+    "targets": [{"x":7,"y":4},{"x":7,"y":5,"color":"red"}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##__##__##__________________##__##__\n##__##__##__##______________##__##__\n##__##__##__________dS____$H____##__\n##__bS__##________$C##__dA__.C__##__\n##______##__##______________.H__##__\n##____@1##____________________@2##__\n##__bA__##__________##______##__##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "SLLLUULUSUUSRURRSDDDSDDRDLLDLURRUUULLDSUUUSRURSDDDSDRDDLLLULUSUUUSRURRDSDDDSDUULLDSUUUSRURSDDDSDSUUUSLLDDRRLLUURRSDDDSDUSUUUSLLDDDRRRUDLLUR"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"},
+    {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"template":"move(\"swap\")"},
+    {
+      "id": "three-steps",
+      "label": {"zh":"做三步","en":"Three actions"},
+      "template": "for step in [{{first}}, {{second}}, {{third}}]: move(step)",
+      "parameters": [
+        {
+          "name": "first",
+          "label": {"zh":"第 1 步","en":"Step 1"},
+          "choices": [
+            {"id":"up","label":{"zh":"向上","en":"Move up"},"code":"\"up\""},
+            {"id":"right","label":{"zh":"向右","en":"Move right"},"code":"\"right\""},
+            {"id":"down","label":{"zh":"向下","en":"Move down"},"code":"\"down\""},
+            {"id":"left","label":{"zh":"向左","en":"Move left"},"code":"\"left\""},
+            {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"code":"\"swap\""},
+            {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"code":"\"nudge_up\""},
+            {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"code":"\"nudge_right\""},
+            {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"code":"\"nudge_down\""},
+            {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"code":"\"nudge_left\""}
+          ]
+        },
+        {
+          "name": "second",
+          "label": {"zh":"第 2 步","en":"Step 2"},
+          "choices": [
+            {"id":"up","label":{"zh":"向上","en":"Move up"},"code":"\"up\""},
+            {"id":"right","label":{"zh":"向右","en":"Move right"},"code":"\"right\""},
+            {"id":"down","label":{"zh":"向下","en":"Move down"},"code":"\"down\""},
+            {"id":"left","label":{"zh":"向左","en":"Move left"},"code":"\"left\""},
+            {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"code":"\"swap\""},
+            {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"code":"\"nudge_up\""},
+            {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"code":"\"nudge_right\""},
+            {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"code":"\"nudge_down\""},
+            {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"code":"\"nudge_left\""}
+          ]
+        },
+        {
+          "name": "third",
+          "label": {"zh":"第 3 步","en":"Step 3"},
+          "choices": [
+            {"id":"up","label":{"zh":"向上","en":"Move up"},"code":"\"up\""},
+            {"id":"right","label":{"zh":"向右","en":"Move right"},"code":"\"right\""},
+            {"id":"down","label":{"zh":"向下","en":"Move down"},"code":"\"down\""},
+            {"id":"left","label":{"zh":"向左","en":"Move left"},"code":"\"left\""},
+            {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"code":"\"swap\""},
+            {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"code":"\"nudge_up\""},
+            {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"code":"\"nudge_right\""},
+            {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"code":"\"nudge_down\""},
+            {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"code":"\"nudge_left\""}
+          ]
+        }
+      ]
+    }
+  ],
+  "solutionCards": [
+    {"cardId":"three-steps","values":{"first":"swap","second":"left","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"up","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"up","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"up","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"up","third":"right"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"swap","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"down","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"down","third":"right"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"left","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"left","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"right","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"up","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"down","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"up","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"swap","second":"right","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"swap","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"down","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"right","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"left","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"up","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"swap","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"up","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"up","third":"right"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"down","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"down","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"swap","second":"down","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"left","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"swap","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"up","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"up","third":"right"}},
+    {"cardId":"three-steps","values":{"first":"swap","second":"down","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"swap","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"swap","second":"up","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"swap","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"down","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"right","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"up","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"right","third":"swap"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"down","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"swap","second":"down","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"swap","second":"up","third":"up"}},
+    {"cardId":"three-steps","values":{"first":"up","second":"swap","third":"left"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"down","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"down","second":"right","third":"right"}},
+    {"cardId":"three-steps","values":{"first":"right","second":"up","third":"down"}},
+    {"cardId":"three-steps","values":{"first":"left","second":"left","third":"up"}},
+    {"cardId":"right"}
+  ]
+}

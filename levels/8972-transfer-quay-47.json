@@ -1,0 +1,379 @@
+{
+  "id": "challenge-transfer-quay-47",
+  "order": 8972,
+  "title": {
+    "zh": "转运码头 47 · 潮尺房 · 填坑栈桥",
+    "en": "Transfer Quay 47 · Tide Gauge House · Pit Crossing"
+  },
+  "kind": "grid",
+  "version": 1,
+  "stage": "challenge",
+  "difficulty": "expert",
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "sequence"
+    }
+  ],
+  "brief": {
+    "zh": "把隔断两侧的货箱对调，分别停到同花色的货位。把灰箱推入坑中，两只货箱共用这处过道。易碎地板在角色离开时会塌陷。",
+    "en": "Exchange the two crates across the partition and park each on its matching bay. Fill the pit with the gray crate to make a passage for both deliveries. Fragile flooring gives way after a worker steps off."
+  },
+  "concept": {
+    "zh": "填坑栈桥",
+    "en": "Pit Crossing"
+  },
+  "hints": [
+    {
+      "zh": "先找灰箱能直着推进坑里的位置，给自己留出站在灰箱后面的空格。",
+      "en": "Line up the gray crate with the pit and leave a standing square behind the crate."
+    },
+    {
+      "zh": "两只箱子要穿插着推。先把任意一只送完再动另一只，这两种顺序都会堵住。",
+      "en": "Interleave the two deliveries. Finishing either crate before moving the other will block the route."
+    },
+    {
+      "zh": "一条可行路线会暂时把方块箱停在 (3, 2)，先去推红心箱。",
+      "en": "One route leaves the diamond crate at (3, 2) while you start working on the heart crate."
+    }
+  ],
+  "tiles": [
+    "#########",
+    "#....##.#",
+    "#.#.##..#",
+    "#.......#",
+    "#...#...#",
+    "#.#.#.#.#",
+    "#...#...#",
+    "#...#...#",
+    "#########"
+  ],
+  "start": {
+    "x": 1,
+    "y": 5
+  },
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [
+      {
+        "x": 2,
+        "y": 4,
+        "type": "blocker"
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "color": "blue"
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "color": "red"
+      }
+    ],
+    "targets": [
+      {
+        "x": 5,
+        "y": 3,
+        "color": "red"
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "color": "blue"
+      }
+    ],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##__________________##__##______##__\n##______##__00__##__##__________##__\n##______________OO__.H__________##__\n##________$X____##______________##__\n##____@1##______##____$D##______##__\n##________$H____##______________##__\n##__________.D__##______________##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "URLDDDRRUUULURRRDRRDDLLUURULLLDLLURDRUDLLDDRDRUUULURRLLLUURRDDDDD"
+    }
+  },
+  "allowedApi": [
+    "move",
+    "read_map"
+  ],
+  "objectives": [
+    {
+      "type": "parkBoxes"
+    }
+  ],
+  "cards": [
+    {
+      "id": "up",
+      "label": {
+        "zh": "向上",
+        "en": "Move up"
+      },
+      "template": "move(\"up\")"
+    },
+    {
+      "id": "right",
+      "label": {
+        "zh": "向右",
+        "en": "Move right"
+      },
+      "template": "move(\"right\")"
+    },
+    {
+      "id": "down",
+      "label": {
+        "zh": "向下",
+        "en": "Move down"
+      },
+      "template": "move(\"down\")"
+    },
+    {
+      "id": "left",
+      "label": {
+        "zh": "向左",
+        "en": "Move left"
+      },
+      "template": "move(\"left\")"
+    },
+    {
+      "id": "swap",
+      "label": {
+        "zh": "切换角色",
+        "en": "Switch workers"
+      },
+      "template": "move(\"swap\")"
+    },
+    {
+      "id": "nudge_up",
+      "label": {
+        "zh": "向上拨机关",
+        "en": "Nudge up"
+      },
+      "template": "move(\"nudge_up\")"
+    },
+    {
+      "id": "nudge_right",
+      "label": {
+        "zh": "向右拨机关",
+        "en": "Nudge right"
+      },
+      "template": "move(\"nudge_right\")"
+    },
+    {
+      "id": "nudge_down",
+      "label": {
+        "zh": "向下拨机关",
+        "en": "Nudge down"
+      },
+      "template": "move(\"nudge_down\")"
+    },
+    {
+      "id": "nudge_left",
+      "label": {
+        "zh": "向左拨机关",
+        "en": "Nudge left"
+      },
+      "template": "move(\"nudge_left\")"
+    }
+  ],
+  "solutionCards": [
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "left"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "up"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "right"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    },
+    {
+      "cardId": "down"
+    }
+  ]
+}

@@ -32,14 +32,27 @@
     "en": "Signal Kite"
   },
   "concept": {
-    "zh": "快车追上慢车",
-    "en": "Fast scouts catching slow carriers"
+    "zh": "分配防空火力",
+    "en": "Cover the air approaches"
   },
   "brief": {
-    "zh": "守住巡线风筝站的核心，撑过 4 波来车。折成风筝线的内圈会让后车靠近先头车。第 1 波有 6 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
-    "en": "Keep the core at Signal Kite running through 4 waves. The folded inner line brings trailing carts close to the leaders. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 2 escapes."
+    "zh": "守住巡线风筝站的核心，撑过 7 波。折成风筝线的内圈会让后车靠近先头车。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Signal Kite through 7 waves. The folded inner line brings trailing carts close to the leaders. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 7 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 7 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 7 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 7 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "第 2 波首次出现飞行单位。预留能覆盖飞行路线的对空塔位。",
+      "en": "Wave 2 brings the first flying units. Reserve a pad with air coverage."
+    }
+  ],
   "defense": {
     "setting": "night",
     "width": 9,
@@ -111,35 +124,133 @@
         "start": 16,
         "interval": 2,
         "count": 8,
-        "hp": 5,
+        "hp": 6,
         "speed": 1.75,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "flier"
+        ]
       },
       {
         "start": 28,
         "interval": 3,
         "count": 6,
-        "hp": 5,
+        "hp": 6,
         "speed": 1.5,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "flier"
+        ]
       },
       {
         "start": 44,
         "interval": 3,
         "count": 7,
-        "hp": 7,
+        "hp": 10,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "scout"
+        ]
+      },
+      {
+        "start": 64,
+        "interval": 1,
+        "count": 7,
+        "hp": 12,
+        "speed": 1,
+        "bounty": 1,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "flier"
+        ]
+      },
+      {
+        "start": 73,
+        "interval": 2,
+        "count": 8,
+        "hp": 15,
+        "speed": 1.25,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier"
+        ]
+      },
+      {
+        "start": 91,
+        "interval": 1,
+        "count": 6,
+        "hp": 18,
+        "speed": 0.75,
+        "bounty": 1,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "armored",
+          "flier",
+          "warded",
+          "flier"
+        ]
       }
     ],
     "core": 2,
-    "credits": 8,
+    "credits": 12,
     "allowedTowers": [
       "prism",
       "arc",
-      "pulse"
+      "pulse",
+      "flak"
+    ],
+    "routes": [
+      [
+        { "x": 7, "y": 0 },
+        { "x": 7, "y": 1 },
+        { "x": 7, "y": 2 },
+        { "x": 7, "y": 3 },
+        { "x": 6, "y": 3 },
+        { "x": 6, "y": 4 },
+        { "x": 6, "y": 5 },
+        { "x": 5, "y": 5 },
+        { "x": 4, "y": 5 },
+        { "x": 4, "y": 4 },
+        { "x": 4, "y": 3 },
+        { "x": 3, "y": 3 },
+        { "x": 2, "y": 3 },
+        { "x": 2, "y": 4 },
+        { "x": 2, "y": 5 },
+        { "x": 2, "y": 6 },
+        { "x": 2, "y": 7 },
+        { "x": 1, "y": 7 },
+        { "x": 1, "y": 6 },
+        { "x": 0, "y": 6 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"B\"],\n        [\"arc\", \"C\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"C\"],\n        [\"pulse\", \"D\"],\n        [\"upgrade\", \"B\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"prism\": 6, \"arc\": 5, \"upgrade\": 3, \"pulse\": 4}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc:A\", 5], [\"upgrade:A\", 3], [\"pulse:B\", 4], [\"upgrade:A\", 3],\n        [\"upgrade:B\", 3], [\"prism:D\", 6], [\"upgrade:A\", 3], [\"flak:C\", 4],\n        [\"pierce:A\", 4], [\"pierce:A\", 4], [\"pierce:A\", 4], [\"arc:E\", 5],\n        [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"special:B\", 4], [\"upgrade:D\", 3],\n        [\"special:B\", 4], [\"special:B\", 4], [\"upgrade:D\", 3], [\"upgrade:D\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

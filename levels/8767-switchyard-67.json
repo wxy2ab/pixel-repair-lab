@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "grid",
+  "id": "challenge-switchyard-67",
+  "order": 8767,
+  "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [{"unit":"foundations","topic":"sequence"}],
+  "title": {"zh":"轨道工场 · 扳道手换班","en":"Switchyard · Point Crew Handover"},
+  "brief": {"zh":"把星形箱、黑桃箱推到各自花色的货位。在相邻格拨动轨道阀，空轨会顺时针转动。箱子下方的轨道保持原来的朝向。","en":"Deliver the star crate and the spade crate to their matching bays. Nudge the valve from an adjacent tile to turn empty rails clockwise. A rail under a crate keeps its orientation."},
+  "concept": {"zh":"转动空轨与保留载货轨向","en":"Turning empty rails and holding loaded rails"},
+  "hints": [{"zh":"第一次调轨时可以站在 (4, 4)，向右拨动阀门。","en":"For the first track change, stand at (4, 4) and nudge the valve right."},{"zh":"黑桃箱到 (6, 2) 时需要改向。绕到它的上侧，向下推。","en":"The spade crate changes direction at (6, 2). Get behind it and push down."}],
+  "tiles": ["#########","#..##...#","#.......#","#.#.....#","#..#.#..#","#.......#","#.......#","#########"],
+  "start": {"x":3,"y":6},
+  "warehouse": {
+    "collection": "enhanced",
+    "boxes": [{"x":2,"y":2},{"x":4,"y":4}],
+    "targets": [{"x":1,"y":3},{"x":3,"y":6}],
+    "enhanced": {
+      "design": "##__##__##__##__##__##__##__##__##__\n##__________##__##______________##__\n##________$S____________________##__\n##__.A__##______^>__--__<v______##__\n##__________##____$Aq0__________##__\n##______________________________##__\n##__________.S@1________________##__\n##__##__##__##__##__##__##__##__##__",
+      "solution": "ULULUURRRDDrUURURDLDdddURRDLDDLLRuRUULULDDDRDLULLDLUU"
+    }
+  },
+  "allowedApi": ["move","read_map"],
+  "objectives": [{"type":"parkBoxes"}],
+  "cards": [
+    {"id":"up","label":{"zh":"向上","en":"Move up"},"template":"move(\"up\")"},
+    {"id":"right","label":{"zh":"向右","en":"Move right"},"template":"move(\"right\")"},
+    {"id":"down","label":{"zh":"向下","en":"Move down"},"template":"move(\"down\")"},
+    {"id":"left","label":{"zh":"向左","en":"Move left"},"template":"move(\"left\")"},
+    {"id":"swap","label":{"zh":"切换角色","en":"Switch workers"},"template":"move(\"swap\")"},
+    {"id":"nudge_up","label":{"zh":"向上拨机关","en":"Nudge up"},"template":"move(\"nudge_up\")"},
+    {"id":"nudge_right","label":{"zh":"向右拨机关","en":"Nudge right"},"template":"move(\"nudge_right\")"},
+    {"id":"nudge_down","label":{"zh":"向下拨机关","en":"Nudge down"},"template":"move(\"nudge_down\")"},
+    {"id":"nudge_left","label":{"zh":"向左拨机关","en":"Nudge left"},"template":"move(\"nudge_left\")"}
+  ],
+  "solutionCards": [
+    {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"},
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"down"}, {"cardId":"nudge_right"},
+    {"cardId":"up"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"up"}, {"cardId":"right"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"down"}, {"cardId":"nudge_down"}, {"cardId":"nudge_down"}, {"cardId":"nudge_down"}, {"cardId":"up"},
+    {"cardId":"right"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"down"},
+    {"cardId":"left"}, {"cardId":"left"}, {"cardId":"right"}, {"cardId":"nudge_up"}, {"cardId":"right"}, {"cardId":"up"},
+    {"cardId":"up"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"}, {"cardId":"down"}, {"cardId":"down"},
+    {"cardId":"down"}, {"cardId":"right"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"left"},
+    {"cardId":"left"}, {"cardId":"down"}, {"cardId":"left"}, {"cardId":"up"}, {"cardId":"up"}
+  ]
+}

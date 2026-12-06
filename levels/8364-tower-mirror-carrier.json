@@ -32,14 +32,23 @@
     "en": "Mirror Carriers"
   },
   "concept": {
-    "zh": "处理车队中的重载车",
-    "en": "Dealing with heavy carriers in a convoy"
+    "zh": "重甲交给魔法，护盾交给动能",
+    "en": "Use magic against armor and physical hits against wards"
   },
   "brief": {
-    "zh": "守住镜片重运线的核心，撑过 5 波来车。镜片重车绕机架背面，从高处返回。第 1 波有 7 台，间隔 3 回合进场。任意一台漏过都会使核心停机。",
-    "en": "Keep the core at Mirror Carriers running through 5 waves. Heavy lens carts circle the back of the frame before returning overhead. Wave 1 sends 7 carts, one every 3 turns. A single escape shuts down the core."
+    "zh": "守住镜片重运线的核心，撑过 8 波。镜片重车绕机架背面，从高处返回。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Mirror Carriers through 8 waves. Heavy lens carts circle the back of the frame before returning overhead. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 2 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 2 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 6 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 6 brings the first warded units. Use physical attacks against wards."
+    }
+  ],
   "defense": {
     "setting": "night",
     "width": 10,
@@ -119,44 +128,153 @@
         "start": 18,
         "interval": 4,
         "count": 7,
-        "hp": 11,
+        "hp": 13,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 40,
         "interval": 3,
         "count": 7,
-        "hp": 6,
+        "hp": 8,
         "speed": 1.5,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 59,
         "interval": 4,
         "count": 8,
-        "hp": 13,
+        "hp": 19,
         "speed": 1,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "armored",
+          "armored"
+        ]
       },
       {
         "start": 87,
         "interval": 3,
         "count": 7,
-        "hp": 9,
+        "hp": 15,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "armored",
+          "armored"
+        ]
+      },
+      {
+        "start": 108,
+        "interval": 1,
+        "count": 7,
+        "hp": 26,
+        "speed": 0.75,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
+      },
+      {
+        "start": 118,
+        "interval": 2,
+        "count": 8,
+        "hp": 34,
+        "speed": 1,
+        "bounty": 1,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
+      },
+      {
+        "start": 137,
+        "interval": 1,
+        "count": 9,
+        "hp": 41,
+        "speed": 1.25,
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "armored",
+          "warded",
+          "armored",
+          "armored"
+        ]
       }
     ],
     "core": 1,
-    "credits": 8,
+    "credits": 13,
     "allowedTowers": [
       "prism",
       "pulse",
       "frost",
-      "arc"
+      "arc",
+      "rune",
+      "cannon"
+    ],
+    "routes": [
+      [
+        { "x": 4, "y": 8 },
+        { "x": 4, "y": 7 },
+        { "x": 4, "y": 6 },
+        { "x": 5, "y": 6 },
+        { "x": 5, "y": 7 },
+        { "x": 6, "y": 7 },
+        { "x": 7, "y": 7 },
+        { "x": 8, "y": 7 },
+        { "x": 8, "y": 6 },
+        { "x": 8, "y": 5 },
+        { "x": 8, "y": 4 },
+        { "x": 8, "y": 3 },
+        { "x": 8, "y": 2 },
+        { "x": 7, "y": 2 },
+        { "x": 6, "y": 2 },
+        { "x": 5, "y": 2 },
+        { "x": 5, "y": 1 },
+        { "x": 4, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 2, "y": 0 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"prism\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"pulse\", \"B\"],\n        [\"upgrade\", \"A\"],\n        [\"frost\", \"C\"],\n        [\"upgrade\", \"C\"],\n        [\"arc\", \"F\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"B\"],\n        [\"frost\", \"D\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"prism\": 6, \"upgrade\": 3, \"pulse\": 4, \"frost\": 3, \"arc\": 5}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse:C\", 4], [\"upgrade:C\", 3], [\"arc:B\", 5], [\"upgrade:C\", 3],\n        [\"upgrade:C\", 3], [\"pierce:C\", 4], [\"cannon:E\", 6], [\"pierce:C\", 4],\n        [\"pierce:C\", 4], [\"upgrade:B\", 3], [\"prism:A\", 6], [\"upgrade:B\", 3],\n        [\"frost:D\", 3], [\"upgrade:E\", 3], [\"upgrade:A\", 3], [\"rune:G\", 5],\n        [\"cannon:F\", 6], [\"upgrade:F\", 3], [\"upgrade:B\", 3], [\"special:B\", 4],\n        [\"upgrade:E\", 3], [\"special:B\", 4], [\"upgrade:E\", 3], [\"special:E\", 4],\n        [\"upgrade:D\", 3], [\"upgrade:D\", 3], [\"special:B\", 4], [\"special:E\", 4],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }
