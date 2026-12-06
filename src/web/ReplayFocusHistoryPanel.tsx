@@ -11,9 +11,10 @@ import './challenge-replay-focus-history.css'
 
 function historyMode(entry: ReplayFocusHistoryEntry, locale: Locale) {
   const { score } = entry
-  const kind = entry.level?.kind === 'grid' ? challengeType(entry.level) : score.kind
-  const key = score.kind === 'arena' || score.kind === 'ai' ? score.mode : kind
-  const label = modeOf(score, locale) ?? challengeTypeLabels[kind === 'machine' ? 'systems' : kind][locale]
+  const fallbackType = score.kind === 'machine' ? 'systems' : score.kind === 'model' ? 'artificial-intelligence' : score.kind
+  const type = entry.level ? challengeType(entry.level) : fallbackType
+  const key = score.kind === 'arena' || score.kind === 'ai' ? score.mode : type
+  const label = modeOf(score, locale) ?? challengeTypeLabels[type][locale]
   return { key, label }
 }
 

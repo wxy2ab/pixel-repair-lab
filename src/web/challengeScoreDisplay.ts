@@ -11,6 +11,7 @@ export function metricLabel(id: ChallengeScoreMetric['id'], score: ChallengeScor
     score: score.kind === 'tower-defense' ? t('核心耐久', 'Core health') : score.kind === 'arena' && score.goal !== 'score' ? t('收集物品', 'Items collected')
       : multipleScenes ? t('主场景得分', 'Main map points') : t('得分', 'Points'),
     cases: score.kind === 'tower-defense' ? t('守住波次', 'Waves cleared') : score.kind === 'data' ? t('通过步骤', 'Steps passed')
+      : score.kind === 'model' ? t('通过样本', 'Samples passed')
       : score.kind === 'arena' || score.kind === 'grid' ? t('通过场景', 'Maps passed')
         : t('通过用例', 'Cases passed'),
     checks: t('检查次数', 'Checks'),

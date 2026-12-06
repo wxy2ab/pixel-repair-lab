@@ -62,7 +62,7 @@ function readTurn(value: unknown, index: number): GoalReplayTurn | undefined {
 }
 
 function readCases(value: unknown, score: ChallengeScore): GoalReplayEvidence['cases'] {
-  if (!Array.isArray(value) || (score.kind !== 'algorithm' && score.kind !== 'machine' && score.kind !== 'vision')) return
+  if (!Array.isArray(value) || (score.kind !== 'algorithm' && score.kind !== 'machine' && score.kind !== 'vision' && score.kind !== 'model')) return
   const cases: NonNullable<GoalReplayEvidence['cases']> = []
   const seen = new Set<number>()
   let passed = 0

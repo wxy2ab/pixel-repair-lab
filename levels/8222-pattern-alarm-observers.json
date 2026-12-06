@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "challenge-pattern-alarm-observers",
+  "order": 8222,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "challengeCategory": "design-patterns",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "design-patterns",
+      "topic": "observer"
+    }
+  ],
+  "title": {
+    "zh": "值班台的订阅名单",
+    "en": "Route alarms to the duty desk"
+  },
+  "concept": {
+    "zh": "按主题维护订阅，按登记顺序派送",
+    "en": "Maintain subscriptions by topic and notify in registration order"
+  },
+  "brief": {
+    "zh": "把每条警报送给当时订阅该主题的设备。每项操作形如 [动作, 主题, 内容]，主题是 heat 或 power，两张名单起初都为空。join 登记设备，leave 撤销登记。重复登记和撤销未登记的设备都保持原名单，重新登记排在队尾。emit 的内容是警报文字，按名单顺序为每台设备追加一条 [设备, 警报文字]，最后返回全部派送记录。",
+    "en": "Deliver each alarm to the devices subscribed to its topic at that moment. Each operation is [action, topic, value], and both the heat and power lists start empty. A join registers a device and a leave removes it. A duplicate registration or a removal of an absent device keeps the list unchanged, and a device that rejoins goes to the back. For each emit append [device, alarm text] for every current subscriber in order, then return the full delivery log."
+  },
+  "hints": [
+    {
+      "zh": "一台设备可以同时监听两个主题。撤销 heat 的登记时，它在 power 名单中的位置要保留。",
+      "en": "One device can listen to both topics. Leaving heat must preserve its place on the power list."
+    },
+    {
+      "zh": "同一条警报可以连续发出两次。检查重复时，要看的是登记动作。",
+      "en": "Alarms may legitimately repeat. Check for duplicates when registering a subscriber."
+    }
+  ],
+  "functionName": "deliver_alarms",
+  "starterCode": "def without_device(names, device):\n    remaining = []\n    for name in names:\n        if name != device:\n            remaining.append(name)\n    return remaining\n\n\ndef deliver_alarms(operations):\n    listeners = {\"heat\": [], \"power\": []}\n    deliveries = []\n    for op in operations:\n        action = op[0]\n        topic = op[1]\n        value = op[2]",
+  "solutionCode": "def without_device(names, device):\n    remaining = []\n    for name in names:\n        if name != device:\n            remaining.append(name)\n    return remaining\n\n\ndef deliver_alarms(operations):\n    listeners = {\"heat\": [], \"power\": []}\n    deliveries = []\n    for op in operations:\n        action = op[0]\n        topic = op[1]\n        value = op[2]\n        if action == \"join\" and value not in listeners[topic]:\n            listeners[topic].append(value)\n        if action == \"leave\":\n            listeners[topic] = without_device(listeners[topic], value)\n        if action == \"emit\":\n            for device in listeners[topic]:\n                deliveries.append([device, value])\n    return deliveries",
+  "snippets": [
+    {
+      "label": {
+        "zh": "登记到该主题的队尾",
+        "en": "Register at the end of this topic"
+      },
+      "code": "        if action == \"join\" and value not in listeners[topic]:\n            listeners[topic].append(value)"
+    },
+    {
+      "label": {
+        "zh": "只从本主题撤销",
+        "en": "Remove from this topic only"
+      },
+      "code": "        if action == \"leave\":\n            listeners[topic] = without_device(listeners[topic], value)"
+    },
+    {
+      "label": {
+        "zh": "按订阅顺序派送并交回记录",
+        "en": "Notify in order and return the log"
+      },
+      "code": "        if action == \"emit\":\n            for device in listeners[topic]:\n                deliveries.append([device, value])\n    return deliveries"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        [
+          [
+            "join",
+            "heat",
+            "lamp"
+          ],
+          [
+            "join",
+            "heat",
+            "desk"
+          ],
+          [
+            "emit",
+            "heat",
+            "hot"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "lamp",
+          "hot"
+        ],
+        [
+          "desk",
+          "hot"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "join",
+            "heat",
+            "lamp"
+          ],
+          [
+            "join",
+            "power",
+            "lamp"
+          ],
+          [
+            "join",
+            "power",
+            "bell"
+          ],
+          [
+            "leave",
+            "heat",
+            "lamp"
+          ],
+          [
+            "emit",
+            "heat",
+            "hot"
+          ],
+          [
+            "emit",
+            "power",
+            "low"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "lamp",
+          "low"
+        ],
+        [
+          "bell",
+          "low"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "join",
+            "power",
+            "desk"
+          ],
+          [
+            "join",
+            "power",
+            "lamp"
+          ],
+          [
+            "join",
+            "power",
+            "desk"
+          ],
+          [
+            "emit",
+            "power",
+            "low"
+          ],
+          [
+            "leave",
+            "power",
+            "desk"
+          ],
+          [
+            "join",
+            "power",
+            "desk"
+          ],
+          [
+            "emit",
+            "power",
+            "ready"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "desk",
+          "low"
+        ],
+        [
+          "lamp",
+          "low"
+        ],
+        [
+          "lamp",
+          "ready"
+        ],
+        [
+          "desk",
+          "ready"
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            "leave",
+            "heat",
+            "spare"
+          ],
+          [
+            "emit",
+            "heat",
+            "hot"
+          ]
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          [
+            "join",
+            "heat",
+            "fan"
+          ],
+          [
+            "emit",
+            "heat",
+            "hot"
+          ],
+          [
+            "emit",
+            "heat",
+            "hot"
+          ],
+          [
+            "leave",
+            "heat",
+            "fan"
+          ],
+          [
+            "leave",
+            "heat",
+            "fan"
+          ],
+          [
+            "emit",
+            "heat",
+            "cool"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "fan",
+          "hot"
+        ],
+        [
+          "fan",
+          "hot"
+        ]
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    }
+  ]
+}

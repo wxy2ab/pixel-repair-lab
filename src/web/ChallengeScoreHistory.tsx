@@ -39,6 +39,7 @@ function groupLabel({ score }: ChallengeScoreSeries, level: Level, locale: Local
   }
   if (score.kind === 'ai' || score.kind === 'tower-defense') return modeOf(score, locale)
   const count = score.kind === 'data' ? tr(locale, `${score.total} 个步骤`, `${score.total} steps`)
+    : score.kind === 'model' ? tr(locale, `${score.total} 个样本`, `${score.total} samples`)
     : score.kind === 'grid' || score.kind === 'arena' ? tr(locale, `${score.total} 个场景`, `${score.total} maps`)
       : tr(locale, `${score.total} 个用例`, `${score.total} cases`)
   return score.kind === 'arena'

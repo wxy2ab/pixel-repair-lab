@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "kind": "algorithm",
+  "id": "challenge-pattern-interlock-state",
+  "order": 8221,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "challengeCategory": "design-patterns",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "design-patterns",
+      "topic": "state"
+    }
+  ],
+  "title": {
+    "zh": "两扇舱门的互锁器",
+    "en": "Interlock the airlock doors"
+  },
+  "concept": {
+    "zh": "按当前门态解释按钮和报警",
+    "en": "Interpret controls using the current door state"
+  },
+  "brief": {
+    "zh": "记录装卸舱每次收到信号后的状态。初始状态是 sealed，只有在此状态按 left 或 right 才能打开对应的门，门态与按钮同名。seal 会关上开着的门。alarm 会把任意状态切换成 locked。锁定后只有 reset 能回到 sealed。其余信号保持当前状态，每个信号都要记一条。",
+    "en": "Log the airlock state after each signal. It starts sealed, and only a sealed airlock can open its left or right door on the matching button press. The open state has the same name as the button. The seal signal closes an open door. An alarm sets any state to locked. Only reset releases the lock and leaves both doors sealed. Every signal produces one log entry, including signals that leave the state unchanged."
+  },
+  "hints": [
+    {
+      "zh": "在 left 状态连续按 right、reset 和 seal，会依次记下 left、left、sealed。",
+      "en": "Starting in left, the signals right, reset and seal must log left, left and sealed."
+    }
+  ],
+  "functionName": "trace_airlock",
+  "starterCode": "def trace_airlock(signals):\n    state = \"sealed\"\n    history = []\n    for signal in signals:\n        state = next_door_state(state, signal)\n        history.append(state)\n    return history\n\n\ndef next_door_state(state, signal):\n    if signal == \"alarm\":\n        return \"locked\"",
+  "solutionCode": "def trace_airlock(signals):\n    state = \"sealed\"\n    history = []\n    for signal in signals:\n        state = next_door_state(state, signal)\n        history.append(state)\n    return history\n\n\ndef next_door_state(state, signal):\n    if signal == \"alarm\":\n        return \"locked\"\n    if state == \"locked\":\n        if signal == \"reset\":\n            return \"sealed\"\n        return \"locked\"\n    if state == \"sealed\" and signal in [\"left\", \"right\"]:\n        return signal\n    if signal == \"seal\":\n        return \"sealed\"\n    return state",
+  "snippets": [
+    {
+      "label": {
+        "zh": "只有复位能解除锁定",
+        "en": "Only reset releases a lock"
+      },
+      "code": "    if state == \"locked\":\n        if signal == \"reset\":\n            return \"sealed\"\n        return \"locked\""
+    },
+    {
+      "label": {
+        "zh": "密闭时才能开门",
+        "en": "Open a door from sealed"
+      },
+      "code": "    if state == \"sealed\" and signal in [\"left\", \"right\"]:\n        return signal"
+    },
+    {
+      "label": {
+        "zh": "关门或维持当前门态",
+        "en": "Close or keep the current state"
+      },
+      "code": "    if signal == \"seal\":\n        return \"sealed\"\n    return state"
+    }
+  ],
+  "cases": [
+    {
+      "args": [
+        [
+          "left",
+          "right",
+          "reset",
+          "seal",
+          "right"
+        ]
+      ],
+      "expected": [
+        "left",
+        "left",
+        "left",
+        "sealed",
+        "right"
+      ]
+    },
+    {
+      "args": [
+        [
+          "right",
+          "alarm",
+          "seal",
+          "left",
+          "reset",
+          "left"
+        ]
+      ],
+      "expected": [
+        "right",
+        "locked",
+        "locked",
+        "locked",
+        "sealed",
+        "left"
+      ]
+    },
+    {
+      "args": [
+        [
+          "alarm",
+          "reset",
+          "reset",
+          "right",
+          "right"
+        ]
+      ],
+      "expected": [
+        "locked",
+        "sealed",
+        "sealed",
+        "right",
+        "right"
+      ]
+    },
+    {
+      "args": [
+        [
+          "alarm",
+          "alarm",
+          "right",
+          "reset",
+          "seal"
+        ]
+      ],
+      "expected": [
+        "locked",
+        "locked",
+        "locked",
+        "sealed",
+        "sealed"
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          "seal",
+          "right",
+          "seal",
+          "left",
+          "alarm"
+        ]
+      ],
+      "expected": [
+        "sealed",
+        "right",
+        "sealed",
+        "left",
+        "locked"
+      ]
+    }
+  ]
+}

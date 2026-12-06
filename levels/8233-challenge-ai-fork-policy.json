@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "kind": "model",
+  "id": "challenge-ai-fork-policy",
+  "order": 8233,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "ai-rl",
+      "topic": "discounted-return"
+    },
+    {
+      "unit": "ai-rl-planning",
+      "topic": "planning-policy-improvement"
+    }
+  ],
+  "title": {
+    "zh": "雨棚岔路的两块路牌",
+    "en": "Set both signs at the loading ramp"
+  },
+  "brief": {
+    "zh": "让仓台机器人在四种路况下都能按工单选路。在 A 站可领取两分或去 B 站，在 B 站可领取一分或尝试坡道。用同一套策略改进设置核对两块路牌和起点价值。",
+    "en": "Set a warehouse robot's route for four ramp conditions. At A it can collect two points or visit B. At B it can collect one point or try the ramp. Use one policy-improvement configuration to match both signs and the starting value on every run."
+  },
+  "concept": {
+    "zh": "在随机转移下改进两站的决策",
+    "en": "Improve a two-station policy under uncertain transitions"
+  },
+  "hints": [
+    {
+      "zh": "B 站先比较坡道期望与稳道的一分。A 站在下一轮才能用上 B 站更新后的价值，平手时就地结单。",
+      "en": "At B compare the expected ramp reward with one certain point. A can use B's improved value on the next pass. A tie keeps the local payout."
+    }
+  ],
+  "lab": {
+    "mode": "deep-rl-policy",
+    "initial": {
+      "grip": 4,
+      "gain": 9,
+      "passes": 0,
+      "discount": 100
+    },
+    "controls": [
+      {
+        "key": "passes",
+        "label": {
+          "zh": "策略改进轮数",
+          "en": "Policy improvement passes"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "1",
+              "en": "1"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "2",
+              "en": "2"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "下一站奖励折扣",
+          "en": "Future reward discount"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "aAction": 1,
+      "bAction": 1,
+      "a": 4.5
+    },
+    "solution": {
+      "passes": 2,
+      "discount": 50
+    },
+    "cases": [
+      {
+        "label": {
+          "zh": "潮湿坡道 · 抓稳 2/4，奖励 8",
+          "en": "Damp ramp · grip 2/4, reward 8"
+        },
+        "inputs": {
+          "grip": 2,
+          "gain": 8
+        },
+        "goal": {
+          "aAction": 0,
+          "bAction": 1,
+          "a": 2
+        }
+      },
+      {
+        "label": {
+          "zh": "积水坡道 · 抓稳 1/4，奖励 6",
+          "en": "Wet ramp · grip 1/4, reward 6"
+        },
+        "inputs": {
+          "grip": 1,
+          "gain": 6
+        },
+        "goal": {
+          "aAction": 0,
+          "bAction": 0,
+          "a": 2
+        }
+      },
+      {
+        "label": {
+          "zh": "平手工单 · 抓稳 2/4，奖励 10",
+          "en": "Break-even job · grip 2/4, reward 10"
+        },
+        "inputs": {
+          "grip": 2,
+          "gain": 10
+        },
+        "goal": {
+          "aAction": 0,
+          "bAction": 1,
+          "a": 2
+        }
+      }
+    ]
+  }
+}

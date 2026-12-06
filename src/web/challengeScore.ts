@@ -17,6 +17,7 @@ export type ChallengeScore =
   | { kind: 'machine'; passed: number; total: number; instructions: number }
   | { kind: 'data'; passed: number; total: number; checks: number }
   | { kind: 'vision'; passed: number; total: number; checks: number }
+  | { kind: 'model'; passed: number; total: number; checks: number }
   | { kind: 'ai'; rounds: number; mode: 'offline' | 'online' | 'mixed' }
 
 export type ChallengeRunHandlers = {
@@ -80,6 +81,7 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
     case 'machine':
       return [cases, countMetric('instructions', score.instructions)]
     case 'algorithm':
+    case 'model':
     case 'vision':
     case 'data':
       return [cases, countMetric('checks', score.checks)]
@@ -188,6 +190,7 @@ function readScore(value: unknown): ChallengeScore | undefined {
       }
       break
     case 'algorithm':
+    case 'model':
     case 'vision':
     case 'data':
       if (count(checks, 1)) return { kind, passed, total, checks }

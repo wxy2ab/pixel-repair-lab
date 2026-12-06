@@ -1,7 +1,7 @@
 import type { Catalog, ChallengeDifficulty, Level } from './types'
 import { challengeZoneId } from './coursePrerequisites'
 
-export const challengeTypes = ['grid', 'warehouse', 'warehouse-enhanced', 'warehouse-hard', 'arena', 'runner', 'tower-defense', 'algorithm', 'systems', 'data', 'vision', 'ai', 'other'] as const
+export const challengeTypes = ['grid', 'warehouse', 'warehouse-enhanced', 'warehouse-hard', 'arena', 'runner', 'tower-defense', 'algorithm', 'design-patterns', 'systems', 'data', 'vision', 'artificial-intelligence', 'ai', 'other'] as const
 export type ChallengeType = typeof challengeTypes[number]
 export const challengeDifficulties = ['starter', 'intermediate', 'advanced', 'expert'] as const satisfies readonly ChallengeDifficulty[]
 
@@ -14,7 +14,6 @@ export function challengeType(level: Level): ChallengeType {
     case 'arena':
     case 'runner':
     case 'tower-defense':
-    case 'algorithm':
     case 'data':
     case 'vision':
     case 'ai': return level.kind
@@ -23,7 +22,8 @@ export function challengeType(level: Level): ChallengeType {
     case 'embedded':
     case 'breadboard':
     case 'machine': return 'systems'
-    case 'model': return 'ai'
+    case 'algorithm': return level.challengeCategory ?? 'algorithm'
+    case 'model': return 'artificial-intelligence'
     case 'lab': return level.recipe === 'opencv' || level.recipe === 'yolox' ? 'vision' : 'data'
     default: return 'other'
   }
