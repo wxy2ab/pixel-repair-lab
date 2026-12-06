@@ -24,14 +24,27 @@
     "en": "Spring Case"
   },
   "concept": {
-    "zh": "密集车队与重载车交替",
-    "en": "Alternating packs and heavy carriers"
+    "zh": "用驻兵把车队留在电弧射程内",
+    "en": "Keep convoys inside chain range"
   },
   "brief": {
-    "zh": "守住卷簧盒的核心，撑过 3 波来车。轨道卷进盒心，核心就在内侧。第 1 波每回合进场一台，共 10 台。第 3 台漏过时核心停机。",
-    "en": "Keep the core at Spring Case running through 3 waves. The route winds in toward a core inside the case. Wave 1 sends 10 carts, one per turn. The core shuts down after 3 escapes."
+    "zh": "守住卷簧盒的核心，撑过 5 波。轨道卷进盒心，核心就在内侧。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Spring Case through 5 waves. The route winds in toward a core inside the case. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 3 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 3 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 5 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 5 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "把兵营建在交火区，让小兵在道路上留住地面敌人。",
+      "en": "Build barracks inside overlapping fields of fire so soldiers hold ground enemies there."
+    }
+  ],
   "defense": {
     "setting": "night",
     "width": 8,
@@ -97,26 +110,96 @@
         "start": 16,
         "interval": 4,
         "count": 4,
-        "hp": 12,
+        "hp": 13,
         "speed": 1,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "scout"
+        ]
       },
       {
         "start": 32,
         "interval": 1,
         "count": 10,
-        "hp": 5,
+        "hp": 6,
         "speed": 1,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored",
+          "armored"
+        ]
+      },
+      {
+        "start": 43,
+        "interval": 2,
+        "count": 7,
+        "hp": 16,
+        "speed": 1.25,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "scout",
+          "scout",
+          "armored"
+        ]
+      },
+      {
+        "start": 58,
+        "interval": 1,
+        "count": 5,
+        "hp": 20,
+        "speed": 0.75,
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "armored",
+          "scout",
+          "armored",
+          "warded"
+        ]
       }
     ],
     "core": 3,
-    "credits": 5,
+    "credits": 9,
     "allowedTowers": [
       "arc",
-      "burst"
+      "burst",
+      "barracks"
+    ],
+    "routes": [
+      [
+        { "x": 7, "y": 5 },
+        { "x": 6, "y": 5 },
+        { "x": 5, "y": 5 },
+        { "x": 4, "y": 5 },
+        { "x": 3, "y": 5 },
+        { "x": 2, "y": 5 },
+        { "x": 1, "y": 5 },
+        { "x": 1, "y": 4 },
+        { "x": 1, "y": 3 },
+        { "x": 1, "y": 2 },
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 2, "y": 0 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"burst:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"arc:A\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"burst:B\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 5:\n            return \"burst:C\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 5:\n            return \"arc:D\"\n        return \"wait\"\n    if pads[\"C\"] == 2:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc:A\", 5], [\"upgrade:A\", 3], [\"burst:B\", 5], [\"upgrade:A\", 3],\n        [\"upgrade:A\", 3], [\"pierce:A\", 4], [\"pierce:A\", 4], [\"pierce:A\", 4],\n        [\"upgrade:B\", 3], [\"barracks:C\", 5], [\"arc:D\", 5], [\"upgrade:B\", 3],\n        [\"arc:E\", 5], [\"upgrade:D\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

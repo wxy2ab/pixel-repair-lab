@@ -1,8 +1,9 @@
-import { useCallback, useContext, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react'
 import { ProgramError } from '../engine/python'
 import {
-  availableTowerKinds, compileTowerPolicy, createTowerState, stepTowerDefense, towerActionIssue, towerWavesCleared,
-  TOWER_MAX_LEVEL, TOWER_RULES, TOWER_UPGRADE_COST, towerOrderIssues, type TowerDefenseLevel,
+  availableTowerKinds, compileTowerPolicy, createTowerState, stepTowerDefense, towerActionIssue, towerRefund, towerWavesCleared,
+  TOWER_BRANCH_COST, TOWER_BRANCH_MAX, TOWER_LOCKED_CREDITS, TOWER_MAX_LEVEL, TOWER_RULES, TOWER_UPGRADE_COST,
+  towerOrderIssues, towerSpawnEnemy, type TowerDefenseLevel, type TowerEnemyKind, type TowerKind,
 } from '../engine/towerDefense'
 import type { Locale, RunIssue } from '../shared/types'
 import { readBoardView, rememberBoardView, type BoardView } from './boardViewPreference'
@@ -14,7 +15,7 @@ import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { playGameSound } from './challengeSound'
 import { Icon } from './icons'
 import { runIssueText, tr } from './text'
-import { towerAbilities, towerNames, towerRoles } from './towerDefenseText'
+import { towerAbilities, towerEnemyNames, towerNames, towerRoles, towerSpecials } from './towerDefenseText'
 import TowerDefenseScene from './TowerDefenseScene'
 import { useGameFullscreen } from './useGameFullscreen'
 import { MapVictoryContext, VictoryAction } from './VictoryAction'
@@ -32,6 +33,7 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
   const config = level.defense
   const [state, setState] = useState(() => createTowerState(config))
   const live = useRef(state)
+  const energyTaps = useRef(0)
   const [auto, setAuto] = useState(false)
   const [mode, setMode] = useState(initialDraft?.mode ?? 'manual')
   const [source, setSource] = useState(initialDraft?.source ?? level.starterCode)
@@ -42,14 +44,24 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
   const policy = useRef<ReturnType<typeof compileTowerPolicy>>(undefined)
   const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
   const [editorOpen, setEditorOpen] = useState(false)
-  const [buildOpen, setBuildOpen] = useState(false)
   const editorId = useId()
-  const buildId = useId()
   const destination = useContext(MapVictoryContext).fullscreen
   const kinds = availableTowerKinds(config)
   const finished = state.status !== 'playing'
   const tower = state.towers.find(item => item.pad === selected)
+  const rank = tower?.branchLevel ?? 0
   const fallback = useCallback(() => setView('2d'), [])
+  const intel = useMemo(() => config.waves.map((wave, waveIndex) => {
+    const lanes = new Map<number, Map<TowerEnemyKind, number>>()
+    for (let i = 0; i < wave.count; i++) {
+      const enemy = towerSpawnEnemy(wave, waveIndex, wave.start + i * wave.interval, i + 1)
+      const route = enemy.route ?? 0, kind = enemy.kind ?? 'scout'
+      const group = lanes.get(route) ?? new Map<TowerEnemyKind, number>()
+      group.set(kind, (group.get(kind) ?? 0) + 1)
+      lanes.set(route, group)
+    }
+    return [...lanes]
+  }), [config.waves])
 
   function changeView(next: BoardView) {
     rememberBoardView(next)
@@ -57,15 +69,24 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
   }
   function reset() {
     const next = createTowerState(config)
+    energyTaps.current = 0
     live.current = next
     setState(next)
     setAuto(false)
     setSelected(null)
-    setBuildOpen(false)
     setLastOrder('')
     setError(undefined)
     policy.current = undefined
     challenge?.onStart()
+  }
+  function tapEnergy() {
+    const before = live.current
+    if (before.status !== 'playing' || before.creditsLocked) return
+    if (++energyTaps.current === 11) {
+      const next = { ...before, credits: TOWER_LOCKED_CREDITS, creditsLocked: true }
+      live.current = next
+      setState(next)
+    }
   }
   function changeMode(next: typeof mode) {
     if (next === mode) return
@@ -110,7 +131,6 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
       return !next.rejected
     }
     setAuto(false)
-    setBuildOpen(false)
     const score = { kind: 'tower-defense' as const, mode, health: next.health, maxHealth: config.core,
       turns: next.turn, passed: towerWavesCleared(config, next), total: config.waves.length }
     if (next.status === 'won') {
@@ -123,23 +143,24 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
     return false
   }
 
-  const timedStep = useEffectEvent((turn: typeof state) => {
+  const turn = state.turn
+  const timedStep = useEffectEvent((scheduledTurn: number) => {
     if (!hostRef.current?.isConnected || document.hidden) { setAuto(false); return }
-    if (auto && live.current === turn) advance()
+    if (auto && live.current.turn === scheduledTurn) advance()
   })
   useEffect(() => {
     if (!auto) return
-    const timer = window.setTimeout(() => timedStep(state), turnMs)
+    const timer = window.setTimeout(() => timedStep(turn), turnMs)
     const pauseWhenHidden = () => { if (document.hidden) setAuto(false) }
     document.addEventListener('visibilitychange', pauseWhenHidden)
     return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', pauseWhenHidden) }
-  }, [state, auto])
+  }, [turn, auto])
 
   function toggleAuto() {
     if (auto) setAuto(false)
     else if (advance()) {
       setAuto(true)
-      if (fullscreen) { setEditorOpen(false); setBuildOpen(false) }
+      if (fullscreen) setEditorOpen(false)
     }
   }
 
@@ -147,6 +168,45 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
     mode === 'python' ? t('运行 Python', 'Run Python') : t('开始防守', 'Start defense')
   const unavailable = (action: string) => finished || !selected || Boolean(towerActionIssue(config, state, action + ':' + selected))
   const screenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏塔防', 'Fullscreen defense')
+  const energy = (amount: number) => t(`${amount} 能量`, `${amount} energy`)
+  function attackType(kind: TowerKind) {
+    const rule = TOWER_RULES[kind]
+    const targets = { ground: t('地面', 'ground'), air: t('对空', 'air'), both: t('地空', 'ground & air') }
+    return (rule.element === 'physical' ? t('物理', 'Physical') : t('魔法', 'Magic')) + ' · ' + targets[rule.targets]
+  }
+  const padMenu = mode === 'manual' && selected && !finished && <>
+    <div className="tower-game-pad"><strong>{t('塔位', 'Pad')} {selected}</strong>
+      <span>{tower ? towerNames[tower.kind][locale] + ' · Lv.' + tower.level : t('可建造', 'Available')}</span></div>
+    <div className="tower-game-build">
+      {!tower ? kinds.map(kind => <button type="button" key={kind} data-kind={kind} data-testid={'tower-build-' + kind}
+        title={towerAbilities[kind][locale]} disabled={unavailable(kind)} onClick={() => advance(kind + ':' + selected)}>
+        <b>{towerNames[kind][locale]}</b><small>{energy(TOWER_RULES[kind].cost)} · {towerRoles[kind][locale]}</small>
+        <small>{attackType(kind)}</small>
+      </button>) : <>
+        {tower.level < TOWER_MAX_LEVEL ? <button type="button" data-testid="tower-upgrade" disabled={unavailable('upgrade')}
+          onClick={() => advance('upgrade:' + selected)}><b>{t('升级', 'Upgrade')} · Lv.{tower.level + 1}</b>
+          <small>{energy(TOWER_UPGRADE_COST)}</small></button> : (['pierce', 'special'] as const)
+          .filter(branch => !tower.branch || tower.branch === branch).map(branch => {
+            const special = towerSpecials[tower.kind]
+            return <button type="button" key={branch} className="tower-branch" data-testid={'tower-' + branch}
+              disabled={unavailable(branch)} onClick={() => advance(branch + ':' + selected)}>
+              <b>{branch === 'pierce' ? t('穿透', 'Piercing') : special.name[locale]} · {Math.min(rank + 1, TOWER_BRANCH_MAX)}/{TOWER_BRANCH_MAX}</b>
+              <small>{branch === 'pierce' ? t('每阶伤害加一，忽略 20 个百分点的抗性', 'Each rank adds one damage and bypasses 20 percentage points of resistance') : special.effect[locale]}</small>
+              <small>{rank === TOWER_BRANCH_MAX ? t('已满阶', 'Max rank') : energy(TOWER_BRANCH_COST)}</small>
+            </button>
+          })}
+        <button type="button" data-testid="tower-sell" disabled={unavailable('sell')} onClick={() => advance('sell:' + selected)}
+          title={t('拆除占用一回合，全额返还建造、升级和专精费用。', 'Selling takes one turn and refunds all build, upgrade and ability costs.')}>
+          <b>{t('拆除回收', 'Sell tower')}</b><small>{state.creditsLocked
+            ? t(`能量锁定在 ${TOWER_LOCKED_CREDITS}`, `Energy locked at ${TOWER_LOCKED_CREDITS}`)
+            : t(`返还 ${towerRefund(tower)} 能量`, `Refund ${towerRefund(tower)} energy`)}</small>
+        </button>
+      </>}
+    </div>
+    {tower && tower.level === TOWER_MAX_LEVEL && <p className="tower-branch-hint">{tower.branch
+      ? t(`当前专精 ${rank}/${TOWER_BRANCH_MAX}`, `Current ability rank ${rank}/${TOWER_BRANCH_MAX}`)
+      : t('选定一项专精后，可沿该分支升至三阶。', 'Choose one ability, then train it up to rank three.')}</p>}
+  </>
   return <section ref={hostRef} className="tower-game" tabIndex={-1} role={fullscreen ? 'dialog' : undefined}
     aria-modal={fullscreen || undefined} aria-label={fullscreen ? level.title[locale] : t('维修站塔防', 'Tower Defense')}
     data-tower-fullscreen={fullscreen || undefined} data-testid="tower-game"
@@ -171,37 +231,42 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
         </button>
       </div>
     </header>
-    <dl className="tower-game-hud">
-      <div><dt>{t('核心耐久', 'Core health')}</dt><dd>{state.health}<small> / {config.core}</small></dd></div>
-      <div><dt>{t('能量', 'Energy')}</dt><dd>{state.credits}</dd></div>
-      <div><dt>{t('波次', 'Wave')}</dt><dd>{state.wave}<small> / {config.waves.length}</small></dd></div>
-      <div><dt>{t('回合', 'Turn')}</dt><dd>{state.turn}</dd></div>
-    </dl>
-    <TowerDefenseScene config={config} state={state} view={view} selected={selected} onSelect={id => { setSelected(id); setBuildOpen(true) }}
-      locale={locale} onViewFallback={fallback} stepMs={turnMs} idle={state.status === 'playing' && (state.turn === 0 || auto)}/>
+    <div className="tower-game-hud">
+      <dl><dt>{t('核心耐久', 'Core health')}</dt><dd>{state.health}<small> / {config.core}</small></dd></dl>
+      <button type="button" className="tower-game-energy" data-testid="tower-energy" onClick={tapEnergy} disabled={finished}>
+        <span>{state.creditsLocked ? t('能量已锁定', 'Energy locked') : t('能量', 'Energy')}</span>
+        <b>{state.credits}</b>
+      </button>
+      <dl><dt>{t('波次', 'Wave')}</dt><dd>{state.wave}<small> / {config.waves.length}</small></dd></dl>
+      <dl><dt>{t('回合', 'Turn')}</dt><dd>{state.turn}</dd></dl>
+    </div>
+    <TowerDefenseScene config={config} state={state} view={view} selected={selected} onSelect={setSelected}
+      padMenu={padMenu} onDismiss={() => setSelected(null)} locale={locale} onViewFallback={fallback}
+      hint={mode === 'manual' && !selected && state.turn === 0 ? t('点塔位部署防御塔', 'Tap a pad to deploy a tower') : undefined}
+      stepMs={turnMs} idle={state.status === 'playing' && (state.turn === 0 || auto)}/>
     <div className="tower-game-deck">
-      {mode === 'manual' ? <>
-        {fullscreen && <button type="button" className="subtle-button tower-build-toggle" aria-controls={buildId} aria-expanded={buildOpen}
-          onClick={() => setBuildOpen(!buildOpen)}>
-          <Icon name="sliders"/>{t('塔位与建造', 'Tower controls')}{selected && ' · ' + selected}<span aria-hidden="true">{buildOpen ? '▴' : '▾'}</span>
-        </button>}
-        <div className="tower-game-build" id={buildId} data-expanded={buildOpen}>
-        <div className="tower-game-pad">{selected === null ? t('点地图上的塔位', 'Tap a pad on the map') :
-          <><strong>{t('塔位', 'Pad')} {selected}</strong><span>{tower ? towerNames[tower.kind][locale] + ' · Lv.' + tower.level : t('可建造', 'Available')}</span></>}</div>
-        {kinds.map(kind => <button type="button" key={kind} data-kind={kind} data-testid={'tower-build-' + kind}
-          title={towerAbilities[kind][locale]} disabled={unavailable(kind)} onClick={() => advance(kind + ':' + selected)}><b>{towerNames[kind][locale]}</b>
-          <small>{towerRoles[kind][locale]} · {TOWER_RULES[kind].cost} {t('能量', 'energy')}</small></button>)}
-        <button type="button" data-testid="tower-upgrade" disabled={unavailable('upgrade')} onClick={() => advance('upgrade:' + selected)}>
-          <b>{t('升级', 'Upgrade')}</b><small>{tower?.level === TOWER_MAX_LEVEL ? t('已满级', 'Max level') : TOWER_UPGRADE_COST + t(' 能量', ' energy')}</small></button>
-        <details className="tower-loadout"><summary>{t('比较本关的塔', 'Compare towers')}</summary>
-          <dl>{kinds.map(kind => {
-            const rule = TOWER_RULES[kind]
-            return <div key={kind}><dt>{towerNames[kind][locale]}</dt><dd>{towerAbilities[kind][locale]}
-              <small>{t(`初始伤害 ${rule.damage} · 射程 ${rule.range} 格 · 每 ${rule.cooldown} 回合发射`,
-                `Base damage ${rule.damage} · Range ${rule.range} · Fires every ${rule.cooldown} turn${rule.cooldown === 1 ? '' : 's'}`)}</small></dd></div>
-          })}</dl>
-        </details>
-      </div></> : <>
+      {!finished && <details className="tower-loadout"><summary>{t('防线情报', 'Defense intel')}</summary>
+        <p>{t('基础升到 4 级可选择专精。重甲抵消 60% 物理伤害，魔盾抵消 60% 魔法伤害。飞行单位会越过小兵。', 'Choose an ability at level 4. Armor absorbs 60% of physical damage and wards absorb 60% of magic damage. Fliers pass over soldiers.')}</p>
+        <ol className="tower-wave-list">{config.waves.map((wave, index) => <li key={index}>
+          <b>{t(`第 ${index + 1} 波`, `Wave ${index + 1}`)}</b>
+          <span>{t(`第 ${wave.start} 回合 · ${wave.count} 台`, `Turn ${wave.start} · ${wave.count} enemies`)}</span>
+          {intel[index].map(([route, group]) => <span key={route} className="tower-wave-lane">
+            {Boolean(config.routes?.length) && t(`路线 ${route} · `, `Route ${route} · `)}
+            {[...group].map(([kind, count]) => towerEnemyNames[kind][locale] + ' ×' + count).join(' / ')}
+          </span>)}
+        </li>)}</ol>
+        <dl>{kinds.map(kind => {
+          const rule = TOWER_RULES[kind]
+          return <div key={kind}><dt>{towerNames[kind][locale]} · {attackType(kind)}</dt>
+            <dd>{towerAbilities[kind][locale]}
+              <small>{kind === 'barracks' ? t('小兵基础生命为 3 加上兵营等级', 'Soldier health starts at 3 plus the barracks level')
+                : t(`初始伤害 ${rule.damage} · 射程 ${rule.range} 格 · 攻击间隔 ${rule.cooldown} 回合`,
+                  `Base damage ${rule.damage} · Range ${rule.range} tiles · Fires every ${rule.cooldown} turn${rule.cooldown === 1 ? '' : 's'}`)}</small>
+              <small>{towerSpecials[kind].name[locale]} · {towerSpecials[kind].effect[locale]}</small>
+            </dd></div>
+        })}</dl>
+      </details>}
+      {mode === 'python' && <>
         {fullscreen && <button type="button" className="subtle-button tower-editor-toggle" aria-controls={editorId} aria-expanded={editorOpen}
           onClick={() => setEditorOpen(!editorOpen)}><Icon name="algorithms"/>{editorOpen ? t('收起程序', 'Hide program') : t('编辑程序', 'Edit program')}</button>}
         <div className="tower-game-editor" id={editorId} hidden={fullscreen && !editorOpen}>
@@ -212,12 +277,18 @@ export default function TowerDefenseGame({ level, locale, initialDraft, onDraftC
           <p><code>decide(state)</code> {t('每回合返回一条指令。把 A 换成地图上的塔位。', 'returns one order per turn. Replace A with a pad on the map.')}</p>
           <dl>{[
             ...kinds.map(kind => ['"' + kind + ':A"', towerNames[kind][locale] + ' · ' + towerRoles[kind][locale]]),
-            ['"upgrade:A" / "wait"', t('升级 / 等一回合', 'Upgrade / wait a turn')],
+            ['"upgrade:A" / "wait"', t('提升基础等级（最高 4 级） / 等一回合', 'Increase the base level (up to 4) / wait one turn')],
+            ['"pierce:A"', t('4 级选择穿透或提升其阶数。每阶伤害加一，忽略 20 个百分点的抗性', 'At level 4, choose or improve Piercing. Each rank adds one damage and bypasses 20 percentage points of resistance')],
+            ['"special:A"', t('4 级选择该塔的专属能力或提升其阶数。两种专精均为每阶 4 能量，最多三阶。能力见防线情报', 'At level 4, choose or improve the tower-specific ability in Defense intel. Both branches cost 4 energy per rank up to rank three')],
+            ['"sell:A"', t('拆除 A 位的塔，全额返还建造、升级与专精费用', 'Sell the tower on A for its full build, upgrade and ability costs')],
             ['state["pads"]["A"]', t('塔的等级，0 表示空位', 'Tower level, 0 for an empty pad')],
+            ['state["branches"]["A"] / state["branch_levels"]["A"]', t('所选专精及阶数', 'Chosen ability and its rank')],
             ['state["available_towers"]', t('本关可建造的塔型列表', 'Tower types available on this map')],
             ['state["credits"] / state["health"]', t('可用能量 / 核心耐久', 'Available energy / core health')],
             ['state["turn"] / state["wave"]', t('已运行回合 / 当前波次', 'Turns played / current wave')],
-            ['state["enemies"]', t('场上机器人列表，每项含 x、y 和 hp', 'Robots on the map, each with x, y and hp')],
+            ['state["routes"]', t('从入口到出口的路线列表，编号从 0 开始', 'Paths from entrance to exit, numbered from zero')],
+            ['state["enemies"]', t('敌人位置 x、y、生命 hp、种类 kind、路线 route、飞行状态 flying 和两项抗性 physical_resistance、magic_resistance', 'Each enemy has x, y, hp, kind, route, flying, physical_resistance and magic_resistance')],
+            ['state["soldiers"]', t('道路上驻防的小兵', 'Soldiers posted on the road')],
           ].map(([code, label]) => <div key={code}><dt><code>{code}</code></dt><dd>{label}</dd></div>)}</dl>
         </details>
       </div></>}

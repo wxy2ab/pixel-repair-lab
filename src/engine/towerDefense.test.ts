@@ -6,7 +6,8 @@ import type { Level } from '../shared/types'
 import { ProgramError } from './python'
 import {
   compileTowerPolicy, createTowerState, runTowerProgram, stepTowerDefense, towerActionIssue,
-  TOWER_RULES, towerEnemyPosition, towerObservation, towerWavesCleared, type TowerDefenseConfig, type TowerDefenseLevel, type TowerKind,
+  TOWER_RULES, towerDefenseIssues, towerEnemyPosition, towerObservation, towerWavesCleared,
+  type TowerBranch, type TowerDefenseConfig, type TowerDefenseLevel, type TowerEnemyKind, type TowerKind,
 } from './towerDefense'
 
 const lane: TowerDefenseConfig = {
@@ -20,7 +21,7 @@ test('defense resolves orders, spawns, shots, income and motion in a repeatable 
   const first = stepTowerDefense(lane, start, 'pulse:A')
   assert.equal(start.turn, 0)
   assert.deepEqual(start.towers, [])
-  assert.deepEqual(first.shots, [{ kind: 'pulse', pad: 'A', target: 1, at: { x: 0, y: 1 } }])
+  assert.deepEqual(first.shots, [{ kind: 'pulse', pad: 'A', target: 1, at: { x: 0, y: 1 }, damage: 2 }])
   assert.equal(first.enemies[0].progress, 1)
   assert.equal(first.enemies[0].hp, 3)
   assert.equal(first.credits, 3)
@@ -35,6 +36,67 @@ test('defense resolves orders, spawns, shots, income and motion in a repeatable 
   assert.equal(win.kills, 1)
   assert.equal(towerWavesCleared(lane, win), 1)
   assert.equal(stepTowerDefense(lane, win, 'wait'), win)
+})
+
+test('a locked energy balance survives building, selling, upgrading and a bounty on the winning turn', () => {
+  const start = { ...createTowerState(lane), credits: 99, creditsLocked: true }
+  const built = stepTowerDefense(lane, start, 'pulse:A')
+  assert.equal(built.towers.length, 1)
+  assert.equal(towerObservation(lane, built).credits, 99)
+  const sold = stepTowerDefense(lane, built, 'sell:A')
+  assert.deepEqual(sold.towers, [])
+  assert.equal(towerObservation(lane, sold).credits, 99)
+  const won = stepTowerDefense(lane, built, 'upgrade:A')
+  assert.equal(won.towers[0].level, 2)
+  assert.equal(won.kills, 1)
+  assert.equal(won.status, 'won')
+  assert.equal(towerObservation(lane, won).credits, 99)
+})
+
+test('selling refunds all construction and upgrade costs and frees only the selected pad before it can fire', () => {
+  const config: TowerDefenseConfig = {
+    ...lane, credits: 15, allowedTowers: ['frost', 'prism'], waves: [{ ...lane.waves[0], start: 5 }],
+  }
+  const built = ['frost:B', 'prism:A', 'upgrade:A', 'upgrade:A']
+    .reduce((state, action) => stepTowerDefense(config, state, action), createTowerState(config))
+  assert.equal(built.credits, 0)
+  assert.equal(towerObservation(config, built).pads.A, 3)
+  const sold = stepTowerDefense(config, built, 'sell:A')
+  assert.equal(sold.turn, 5)
+  assert.equal(sold.rejected, undefined)
+  assert.equal(sold.credits, 12)
+  assert.deepEqual(sold.towers, [built.towers[0]])
+  assert.deepEqual(sold.shots, [])
+  assert.equal(sold.enemies[0].hp, config.waves[0].hp)
+  assert.equal(towerObservation(config, built).pads.A, 3)
+  assert.equal(towerActionIssue(config, sold, 'sell:Z'), 'pad')
+  const duplicate = stepTowerDefense(config, sold, 'sell:A')
+  assert.equal(duplicate.rejected, 'empty')
+  assert.equal(duplicate.credits, sold.credits)
+  const rebuilt = stepTowerDefense(config, duplicate, 'frost:A')
+  assert.equal(rebuilt.rejected, undefined)
+  assert.deepEqual(towerObservation(config, rebuilt).pads, { A: 1, B: 1 })
+  assert.deepEqual(towerObservation(config, rebuilt).towers, { A: 'frost', B: 'frost' })
+})
+
+test('a Python policy can sell an unupgraded tower and spend its refund on the same pad', () => {
+  const config = { ...lane, credits: 4, waves: [{ ...lane.waves[0], start: 3, hp: 2 }] }
+  const source = [
+    'def decide(state):',
+    '    if state["turn"] == 0:',
+    '        return "frost:A"',
+    '    if state["towers"]["A"] == "frost":',
+    '        return "sell:A"',
+    '    if state["pads"]["A"] == 0 and state["credits"] == 4:',
+    '        return "pulse:A"',
+    '    return "wait"',
+  ].join('\n')
+  const result = runTowerProgram(config, source)
+  assert.equal(result.status, 'won')
+  assert.equal(result.turn, 3)
+  assert.equal(result.credits, config.waves[0].bounty)
+  assert.equal(result.towers[0].kind, 'pulse')
+  assert.equal(stepTowerDefense(config, result, 'sell:A'), result)
 })
 
 test('ice slows movement on the firing turn, cools down, then retargets the leading enemy', () => {
@@ -68,7 +130,8 @@ test('rejected orders leave credits and towers intact while the live turn procee
   assert.equal(rejected.credits, built.credits)
   const upgraded = stepTowerDefense(config, rejected, 'upgrade:A')
   assert.equal(upgraded.rejected, undefined)
-  const max = stepTowerDefense(config, { ...upgraded, credits: 3 }, 'upgrade:A')
+  const third = stepTowerDefense(config, { ...upgraded, credits: 6 }, 'upgrade:A')
+  const max = stepTowerDefense(config, third, 'upgrade:A')
   assert.equal(towerActionIssue(config, max, 'upgrade:A'), 'max')
 })
 
@@ -105,15 +168,16 @@ test('Python receives a snapshot and returns actions through the restricted inte
   assert.throws(() => loop(config, state), ProgramError)
 })
 
-function formation(kind: TowerKind, level: number, enemies: { progress: number; hp: number }[]) {
+function formation(kind: TowerKind, level: number, enemies: { progress: number; hp: number; kind?: TowerEnemyKind }[],
+  branch?: TowerBranch, branchLevel = 0) {
   const config: TowerDefenseConfig = {
     ...lane, width: 11, path: Array.from({ length: 11 }, (_, x) => ({ x, y: 1 })),
     allowedTowers: [kind], waves: [{ ...lane.waves[0], start: 40 }],
   }
   const state = createTowerState(config)
-  state.towers.push({ kind, level, pad: 'A', cooldown: 0 })
-  state.enemies = enemies.map(({ progress, hp }, i) => ({
-    progress, hp, maxHp: hp, id: i + 1, wave: 1, speed: .5, bounty: 2, slow: 0,
+  state.towers.push({ kind, level, pad: 'A', cooldown: 0, branch, branchLevel })
+  state.enemies = enemies.map(({ progress, hp, kind }, i) => ({
+    progress, hp, kind, maxHp: hp, id: i + 1, wave: 1, speed: .5, bounty: 2, slow: 0,
   }))
   return { config, next: stepTowerDefense(config, state, 'wait') }
 }
@@ -124,6 +188,122 @@ test('a shockwave hits the area around impact, including robots beyond direct to
   assert.deepEqual(next.enemies.map(enemy => enemy.id), [3])
   assert.equal(next.kills, 2)
   assert.equal(next.credits, lane.credits + 4)
+})
+
+test('waves cycle entrants independently through intersecting routes with their own exits', () => {
+  const config: TowerDefenseConfig = {
+    ...lane, height: 4, core: 3, pads: [{ id: 'A', x: 0, y: 0 }],
+    routes: [[{ x: 3, y: 2 }, { x: 3, y: 1 }, { x: 3, y: 0 }]],
+    waves: [{ start: 1, count: 4, interval: 1, hp: 4, speed: 1, bounty: 1,
+      routes: [1, 0], enemies: ['warded', 'flier', 'armored'] }],
+  }
+  assert.deepEqual(towerDefenseIssues(config), [])
+  let state = stepTowerDefense(config, createTowerState(config), 'wait')
+  const first = towerObservation(config, state).enemies[0]
+  assert.deepEqual([first.route, first.x, first.y, first.kind, first.magic_resistance], [1, 3, 1, 'warded', 60])
+  state = stepTowerDefense(config, state, 'wait')
+  assert.equal(state.escaped, 1)
+  assert.equal(towerObservation(config, state).enemies[0].flying, true)
+  state = stepTowerDefense(config, state, 'wait')
+  assert.deepEqual(state.enemies.map(e => [e.kind, e.route]), [['flier', 0], ['armored', 1]])
+  const broken = { ...config, waves: [{ ...config.waves[0], routes: [2] }] }
+  assert.equal(towerDefenseIssues(broken)[0].code, 'tower-route')
+})
+
+test('damage channels and air targeting affect both primary and secondary hits', () => {
+  function damage(kind: TowerKind, enemy: TowerEnemyKind) {
+    return formation(kind, 2, [{ progress: 1, hp: 20, kind: enemy }]).next.shots[0]?.damage
+  }
+  assert.equal(damage('cannon', 'armored'), 2)
+  assert.equal(damage('cannon', 'warded'), 7)
+  assert.equal(damage('rune', 'armored'), 4)
+  assert.equal(damage('rune', 'warded'), 1)
+  assert.equal(damage('flak', 'flier'), 5)
+  assert.equal(damage('flak', 'scout'), undefined)
+  assert.equal(damage('cannon', 'flier'), undefined)
+  const mixed = [{ progress: 1, hp: 20 }, { progress: 1, hp: 20, kind: 'flier' as const }]
+  assert.deepEqual(formation('burst', 1, mixed).next.shots.map(s => s.target), [1])
+  assert.deepEqual(formation('arc', 1, mixed).next.shots.map(s => s.airborne ?? false), [false, true])
+})
+
+test('four basic levels unlock one three-rank branch, and sale returns its entire investment', () => {
+  const config: TowerDefenseConfig = { ...lane, credits: 25, waves: [{ ...lane.waves[0], start: 30 }] }
+  let state = stepTowerDefense(config, createTowerState(config), 'pulse:A')
+  assert.equal(towerActionIssue(config, state, 'pierce:A'), 'base')
+  for (let turn = 0; turn < 3; turn++) state = stepTowerDefense(config, state, 'upgrade:A')
+  const choose = compileTowerPolicy('def decide(state):\n    if state["branch_levels"]["A"] == 0:\n        return "pierce:A"\n    return state["branches"]["A"] + ":A"')
+  for (let rank = 1; rank <= 3; rank++) {
+    state = stepTowerDefense(config, state, choose(config, state))
+    assert.equal(state.towers[0].branchLevel, rank)
+    assert.equal(towerActionIssue(config, state, 'special:A'), 'branch')
+  }
+  assert.equal(state.credits, 0)
+  assert.equal(towerActionIssue(config, state, 'pierce:A'), 'max')
+  assert.equal(stepTowerDefense(config, state, 'sell:A').credits, 25)
+  const armor = [{ progress: 1, kind: 'armored' as const, hp: 100 }]
+  assert.deepEqual([1, 2, 3].map(rank => formation('pulse', 4, armor, 'pierce', rank).next.shots[0].damage), [3, 5, 8])
+})
+
+test('tower specializations change targeting, crowd control, range and damage', () => {
+  const group = [1, 1.25, 1.5, 1.75].map(progress => ({ hp: 40, progress, kind: 'flier' as const }))
+  assert.equal(formation('pulse', 4, group, 'special', 2).next.shots.length, 3)
+  assert.equal(formation('flak', 4, group, 'special', 3).next.shots.length, 4)
+  assert.equal(formation('frost', 4, group, 'special', 2).next.enemies[3].slow, 6)
+  const splash = [{ hp: 40, progress: 2 }, { hp: 40, progress: 4.5 }]
+  assert.equal(formation('burst', 4, splash, 'special', 2).next.shots.length, 2)
+  assert.equal(formation('cannon', 4, splash, 'special', 3).next.shots.length, 2)
+  const jump = [{ hp: 40, progress: 2 }, { hp: 40, progress: 5 }]
+  assert.equal(formation('arc', 4, jump, 'special', 2).next.shots.length, 2)
+  assert.equal(formation('prism', 4, [{ hp: 40, progress: 7 }], 'special', 3).next.shots[0].damage, 11)
+  assert.equal(formation('rune', 4, [{ hp: 40, progress: 1, kind: 'warded' }], 'special', 2).next.shots[0].damage, 6)
+})
+
+test('barracks guards intercept a fast ground unit on the road, let fliers through, fall and redeploy', () => {
+  const config: TowerDefenseConfig = { ...lane, core: 4, allowedTowers: ['barracks'],
+    waves: [{ ...lane.waves[0], hp: 30, speed: 2, interval: 1, count: 2, enemies: ['armored', 'flier'] }] }
+  let state = stepTowerDefense(config, createTowerState(config), 'barracks:A')
+  assert.equal(state.enemies[0].progress, 1)
+  assert.deepEqual(state.soldiers, [{ pad: 'A', route: 0, at: { x: 1, y: 1 }, hp: 3, maxHp: 4 }])
+  state = stepTowerDefense(config, state, 'wait')
+  assert.deepEqual(state.enemies.map(e => e.progress), [1, 2])
+  const sold = stepTowerDefense(config, state, 'sell:A')
+  assert.deepEqual(sold.soldiers, [])
+  assert.equal(sold.enemies[0].progress, 3)
+  for (let turn = 3; turn <= 4; turn++) state = stepTowerDefense(config, state, 'wait')
+  assert.deepEqual(state.soldiers, [])
+  assert.equal(state.escaped, 1)
+  for (let turn = 5; turn <= 7; turn++) state = stepTowerDefense(config, state, 'wait')
+  assert.equal(state.soldiers?.[0]?.hp, 4)
+  assert.equal(state.escaped, 2)
+})
+
+test('a specialized barracks holds multiple streams at a shared intersection', () => {
+  const config: TowerDefenseConfig = { ...lane, routes: [[{ x: 1, y: 2 }, { x: 1, y: 1 }, { x: 1, y: 0 }]],
+    pads: [{ id: 'A', x: 2, y: 2 }], waves: [{ ...lane.waves[0], start: 20 }] }
+  const start = createTowerState(config)
+  start.towers.push({ kind: 'barracks', level: 4, branch: 'special', branchLevel: 1, pad: 'A', cooldown: 0 })
+  start.soldiers = [{ pad: 'A', route: 0, at: { x: 1, y: 1 }, hp: 9, maxHp: 9 }]
+  start.enemies = [0, 1, 0].map((route, i) => ({ id: i + 1, route, hp: 20, maxHp: 20, speed: 2, wave: 1, slow: 0, progress: 0, bounty: 1 }))
+  const held = stepTowerDefense(config, start, 'wait')
+  assert.deepEqual(held.enemies.map(enemy => enemy.progress), [1, 1, 2])
+  assert.equal(held.soldiers?.[0]?.hp, 7)
+  assert.equal(held.shots.length, 2)
+})
+
+test('Python can read eight long routes, 24 garrisons and 96 enemies together', () => {
+  const path = Array.from({ length: 96 }, (_, i) => {
+    const y = Math.floor(i / 16)
+    return { x: y % 2 ? 15 - i % 16 : i % 16, y }
+  })
+  const pads = Array.from({ length: 24 }, (_, i) => ({ id: 'A' + i, x: i % 16, y: 6 + Math.floor(i / 16) }))
+  const config = { ...lane, width: 16, height: 8, path, routes: Array.from({ length: 7 }, () => path), pads }
+  const state = createTowerState(config)
+  state.soldiers = pads.map(pad => ({ pad: pad.id, route: 0, hp: 4, maxHp: 4, at: { x: pad.x, y: 5 } }))
+  state.enemies = Array.from({ length: 96 }, (_, i) => ({
+    id: i + 1, route: i % 8, hp: 10, maxHp: 10, speed: 1, wave: 1, slow: 0, progress: 0, bounty: 1,
+  }))
+  const decide = compileTowerPolicy('def decide(state):\n    if len(state["routes"][7]) == 96 and len(state["enemies"]) == 96 and len(state["soldiers"]) == 24:\n        return "wait"\n    return "bad"')
+  assert.equal(decide(config, state), 'wait')
 })
 
 test('arc jumps from the last robot and upgraded towers hit more distinct robots', () => {

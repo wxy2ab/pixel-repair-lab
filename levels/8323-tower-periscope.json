@@ -24,14 +24,27 @@
     "en": "Periscope Pipe"
   },
   "concept": {
-    "zh": "守住弯道两端",
-    "en": "Defending both sides of a bend"
+    "zh": "分开处理高空编队和重装车",
+    "en": "Split fire between air wings and heavy haulers"
   },
   "brief": {
-    "zh": "守住潜望镜管的核心，撑过 3 波来车。透镜架沿长管铺开，不同塔位能照到不同管段。第 1 波有 6 台，间隔 3 回合进场。第 3 台漏过时核心停机。",
-    "en": "Keep the core at Periscope Pipe running through 3 waves. Pads along the long tube overlook different stretches. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 3 escapes."
+    "zh": "守住潜望镜管的核心，撑过 5 波。透镜架沿长管铺开，不同塔位能照到不同管段。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Periscope Pipe through 5 waves. Pads along the long tube overlook different stretches. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 2 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 2 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 5 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 5 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "第 3 波首次出现飞行单位。预留能覆盖飞行路线的对空塔位。",
+      "en": "Wave 3 brings the first flying units. Reserve a pad with air coverage."
+    }
+  ],
   "defense": {
     "setting": "night",
     "width": 11,
@@ -88,27 +101,95 @@
         "start": 21,
         "interval": 3,
         "count": 5,
-        "hp": 7,
+        "hp": 8,
         "speed": 1,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 37,
         "interval": 2,
         "count": 7,
-        "hp": 6,
+        "hp": 7,
         "speed": 1.75,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier",
+          "armored"
+        ]
+      },
+      {
+        "start": 53,
+        "interval": 2,
+        "count": 6,
+        "hp": 10,
+        "speed": 1,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "scout"
+        ]
+      },
+      {
+        "start": 68,
+        "interval": 1,
+        "count": 7,
+        "hp": 12,
+        "speed": 1.25,
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "warded",
+          "armored"
+        ]
       }
     ],
     "core": 3,
-    "credits": 7,
+    "credits": 9,
     "allowedTowers": [
       "prism",
       "frost",
-      "burst"
+      "burst",
+      "flak"
+    ],
+    "routes": [
+      [
+        { "x": 9, "y": 6 },
+        { "x": 9, "y": 5 },
+        { "x": 8, "y": 5 },
+        { "x": 8, "y": 4 },
+        { "x": 7, "y": 4 },
+        { "x": 7, "y": 3 },
+        { "x": 6, "y": 3 },
+        { "x": 5, "y": 3 },
+        { "x": 4, "y": 3 },
+        { "x": 3, "y": 3 },
+        { "x": 3, "y": 2 },
+        { "x": 3, "y": 1 },
+        { "x": 3, "y": 0 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"burst:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"B\"] == 0:\n        if energy >= 6:\n            return \"prism:B\"\n        return \"wait\"\n    if pads[\"B\"] == 1:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    if pads[\"A\"] == 0:\n        if energy >= 3:\n            return \"frost:A\"\n        return \"wait\"\n    if pads[\"B\"] == 2:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    if pads[\"D\"] == 0:\n        if energy >= 5:\n            return \"burst:D\"\n        return \"wait\"\n    if pads[\"A\"] == 1:\n        if energy >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"frost:B\", 3], [\"prism:D\", 6], [\"upgrade:B\", 3], [\"upgrade:B\", 3],\n        [\"flak:A\", 4], [\"upgrade:B\", 3], [\"pierce:B\", 4], [\"pierce:B\", 4],\n        [\"pierce:B\", 4], [\"burst:C\", 5], [\"upgrade:C\", 3], [\"upgrade:D\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

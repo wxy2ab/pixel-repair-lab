@@ -17,6 +17,43 @@ async function openDefense(page: Page) {
   return selectDefense(page, 'tower-river-relay')
 }
 
+test('a running Python defense reads the locked energy before every order', async ({ page }) => {
+  test.setTimeout(75_000)
+  await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+  const game = await openDefense(page)
+  await game.getByRole('button', { name: 'Python', exact: true }).click()
+  await game.getByRole('textbox', { name: '防守程序' }).fill([
+    'def decide(state):',
+    '    if state["credits"] != 99:',
+    '        return "wait"',
+    '    if state["pads"]["A"] == 0:',
+    '        return "pulse:A"',
+    '    if state["pads"]["A"] == 1:',
+    '        return "upgrade:A"',
+    '    return "sell:A"',
+  ].join('\n'))
+  const start = new Date('2026-01-05T12:00:00Z')
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(new Date(start.getTime() + 1000))
+  await game.getByTestId('tower-play').click()
+  const order = game.locator('.tower-game-editor output code')
+  await expect(order).toHaveText('wait')
+  const energy = game.getByTestId('tower-energy')
+  for (let tap = 0; tap < 11; tap++) await energy.click()
+  await expect(energy).toContainText('99')
+  await expect(game).toHaveAttribute('data-turn', '1')
+  await page.clock.fastForward(600)
+  await expect(order).toHaveText('pulse:A')
+  await page.clock.fastForward(600)
+  await expect(order).toHaveText('upgrade:A')
+  await page.clock.fastForward(600)
+  await expect(order).toHaveText('sell:A')
+  await expect(energy).toContainText('99')
+  await page.clock.fastForward(600)
+  await expect(order).toHaveText('pulse:A')
+  await expect(energy).toContainText('99')
+})
+
 test('the cooling station core idles at turn zero and stops when the child steps the map', async ({ page }) => {
   test.slow()
   const game = await openDefense(page)
@@ -50,13 +87,20 @@ test('defends the same route by hand and Python, saves the editor and replays ei
     if (order === 'wait') await game.getByTestId('tower-step').click()
     else {
       const [command, pad] = order.split(':')
-      await game.getByTestId('tower-pad-' + pad).click()
-      await game.getByTestId(command === 'upgrade' ? 'tower-upgrade' : 'tower-build-' + command).click()
+      const site = game.getByTestId('tower-pad-' + pad)
+      if (await site.getAttribute('aria-pressed') !== 'true') {
+        const close = game.getByTestId('tower-menu-close')
+        if (await close.isVisible()) await close.click()
+        await site.click()
+      }
+      const control = ['upgrade', 'pierce', 'special', 'sell'].includes(command) ? 'tower-' + command : 'tower-build-' + command
+      await game.getByTestId(control).click()
     }
     state = stepTowerDefense(level.defense, state, order)
     await expect(game).toHaveAttribute('data-turn', String(state.turn))
   }
   await expect(game).toHaveAttribute('data-status', 'won')
+  await expect(game.getByTestId('tower-pad-menu')).toHaveCount(0)
   const summary = page.getByRole('region', { name: '通关总结' })
   await expect(summary).toContainText('核心耐久')
   await expect(summary).toContainText('手动')
@@ -86,6 +130,73 @@ test('defends the same route by hand and Python, saves the editor and replays ei
 
 test.describe('touch deployment', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  test('sells an upgraded tower at the displayed refund and reuses the pad for a different tower', async ({ page }) => {
+    test.setTimeout(75_000)
+    await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+    await page.goto('/#challenge-zone')
+    const game = await selectDefense(page, 'tower-midnight-capacitor')
+    const sell = game.getByTestId('tower-sell')
+    const energy = game.getByTestId('tower-energy').locator('b')
+    const selected = game.locator('.tower-game-pad')
+    await expect(game.getByTestId('tower-pad-menu')).toHaveCount(0)
+    await game.getByTestId('tower-pad-A').tap()
+    await expect(sell).toHaveCount(0)
+    await game.getByTestId('tower-build-pulse').tap()
+    await expect(sell).toContainText('4')
+    await game.getByTestId('tower-upgrade').tap()
+    await expect(selected).toContainText('Lv.2')
+    await expect(energy).toHaveText('0')
+    await expect(sell).toHaveAccessibleName(/拆除回收/)
+    await expect(sell).toContainText('7')
+    await sell.tap()
+    await expect(game).toHaveAttribute('data-turn', '3')
+    await expect(energy).toHaveText('7')
+    await expect(selected).toContainText('可建造')
+    await expect(sell).toHaveCount(0)
+    await game.getByTestId('tower-build-frost').tap()
+    await expect(game).toHaveAttribute('data-turn', '4')
+    await expect(selected).toContainText('Lv.1')
+    await expect(energy).toHaveText('4')
+    await expect(sell).toContainText('3')
+  })
+
+  test('eleven energy taps fund builds and upgrades and keep bounty income at 99 until restart', async ({ page }) => {
+    test.setTimeout(75_000)
+    await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+    const game = await openDefense(page)
+    const energy = game.getByTestId('tower-energy')
+    const build = game.getByTestId('tower-build-pulse')
+    const upgrade = game.getByTestId('tower-upgrade')
+    await expect(energy).toContainText('4')
+    await game.getByTestId('tower-pad-A').tap()
+    await build.tap()
+    await expect(energy).toContainText('0')
+    for (let tap = 0; tap < 10; tap++) await energy.tap()
+    await expect(energy).toContainText('0')
+    await expect(upgrade).toBeDisabled()
+    await energy.tap()
+    await expect(energy).toContainText('99')
+    await expect(game).toHaveAttribute('data-turn', '1')
+    await upgrade.tap()
+    await expect(game.locator('.tower-game-pad')).toContainText('Lv.2')
+    await expect(energy).toContainText('99')
+    await game.getByTestId('tower-menu-close').tap()
+    await game.getByTestId('tower-pad-B').tap()
+    await build.tap()
+    await expect(game.locator('.tower-game-pad')).toContainText('Lv.1')
+    await expect(energy).toContainText('99')
+    for (let turn = 4; turn <= 6; turn++) await game.getByTestId('tower-step').tap()
+    await expect(game.locator('.tower-game-play')).toContainText('击退 2')
+    await expect(energy).toContainText('99')
+    await game.getByTestId('tower-restart').tap()
+    await expect(game).toHaveAttribute('data-turn', '0')
+    await expect(energy).toContainText('4')
+    await energy.tap()
+    await game.getByTestId('tower-pad-A').tap()
+    await build.tap()
+    await expect(energy).toContainText('0')
+  })
+
   test('live tower actions produce audio, and switching views or playing muted stays quiet', async ({ page }) => {
     test.setTimeout(75_000)
     await page.addInitScript(() => {
@@ -148,7 +259,8 @@ test.describe('touch deployment', () => {
     await game.getByRole('button', { name: '2D', exact: true }).tap()
     await expect(scene).toHaveAttribute('data-view', '2d')
     await expect(game.getByTestId('tower-pad-A')).toHaveAttribute('aria-pressed', 'true')
-    await expect(game.getByTestId('tower-build-pulse')).toBeDisabled()
+    await expect(game.getByTestId('tower-build-pulse')).toHaveCount(0)
+    await scene.getByTestId('tower-menu-close').tap()
     await game.getByTestId('tower-pad-B').tap()
     await expect(game.getByTestId('tower-pad-B')).toHaveAttribute('aria-pressed', 'true')
     await game.getByTestId('tower-play').tap()
@@ -197,6 +309,7 @@ test('a running defense keeps its board and program through native fullscreen an
   await expect(game).toHaveAttribute('data-turn', '1')
   await game.getByRole('button', { name: '3D', exact: true }).click()
   await expect(game.getByTestId('tower-scene')).toHaveAttribute('data-view', '3d')
+  await game.getByTestId('tower-menu-close').click()
   await page.keyboard.press('Escape')
   await expect(game).not.toHaveAttribute('data-tower-fullscreen', 'true')
   await expect(game.getByTestId('tower-fullscreen')).toBeFocused()
@@ -231,6 +344,46 @@ test('a running defense keeps its board and program through native fullscreen an
 
 test.describe('new towers on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  test('the on-map barracks menu stays inside both views and trains its chosen ability to rank three', async ({ page }) => {
+    test.setTimeout(80_000)
+    await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
+    await page.goto('/#challenge-zone')
+    const game = await selectDefense(page, 'tower-last-night-shift')
+    const scene = game.getByTestId('tower-scene')
+    const menu = scene.getByTestId('tower-pad-menu')
+    const energy = game.getByTestId('tower-energy')
+    for (let i = 0; i < 11; i++) await energy.tap()
+    await expect(menu).toHaveCount(0)
+    await scene.getByTestId('tower-pad-G').tap()
+    for (const view of ['2D', '3D']) {
+      await game.getByRole('button', { name: view, exact: true }).tap()
+      await expect(scene).toHaveAttribute('data-view', view.toLowerCase())
+      const inMap = () => menu.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        const map = el.closest('[data-testid="tower-scene"]')!.getBoundingClientRect()
+        return rect.width > 0 && rect.left >= map.left && rect.right <= map.right + 1
+          && rect.top >= map.top && rect.bottom <= map.bottom + 1
+      })
+      await expect.poll(inMap).toBe(true)
+    }
+    await expect(menu.locator('[data-kind]')).toHaveCount(9)
+    await menu.getByTestId('tower-build-barracks').tap()
+    const upgrade = menu.getByTestId('tower-upgrade')
+    for (let level = 2; level <= 4; level++) await upgrade.tap()
+    await expect(menu.getByTestId('tower-pierce')).toBeEnabled()
+    const special = menu.getByTestId('tower-special')
+    for (let rank = 1; rank <= 3; rank++) {
+      await special.tap()
+      await expect(menu).toContainText(`当前专精 ${rank}/3`)
+    }
+    await expect(special).toBeDisabled()
+    await expect(menu.getByTestId('tower-pierce')).toHaveCount(0)
+    await menu.getByTestId('tower-sell').tap()
+    await expect(menu.getByTestId('tower-build-flak')).toBeEnabled()
+    await menu.getByTestId('tower-menu-close').tap()
+    await expect(menu).toHaveCount(0)
+  })
+
   test('touch deploys each new tower and upgrades a prism with viewport fullscreen', async ({ page }) => {
     test.setTimeout(100_000)
     await page.addInitScript(() => {
@@ -256,6 +409,7 @@ test.describe('new towers on a touch screen', () => {
       await expect(scene).toHaveAttribute('data-view', '3d', { timeout: 15_000 })
       await page.setViewportSize({ width: 667, height: 375 })
       await expect(scene).toBeInViewport({ ratio: .98 })
+      await scene.getByTestId('tower-menu-close').tap()
       await scene.getByTestId('tower-pad-A').tap()
       await expect(game.locator('.tower-game-pad')).toContainText('Lv.1')
       if (kind === 'prism') {
@@ -271,11 +425,14 @@ test.describe('new towers on a touch screen', () => {
   })
 })
 
-test('the expert finale runs a five-tower Python strategy from free selection', async ({ page }) => {
-  test.setTimeout(80_000)
+test('the three-route finale offers all nine towers and runs a specialized Python defense', async ({ page }) => {
+  test.setTimeout(110_000)
   const level: TowerDefenseLevel = JSON.parse(await readFile(new URL('../levels/8369-tower-last-night-shift.json', import.meta.url), 'utf8'))
   const result = runTowerProgram(level.defense, level.solutionCode)
-  expect(new Set(result.towers.map(tower => tower.kind))).toHaveProperty('size', 5)
+  expect(result.status).toBe('won')
+  expect(new Set(result.towers.map(tower => tower.kind)).size).toBeGreaterThanOrEqual(5)
+  expect(result.towers.some(tower => tower.branchLevel === 3)).toBe(true)
+  expect(level.defense.routes).toHaveLength(2)
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:board-view', '2d'))
   await page.goto('/#challenge-browse')
   const browse = page.getByRole('region', { name: '自由选关', exact: true })
@@ -283,7 +440,8 @@ test('the expert finale runs a five-tower Python strategy from free selection', 
   await browse.getByRole('combobox', { name: '难度', exact: true }).selectOption('expert')
   await browse.locator(`[data-challenge-level="${level.id}"]`).click()
   const game = page.getByTestId('tower-game')
-  await expect(game.locator('[data-kind]')).toHaveCount(5)
+  await game.getByTestId('tower-pad-A').click()
+  await expect(game.getByTestId('tower-pad-menu').locator('[data-kind]')).toHaveCount(9)
   await game.getByRole('button', { name: 'Python', exact: true }).click()
   await game.getByRole('textbox', { name: '防守程序' }).fill(level.solutionCode)
   const start = new Date('2026-01-05T12:00:00Z')

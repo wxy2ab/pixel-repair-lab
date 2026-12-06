@@ -7,7 +7,7 @@
   border: 1px solid var(--tower-line);
   border-radius: 16px;
 }
-.tower-game-toolbar, .tower-game-play, .tower-game-build { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tower-game-toolbar, .tower-game-play { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .tower-game-toolbar { justify-content: space-between; padding: 12px clamp(10px, 2vw, 20px); }
 .tower-game-view-tools, .tower-screen-toggle, .tower-editor-toggle { display: flex; align-items: center; gap: 7px; }
 .tower-screen-toggle, .tower-editor-toggle { justify-content: center; min-height: 44px; touch-action: manipulation; }
@@ -24,26 +24,43 @@
 }
 .tower-game-switch button[aria-pressed="true"] { background: #275451; color: #c6ffeb; }
 .tower-game-hud { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-block: 1px solid var(--tower-line); background: #101f2c; }
-.tower-game-hud div { display: flex; flex-direction: column; justify-content: space-between; padding: 9px clamp(8px, 2vw, 20px); }
-.tower-game-hud div + div { border-inline-start: 1px solid var(--tower-line); }
-.tower-game-hud dt, .tower-game-hud small, .tower-game-play > span, .tower-game-pad span { color: #b3c8c9; font-size: .78rem; }
-.tower-game-hud dd { margin: 2px 0 0; font: 700 1.1rem/1.2 var(--mono); }
-.tower-game-hud div:first-child dd { color: #9af0ce; }
-.tower-game-hud div:nth-child(2) dd { color: #ffe09c; }
+.tower-game-hud > * { display: flex; flex-direction: column; justify-content: space-between; margin: 0; padding: 9px clamp(8px, 2vw, 20px); }
+.tower-game-hud dt, .tower-game-energy span, .tower-game-hud small, .tower-game-play > span, .tower-game-pad span { color: #b3c8c9; font-size: .78rem; }
+.tower-game-hud dd, .tower-game-energy b { margin: 2px 0 0; font: 700 1.1rem/1.2 var(--mono); }
+.tower-game-hud dl:first-child dd { color: #9af0ce; }
+.tower-game-energy { appearance: none; border: 0; background: transparent; color: #ffe09c; font: inherit; text-align: start; touch-action: manipulation; user-select: none; }
+.tower-game-hud > * + * { border-inline-start: 1px solid var(--tower-line); }
+.tower-game-energy:disabled { opacity: 1; }
 .tower-game-deck { display: grid; gap: 12px; padding: 12px clamp(10px, 2vw, 20px) 16px; }
-.tower-game-pad, .tower-game-build button { display: flex; flex-direction: column; gap: 2px; text-align: start; }
-.tower-game-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); }
-.tower-game-pad { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: .65em; font-size: .9rem; }
-.tower-game-build button { flex: 1; padding: 8px 12px; background: #233b47; border: 1px solid #547382; border-radius: 8px; }
+.tower-game-pad { display: flex; align-content: center; align-items: baseline; flex-wrap: wrap; column-gap: .5em; min-height: 44px; padding: 6px 44px 6px 10px; font-size: .9rem; }
+.tower-game-build {
+  display: grid; grid-template-columns: repeat(var(--tower-menu-columns, 2), minmax(0, 1fr)); gap: 5px;
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 6px;
+  scrollbar-width: thin; scrollbar-color: #678782 transparent;
+}
+.tower-game-build button {
+  display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
+  padding: 5px 7px; color: #eff7f0; text-align: start; background: #233b47; border: 1px solid #547382; border-radius: 7px;
+}
+.tower-game-build button b { font-size: .85rem; line-height: 1.2; }
+.tower-branch-hint { margin: 0; padding: 1px 8px 6px; color: #e2d6ae; font-size: .74rem; }
+.tower-game-build .tower-branch { border-color: #8d8467; }
 .tower-game-build button[data-kind="pulse"] { border-inline-start: 4px solid #e7bb70; }
 .tower-game-build button[data-kind="frost"] { border-inline-start: 4px solid #6bcde8; }
 .tower-game-build button[data-kind="burst"] { border-inline-start: 4px solid #ff9874; }
 .tower-game-build button[data-kind="arc"] { border-inline-start: 4px solid #c4aaff; }
 .tower-game-build button[data-kind="prism"] { border-inline-start: 4px solid #c6f889; }
+.tower-game-build button[data-kind="barracks"] { border-inline-start: 4px solid #98cb89; }
+.tower-game-build button[data-kind="flak"] { border-inline-start: 4px solid #96cfff; }
+.tower-game-build button[data-kind="cannon"] { border-inline-start: 4px solid #ffb076; }
+.tower-game-build button[data-kind="rune"] { border-inline-start: 4px solid #d9a6f0; }
 .tower-game-build button:disabled { opacity: .55; cursor: default; }
 .tower-game-build small { font-size: .75rem; line-height: 1.25; }
 .tower-loadout { grid-column: 1 / -1; color: #c7d9d8; font-size: .84rem; }
-.tower-loadout summary { padding: 6px 0; cursor: pointer; }
+.tower-loadout summary { width: fit-content; padding: 6px 0; cursor: pointer; }
+.tower-wave-list { display: grid; gap: 4px; padding: 0; list-style: none; }
+.tower-wave-list li { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.tower-wave-lane { padding-inline-start: 6px; border-inline-start: 2px solid #6c9b99; }
 .tower-loadout dl { margin: 2px 0; display: grid; gap: 6px; }
 .tower-loadout dl div { padding-block: 5px; border-top: 1px solid var(--tower-line); }
 .tower-loadout dt { font-weight: 700; color: #ecf8f3; }
@@ -54,7 +71,6 @@
 .tower-game-play > span { margin-inline-start: auto; }
 .tower-game-editor { display: grid; gap: 6px; min-width: 0; }
 .tower-game-editor[hidden] { display: none; }
-.tower-build-toggle { display: none; }
 .tower-game-editor label { font-weight: 650; }
 .tower-game-editor details { color: #b8cfd0; font-size: .85rem; }
 .tower-game-editor summary { cursor: pointer; padding: 5px 0; }
@@ -67,9 +83,6 @@
   .tower-sound-toggle span { display: none; }
   .tower-game-toolbar { gap: 4px; }
   .tower-game-switch button { padding-inline: 8px; }
-  .tower-game-build { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tower-game-pad { flex-basis: 100%; flex-direction: row; gap: 8px; }
-  .tower-game-build button { padding-inline: 6px; }
   .tower-game-play > span { margin-inline-start: 0; }
 }
 @media (max-width: 440px) {
@@ -98,8 +111,6 @@ html:has(.tower-game[data-tower-fullscreen]) { overflow: hidden; scrollbar-gutte
   min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain;
   padding: 12px; border: 1px solid var(--tower-line); background: #142735;
 }
-[data-tower-fullscreen] .tower-game-build { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 6px; }
-[data-tower-fullscreen] .tower-game-build button { min-width: 0; }
 [data-tower-fullscreen] .tower-game-play { grid-area: play; min-width: 0; gap: 6px; padding: 6px 8px; background: #142735; }
 [data-tower-fullscreen] .tower-game-play > span { flex-basis: 100%; }
 [data-tower-fullscreen] .tower-game-editor { flex-shrink: 0; }
@@ -112,15 +123,7 @@ html:has([data-tower-fullscreen]) .completion-feedback .victory-action { display
   }
   [data-tower-fullscreen] .tower-game-title { display: none; }
   [data-tower-fullscreen] .tower-game-deck { max-height: 34dvh; gap: 7px; padding: 5px 8px; }
-  [data-tower-fullscreen] .tower-game-build { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-tower-fullscreen] .tower-game-play > span { flex-basis: auto; }
-}
-@media (max-width: 560px) and (orientation: portrait) {
-  [data-tower-fullscreen] .tower-build-toggle {
-    display: flex; align-items: center; gap: 7px; min-height: 44px; flex-shrink: 0;
-  }
-  [data-tower-fullscreen] .tower-build-toggle span { margin-inline-start: auto; }
-  [data-tower-fullscreen] .tower-game-build[data-expanded="false"] { display: none; }
 }
 @media (max-width: 380px) {
   .tower-game-toolbar {
@@ -137,7 +140,14 @@ html:has([data-tower-fullscreen]) .completion-feedback .victory-action { display
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .tower-game[data-tower-fullscreen] { grid-template-columns: minmax(0, 1fr) minmax(215px, 34%); }
-  [data-tower-fullscreen] .tower-game-hud div { padding-block: 3px; }
+  [data-tower-fullscreen] .tower-game-hud > * { padding-block: 3px; }
   [data-tower-fullscreen] .tower-game-deck { padding: 6px; gap: 6px; }
-  [data-tower-fullscreen] .tower-game-build button { padding: 4px 6px; }
 }
+/* Manual play keeps the map wide, with the intel sheet below the battlefield. */
+.tower-game[data-tower-fullscreen][data-mode="manual"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "toolbar" "hud" "map" "deck" "play";
+}
+[data-tower-fullscreen][data-mode="manual"] .tower-game-deck { max-height: 26dvh; padding: 2px 12px; border-width: 1px 0 0; }
+[data-tower-fullscreen][data-mode="manual"] .tower-game-play > span { flex-basis: auto; }

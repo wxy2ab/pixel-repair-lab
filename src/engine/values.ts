@@ -62,8 +62,8 @@ export class Values {
     return { data, range: true, origins: [] }
   }
 
-  fromJson(input: JsonValue): Value {
-    let remaining = 1_024
+  fromJson(input: JsonValue, nodeLimit = 1_024): Value {
+    let remaining = nodeLimit
     const convert = (current: JsonValue, depth: number): Value => {
       if (remaining-- <= 0 || depth > 32) throw new RangeError('collection size')
       if (Array.isArray(current)) {
@@ -83,8 +83,8 @@ export class Values {
   }
 }
 
-export function plain(value: Value): JsonValue {
-  let remaining = 1_024
+export function plain(value: Value, nodeLimit = 1_024): JsonValue {
+  let remaining = nodeLimit
   function serialize(current: Value, depth: number): JsonValue {
     if (remaining-- <= 0 || depth > 32) throw new RangeError('collection size')
     if (Array.isArray(current.data)) return current.data.map((child) => serialize(child, depth + 1))

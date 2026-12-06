@@ -24,14 +24,23 @@
     "en": "Sorting Comb"
   },
   "concept": {
-    "zh": "密集车队与重载车交替",
-    "en": "Alternating packs and heavy carriers"
+    "zh": "在护盾车队之间穿插重甲",
+    "en": "Break wards and catch the armor behind them"
   },
   "brief": {
-    "zh": "守住分拣梳的核心，撑过 2 波来车。分拣轨道的两个弯口面向同一片场地。第 1 波每回合进场一台，共 7 台。第 3 台漏过时核心停机。",
-    "en": "Keep the core at Sorting Comb running through 2 waves. Two track bends face the same sorting floor. Wave 1 sends 7 carts, one per turn. The core shuts down after 3 escapes."
+    "zh": "守住分拣梳的核心，撑过 4 波。分拣轨道的两个弯口面向同一片场地。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Sorting Comb through 4 waves. Two track bends face the same sorting floor. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 3 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 3 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 2 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 2 brings the first warded units. Use physical attacks against wards."
+    }
+  ],
   "defense": {
     "setting": "freight",
     "width": 12,
@@ -77,25 +86,86 @@
         "count": 7,
         "hp": 4,
         "speed": 1.25,
-        "bounty": 1
+        "bounty": 2
       },
       {
         "start": 15,
         "interval": 4,
         "count": 3,
-        "hp": 19,
+        "hp": 12,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
+      },
+      {
+        "start": 25,
+        "interval": 1,
+        "count": 5,
+        "hp": 13,
+        "speed": 1,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "warded",
+          "scout",
+          "warded",
+          "armored"
+        ]
+      },
+      {
+        "start": 32,
+        "interval": 2,
+        "count": 6,
+        "hp": 15,
+        "speed": 1.25,
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "warded",
+          "armored",
+          "warded",
+          "armored"
+        ]
       }
     ],
     "core": 3,
-    "credits": 4,
+    "credits": 8,
     "allowedTowers": [
       "pulse",
       "burst",
-      "frost"
+      "frost",
+      "cannon",
+      "rune"
+    ],
+    "routes": [
+      [
+        { "x": 3, "y": 0 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 },
+        { "x": 5, "y": 1 },
+        { "x": 5, "y": 2 },
+        { "x": 5, "y": 3 },
+        { "x": 6, "y": 3 },
+        { "x": 7, "y": 3 },
+        { "x": 7, "y": 2 },
+        { "x": 7, "y": 1 },
+        { "x": 6, "y": 1 },
+        { "x": 6, "y": 0 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 3:\n        return \"frost:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 4:\n            return \"pulse:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 5:\n            return \"burst:B\"\n        return \"wait\"\n    if pads[\"C\"] == 0:\n        if energy >= 3:\n            return \"frost:C\"\n        return \"wait\"\n    if pads[\"C\"] == 1:\n        if energy >= 3:\n            return \"upgrade:C\"\n        return \"wait\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse:B\", 4], [\"rune:A\", 5], [\"upgrade:B\", 3], [\"cannon:C\", 6],\n        [\"upgrade:A\", 3], [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"pierce:B\", 4],\n        [\"pierce:B\", 4], [\"pierce:B\", 4], [\"upgrade:C\", 3], [\"upgrade:C\", 3],\n        [\"upgrade:A\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

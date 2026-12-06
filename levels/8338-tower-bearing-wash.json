@@ -32,14 +32,27 @@
     "en": "Bearing Wash"
   },
   "concept": {
-    "zh": "处理车队中的重载车",
-    "en": "Dealing with heavy carriers in a convoy"
+    "zh": "把地面火力集中到狭窄交会处",
+    "en": "Concentrate ground fire at the crossing"
   },
   "brief": {
-    "zh": "守住轴承清洗槽的核心，撑过 4 波来车。清洗架的低速重车和后到的小车走同一条槽道。第 1 波有 6 台，间隔 3 回合进场。第 2 台漏过时核心停机。",
-    "en": "Keep the core at Bearing Wash running through 4 waves. Slow carriers and the following carts use the same wash channel. Wave 1 sends 6 carts, one every 3 turns. The core shuts down after 2 escapes."
+    "zh": "守住轴承清洗槽的核心，撑过 7 波。清洗架前的物理火力适合拦截护盾车。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Bearing Wash through 7 waves. Physical fire in front of the wash rack breaks wards. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 4 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 4 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 2 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 2 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "把兵营建在交火区，让小兵在道路上留住地面敌人。",
+      "en": "Build barracks inside overlapping fields of fire so soldiers hold ground enemies there."
+    }
+  ],
   "defense": {
     "setting": "cooling",
     "width": 11,
@@ -107,35 +120,141 @@
         "start": 18,
         "interval": 4,
         "count": 6,
-        "hp": 8,
+        "hp": 9,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
       },
       {
         "start": 38,
         "interval": 3,
         "count": 6,
-        "hp": 4,
+        "hp": 5,
         "speed": 1.25,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
       },
       {
         "start": 52,
         "interval": 4,
         "count": 7,
-        "hp": 10,
+        "hp": 14,
         "speed": 1,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "scout",
+          "scout",
+          "warded",
+          "armored"
+        ]
+      },
+      {
+        "start": 80,
+        "interval": 1,
+        "count": 7,
+        "hp": 17,
+        "speed": 1,
+        "bounty": 1,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "warded",
+          "warded",
+          "warded",
+          "scout"
+        ]
+      },
+      {
+        "start": 91,
+        "interval": 2,
+        "count": 8,
+        "hp": 21,
+        "speed": 1.25,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "warded",
+          "warded",
+          "warded",
+          "scout"
+        ]
+      },
+      {
+        "start": 107,
+        "interval": 1,
+        "count": 6,
+        "hp": 25,
+        "speed": 0.75,
+        "bounty": 1,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "armored",
+          "armored",
+          "warded",
+          "warded"
+        ]
       }
     ],
     "core": 2,
-    "credits": 6,
+    "credits": 12,
     "allowedTowers": [
       "burst",
       "frost",
-      "prism"
+      "prism",
+      "cannon",
+      "barracks"
+    ],
+    "routes": [
+      [
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 1, "y": 2 },
+        { "x": 1, "y": 3 },
+        { "x": 2, "y": 3 },
+        { "x": 2, "y": 2 },
+        { "x": 2, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 },
+        { "x": 5, "y": 1 },
+        { "x": 6, "y": 1 },
+        { "x": 7, "y": 1 },
+        { "x": 7, "y": 2 },
+        { "x": 8, "y": 2 },
+        { "x": 8, "y": 3 },
+        { "x": 9, "y": 3 },
+        { "x": 9, "y": 4 },
+        { "x": 9, "y": 5 },
+        { "x": 9, "y": 6 },
+        { "x": 9, "y": 7 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 6:\n        return \"prism:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"burst\", \"B\"],\n        [\"frost\", \"C\"],\n        [\"prism\", \"D\"],\n        [\"burst\", \"A\"],\n        [\"prism\", \"E\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"E\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"burst\": 5, \"frost\": 3, \"prism\": 6, \"upgrade\": 3}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"cannon:D\", 6], [\"prism:E\", 6], [\"upgrade:D\", 3], [\"upgrade:D\", 3],\n        [\"upgrade:D\", 3], [\"special:D\", 4], [\"upgrade:E\", 3], [\"upgrade:E\", 3],\n        [\"burst:B\", 5], [\"special:D\", 4], [\"special:D\", 4], [\"upgrade:E\", 3],\n        [\"special:E\", 4], [\"frost:C\", 3], [\"barracks:A\", 5], [\"special:E\", 4],\n        [\"upgrade:A\", 3], [\"upgrade:C\", 3], [\"special:E\", 4],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

@@ -32,14 +32,23 @@
     "en": "Escapement Feed"
   },
   "concept": {
-    "zh": "利用击退奖励重新部署",
-    "en": "Building with rewards from stopped carts"
+    "zh": "在护盾车队之间穿插重甲",
+    "en": "Break wards and catch the armor behind them"
   },
   "brief": {
-    "zh": "守住擒纵轮送料线的核心，撑过 4 波来车。送料线先穿过内凹的弯道，再绕出轮架。第 2 波每击退一台可获得 3 点能量。第 3 台漏过时核心停机。",
-    "en": "Keep the core at Escapement Feed running through 4 waves. The feed passes an inward bend before circling out of the frame. Each cart stopped in wave 2 yields 3 energy. The core shuts down after 3 escapes."
+    "zh": "守住擒纵轮送料线的核心，撑过 7 波。送料线先穿过内凹的弯道，再绕出轮架。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Escapement Feed through 7 waves. The feed passes an inward bend before circling out of the frame. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 5 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 5 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 2 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 2 brings the first warded units. Use physical attacks against wards."
+    }
+  ],
   "defense": {
     "setting": "night",
     "width": 11,
@@ -112,36 +121,141 @@
         "start": 17,
         "interval": 3,
         "count": 7,
-        "hp": 14,
+        "hp": 16,
         "speed": 0.75,
-        "bounty": 3
+        "bounty": 3,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
       },
       {
         "start": 33,
         "interval": 2,
         "count": 7,
-        "hp": 9,
+        "hp": 11,
         "speed": 2,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "warded"
+        ]
       },
       {
         "start": 46,
         "interval": 3,
         "count": 7,
-        "hp": 14,
+        "hp": 19,
         "speed": 0.75,
-        "bounty": 3
+        "bounty": 3,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "warded",
+          "warded"
+        ]
+      },
+      {
+        "start": 66,
+        "interval": 1,
+        "count": 8,
+        "hp": 24,
+        "speed": 1.25,
+        "bounty": 1,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "warded",
+          "scout",
+          "warded",
+          "armored"
+        ]
+      },
+      {
+        "start": 76,
+        "interval": 2,
+        "count": 6,
+        "hp": 29,
+        "speed": 0.75,
+        "bounty": 2,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "warded",
+          "scout",
+          "warded",
+          "armored"
+        ]
+      },
+      {
+        "start": 90,
+        "interval": 1,
+        "count": 7,
+        "hp": 35,
+        "speed": 1,
+        "bounty": 1,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "warded",
+          "armored",
+          "warded",
+          "armored"
+        ]
       }
     ],
     "core": 3,
-    "credits": 8,
+    "credits": 12,
     "allowedTowers": [
       "pulse",
       "frost",
       "prism",
-      "arc"
+      "arc",
+      "cannon",
+      "rune"
+    ],
+    "routes": [
+      [
+        { "x": 3, "y": 8 },
+        { "x": 3, "y": 7 },
+        { "x": 3, "y": 6 },
+        { "x": 4, "y": 6 },
+        { "x": 5, "y": 6 },
+        { "x": 6, "y": 6 },
+        { "x": 7, "y": 6 },
+        { "x": 8, "y": 6 },
+        { "x": 9, "y": 6 },
+        { "x": 9, "y": 5 },
+        { "x": 9, "y": 4 },
+        { "x": 9, "y": 3 },
+        { "x": 9, "y": 2 },
+        { "x": 8, "y": 2 },
+        { "x": 7, "y": 2 },
+        { "x": 6, "y": 2 },
+        { "x": 6, "y": 1 },
+        { "x": 7, "y": 1 },
+        { "x": 8, "y": 1 },
+        { "x": 9, "y": 1 },
+        { "x": 9, "y": 0 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"pulse\", \"B\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"frost\", \"F\"],\n        [\"upgrade\", \"B\"],\n        [\"prism\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"F\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"D\"],\n    ]\n    prices = {\"pulse\": 4, \"arc\": 5, \"upgrade\": 3, \"frost\": 3, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"cannon:B\", 6], [\"pulse:D\", 4], [\"rune:A\", 5], [\"upgrade:B\", 3],\n        [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"special:B\", 4], [\"special:B\", 4],\n        [\"special:B\", 4], [\"upgrade:D\", 3], [\"upgrade:D\", 3], [\"upgrade:D\", 3],\n        [\"pierce:D\", 4], [\"frost:C\", 3], [\"prism:E\", 6], [\"pierce:D\", 4],\n        [\"pierce:D\", 4], [\"arc:F\", 5], [\"upgrade:C\", 3], [\"upgrade:E\", 3],\n        [\"upgrade:C\", 3], [\"upgrade:A\", 3], [\"upgrade:E\", 3], [\"upgrade:C\", 3],\n        [\"upgrade:A\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createTowerState, stepTowerDefense, type TowerDefenseConfig } from '../src/engine/towerDefense'
-import { towerVolley } from '../src/web/towerDefenseArt'
+import { towerRobots, towerSoldierPictures, towerVolley } from '../src/web/towerDefenseArt'
 import { towerTurnSounds } from '../src/web/towerDefenseSound'
 
 const lane: TowerDefenseConfig = {
@@ -33,6 +33,15 @@ test('defense cues follow accepted orders, robot travel, escape and defeat', () 
   assert.deepEqual(turn('upgrade:A'), ['upgrade', 'pulse', 'intercept'])
 })
 
+test('selling a tower plays the removal cue when an upgraded tower stays on the board', () => {
+  const config = { ...lane, pads: [...lane.pads, { id: 'B', x: 2, y: 0 }],
+    waves: [{ ...lane.waves[0], start: 10 }] }
+  const before = ['pulse:A', 'frost:B', 'upgrade:B'].reduce(
+    (state, order) => stepTowerDefense(config, state, order), createTowerState(config))
+  const after = stepTowerDefense(config, before, 'sell:A')
+  assert.deepEqual(towerTurnSounds(config, before, after), [{ cue: 'undo', at: 0 }])
+})
+
 test('each tower has its own attack, timed to the volley; multi-target hits share one intercept', () => {
   for (const kind of lane.allowedTowers!) {
     const config = { ...lane, waves: [1, 2, 3].map(start => ({ ...lane.waves[0], start, count: 1, hp: 1, speed: .25 })) }
@@ -50,4 +59,44 @@ test('each tower has its own attack, timed to the volley; multi-target hits shar
       assert.ok(sounds.at(-1)!.at > sounds.at(-2)!.at)
     }
   }
+})
+
+test('new towers signal a hit on their target and a branch upgrade plays the upgrade cue', () => {
+  for (const [kind, cue] of [['flak', 'shoot'], ['cannon', 'hit'], ['rune', 'scan'], ['barracks', 'activate']] as const) {
+    const config: TowerDefenseConfig = { ...lane, allowedTowers: [kind], waves: [
+      { ...lane.waves[0], start: 1, hp: 1, enemies: [kind === 'flak' ? 'flier' : 'scout'] },
+    ] }
+    const before = createTowerState(config)
+    const after = stepTowerDefense(config, before, kind + ':A')
+    const sounds = towerTurnSounds(config, before, after)
+    assert.ok(sounds.some(sound => sound.cue === cue))
+    assert.ok(sounds.some(sound => sound.cue === 'intercept'))
+  }
+  const config = { ...lane, credits: 30, waves: [{ ...lane.waves[0], start: 12 }] }
+  const before = ['pulse:A', 'upgrade:A', 'upgrade:A', 'upgrade:A'].reduce(
+    (state, order) => stepTowerDefense(config, state, order), createTowerState(config))
+  const chosen = stepTowerDefense(config, before, 'special:A')
+  const raised = stepTowerDefense(config, chosen, 'special:A')
+  assert.deepEqual(towerTurnSounds(config, before, chosen), [{ cue: 'upgrade', at: 0 }])
+  assert.deepEqual(towerTurnSounds(config, chosen, raised), [{ cue: 'upgrade', at: 0 }])
+})
+
+test('the replay moves a newly spawned enemy along its own route to the guard before playing the melee hit', () => {
+  const config: TowerDefenseConfig = { ...lane, height: 4, routes: [lane.path.map(({ x }) => ({ x, y: 3 }))],
+    pads: [{ id: 'A', x: 1, y: 2 }], allowedTowers: ['barracks'],
+    path: lane.path.map(({ x }) => ({ x, y: 0 })),
+    waves: [{ ...lane.waves[0], start: 1, hp: 1, enemies: ['armored'], routes: [1] }] }
+  const previous = createTowerState(config)
+  const state = stepTowerDefense(config, previous, 'barracks:A')
+  const volley = towerVolley(state.shots, state.towers)
+  const frame = { previous, state, amount: 0, selected: 'A' }
+  const [enemy] = towerRobots(config, frame, volley)
+  assert.equal(enemy.enemy.kind, 'armored')
+  assert.deepEqual(enemy.pos, config.routes![0][0])
+  assert.deepEqual(towerSoldierPictures(config, frame)[0].pos, { x: 1, y: 2 })
+  const hit = towerTurnSounds(config, previous, state).find(s => s.cue === 'intercept')!
+  const [arrived] = towerRobots(config, { ...frame, amount: hit.at }, volley)
+  assert.deepEqual(arrived.pos, state.soldiers![0].at)
+  assert.equal(arrived.enemy.hp, 0)
+  assert.ok(arrived.hit)
 })

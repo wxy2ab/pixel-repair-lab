@@ -32,14 +32,31 @@
     "en": "Key Blank Vault"
   },
   "concept": {
-    "zh": "处理车队中的重载车",
-    "en": "Dealing with heavy carriers in a convoy"
+    "zh": "在换线时轮换守军与防空火力",
+    "en": "Rotate ground and air coverage between lanes"
   },
   "brief": {
-    "zh": "守住钥匙坯回收库的核心，撑过 5 波来车。钥匙坯车绕过双层库架，从另一侧抵达核心。第 1 波有 6 台，间隔 3 回合进场。任意一台漏过都会使核心停机。",
-    "en": "Keep the core at Key Blank Vault running through 5 waves. Blank carriers skirt two layers of racks and reach the core from the far side. Wave 1 sends 6 carts, one every 3 turns. A single escape shuts down the core."
+    "zh": "守住钥匙坯回收库的核心，撑过 8 波。钥匙坯车绕过双层库架，从另一侧抵达核心。两个入口的车队通往不同出口。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Key Blank Vault through 8 waves. Blank carriers skirt two layers of racks and reach the core from the far side. Two entrances feed different exits. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 2 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 2 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 4 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 4 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "第 6 波首次出现飞行单位。预留能覆盖飞行路线的对空塔位。",
+      "en": "Wave 6 brings the first flying units. Reserve a pad with air coverage."
+    },
+    {
+      "zh": "把兵营建在交火区，让小兵在道路上留住地面敌人。",
+      "en": "Build barracks inside overlapping fields of fire so soldiers hold ground enemies there."
+    }
+  ],
   "defense": {
     "setting": "freight",
     "width": 11,
@@ -112,44 +129,162 @@
         "start": 15,
         "interval": 4,
         "count": 6,
-        "hp": 11,
+        "hp": 12,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 33,
         "interval": 3,
         "count": 6,
-        "hp": 6,
+        "hp": 7,
         "speed": 1.5,
-        "bounty": 1
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "scout",
+          "armored"
+        ]
       },
       {
         "start": 49,
         "interval": 4,
         "count": 7,
-        "hp": 13,
+        "hp": 17,
         "speed": 1,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "warded",
+          "scout",
+          "warded"
+        ]
       },
       {
         "start": 73,
         "interval": 3,
         "count": 6,
-        "hp": 9,
+        "hp": 13,
         "speed": 0.75,
-        "bounty": 2
+        "bounty": 2,
+        "routes": [
+          1,
+          0,
+          1
+        ],
+        "enemies": [
+          "warded",
+          "scout",
+          "warded"
+        ]
+      },
+      {
+        "start": 91,
+        "interval": 1,
+        "count": 6,
+        "hp": 22,
+        "speed": 0.75,
+        "bounty": 1,
+        "routes": [
+          0,
+          1
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "armored",
+          "scout"
+        ]
+      },
+      {
+        "start": 100,
+        "interval": 2,
+        "count": 7,
+        "hp": 28,
+        "speed": 1,
+        "bounty": 2,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "flier",
+          "flier",
+          "armored",
+          "scout"
+        ]
+      },
+      {
+        "start": 117,
+        "interval": 1,
+        "count": 8,
+        "hp": 33,
+        "speed": 1.25,
+        "bounty": 1,
+        "routes": [
+          1,
+          0
+        ],
+        "enemies": [
+          "armored",
+          "warded",
+          "flier",
+          "warded",
+          "scout"
+        ]
       }
     ],
     "core": 1,
-    "credits": 8,
+    "credits": 12,
     "allowedTowers": [
       "frost",
       "prism",
       "pulse",
-      "arc"
+      "arc",
+      "rune",
+      "barracks",
+      "flak"
+    ],
+    "routes": [
+      [
+        { "x": 0, "y": 2 },
+        { "x": 1, "y": 2 },
+        { "x": 1, "y": 3 },
+        { "x": 1, "y": 4 },
+        { "x": 1, "y": 5 },
+        { "x": 2, "y": 5 },
+        { "x": 2, "y": 6 },
+        { "x": 3, "y": 6 },
+        { "x": 4, "y": 6 },
+        { "x": 5, "y": 6 },
+        { "x": 5, "y": 5 },
+        { "x": 5, "y": 4 },
+        { "x": 5, "y": 3 },
+        { "x": 4, "y": 3 },
+        { "x": 3, "y": 3 },
+        { "x": 3, "y": 2 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 },
+        { "x": 5, "y": 1 },
+        { "x": 6, "y": 1 },
+        { "x": 7, "y": 1 },
+        { "x": 7, "y": 0 }
+      ]
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 5:\n        return \"arc:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    plan = [\n        [\"frost\", \"B\"],\n        [\"pulse\", \"C\"],\n        [\"arc\", \"A\"],\n        [\"upgrade\", \"C\"],\n        [\"prism\", \"D\"],\n        [\"upgrade\", \"C\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"A\"],\n        [\"upgrade\", \"B\"],\n        [\"upgrade\", \"D\"],\n        [\"upgrade\", \"B\"],\n    ]\n    prices = {\"frost\": 3, \"pulse\": 4, \"arc\": 5, \"upgrade\": 3, \"prism\": 6}\n    placed = 0\n    for pad in state[\"pads\"]:\n        placed = placed + state[\"pads\"][pad]\n    if placed < len(plan):\n        next_job = plan[placed]\n        action = next_job[0]\n        pad = next_job[1]\n        if state[\"credits\"] >= prices[action]:\n            return action + \":\" + pad\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    plan = [\n        [\"arc:A\", 5], [\"frost:B\", 3], [\"barracks:D\", 5], [\"upgrade:A\", 3],\n        [\"upgrade:A\", 3], [\"upgrade:A\", 3], [\"pierce:A\", 4], [\"flak:C\", 4],\n        [\"rune:E\", 5], [\"upgrade:B\", 3], [\"pierce:A\", 4], [\"pierce:A\", 4],\n        [\"upgrade:D\", 3], [\"upgrade:B\", 3], [\"upgrade:B\", 3], [\"pierce:B\", 4],\n        [\"upgrade:E\", 3], [\"pierce:B\", 4], [\"pierce:B\", 4], [\"upgrade:D\", 3],\n        [\"upgrade:C\", 3], [\"upgrade:D\", 3], [\"special:D\", 4], [\"upgrade:C\", 3],\n    ]\n    completed = 0\n    for pad in state[\"pads\"]:\n        completed = completed + state[\"pads\"][pad] + state[\"branch_levels\"][pad]\n    if completed < len(plan):\n        order = plan[completed]\n        if state[\"credits\"] >= order[1]:\n            return order[0]\n    return \"wait\""
 }

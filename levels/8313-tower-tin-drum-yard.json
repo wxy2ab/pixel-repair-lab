@@ -24,14 +24,27 @@
     "en": "Tin Drum Yard"
   },
   "concept": {
-    "zh": "连续进场的机器人",
-    "en": "Handling closely spaced arrivals"
+    "zh": "在会合处用小兵截住地面车队",
+    "en": "Hold ground convoys at the junction"
   },
   "brief": {
-    "zh": "守住铁鼓货场的核心，撑过 2 波来车。震波塔可以同时震到紧挨着的几台车。第 1 波有 7 台，间隔 2 回合进场。第 4 台漏过时核心停机。",
-    "en": "Keep the core at Tin Drum Yard running through 2 waves. A shockwave can catch several carts travelling close together. Wave 1 sends 7 carts, one every 2 turns. The core shuts down after 4 escapes."
+    "zh": "守住铁鼓货场的核心，撑过 4 波。震波塔可以同时震到紧挨着的几台车。全队共用一条路线。每漏过一个单位，核心扣 1 点耐久。",
+    "en": "Defend Tin Drum Yard through 4 waves. A shockwave can catch several carts travelling close together. All waves follow one route. Each escaping unit costs the core 1 health."
   },
-  "hints": [],
+  "hints": [
+    {
+      "zh": "第 3 波首次出现重甲单位。用魔法打重甲单位。",
+      "en": "Wave 3 brings the first armored units. Use magic against armor."
+    },
+    {
+      "zh": "第 3 波首次出现护盾单位。用物理攻击打护盾单位。",
+      "en": "Wave 3 brings the first warded units. Use physical attacks against wards."
+    },
+    {
+      "zh": "把兵营建在交火区，让小兵在道路上留住地面敌人。",
+      "en": "Build barracks inside overlapping fields of fire so soldiers hold ground enemies there."
+    }
+  ],
   "defense": {
     "setting": "freight",
     "width": 9,
@@ -85,16 +98,48 @@
         "count": 3,
         "hp": 8,
         "speed": 1.5,
-        "bounty": 1
+        "bounty": 1,
+        "enemies": [
+          "scout",
+          "scout"
+        ]
+      },
+      {
+        "start": 31,
+        "interval": 2,
+        "count": 4,
+        "hp": 9,
+        "speed": 0.75,
+        "bounty": 1,
+        "enemies": [
+          "scout",
+          "warded",
+          "armored"
+        ]
+      },
+      {
+        "start": 39,
+        "interval": 1,
+        "count": 5,
+        "hp": 10,
+        "speed": 1,
+        "bounty": 2,
+        "enemies": [
+          "armored",
+          "armored",
+          "warded",
+          "scout"
+        ]
       }
     ],
     "core": 4,
-    "credits": 5,
+    "credits": 6,
     "allowedTowers": [
       "burst",
-      "pulse"
+      "pulse",
+      "barracks"
     ]
   },
   "starterCode": "def decide(state):\n    if state[\"turn\"] == 0 and state[\"credits\"] >= 4:\n        return \"pulse:A\"\n    return \"wait\"",
-  "solutionCode": "def decide(state):\n    pads = state[\"pads\"]\n    energy = state[\"credits\"]\n    if pads[\"A\"] == 0:\n        if energy >= 5:\n            return \"burst:A\"\n        return \"wait\"\n    if pads[\"B\"] == 0:\n        if energy >= 4:\n            return \"pulse:B\"\n        return \"wait\"\n    if pads[\"B\"] == 1:\n        if energy >= 3:\n            return \"upgrade:B\"\n        return \"wait\"\n    return \"wait\""
+  "solutionCode": "def decide(state):\n    if state[\"pads\"][\"A\"] == 0:\n        if state[\"credits\"] >= 4:\n            return \"pulse:A\"\n        return \"wait\"\n    if state[\"pads\"][\"A\"] == 1:\n        if state[\"credits\"] >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if state[\"pads\"][\"B\"] == 0:\n        if state[\"credits\"] >= 5:\n            return \"barracks:B\"\n        return \"wait\"\n    if state[\"pads\"][\"A\"] == 2:\n        if state[\"credits\"] >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if state[\"pads\"][\"A\"] == 3:\n        if state[\"credits\"] >= 3:\n            return \"upgrade:A\"\n        return \"wait\"\n    if state[\"pads\"][\"A\"] == 4 and state[\"branch_levels\"][\"A\"] == 0:\n        if state[\"credits\"] >= 4:\n            return \"pierce:A\"\n        return \"wait\"\n    if state[\"pads\"][\"A\"] == 4 and state[\"branch_levels\"][\"A\"] == 1:\n        if state[\"credits\"] >= 4:\n            return \"pierce:A\"\n        return \"wait\"\n    return \"wait\""
 }
