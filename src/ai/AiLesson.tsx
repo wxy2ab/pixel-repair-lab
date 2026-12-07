@@ -13,6 +13,7 @@ import { checkAudit, gradeCandidate, maxPromptLength, parseCandidate, runPractic
 import { BriefBody } from '../web/ChallengeBrief'
 import { HintSteps } from '../web/HintSteps'
 import { PackingBench } from './PackingBench'
+import { PixelEffect } from '../web/PixelEffect'
 import './ai.css'
 
 const copy = {
@@ -184,6 +185,7 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
   const [selected, setSelected] = useState<string[]>([])
   const [audited, setAudited] = useState(false)
   const [auditError, setAuditError] = useState(false)
+  const [listEffect, setListEffect] = useState<{ effect: 'spark' | 'lock'; startedAt: number }>()
   const currentRequest = useRef<AbortController | null>(null)
   const promptField = useRef<HTMLTextAreaElement>(null)
   const auditField = useRef<HTMLFieldSetElement>(null)
@@ -249,6 +251,7 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
 
       if (request.signal.aborted) return
       playGameSound('scan')
+      if (standaloneChallenge) setListEffect({ effect: 'spark', startedAt: performance.now() })
       setSelected([])
       setAudited(false)
       setAuditError(false)
@@ -276,6 +279,7 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
     challenge?.onStart()
     setPrompt('')
     setAttempts([])
+    setListEffect(undefined)
     setFailed(false)
     setAccepted(false)
     setSelected([])
@@ -321,7 +325,11 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
     if (!latest || !needsReview) return
     const correct = checkAudit(level, latest.candidate, selected)
     setAuditError(!correct)
-    if (correct) { setAudited(true); playGameSound('pick') }
+    if (correct) {
+      setAudited(true)
+      playGameSound('pick')
+      if (standaloneChallenge) setListEffect({ effect: 'lock', startedAt: performance.now() })
+    }
     else {
       if (challenge && !firstAuditIssue.current) {
         const { location, gaps } = packingReview(attempts.length, differences, selected)
@@ -438,7 +446,9 @@ function AiLessonSession({ level, locale, preview, onWin, onMistake, challenge, 
           </div>}
           {latest && <section className="ai-result" aria-labelledby={resultId}>
             <div className="ai-result-heading">
-              <h3 id={resultId}>{t.attempt(attempts.length)}</h3>
+              <h3 id={resultId}>{t.attempt(attempts.length)}
+                {listEffect && <PixelEffect {...listEffect} size={42} style={{ left: 'calc(100% + 12px)' }} />}
+              </h3>
               <span>{classroom && (locale === 'zh' ? 'AI 回复 · ' : 'AI reply · ')}{t[latest.mode]}</span>
             </div>
             {classroom ? <PackingBench level={level} locale={locale} candidate={latest.candidate}

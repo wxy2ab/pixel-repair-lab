@@ -1,6 +1,7 @@
 import type { GoalReplayEvidence } from './challengeGoalReview'
 import type { ArenaScenario } from '../shared/advanced'
 import type { Localized } from '../shared/types'
+import type { SurvivalDifficulty } from '../shared/survival'
 import { RUNNER_TICK_MS } from '../shared/runnerTiming'
 
 type ArenaGoalKind = ArenaScenario['objective']['kind']
@@ -9,6 +10,7 @@ export function isArenaGoalKind(value: unknown): value is ArenaGoalKind {
 }
 
 export type ChallengeScore =
+  | { kind: 'survival'; mode: SurvivalDifficulty; duration: number; seconds: number; kills: number; tasks: number; passed: number; total: 1 }
   | { kind: 'tower-defense'; mode: 'manual' | 'python'; health: number; maxHealth: number; turns: number; passed: number; total: number }
   | { kind: 'grid'; turns: number; passed: number; total: number }
   | { kind: 'arena'; mode: 'relaxed' | 'timed'; goal: ArenaGoalKind; turns: number; score: number; passed: number; total: number }
@@ -68,6 +70,9 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
   const cases: ChallengeScoreMetric = { id: 'cases', value: score.passed, total: score.total, preference: 'higher' }
   switch (score.kind) {
+    case 'survival':
+      return [{ id: 'cases', value: score.tasks, preference: 'higher' }, { id: 'score', value: score.kills, preference: 'higher' },
+        { id: 'seconds', value: score.seconds, total: score.duration, preference: 'higher' }]
     case 'tower-defense':
       return [{ id: 'score', value: score.health, total: score.maxHealth, preference: 'higher' }, countMetric('turns', score.turns), cases]
     case 'runner':
@@ -90,6 +95,7 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
 function signature(score: ChallengeScore) {
   switch (score.kind) {
+    case 'survival': return `${score.kind}:${score.mode}:${score.duration}`
     case 'tower-defense': return `${score.kind}:${score.mode}:${score.total}`
     case 'runner': return `${score.kind}:${score.mode}:${score.trackId}`
     case 'ai': return `${score.kind}:${score.mode}`
@@ -168,6 +174,12 @@ function readScore(value: unknown): ChallengeScore | undefined {
 
   if (!count(passed) || !count(total, 1) || passed > total) return
   switch (kind) {
+    case 'survival':
+      if ((mode === 'easy' || mode === 'medium' || mode === 'hard') && total === 1 && count(value.seconds)
+        && count(value.duration, 1) && value.seconds <= value.duration && count(value.kills) && count(value.tasks)) {
+        return { kind, mode, seconds: value.seconds, duration: value.duration, kills: value.kills, tasks: value.tasks, passed, total }
+      }
+      break
     case 'tower-defense':
       if ((mode === 'manual' || mode === 'python') && count(turns) && count(value.maxHealth, 1)
         && count(value.health) && value.health <= value.maxHealth) {

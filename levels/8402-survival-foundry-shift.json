@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-foundry-shift",
+  "order": 8402,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "炉心换班",
+    "en": "Foundry Shift"
+  },
+  "concept": {
+    "zh": "根据机群密度选择接单时机",
+    "en": "Pick a task to match the crowd"
+  },
+  "brief": {
+    "zh": "让芽芽在铸造厂坚持到换班，并交付至少四项任务。换班时间是第 18 分钟。每次接单可以重新选择任务难度。耐久归零或换班时任务不足都会失败。",
+    "en": "Keep Sprout on duty through the shift change and complete at least four tasks. The relief crew arrives at the 18-minute mark. Choose a task difficulty each time you take an order. The run fails if Sprout shuts down or the relief crew arrives before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "任务目标离得远时，先绕开密集机群，再朝标记移动。",
+      "en": "For a distant objective, skirt the densest pack before turning toward the marker."
+    },
+    {
+      "zh": "升到三级时可以为武器选专精。面对密集机群，先比较迫击炮的爆炸半径和两条路线的射击间隔。",
+      "en": "Choose a weapon path at level three. Against a crowd, compare the mortar's blast radius and firing interval on both paths."
+    }
+  ],
+  "survival": {
+    "width": 3200,
+    "height": 2200,
+    "durationSeconds": 1080,
+    "requiredTasks": 4,
+    "setting": "foundry",
+    "seed": 8402
+  }
+}

@@ -6,6 +6,7 @@ import { switchDescription } from '../arenaGates'
 import type { createStationRenderer } from './renderer'
 import type { StationCamera, StationFrame } from './types'
 import { StationActionCue } from '../StationActionCue'
+import { PixelEffect } from '../PixelEffect'
 import { ArenaAttackSpeedControl } from '../ArenaAttackSpeed'
 import { arenaBoardInView } from '../arenaBoardVisibility'
 import { ArenaCellTapContext, ArenaMapControlsContext, isWorkspaceShortcut, useArenaKeyboardMode, useArenaMapMode, useArenaTouchMove, useArenaTouchTap } from '../ArenaMapMode'
@@ -78,6 +79,7 @@ export function StationViewport({ frame, locale, batteries = false, children, on
   const [failed, setFailed] = useState(false)
   const [cell, setCell] = useState<Position>()
   const canvas = useRef<HTMLCanvasElement>(null)
+  const effectLayer = useRef<HTMLSpanElement>(null)
   const engine = useRef<ReturnType<typeof createStationRenderer> | null>(null)
   const latest = useRef(frame)
   const flatMouseDown = useRef(false)
@@ -202,6 +204,14 @@ export function StationViewport({ frame, locale, batteries = false, children, on
       if (!active) return
       engine.current = createStationRenderer(surface, latest.current, {
         onInspect: setCell, onFailure: fallback, onMapFootprint: updateFootprint, onMouseCell: clickCell3D,
+        onWarehouseEffectPosition(x, y, size, visible) {
+          const layer = effectLayer.current
+          if (!layer) return
+          layer.style.visibility = visible ? 'visible' : 'hidden'
+          layer.style.setProperty('--effect-x', x + '%')
+          layer.style.setProperty('--effect-y', y + '%')
+          layer.style.setProperty('--effect-size', size + 'px')
+        },
       })
       if (selectionOnOpen.current) engine.current.inspectCell(selectionOnOpen.current)
       setReady(true)
@@ -309,6 +319,10 @@ export function StationViewport({ frame, locale, batteries = false, children, on
       <div className="station-stage">
         <canvas ref={canvas} tabIndex={0} data-testid="station-3d-canvas" aria-label={boardLabel}
           aria-keyshortcuts={inspectWithKeys ? 'Enter Space' : undefined} aria-describedby={hintId} onKeyDown={event => navigateGrid(event.nativeEvent)} />
+        {frame.warehouseEffect && <span className="warehouse-cell-effect" ref={effectLayer} aria-hidden="true">
+          <PixelEffect key={frame.warehouseEffect.id} effect={frame.warehouseEffect.effect} startedAt={frame.warehouseEffect.id}
+            size="var(--effect-size)" style={{ left: 'var(--effect-x)', top: 'var(--effect-y)' }} />
+        </span>}
         {!ready && <span className="station-loading" role="status">{t('正在打开三维棋盘…', 'Opening 3D board…')}</span>}
       </div>
     </>}

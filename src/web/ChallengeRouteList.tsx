@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { Locale } from '../shared/types'
-import { challengeDifficultyLabels, challengeTypeLabels, runnerOrientationLabels, runnerOrientations, type ChallengeType } from './challengeModel'
+import { challengeDifficultyLabels, challengeTypeLabels, runnerOrientationLabels, runnerOrientations, survivalRequirements, type ChallengeType } from './challengeModel'
 import type { ChallengeRoute } from './challengeRoutes'
 import { ChallengeLevelRange } from './ChallengeLevelRange'
 import { tr } from './text'
@@ -108,6 +108,7 @@ export function ChallengeRouteList({ routes, skippedIds, selectedType, locale, o
                   <span id={statusId} className="challenge-route-step-meta">
                     <span className="challenge-route-step-status">{stepLabels[status][locale]}</span>
                     {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
+                    {level.kind === 'survival' && <span>{survivalRequirements(level, locale)}</span>}
                     <span className="challenge-difficulty" data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</span>
                   </span>
                 </span>

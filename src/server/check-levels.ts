@@ -643,6 +643,7 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
     }
     case 'ai':
       return verifyAiLevel(level).map(message => ({ path: path + '/examplePrompts', code: 'ai-examples', message }))
+    case 'survival':
     case 'tower-defense':
     case 'runner':
     case 'grid':

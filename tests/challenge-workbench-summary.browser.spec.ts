@@ -26,6 +26,23 @@ test('algorithm summary compares the number of checks across successful attempts
   const summary = await openChallenge(page, level.id)
   const editor = page.getByRole('textbox', { name: '编写 Python', exact: true })
   const run = page.getByRole('button', { name: '运行', exact: true })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // Capture even short bursts when a slow browser finishes rendering the result panel.
+  const resultSprites = page.evaluate(() => new Promise<string[]>(resolve => {
+    const events: string[] = []
+    const observer = new MutationObserver(entries => {
+      for (const entry of entries) for (const node of entry.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue
+        const effects = node.matches('[data-pixel-effect]') ? [node] : node.querySelectorAll<HTMLElement>('[data-pixel-effect]')
+        for (const effect of effects) {
+          if (!effect.closest('.challenge-failure-review, .challenge-completion')) continue
+          events.push(effect.dataset.pixelEffect!)
+        }
+      }
+      if (events.includes('success')) { observer.disconnect(); resolve(events) }
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+  }))
   await editor.fill('def backup_loadout(modules, capacity):\n    return [0, 0, []]')
   await run.click()
   await expect(page.getByRole('region', { name: '失败复盘', exact: true })).toBeVisible()
@@ -34,6 +51,7 @@ test('algorithm summary compares the number of checks across successful attempts
   await run.click()
   await expect(metric(summary, 'cases')).toContainText(new RegExp(`${level.cases.length}\\s*/\\s*${level.cases.length}`, 'u'))
   await expect(metric(summary, 'checks')).toContainText('2')
+  expect(await resultSprites).toEqual(['impact', 'success'])
 
   await summary.getByRole('button', { name: '再玩一次', exact: true }).click()
   await expect(summary).toHaveCount(0)

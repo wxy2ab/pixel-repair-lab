@@ -75,6 +75,40 @@ test('the cooling station core idles at turn zero and stops when the child steps
   expect((await canvas.screenshot()).equals(still)).toBe(true)
 })
 
+test('a 3D deployment animates at its projected pad and clears after playback', async ({ page }) => {
+  test.setTimeout(75_000)
+  const game = await openDefense(page)
+  await game.getByRole('button', { name: '3D', exact: true }).click()
+  const scene = game.getByTestId('tower-scene')
+  await expect(scene).toHaveAttribute('data-view', '3d')
+  const pad = scene.getByTestId('tower-pad-A')
+  await pad.click()
+  const pixelsNearPad = () => scene.locator('canvas.tower-spatial-effects').evaluate(element => {
+    const canvas = element as HTMLCanvasElement
+    const pad = canvas.parentElement!.querySelector<HTMLElement>('[data-testid="tower-pad-A"]')!
+    const ratio = canvas.width / canvas.clientWidth
+    const width = Math.round(pad.offsetWidth * ratio * 2)
+    const image = canvas.getContext('2d')!.getImageData(
+      Math.round(pad.offsetLeft * ratio - width / 2), Math.round(pad.offsetTop * ratio - width / 2), width, width)
+    return image.data.some((channel, i) => i % 4 === 3 && channel > 0)
+  })
+  expect(await pixelsNearPad()).toBe(false)
+  const start = new Date('2026-01-05T12:00:00Z')
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(new Date(start.getTime() + 1000))
+  await game.getByTestId('tower-build-pulse').click()
+  await expect.poll(async () => {
+    await page.clock.runFor(32)
+    return pixelsNearPad()
+  }, { intervals: [20, 35, 60] }).toBe(true)
+  await page.clock.runFor(1300)
+  expect(await pixelsNearPad()).toBe(false)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await game.getByTestId('tower-sell').click()
+  await page.clock.runFor(180)
+  expect(await pixelsNearPad()).toBe(false)
+})
+
 test('defends the same route by hand and Python, saves the editor and replays either record', async ({ page }) => {
   test.setTimeout(110_000)
   const level: TowerDefenseLevel = JSON.parse(await readFile(new URL('../levels/8301-tower-river-relay.json', import.meta.url), 'utf8'))

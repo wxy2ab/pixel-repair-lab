@@ -1,5 +1,6 @@
 import { runArena } from '../engine/arena'
 import { runRunnerProgram } from '../shared/runner'
+import { runSurvivalReference } from '../shared/survival'
 import { runTowerProgram, towerOrderIssues } from '../engine/towerDefense'
 import { ProgramError } from '../engine/python'
 import { runFerryRace } from '../engine/ferryRace'
@@ -36,10 +37,25 @@ export function recordReference(summary: ReferenceSummary, result: ReferenceResu
 }
 
 export function checkGameReference(
-  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' }>, summary: ReferenceSummary, catalog: Level[],
+  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' | 'survival' }>, summary: ReferenceSummary, catalog: Level[],
 ): Issue[] {
   const { path } = summary
   switch (level.kind) {
+    case 'survival': {
+      const difficulties = [['easy', '简单'], ['medium', '中等'], ['hard', '困难']] as const
+      const errors: Issue[] = []
+      for (const [difficulty, label] of difficulties) {
+        const result = runSurvivalReference(level.survival, difficulty)
+        if (result.status !== 'won' || result.elapsed !== level.survival.durationSeconds || result.completedTasks < level.survival.requiredTasks) {
+          errors.push({ path: path + '/survival', code: 'survival-reference',
+            message: `The ${difficulty} patrol ended at ${result.elapsed}s with ${result.completedTasks}/${level.survival.requiredTasks} contracts.`,
+            messageZh: `${label}难度的巡防在第 ${result.elapsed} 秒结束，完成了 ${result.completedTasks}/${level.survival.requiredTasks} 份工单。` })
+        }
+      }
+      summary.totalCases = difficulties.length
+      summary.passedCases = difficulties.length - errors.length
+      return errors
+    }
     case 'tower-defense': {
       summary.totalCases = 1
       summary.passedCases = 0

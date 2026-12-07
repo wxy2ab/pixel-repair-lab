@@ -15,6 +15,7 @@ import { maxProgramCards } from './gridLimits'
 import { blockingGridDevice } from './gridDevices'
 import { ferryIssues } from './ferry'
 import { towerDefenseIssues } from './towerDefense'
+import { SURVIVAL_BATTERY_RADIUS } from './survivalEncounters'
 import { laserTrialIssues } from './laserTrial'
 import { isShortestRoute, readRouteMap } from './routeMap'
 import { parseCandidate } from '../ai/core'
@@ -50,7 +51,7 @@ function patternLabIssues(lab: PatternLab, issues: Issue[]) {
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -1461,6 +1462,28 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
   switch (level.kind) {
     case 'grid': gridIssues(level, issues); break
     case 'runner': runnerIssues(level, issues); break
+    case 'survival': {
+      let previous = 0
+      level.survival.encounters?.forEach(({ fromWave }, index) => {
+        if (fromWave <= previous || fromWave > Math.ceil(level.survival.durationSeconds / 60)) {
+          issues.push({ path: '/survival/encounters/' + index + '/fromWave', code: 'encounter-wave',
+            message: 'Encounter stages must start on increasing waves before extraction.' })
+        }
+        previous = fromWave
+      })
+      const { batteries = [], width, height, durationSeconds } = level.survival
+      batteries.forEach(({ x, y, wave }, index) => {
+        const path = '/survival/batteries/' + index
+        if (wave > Math.ceil(durationSeconds / 60)) {
+          issues.push({ path: path + '/wave', code: 'battery-wave', message: 'Deploy the gun before extraction.' })
+        }
+        if (Math.min(x, y, width - x, height - y) < SURVIVAL_BATTERY_RADIUS ||
+          batteries.slice(0, index).some(post => Math.hypot(post.x - x, post.y - y) < 2 * SURVIVAL_BATTERY_RADIUS)) {
+          issues.push({ path, code: 'battery-position', message: 'Place each gun on a separate site fully inside the map.' })
+        }
+      })
+      break
+    }
     case 'tower-defense': issues.push(...towerDefenseIssues(level.defense)); break
     case 'ai': aiIssues(level, issues); break
     case 'arena':

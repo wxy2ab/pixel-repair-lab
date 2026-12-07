@@ -8,6 +8,7 @@ import type { EnhancedState } from '../../shared/enhancedWarehouse'
 export type ArenaCellChange = { position: Position; state: 'opened' | 'closed' | 'blocked' | 'relocated' }
 // A live push stamps performance.now() here. Saved positions and backward steps have no arrival.
 export type WarehouseArrival = Position & { id: number }
+export type WarehouseEffect = WarehouseArrival & { effect: 'lock' | 'impact' | 'spark' | 'portal' }
 export const cargoArrivalDuration = 960
 export const stationVictoryDuration = 1500
 export type StationCamera = 'overview' | 'follow'
@@ -38,6 +39,7 @@ export type StationFrame = {
   enhanced?: { board: EnhancedState; peek: boolean }
   warehouse?: Scenario['warehouse']
   warehouseArrival?: WarehouseArrival
+  warehouseEffect?: WarehouseEffect
   mapTargets?: readonly (Position & { id?: string })[]
   playerDown?: boolean
   arenaBuffs?: NonNullable<ArenaScenario['combat']>['buffs']

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-harbor-watch",
+  "order": 8401,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "潮港抢修",
+    "en": "Harbor Watch"
+  },
+  "concept": {
+    "zh": "在自动攻击的间隙回收零件",
+    "en": "Recover parts between auto-attacks"
+  },
+  "brief": {
+    "zh": "让芽芽守到接驳船抵港，并完成至少三项任务。接驳船在第 12 分钟到港。交付当前任务后才能接下一项。耐久归零或到港时任务不足都会失败。",
+    "en": "Keep Sprout running until the ferry docks and finish at least three tasks. The ferry arrives at the 12-minute mark. Finish the current task to unlock the next one. The run ends in failure if Sprout shuts down or the ferry arrives before the task quota is met."
+  },
+  "hints": [
+    {
+      "zh": "让机器人跟在身后，绕个弯再回来拾取零件。",
+      "en": "Draw the robots behind you, then circle back for the parts."
+    },
+    {
+      "zh": "击退敌机立即获得经验。绕回去拾取金币，再到装备商店购买第二把武器。",
+      "en": "Defeating drones grants XP immediately. Circle back for the coins and buy a second weapon at the armory."
+    }
+  ],
+  "survival": {
+    "width": 2400,
+    "height": 1800,
+    "durationSeconds": 720,
+    "requiredTasks": 3,
+    "setting": "harbor",
+    "seed": 8401
+  }
+}

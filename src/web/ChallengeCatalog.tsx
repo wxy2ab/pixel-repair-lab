@@ -5,7 +5,7 @@ import { challengeZoneId } from '../shared/coursePrerequisites'
 import { warehouseMatches } from '../shared/warehouse'
 import {
   arenaObjectiveLabels, buildChallengePreparation, challengeDifficulties, challengeDifficultyLabels, challengeTypeLabels, type buildChallengeCatalog,
-  challengeTypes, filterChallenges, warehouseStyles, warehouseStyleLabels, runnerOrientationLabels, runnerOrientations, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
+  challengeTypes, filterChallenges, warehouseStyles, warehouseStyleLabels, runnerOrientationLabels, runnerOrientations, survivalRequirements, type ChallengeEntry, type ChallengeFilters, type ChallengePreparation,
   type ChallengePrerequisite, type ChallengeType,
 } from './challengeModel'
 import type { ChallengeRoute } from './challengeRoutes'
@@ -178,6 +178,7 @@ function ChallengeRules({ id, level, locale }: { id: string; level: Level; local
   return <span id={id} className="challenge-rules">
     {warehouseStyles(level).filter(style => style !== 'classic').map(style => <span key={style}>{warehouseStyleLabels[style][locale]}</span>)}
     {level.kind === 'tower-defense' && <span>{t(`${level.defense.waves.length} 波来袭`, `${level.defense.waves.length} waves`)}</span>}
+    {level.kind === 'survival' && <span>{survivalRequirements(level, locale)}</span>}
     {level.kind === 'runner' && runnerOrientations(level).map(direction => <span key={direction}>{runnerOrientationLabels[direction][locale]}</span>)}
     {level.kind === 'runner' && level.tracks.length > 1 && <span>{t(`${level.tracks.length} 种赛道排列`, `${level.tracks.length} track layouts`)}</span>}
     {level.kind === 'arena' && <span>{arenaObjectiveLabels[level.objective.kind][locale]}</span>}

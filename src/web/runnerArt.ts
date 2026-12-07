@@ -4,9 +4,11 @@ import { paintPanorama } from './runnerScenery'
 
 type Pen = CanvasRenderingContext2D
 type Rays = RunnerSensors['rays']
+export type PlaceRunnerEffect = (xFraction: number, yFraction: number, size: number) => void
+export type RunnerFeedback = { effect: 'impact' | 'pickup'; tick: number; startedAt: number }
 export type RunnerPicture = {
   track: RunnerTrack; state: RunnerState; previous?: RunnerState; ghost?: RunnerState; previousGhost?: RunnerState
-  rays?: Rays; collectedAt?: number; collisionAt?: number
+  rays?: Rays; feedback?: RunnerFeedback
 }
 
 const fraction = (value: number) => value - Math.floor(value)
@@ -231,10 +233,10 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
   p.restore()
 }
 
-export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number, background?: HTMLImageElement, idle = false) {
-  const { state, track, previous, ghost, previousGhost, rays, collisionAt, collectedAt } = picture
+export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number, background?: HTMLImageElement, idle = false, placeEffect?: PlaceRunnerEffect) {
+  const { state, track, previous, ghost, previousGhost, rays } = picture
   if (track.orientation === 'vertical') {
-    return paintLaneTrack(p, width, height, picture, track, amount, idle)
+    return paintLaneTrack(p, width, height, picture, track, amount, idle, placeEffect)
   }
   const robotX = blend(previous?.x ?? state.x, state.x, amount)
   const robotY = blend(previous?.y ?? state.y, state.y, amount)
@@ -354,19 +356,8 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
   }
   const feet = floor - robotY
   const redraw = paintPlayer(p, screenX, feet, idle, seconds => robot(p, screenX, feet, state, tick, false, seconds))
-  const hitAge = collisionAt === undefined ? Infinity : tick - collisionAt
-  const cellAge = collectedAt === undefined ? Infinity : tick - collectedAt
-  if ((hitAge >= 0 && hitAge < 10) || (cellAge >= 0 && cellAge < 10)) {
-    const hit = hitAge < cellAge
-    const age = hit ? hitAge : cellAge
-    p.globalAlpha = 1 - age / 10
-    for (let i = 0; i < 8; i++) {
-      const a = i * Math.PI / 4
-      const r = 8 + age * 1.65
-      const cx = screenX + 4 + Math.cos(a) * r, cy = floor - robotY - 15 + Math.sin(a) * r
-      stroke(p, hit ? '#ffb391' : '#ffdc7e', 2, [[cx, cy], [cx + Math.cos(a) * 3, cy + Math.sin(a) * 3]])
-    }
-  }
+  const chest = robotY + (state.slideTicks ? 8 : 17)
+  placeEffect?.(screenX / worldW, (floor - chest * heightScale) / worldH, 52 * scale)
   p.restore()
   return redraw
 }
@@ -412,8 +403,8 @@ function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerStat
   p.restore()
 }
 
-function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack, amount: number, idle: boolean) {
-  const { state, previous, ghost, previousGhost, rays, collisionAt, collectedAt } = picture
+function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack, amount: number, idle: boolean, placeEffect?: PlaceRunnerEffect) {
+  const { state, previous, ghost, previousGhost, rays } = picture
   const x = blend(previous?.x ?? state.x, state.x, amount)
   const lane = blend(previous?.lanePosition ?? state.lanePosition, state.lanePosition, amount)
   const tick = blend(previous?.tick ?? state.tick, state.tick, amount)
@@ -566,16 +557,7 @@ function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPi
   }
   const playerX = laneX(lane), playerY = screenY(x)
   const redraw = paintPlayer(p, playerX, playerY, idle, seconds => laneRobot(p, playerX, playerY, lane, state, tick, false, seconds))
-  const hitAge = tick - (collisionAt ?? -Infinity), cellAge = tick - (collectedAt ?? -Infinity)
-  const age = Math.min(hitAge, cellAge)
-  if (age >= 0 && age < 11) {
-    p.globalAlpha = 1 - age / 11
-    p.strokeStyle = hitAge <= cellAge ? '#ff9f80' : '#ffdf8f'
-    p.lineWidth = 2
-    p.beginPath()
-    p.ellipse(playerX, playerY, 13 + age * 1.4, 13 + age * 1.4, 0, 0, Math.PI * 2)
-    p.stroke()
-  }
+  placeEffect?.(playerX / w, playerY / h, 54 * scale)
   p.restore()
   return redraw
 }

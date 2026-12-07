@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-twin-docks",
+  "order": 8407,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "双船坞轮巡",
+    "en": "Twin Dock Circuit"
+  },
+  "concept": {
+    "zh": "分辨直射与定点轰炸的预警",
+    "en": "Read aim lines and impact circles"
+  },
+  "brief": {
+    "zh": "在两个船坞之间巡防并交付五份工单。巡防持续 19 分钟。前半程以瞄准机和投弹机轮换出击。第十波改由扇射机和投弹机配合。耐久归零或到时工单不足都会失败。",
+    "en": "Patrol the twin docks and finish five contracts. The circuit lasts 19 minutes. Gunners and bombers alternate in the early waves. Fan drones take over from the gunners on wave ten. The run fails if Sprout shuts down or the shift ends before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "第三波西船坞部署重炮，第十一波东船坞增设一座。跟着小地图的炮台标记清掉西炮，可减少后半程重叠的落点。",
+      "en": "A gun deploys on the west dock in wave three and another on the east dock in wave eleven. Follow the west gun's minimap marker to take it out before the salvos overlap."
+    },
+    {
+      "zh": "先离开圆形落点，再看下一束扇射的方向。靠近边界时要预留第二条退路。",
+      "en": "Clear the marked circle, then check the next fan. Leave yourself a second escape route near the edge."
+    }
+  ],
+  "survival": {
+    "width": 3900,
+    "height": 2000,
+    "durationSeconds": 1140,
+    "requiredTasks": 5,
+    "setting": "harbor",
+    "seed": 8407,
+    "batteries": [
+      { "wave": 3, "x": 680, "y": 580 },
+      { "wave": 11, "x": 3160, "y": 1400 }
+    ],
+    "encounters": [
+      {
+        "fromWave": 1,
+        "every": 6,
+        "units": [
+          "gunner",
+          "bomber"
+        ]
+      },
+      {
+        "fromWave": 10,
+        "every": 5,
+        "units": [
+          "volley",
+          "bomber"
+        ]
+      },
+      {
+        "fromWave": 16,
+        "every": 6,
+        "units": [
+          "bomber",
+          "volley",
+          "gunner"
+        ]
+      }
+    ]
+  }
+}

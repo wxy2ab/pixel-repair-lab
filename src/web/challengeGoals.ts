@@ -116,6 +116,7 @@ export function saveChallengeGoal(goals: ChallengeGoals, levelId: string, score:
 }
 
 export function scoreAtGoalBaseline(score: ChallengeScore, goal: ChallengeGoal): ChallengeScore {
+  if (score.kind === 'survival' && goal.metricId === 'score') return { ...score, kills: goal.baseline }
   return { ...score, [goal.metricId]: goal.baseline }
 }
 
@@ -230,6 +231,7 @@ export function archiveChallengeGoal(history: ChallengeGoalHistory, achievement:
 
 export function matchesCurrentChallenge(level: Level, score: ChallengeScore): boolean {
   switch (score.kind) {
+    case 'survival': return level.kind === 'survival' && level.survival.durationSeconds === score.duration
     case 'tower-defense': return level.kind === score.kind && score.total === level.defense.waves.length && score.maxHealth === level.defense.core
     case 'runner': return level.kind === 'runner' && level.tracks.some(track => track.id === score.trackId)
     case 'grid': return level.kind === 'grid' && score.total === 1 + (level.variants?.length ?? 0)
@@ -319,6 +321,7 @@ function metricFitsSeries(metricId: ChallengeGoalMetricId, series: string): bool
   const total = parts[parts.length - 1]
   if (!/^[1-9]\d*$/.test(total) || !validCount(Number(total), 1)) return false
   const [kind, mode, objective] = parts
+  if (kind === 'survival') return parts.length === 3 && ['easy', 'medium', 'hard'].includes(mode) && metricId === 'score'
   if (kind === 'tower-defense') return parts.length === 3 && (mode === 'manual' || mode === 'python') && (metricId === 'score' || metricId === 'turns')
   if (kind === 'arena') {
     return parts.length === 4 && (mode === 'relaxed' || mode === 'timed')

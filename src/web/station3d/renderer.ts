@@ -22,6 +22,7 @@ type RendererCallbacks = {
   onMouseCell?: (cell: Position) => void
   onFailure: () => void
   onMapFootprint?: (points: Position[]) => void
+  onWarehouseEffectPosition?: (x: number, y: number, size: number, visible: boolean) => void
 }
 type Block = {
   x: number; y: number; z: number
@@ -116,6 +117,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   gl.shadowMap.type = THREE.PCFSoftShadowMap
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200)
+  const effectPoint = new THREE.Vector3()
   let cameraMode: StationCamera = 'overview'
   const backdrop = new THREE.Color(0x294254)
   scene.background = backdrop
@@ -305,6 +307,17 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     checkSceneryInView()
     environment?.updateView(camera)
     reportFootprint(columns, rows)
+    projectWarehouseEffect()
+  }
+
+  // Anchor a screen-facing pixel sprite to the tile while the camera pans, rotates or follows.
+  function projectWarehouseEffect() {
+    const effect = frame.warehouseEffect
+    if (!effect || !callbacks.onWarehouseEffectPosition) return
+    effectPoint.set(effect.x, effect.effect === 'lock' ? .54 : .30, effect.y).applyMatrix4(camera.matrixWorldInverse)
+    const size = 1.35 * viewportHeight * camera.projectionMatrix.elements[5] / (-2 * effectPoint.z)
+    effectPoint.applyMatrix4(camera.projectionMatrix)
+    callbacks.onWarehouseEffectPosition((effectPoint.x + 1) * 50, (1 - effectPoint.y) * 50, size, Math.abs(effectPoint.z) <= 1)
   }
   function checkSceneryInView() {
     sceneryInView = sceneryBounds.some(bounds => mapFrustum.intersectsBox(bounds))
@@ -653,6 +666,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     if (disposed) return
     const previous = frame
     frame = next
+    if (next.warehouseEffect) projectWarehouseEffect()
     const now = performance.now()
     const motion = next.arenaMotion && arenaElapsed(next.arenaMotion, now) < next.arenaMotion.durationMs
       ? next.arenaMotion : undefined

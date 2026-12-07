@@ -17,7 +17,7 @@ import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { PlayToolbar, useTrailPreference } from './PlayToolbar'
 import { SaveMovesToCode } from './SaveMovesToCode'
 import { autoWalkStepMs, WarehouseMovePad, WarehousePlayModes } from './WarehouseControls'
-import { warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
+import { useWarehouseActionEffect, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
 import { useWarehouseCornerUnlock } from './useWarehouseCornerUnlock'
 import { useStationVictory } from './useStationVictory'
 import './warehouse-challenge.css'
@@ -66,6 +66,8 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
   const limit = level.turnLimit ?? Infinity
   const [history, setHistory] = useState(() => restore(enhanced.design, initialDraft?.warehouse?.path ?? '', limit))
   const latest = useRef(history)
+  const liveTurn = useRef<Turn | undefined>(undefined)
+  const feedback = useWarehouseActionEffect()
   const board = history.at(-1)!.board
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -85,6 +87,8 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
   }
   function switchMode(controls: typeof mode) {
     if (controls === mode) return
+    feedback.clear()
+    liveTurn.current = undefined
     stop()
     setMessage('')
     setMode(controls)
@@ -98,6 +102,8 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
     saveDraft({ ...draft.current, warehouse: { controls: 'direct', path: turns.slice(1).map(x => x.action).join('') } })
   }
   function restart() {
+    feedback.clear()
+    liveTurn.current = undefined
     clearVictory()
     stop(); setWider(false); setMessage(''); challenge?.onStart()
     save([{ board: createEnhancedState(enhanced.design) }])
@@ -111,12 +117,30 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
       step = stepEnhanced(before, action)
     }
     if (!step.ok || step.state.steps > limit) {
+      if (!step.ok && action !== 'S') {
+        const cell = before.objects.indexOf('@' + before.active)
+        const direction = moveNames[action.toUpperCase() as EnhancedAction] as Direction
+        feedback.blocked({ x: cell % before.width, y: Math.floor(cell / before.width) }, direction, before.width, before.height)
+      }
       setMessage(step.state.steps > limit ? t('已达到步数上限。', 'The move limit has been reached.') :
         t('这个方向走不通。', 'That direction is blocked.'))
       playGameSound('blocked'); return false
     }
     if (latest.current.length === 1) challenge?.onStart()
-    save([...latest.current, { board: step.state, action }]); setWider(false)
+    const turn = { board: step.state, action }
+    liveTurn.current = turn
+    save([...latest.current, turn]); setWider(false)
+    const portal = step.events.findLast(event => event.via === 'portal')
+    const switchEvent = step.events.find(({ kind, cell, after }) => {
+      if (cell === undefined) return false
+      const terrain = before.tiles[cell][0]
+      if (kind === 'state') return terrain === 'b' && after === true
+      return kind === 'switch' || (kind === 'tile' && (terrain === 'q' || terrain === 'x'))
+    })
+    const effectCell = portal?.to ?? switchEvent?.cell
+    if (effectCell !== undefined) {
+      feedback.show(portal ? 'portal' : 'spark', { x: effectCell % before.width, y: Math.floor(effectCell / before.width) })
+    }
     const complete = isEnhancedSolved(step.state)
     const cue = complete ? 'win' : enhancedMoveSound(before, step.state)
     if (cue) playGameSound(cue)
@@ -145,6 +169,8 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
   }
   function undo() {
     stop()
+    feedback.clear()
+    liveTurn.current = undefined
     if (latest.current.length > 1) {
       save(latest.current.slice(0, -1)); setMessage(''); setWider(false); challenge?.onStart(); playGameSound('undo')
     }
@@ -273,7 +299,7 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
         {program || <>
           <div className="play-column"><section className="panel board-panel">
             <EnhancedStationBoard board={board} locale={locale} peek={peek} onMouseCell={finished ? undefined : tap} ambientPaused={finished} victoryAt={won ? victoryAt : undefined}
-              trail={visibleTrail} activity={last.action ? { action: 'move', token: last, value: moveNames[last.action] } : undefined} />
+              trail={visibleTrail} warehouseEffect={feedback.effect} activity={last === liveTurn.current && last.action ? { action: 'move', token: last, value: moveNames[last.action] } : undefined} />
           </section></div>
           <PlayToolbar locale={locale} trail={trail} compactLandscape
             result={won && <WarehouseReceipt locale={locale} crates={level.warehouse!.targets.length} moves={board.steps} pushes={board.pushes} hasSummary={!!challenge} />}

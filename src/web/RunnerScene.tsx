@@ -3,6 +3,7 @@ import { RUNNER_TICK_MS, type RunnerInput } from '../shared/runner'
 import type { Locale } from '../shared/types'
 import { readBoardView, rememberBoardView, type BoardView } from './boardViewPreference'
 import { paintRunner, type RunnerPicture } from './runnerArt'
+import { PixelEffect } from './PixelEffect'
 import { loadRunnerScenery } from './runnerScenery'
 import type { createRunner3D } from './runner3d'
 import { tr } from './text'
@@ -20,6 +21,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
   const surface = useRef<HTMLDivElement>(null)
   const flat = useRef<HTMLCanvasElement>(null)
   const spatial = useRef<HTMLCanvasElement>(null)
+  const effectAnchor = useRef<HTMLSpanElement>(null)
   const animator = useRef<() => void>(undefined)
   const idleDraw = useRef<(time: number) => void>(undefined)
   useSceneIdle(surface, idle && (view === '2d' || readyTrack === track), idleDraw)
@@ -53,17 +55,25 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
       event.preventDefault()
       fallback()
     }
+    function positionEffect(x: number, y: number, size: number) {
+      const target = effectAnchor.current!
+      target.style.left = x * 100 + '%'
+      target.style.top = y * 100 + '%'
+      target.style.fontSize = Math.max(32, Math.min(96, size)) + 'px'
+    }
     function paint() {
       cancelAnimationFrame(frame)
       const { picture, playing, idle, start } = scene.current
       if (!active || picture.track !== track) return
       const smooth = playing && !picture.rays && picture.previous
       const amount = smooth ? Math.max(0, Math.min(1, (performance.now() - start) / RUNNER_TICK_MS)) : 1
+      const anchor = effectAnchor.current
+      const placeEffect = anchor && (anchor.firstElementChild || !anchor.style.left) ? positionEffect : undefined
       if (engine) {
-        try { engine.paint(picture, amount, idleTime) } catch { fallback(); return }
+        try { engine.paint(picture, amount, idleTime, placeEffect) } catch { fallback(); return }
       } else if (pen) {
         pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-        paintRestingPlayer = paintRunner(pen, width, height, picture, amount, background, idle && view === '2d')
+        paintRestingPlayer = paintRunner(pen, width, height, picture, amount, background, idle && view === '2d', placeEffect)
       }
       if (amount < 1) frame = requestAnimationFrame(paint)
     }
@@ -98,7 +108,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
         if (!active) return
         engine = createRunner3D(webglCanvas, track)
         engine.resize(width, height, ratio)
-        engine.paint(scene.current.picture, 1)
+        paint()
         setReadyTrack(track)
       }).catch(fallback)
     }
@@ -146,6 +156,9 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
       onPointerUp={event => { move(event); release(event) }} onPointerCancel={release} onLostPointerCapture={release}>
       <canvas ref={flat} aria-hidden="true" />
       {view === '3d' && <canvas key={track.id} ref={spatial} className="runner-spatial" data-testid="runner-3d-canvas" aria-hidden="true" />}
+      {picture.feedback && <span key={picture.feedback.tick} className="runner-effect-anchor" aria-hidden="true" ref={effectAnchor}>
+        <PixelEffect effect={picture.feedback.effect} startedAt={picture.feedback.startedAt} size="1em" />
+      </span>}
     </div>
     <div className="runner-view-switch segmented" role="group" aria-label={tr(locale, '赛道视图', 'Track view')}>
       {(['3d', '2d'] as const).map(mode => <button key={mode} type="button" aria-pressed={view === mode}

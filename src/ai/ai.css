@@ -107,6 +107,8 @@
   margin-bottom: 13px;
 }
 
+.ai-result-heading h3 { position: relative; }
+
 .ai-lesson button {
   border: 1px solid var(--ai-border);
   border-radius: 7px;

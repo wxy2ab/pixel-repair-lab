@@ -1,0 +1,24 @@
+.survival-stick-home { display: none; }
+
+@media (any-pointer: coarse) {
+  .survival-game[data-phase=playing] .survival-field {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+  }
+  .survival-stick-home {
+    position: absolute; left: 14px; bottom: 44px; display: grid; place-items: center;
+    width: 78px; height: 78px; box-sizing: border-box; border-radius: 50%;
+    border: 1px solid #c7f3e08f; background: #142e34a3; color: #e0f5e9;
+    box-shadow: inset 0 0 0 3px #142e345c; touch-action: none;
+  }
+  .survival-stick-home::before {
+    content: ''; width: 4px; height: 4px; border-radius: 50%; position: absolute;
+    box-shadow: 0 -30px #d4f6e9, 30px 0 #d4f6e9, 0 30px #d4f6e9, -30px 0 #d4f6e9;
+  }
+  .survival-stick-home b {
+    display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+    background: #254b50be; box-shadow: inset 0 0 0 1px #c5f3df91; font: 650 .73rem/1 var(--sans, sans-serif);
+  }
+  .survival-field:has(.survival-stick:not([hidden])) .survival-stick-home { visibility: hidden; }
+  .survival-field .survival-stick { width: 70px; height: 70px; box-sizing: border-box; }
+}

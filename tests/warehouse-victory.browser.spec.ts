@@ -27,6 +27,7 @@ test('Sprout jumps on the last delivery and can celebrate a second win after res
   for (let attempt = 0; attempt < 2; attempt++) {
     for (const direction of ['right', 'up', 'up']) await move(direction)
     await expect(game.getByTestId('warehouse-readout')).toContainText('1/2')
+    await expect(game.locator('.tilemap [data-pixel-effect="lock"]')).toBeVisible()
     await expect(jump).toHaveCount(0)
     for (const direction of ['down', 'down', 'left', 'left', 'up']) await move(direction)
     const lastPush = game.locator('.station-flat-board .tile[data-x="2"][data-y="2"]')
@@ -38,6 +39,7 @@ test('Sprout jumps on the last delivery and can celebrate a second win after res
     await expect(page.getByRole('region', { name: '通关总结', exact: true })).toBeVisible()
     await expect(lastPush).toBeInViewport({ ratio: .9 })
     await expect(jump).toBeVisible()
+    await expect(game.locator('.tilemap [data-pixel-effect="lock"]')).toBeVisible()
     await expect(jump).toHaveCSS('animation-name', 'sprout-victory-hop')
     if (attempt === 0) {
       const lift = await jump.evaluate(figure => {
@@ -50,11 +52,33 @@ test('Sprout jumps on the last delivery and can celebrate a second win after res
       expect(lift).toBeGreaterThan(.35)
       await game.getByRole('button', { name: '再推一次', exact: true }).click({ force: true })
       await expect(jump).toHaveCount(0)
+      await expect(game.locator('.tilemap [data-pixel-effect]')).toHaveCount(0)
       await expect(game.getByTestId('warehouse-readout')).toContainText('步数 0')
     }
   }
   await page.clock.runFor(2000)
   await expect(jump).toHaveCount(0)
+})
+
+test('pressure and blocked moves mark the right cells and undo clears the feedback', async ({ page }) => {
+  const game = await openWarehouse(page, 'warehouse-enhanced', 'challenge-enhanced-pressure-relay', '2d')
+  await pauseBeforeWin(page)
+  const move = (direction: string) => game.locator(`[data-push-direction="${direction}"]`).click({ force: true })
+  for (const [direction, kind, x] of [['left', 'impact', 0], ['right', 'spark', 2]] as const) {
+    await move(direction)
+    const sprite = game.locator(`.tilemap [data-pixel-effect="${kind}"]`)
+    await expect(sprite).toBeVisible()
+    const tile = await game.locator(`.tile[data-x="${x}"][data-y="1"]`).boundingBox()
+    const effect = await sprite.boundingBox()
+    expect(Math.abs((effect!.x + effect!.width / 2) - (tile!.x + tile!.width / 2))).toBeLessThan(1)
+    expect(Math.abs((effect!.y + effect!.height / 2) - (tile!.y + tile!.height / 2))).toBeLessThan(1)
+  }
+  await game.getByRole('button', { name: '撤销一步' }).click({ force: true })
+  await expect(game.locator('.tilemap [data-pixel-effect]')).toHaveCount(0)
+  await move('right')
+  await expect(game.locator('.tilemap [data-pixel-effect="spark"]')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(game.locator('.tilemap [data-pixel-effect]')).not.toBeVisible()
 })
 
 test('both enhanced workers hold a still victory pose for a program win with reduced motion', async ({ page }) => {
@@ -99,6 +123,11 @@ test('the 3D enhanced board celebrates the live delivery once across view change
   await page.clock.runFor(450)
   await expect(game.getByTestId('warehouse-receipt')).toContainText('3 步 · 推箱 2 次')
   await expect(canvas).toHaveAttribute('data-robot-victory', 'jump')
+  const delivery = viewport.locator('.station-stage [data-pixel-effect="lock"]')
+  await expect(delivery).toBeVisible()
+  const beforeRotation = await delivery.boundingBox()
+  await viewport.getByRole('button', { name: '向右旋转', exact: true }).click({ force: true })
+  expect((await delivery.boundingBox())!.x).not.toBeCloseTo(beforeRotation!.x, 0)
   await page.clock.runFor(1800)
   await expect(canvas).not.toHaveAttribute('data-robot-victory', /.+/)
   await viewport.getByRole('button', { name: '2D', exact: true }).click({ force: true })

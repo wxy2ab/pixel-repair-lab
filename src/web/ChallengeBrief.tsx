@@ -30,6 +30,10 @@ function facts(level: Level, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
   const list: string[] = []
+  if (level.kind === 'survival') {
+    const size = `${level.survival.width} × ${level.survival.height}`
+    list.push(t(`巡检区域 ${size}`, `Field size ${size}`))
+  }
   if (level.kind === 'tower-defense') {
     list.push(t(`${level.defense.waves.length} 波来袭`, plural(level.defense.waves.length, 'wave', 'waves')),
       t(`${level.defense.pads.length} 个塔位`, plural(level.defense.pads.length, 'tower pad', 'tower pads')))

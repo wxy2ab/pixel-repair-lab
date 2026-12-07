@@ -8,6 +8,8 @@ import type { VisionLevel } from './vision'
 import type { EnhancedState } from './enhancedWarehouse'
 import type { TowerDefenseLevel } from './towerDefense'
 export type { TowerDefenseLevel } from './towerDefense'
+import type { SurvivalLevel } from './survival'
+export type { SurvivalLevel } from './survival'
 import type { AdvancedLevel, CourseTopic, Stage, Unit } from './advanced'
 
 export type Locale = 'zh' | 'en'
@@ -181,7 +183,7 @@ export type AiLevel = LevelMetadata & {
   examplePrompts: Record<Locale, string[]>
 }
 
-export type Level = GridLevel | AiLevel | RunnerLevel | TowerDefenseLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
+export type Level = GridLevel | AiLevel | RunnerLevel | TowerDefenseLevel | SurvivalLevel | AdvancedLevel | HardwareLevel | ArduinoLevel | EmbeddedLevel | ModelLevel | BreadboardLevel | DataLevel | VisionLevel
 export type Candidate = { items: { id: string; quantity: number }[] }
 export type AiTurnInput = { levelId: string; locale: Locale; prompt: string; previousCandidate?: Candidate }
 export type Issue = { path: string; message: string; code?: string; messageZh?: string; cause?: RunIssue }
