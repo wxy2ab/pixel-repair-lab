@@ -16,7 +16,7 @@ import { SurvivalBuffStrip } from './SurvivalSupplies'
 import { readBoardView, rememberBoardView, type BoardView } from './boardViewPreference'
 import { MapVictoryContext, VictoryAction } from './VictoryAction'
 import { useGameFullscreen } from './useGameFullscreen'
-import { useSurvivalActionTap } from './useSurvivalActionTap'
+import { useGameActionTap } from './useGameActionTap'
 import { useSurvivalStick } from './useSurvivalStick'
 import { Icon } from './icons'
 import { tr } from './text'
@@ -72,7 +72,8 @@ export default function SurvivalGame({ level, locale, initialMode = 'easy', chal
   const panel = useRef<HTMLElement>(null)
   const keys = useRef(new Set<string>())
   const { stick, marker, clearStick, startStick, moveStick, releaseStick } = useSurvivalStick(phase === 'playing')
-  const actionTap = useSurvivalActionTap(phase === 'playing' || phase === 'placing' ? phase : null, () => Boolean(stick.current))
+  const actionTap = useGameActionTap(phase === 'playing' || phase === 'placing' ? phase : null, () => Boolean(stick.current),
+    phase === 'placing' ? '.survival-placement' : '.survival-field-actions, .survival-toolbar')
   const lastReward = useRef({ levelAt: -10, coinsAt: -10, coins: 0 })
   const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
   const destination = useContext(MapVictoryContext).fullscreen

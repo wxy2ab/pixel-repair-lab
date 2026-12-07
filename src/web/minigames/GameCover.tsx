@@ -1,0 +1,130 @@
+import { useLayoutEffect, useRef } from 'react'
+import type { MiniGameId } from './MiniGames'
+import { starPoints } from './starCheckers'
+
+type Pen = CanvasRenderingContext2D
+const colors: Record<MiniGameId, [string, string]> = {
+  '1024': ['#53382b', '#d29c50'], kenken: ['#193947', '#74c5b6'], sudoku: ['#2d3457', '#9aa9e1'],
+  gomoku: ['#493527', '#cfa778'], chess: ['#223c46', '#8bb4b9'], xiangqi: ['#552f26', '#d1a076'],
+  go: ['#3b4330', '#c1ad76'], halma: ['#28344d', '#6f9cbe'], jump: ['#203d4c', '#71ceb0'],
+  doudizhu: ['#593926', '#b68c58'], guandan: ['#174b43', '#70aa91'], shuangkou: ['#243e61', '#83a8bb'],
+}
+function disk(p: Pen, x: number, y: number, r: number, color: string) {
+  p.fillStyle = color; p.beginPath(); p.arc(x, y, r, 0, Math.PI * 2); p.fill()
+}
+function tile(p: Pen, x: number, y: number, w: number, h: number, color: string, radius = 4) {
+  p.fillStyle = color; p.beginPath(); p.roundRect(x, y, w, h, radius); p.fill()
+}
+function textAt(p: Pen, value: string, x: number, y: number, size: number, color: string) {
+  p.fillStyle = color; p.font = `bold ${size}px "Segoe UI Symbol", "Microsoft YaHei", system-ui, sans-serif`
+  p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText(value, x, y)
+}
+function line(p: Pen, x: number, y: number, x2: number, y2: number) {
+  p.beginPath(); p.moveTo(x, y); p.lineTo(x2, y2); p.stroke()
+}
+function paint(p: Pen, id: MiniGameId) {
+  const [dark, light] = colors[id]
+  const gradient = p.createLinearGradient(0, 100, 320, 10)
+  gradient.addColorStop(0, dark); gradient.addColorStop(1, light)
+  p.fillStyle = gradient; p.fillRect(0, 0, 360, 120)
+  for (let i = 7; i < 360; i += 13) for (let j = 7; j < 120; j += 13) {
+    p.fillStyle = '#ffffff1c'; p.fillRect(i, j, 2, 2)
+  }
+  p.save()
+  p.translate(180, 60)
+  if (id === '1024') {
+    const faces = ['256', '512', '1024']
+    faces.forEach((value, i) => {
+      const x = -97 + 65 * i, y = 2 - 14 * i
+      tile(p, x, y - 19, 58, 53, '#5b422e'); tile(p, x, y - 24, 58, 53, ['#fec77a', '#ffd752', '#f9ed9c'][i])
+      textAt(p, value, x + 29, y + 3, i === 2 ? 22 : 25, '#513722')
+    })
+  } else if (id === 'sudoku' || id === 'kenken') {
+    p.rotate(-.075)
+    const w = 25, cols = 6, rows = 4, left = -75, top = -50
+    tile(p, left-4, top-3, 158, 107, '#162d3b'); tile(p, left, top, 150, 100, id === 'sudoku' ? '#edf1ff' : '#e0f7e8')
+    for (let x = 1; x < cols; x++) {
+      p.lineWidth = id === 'sudoku' && x % 3 === 0 ? 2.5 : .7; p.strokeStyle = '#657d91'
+      line(p, left+x*w, top, left+x*w, top+100)
+    }
+    for (let y = 1; y < rows; y++) {
+      p.lineWidth = id === 'sudoku' && y % 3 === 0 ? 2.5 : .7; line(p, left, top+y*w, left+150, top+y*w)
+    }
+    if (id === 'sudoku') {
+      for (const [x,y,n] of [[0,0,5],[2,0,7],[4,0,2],[1,1,4],[3,1,8],[5,1,6],[0,2,8],[4,2,5],[2,3,9],[5,3,3]]) {
+        textAt(p, String(n), left+(x+.5)*w, top+(y+.54)*w, 17, '#33476e')
+      }
+    } else {
+      p.strokeStyle='#236762'; p.lineWidth=3
+      line(p,-25,-50,-25,0); line(p,-75,0,-25,0); line(p,-25,0,25,0); line(p,25,0,25,50)
+      line(p,25,-50,25,-25); line(p,25,-25,75,-25)
+      for (const [label,x,y] of [['6×',-61,-39],['7+',-9,-39],['2÷',39,-39],['5+',-61,11],['3−',38,11]] as const) {
+        textAt(p,label,x,y,12,'#205c58')
+      }
+    }
+  } else if (id === 'doudizhu' || id === 'guandan' || id === 'shuangkou') {
+    const faces = id === 'doudizhu' ? [['K','♣'],['K','♦'],['K','♥']]
+      : id === 'guandan' ? [['10','♥'],['J','♥'],['Q','♥'],['K','♥'],['A','♥']]
+      : [['A','♠'],['A','♥'],['A','♣'],['A','♦']]
+    faces.forEach(([rank, suit], index) => {
+      const offset = index - (faces.length - 1) / 2
+      const ink = suit === '♥' || suit === '♦' ? '#b4473e' : '#244454'
+      p.save()
+      p.translate(offset * 34, 1 + Math.abs(offset) * 5)
+      p.rotate(offset * .115)
+      tile(p, -25, -41, 57, 85, '#18283170', 5)
+      tile(p, -28, -44, 56, 84, '#fcf4dc', 5)
+      textAt(p, rank, -15, -30, 17, ink)
+      textAt(p, suit, -15, -14, 13, ink)
+      textAt(p, suit, 2, 8, 33, ink)
+      p.restore()
+    })
+  } else if (id === 'chess') {
+    p.rotate(-.07); const s=28
+    for (let y=0; y<4; y++) for (let x=0; x<6; x++) {
+      p.fillStyle = (x+y)%2 ? '#567e80' : '#d6e6d6'; p.fillRect((x-3)*s,(y-2)*s,s,s)
+    }
+    for (const [piece,x,y,c] of [['♞',1,0,'#1f3442'],['♜',4,0,'#1f3442'],['♟',3,1,'#1f3442'],['♞',2,2,'#fff9dc'],['♔',4,3,'#fff9dc']] as const)
+      textAt(p,piece,(x-2.5)*s,(y-1.48)*s,31,c)
+  } else if (id === 'halma') {
+    for (const point of starPoints) {
+      const x = (point.x - .5) * 150, y = (point.y - .5) * 117
+      disk(p,x,y+1,3.5,'#14273d')
+      disk(p,x,y,3.1,point.row<4?'#f4b079':point.row>12?'#85e1ca':'#a8bfc1')
+    }
+  } else if (id === 'jump') {
+    for(const [x,y] of [[-72,26],[-8,-7],[54,-37]]) {
+      p.fillStyle='#255257'; p.beginPath(); p.moveTo(x-28,y); p.lineTo(x,y+15); p.lineTo(x+28,y); p.lineTo(x+28,y+12); p.lineTo(x,y+27); p.lineTo(x-28,y+12); p.fill()
+      p.fillStyle='#a1ead1'; p.beginPath(); p.moveTo(x-28,y); p.lineTo(x,y-15); p.lineTo(x+28,y); p.lineTo(x,y+15); p.fill()
+    }
+    p.strokeStyle='#fff2bb'; p.lineWidth=2; p.setLineDash([3,5]); p.beginPath(); p.moveTo(-71,21); p.quadraticCurveTo(-56,-49,-9,-11); p.stroke(); p.setLineDash([])
+    tile(p,-52,-26,18,16,'#163841'); tile(p,-50,-25,14,10,'#e4f0ce'); disk(p,-43,-28,3,'#80da8d')
+  } else {
+    p.rotate(-.06); tile(p,-84,-53,168,106,'#deb985'); p.strokeStyle='#79583c'; p.lineWidth=1.2
+    for(let x=-72;x<=72;x+=24) line(p,x,-48,x,48)
+    for(let y=-48;y<=48;y+=24) line(p,-72,y,72,y)
+    if(id==='xiangqi') {
+      for(const [piece,x,y,red] of [['車',-48,0,false],['炮',0,-24,true],['馬',48,24,false],['帥',-24,24,true]] as const) {
+        disk(p,x,y+2,14,'#885c38'); disk(p,x,y,13,'#f7d49b')
+        p.strokeStyle=red?'#a13c31':'#493b34'; p.beginPath(); p.arc(x,y,10.5,0,2*Math.PI);p.stroke()
+        textAt(p,piece,x,y+1,16,p.strokeStyle)
+      }
+    } else {
+      const black = id==='gomoku' ? [[-48,24],[-24,0],[0,-24],[24,-48]] : [[-48,0],[-24,-24],[0,-24],[24,0],[0,24]]
+      const white = id==='gomoku' ? [[-48,0],[0,0],[24,24],[48,0]] : [[-24,0],[0,0],[48,0],[24,24],[-48,24]]
+      for(const [stones, color] of [[black,'#26343c'],[white,'#fff4db']] as const) for(const [x,y] of stones){
+        disk(p,x+1,y+2,10,'#8f704f'); disk(p,x,y,10,color); disk(p,x-3,y-3,2.4,'#ffffff45')
+      }
+    }
+  }
+  p.restore()
+}
+
+export function GameCover({ game }: { game: MiniGameId }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useLayoutEffect(() => {
+    const pen = canvas.current?.getContext('2d')
+    if (pen) { pen.setTransform(2,0,0,2,0,0); paint(pen, game) }
+  }, [game])
+  return <canvas className="mini-cover" width={720} height={240} aria-hidden="true" ref={canvas}/>
+}

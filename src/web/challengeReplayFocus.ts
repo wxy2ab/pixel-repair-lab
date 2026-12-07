@@ -61,6 +61,7 @@ export function canIncreaseReplayScore(level: Level, value: number): boolean {
     case 'tower-defense': return value < level.defense.core
     case 'arena': return value < level.items.length
     case 'survival': return value < Number.MAX_SAFE_INTEGER
+    case 'flight': return value < Number.MAX_SAFE_INTEGER
     default: return false
   }
 }

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-orbital-relay",
+  "order": 8504,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "环站回收",
+    "en": "Orbital Relay"
+  },
+  "concept": {
+    "zh": "趁炮艇换弹时穿过雷区回收芯片",
+    "en": "Cross the minefield for cores between gunship volleys"
+  },
+  "brief": {
+    "zh": "在内外环回收 143 枚数据芯片，护送补给抵达牵引船。外环会布下分裂雷，随后环盾守卫在拆解区用环弹封住芯片的下落路线。第 222 秒起可以撤离，时限为 249 秒。耐久归零或超时即告失败。",
+    "en": "Recover 143 data cores around both rings and deliver the supplies to the waiting tug. The outer ring is mined. In the salvage sector a warden fires rotating rings across the falling cores. Extraction opens at 222 seconds. You have 249 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "在芯片下方迎接补给；把脉冲留给雷即将散开的时候。",
+      "en": "Get under falling supplies and save your pulse for a mine that is about to split."
+    },
+    {
+      "zh": "攒够金币后，追踪导弹可以在你绕行时继续攻击航线上的目标。",
+      "en": "Once you have enough coins, homing missiles keep attacking while you detour for cores."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "orbit",
+    "durationSeconds": 249,
+    "goal": {
+      "kind": "salvage",
+      "count": 143,
+      "holdUntil": 222
+    },
+    "waves": [
+      { "at": 0, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "接近中继站", "en": "Relay approach" } },
+      { "at": 5, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 9, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 0 },
+      { "at": 14, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 18, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 23, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 28, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 34, "formation": "pincer", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 40, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 46, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "内环补给", "en": "Inner-ring supply" } },
+      { "at": 46, "formation": "vee", "enemy": "scout", "count": 4, "lane": 3 },
+      { "at": 51, "formation": "line", "enemy": "gunship", "count": 2, "lane": 1 },
+      { "at": 57, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 62, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 68, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 73, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 78, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 83, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 88, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 94, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0, "phase": { "zh": "外环雷场", "en": "Outer-ring minefield" } },
+      { "at": 94, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 99, "formation": "line", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 105, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 110, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 114, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 119, "formation": "pincer", "enemy": "gunship", "count": 2, "lane": 2 },
+      { "at": 125, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 131, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 136, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 141, "formation": "line", "enemy": "bomber", "count": 1, "lane": 4 },
+      { "at": 148, "formation": "line", "enemy": "warden", "count": 1, "lane": 2, "phase": { "zh": "拆解守卫", "en": "Warden salvage" } },
+      { "at": 152, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 157, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 163, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 169, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 174, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 180, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 186, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 191, "formation": "pincer", "enemy": "striker", "count": 3, "lane": 2 },
+      { "at": 197, "formation": "line", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "牵引船窗口", "en": "Tug rendezvous" } },
+      { "at": 197, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 202, "formation": "line", "enemy": "bomber", "count": 2, "lane": 3 },
+      { "at": 207, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 212, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 217, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 223, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 228, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 233, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 238, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 243, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 }
+    ]
+  }
+}

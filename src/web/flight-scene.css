@@ -1,0 +1,9 @@
+.flight-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #122a35;
+}
+.flight-scene > canvas { position: absolute; pointer-events: none; }
+.flight-scene > canvas:not(.flight-meshes) { inset: 0; width: 100%; height: 100%; }

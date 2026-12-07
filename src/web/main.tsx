@@ -57,6 +57,7 @@ const ChallengePrerequisites = lazy(() => import('./ChallengeCatalog').then(modu
 const LessonView = lazy(() => import('./LessonView').then(module => ({ default: module.LessonView })))
 const LevelPreview = lazy(() => import('./LevelPreview').then(module => ({ default: module.LevelPreview })))
 const IssueList = lazy(() => import('./LevelPreview').then(module => ({ default: module.IssueList })))
+const MiniGames = lazy(() => import('./minigames/MiniGames'))
 const challengeHashes = ['#challenge-zone', '#challenge-browse', '#challenge-routes']
 const emptyLevels: Level[] = []
 type HomeVisit = { kind: 'route'; id: string; restart: boolean } | { kind: 'match'; id: string; mode: ArenaMode; restart: boolean }
@@ -75,7 +76,13 @@ const lastLessonKey = 'pixel-repair-lab:last-lesson'
 const railKey = 'pixel-repair-lab:mission-rail'
 const challengeGoalsHash = '#challenge-goals'
 const unfinishedMatchesHash = '#unfinished-matches'
-type Section = 'modules' | 'challenges' | 'campaign' | 'preview' | 'algorithms' | 'record' | 'challenge-records' | 'challenge-goals' | 'unfinished-matches'
+type UtilityPage = 'minigames' | 'settings' | 'algorithms'
+type Section = 'modules' | 'challenges' | 'campaign' | 'preview' | UtilityPage | 'record' | 'challenge-records' | 'challenge-goals' | 'unfinished-matches'
+function utilityPage(hash: string): UtilityPage | undefined {
+  if (hash === '#minigames' || hash.startsWith('#minigames/')) return 'minigames'
+  if (hash === '#settings/algorithms' || hash === '#algorithms') return 'algorithms'
+  if (hash === '#settings') return 'settings'
+}
 type StudyRoute = { challengeId: string; lessonId: string; mode?: 'review' }
 type RecordedChallenge = { levelId: string; comparison: ChallengeScoreComparison; goalResult?: ChallengeGoalEvaluation; outcome?: Localized; replay: () => void }
 type ActiveReplayFocus = { levelId: string; plan: ReplayFocusPlan; reference: ReplayFocusReference }
@@ -206,7 +213,8 @@ function App() {
   const [homeVisit, setHomeVisit] = useState<HomeVisit>()
   const [refresh, setRefresh] = useState(0)
   const [studyRoute, setStudyRoute] = useState(readStudyRoute)
-  const [arenaReload, setArenaReload] = useState(readArenaReload)
+  const [utilityHash, setUtilityHash] = useState(window.location.hash)
+  const [arenaReload, setArenaReload] = useState(() => utilityPage(window.location.hash) ? undefined : readArenaReload())
   const [challengeRecordsRoute, setChallengeRecordsRoute] = useState(readChallengeRecordsRoute)
   const [challengeGoalTab, setChallengeGoalTab] = useState<ChallengeGoalTab>(() => readChallengeGoalTab() ?? 'pending')
   const [activeId, setActiveId] = useState(studyRoute?.lessonId ?? arenaReload?.levelId)
@@ -230,11 +238,11 @@ function App() {
   const replayFocusHistoryCache = useRef<ReplayFocusHistoryCache | undefined>(undefined)
   const [goalCache, setGoalCache] = useState<GoalCache>()
   const scoreCache = useRef<ScoreCache | undefined>(undefined)
-  const [section, setSection] = useState<Section>(() => studyRoute || arenaReload ? 'campaign'
+  const [section, setSection] = useState<Section>(() => utilityPage(window.location.hash) ?? (studyRoute || arenaReload ? 'campaign'
     : challengeRecordsRoute ? 'challenge-records' : readChallengeGoalTab() ? 'challenge-goals'
       : window.location.hash === unfinishedMatchesHash ? 'unfinished-matches'
       : ['#learning-record', '#mistake-notebook'].includes(window.location.hash) ? 'record'
-      : challengeHashes.includes(window.location.hash) ? 'challenges' : 'modules')
+      : challengeHashes.includes(window.location.hash) ? 'challenges' : 'modules'))
   const [recordTab, setRecordTab] = useState<RecordTab>(() => window.location.hash === '#mistake-notebook' ? 'mistakes' : 'history')
   const [review, setReview] = useState<{ sourceId: string; visit: number }>()
   const [personal, setPersonal] = useState(readAlgorithms)
@@ -280,10 +288,12 @@ function App() {
 
   useEffect(() => {
     function followChallengePanelHash() {
+      const utility = utilityPage(window.location.hash)
+      setUtilityHash(window.location.hash)
       const route = readChallengeRecordsRoute()
       const goalTab = readChallengeGoalTab()
       const unfinished = window.location.hash === unfinishedMatchesHash
-      if (route || goalTab || unfinished) {
+      if (route || goalTab || unfinished || utility) {
         if (route) setChallengeRecordsRoute(route)
         if (goalTab) setChallengeGoalTab(goalTab)
         arenaView.current = undefined
@@ -295,12 +305,16 @@ function App() {
         activeReplayFocus.current = undefined
         setReplayFocusResult(undefined)
         setReview(undefined)
-        setSection(unfinished ? 'unfinished-matches' : goalTab ? 'challenge-goals' : 'challenge-records')
+        setHomeVisit(undefined)
+        setSection(utility ?? (unfinished ? 'unfinished-matches' : goalTab ? 'challenge-goals' : 'challenge-records'))
         window.scrollTo({ top: 0, behavior: 'instant' })
       } else {
         const inArena = challengeHashes.includes(window.location.hash)
-        setSection(current => inArena ? 'challenges'
-          : ['challenges', 'challenge-records', 'challenge-goals', 'unfinished-matches'].includes(current) ? 'modules' : current)
+        if (['#learning-record', '#mistake-notebook'].includes(window.location.hash)) {
+          setRecordTab(window.location.hash === '#mistake-notebook' ? 'mistakes' : 'history')
+          setSection('record')
+        } else setSection(current => inArena ? 'challenges'
+          : ['minigames', 'settings', 'algorithms', 'challenges', 'challenge-records', 'challenge-goals', 'unfinished-matches'].includes(current) ? 'modules' : current)
       }
     }
     window.addEventListener('hashchange', followChallengePanelHash)
@@ -567,6 +581,7 @@ function App() {
 
   function showLesson(id: string, replay?: ChallengeReplay, routeId?: string, arenaMode?: ArenaMode) {
     setHomeVisit(undefined)
+    if (utilityPage(window.location.hash)) window.history.pushState(window.history.state, '', window.location.pathname + window.location.search)
     setChallengeCampaign(levels.some(candidate => candidate.id === id && candidate.unit?.id === challengeZoneId))
     leaveChallengePanel()
     if (arenaView.current?.levelId !== id || arenaView.current?.mode !== arenaMode) saveArenaReload()
@@ -692,14 +707,20 @@ function App() {
 
   function goTo(section: Exclude<Section, 'campaign'>) {
     setHomeVisit(undefined)
-    if (section === 'modules' && (challengeHashes.includes(window.location.hash) || readChallengeRecordsRoute() || readChallengeGoalTab() || window.location.hash === unfinishedMatchesHash)) {
+    const newHash = section === 'minigames' ? '#minigames' : section === 'settings' ? '#settings' : section === 'algorithms' ? '#settings/algorithms' : undefined
+    if (!newHash && utilityPage(window.location.hash)) {
+      const destination = section === 'challenges' ? '#' + challengeZoneId : section === 'record' ? '#learning-record' : ''
+      window.history.pushState(window.history.state, '', window.location.pathname + window.location.search + destination)
+    } else if (section === 'modules' && (challengeHashes.includes(window.location.hash) || readChallengeRecordsRoute() || readChallengeGoalTab() || window.location.hash === unfinishedMatchesHash)) {
       window.history.pushState(window.history.state, '', window.location.pathname + window.location.search)
-    } else if (section !== 'challenge-records' && section !== 'challenge-goals' && section !== 'unfinished-matches') leaveChallengePanel()
+    } else if (!newHash && section !== 'challenge-records' && section !== 'challenge-goals' && section !== 'unfinished-matches') leaveChallengePanel()
     arenaView.current = undefined
     saveArenaReload()
     activeReplayFocus.current = undefined
     clearChallengeSummary()
     if (studyRoute) updateStudyRoute()
+    if (newHash && window.location.hash !== newHash) window.history.pushState(window.history.state, '', newHash)
+    setUtilityHash(window.location.hash)
     setRouteChallengeId(undefined)
     setReview(undefined)
     setSection(section)
@@ -874,7 +895,7 @@ function App() {
     && level.objectives.some(goal => goal.type === 'parkBoxes')
   const summaryPanel = currentSummary && level && <ChallengeCompletion missionTitle={level.title[locale]}
     comparison={currentSummary.comparison} goalResult={currentSummary.goalResult} locale={locale} next={recommended}
-    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'survival'}
+    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'survival' || level.kind === 'flight'}
     outcome={currentSummary.outcome?.[locale]} seriesNext={seriesNextId && recommended?.level.id === seriesNextId ? series : undefined}
     replayFocusResult={currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
       reference={currentReplayFocus.reference} locale={locale} inSummary />}
@@ -903,14 +924,17 @@ function App() {
         <button type="button" className={section === 'record' || review ? 'active' : ''} aria-current={section === 'record' ? 'page' : undefined} onClick={() => openRecord('history')}>
           <span aria-hidden="true"><Icon name="record" /></span>{t('学习记录', 'Study history')}
         </button>
-        <button type="button" className={section === 'algorithms' ? 'active' : ''} aria-current={section === 'algorithms' ? 'page' : undefined} onClick={() => goTo('algorithms')}>
-          <span aria-hidden="true"><Icon name="algorithms" /></span>{t('我的算法', 'My algorithms')}
+        <button type="button" className={section === 'minigames' ? 'active' : ''} aria-current={section === 'minigames' ? 'page' : undefined} onClick={() => goTo('minigames')}>
+          <span aria-hidden="true"><Icon name="gamepad" /></span>{t('小游戏', 'Mini games')}
         </button>
         <button type="button" className={section === 'preview' ? 'active' : ''} aria-current={section === 'preview' ? 'page' : undefined} onClick={() => goTo('preview')}>
           <span aria-hidden="true"><Icon name="preview" /></span>{t('关卡预览', 'Level preview')}
         </button>
       </nav>
       <div className="topbar-progress-actions">
+        <button type="button" className="icon-button app-settings-trigger" aria-label={t('设置', 'Settings')} title={t('设置', 'Settings')}
+          aria-current={section === 'settings' || section === 'algorithms' ? 'page' : undefined} onClick={() => goTo('settings')}><Icon name="settings" />
+          <span>{t('设置', 'Settings')}</span></button>
         <ChallengeSoundControl locale={locale} label={t('游戏音效', 'Game sound')} />
         <ProgressAccount onOpen={() => setAccountDirectory(true)} locale={locale} levels={listedLevels} />
         <div className="language-switch segmented" role="group" aria-label={t('语言', 'Language')}>
@@ -981,10 +1005,22 @@ function App() {
 
       <main ref={content} className="content" data-map-stage={courseMap || undefined}>
         <Suspense fallback={<p className="loading" role="status">{t('正在加载…', 'Loading…')}</p>}>
-        {!outline && <div className="content-progress">{progress}</div>}
-        {section === 'preview' && catalog ? <LevelPreview locale={locale} catalog={levels} /> : section === 'algorithms' ?
-          <AlgorithmLibrary locale={locale} algorithms={personal} remove={removeAlgorithm} storageFailed={storageFailed}
-            goToPractice={algorithmExercise ? () => openLevel(algorithmExercise.id) : undefined} /> : <>
+        {!outline && !['settings', 'algorithms', 'minigames'].includes(section) && <div className="content-progress">{progress}</div>}
+        {section === 'minigames' ? <MiniGames hash={utilityHash} locale={locale} /> : section === 'settings' ?
+          <div className="app-settings">
+            <div className="mission-heading"><h1>{t('设置', 'Settings')}</h1></div>
+            <section className="panel app-setting-row"><h2>{t('语言', 'Language')}</h2>
+              <div className="segmented" role="group" aria-label={t('界面语言', 'Interface language')}>
+                <button type="button" aria-pressed={locale === 'zh'} onClick={() => setLocale('zh')}>中文</button>
+                <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>English</button>
+              </div></section>
+            <section className="panel app-setting-row"><h2>{t('游戏音效', 'Game sound')}</h2><ChallengeSoundControl locale={locale} /></section>
+            <button type="button" className="panel app-setting-library" onClick={() => goTo('algorithms')}><Icon name="algorithms" />
+              <strong>{t('我的算法', 'My algorithms')}</strong><Icon name="next" /></button>
+          </div> : section === 'preview' && catalog ? <LevelPreview locale={locale} catalog={levels} /> : section === 'algorithms' ?
+          <><button type="button" className="subtle-button app-back-settings" onClick={() => goTo('settings')}><Icon name="previous" />{t('返回设置', 'Back to settings')}</button>
+            <AlgorithmLibrary locale={locale} algorithms={personal} remove={removeAlgorithm} storageFailed={storageFailed}
+              goToPractice={algorithmExercise ? () => openLevel(algorithmExercise.id) : undefined} /></> : <>
           {catalogFailed && <div className="panel catalog-notice" role="alert"><p>{t('关卡列表暂时无法加载。', 'Could not load the mission list.')}</p><button type="button" className="subtle-button" onClick={() => setRefresh(value => value + 1)}>{t('重试', 'Retry')}</button></div>}
           {!catalog && !catalogFailed && <p className="loading" role="status">{t('正在加载关卡…', 'Loading missions…')}</p>}
           {Boolean(catalog?.issues.length) && <details className="panel catalog-notice"><summary>{t('有配置需要修改', 'Some configurations need changes')}</summary><IssueList issues={catalog?.issues ?? []} locale={locale} /></details>}
@@ -1053,7 +1089,7 @@ function App() {
                   {t('重新开始', 'Start over')}
                 </button>}
               </div>}
-              {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && level.kind !== 'survival' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
+              {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && level.kind !== 'survival' && level.kind !== 'flight' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
             </div>
             {inChallengeZone && <ChallengeBrief key={level.id} level={level} locale={locale} />}
             {guidedLesson && <TopicSteps level={level} ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />}

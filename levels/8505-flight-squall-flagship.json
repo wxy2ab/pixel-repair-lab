@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-squall-flagship",
+  "order": 8505,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "风眼指挥舰",
+    "en": "Flagship in the Squall"
+  },
+  "concept": {
+    "zh": "追踪指挥舰，识别夹在扇形弹中的瞄准弹",
+    "en": "Track the command ship and spot aimed shots between fan volleys"
+  },
+  "brief": {
+    "zh": "在风墙内击退全部 3 艘首领。环盾守卫在第 49 秒进入，第二艘指挥舰在第 150 秒穿过双层风眼，眼壁主舰在第 246 秒现身。第 249 秒起可以撤离，时限为 278 秒。耐久归零或超时即告失败。",
+    "en": "Defeat all 3 bosses inside the eyewall. A ring warden enters at 49 seconds. A command ship crosses the double eyewall at 150 seconds, and the flagship appears at 246 seconds. Extraction opens at 249 seconds. You have 278 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "击退前哨机赚取金币，在指挥舰进场前添置火力。",
+      "en": "Earn coins by taking down the advance guard and buy more firepower before the command ship arrives."
+    },
+    {
+      "zh": "指挥舰横移时，轰炸机也会在侧面放雷。先避开即将散开的雷，再回到舰身下方。",
+      "en": "Watch for mines beside the moving ship. Clear a splitting mine before getting back under its hull."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "coast",
+    "durationSeconds": 278,
+    "goal": {
+      "kind": "commander",
+      "count": 3,
+      "holdUntil": 249
+    },
+    "waves": [
+      { "at": 0, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "侧风巡逻", "en": "Crosswind patrol" } },
+      { "at": 6, "formation": "vee", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 11, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 16, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 21, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 27, "formation": "pincer", "enemy": "scout", "count": 5, "lane": 2 },
+      { "at": 33, "formation": "sweep", "enemy": "interceptor", "count": 4, "lane": 4 },
+      { "at": 38, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 43, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 49, "formation": "line", "enemy": "warden", "count": 1, "lane": 0, "phase": { "zh": "风墙哨舰", "en": "Storm-wall picket" } },
+      { "at": 53, "formation": "sweep", "enemy": "striker", "count": 3, "lane": 4 },
+      { "at": 59, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 64, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 70, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 76, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 81, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 87, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 92, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 99, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "追击补给舰队", "en": "Supply convoy chase" } },
+      { "at": 99, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 104, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 109, "formation": "vee", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 114, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 119, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 124, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 129, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 135, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 140, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 145, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 150, "formation": "line", "enemy": "commander", "count": 1, "lane": 4, "phase": { "zh": "穿过双层风眼", "en": "Double eyewall" } },
+      { "at": 154, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 159, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 164, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 169, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 174, "formation": "vee", "enemy": "striker", "count": 4, "lane": 0 },
+      { "at": 180, "formation": "sweep", "enemy": "interceptor", "count": 4, "lane": 4 },
+      { "at": 186, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 192, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 198, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0, "phase": { "zh": "反向增援", "en": "Counterflow escorts" } },
+      { "at": 198, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 203, "formation": "vee", "enemy": "scout", "count": 5, "lane": 1 },
+      { "at": 208, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 213, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 218, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 223, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 228, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 233, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 238, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 243, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 246, "formation": "line", "enemy": "commander", "count": 1, "lane": 2, "phase": { "zh": "眼壁主舰", "en": "Eyewall flagship" } },
+      { "at": 246, "formation": "line", "enemy": "striker", "count": 3, "lane": 0 },
+      { "at": 251, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 256, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 261, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 267, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 272, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 }
+    ]
+  }
+}

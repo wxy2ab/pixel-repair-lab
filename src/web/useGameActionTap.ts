@@ -3,7 +3,7 @@ import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 type ActionTap = { id: number; button: HTMLButtonElement; x: number; y: number; time: number; cancelled: boolean }
 
 /** Keep short control taps reliable during steering and immediately after aiming a turret. */
-export function useSurvivalActionTap(mode: 'playing' | 'placing' | null, isSteering: () => boolean) {
+export function useGameActionTap(mode: 'playing' | 'placing' | null, isSteering: () => boolean, controls: string) {
   const tap = useRef<ActionTap | null>(null)
   const handled = useRef<{ id: number; time: number; x: number; y: number } | null>(null)
   useEffect(() => {
@@ -20,9 +20,8 @@ export function useSurvivalActionTap(mode: 'playing' | 'placing' | null, isSteer
       handled.current = null
       if ((e.pointerType !== 'touch' && e.pointerType !== 'pen') || tap.current || !mode) return
       const button = (e.target as Element).closest('button')
-      if (!button || button.disabled) return
-      const permitted = mode === 'placing' ? e.isPrimary && button.closest('.survival-placement')
-        : !e.isPrimary && isSteering() && button.closest('.survival-field-actions, .survival-toolbar')
+      if (!button || button.disabled || !button.closest(controls)) return
+      const permitted = mode === 'placing' ? e.isPrimary : !e.isPrimary && isSteering()
       if (!permitted) return
       tap.current = { id: e.pointerId, button, x: e.clientX, y: e.clientY, time: e.timeStamp, cancelled: false }
       e.preventDefault()

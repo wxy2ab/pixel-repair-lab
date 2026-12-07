@@ -9,12 +9,12 @@ export function scrollToMissionLanding(content: HTMLElement, landing: MissionLan
     const heading = header?.querySelector('h1')
     if (!header || !heading?.getClientRects().length) return false
     const surface = landing === 'map' ? arenaBoardSurface(content) ?? content.querySelector<HTMLElement>(
-      '.runner-field, .tower-board-scene, .ferry-board, .mirror-map',
+      '.runner-field, .tower-board-scene, .ferry-board, .mirror-map, .flight-field',
     ) : null
     const map = surface?.getClientRects().length ? surface : null
     if (!map && landing === 'map' && content.querySelector('.loading')) return false
     const target = map ?? header
-    if (target.closest('[data-map-fullscreen], [data-runner-fullscreen], [data-tower-fullscreen]')) return true
+    if (target.closest('[data-map-fullscreen], [data-runner-fullscreen], [data-tower-fullscreen], [data-flight-fullscreen]')) return true
     const focus = map?.closest('.warehouse-challenge')?.querySelector<HTMLElement>('.warehouse-pad')
       ?? map?.closest<HTMLElement>('[tabindex]') ?? map?.querySelector<HTMLElement>('button:enabled:not([tabindex="-1"])') ?? heading
     focus.focus({ preventScroll: true })

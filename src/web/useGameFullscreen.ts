@@ -44,7 +44,7 @@ export function useGameFullscreen() {
       entry.native = true
       if (document.fullscreenElement !== entry.surface) leave()
     } else if (!session.current && !advancingMapStages.has(entry.surface)
-      && !entry.surface.querySelector('[data-runner-fullscreen], [data-tower-fullscreen], [data-survival-fullscreen], [data-map-fullscreen]')) {
+      && !entry.surface.querySelector('[data-runner-fullscreen], [data-tower-fullscreen], [data-survival-fullscreen], [data-flight-fullscreen], [data-map-fullscreen]')) {
       // Entry completed after a rapid exit or unmount. A successor may already own the same stage.
       exitNative(entry.surface)
     }

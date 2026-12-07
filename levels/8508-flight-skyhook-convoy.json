@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-skyhook-convoy",
+  "order": 8508,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "天钩护航线",
+    "en": "Skyhook Convoy"
+  },
+  "concept": {
+    "zh": "跟着吊运索道连续截击拦截机与炮艇",
+    "en": "Follow the lift cable and intercept raiders along the convoy route"
+  },
+  "brief": {
+    "zh": "在吊运索道上空累计击退 245 架敌机，并让座机存活到山口撤离窗口开启。低桥先出现横切拦截机，山腰的双炮台会夹射过桥航线。风口指挥舰在第 165 秒进场，最后一道索桥由无畏舰掩护。第 355 秒起可以撤离，时限为 389 秒。耐久归零或超时即告失败。",
+    "en": "Intercept 245 aircraft along the lift cable and keep your aircraft flying until extraction opens at Skyhook Pass. Interceptors cross the low bridge before twin gunship lines cover the climb. A command ship enters at the wind notch at 165 seconds. A dreadnought covers the last cable bridge. Extraction opens at 355 seconds. You have 389 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "两队同时入场先清一边。沿索道横移时，已经买下的僚机仍会自动射击附近敌人。",
+      "en": "Clear one side when two formations enter together. Your wingmates can engage nearby aircraft while you cross beneath the cable."
+    },
+    {
+      "zh": "炮艇封锁索桥时先留意左右两扇弹幕之间的空档。末段的目标是累计截击数，可以先处理侦察机和拦截机。",
+      "en": "Watch the space between the gunship fans at the bridge. Every interception counts at the final span, so scouts and interceptors are useful targets."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "canyon",
+    "durationSeconds": 389,
+    "goal": {
+      "kind": "intercept",
+      "count": 245,
+      "holdUntil": 355
+    },
+    "waves": [
+      { "at": 0, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "低索起吊", "en": "Lower cable lift" } },
+      { "at": 5, "formation": "line", "enemy": "striker", "count": 2, "lane": 3 },
+      { "at": 10, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 16, "formation": "pincer", "enemy": "interceptor", "count": 3, "lane": 2 },
+      { "at": 22, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 27, "formation": "line", "enemy": "gunship", "count": 1, "lane": 3 },
+      { "at": 32, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 37, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 42, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 0 },
+      { "at": 47, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 53, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0, "phase": { "zh": "山腰双台", "en": "Twin hillside batteries" } },
+      { "at": 53, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 58, "formation": "vee", "enemy": "striker", "count": 4, "lane": 1 },
+      { "at": 63, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 69, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 74, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 3 },
+      { "at": 80, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 86, "formation": "pincer", "enemy": "gunship", "count": 2, "lane": 2 },
+      { "at": 91, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 97, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 103, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 108, "formation": "line", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "折返支索", "en": "Cable switchback" } },
+      { "at": 108, "formation": "line", "enemy": "striker", "count": 3, "lane": 4 },
+      { "at": 113, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 118, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 124, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 129, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 135, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 140, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 146, "formation": "pincer", "enemy": "scout", "count": 5, "lane": 2 },
+      { "at": 151, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 156, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 161, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 165, "formation": "line", "enemy": "commander", "count": 1, "lane": 4, "phase": { "zh": "风口开路", "en": "Clear the wind notch" } },
+      { "at": 165, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 169, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 175, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 180, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 186, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 191, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 196, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 201, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 206, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 212, "formation": "vee", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 217, "formation": "pincer", "enemy": "bomber", "count": 2, "lane": 2, "phase": { "zh": "山腹回廊", "en": "Inner gallery" } },
+      { "at": 217, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 221, "formation": "line", "enemy": "striker", "count": 4, "lane": 0 },
+      { "at": 226, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 231, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 237, "formation": "line", "enemy": "gunship", "count": 2, "lane": 1 },
+      { "at": 242, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 247, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 252, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 258, "formation": "line", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 263, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 269, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 275, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0, "phase": { "zh": "天钩斜拉桥", "en": "Skyhook suspension bridge" } },
+      { "at": 275, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 280, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 285, "formation": "vee", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 290, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 295, "formation": "line", "enemy": "dreadnought", "count": 1, "lane": 3 },
+      { "at": 299, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 305, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 310, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 316, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 322, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 328, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "末班牵引车", "en": "Last cable car" } },
+      { "at": 328, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 333, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 338, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 343, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 348, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 354, "formation": "line", "enemy": "bomber", "count": 2, "lane": 3 },
+      { "at": 359, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 364, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 370, "formation": "pincer", "enemy": "gunship", "count": 2, "lane": 2 },
+      { "at": 375, "formation": "line", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 381, "formation": "vee", "enemy": "striker", "count": 4, "lane": 0 },
+      { "at": 386, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 }
+    ]
+  }
+}

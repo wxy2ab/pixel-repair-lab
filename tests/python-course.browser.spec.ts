@@ -152,6 +152,7 @@ test('a saved charge helper survives reload and can be combined with a course he
   await expect(page.getByRole('status')).toHaveText(`${practice.cases.length}/${practice.cases.length} 个用例通过`)
   await page.getByRole('button', { name: '保存到我的算法', exact: true }).click()
   await page.reload()
+  await page.getByRole('button', { name: '设置', exact: true }).click()
   await page.getByRole('button', { name: '我的算法', exact: true }).click()
   await page.locator('.algorithm-entry summary').filter({ hasText: 'charge_total' }).click()
   await expect(page.locator('.algorithm-entry pre')).toContainText('return current + added')

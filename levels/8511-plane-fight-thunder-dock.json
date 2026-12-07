@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "plane-fight-thunder-dock",
+  "order": 8511,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "雷港起飞",
+    "en": "Thunder Dock"
+  },
+  "concept": {
+    "zh": "用机翼散射接敌，赚取金币添置护航装备",
+    "en": "Line up your wing guns and earn coins for escort equipment"
+  },
+  "brief": {
+    "zh": "击退雷港外的 117 架敌机，护送引航灯通电。首批侦察机从两翼进入，小行星哨卡后会出现炮艇护航和成对的横扫编队。第 164 秒起可以撤离，时限为 193 秒。耐久归零或超时即告失败。",
+    "en": "Intercept 117 aircraft and keep the approach clear until the navigation beacons come online. The first scouts enter from both flanks. Beyond the asteroid checkpoint, gunships cover pairs of sweeping formations. Extraction opens at 164 seconds. You have 193 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "敌人飞进画面后再投弹；早早耗光两枚炸弹，后面的货队仍要亲自追上。",
+      "en": "Wait until the aircraft enter the screen before dropping a bomb. After your two starting bombs are gone, the later convoys still need chasing."
+    },
+    {
+      "zh": "击退首批敌机赚取金币，添置僚机或追踪导弹，再横移跟上下一列侦察机。",
+      "en": "Spend the first wave’s bounty on a wingmate or homing missiles, then move across with the next column of scouts."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "variant": "plane-fight-arcade",
+    "airDefense": true,
+    "setting": "coast",
+    "durationSeconds": 193,
+    "goal": {
+      "kind": "intercept",
+      "count": 117,
+      "holdUntil": 164
+    },
+    "waves": [
+      { "at": 0, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "雷港台阶", "en": "Launch gantry" } },
+      { "at": 5, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 10, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 15, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 4 },
+      { "at": 19, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 24, "formation": "line", "enemy": "bomber", "count": 3, "lane": 4 },
+      { "at": 29, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 34, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 40, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 45, "formation": "line", "enemy": "gunship", "count": 2, "lane": 1, "phase": { "zh": "小行星哨卡", "en": "Asteroid checkpoint" } },
+      { "at": 45, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 50, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 55, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 61, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 66, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 71, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 76, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 82, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 87, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 94, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "双翼横扫", "en": "Sweep the flanks" } },
+      { "at": 94, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 99, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 104, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 109, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 114, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 120, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 125, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 130, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 136, "formation": "pincer", "enemy": "scout", "count": 5, "lane": 2 },
+      { "at": 141, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 147, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "引航灯出口", "en": "Beyond the beacons" } },
+      { "at": 147, "formation": "line", "enemy": "striker", "count": 3, "lane": 4 },
+      { "at": 153, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 158, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 163, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 168, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 173, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 179, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 184, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 189, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 }
+    ]
+  }
+}

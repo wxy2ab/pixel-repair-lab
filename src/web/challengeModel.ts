@@ -1,4 +1,5 @@
 import { challengeZoneId } from '../shared/coursePrerequisites'
+import { isFlightBoss, type FlightConfig, type FlightEnemyKind } from '../shared/flight'
 import type { ArenaLevel } from '../shared/advanced'
 import type { ChallengeDifficulty, Level, Locale, Localized, RunnerLevel, SurvivalLevel } from '../shared/types'
 import { isOptionalChallenge } from './lessonTools'
@@ -16,6 +17,8 @@ export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   runner: { zh: '机器人跑酷', en: 'Robot Runner' },
   'tower-defense': { zh: '维修站塔防', en: 'Tower Defense' },
   survival: { zh: '机潮生存', en: 'Survival Run' },
+  flight: { zh: '飞行射击', en: 'Flight Arcade' },
+  'plane-fight-arcade': { zh: '雷霆飞机大战', en: 'Plane Fight Arcade' },
   algorithm: { zh: '算法编程', en: 'Python algorithms' },
   'design-patterns': { zh: '设计模式', en: 'Design patterns' },
   systems: { zh: '计算机系统', en: 'Computer systems' },
@@ -31,6 +34,35 @@ export const challengeDifficultyLabels: Record<ChallengeDifficulty, Localized> =
   intermediate: { zh: '进阶', en: 'Intermediate' },
   advanced: { zh: '高难', en: 'Advanced' },
   expert: { zh: '超难', en: 'Expert' },
+}
+
+export function flightBossName(kind: FlightEnemyKind, config: FlightConfig, locale: Locale) {
+  if (kind === 'warden') return locale === 'zh' ? '环盾守卫' : 'Ring Warden'
+  if (kind === 'dreadnought') return locale === 'zh' ? '无畏舰' : 'Dreadnought'
+  if (config.variant === 'plane-fight-arcade') return locale === 'zh' ? '巨型母舰' : 'Carrier'
+  return locale === 'zh' ? '指挥舰' : 'Command ship'
+}
+
+export const flightClock = (seconds: number) => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+
+export function flightObjective(config: FlightConfig, locale: Locale) {
+  const { goal } = config
+  if (goal.kind === 'commander') {
+    if (goal.count > 1) return locale === 'zh' ? `击破 ${goal.count} 艘首领舰` : `Defeat ${goal.count} flagships`
+    const boss = config.waves.find(wave => isFlightBoss(wave.enemy))
+    const name = flightBossName(boss?.enemy ?? 'commander', config, locale)
+    return locale === 'zh' ? '击破' + name : 'Defeat the ' + name.toLowerCase()
+  }
+  if (goal.kind === 'salvage') return locale === 'zh' ? `回收 ${goal.count} 枚数据芯片` : `Recover ${goal.count} data cores`
+  return locale === 'zh' ? `击退 ${goal.count} 架敌机` : `Repel ${goal.count} drones`
+}
+
+export function flightRouteSummary(config: FlightConfig, locale: Locale) {
+  const objective = flightObjective(config, locale)
+  const earliest = config.goal.holdUntil
+  if (!earliest) return objective
+  const timeRange = earliest === config.durationSeconds ? flightClock(earliest) : `${flightClock(earliest)}–${flightClock(config.durationSeconds)}`
+  return locale === 'zh' ? `${objective} · 航程 ${timeRange}` : `${objective} · Flight time ${timeRange}`
 }
 
 export function survivalRequirements(level: SurvivalLevel, locale: Locale) {

@@ -231,6 +231,8 @@ export function archiveChallengeGoal(history: ChallengeGoalHistory, achievement:
 
 export function matchesCurrentChallenge(level: Level, score: ChallengeScore): boolean {
   switch (score.kind) {
+    case 'plane-fight-arcade':
+    case 'flight': return level.kind === 'flight' && (level.flight.variant ?? 'flight') === score.kind
     case 'survival': return level.kind === 'survival' && level.survival.durationSeconds === score.duration
     case 'tower-defense': return level.kind === score.kind && score.total === level.defense.waves.length && score.maxHealth === level.defense.core
     case 'runner': return level.kind === 'runner' && level.tracks.some(track => track.id === score.trackId)
@@ -329,6 +331,7 @@ function metricFitsSeries(metricId: ChallengeGoalMetricId, series: string): bool
       && (metricId === 'turns' || (objective === 'score' && metricId === 'score'))
   }
   if (parts.length !== 2) return false
+  if (kind === 'flight' || kind === 'plane-fight-arcade') return total === '1' && metricId === 'score'
   return (kind === 'grid' && metricId === 'turns')
     || (kind === 'machine' && metricId === 'instructions')
     || ((kind === 'algorithm' || kind === 'data' || kind === 'vision' || kind === 'model') && metricId === 'checks')

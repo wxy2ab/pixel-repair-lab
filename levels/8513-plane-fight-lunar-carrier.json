@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "plane-fight-lunar-carrier",
+  "order": 8513,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "月背伏击",
+    "en": "Far-Side Ambush"
+  },
+  "concept": {
+    "zh": "先读懂旋转的环弹，再应对母舰的双翼瞄准",
+    "en": "Read the rotating rings before facing aimed fire from the carrier wings"
+  },
+  "brief": {
+    "zh": "在月背击退全部 3 艘首领。环盾守卫在第 48 秒进场，月沟无畏舰在第 149 秒加入，月海母舰在第 242 秒从左翼现身。第 246 秒起可以撤离，时限为 275 秒。耐久归零或超时即告失败。",
+    "en": "Defeat all 3 bosses on the far side of the moon. A warden enters at 48 seconds, a dreadnought at 149, and the far-side carrier arrives from the left at 242 seconds. Extraction opens at 246 seconds. You have 275 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "守卫的环弹在慢慢旋转。不要连续穿同一个缺口，先看下一圈的方向。",
+      "en": "The warden rotates each ring slightly. Look at the next ring before crossing again."
+    },
+    {
+      "zh": "母舰进入前还有一队轰炸机，击破它们赚取赏金后可以补护盾或添置导弹。",
+      "en": "A bomber squadron arrives before the carrier. Spend its bounty on a shield or missiles."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "variant": "plane-fight-arcade",
+    "airDefense": true,
+    "setting": "orbit",
+    "durationSeconds": 275,
+    "goal": {
+      "kind": "commander",
+      "count": 3,
+      "holdUntil": 246
+    },
+    "waves": [
+      { "at": 0, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "月背切入", "en": "Lunar approach" } },
+      { "at": 4, "formation": "line", "enemy": "striker", "count": 2, "lane": 0 },
+      { "at": 7, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 12, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 17, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 22, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 27, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 32, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 37, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 42, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 48, "formation": "line", "enemy": "warden", "count": 1, "lane": 4, "phase": { "zh": "环盾前哨", "en": "Warden outpost" } },
+      { "at": 52, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 57, "formation": "line", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 63, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 69, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 74, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 79, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 84, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 90, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 98, "formation": "line", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "低轨换位", "en": "Low-orbit crossing" } },
+      { "at": 98, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 103, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 108, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 113, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 118, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 123, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 128, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 133, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 138, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 143, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 149, "formation": "line", "enemy": "dreadnought", "count": 1, "lane": 0, "phase": { "zh": "月沟火网", "en": "Crater battery" } },
+      { "at": 149, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 155, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 160, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 165, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 170, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 175, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 180, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 186, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 191, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 196, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2, "phase": { "zh": "追击护航队", "en": "Escort pursuit" } },
+      { "at": 196, "formation": "line", "enemy": "scout", "count": 3, "lane": 0 },
+      { "at": 201, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 206, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 211, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 216, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 221, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 226, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 231, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 236, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 242, "formation": "line", "enemy": "commander", "count": 1, "lane": 0, "phase": { "zh": "月海母舰", "en": "Far-side carrier" } },
+      { "at": 242, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 247, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 252, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 257, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 262, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 268, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 }
+    ]
+  }
+}

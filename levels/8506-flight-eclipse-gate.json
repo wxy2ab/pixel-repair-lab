@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-eclipse-gate",
+  "order": 8506,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "日蚀星门",
+    "en": "Eclipse Gate"
+  },
+  "concept": {
+    "zh": "先穿过环弹，再靠近被护航机围住的指挥舰",
+    "en": "Cross the rings, then close in on the escorted command ship"
+  },
+  "brief": {
+    "zh": "突破日蚀星门，击退全部 4 艘首领。第 46 秒出现环盾守卫，第 97 秒出现指挥舰，第 201 秒出现第二艘守卫，第 290 秒的无畏舰控制最后一道闸门。第 292 秒起可以撤离，时限为 329 秒。耐久归零或超时即告失败。",
+    "en": "Break the eclipse gate by defeating all 4 bosses. A warden arrives at 46 seconds, a command ship at 97 and a second warden at 201. A dreadnought holds the final lock from 290 seconds. Extraction opens at 292 seconds. You have 329 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "等环弹向外扩散，弹与弹之间就会出现空隙。穿过一圈后再选择下一圈的空隙。",
+      "en": "Let each ring expand until gaps open. Choose your way through the next ring once you have cleared the first."
+    },
+    {
+      "zh": "两场首领战之间还有补给队。带着脉冲与护盾进入第二场会更稳妥。",
+      "en": "There is another supply convoy between bosses. Bring a ready pulse and shield into the second encounter."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "orbit",
+    "durationSeconds": 329,
+    "goal": {
+      "kind": "commander",
+      "count": 4,
+      "holdUntil": 292
+    },
+    "waves": [
+      { "at": 0, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2, "phase": { "zh": "极影外围", "en": "Shadow perimeter" } },
+      { "at": 4, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 8, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 13, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 18, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 23, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 28, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 34, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 40, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 46, "formation": "line", "enemy": "warden", "count": 1, "lane": 0, "phase": { "zh": "第一道轨锁", "en": "First orbital lock" } },
+      { "at": 50, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 55, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 60, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 65, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 70, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 75, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 80, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 85, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 91, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 97, "formation": "line", "enemy": "commander", "count": 1, "lane": 4, "phase": { "zh": "双泊位火网", "en": "Twin-dock crossfire" } },
+      { "at": 97, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 102, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 107, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 113, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 118, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 123, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 128, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 133, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 138, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 144, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 150, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0, "phase": { "zh": "星门外圈", "en": "Gate approach" } },
+      { "at": 150, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 155, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 3 },
+      { "at": 160, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 165, "formation": "pincer", "enemy": "striker", "count": 5, "lane": 2 },
+      { "at": 170, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 175, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 180, "formation": "pincer", "enemy": "interceptor", "count": 3, "lane": 2 },
+      { "at": 185, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 190, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 195, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 201, "formation": "line", "enemy": "warden", "count": 1, "lane": 4, "phase": { "zh": "日蚀阴影", "en": "Eclipse shadow" } },
+      { "at": 201, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 206, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 211, "formation": "vee", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 216, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 222, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 227, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 232, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 238, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 243, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 248, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 0 },
+      { "at": 254, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0, "phase": { "zh": "打开星门", "en": "Gate breach" } },
+      { "at": 254, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 259, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 264, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 269, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 274, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 279, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 284, "formation": "pincer", "enemy": "gunship", "count": 2, "lane": 2 },
+      { "at": 290, "formation": "line", "enemy": "dreadnought", "count": 1, "lane": 2 },
+      { "at": 290, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 295, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 299, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 304, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 309, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 316, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 322, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 }
+    ]
+  }
+}

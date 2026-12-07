@@ -1,6 +1,7 @@
 import { runArena } from '../engine/arena'
 import { runRunnerProgram } from '../shared/runner'
 import { runSurvivalReference } from '../shared/survival'
+import { getFlightProgress, runFlightReference } from '../shared/flight'
 import { runTowerProgram, towerOrderIssues } from '../engine/towerDefense'
 import { ProgramError } from '../engine/python'
 import { runFerryRace } from '../engine/ferryRace'
@@ -37,10 +38,21 @@ export function recordReference(summary: ReferenceSummary, result: ReferenceResu
 }
 
 export function checkGameReference(
-  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' | 'survival' }>, summary: ReferenceSummary, catalog: Level[],
+  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' | 'survival' | 'flight' }>, summary: ReferenceSummary, catalog: Level[],
 ): Issue[] {
   const { path } = summary
   switch (level.kind) {
+    case 'flight': {
+      const result = runFlightReference(level.flight)
+      summary.totalCases = 1
+      summary.passedCases = result.status === 'won' ? 1 : 0
+      if (result.status === 'won') return []
+      const progress = getFlightProgress(result) + '/' + level.flight.goal.count
+      const seconds = Math.floor(result.elapsed)
+      return [{ path: path + '/flight', code: 'flight-reference',
+        message: `The reference pilot ran out of ${result.reason === 'hull' ? 'hull' : 'time'} at ${seconds}s with mission progress ${progress}.`,
+        messageZh: `参考驾驶在第 ${seconds} 秒${result.reason === 'hull' ? '耗尽耐久' : '超时'}，任务进度为 ${progress}。` }]
+    }
     case 'survival': {
       const difficulties = [['easy', '简单'], ['medium', '中等'], ['hard', '困难']] as const
       const errors: Issue[] = []

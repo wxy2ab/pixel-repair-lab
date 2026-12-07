@@ -43,11 +43,12 @@ test('a child clicks together a route planner, replays its chosen path and reuse
   await page.getByRole('button', { name: '保存到我的算法', exact: true }).click()
   await expect(page.getByRole('button', { name: '已保存到我的算法', exact: true })).toBeDisabled()
   await page.reload()
+  await page.getByRole('button', { name: '设置', exact: true }).click()
   await page.getByRole('button', { name: '我的算法', exact: true }).click()
   await page.locator('.algorithm-entry summary').filter({ hasText: practice.functionName }).click()
   await expect(page.locator('.algorithm-entry pre')).toHaveText(personal)
 
-  await page.getByRole('button', { name: '学习模块', exact: true }).click()
+  await page.getByRole('button', { name: '挑战场', exact: true }).click()
   const free = page.getByRole('region', { name: '自由选关', exact: true })
   await free.locator(`[data-challenge-level="${dispatch.id}"]`).click()
   for (const id of ['import-mine', 'read', 'plan', 'each']) await page.locator(`[data-add-card="${id}"]`).click()
@@ -57,6 +58,7 @@ test('a child clicks together a route planner, replays its chosen path and reuse
   await page.locator('[data-add-card="open"]').click()
   await expect(page.getByTestId('generated-code')).toContainText('from my_algorithms import plan_route')
   await run.click()
+  await page.getByRole('button', { name: '查看结果', exact: true }).click()
   const summary = page.getByRole('region', { name: '通关总结' })
   await expect(summary.locator('[data-score-metric="cases"] td').first()).toHaveText('3 / 3')
   const scenarios = [dispatch, ...dispatch.variants!.map(variant => ({ ...dispatch, ...variant }))]

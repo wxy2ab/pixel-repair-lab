@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-canyon-salvage",
+  "order": 8502,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "峡口拾芯",
+    "en": "Canyon Salvage"
+  },
+  "concept": {
+    "zh": "在雷与雷之间找出芯片的回收路线",
+    "en": "Find a path to the cores between timed mines"
+  },
+  "brief": {
+    "zh": "回收峡口货队的 94 枚数据芯片，再与缆桥上的接货队会合。西壁货队沿一侧进入，爆破走廊的轰炸机与回环航道的交替货队会改变回收路线。第 174 秒起可以撤离，时限为 202 秒。耐久归零或超时即告失败。",
+    "en": "Recover 94 data cores from the canyon convoys and rendezvous at the cable bridge. The western convoy stays on one flank. Bombers in the demolition corridor and switchback convoys force you to change collection lanes. Extraction opens at 174 seconds. You have 202 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "击破一侧的货队后顺着芯片的下落路线收集，再飞向另一侧。",
+      "en": "After downing one convoy, follow its falling cores before crossing to the next."
+    },
+    {
+      "zh": "雷会先慢慢下沉，再向六个方向散开。可以退开，或用已充好的脉冲消除它。",
+      "en": "Mines drift down before splitting six ways. Back off or clear one with a ready pulse."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "canyon",
+    "durationSeconds": 202,
+    "goal": {
+      "kind": "salvage",
+      "count": 94,
+      "holdUntil": 174
+    },
+    "waves": [
+      { "at": 0, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "西壁货队", "en": "West-wall convoy" } },
+      { "at": 5, "formation": "sweep", "enemy": "scout", "count": 3, "lane": 4 },
+      { "at": 12, "formation": "line", "enemy": "interceptor", "count": 2, "lane": 4 },
+      { "at": 17, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 23, "formation": "line", "enemy": "bomber", "count": 1, "lane": 0 },
+      { "at": 25, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 31, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 38, "formation": "pincer", "enemy": "striker", "count": 3, "lane": 2 },
+      { "at": 44, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4, "phase": { "zh": "爆破走廊", "en": "Demolition corridor" } },
+      { "at": 44, "formation": "vee", "enemy": "scout", "count": 3, "lane": 1 },
+      { "at": 50, "formation": "line", "enemy": "gunship", "count": 1, "lane": 2 },
+      { "at": 55, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 59, "formation": "line", "enemy": "bomber", "count": 1, "lane": 0 },
+      { "at": 65, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 71, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 0 },
+      { "at": 75, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 82, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 82, "formation": "line", "enemy": "scout", "count": 2, "lane": 0 },
+      { "at": 88, "formation": "sweep", "enemy": "scout", "count": 3, "lane": 1 },
+      { "at": 95, "formation": "vee", "enemy": "striker", "count": 4, "lane": 0, "phase": { "zh": "峡底回环", "en": "Canyon switchbacks" } },
+      { "at": 100, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 105, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 111, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 116, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 3 },
+      { "at": 121, "formation": "pincer", "enemy": "bomber", "count": 1, "lane": 2 },
+      { "at": 126, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 132, "formation": "pincer", "enemy": "striker", "count": 3, "lane": 2 },
+      { "at": 138, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 143, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 4 },
+      { "at": 150, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0, "phase": { "zh": "缆桥接货", "en": "Cable-bridge pickup" } },
+      { "at": 150, "formation": "vee", "enemy": "scout", "count": 3, "lane": 4 },
+      { "at": 156, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 162, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 166, "formation": "line", "enemy": "scout", "count": 4, "lane": 1 },
+      { "at": 172, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 177, "formation": "pincer", "enemy": "striker", "count": 3, "lane": 2 },
+      { "at": 182, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 187, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 193, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 197, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 }
+    ]
+  }
+}

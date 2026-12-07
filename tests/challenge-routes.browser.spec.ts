@@ -10,7 +10,8 @@ const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
   ['grid', 'grid'], ['warehouse', 'grid'], ['warehouse-enhanced', 'grid'], ['warehouse-hard', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
-  ['tower-defense', 'tower-defense'], ['survival', 'survival'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'],
+  ['tower-defense', 'tower-defense'], ['survival', 'survival'], ['flight', 'flight'], ['plane-fight-arcade', 'flight'],
+  ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'],
   ['design-patterns', 'algorithm'], ['artificial-intelligence', 'model'], ['ai', 'ai'],
 ] as const
 
@@ -41,6 +42,8 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
   await page.setViewportSize({ width: 320, height: 720 })
   const routes = await openWithProgress(page, [firstGridId])
   await expect(routes.locator('[data-challenge-route]')).toHaveCount(routeKinds.length)
+  await expect(routes.locator('[data-challenge-route="flight"]')).toHaveAccessibleName('飞行射击')
+  await expect(routes.locator('[data-challenge-route="plane-fight-arcade"]')).toHaveAccessibleName('雷霆飞机大战')
   await expect(routes.locator(`[data-route-step="${firstGridId}"]`)).toHaveAttribute('data-route-status', 'cleared')
   await expect(routes.locator(`[data-route-next="${secondGridId}"]`)).toBeVisible()
   const covered: string[] = []
@@ -52,6 +55,7 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
     const expected = challenges.filter(level => {
       if (level.kind === 'algorithm') return (level.challengeCategory ?? 'algorithm') === type
       if (level.kind !== kind) return false
+      if (level.kind === 'flight') return (level.flight.variant ?? 'flight') === type
       if (level.kind !== 'grid') return true
       if (level.warehouse?.collection === 'boxoban-hard') return type === 'warehouse-hard'
       if (level.warehouse?.collection === 'enhanced') return type === 'warehouse-enhanced'
@@ -87,6 +91,8 @@ test('all gameplay routes include every challenge in difficulty order and fit a 
   await expect(english.getByRole('button', { name: /Hard Sokoban/u })).toBeVisible()
   await expect(english.getByRole('button', { name: 'Design patterns', exact: true })).toBeVisible()
   await expect(english.getByRole('button', { name: 'Artificial intelligence', exact: true })).toBeVisible()
+  await expect(english.locator('[data-challenge-route="flight"]')).toHaveAccessibleName('Flight Arcade')
+  await expect(english.locator('[data-challenge-route="plane-fight-arcade"]')).toHaveAccessibleName('Plane Fight Arcade')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   const ai = english.locator('[data-challenge-route="ai"]')
   await expect(ai).toHaveAttribute('aria-pressed', 'true')
