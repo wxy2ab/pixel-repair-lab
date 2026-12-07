@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-26",
+  "game": "sort-stack",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "色环归位 · 第 26 关",
+    "en": "Sort Stack · Level 26"
+  }
+}

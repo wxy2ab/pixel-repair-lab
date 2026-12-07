@@ -9,7 +9,7 @@ export function scrollToMissionLanding(content: HTMLElement, landing: MissionLan
     const heading = header?.querySelector('h1')
     if (!header || !heading?.getClientRects().length) return false
     const surface = landing === 'map' ? arenaBoardSurface(content) ?? content.querySelector<HTMLElement>(
-      '.runner-field, .tower-board-scene, .ferry-board, .mirror-map, .flight-field',
+      '.runner-field, .tower-board-scene, .ferry-board, .mirror-map, .flight-field, .pin-vault-board',
     ) : null
     const map = surface?.getClientRects().length ? surface : null
     if (!map && landing === 'map' && content.querySelector('.loading')) return false

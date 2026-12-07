@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-19",
+  "game": "sort-stack",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "色环归位 · 第 19 关",
+    "en": "Sort Stack · Level 19"
+  }
+}

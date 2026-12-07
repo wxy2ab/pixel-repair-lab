@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "pin-rescue",
+  "id": "pin-rescue-spring-vault",
+  "order": 8521,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "泉眼金库",
+    "en": "Spring Vault"
+  },
+  "concept": {
+    "zh": "观察液流和闸门，按条件安排开闸顺序。",
+    "en": "Observe the flow and decide when to open each gate."
+  },
+  "brief": {
+    "zh": "在 35 秒内冷却 12 滴熔岩，把 10 枚金币送给矿工。水仓和熔岩仓共用一座冷却槽。金币触到熔岩或落入尚热的收集口会熔毁。",
+    "en": "Cool 12 lava drops and deliver 10 coins to the miner in 35 seconds. The water and lava chambers share one cooling basin. Coins melt if they touch lava or reach the collector while it is hot."
+  },
+  "hints": [
+    {
+      "zh": "先放清泉，再放熔岩。等冷却读数满了再拔金币针。",
+      "en": "Release water and lava first. Wait for the cooling counter to fill before pulling the gold pin."
+    }
+  ],
+  "pinRescue": {
+    "water": 24,
+    "lava": 12,
+    "gold": 10,
+    "seconds": 35,
+    "mirrored": false,
+    "pins": [
+      "water",
+      "lava",
+      "gold"
+    ],
+    "solution": [
+      "water",
+      "lava",
+      "gold"
+    ]
+  }
+}

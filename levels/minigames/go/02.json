@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-go-02",
+  "game": "go",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "围棋 · 第 2 关",
+    "en": "Go · Level 2"
+  }
+}

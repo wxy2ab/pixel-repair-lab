@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-45",
+  "game": "chess",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "国际象棋 · 第 45 关",
+    "en": "Chess · Level 45"
+  }
+}

@@ -1,0 +1,28 @@
+export const openGameShelf = [
+  { id: 'lantern-hop', zh: '灯笼跳跃', en: 'Lantern Hop', layout: 'wide',
+    rule: ['带小狐狸跃过屋檐，收集月夜里的灯笼。', 'Leap between moonlit rooftops and collect paper lanterns.'],
+    controls: ['点按或按空格起跳，长按跳得更高，空中可再跳一次。', 'Tap or press Space to jump. Hold for height and jump again in midair.'] },
+  { id: 'starlight-bastion', zh: '星辉堡垒', en: 'Starlight Bastion', layout: 'wide',
+    rule: ['守护晶核，击退来袭的敌群，在波次之间挑选升级。', 'Defend the crystal against enemy waves and choose upgrades between them.'],
+    controls: ['方向键或 WASD 移动，鼠标瞄准射击，空格自动瞄准。触屏拖动可边走边射。', 'Move with the arrows or WASD, aim and fire with the mouse, or use Space for auto-aim. On touchscreens, drag to move and fire.'] },
+  { id: 'castle-crush', zh: '弹弓攻城', en: 'Castle Crush', layout: 'portrait',
+    rule: ['用有限的投石推倒城塔、清除守卫。', 'Topple the towers and clear their guards before your stones run out.'],
+    controls: ['从弹弓向后下方拖动，松手发射。也可用方向键瞄准、空格发射。', 'Drag back and down from the sling, then release. You can also aim with the arrows and fire with Space.'] },
+  { id: 'merge-bakery', zh: '合成小烘焙', en: 'Merge Bakery', layout: 'portrait',
+    rule: ['合成点心、交付订单，限时达到营业额目标。', 'Merge pastries and fill orders to reach the sales target before closing time.'],
+    controls: ['点烤炉出面团，拖动相同点心合成，再拖给顾客。键盘用 B 烘烤、方向键选格、空格合成、1–3 交单。', 'Tap the oven for dough. Drag matching pastries together, then to a customer. On keyboard, B bakes, arrows select, Space merges and 1–3 serve.'] },
+  { id: 'rooftop-roast', zh: '屋顶咖啡', en: 'Rooftop Roast', layout: 'wide',
+    rule: ['驾驶无人机收齐街区的咖啡豆，降落在咖啡店屋顶。', 'Fly a drone through the city, collect the beans and land on the café roof.'],
+    controls: ['用方向键或 WASD 飞行，Q / E 升降。手机上用摇杆控制方向，箭头按钮调节高度。', 'Fly with the arrows or WASD and change altitude with Q / E. On a phone, use the stick and altitude buttons.'] },
+  { id: 'slime-swell', zh: '史莱姆膨胀城', en: 'Slime Swell', layout: 'portrait',
+    rule: ['吞下小物体，抢在时间耗尽前长大、领先对手。', 'Eat smaller objects and outgrow your rivals before time runs out.'],
+    controls: ['拖动或用方向键、WASD 移动。先吞小物体，长大后再吞更大的目标。', 'Drag or use the arrows or WASD to steer. Swallow small objects first, then tackle larger ones as you grow.'] },
+  { id: 'sort-stack', zh: '色环归位', en: 'Sort Stack', layout: 'portrait',
+    rule: ['利用空柱周转，把同色圆环归到一柱。', 'Use empty poles to rearrange rings until every color has its own stack.'],
+    controls: ['点选或用数字键选择起点柱和目标柱，Z 撤销。空柱可接任意环，有环时只能叠同色。', 'Tap poles or use their number keys to pick a source and destination. Press Z to undo. Stack matching rings or move to an empty pole.'] },
+  { id: 'tilt-temple', zh: '倾斜神庙', en: 'Tilt Temple', layout: 'portrait',
+    rule: ['倾斜迷宫，避开陷阱，拿到钥匙后滚向出口。', 'Tilt the maze, avoid traps and roll through the exit with the key.'],
+    controls: ['按住并拖动来倾斜迷宫，松手减速。也可以用方向键控制。', 'Hold and drag to tilt the maze. Release to slow down, or steer with the arrow keys.'] },
+] as const
+
+export type OpenGame = typeof openGameShelf[number]

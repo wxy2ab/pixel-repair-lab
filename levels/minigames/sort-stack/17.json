@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-17",
+  "game": "sort-stack",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "色环归位 · 第 17 关",
+    "en": "Sort Stack · Level 17"
+  }
+}

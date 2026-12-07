@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-merge-bakery-44",
+  "game": "merge-bakery",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "合成小烘焙 · 第 44 关",
+    "en": "Merge Bakery · Level 44"
+  }
+}

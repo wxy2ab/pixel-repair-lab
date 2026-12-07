@@ -1,11 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { Locale } from '../../shared/types'
 import { computerMove, opposite, RoyalMatch, type RoyalKind, type RoyalResult, type Side } from './royalRules'
+import chessMates from './puzzles/chess.json' with { type: 'json' }
+import xiangqiMates from './puzzles/xiangqi.json' with { type: 'json' }
 import chessLicense from 'chess.js/LICENSE?raw'
 import xiangqiLicense from '@weshell/xiangqi.js/LICENSE?raw'
 import './royal-games.css'
 
-export type RoyalGamesProps = { game: RoyalKind; locale: Locale }
+export type RoyalGamesProps = { game: RoyalKind; locale: Locale; level?: number; onComplete?: () => void }
 const chessNames: Record<string, [string, string]> = { k: ['王', 'king'], q: ['后', 'queen'], r: ['车', 'rook'],
   b: ['象', 'bishop'], n: ['马', 'knight'], p: ['兵', 'pawn'] }
 const chessGlyph: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' }
@@ -53,10 +55,11 @@ function RiverLines() {
     <div aria-hidden="true" className="royal-river-name"><span>楚 河</span><span>汉 界</span></div></>
 }
 
-function RoyalBoard({ game, locale }: RoyalGamesProps) {
-  const [match, setMatch] = useState(() => new RoyalMatch(game))
+function RoyalBoard({ game, locale, level, onComplete }: RoyalGamesProps) {
+  const puzzle = level === undefined ? undefined : (game === 'chess' ? chessMates : xiangqiMates)[level - 1]
+  const [match, setMatch] = useState(() => new RoyalMatch(game, puzzle?.fen))
   const [version, refresh] = useState(0)
-  const [cpu, setCpu] = useState(false)
+  const [cpu, setCpu] = useState(Boolean(puzzle))
   const [selected, select] = useState<string>()
   const [promotionTo, promote] = useState<string>()
   const [offer, setOffer] = useState<Side>()
@@ -80,7 +83,11 @@ function RoyalBoard({ game, locale }: RoyalGamesProps) {
     return { rows: engine.board(), moves, result: match.result(), check: engine.isCheck(), claim: match.claimable(), announced }
   }, [match, version])
   const result = snapshot.result
-  const offTurn = cpu && side === 'b', ended = drawn || Boolean(result)
+  const solved = Boolean(puzzle && result?.winner === 'w' && (result.reason === 'mate' || result.reason === 'trapped'))
+  const turns = Math.ceil(match.moves.length / 2)
+  const expired = puzzle && turns >= puzzle.moves && !solved
+  const offTurn = cpu && side === 'b', ended = drawn || Boolean(result) || Boolean(expired)
+  useEffect(() => { if (solved) onComplete?.() }, [solved, onComplete])
   const legal = snapshot.moves.filter(m => m.from === selected)
   const last = match.moves.at(-1)
   function update() { select(undefined); promote(undefined); setOffer(undefined); setAnnouncing(false); refresh(v => v + 1) }
@@ -115,7 +122,7 @@ function RoyalBoard({ game, locale }: RoyalGamesProps) {
     if (cpu && match.engine.turn() === 'b') match.undo()
     update()
   }
-  function restart() { setMatch(new RoyalMatch(game)); setAgreed(undefined); update() }
+  function restart() { setMatch(new RoyalMatch(game, puzzle?.fen)); setAgreed(undefined); update() }
   function arrows(e: KeyboardEvent<HTMLButtonElement>, col: number, row: number) {
     const shifts: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
     const change = shifts[e.key]
@@ -132,13 +139,15 @@ function RoyalBoard({ game, locale }: RoyalGamesProps) {
     const detail = agreed === 'agreement' ? t('双方同意', 'by agreement') : reasonText[(agreed || result!.reason) as RoyalResult['reason']][zh ? 0 : 1]
     headline = `${result?.winner ? t(name(result.winner) + '胜', name(result.winner) + ' wins') : t('和棋', 'Draw')} · ${detail}`
   } else if (snapshot.check) headline += t(' · 将军', ' · Check')
+  if (expired && !result) headline = t('步数已用完，可悔棋再试。', 'Move limit reached. Undo to try again.')
   const files = west ? 'abcdefgh' : 'abcdefghi'
   return <section className="royal-game" data-testid="royal-game" data-game={game} aria-label={t(west ? '国际象棋对局' : '中国象棋对局', west ? 'Chess match' : 'Xiangqi match')}>
     <div className="royal-toolbar">
-      <div role="group" aria-label={t('对弈模式', 'Opponent')} className="royal-mode">
+      {puzzle ? <strong>{t((west ? '白方' : '红方') + '先行，' + puzzle.moves + ' 步内取胜', (west ? 'White' : 'Red') + ' to win in ' + puzzle.moves)}
+        {' · '}{turns}/{puzzle.moves}</strong> : <div role="group" aria-label={t('对弈模式', 'Opponent')} className="royal-mode">
         <button type="button" aria-pressed={!cpu} onClick={() => { setCpu(false); update() }}>{t('本地双人', 'Two players')}</button>
         <button type="button" aria-pressed={cpu} onClick={() => { setCpu(true); update() }}>{t('对战电脑', 'Play computer')}</button>
-      </div>
+      </div>}
       <div className="royal-controls">
         <button type="button" disabled={!match.moves.length && !offer && !promotionTo && !agreed} onClick={undo}>{t('悔棋', 'Undo')}</button>
         <button type="button" onClick={restart}>{t('重新开局', 'Restart')}</button>
@@ -202,4 +211,4 @@ function RoyalBoard({ game, locale }: RoyalGamesProps) {
   </section>
 }
 
-export default function RoyalGames(props: RoyalGamesProps) { return <RoyalBoard key={props.game} {...props} /> }
+export default function RoyalGames(props: RoyalGamesProps) { return <RoyalBoard key={props.game + (props.level ?? '')} {...props} /> }

@@ -12,12 +12,14 @@ async function openTable(page: Page, game: typeof games[number]) {
   await page.goto('/#minigames')
   const link = page.getByRole('link', { name: game.name, exact: true })
   await expect(link).toBeVisible()
+  await link.click()
+  await expect(page).toHaveURL(new RegExp('#minigames/' + game.id + '/1$'))
   // A reproducible physical deal with South leading, through the normal shuffled-deck entry point.
   await page.evaluate(() => {
     let seed = 1
     Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32 }
   })
-  await link.click()
+  await page.getByRole('link', { name: '自由模式', exact: true }).click()
   await expect(page).toHaveURL(new RegExp('#minigames/' + game.id + '$'))
   await expect(page.getByRole('heading', { level: 1, name: game.name, exact: true })).toBeVisible()
   const table = page.getByTestId('card-table')

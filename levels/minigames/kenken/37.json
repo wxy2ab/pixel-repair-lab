@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-37",
+  "game": "kenken",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "聪明格 · 第 37 关",
+    "en": "KenKen · Level 37"
+  }
+}

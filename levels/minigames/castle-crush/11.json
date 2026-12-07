@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-11",
+  "game": "castle-crush",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "弹弓攻城 · 第 11 关",
+    "en": "Castle Crush · Level 11"
+  }
+}

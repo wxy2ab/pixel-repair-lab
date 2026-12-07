@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-go-07",
+  "game": "go",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "围棋 · 第 7 关",
+    "en": "Go · Level 7"
+  }
+}

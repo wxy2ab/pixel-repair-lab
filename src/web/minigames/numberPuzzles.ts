@@ -1,3 +1,6 @@
+import sudokuCampaign from './puzzles/sudoku.json' with { type: 'json' }
+import kenkenCampaign from './puzzles/kenken.json' with { type: 'json' }
+
 export type SlideDirection = 'left' | 'right' | 'up' | 'down'
 export type MergeBoard = { cells: number[]; score: number; merged: number[]; spawned: number; moves: number }
 
@@ -64,7 +67,7 @@ const sudokuBoards = [
   ['923400000000501209000000408000700064006350700000106095760000000105830000302670051', '923487516847561239651293478539728164416359782278146395764915823195832647382674951'],
   ['753009602021000000809200730900600007064030008300005100000026500206000001007100003', '753489612621573894849261735985614327164732958372895146418326579236957481597148263'],
 ]
-export const sudokuPuzzles: NumberPuzzle[] = sudokuBoards.map(([board, solution]) => ({ size: 9, givens: digits(board), solution: digits(solution) }))
+export const sudokuPuzzles: NumberPuzzle[] = [...sudokuBoards, ...sudokuCampaign].map(([board, solution]) => ({ size: 9, givens: digits(board), solution: digits(solution) }))
 
 function cage(target: number, operation: Cage['operation'], ...cells: number[]): Cage {
   return { target, operation, cells }
@@ -100,6 +103,7 @@ export const kenkenPuzzles = [
     cage(15, '×', 6, 11), cage(1, '', 9), cage(6, '×', 12, 17), cage(4, '÷', 13, 14),
     cage(4, '×', 15, 16), cage(9, '+', 18, 23), cage(6, '×', 19, 24), cage(7, '+', 20, 21), cage(1, '', 22),
   ]),
+  ...kenkenCampaign.map(({ solution, cages }) => kenken(solution, cages as Cage[])),
 ]
 
 export function cageMatches(cage: Cage, values: number[]) {

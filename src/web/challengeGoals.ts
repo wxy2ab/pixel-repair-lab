@@ -231,6 +231,7 @@ export function archiveChallengeGoal(history: ChallengeGoalHistory, achievement:
 
 export function matchesCurrentChallenge(level: Level, score: ChallengeScore): boolean {
   switch (score.kind) {
+    case 'pin-rescue': return level.kind === score.kind
     case 'plane-fight-arcade':
     case 'flight': return level.kind === 'flight' && (level.flight.variant ?? 'flight') === score.kind
     case 'survival': return level.kind === 'survival' && level.survival.durationSeconds === score.duration

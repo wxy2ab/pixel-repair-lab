@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-14",
+  "game": "sort-stack",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "色环归位 · 第 14 关",
+    "en": "Sort Stack · Level 14"
+  }
+}

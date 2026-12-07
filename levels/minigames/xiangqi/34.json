@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-xiangqi-34",
+  "game": "xiangqi",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "中国象棋 · 第 34 关",
+    "en": "Xiangqi · Level 34"
+  }
+}

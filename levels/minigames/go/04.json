@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-go-04",
+  "game": "go",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "围棋 · 第 4 关",
+    "en": "Go · Level 4"
+  }
+}

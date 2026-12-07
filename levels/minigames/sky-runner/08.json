@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-08",
+  "game": "sky-runner",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 8 关",
+    "en": "Sky Runner · Level 8"
+  }
+}

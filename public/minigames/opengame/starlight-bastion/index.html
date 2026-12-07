@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport" />
+    <meta content="#081923" name="theme-color" />
+    <link href="data:," rel="icon" />
+    <title data-zh="星辉堡垒">Starlight Bastion</title>
+    <link href="./game.css" rel="stylesheet" />
+  </head>
+  <body data-state="loading">
+    <canvas aria-label="Starlight Bastion game scene" data-zh-label="星辉堡垒战场" id="game" tabindex="0">
+    </canvas>
+    <header class="hud">
+      <div>
+        <span class="label" data-zh="流明 07 · 最后的守卫"> Lumen 07 / Last guardian </span>
+        <span class="brand" data-zh="星辉堡垒"> Starlight Bastion </span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="label" data-zh="波次"> Wave </span>
+          <b id="wave"> — </b>
+        </div>
+        <div class="stat">
+          <span class="label" data-zh="晶核"> Crystal </span>
+          <b id="core"> — </b>
+        </div>
+        <div class="stat">
+          <span class="label" data-zh="守卫"> Guardian </span>
+          <b id="health"> — </b>
+        </div>
+        <div class="stat">
+          <span class="label" data-zh="得分"> Score </span>
+          <b id="score"> — </b>
+        </div>
+      </div>
+      <div class="tools">
+        <button
+          aria-label="Enable sound"
+          aria-pressed="false"
+          class="tool"
+          data-zh="♫ 关"
+          data-zh-label="开启声音"
+          id="sound"
+        >
+          ♫ Off
+        </button>
+        <button aria-label="Pause" class="tool" data-zh-label="暂停" id="pause">Ⅱ</button>
+      </div>
+    </header>
+    <div class="flash-note" id="message" role="status"></div>
+    <div class="notice" data-zh="WASD / 方向键移动，鼠标瞄准并按住左键射击，空格自动瞄准射击。" id="hint">
+      WASD / arrows move · Mouse aims + hold click fires · Space auto-aims + fires
+    </div>
+    <section
+      aria-label="Choose an upgrade"
+      class="upgrade-panel"
+      data-zh-label="选择升级"
+      hidden=""
+      id="upgrades"
+    >
+      <div class="upgrade-inner">
+        <p class="eyebrow" data-zh="已守住一波" id="wave-label">WAVE CLEARED</p>
+        <h2 data-zh="选择本波升级">Make your next stand.</h2>
+        <p class="help" data-zh="点选一项升级，或使用数字键 1–3。">
+          One upgrade. A little more hope. Select a card or press 1–3.
+        </p>
+        <div class="upgrade-grid">
+          <button id="upgrade-0">
+            <small data-zh="1 · 进攻"> 01 / OFFENCE </small>
+            <strong data-zh="星辉连发炮"> Starlight repeater </strong>
+            <span data-zh="射击间隔缩短 28%。" id="rapid-detail"> Shoot 28% faster. </span>
+          </button>
+          <button id="upgrade-1">
+            <small data-zh="2 · 防御"> 02 / DEFENCE </small>
+            <strong data-zh="重整防线"> Second wind </strong>
+            <span>
+              <span data-zh="恢复 40 点耐久和 30 点晶核。"> Restore 40 health + 30 crystal. </span>
+              <br />
+              <span data-zh="受伤减少 20%，可以叠加。"> Take 20% less damage; stacks. </span>
+            </span>
+          </button>
+          <button id="upgrade-2">
+            <small data-zh="3 · 火力"> 03 / POWER </small>
+            <strong data-zh="棱镜弹"> Prism rounds </strong>
+            <span data-zh="每发伤害增加 1 点。" id="charge-detail"> +1 damage per shot. </span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <div class="touch">
+      <span class="help">
+        <span data-zh="拖动移动"> DRAG TO MOVE </span>
+        <br />
+        <span data-zh="自动瞄准开火"> AUTO-AIM + FIRE </span>
+      </span>
+      <div class="right">
+        <button data-zh="开火 ◎" id="fire">FIRE ◎</button>
+      </div>
+    </div>
+    <section aria-label="Starlight Bastion menu" class="overlay" data-zh-label="星辉堡垒菜单" id="menu">
+      <div class="keyart"></div>
+      <div class="veil"></div>
+      <div class="panel">
+        <div class="mobile-name" data-zh="星辉堡垒">Starlight Bastion</div>
+        <p class="eyebrow" data-zh="流明 07 · 最后的守卫">Lumen 07 / Last guardian</p>
+        <h1 id="heading">
+          <span data-zh="守住最后"> Be the reason </span>
+          <br />
+          <span data-zh="一束星光"> the light stays. </span>
+        </h1>
+        <p
+          class="description"
+          data-zh="守护发光的晶核，击退五波敌人。边移动边瞄准射击，每波结束后可以选择一项升级。"
+          id="description"
+        >
+          Defend a luminous crystal against five waves of voxel invaders. Move, aim and hold the line; between
+          waves, choose the upgrade that keeps your small world alive.
+        </p>
+        <button class="primary" data-zh="正在点亮晶核…" disabled="" id="start">Loading artwork…</button>
+        <button class="secondary" data-zh="重新开始" hidden="" id="restart">Restart</button>
+        <div class="control-hint">
+          <span data-zh="WASD / 方向键移动，鼠标瞄准并按住左键射击，空格自动瞄准射击。">
+            WASD / arrows move · Mouse aims + hold click fires · Space auto-aims + fires
+          </span>
+          <br />
+          <span data-zh="触屏拖动移动并开火，也可点按开火键自动瞄准。按 1–3 选择升级。">
+            Touch: drag to move + auto-fire · FIRE button auto-aims · 1–3 choose upgrades
+          </span>
+          <br />
+          <span data-zh="P / Esc 暂停，R 重新开始，♫ 切换声音。"> P / Esc pause · R restart · ♫ sound </span>
+        </div>
+      </div>
+    </section>
+    <script src="../campaign.js"></script>
+    <script src="./game.js"></script>
+    <script src="../tabletop.js"></script>
+  </body>
+</html>

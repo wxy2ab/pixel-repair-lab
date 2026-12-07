@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-37",
+  "game": "sort-stack",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "色环归位 · 第 37 关",
+    "en": "Sort Stack · Level 37"
+  }
+}

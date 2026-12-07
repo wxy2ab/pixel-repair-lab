@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-43",
+  "game": "sky-runner",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 43 关",
+    "en": "Sky Runner · Level 43"
+  }
+}

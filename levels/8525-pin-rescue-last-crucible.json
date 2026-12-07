@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "pin-rescue",
+  "id": "pin-rescue-last-crucible",
+  "order": 8525,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "六针铸金炉",
+    "en": "The Six-Pin Crucible"
+  },
+  "concept": {
+    "zh": "观察液流和闸门，按条件安排开闸顺序。",
+    "en": "Observe the flow and decide when to open each gate."
+  },
+  "brief": {
+    "zh": "在 18 秒内冷却 20 滴熔岩，把 10 枚金币送给矿工。三个料仓各有两道针。金币触到熔岩或落入尚热的收集口会熔毁。",
+    "en": "Cool 20 lava drops and deliver 10 coins to the miner in 18 seconds. All three chambers have an upper and a lower pin. Coins melt if they touch lava or reach the collector while it is hot."
+  },
+  "hints": [
+    {
+      "zh": "趁液滴下落时准备金币，最后一道金闸要等收集口转绿。",
+      "en": "Stage the gold while the drops fall. Open its final gate when the collector turns green."
+    }
+  ],
+  "pinRescue": {
+    "water": 24,
+    "lava": 20,
+    "gold": 10,
+    "seconds": 18,
+    "mirrored": false,
+    "pins": [
+      "water",
+      "lava",
+      "gold",
+      "water-stop",
+      "lava-stop",
+      "gold-stop"
+    ],
+    "solution": [
+      "gold",
+      "water",
+      "lava",
+      "water-stop",
+      "lava-stop",
+      "gold-stop"
+    ]
+  }
+}

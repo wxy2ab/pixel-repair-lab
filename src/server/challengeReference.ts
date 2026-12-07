@@ -2,6 +2,7 @@ import { runArena } from '../engine/arena'
 import { runRunnerProgram } from '../shared/runner'
 import { runSurvivalReference } from '../shared/survival'
 import { getFlightProgress, runFlightReference } from '../shared/flight'
+import { runVaultReference } from '../shared/pinRescue'
 import { runTowerProgram, towerOrderIssues } from '../engine/towerDefense'
 import { ProgramError } from '../engine/python'
 import { runFerryRace } from '../engine/ferryRace'
@@ -38,10 +39,17 @@ export function recordReference(summary: ReferenceSummary, result: ReferenceResu
 }
 
 export function checkGameReference(
-  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' | 'survival' | 'flight' }>, summary: ReferenceSummary, catalog: Level[],
+  level: Extract<Level, { kind: 'grid' | 'arena' | 'runner' | 'tower-defense' | 'survival' | 'flight' | 'pin-rescue' }>, summary: ReferenceSummary, catalog: Level[],
 ): Issue[] {
   const { path } = summary
   switch (level.kind) {
+    case 'pin-rescue': {
+      const vault = runVaultReference(level.pinRescue)
+      summary.totalCases = 1
+      summary.passedCases = Number(vault.status === 'won')
+      return summary.passedCases ? [] : [{ path: path + '/pinRescue/solution', code: 'pin-rescue-reference',
+        message: 'The reference pin sequence must cool all lava and deliver the gold before time runs out.' }]
+    }
     case 'flight': {
       const result = runFlightReference(level.flight)
       summary.totalCases = 1

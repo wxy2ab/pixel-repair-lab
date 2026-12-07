@@ -1,0 +1,15 @@
+OpenGame — https://github.com/nexu-io/opengame
+Source revision: 7d74b94ef47189fefe12b81d3497d6ba52aac4c5
+License: Apache License 2.0 (LICENSE.txt).
+
+Pixel Repair Lab adapts templates/games/glyph-garden, gate-legion,
+sky-runner and pin-rescue. The games use artwork from the corresponding
+templates. The local implementations adapt the interaction and game logic
+for this application, including the standalone edition. The five Pin Rescue
+vaults are individually selectable challenges with graded outcomes.
+
+The lantern-hop, starlight-bastion, castle-crush, merge-bakery, rooftop-roast,
+slime-swell, sort-stack and tilt-temple directories contain local adaptations
+of the corresponding OpenGame templates from the same revision. The game
+pages have been modified for bilingual play, offline assets and the station's
+player controls. Gallery cover images come from their respective templates.

@@ -10,6 +10,7 @@ export function isArenaGoalKind(value: unknown): value is ArenaGoalKind {
 }
 
 export type ChallengeScore =
+  | { kind: 'pin-rescue'; seconds: number; passed: number; total: 1 }
   | { kind: 'flight' | 'plane-fight-arcade'; score: number; seconds: number; passed: number; total: 1 }
   | { kind: 'survival'; mode: SurvivalDifficulty; duration: number; seconds: number; kills: number; tasks: number; passed: number; total: 1 }
   | { kind: 'tower-defense'; mode: 'manual' | 'python'; health: number; maxHealth: number; turns: number; passed: number; total: number }
@@ -71,6 +72,7 @@ export function scoreMetrics(score: ChallengeScore): ChallengeScoreMetric[] {
 
   const cases: ChallengeScoreMetric = { id: 'cases', value: score.passed, total: score.total, preference: 'higher' }
   switch (score.kind) {
+    case 'pin-rescue': return [countMetric('seconds', score.seconds)]
     case 'plane-fight-arcade':
     case 'flight':
       return [{ id: 'score', value: score.score, preference: 'higher' }, countMetric('seconds', score.seconds)]
@@ -178,6 +180,9 @@ function readScore(value: unknown): ChallengeScore | undefined {
 
   if (!count(passed) || !count(total, 1) || passed > total) return
   switch (kind) {
+    case 'pin-rescue':
+      if (total === 1 && count(value.seconds)) return { kind, seconds: value.seconds, passed, total }
+      break
     case 'plane-fight-arcade':
     case 'flight':
       if (total === 1 && count(score) && count(value.seconds)) return { kind, score, seconds: value.seconds, passed, total }

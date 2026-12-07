@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-23",
+  "game": "sort-stack",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "色环归位 · 第 23 关",
+    "en": "Sort Stack · Level 23"
+  }
+}

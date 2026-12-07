@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-03",
+  "game": "guandan",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "掼蛋 · 第 3 关",
+    "en": "Guan Dan · Level 3"
+  },
+  "seed": 121636
+}

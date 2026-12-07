@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-01",
+  "game": "tractor",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "拖拉机（升级） · 第 1 关",
+    "en": "Tractor · Level 1"
+  },
+  "seed": 1708338
+}

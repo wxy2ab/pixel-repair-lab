@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-glyph-garden-02",
+  "game": "glyph-garden",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "符花庭园 · 第 2 关",
+    "en": "Glyph Garden · Level 2"
+  }
+}

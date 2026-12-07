@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-41",
+  "game": "guandan",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "掼蛋 · 第 41 关",
+    "en": "Guan Dan · Level 41"
+  },
+  "seed": 500610
+}

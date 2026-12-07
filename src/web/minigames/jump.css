@@ -1,6 +1,6 @@
 .mini-jump { max-width: 720px; margin: 0 auto; padding: clamp(10px,2vw,19px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; }
 .jump-readout,.jump-dashboard { display:flex; align-items:center; gap:clamp(10px,3vw,24px); }
-.jump-readout { margin-bottom:10px; font-size:.92rem; color:var(--muted); }
+.jump-readout { flex-wrap:wrap; margin-bottom:10px; font-size:.92rem; color:var(--muted); }
 .jump-readout b { color:var(--mint); font: bold 1.14rem var(--mono); }
 .jump-readout button { margin-left:auto; }
 .jump-field { display:block; padding:0; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden; background:#203d4c; width:100%; }

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tilt-temple-30",
+  "game": "tilt-temple",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "倾斜神庙 · 第 30 关",
+    "en": "Tilt Temple · Level 30"
+  }
+}

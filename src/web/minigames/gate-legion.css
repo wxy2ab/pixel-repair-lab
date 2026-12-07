@@ -1,0 +1,36 @@
+.gate-legion { display: grid; grid-template-columns: minmax(0, min(410px, 49svh)) minmax(170px, 235px);
+  align-items: start; justify-content: center; gap: clamp(12px, 2.5vw, 30px); }
+.gate-legion-stage { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; aspect-ratio: 9 / 16;
+  overflow: hidden; border: 2px solid #8f7749; border-radius: 10px; background: #537b42; box-shadow: 0 4px #352f26; }
+.gate-legion-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; outline-offset: -4px; }
+.gate-legion button { appearance: none; min-height: 44px; cursor: pointer; color: #ffedbb; font: inherit;
+  font-weight: 700; border: 1px solid #9c8e66; border-radius: 6px; background: #263f51; touch-action: manipulation; }
+.gate-legion button:focus-visible, .gate-legion canvas:focus-visible { outline: 3px solid #ffe391; }
+.gate-legion-hud { position: absolute; top: 2%; left: 3%; right: 3%; display: flex; align-items: center; gap: 8%;
+  padding: 2% 4%; min-height: 7%; border: 1px solid #97865e; border-radius: 6px; color: #f4e3bc; background: #142e37f5;
+  box-shadow: 0 2px 0 #382d1d; pointer-events: none; }
+.gate-legion-hud span { display: grid; } .gate-legion-hud small { font-size: clamp(.63rem, 1.9vw, .78rem); }
+.gate-legion-hud strong { font: 700 clamp(.9rem, 2.8vw, 1.25rem)/1.1 var(--mono); }
+.gate-legion-hud button { margin-left: auto; pointer-events: auto; padding: .2rem .65rem; min-width: 44px; font-size: .84rem; }
+.gate-legion-begin { position: absolute; bottom: 5%; left: 10%; right: 10%; text-align: center; pointer-events: none; }
+.gate-legion-begin button, .gate-legion-outcome button { padding: .5rem 1.4rem; background: #194d37; color: #fff2bd;
+  box-shadow: 0 3px #22351b; border: 2px solid #d4b372; pointer-events: auto; }
+.gate-legion-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; background: #11212bb8; }
+.gate-legion-outcome { padding: 1rem; text-align: center; color: #ffeccc; border-radius: 6px; border: 2px solid #b4925a; background: #223b37; }
+.gate-legion-outcome strong { display: block; margin-bottom: .6rem; color: #ffe6a3; font-size: 1.3rem; }
+.gate-legion-outcome p { margin: 0 0 .85rem; }
+.gate-legion-command { padding: .6rem 0; min-width: 0; }
+.gate-legion-report { margin: 0 0 .6rem; font-size: 1.12rem; font-weight: 700; }
+.gate-legion-lanes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+.gate-legion-lanes button { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; padding: .35rem; }
+.gate-legion-lanes button[aria-pressed=true] { border: 2px solid #e5c681; background: #304e48; }
+.gate-legion-lanes b { font-family: var(--mono); } .gate-legion-lanes button:disabled { opacity: .65; }
+.gate-legion-help { margin: .7rem 0 0; font-size: .9rem; line-height: 1.55; color: var(--muted); }
+@media (max-width: 620px) {
+  .gate-legion { grid-template-columns: minmax(0, min(100%, 46svh)); gap: 8px; }
+  .gate-legion-command { padding: 0; }
+  .gate-legion-report { margin: .15rem 0 .4rem; font-size: .95rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gate-legion { grid-template-columns: minmax(0, min(230px, 47svh)) minmax(140px, 235px); }
+}

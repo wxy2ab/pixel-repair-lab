@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-34",
+  "game": "big-two",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "锄大地 · 第 34 关",
+    "en": "Big Two · Level 34"
+  },
+  "seed": 690298
+}

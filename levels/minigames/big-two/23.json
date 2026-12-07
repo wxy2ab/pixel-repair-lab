@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-23",
+  "game": "big-two",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "锄大地 · 第 23 关",
+    "en": "Big Two · Level 23"
+  },
+  "seed": 477003
+}

@@ -1,4 +1,4 @@
-import { makeDeck, rankName, shuffled, words, type Card, type CardEngine, type Suit, type TableAction, type TableState, type Words } from './table'
+import { makeDeck, rankName, shuffled, stageDeal, words, type Card, type CardEngine, type Suit, type TableAction, type TableState, type Words } from './table'
 
 const seats = [0, 1, 2, 3]
 const partner = (seat: number) => (seat + 2) % 4
@@ -264,6 +264,15 @@ const engine: CardEngine<GuandanState> = {
     words('下一副末游贡最大牌（红桃级牌免贡），上游还不超过 10 的牌，没有则还最小牌。双下时各贡一张，大贡给上游，等大时上游下家先贡先出。大贡者领出；进贡方合有两张大王即抗贡，由上游领出。', 'Next hand, last place gives their highest non-wild card to first place, who returns a card of 10 or less, or their lowest. With a double down both give tribute. The higher tribute goes to first and its giver leads. A tie favors the seat after first. Both high jokers among the givers cancel tribute and first leads.'),
   ],
   start: dealGuandan,
+  stage(number, seed) {
+    const { hands } = stageDeal(2, 4, number, seed)
+    const level = 2 + (number - 1) % 13
+    const turn = (number - 1) % 4
+    return { hands, level, turn, banker: 0, phase: 'play', scores: [level, level, level, level],
+      round: 1, topPlay: null, passes: 0, target: null, order: [], badges: badges([]),
+      message: words(`本关打 ${rankName(level)}，你或搭档先走完即获胜。`, `Level rank ${rankName(level)}. Have either partner finish first.`) }
+  },
+  won: state => state.phase === 'finished' && state.order[0] % 2 === 0,
   actions(s) {
     if (s.phase !== 'exchange') return []
     const id = exchangeAction(s)

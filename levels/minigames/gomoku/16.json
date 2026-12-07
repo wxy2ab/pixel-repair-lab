@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-16",
+  "game": "gomoku",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "五子棋 · 第 16 关",
+    "en": "Gomoku · Level 16"
+  }
+}

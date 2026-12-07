@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-02",
+  "game": "big-two",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "锄大地 · 第 2 关",
+    "en": "Big Two · Level 2"
+  },
+  "seed": 69785
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-xiangqi-26",
+  "game": "xiangqi",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "中国象棋 · 第 26 关",
+    "en": "Xiangqi · Level 26"
+  }
+}

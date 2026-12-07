@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-49",
+  "game": "kenken",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "聪明格 · 第 49 关",
+    "en": "KenKen · Level 49"
+  }
+}

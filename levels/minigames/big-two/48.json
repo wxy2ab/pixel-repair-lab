@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-48",
+  "game": "big-two",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "锄大地 · 第 48 关",
+    "en": "Big Two · Level 48"
+  },
+  "seed": 961773
+}

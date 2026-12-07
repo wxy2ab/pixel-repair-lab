@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-50",
+  "game": "chess",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "国际象棋 · 第 50 关",
+    "en": "Chess · Level 50"
+  }
+}

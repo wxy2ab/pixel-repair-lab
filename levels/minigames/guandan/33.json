@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-33",
+  "game": "guandan",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "掼蛋 · 第 33 关",
+    "en": "Guan Dan · Level 33"
+  },
+  "seed": 420827
+}

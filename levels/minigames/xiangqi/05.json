@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-xiangqi-05",
+  "game": "xiangqi",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "中国象棋 · 第 5 关",
+    "en": "Xiangqi · Level 5"
+  }
+}

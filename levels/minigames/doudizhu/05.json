@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-05",
+  "game": "doudizhu",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "斗地主 · 第 5 关",
+    "en": "Dou Dizhu · Level 5"
+  },
+  "seed": 141583
+}

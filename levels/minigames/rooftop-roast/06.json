@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-rooftop-roast-06",
+  "game": "rooftop-roast",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "屋顶咖啡 · 第 6 关",
+    "en": "Rooftop Roast · Level 6"
+  }
+}

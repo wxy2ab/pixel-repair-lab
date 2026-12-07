@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-04",
+  "game": "doudizhu",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "斗地主 · 第 4 关",
+    "en": "Dou Dizhu · Level 4"
+  },
+  "seed": 131609
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-starlight-bastion-20",
+  "game": "starlight-bastion",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "星辉堡垒 · 第 20 关",
+    "en": "Starlight Bastion · Level 20"
+  }
+}

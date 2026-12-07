@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-18",
+  "game": "kenken",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "聪明格 · 第 18 关",
+    "en": "KenKen · Level 18"
+  }
+}

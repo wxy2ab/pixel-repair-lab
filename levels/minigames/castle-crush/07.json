@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-07",
+  "game": "castle-crush",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "弹弓攻城 · 第 7 关",
+    "en": "Castle Crush · Level 7"
+  }
+}

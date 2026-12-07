@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-15",
+  "game": "kenken",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "聪明格 · 第 15 关",
+    "en": "KenKen · Level 15"
+  }
+}

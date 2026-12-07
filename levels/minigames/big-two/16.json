@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-16",
+  "game": "big-two",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "锄大地 · 第 16 关",
+    "en": "Big Two · Level 16"
+  },
+  "seed": 341259
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-49",
+  "game": "big-two",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "同花顺 · 第 49 关",
+    "en": "Straight flush · Level 49"
+  },
+  "seed": 981454
+}

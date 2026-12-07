@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-24",
+  "game": "chess",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "国际象棋 · 第 24 关",
+    "en": "Chess · Level 24"
+  }
+}

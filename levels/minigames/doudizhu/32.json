@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-32",
+  "game": "doudizhu",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "斗地主 · 第 32 关",
+    "en": "Dou Dizhu · Level 32"
+  },
+  "seed": 410853
+}

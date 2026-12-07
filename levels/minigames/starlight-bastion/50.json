@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-starlight-bastion-50",
+  "game": "starlight-bastion",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "星辉堡垒 · 第 50 关",
+    "en": "Starlight Bastion · Level 50"
+  }
+}

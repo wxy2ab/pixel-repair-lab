@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-27",
+  "game": "doudizhu",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "斗地主 · 第 27 关",
+    "en": "Dou Dizhu · Level 27"
+  },
+  "seed": 360988
+}

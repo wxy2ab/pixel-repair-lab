@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-36",
+  "game": "big-two",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "锄大地 · 第 36 关",
+    "en": "Big Two · Level 36"
+  },
+  "seed": 729077
+}

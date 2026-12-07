@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tilt-temple-16",
+  "game": "tilt-temple",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "倾斜神庙 · 第 16 关",
+    "en": "Tilt Temple · Level 16"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-08",
+  "game": "castle-crush",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "弹弓攻城 · 第 8 关",
+    "en": "Castle Crush · Level 8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-45",
+  "game": "kenken",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "聪明格 · 第 45 关",
+    "en": "KenKen · Level 45"
+  }
+}

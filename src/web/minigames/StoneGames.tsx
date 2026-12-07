@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { Locale } from '../../shared/types'
-import { computerMove, goGroup, goScore, GO_SIZE, GOMOKU_SIZE, KOMI, newMatch, passGo, placeStone, type StoneGame, type StoneMatch } from './stoneRules'
+import { computerMove, goGroup, goScore, GO_SIZE, GOMOKU_SIZE, KOMI, passGo, placeStone, type StoneGame, type StoneMatch } from './stoneRules'
+import { openStonePuzzle, solvedStonePuzzle, stonePuzzles } from './stoneCampaign'
 import { inGoal, starEdges, starMoves, starPoints, startCamp, type Side } from './starCheckers'
 import './stone-games.css'
 
-type Props = { game: StoneGame; locale: Locale }
+type Props = { game: StoneGame; locale: Locale; level?: number; onComplete?: () => void }
 type Point = { x: number; y: number; row: number; col: number }
 function squarePoints(size: number): Point[] {
   return Array.from({ length: size ** 2 }, (_, i) => {
@@ -67,22 +68,27 @@ function BoardLines({ game, last }: { game: StoneGame; last: number[] }) {
 }
 
 export default function StoneGames(props: Props) {
-  return <MatchView key={props.game} {...props} />
+  return <MatchView key={props.game + (props.level ?? '')} {...props} />
 }
 
-function MatchView({ game, locale }: Props) {
+function MatchView({ game, locale, level, onComplete }: Props) {
   const zh = locale === 'zh', star = game === 'halma', isGo = game === 'go'
+  const puzzle = level === undefined ? undefined : stonePuzzles[game][level - 1]
   const boardRef = useRef<HTMLDivElement>(null)
-  const [history, setHistory] = useState(() => [newMatch(game)])
-  const [cpu, setCpu] = useState(false)
+  const [history, setHistory] = useState(() => [openStonePuzzle(game, puzzle)])
+  const [cpu, setCpu] = useState(Boolean(puzzle && !star))
   const [selected, setSelected] = useState<number | null>(null)
   const [focus, setFocus] = useState(Math.floor(layouts[game].length / 2))
   const [error, setError] = useState<'occupied' | 'ko' | 'illegal' | 'suicide' | ''>('')
   const [dead, setDead] = useState<Set<number>>(new Set())
   const [zoom, setZoom] = useState(false)
   const match = history[history.length - 1]
+  const turns = puzzle && star ? history.length - 1 : Math.ceil((history.length - 1) / 2)
+  const solved = Boolean(puzzle && solvedStonePuzzle(match, puzzle))
+  const expired = Boolean(puzzle && turns >= puzzle.moves && !solved)
+  useEffect(() => { if (solved) onComplete?.() }, [solved, onComplete])
   const scoring = isGo && match.passes === 2
-  const thinking = cpu && match.turn === 2 && match.winner === null && !scoring
+  const thinking = cpu && match.turn === 2 && match.winner === null && !scoring && !solved && !expired
   const points = layouts[game]
   const choices = useMemo(() => selected === null ? new Map<number, number[]>() : starMoves(match.cells, selected), [match, selected])
   const result = useMemo(() => scoring ? goScore(match.cells, dead) : undefined, [match, scoring, dead])
@@ -117,13 +123,13 @@ function MatchView({ game, locale }: Props) {
       }
       return
     }
-    if (thinking || match.winner !== null) return
+    if (thinking || solved || expired || match.winner !== null) return
     if (star && match.cells[at] === match.turn) {
       setSelected(selected === at ? null : at); setError(''); return
     }
     const move = placeStone(match, at, selected ?? undefined)
     if ('error' in move) setError(move.error)
-    else record(move.next)
+    else record(puzzle && star ? { ...move.next, turn: 1 } : move.next)
   }
   function undo() {
     let i = history.length - 2
@@ -149,7 +155,8 @@ function MatchView({ game, locale }: Props) {
     suicide: ['这步会使己方棋串无气。', 'This move would leave your group without a liberty.'],
     illegal: ['先选己方棋子，再选择标出的落点。', 'Select your piece, then choose a marked landing.'] }
   const side = name(match.turn)
-  const status = result ? (zh ? '数子结果' : 'Area score') : match.winner === 0 ? (zh ? '和局' : 'Draw')
+  const status = solved ? (zh ? '本关完成' : 'Puzzle solved') : expired ? (zh ? '步数用完，可悔棋再试' : 'Out of moves. Undo to retry.')
+    : result ? (zh ? '数子结果' : 'Area score') : match.winner === 0 ? (zh ? '和局' : 'Draw')
     : match.winner ? name(match.winner) + (zh ? '获胜' : ' wins')
     : thinking ? (zh ? '电脑思考中…' : 'Computer is thinking…') : (zh ? side + '回合' : side + ' to move')
   const flag = result ? result.black > result.white ? 1 : 2 : match.winner || match.turn
@@ -172,10 +179,13 @@ function MatchView({ game, locale }: Props) {
       </div>
     </div>
     <div className="stone-controls">
-      <div className="stone-mode" role="group" aria-label={zh ? '对手' : 'Opponent'}>
+      {puzzle ? <div className="stone-guide">
+        <strong>{isGo ? (zh ? '黑方至少提 ' + puzzle.capture + ' 子' : 'Capture at least ' + puzzle.capture + ' white stones')
+          : star ? (zh ? '送全部蓝子入对营' : 'Bring all blue pieces into the far camp') : (zh ? '黑方连成五子' : 'Make five in a row as Black')}</strong>
+        <div>{zh ? '已用步数 ' : 'Moves used '}{turns} / {puzzle.moves}</div></div> : <div className="stone-mode" role="group" aria-label={zh ? '对手' : 'Opponent'}>
         {[false, true].map(ai => <button type="button" key={String(ai)} aria-pressed={cpu === ai} onClick={() => { clearSelection(); setCpu(ai) }}>
           {ai ? (zh ? '对电脑' : 'Vs computer') : (zh ? '本地双人' : 'Two players')}</button>)}
-      </div>
+      </div>}
       <div className="stone-score" aria-live="polite"><span className={'stone-token side-' + flag} aria-hidden="true" /><strong>{status}</strong>
         {result && <p>{name(1)} {result.black} · {name(2)} {result.white}<br />{name(flag)}{zh ? '获胜' : ' wins'}</p>}
         {isGo && !scoring && <p>{zh ? '提子' : 'Captured'} · {name(1)} {match.captures[0]} / {name(2)} {match.captures[1]}
@@ -184,13 +194,15 @@ function MatchView({ game, locale }: Props) {
       </div>
       {error && <p className="stone-error" role="status">{errorText[error][zh ? 0 : 1]}</p>}
       <p className="stone-guide">{scoring ? (zh ? '点选双方认可的死子，整串标记后会重新计分。有争议时可以继续对局。' : 'Select agreed dead groups to update the area score. Resume play to settle disputed groups.')
+        : puzzle && star ? (zh ? '橙子固定，可用双方棋子搭桥。连续跳算一步。' : 'The orange pieces stay in place. Jump across either color. A chain of jumps counts as one move.')
+        : puzzle && isGo ? (zh ? '收紧白棋的气，达到本关提子数。' : 'Close the liberties of white groups to meet the capture target.')
         : tips[game][zh ? 0 : 1]}</p>
       {scoring && <small>{zh ? '白贴' : 'White komi'} {KOMI}</small>}
       <div className="stone-actions">
-        {isGo && (scoring ? <button type="button" onClick={() => { clearSelection(); setHistory(history.slice(0, -2)) }}>{zh ? '继续对局' : 'Resume play'}</button>
+        {isGo && !puzzle && (scoring ? <button type="button" onClick={() => { clearSelection(); setHistory(history.slice(0, -2)) }}>{zh ? '继续对局' : 'Resume play'}</button>
           : <button type="button" disabled={thinking} onClick={() => record(passGo(match))}>{zh ? '停着' : 'Pass'}</button>)}
         <button type="button" disabled={history.length === 1} onClick={undo}>{zh ? '悔棋' : 'Undo'}</button>
-        <button type="button" onClick={() => { clearSelection(); setHistory([newMatch(game)]) }}>{zh ? '重新开始' : 'Restart'}</button>
+        <button type="button" onClick={() => { clearSelection(); setHistory([openStonePuzzle(game, puzzle)]) }}>{zh ? '重新开始' : 'Restart'}</button>
         <button type="button" className="stone-zoom-button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? (zh ? '棋盘适屏' : 'Fit board') : (zh ? '放大棋盘' : 'Enlarge board')}</button>
       </div>
     </div>

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-46",
+  "game": "doudizhu",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "斗地主 · 第 46 关",
+    "en": "Dou Dizhu · Level 46"
+  },
+  "seed": 550475
+}

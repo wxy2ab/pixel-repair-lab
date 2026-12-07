@@ -1,4 +1,4 @@
-import { makeDeck, shuffled, words, type Card, type CardEngine, type TableAction, type TableState } from './table'
+import { makeDeck, shuffled, stageDeal, words, type Card, type CardEngine, type TableAction, type TableState } from './table'
 
 const names = {
   single: words('单张', 'Single'), pair: words('对子', 'Pair'), triple: words('三张', 'Triple'),
@@ -277,6 +277,20 @@ const doudizhu: CardEngine<DoudizhuState> = {
     words('跟牌须同型、同张数且主体更大。炸弹为四张同点牌，能压过普通牌和点数较小的炸弹。双王火箭最大。两家连续不出，由上次出牌者重新领出。', 'Follow with a higher play of the same type and length, or pass. A four-card bomb beats an ordinary play or a lower bomb. The two-joker rocket beats everything. After two passes the last player leads afresh.'),
     words('先出完的一方胜。每个炸弹或火箭翻倍。地主胜且农民都没出过牌为春天，农民胜且地主仅出过首手为反春，均再翻倍。每位农民输赢底分乘倍数，地主合计两份。', 'The first empty hand wins for its side. Each bomb or rocket doubles the stake. Double again for a landlord win before either farmer plays, or a farmer win after only the landlord’s opening play. Each farmer pays or receives the final stake. The landlord settles both shares.'),
   ],
+  stage(number, seed) {
+    const landlord = (number - 1) % 3
+    const { hands, kitty } = stageDeal(1, 3, number, seed)
+    hands[landlord].push(...kitty)
+    return {
+      hands, bottom: kitty, exposed: kitty, phase: 'play', firstBidder: landlord, bidder: landlord,
+      landlord, turn: landlord, highBid: 1, bidsMade: 3, round: 1, multiplier: 1, plays: [0, 0, 0],
+      scores: [0, 0, 0], roundDelta: [0, 0, 0], spring: null, order: [], target: null,
+      badges: hands.map((_, seat) => seat === landlord ? words('地主', 'Landlord') : words('农民', 'Farmer')),
+      message: landlord === 0 ? words('你是地主，先出完手牌。', 'You are the landlord. Go out first.')
+        : words('你是农民，帮助农民一方先出完。', 'You are a farmer. Help either farmer go out first.'),
+    }
+  },
+  won: state => state.phase === 'finished' && state.roundDelta[0] > 0,
   start(previous) {
     const starter = previous ? nextSeat(previous.firstBidder) : Math.floor(Math.random() * 3)
     return deal((previous?.round ?? 0) + 1, previous?.scores ?? [0, 0, 0], starter)

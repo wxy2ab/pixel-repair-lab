@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-18",
+  "game": "guandan",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "掼蛋 · 第 18 关",
+    "en": "Guan Dan · Level 18"
+  },
+  "seed": 271234
+}

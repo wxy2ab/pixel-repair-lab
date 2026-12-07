@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-36",
+  "game": "sky-runner",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 36 关",
+    "en": "Sky Runner · Level 36"
+  }
+}

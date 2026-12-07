@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-24",
+  "game": "guandan",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "掼蛋 · 第 24 关",
+    "en": "Guan Dan · Level 24"
+  },
+  "seed": 331074
+}

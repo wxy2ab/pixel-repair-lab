@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-16",
+  "game": "sort-stack",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "色环归位 · 第 16 关",
+    "en": "Sort Stack · Level 16"
+  }
+}

@@ -1,0 +1,335 @@
+<!doctype html>
+<!-- Adapted for Pixel Repair Lab from OpenGame 7d74b94 (Apache-2.0). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f6efe4" />
+    <link rel="icon" href="data:," />
+    <title>Rooftop Roast</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f6efe4;
+        color: #2b1d14;
+        font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:focus-visible {
+        outline: 2px solid #c2552b;
+        outline-offset: 4px;
+      }
+      .bar {
+        position: fixed;
+        z-index: 3;
+        inset: 20px 24px auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        pointer-events: none;
+      }
+      .chip {
+        pointer-events: auto;
+        background: #fffaf2e6;
+        border: 1px solid #2b1d1422;
+        border-radius: 30px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 4px 18px #2b1d1412;
+      }
+      .beans {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .bean {
+        width: 14px;
+        height: 18px;
+        border-radius: 50%;
+        background: #2b1d1420;
+        transform: rotate(20deg);
+      }
+      .bean.on {
+        background: #6b3a1f;
+      }
+      .alt {
+        position: fixed;
+        z-index: 3;
+        right: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 12px;
+        height: 42vh;
+        background: #2b1d1414;
+        border-radius: 8px;
+        pointer-events: none;
+      }
+      .alt i {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        height: 4px;
+        background: #c2552b;
+        border-radius: 3px;
+      }
+      .alt span {
+        position: absolute;
+        right: 20px;
+        font-size: 11px;
+        white-space: nowrap;
+        color: #6d5a4b;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #f6efe4e0;
+        text-align: center;
+      }
+      .overlay[hidden] {
+        display: none;
+      }
+      .card {
+        max-width: 520px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #c2552b;
+        font-weight: 700;
+      }
+      h1 {
+        font-size: clamp(46px, 7vw, 86px);
+        line-height: 0.95;
+        margin: 16px 0;
+        letter-spacing: -0.04em;
+      }
+      p {
+        font-size: 17px;
+        line-height: 1.7;
+        color: #5b4a3d;
+      }
+      .primary {
+        background: #2b1d14;
+        color: #fffaf2;
+        border: 0;
+        border-radius: 40px;
+        padding: 16px 30px;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 6px;
+      }
+      .primary:hover {
+        background: #c2552b;
+      }
+      .hint {
+        font-size: 13px;
+        color: #7a6656;
+        margin-top: 16px;
+        line-height: 1.8;
+      }
+      .coupon {
+        margin: 18px auto;
+        max-width: 360px;
+        border: 2px dashed #c2552b;
+        border-radius: 16px;
+        padding: 18px;
+        background: #fffaf2;
+      }
+      .coupon b {
+        display: block;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      .coupon small {
+        color: #7a6656;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        top: 22%;
+        transform: translate(-50%, -50%);
+        z-index: 4;
+        font-size: 26px;
+        font-weight: 800;
+        color: #c2552b;
+        opacity: 0;
+        transition: opacity 0.15s;
+        pointer-events: none;
+        text-shadow: 0 2px 0 #fffaf2;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+      .stick {
+        position: fixed;
+        z-index: 3;
+        left: 24px;
+        bottom: 24px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: #2b1d1412;
+        display: none;
+      }
+      .stick i {
+        position: absolute;
+        left: 40px;
+        top: 40px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #2b1d14aa;
+      }
+      .vbtn {
+        position: fixed;
+        z-index: 3;
+        right: 56px;
+        display: none;
+        width: 70px;
+        height: 56px;
+        border-radius: 14px;
+        border: 1px solid #2b1d1430;
+        background: #fffaf2d0;
+        font-weight: 700;
+      }
+      #up {
+        bottom: 96px;
+      }
+      #down {
+        bottom: 24px;
+      }
+      @media (any-pointer: coarse) {
+        .stick,
+        .vbtn {
+          display: block;
+        }
+      }
+      .stick,
+      .vbtn {
+        touch-action: none;
+      }
+      .overlay {
+        overflow: auto;
+        align-items: safe center;
+      }
+      @media (max-height: 460px) {
+        .overlay {
+          padding: 10px;
+        }
+        .card h1 {
+          font-size: 36px;
+          margin: 7px 0;
+        }
+        .card p {
+          font-size: 14px;
+          line-height: 1.4;
+          margin: 7px 0;
+        }
+        .hint {
+          margin-top: 5px;
+          line-height: 1.35;
+        }
+        .primary {
+          padding: 9px 20px;
+        }
+        .coupon {
+          padding: 8px;
+          margin: 6px auto;
+        }
+        .bar {
+          inset: 6px 8px auto;
+        }
+        .stick {
+          width: 92px;
+          height: 92px;
+          left: 10px;
+          bottom: 8px;
+        }
+        .stick i {
+          width: 30px;
+          height: 30px;
+          left: 31px;
+          top: 31px;
+        }
+        .vbtn {
+          right: 22px;
+          height: 44px;
+          width: 54px;
+        }
+        #up {
+          bottom: 59px;
+        }
+        #down {
+          bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" tabindex="0"></canvas>
+    <div class="bar">
+      <div class="chip" id="shopChip">☕</div>
+      <div class="chip beans" id="beans"></div>
+      <div class="chip" id="timer">0.0s</div>
+      <button class="chip" id="pauseBtn">Pause</button>
+    </div>
+    <div class="alt" id="alt"><i id="altMark"></i></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="stick" id="stick"><i id="knob"></i></div>
+    <button class="vbtn" id="up">▲</button><button class="vbtn" id="down">▼</button>
+    <section class="overlay" id="intro">
+      <div class="card">
+        <div class="eyebrow" id="eye"></div>
+        <h1 id="title">Rooftop Roast</h1>
+        <p id="desc"></p>
+        <button class="primary" id="start"></button>
+        <div class="hint" id="hint"></div>
+      </div>
+    </section>
+    <section class="overlay" id="pause" hidden>
+      <div class="card">
+        <h1 id="pTitle"></h1>
+        <button class="primary" id="resume"></button><button class="primary" id="restart"></button>
+      </div>
+    </section>
+    <section class="overlay" id="end" hidden>
+      <div class="card">
+        <div class="eyebrow" id="endEye"></div>
+        <h1 id="endTitle"></h1>
+        <p id="endText"></p>
+        <div class="coupon" id="coupon" hidden><b id="cpTitle"></b><small id="cpCode"></small></div>
+        <button class="primary" id="again"></button>
+      </div>
+    </section>
+    <script src="../campaign.js"></script>
+    <script src="./game.js"></script>
+    <script src="../tabletop.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-35",
+  "game": "big-two",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "葫芦夺权 · 第 35 关",
+    "en": "Full house · Level 35"
+  },
+  "seed": 709705
+}

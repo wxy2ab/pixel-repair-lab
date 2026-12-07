@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-28",
+  "game": "kenken",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "聪明格 · 第 28 关",
+    "en": "KenKen · Level 28"
+  }
+}

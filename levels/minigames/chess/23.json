@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-23",
+  "game": "chess",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "国际象棋 · 第 23 关",
+    "en": "Chess · Level 23"
+  }
+}

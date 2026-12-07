@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-39",
+  "game": "chess",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "国际象棋 · 第 39 关",
+    "en": "Chess · Level 39"
+  }
+}

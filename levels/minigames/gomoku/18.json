@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-18",
+  "game": "gomoku",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "五子棋 · 第 18 关",
+    "en": "Gomoku · Level 18"
+  }
+}

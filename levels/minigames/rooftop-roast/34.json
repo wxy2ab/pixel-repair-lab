@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-rooftop-roast-34",
+  "game": "rooftop-roast",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "屋顶咖啡 · 第 34 关",
+    "en": "Rooftop Roast · Level 34"
+  }
+}

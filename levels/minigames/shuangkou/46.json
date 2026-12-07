@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-shuangkou-46",
+  "game": "shuangkou",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "双扣 · 第 46 关",
+    "en": "Shuang Kou · Level 46"
+  },
+  "seed": 550487
+}

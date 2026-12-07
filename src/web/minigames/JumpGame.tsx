@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import type { Locale } from '../../shared/types'
 import sprout from '../station3d/sprout-portrait.webp'
 import { playGameSound } from '../challengeSound'
-import { maxDistance, maxHoldMs, nextJumpPad, planJump, type JumpPad, type JumpPoint } from './jumpRules'
+import { firstJumpPad, jumpRoute, maxDistance, maxHoldMs, nextJumpPad, planJump, type JumpPoint } from './jumpRules'
 import './jump.css'
 
-type Phase = 'ready' | 'charging' | 'airborne' | 'lost'
+type Phase = 'ready' | 'charging' | 'airborne' | 'won' | 'lost'
 const bestKey = 'pixel-repair-lab:minigames:jump-best'
-function initialRun() {
-  const pad: JumpPad = { x: 0, y: 0, radius: 38, index: 0 }
-  return { pads: [pad, nextJumpPad(pad)], position: { x: 0, y: 0 }, score: 0, phase: 'ready' as Phase,
+function initialRun(level?: number) {
+  const route = level ? jumpRoute(level) : undefined
+  return { route, landed: 0, pads: [firstJumpPad, route?.[1] ?? nextJumpPad(firstJumpPad)], position: { x: 0, y: 0 }, score: 0, phase: 'ready' as Phase,
     started: 0, jump: undefined as ReturnType<typeof planJump> | undefined, last: undefined as 'center' | 'edge' | 'same' | undefined }
 }
 type Run = ReturnType<typeof initialRun>
@@ -42,13 +42,18 @@ function paintScene(p: CanvasRenderingContext2D, run: Run, now: number, camera: 
   }
   for (const pad of [...run.pads].reverse()) {
     const { x,y } = project(pad), w=pad.radius*1.9, h=pad.radius*.92
-    const [top, left, right] = padColors[pad.index%padColors.length]
+    const finish = pad === run.route?.at(-1)
+    const [top, left, right] = finish ? ['#ffe36b', '#b67939', '#886045'] : padColors[pad.index%padColors.length]
     polygon(left, [[x-w,y],[x,y+h],[x,y+h+20],[x-w,y+20]])
     polygon(right, [[x,y+h],[x+w,y],[x+w,y+20],[x,y+h+20]])
     polygon(top, [[x-w,y],[x,y-h],[x+w,y],[x,y+h]])
     polygon('#ffffff45', [[x-w*.72,y],[x,y-h*.72],[x+w*.72,y],[x,y+h*.72]])
     polygon(top, [[x-w*.62,y],[x,y-h*.62],[x+w*.62,y],[x,y+h*.62]])
     if (pad === run.pads.at(-1)) polygon('#fff1c6', [[x-8,y],[x,y-4],[x+8,y],[x,y+4]])
+    if (finish) {
+      p.fillStyle = '#f8f2d1'; p.fillRect(x + w * .45, y - 32, 2, 26)
+      polygon('#ff895c', [[x+w*.45,y-32],[x+w*.45+13,y-28],[x+w*.45,y-23]])
+    }
   }
   const jump = run.jump
   const progress = run.phase === 'airborne' && jump ? Math.min(1,(now-run.started)/jump.duration) : 0
@@ -68,19 +73,20 @@ function paintScene(p: CanvasRenderingContext2D, run: Run, now: number, camera: 
   }
 }
 
-export default function JumpGame({ locale }: { locale: Locale }) {
+export default function JumpGame({ locale, level, onComplete }: { locale: Locale; level?: number; onComplete?: () => void }) {
   const t = (zh: string, en: string) => locale === 'zh' ? zh : en
   const canvas=useRef<HTMLCanvasElement>(null), meter=useRef<HTMLProgressElement>(null)
-  const [initial]=useState(initialRun), live=useRef(initial)
+  const [initial]=useState(() => initialRun(level)), live=useRef(initial)
   const [phase,setPhase]=useState<Phase>('ready'), [round,setRound]=useState(0)
-  const [best,setBest]=useState(() => { try { return Math.max(0, Number(localStorage.getItem(bestKey)) || 0) } catch { return 0 } })
+  const recordKey = level ? bestKey + ':' + level : bestKey
+  const [best,setBest]=useState(() => { try { return Math.max(0, Number(localStorage.getItem(recordKey)) || 0) } catch { return 0 } })
   const bestRef=useRef(best), held=useRef<number | 'keyboard' | null>(null)
   const camera=useRef({x:screenX(initial.pads[1])/2, y:screenY(initial.pads[1])/2})
   const [robot]=useState(() => { const image = new Image(); image.src=sprout; return image })
   const run=live.current
   function changePhase(value: Phase) { live.current.phase=value; setPhase(value) }
   function restart() {
-    held.current=null; live.current=initialRun()
+    held.current=null; live.current=initialRun(level)
     camera.current={x:screenX(live.current.pads[1])/2, y:screenY(live.current.pads[1])/2}
     changePhase('ready'); setRound(n=>n+1)
   }
@@ -109,15 +115,20 @@ export default function JumpGame({ locale }: { locale: Locale }) {
         else {
           if (jump.landed==='next') {
             r.score+=jump.points
+            r.landed = next.index
             r.last=jump.points===2?'center':'edge'
-            r.pads=[...r.pads.slice(-2),nextJumpPad(next)]
+            const following = r.route ? r.route[next.index + 1] : nextJumpPad(next)
+            if (following) r.pads=[...r.pads.slice(-2), following]
             if (r.score>bestRef.current) {
               bestRef.current=r.score; setBest(r.score)
-              try { localStorage.setItem(bestKey, String(r.score)) } catch { /* Best score is available for this session. */ }
+              try { localStorage.setItem(recordKey, String(r.score)) } catch { /* Best score is available for this session. */ }
             }
-            playGameSound('pick')
+            playGameSound(following ? 'pick' : 'win')
           } else r.last='same'
-          changePhase('ready')
+          if (r.route && r.landed === r.route.length - 1) {
+            changePhase('won')
+            onComplete?.()
+          } else changePhase('ready')
         }
         r.jump=undefined
       }
@@ -128,7 +139,7 @@ export default function JumpGame({ locale }: { locale: Locale }) {
     const redraw = () => { cancelAnimationFrame(frame); frame=requestAnimationFrame(paint) }
     redraw(); robot.addEventListener('load',redraw)
     return () => { cancelAnimationFrame(frame); robot.removeEventListener('load',redraw) }
-  }, [robot,phase,round])
+  }, [robot,phase,round,recordKey,onComplete])
   function begin(id: number | 'keyboard') {
     if(live.current.phase!=='ready') return
     held.current=id; live.current.started=performance.now(); changePhase('charging')
@@ -158,14 +169,15 @@ export default function JumpGame({ locale }: { locale: Locale }) {
   const help=t('按住场地或下方按钮蓄力，松开起跳。也可以聚焦按钮后按住空格。落在平台中心得 2 分。', 'Hold the field or the button to charge and release to jump. You can also hold Space on the focused button. Land in the center for two points.')
   return <div className="mini-jump" data-phase={phase}>
     <div className="jump-readout"><span>{t('得分','Score')} <b>{run.score}</b></span><span>{t('最高分','Best')} <b>{best}</b></span>
+      {run.route && <span>{t('平台','Pads')} <b>{run.landed} / {run.route.length - 1}</b></span>}
       <button type="button" className="subtle-button" onClick={restart}>{t('重新开始','Restart')}</button></div>
     <button type="button" className="jump-field" {...controls} onContextMenu={e=>e.preventDefault()} aria-label={t('跳跃场地，按住蓄力','Jump field, hold to charge')}>
       <canvas width={960} height={560} ref={canvas}/></button>
-    <div className="jump-dashboard"><button type="button" className="primary-button jump-charge" {...controls} aria-disabled={phase==='airborne'||phase==='lost'}>
+    <div className="jump-dashboard"><button type="button" className="primary-button jump-charge" {...controls} aria-disabled={phase==='airborne'||phase==='lost'||phase==='won'}>
       {phase==='charging'?t('松手起跳','Release to jump'):t('按住蓄力','Hold to charge')}</button>
       <div className="jump-gauge"><progress max={1} defaultValue={0} ref={meter} aria-label={t('蓄力','Charge')}/>
         <i style={{left:Math.min(100, gap/maxDistance*100)+'%'}} title={t('中心落点','Center landing')}/></div></div>
-    <p role="status" className="jump-status">{phase==='lost'?t('没踩稳，重新开始再试一次。','Missed the platform. Restart to try again.')
+    <p role="status" className="jump-status">{phase==='won'?t('抵达终点！','Finish reached!'):phase==='lost'?t('没踩稳，重新开始再试一次。','Missed the platform. Restart to try again.')
       :run.last==='center'?t('正中平台，得 2 分！','Center landing, two points!'):run.last==='edge'?t('成功落地，得 1 分。','Landed, one point.'):run.last==='same'?t('还在原地，再多蓄一点力。','Still on the same pad. Hold a little longer.'):''}</p>
-    <p className="jump-help">{help}</p></div>
+    <p className="jump-help">{run.route && t(`跳过 ${run.route.length - 1} 座平台，抵达金色终点。 `, `Cross ${run.route.length - 1} pads to reach the gold finish. `)}{help}</p></div>
 }

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gate-legion-09",
+  "game": "gate-legion",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "草原军团 · 第 9 关",
+    "en": "Gate Legion · Level 9"
+  }
+}

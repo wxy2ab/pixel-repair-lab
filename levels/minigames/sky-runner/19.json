@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-19",
+  "game": "sky-runner",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 19 关",
+    "en": "Sky Runner · Level 19"
+  }
+}

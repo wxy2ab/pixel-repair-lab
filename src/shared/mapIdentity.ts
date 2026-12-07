@@ -6,13 +6,14 @@ import { findSimilarWarehouse, type WarehouseSimilarity } from './warehouseSimil
 
 export function isMapChallenge(level: Level) {
   return level.unit?.id === challengeZoneId && level.stage === 'challenge' &&
-    (level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense' || level.kind === 'survival' || level.kind === 'flight')
+    (level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense' || level.kind === 'survival' || level.kind === 'flight' || level.kind === 'pin-rescue')
 }
 
 export function mapIdentity(level: Level): string | undefined {
   switch (level.kind) {
     case 'grid': return 'grid:' + gridMapIdentity(level)
     case 'runner':
+    case 'pin-rescue':
     case 'arena':
     case 'survival':
     case 'flight':

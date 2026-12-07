@@ -1,3 +1,5 @@
+import { arcadeRandom } from '../arcadeRandom'
+
 export type Words = { zh: string; en: string }
 export const words = (zh: string, en: string): Words => ({ zh, en })
 export type Suit = 'S' | 'H' | 'C' | 'D' | 'J'
@@ -9,11 +11,14 @@ export type TableState = {
   hands: Card[][]; turn: number; phase: TablePhase; target: Lead | null
   scores: number[]; order: number[]; round: number; message: Words
   badges?: (Words | null)[]; exposed?: Card[]
+  trick?: Lead[]; lastTrick?: Lead[]
 }
 export type TableAction = { id: string; label: Words; cardCount?: number }
 export interface CardEngine<S extends TableState> {
   rules: Words[]
   start(previous?: S): S
+  stage(number: number, seed: number): S
+  won(state: S): boolean
   /** Additional actions for bidding or tribute. Play and pass are handled by the table. */
   actions(state: S): TableAction[]
   /** Return undefined for illegal actions. Never mutate the supplied state. */
@@ -22,6 +27,7 @@ export interface CardEngine<S extends TableState> {
   hint(state: S): number[]
   bot(state: S): S
   cardOrder?(state: S, card: Card): number
+  trump?(state: S, card: Card): boolean
   cardMark?(state: S, card: Card): Words | undefined
   /** Distinct legal interpretations of the selected cards, when the player has a choice. */
   moves?(state: S, ids: number[]): TableAction[]
@@ -46,6 +52,13 @@ export function shuffled<T>(items: readonly T[], random = Math.random): T[] {
     ;[result[end], result[pick]] = [result[pick], result[end]]
   }
   return result
+}
+/** Each stage opens with a reproducible hand. Later stages leave more of the deck in play. */
+export function stageDeal(packs: number, seats: number, number: number, seed: number) {
+  const deck = shuffled(makeDeck(packs), arcadeRandom(seed))
+  const fullHand = Math.floor(deck.length / seats) - (seats === 3 ? 1 : 0)
+  const size = 4 + Math.floor((fullHand - 4) * (number - 1) / 49)
+  return { hands: Array.from({ length: seats }, (_, i) => deck.slice(i * size, (i + 1) * size)), kitty: deck.slice(-3) }
 }
 export function rankName(rank: number): string {
   return ({11:'J',12:'Q',13:'K',14:'A',15:'2',16:'SJ',17:'BJ'} as Record<number,string>)[rank] ?? String(rank)

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-slime-swell-12",
+  "game": "slime-swell",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "史莱姆膨胀城 · 第 12 关",
+    "en": "Slime Swell · Level 12"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-04",
+  "game": "chess",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "国际象棋 · 第 4 关",
+    "en": "Chess · Level 4"
+  }
+}

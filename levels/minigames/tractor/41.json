@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-41",
+  "game": "tractor",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "拖拉机（升级） · 第 41 关",
+    "en": "Tractor · Level 41"
+  },
+  "seed": 2029023
+}

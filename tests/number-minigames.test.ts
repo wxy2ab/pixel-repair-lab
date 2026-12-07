@@ -89,7 +89,7 @@ function solvePuzzle(puzzle: NumberPuzzle) {
 
 for (const [game, puzzles] of Object.entries({ sudoku: sudokuPuzzles, kenken: kenkenPuzzles })) {
   test(`all published ${game} boards have exactly one solution and preserve their clues`, () => {
-    assert.ok(puzzles.length > 1)
+    assert.ok(puzzles.length >= 50)
     assert.equal(new Set(puzzles.map(puzzle => puzzle.solution.join(''))).size, puzzles.length)
     for (const puzzle of puzzles) {
       assert.deepEqual(solvePuzzle(puzzle), [puzzle.solution])

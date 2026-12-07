@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gate-legion-18",
+  "game": "gate-legion",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "草原军团 · 第 18 关",
+    "en": "Gate Legion · Level 18"
+  }
+}

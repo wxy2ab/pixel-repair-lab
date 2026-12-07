@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-jump-39",
+  "game": "jump",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "跳一跳 · 第 39 关",
+    "en": "Hop Along · Level 39"
+  }
+}

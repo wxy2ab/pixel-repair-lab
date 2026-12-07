@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-20",
+  "game": "tractor",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "拖拉机（升级） · 第 20 关",
+    "en": "Tractor · Level 20"
+  },
+  "seed": 1860661
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gate-legion-04",
+  "game": "gate-legion",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "草原军团 · 第 4 关",
+    "en": "Gate Legion · Level 4"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-42",
+  "game": "big-two",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "四条带一 · 第 42 关",
+    "en": "Quad play · Level 42"
+  },
+  "seed": 847236
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-go-22",
+  "game": "go",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "围棋 · 第 22 关",
+    "en": "Go · Level 22"
+  }
+}

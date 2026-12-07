@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-02",
+  "game": "sort-stack",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "色环归位 · 第 2 关",
+    "en": "Sort Stack · Level 2"
+  }
+}

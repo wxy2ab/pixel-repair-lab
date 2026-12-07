@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sudoku-04",
+  "game": "sudoku",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "数独 · 第 4 关",
+    "en": "Sudoku · Level 4"
+  }
+}

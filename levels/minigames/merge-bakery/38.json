@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-merge-bakery-38",
+  "game": "merge-bakery",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "合成小烘焙 · 第 38 关",
+    "en": "Merge Bakery · Level 38"
+  }
+}

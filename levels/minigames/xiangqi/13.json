@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-xiangqi-13",
+  "game": "xiangqi",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "中国象棋 · 第 13 关",
+    "en": "Xiangqi · Level 13"
+  }
+}

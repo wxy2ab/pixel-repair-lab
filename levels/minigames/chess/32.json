@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-chess-32",
+  "game": "chess",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "国际象棋 · 第 32 关",
+    "en": "Chess · Level 32"
+  }
+}

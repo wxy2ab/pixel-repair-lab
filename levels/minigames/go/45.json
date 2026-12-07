@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-go-45",
+  "game": "go",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "围棋 · 第 45 关",
+    "en": "Go · Level 45"
+  }
+}
