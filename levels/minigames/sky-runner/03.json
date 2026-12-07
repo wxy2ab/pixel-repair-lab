@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-03",
+  "game": "sky-runner",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 3 关",
+    "en": "Sky Runner · Level 3"
+  }
+}

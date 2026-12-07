@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-43",
+  "game": "doudizhu",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "斗地主 · 第 43 关",
+    "en": "Dou Dizhu · Level 43"
+  },
+  "seed": 520556
+}

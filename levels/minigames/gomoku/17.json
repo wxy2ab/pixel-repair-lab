@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-17",
+  "game": "gomoku",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "五子棋 · 第 17 关",
+    "en": "Gomoku · Level 17"
+  }
+}

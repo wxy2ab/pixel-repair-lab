@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-08",
+  "game": "tractor",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "拖拉机（升级） · 第 8 关",
+    "en": "Tractor · Level 8"
+  },
+  "seed": 1764460
+}

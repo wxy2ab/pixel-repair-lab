@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-15",
+  "game": "big-two",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "三张抢先 · 第 15 关",
+    "en": "Triples · Level 15"
+  },
+  "seed": 322209
+}

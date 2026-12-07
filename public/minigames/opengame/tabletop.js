@@ -1,0 +1,25 @@
+// Keep the station toolbar in sync when a player uses a game's own controls.
+(() => {
+  const game = window.stationGame
+  if (!game) return
+  let previous
+  let timer
+  function publish() {
+    const phase = game.phase()
+    if (phase === previous) return
+    previous = phase
+    if (parent !== window) parent.postMessage({ type: 'station-game-phase', phase }, location.origin)
+  }
+  function observe() {
+    clearInterval(timer)
+    publish()
+    if (!document.hidden) timer = setInterval(publish, 150)
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) game.pause()
+    observe()
+  })
+  window.addEventListener('pagehide', () => { clearInterval(timer); game.pause() })
+  window.addEventListener('pageshow', observe)
+  observe()
+})()

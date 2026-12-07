@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-shuangkou-02",
+  "game": "shuangkou",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "双扣 · 第 2 关",
+    "en": "Shuang Kou · Level 2"
+  },
+  "seed": 111663
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-48",
+  "game": "doudizhu",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "斗地主 · 第 48 关",
+    "en": "Dou Dizhu · Level 48"
+  },
+  "seed": 570424
+}

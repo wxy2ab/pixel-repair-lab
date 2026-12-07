@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-32",
+  "game": "kenken",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "聪明格 · 第 32 关",
+    "en": "KenKen · Level 32"
+  }
+}

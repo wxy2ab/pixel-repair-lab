@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport" />
+    <meta content="#080d1c" name="theme-color" />
+    <link href="data:," rel="icon" />
+    <title data-zh="灯笼跳跃">Lantern Hop</title>
+    <link href="./game.css" rel="stylesheet" />
+  </head>
+  <body data-state="loading">
+    <canvas aria-label="Lantern Hop game field" data-zh-label="灯笼跳跃跑道" tabindex="0"> </canvas>
+    <header class="hud">
+      <div>
+        <span class="label" data-zh="灯笼小径 · 入夜"> The lantern trail / Nightfall </span>
+        <span class="brand" data-zh="灯笼跳跃"> Lantern Hop </span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="label" data-zh="灯笼"> Lanterns </span>
+          <b id="collected"> 0 </b>
+        </div>
+        <div class="stat">
+          <span class="label" data-zh="距离"> Distance </span>
+          <b id="distance"> 0 </b>
+        </div>
+        <div class="stat">
+          <span class="label" data-zh="剩余跳跃"> Jumps available </span>
+          <b id="jumps"> 0 </b>
+        </div>
+      </div>
+      <div class="tools">
+        <button aria-label="Mute sound" aria-pressed="false" data-zh-label="关闭声音" id="sound">♫</button>
+        <button aria-label="Pause" data-zh-label="暂停" id="pause">Ⅱ</button>
+      </div>
+    </header>
+    <div class="notice" data-zh="点击、轻触或空格跳跃，空中可再跳一次">
+      CLICK / TAP / SPACE TO JUMP · ONE MORE IN THE AIR
+    </div>
+    <section aria-label="Lantern Hop menu" class="overlay" data-zh-label="灯笼跳跃菜单">
+      <div class="keyart"></div>
+      <div class="veil"></div>
+      <div class="panel">
+        <p class="mobile-title" data-zh="灯笼跳跃">Lantern Hop</p>
+        <p class="eyebrow" data-zh="一只小狐，满天心愿。">A little fox. A sky full of wishes.</p>
+        <h1 data-zh="把灯火带回家">Carry the night home.</h1>
+        <p class="description" data-zh="跟随小狐跃过月下的屋顶，避开屋檐之间的空隙，沿途收集灯笼。">
+          Chase the warm glow over moonlit rooftops. Leap the gaps, catch the lanterns, and find your rhythm
+          in the dark.
+        </p>
+        <div class="actions">
+          <button class="primary" data-zh="正在点亮灯笼…" disabled="" id="start">Loading art…</button>
+          <button class="secondary" data-zh="重新开始" hidden="" id="restart">Restart</button>
+        </div>
+        <div class="control-hint">
+          <span data-zh="空格 / ↑ / W 或点按跳跃，空中再按一次可二段跳。">
+            Space / ↑ / W / click / tap jump · jump again for a double jump
+          </span>
+          <br />
+          <span data-zh="按住可跳得更高。"> Hold for a higher leap </span>
+          <br />
+          <span data-zh="P / Esc 暂停，R 重新开始，♫ 切换声音。"> P / Esc pause · R restart · ♫ sound </span>
+        </div>
+      </div>
+    </section>
+    <script src="./game.js"></script>
+    <script src="../tabletop.js"></script>
+  </body>
+</html>

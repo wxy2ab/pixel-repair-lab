@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-48",
+  "game": "castle-crush",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "弹弓攻城 · 第 48 关",
+    "en": "Castle Crush · Level 48"
+  }
+}

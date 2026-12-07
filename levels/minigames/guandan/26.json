@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-26",
+  "game": "guandan",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "掼蛋 · 第 26 关",
+    "en": "Guan Dan · Level 26"
+  },
+  "seed": 351016
+}

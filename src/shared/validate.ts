@@ -52,7 +52,7 @@ function patternLabIssues(lab: PatternLab, issues: Issue[]) {
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'flight', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'flight', 'pin-rescue', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -1463,6 +1463,17 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
   switch (level.kind) {
     case 'grid': gridIssues(level, issues); break
     case 'runner': runnerIssues(level, issues); break
+    case 'pin-rescue': {
+      const { pins, water, lava, solution } = level.pinRescue
+      if (water < lava) issues.push({ path: '/pinRescue/water', message: 'Supply at least one water drop per lava drop.' })
+      if (!(['water', 'lava', 'gold'] as const).every(id => pins.includes(id))) {
+        issues.push({ path: '/pinRescue/pins', message: 'Each material needs a chamber pin.' })
+      }
+      if (solution.length !== pins.length || solution.some(id => !pins.includes(id))) {
+        issues.push({ path: '/pinRescue/solution', message: 'List each installed pin exactly once in the reference sequence.' })
+      }
+      break
+    }
     case 'flight': {
       const { durationSeconds, waves, goal } = level.flight
       let available = 0

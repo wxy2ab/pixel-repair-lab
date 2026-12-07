@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sudoku-50",
+  "game": "sudoku",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "数独 · 第 50 关",
+    "en": "Sudoku · Level 50"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-24",
+  "game": "castle-crush",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "弹弓攻城 · 第 24 关",
+    "en": "Castle Crush · Level 24"
+  }
+}

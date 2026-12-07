@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-11",
+  "game": "sky-runner",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 11 关",
+    "en": "Sky Runner · Level 11"
+  }
+}

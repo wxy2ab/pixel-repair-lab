@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-07",
+  "game": "gomoku",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "五子棋 · 第 7 关",
+    "en": "Gomoku · Level 7"
+  }
+}

@@ -6,7 +6,8 @@ test('game gallery navigation and saved functions in settings work independently
   const nav = page.getByRole('navigation', { name: '主导航' })
   await expect(nav.getByRole('button', { name: '小游戏' })).toHaveAttribute('aria-current', 'page')
   await expect(nav.getByRole('button', { name: '我的算法' })).toHaveCount(0)
-  const games = ['1024', '聪明格', '数独', '五子棋', '国际象棋', '中国象棋', '围棋', '跳棋', '跳一跳', '斗地主', '掼蛋', '双扣']
+  const games = ['1024', '聪明格', '数独', '五子棋', '国际象棋', '中国象棋', '围棋', '跳棋', '跳一跳', '斗地主', '掼蛋', '双扣', '符花庭园', '草原军团', '霓虹天际跑者',
+    '灯笼跳跃', '星辉堡垒', '弹弓攻城', '合成小烘焙', '屋顶咖啡', '史莱姆膨胀城', '色环归位', '倾斜神庙', '锄大地', '拖拉机（升级）']
   for (const name of games) {
     await page.getByRole('link', { name, exact: true }).click()
     await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible()

@@ -1,5 +1,7 @@
 # 像素维修站关卡协作说明
 
+- 小游戏的编号关卡放在 `levels/minigames/<游戏 ID>/`，每关一份符合 `level.schema.json` 中 `mini-game` 定义的 JSON。`id` 用于保存通关记录，`order` 控制选关顺序，`scenario` 对应游戏引擎的固定布局或任务。牌局还需填写经实战回放验过的 `seed`。小游戏目录和离线版会读取这些文件。可用 `npm run levels:check -- levels/minigames` 验证整批定义。
+
 - 新增关卡时，在 `levels/` 放入一份符合 [level.schema.json](level.schema.json) 的 UTF-8 JSON。填写唯一的 `id` 和用于排序的 `order`。运行时会自动读取目录。更新现有关卡时保留 `id`，浏览器用这个值记录进度。
 - 用 `unit` 的 `id`、`order` 和双语 `title` 指定单元。复用已有单元时保持这三项一致。`stage` 可填 `explain`、`demo`、`exercise` 或 `challenge`，对应讲解、演示、练习、实践。一个单元可以只提供其中的几个阶段，每项都能直接进入。
 - 连续课程用 `topic: {id, order, title}` 把动画讲解、独立代码演示和至少两道练习放在同一主题下，标题保持双语。先按主题顺序，再按阶段和关卡 `order` 排列。综合挑战用 `stage: "challenge"` 并省略 `topic`。
@@ -75,6 +77,7 @@
 - 机潮生存使用 `kind: "survival"`。在 `survival` 中填地图像素宽高 `width`、`height`，撤离时间 `durationSeconds`（720 至 1500 秒），最低工单数 `requiredTasks`（至少 3），场景 `setting`（`harbor`、`foundry` 或 `observatory`）和验关种子 `seed`。玩家开局选关卡难度，每份工单另选难度。验关会在三档关卡难度各跑完整一局。参考[潮港抢修](levels/8401-survival-harbor-watch.json)。
 - 机潮生存可在 `survival.encounters` 中按 `fromWave` 递增安排主动攻击编队。每隔 `every` 台敌机，按 `units` 的顺序轮换一台瞄准机 `gunner`、扇射机 `volley` 或投弹机 `bomber`。同场远程机数量由关卡难度限制。省略编队时从第二波开始逐类加入。参考[极夜联测](levels/8409-survival-polar-array.json)。
 - 机潮生存的固定敌炮用 `survival.batteries` 配置，每座填写部署波次 `wave` 和地图像素坐标 `x`、`y`。炮位应在场内且互不重叠。炮台从部署开始标在小地图上，全图锁定芽芽当时的位置，预警圈出现后可以移动躲避。击毁炮台可中断预警。参考[熔渣渡口](levels/8405-survival-slag-crossing.json)。
+- 熔金拔针挑战用 `kind: "pin-rescue"`。在 `pinRescue` 中填写水滴数 `water`、熔岩滴数 `lava`、金币数 `gold`、时限 `seconds` 和是否左右镜像 `mirrored`。`pins` 指定三道仓针 `water`、`lava`、`gold`，可为各仓增加 `-stop` 下闸。`solution` 按实际拔针顺序列出所有拉针，验关每隔两秒拔一针，用游戏的液流模拟检查是否在时限内冷却全部熔岩并送达全部金币。参考[双层金匣](levels/8523-pin-rescue-bullion-lock.json)。
 - 飞行射击用 `kind: "flight"`。在 `flight` 中填写场景 `setting`（`coast`、`canyon` 或 `orbit`）、时限 `durationSeconds` 和目标 `goal`。`intercept` 按击退数计，`salvage` 只计拾取到的芯片。`commander` 要击退所有已安排的首领，`count` 填 `commander`、`warden` 与 `dreadnought` 的数量之和。`waves` 按进场秒数 `at` 排列，同秒可有多队。每队填写 `formation`（`vee`、`line`、`sweep`、`pincer`）、`enemy`、架数 `count` 和从左到右编号 0–4 的编队中心 `lane`。普通敌机包括侦察机 `scout`、突袭机 `striker`、炮艇 `gunship`、横切射击的拦截机 `interceptor` 和投下延时分裂雷的轰炸机 `bomber`。首领可以分批进场，简报注明进场时机。参考[双拱截击](levels/8503-flight-twin-arch.json)和[日蚀星门](levels/8506-flight-eclipse-gate.json)。
 - 长航线用可选 `flight.goal.holdUntil` 指定最早撤离时间（战斗秒，不得超过 `durationSeconds`），任务数量与撤离时点都满足并且座机仍存活时通关。两条飞行路线均支持最长 600 秒、最多 192 个编队。关卡时长以从零金币起飞、通过沿途击落购买改装的参考驾驶胜局计时。省略撤离字段的短关在数量达标时通关。在各阶段的首个编队填写双语 `waves[].phase`，同秒只有一队命名阶段。用编队方向、补给航线和首领进场体现阶段变化。将最终首领或完成数量目标所需的一批敌机安排在撤离前后，并在时限前安排补充机会。参考[晨港试飞](levels/8501-flight-harbor-first-light.json)与[雷霆星门](levels/8514-plane-fight-last-gate.json)。
 - 网格的 `solutionCards` 必须能完成主场景和所有变体。算法与竞技场按 Schema 提供 `starterCode`、`solutionCode` 和补写片段，参考代码必须通过全部用例或变体。AI 任务的 `examplePrompts` 包含首轮请求和每次模拟错误后的参考修正。写完运行 `npm run levels:check -- levels/你的关卡.json`，需要机器可读结果时加 `--json`。

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-08",
+  "game": "big-two",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "对子压制 · 第 8 关",
+    "en": "Beating pairs · Level 8"
+  },
+  "seed": 186139
+}

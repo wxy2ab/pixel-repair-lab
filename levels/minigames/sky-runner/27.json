@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-27",
+  "game": "sky-runner",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 27 关",
+    "en": "Sky Runner · Level 27"
+  }
+}

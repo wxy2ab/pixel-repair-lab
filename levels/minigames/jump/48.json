@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-jump-48",
+  "game": "jump",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "跳一跳 · 第 48 关",
+    "en": "Hop Along · Level 48"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-44",
+  "game": "doudizhu",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "斗地主 · 第 44 关",
+    "en": "Dou Dizhu · Level 44"
+  },
+  "seed": 530529
+}

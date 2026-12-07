@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gate-legion-23",
+  "game": "gate-legion",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "草原军团 · 第 23 关",
+    "en": "Gate Legion · Level 23"
+  }
+}

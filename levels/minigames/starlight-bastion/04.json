@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-starlight-bastion-04",
+  "game": "starlight-bastion",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "星辉堡垒 · 第 4 关",
+    "en": "Starlight Bastion · Level 4"
+  }
+}

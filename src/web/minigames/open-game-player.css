@@ -1,0 +1,29 @@
+.open-game-player { width: min(100%, 960px); margin-inline: auto; outline: none; }
+.open-game-screen { min-width: 0; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: var(--shadow-soft); background: #0b1320; }
+.open-game-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.open-game-player[data-layout="wide"] .open-game-screen { aspect-ratio: 16 / 9; }
+.open-game-player[data-layout="portrait"] { display: grid; grid-template-columns: minmax(0, min(420px, 45%)) minmax(0, 350px);
+  justify-content: center; align-items: start; gap: 18px; }
+.open-game-player[data-layout="portrait"] .open-game-screen { aspect-ratio: 9 / 16; width: 100%; }
+.open-game-panel { padding: 12px 0; }
+.open-game-panel p { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
+.open-game-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.open-game-actions button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+@media (max-width: 650px) {
+  .open-game-player[data-layout="portrait"] { display: block; max-width: min(100%, 420px, 43svh); }
+  .open-game-player[data-layout="wide"] .open-game-screen { aspect-ratio: 1.14; min-height: min(320px, 56svh); }
+  .open-game-actions button { min-height: 44px; }
+}
+@media (any-pointer: coarse) and (orientation: portrait) and (min-width: 651px) and (max-width: 1024px) {
+  .open-game-player[data-layout="portrait"] { display: block; max-width: min(100%, 50svh, 540px); }
+}
+@media (any-pointer: coarse) {
+  .open-game-actions button, .open-game-actions a { min-height: 44px; touch-action: manipulation; }
+}
+.open-game-player[data-fullscreen] { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; max-width: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex; flex-direction: column; gap: 0; justify-content: center; align-items: center; background: #0b1320; }
+.open-game-player[data-fullscreen] .open-game-screen { flex: 1; width: 100%; min-height: 0; aspect-ratio: auto; border: 0; border-radius: 0; }
+.open-game-player[data-fullscreen] .open-game-panel { padding: 4px 8px; }
+.open-game-player[data-fullscreen] .open-game-panel p:not([role="alert"]) { display: none; }

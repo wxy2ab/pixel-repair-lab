@@ -18,6 +18,7 @@ export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   'tower-defense': { zh: '维修站塔防', en: 'Tower Defense' },
   survival: { zh: '机潮生存', en: 'Survival Run' },
   flight: { zh: '飞行射击', en: 'Flight Arcade' },
+  'pin-rescue': { zh: '熔金拔针', en: 'Pin Rescue' },
   'plane-fight-arcade': { zh: '雷霆飞机大战', en: 'Plane Fight Arcade' },
   algorithm: { zh: '算法编程', en: 'Python algorithms' },
   'design-patterns': { zh: '设计模式', en: 'Design patterns' },

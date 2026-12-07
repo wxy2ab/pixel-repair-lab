@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-glyph-garden-33",
+  "game": "glyph-garden",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "符花庭园 · 第 33 关",
+    "en": "Glyph Garden · Level 33"
+  }
+}

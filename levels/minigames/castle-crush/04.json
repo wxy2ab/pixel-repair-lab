@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-04",
+  "game": "castle-crush",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "弹弓攻城 · 第 4 关",
+    "en": "Castle Crush · Level 4"
+  }
+}

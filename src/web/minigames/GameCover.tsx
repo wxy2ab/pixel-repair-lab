@@ -1,14 +1,22 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { MiniGameId } from './MiniGames'
 import { starPoints } from './starCheckers'
 
 type Pen = CanvasRenderingContext2D
-const colors: Record<MiniGameId, [string, string]> = {
+const colors = {
   '1024': ['#53382b', '#d29c50'], kenken: ['#193947', '#74c5b6'], sudoku: ['#2d3457', '#9aa9e1'],
   gomoku: ['#493527', '#cfa778'], chess: ['#223c46', '#8bb4b9'], xiangqi: ['#552f26', '#d1a076'],
   go: ['#3b4330', '#c1ad76'], halma: ['#28344d', '#6f9cbe'], jump: ['#203d4c', '#71ceb0'],
   doudizhu: ['#593926', '#b68c58'], guandan: ['#174b43', '#70aa91'], shuangkou: ['#243e61', '#83a8bb'],
+  'big-two': ['#47273e', '#bb7f96'], tractor: ['#294335', '#a1ae6c'],
+} satisfies Record<string, [string, string]>
+const cardFaces = {
+  doudizhu: [['K','♣'],['K','♦'],['K','♥']],
+  guandan: [['10','♥'],['J','♥'],['Q','♥'],['K','♥'],['A','♥']],
+  shuangkou: [['A','♠'],['A','♥'],['A','♣'],['A','♦']],
+  'big-two': [['3','♦'],['3','♣'],['3','♥'],['2','♠'],['2','♦']],
+  tractor: [['9','♣'],['9','♣'],['10','♣'],['10','♣']],
 }
+type DrawnCover = keyof typeof colors
 function disk(p: Pen, x: number, y: number, r: number, color: string) {
   p.fillStyle = color; p.beginPath(); p.arc(x, y, r, 0, Math.PI * 2); p.fill()
 }
@@ -22,7 +30,7 @@ function textAt(p: Pen, value: string, x: number, y: number, size: number, color
 function line(p: Pen, x: number, y: number, x2: number, y2: number) {
   p.beginPath(); p.moveTo(x, y); p.lineTo(x2, y2); p.stroke()
 }
-function paint(p: Pen, id: MiniGameId) {
+function paint(p: Pen, id: DrawnCover) {
   const [dark, light] = colors[id]
   const gradient = p.createLinearGradient(0, 100, 320, 10)
   gradient.addColorStop(0, dark); gradient.addColorStop(1, light)
@@ -62,10 +70,8 @@ function paint(p: Pen, id: MiniGameId) {
         textAt(p,label,x,y,12,'#205c58')
       }
     }
-  } else if (id === 'doudizhu' || id === 'guandan' || id === 'shuangkou') {
-    const faces = id === 'doudizhu' ? [['K','♣'],['K','♦'],['K','♥']]
-      : id === 'guandan' ? [['10','♥'],['J','♥'],['Q','♥'],['K','♥'],['A','♥']]
-      : [['A','♠'],['A','♥'],['A','♣'],['A','♦']]
+  } else if (id === 'doudizhu' || id === 'guandan' || id === 'shuangkou' || id === 'big-two' || id === 'tractor') {
+    const faces = cardFaces[id]
     faces.forEach(([rank, suit], index) => {
       const offset = index - (faces.length - 1) / 2
       const ink = suit === '♥' || suit === '♦' ? '#b4473e' : '#244454'
@@ -120,7 +126,7 @@ function paint(p: Pen, id: MiniGameId) {
   p.restore()
 }
 
-export function GameCover({ game }: { game: MiniGameId }) {
+export function GameCover({ game }: { game: DrawnCover }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useLayoutEffect(() => {
     const pen = canvas.current?.getContext('2d')

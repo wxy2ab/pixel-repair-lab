@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-48",
+  "game": "sort-stack",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "色环归位 · 第 48 关",
+    "en": "Sort Stack · Level 48"
+  }
+}

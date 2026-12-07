@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-34",
+  "game": "sky-runner",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 34 关",
+    "en": "Sky Runner · Level 34"
+  }
+}

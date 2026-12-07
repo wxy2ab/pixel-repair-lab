@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-15",
+  "game": "castle-crush",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "弹弓攻城 · 第 15 关",
+    "en": "Castle Crush · Level 15"
+  }
+}

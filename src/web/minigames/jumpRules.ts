@@ -1,7 +1,28 @@
+import { arcadeRandom } from './arcadeRandom'
+
 export type JumpPoint = { x: number; y: number }
 export type JumpPad = JumpPoint & { radius: number; index: number }
 export const maxHoldMs = 1100
 export const maxDistance = 218
+export const firstJumpPad: JumpPad = { x: 0, y: 0, index: 0, radius: 38 }
+
+export function jumpRoute(level: number): JumpPad[] {
+  const random = arcadeRandom(Math.imul(level, 7919) + 12041)
+  const tier = Math.floor((level - 1) / 10)
+  const count = 4 + tier * 2 + (level - 1) % 3
+  const pads = [firstJumpPad]
+  let right = random() < .5
+  for (let index = 1; index <= count; index++) {
+    const prior = pads[index - 1]
+    // Alternate long crossings with groups of short hops in the later routes.
+    const long = tier > 0 && (level + index) % 3 === 0
+    const gap = (long ? 138 : 84) + Math.floor(random() * 33) + tier * 3
+    const radius = 33 - 3 * tier - Math.floor(random() * 6)
+    if ((index + level) % 4 === 0 || random() < .45) right = !right
+    pads.push({ index, x: prior.x + (right ? gap : 0), y: prior.y + (right ? 0 : gap), radius })
+  }
+  return pads
+}
 
 export function nextJumpPad(from: JumpPad, random = Math.random): JumpPad {
   const index = from.index + 1

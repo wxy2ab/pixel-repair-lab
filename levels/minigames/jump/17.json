@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-jump-17",
+  "game": "jump",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "跳一跳 · 第 17 关",
+    "en": "Hop Along · Level 17"
+  }
+}

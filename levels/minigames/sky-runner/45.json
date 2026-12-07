@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-45",
+  "game": "sky-runner",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 45 关",
+    "en": "Sky Runner · Level 45"
+  }
+}

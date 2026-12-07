@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-xiangqi-37",
+  "game": "xiangqi",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "中国象棋 · 第 37 关",
+    "en": "Xiangqi · Level 37"
+  }
+}

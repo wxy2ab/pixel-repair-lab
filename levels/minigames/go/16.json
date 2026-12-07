@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-go-16",
+  "game": "go",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "围棋 · 第 16 关",
+    "en": "Go · Level 16"
+  }
+}

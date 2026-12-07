@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-halma-23",
+  "game": "halma",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "跳棋 · 第 23 关",
+    "en": "Chinese checkers · Level 23"
+  }
+}

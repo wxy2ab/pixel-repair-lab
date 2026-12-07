@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gate-legion-37",
+  "game": "gate-legion",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "草原军团 · 第 37 关",
+    "en": "Gate Legion · Level 37"
+  }
+}

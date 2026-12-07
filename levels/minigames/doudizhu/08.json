@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-08",
+  "game": "doudizhu",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "斗地主 · 第 8 关",
+    "en": "Dou Dizhu · Level 8"
+  },
+  "seed": 171502
+}

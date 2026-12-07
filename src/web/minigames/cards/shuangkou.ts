@@ -1,6 +1,6 @@
 // Fixed-partner Wenzhou Shuangkou with natural ranks (GameTea's classic table).
 // https://wap.gametea.com/ask/201804/6440.html
-import { makeDeck, shuffled, words, type Card, type CardEngine, type TableState } from './table'
+import { makeDeck, shuffled, stageDeal, words, type Card, type CardEngine, type TableState } from './table'
 
 type Shape = 'single' | 'pair' | 'triple' | 'straight' | 'pairs' | 'triples' | 'bomb' | 'crown'
 export type ShuangkouPattern = { kind: Shape; high: number; count: number }
@@ -157,6 +157,13 @@ function hint(state: ShuangkouState): number[] {
 
 export const shuangkou: CardEngine<ShuangkouState> = {
   start, act, hint, actions: () => [],
+  stage(number, seed) {
+    const { hands } = stageDeal(2, 4, number, seed)
+    return { hands, turn: (number - 1) % 4, phase: 'play', target: null, scores: [0, 0, 0, 0], round: 1,
+      order: [], passed: [], teamBonus: [1, 1], badges: [null, null, null, null],
+      message: words('与对家取得单扣或双扣。', 'Win a single or double victory with your partner.') }
+  },
+  won: state => state.phase === 'finished' && state.scores[0] > 0,
   bot(state) {
     if (state.phase !== 'play') return state
     const ids = hint(state)

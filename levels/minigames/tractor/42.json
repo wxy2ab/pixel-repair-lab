@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-42",
+  "game": "tractor",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "拖拉机（升级） · 第 42 关",
+    "en": "Tractor · Level 42"
+  },
+  "seed": 2037035
+}

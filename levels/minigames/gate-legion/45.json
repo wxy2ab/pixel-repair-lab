@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gate-legion-45",
+  "game": "gate-legion",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "草原军团 · 第 45 关",
+    "en": "Gate Legion · Level 45"
+  }
+}

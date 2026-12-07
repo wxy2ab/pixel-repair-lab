@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "pin-rescue",
+  "id": "pin-rescue-twin-aqueduct",
+  "order": 8524,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "交错引水渠",
+    "en": "Twin Aqueduct"
+  },
+  "concept": {
+    "zh": "观察液流和闸门，按条件安排开闸顺序。",
+    "en": "Observe the flow and decide when to open each gate."
+  },
+  "brief": {
+    "zh": "在 23 秒内冷却 18 滴熔岩，把 10 枚金币送给矿工。两侧支渠各有一道中途闸。金币触到熔岩或落入尚热的收集口会熔毁。",
+    "en": "Cool 18 lava drops and deliver 10 coins to the miner in 23 seconds. Both side chutes have a second gate. Coins melt if they touch lava or reach the collector while it is hot."
+  },
+  "hints": [
+    {
+      "zh": "查看哪条支渠的液滴还悬在冷却槽上方。",
+      "en": "Look for droplets still resting above the cooling basin."
+    }
+  ],
+  "pinRescue": {
+    "water": 24,
+    "lava": 18,
+    "gold": 10,
+    "seconds": 23,
+    "mirrored": true,
+    "pins": [
+      "water",
+      "lava",
+      "gold",
+      "water-stop",
+      "lava-stop"
+    ],
+    "solution": [
+      "water",
+      "lava",
+      "water-stop",
+      "lava-stop",
+      "gold"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-jump-33",
+  "game": "jump",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "跳一跳 · 第 33 关",
+    "en": "Hop Along · Level 33"
+  }
+}

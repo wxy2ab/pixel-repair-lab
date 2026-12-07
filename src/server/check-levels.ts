@@ -10,6 +10,7 @@ import { breadboardWorks, readBreadboard, stepBreadboardUno } from '../engine/br
 import { breadboardFaultBuild, breadboardProgram, breadboardProgramIssues } from '../shared/breadboard'
 import { relative, resolve } from 'node:path'
 import { projectDirectory } from '../projectDirectory'
+import { readMiniGameCatalog } from './miniGameCatalog'
 import { duplicateMapIssue, isMapChallenge } from '../shared/mapIdentity'
 import { verifyAiLevel } from '../ai/core'
 import { runAlgorithm } from '../engine/algorithms'
@@ -53,7 +54,7 @@ import { visionMeetsGoal, type VisionLevel } from '../shared/vision'
 import type { GridLevel, Issue, Level } from '../shared/types'
 import { matchingCatalogMaps, readLevelFile, scanLevels } from './catalog'
 
-type Check = { path: string; id: string; kind: Level['kind']; passedCases?: number; totalCases?: number }
+type Check = { path: string; id: string; kind: Level['kind'] | 'mini-game'; passedCases?: number; totalCases?: number }
 
 function verifySequence(execution: ProgramWalkthrough, summary: Check): Issue[] {
   const { sequence, visual, cases } = execution
@@ -644,6 +645,7 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
     case 'ai':
       return verifyAiLevel(level).map(message => ({ path: path + '/examplePrompts', code: 'ai-examples', message }))
     case 'flight':
+    case 'pin-rescue':
     case 'survival':
     case 'tower-defense':
     case 'runner':
@@ -869,7 +871,17 @@ if (filenames.length > 1 || unknownFlags.length) {
   issues.push({ path: 'command', code: 'usage', message: 'Usage: npm run --silent levels:check -- [file] [--json] [--structure-only]' })
 } else {
   const file = filenames[0]
-  const scan = file ? await readLevelFile(resolve(file), file) : await scanLevels(undefined, { structureOnly })
+  const path = file && relative(projectDirectory, resolve(file)).replaceAll('\\', '/')
+  const mini = path === 'levels/minigames' || path?.startsWith('levels/minigames/')
+  if (!file || mini) {
+    const definitions = await readMiniGameCatalog(projectDirectory)
+    const matches = (source: string) => !path || source === path || source.startsWith(path + '/')
+    issues.push(...definitions.issues.filter(issue => matches(issue.path)))
+    for (const { source, level } of definitions.entries) {
+      if (matches(source)) levels.push({ path: source, id: level.id, kind: level.kind })
+    }
+  }
+  const scan = mini ? { entries: [], issues: [] } : file ? await readLevelFile(resolve(file), file) : await scanLevels(undefined, { structureOnly })
   issues.push(...scan.issues)
   const needsCourse = file && scan.entries.some(({ level }) => isMapChallenge(level) || level.prerequisites?.length || shortCrossing(level)
     || (level.kind === 'breadboard' && (level.board.programId || level.board.carryFrom))

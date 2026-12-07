@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-07",
+  "game": "guandan",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "掼蛋 · 第 7 关",
+    "en": "Guan Dan · Level 7"
+  },
+  "seed": 161528
+}

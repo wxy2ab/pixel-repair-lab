@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-02",
+  "game": "tractor",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "拖拉机（升级） · 第 2 关",
+    "en": "Tractor · Level 2"
+  },
+  "seed": 1716360
+}

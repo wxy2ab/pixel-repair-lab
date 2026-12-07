@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sudoku-42",
+  "game": "sudoku",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "数独 · 第 42 关",
+    "en": "Sudoku · Level 42"
+  }
+}

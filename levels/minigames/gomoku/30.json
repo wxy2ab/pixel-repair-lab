@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-30",
+  "game": "gomoku",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "五子棋 · 第 30 关",
+    "en": "Gomoku · Level 30"
+  }
+}

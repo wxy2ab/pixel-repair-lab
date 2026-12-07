@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-35",
+  "game": "tractor",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "拖拉机（升级） · 第 35 关",
+    "en": "Tractor · Level 35"
+  },
+  "seed": 1980918
+}

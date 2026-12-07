@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tractor-17",
+  "game": "tractor",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "拖拉机（升级） · 第 17 关",
+    "en": "Tractor · Level 17"
+  },
+  "seed": 1836612
+}

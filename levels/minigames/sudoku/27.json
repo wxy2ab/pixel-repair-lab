@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sudoku-27",
+  "game": "sudoku",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "数独 · 第 27 关",
+    "en": "Sudoku · Level 27"
+  }
+}

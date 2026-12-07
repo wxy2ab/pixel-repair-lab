@@ -30,6 +30,11 @@ function facts(level: Level, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
   const list: string[] = []
+  if (level.kind === 'pin-rescue') {
+    const { pins, gold, seconds } = level.pinRescue
+    list.push(t(`${pins.length} 枚拉针`, plural(pins.length, 'pin', 'pins')), t(`${gold} 枚金币`, plural(gold, 'coin', 'coins')),
+      t(`时限 ${seconds} 秒`, `Time limit ${seconds}s`))
+  }
   if (level.kind === 'flight') {
     const { waves, goal, durationSeconds } = level.flight
     const sectors = waves.filter(wave => wave.phase).length

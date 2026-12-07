@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-shuangkou-13",
+  "game": "shuangkou",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "双扣 · 第 13 关",
+    "en": "Shuang Kou · Level 13"
+  },
+  "seed": 221366
+}

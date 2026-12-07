@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-slime-swell-35",
+  "game": "slime-swell",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "史莱姆膨胀城 · 第 35 关",
+    "en": "Slime Swell · Level 35"
+  }
+}

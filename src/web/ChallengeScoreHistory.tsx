@@ -34,7 +34,7 @@ function latestSeries(series: ChallengeScoreSeries[]) {
 }
 
 function groupLabel({ score }: ChallengeScoreSeries, level: Level, locale: Locale) {
-  if (score.kind === 'flight' || score.kind === 'plane-fight-arcade') return challengeTypeLabels[score.kind][locale]
+  if (score.kind === 'flight' || score.kind === 'plane-fight-arcade' || score.kind === 'pin-rescue') return challengeTypeLabels[score.kind][locale]
   if (score.kind === 'runner') {
     const track = level.kind === 'runner' && level.tracks.find(candidate => candidate.id === score.trackId)
     return [modeOf(score, locale), track ? track.label[locale] : score.trackId].join(' · ')

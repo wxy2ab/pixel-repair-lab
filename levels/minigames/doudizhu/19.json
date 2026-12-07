@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-19",
+  "game": "doudizhu",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "斗地主 · 第 19 关",
+    "en": "Dou Dizhu · Level 19"
+  },
+  "seed": 281204
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-castle-crush-26",
+  "game": "castle-crush",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "弹弓攻城 · 第 26 关",
+    "en": "Castle Crush · Level 26"
+  }
+}

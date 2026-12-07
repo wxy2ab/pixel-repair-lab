@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-doudizhu-41",
+  "game": "doudizhu",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "斗地主 · 第 41 关",
+    "en": "Dou Dizhu · Level 41"
+  },
+  "seed": 500610
+}

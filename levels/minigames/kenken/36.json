@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kenken-36",
+  "game": "kenken",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "聪明格 · 第 36 关",
+    "en": "KenKen · Level 36"
+  }
+}

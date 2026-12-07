@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-tilt-temple-23",
+  "game": "tilt-temple",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "倾斜神庙 · 第 23 关",
+    "en": "Tilt Temple · Level 23"
+  }
+}

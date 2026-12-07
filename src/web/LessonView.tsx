@@ -39,6 +39,7 @@ const FerryRace = lazy(() => import('./FerryRace').then(module => ({ default: mo
 const MirrorRace = lazy(() => import('./MirrorRace').then(module => ({ default: module.MirrorRace })))
 const ChargingChallengeActivity = lazy(() => import('./ChargingChallengeActivity'))
 const FlightGame = lazy(() => import('./FlightGame'))
+const PinRescueGame = lazy(() => import('./PinRescueGame'))
 const BatteryDispatchActivity = lazy(() => import('./BatteryDispatchActivity'))
 const BatteryPipelineActivity = lazy(() => import('./BatteryPipelineActivity'))
 const Lecture = lazy(() => import('./TeachingStages').then(module => ({ default: module.Lecture })))
@@ -112,6 +113,9 @@ function LessonContent({ level, locale, onComplete: recordComplete, onMistake, p
   const reportMistake = isGradedPractice(level) && (!ownsResultAudio || !preview && onMistake) ? onIncorrect : undefined
   const challengeRun = !preview && level.unit?.id === challengeZoneId ? challenge : undefined
   switch (level.kind) {
+    case 'pin-rescue': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开金库…', 'Opening the vault…')}</p>}>
+      <PinRescueGame key={level.id} level={level} locale={locale} challenge={challengeRun} onComplete={onComplete} onMistake={reportMistake} />
+    </Suspense>
     case 'flight': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在进入空域…', 'Opening the flight sector…')}</p>}>
       <FlightGame key={level.id} level={level} locale={locale} challenge={challengeRun} onComplete={onComplete} onMistake={reportMistake} />
     </Suspense>

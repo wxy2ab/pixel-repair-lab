@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-starlight-bastion-43",
+  "game": "starlight-bastion",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "星辉堡垒 · 第 43 关",
+    "en": "Starlight Bastion · Level 43"
+  }
+}

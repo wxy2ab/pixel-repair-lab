@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "pin-rescue",
+  "id": "pin-rescue-bullion-lock",
+  "order": 8523,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "双层金匣",
+    "en": "Bullion Lock"
+  },
+  "concept": {
+    "zh": "观察液流和闸门，按条件安排开闸顺序。",
+    "en": "Observe the flow and decide when to open each gate."
+  },
+  "brief": {
+    "zh": "在 28 秒内冷却 16 滴熔岩，把 10 枚金币送给矿工。金匣下方还有一道可以暂存金币的闸。金币触到熔岩或落入尚热的收集口会熔毁。",
+    "en": "Cool 16 lava drops and deliver 10 coins to the miner in 28 seconds. A lower gate can hold coins beneath the gold chamber. Coins melt if they touch lava or reach the collector while it is hot."
+  },
+  "hints": [
+    {
+      "zh": "可先让金币落在下闸上，等收集口冷却再打开下闸。",
+      "en": "You can stage the coins on the lower gate while the collector cools."
+    }
+  ],
+  "pinRescue": {
+    "water": 24,
+    "lava": 16,
+    "gold": 10,
+    "seconds": 28,
+    "mirrored": false,
+    "pins": [
+      "water",
+      "lava",
+      "gold",
+      "gold-stop"
+    ],
+    "solution": [
+      "gold",
+      "water",
+      "lava",
+      "gold-stop"
+    ]
+  }
+}

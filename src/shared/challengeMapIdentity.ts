@@ -5,6 +5,7 @@ import { RUNNER_GEOMETRY } from './runner'
 import { availableTowerKinds, type TowerDefenseLevel } from './towerDefense'
 import type { RunnerLevel, RunnerTrack, SurvivalLevel } from './types'
 import type { FlightLevel } from './flight'
+import type { PinRescueLevel } from './pinRescue'
 
 function arenaMap(scenario: ArenaScenario) {
   const { tiles, start, items, opponents, maxTurns, objective, combat, shifts } = scenario
@@ -38,8 +39,12 @@ function runnerLayout({ length, maxHits, orientation = 'horizontal', obstacles, 
 }
 
 /** Deterministic gameplay identity for validated challenge maps. */
-export function challengeMapIdentity(level: ArenaLevel | RunnerLevel | TowerDefenseLevel | SurvivalLevel | FlightLevel): string {
+export function challengeMapIdentity(level: ArenaLevel | RunnerLevel | TowerDefenseLevel | SurvivalLevel | FlightLevel | PinRescueLevel): string {
   switch (level.kind) {
+    case 'pin-rescue': {
+      const { water, lava, gold, seconds, mirrored, pins } = level.pinRescue
+      return canonicalValue([level.kind, water, lava, gold, seconds, mirrored, [...pins].sort()])
+    }
     case 'arena': {
       const variants = (level.variants ?? []).map((_, index) => arenaMap(mapScenarioAt(level, index + 1)))
       return canonicalValue([level.kind, arenaMap(level), variants, [...(level.helpers ?? [])].sort()])

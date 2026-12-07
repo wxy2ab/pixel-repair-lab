@@ -895,7 +895,7 @@ function App() {
     && level.objectives.some(goal => goal.type === 'parkBoxes')
   const summaryPanel = currentSummary && level && <ChallengeCompletion missionTitle={level.title[locale]}
     comparison={currentSummary.comparison} goalResult={currentSummary.goalResult} locale={locale} next={recommended}
-    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'survival' || level.kind === 'flight'}
+    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'survival' || level.kind === 'flight' || level.kind === 'pin-rescue'}
     outcome={currentSummary.outcome?.[locale]} seriesNext={seriesNextId && recommended?.level.id === seriesNextId ? series : undefined}
     replayFocusResult={currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
       reference={currentReplayFocus.reference} locale={locale} inSummary />}
@@ -1089,7 +1089,7 @@ function App() {
                   {t('重新开始', 'Start over')}
                 </button>}
               </div>}
-              {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && level.kind !== 'survival' && level.kind !== 'flight' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
+              {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && level.kind !== 'survival' && level.kind !== 'flight' && level.kind !== 'pin-rescue' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
             </div>
             {inChallengeZone && <ChallengeBrief key={level.id} level={level} locale={locale} />}
             {guidedLesson && <TopicSteps level={level} ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />}

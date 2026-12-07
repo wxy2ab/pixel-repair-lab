@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-21",
+  "game": "gomoku",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "五子棋 · 第 21 关",
+    "en": "Gomoku · Level 21"
+  }
+}

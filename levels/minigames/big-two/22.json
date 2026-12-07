@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-22",
+  "game": "big-two",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "顺子领出 · 第 22 关",
+    "en": "Straight play · Level 22"
+  },
+  "seed": 457801
+}

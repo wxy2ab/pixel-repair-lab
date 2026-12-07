@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-45",
+  "game": "guandan",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "掼蛋 · 第 45 关",
+    "en": "Guan Dan · Level 45"
+  },
+  "seed": 540502
+}

@@ -1,0 +1,12 @@
+.pin-vault { width: min(100%, 480px); margin-inline: auto; padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
+.pin-vault-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; color: var(--muted); margin-bottom: 9px; font-size: .87rem; }
+.pin-vault-stats b { color: #ffe1a4; font-variant-numeric: tabular-nums; }
+.pin-vault-board { position: relative; overflow: hidden; border-radius: 9px; }
+.pin-vault-board canvas { display: block; width: 100%; height: auto; background: #48453d; }
+.pin-vault-board button { position: absolute; width: 28%; height: 11%; min-height: 36px; transform: translate(-50%, -50%); padding: 0;
+  border: 0; border-radius: 8px; background: url('./pin-rescue-art/pin.webp') center / 100% 190% no-repeat; touch-action: manipulation; }
+.pin-vault-board button:disabled { opacity: 1; }
+.pin-vault-board button:enabled:hover, .pin-vault-board button:focus-visible { filter: drop-shadow(0 0 4px gold); background-color: #e7b74c22; }
+.pin-vault-status { color: var(--warm); margin: 9px 0; font-size: .91rem; }
+.pin-vault-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.pin-vault-controls button { min-height: 44px; }

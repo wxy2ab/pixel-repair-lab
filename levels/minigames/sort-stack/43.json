@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sort-stack-43",
+  "game": "sort-stack",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "色环归位 · 第 43 关",
+    "en": "Sort Stack · Level 43"
+  }
+}

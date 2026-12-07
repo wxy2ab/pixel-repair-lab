@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-gomoku-46",
+  "game": "gomoku",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "五子棋 · 第 46 关",
+    "en": "Gomoku · Level 46"
+  }
+}

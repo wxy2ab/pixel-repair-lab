@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Locale } from '../../shared/types'
 import { tr } from '../text'
 import { cageMatches, kenkenPuzzles, mergeStatus, puzzleMistakes, slideTiles, startMerge, sudokuPuzzles, type NumberPuzzle, type SlideDirection } from './numberPuzzles'
@@ -79,7 +79,7 @@ function TileGame({ locale }: { locale: Locale }) {
   </section>
 }
 
-function PuzzleBoard({ game, puzzle, index, locale, next }: { game: 'sudoku' | 'kenken'; puzzle: NumberPuzzle; index: number; locale: Locale; next: () => void }) {
+function PuzzleBoard({ game, puzzle, index, locale, next, onComplete }: { game: 'sudoku' | 'kenken'; puzzle: NumberPuzzle; index: number; locale: Locale; next?: () => void; onComplete?: () => void }) {
   const { size, givens, cages, solution } = puzzle
   const [values, setValues] = useState(givens)
   const [selected, setSelected] = useState(() => givens.indexOf(0))
@@ -89,6 +89,7 @@ function PuzzleBoard({ game, puzzle, index, locale, next }: { game: 'sudoku' | '
   const mistakes = checked ? puzzleMistakes(puzzle, values) : []
   const filled = values.filter(Boolean).length
   const won = values.every((value, i) => value === solution[i])
+  useEffect(() => { if (won) onComplete?.() }, [won, onComplete])
   const complete = filled === values.length
   const currentCage = cages?.find(cage => cage.cells.includes(selected))
   const focusCell = (cell: number) => {
@@ -159,7 +160,8 @@ function PuzzleBoard({ game, puzzle, index, locale, next }: { game: 'sudoku' | '
       <div className="number-actions">
         <button className="number-action" type="button" disabled={Boolean(givens[selected]) || !values[selected] || won} onClick={() => { write(0); focusCell(selected) }}>{t('擦除', 'Erase')}</button>
         <button className="number-action" type="button" disabled={won} onClick={() => setChecked(true)}>{t('检查', 'Check')}</button>
-        <button className="number-action number-next" type="button" onClick={next}>{t('下一题', 'Next puzzle')} →</button>
+        {next ? <button className="number-action number-next" type="button" onClick={next}>{t('下一题', 'Next puzzle')} →</button>
+          : <button className="number-action" type="button" onClick={() => { setValues(givens); setSelected(givens.indexOf(0)); setChecked(false) }}>{t('重做本题', 'Restart puzzle')}</button>}
       </div>
       <p className="number-feedback" role="status" data-tone={won ? 'win' : mistakes.length || complete ? 'error' : undefined}>
         {won ? t('全部正确，解开了！', 'Solved! Every cell is correct.') : checked && mistakes.length
@@ -172,12 +174,15 @@ function PuzzleBoard({ game, puzzle, index, locale, next }: { game: 'sudoku' | '
   </section>
 }
 
-function GridGame({ game, locale }: { game: 'sudoku' | 'kenken'; locale: Locale }) {
+type CampaignProps = { level?: number; onComplete?: () => void }
+function GridGame({ game, locale, level, onComplete }: { game: 'sudoku' | 'kenken'; locale: Locale } & CampaignProps) {
   const [index, setIndex] = useState(0)
   const puzzles = game === 'sudoku' ? sudokuPuzzles : kenkenPuzzles
-  return <PuzzleBoard key={index} game={game} puzzle={puzzles[index]} index={index} locale={locale} next={() => setIndex(previous => (previous + 1) % puzzles.length)} />
+  const current = level === undefined ? index : level - 1
+  return <PuzzleBoard key={current} game={game} puzzle={puzzles[current]} index={current} locale={locale} onComplete={onComplete}
+    next={level === undefined ? () => setIndex(previous => (previous + 1) % puzzles.length) : undefined} />
 }
 
-export default function NumberGames({ game, locale }: { game: Game; locale: Locale }) {
-  return game === '1024' ? <TileGame locale={locale} /> : <GridGame key={game} game={game} locale={locale} />
+export default function NumberGames({ game, locale, ...campaign }: { game: Game; locale: Locale } & CampaignProps) {
+  return game === '1024' ? <TileGame locale={locale} /> : <GridGame key={game} game={game} locale={locale} {...campaign} />
 }

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-guandan-09",
+  "game": "guandan",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "掼蛋 · 第 9 关",
+    "en": "Guan Dan · Level 9"
+  },
+  "seed": 181474
+}

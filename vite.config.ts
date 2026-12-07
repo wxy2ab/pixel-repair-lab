@@ -1,8 +1,34 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
+import { readMiniGameCatalog } from './src/server/miniGameCatalog'
+
+// Load the small JSON definitions as one lazy gallery dependency, also in the offline edition.
+function miniGameLevels(): Plugin {
+  const moduleId = 'virtual:mini-game-levels'
+  let root: string
+  return {
+    name: 'mini-game-levels',
+    configResolved(config) { root = config.root },
+    // Watch for catalog changes without making the directory an import of the virtual module.
+    buildStart() { this.addWatchFile(resolve(root, 'levels/minigames')) },
+    resolveId(id) { if (id === moduleId) return '\0' + id },
+    async load(id) {
+      if (id !== '\0' + moduleId) return
+      const { catalog, issues } = await readMiniGameCatalog(root)
+      if (issues.length) this.error(issues.map(issue => issue.path + ' ' + issue.message).join('\n'))
+      return 'export default ' + JSON.stringify(catalog)
+    },
+    handleHotUpdate({ file, server }) {
+      if (!file.replaceAll('\\', '/').includes('/levels/minigames/')) return
+      const module = server.moduleGraph.getModuleById('\0' + moduleId)
+      if (module) return [module]
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), mode === 'standalone' && {
+  plugins: [react(), miniGameLevels(), mode === 'standalone' && {
     name: 'standalone-app-entry',
     transformIndexHtml: {
       order: 'pre',

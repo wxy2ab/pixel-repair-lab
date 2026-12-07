@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-sky-runner-13",
+  "game": "sky-runner",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "霓虹天际跑者 · 第 13 关",
+    "en": "Sky Runner · Level 13"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-big-two-28",
+  "game": "big-two",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "同花争先 · 第 28 关",
+    "en": "Flush play · Level 28"
+  },
+  "seed": 573963
+}
