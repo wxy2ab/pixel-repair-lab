@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { RunnerState } from '../shared/runner'
 import { RUNNER_TICK_MS } from '../shared/runnerTiming'
 import type { RunnerTrack } from '../shared/types'
-import type { RunnerPicture } from './runnerArt'
+import type { PlaceRunnerEffect, RunnerPicture } from './runnerArt'
 import { createRunnerTrack, laneX } from './runner3dTrack'
 import { createStationModels } from './station3d/models'
 import { createRunnerPanorama, createRunnerWater } from './runner3dScenery'
@@ -73,11 +73,6 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
   const ghostArrow = new THREE.Mesh(arrowGeometry, arrowMaterial)
   ghostArrow.renderOrder = 3
   camera.add(ghostArrow)
-  const flashMaterial = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
-    side: THREE.DoubleSide })
-  const flash = new THREE.Mesh(ring, flashMaterial)
-  scene.add(flash)
-
   const streakGeometry = new THREE.IcosahedronGeometry(1)
   const streakMaterial = new THREE.MeshBasicMaterial({ color: 0x92f8dc, transparent: true, opacity: .8, depthWrite: false })
   const streaks = new THREE.InstancedMesh(streakGeometry, streakMaterial, 4)
@@ -95,9 +90,10 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     return { shaft, tip, material }
   })
   const a = new THREE.Vector3(), b = new THREE.Vector3(), delta = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0)
-  let viewWidth = 400, chaseDistance = 188, overlayWidth = 1, overlayHeight = 1
+  let viewWidth = 400, chaseDistance = 188, overlayWidth = 1, overlayHeight = 1, screenHeight = 1
 
   function resize(width: number, height: number, ratio: number) {
+    screenHeight = height
     gl.setPixelRatio(Math.min(ratio, 1.6))
     gl.setSize(width, height, false)
     const aspect = width / Math.max(height, 1)
@@ -151,7 +147,7 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     return { distance, lateral, y, tick }
   }
 
-  function paint(picture: RunnerPicture, amount: number, idleTime = 0) {
+  function paint(picture: RunnerPicture, amount: number, idleTime = 0, placeEffect?: PlaceRunnerEffect) {
     const { state, previous, ghost, rays } = picture
     const { distance, lateral, y, tick } = rider(bot, state, previous, amount, false, state.tick === 0 ? idleTime : 0)
     models.setRobotDamaged(bot, state.hits > 0)
@@ -205,16 +201,6 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
         ghostArrow.rotation.z = vertical ? (forward ? 0 : Math.PI) : (forward ? -Math.PI / 2 : Math.PI / 2)
       }
     }
-    const collected = picture.collectedAt ?? -Infinity, hit = picture.collisionAt ?? -Infinity
-    const since = tick - Math.max(collected, hit)
-    flash.visible = since >= 0 && since < 10
-    if (flash.visible) {
-      const radius = 10 + since * 2.4
-      flash.position.set(lateral, y + 1.7, -distance)
-      flash.scale.set(radius, 1, radius)
-      flashMaterial.opacity = 1 - since / 10
-      flashMaterial.color.setHex(hit >= collected ? 0xff8467 : 0xffdf71)
-    }
     course.cells.forEach((cell, index) => {
       cell.visible = !state.cells.includes(index)
       cell.rotation.y = (vertical ? .1 : 1.25) + Math.sin(tick * .10 + index * .7) * .44
@@ -239,6 +225,15 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
       if (length > 0) probe.shaft.quaternion.setFromUnitVectors(up, delta.divideScalar(length))
     }
     gl.render(scene, camera)
+    if (placeEffect) {
+      a.copy(bot.position)
+      a.y += state.slideTicks ? 8 : 17
+      b.copy(a)
+      b.y += 54
+      a.project(camera)
+      b.project(camera)
+      placeEffect((a.x + 1) / 2, (1 - a.y) / 2, Math.abs(b.y - a.y) * screenHeight / 2)
+    }
   }
   function dispose() {
     course.dispose()
@@ -246,7 +241,7 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     models.dispose()
     sky.dispose()
     for (const resource of [hologram, disk, shade, ring, haloMaterial, arrowGeometry, arrowMaterial,
-      flashMaterial, tube, bead]) resource.dispose()
+      tube, bead]) resource.dispose()
     for (const probe of probes) probe.material.dispose()
     scene.clear()
     streaks.dispose()

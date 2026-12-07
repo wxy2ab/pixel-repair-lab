@@ -1,0 +1,22 @@
+.pixel-effect {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation-name: pixel-fx-strip;
+  animation-fill-mode: both;
+}
+
+@keyframes pixel-fx-strip {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-effect { visibility: hidden; }
+}

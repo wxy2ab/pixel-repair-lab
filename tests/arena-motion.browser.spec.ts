@@ -73,6 +73,9 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
         seen.add('impact')
         if (voicesInFlight !== undefined && voices > voicesInFlight) seen.add('audible impact')
       }
+      const impactSprite = well.querySelector<HTMLElement>('[data-arena-effect="impact"]')
+      if (impactSprite && getComputedStyle(impactSprite).opacity === '1' &&
+          parseFloat(getComputedStyle(impactSprite).backgroundPositionX) > 0 && seen.has('player in flight')) seen.add('pixel hit')
       const fallen = opacity('[data-fallen="bell"] .arena-fallen-art')
       // Give the child time to see the hit and then the body power down.
       if (impactAt !== undefined && performance.now() - impactAt > 230 && fallen > .04 && fallen < .96) seen.add('fading wreck')
@@ -85,7 +88,7 @@ test('the flat replay moves Sprout between cells and shows both pulses travellin
   await run.click()
   expect(await recording).toEqual(expect.arrayContaining([
     'moving', 'charging', 'muzzle flash', 'player in flight', 'rival in flight', 'original hull in flight', 'impact', 'fading wreck',
-    'audible launch', 'audible impact', 'idle stopped for shot',
+    'audible launch', 'audible impact', 'idle stopped for shot', 'pixel hit',
   ]))
   await expect(page.getByRole('region', { name: 'Challenge summary' })).toBeVisible()
   await expect(page.locator('.station-flat-board .rival-marker')).toHaveCount(0)
@@ -294,6 +297,8 @@ webglTest('live 3D practice draws the moving robot, incoming volley and shutdown
           })
         }
         if (bell && bell.uuid === bellId && (phase === 'impact' || phase === 'shutdown')) {
+          const landed = scene.getObjectByName('arena-pixel-impact')
+          if (landed?.visible) seen.add('pixel hit')
           const chassis = bell.getObjectByName('rival-1-chassis')
           if (chassis && Math.abs(chassis.rotation.x) + Math.abs(chassis.rotation.z) > .12) seen.add('bell reacts')
           if (phase === 'shutdown') bell.traverseVisible(node => {
@@ -325,5 +330,5 @@ webglTest('live 3D practice draws the moving robot, incoming volley and shutdown
   await expect.poll(() => page.evaluate(() => [
     ...(window as Window & { renderedArenaMotion?: Set<string> }).renderedArenaMotion ?? [],
   ]), { timeout: 12_000 }).toEqual(expect.arrayContaining(['moving', 'muzzle flash', 'directional trail', 'pulse between robots', 'sustained flight', 'bell still on board',
-    'bell reacts', 'bell powering down', 'bell wreck on board', 'damaged Sprout']))
+    'bell reacts', 'bell powering down', 'bell wreck on board', 'damaged Sprout', 'pixel hit']))
 })

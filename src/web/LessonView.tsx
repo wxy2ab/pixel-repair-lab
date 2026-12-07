@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type { Level, Locale } from '../shared/types'
 import type { RealtimeArenaCheckpoint } from '../engine/realtimeProtocol'
@@ -7,7 +7,7 @@ import { breadboardProgram, type BreadboardLevel } from '../shared/breadboard'
 import { boardForArduino, saveBreadboardDraft } from './breadboardDraft'
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import { AlgorithmPractice, ArenaPlay } from './AdvancedPlay'
-import { ChallengeReviewProvider } from './ChallengeFailureReview'
+import { ChallengeReviewProvider, type FailurePresentation } from './ChallengeFailureReview'
 import type { ChallengeDraft } from './challengeDraft'
 import type { ArenaReplayProgress } from './arenaReplayProgress'
 import type { ChallengeRunHandlers, ChallengeScore } from './challengeScore'
@@ -18,6 +18,7 @@ import { Classroom } from './Classroom'
 import { lessonRoomFor } from './station3d/lessonRoom'
 import { isGradedPractice } from './learningRecordModel'
 import { playGameSound } from './challengeSound'
+import { preloadPixelEffects } from './pixelEffectSprites'
 
 import { tr } from './text'
 
@@ -33,6 +34,7 @@ const LabDemo = lazy(() => import('../labs/LabDemo'))
 const AiLesson = lazy(() => import('../ai/AiLesson'))
 const RunnerGame = lazy(() => import('./RunnerGame'))
 const TowerDefenseGame = lazy(() => import('./TowerDefenseGame'))
+const SurvivalGame = lazy(() => import('./SurvivalGame'))
 const FerryRace = lazy(() => import('./FerryRace').then(module => ({ default: module.FerryRace })))
 const MirrorRace = lazy(() => import('./MirrorRace').then(module => ({ default: module.MirrorRace })))
 const ChargingChallengeActivity = lazy(() => import('./ChargingChallengeActivity'))
@@ -57,11 +59,9 @@ type LessonProps = {
 }
 
 export function LessonView(props: LessonProps) {
-  const { level, locale, preview, catalog = [], completed = [], onReviewLesson } = props
+  const { level, locale, preview, completed = [], onReviewLesson } = props
   if (!preview && level.unit?.id === challengeZoneId && onReviewLesson) {
-    return <ChallengeReviewProvider level={level} locale={locale} catalog={catalog} completed={completed} onStudy={onReviewLesson}>
-      <LessonContent {...props} />
-    </ChallengeReviewProvider>
+    return <ReviewedChallenge key={level.id} {...props} onReviewLesson={onReviewLesson} />
   }
   if (level.unit?.id === challengeZoneId) return <LessonContent {...props} />
   return <Classroom family={lessonRoomFor(level)} unitId={level.unit?.id} locale={locale} completed={completed.includes(level.id)}>
@@ -69,11 +69,37 @@ export function LessonView(props: LessonProps) {
   </Classroom>
 }
 
+function ReviewedChallenge(props: LessonProps & { onReviewLesson: NonNullable<LessonProps['onReviewLesson']> }) {
+  const { level, locale, catalog = [], completed = [], onReviewLesson, onMistake } = props
+  const [failure, setFailure] = useState<FailurePresentation>()
+  const reportFailure = useCallback(() => {
+    setFailure(previous => ({ id: (previous?.id ?? 0) + 1 }))
+    onMistake?.()
+  }, [onMistake])
+  return <ChallengeReviewProvider level={level} locale={locale} catalog={catalog} completed={completed} onStudy={onReviewLesson} failure={failure}>
+    <LessonContent {...props} onMistake={reportFailure} />
+  </ChallengeReviewProvider>
+}
+
 function LessonContent({ level, locale, onComplete: recordComplete, onMistake, preview = false, personal = {}, onSave, onOpenLevel, catalog = [], challenge, completed = [],
   initialArenaMode, replayAiMode, initialDraft, onDraftChange,
   initialTimedCheckpoint, onTimedCheckpointChange, initialReplayProgress, onReplayProgressChange }: LessonProps) {
+  useEffect(() => {
+    if (level.unit?.id !== challengeZoneId) return
+    preloadPixelEffects('impact', 'success')
+    switch (level.kind) {
+      case 'tower-defense': preloadPixelEffects('lock', 'pickup', 'spark', 'frost'); break
+      case 'arena': preloadPixelEffects('pickup', 'spark', 'shield'); break
+      case 'runner': preloadPixelEffects('pickup'); break
+      case 'ai': preloadPixelEffects('lock', 'spark'); break
+      case 'grid':
+        if (level.warehouse) preloadPixelEffects('lock')
+        if (level.warehouse?.enhanced) preloadPixelEffects('spark', 'portal')
+        break
+    }
+  }, [level])
   // Board games time their result sounds to the last visible action.
-  const ownsResultAudio = level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense'
+  const ownsResultAudio = level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense' || level.kind === 'survival'
   const onComplete = useCallback(() => {
     if (!ownsResultAudio) playGameSound('win')
     recordComplete()
@@ -85,6 +111,10 @@ function LessonContent({ level, locale, onComplete: recordComplete, onMistake, p
   const reportMistake = isGradedPractice(level) && (!ownsResultAudio || !preview && onMistake) ? onIncorrect : undefined
   const challengeRun = !preview && level.unit?.id === challengeZoneId ? challenge : undefined
   switch (level.kind) {
+    case 'survival': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开巡防地图…', 'Opening the patrol map…')}</p>}>
+      <SurvivalGame key={level.id} level={level} locale={locale} challenge={challengeRun} onComplete={onComplete} onMistake={reportMistake}
+        initialMode={initialDraft?.kind === 'survival' ? initialDraft.mode : undefined} onDraftChange={onDraftChange} />
+    </Suspense>
     case 'tower-defense': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开防线…', 'Opening the defense map…')}</p>}>
       <TowerDefenseGame key={level.id} level={level} locale={locale} challenge={challengeRun}
         onComplete={onComplete} onMistake={reportMistake} initialDraft={initialDraft?.kind === 'tower-defense' ? initialDraft : undefined}

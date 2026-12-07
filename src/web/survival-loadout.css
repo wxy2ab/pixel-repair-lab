@@ -1,0 +1,116 @@
+.survival-loadout {
+  --loadout-accent: var(--sv-mint, #92ebbc);
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+}
+.survival-loadout[data-mode="shop"] { --loadout-accent: var(--sv-gold, #f4c677); }
+.survival-loadout-header, .survival-loadout-balance, .survival-skill-line, .survival-weapon-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.survival-loadout-header {
+  position: sticky; inset-block-start: 0; z-index: 2; padding-block: 4px;
+  border-block-end: 1px solid var(--sv-line); background: #1a3036;
+}
+.survival-loadout button { font-family: inherit; cursor: pointer; }
+.survival-loadout button:disabled { cursor: default; }
+.survival-loadout-header h2, .survival-weapon-title h3 { margin: 0; color: #f1f7ed; }
+.survival-loadout-header h2 { font-size: 1.04rem; }
+.survival-loadout .survival-loadout-back {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-height: 36px;
+  border: 1px solid var(--sv-line); border-radius: 5px; padding: 3px 8px; color: #d6e5dc; background: #182c30;
+}
+.survival-loadout-balance {
+  min-height: 35px; padding: 4px 9px; border-inline-start: 3px solid var(--loadout-accent);
+  color: var(--loadout-accent); background: #102329; font-size: .8rem;
+}
+.survival-loadout-balance strong { font: bold 1.12rem/1.3 var(--mono); }
+.survival-loadout-hint, .survival-weapon-path, .survival-shop-max, .survival-weapon-branches small {
+  margin: 0; color: #c0d1c9; font-size: .77rem; line-height: 1.45;
+}
+.survival-skill-gear, .survival-weapon-stats {
+  display: grid; gap: 4px; margin: 0; font-size: .76rem;
+}
+.survival-skill-gear { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.survival-skill-gear dt, .survival-weapon-stats dt { color: #acbfb9; }
+.survival-skill-gear dd, .survival-weapon-stats dd { margin: 0; color: #e9f3ed; font-family: var(--mono); }
+.survival-skill-list { display: grid; gap: 4px; }
+.survival-loadout .survival-skill-choice {
+  min-height: 44px; display: grid; gap: 3px; text-align: start; padding: 6px 8px;
+  border: 1px solid #4e746e; border-radius: 5px; background: #183033; color: #e5f4e9;
+}
+.survival-skill-choice:disabled { background: #1b2b30; border-color: #40565a; }
+.survival-skill-line { align-items: baseline; }
+.survival-skill-line strong, .survival-weapon-buy strong { font-size: .84rem; }
+.survival-skill-line b {
+  flex-shrink: 0; color: var(--loadout-accent); font: 650 .73rem/1.4 var(--mono); white-space: nowrap;
+}
+.survival-skill-effect { color: #c2d6cc; font-size: .74rem; line-height: 1.45; }
+.survival-skill-effect em { color: #9ce5c1; font-style: normal; font-weight: 750; }
+.survival-weapon-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.survival-weapon-branches > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.survival-loadout .survival-weapon-picker button, .survival-loadout .survival-weapon-branches button {
+  min-width: 0; min-height: 38px; border: 1px solid #48686a; border-radius: 5px; padding: 4px;
+  color: #d2e2db; background: #192d31;
+}
+.survival-weapon-picker strong, .survival-weapon-picker small { display: block; }
+.survival-weapon-picker strong { font-size: .81rem; }
+.survival-weapon-picker small { margin-top: 2px; font-size: .68rem; }
+.survival-loadout .survival-weapon-picker button[aria-pressed="true"], .survival-loadout .survival-weapon-branches button[aria-pressed="true"] {
+  border-color: var(--loadout-accent); color: #ffde9f; background: #34382b;
+}
+.survival-weapon-detail { display: grid; gap: 8px; }
+.survival-weapon-title { align-items: baseline; }
+.survival-weapon-title h3 { font-size: .98rem; }
+.survival-weapon-title b, .survival-weapon-path, .survival-shop-max { color: var(--loadout-accent); font-size: .76rem; }
+.survival-weapon-branches { display: grid; gap: 5px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.survival-weapon-branches legend { color: #e2e9df; padding: 0 0 4px; font-size: .8rem; }
+.survival-weapon-stats { padding-block: 6px; border-block: 1px solid var(--sv-line); }
+.survival-weapon-stats div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.survival-weapon-stats dd { text-align: end; }
+.survival-weapon-stats strong { color: #a6f0c6; }
+.survival-loadout .survival-weapon-buy {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 9px; min-height: 42px;
+  border: 1px solid #e2c07e; border-radius: 5px; padding: 6px 9px; color: #392b0f; background: #f1cd87; text-align: start;
+}
+.survival-weapon-buy span { font: 650 .76rem/1.4 var(--mono); }
+.survival-loadout .survival-weapon-buy:disabled { border-color: #53655e; color: #c7cfbf; background: #2c3835; }
+.survival-loadout .survival-shop-title {
+  border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: start; user-select: none;
+}
+.survival-shop-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.survival-shop-sections button, .survival-rack-actions button, .survival-shop-item button {
+  min-height: 34px; border: 1px solid #496767; border-radius: 5px; padding: 4px 8px; background: #162b30; color: #d3e5dc;
+}
+.survival-shop-sections button[aria-pressed="true"] { border-color: #e9bd72; background: #3b382a; color: #ffe5a7; font-weight: 700; }
+.survival-rack { display: grid; grid-template-columns: 1fr auto; gap: 2px 5px; padding: 6px 8px; background: #183137; border-inline-start: 2px solid #70b8a1; }
+.survival-rack span { color: #a9efd4; font: 700 .8rem var(--mono); }
+.survival-rack strong { font-size: .8rem; }
+.survival-rack small { grid-column: 1 / -1; color: #b9cec2; font-size: .74rem; }
+.survival-rack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.survival-rack-actions small { width: 100%; color: #b9cec2; }
+.survival-rack-actions button { font-size: .73rem; }
+.survival-item-shop { display: grid; gap: 5px; }
+.survival-shop-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 6px;
+  background: #172b30; padding: 8px; border: 1px solid #3b5659; border-radius: 5px;
+}
+.survival-shop-item > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 6px; }
+.survival-shop-item h3 { color: #e2eee4; font-size: .83rem; margin: 0; }
+.survival-shop-item small { color: #a6baae; font-size: .68rem; }
+.survival-shop-item p { grid-column: 1 / -1; grid-row: 2; font-size: .73rem; line-height: 1.45; color: #c0d1c9; margin: 0; }
+.survival-shop-item button { grid-column: 2; grid-row: 1; align-self: start; color: #f8dba1; font-size: .73rem; }
+.survival-shop-item button:disabled { color: #98aaa5; border-color: #3b5355; }
+.survival-luck-odds { display: grid; grid-column: 1 / -1; gap: 3px; margin: 1px 0 0; font-size: .72rem; color: #bdd2c7; }
+.survival-luck-odds div { display: flex; justify-content: space-between; gap: 5px; }
+.survival-luck-odds dd { margin: 0; color: #ffe3a4; font-family: var(--mono); }
+.survival-pack-receipt { padding: 6px 8px; margin: 2px 0 0; border-inline-start: 2px solid #c79a57; color: #edd9b4; font-size: .77rem; }
+@media (hover: hover) {
+  .survival-loadout button:enabled:hover { border-color: var(--loadout-accent); }
+}
+@media (any-pointer: coarse) {
+  .survival-weapon-picker, .survival-skill-list, .survival-shop-sections, .survival-item-shop { gap: 7px; }
+  .survival-loadout .survival-skill-effect, .survival-loadout-hint, .survival-shop-item p { font-size: .82rem; }
+  .survival-shop-item { align-items: center; }
+}

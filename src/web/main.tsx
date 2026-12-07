@@ -84,6 +84,7 @@ type ArenaMode = 'relaxed' | 'timed'
 type ChallengeReplay = { kind: 'arena'; mode: ArenaMode; fresh?: boolean } | { kind: 'ai'; mode: Extract<ChallengeScore, { kind: 'ai' }>['mode'] }
   | Pick<Extract<ChallengeScore, { kind: 'runner' }>, 'kind' | 'mode' | 'trackId'>
   | Pick<Extract<ChallengeScore, { kind: 'tower-defense' }>, 'kind' | 'mode'>
+  | Pick<Extract<ChallengeScore, { kind: 'survival' }>, 'kind' | 'mode'>
 type ChallengeRecordsRoute = { levelId?: string; arenaMode?: ArenaMode }
 type ScoreCache = { stored: string | null; history: ChallengeScoreHistory }
 type GoalCache = { stored: string | null; store: ChallengeGoalStore }
@@ -591,6 +592,7 @@ function App() {
     let arenaMode: ArenaMode | undefined
     if (target?.unit?.id === challengeZoneId) {
       rememberChallenge(target)
+      if (target.kind === 'survival' && replay?.kind === 'survival') writeChallengeDraft(id, replay)
       if (target.kind === 'tower-defense' && replay?.kind === 'tower-defense') {
         const draft = readChallengeDraft(target)
         writeChallengeDraft(id, { ...(draft?.kind === 'tower-defense' && draft), ...replay })
@@ -806,6 +808,7 @@ function App() {
     const target = challenges?.levels.find(candidate => candidate.id === levelId)
     if (!target) return
     if (score?.kind === 'runner') visitLesson(levelId, { kind: 'runner', mode: score.mode, trackId: score.trackId })
+    else if (score?.kind === 'survival') visitLesson(levelId, { kind: score.kind, mode: score.mode })
     else if (score?.kind === 'tower-defense') visitLesson(levelId, { kind: score.kind, mode: score.mode })
     else visitLesson(levelId, target.kind === 'arena' && arenaMode ? { kind: 'arena', mode: arenaMode, fresh: true } : undefined)
   }
@@ -814,6 +817,7 @@ function App() {
     const replay = score.kind === 'arena' ? { kind: score.kind, mode: score.mode, fresh: true } as const
       : score.kind === 'runner' ? { kind: score.kind, mode: score.mode, trackId: score.trackId } as const
       : score.kind === 'tower-defense' ? { kind: score.kind, mode: score.mode } as const
+      : score.kind === 'survival' ? { kind: score.kind, mode: score.mode } as const
       : score.kind === 'ai' ? { kind: score.kind, mode: score.mode } as const : undefined
     visitLesson(levelId, replay)
     if (focus && focus.plan.seriesId === challengeScoreSignature(score)) {
@@ -870,7 +874,7 @@ function App() {
     && level.objectives.some(goal => goal.type === 'parkBoxes')
   const summaryPanel = currentSummary && level && <ChallengeCompletion missionTitle={level.title[locale]}
     comparison={currentSummary.comparison} goalResult={currentSummary.goalResult} locale={locale} next={recommended}
-    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense'}
+    keepBoardInView={warehouseBoard || level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'survival'}
     outcome={currentSummary.outcome?.[locale]} seriesNext={seriesNextId && recommended?.level.id === seriesNextId ? series : undefined}
     replayFocusResult={currentReplayFocus && <ChallengeReplayFocusResult result={currentReplayFocus.result}
       reference={currentReplayFocus.reference} locale={locale} inSummary />}
@@ -1049,7 +1053,7 @@ function App() {
                   {t('重新开始', 'Start over')}
                 </button>}
               </div>}
-              {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
+              {level.unit?.id === challengeZoneId && !series && level.kind !== 'runner' && level.kind !== 'tower-defense' && level.kind !== 'survival' && <WorkshopForLesson level={level} locale={locale} completed={isWon} />}
             </div>
             {inChallengeZone && <ChallengeBrief key={level.id} level={level} locale={locale} />}
             {guidedLesson && <TopicSteps level={level} ordered={ordered} completed={completed} locale={locale} onOpen={openLevel} />}

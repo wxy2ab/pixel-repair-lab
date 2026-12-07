@@ -107,6 +107,39 @@ export function towerVolley(shots: TowerShot[], towers: Tower[] = []) {
 }
 
 type Volley = ReturnType<typeof towerVolley>
+type TowerBurst = {
+  effect: 'lock' | 'spark' | 'pickup' | 'impact' | 'frost'
+  at: Position
+  height: number
+  start: number
+}
+
+export function towerTurnBursts(config: TowerDefenseConfig, previous: TowerState, state: TowerState): TowerBurst[] {
+  if (previous.status !== 'playing' || state.turn !== previous.turn + 1) return []
+  const bursts: TowerBurst[] = []
+  for (const pad of config.pads) {
+    const before = previous.towers.find(tower => tower.pad === pad.id)
+    const after = state.towers.find(tower => tower.pad === pad.id)
+    if (!before && after) bursts.push({ effect: 'lock', at: pad, height: .42, start: 0 })
+    else if (before && !after) bursts.push({ effect: 'pickup', at: pad, height: .32, start: 0 })
+    else if (before && after && (after.level > before.level || (after.branchLevel ?? 0) > (before.branchLevel ?? 0))) {
+      bursts.push({ effect: 'spark', at: pad, height: .72, start: 0 })
+    }
+  }
+  // The projectiles already show every shot. Accent up to two different impact sites per volley.
+  const targets = new Set<string>()
+  for (const { shot, impact } of towerVolley(state.shots, state.towers).sort((a, b) => a.impact - b.impact)) {
+    const site = shot.at.x + ',' + shot.at.y
+    if (targets.has(site)) continue
+    targets.add(site)
+    const effect = shot.kind === 'frost' ? 'frost' :
+      shot.kind === 'arc' || shot.kind === 'prism' || shot.kind === 'rune' ? 'spark' : 'impact'
+    bursts.push({ effect, at: shot.at, height: shot.airborne ? .94 : .36, start: impact })
+    if (targets.size === 2) break
+  }
+  return bursts
+}
+
 type LightPoint = Position & { height: number }
 type LightMark = { color: string; opacity: number } & (
   { kind: 'beam'; a: LightPoint; b: LightPoint; width: number } |

@@ -71,6 +71,9 @@
 - 机器人跑酷用 `kind: "runner"`。在 `tracks` 中为每种排列填写唯一 `id`、双语 `label`、终点距离 `length` 和停机碰撞次数 `maxHits`。`obstacles` 中的 `crate`、`beam`、`gap` 用左边缘 `x` 和宽度 `width` 定位；`cells` 用中心位置 `x` 和离路面高度 `y` 定位，单位均为游戏像素。`decide(state)` 每个固定步返回 `run`、`jump` 或 `slide`。玩家可读取 `tick`、`grounded`、`sliding` 及三个探头 `floor_ahead`、`low_blocked`、`high_blocked`。验关用同一份 `solutionCode` 在每种排列上无碰撞抵达终点。参考[天桥接力](levels/7903-runner-skybridge-relay.json)。
 - 竖版跑酷在排列中设置 `orientation: "vertical"`。芽芽从中道起跑，车道 `lane` 从左到右编号 0、1、2。箱子与桥洞填写 `kind`、`lane`、前进距离 `x` 和沿路长度 `width`，电芯填写 `x` 和 `lane`。程序返回 `run`、`left` 或 `right`，每次换一条道，六拍到位。可读取 `tick`、目标车道 `lane`、是否正在换道 `changing` 及前方三道探头 `left_blocked`、`front_blocked`、`right_blocked`，赛道边界也属于阻挡。参考[夜班货运](levels/7906-runner-night-freight.json)。横版排列沿用原格式。
 - 跑酷排列可用 `setting` 选择港湾 `harbor`、山地水电站 `alpine` 或天文台 `observatory`。省略时使用港湾。此字段只控制场景美术，玩家已有的同排列影子仍可使用。
+- 机潮生存使用 `kind: "survival"`。在 `survival` 中填地图像素宽高 `width`、`height`，撤离时间 `durationSeconds`（720 至 1500 秒），最低工单数 `requiredTasks`（至少 3），场景 `setting`（`harbor`、`foundry` 或 `observatory`）和验关种子 `seed`。玩家开局选关卡难度，每份工单另选难度。验关会在三档关卡难度各跑完整一局。参考[潮港抢修](levels/8401-survival-harbor-watch.json)。
+- 机潮生存可在 `survival.encounters` 中按 `fromWave` 递增安排主动攻击编队。每隔 `every` 台敌机，按 `units` 的顺序轮换一台瞄准机 `gunner`、扇射机 `volley` 或投弹机 `bomber`。同场远程机数量由关卡难度限制。省略编队时从第二波开始逐类加入。参考[极夜联测](levels/8409-survival-polar-array.json)。
+- 机潮生存的固定敌炮用 `survival.batteries` 配置，每座填写部署波次 `wave` 和地图像素坐标 `x`、`y`。炮位应在场内且互不重叠。炮台从部署开始标在小地图上，全图锁定芽芽当时的位置，预警圈出现后可以移动躲避。击毁炮台可中断预警。参考[熔渣渡口](levels/8405-survival-slag-crossing.json)。
 - 网格的 `solutionCards` 必须能完成主场景和所有变体。算法与竞技场按 Schema 提供 `starterCode`、`solutionCode` 和补写片段，参考代码必须通过全部用例或变体。AI 任务的 `examplePrompts` 包含首轮请求和每次模拟错误后的参考修正。写完运行 `npm run levels:check -- levels/你的关卡.json`，需要机器可读结果时加 `--json`。
 - `circuit` 配置二进制、逻辑门和组合实验。每个案例提供初始开关 `bits`，有门时再提供初始 `gate`。练习和挑战声明 `goal` 与可通过的 `solution`。
 - 电路模式 `diode` 和 `transistor` 都用两位 `bits`。第一位表示开关闭合，第二位分别表示二极管正向或晶体管基极为高电平。`goal.output` 是指示灯的亮灭，可再指定开关、方向或基极状态。

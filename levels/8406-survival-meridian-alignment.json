@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-meridian-alignment",
+  "order": 8406,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "星盘对焦",
+    "en": "Meridian Alignment"
+  },
+  "concept": {
+    "zh": "从扇形弹幕的空隙中穿行",
+    "en": "Slip through the gaps in a fan barrage"
+  },
+  "brief": {
+    "zh": "在星盘完成对焦前交付四份工单。观测持续 16 分钟。扇射机会依次标出三条弹道。第十波起还有瞄准机掩护扇射机。耐久归零或到时工单不足都会失败。",
+    "en": "Finish four contracts before the meridian instrument locks into focus. The observation lasts 16 minutes. Fan drones mark three firing lanes per volley. From wave ten, gunners cover the fan drones. The run fails if Sprout shuts down or the shift ends before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "稍微拉开距离再横移。越远离扇射机，三束弹道之间的空隙就越大。",
+      "en": "Give fan drones some space before crossing. Their three firing lanes spread farther apart at a distance."
+    }
+  ],
+  "survival": {
+    "width": 2900,
+    "height": 2200,
+    "durationSeconds": 960,
+    "requiredTasks": 4,
+    "setting": "observatory",
+    "seed": 8406,
+    "encounters": [
+      {
+        "fromWave": 1,
+        "every": 7,
+        "units": [
+          "volley"
+        ]
+      },
+      {
+        "fromWave": 6,
+        "every": 5,
+        "units": [
+          "volley"
+        ]
+      },
+      {
+        "fromWave": 10,
+        "every": 6,
+        "units": [
+          "volley",
+          "gunner"
+        ]
+      }
+    ]
+  }
+}

@@ -534,8 +534,8 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
       }
       if (render) gl.render(world, camera)
     },
-    project(pad: Position) {
-      const v = new THREE.Vector3(pad.x, .27, pad.y).project(camera)
+    project(pad: Position, elevation = .27) {
+      const v = new THREE.Vector3(pad.x, elevation, pad.y).project(camera)
       return { x: (v.x + 1) * width / 2, y: (1 - v.y) * height / 2 }
     },
     dispose() {

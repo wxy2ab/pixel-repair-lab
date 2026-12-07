@@ -1,7 +1,7 @@
 import type { Level, Localized, Position } from '../shared/types'
 import { matchesCurrentChallenge } from './challengeGoals'
 import { goalReplayTurnLimit } from './challengeGoalReview'
-import type { ReplayFocusEvaluation, ReplayFocusPlan } from './challengeReplayFocus'
+import { canIncreaseReplayScore, type ReplayFocusEvaluation, type ReplayFocusPlan } from './challengeReplayFocus'
 import { challengeScoreSignature, readChallengeScore, scoreMetrics, type ChallengeScore } from './challengeScore'
 
 export const replayFocusHistoryKey = 'pixel-repair-lab:replay-focus-history'
@@ -149,7 +149,7 @@ function worthRetrying({ plan, before, after, status }: ReplayFocusEvaluation, l
   if (plan.kind === 'case') return value === 0
   if (plan.kind === 'route') return value > 0
   if (plan.metricId === 'cases') return 'total' in score && value < score.total
-  if (plan.metricId === 'score') return level.kind === 'tower-defense' ? value < level.defense.core : level.kind === 'arena' && value < level.items.length
+  if (plan.metricId === 'score') return canIncreaseReplayScore(level, value)
   if (plan.metricId === 'cells') return score.kind === 'runner' && value < score.maxCells
   const minimum = plan.metricId === 'rounds' && score.kind === 'ai' && score.mode === 'mixed' ? 2
     : plan.metricId === 'checks' || plan.metricId === 'rounds' ? 1 : 0

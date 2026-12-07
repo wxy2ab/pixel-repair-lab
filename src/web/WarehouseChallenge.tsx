@@ -15,7 +15,7 @@ import { GridProgram, type GridLessonProps } from './GridLesson'
 import { autoWalkStepMs, WarehouseMovePad, WarehousePlayModes } from './WarehouseControls'
 import { PlayToolbar, useTrailPreference } from './PlayToolbar'
 import { SaveMovesToCode } from './SaveMovesToCode'
-import { useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
+import { useWarehouseActionEffect, useWarehouseArrival, warehouseDeliveryText, WarehousePads, WarehouseReceipt } from './WarehouseFeedback'
 import { playGameSound } from './challengeSound'
 import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { gridMoveSound } from './gridSounds'
@@ -80,6 +80,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   const [beforeDelivery, setBeforeDelivery] = useState<ManualTurn>()
   const displayed = won && beforeDelivery ? beforeDelivery : last
   const { arrival } = useWarehouseArrival(controls === 'direct' ? level.warehouse : undefined, displayed.state)
+  const feedback = useWarehouseActionEffect()
   const trail = useTrailPreference()
   const classroom = useClassroom()
   const consoleControl = useArenaConsole('pixel-repair-lab:grid-console')
@@ -120,6 +121,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
 
   function switchControls(next: typeof controls, run = false, path = draft.current.warehouse?.path ?? '') {
     if (next === controls) return
+    feedback.clear()
     stopWalk()
     challenge?.onStart()
     if (consoleControl.mapMode) consoleControl.setMapConsoleOpen(false)
@@ -135,6 +137,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
   }
 
   function restart() {
+    feedback.clear()
     stopWalk()
     clearVictory()
     setSolveStatus('idle')
@@ -149,7 +152,15 @@ export default function WarehouseChallenge(props: GridLessonProps) {
     const before = history.at(-1)!
     if (warehouseParked(before.state.boxes!, targets) === targets.length) return
     const next = advance(level, before, direction)
-    if ('code' in next) { stopWalk(); setIssue(next); playGameSound('blocked'); return }
+    if ('code' in next) {
+      stopWalk()
+      setIssue(next)
+      if (next.code === 'blocked' || next.code === 'boxBlocked') {
+        feedback.blocked(before.state.player, direction, level.tiles[0].length, level.tiles.length)
+      }
+      playGameSound('blocked')
+      return
+    }
     const updated = [...history, next]
     if (!activeSolve.current) setSolveStatus('idle')
     setIssue(undefined)
@@ -267,6 +278,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
 
   function undo() {
     stopWalk()
+    feedback.clear()
     if (won || !last.state.turn) return
     setSolveStatus('idle')
     setIssue(undefined)
@@ -297,7 +309,7 @@ export default function WarehouseChallenge(props: GridLessonProps) {
           <Board level={level} locale={locale} snapshot={displayed.state} ambientPaused={won} onMouseCell={won ? undefined : clickCell}
             victoryAt={won && !beforeDelivery ? victoryAt : undefined}
             trail={trail.visible ? turns.map(turn => turn.state.player) : undefined}
-            warehouseArrival={arrival} activity={issue ? { action: 'move', token: issue, failed: true } : displayed.direction ? { action: 'move', token: displayed, value: displayed.direction } : undefined} />
+            warehouseArrival={arrival} warehouseEffect={feedback.effect} activity={issue ? { action: 'move', token: issue, failed: true } : displayed.direction ? { action: 'move', token: displayed, value: displayed.direction } : undefined} />
         </section></div>
         {savedEditor !== undefined && <ArenaConsolePanel control={consoleControl} locale={locale}>
           <section className="panel editor-panel">

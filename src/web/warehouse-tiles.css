@@ -1,4 +1,6 @@
 .tilemap:has(.cargo-overlay) { position: relative; }
+.warehouse-cell-effect { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.station-stage .warehouse-cell-effect { visibility: hidden; }
 .warehouse-challenge[data-delivered] .tilemap { --grid-step-ms: 340; }
 .cargo-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .cargo-overlay > span {

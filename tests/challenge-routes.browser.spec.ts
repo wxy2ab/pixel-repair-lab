@@ -10,7 +10,7 @@ const thirdGridId = 'challenge-six-step-detour'
 const tiers = { starter: 0, intermediate: 1, advanced: 2, expert: 3 }
 const routeKinds = [
   ['grid', 'grid'], ['warehouse', 'grid'], ['warehouse-enhanced', 'grid'], ['warehouse-hard', 'grid'], ['arena', 'arena'], ['runner', 'runner'], ['algorithm', 'algorithm'],
-  ['tower-defense', 'tower-defense'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'],
+  ['tower-defense', 'tower-defense'], ['survival', 'survival'], ['systems', 'machine'], ['data', 'data'], ['vision', 'vision'],
   ['design-patterns', 'algorithm'], ['artificial-intelligence', 'model'], ['ai', 'ai'],
 ] as const
 

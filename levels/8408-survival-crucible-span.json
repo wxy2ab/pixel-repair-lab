@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-crucible-span",
+  "order": 8408,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "炉桥轮值",
+    "en": "Crucible Span"
+  },
+  "concept": {
+    "zh": "在逐渐密集的交叉火力中驻守",
+    "en": "Hold a position under converging fire"
+  },
+  "brief": {
+    "zh": "守到炉桥冷却结束并交付五份工单。冷却持续 21 分钟。前三波主要清理近战机群。第四波开始投弹，第九波增加扇射，第十五波加入瞄准机。耐久归零或到时工单不足都会失败。",
+    "en": "Keep the crucible span on line and finish five contracts. The cooling cycle takes 21 minutes. The first three waves focus on close-range drones. Bombers arrive on wave four, fan drones on wave nine, and gunners on wave fifteen. The run fails if Sprout shuts down or the shift ends before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "先利用前三波积攒装备。驻守进度会保留，脚下出现爆圈时可以先离开信标。",
+      "en": "Use the opening three waves to build your rig. Beacon duty keeps its progress, so you can leave a marked impact zone and return."
+    }
+  ],
+  "survival": {
+    "width": 2450,
+    "height": 3800,
+    "durationSeconds": 1260,
+    "requiredTasks": 5,
+    "setting": "foundry",
+    "seed": 8408,
+    "encounters": [
+      {
+        "fromWave": 4,
+        "every": 6,
+        "units": [
+          "bomber"
+        ]
+      },
+      {
+        "fromWave": 9,
+        "every": 5,
+        "units": [
+          "volley",
+          "bomber"
+        ]
+      },
+      {
+        "fromWave": 15,
+        "every": 4,
+        "units": [
+          "volley",
+          "bomber",
+          "gunner"
+        ]
+      }
+    ]
+  }
+}

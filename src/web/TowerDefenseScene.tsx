@@ -3,7 +3,8 @@ import type { TowerDefenseConfig, TowerState } from '../shared/towerDefense'
 import type { Locale } from '../shared/types'
 import type { BoardView } from './boardViewPreference'
 import { gameSoundEnabled, playGameSound } from './challengeSound'
-import { flatBoard, paintTowerMap, type TowerFrame } from './towerDefenseArt'
+import { flatBoard, paintTowerMap, towerTurnBursts, type TowerFrame } from './towerDefenseArt'
+import { drawPixelEffect, pixelEffectSprites, pixelMotionReduced } from './pixelEffectSprites'
 import type { createTowerMap3D } from './towerDefense3d'
 import { towerTurnSounds } from './towerDefenseSound'
 import { tr } from './text'
@@ -29,6 +30,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
   const host = useRef<HTMLDivElement>(null)
   const flat = useRef<HTMLCanvasElement>(null)
   const spatial = useRef<HTMLDivElement>(null)
+  const spatialEffects = useRef<HTMLCanvasElement>(null)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
   const menu = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -39,6 +41,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
   const fallback = useRef(onViewFallback)
   const picture = useRef({ state, previous: state, config, selected, start: 0, duration: 0 })
   const sounds = useRef<ReturnType<typeof towerTurnSounds>>([])
+  const bursts = useRef<(ReturnType<typeof towerTurnBursts>[number] & { startedAt: number })[]>([])
 
   // Choose a position beside the actual projected pad, including on rotated 3D maps.
   // Prefer space that leaves the other pads accessible for switching towers.
@@ -91,9 +94,16 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
     const old = picture.current
     if (old.state.turn !== state.turn || config !== old.config) {
       const sequential = old.config === config && old.state.turn + 1 === state.turn
+      const now = performance.now()
       sounds.current = sequential && gameSoundEnabled() ? towerTurnSounds(config, old.state, state) : []
+      const moving = sequential && !document.hidden && !pixelMotionReduced()
+      // A step taken early skips the previous turn's pending hits. Let visible bursts finish.
+      bursts.current = moving ? [
+        ...bursts.current.filter(burst => burst.startedAt <= now && now < burst.startedAt + pixelEffectSprites[burst.effect].duration),
+        ...towerTurnBursts(config, old.state, state).map(burst => ({ ...burst, startedAt: now + burst.start * Math.max(0, stepMs) })),
+      ].slice(-5) : []
       picture.current = { config, state, previous: sequential ? old.state : state, selected,
-        start: performance.now(), duration: sequential ? Math.max(0, stepMs) : 0 }
+        start: now, duration: sequential ? Math.max(0, stepMs) : 0 }
     } else {
       picture.current.state = state
       picture.current.selected = selected
@@ -119,17 +129,21 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       spatial.current?.appendChild(webgl)
     }
     const pen = canvas.getContext('2d')
+    const overlay = spatialEffects.current, overlayPen = overlay?.getContext('2d')
+    let overlayDirty = false
     let active = true, pending = 0, width = 1, height = 1, ratio = 1
     let engine: ReturnType<typeof createTowerMap3D> | undefined
+    let layout = flatBoard(config, width, height), burstSize = 32
     function positions() {
-      const layout = flatBoard(config, width, height)
+      layout = flatBoard(config, width, height)
       const project = engine ? engine.project : layout.project
+      const origin = project({ x: 0, y: 0 }), neighbor = project({ x: 1, y: 0 })
+      const tile = Math.hypot(neighbor.x - origin.x, neighbor.y - origin.y)
+      burstSize = Math.max(20, Math.min(86, tile * .98))
       const pads = config.pads.map(pad => ({ pad, pos: project(pad) }))
       for (const { pad, pos } of pads) {
         const button = buttons.current.get(pad.id)
         if (!button) continue
-        const next = project({ x: pad.x + 1, y: pad.y })
-        const tile = Math.hypot(next.x - pos.x, next.y - pos.y)
         // Expand into empty space on touch screens while keeping adjacent tap targets distinct.
         const separation = Math.min(...pads.filter(other => other.pad !== pad)
           .map(other => Math.hypot(pos.x - other.pos.x, pos.y - other.pos.y)))
@@ -147,12 +161,13 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       fallback.current()
     }
     function lost(event: Event) { event.preventDefault(); unavailable() }
-    function clearHiddenSounds() { if (document.hidden) sounds.current = [] }
+    function clearHidden() { if (document.hidden) { sounds.current = []; bursts.current = [] } }
     function paint() {
       cancelAnimationFrame(pending)
       if (!active || picture.current.config !== config) return
       const { state, previous, selected, start, duration } = picture.current
-      const amount = duration ? Math.min(1, Math.max(0, (performance.now() - start) / duration)) : 1
+      const now = performance.now()
+      const amount = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1
       const frame: TowerFrame = { state, previous, selected, amount }
       if (engine) {
         try { engine.paint(frame) } catch { unavailable(); return }
@@ -160,9 +175,24 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
         pen.setTransform(ratio, 0, 0, ratio, 0, 0)
         paintTowerMap(pen, width, height, config, frame)
       }
+      if (engine && overlayPen && (overlayDirty || bursts.current.length)) {
+        overlayPen.setTransform(ratio, 0, 0, ratio, 0, 0)
+        overlayPen.clearRect(0, 0, width, height)
+        overlayDirty = bursts.current.length > 0
+      }
+      const effectsPen = engine ? overlayPen : pen
+      if (bursts.current.length) {
+        bursts.current = bursts.current.filter(burst => now < burst.startedAt + pixelEffectSprites[burst.effect].duration)
+        if (effectsPen) for (const burst of bursts.current) {
+          if (now < burst.startedAt) continue
+          const pos = engine ? engine.project(burst.at, burst.height) :
+            layout.project({ x: burst.at.x, y: burst.at.y - burst.height * .22 })
+          drawPixelEffect(effectsPen, burst.effect, (now - burst.startedAt) / pixelEffectSprites[burst.effect].duration, pos.x, pos.y, burstSize)
+        }
+      }
       if (!surface.isConnected || document.hidden || !gameSoundEnabled()) sounds.current = []
       while (sounds.current.length && sounds.current[0].at <= amount) playGameSound(sounds.current.shift()!.cue)
-      if (amount < 1) pending = requestAnimationFrame(paint)
+      if (amount < 1 || bursts.current.length) pending = requestAnimationFrame(paint)
     }
     function resize() {
       width = Math.max(1, surface.clientWidth)
@@ -170,6 +200,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       ratio = Math.min(2, window.devicePixelRatio || 1)
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
+      if (overlay) { overlay.width = canvas.width; overlay.height = canvas.height }
       engine?.resize(width, height, ratio)
       positions()
       paint()
@@ -179,7 +210,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(surface)
-    document.addEventListener('visibilitychange', clearHiddenSounds)
+    document.addEventListener('visibilitychange', clearHidden)
     if (view === '3d' && webgl) {
       webgl.addEventListener('webglcontextlost', lost)
       void import('./towerDefense3d').then(({ createTowerMap3D }) => {
@@ -199,7 +230,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       idleDraw.current = undefined
       cancelAnimationFrame(pending)
       observer.disconnect()
-      document.removeEventListener('visibilitychange', clearHiddenSounds)
+      document.removeEventListener('visibilitychange', clearHidden)
       webgl?.removeEventListener('webglcontextlost', lost)
       engine?.dispose()
       webgl?.remove()
@@ -213,7 +244,10 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
     onKeyDown={event => { if (showingMenu && event.key === 'Escape') { event.stopPropagation(); dismissMenu() } }}
     style={{ '--tower-aspect': Math.max(1, Math.min(2.1, (config.width + .55) / (config.height + .55))) } as CSSProperties}>
     <canvas className="tower-flat-canvas" ref={flat} aria-hidden="true" />
-    {view === '3d' && <div className="tower-spatial-canvas" ref={spatial} aria-hidden="true" />}
+    {view === '3d' && <>
+      <div className="tower-spatial-canvas" ref={spatial} aria-hidden="true" />
+      <canvas className="tower-spatial-effects" ref={spatialEffects} aria-hidden="true" />
+    </>}
     {hint && <span className="tower-map-hint">{hint}</span>}
     {config.pads.map(pad => <button type="button" className="tower-pad-hit" key={pad.id}
       ref={node => { if (node) buttons.current.set(pad.id, node); else buttons.current.delete(pad.id) }}

@@ -1,0 +1,274 @@
+.survival-game {
+  --sv-line: #395960;
+  --sv-mint: #92ebbc;
+  --sv-gold: #f4c677;
+  min-width: 0;
+  container-type: inline-size;
+  color: #edf5ec;
+  background: #15282d;
+  border: 1px solid var(--sv-line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.survival-toolbar, .survival-tools, .survival-primary { display: flex; align-items: center; }
+.survival-toolbar {
+  gap: clamp(12px, 2.4vw, 32px); padding: 10px 16px;
+  background: linear-gradient(95deg, #203936, #16282e 76%); border-bottom: 1px solid var(--sv-line);
+}
+.survival-clock { display: grid; flex: 0 0 auto; row-gap: 2px; }
+.survival-clock small, .survival-order small { color: #a4c7b7; font-weight: 650; font-size: .72rem; }
+.survival-clock strong { color: var(--sv-gold); font: bold 1.65rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.survival-tools { margin-inline-start: auto; gap: 5px; }
+.survival-tools button { min-height: 38px; min-width: 38px; display: inline-flex; align-items: center; justify-content: center; }
+.survival-tools .survival-screen-toggle { gap: 5px; white-space: nowrap; }
+.survival-wallet {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 5px;
+  padding: 6px 9px; min-height: 38px; background: #382f24; border: 1px solid #947647; border-radius: 6px;
+  color: var(--sv-gold); font: 650 .84rem var(--sans, sans-serif); white-space: nowrap; cursor: pointer;
+}
+.survival-wallet:is(:hover, [aria-expanded=true]) { background: #4a3e2c; border-color: #e0b568; }
+.survival-wallet[data-locked] strong { color: #ffeda3; }
+.survival-wallet strong { font: bold .95rem var(--mono); }
+.survival-wallet small { position: absolute; top: 95%; left: 0; padding: 1px 4px; border-radius: 3px; background: #483a25; color: #ffe2a1; font: bold .67rem var(--mono); }
+.survival-coin {
+  display: inline-block; width: .86rem; height: .86rem; flex-shrink: 0; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid #e7a444; background: #ffe395; box-shadow: inset 2px 0 0 #fff0b9, inset -2px -1px 0 #d89835;
+}
+.survival-views { display: inline-flex; padding: 2px; border-radius: 6px; border: 1px solid var(--sv-line); background: #102327; }
+.survival-tools .survival-views button { min-height: 32px; min-width: 34px; padding: 0 7px; color: #bfd0c9; background: none; border: 0; border-radius: 4px; font: 700 .8rem var(--mono); cursor: pointer; }
+.survival-views button[aria-pressed=true] { color: #0c3328; background: var(--sv-mint); }
+.survival-game button, .survival-game progress { touch-action: manipulation; }
+.survival-meters { flex: 1 1 250px; max-width: 365px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.survival-meters > div { min-width: 0; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 4px; }
+.survival-meters span { color: #d8e6df; font-size: .78rem; }
+.survival-meters b { font: 600 .74rem/1.5 var(--mono); color: #c0d2c9; }
+.survival-game progress {
+  display: block; appearance: none; border: 0; border-radius: 2px; overflow: hidden;
+  color: var(--sv-mint); background: #0b191e; height: 6px; width: 100%; grid-column: 1 / -1;
+}
+.survival-game progress::-webkit-progress-bar { background: #0b191e; }
+.survival-game progress::-webkit-progress-value { background: var(--sv-meter, var(--sv-mint)); }
+.survival-game progress::-moz-progress-bar { background: var(--sv-meter, var(--sv-mint)); }
+.survival-meters > div + div { --sv-meter: var(--sv-gold); }
+.survival-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(218px, 29%, 300px); }
+.survival-field {
+  position: relative; min-width: 0; min-height: 395px; height: clamp(395px, 53vh, 540px);
+  background: #243b41; align-self: stretch; overflow: hidden; outline-offset: -3px;
+}
+.survival-game[data-phase=playing] .survival-field { touch-action: none; user-select: none; cursor: crosshair; }
+.survival-field:focus-visible { outline: 2px solid #99efc299; }
+.survival-wave {
+  position: absolute; top: 10px; left: 10px; color: #e8f6eb; padding: 5px 9px;
+  font: 650 .77rem/1.2 var(--mono); background: #112426e8; border-inline-start: 3px solid var(--sv-mint); pointer-events: none;
+}
+.survival-stick {
+  position: absolute; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: #152d328a; border: 2px solid #c1ffe5ac; pointer-events: none;
+}
+.survival-field-order { display: none; }
+.survival-wave small { display: block; color: var(--sv-mint); margin-block-start: 3px; }
+.survival-view-notice { position: absolute; left: 10px; top: 43px; max-width: 60%; padding: 4px 7px; background: #172b30ec; font-size: .75rem; pointer-events: none; }
+.survival-boss { position: absolute; left: 50%; transform: translateX(-50%); top: 10px; display: grid; gap: 4px; width: min(28%, 260px); padding: 4px 8px; background: #311d2beb; color: #ffc6bd; border-bottom: 2px solid #b65f5a; pointer-events: none; }
+.survival-boss strong { font-size: .75rem; text-align: center; white-space: nowrap; }
+.survival-boss progress { --sv-meter: #ff927d; height: 4px; }
+.survival-field-rewards {
+  position: absolute; inset-inline: 8px; bottom: 43px; display: grid; justify-items: center; gap: 4px; pointer-events: none;
+}
+.survival-level-up, .survival-supply-receipt {
+  padding: 5px 9px;
+  border: 1px solid #83d5a9; border-radius: 4px; background: #153b30ee; color: #c9ffdd; pointer-events: none;
+  font-size: .77rem; font-weight: 700; text-align: center;
+}
+.survival-supply-receipt { color: #fff0bf; background: #352c1ef2; border-color: #d9ad62; }
+.survival-supply-receipt[data-quality=rare] { color: #f6e5ff; background: #362948f2; border-color: #cda2ef; }
+.survival-buff-strip {
+  display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: center; gap: 4px 9px; padding: 4px 10px;
+  background: #13272d; border-bottom: 1px solid var(--sv-line); color: #d4e9e1; font-size: .74rem;
+}
+.survival-buff-strip span { display: inline-flex; align-items: baseline; gap: 4px; }
+.survival-buff-strip i, .survival-supply-glyph { font: bold .9rem/1 var(--mono); color: #a0e8c4; }
+.survival-buff-strip small { color: #b7d2c6; font: .72rem var(--mono); }
+.survival-console .survival-artillery-brief { padding-inline-start: 7px; border-inline-start: 2px solid #f1966e; }
+.survival-stick i {
+  position: absolute; left: 50%; top: 50%; width: 21px; height: 21px; border-radius: 50%; background: #a8f5cf;
+  transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy)));
+}
+.survival-console {
+  align-self: stretch; padding: 15px; display: flex; flex-direction: column; align-items: stretch; gap: 11px; min-width: 0;
+  border-inline-start: 1px solid var(--sv-line); background: linear-gradient(165deg, #203a3c, #15272e 70%); outline: none;
+}
+.survival-console h2 { color: #e7f7e9; margin: 0; font-size: 1.06rem; }
+.survival-difficulty { border: 0; margin: 0; padding: 0; min-width: 0; }
+.survival-difficulty legend { padding: 0 0 5px; font-size: .83rem; color: #d5e5de; }
+.survival-difficulty > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.survival-difficulty button, .survival-loadout-actions button {
+  color: #cfdfdb; background: #152b31; border: 1px solid #527377; border-radius: 5px; cursor: pointer;
+}
+.survival-difficulty button { min-height: 36px; padding: 4px; font-size: .84rem; }
+.survival-difficulty button[aria-pressed=true] { color: #072c20; background: var(--sv-mint); border-color: var(--sv-mint); font-weight: 750; }
+.survival-difficulty button[aria-pressed=true][data-rank=medium] { background: #f0cb7b; border-color: #f0cb7b; color: #33260c; }
+.survival-difficulty button[aria-pressed=true][data-rank=hard] { background: #f39b80; border-color: #f39b80; color: #372018; }
+.survival-rule, .survival-controls, .survival-order span { margin: 0; color: #b9cdc8; line-height: 1.48; font-size: .8rem; }
+.survival-order {
+  padding: 10px 12px; display: grid; gap: 5px; border-inline-start: 3px solid var(--sv-gold);
+  border-radius: 2px 7px 7px 2px; background: #2d3b36; --sv-meter: var(--sv-gold);
+}
+.survival-order small { color: var(--sv-gold); }
+.survival-order strong { font-size: .99rem; }
+.survival-order progress { margin-block-start: 3px; }
+.survival-primary {
+  justify-content: space-between; gap: 8px; min-height: 41px; font-weight: 750; font-family: inherit; text-align: start; padding: 8px 12px;
+}
+.survival-primary { cursor: pointer; border: 1px solid #b9ffcf; border-radius: 6px; background: #a2e8af; color: #102e22; }
+.survival-primary:hover { background: #b9f6c5; }
+.survival-loadout-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.survival-loadout-actions > button { flex: 1 1 auto; }
+.survival-loadout-actions button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 38px; padding: 5px 10px; font-weight: 650; }
+.survival-loadout-actions button:hover { border-color: #afc9bf; }
+.survival-loadout-actions b { border-radius: 3px; padding: 1px 4px; color: #abcbc1; background: #233d3b; font: 650 .8rem var(--mono); }
+.survival-loadout-actions [data-ready] { color: #c5ffe4; border-color: #73c999; }
+.survival-loadout-actions [data-ready] b { background: #a6eebd; color: #143328; }
+.survival-game[data-in-loadout] .survival-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 43%); }
+.survival-game[data-in-loadout] .survival-console { min-height: 0; max-height: clamp(395px, 53vh, 540px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+.survival-console .subtle-button { min-height: 38px; }
+.survival-stats { display: grid; gap: 5px; padding-block-start: 10px; margin: auto 0 0; border-top: 1px solid var(--sv-line); }
+.survival-stats > div { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; }
+.survival-stats dt { color: #b8cdc7; }
+.survival-stats dd { margin: 0; font-weight: 700; }
+.survival-controls { border-top: 1px solid var(--sv-line); padding: 7px 14px; }
+.survival-game button:focus-visible { outline: 2px solid #ffe59b; outline-offset: 2px; }
+.survival-game[data-survival-fullscreen] {
+  position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh; max-width: none; box-sizing: border-box;
+  display: flex; flex-direction: column; border: none; border-radius: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.survival-game[data-survival-fullscreen] .survival-layout { flex: 1; min-height: 0; }
+.survival-game[data-survival-fullscreen] .survival-field { height: 100%; min-height: 0; }
+.survival-game[data-survival-fullscreen] .survival-console { overflow-y: auto; }
+.survival-game[data-survival-fullscreen][data-in-loadout] .survival-console { max-height: 100%; }
+.survival-game[data-field-only] .survival-layout { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.survival-game[data-phase=placing] .survival-field { touch-action: none; cursor: crosshair; }
+.survival-placement { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; padding: 8px; color: #e7f7e9; }
+.survival-placement span { color: #b9cdc8; font-size: .78rem; }
+.survival-placement button { min-height: 38px; }
+.survival-console .survival-placement { flex-direction: column; align-items: stretch; }
+.survival-game[data-survival-fullscreen] .survival-toolbar { flex: 0 0 auto; z-index: 2; }
+.survival-game[data-survival-fullscreen][data-in-loadout] .survival-layout { position: relative; grid-template: minmax(0, 1fr) / 1fr; }
+.survival-game[data-survival-fullscreen][data-in-loadout] .survival-console {
+  position: absolute; inset: 0 0 0 auto; width: clamp(330px, 43%, 540px); box-shadow: -4px 0 18px #07101666;
+}
+.survival-game[data-survival-fullscreen] .survival-field-actions { flex: 0 0 auto; }
+.survival-console[hidden] { display: none; }
+.survival-field-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 5px; border-top: 1px solid var(--sv-line); background: #17292f; }
+.survival-field-actions button { min-height: 38px; }
+.survival-game[data-field-only] .survival-field-order { display: block; }
+.survival-field-order progress { height: 3px; margin-top: 3px; --sv-meter: var(--sv-gold); }
+.survival-field-order {
+  position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 5px 8px;
+  border-left: 2px solid var(--sv-gold); background: #112426e8; color: #ffe0a0; font-size: .78rem; line-height: 1.35; pointer-events: none;
+}
+html:has([data-survival-fullscreen]) { overflow: hidden; }
+@container (max-width: 840px) { .survival-tools .challenge-sound span { display: none; } .survival-toolbar { gap: 9px; } }
+@container (max-width: 640px) {
+  .survival-layout, .survival-game[data-in-loadout] .survival-layout { grid-template-columns: 1fr; }
+  .survival-toolbar { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "clock wallet tools" "meters meters meters"; padding: 6px 8px; gap: 5px 7px; }
+  .survival-clock { grid-area: clock; }
+  .survival-wallet { grid-area: wallet; }
+  .survival-tools { grid-area: tools; gap: 2px; }
+  .survival-tools button { min-width: 30px; padding-inline: 5px; }
+  .survival-tools .survival-views button { min-width: 27px; padding-inline: 3px; }
+  .survival-meters { grid-area: meters; max-width: none; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .survival-meters > div { row-gap: 0; }
+  .survival-clock strong { font-size: 1.4rem; }
+  .survival-field { min-height: 220px; height: clamp(220px, 42svh, 400px); }
+  .survival-field-order { display: block; font-size: .73rem; }
+  .survival-game[data-in-loadout] .survival-field { display: none; }
+  .survival-game[data-in-loadout] .survival-console { max-height: 64dvh; }
+  .survival-console { border-inline-start: 0; border-top: 1px solid var(--sv-line); padding: 11px; gap: 8px; }
+  .survival-difficulty button, .survival-console button { min-height: 42px; }
+  .survival-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .survival-stats > div { flex-direction: column; gap: 1px; }
+  .survival-controls { padding: 6px 10px; }
+  .survival-game[data-survival-fullscreen]:not([data-in-loadout], [data-field-only]) .survival-layout { grid-template-rows: minmax(100px, 1fr) minmax(0, auto); }
+  .survival-game[data-survival-fullscreen] .survival-console { max-height: 49dvh; }
+  .survival-game[data-survival-fullscreen][data-in-loadout] .survival-console { width: 100%; }
+}
+@container (max-width: 460px) {
+  .survival-toolbar { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "clock tools" "wallet meters"; }
+  .survival-wallet { min-height: 34px; padding-inline: 6px; }
+  .survival-meters { grid-template-columns: 1fr; gap: 3px; }
+  .survival-meters progress { height: 3px; }
+}
+@container (max-width: 350px) {
+  .survival-screen-toggle svg { display: none; }
+}
+
+@media (any-pointer: coarse) {
+  .survival-game { --sv-tap: 44px; }
+  .survival-game :is(.survival-tools, .survival-console, .survival-field-actions, .survival-placement) button,
+  .survival-game .survival-wallet { min-height: var(--sv-tap); min-width: var(--sv-tap); }
+  .survival-tools, .survival-views { gap: 4px; }
+  .survival-game .survival-views { padding: 0; border: 0; background: transparent; }
+  .survival-tools .survival-views button { border: 1px solid var(--sv-line); }
+  .survival-tools .survival-views button[aria-pressed=true] { background: var(--sv-mint); color: #103128; }
+  .survival-game button:enabled:active { filter: brightness(1.15); }
+  .survival-console { overscroll-behavior: contain; }
+  .survival-console > * { flex-shrink: 0; }
+  .survival-game[data-in-loadout] .survival-console { scroll-padding-block: 60px 12px; }
+  .survival-field-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 5px; padding: 6px; }
+  .survival-field-actions .survival-loadout-actions { display: contents; }
+  .survival-field-actions button { font-size: .86rem; line-height: 1.2; padding: 5px; }
+  .survival-game[data-field-only] > .survival-placement {
+    display: grid; grid-template: "instructions cancel confirm" auto "status cancel confirm" auto / minmax(0, 1fr) minmax(6rem, auto) minmax(7rem, auto);
+    gap: 2px 8px; padding: 6px clamp(10px, 2vw, 22px); background: #17292f; border-top: 1px solid var(--sv-line);
+  }
+  .survival-placement strong { grid-area: instructions; }
+  .survival-placement span { grid-area: status; }
+  .survival-placement .subtle-button { grid-area: cancel; }
+  .survival-placement .survival-primary { grid-area: confirm; justify-content: center; }
+  .survival-game[data-field-only]:not([data-survival-fullscreen]) {
+    display: flex; flex-direction: column;
+    height: min(calc(62svh + 166px), calc(100svh - 10px), 800px); box-sizing: border-box;
+  }
+  .survival-game[data-field-only] .survival-layout { flex: 1 1 0%; min-height: 0; }
+  .survival-game[data-field-only] .survival-field { min-height: 0; height: 100%; }
+  .survival-game[data-field-only] :is(.survival-toolbar, .survival-field-actions, .survival-placement) { flex-shrink: 0; }
+  .survival-game .survival-buff-strip { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
+  .survival-buff-strip span { flex: none; white-space: nowrap; }
+  @container (max-width: 700px) {
+    .survival-tools .survival-screen-toggle span { display: none; }
+    .survival-tools .survival-screen-toggle svg { display: block; }
+    .survival-console { padding: 10px; }
+    .survival-game[data-in-loadout] .survival-layout { grid-template-columns: 1fr; }
+    .survival-game[data-in-loadout] .survival-field { display: none; }
+    .survival-game[data-in-loadout] .survival-console { max-height: min(76dvh, 680px); }
+    .survival-game[data-survival-fullscreen][data-in-loadout] .survival-console { max-height: 100%; width: 100%; }
+  }
+  @container (max-width: 460px) {
+    .survival-game[data-field-only] > .survival-placement {
+      grid-template: "instructions instructions" auto "status status" auto "cancel confirm" auto / 1fr 1fr;
+    }
+    .survival-placement button { margin-top: 4px; }
+  }
+  @container (max-width: 350px) {
+    .survival-toolbar .survival-clock, .survival-toolbar .survival-tools { grid-column: 1 / -1; grid-row: 1; }
+    .survival-toolbar .survival-clock { justify-self: start; }
+    .survival-toolbar .survival-tools { justify-self: end; margin: 0; }
+  }
+}
+@media (any-pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  .survival-game[data-field-only]:not([data-survival-fullscreen]) { height: min(calc(55svh + 126px), calc(100svh - 10px)); }
+  .survival-game[data-survival-fullscreen]:not([data-field-only]) .survival-layout {
+    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 52%);
+  }
+  .survival-game[data-survival-fullscreen]:not([data-field-only]) .survival-console {
+    grid-column: 2; position: static; width: auto; max-height: 100%; min-height: 0;
+  }
+  .survival-game[data-survival-fullscreen]:not([data-field-only]) .survival-field { display: block; }
+  .survival-game[data-survival-fullscreen] > .survival-controls { display: none; }
+  @container (max-width: 640px) {
+    .survival-game[data-survival-fullscreen]:not([data-field-only]) .survival-layout { grid-template-columns: 1fr; }
+    .survival-game[data-survival-fullscreen]:not([data-field-only]) .survival-console { grid-column: 1; }
+    .survival-game[data-survival-fullscreen]:not([data-field-only]) .survival-field { display: none; }
+  }
+}

@@ -7,6 +7,7 @@ import { scoreMetrics, type ChallengeScore, type ChallengeScoreComparison } from
 import { goalDifference, metricLabel, modeOf, valueOf } from './challengeScoreDisplay'
 import type { ChallengeGoalEvaluation } from './challengeGoals'
 import { tr } from './text'
+import { PixelEffect } from './PixelEffect'
 import './challenge-completion.css'
 
 function GoalResult({ result, score, locale }: { result: ChallengeGoalEvaluation; score: ChallengeScore; locale: Locale }) {
@@ -70,6 +71,7 @@ export function ChallengeCompletion({ missionTitle, outcome, comparison, goalRes
     <header className="challenge-completion-heading" data-record={newBest || undefined}>
       <div className="challenge-victory-mark" aria-hidden="true">
         <span className="pixel-bot" /><i>✓</i>
+        <PixelEffect effect="success" size="138%" style={{ left: '50%', top: '44%' }} />
       </div>
       <div className="challenge-victory-title">
         <div><span>{t('挑战通关', 'Challenge cleared')}</span>

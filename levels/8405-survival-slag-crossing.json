@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-slag-crossing",
+  "order": 8405,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "熔渣渡口",
+    "en": "Slag Crossing"
+  },
+  "concept": {
+    "zh": "在爆圈之间选择回收路线",
+    "en": "Route pickups between blast zones"
+  },
+  "brief": {
+    "zh": "在熔渣渡口完成四份转运工单。巡防持续 15 分钟。投弹机会标记当前站位。第五波起瞄准机也会封住直线路径。耐久归零或到时工单不足都会失败。",
+    "en": "Complete four transfer contracts at the slag crossing. The patrol lasts 15 minutes. Bombers mark your current position. Gunners join on wave five and cover straight approaches. The run fails if Sprout shuts down or the shift ends before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "第一波西北角的重炮会从地图另一端锁定你。看到炮击圈就移出范围，也可以沿小地图上的炮台标记前去拆除。",
+      "en": "A gun in the northwest can target you across the map from wave one. Step clear of its impact ring, or follow its minimap marker and destroy it."
+    },
+    {
+      "zh": "先把投弹标记引到掉落物外侧，等爆圈消失再回来拾取。",
+      "en": "Lead the targeting circle away from the drops, then loop back after it fades."
+    }
+  ],
+  "survival": {
+    "width": 2000,
+    "height": 3300,
+    "durationSeconds": 900,
+    "requiredTasks": 4,
+    "setting": "foundry",
+    "seed": 8405,
+    "batteries": [
+      { "wave": 1, "x": 340, "y": 620 }
+    ],
+    "encounters": [
+      {
+        "fromWave": 1,
+        "every": 7,
+        "units": [
+          "bomber"
+        ]
+      },
+      {
+        "fromWave": 5,
+        "every": 8,
+        "units": [
+          "bomber",
+          "gunner"
+        ]
+      },
+      {
+        "fromWave": 11,
+        "every": 5,
+        "units": [
+          "bomber",
+          "volley"
+        ]
+      }
+    ]
+  }
+}

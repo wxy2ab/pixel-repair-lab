@@ -12,6 +12,7 @@ import { CodeField } from './CodeField'
 import { ChallengeSoundControl } from './ChallengeSoundControl'
 import { playGameSound } from './challengeSound'
 import { runnerFrameSounds } from './runnerFrameSounds'
+import type { RunnerFeedback } from './runnerArt'
 import { Icon } from './icons'
 import { lastRunnerGhost, saveRunnerGhost, type RunnerGhost } from './runnerGhost'
 import { RunnerScene } from './RunnerScene'
@@ -29,7 +30,7 @@ type Translate = (zh: string, en: string) => string
 type Lap = {
   track: RunnerTrack; mode: Mode; phase: Phase; state: RunnerState; frames: RunnerFrame[]
   source: string; ghost?: RunnerGhost; issue?: RunIssue; policy?: ReturnType<typeof compileRunnerProgram>
-  clock: RunnerClock; pending: RunnerAction; hitAt?: number; cellAt?: number
+  clock: RunnerClock; pending: RunnerAction; feedback?: RunnerFeedback
 }
 type Props = {
   level: RunnerLevel; locale: Locale; onComplete: () => void; onMistake?: () => void
@@ -263,14 +264,15 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
         const decision = live.policy ? live.policy(sensors.state) : { action: live.pending }
         live.pending = 'run'
         const frame = stepRunner(live.track, live.state, decision, sensors)
-        // After a stalled animation frame, only sound the part of the run still on screen.
+        // After a stalled animation frame, only present cues from the part still on screen.
         if (count - i <= 3 || frame.after.status !== 'running') {
           for (const cue of runnerFrameSounds(frame)) playGameSound(cue)
+          if (frame.collision || frame.collected.length) {
+            live.feedback = { effect: frame.collision ? 'impact' : 'pickup', tick: frame.after.tick, startedAt: performance.now() }
+          }
         }
         live.state = frame.after
         live.frames.push(frame)
-        if (frame.collision) live.hitAt = frame.after.tick
-        if (frame.collected.length) live.cellAt = frame.after.tick
         if (live.state.status !== 'running') {
           live.phase = live.state.status
           setPhase(live.phase)
@@ -448,8 +450,8 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
       <div className="runner-field">
         <RunnerScene picture={{ track, state: show, previous: !inspect && phase === 'running' ? last?.before : undefined,
           ghost: ghostAt(displayedTicks), previousGhost: ghostAt(Math.max(0, displayedTicks - 1)),
-          rays: sensorsOn || inspect ? sensors.rays : undefined, collectedAt: !inspect ? lap.cellAt : undefined,
-          collisionAt: !inspect ? lap.hitAt : undefined }} idle={phase === 'ready'} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}
+          rays: sensorsOn || inspect ? sensors.rays : undefined, feedback: !inspect ? lap.feedback : undefined }}
+          idle={phase === 'ready'} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}
           locale={locale} label={vertical ? t('维修站三车道跑道，左右滑动换道', 'Three-lane station track. Swipe left or right to change lanes.')
             : t('维修站跑道，上滑跳跃、下滑滑铲', 'Station track. Swipe up to jump or down to slide.')} onAction={action} />
         <div className="runner-hud">

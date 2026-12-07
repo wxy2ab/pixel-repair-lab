@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-polar-array",
+  "order": 8409,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "expert",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "极夜联测",
+    "en": "Polar Array"
+  },
+  "concept": {
+    "zh": "在交替火力阶段完成长线调度",
+    "en": "Schedule a long patrol through rotating firing patterns"
+  },
+  "brief": {
+    "zh": "在极夜联合观测中交付六份工单。巡防持续 24 分钟。瞄准机先行，扇射机在第四波加入。第八波和第十四波会更换远程编队，最后五波三类远程机轮流增援。耐久归零或到时工单不足都会失败。",
+    "en": "Finish six contracts during the polar survey. The patrol lasts 24 minutes. Gunners arrive first and fan drones join on wave four. The ranged formation changes on waves eight and fourteen, then all three types rotate through the final five waves. The run fails if Sprout shuts down or the shift ends before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "第四波与第十波分别在东北和西南部署重炮。小地图上能看到仍在开火的炮位，跑信标时可以顺路摧毁。",
+      "en": "Guns deploy in the northeast on wave four and the southwest on wave ten. Check the minimap for surviving guns and take them out on a beacon run."
+    },
+    {
+      "zh": "瞄准机也会为扇射或投弹提供掩护。优先处理与你的下一份信标工单同方向的远程机。",
+      "en": "Gunners can cover both fan drones and bombers. Clear ranged drones on the approach to your next beacon first."
+    }
+  ],
+  "survival": {
+    "width": 3800,
+    "height": 2850,
+    "durationSeconds": 1440,
+    "requiredTasks": 6,
+    "setting": "observatory",
+    "seed": 8409,
+    "batteries": [
+      { "wave": 4, "x": 3000, "y": 540 },
+      { "wave": 10, "x": 750, "y": 2090 }
+    ],
+    "encounters": [
+      {
+        "fromWave": 1,
+        "every": 8,
+        "units": [
+          "gunner"
+        ]
+      },
+      {
+        "fromWave": 4,
+        "every": 7,
+        "units": [
+          "gunner",
+          "volley"
+        ]
+      },
+      {
+        "fromWave": 8,
+        "every": 5,
+        "units": [
+          "bomber",
+          "gunner"
+        ]
+      },
+      {
+        "fromWave": 14,
+        "every": 5,
+        "units": [
+          "bomber",
+          "volley"
+        ]
+      },
+      {
+        "fromWave": 20,
+        "every": 4,
+        "units": [
+          "gunner",
+          "volley",
+          "bomber"
+        ]
+      }
+    ]
+  }
+}

@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from 'react'
+import { useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import type { Position } from '../shared/types'
 import type { ArenaActor, ArenaEvent } from '../shared/advanced'
 import { gridOffsets } from '../shared/gridDevices'
 import { arenaElapsed, arenaPulseFlightMs, arenaPulseTravel, arenaShotImpactMs, syncArenaAnimation, type ArenaTurnMotion } from './arenaTurnMotion'
 import { arenaPortraitStyle, isArenaDamaged } from './ArenaRobotPortrait'
 import { flatCellStride } from './flatBoardGeometry'
+import { arenaPixelCues } from './arenaPixelCues'
+import { pixelEffectFrames, pixelEffectSprites } from './pixelEffectSprites'
 import './arena-turn-effects.css'
 
 function cellStyle({ x, y }: Position): CSSProperties {
@@ -111,6 +113,7 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
   const { from, to, events } = motion
   const shots = events.filter(event => event.action === 'shoot' && event.direction)
   const fallen = to.filter(actor => actor.hp === 0 && from.some(before => before.id === actor.id && before.hp !== 0))
+  const cues = useMemo(() => arenaPixelCues(motion), [motion])
 
   useLayoutEffect(() => {
     const map = board.current
@@ -122,6 +125,14 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
     effects.style.setProperty('--tile-gap', gap)
     const pixels = (x: number, y: number) => `${x * width}px ${y * height}px`
     const releaseAnimations: (() => void)[] = []
+    const sprites = effects.querySelectorAll('[data-arena-effect]')
+    for (const [i, cue] of cues.entries()) {
+      if (elapsed >= cue.start + cue.duration) continue
+      const animation = sprites[i].animate([
+        { backgroundPosition: '0% 0%', opacity: 1 }, { backgroundPosition: '100% 0%', opacity: 1 },
+      ], { delay: cue.start, duration: cue.duration, easing: `steps(${pixelEffectFrames}, jump-none)` })
+      releaseAnimations.push(syncArenaAnimation(animation, motion))
+    }
     function animate(node: Element | null | undefined, frames: Keyframe[], start: number, duration: number) {
       if (!node || elapsed >= start + duration) return
       const animation = node.animate(frames, { delay: start, duration, easing: 'linear', fill: 'backwards' })
@@ -230,7 +241,7 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
       ], hit, .82 * motion.impactMs)
     }
     return () => releaseAnimations.forEach(release => release())
-  }, [board, motion])
+  }, [board, motion, cues])
 
   return <div ref={layer} className="arena-motion-layer" aria-hidden="true">
     {fallen.map(actor => {
@@ -274,5 +285,10 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
         </span>
       </div>
     })}
+    {cues.map((cue, index) => <span key={index} className="arena-fx-cell" style={cellStyle(cue)}>
+      <span className="arena-pixel-effect" data-arena-effect={cue.effect} style={{
+        backgroundImage: `url("${pixelEffectSprites[cue.effect].url}")`, backgroundSize: `${pixelEffectFrames * 100}% 100%`,
+      }} />
+    </span>)}
   </div>
 }

@@ -14,6 +14,16 @@
   height: calc((100% + var(--tile-gap)) / var(--rows) - var(--tile-gap));
   transform: translate(calc(var(--fx-x) * (100% + var(--tile-gap))), calc(var(--fx-y) * (100% + var(--tile-gap))));
 }
+.arena-pixel-effect {
+  position: absolute;
+  width: 125%;
+  aspect-ratio: 1;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-pixel-effect { display: none; }
+}
 .arena-shot {
   --pulse-core: #e7fff4;
   --pulse-edge: #46dfc3;

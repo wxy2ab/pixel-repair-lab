@@ -1,13 +1,33 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { GridSnapshot, Locale, WarehouseCell, Warehouse } from '../shared/types'
+import type { Direction, GridSnapshot, Locale, Position, WarehouseCell, Warehouse } from '../shared/types'
+import { gridOffsets } from '../shared/gridDevices'
 import type { EnhancedState } from '../shared/enhancedWarehouse'
 import { warehouseMatches, warehousePushDestination } from '../shared/warehouse'
 import { newEnhancedDelivery } from './enhancedStationFrame'
-import type { WarehouseArrival } from './station3d/types'
+import type { WarehouseArrival, WarehouseEffect } from './station3d/types'
 import { useArenaMapMode } from './ArenaMapMode'
 import { MapVictoryAction } from './VictoryAction'
+import { pixelEffectSprites } from './pixelEffectSprites'
 import { tr } from './text'
 import './warehouse-feedback.css'
+
+export function useWarehouseActionEffect() {
+  const [effect, setEffect] = useState<WarehouseEffect>()
+  useEffect(() => {
+    if (!effect) return
+    const timer = window.setTimeout(() => setEffect(undefined), pixelEffectSprites[effect.effect].duration)
+    return () => window.clearTimeout(timer)
+  }, [effect])
+  function show(kind: WarehouseEffect['effect'], cell: Position) {
+    setEffect({ ...cell, id: performance.now(), effect: kind })
+  }
+  function blocked(actor: Position, direction: Direction, width: number, height: number) {
+    const delta = gridOffsets[direction]
+    const cell = { x: actor.x + delta.x, y: actor.y + delta.y }
+    show('impact', cell.x < 0 || cell.x >= width || cell.y < 0 || cell.y >= height ? actor : cell)
+  }
+  return { effect, show, blocked, clear: () => setEffect(undefined) }
+}
 
 // Compare the frames that the child actually watched. A jump to a result, an undo or a restored
 // draft can also put a crate on a pad, but none represents a push the child just performed.

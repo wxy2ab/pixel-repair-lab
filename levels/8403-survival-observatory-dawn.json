@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-observatory-dawn",
+  "order": 8403,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "advanced",
+  "prerequisites": [
+    {
+      "unit": "routing",
+      "topic": "breadth-first"
+    }
+  ],
+  "title": {
+    "zh": "天文台破晓",
+    "en": "Observatory at Dawn"
+  },
+  "concept": {
+    "zh": "在长距离行动中分配任务与补给",
+    "en": "Plan long trips around tasks and supplies"
+  },
+  "brief": {
+    "zh": "守住天文台直到天亮，并交付至少五项任务。观测窗口持续 25 分钟。即使提前完成任务配额，也要坚持到天亮。耐久归零或天亮时任务不足都会失败。",
+    "en": "Keep the observatory running until dawn and finish at least five tasks. The observing window lasts 25 minutes. After reaching the task quota, survive until dawn. The run fails if Sprout shuts down or dawn arrives before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "长距离移动前先看小地图，给机群追上来之后留一条退路。",
+      "en": "Check the minimap before a long crossing and keep an escape route open for when the swarm catches up."
+    },
+    {
+      "zh": "超级哨兵会先蓄力再冲锋。侧移避开冲锋，击退后回来拾取大额金币。",
+      "en": "Super sentinels wind up before charging. Sidestep the charge and circle back for the larger coin drop."
+    }
+  ],
+  "survival": {
+    "width": 3600,
+    "height": 2600,
+    "durationSeconds": 1500,
+    "requiredTasks": 5,
+    "setting": "observatory",
+    "seed": 8403
+  }
+}

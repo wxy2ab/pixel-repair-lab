@@ -1,0 +1,26 @@
+.survival-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: #263b42;
+}
+.survival-scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.survival-placement-surface { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.survival-placement-marker {
+  position: absolute; pointer-events: none; transform: translate(-50%, -50%);
+  width: 48px; height: 48px; border: 2px dashed #c5f5d5; border-radius: 50%; box-sizing: border-box;
+  background: #80e6b124; box-shadow: 0 0 0 1px #183835, inset 0 0 0 1px #183835;
+}
+.survival-placement-marker::before, .survival-placement-marker::after {
+  content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: #e9fff1; box-shadow: 0 0 1px 1px #183835;
+}
+.survival-placement-marker::before { width: 13px; height: 2px; }
+.survival-placement-marker::after { width: 2px; height: 13px; }
+.survival-placement-marker i {
+  position: absolute; left: 50%; bottom: calc(100% + 4px); width: 7px; height: 7px;
+  background: #c5f5d5; border: 1px solid #183835; transform: translateX(-50%) rotate(45deg);
+}

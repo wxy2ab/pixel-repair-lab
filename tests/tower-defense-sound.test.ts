@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createTowerState, stepTowerDefense, type TowerDefenseConfig } from '../src/engine/towerDefense'
-import { towerRobots, towerSoldierPictures, towerVolley } from '../src/web/towerDefenseArt'
+import { towerRobots, towerSoldierPictures, towerTurnBursts, towerVolley } from '../src/web/towerDefenseArt'
 import { towerTurnSounds } from '../src/web/towerDefenseSound'
 
 const lane: TowerDefenseConfig = {
@@ -40,6 +40,23 @@ test('selling a tower plays the removal cue when an upgraded tower stays on the 
     (state, order) => stepTowerDefense(config, state, order), createTowerState(config))
   const after = stepTowerDefense(config, before, 'sell:A')
   assert.deepEqual(towerTurnSounds(config, before, after), [{ cue: 'undo', at: 0 }])
+})
+
+test('defense bursts mark accepted pad changes and the actual impact time and height', () => {
+  const config: TowerDefenseConfig = { ...lane, waves: [{ ...lane.waves[0], enemies: ['flier'] }] }
+  const start = createTowerState(config)
+  const built = stepTowerDefense(config, start, 'frost:A')
+  assert.deepEqual(towerTurnBursts(config, start, built), [{ effect: 'lock', at: config.pads[0], height: .42, start: 0 }])
+  const upgraded = stepTowerDefense(config, built, 'upgrade:A')
+  const [{ shot, impact }] = towerVolley(upgraded.shots, upgraded.towers)
+  assert.deepEqual(towerTurnBursts(config, built, upgraded), [
+    { effect: 'spark', at: config.pads[0], height: .72, start: 0 },
+    { effect: 'frost', at: shot.at, height: .94, start: impact },
+  ])
+  const sold = stepTowerDefense(config, upgraded, 'sell:A')
+  assert.deepEqual(towerTurnBursts(config, upgraded, sold).map(burst => burst.effect), ['pickup'])
+  assert.deepEqual(towerTurnBursts(config, sold, start), [])
+  assert.deepEqual(towerTurnBursts(config, start, stepTowerDefense(config, start, 'sell:A')), [])
 })
 
 test('each tower has its own attack, timed to the volley; multi-target hits share one intercept', () => {

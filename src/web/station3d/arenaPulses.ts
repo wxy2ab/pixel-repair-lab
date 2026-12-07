@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { gridOffsets } from '../../shared/gridDevices'
 import { arenaPulseFlightMs, arenaPulseTravel, arenaShotImpactMs, type ArenaTurnMotion } from '../arenaTurnMotion'
+import { arenaPixelCues, type ArenaPixelCue } from '../arenaPixelCues'
+import { pixelEffectFrames, pixelEffectSprites, pixelMotionReduced } from '../pixelEffectSprites'
 import type { ArenaStrike } from './arenaRobotMotion'
 
 const smooth = THREE.MathUtils.smoothstep
@@ -57,6 +59,29 @@ export function createArenaPulses() {
   const guards: LightMesh[] = []
   const impacts = new Map<string, ArenaStrike[]>()
   const shutdowns = new Map<string, number>()
+  const sprites = new Map<string, THREE.Sprite>()
+  const activeCues: { cue: ArenaPixelCue; sprite: THREE.Sprite }[] = []
+  const loader = new THREE.TextureLoader()
+  function placeCue(cue: ArenaPixelCue, index: number) {
+    // Simultaneous pulses can land at different times, so each slot animates its own UV offset.
+    const key = `${index}:${cue.effect}`
+    let sprite = sprites.get(key)
+    if (!sprite) {
+      const texture = loader.load(pixelEffectSprites[cue.effect].url)
+      texture.colorSpace = THREE.SRGBColorSpace
+      texture.magFilter = texture.minFilter = THREE.NearestFilter
+      texture.generateMipmaps = false
+      texture.repeat.x = 1 / pixelEffectFrames
+      sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false, toneMapped: false }))
+      sprite.name = 'arena-pixel-' + cue.effect
+      sprite.scale.setScalar(1.3)
+      sprites.set(key, sprite)
+    }
+    sprite.position.set(cue.x, .85, cue.y)
+    sprite.visible = false
+    group.add(sprite)
+    activeCues.push({ cue, sprite })
+  }
   function prepare(turn?: ArenaTurnMotion) {
     group.clear()
     impacts.clear()
@@ -64,7 +89,9 @@ export function createArenaPulses() {
     for (const shot of shots) shot.sparks?.dispose()
     nextPaint.solid = nextPaint.glow = 0
     shots.length = guards.length = 0
+    activeCues.length = 0
     if (!turn) return
+    if (!pixelMotionReduced()) arenaPixelCues(turn).forEach(placeCue)
     for (const event of turn.events) {
       const source = turn.to.find(actor => actor.id === event.actorId)
       if (!source) continue
@@ -131,6 +158,11 @@ export function createArenaPulses() {
 
   function draw(turn: ArenaTurnMotion, elapsed: number, getMuzzle: (id: string, out: THREE.Vector3) => void) {
     let flying = false, landing = false
+    for (const { cue, sprite } of activeCues) {
+      const progress = (elapsed - cue.start) / cue.duration
+      sprite.visible = progress >= 0 && progress < 1 && !pixelMotionReduced()
+      if (sprite.visible) sprite.material.map!.offset.x = Math.floor(progress * pixelEffectFrames) / pixelEffectFrames
+    }
     for (const guard of guards) {
       const up = smooth(elapsed, 0, 150) * (1 - smooth(elapsed, turn.durationMs - 155, turn.durationMs))
       guard.scale.setScalar(.58 * up)
@@ -235,6 +267,10 @@ export function createArenaPulses() {
     group.removeFromParent()
     prepare()
     for (const material of [...paints.solid, ...paints.glow]) material.dispose()
+    for (const sprite of sprites.values()) {
+      sprite.material.map?.dispose()
+      sprite.material.dispose()
+    }
     bead.dispose()
     ring.dispose()
     coil.dispose()

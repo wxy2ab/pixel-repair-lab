@@ -1,8 +1,9 @@
-import { createContext, useContext, useId, useState, type ReactNode } from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useState, type ReactNode } from 'react'
 import type { CoursePrerequisite, Level, Locale, Localized } from '../shared/types'
 import { buildChallengePreparation } from './challengeModel'
 import { groupLevels, levelStage, stageLabel } from './lessonTools'
 import { tr } from './text'
+import { PixelEffect } from './PixelEffect'
 import './challenge-failure-review.css'
 
 export type ChallengeReviewData = {
@@ -11,11 +12,15 @@ export type ChallengeReviewData = {
   topics?: CoursePrerequisite[]
 }
 
+export type FailurePresentation = { id: number }
+const presentedFailures = new WeakSet<FailurePresentation>()
+
 type ReviewContext = {
   level: Level
   catalog: Level[]
   completed: string[]
   locale: Locale
+  failure?: FailurePresentation
   onStudy: (challengeId: string, lessonId: string) => void
 }
 
@@ -39,6 +44,13 @@ function reviewLessons(level: Level, catalog: Level[], completed: string[], topi
   return [explanation, practice].flatMap(lesson => lesson ? [lesson] : [])
 }
 
+function FailureImpact({ failure }: { failure: FailurePresentation }) {
+  // The review may wait for a volley or for the results to render. Start at its first presentation.
+  const [play] = useState(() => !presentedFailures.has(failure))
+  useLayoutEffect(() => { presentedFailures.add(failure) }, [failure])
+  return play ? <PixelEffect effect="impact" size={36} style={{ left: 'calc(100% - 19px)', top: 12 }} /> : null
+}
+
 export function ChallengeFailureReview({ review, onRetry }: { review: ChallengeReviewData; onRetry: () => void }) {
   const attempt = useContext(context)
   const [expanded, setExpanded] = useState(false)
@@ -49,6 +61,7 @@ export function ChallengeFailureReview({ review, onRetry }: { review: ChallengeR
   const lessons = expanded ? reviewLessons(level, catalog, completed, review.topics) : []
 
   return <section className="challenge-failure-review" aria-label={t('失败复盘', 'Failed attempt review')}>
+    {attempt.failure && <FailureImpact key={attempt.failure.id} failure={attempt.failure} />}
     <div className="challenge-review-actions">
       <button type="button" className="subtle-button" aria-expanded={expanded} aria-controls={body}
         onClick={() => setExpanded(value => !value)}>{t('复盘这次', 'Review this attempt')}</button>

@@ -25,7 +25,8 @@ export type MachineChallengeDraft = { kind: 'machine'; source: string }
 export type RunnerChallengeDraft = { kind: 'runner'; mode: 'manual' | 'python'; trackId?: string; source?: string }
 
 export type TowerDefenseChallengeDraft = { kind: 'tower-defense'; mode: 'manual' | 'python'; source?: string }
-export type ChallengeDraft = GridChallengeDraft | ArenaChallengeDraft | AlgorithmChallengeDraft | MachineChallengeDraft | RunnerChallengeDraft | TowerDefenseChallengeDraft
+export type SurvivalChallengeDraft = { kind: 'survival'; mode: import('../shared/survival').SurvivalDifficulty }
+export type ChallengeDraft = GridChallengeDraft | ArenaChallengeDraft | AlgorithmChallengeDraft | MachineChallengeDraft | RunnerChallengeDraft | TowerDefenseChallengeDraft | SurvivalChallengeDraft
 
 const maxMachineCodeLength = 12_000
 const maxPythonDraftLength = 120_000
@@ -40,7 +41,7 @@ export function challengeDraftKey(id: string): string {
 }
 
 export function supportsChallengeDraft(level: Level): boolean {
-  return level.kind === 'grid' || level.kind === 'arena' || level.kind === 'machine' || level.kind === 'runner' || level.kind === 'tower-defense'
+  return level.kind === 'grid' || level.kind === 'arena' || level.kind === 'machine' || level.kind === 'runner' || level.kind === 'tower-defense' || level.kind === 'survival'
     || (level.kind === 'algorithm' && !level.batteryPipeline && !level.batteryDispatch && !level.chargingChallenge)
 }
 
@@ -93,6 +94,9 @@ export function parseChallengeDraft(level: Level, raw: string | null | undefined
     return
   }
   if (!isRecord(stored) || stored.kind !== level.kind) return
+  if (level.kind === 'survival' && (stored.mode === 'easy' || stored.mode === 'medium' || stored.mode === 'hard')) {
+    return { kind: 'survival', mode: stored.mode }
+  }
 
   if (level.kind === 'tower-defense' && (stored.mode === 'manual' || stored.mode === 'python')) {
     const source = readCode(stored.source)

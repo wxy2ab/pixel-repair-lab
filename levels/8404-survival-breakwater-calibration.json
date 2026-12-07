@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "survival",
+  "id": "survival-breakwater-calibration",
+  "order": 8404,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "防波堤校准",
+    "en": "Breakwater Calibration"
+  },
+  "concept": {
+    "zh": "截线穿过单发火力",
+    "en": "Cross the gunner’s aim line"
+  },
+  "brief": {
+    "zh": "在校准船靠岸前交付三份工单。巡防持续 13 分钟。第一波开始出现瞄准机。第八波起扇射机会加入编队。耐久归零或到时工单不足都会失败。",
+    "en": "Finish three contracts before the calibration boat docks. The patrol lasts 13 minutes. Gunners join from wave one. Fan drones join them on wave eight. The run fails if Sprout shuts down or the shift ends before the quota is met."
+  },
+  "hints": [
+    {
+      "zh": "沿岸向两侧移动，看到瞄准线锁住脚下时横跨过去。",
+      "en": "Move along the shore, then cross the aim line after it locks onto your position."
+    }
+  ],
+  "survival": {
+    "width": 3300,
+    "height": 1700,
+    "durationSeconds": 780,
+    "requiredTasks": 3,
+    "setting": "harbor",
+    "seed": 8404,
+    "encounters": [
+      {
+        "fromWave": 1,
+        "every": 8,
+        "units": [
+          "gunner"
+        ]
+      },
+      {
+        "fromWave": 8,
+        "every": 7,
+        "units": [
+          "gunner",
+          "volley"
+        ]
+      }
+    ]
+  }
+}

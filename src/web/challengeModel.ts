@@ -1,6 +1,6 @@
 import { challengeZoneId } from '../shared/coursePrerequisites'
 import type { ArenaLevel } from '../shared/advanced'
-import type { ChallengeDifficulty, Level, Localized, RunnerLevel } from '../shared/types'
+import type { ChallengeDifficulty, Level, Locale, Localized, RunnerLevel, SurvivalLevel } from '../shared/types'
 import { isOptionalChallenge } from './lessonTools'
 import type { LearningGroup } from './roadmapModel'
 
@@ -15,6 +15,7 @@ export const challengeTypeLabels: Record<ChallengeType, Localized> = {
   arena: { zh: '机器人对抗', en: 'Robot battles' },
   runner: { zh: '机器人跑酷', en: 'Robot Runner' },
   'tower-defense': { zh: '维修站塔防', en: 'Tower Defense' },
+  survival: { zh: '机潮生存', en: 'Survival Run' },
   algorithm: { zh: '算法编程', en: 'Python algorithms' },
   'design-patterns': { zh: '设计模式', en: 'Design patterns' },
   systems: { zh: '计算机系统', en: 'Computer systems' },
@@ -30,6 +31,12 @@ export const challengeDifficultyLabels: Record<ChallengeDifficulty, Localized> =
   intermediate: { zh: '进阶', en: 'Intermediate' },
   advanced: { zh: '高难', en: 'Advanced' },
   expert: { zh: '超难', en: 'Expert' },
+}
+
+export function survivalRequirements(level: SurvivalLevel, locale: Locale) {
+  const { durationSeconds, requiredTasks } = level.survival
+  const clock = `${Math.floor(durationSeconds / 60)}:${String(durationSeconds % 60).padStart(2, '0')}`
+  return locale === 'zh' ? `生存 ${clock} · 至少 ${requiredTasks} 项任务` : `Survive ${clock} · ${requiredTasks}+ tasks`
 }
 
 type CourseFilter = { unitId: string; topicId?: string }

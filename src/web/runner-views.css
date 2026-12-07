@@ -9,6 +9,7 @@
 }
 .runner-spatial { opacity: 0; }
 .runner-scene[data-view="3d"] .runner-spatial { opacity: 1; }
+.runner-effect-anchor { position: absolute; width: 0; height: 0; pointer-events: none; }
 .runner-view-switch {
   position: absolute;
   top: 8px;
