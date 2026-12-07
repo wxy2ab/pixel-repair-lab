@@ -221,6 +221,7 @@ test('verified code persists in the library and both algorithm imports win the e
   await save.click()
   await expect(page.getByRole('button', { name: '已保存到我的算法', exact: true })).toBeDisabled()
   await page.reload()
+  await page.getByRole('button', { name: '设置', exact: true }).click()
   await library.click()
   await expect(page.getByRole('heading', { name: '我的算法', exact: true })).toBeVisible()
   await page.locator('.algorithm-entry summary').filter({ hasText: practice.functionName }).click()

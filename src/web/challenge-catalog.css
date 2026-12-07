@@ -316,15 +316,6 @@
 .challenge-preview-map [data-tile='item'] { fill: #edc275; }
 .top-nav button.challenge-jump:not(.active) { color: var(--warm); }
 
-@media (1000px < width <= 1160px) {
-  .topbar:has(.challenge-jump) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-    padding-inline: 16px;
-  }
-  .top-nav:has(.challenge-jump) { grid-area: 2 / 1 / 3 / -1; }
-}
-
 @media (max-width: 560px) {
   .challenge-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .challenge-filters > label:last-child:nth-child(odd) { grid-column: 1 / -1; }

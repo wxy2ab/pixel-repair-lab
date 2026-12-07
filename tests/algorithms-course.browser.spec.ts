@@ -146,6 +146,7 @@ test('saved choose_supply wins the advanced race on all three boards against thr
   await expect(page.getByRole('status')).toHaveText(`${practice.cases.length}/${practice.cases.length} 个用例通过`)
   await page.getByRole('button', { name: '保存到我的算法', exact: true }).click()
   await page.reload()
+  await page.getByRole('button', { name: '设置', exact: true }).click()
   await page.getByRole('button', { name: '我的算法', exact: true }).click()
   await page.locator('.algorithm-entry summary').filter({ hasText: 'choose_supply' }).click()
   await expect(page.locator('.algorithm-entry pre')).toContainText('# 我保存的补给策略')

@@ -1,0 +1,57 @@
+.royal-game { --royal-ink: #233535; --royal-border: #bac5ba; color: var(--royal-ink); max-width: 990px; }
+.royal-toolbar, .royal-mode, .royal-controls, .royal-status, .royal-choice, .royal-draw { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.royal-toolbar { justify-content: space-between; margin: 0 0 1rem; }
+.royal-game button { touch-action: manipulation; }
+.royal-mode button, .royal-controls button, .royal-draw button, .royal-choice button { min-height: 40px; padding: .4rem .85rem; border: 1px solid var(--royal-border); border-radius: 6px; background: #fbfcf7; color: var(--royal-ink); font: inherit; font-weight: 600; }
+.royal-mode button[aria-pressed=true] { background: #224c47; color: #fff; border-color: #224c47; }
+.royal-game button:disabled { opacity: .47; }
+.royal-game button:focus-visible, .royal-game summary:focus-visible { outline: 3px solid #1577bb; outline-offset: 2px; z-index: 4; }
+.royal-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(175px, 240px); gap: clamp(1rem, 3vw, 2.3rem); align-items: start; }
+.royal-frame { min-width: 0; width: 100%; box-sizing: border-box; padding: clamp(5px, .85vw, 10px); border-radius: 9px; border: 1px solid #34493e; background: #394c40; box-shadow: 0 4px 0 #24362b, 0 7px 14px #34493e20; }
+.royal-east { background: #885a38; border-color: #684524; box-shadow: 0 4px 0 #5a3823, 0 7px 14px #63401f25; }
+.royal-board { display: grid; position: relative; container-type: inline-size; overflow: hidden; isolation: isolate; aspect-ratio: 1; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
+.royal-east .royal-board { aspect-ratio: 9/10; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(10, 1fr); background: linear-gradient(110deg,#efd29a,#f5dca8 52%,#e4bc80); }
+.royal-board button.royal-cell { display: grid; position: relative; place-items: center; box-sizing: border-box; min-width: 0; min-height: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; background: #e7e8cd; color: inherit; user-select: none; -webkit-tap-highlight-color: transparent; }
+.royal-west .royal-cell[data-dark] { background: #769580; }
+.royal-west .royal-cell[data-last] { background: #c9d397; }
+.royal-west .royal-cell[data-dark][data-last] { background: #a6b779; }
+.royal-east button.royal-cell { background: transparent; }
+.royal-board .royal-cell:focus-visible { outline-offset: -3px; }
+.royal-board .royal-cell[aria-pressed=true]::before, .royal-east .royal-cell[data-last]::before, .royal-cell[data-check]::before { content: ''; position: absolute; inset: 4%; border: 3px solid #146c65; border-radius: 4px; pointer-events: none; }
+.royal-east .royal-cell[data-last]::before { border: 2px dashed #83652f; opacity: .8; }
+.royal-board .royal-cell[data-check]::before { border-color: #ae2c27; background: #b92e282c; }
+.royal-board .royal-cell[data-legal]::after { content: ''; width: 21%; aspect-ratio: 1; position: absolute; border-radius: 50%; background: #15544ce0; box-shadow: 0 0 0 2px #f3f0dbad; pointer-events: none; }
+.royal-board .royal-cell[data-capture]::after { inset: 4%; width: auto; aspect-ratio: auto; border: 3px dashed #0d6655; background: transparent; box-shadow: none; }
+.royal-piece { position: relative; line-height: 1; pointer-events: none; }
+.royal-west .royal-piece { font-family: 'DejaVu Sans','Segoe UI Symbol','Noto Sans Symbols 2',serif; font-size: 10.65cqw; color: #283934; text-shadow: 0 1px 0 #ebebd677; }
+.royal-west .royal-w { color: #fffdf0; -webkit-text-stroke: 1px #374039; text-shadow: 0 1px 1px #39443e; }
+.royal-west .royal-cell small { position: absolute; font: 700 max(8px,1.65cqw)/1 ui-monospace,monospace; color: #38564b; pointer-events: none; }
+.royal-west .royal-cell[data-dark] small { color: #f0eed4; }
+.royal-rank { top: 3%; left: 4%; } .royal-file { bottom: 3%; right: 4%; }
+.royal-river-lines, .royal-river-name { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.royal-river-name { box-sizing: border-box; display: flex; justify-content: space-around; align-items: center; color: #7c532d; font: 600 4.7cqw/1.1 'STKaiti','KaiTi','Noto Serif CJK SC',serif; }
+.royal-east .royal-piece { display: grid; place-items: center; width: 81%; aspect-ratio: 1; box-sizing: border-box; color: #221e18; border: max(1px,.37cqw) solid #846139; border-radius: 50%; background: radial-gradient(ellipse at 42% 30%,#ffedc5 25%,#eac88c 85%); box-shadow: inset 0 0 0 .3cqw #f7dca4,inset 0 0 0 .55cqw currentColor,0 .32cqw .2cqw #70532f8a; font: 700 5.35cqw/1 'STKaiti','KaiTi','Noto Serif CJK SC',serif; }
+.royal-east .royal-w { color: #a1201e; }
+.royal-sidebar { min-width: 0; padding: .3rem 0; }
+.royal-status { font-size: clamp(1.05rem,2vw,1.35rem); }
+.royal-turn { flex: 0 0 14px; width: 14px; height: 14px; background: #fffbed; border-radius: 50%; border: 1px solid #34463d; }
+.royal-turn.royal-b { background: #273833; }
+.royal-game[data-game=xiangqi] .royal-turn.royal-w { background: #aa3829; border-color: #753020; }
+.royal-instruction, .royal-rules p { color: #475e53; line-height: 1.55; margin: .6rem 0 .85rem; }
+.royal-choice { padding: .7rem; border: 1px solid var(--royal-border); border-radius: 6px; margin-bottom: .75rem; }
+.royal-choice strong { width: 100%; }
+.royal-draw { margin-bottom: 1rem; }
+.royal-log { border-top: 1px solid var(--royal-border); padding-top: .65rem; }
+.royal-log h3 { font-size: .85rem; margin: 0 0 .4rem; }
+.royal-log ol { list-style: none; padding: 0; margin: 0; font: .92rem/1.5 ui-monospace,monospace; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+.royal-log li span { color: #687e71; margin-right: .3rem; }
+.royal-rules { margin-top: 1rem; font-size: .88rem; }
+.royal-rules summary { cursor: pointer; font-weight: 650; }
+.royal-rules pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
+@media (max-width: 700px) {
+  .royal-layout { grid-template-columns: 1fr; gap: .85rem; }
+  .royal-frame { max-width: 510px; justify-self: center; }
+  .royal-toolbar { gap: .6rem; margin-bottom: .65rem; }
+  .royal-toolbar button { padding: .35rem .65rem; }
+  .royal-log ol { grid-template-columns: repeat(3, 1fr); }
+}

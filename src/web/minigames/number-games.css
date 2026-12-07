@@ -1,0 +1,102 @@
+.number-game {
+  --number-ink: #203535;
+  --number-mint: #76e3c5;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: clamp(14px, 3vw, 32px);
+  max-width: 830px;
+  color: #e7f0ee;
+}
+.number-game *, .number-game *::before, .number-game *::after { box-sizing: border-box; }
+.number-game-main { flex: 1.45 1 295px; max-width: 454px; min-width: 0; }
+.number-metrics { min-height: 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; color: #a9bbca; font-size: .83rem; }
+.number-metrics strong { padding-inline-start: 4px; color: #f2eee0; font: 700 1.15rem var(--mono, monospace); }
+.number-controls { flex: 1 1 200px; min-width: 0; max-width: 454px; }
+.number-controls h2 { margin: 0 0 6px; font-size: 1.12rem; color: #eef4f1; }
+.number-controls p { margin: 0 0 12px; font-size: .91rem; line-height: 1.5; color: #c0cfdb; }
+.number-controls .number-small { font-size: .8rem; color: #a9bbca; }
+.number-controls .number-feedback { min-height: 1.5em; margin: 12px 0 8px; color: #b4c9c1; }
+.number-feedback[data-tone="win"] { color: #86f4b5; font-weight: 700; }
+.number-feedback[data-tone="error"] { color: #ffbcb2; }
+.merge-field, .number-grid {
+  width: 100%; aspect-ratio: 1; display: grid; border: 3px solid #829897; border-radius: 9px;
+  color: var(--number-ink); box-shadow: 0 4px 0 #0b141b;
+  user-select: none; -webkit-user-select: none;
+}
+.merge-field {
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: clamp(5px, 1.5vw, 9px); padding: clamp(6px, 1.5vw, 10px);
+  border-color: #667e7b; background: #263d3e; touch-action: none; outline-offset: 3px; container-type: inline-size;
+}
+.merge-field:focus-visible { outline: 2px solid var(--number-mint); }
+.merge-slot { display: grid; min-width: 0; min-height: 0; border-radius: 6px; background: #354f50; box-shadow: inset 0 2px 0 #233d40; }
+.merge-tile {
+  display: grid; place-items: center; border-radius: inherit; color: #263334; background: #efecdc;
+  box-shadow: inset 0 2px 0 #ffffff65, inset 0 -3px 0 #17252e28;
+  font: 800 clamp(1.2rem, 8cqi, 2.35rem)/1 var(--mono, monospace); letter-spacing: -.07em; padding-right: .07em;
+}
+.merge-tile[data-value="4"] { background: #f5db9f; }
+.merge-tile[data-value="8"] { background: #ffc06d; }
+.merge-tile[data-value="16"] { background: #fc9b61; }
+.merge-tile[data-value="32"] { background: #f87a64; }
+.merge-tile[data-value="64"] { background: #ea726f; }
+.merge-tile[data-value="128"] { background: #af94e6; }
+.merge-tile[data-value="256"] { background: #91b3ef; }
+.merge-tile[data-value="512"] { background: #75d1d2; }
+.merge-tile[data-value="1024"] { background: #88edb8; font-size: clamp(1.1rem, 6.4cqi, 1.85rem); }
+.merge-fusion { animation: number-fuse .18s ease-out; }
+.merge-drop { animation: number-arrive .14s ease-out; }
+@keyframes number-fuse { 45% { transform: scale(1.07); } }
+@keyframes number-arrive { from { opacity: .4; transform: scale(.76); } }
+.merge-arrows { display: grid; grid-template: repeat(2, 44px) / repeat(3, minmax(40px, 54px)); gap: 5px; margin: 12px 0; }
+.merge-dir-up { grid-area: 1 / 2; }
+.merge-dir-left { grid-area: 2 / 1; }
+.merge-dir-down { grid-area: 2 / 2; }
+.merge-dir-right { grid-area: 2 / 3; }
+.merge-arrows button, .number-keypad button, .number-action {
+  min-width: 0; border: 1px solid #4e626e; border-radius: 6px; color: #e9f4ed; background: #293c47; line-height: 1.2;
+  box-shadow: inset 0 -2px 0 #172730; touch-action: manipulation;
+}
+.merge-arrows button { font-size: 1.38rem; font-weight: 650; }
+.number-action { min-height: 40px; padding: 5px 10px; font-weight: 650; font-size: .85rem; }
+.number-next { color: #baf0d8; border-color: #517c6d; background: #263e3c; }
+.number-grid { grid-template: repeat(var(--number-size), 1fr) / repeat(var(--number-size), 1fr); container-type: inline-size; overflow: hidden; border-color: #53706e; background: #eceddf; }
+.number-square {
+  position: relative; display: grid; place-content: center; padding: 0; min-width: 0; min-height: 0; border: 0;
+  border-top: 1px solid #a6b5ac; border-left: 1px solid #a6b5ac; border-radius: 0;
+  background: #f1f0e4; color: #075e63; font: 650 clamp(1.04rem, 6.3cqi, 1.82rem)/1 var(--mono, monospace);
+  touch-action: manipulation; overflow: hidden;
+}
+.number-square[data-top] { border-top: 3px solid #466367; }
+.number-square[data-left] { border-left: 3px solid #466367; }
+.number-square[data-fixed] { font-weight: 800; color: #2b3537; }
+.number-square[data-related] { background: #e0e8dc; }
+.number-square[aria-pressed="true"] { background: #b5e7ce; box-shadow: inset 0 0 0 2px #267763; }
+.number-square:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px #247563; }
+.number-square[data-error] { background: #ffdad2; box-shadow: inset 0 0 0 2px #a44037; color: #963529; }
+.kenken-grid .number-square { padding-top: .3em; font-size: clamp(1.48rem, 8.8cqi, 2.8rem); }
+.kenken-grid .number-square small {
+  position: absolute; top: 7%; left: 7%; color: #335c57; font: 750 clamp(.64rem, 3.5cqi, 1rem)/1 var(--mono, monospace);
+}
+.number-entry-label { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-height: 28px; color: #d5e2dd; font-size: .86rem; }
+.number-entry-label strong { color: var(--number-mint); }
+.number-keypad { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 4px; }
+.number-keypad.nine-digits { grid-template-columns: repeat(3, 1fr); }
+.number-keypad button { height: 43px; font: 700 1.12rem var(--mono, monospace); }
+.number-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.number-actions .number-next { margin-inline-start: auto; }
+@media (hover: hover) {
+  .number-keypad button:enabled:hover, .merge-arrows button:enabled:hover, .number-action:enabled:hover { border-color: var(--number-mint); background: #364e54; }
+}
+@media (max-width: 650px) {
+  .number-game { gap: 13px; }
+  .number-game-main, .number-controls { flex-basis: 100%; }
+  .number-keypad.nine-digits { grid-template-columns: repeat(5, 1fr); }
+  .merge-arrows { display: flex; gap: 6px; }
+  .merge-arrows button { width: 48px; height: 44px; }
+  .merge-dir-left { order: -1; }
+  .number-metrics { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .merge-fusion, .merge-drop { animation: none; }
+}

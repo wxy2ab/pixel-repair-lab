@@ -1,0 +1,45 @@
+.stone-game { display: grid; grid-template-columns: minmax(0, 560px) minmax(205px, 300px); align-items: start; gap: clamp(14px, 3vw, 32px); }
+.stone-viewport { width: 100%; min-width: 0; overflow: auto; border: 2px solid #91704b; border-radius: 12px;
+  background: #dbb680; box-shadow: var(--shadow-soft); }
+.stone-surface { position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 1;
+  background: repeating-linear-gradient(2deg, transparent 0 16px, #85572a0d 17px, transparent 18px 37px),
+    linear-gradient(145deg, #f3d5a1, #e1b777 70%, #e9c58e); }
+.stone-surface canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stone-star .stone-viewport { border-color: #61847f; background: #a6c6bc; }
+.stone-star .stone-surface { aspect-ratio: 800/895; background: radial-gradient(ellipse at 50% 10%, #f6ebca, transparent 65%),
+  linear-gradient(155deg, #c3d7cb, #abd1c6 65%, #91bcbd); }
+.stone-surface .stone-point { position: absolute; padding: 0; min-height: 0; min-width: 0; margin: 0; display: grid; place-items: center;
+  transform: translate(-50%, -50%); border: 0; background: transparent; border-radius: 50%; box-shadow: none; color: #222; touch-action: manipulation; cursor: pointer; }
+.stone-point:focus-visible { z-index: 2; outline: 2px solid #105d9b; outline-offset: -2px; }
+.stone-piece, .stone-token { display: block; border-radius: 50%; aspect-ratio: 1; position: relative; }
+.stone-piece { width: 84%; box-shadow: inset 0 -2px 2px #0004, 0 2px 3px #331e1480; pointer-events: none; }
+.stone-point[data-side="1"] .stone-piece, .stone-token.side-1 { background: radial-gradient(circle at 35% 26%, #535d69, #212732 48%, #10141a 84%); }
+.stone-point[data-side="2"] .stone-piece, .stone-token.side-2 { background: radial-gradient(circle at 35% 26%, #fff, #f6f1e7 48%, #c6c4ba 90%); }
+.stone-star .stone-point[data-side="1"] .stone-piece, .stone-star .stone-token.side-1 { background: radial-gradient(circle at 32% 24%, #a2e1ed, #327aa4 55%, #214a71); }
+.stone-star .stone-point[data-side="2"] .stone-piece, .stone-star .stone-token.side-2 { background: radial-gradient(circle at 32% 24%, #ffd49d, #d8783f 55%, #924321); }
+.stone-star .stone-piece { width: 75%; }
+.stone-selected .stone-piece { outline: 3px solid #fff; box-shadow: 0 0 0 5px #285f67; }
+.stone-destination { box-sizing: border-box; width: 39%; aspect-ratio: 1; border: 2px solid #1c6676; border-radius: 50%; background: #bbf6de; }
+.stone-last .stone-piece::after { content: ''; position: absolute; inset: 37%; border-radius: 50%; background: #ffba77; }
+.stone-last[data-side="2"] .stone-piece::after { background: #774224; }
+.stone-dead .stone-piece { opacity: .5; }
+.stone-dead .stone-piece::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: #e04036; font-weight: bold; font-size: 1.05rem; }
+.stone-controls { display: grid; gap: 14px; }
+.stone-mode, .stone-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.stone-mode button, .stone-actions button { cursor: pointer; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; min-height: 40px; padding: 6px 12px; font: inherit; }
+.stone-mode button[aria-pressed="true"] { border-color: var(--mint); box-shadow: inset 0 -2px var(--mint); }
+.stone-actions button:disabled { opacity: .45; cursor: default; }
+.stone-score { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 9px; padding: 13px 15px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
+.stone-score p { grid-column: 2; margin: 0; font-size: .9rem; }
+.stone-token { width: 21px; border: 1px solid #9b9a8c; }
+.stone-guide, .stone-error { margin: 0; line-height: 1.55; }
+.stone-error { color: var(--amber, #efac75); }
+.stone-actions .stone-zoom-button { display: none; }
+@media (max-width: 740px) {
+  .stone-game { grid-template-columns: minmax(0, 540px); justify-content: center; gap: 12px; }
+  .stone-controls { gap: 9px; }
+}
+@media (max-width: 560px) {
+  .stone-surface.stone-zoom { min-width: 575px; }
+  .stone-actions .stone-zoom-button { display: block; }
+}

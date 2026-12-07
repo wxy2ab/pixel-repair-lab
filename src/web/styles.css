@@ -146,6 +146,19 @@ code, pre { font-family: var(--mono); }
 .segmented button:not([aria-selected='true'], [aria-pressed='true'], :disabled):hover { color: #eef5ff; background: #1b2a40; }
 .segmented button[aria-selected='true'], .segmented button[aria-pressed='true'] { background: #2c4059; color: #f1f7ff; font-weight: 700; box-shadow: 0 1px 0 #ffffff12 inset; }
 .language-switch { justify-self: end; }
+.app-settings-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 40px; min-height: 40px; border-radius: 8px; }
+.app-settings-trigger span { font-size: .85rem; }
+@media (max-width: 1160px) { .app-settings-trigger span { display: none; } }
+.app-settings-trigger[aria-current] { color: var(--mint); background: var(--surface-raised); }
+.app-settings { max-width: 700px; margin-inline: auto; }
+.app-setting-row, .app-setting-library { display: flex; align-items: center; gap: 12px; padding: 16px 20px; margin-bottom: 12px; }
+.app-setting-row { justify-content: space-between; }
+.app-setting-row h2, .app-setting-library strong { font-size: 1.05rem; }
+.app-setting-library { width: 100%; color: inherit; text-align: start; }
+.app-setting-library svg { color: var(--mint); }
+.app-setting-library svg:last-child { margin-inline-start: auto; }
+.app-back-settings { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+@media (any-pointer: coarse) { .app-settings-trigger { min-width: 44px; min-height: 44px; } }
 
 .app-main { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: calc(100vh - var(--topbar-height)); }
 .sidebar { background: linear-gradient(180deg, #141e2f, #121a29); border-right: 1px solid #273750; min-width: 0; padding: 18px 12px 24px; }
@@ -272,7 +285,7 @@ code, pre { font-family: var(--mono); }
 @media (min-width: 1600px) { .app-main { grid-template-columns: 268px minmax(0, 1fr); } }
 @media (max-width: 1100px) { .app-main { grid-template-columns: 204px minmax(0, 1fr); } .sidebar { padding-inline: 8px; } }
 @media (max-width: 880px) { .lesson-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 1000px) {
+@media (max-width: 1160px) {
   :root { --topbar-height: 63px; }
   .topbar { gap: 6px; padding: 9px 11px; grid-template-columns: minmax(0, 1fr) auto; }
   .brand { font-size: 16px; gap: 7px; }
@@ -281,6 +294,11 @@ code, pre { font-family: var(--mono); }
   .top-nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; gap: 3px; padding: 3px; }
   .top-nav button { padding-inline: 8px; }
   .language-switch { grid-column: 2; grid-row: 1; }
+}
+@media (1160px < width <= 1440px) {
+  html:lang(en) .topbar { grid-template-columns: 1fr auto; gap: 6px; }
+  html:lang(en) .top-nav { grid-area: 2 / 1 / 3 / -1; justify-self: start; }
+  html:lang(en) .topbar-progress-actions { grid-area: 1 / 2; }
 }
 @media (max-width: 670px) {
   .app-main { display: block; }
