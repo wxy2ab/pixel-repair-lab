@@ -3,7 +3,7 @@ import type { Level, Locale } from '../shared/types'
 import { availableTowerKinds } from '../shared/towerDefense'
 import { towerNames } from './towerDefenseText'
 import { briefParts, briefSentences, declaredNames } from './briefText'
-import { challengeDifficultyLabels, challengeType, challengeTypeLabels } from './challengeModel'
+import { challengeDifficultyLabels, challengeType, challengeTypeLabels, flightClock } from './challengeModel'
 import { tr } from './text'
 import './mission-brief.css'
 
@@ -30,6 +30,14 @@ function facts(level: Level, locale: Locale) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
   const list: string[] = []
+  if (level.kind === 'flight') {
+    const { waves, goal, durationSeconds } = level.flight
+    const sectors = waves.filter(wave => wave.phase).length
+    if (sectors) list.push(t(`${sectors} 个航段`, plural(sectors, 'sector', 'sectors')))
+    list.push(t(`${waves.length} 波来袭`, plural(waves.length, 'wave', 'waves')))
+    if (goal.holdUntil) list.push(t(`最早撤离 ${flightClock(goal.holdUntil)}`, `Earliest extraction ${flightClock(goal.holdUntil)}`))
+    list.push(t(`时限 ${flightClock(durationSeconds)}`, `Time limit ${flightClock(durationSeconds)}`))
+  }
   if (level.kind === 'survival') {
     const size = `${level.survival.width} × ${level.survival.height}`
     list.push(t(`巡检区域 ${size}`, `Field size ${size}`))

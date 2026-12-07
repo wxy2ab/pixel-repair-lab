@@ -15,6 +15,7 @@ import { maxProgramCards } from './gridLimits'
 import { blockingGridDevice } from './gridDevices'
 import { ferryIssues } from './ferry'
 import { towerDefenseIssues } from './towerDefense'
+import { isFlightBoss } from './flightEnemies'
 import { SURVIVAL_BATTERY_RADIUS } from './survivalEncounters'
 import { laserTrialIssues } from './laserTrial'
 import { isShortestRoute, readRouteMap } from './routeMap'
@@ -51,7 +52,7 @@ function patternLabIssues(lab: PatternLab, issues: Issue[]) {
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'flight', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -1462,6 +1463,32 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
   switch (level.kind) {
     case 'grid': gridIssues(level, issues); break
     case 'runner': runnerIssues(level, issues); break
+    case 'flight': {
+      const { durationSeconds, waves, goal } = level.flight
+      let available = 0
+      let commanders = 0
+      let lastPhase = -1
+      if (goal.holdUntil !== undefined && goal.holdUntil > durationSeconds) {
+        issues.push({ path: '/flight/goal/holdUntil', code: 'flight-extraction-time', message: 'Open extraction by the mission deadline.' })
+      }
+      waves.forEach((wave, index) => {
+        if (wave.at >= durationSeconds || (index > 0 && wave.at < waves[index - 1].at)) {
+          issues.push({ path: '/flight/waves/' + index + '/at', code: 'flight-wave-time',
+            message: 'Schedule waves in time order before the mission deadline.' })
+        }
+        available += wave.count
+        if (wave.phase) {
+          if (wave.at === lastPhase) issues.push({ path: '/flight/waves/' + index + '/phase', code: 'flight-phase-time',
+            message: 'Only one formation can name the phase starting at this time.' })
+          lastPhase = wave.at
+        }
+        if (isFlightBoss(wave.enemy)) commanders += wave.count
+      })
+      if (goal.kind === 'commander' ? goal.count !== commanders : goal.count > available) {
+        issues.push({ path: '/flight/goal', code: 'flight-goal', message: 'Choose a goal that the scheduled aircraft can supply.' })
+      }
+      break
+    }
     case 'survival': {
       let previous = 0
       level.survival.encounters?.forEach(({ fromWave }, index) => {

@@ -38,6 +38,7 @@ const SurvivalGame = lazy(() => import('./SurvivalGame'))
 const FerryRace = lazy(() => import('./FerryRace').then(module => ({ default: module.FerryRace })))
 const MirrorRace = lazy(() => import('./MirrorRace').then(module => ({ default: module.MirrorRace })))
 const ChargingChallengeActivity = lazy(() => import('./ChargingChallengeActivity'))
+const FlightGame = lazy(() => import('./FlightGame'))
 const BatteryDispatchActivity = lazy(() => import('./BatteryDispatchActivity'))
 const BatteryPipelineActivity = lazy(() => import('./BatteryPipelineActivity'))
 const Lecture = lazy(() => import('./TeachingStages').then(module => ({ default: module.Lecture })))
@@ -99,7 +100,7 @@ function LessonContent({ level, locale, onComplete: recordComplete, onMistake, p
     }
   }, [level])
   // Board games time their result sounds to the last visible action.
-  const ownsResultAudio = level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense' || level.kind === 'survival'
+  const ownsResultAudio = level.kind === 'grid' || level.kind === 'runner' || level.kind === 'arena' || level.kind === 'tower-defense' || level.kind === 'survival' || level.kind === 'flight'
   const onComplete = useCallback(() => {
     if (!ownsResultAudio) playGameSound('win')
     recordComplete()
@@ -111,6 +112,9 @@ function LessonContent({ level, locale, onComplete: recordComplete, onMistake, p
   const reportMistake = isGradedPractice(level) && (!ownsResultAudio || !preview && onMistake) ? onIncorrect : undefined
   const challengeRun = !preview && level.unit?.id === challengeZoneId ? challenge : undefined
   switch (level.kind) {
+    case 'flight': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在进入空域…', 'Opening the flight sector…')}</p>}>
+      <FlightGame key={level.id} level={level} locale={locale} challenge={challengeRun} onComplete={onComplete} onMistake={reportMistake} />
+    </Suspense>
     case 'survival': return <Suspense fallback={<p className="loading" role="status">{tr(locale, '正在打开巡防地图…', 'Opening the patrol map…')}</p>}>
       <SurvivalGame key={level.id} level={level} locale={locale} challenge={challengeRun} onComplete={onComplete} onMistake={reportMistake}
         initialMode={initialDraft?.kind === 'survival' ? initialDraft.mode : undefined} onDraftChange={onDraftChange} />

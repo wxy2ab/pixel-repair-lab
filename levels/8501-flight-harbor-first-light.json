@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-harbor-first-light",
+  "order": 8501,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "starter",
+  "prerequisites": [
+    {
+      "unit": "foundations",
+      "topic": "booleans"
+    }
+  ],
+  "title": {
+    "zh": "晨港试飞",
+    "en": "Harbor First Light"
+  },
+  "concept": {
+    "zh": "用侦察机练习对准单列目标，迎接横切的拦截机",
+    "en": "Practice lining up on the scouts before the interceptors cross"
+  },
+  "brief": {
+    "zh": "沿港灯击退 82 架敌机，掩护灯船离开外港。先追单列侦察机，再掩护灯船穿过两翼火线。第 151 秒起可以撤离，时限为 178 秒。耐久归零或超时即告失败。",
+    "en": "Repel 82 aircraft and escort the lightship beyond the outer harbor. Start with the scout columns, then cover the lightship as the flanks close in. Extraction opens at 151 seconds. You have 178 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "先对准直飞的侦察机，等拦截机横切时再跟上。",
+      "en": "Start with the straight-flying scouts, then follow an interceptor as it cuts across."
+    },
+    {
+      "zh": "击退敌机就会获得金币，攒够后可以买僚机。脉冲会清除敌弹，还能伤到附近的敌机。",
+      "en": "Down aircraft to earn coins for a wingmate. A pulse clears enemy shots and damages nearby aircraft."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "coast",
+    "durationSeconds": 178,
+    "goal": {
+      "kind": "intercept",
+      "count": 82,
+      "holdUntil": 151
+    },
+    "waves": [
+      { "at": 0, "formation": "vee", "enemy": "scout", "count": 3, "lane": 2, "phase": { "zh": "港灯起航", "en": "Harbor lights" } },
+      { "at": 7, "formation": "line", "enemy": "scout", "count": 3, "lane": 1 },
+      { "at": 15, "formation": "vee", "enemy": "scout", "count": 3, "lane": 3 },
+      { "at": 21, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 0 },
+      { "at": 26, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 32, "formation": "line", "enemy": "striker", "count": 2, "lane": 4 },
+      { "at": 38, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 44, "formation": "sweep", "enemy": "scout", "count": 3, "lane": 0, "phase": { "zh": "海堤交会", "en": "Seawall crossing" } },
+      { "at": 50, "formation": "line", "enemy": "scout", "count": 3, "lane": 4 },
+      { "at": 55, "formation": "vee", "enemy": "interceptor", "count": 2, "lane": 1 },
+      { "at": 60, "formation": "vee", "enemy": "scout", "count": 4, "lane": 3 },
+      { "at": 66, "formation": "line", "enemy": "striker", "count": 2, "lane": 0 },
+      { "at": 71, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 76, "formation": "sweep", "enemy": "gunship", "count": 1, "lane": 1 },
+      { "at": 81, "formation": "vee", "enemy": "scout", "count": 4, "lane": 3 },
+      { "at": 86, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 0 },
+      { "at": 92, "formation": "line", "enemy": "gunship", "count": 1, "lane": 1, "phase": { "zh": "灯船护航", "en": "Lightship escort" } },
+      { "at": 92, "formation": "line", "enemy": "scout", "count": 3, "lane": 3 },
+      { "at": 99, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 104, "formation": "pincer", "enemy": "striker", "count": 2, "lane": 3 },
+      { "at": 110, "formation": "line", "enemy": "scout", "count": 3, "lane": 4 },
+      { "at": 116, "formation": "line", "enemy": "gunship", "count": 1, "lane": 3 },
+      { "at": 120, "formation": "vee", "enemy": "scout", "count": 3, "lane": 0 },
+      { "at": 126, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 4 },
+      { "at": 132, "formation": "line", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 137, "formation": "line", "enemy": "scout", "count": 4, "lane": 1, "phase": { "zh": "外港突围", "en": "Break for open water" } },
+      { "at": 137, "formation": "line", "enemy": "scout", "count": 3, "lane": 3 },
+      { "at": 143, "formation": "sweep", "enemy": "interceptor", "count": 2, "lane": 4 },
+      { "at": 149, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 154, "formation": "line", "enemy": "striker", "count": 3, "lane": 4 },
+      { "at": 161, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 167, "formation": "pincer", "enemy": "scout", "count": 4, "lane": 2 },
+      { "at": 173, "formation": "line", "enemy": "scout", "count": 3, "lane": 4 }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "plane-fight-meteor-freight",
+  "order": 8512,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "流星货运带",
+    "en": "Meteor Freight Run"
+  },
+  "concept": {
+    "zh": "在延迟散开的雷区中护送回收路线",
+    "en": "Protect a salvage route through timed mines"
+  },
+  "brief": {
+    "zh": "沿货运带回收 148 枚数据芯片，赶上末班矿船。拖船弯道的货队轮换两侧，散弹雷带有轰炸机，回收船坞还有环盾守卫。第 202 秒起可以撤离，时限为 230 秒。耐久归零或超时即告失败。",
+    "en": "Recover 148 data cores along the freight belt and catch the last ore convoy. Convoys change sides at the tugboat bend. Bombers mine the fragment belt and a ring warden guards the salvage docks. Extraction opens at 202 seconds. You have 230 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "轰炸机投下的雷会缓慢下沉，再向六个方向散开。提前向侧面飞出一段距离。",
+      "en": "Mines drift down before splitting six ways. Move sideways early to leave room."
+    },
+    {
+      "zh": "两翼同时传来货队信号时，先收掉离你近的芯片，再决定是否投弹。",
+      "en": "When convoys appear on both flanks, collect the nearby cores before deciding whether to bomb."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "variant": "plane-fight-arcade",
+    "airDefense": true,
+    "setting": "canyon",
+    "durationSeconds": 230,
+    "goal": {
+      "kind": "salvage",
+      "count": 148,
+      "holdUntil": 202
+    },
+    "waves": [
+      { "at": 0, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "货带南口", "en": "Southern freight lane" } },
+      { "at": 5, "formation": "vee", "enemy": "striker", "count": 3, "lane": 4 },
+      { "at": 10, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 10, "formation": "vee", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 16, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 21, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 25, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 30, "formation": "line", "enemy": "striker", "count": 3, "lane": 0 },
+      { "at": 34, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 34, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 40, "formation": "line", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 46, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0, "phase": { "zh": "拖船弯道", "en": "Tugboat bend" } },
+      { "at": 50, "formation": "line", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 55, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 60, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 65, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 70, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 75, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 80, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 85, "formation": "line", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 92, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0, "phase": { "zh": "散弹雷带", "en": "Fragment belt" } },
+      { "at": 92, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 97, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 103, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 108, "formation": "line", "enemy": "scout", "count": 5, "lane": 1 },
+      { "at": 113, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 118, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 123, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 128, "formation": "vee", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 134, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 139, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 145, "formation": "line", "enemy": "warden", "count": 1, "lane": 4, "phase": { "zh": "回收船坞", "en": "Salvage docks" } },
+      { "at": 150, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 155, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 160, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 165, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 170, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 175, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 180, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 185, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 192, "formation": "line", "enemy": "scout", "count": 5, "lane": 0, "phase": { "zh": "末班矿船", "en": "Last ore convoy" } },
+      { "at": 192, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 197, "formation": "line", "enemy": "bomber", "count": 2, "lane": 0 },
+      { "at": 202, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 208, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 213, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 218, "formation": "vee", "enemy": "scout", "count": 4, "lane": 0 },
+      { "at": 224, "formation": "pincer", "enemy": "scout", "count": 5, "lane": 2 }
+    ]
+  }
+}

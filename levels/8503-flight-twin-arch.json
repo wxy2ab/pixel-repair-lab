@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "kind": "flight",
+  "id": "flight-twin-arch",
+  "order": 8503,
+  "unit": {
+    "id": "challenge-zone",
+    "order": 90,
+    "title": {
+      "zh": "挑战场",
+      "en": "Challenge Arena"
+    }
+  },
+  "stage": "challenge",
+  "difficulty": "intermediate",
+  "prerequisites": [
+    {
+      "unit": "python-intermediate",
+      "topic": "branches"
+    }
+  ],
+  "title": {
+    "zh": "双拱截击",
+    "en": "Twin Arch Crossing"
+  },
+  "concept": {
+    "zh": "在两侧同时入场的敌群之间转移火力",
+    "en": "Switch fire between simultaneous formations"
+  },
+  "brief": {
+    "zh": "穿过两座拱门并截击 141 架敌机。先应对同时从两翼入场的敌群，再突破上拱炮艇与下拱轰炸机组成的防线。第 198 秒起可以撤离，时限为 227 秒。耐久归零或超时即告失败。",
+    "en": "Intercept 141 aircraft on the passage through the twin arches. Meet the simultaneous flank formations, then break the gunship line under the upper arch and the bomber screen below. Extraction opens at 198 seconds. You have 227 seconds. Running out of hull or time ends the mission."
+  },
+  "hints": [
+    {
+      "zh": "看见炮艇的三向弹时，把机头移到两束弹道之间。",
+      "en": "When a gunship fires its three-way spread, move your nose into one of the gaps."
+    },
+    {
+      "zh": "左右同时出敌时先处理一边，再穿过已经展开的弹幕。僚机可以帮你在转向时继续开火。",
+      "en": "Clear one flank first, then cross after the volley opens up. A wingmate can keep firing while you turn."
+    },
+    {
+      "zh": "同处悬停三秒会被航区雷达锁定。看到预警圈就移到圈外，等打击结束再返回。",
+      "en": "The sector radar locks on after three seconds of hovering. Clear the warning circle and wait for the barrage to end before returning."
+    }
+  ],
+  "flight": {
+    "airDefense": true,
+    "setting": "canyon",
+    "durationSeconds": 227,
+    "goal": {
+      "kind": "intercept",
+      "count": 141,
+      "holdUntil": 198
+    },
+    "waves": [
+      { "at": 0, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 1, "phase": { "zh": "双拱探路", "en": "Arch patrol" } },
+      { "at": 5, "formation": "sweep", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 9, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 9, "formation": "line", "enemy": "striker", "count": 3, "lane": 4 },
+      { "at": 16, "formation": "pincer", "enemy": "bomber", "count": 2, "lane": 2 },
+      { "at": 21, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 27, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 31, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 38, "formation": "vee", "enemy": "interceptor", "count": 3, "lane": 3 },
+      { "at": 45, "formation": "line", "enemy": "scout", "count": 4, "lane": 0, "phase": { "zh": "对穿航道", "en": "Crossing lanes" } },
+      { "at": 45, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 },
+      { "at": 50, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 55, "formation": "line", "enemy": "gunship", "count": 2, "lane": 1 },
+      { "at": 60, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 64, "formation": "vee", "enemy": "scout", "count": 3, "lane": 0 },
+      { "at": 69, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 74, "formation": "pincer", "enemy": "interceptor", "count": 4, "lane": 2 },
+      { "at": 80, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 85, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 91, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0, "phase": { "zh": "上拱火线", "en": "Upper-arch gun line" } },
+      { "at": 91, "formation": "line", "enemy": "gunship", "count": 2, "lane": 4 },
+      { "at": 96, "formation": "vee", "enemy": "striker", "count": 4, "lane": 3 },
+      { "at": 100, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 105, "formation": "line", "enemy": "bomber", "count": 1, "lane": 4 },
+      { "at": 109, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 114, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 119, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 124, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 4 },
+      { "at": 128, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 128, "formation": "vee", "enemy": "interceptor", "count": 2, "lane": 4 },
+      { "at": 134, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 139, "formation": "vee", "enemy": "striker", "count": 4, "lane": 0, "phase": { "zh": "下拱交替掩护", "en": "Lower-arch relay" } },
+      { "at": 144, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 144, "formation": "line", "enemy": "scout", "count": 3, "lane": 0 },
+      { "at": 149, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 154, "formation": "pincer", "enemy": "scout", "count": 4, "lane": 2 },
+      { "at": 160, "formation": "line", "enemy": "gunship", "count": 2, "lane": 0 },
+      { "at": 163, "formation": "sweep", "enemy": "striker", "count": 4, "lane": 4 },
+      { "at": 168, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 173, "formation": "line", "enemy": "interceptor", "count": 3, "lane": 4 },
+      { "at": 178, "formation": "pincer", "enemy": "gunship", "count": 2, "lane": 2 },
+      { "at": 183, "formation": "line", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 188, "formation": "line", "enemy": "gunship", "count": 2, "lane": 1, "phase": { "zh": "封拱反击", "en": "Twin-arch counterattack" } },
+      { "at": 188, "formation": "line", "enemy": "gunship", "count": 2, "lane": 3 },
+      { "at": 192, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 197, "formation": "sweep", "enemy": "interceptor", "count": 3, "lane": 0 },
+      { "at": 197, "formation": "line", "enemy": "scout", "count": 3, "lane": 4 },
+      { "at": 203, "formation": "vee", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 208, "formation": "line", "enemy": "bomber", "count": 2, "lane": 4 },
+      { "at": 214, "formation": "pincer", "enemy": "striker", "count": 4, "lane": 2 },
+      { "at": 219, "formation": "sweep", "enemy": "scout", "count": 5, "lane": 0 },
+      { "at": 223, "formation": "line", "enemy": "scout", "count": 4, "lane": 4 }
+    ]
+  }
+}

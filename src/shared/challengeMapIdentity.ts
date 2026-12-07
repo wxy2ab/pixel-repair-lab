@@ -4,6 +4,7 @@ import { mapScenarioAt } from './mapScenarios'
 import { RUNNER_GEOMETRY } from './runner'
 import { availableTowerKinds, type TowerDefenseLevel } from './towerDefense'
 import type { RunnerLevel, RunnerTrack, SurvivalLevel } from './types'
+import type { FlightLevel } from './flight'
 
 function arenaMap(scenario: ArenaScenario) {
   const { tiles, start, items, opponents, maxTurns, objective, combat, shifts } = scenario
@@ -37,7 +38,7 @@ function runnerLayout({ length, maxHits, orientation = 'horizontal', obstacles, 
 }
 
 /** Deterministic gameplay identity for validated challenge maps. */
-export function challengeMapIdentity(level: ArenaLevel | RunnerLevel | TowerDefenseLevel | SurvivalLevel): string {
+export function challengeMapIdentity(level: ArenaLevel | RunnerLevel | TowerDefenseLevel | SurvivalLevel | FlightLevel): string {
   switch (level.kind) {
     case 'arena': {
       const variants = (level.variants ?? []).map((_, index) => arenaMap(mapScenarioAt(level, index + 1)))
@@ -47,6 +48,11 @@ export function challengeMapIdentity(level: ArenaLevel | RunnerLevel | TowerDefe
       return canonicalValue([level.kind, level.tracks.map(runnerLayout)])
     case 'survival':
       return canonicalValue([level.kind, level.survival])
+    case 'flight': {
+      const { variant, durationSeconds, goal, waves, airDefense } = level.flight
+      const rules = [variant ?? level.kind, durationSeconds, goal, waves.map(({ phase, ...formation }) => formation)]
+      return canonicalValue(airDefense ? [...rules, 'air-defense'] : rules)
+    }
     case 'tower-defense': {
       // The order of pads determines firing priority, and their IDs are used in Python commands.
       const { setting, ...rules } = level.defense

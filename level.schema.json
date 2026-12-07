@@ -34,6 +34,9 @@
       "$ref": "#/$defs/survival"
     },
     {
+      "$ref": "#/$defs/flight"
+    },
+    {
       "$ref": "#/$defs/circuit"
     },
     {
@@ -3081,6 +3084,54 @@
     },
     "towerRoute": {
       "type": "array", "minItems": 2, "maxItems": 96, "items": { "$ref": "#/$defs/position" }
+    },
+    "flight": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "id", "order", "unit", "stage", "difficulty", "prerequisites", "title", "brief", "concept", "hints", "flight"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "flight" },
+        "id": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "stage": { "const": "challenge" },
+        "difficulty": { "$ref": "#/$defs/difficulty" },
+        "prerequisites": { "$ref": "#/$defs/prerequisites" },
+        "title": { "$ref": "#/$defs/localized" },
+        "brief": { "$ref": "#/$defs/localized" },
+        "concept": { "$ref": "#/$defs/localized" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/localized" }, "maxItems": 12 },
+        "flight": {
+          "type": "object", "additionalProperties": false, "required": ["setting", "durationSeconds", "goal", "waves"],
+          "properties": {
+            "variant": { "const": "plane-fight-arcade" },
+            "airDefense": { "type": "boolean" },
+            "setting": { "enum": ["coast", "canyon", "orbit"] },
+            "durationSeconds": { "type": "integer", "minimum": 1, "maximum": 600 },
+            "goal": {
+              "type": "object", "additionalProperties": false, "required": ["kind", "count"],
+              "properties": {
+                "kind": { "enum": ["intercept", "salvage", "commander"] },
+                "holdUntil": { "type": "integer", "minimum": 0 },
+                "count": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "waves": {
+              "type": "array", "minItems": 1, "maxItems": 192, "items": {
+                "type": "object", "additionalProperties": false, "required": ["at", "formation", "enemy", "count", "lane"],
+                "properties": {
+                  "at": { "type": "integer", "minimum": 0 },
+                  "formation": { "enum": ["vee", "line", "sweep", "pincer"] },
+                  "phase": { "$ref": "#/$defs/localized" },
+                  "enemy": { "enum": ["scout", "striker", "gunship", "commander", "interceptor", "bomber", "warden", "dreadnought"] },
+                  "count": { "type": "integer", "minimum": 1, "maximum": 7 },
+                  "lane": { "type": "integer", "minimum": 0, "maximum": 4 }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "survival": {
       "type": "object", "additionalProperties": false,
