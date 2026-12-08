@@ -14,6 +14,7 @@
     "package": "node scripts/package-portable.mjs",
     "build:standalone": "node --import tsx scripts/build-standalone.mjs",
     "package:android": "npm run build:standalone && node scripts/android/build.mjs",
+    "package:harmony": "npm run build:standalone && node scripts/harmony/build.mjs",
     "package:windows": "node scripts/package-windows.mjs",
     "package:mac": "node scripts/package-portable.mjs --target mac",
     "package:mac:local": "node scripts/package-portable.mjs --format local-app",

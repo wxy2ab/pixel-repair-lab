@@ -1,0 +1,5 @@
+{
+  "string": [
+    { "name": "file_error", "value": "文件操作失败，请重试。" }
+  ]
+}
