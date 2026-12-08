@@ -8,16 +8,17 @@
  *   npm run refresh -- --port 5180  换一个端口
  *   npm run refresh -- --no-pull    不拉取，只用当前代码重启
  *
- * 旧进程通过仓库根目录的 .refresh.pid 识别，服务日志写入 .refresh.log。
+ * 检查目标端口和 .refresh.pid，停止当前项目的旧服务。日志写入 .refresh.log。
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { once } from 'node:events'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import { homedir, networkInterfaces } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('../', import.meta.url))
+const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
 const pidFile = join(root, '.refresh.pid')
 const logFile = join(root, '.refresh.log')
 const windows = process.platform === 'win32'
@@ -109,10 +110,13 @@ function pull(options) {
 
 function install(changed, options) {
   if (!options.install) return
-  const needsInstall = !existsSync(join(root, 'node_modules', 'tsx', 'package.json'))
   const lockChanged = changed.includes('package-lock.json') || changed.includes('package.json')
-  if (!needsInstall && !lockChanged) return
-  step(needsInstall ? '安装依赖（首次运行）' : '依赖有变化，重新安装')
+  if (!lockChanged) {
+    const check = spawnSync(npm, ['ls', '--depth=0', '--include=dev'], { cwd: root, shell: windows, stdio: 'ignore' })
+    if (check.error) throw check.error
+    if (check.status === 0) return
+  }
+  step(lockChanged ? '依赖有变化，重新安装' : '补齐项目依赖')
   run(npm, ['ci', '--include=dev'])
 }
 
@@ -172,59 +176,123 @@ async function waitUntil(test, timeout, interval = 250) {
 }
 
 function readPidFile() {
-  if (!existsSync(pidFile)) return undefined
-  const text = readFileSync(pidFile, 'utf8').trim()
+  let text
+  try {
+    text = readFileSync(pidFile, 'utf8').trim()
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return undefined
+  }
   try {
     const value = JSON.parse(text)
-    if (Number.isInteger(value?.pid) && value.pid > 0) return { pid: value.pid, port: Number(value.port) || undefined }
+    if (Number.isSafeInteger(value?.pid) && value.pid > 0) {
+      const port = Number(value.port)
+      return { pid: value.pid, port: Number.isInteger(port) && port > 0 && port <= 65535 ? port : undefined }
+    }
   } catch {
     // 兼容早期只写进程号的格式。
   }
   const pid = Number(text)
-  return Number.isInteger(pid) && pid > 0 ? { pid } : undefined
+  return Number.isSafeInteger(pid) && pid > 0 ? { pid } : undefined
 }
 
-async function stop(pid, port) {
+function inspect(command, args) {
+  return spawnSync(command, args, { encoding: 'utf8', timeout: 5000, windowsHide: true }).stdout?.trim() ?? ''
+}
+
+function listeningPids(port) {
+  if (windows) {
+    const connections = inspect('netstat.exe', ['-ano', '-p', 'TCP']).split('\n')
+    // TCP 监听项的远端端口为 0，避免依赖 Windows 的本地化状态字段。
+    return [...new Set(connections.flatMap(line => {
+      const [protocol, local, remote, , pid] = line.trim().split(/\s+/)
+      return protocol === 'TCP' && local.endsWith(`:${port}`) && remote.endsWith(':0') && Number(pid) > 0
+        ? [Number(pid)] : []
+    }))]
+  }
+
+  const listeners = inspect('lsof', ['-nP', '-iTCP:' + port, '-sTCP:LISTEN', '-Fp'])
+  if (listeners || process.platform !== 'linux') {
+    return [...new Set(Array.from(listeners.matchAll(/^p(\d+)$/gm), match => Number(match[1])))]
+  }
+  const sockets = inspect('ss', ['-H', '-ltnp', `sport = :${port}`])
+  return [...new Set(Array.from(sockets.matchAll(/\bpid=(\d+),/g), match => Number(match[1])))]
+}
+
+function commandStartsGame(command, allowRelative) {
+  const normalized = command.replaceAll('\\', '/')
+  const args = /^(?:"(?:[^"\r\n]*\/)?node(?:\.exe)?"|(?:[^"\r\n]*?\/)?node(?:\.exe)?)(\s.*)$/i.exec(normalized)?.[1]
+  if (!args) return false
+  const flags = '(?:\\s+(?:--experimental-sqlite|--watch|--env-file(?:-if-exists)?=\\S+|--import(?:=|\\s+)tsx))*'
+  return ['src/server/index.ts', 'scripts/local-game.mjs'].some(entry => {
+    const absolute = `${root.replaceAll('\\', '/')}/${entry}`
+    const paths = allowRelative ? [absolute, entry, `./${entry}`] : [absolute]
+    return paths.some(path => {
+      const pattern = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const mode = entry === 'scripts/local-game.mjs' ? '\\s+start' : ''
+      return new RegExp(`^${flags}\\s+(?:"${pattern}"|${pattern})${mode}(?=$|\\s)`, windows ? 'i' : '').test(args)
+    })
+  })
+}
+
+function isProjectServer(pid, previous) {
+  if (windows) {
+    const command = inspect('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `(Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}').CommandLine`])
+    return commandStartsGame(command, pid === previous?.pid)
+  }
+  const command = inspect('ps', ['-ww', '-p', String(pid), '-o', 'command='])
+  if (!commandStartsGame(command, true)) return false
+  try {
+    const cwd = process.platform === 'linux'
+      ? readlinkSync(`/proc/${pid}/cwd`)
+      : inspect('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn']).match(/^n(.+)$/m)?.[1]
+    return Boolean(cwd && realpathSync(cwd) === root)
+  } catch {
+    return false
+  }
+}
+
+function signal(pid, name) {
+  try {
+    process.kill(pid, name)
+    return true
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error
+    return false
+  }
+}
+
+async function stop(pid, port, previous) {
+  const listening = () => signal(pid, 0) && (port === undefined || listeningPids(port).includes(pid))
+  if (!listening() || !isProjectServer(pid, previous)) return
   step(`停止旧服务（PID ${pid}）`)
-  try {
-    process.kill(pid, 'SIGTERM')
-  } catch {
-    // 进程可能刚好退出。
-  }
-  const closed = port === undefined
-    ? await waitUntil(async () => !isRunning(pid), 10000)
-    : await waitUntil(async () => !(await probe(port)), 10000)
-  if (closed) return
-  try {
-    process.kill(pid, 'SIGKILL')
-  } catch {
-    // 忽略：下面按端口或进程再判断。
-  }
-  if (port === undefined) await waitUntil(async () => !isRunning(pid), 5000)
-  else await waitUntil(async () => !(await probe(port)), 5000)
+  signal(pid, 'SIGTERM')
+  if (await waitUntil(() => !listening(), 10000)) return
+  if (listening() && isProjectServer(pid, previous)) signal(pid, 'SIGKILL')
+  if (!(await waitUntil(() => !listening(), 5000))) throw new Error(`旧服务（PID ${pid}）未能停止。`)
 }
 
 async function prepare(port) {
   const previous = readPidFile()
-  const previousRunning = previous !== undefined && isRunning(previous.pid)
-  const busy = await probe(port)
-  const samePort = previous !== undefined && (previous.port === undefined || previous.port === port)
-  if (busy && !(previousRunning && samePort)) {
-    throw new Error(`端口 ${port} 已被其它进程占用。请先停止它，或删掉 .refresh.pid 后再运行。`)
+  const services = new Map()
+  for (const candidatePort of new Set([port, previous?.port])) {
+    if (!candidatePort) continue
+    const listeners = listeningPids(candidatePort)
+    const tracked = previous?.port && previous.port !== candidatePort ? undefined : previous
+    const owned = listeners.filter(pid => isProjectServer(pid, tracked))
+    if (candidatePort === port && (owned.length !== listeners.length || (!owned.length && await probe(port)))) {
+      throw new Error(`端口 ${port} 正被无法确认属于当前项目的进程占用。请停止该进程或用 --port 指定其他端口。`)
+    }
+    for (const pid of owned) services.set(pid, candidatePort)
   }
-  if (previousRunning && samePort) await stop(previous.pid, port)
-  else if (previousRunning) await stop(previous.pid, previous.port)
-  rmSync(pidFile, { force: true })
-  if (await probe(port)) throw new Error(`端口 ${port} 仍被占用，请手动结束后重试。`)
-}
-
-function isRunning(pid) {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch {
-    return false
+  if (previous && !previous.port && !services.has(previous.pid) && isProjectServer(previous.pid, previous)) {
+    services.set(previous.pid, undefined)
   }
+  if (services.size === 0) step('未发现旧服务')
+  for (const [pid, servicePort] of services) await stop(pid, servicePort, previous)
+  if (port && (listeningPids(port).length > 0 || await probe(port))) throw new Error(`端口 ${port} 仍被占用，请重试。`)
+  if (previous && readPidFile()?.pid === previous.pid) rmSync(pidFile, { force: true })
 }
 
 function lanAddresses() {
@@ -237,11 +305,11 @@ function lanAddresses() {
   return addresses
 }
 
-function start(port, options) {
+async function start(port, options) {
   step('启动服务')
   const args = []
   if (process.allowedNodeEnvironmentFlags.has('--experimental-sqlite')) args.push('--experimental-sqlite')
-  args.push('--env-file-if-exists=.env', '--import', 'tsx', 'src/server/index.ts')
+  args.push('--env-file-if-exists=.env', '--import', 'tsx', join(root, 'src', 'server', 'index.ts'), '--refresh')
   if (!options.dev) args.push('--production')
 
   if (existsSync(logFile) && statSync(logFile).size > 5 * 1024 * 1024) rmSync(logFile, { force: true })
@@ -249,7 +317,7 @@ function start(port, options) {
   const child = spawn(process.execPath, args, {
     cwd: root,
     detached: true,
-    stdio: ['ignore', log, log],
+    stdio: ['ignore', log, log, 'ipc'],
     env: {
       ...process.env,
       PORT: String(port),
@@ -257,24 +325,23 @@ function start(port, options) {
       PIXEL_REPAIR_DATA_DIR: dataDirectory(),
     },
   })
-  child.unref()
   closeSync(log)
-  if (!child.pid) throw new Error('服务进程没有启动起来。')
-  writeFileSync(pidFile, `${JSON.stringify({ pid: child.pid, port })}\n`)
-  return child.pid
-}
-
-async function waitForServer(port) {
-  const url = `http://127.0.0.1:${port}/api/ai/status`
-  const ready = await waitUntil(async () => {
-    try {
-      const response = await fetch(url)
-      return response.ok
-    } catch {
-      return false
-    }
-  }, 60000, 300)
-  if (!ready) throw new Error(`服务在 60 秒内没有就绪，请查看 ${logFile}。`)
+  const timeout = AbortSignal.timeout(60000)
+  try {
+    const [actualPort] = await Promise.race([
+      once(child, 'message', { signal: timeout }),
+      once(child, 'exit', { signal: timeout }).then(() => { throw new Error('服务进程提前退出') }),
+    ])
+    writeFileSync(pidFile, `${JSON.stringify({ pid: child.pid, port: actualPort })}\n`)
+    return { pid: child.pid, port: actualPort }
+  } catch (error) {
+    child.kill()
+    const reason = timeout.aborted ? '服务在 60 秒内没有就绪' : error.message
+    throw new Error(`${reason}，请查看 ${logFile}。`)
+  } finally {
+    if (child.connected) child.disconnect()
+    child.unref()
+  }
 }
 
 async function main() {
@@ -291,10 +358,9 @@ async function main() {
   install(changed, options)
   build(options)
 
-  const port = options.port ?? portFromEnv()
-  await prepare(port)
-  const pid = start(port, options)
-  await waitForServer(port)
+  const requestedPort = options.port ?? portFromEnv()
+  await prepare(requestedPort)
+  const { pid, port } = await start(requestedPort, options)
 
   console.log(`\n✓ 服务已就绪（PID ${pid}，用时 ${Math.round((Date.now() - started) / 1000)} 秒）`)
   console.log(`  本机：http://127.0.0.1:${port}`)
