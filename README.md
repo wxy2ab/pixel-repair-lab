@@ -62,6 +62,7 @@ Python 课堂沿用同一批维修站电池。赋值台先算右边的式子，�
 | --- | --- | --- |
 | Windows 10/11 x64 | `*-windows-x64.zip` | 完整解压，双击 `PixelRepairLab.exe`。关闭启动器窗口会停止服务。 |
 | Android 手机或平板 | `PixelRepairLab-android-*.apk` | 安装后点「像素维修站」。支持 Android 8 及以上，需较新的 Android System WebView。 |
+| HarmonyOS 5 或更高版本的手机、平板 | `PixelRepairLab-*-harmony-*.hap` | 用 DevEco Studio 将带有本机调试签名的版本安装到设备，打开「像素维修站」。 |
 | Ubuntu / Debian | `pixel-repair-lab_*_amd64.deb` 或 `*_arm64.deb` | 用软件安装器打开，在应用菜单启动「像素维修站」。关闭浏览器后可从应用菜单再次进入，应用的「退出维修站」操作可停止服务。 |
 | Mac（macOS 13+） | 与芯片对应的签名、公证 `.dmg` | 打开映像，将应用拖入「应用程序」，双击启动。发布者的构建步骤见下文。 |
 
@@ -75,6 +76,7 @@ Python 课堂沿用同一批维修站电池。赋值台先算右边的式子，�
 | --- | --- |
 | `npm run package:windows` | 在 Windows x64 编译图形启动器、测试随包运行时并生成便携 ZIP。 |
 | `npm run package:android` | 使用 JDK 17+、Android SDK Platform 35、Build Tools 35.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME`。默认生成开发签名 APK，可安装试玩。 |
+| `npm run package:harmony` | 使用 HarmonyOS Command Line Tools，将 `ohpm`、`hvigorw` 加入 PATH 并配置 SDK 与 JDK。默认工程生成未签名 HAP 和 SHA-256 校验文件。 |
 | `npm run package:linux` | 为 amd64 和 arm64 生成 Debian 安装包及通用 Linux 便携包。构建需要 Python 3 和 tar。 |
 | `npm run package:mac` | 可在 Windows、Mac 或 Linux 上生成 Apple 芯片和 Intel 两份发布工具包，交给发布 Mac 生成 DMG。 |
 | `npm run package:mac:local` | 在装有 Xcode 的目标 Mac 上编译、做本机签名并运行自检，解压生成的 `*-local.app.zip` 即可在该机双击使用。 |
@@ -82,6 +84,8 @@ Python 课堂沿用同一批维修站电池。赋值台先算右边的式子，�
 Android 的 `npm run build:standalone` 也可以单独运行。它从经过校验的关卡生成目录，将 Python、NumPy、pandas、SQLite、DuckDB、OpenCV 和 YOLOX 模型放入 `dist-standalone/`。实验在独立 Worker 中按需加载。执行 `npm run test:standalone` 可以在仅提供静态文件的 Chromium 中测试触控过关、刷新、Python 跑酷、数据分析和视觉实验，使用系统 Chrome 时可设置 `PLAYWRIGHT_CHANNEL=chrome`。运行环境采用 [Pyodide](https://pyodide.org/en/stable/usage/loading-packages.html)。
 
 正式分发 Android 包时，配置 `ANDROID_KEYSTORE`、`ANDROID_KEY_ALIAS`、`ANDROID_STORE_PASSWORD` 以及可选的 `ANDROID_KEY_PASSWORD`，使用 `npm run package:android -- --release`。请保管好自己的签名密钥，后续覆盖安装需同一签名；开发签名和正式签名应在交付前选定。项目中的密码和模型密钥由玩家在自己的设备上配置。
+
+鸿蒙真机调试时，运行 `npm run package:harmony -- --prepare`，用 DevEco Studio 打开输出的工程目录，里面已包含离线关卡和实验资源。连接开启开发者模式及 USB 调试的手机，在 **Project Structure → Signing Configs** 为该设备配置自动签名，然后选择设备并运行。后续更新请沿用包名和签名身份。[华为真机调试说明](https://developer.huawei.com/consumer/cn/doc/app/agc-help-debug-overview-0000001955332054)
 
 ### Mac 上给孩子使用
 
