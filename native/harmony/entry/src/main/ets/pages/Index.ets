@@ -78,6 +78,11 @@ struct Index {
           this.fullscreen = undefined
           this.setSystemBars(true)
         })
-    }.width('100%').height('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#0f1624')
+    // Extend only the background under the system bars. The Web view stays in the safe area.
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

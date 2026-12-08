@@ -8,6 +8,14 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageCreate(stage: window.WindowStage): void {
+    stage.getMainWindow().then((mainWindow: window.Window) => {
+      return mainWindow.setWindowSystemBarProperties({
+        statusBarColor: '#172235',
+        statusBarContentColor: '#e9eef7',
+        navigationBarColor: '#0f1624',
+        navigationBarContentColor: '#e9eef7'
+      })
+    }).catch((error: Error) => console.warn('System bar colors: ' + error.message))
     stage.loadContent('pages/Index')
   }
 }
