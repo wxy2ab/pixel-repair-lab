@@ -231,6 +231,7 @@ server.on('error', (error: NodeJS.ErrnoException) => {
 server.listen(port, host, () => {
   const address = server.address()
   if (!address || typeof address !== 'object') return
+  if (process.argv.includes('--refresh') && process.connected) process.send?.(address.port)
   const url = `http://${shownHost}:${address.port}`
   console.log(`Pixel Repair Lab is running at ${url}`)
   if (!process.argv.includes('--open')) return
