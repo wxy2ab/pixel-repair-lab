@@ -3,7 +3,7 @@ import kenkenCampaign from './puzzles/kenken.json' with { type: 'json' }
 
 export type SlideDirection = 'left' | 'right' | 'up' | 'down'
 export type MergeBoard = { cells: number[]; score: number; merged: number[]; spawned: number; moves: number }
-export const mergeItemCosts = { sort: 64, clear: 128 } as const
+export const mergeItemCosts = { sort: 64, sortBottomRight: 64, clear: 128 } as const
 export type MergeItem = keyof typeof mergeItemCosts
 
 function spawn(cells: number[], position: number, value: number) {
@@ -28,20 +28,29 @@ export function mergeStatus(cells: number[]) {
   return 'lost'
 }
 
-const isSmallTile = (value: number) => value > 0 && value < 64
+// Each cell's rank in descending order. Rank 0 starts at the bottom right.
+const bottomRightSortRanks = [
+  12, 13, 14, 15,
+  11, 10,  9,  8,
+   4,  5,  6,  7,
+   3,  2,  1,  0,
+]
 
-export function canRedeemMergeItem(board: MergeBoard, item: MergeItem): boolean {
-  if (board.score < mergeItemCosts[item]) return false
-  if (item === 'clear') return board.cells.some(isSmallTile)
-  return board.cells.some((value, index) => index > 0 && value > board.cells[index - 1])
+function arrangeMergeTiles(cells: number[], item: MergeItem) {
+  if (item === 'clear') return cells.map(value => value < 64 ? 0 : value)
+  const descending = [...cells].sort((a, b) => b - a)
+  return item === 'sortBottomRight' ? bottomRightSortRanks.map(rank => descending[rank]) : descending
 }
 
 export function redeemMergeItem(board: MergeBoard, item: MergeItem): MergeBoard {
-  if (!canRedeemMergeItem(board, item)) return board
-  const cells = item === 'sort'
-    ? [...board.cells].sort((a, b) => b - a)
-    : board.cells.map(value => isSmallTile(value) ? 0 : value)
+  if (board.score < mergeItemCosts[item]) return board
+  const cells = arrangeMergeTiles(board.cells, item)
+  if (cells.every((value, index) => value === board.cells[index])) return board
   return { cells, score: board.score - mergeItemCosts[item], moves: board.moves, merged: [], spawned: -1 }
+}
+
+export function canRedeemMergeItem(board: MergeBoard, item: MergeItem): boolean {
+  return redeemMergeItem(board, item) !== board
 }
 
 export function slideTiles(board: MergeBoard, direction: SlideDirection, spawnPosition: number, spawnValue: number): MergeBoard {

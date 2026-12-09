@@ -14,8 +14,10 @@ const directions = {
 const directionNames = Object.keys(directions) as SlideDirection[]
 const mergeItemNames = {
   sort: { zh: '从大到小重排', en: 'Sort largest first' },
+  sortBottomRight: { zh: '右下角蛇形降序重排', en: 'Snake from bottom right, largest first' },
   clear: { zh: '清除小于 64 的方块', en: 'Clear tiles below 64' },
 } satisfies Record<MergeItem, Record<Locale, string>>
+const mergeItems = Object.keys(mergeItemNames) as MergeItem[]
 const formatNumber = (value: number, locale: Locale) => value.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')
 
 function MergeClearNotice({ locale }: { locale: Locale }) {
@@ -36,7 +38,7 @@ function TileGame({ locale }: { locale: Locale }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const status = mergeStatus(board.cells)
   const highest = Math.max(...board.cells)
-  const canRescue = status === 'lost' && (canRedeemMergeItem(board, 'sort') || canRedeemMergeItem(board, 'clear'))
+  const canRescue = status === 'lost' && mergeItems.some(item => mergeStatus(redeemMergeItem(board, item).cells) === 'playing')
   const slide = (direction: SlideDirection) => {
     const position = Math.random(), value = Math.random()
     setBoard(previous => slideTiles(previous, direction, position, value))
@@ -90,7 +92,7 @@ function TileGame({ locale }: { locale: Locale }) {
       <p className="number-small">{t('触屏滑动，也可点击方向键。使用键盘时先点棋盘。', 'Swipe or tap an arrow. To use the keyboard, select the board first.')}</p>
       <fieldset className="merge-items">
         <legend>{t('积分换道具', 'Spend points')}</legend>
-        {(['sort', 'clear'] as const).map(item => <button key={item} type="button" className="number-action"
+        {mergeItems.map(item => <button key={item} type="button" className="number-action"
           disabled={!canRedeemMergeItem(board, item)} onClick={() => {
             setBoard(previous => redeemMergeItem(previous, item))
             boardRef.current?.focus({ preventScroll: true })

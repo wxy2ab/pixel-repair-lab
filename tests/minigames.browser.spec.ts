@@ -41,7 +41,7 @@ test('1024 celebrates once per game and accepts moves during the celebration', a
   await expect(notice).toHaveCSS('animation-name', 'none')
 })
 
-test('1024 spends earned points on both items and keeps an emptied board playable', async ({ page }) => {
+test('1024 spends earned points on each item and keeps an emptied board playable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   // Spawn a 2 in the first free slot after each slide.
   await page.addInitScript(() => { Math.random = () => 0.01 })
@@ -50,20 +50,31 @@ test('1024 spends earned points on both items and keeps an emptied board playabl
   const game = page.locator('.number-merge')
   const points = game.locator('.number-metrics strong').first()
   const sort = game.getByRole('button', { name: '从大到小重排 64 分' })
+  const sortBottomRight = game.getByRole('button', { name: '右下角蛇形降序重排 64 分' })
   const clear = game.getByRole('button', { name: '清除小于 64 的方块 128 分' })
   await expect(sort).toBeDisabled()
+  await expect(sortBottomRight).toBeDisabled()
   await expect(clear).toBeDisabled()
   await game.locator('.merge-field').focus()
-  for (let round = 0; round < 8; round++) {
+  for (let round = 0; round < 11; round++) {
     for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) await page.keyboard.press(key)
   }
-  await expect(points).toHaveText('196')
+  await expect(points).toHaveText('284')
   await sort.click()
-  await expect(points).toHaveText('132')
-  await expect(game.locator('.merge-tile')).toHaveText(['32', '16', '8', '4', '2', '2', '2', '2'])
+  await expect(points).toHaveText('220')
+  await expect(game.locator('.merge-tile')).toHaveText(['32', '32', '8', '4', '4', '4', '2', '2', '2', '2'])
   await expect(sort).toBeDisabled()
+  await sortBottomRight.click()
+  await expect(points).toHaveText('156')
+  await expect(game.locator('.merge-slot')).toHaveText([
+    '', '', '', '',
+    '', '', '2', '2',
+    '4', '4', '2', '2',
+    '4', '8', '32', '32',
+  ])
+  await expect(sortBottomRight).toBeDisabled()
   await clear.click()
-  await expect(points).toHaveText('4')
+  await expect(points).toHaveText('28')
   await expect(game.locator('.merge-tile')).toHaveCount(0)
   await expect(clear).toBeDisabled()
   await page.keyboard.press('ArrowRight')
