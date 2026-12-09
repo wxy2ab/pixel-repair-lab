@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Locale } from '../../shared/types'
 import { tr } from '../text'
-import { cageMatches, kenkenPuzzles, mergeStatus, puzzleMistakes, slideTiles, startMerge, sudokuPuzzles, type NumberPuzzle, type SlideDirection } from './numberPuzzles'
+import { cageMatches, canRedeemMergeItem, kenkenPuzzles, mergeItemCosts, mergeStatus, puzzleMistakes, redeemMergeItem, slideTiles, startMerge, sudokuPuzzles, type MergeItem, type NumberPuzzle, type SlideDirection } from './numberPuzzles'
 import './number-games.css'
 
 type Game = '1024' | 'kenken' | 'sudoku'
@@ -12,7 +12,22 @@ const directions = {
   right: { key: 'ArrowRight', icon: '→', zh: '向右', en: 'Right' },
 } as const
 const directionNames = Object.keys(directions) as SlideDirection[]
+const mergeItemNames = {
+  sort: { zh: '从大到小重排', en: 'Sort largest first' },
+  clear: { zh: '清除小于 64 的方块', en: 'Clear tiles below 64' },
+} satisfies Record<MergeItem, Record<Locale, string>>
 const formatNumber = (value: number, locale: Locale) => value.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')
+
+function MergeClearNotice({ locale }: { locale: Locale }) {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 2400)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return visible ? <span className="merge-clear-notice" role="status">
+    {tr(locale, '合成 1024，通关！', 'You made 1024!')}
+  </span> : null
+}
 
 function TileGame({ locale }: { locale: Locale }) {
   const [board, setBoard] = useState(() => startMerge())
@@ -20,6 +35,8 @@ function TileGame({ locale }: { locale: Locale }) {
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const status = mergeStatus(board.cells)
+  const highest = Math.max(...board.cells)
+  const canRescue = status === 'lost' && (canRedeemMergeItem(board, 'sort') || canRedeemMergeItem(board, 'clear'))
   const slide = (direction: SlideDirection) => {
     const position = Math.random(), value = Math.random()
     setBoard(previous => slideTiles(previous, direction, position, value))
@@ -46,8 +63,8 @@ function TileGame({ locale }: { locale: Locale }) {
   return <section className="number-game number-merge" onKeyDown={keyDown} aria-label={t('1024 游戏', '1024 game')}>
     <div className="number-game-main">
       <div className="number-metrics">
-        <span>{t('合并得分', 'Merge score')} <strong>{formatNumber(board.score, locale)}</strong></span>
-        <span>{t('最高方块', 'Highest tile')} <strong>{Math.max(...board.cells)}</strong></span>
+        <span aria-live="polite">{t('可用积分', 'Available points')} <strong>{formatNumber(board.score, locale)}</strong></span>
+        <span>{t('最高方块', 'Highest tile')} <strong>{highest}</strong></span>
       </div>
       <div className="merge-field" ref={boardRef} tabIndex={0} role="group" aria-label={t('1024 棋盘，可用方向键移动', '1024 board, use arrow keys to slide')}
         onPointerDown={event => {
@@ -57,21 +74,34 @@ function TileGame({ locale }: { locale: Locale }) {
           event.currentTarget.focus({ preventScroll: true })
         }} onPointerUp={release} onPointerCancel={() => { gesture.current = null }}>
         {board.cells.map((value, index) => <span key={index} className="merge-slot">
-          {value > 0 && <span key={board.moves} data-value={value} className={'merge-tile' +
+          {value > 0 && <span key={board.moves} data-value={value} data-large={value >= 1024 || undefined} className={'merge-tile' +
             (board.merged.includes(index) ? ' merge-fusion' : board.spawned === index ? ' merge-drop' : '')}>{value}</span>}
         </span>)}
+        {highest >= 1024 && <MergeClearNotice locale={locale} />}
       </div>
     </div>
     <aside className="number-controls">
       <h2>{t('合成 1024', 'Make 1024')}</h2>
-      <p>{t('滑动棋盘，让相同方块相碰合并。每个方块每步只能合并一次，有效移动后会出现一个新方块。', 'Slide to merge equal tiles. Each tile can merge once per move. A new tile appears after every successful slide.')}</p>
+      <p>{t('滑动合并相同方块，按合成后的数值获得积分。每块每步只能合并一次，有效移动后会出现一个新方块。', 'Slide to merge equal tiles and earn their combined value in points. Each tile can merge once per move. A new tile appears after each successful slide.')}</p>
       <div className="merge-arrows" role="group" aria-label={t('移动方向', 'Slide direction')}>
         {directionNames.map(direction => <button key={direction} type="button" className={'merge-dir-' + direction}
           aria-label={directions[direction][locale]} disabled={status !== 'playing'} onClick={() => slide(direction)}>{directions[direction].icon}</button>)}
       </div>
       <p className="number-small">{t('触屏滑动，也可点击方向键。使用键盘时先点棋盘。', 'Swipe or tap an arrow. To use the keyboard, select the board first.')}</p>
-      <p role="status" className="number-feedback" data-tone={status === 'won' ? 'win' : status === 'lost' ? 'error' : undefined}>
-        {status === 'won' ? t('合成了 1024，通关！', 'You made 1024!') : status === 'lost' ? t('棋盘已满，没有可合并的方块。', 'No moves left. The board is full.')
+      <fieldset className="merge-items">
+        <legend>{t('积分换道具', 'Spend points')}</legend>
+        {(['sort', 'clear'] as const).map(item => <button key={item} type="button" className="number-action"
+          disabled={!canRedeemMergeItem(board, item)} onClick={() => {
+            setBoard(previous => redeemMergeItem(previous, item))
+            boardRef.current?.focus({ preventScroll: true })
+          }}>
+          {mergeItemNames[item][locale]} <span>{mergeItemCosts[item]} {t('分', 'pts')}</span>
+        </button>)}
+      </fieldset>
+      <p role="status" className="number-feedback" data-tone={status === 'lost' ? 'error' : undefined}>
+        {canRescue ? t('棋盘已满，可使用道具继续。', 'No moves left. Use an item to keep playing.')
+          : status === 'lost' ? t('棋盘已满且无法合并，本局结束。', 'Game over. The board is full and no tiles can merge.')
+          : !board.cells.some(Boolean) ? t('棋盘已清空，向任意方向移动即可放入新方块。', 'Board cleared. Slide in any direction to place a new tile.')
           : t(`已移动 ${board.moves} 步`, `${board.moves} moves`)}
       </p>
       <button className="number-action" type="button" onClick={restart}>{t('重新开始', 'Restart')}</button>
@@ -86,7 +116,7 @@ function PuzzleBoard({ game, puzzle, index, locale, next, onComplete }: { game: 
   const [checked, setChecked] = useState(false)
   const field = useRef<HTMLDivElement>(null)
   const t = (zh: string, en: string) => tr(locale, zh, en)
-  const mistakes = checked ? puzzleMistakes(puzzle, values) : []
+  const mistakes = game === 'sudoku' || checked ? puzzleMistakes(puzzle, values) : []
   const filled = values.filter(Boolean).length
   const won = values.every((value, i) => value === solution[i])
   useEffect(() => { if (won) onComplete?.() }, [won, onComplete])
@@ -164,7 +194,7 @@ function PuzzleBoard({ game, puzzle, index, locale, next, onComplete }: { game: 
           : <button className="number-action" type="button" onClick={() => { setValues(givens); setSelected(givens.indexOf(0)); setChecked(false) }}>{t('重做本题', 'Restart puzzle')}</button>}
       </div>
       <p className="number-feedback" role="status" data-tone={won ? 'win' : mistakes.length || complete ? 'error' : undefined}>
-        {won ? t('全部正确，解开了！', 'Solved! Every cell is correct.') : checked && mistakes.length
+        {won ? t('全部正确，解开了！', 'Solved! Every cell is correct.') : mistakes.length > 0
           ? t(`有 ${mistakes.length} 格需要修改，已用红框标出。`, `Check the ${mistakes.length} marked cells.`)
           : complete ? t('已填满，点击检查找出要修改的格子。', 'The grid is full. Select Check to find the entries to change.')
           : checked ? t('已填数字都正确，继续填写。', 'Your entries are correct so far.')

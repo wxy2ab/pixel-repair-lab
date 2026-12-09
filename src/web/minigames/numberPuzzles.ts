@@ -3,6 +3,8 @@ import kenkenCampaign from './puzzles/kenken.json' with { type: 'json' }
 
 export type SlideDirection = 'left' | 'right' | 'up' | 'down'
 export type MergeBoard = { cells: number[]; score: number; merged: number[]; spawned: number; moves: number }
+export const mergeItemCosts = { sort: 64, clear: 128 } as const
+export type MergeItem = keyof typeof mergeItemCosts
 
 function spawn(cells: number[], position: number, value: number) {
   const empty = cells.flatMap((tile, index) => tile ? [] : [index])
@@ -19,12 +21,27 @@ export function startMerge(random = Math.random): MergeBoard {
 }
 
 export function mergeStatus(cells: number[]) {
-  if (cells.some(tile => tile >= 1024)) return 'won'
   if (cells.includes(0)) return 'playing'
   for (let i = 0; i < cells.length; i++) {
     if ((i % 4 < 3 && cells[i + 1] === cells[i]) || cells[i + 4] === cells[i]) return 'playing'
   }
   return 'lost'
+}
+
+const isSmallTile = (value: number) => value > 0 && value < 64
+
+export function canRedeemMergeItem(board: MergeBoard, item: MergeItem): boolean {
+  if (board.score < mergeItemCosts[item]) return false
+  if (item === 'clear') return board.cells.some(isSmallTile)
+  return board.cells.some((value, index) => index > 0 && value > board.cells[index - 1])
+}
+
+export function redeemMergeItem(board: MergeBoard, item: MergeItem): MergeBoard {
+  if (!canRedeemMergeItem(board, item)) return board
+  const cells = item === 'sort'
+    ? [...board.cells].sort((a, b) => b - a)
+    : board.cells.map(value => isSmallTile(value) ? 0 : value)
+  return { cells, score: board.score - mergeItemCosts[item], moves: board.moves, merged: [], spawned: -1 }
 }
 
 export function slideTiles(board: MergeBoard, direction: SlideDirection, spawnPosition: number, spawnValue: number): MergeBoard {
@@ -49,8 +66,9 @@ export function slideTiles(board: MergeBoard, direction: SlideDirection, spawnPo
       }
     }
   }
-  if (cells.every((tile, index) => tile === board.cells[index])) return board
-  const spawned = cells.includes(1024) ? -1 : spawn(cells, spawnPosition, spawnValue)
+  // A clear can empty the board. The first slide then places the next tile.
+  if (cells.some(Boolean) && cells.every((tile, index) => tile === board.cells[index])) return board
+  const spawned = spawn(cells, spawnPosition, spawnValue)
   return { cells, score, merged, spawned, moves: board.moves + 1 }
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cageMatches, kenkenPuzzles, mergeStatus, puzzleMistakes, slideTiles, startMerge, sudokuPuzzles, type MergeBoard, type NumberPuzzle } from '../src/web/minigames/numberPuzzles'
+import { cageMatches, kenkenPuzzles, mergeItemCosts, mergeStatus, puzzleMistakes, redeemMergeItem, slideTiles, startMerge, sudokuPuzzles, type MergeBoard, type NumberPuzzle } from '../src/web/minigames/numberPuzzles'
 
 function board(cells: number[]): MergeBoard {
   return { cells, score: 0, moves: 0, merged: [], spawned: -1 }
@@ -22,16 +22,65 @@ test('1024 compresses before merging, merges a tile once and spawns only after a
   assert.deepEqual(slideTiles(still, 'down', 0, 0).cells.slice(12), [2, 4, 0, 0])
 })
 
-test('1024 distinguishes reaching the target, a blocked board, and a full board with a legal merge', () => {
-  const pair = board([512, 512, ...Array<number>(14).fill(0)])
-  const won = slideTiles(pair, 'right', 0, 0)
-  assert.equal(won.cells[3], 1024)
-  assert.equal(mergeStatus(won.cells), 'won')
-  assert.equal(slideTiles(won, 'down', 0, 0), won)
-  const blocked = [2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]
+test('1024 keeps spawning and scoring after reaching the target', () => {
+  const initial = board([512, 512, 512, 512, ...Array<number>(12).fill(0)])
+  const cleared = slideTiles(initial, 'left', 0, 0)
+  assert.deepEqual(cleared.cells.slice(0, 4), [1024, 1024, 2, 0])
+  assert.equal(cleared.score, 2048)
+  assert.equal(mergeStatus(cleared.cells), 'playing')
+  const next = slideTiles(cleared, 'left', 0, 0)
+  assert.deepEqual(next.cells.slice(0, 4), [2048, 2, 2, 0])
+  assert.equal(next.score, 4096)
+  assert.equal(next.moves, 2)
+})
+
+test('a full board with a large tile stops only when there is no adjacent pair', () => {
+  const blocked = [1024, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]
   assert.equal(mergeStatus(blocked), 'lost')
-  blocked[4] = 2
+  const dead = board(blocked)
+  assert.equal(slideTiles(dead, 'up', 0, 0), dead)
+  blocked[4] = 1024
   assert.equal(mergeStatus(blocked), 'playing')
+})
+
+test('1024 sorting spends points once, preserves every tile and skips slides and merges', () => {
+  const cells = [0, 8, 0, 2, 64, 8, 128, 4, ...Array<number>(8).fill(0)]
+  const initial = { ...board(cells), score: 2 * mergeItemCosts.sort, moves: 14, spawned: 3, merged: [5] }
+  const sorted = redeemMergeItem(initial, 'sort')
+  assert.deepEqual(sorted, { cells: [128, 64, 8, 8, 4, 2, ...Array<number>(10).fill(0)],
+    score: mergeItemCosts.sort, moves: 14, spawned: -1, merged: [] })
+  assert.equal(initial.cells[0], 0)
+  assert.equal(redeemMergeItem(sorted, 'sort'), sorted)
+})
+
+test('1024 clearing removes only tiles below 64 and leaves larger tiles in place', () => {
+  const initial = { ...board([2, 4, 8, 16, 32, 64, 128, 256, ...Array<number>(8).fill(0)]), score: 2 * mergeItemCosts.clear }
+  const cleared = redeemMergeItem(initial, 'clear')
+  assert.deepEqual(cleared.cells, [0, 0, 0, 0, 0, 64, 128, 256, ...Array<number>(8).fill(0)])
+  assert.equal(cleared.score, mergeItemCosts.clear)
+  assert.equal(redeemMergeItem(cleared, 'clear'), cleared)
+})
+
+test('1024 items respect the balance, remain available after 1024 and can rescue a blocked board', () => {
+  const blocked = [2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]
+  for (const item of ['sort', 'clear'] as const) {
+    const initial = { ...board(blocked), score: mergeItemCosts[item] }
+    const short = { ...initial, score: initial.score - 1 }
+    assert.equal(redeemMergeItem(short, item), short)
+    const won = { ...initial, cells: [1024, ...blocked.slice(1)] }
+    assert.equal(redeemMergeItem(won, item).score, 0)
+    assert.equal(mergeStatus(initial.cells), 'lost')
+    const rescued = redeemMergeItem(initial, item)
+    assert.equal(rescued.score, 0)
+    assert.equal(mergeStatus(rescued.cells), 'playing')
+    if (item === 'clear') {
+      assert.deepEqual(rescued.cells, Array(16).fill(0))
+      const next = slideTiles(rescued, 'up', 0, 0)
+      assert.deepEqual(next.cells.filter(Boolean), [2])
+      assert.equal(next.score, 0)
+      assert.equal(next.moves, 1)
+    }
+  }
 })
 
 test('cages implement the displayed operation, including exact ratios in either order', () => {

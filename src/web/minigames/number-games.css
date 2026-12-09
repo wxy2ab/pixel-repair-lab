@@ -25,6 +25,7 @@
   user-select: none; -webkit-user-select: none;
 }
 .merge-field {
+  position: relative;
   grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: clamp(5px, 1.5vw, 9px); padding: clamp(6px, 1.5vw, 10px);
   border-color: #667e7b; background: #263d3e; touch-action: none; outline-offset: 3px; container-type: inline-size;
 }
@@ -43,7 +44,20 @@
 .merge-tile[data-value="128"] { background: #af94e6; }
 .merge-tile[data-value="256"] { background: #91b3ef; }
 .merge-tile[data-value="512"] { background: #75d1d2; }
-.merge-tile[data-value="1024"] { background: #88edb8; font-size: clamp(1.1rem, 6.4cqi, 1.85rem); }
+.merge-tile[data-large] { background: #88edb8; font-size: clamp(1rem, 5.8cqi, 1.85rem); }
+.merge-clear-notice {
+  position: absolute; inset-inline: 0; top: 8%; margin-inline: auto; width: max-content; max-width: 100%;
+  padding: 8px 18px; border: 2px solid #88edb8; border-radius: 8px; pointer-events: none;
+  color: #e8fff2; background: #193e35; box-shadow: 0 3px 0 #102b24; font-weight: 750;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .merge-clear-notice { animation: merge-clear-enter .4s ease-out both; }
+}
+@keyframes merge-clear-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.9); }
+  65% { transform: translateY(-2px) scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
 .merge-fusion { animation: number-fuse .18s ease-out; }
 .merge-drop { animation: number-arrive .14s ease-out; }
 @keyframes number-fuse { 45% { transform: scale(1.07); } }
@@ -59,6 +73,10 @@
 }
 .merge-arrows button { font-size: 1.38rem; font-weight: 650; }
 .number-action { min-height: 40px; padding: 5px 10px; font-weight: 650; font-size: .85rem; }
+.merge-items { display: grid; gap: 5px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.merge-items legend { margin-bottom: 5px; font-size: .9rem; font-weight: 650; }
+.merge-items button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: start; }
+.merge-items button span { color: var(--number-mint); white-space: nowrap; }
 .number-next { color: #baf0d8; border-color: #517c6d; background: #263e3c; }
 .number-grid { grid-template: repeat(var(--number-size), 1fr) / repeat(var(--number-size), 1fr); container-type: inline-size; overflow: hidden; border-color: #53706e; background: #eceddf; }
 .number-square {
