@@ -53,6 +53,23 @@ test('1024 sorting spends points once, preserves every tile and skips slides and
   assert.equal(redeemMergeItem(sorted, 'sort'), sorted)
 })
 
+test('1024 bottom-right sorting keeps equal tiles next to each other at every row turn', () => {
+  const initial = { ...board([
+    4, 1024, 0, 32,
+    128, 8, 2048, 256,
+    16, 0, 512, 2,
+    64, 4, 256, 32,
+  ]), score: 128, moves: 10, merged: [1], spawned: 6 }
+  const sorted = redeemMergeItem(initial, 'sortBottomRight')
+  assert.deepEqual(sorted, { cells: [
+    4, 2, 0, 0,
+    4, 8, 16, 32,
+    256, 128, 64, 32,
+    256, 512, 1024, 2048,
+  ], score: 64, moves: 10, merged: [], spawned: -1 })
+  assert.equal(redeemMergeItem(sorted, 'sortBottomRight'), sorted)
+})
+
 test('1024 clearing removes only tiles below 64 and leaves larger tiles in place', () => {
   const initial = { ...board([2, 4, 8, 16, 32, 64, 128, 256, ...Array<number>(8).fill(0)]), score: 2 * mergeItemCosts.clear }
   const cleared = redeemMergeItem(initial, 'clear')
@@ -63,7 +80,7 @@ test('1024 clearing removes only tiles below 64 and leaves larger tiles in place
 
 test('1024 items respect the balance, remain available after 1024 and can rescue a blocked board', () => {
   const blocked = [2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]
-  for (const item of ['sort', 'clear'] as const) {
+  for (const item of ['sort', 'sortBottomRight', 'clear'] as const) {
     const initial = { ...board(blocked), score: mergeItemCosts[item] }
     const short = { ...initial, score: initial.score - 1 }
     assert.equal(redeemMergeItem(short, item), short)
