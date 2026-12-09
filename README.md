@@ -87,6 +87,8 @@ Android 的 `npm run build:standalone` 也可以单独运行。它从经过校�
 
 鸿蒙真机调试时，运行 `npm run package:harmony -- --prepare`，用 DevEco Studio 打开输出的工程目录，里面已包含离线关卡和实验资源。连接开启开发者模式及 USB 调试的手机，在 **Project Structure → Signing Configs** 为该设备配置自动签名，然后选择设备并运行。后续更新请沿用包名和签名身份。[华为真机调试说明](https://developer.huawei.com/consumer/cn/doc/app/agc-help-debug-overview-0000001955332054)
 
+鸿蒙版在小游戏或挑战里点 **全屏** 或 **全屏地图**，会隐藏顶部状态栏和底部手势条。点 **退出全屏** 或使用系统返回手势，会回到当前游戏并恢复系统栏。
+
 ### Mac 上给孩子使用
 
 发布者提供与目标 Mac 匹配的 `.dmg`。孩子双击打开，将芽芽图标拖入「应用程序」，再双击「像素维修站」。游戏会在默认浏览器打开。用程序坞图标可以重新打开游戏窗口，退出应用会关闭本机服务。孩子无需安装运行环境、使用终端或更改安全设置。macOS 首次打开从网上下载的应用时，可能会显示常规确认。

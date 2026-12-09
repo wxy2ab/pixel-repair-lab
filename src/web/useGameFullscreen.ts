@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { advancingMapStages, mapStageSelector } from './ArenaMapMode'
+import { useHarmonyFullscreen } from './useHarmonyFullscreen'
 
 type Session = { surface: HTMLElement; scrollX: number; scrollY: number; native: boolean }
 
@@ -34,6 +35,8 @@ export function useGameFullscreen() {
     })
   }, [exitNative])
 
+  const harmonyFullscreen = useHarmonyFullscreen(fullscreen, leave)
+
   async function requestNative(entry: Session) {
     try {
       await entry.surface.requestFullscreen()
@@ -58,7 +61,7 @@ export function useGameFullscreen() {
     if (exiting.current) entry.native = false
     session.current = entry
     setFullscreen(true)
-    if (!entry.native && !exiting.current && document.fullscreenEnabled && typeof entry.surface.requestFullscreen === 'function') {
+    if (!harmonyFullscreen && !entry.native && !exiting.current && document.fullscreenEnabled && typeof entry.surface.requestFullscreen === 'function') {
       void requestNative(entry)
     }
     element.focus({ preventScroll: true })

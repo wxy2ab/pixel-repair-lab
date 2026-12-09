@@ -7,6 +7,7 @@ import { setBoardTouchMode, useBoardTouchMode } from './boardTouchPreference'
 import { advancingMapStages, arenaControlKey, ArenaCellTapContext, ArenaKeyboardModeContext, ArenaMapControlsContext, ArenaMapModeContext, ArenaTouchMoveContext, focusArenaBoard, mapStageSelector, type ArenaKeyboardMode, type BoardTouchActions } from './ArenaMapMode'
 import { Icon } from './icons'
 import { tr } from './text'
+import { useHarmonyFullscreen } from './useHarmonyFullscreen'
 import './arena-map-workspace.css'
 
 type Props = {
@@ -115,6 +116,8 @@ export function ArenaMapWorkspace({ locale, title, consoleControl, onCellTap, mo
     })
   }, [setMapConsoleOpen])
 
+  const harmonyFullscreen = useHarmonyFullscreen(mapMode, leave)
+
   function enter() {
     const element = host.current
     if (!element) return
@@ -125,7 +128,7 @@ export function ArenaMapWorkspace({ locale, title, consoleControl, onCellTap, mo
     setMapConsoleOpen(false)
     setDrawer(undefined)
     // The same surface fills the application window when the embed disallows native fullscreen.
-    if (document.fullscreenEnabled && surface.requestFullscreen) {
+    if (!harmonyFullscreen && document.fullscreenEnabled && surface.requestFullscreen) {
       void surface.requestFullscreen().then(() => {
         if (fullscreenSurface.current === surface) {
           // Entry and exit can both complete before the browser delivers its first fullscreenchange.

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { PersonalAlgorithms } from '../shared/advanced'
 import type { Level, Locale } from '../shared/types'
 import type { RealtimeArenaCheckpoint } from '../engine/realtimeProtocol'
@@ -19,6 +19,8 @@ import { lessonRoomFor } from './station3d/lessonRoom'
 import { isGradedPractice } from './learningRecordModel'
 import { playGameSound } from './challengeSound'
 import { preloadPixelEffects } from './pixelEffectSprites'
+import { useGameFullscreen } from './useGameFullscreen'
+import { Icon } from './icons'
 
 import { tr } from './text'
 
@@ -62,13 +64,29 @@ type LessonProps = {
 
 export function LessonView(props: LessonProps) {
   const { level, locale, preview, completed = [], onReviewLesson } = props
-  if (!preview && level.unit?.id === challengeZoneId && onReviewLesson) {
-    return <ReviewedChallenge key={level.id} {...props} onReviewLesson={onReviewLesson} />
+  if (level.unit?.id === challengeZoneId) {
+    const content = !preview && onReviewLesson ? <ReviewedChallenge key={level.id} {...props} onReviewLesson={onReviewLesson} /> : <LessonContent {...props} />
+    if (preview || !window.pixelRepairFullscreen) return content
+    const ownsFullscreen = level.kind === 'grid' ? level.laserTrial?.kind !== 'race' && level.ferry?.kind !== 'race'
+      : ['arena', 'runner', 'tower-defense', 'survival', 'flight'].includes(level.kind)
+    return ownsFullscreen ? content : <HarmonyChallengeScreen key={level.id} locale={locale}>{content}</HarmonyChallengeScreen>
   }
-  if (level.unit?.id === challengeZoneId) return <LessonContent {...props} />
   return <Classroom family={lessonRoomFor(level)} unitId={level.unit?.id} locale={locale} completed={completed.includes(level.id)}>
     <LessonContent {...props} />
   </Classroom>
+}
+
+function HarmonyChallengeScreen({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
+  return <section ref={hostRef} className="harmony-challenge" tabIndex={-1} data-fullscreen={fullscreen || undefined}>
+    <div className="harmony-challenge-tools">
+      <button type="button" ref={toggleRef} className="subtle-button" aria-pressed={fullscreen} onClick={toggleFullscreen}>
+        <Icon name={fullscreen ? 'close' : 'fullscreen'} />
+        {fullscreen ? tr(locale, '退出全屏', 'Exit full screen') : tr(locale, '全屏', 'Full screen')}
+      </button>
+    </div>
+    {children}
+  </section>
 }
 
 function ReviewedChallenge(props: LessonProps & { onReviewLesson: NonNullable<LessonProps['onReviewLesson']> }) {
