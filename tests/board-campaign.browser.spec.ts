@@ -9,6 +9,32 @@ import gomokuWins from './fixtures/minigames/gomoku-solutions.json' with { type:
 import goWins from './fixtures/minigames/go-solutions.json' with { type: 'json' }
 import halmaWins from './fixtures/minigames/halma-solutions.json' with { type: 'json' }
 
+test('sudoku marks wrong entries on input and clears each mark on correction or erase', async ({ page }) => {
+  await page.goto('/#minigames/sudoku/1')
+  const grid = page.getByRole('group', { name: '数独棋盘' })
+  const first = grid.locator('[data-cell="2"]')
+  const second = grid.locator('[data-cell="3"]')
+  const marked = grid.locator('[aria-invalid="true"]')
+  const feedback = page.locator('.number-feedback')
+  await expect(first).toBeVisible()
+  await expect(marked).toHaveCount(0)
+
+  await first.click()
+  await page.getByRole('group', { name: '数字键盘' }).getByRole('button', { name: '8' }).click()
+  await expect(first).toHaveAttribute('data-error', 'true')
+  await second.press('1')
+  await expect(marked).toHaveCount(2)
+  await expect(feedback).toContainText('有 2 格需要修改')
+
+  await first.press('4')
+  await expect(marked).toHaveCount(1)
+  await expect(second).toHaveAttribute('aria-invalid', 'true')
+  await second.click()
+  await page.getByRole('button', { name: '擦除' }).click()
+  await expect(marked).toHaveCount(0)
+  await expect(feedback).not.toContainText('需要修改')
+})
+
 for (const [game, bank] of Object.entries({ sudoku: sudokuPuzzles, kenken: kenkenPuzzles })) {
   test(game + ' records its fiftieth puzzle only after filling every cell', async ({ page }) => {
     await page.goto('/#minigames/' + game + '/50')

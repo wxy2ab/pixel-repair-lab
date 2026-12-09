@@ -1,5 +1,78 @@
 import { test, expect } from '@playwright/test'
 
+test('1024 celebrates once per game and accepts moves during the celebration', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0.99 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#minigames/1024')
+  const game = page.locator('.number-merge')
+  const board = game.locator('.merge-field')
+  const notice = board.getByRole('status')
+  await board.waitFor()
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'))
+
+  async function reachTarget() {
+    // With a 4 spawning in the last free slot, these cycles set up two 512s.
+    await board.evaluate(surface => {
+      for (let round = 0; round < 79; round++) {
+        for (const key of ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowLeft']) {
+          surface.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        }
+      }
+    })
+    await expect(board.locator('[data-value="512"]')).toHaveCount(2)
+    await board.press('ArrowUp')
+    await expect(notice).toHaveText('合成 1024，通关！')
+  }
+
+  await reachTarget()
+  await expect(notice).toHaveCSS('animation-name', 'merge-clear-enter')
+  await board.press('ArrowLeft')
+  await expect(board.locator('.merge-slot').nth(1)).toHaveText('32')
+  await expect(notice).toBeVisible()
+  await page.clock.fastForward(2500)
+  await expect(notice).toHaveCount(0)
+  await board.press('ArrowRight')
+  await expect(notice).toHaveCount(0)
+
+  await game.getByRole('button', { name: '重新开始' }).click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await reachTarget()
+  await expect(notice).toHaveCSS('animation-name', 'none')
+})
+
+test('1024 spends earned points on both items and keeps an emptied board playable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  // Spawn a 2 in the first free slot after each slide.
+  await page.addInitScript(() => { Math.random = () => 0.01 })
+  await page.goto('/#minigames/1024')
+  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  const game = page.locator('.number-merge')
+  const points = game.locator('.number-metrics strong').first()
+  const sort = game.getByRole('button', { name: '从大到小重排 64 分' })
+  const clear = game.getByRole('button', { name: '清除小于 64 的方块 128 分' })
+  await expect(sort).toBeDisabled()
+  await expect(clear).toBeDisabled()
+  await game.locator('.merge-field').focus()
+  for (let round = 0; round < 8; round++) {
+    for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) await page.keyboard.press(key)
+  }
+  await expect(points).toHaveText('196')
+  await sort.click()
+  await expect(points).toHaveText('132')
+  await expect(game.locator('.merge-tile')).toHaveText(['32', '16', '8', '4', '2', '2', '2', '2'])
+  await expect(sort).toBeDisabled()
+  await clear.click()
+  await expect(points).toHaveText('4')
+  await expect(game.locator('.merge-tile')).toHaveCount(0)
+  await expect(clear).toBeDisabled()
+  await page.keyboard.press('ArrowRight')
+  await expect(game.locator('.merge-tile')).toHaveText('2')
+  await game.getByRole('button', { name: '重新开始' }).click()
+  await expect(points).toHaveText('0')
+  await expect(game.locator('.merge-tile')).toHaveCount(2)
+})
+
 test('game gallery navigation and saved functions in settings work independently of the mission catalog', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:algorithms', JSON.stringify({ double: 'def double(x):\n    return x * 2' })))
   await page.goto('/#minigames')
