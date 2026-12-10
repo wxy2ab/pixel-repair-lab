@@ -15,6 +15,7 @@ const directionNames = Object.keys(directions) as SlideDirection[]
 const mergeItemNames = {
   sort: { zh: '从大到小重排', en: 'Sort largest first' },
   sortBottomRight: { zh: '右下角蛇形降序重排', en: 'Snake from bottom right, largest first' },
+  planBottomRight: { zh: '右下角最优合并', en: 'Plan bottom-right merges' },
   clear: { zh: '清除小于 64 的方块', en: 'Clear tiles below 64' },
 } satisfies Record<MergeItem, Record<Locale, string>>
 const mergeItems = Object.keys(mergeItemNames) as MergeItem[]
@@ -100,6 +101,7 @@ function TileGame({ locale }: { locale: Locale }) {
           {mergeItemNames[item][locale]} <span>{mergeItemCosts[item]} {t('分', 'pts')}</span>
         </button>)}
       </fieldset>
+      <p className="number-small">{t('使用最优合并后，向右滑到不能动，再向下滑到不能动。', 'After planning merges, keep sliding right until blocked, then slide down until blocked.')}</p>
       <p role="status" className="number-feedback" data-tone={status === 'lost' ? 'error' : undefined}>
         {canRescue ? t('棋盘已满，可使用道具继续。', 'No moves left. Use an item to keep playing.')
           : status === 'lost' ? t('棋盘已满且无法合并，本局结束。', 'Game over. The board is full and no tiles can merge.')
