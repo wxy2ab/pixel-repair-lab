@@ -1,22 +1,17 @@
 import sudokuCampaign from './puzzles/sudoku.json' with { type: 'json' }
 import kenkenCampaign from './puzzles/kenken.json' with { type: 'json' }
+import { shiftMergeTiles, spawnMergeTile, type SlideDirection } from './mergeMoves'
+import { planRightThenDown } from './mergePlanner'
 
-export type SlideDirection = 'left' | 'right' | 'up' | 'down'
+export type { SlideDirection } from './mergeMoves'
 export type MergeBoard = { cells: number[]; score: number; merged: number[]; spawned: number; moves: number }
-export const mergeItemCosts = { sort: 64, sortBottomRight: 64, clear: 128 } as const
+export const mergeItemCosts = { sort: 64, sortBottomRight: 64, planBottomRight: 64, clear: 128 } as const
 export type MergeItem = keyof typeof mergeItemCosts
-
-function spawn(cells: number[], position: number, value: number) {
-  const empty = cells.flatMap((tile, index) => tile ? [] : [index])
-  const index = empty[Math.floor(position * empty.length)]
-  if (index !== undefined) cells[index] = value < 0.9 ? 2 : 4
-  return index ?? -1
-}
 
 export function startMerge(random = Math.random): MergeBoard {
   const cells = Array<number>(16).fill(0)
-  spawn(cells, random(), random())
-  const spawned = spawn(cells, random(), random())
+  spawnMergeTile(cells, random(), random())
+  const spawned = spawnMergeTile(cells, random(), random())
   return { cells, score: 0, merged: [], spawned, moves: 0 }
 }
 
@@ -38,6 +33,7 @@ const bottomRightSortRanks = [
 
 function arrangeMergeTiles(cells: number[], item: MergeItem) {
   if (item === 'clear') return cells.map(value => value < 64 ? 0 : value)
+  if (item === 'planBottomRight') return planRightThenDown(cells)
   const descending = [...cells].sort((a, b) => b - a)
   return item === 'sortBottomRight' ? bottomRightSortRanks.map(rank => descending[rank]) : descending
 }
@@ -54,31 +50,13 @@ export function canRedeemMergeItem(board: MergeBoard, item: MergeItem): boolean 
 }
 
 export function slideTiles(board: MergeBoard, direction: SlideDirection, spawnPosition: number, spawnValue: number): MergeBoard {
-  if (mergeStatus(board.cells) !== 'playing') return board
-  const cells = Array<number>(16).fill(0)
+  const cells = board.cells.slice()
   const merged: number[] = []
-  let score = board.score
-  for (let line = 0; line < 4; line++) {
-    const slots = Array.from({ length: 4 }, (_, offset) => {
-      const step = direction === 'right' || direction === 'down' ? 3 - offset : offset
-      return direction === 'left' || direction === 'right' ? line * 4 + step : step * 4 + line
-    })
-    const tiles = slots.map(index => board.cells[index]).filter(Boolean)
-    let output = 0
-    for (let i = 0; i < tiles.length; i++) {
-      const index = slots[output++]
-      cells[index] = tiles[i]
-      if (tiles[i] === tiles[i + 1]) {
-        cells[index] += tiles[++i]
-        merged.push(index)
-        score += cells[index]
-      }
-    }
-  }
+  const gain = shiftMergeTiles(cells, direction, merged)
   // A clear can empty the board. The first slide then places the next tile.
-  if (cells.some(Boolean) && cells.every((tile, index) => tile === board.cells[index])) return board
-  const spawned = spawn(cells, spawnPosition, spawnValue)
-  return { cells, score, merged, spawned, moves: board.moves + 1 }
+  if (gain === undefined && cells.some(Boolean)) return board
+  const spawned = spawnMergeTile(cells, spawnPosition, spawnValue)
+  return { cells, score: board.score + (gain ?? 0), merged, spawned, moves: board.moves + 1 }
 }
 
 export type Cage = { target: number; operation: '' | '+' | '−' | '×' | '÷'; cells: number[] }

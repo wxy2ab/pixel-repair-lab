@@ -41,7 +41,7 @@ test('1024 celebrates once per game and accepts moves during the celebration', a
   await expect(notice).toHaveCSS('animation-name', 'none')
 })
 
-test('1024 spends earned points on each item and keeps an emptied board playable', async ({ page }) => {
+test('1024 spends earned points on sorting and clearing and keeps an emptied board playable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   // Spawn a 2 in the first free slot after each slide.
   await page.addInitScript(() => { Math.random = () => 0.01 })
@@ -82,6 +82,35 @@ test('1024 spends earned points on each item and keeps an emptied board playable
   await game.getByRole('button', { name: '重新开始' }).click()
   await expect(points).toHaveText('0')
   await expect(game.locator('.merge-tile')).toHaveCount(2)
+})
+
+test('1024 buys a merge plan and plays right to a stop before sliding down to a stop', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0.01 })
+  await page.goto('/#minigames/1024')
+  const game = page.locator('.number-merge')
+  const field = game.locator('.merge-field')
+  const plan = game.getByRole('button', { name: '右下角最优合并 64 分' })
+  const points = game.locator('.number-metrics strong').first()
+  await expect(plan).toBeDisabled()
+  for (let round = 0; round < 6; round++) {
+    for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) await field.press(key)
+  }
+  await expect(points).toHaveText('116')
+  await plan.click()
+  await expect(points).toHaveText('52')
+  await expect(field).toBeFocused()
+  const slots = field.locator('.merge-slot')
+  for (const key of ['ArrowRight', 'ArrowDown']) {
+    let steps = 0
+    for (;;) {
+      const before = (await slots.allTextContents()).join('/')
+      await field.press(key)
+      if ((await slots.allTextContents()).join('/') === before) break
+      expect(++steps).toBeLessThan(100)
+    }
+    expect(steps).toBeGreaterThan(1)
+  }
+  await expect(slots.last()).toHaveText('64')
 })
 
 test('game gallery navigation and saved functions in settings work independently of the mission catalog', async ({ page }) => {

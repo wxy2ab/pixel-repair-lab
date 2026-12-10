@@ -78,9 +78,39 @@ test('1024 clearing removes only tiles below 64 and leaves larger tiles in place
   assert.equal(redeemMergeItem(cleared, 'clear'), cleared)
 })
 
+test('1024 merge planning sets up consecutive right swipes followed by consecutive down swipes', () => {
+  const initial = { ...board([8, 8, 16, 32, 64, 128, ...Array<number>(10).fill(0)]), score: 128, moves: 12 }
+  const planned = redeemMergeItem(initial, 'planBottomRight')
+  assert.deepEqual(planned.cells.slice().sort((a, b) => a - b), initial.cells.slice().sort((a, b) => a - b))
+  assert.equal(planned.cells[15], 128)
+  assert.equal(planned.score, 64)
+  assert.equal(planned.moves, 12)
+  assert.equal(redeemMergeItem(planned, 'planBottomRight'), planned)
+
+  // Try spawns at either end of the free slots. All six starting tiles can
+  // combine into 256, which needs five successive merges of increasing value.
+  for (const position of [0, 0.99]) {
+    let game = planned
+    for (const direction of ['right', 'down'] as const) {
+      let steps = 0
+      for (;;) {
+        const next = slideTiles(game, direction, position, 0)
+        if (next === game) break
+        game = next
+        steps++
+        assert.ok(steps < 100)
+      }
+      assert.ok(steps >= 2)
+    }
+    assert.equal(game.cells[15], 256)
+  }
+  const unique = { ...board([8, 16, 32, 64, ...Array<number>(12).fill(0)]), score: 128 }
+  assert.equal(redeemMergeItem(unique, 'planBottomRight'), unique)
+})
+
 test('1024 items respect the balance, remain available after 1024 and can rescue a blocked board', () => {
   const blocked = [2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]
-  for (const item of ['sort', 'sortBottomRight', 'clear'] as const) {
+  for (const item of ['sort', 'sortBottomRight', 'planBottomRight', 'clear'] as const) {
     const initial = { ...board(blocked), score: mergeItemCosts[item] }
     const short = { ...initial, score: initial.score - 1 }
     assert.equal(redeemMergeItem(short, item), short)
