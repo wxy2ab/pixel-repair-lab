@@ -1,7 +1,7 @@
 export const openGameShelf = [
   { id: 'cinderwatch', zh: '烽火守望', en: 'Cinderwatch', layout: 'wide',
     rule: ['守住五波，击退首领，保护烽火。', 'Survive five waves, defeat the boss and protect the beacon.'],
-    controls: ['点带旗帜的地基建塔，再点塔升级。按 C 切换手动和 AI，P 暂停，Tab 加速，空格提前召唤下一波。滚轮缩放，F 恢复跟随视角。', 'Tap a flagged foundation to build a tower, then tap the tower to upgrade it. Press C to switch between manual and AI control, P to pause, Tab to speed up and Space to call the next wave early. Scroll to zoom and press F to resume automatic camera tracking.'] },
+    controls: ['开战前从 7 种塔中带 4 种。点旗帜建塔，点塔升级，基础升级 3 次后选分支，再提速、进化。预警时点塔加固，受损后可修理。Q 闪电、E 援军选中后点地图释放，R 释放满级火箭塔齐射。通关星星可强化建筑和技能。C 切换 AI，P 暂停，Tab 加速，空格提前开波，滚轮缩放，F 跟随。', 'Equip 4 of 7 towers. Tap a flag to build. After 3 upgrades choose a path, boost speed and evolve twice. Tap a marked tower to ward, thaw or repair it. Aim Q for lightning or E for allies. R fires a maxed rocket salvo. Spend stars on buildings and skills. C toggles AI, P pauses, Tab speeds up, Space calls a wave. Scroll to zoom, F to follow.'] },
   { id: 'lantern-hop', zh: '灯笼跳跃', en: 'Lantern Hop', layout: 'wide',
     rule: ['带小狐跃过屋檐，集齐 8 盏灯笼可抵消一次踏空。', 'Leap between rooftops. Collect 8 lanterns to survive a fall.'],
     controls: ['点按或按空格起跳，长按跳得更高，空中可再跳一次。绿线标出预计落点。', 'Tap or press Space to jump. Hold for height and jump again in midair. A green line marks the projected landing.'] },

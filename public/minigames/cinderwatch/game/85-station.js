@@ -6,7 +6,7 @@ const watchStation = (() => {
   const secondary = document.getElementById('secondary');
   const saveKey = 'pixel-repair-lab:cinderwatch:pass';
   let phase = 'loading', confirming = false, wasPlaying = false;
-  let checkpoint, currentBoard = 0, dirty = true;
+  let checkpoint, currentBoard = 0, dirty = true, reward = 0;
   const t = (zh, en) => document.documentElement.lang === 'zh' ? zh : en;
 
   // Each new battlefield replaces the old one, and starts with fresh towers,
@@ -34,12 +34,17 @@ const watchStation = (() => {
   function show() {
     const ready = phase === 'ready', won = phase === 'won';
     panel.hidden = !(ready || confirming || won || phase === 'lost');
+    WatchLoadout.update(ready && !confirming);
+    WatchHall.update(phase, confirming, reward);
     if (panel.hidden) return;
     const place = CinderText.label(G.B.bio.name);
     const stage = watchLevel ? t('第 ' + watchLevel + ' 关', 'Level ' + watchLevel) : t('无尽模式', 'Endless');
     panel.dataset.screen = confirming ? 'confirm' : phase;
     panel.querySelector('.eyebrow').textContent = stage + '  ·  ' + place;
     const title = panel.querySelector('h1'), desc = panel.querySelector('p');
+    const siege = document.getElementById('watch-siege');
+    siege.textContent = ready && !confirming ? Siege.brief() : '';
+    siege.hidden = !siege.textContent;
     secondary.hidden = false;
     if (confirming) {
       title.textContent = t('放弃本局？', 'Start over?');
@@ -85,7 +90,9 @@ const watchStation = (() => {
     }
   }
   function launch(manual) {
-    if (phase !== 'ready') return;
+    if (phase !== 'ready' || confirming) return;
+    // The arcade shell's Start button is outside this frame.
+    if (WatchLoadout.open() && !WatchLoadout.apply()) return;
     UI.setManual(manual);
     UI.titleT = 7;
     // In manual play the opening patrol waits for the countdown, including
@@ -98,6 +105,7 @@ const watchStation = (() => {
   }
   function pause() {
     if (phase !== 'playing') return;
+    UI.cancelSkill();
     G.paused = true;
     sync();
   }
@@ -127,8 +135,10 @@ const watchStation = (() => {
     if (wasPlaying) resume();
   }
   function finish() {
+    if (phase === 'won' || phase === 'lost') return true;
     if (G.phase !== 'defeat' && !(watchLevel && G.phase === 'clear')) return false;
     const won = G.phase === 'clear' && G.lives > 0 && G.bossDown;
+    if (won && watchLevel) reward = WatchUpgrades.award(watchLevel, G.lives, G.maxLives);
     if (!watchLevel) savePass(true);
     UI.closeMenu();
     AU.setPaused(true);
@@ -150,7 +160,11 @@ const watchStation = (() => {
   document.addEventListener('keydown', event => {
     if (panel.hidden) return;
     event.stopPropagation();
-    if (event.key === 'Escape' && confirming) cancel();
+    if (WatchLoadout.open()) {
+      if (event.key === 'Escape') WatchLoadout.close();
+    } else if (WatchHall.open()) {
+      if (event.key === 'Escape') WatchHall.close();
+    } else if (event.key === 'Escape' && confirming) cancel();
     else if (event.key === 'Enter' && event.target.tagName !== 'BUTTON') primary.click();
   });
   primary.onclick = () => confirming ? cancel() : phase === 'ready' ? launch(!!watchLevel) : reset();
@@ -179,6 +193,14 @@ const watchStation = (() => {
     show();
     window.stationGame = {
       phase: () => phase, start: () => launch(!!watchLevel), pause, resume, restart,
+      cancelAction() {
+        if (WatchLoadout.open()) WatchLoadout.close();
+        else if (WatchHall.open()) WatchHall.close();
+        else if (confirming) cancel();
+        else if (UI.skill || UI.menu || UI.armed) UI.closeMenu();
+        else return false;
+        return true;
+      },
       recordValue: () => watchLevel ? G.lives : waveNumber(),
       setMuted: muted => {
         AU.stationMuted = muted;

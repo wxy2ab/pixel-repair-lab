@@ -1,0 +1,13 @@
+# title 风机转子 / Turbine rotor
+# Wind farm rotor. The root rotates about the centre of the hub.
+# The rear cap faces the opposite bank of the three-lane track.
+mist = (.80,.85,.78)
+trim = (.86,.47,.30)
+steel = (.34,.52,.54)
+root__blades = extrude2d([(-.060,.08),(-.080,.29),(.049,.93),(.112,.92),(.074,.225),(.046,.08)],-.026,.026) | radial(3,r=0) | mat("mist",color=mist)
+root__tips = extrude2d([(.044,.91),(.064,1),(.117,.989),(.113,.90)],-.028,.028) | radial(3,r=0) | mat("trim",color=trim)
+root__spokes = box(.156,.086,.068) | bevel(vertical,.020) | move(0,.199,0) | radial(3,r=0) | mat("steel",color=steel)
+root__hub = cyl(.161,.122,segs=12) | mat("steel",color=steel)
+root__cap = cone(.137,.065,.115,segs=12) | move(0,0,.115) | mat("mist",color=mist)
+root__reverse = cone(.065,.137,.115,segs=12) | move(0,0,-.115) | mat("mist",color=mist)
+root__centres = cyl(.063,.017,segs=10) | move(0,0,-.176) | array(2,(0,0,.352)) | mat("trim",color=trim)

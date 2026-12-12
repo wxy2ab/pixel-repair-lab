@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { towerRange, type TowerDefenseConfig, type TowerEnemy, type TowerKind } from '../shared/towerDefense'
 import type { Position } from '../shared/types'
+import { sculptGeometry } from './sculptGeometry'
 import { robotShell, towerLamps, towerFireEffects, towerRoadNetwork, towerRobots, towerSoldierPictures, towerSurfaces, towerVolley, type TowerFrame } from './towerDefenseArt'
 
 export function createTowerMap3D(canvas: HTMLCanvasElement, config: TowerDefenseConfig) {
@@ -34,7 +35,14 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     gem: new THREE.OctahedronGeometry(.5),
     rail: new THREE.TorusGeometry(.5, .012, 5, 80).rotateX(-Math.PI / 2),
     ripple: new THREE.RingGeometry(.466, .5, 64).rotateX(-Math.PI / 2),
+    core: sculptGeometry('core'),
+    cadet: sculptGeometry('cadet'),
+    crawler: sculptGeometry('crawler'),
+    carapace: sculptGeometry('crawler', 'body'),
+    hoverbot: sculptGeometry('hoverbot').scale(.25, .25, .25),
+    rotor: sculptGeometry('hoverbot', 'rotor').translate(-1.14, 0, 0).scale(.25, .25, .25),
   }
+  const painted = new THREE.MeshLambertMaterial({ vertexColors: true })
   const materials = new Map<string, THREE.Material>()
   function material(color: string, lit = true) {
     const key = (lit ? 'surface' : 'lamp') + color
@@ -160,10 +168,7 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     lights.scale.copy(base.scale)
     scenery.add(base)
     world.add(lights)
-    part(base, 'drum', steel, 0, .17, 0, .94, .21, .94)
-    part(base, 'drum', '#32827c', 0, .36, 0, .72, .28, .72)
-    part(base, 'drum', '#b0ffdf', 0, .46, 0, .74, .07, .74, false)
-    part(base, 'drum', '#335c68', 0, .52, 0, .72, .09, .72)
+    base.add(new THREE.Mesh(shapes.core, painted))
     const core = part(lights, 'gem', '#92ffdd', 0, .83, 0, .53, .7, .53, false)
     const cage = new THREE.Group()
     cage.position.y = .72
@@ -171,8 +176,6 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     part(cage, 'rail', edgeLight, 0, 0, 0, .70, 2, .70, false).rotation.z = .28
     for (const side of [-1, 1]) {
       part(cage, 'sphere', edgeLight, side * .34, side * .097, 0, .073, .073, .073, false)
-      part(base, 'box', '#547981', side * .32, .56, 0, .13, .52, .22)
-      part(base, 'box', '#bcffdf', side * .32, .79, 0, .14, .08, .23, false)
     }
     routePlacard(lights, routes, '#a3ffe5', 1.30)
     return { core, cage }
@@ -348,18 +351,15 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
   function buildEnemy(enemy: TowerEnemy) {
     const root = new THREE.Group()
     const flying = enemy.kind === 'flier'
-    if (flying) {
-      for (const side of [-1, 1]) {
-        part(root, 'box', '#a9cbd0', side * .21, .25, -.03, .23, .047, .12)
-        part(root, 'drum', steel, side * .31, .26, -.03, .20, .12, .20)
-        part(root, 'drum', '#aff3ff', side * .31, .19, -.03, .14, .037, .14, false)
-        part(root, 'rail', '#9fe4ef', side * .31, .329, -.03, .20, 1, .20, false)
-      }
-      part(root, 'gem', '#ffe4a0', 0, .28, -.20, .13, .19, .26)
-    } else {
-      for (const side of [-1, 1]) part(root, 'box', steel, side * .216, .12, 0, .12, .21, .38)
-    }
-    const body = part(root, 'box', '#de825b', 0, .26, 0, flying ? .21 : .36, flying ? .19 : .26, flying ? .47 : .36)
+    const body = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(flying ? shapes.hoverbot : shapes.carapace, painted)
+    root.add(body)
+    if (!flying) root.add(new THREE.Mesh(shapes.crawler, painted))
+    const rotors = flying ? [-1, 1].map(side => {
+      const rotor = new THREE.Mesh(shapes.rotor, painted)
+      rotor.position.x = side * 1.14 * .25
+      root.add(rotor)
+      return rotor
+    }) : undefined
     if (enemy.kind === 'armored') {
       for (const side of [-1, 1]) part(root, 'box', '#6c7b90', side * .19, .31, -.02, .14, .28, .38)
       part(root, 'box', '#d5ddda', 0, .405, -.02, .28, .08, .30)
@@ -368,31 +368,24 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
       for (const side of [-1, 1]) part(root, 'gem', '#e5a6ff', side * .29, .33 - side * .096, 0, .10, .14, .10, false)
     } else if (enemy.maxHp >= 12 && !flying) {
       for (const side of [-1, 1]) part(root, 'box', '#78919a', side * .155, .38, -.05, .14, .105, .30)
-    } else if (enemy.speed >= 1.5) {
+    } else if (!flying && enemy.speed >= 1.5) {
       part(root, 'box', '#f3cf7a', 0, .37, -.12, .10, .095, .31)
     }
-    const nose = flying ? .239 : .187
-    part(root, 'box', '#383e48', 0, .27, nose, flying ? .18 : .28, .10, .043)
-    part(root, 'box', '#fff1ac', 0, .275, nose + .025, flying ? .13 : .20, .04, .02, false)
     const indicator = new THREE.Group()
     indicator.quaternion.copy(camera.quaternion)
     part(indicator, 'box', steel, 0, 0, 0, .49, .078, .015)
     const hp = part(indicator, 'box', '#ffe4a3', 0, 0, .016, .45, .044, .015, false)
     world.add(root, indicator)
     const shadow = flying ? part(world, 'drum', '#33495a', 0, .081, 0, .40, .011, .29) : undefined
-    return { root, hp, body, indicator, shadow }
+    return { root, hp, body, indicator, shadow, rotors }
   }
   const units = new Map<number, ReturnType<typeof buildEnemy>>()
   function buildSoldier() {
     const root = new THREE.Group()
-    for (const side of [-1, 1]) part(root, 'box', steel, side * .065, .058, 0, .079, .11, .12)
-    part(root, 'box', '#58a690', 0, .17, 0, .19, .16, .13)
-    part(root, 'box', '#b3debc', 0, .306, 0, .22, .14, .20)
-    part(root, 'box', '#304b58', 0, .30, .105, .16, .047, .014)
-    part(root, 'box', towerLamps.barracks, -.13, .165, .032, .072, .16, .15)
+    root.add(new THREE.Mesh(shapes.cadet, painted))
     const bar = new THREE.Group()
     bar.quaternion.copy(camera.quaternion)
-    bar.position.y = .45
+    bar.position.y = .62
     root.add(bar)
     part(bar, 'box', steel, 0, 0, 0, .31, .052, .014)
     const hp = part(bar, 'box', towerLamps.barracks, 0, 0, .012, .29, .027, .012, false)
@@ -451,7 +444,8 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
       model.root.scale.setScalar(scale)
       const height = enemy.kind === 'flier' ? .63 : .09
       model.root.position.set(pos.x, height, pos.y)
-      model.indicator.position.set(pos.x, height + .55 * scale, pos.y)
+      // Keep the bar above the far rotor even on east/west stretches.
+      model.indicator.position.set(pos.x, height + (model.rotors ? 1 : .83) * scale, pos.y)
       if (model.shadow) {
         model.shadow.position.set(pos.x, .081, pos.y)
         model.shadow.scale.set(.4 * scale, .011, .29 * scale)
@@ -459,7 +453,13 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
       model.indicator.scale.setScalar(scale)
       model.hp.scale.x = .45 * enemy.hp / enemy.maxHp
       model.hp.position.x = (model.hp.scale.x - .45) / 2
-      model.body.material = material(hit ? '#fff3ba' : enemy.slow ? '#74cbdf' : robotShell(enemy), !hit)
+      model.body.material = hit ? material('#fff3ba', false) : enemy.slow ? material('#74cbdf')
+        : model.rotors ? painted : material(robotShell(enemy))
+      if (model.rotors) {
+        const spin = (state.turn + amount) * 2 * Math.PI
+        model.rotors[0].rotation.y = spin
+        model.rotors[1].rotation.y = -spin
+      }
     }
     const defenders = towerSoldierPictures(config, frame)
     for (const [pad, model] of soldiers) {
@@ -545,6 +545,7 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
       routePlacards.forEach(mat => { mat.map?.dispose(); mat.dispose() })
       instances.forEach(instance => instance.dispose())
       Object.values(shapes).forEach(g => g.dispose())
+      painted.dispose()
       materials.forEach(m => m.dispose())
       gl.dispose()
       gl.forceContextLoss()

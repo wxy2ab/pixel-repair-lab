@@ -108,6 +108,8 @@
   border-radius: 6px; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
 .mini-stage-grid a[data-cleared] { color: var(--mint); }
 .mini-stage-grid a small { position: absolute; inset: 0 2px auto auto; font-size: .6rem; }
+.mini-stage-grid a:has(.mini-watch-stars) { padding-bottom: 12px; }
+.mini-stage-grid a .mini-watch-stars { inset: auto 0 3px; text-align: center; color: #ffd478; line-height: 1; font-size: 11px; }
 .mini-stage-grid a[aria-current], .mini-stage-grid a:hover { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
 @media (max-width: 760px) { .mini-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } }
 @media (max-width: 440px) {

@@ -6,6 +6,7 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { reserveMobileVersion } from '../mobile-version.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const shell = path.join(root, 'native/android')
@@ -48,7 +49,6 @@ async function build() {
   await ensureFile(platform, 'Android SDK Platform 35 missing')
 
   const mode = values.release ? 'release' : 'debug'
-  const output = path.resolve(values.output || path.join(root, 'release', 'PixelRepairLab-android-' + mode + '.apk'))
   const cache = path.join(root, '.portable-cache/android-build')
   let key = process.env.ANDROID_KEYSTORE
   let alias = process.env.ANDROID_KEY_ALIAS
@@ -70,6 +70,11 @@ async function build() {
   await mkdir(cache, { recursive: true })
   const temp = await mkdtemp(path.join(cache, 'apk-'))
   try {
+    const version = await reserveMobileVersion(path.join(shell, 'AndroidManifest.xml'), 'android')
+    const output = path.resolve(values.output || path.join(root, 'release', 'PixelRepairLab-android-' + version.name + '-' + mode + '.apk'))
+    const manifest = path.join(temp, 'AndroidManifest.xml')
+    await writeFile(manifest, version.source)
+    console.log(`Android version ${version.name} (${version.code})`)
     const compiled = path.join(temp, 'resources.zip')
     const unsigned = path.join(temp, 'unsigned.apk')
     const aligned = path.join(temp, 'aligned.apk')
@@ -80,7 +85,7 @@ async function build() {
     const jar = path.join(temp, 'classes.jar')
     for (const dir of [generated, classes, dex]) await mkdir(dir)
     run(aapt, ['compile', '--dir', path.join(shell, 'res'), '-o', compiled])
-    run(aapt, ['link', '-I', platform, '--manifest', path.join(shell, 'AndroidManifest.xml'), '--java', generated,
+    run(aapt, ['link', '-I', platform, '--manifest', manifest, '--java', generated,
       ...(values.release ? [] : ['--debug-mode']), '-o', unsigned, compiled])
     const packagePath = 'org/pixelrepairlab/game'
     const source = path.join(shell, 'src', packagePath)

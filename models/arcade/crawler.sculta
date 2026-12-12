@@ -1,0 +1,19 @@
+# title 履带运输机 / Tracked carrier
+# Track runner. +Z projects above each road tile and -Y is the travel direction.
+# Only the shell changes colour for armour, status effects and impact flashes.
+def steel(m) = m | mat("slate", color=(.23,.322,.404))
+def rubber(m) = m | mat("rubber", color=(.147,.19,.236))
+def amber(m) = m | mat("running lights", color=(1,.914,.599))
+
+root__keel = steel(box(.332,.352,.147)) | move(0,0,.14)
+root__tracks = rubber(extrude2d([(-.224,.078),(-.136,.021),(.147,.021),(.212,.094),(.18,.203),(-.168,.203)],.147,.272))
+  | rot(90,0,90) | mirror(x)
+root__fenders = steel(box(.113,.359,.088)) | move(.214,0,.226) | mirror(x)
+root__sills = amber(box(.087,.055,.043)) | move(.214,-.173,.193) | mirror(x)
+root__mask = rubber(box(.293,.054,.102)) | move(0,-.188,.263)
+root__lamp = amber(box(.225,.033,.045)) | move(0,-.211,.268)
+root__vent = steel(box(.186,.037,.076)) | move(0,.171,.313)
+root__runners = steel(box(.056,.227,.044)) | move(.128,.012,.373) | mirror(x)
+root__dash = amber(box(.113,.044,.025)) | move(0,-.088,.381)
+body__shell = box(.365,.363,.244) | bevel(vertical,.057) | move(0,0,.257)
+  | mat("warm ceramic", color=(.991,.529,.375))

@@ -1,5 +1,7 @@
 # 像素维修站关卡协作说明
 
+- 修改 3D 场景、角色或道具时，先看 [Sculta 本地建模手册](models/README.md)。项目已锁定 `sculta-3d`，无需另装 Blender、Rust 或 MCP，也无需查询上游。源文件放在 `models/{station,arcade,cinderwatch}/`，用 `npm run models:preview -- station/cargo` 预览，用 `npm run models:build` 生成随游戏发布的网格，再用 `npm run models:check` 核对。提交源文件、调用代码、相关测试和生成文件。保留原有碰撞、拾取、动作关节、颜色及状态提示。Cinderwatch 场景装饰须与飞行高度场隔离，修改后运行 `node scripts/test-cinderwatch.mjs`。
+
 - 小游戏的编号关卡放在 `levels/minigames/<游戏 ID>/`，每关一份符合 `level.schema.json` 中 `mini-game` 定义的 JSON。`id` 用于保存通关记录，`order` 控制选关顺序，`scenario` 对应游戏引擎的固定布局或任务。牌局还需填写经实战回放验过的 `seed`。小游戏目录和离线版会读取这些文件。可用 `npm run levels:check -- levels/minigames` 验证整批定义。
 
 - 新增关卡时，在 `levels/` 放入一份符合 [level.schema.json](level.schema.json) 的 UTF-8 JSON。填写唯一的 `id` 和用于排序的 `order`。运行时会自动读取目录。更新现有关卡时保留 `id`，浏览器用这个值记录进度。

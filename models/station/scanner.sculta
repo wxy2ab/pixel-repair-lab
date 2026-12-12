@@ -1,0 +1,19 @@
+# title 输送带扫描门 / Belt scanner
+# Parcel reader straddling the edge conveyor. The live scan lamp is mounted
+# separately 0.514 m above the origin. Preserve a 0.43 x 0.38 m clearance.
+root__bridge = extrude2d([
+  (-.351,-.03),(-.235,-.03),(-.235,.336),(-.195,.384),
+  (.195,.384),(.235,.336),(.235,-.03),(.351,-.03),
+  (.351,.39),(.257,.497),(-.257,.497),(-.351,.39)
+],-.129,.129) | rot(90,0,0)
+  | mat("enamel",color=(.15,.60,.57))
+root__joints = box(.15,.31,.167,at=(.296,0,.077)) | mirror(x)
+  | mat("slate",color=(.15,.235,.32))
+root__reflectors = box(.12,.33,.056,at=(.294,0,.147)) | mirror(x)
+  | mat("amber",color=(.98,.64,.22))
+root__trim = box(.53,.30,.066,at=(0,0,.48)) | bevel(vertical,.033)
+  | mat("steel",color=(.41,.54,.60))
+root__photoeyes = box(.078,.305,.052,at=(0,-.009,.416)) | array(2,(.12,0,0))
+  | mat("reader",color=(.41,.96,.82),emissive=(.1,.35,.23))
+root__caps = box(.083,.227,.046,at=(.183,0,.509)) | mirror(x)
+  | mat("ivory",color=(.86,.89,.81))

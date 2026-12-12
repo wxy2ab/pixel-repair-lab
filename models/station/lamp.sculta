@@ -1,0 +1,13 @@
+# title 工作灯 / Task lamp
+# Articulated bench lamp shade. Mount the switchable bulb just under z=0.
+# The inside tapers with the outer shade so a low camera sees a real rim.
+root__shade = revolve([(.277,0),(.308,0),(.301,.055),(.164,.229),(.133,.242),(.119,.207),(.143,.191),(.274,.043)],segs=12)
+  | mat("ochre",color=(.86,.48,.20))
+root__lip = pipe(.313,.275,.034,segs=12,z0=.006)
+  | mat("cream",color=(.96,.86,.66))
+root__cowl = cyl(.146,.073,segs=12,z0=.207)
+  | mat("brass",color=(.97,.66,.26))
+root__cap = cone(.131,.099,.065,segs=12,z0=.271)
+  | mat("slate",color=(.19,.31,.34))
+root__vents = box(.067,.039,.068) | move(.127,0,.25) | radial(8,r=0)
+  | mat("ink",color=(.12,.21,.26))

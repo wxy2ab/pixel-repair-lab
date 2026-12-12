@@ -1,6 +1,8 @@
 import * as THREE from 'three'
+import type { Position } from '../../shared/types'
 import { ModelParts } from './models'
 import { createDeckBelt } from './deckBelt'
+import { addStationSculpt } from './sculpt'
 
 export type BoardSceneryProp = 'fan' | 'conveyor'
 
@@ -10,6 +12,48 @@ const enamel = '#35a69d'
 const mint = '#adffdd'
 const amber = '#ffbd61'
 const halfPi = Math.PI / 2
+
+// Bake one copy per tile type for the lifetime of the renderer. The two
+// instance lists can then be replaced independently of the panel geometry.
+export function createWarehousePanels() {
+  const geometries: THREE.BufferGeometry[] = []
+  const materials = {
+    shell: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .73, metalness: .15 }),
+    light: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+  }
+  function template(model: 'paver' | 'bulkhead') {
+    const parts = new ModelParts()
+    addStationSculpt(parts, model)
+    return parts.bake(materials, geometries)
+  }
+  const floor = template('paver')
+  const wall = template('bulkhead')
+  function install(parent: THREE.Group, source: THREE.Group, cells: Position[]) {
+    if (!cells.length) return
+    const transform = new THREE.Matrix4()
+    for (const part of source.children) {
+      if (!(part instanceof THREE.Mesh)) continue
+      const mesh = new THREE.InstancedMesh(part.geometry, part.material, cells.length)
+      mesh.castShadow = part.castShadow
+      mesh.receiveShadow = part.receiveShadow
+      mesh.userData.cells = cells
+      cells.forEach(({ x, y }, index) => mesh.setMatrixAt(index, transform.makeTranslation(x, 0, y)))
+      mesh.computeBoundingSphere()
+      parent.add(mesh)
+    }
+  }
+  return {
+    populate(parent: THREE.Group, floors: Position[], walls: Position[]) {
+      install(parent, floor, floors)
+      install(parent, wall, walls)
+    },
+    dispose() {
+      for (const geometry of geometries) geometry.dispose()
+      materials.shell.dispose()
+      materials.light.dispose()
+    },
+  }
+}
 
 // Both machines sit on the outside lip of the deck. Their coordinates are visual only.
 export function createBoardScenery(columns: number, rows: number) {
@@ -99,9 +143,8 @@ export function createBoardScenery(columns: number, rows: number) {
     parts.box([1.85, .15, .57], [0, .28, 0], graphite, .065)
     for (const side of [-1, 1]) {
       parts.box([1.82, .088, .06], [0, .305, side * .295], enamel, .025)
-      parts.box([.105, .45, .085], [0, .54, side * .285], enamel, .02)
     }
-    parts.box([.13, .095, .66], [0, .77, 0], steel, .025)
+    addStationSculpt(parts, 'scanner', 'root', [0, .31, 0], [0, halfPi, 0])
     for (let i = -5; i <= 5; i++) {
       parts.add(new THREE.CylinderGeometry(.063, .063, .47, 8), '#78909a', [i * .157, .314, 0], [halfPi, 0, 0])
     }

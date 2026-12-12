@@ -1,0 +1,13 @@
+# title 仓库地板 / Floor tile
+# Inset, flush floor plate. Leave a calm unmarked centre for targets,
+# directions, floor mechanisms and the player's movement trail.
+root__bed = box(.996,.996,.08,at=(0,0,-.06))
+  | mat("seam",color=(.115,.215,.27))
+root__top = extrude2d([
+  (.41,.479),(-.41,.479),(-.479,.41),(-.479,-.41),
+  (-.41,-.479),(.41,-.479),(.479,-.41),(.479,.41)
+],-.034,0)
+  | mat("enamel",color=(.225,.38,.43))
+root__tabs = box(.128,.031,.01,at=(-.39,.39,-.002),rot=(0,0,45))
+  | array(2,(.78,-.78,0))
+  | mat("steel",color=(.37,.52,.56))

@@ -1,0 +1,21 @@
+# title 兵营守卫 / Barracks cadet
+# Mint cadet. Small barracks robot standing on the road, facing -Y.
+# The raised leaf on the side leaves the centre clear for the floating HP bar.
+def dark(m) = m | mat("inky", color=(.147,.246,.307))
+def green(m) = m | mat("lagoon", color=(.194,.69,.543))
+def ivory(m) = m | mat("mint", color=(.712,.97,.757))
+def lamp(m) = m | mat("visor", color=(.669,1,.873))
+def badge(m) = m | mat("amber", color=(1,.759,.281))
+
+root__boots = dark(box(.087,.14,.081)) | move(.055,-.018,.041) | mirror(x)
+root__knees = green(box(.078,.092,.086)) | move(.055,0,.091) | mirror(x)
+root__chest = green(cone(.103,.123,.119,segs=6)) | scale(1,.838,1) | move(0,0,.171)
+root__medal = badge(box(.047,.02,.047)) | rot(0,45,0) | move(0,-.084,.169)
+root__hands = dark(box(.055,.068,.117)) | move(.115,-.027,.147) | mirror(x)
+root__shoulders = ivory(box(.067,.12,.065)) | move(.117,0,.21) | mirror(x)
+root__hat = ivory(box(.238,.202,.132)) | bevel(vertical,.046) | move(0,0,.303)
+root__brim = green(box(.267,.232,.047)) | bevel(vertical,.047) | move(0,-.005,.328)
+root__visor = dark(box(.173,.049,.074)) | move(0,-.089,.285)
+root__eyes = lamp(box(.031,.017,.043)) | move(.042,-.112,.286) | mirror(x)
+root__sprig = green(extrude2d([(.039,.361),(.082,.411),(.13,.416),(.099,.369)],-.056,.015))
+  | rot(90,0,0)

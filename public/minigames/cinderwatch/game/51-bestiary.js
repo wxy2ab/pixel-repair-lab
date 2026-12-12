@@ -18,6 +18,36 @@ function golemKit(cap) {
 }
 
 function initBestiary() {
+  // Armoured leaders share the existing leg/arm batches. The giant's
+  // regalia goes in the same two joints, including during shatter.
+  function emberKit(base, cap, royal) {
+    const sp = SPEC.skel, chest = sp.hip + sp.pelvisH;
+    const torso = { p: [0, -chest, 0] }, head = { p: [0, -chest - sp.torsoH, 0] };
+    return {
+      ...base,
+      torso: new PartBatch(S => {
+        addSculpt(S, 'emberkin', 'torso', torso);
+        if (royal) addSculpt(S, 'emberkin', 'mantle', torso);
+      }, cap, { rad: .19 }),
+      head: new PartBatch(S => {
+        addSculpt(S, 'emberkin', 'head', head);
+        if (royal) addSculpt(S, 'emberkin', 'crest', head);
+      }, cap, { rad: .2 }),
+    };
+  }
+  KIT.emberkin = emberKit(KIT.skel, 48, false);
+  KIT.emberGiant = emberKit(KIT.giant, 2, true);
+  KIT.queen = {
+    body: new PartBatch(S => addSculpt(S, 'queen', 'body'), 2, { rad: .24 }),
+    leg: new PartBatch(S => addSculpt(S, 'queen', 'leg'), 16, { rad: .06 }),
+  };
+  // Bake a mirrored copy once. A negative instance scale would invert
+  // the winding and normals on the left wing in Three.js.
+  KIT.frostmoth = {
+    body: new PartBatch(S => addSculpt(S, 'frostmoth', 'body'), 48, { rad: .09 }),
+    wing: new PartBatch(S => addSculpt(S, 'frostmoth', 'wing', { p: [-.065, -.012, 0] }), 48, { rad: .11 }),
+    left: new PartBatch(S => addSculpt(S, 'frostmoth', 'wing', { p: [.065, -.012, 0], s: [-1, 1, 1] }), 48, { rad: .11 }),
+  };
   const I = KIT.item, cloth = C(0x3b3048), clothL = C(0x6a4a78), wrap = C(0xcdbf9a), N = { rad: .2, shadow: false };
   KIT.golem = golemKit(8);
   I.hood = new PartBatch(S => {
@@ -133,8 +163,8 @@ function initBestiary() {
   };
 }
 
-function rigSpider(e) {
-  const K = KIT.spider, s = e.scale || 1, fl = e.flash || 0, ph = e.ph, mv = e.mv, Z = [.15, .08, 0, -.08], A = [1.0, .4, -.3, -.9];
+function rigSpider(e, K = KIT.spider) {
+  const s = e.scale || 1, fl = e.flash || 0, ph = e.ph, mv = e.mv, Z = [.15, .08, 0, -.08], A = [1.0, .4, -.3, -.9];
   const M0 = xf(_M[0], null, e.x, e.y + (.19 + Math.abs(Math.sin(ph * 2)) * .015 * mv) * s, e.z, -(e.flinch || 0) * .3, e.yaw, Math.sin(ph) * .04 * mv, s, s, s);
   K.body.put(M0, fl, e.tint);
   for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {

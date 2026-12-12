@@ -1,0 +1,58 @@
+# title 驻守卫兵 / Sunwatch guard
+# Sunwatch. Metres, Z up, looking towards -Y. Stand at rest on Z=0.
+# Joint prefixes match SPEC.foot in 50-rig.js. Only the +X limbs are needed
+# at runtime. Their copies below let us preview the full silhouette in Sculta.
+def enamel(m) = m | mat("lagoon", color=(.095,.515,.59), metallic=.45, roughness=.3)
+def gold(m) = m | mat("honey", color=(1,.735,.28), metallic=.64, roughness=.36)
+def dusk(m) = m | mat("ink", color=(.11,.16,.235), roughness=.78)
+def bronze(m) = m | mat("bronze", color=(.59,.305,.125), metallic=.56, roughness=.5)
+def amber(m) = m | mat("lantern", color=(1,.8,.24), emissive=(1,.5,.1))
+def oct(r,h,z) = cyl(r,h,segs=8) | rot(0,0,22.5) | move(0,0,z)
+
+# The broad stepped eaves and golden disc are legible from the overhead camera.
+head__visor = dusk(oct(.175,.224,1.25))
+head__eyes = amber(extrude2d([(.022,-.025),(.107,-.004),(.135,.046),(.021,.025)],.104,.172))
+  | mirror(x) | rot(90,0,0) | move(0,0,1.232)
+head__chin = bronze(cone(.13,.183,.059,segs=8)) | rot(0,0,22.5) | move(0,0,1.157)
+head__brim = gold(cone(.276,.239,.039,segs=8)) | rot(0,0,22.5) | move(0,0,1.316)
+head__roof = enamel(cone(.246,.123,.133,segs=8)) | rot(0,0,22.5) | move(0,0,1.394)
+head__rim = gold(oct(.126,.031,1.464))
+head__disc = amber(cone(.079,.056,.049,segs=8)) | move(0,0,1.496)
+
+# Faceted cuirass with a small rising sun. The short coat leans away from the legs.
+torso__shell = enamel(cone(.175,.264,.365,segs=8)) | rot(0,0,22.5) | scale(1,.7,1) | move(0,0,.904)
+torso__collar = gold(oct(.192,.073,1.105)) | scale(1,.86,1)
+torso__sun = gold(cyl(.108,.061,segs=8)) | rot(90,0,0) | move(0,-.143,.927)
+torso__heart = amber(cyl(.068,.025,segs=8)) | rot(90,0,0) | move(0,-.175,.927)
+torso__coat = extrude2d([(-.25,-.239),(0,-.33),(.25,-.239),(.164,.26),(-.164,.26)],-.027,.027)
+  | rot(113,0,0) | move(0,.24,.851)
+  | mat("ocean", color=(.085,.344,.489), roughness=.95)
+torso__seal = gold(cyl(.115,.036,segs=6)) | rot(113,0,0) | move(0,.27,.864)
+pelvis__tunic = dusk(cone(.232,.19,.207,segs=6)) | scale(1,.77,1) | move(0,0,.597)
+pelvis__belt = bronze(oct(.204,.086,.7)) | scale(1,.76,1)
+pelvis__knot = gold(box(.108,.06,.107)) | move(0,-.14,.698)
+
+# Shoulders z=1.09, elbows z=.82, hands z=.55.
+uArm__sleeve = dusk(box(.128,.138,.288)) | move(.23,0,.96)
+uArm__trim = gold(cyl(.127,.05,segs=6)) | move(.23,0,.995)
+uArm__cap = enamel(cone(.134,.089,.143,segs=6)) | move(.23,0,1.075)
+lArm__cuff = bronze(cone(.074,.098,.197,segs=6)) | move(.23,0,.713)
+lArm__edge = gold(cyl(.084,.04,segs=6)) | move(.23,0,.628)
+lArm__glove = dusk(box(.119,.131,.127)) | move(.23,0,.55)
+
+# Hips z=.59, knees z=.3. The toe points towards -Y.
+uLeg__leg = dusk(box(.143,.145,.317)) | move(.09,0,.45)
+lLeg__boot = bronze(box(.133,.154,.285)) | move(.09,0,.173)
+lLeg__cuff = enamel(box(.15,.172,.085)) | move(.09,0,.277)
+lLeg__sole = dusk(box(.147,.246,.095)) | move(.09,-.047,.0475)
+
+preview__sleeve = uArm__sleeve | move(-.46,0,0)
+preview__trim = uArm__trim | move(-.46,0,0)
+preview__cap = uArm__cap | move(-.46,0,0)
+preview__cuff = lArm__cuff | move(-.46,0,0)
+preview__edge = lArm__edge | move(-.46,0,0)
+preview__glove = lArm__glove | move(-.46,0,0)
+preview__leg = uLeg__leg | move(-.18,0,0)
+preview__boot = lLeg__boot | move(-.18,0,0)
+preview__greave = lLeg__cuff | move(-.18,0,0)
+preview__sole = lLeg__sole | move(-.18,0,0)

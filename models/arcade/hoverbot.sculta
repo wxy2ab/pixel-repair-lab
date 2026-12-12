@@ -1,0 +1,27 @@
+# title 双旋翼侦察机 / Scout drone
+# Skimmer. Z up, scouting towards -Y. The two fans share a rotor mesh and
+# counter-rotate around (+/-1.14,0,1.30). One unit is a survival hit radius.
+def hull(m) = m | mat("apricot", color=(1,.572,.275))
+def dark(m) = m | mat("slate", color=(.151,.231,.31))
+def rim(m) = m | mat("coolant", color=(.48,.927,1))
+def pale(m) = m | mat("ceramic", color=(1,.825,.59))
+def lamp(m) = m | mat("pilot", color=(1,1,.71))
+
+# A swept keel with a dark frontal lens and a raised dorsal stripe.
+root__keel = dark(cone(.398,.74,.46,segs=6)) | scale(1,1.18,1) | move(0,0,.806)
+root__cabin = hull(cone(.805,.601,.468,segs=6)) | scale(1,1.215,1) | move(0,0,1.236)
+root__spine = pale(extrude2d([(-.179,.586),(-.123,-.549),(0,-.705),(.123,-.549),(.179,.586)],1.423,1.515))
+root__mask = dark(box(.951,.266,.321)) | bevel(vertical,.091) | move(0,-.71,1.108)
+root__lens = lamp(box(.631,.081,.13)) | move(0,-.86,1.119)
+root__tail = hull(extrude2d([(.243,.28),(.497,.234),(.611,.91),(.376,.798)],.97,1.372)) | mirror(x)
+root__vent = rim(cyl(.314,.111,segs=8)) | move(0,0,.622)
+
+# Teal ducts remain visible even when the game reduces motion.
+root__brace = dark(box(2.35,.23,.178)) | move(0,0,1.1)
+root__ports = dark(pipe(.484,.386,.187,segs=8)) | move(1.14,0,1.252) | mirror(x)
+root__rings = rim(pipe(.487,.374,.053,segs=8)) | move(1.14,0,1.364) | mirror(x)
+root__shaft = hull(cyl(.158,.332,segs=6)) | move(1.14,0,1.249) | mirror(x)
+rotor__vane = pale(extrude2d([(-.306,-.113),(.332,.006),(.306,.113),(-.332,-.006)],1.315,1.365)) | move(1.14,0,0)
+rotor__pin = lamp(cyl(.091,.047,segs=6)) | move(1.14,0,1.416)
+preview__vane = rotor__vane | move(-2.28,0,0)
+preview__pin = rotor__pin | move(-2.28,0,0)

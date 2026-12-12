@@ -6,6 +6,7 @@ import { deviceModel } from './deviceModels'
 import type { BoardDevice } from '../gridDeviceDisplay'
 import { poseGesture, poseVictory, type RobotGesture, type RobotRig } from './robotActivity'
 import { damagedHelmet, damagedHull, robotWreckParts } from './arenaDamageModels'
+import { addStationSculpt } from './sculpt'
 import { enhancedFacing, enhancedLock, enhancedMechanism, enhancedWorkerRing, suitStamp } from './enhancedWarehouseModels'
 import { enhancedSuitTints } from '../enhancedWarehouseArt'
 
@@ -67,23 +68,9 @@ export class ModelParts {
   }
 }
 
-// Folded leaves have a raised midrib and a pointed tip, even when seen from above.
-function sproutLeaf() {
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0, .10, .085, -.060, .23, .12, 0,
-    0, 0, 0, .23, .12, 0, .115, .060, .063,
-    0, 0, 0, .115, .060, .063, .10, .110, .002,
-    .115, .060, .063, .23, .12, 0, .10, .110, .002,
-    .23, .12, 0, .10, .085, -.060, .10, .110, .002,
-    .10, .085, -.060, 0, 0, 0, .10, .110, .002,
-  ], 3))
-  geometry.computeVertexNormals()
-  return geometry
-}
-
 const graphite = '#233847'
 const darkGlass = '#102332'
+const neckHeight = .554
 
 // Distinct tool rigs let a child keep track of opponents even with the camera behind them.
 const liveries = [
@@ -103,7 +90,8 @@ function helmet(style: number, colors: Livery, damaged = false) {
   if (damaged) damagedHelmet(head, colors)
   else {
     head.box([heavy ? .65 : .61, .326, .438], [0, .157, 0], enamel, .10)
-    head.box([heavy ? .66 : .624, .161, .445], [0, .262, -.007], crown, .065)
+    if (style) head.box([heavy ? .66 : .624, .161, .445], [0, .262, -.007], crown, .065)
+    else addStationSculpt(head, 'sprout', 'helmet')
   }
   head.box([.527, .245, .108], [0, .153, .183], graphite, .05)
   head.box([.493, .212, .075], [0, .156, .218], darkGlass, .032)
@@ -116,7 +104,7 @@ function helmet(style: number, colors: Livery, damaged = false) {
     head.capsule([side * .296, .146, -.022], [side * .320, .146, -.022], .076, graphite)
     head.add(new THREE.CylinderGeometry(.059, .059, .029, 16), crown, [side * .337, .146, -.022], [0, 0, Math.PI / 2])
     head.add(new THREE.CylinderGeometry(.030, .030, .007, 12), accent, [side * .355, .146, -.022], [0, 0, Math.PI / 2])
-    head.box([.047, .021, .093], [side * .198, .338, -.085], enamel, .009)
+    if (style) head.box([.047, .021, .093], [side * .198, .338, -.085], enamel, .009)
   }
   // Back access panel, raised vents and the technician's goggles strap.
   head.box([.347, .161, .025], [0, .152, -.213], graphite, .012)
@@ -124,12 +112,8 @@ function helmet(style: number, colors: Livery, damaged = false) {
     head.box([.027, .087, .012], [x, .157, -.230], crown, .005, [0, 0, -.23])
   }
   if (!style) {
-    head.cylinder(.059, .069, .039, [0, .35, -.046], graphite)
-    head.capsule([0, .363, -.046], [.003, .448, -.031], .018, '#35956e')
-    const large = sproutLeaf().scale(1.17, 1.12, 1.15)
-    head.add(large, '#a6ef73', [0, .428, -.030], [.18, -.25, .10])
-    head.add(sproutLeaf().scale(.98, 1.06, 1.08), '#52c879', [0, .420, -.03], [-.16, Math.PI + .24, -.13])
-    head.capsule([-.029, .345, .09], [.029, .345, .09], .024, '#f5ba58')
+    // The cracked cap sits lower than the intact one. Keep the stem socket seated.
+    addStationSculpt(head, 'sprout', 'sprig', [0, damaged ? -.045 : 0, 0])
   } else if (style === 1) {
     for (const side of [-1, 1]) {
       head.box([.086, .175, .106], [side * .177, .373, -.058], graphite, .024, [.20, 0, -side * .25])
@@ -162,16 +146,20 @@ function eyes(style: number, lamp: string) {
   return face
 }
 
-function chassis(colors: Livery, damaged = false) {
+function chassis(style: number, damaged = false) {
   const body = new ModelParts()
+  const colors = liveries[style]
   const { enamel, crown, accent, lamp } = colors
   body.box([.279, .123, .224], [0, .238, 0], graphite, .043)
   if (damaged) damagedHull(body, colors)
   else {
     body.box([.392, .266, .298], [0, .38, 0], enamel, .065)
-    body.box([.271, .162, .046], [0, .403, .136], crown, .021)
-    body.box([.162, .034, .014], [0, .420, .163], graphite, .006)
-    for (const x of [-.047, 0, .047]) body.box([.026, .011, .006], [x, .422, .173], lamp, 0, [0, 0, 0], 'light')
+    if (!style) addStationSculpt(body, 'sprout', 'hull', [0, neckHeight, 0])
+    else {
+      body.box([.271, .162, .046], [0, .403, .136], crown, .021)
+      body.box([.162, .034, .014], [0, .420, .163], graphite, .006)
+      for (const x of [-.047, 0, .047]) body.box([.026, .011, .006], [x, .422, .173], lamp, 0, [0, 0, 0], 'light')
+    }
   }
   body.box([.338, .056, .275], [0, .278, .003], graphite, .018)
   body.box([.094, .047, .020], [0, .281, .144], accent, .009)
@@ -254,52 +242,42 @@ function poseRobot(rig: RobotRig, action: RobotAction, seconds: number) {
 function makeCargoCrate(color?: WarehouseColor, suit?: string) {
   const tint = suit ? enhancedSuitTints[suit] : color === 'red' ? '#ef675d' : color === 'blue' ? '#539de1' : undefined
   const p = new ModelParts()
-  p.box([.70, .48, .70], [0, .30, 0], tint ?? '#ac663e', .037)
-  for (const height of [.09, .52]) {
-    p.box([.76, .09, .76], [0, height, 0], tint ?? '#efaa60', .025)
-  }
-  for (const x of [-.32, .32]) for (const z of [-.32, .32]) {
-    p.box([.082, .44, .082], [x, .295, z], '#f4bd78', .013)
-  }
-  for (const side of [-1, 1]) {
-    p.box([.63, .067, .032], [0, .306, side * .353], '#e9ab6e', 0, [0, 0, side * .48])
-    p.box([.032, .067, .63], [side * .353, .306, 0], '#e9ab6e', 0, [side * .48, 0, 0])
-  }
-  p.box([.60, .018, .60], [0, .568, 0], tint ?? '#985637', .008)
+  addStationSculpt(p, 'cargo', 'frame')
+  addStationSculpt(p, 'cargo', 'paint', undefined, undefined, 1, tint)
   if (suit) {
     p.box([.47, .025, .47], [0, .59, 0], graphite, .02)
-    p.box([.34, .32, .024], [0, .305, .374], graphite, .012)
+    p.box([.34, .32, .042], [0, .305, .367], graphite, .012)
     suitStamp(p, suit, .202, [0, .605, 0])
     suitStamp(p, suit, .134, [0, .305, .39], true)
   } else if (color) {
-    p.add(new THREE.CylinderGeometry(.23, .23, .022, color === 'red' ? 3 : 20), '#233545', [0, .590, 0])
+    const sides = color === 'red' ? 3 : 20
+    p.add(new THREE.CylinderGeometry(.23, .23, .022, sides), '#233545', [0, .58, 0])
+    p.add(new THREE.CylinderGeometry(.135, .135, .022, sides), '#233545', [0, .31, .385], [Math.PI / 2, 0, 0])
   } else {
-    for (const angle of [-Math.PI / 4, Math.PI / 4]) {
-      p.box([.70, .025, .075], [0, .585, 0], '#ffd08b', .008, [0, angle, 0])
-    }
+    addStationSculpt(p, 'cargo', 'cross')
   }
   return p
 }
 
 function makeBlockerCrate() {
   const parts = new ModelParts()
-  parts.box([.70, .52, .70], [0, .31, 0], '#65717c', .04)
-  for (const y of [.09, .53]) parts.box([.76, .08, .76], [0, y, 0], '#9aa7af', .022)
-  parts.box([.58, .028, .58], [0, .571, 0], '#3d4855', .02)
-  parts.box([.41, .36, .026], [0, .31, .352], '#3d4855', .012)
+  addStationSculpt(parts, 'cargo', 'frame')
+  addStationSculpt(parts, 'cargo', 'paint', undefined, undefined, 1, '#8d9aa8')
+  parts.box([.56, .026, .56], [0, .572, 0], '#303d50', .012)
+  parts.box([.41, .36, .041], [0, .31, .367], '#303d50', .012)
   // A raised question mark on both the lid and front stays legible from the two camera angles.
   const mark = ['01110', '10001', '00001', '00010', '00100', '00000', '00100']
   mark.forEach((row, y) => [...row].forEach((pixel, x) => {
     if (pixel !== '1') return
     parts.box([.061, .014, .061], [(x - 2) * .059, .593, (y - 3) * .059], '#f4f8fa', 0, undefined, 'light')
-    parts.box([.041, .041, .012], [(x - 2) * .04, .31 + (3 - y) * .04, .375], '#f4f8fa', 0, undefined, 'light')
+    parts.box([.041, .041, .012], [(x - 2) * .04, .31 + (3 - y) * .04, .395], '#f4f8fa', 0, undefined, 'light')
   }))
   return parts
 }
 
 function makeParkedBadge() {
   const p = new ModelParts()
-  p.box([.54, .028, .52], [0, .608, 0], '#277b62', .013)
+  p.box([.54, .028, .52], [0, .618, 0], '#277b62', .013)
   p.capsule([-.18, .632, -.015], [-.055, .632, .125], .032, '#c6ffe0', 'light')
   p.capsule([-.055, .632, .125], [.18, .632, -.15], .032, '#c6ffe0', 'light')
   return p
@@ -307,25 +285,7 @@ function makeParkedBadge() {
 
 function makeBattery() {
   const parts = new ModelParts()
-  parts.box([.324, .398, .253], [0, .246, 0], '#ffb539', .039)
-  parts.box([.343, .064, .271], [0, .059, 0], graphite, .021)
-  parts.box([.346, .049, .274], [0, .425, 0], '#ec8336', .017)
-  parts.box([.320, .041, .252], [0, .461, 0], '#665044', .013)
-  parts.box([.132, .055, .134], [0, .502, 0], '#ffdf91', .010)
-  parts.box([.304, .018, .260], [0, .098, 0], '#fff397', .008, [0, 0, 0], 'light')
-  // The dark lightning mark is readable at small board sizes.
-  const bolt = new THREE.Shape()
-  bolt.moveTo(.014, .105)
-  bolt.lineTo(-.079, -.009)
-  bolt.lineTo(-.009, -.008)
-  bolt.lineTo(-.029, -.107)
-  bolt.lineTo(.080, .024)
-  bolt.lineTo(.017, .021)
-  bolt.closePath()
-  parts.add(new THREE.ShapeGeometry(bolt), '#75401e', [0, .257, .128])
-  for (const side of [-1, 1]) {
-    parts.box([.006, .196, .052], [side * .162, .255, -.027], '#fff2a0', 0, [0, 0, 0], 'light')
-  }
+  addStationSculpt(parts, 'battery')
   return parts
 }
 
@@ -466,12 +426,12 @@ export function createStationModels() {
       // The robot can leave the floor while its selection ring stays on the board.
       const body = new THREE.Group()
       robot.add(body)
-      const spine = instance(robot.name + '-chassis', () => chassis(colors))
+      const spine = instance(robot.name + '-chassis', () => chassis(style))
       body.add(spine)
       const head = instance(robot.name + '-helmet', () => helmet(style, colors))
       // Keep the original shell meshes separate from anything subsequently mounted on these joints.
       shells.set(robot, { style, original: [...spine.children, ...head.children] })
-      head.position.y = .554
+      head.position.y = neckHeight
       spine.add(head)
       const face = instance(robot.name + '-eyes', () => eyes(style, colors.lamp))
       face.position.set(0, .17, .255)
@@ -507,7 +467,7 @@ export function createStationModels() {
       if (!rig || !armor || Boolean(robot.userData.damaged) === damaged) return
       if (!armor.damaged) {
         const colors = liveries[armor.style]
-        const hull = instance(robot.name + '-damaged-hull', () => chassis(colors, true))
+        const hull = instance(robot.name + '-damaged-hull', () => chassis(armor.style, true))
         const cap = instance(robot.name + '-damaged-helmet', () => helmet(armor.style, colors, true))
         hull.name = 'arena-damaged-hull'
         cap.name = 'arena-damaged-helmet'

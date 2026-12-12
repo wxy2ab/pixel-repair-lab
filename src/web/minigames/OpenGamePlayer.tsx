@@ -12,6 +12,7 @@ type Action = 'start' | 'pause' | 'resume' | 'restart'
 interface GameControls extends Record<Action, () => void> {
   phase(): GamePhase
   recordValue(): number
+  cancelAction?(): boolean
   setMuted?(value: boolean): void
   setLocale(locale: Locale): void
 }
@@ -88,7 +89,7 @@ export default function OpenGamePlayer({ game, locale, stage, nextHref, onComple
     if (cinderwatch && matchMedia('(orientation: portrait) and (max-width: 820px)').matches) {
       toggleRef.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
     }
-  }, [cinderwatch, toggleRef])
+  }, [cinderwatch, toggleRef, locale])
   useEffect(() => { controls()?.setMuted?.(!sound) }, [sound])
   useEffect(() => { controls()?.setLocale(locale) }, [locale])
   useEffect(() => {
@@ -98,6 +99,7 @@ export default function OpenGamePlayer({ game, locale, stage, nextHref, onComple
       if (event.key !== 'Escape' || document.fullscreenElement) return
       event.preventDefault()
       event.stopImmediatePropagation()
+      if (controls()?.cancelAction?.()) return
       toggleFullscreen()
     }
     content.addEventListener('keydown', exitOnEscape, true)

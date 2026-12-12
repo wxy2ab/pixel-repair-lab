@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { enhancedRailPorts } from '../../shared/enhancedWarehouse'
 import { enhancedPortalTints, enhancedSuitTints } from '../enhancedWarehouseArt'
 import type { ModelParts } from './models'
+import { addStationSculpt } from './sculpt'
 
 const iron = '#253b4c', steel = '#94adbb', lamp = '#fff0bd'
 const flat: [number, number, number] = [-Math.PI / 2, 0, 0]
@@ -115,20 +116,18 @@ function hatch(p: ModelParts, filled: boolean | string) {
 
 function gate(p: ModelParts, suit: string, open: boolean) {
   const color = enhancedSuitTints[suit]
-  for (const x of [-.35, .35]) {
-    p.box([.17, .07, .64], [x, .052, 0], iron, .025)
-    p.box([.12, open ? .11 : .50, .15], [x, open ? .10 : .31, -.21], color, .025)
-    p.box([.14, .032, .16], [x, open ? .155 : .57, -.21], color, .012, undefined, 'light')
-  }
+  addStationSculpt(p, 'interlock', 'base')
   if (open) {
-    for (const z of [-.24, -.14]) p.box([.58, .025, .038], [0, .035, z], '#748493')
-    suitStamp(p, suit, .105, [.32, .102, .16])
+    suitStamp(p, suit, .104, [.335, .105, .125])
   } else {
-    for (const y of [.24, .43]) p.box([.73, .075, .095], [0, y, -.21], color, .016)
-    for (const x of [-.22, 0, .22]) p.box([.055, .46, .065], [x, .26, -.21], steel, .015)
-    p.box([.29, .27, .065], [0, .34, -.135], iron, .020)
-    suitStamp(p, suit, .115, [0, .34, -.095], true)
+    addStationSculpt(p, 'interlock', 'closed')
+    addStationSculpt(p, 'interlock', 'stripe', undefined, undefined, 1, color)
+    for (const x of [-.351, .351]) p.box([.12, .025, .12], [x, .59, -.21], color, .008, undefined, 'light')
+    suitStamp(p, suit, .113, [0, .312, -.059], true)
   }
+  // The same floor die remains visible when looking straight down.
+  p.cylinder(.167, .19, .034, [0, .032, .143], iron)
+  suitStamp(p, suit, .126, [0, .052, .143])
 }
 
 export function enhancedMechanism(p: ModelParts, code: string, state: boolean | string) {

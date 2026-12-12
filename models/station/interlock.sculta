@@ -1,0 +1,23 @@
+# title 升降闸门 / Retracting gate
+# Recessed freight barrier. The two short shoes and rail stay in the floor
+# when the striped panel lowers. The die in front accepts any puzzle suit.
+def iron(m) = m | mat("iron",color=(.144,.22,.283),metallic=.58)
+def edge(m) = m | mat("nickel",color=(.62,.687,.713),metallic=.5)
+def pair(w,d,h,cx,cy,cz) = box(w,d,h,at=(cx,cy,cz)) | mirror(x)
+base__shoes = iron(pair(.173,.657,.069,.351,0,.047))
+base__sills = edge(pair(.118,.472,.028,.351,-.032,.088))
+base__slot = iron(box(.68,.191,.041,at=(0,.205,.029)))
+base__tread = edge(box(.58,.026,.014,at=(0,.262,.052)) | array(2,(0,-.114,0)))
+base__rollers = iron(pair(.146,.166,.153,.351,.21,.087))
+base__tabs = pair(.123,.121,.02,.351,.21,.167) | mat("indicator", color=(.45,1,.7),emissive=(.45,1,.7))
+closed__pistons = edge(pair(.089,.115,.362,.351,.21,.318))
+closed__guides = iron(pair(.15,.146,.18,.351,.21,.491))
+closed__blades = iron(box(.616,.059,.335,at=(0,.215,.278)))
+closed__sockets = edge(pair(.19,.077,.039,.219,.216,.364))
+closed__mask = box(.296,.11,.28) | bevel(vertical,.032) | move(0,.116,.312)
+  | mat("mask",color=(.097,.18,.217))
+closed__vents = pair(.050,.024,.154,.208,.18,.257) | mat("aluminium",color=(.56,.647,.73))
+stripe__tape = pair(.127,.163,.073,.351,.21,.468)
+  | mat("paint",color=(1,.505,.207))
+stripe__slat = box(.666,.092,.076,at=(0,.21,.142)) | array(2,(0,0,.287)) | mat("paint",color=(1,.505,.207))
+stripe__rail = box(.713,.139,.058,at=(0,.21,.517)) | mat("paint",color=(1,.505,.207))

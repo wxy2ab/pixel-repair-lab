@@ -10,7 +10,12 @@ async function openRoom(page: Page, room: 3 | 73, view: '2d' | '3d') {
   await routes.locator('[data-challenge-route="warehouse-enhanced"]').click()
   await expect(routes.locator('[data-route-step]').first()).toBeVisible()
   const step = routes.locator(`[data-route-step="sokoban-online-${135543 + room}"] .challenge-route-step-open`)
-  if (!(await step.count())) await routes.getByRole('combobox', { name: '关卡范围' }).selectOption('1')
+  // Rooms are interleaved with workshop puzzles when sorted by difficulty.
+  const range = routes.getByRole('combobox', { name: '关卡范围' })
+  for (let i = 0, count = await range.locator('option').count(); i < count && !await step.count(); i++) {
+    await range.selectOption(String(i))
+  }
+  await expect(step).toBeVisible()
   await step.click()
   const board = page.getByTestId('arena-map-workspace')
   await expect(board.getByTestId('warehouse-readout')).toContainText('步数 0', { timeout: 45_000 })

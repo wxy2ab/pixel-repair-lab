@@ -33,12 +33,60 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
     <div class="eyebrow"></div>
     <h1></h1>
     <p></p>
+    <div id="watch-siege" hidden></div>
+    <div id="watch-reward" hidden></div>
     <div class="orders"><button id="primary"></button><button id="secondary"></button></div>
+    <div class="watch-tools">
+      <button id="watch-loadout" aria-controls="loadout-panel" aria-expanded="false"></button>
+      <button id="watch-upgrades" aria-controls="upgrade-panel" aria-expanded="false"></button>
+    </div>
+    <div id="loadout-storage"></div>
+  </div>
+  <div id="loadout-panel" class="brief" hidden role="region" aria-labelledby="loadout-title">
+    <div class="upgrade-header">
+      <h2 id="loadout-title"></h2>
+      <span id="loadout-shared"></span>
+      <button id="loadout-close">✕</button>
+    </div>
+    <div class="loadout-scroll">
+      <div id="loadout-help"></div>
+      <div id="loadout-slots" role="group" aria-describedby="loadout-help"></div>
+      <div class="loadout-picker">
+        <div class="loadout-grid">
+          <div id="loadout-options" role="group"></div>
+          <button id="loadout-reset"></button>
+        </div>
+        <div id="loadout-guide">
+          <div class="loadout-summary"><strong></strong><span></span></div>
+          <div id="loadout-description"></div>
+          <div id="loadout-route"></div>
+        </div>
+      </div>
+    </div>
+    <div class="upgrade-footer">
+      <button id="loadout-jump" hidden></button>
+      <span id="loadout-hint"></span>
+      <button id="loadout-save"></button>
+    </div>
+  </div>
+  <div id="upgrade-panel" class="brief" hidden role="region" aria-labelledby="upgrade-title">
+    <div class="upgrade-header">
+      <h2 id="upgrade-title"></h2>
+      <b id="star-balance"></b>
+      <button id="upgrade-close">✕</button>
+    </div>
+    <div class="upgrade-rows"></div>
+    <div class="upgrade-footer">
+      <span id="upgrade-hint"></span>
+      <button id="upgrade-refund"></button>
+    </div>
   </div>
 </section>
 <script src="three.r170.min.js"></script>
 <script src="game/00-util.js"></script>
 <script src="game/10-gfx.js"></script>
+<script src="game/11-sculpts.generated.js"></script>
+<script src="game/12-sculpt.js"></script>
 <script src="game/20-post.js"></script>
 <script src="game/29-biome.js"></script>
 <script src="game/30-layout.js"></script>
@@ -49,13 +97,21 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
 <script src="game/41-weather.js"></script>
 <script src="game/50-rig.js"></script>
 <script src="game/51-bestiary.js"></script>
+<script src="game/58-tower-art.js"></script>
+<script src="game/59-upgrades.js"></script>
 <script src="game/60-towers.js"></script>
+<script src="game/60-paths.js"></script>
 <script src="game/61-monsters.js"></script>
 <script src="game/62-game.js"></script>
+<script src="game/63-skills.js"></script>
+<script src="game/64-siege.js"></script>
+<script src="game/65-commander.js"></script>
 <script src="game/70-pixelfont.js"></script>
 <script src="game/71-zh.js"></script>
 <script src="game/72-ui.js"></script>
 <script src="game/80-audio.js"></script>
+<script src="game/83-loadout.js"></script>
+<script src="game/84-upgrade-panel.js"></script>
 <script src="game/85-station.js"></script>
 <script src="game/90-main.js"></script>
 </body>
