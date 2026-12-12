@@ -1,0 +1,19 @@
+.deal-flight {
+  position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; user-select: none;
+  font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1;
+}
+.deal-front, .deal-back {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12% / 9%;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  box-shadow: 0 4px 8px #0128235e; border: 1px solid #e7ddc7;
+}
+.deal-front { background: linear-gradient(145deg, #fff, #fff8e7); color: #12233a; }
+.deal-front[data-red=true] { color: #bf2544; }
+.deal-front[data-winner] { box-shadow: 0 0 0 2px #ffd273, 0 0 14px #fcda8c91; }
+.deal-front b { font-size: 1.2em; }
+.deal-back {
+  color: #cce8ff; border-color: #a9bde3;
+  box-shadow: inset 0 0 0 2px #193359, 0 4px 7px #0005;
+  background: repeating-linear-gradient(45deg, #244777 0 2px, #365c8a 2px 4px);
+}
+.deal-back::before { content: "♦"; }

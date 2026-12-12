@@ -11,6 +11,7 @@ import tractor from './tractor'
 import CardHand, { face, suits, type Group } from './CardHand'
 import { readCardSession, saveCardSession } from './cardSession'
 import { visibleLead } from './handLayout'
+import { useTableMotion } from './tableMotion'
 import CardReview, { OpenCards, type RecordedPlay } from './CardReview'
 import { previewPlay, rankName, words, type CardEngine, type Lead, type TableState, type Words } from './table'
 import './card-games.css'
@@ -42,6 +43,8 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
   const [history, setHistory] = useState<RecordedPlay<S>[]>(saved?.history ?? [])
   const [review, setReview] = useState<number>()
   const [speed, setSpeed] = useState(readSpeed)
+  const [dealNumber, setDealNumber] = useState(saved ? 0 : 1)
+  const { table, capturePlay } = useTableMotion(state, speed, review !== undefined, dealNumber)
   const [auto, setAuto] = useState(false)
   const [returning, setReturning] = useState(Boolean(saved && saved.state.phase !== 'finished'))
   useLayoutEffect(() => {
@@ -77,6 +80,7 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
     if (before.phase === 'play') {
       const seat = before.turn, remaining = new Set(next.hands[seat].map(c => c.id))
       const cards = before.hands[seat].filter(c => !remaining.has(c.id)).sort((a, b) => a.rank - b.rank)
+      if (cards.length) capturePlay(next, seat, cards)
       const trickPlay = [...(next.trick?.length ? next.trick : next.lastTrick ?? [])].reverse().find(play => play.seat === seat)
       const label = cards.length ? (trickPlay?.label ?? (next.target?.seat === seat ? next.target.label : words('出牌', 'Play'))) : passLabel
       setHistory(log => [...log, { seat, cards, label, before }])
@@ -95,10 +99,11 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
     setState(next)
     if (next.phase === 'finished') {
       const tie = game === 'shuangkou' && next.scores[0] === initial.current.scores[0]
-      playGameSound(engine.won(next) ? 'win' : tie ? 'activate' : 'lose')
+      const victory = engine.won(next)
+      playGameSound(victory ? 'win' : tie ? 'activate' : 'lose')
+      if (victory) onComplete?.()
     } else if (before.hands[before.turn].length > next.hands[before.turn].length) playGameSound('action')
-    if (level && engine.won(next)) onComplete?.()
-  }, [game, level, engine, onComplete])
+  }, [game, engine, onComplete, capturePlay])
   useEffect(() => {
     if (finished || returning || review !== undefined || (state.turn === 0 && !auto)) return
     let timer: number
@@ -134,10 +139,13 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
     setReturning(false); setGroups([])
     setAuto(false); select([]); setNotice(undefined); setReview(undefined); setHistory(log); setState(next)
   }
-  function nextHand() {
-    if (!finished || current.current !== state) return
-    initial.current = deal(state)
+  function dealHand(next: S) {
+    initial.current = next
+    setDealNumber(n => n + 1)
     resetTo(initial.current)
+  }
+  function nextHand() {
+    if (finished && current.current === state) dealHand(deal(state))
   }
   function seatBox(n: number) {
     const count = state.hands[n].length, score = state.scores[n]
@@ -160,7 +168,7 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
   const wins = finished && engine.won(state)
   const myTurns = history.filter(entry => entry.seat === 0)
   const passes = myTurns.filter(entry => entry.cards.length === 0).length
-  return <div className="card-game" data-game={game} data-testid="card-table" data-round={state.round} data-turn={state.turn} data-phase={state.phase}>
+  return <div ref={table} className="card-game" data-game={game} data-testid="card-table" data-round={state.round} data-turn={state.turn} data-phase={state.phase}>
     <section className="ct-felt" aria-label={t('牌桌', 'Card table')}>
       <div className="ct-meta"><strong>{t('第 ' + state.round + ' 局', 'Hand ' + state.round)} · {phaseName}</strong>{detail && <span>{detail[locale]}</span>}</div>
       {!finished && <div className="ct-goal"><Icon name="challenge" />{engine.goal(state)[locale]}</div>}
@@ -236,8 +244,8 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
         setSpeed(value)
         try { localStorage.setItem(speedKey, String(value)) } catch { /* Use this speed for this table. */ }
       }}
-      onClose={() => { setReturning(false); setReview(undefined) }} onRestart={() => resetTo(initial.current)}
-      onShuffle={!level ? () => { initial.current = deal(); resetTo(initial.current) } : undefined}
+      onClose={() => { setReturning(false); setReview(undefined) }} onRestart={() => dealHand(initial.current)}
+      onShuffle={!level ? () => dealHand(deal()) : undefined}
       onRetry={level ? index => resetTo(history[index].before, history.slice(0, index)) : undefined} />}
   </div>
 }

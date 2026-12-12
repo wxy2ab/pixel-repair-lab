@@ -8,7 +8,7 @@ export type RecordedPlay<S extends TableState> = Lead & { before: S }
 
 export function OpenCards({ cards, locale }: { cards: Card[]; locale: Locale }) {
   return <span className="ct-open-cards">{cards.map((c, index) => <span className="ct-open-card" key={c.id + '-' + index}
-    data-red={red(c)} aria-label={cardName(c, locale)}>{face(c, locale)}<small aria-hidden="true">{suits[c.suit]}</small></span>)}</span>
+    data-open-id={c.id} data-red={red(c)} aria-label={cardName(c, locale)}>{face(c, locale)}<small aria-hidden="true">{suits[c.suit]}</small></span>)}</span>
 }
 
 type ReviewProps<S extends TableState> = {

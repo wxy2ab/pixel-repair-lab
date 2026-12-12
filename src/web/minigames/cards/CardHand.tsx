@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import type { Locale } from '../../../shared/types'
 import { rankName, words, type Card, type HandGuide, type PlayPreview, type TableState, type Words } from './table'
 import { layoutHand, layoutModes, layoutNames, type LayoutGame, type LayoutMode } from './handLayout'
+import { useHandMotion } from './tableMotion'
 
 export const suits = { S: '♠', H: '♥', C: '♣', D: '♦', J: '★' }
 const suitNames = { S: words('黑桃', 'Spades'), H: words('红桃', 'Hearts'), C: words('梅花', 'Clubs'), D: words('方块', 'Diamonds') }
@@ -55,6 +56,7 @@ export default function CardHand({ game, state, locale, selected, onSelect, disa
 
   const groupOf = new Map(groups.flatMap(group => group.ids.map(id => [id, group.number] as const)))
   const mode = sort === 'group' && !groups.length ? 'rank' : sort
+  const hand = useHandMotion(mode)
   const layout = useMemo(() => layoutHand(game, state, mode === 'group' ? 'rank' : mode), [game, state, mode])
   const arranged = mode !== 'group' ? layout.cards : [...layout.cards].sort((a,b) =>
     (groupOf.get(a.id) ?? Infinity) - (groupOf.get(b.id) ?? Infinity))
@@ -139,8 +141,10 @@ export default function CardHand({ game, state, locale, selected, onSelect, disa
       data-trump={trump?.(c) || undefined} data-needed={needed || undefined} data-unavailable={unavailable || undefined}
       data-card-group={group} aria-label={[cardName(c, locale), label, groupLabel, eligibility].filter(Boolean).join(' ')}
       aria-pressed={active.includes(c.id)} disabled={disabled} onClick={() => toggleCard(c.id)}>
-      <b>{face(c, locale)}</b><span aria-hidden="true">{suits[c.suit]}</span>
-      {(label || group) && <small>{[label, group && '#' + group].filter(Boolean).join(' ')}</small>}
+      <span className="ct-card-face">
+        <b>{face(c, locale)}</b><span aria-hidden="true">{suits[c.suit]}</span>
+        {(label || group) && <small>{[label, group && '#' + group].filter(Boolean).join(' ')}</small>}
+      </span>
     </button>
   }
   const byId = new Map(cards.map(c => [c.id, c]))
@@ -180,7 +184,7 @@ export default function CardHand({ game, state, locale, selected, onSelect, disa
         : t('点选或横划选牌', 'Tap or swipe across cards')}</span>
       {!disabled && <span>{t('已选 ', 'Selected ')}{active.length}{required && ' / ' + required}</span>}
     </div>
-    <div className="ct-hand" role="group" aria-label={t('你的手牌', 'Your hand')} onPointerDown={startDrag} onPointerMove={moveDrag}
+    <div ref={hand} className="ct-hand" role="group" aria-label={t('你的手牌', 'Your hand')} onPointerDown={startDrag} onPointerMove={moveDrag}
       onPointerUp={e => endDrag(e, false)} onPointerCancel={e => endDrag(e, true)}
       onLostPointerCapture={e => { if (e.target === e.currentTarget) endDrag(e, true) }}
       onClickCapture={e => { if (skipClick.current && e.detail) { e.stopPropagation(); skipClick.current = false } }}>

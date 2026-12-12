@@ -5,6 +5,7 @@ import { Icon } from '../../icons'
 import { solveFreeCell } from './freecellSolver'
 import { canMove, capacity, collect, dealRow, foundation, rank, runLength, suggest, suit, won, type Board, type Move, type Solitaire, type Suits } from './rules'
 import { advance, newSession, persist, restore, type Session } from './session'
+import { useSolitaireMotion, type Drop } from './motion'
 import './solitaire.css'
 
 type Props = {
@@ -35,6 +36,7 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
   const t = (cn: string, en: string) => zh ? cn : en
   const [session, setSession] = useState(() => restore(game, level, seed) ?? newSession(game, level, seed))
   const { boards, history, index, route } = session
+  const motion = useSolitaireMotion(session)
   const board = boards[index], { piles, down, suits, home, stock } = board
   const [picked, pick] = useState<Pick>()
   const [hint, setHint] = useState<Move>()
@@ -49,7 +51,8 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
   const finished = won(board)
   const options = useMemo(() => suggest(board, history[index - 1]), [board, history, index])
   const columns = spider ? 10 : 8
-  const tableStyle = { '--sol-rows': Math.max(6, ...piles.map(p => p.length - 1)) } as CSSProperties
+  const tableStyle = { '--sol-rows': Math.max(6, ...piles.map(p => p.length - 1)),
+    '--sol-flight-space': motion.space + 'px' } as CSSProperties
   const progress = spider ? home.length : home.reduce((a, b) => a + b, 0)
   const cardLabel = (c: number) => (zh ? ['黑桃', '红桃', '梅花', '方块'] : ['Spades ', 'Hearts ', 'Clubs ', 'Diamonds '])[suit(c, suits)] + faces[rank(c)]
   const pileName = (i: number) => i < columns ? t('第 ' + (i + 1) + ' 列', 'Column ' + (i + 1))
@@ -73,7 +76,8 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
   function clear() {
     pick(undefined); setNote(''); setHint(undefined); setGhost(undefined); gesture.current = null
   }
-  function commit(next: Session) {
+  function commit(next: Session, reset = false, drop?: Drop) {
+    motion.prepare(reset, drop)
     clear()
     persist(next)
     setSession(next)
@@ -82,9 +86,10 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
     playGameSound('blocked')
     setNote(message)
   }
-  function move(action: Move) {
+  function move(action: Move, drop?: Drop) {
     const next = advance(session, action)
     if (!next) {
+      if (drop) motion.snapBack(drop)
       if (action.from === -1) return reject(t('还有空列。请先移入至少一张牌。', 'Fill all empty columns before dealing.'))
       if (!spider && action.to < 8 && action.count > capacity(board, action.to)) {
         return reject(t('空位不足，此处最多移动 ', 'Not enough space. Move at most ') + capacity(board, action.to) + t(' 张。', ' cards here.'))
@@ -92,7 +97,7 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
       return reject(spider ? t('请接在大一点的牌下或移到空列。', 'Place on a card one rank higher or in an empty column.')
         : t('请按红黑交替递减接牌，空当只能放一张。', 'Build down in alternating colors. Each cell holds one card.'))
     }
-    commit(next)
+    commit(next, false, drop)
     const result = next.boards[next.index]
     if (won(result)) { playGameSound('win'); onComplete?.(); return }
     const collected = spider ? result.home.length - progress : result.home.reduce((a, b) => a + b, 0) - progress
@@ -109,7 +114,7 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
   }
   function reset(choice: Reset) {
     const kind = typeof choice === 'number' ? choice : suits
-    commit(newSession(game, level, choice === 'restart' ? session.seed : seed, kind))
+    commit(newSession(game, level, choice === 'restart' ? session.seed : seed, kind), true)
     confirm(undefined)
     playGameSound('slide')
   }
@@ -213,8 +218,10 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
     if (g.active) {
       suppress.current = true
       const to = dropAt(e)
+      const drop = { from: g.from, count: g.count, x: g.left + e.clientX - g.x, y: g.top + e.clientY - g.y }
       clear()
-      if (e.type === 'pointerup' && to !== undefined && to !== g.from) move({ from: g.from, count: g.count, to })
+      if (e.type === 'pointerup' && to !== undefined && to !== g.from) move({ from: g.from, count: g.count, to }, drop)
+      else motion.snapBack(drop)
     }
   }
   function pile(i: number) {
@@ -236,6 +243,7 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
   }
   const title = help ? t('玩法', 'How to play') : confirmation === 'restart' ? t('重新开始本局？', 'Restart this deal?') : t('换一局？', 'Start a new deal?')
   return <section className="solitaire-game" data-game={game} data-moves={index} data-suits={suits} data-won={finished || undefined}
+    onPointerDownCapture={motion.stop} onKeyDownCapture={motion.stop}
     onKeyDown={e => {
       if (help || confirmation || finished || (e.target as HTMLElement).tagName === 'SELECT') return
       const k = e.key.toLowerCase()
@@ -262,7 +270,7 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
         <button type="button" data-sol-action="help" onClick={() => setHelp(true)}>{t('规则', 'Rules')}</button>
       </div>
     </header>
-    <div className="sol-felt" style={tableStyle} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
+    <div className="sol-felt" ref={motion.felt} data-dragging={!!ghost || undefined} style={tableStyle} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
       onClickCapture={e => { if (suppress.current && e.detail) { suppress.current = false; e.stopPropagation() } }}
       onClick={e => { if ((e.target as Element).closest('button,[data-sol-pile]') === null) clear() }}>
       <div className="sol-reserve">
@@ -286,10 +294,18 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
         </>}
       </div>
       <div className="sol-columns">{Array.from({ length: columns }, (_, i) => pile(i))}</div>
+      <div className="sol-air" aria-hidden="true">
+        <i />
+        {motion.flights.map(({ card, start, end, kind }) => <div key={card} className="sol-flight" data-motion={kind}
+          style={{ left: start.x, top: start.y, width: start.width, height: start.height }}>
+          {(!start.down || !end.down) && <Face card={card} suits={suits}/>}
+          {(start.down || end.down) && <span className="sol-back"/>}
+        </div>)}
+      </div>
       {ghost && <div className="sol-ghost" style={{ left: ghost.x, top: ghost.y }}>
         {selected.map(c => <div className="sol-card" key={c}><Face card={c} suits={suits}/></div>)}
       </div>}
-      {finished && <div className="sol-win" role="status">
+      {finished && !motion.flights.length && <div className="sol-win" role="status">
         <strong>{t('全部收齐！', 'All cards home!')}</strong>
         <span>{t('用了 ' + index + ' 步', index + ' moves')}</span>
         {nextHref && <a href={nextHref}>{t('下一关', 'Next level')} <Icon name="next" /></a>}

@@ -39,7 +39,7 @@
   --sol-top: min(var(--sol-h), 105px);
   position: relative;
   padding: var(--sol-edge);
-  min-height: clamp(305px, 45cqw, 480px);
+  min-height: max(clamp(305px, 45cqw, 480px), var(--sol-flight-space));
   border-inline: 1px solid #356457;
   background:
     repeating-linear-gradient(55deg, #c7ffe504 0 1px, transparent 1px 4px),
@@ -126,14 +126,21 @@
 .sol-pile[data-target] .sol-card:last-child .sol-face, .sol-home[data-target] .sol-face { background: #d9ffec; }
 .sol-card:focus-visible, .sol-pile button:focus-visible { z-index: 2; }
 .sol-ghost { position: fixed; width: var(--sol-w); pointer-events: none; z-index: 8; opacity: .89; filter: drop-shadow(0 6px 8px #001e1b88); }
+.sol-felt[data-dragging] .sol-card[aria-pressed=true] .sol-face { opacity: .2; }
+.sol-air { position: absolute; inset: 0; z-index: 6; overflow: clip; pointer-events: none; }
+.sol-air > i { position: absolute; height: var(--sol-up); }
+.sol-flight { position: absolute; transform-style: preserve-3d; transform-origin: 50% 50%; }
+.sol-flight > :is(.sol-face, .sol-back) { height: 100%; backface-visibility: hidden; }
+.sol-flight > .sol-face { box-shadow: inset 0 0 0 1px #9b805a88, 0 5px 10px #05191b5c; }
+.sol-flight > .sol-back { transform: rotateY(180deg); }
 @media (hover: hover) {
   .sol-card:hover .sol-face { transform: translateY(-3px); }
   .sol-stock:not(:disabled):hover b { background: #ffec98; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sol-card .sol-face { transition: transform .12s ease; }
-  .sol-card:last-child .sol-face { animation: sol-show .16s ease-out; }
-  @keyframes sol-show { from { transform: translateY(-5px); opacity: .6; } }
+  .sol-win { animation: sol-victory .36s cubic-bezier(.15,.9,.25,1.22); }
+  @keyframes sol-victory { from { opacity: 0; transform: translate(-50%, -34%) scale(.78); } }
 }
 .sol-dialog, .sol-win {
   max-width: min(420px, 92vw); box-sizing: border-box; background: #123235; color: #f0efe3;
@@ -144,6 +151,7 @@
 .sol-dialog h2 { margin: 0; font-size: 1.2rem; }
 .sol-dialog button + button { margin-inline-start: 8px; }
 .sol-win {
+  z-index: 7;
   position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
   display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: min(350px, 90%); text-align: center;
 }
@@ -182,7 +190,7 @@
   .mini-game-screen[data-fullscreen] .solitaire-game { max-width: min(1020px, 155dvh); }
   .mini-game-screen[data-fullscreen] .sol-felt {
     --sol-top: min(12dvh, var(--sol-h)); --sol-up: clamp(14px, 4dvh, 22px);
-    --sol-down: 7px; min-height: 0; --sol-edge: 5px;
+    --sol-down: 7px; min-height: var(--sol-flight-space); --sol-edge: 5px;
   }
   .mini-game-screen[data-fullscreen] .solitaire-game[data-game=freecell] .sol-felt {
     --sol-h: min(calc(1.38 * var(--sol-w)), 20dvh); --sol-top: min(11dvh, var(--sol-h));
