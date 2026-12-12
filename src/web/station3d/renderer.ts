@@ -12,7 +12,7 @@ import { makeCargoArrival } from './cargoArrival'
 import { createArenaPulses } from './arenaPulses'
 import { arenaTravel, fadeDisabledRobot, poseArenaRobot } from './arenaRobotMotion'
 import { arenaElapsed } from '../arenaTurnMotion'
-import { createBoardScenery, type BoardSceneryProp } from './boardScenery'
+import { createBoardScenery, createWarehousePanels, type BoardSceneryProp } from './boardScenery'
 import { createWorkshopSet } from './workshop'
 import { visibleMapFloor } from './mapFootprint'
 import { cargoArrivalDuration, stationVictoryDuration, type StationCamera, type StationFrame, type WarehouseArrival } from './types'
@@ -183,6 +183,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   let terrainKey = ''
   let environment: ReturnType<typeof createWorkshopSet> | undefined
   let scenery: ReturnType<typeof createBoardScenery> | undefined
+  let warehousePanels: ReturnType<typeof createWarehousePanels> | undefined
   let sceneryBounds: THREE.Box3[] = []
   let sceneryInView = false
   let scenerySeconds = 0
@@ -387,6 +388,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     const cx = (columns - 1) / 2, cz = (rows - 1) / 2
     const gates = new Set((frame.gates ?? []).map(positionKey))
     const loadingPads = new Map(frame.enhanced ? [] : frame.warehouse?.targets.map(pad => [positionKey(pad), pad]))
+    const floors: Position[] = [], walls: Position[] = []
     const batches = { panels: [] as Block[], trim: [] as Block[], lamps: [] as Block[] }
     function part(batch: keyof typeof batches, x: number, y: number, z: number,
       width: number, height: number, depth: number, tint: number, cell?: Position) {
@@ -422,10 +424,16 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       const interior = x > 0 && y > 0 && x < columns - 1 && y < rows - 1
       // Leave the recessed well visible through the hatch rim.
       if (frame.enhanced?.board.tiles[y * columns + x] === 'OO') return
-      part('panels', x, -0.05, y, 0.977, 0.10, 0.977, wall ? 0x273746 :
-        [0x315663, 0x365c68, 0x345865, 0x3b5e69][seed % 4], cell)
+      const warehouseTile = frame.warehouse && !gate
+      if (warehouseTile) {
+        if (wall) { walls.push(cell); return }
+        floors.push(cell)
+      } else {
+        part('panels', x, -0.05, y, 0.977, 0.10, 0.977, wall ? 0x273746 :
+          [0x315663, 0x365c68, 0x345865, 0x3b5e69][seed % 4], cell)
+      }
       if (wall) {
-        const lid = gate ? 0xcd8552 : !interior || frame.warehouse ? 0x617994 : seed % 2 ? 0x779d9b : 0xb2a079
+        const lid = gate ? 0xcd8552 : !interior ? 0x617994 : seed % 2 ? 0x779d9b : 0xb2a079
         part('panels', x, 0.18, y, 0.94, 0.36, 0.94, 0x374c60, cell)
         part('panels', x, 0.38, y, 0.96, 0.16, 0.96, lid, cell)
         if (gate) {
@@ -433,7 +441,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
             part('trim', x, 0.21, y + side * 0.471, 0.83, 0.115, 0.022, 0x734939, cell)
             part('lamps', x, 0.21, y + side * 0.486, 0.52, 0.037, 0.014, 0xffb65f, cell)
           }
-        } else if (interior && !frame.warehouse && seed % 2) {
+        } else if (interior && seed % 2) {
           // A service cabinet with drawer fronts, handles and a recessed top vent.
           for (const h of [0.14, 0.27]) {
             part('trim', x, h, y + 0.466, 0.72, 0.105, 0.033, 0x779995, cell)
@@ -442,7 +450,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
           for (const offset of [-0.20, -0.10, 0, 0.10]) {
             part('trim', x - 0.12, wallHeight + 0.006, y + offset, 0.46, 0.012, 0.039, 0x34505b, cell)
           }
-        } else if (interior && !frame.warehouse) {
+        } else if (interior) {
           // Two straps wrap the lids and sides of the parts crates.
           for (const offset of [-0.28, 0.28]) {
             part('trim', x + offset, 0.235, y, 0.075, 0.46, 0.974, 0x516070, cell)
@@ -455,8 +463,10 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         part('lamps', x + 0.29, wallHeight + 0.009, y - 0.28, 0.115, 0.015, 0.054,
           seed % 5 === 0 ? 0xffc275 : 0x87d5df, cell)
       } else {
-        part('trim', x - 0.34, 0.004, y - 0.35, 0.13, 0.01, 0.023, 0x7497a4, cell)
-        part('trim', x + 0.34, 0.004, y + 0.35, 0.13, 0.01, 0.023, 0x7497a4, cell)
+        if (!warehouseTile) {
+          part('trim', x - 0.34, 0.004, y - 0.35, 0.13, 0.01, 0.023, 0x7497a4, cell)
+          part('trim', x + 0.34, 0.004, y + 0.35, 0.13, 0.01, 0.023, 0x7497a4, cell)
+        }
         const pad = loadingPads.get(positionKey(cell))
         if (pad) {
           const light = pad.color === 'red' ? 0xff8178 : pad.color === 'blue' ? 0x6dbbff : 0x9ef8e3
@@ -478,6 +488,10 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         }
       }
     }))
+    if (floors.length || walls.length) {
+      warehousePanels ??= createWarehousePanels()
+      warehousePanels.populate(terrain, floors, walls)
+    }
     for (const kind of ['panels', 'trim', 'lamps'] as const) {
       const blocks = batches[kind]
       const mesh = new THREE.InstancedMesh(kind === 'panels' ? bevel : box, kind === 'lamps' ? light : plate, blocks.length)
@@ -707,7 +721,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.11 / Math.max(9, rows, columns)
     }
     const enhanced = next.enhanced
-    const tilesKey = next.tiles.join('|') + ':' + (next.gates ?? []).map(positionKey).join(';')
+    const tilesKey = (next.warehouse ? 'warehouse:' : '') + next.tiles.join('|') + ':' + (next.gates ?? []).map(positionKey).join(';')
       + ':' + (enhanced ? 'enhanced:' + enhanced.board.tiles.flatMap((t, i) => t === 'OO' ? i : []).join(',')
         : next.warehouse?.targets.map(pad => positionKey(pad) + (pad.color ?? '')).join(';') ?? '')
     if (tilesKey !== terrainKey) {
@@ -1365,6 +1379,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     canvas.removeEventListener('pointercancel', cancelDrag)
     canvas.removeEventListener('lostpointercapture', cancelDrag)
     releaseTerrain()
+    warehousePanels?.dispose()
     environment?.dispose()
     scenery?.dispose()
     keyLight.shadow.dispose()

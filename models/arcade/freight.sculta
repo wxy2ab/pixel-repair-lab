@@ -1,0 +1,21 @@
+# title 跑道货箱 / Freight case
+# Insulated cargo case. Width/depth .76 and height .60 shared by both tracks.
+# Same X on all four sides keeps the obstacle clear from either camera.
+rail = (.98,.66,.32)
+frame = (.63,.31,.17)
+panel = (.77,.37,.17)
+band = (.33,.265,.25)
+ice = (1,.84,.53)
+
+root__body = box(.694,.694,.451) | bevel(vertical,.027) | move(0,0,.302) | mat("rust",color=panel)
+root__seams = box(.626,.009,.018) | move(0,-.347,.235) | array(2,(0,0,.131)) | radial(4,r=0) | mat("recess",color=frame)
+root__bumpers = box(.76,.76,.090) | bevel(all,.019) | move(0,0,.09) | array(2,(0,0,.43)) | mat("rails",color=rail)
+root__rim = box(.751,.751,.024) | bevel(vertical,.033) | move(0,0,.132) | array(2,(0,0,.346)) | mat("rubber",color=band)
+root__posts = box(.083,.083,.402) | bevel(vertical,.013) | move(.322,.322,.302) | radial(4,r=0) | mat("posts",color=(.96,.59,.26))
+root__braces = box(.668,.027,.066) | rot(0,28,0) | move(0,-.356,.305) | radial(4,r=0) | mat("rails",color=rail)
+root__cross = box(.668,.036,.066) | rot(0,-28,0) | move(0,-.357,.305) | radial(4,r=0) | mat("cream",color=ice)
+root__bolts = box(.049,.018,.049) | move(-.323,-.364,.305) | array(2,(.646,0,0)) | radial(4,r=0) | mat("rubber",color=band)
+root__lid = box(.613,.613,.025) | bevel(vertical,.037) | move(0,0,.568) | mat("recess",color=frame)
+root__mark = box(.71,.081,.019) | rot(0,0,45) | move(0,0,.586) | mat("cream",color=ice)
+root__crossbar = box(.71,.081,.024) | rot(0,0,-45) | move(0,0,.588) | mat("cream",color=ice)
+root__corners = box(.103,.103,.025) | bevel(vertical,.012) | move(.308,.308,.566) | radial(4,r=0) | mat("rubber",color=band)

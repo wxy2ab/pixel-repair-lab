@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { SURVIVAL_HOLD_RADIUS, type SurvivalConfig, type SurvivalEnemy, type SurvivalState } from '../shared/survival'
 import { createStationModels } from './station3d/models'
+import { sculptGeometry } from './sculptGeometry'
 import { survivalView } from './survivalSceneArt'
 import { createSurvivalTerrain } from './survivalTerrain'
 import { enemyBearing } from './survivalBattleArt'
@@ -15,7 +16,7 @@ const steel = '#344851'
 const deckLights = { harbor: '#88dbca', foundry: '#ffa665', observatory: '#9dbdff' }
 
 // Batch repeated robot parts and pickups, keeping the number of draws independent of wave size.
-function instances(scene: THREE.Scene) {
+function instances(scene: THREE.Scene, moving = true) {
   const shape = {
     box: new THREE.BoxGeometry(1, 1, 1),
     drum: new THREE.CylinderGeometry(.5, .5, 1, 12),
@@ -25,6 +26,7 @@ function instances(scene: THREE.Scene) {
     shadow: new THREE.CircleGeometry(.5, 16).rotateX(-Math.PI/2),
   }
   const shell = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true })
+  const painted = new THREE.MeshLambertMaterial({ vertexColors: true })
   const light = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
   const shade = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .44, depthWrite: false })
   const batch = {
@@ -35,8 +37,13 @@ function instances(scene: THREE.Scene) {
     gem: new THREE.InstancedMesh(shape.gem, light, 130),
     halo: new THREE.InstancedMesh(shape.halo, light, 120),
     shadow: new THREE.InstancedMesh(shape.shadow, shade, 220),
+    hoverbot: moving ? new THREE.InstancedMesh(sculptGeometry('hoverbot'), painted, 80) : null,
+    rotor: moving ? new THREE.InstancedMesh(sculptGeometry('hoverbot','rotor').translate(-1.14,0,0), painted, 160) : null,
+    core: moving ? new THREE.InstancedMesh(sculptGeometry('core'), painted, 1) : null,
   }
-  for (const mesh of Object.values(batch)) {
+  const meshes = Object.values(batch).filter(mesh => mesh !== null)
+  const geometries = new Set(meshes.map(mesh => mesh.geometry))
+  for (const mesh of meshes) {
     mesh.count = 0
     mesh.frustumCulled = false
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -46,24 +53,24 @@ function instances(scene: THREE.Scene) {
   return {
     add(kind: keyof typeof batch, color: string, x: number, y: number, z: number, w: number, h: number, d: number, yaw = 0, lean = 0) {
       const mesh = batch[kind]
-      if (mesh.count >= mesh.instanceMatrix.count) return
+      if (!mesh || mesh.count >= mesh.instanceMatrix.count) return
       pose.position.set(x,y,z); pose.rotation.set(lean,yaw,0,'YXZ'); pose.scale.set(w,h,d)
       pose.updateMatrix()
       mesh.setMatrixAt(mesh.count,pose.matrix)
       mesh.setColorAt(mesh.count,colors.set(color))
       mesh.count++
     },
-    reset() { for (const mesh of Object.values(batch)) mesh.count = 0 },
+    reset() { for (const mesh of meshes) mesh.count = 0 },
     upload() {
-      for (const mesh of Object.values(batch)) {
+      for (const mesh of meshes) {
         mesh.instanceMatrix.needsUpdate = true
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
       }
     },
     dispose() {
-      Object.values(batch).forEach(mesh => mesh.dispose())
-      Object.values(shape).forEach(geometry => geometry.dispose())
-      shell.dispose(); light.dispose(); shade.dispose()
+      meshes.forEach(mesh => mesh.dispose())
+      geometries.forEach(geometry => geometry.dispose())
+      shell.dispose(); painted.dispose(); light.dispose(); shade.dispose()
     },
   }
 }
@@ -141,16 +148,11 @@ function drone(parts: Parts, e: SurvivalEnemy, yaw: number, time: number, reduce
   const alternate = e.id % 2 === 1
   if (e.kind === 'scout') {
     const hover = reduced ? 0 : stride*.06
-    part('crown',body,0,1.03+hover,0,1.72,.70,1.42)
-    part('crown',cap,0,1.41+hover,-.05,1.46,.25,1.26)
-    part('box',steel,0,1.08+hover,.65,.91,.29,.15)
-    part('lamp',eye,0,1.1+hover,.74,.49,.12,.06)
-    part('drum','#7ddccd',0,.65+hover,0,.59,.12,.59)
+    part('hoverbot','#ffffff',0,hover,0,1,1,1)
+    const spin = reduced ? 0 : time * 12 + e.id
     for (const side of [-1,1]) {
-      part('box',steel,side*.90,1.12+hover,0,.65,.13,.23)
-      part('halo','#a8bbb8',side*1.14,1.30+hover,0,.95,1,.95)
-      part('box',cap,side*1.14,1.32+hover,0,.80,.06,.14)
-      part('drum',eye,side*1.14,1.38+hover,0,.17,.12,.17)
+      const offset = side * 1.14 * r
+      parts.add('rotor','#ffffff',e.x+offset*c,hover*r,e.y-offset*s,r,r,r,yaw+spin*side)
     }
     if (alternate) part('drum',steel,0,1.71+hover,-.33,.10,.44,.10)
     return
@@ -350,7 +352,7 @@ function createDeck(gl: THREE.WebGLRenderer, config: SurvivalConfig, deck: HTMLI
     paintFloor({left:0,top:0,right:config.width,bottom:config.height}); map.needsUpdate = true
   }
   texture()
-  const fixtures = instances(scene)
+  const fixtures = instances(scene,false)
   const lightColor = deckLights[config.setting]
   // Raised caps sit beyond the safety stripes, keeping the playable surface clear.
   for (const edge of [0,config.height]) {
@@ -408,9 +410,8 @@ function createDeck(gl: THREE.WebGLRenderer, config: SurvivalConfig, deck: HTMLI
       if (target && visible(target)) {
         const inside = Math.hypot(player.x-target.x,player.y-target.y) <= SURVIVAL_HOLD_RADIUS
         if (task.kind === 'hold') parts.add('halo',inside ? '#9be9bd' : '#edb968',target.x,.6,target.y,SURVIVAL_HOLD_RADIUS*2,1,SURVIVAL_HOLD_RADIUS*2)
-        parts.add('drum',steel,target.x,2,target.y,48,4,48)
+        parts.add('core','#ffffff',target.x,-2,target.y,50,34,50)
         parts.add('halo',lightColor,target.x,4.3,target.y,46,1,46)
-        parts.add('drum','#8fb5ab',target.x,16,target.y,4,25,4)
         parts.add('gem','#ffda96',target.x,36,target.y,18,23,18,reduced ? 0 : time)
       }
       for (const item of state?.drops ?? []) if (visible(item)) {
@@ -435,7 +436,7 @@ function createDeck(gl: THREE.WebGLRenderer, config: SurvivalConfig, deck: HTMLI
           drone(parts,enemy,direction,time,reduced,(enemy.kind === 'brute' || enemy.kind === 'sentinel') && task?.kind === 'intercept',detailed)
         }
         if ((enemy.kind === 'sentinel' || enemy.kind === 'battery' || enemy.hp < enemy.maxHp) && enemy.hp > 0) {
-          const low = enemy.kind === 'scout' || enemy.kind === 'brute' || enemy.kind === 'dasher'
+          const low = enemy.kind === 'brute' || enemy.kind === 'dasher'
           const y = enemy.kind === 'battery' ? 39 : enemy.radius*(low ? 2.12 : 3.25)
           parts.add('box','#233541',enemy.x,y,enemy.y,enemy.radius*2.1,4,1)
           const hp = enemy.hp/enemy.maxHp

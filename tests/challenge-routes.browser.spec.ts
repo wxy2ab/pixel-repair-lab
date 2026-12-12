@@ -33,6 +33,34 @@ async function openWithProgress(page: Page, completed: string[] = [], skipped: s
   return routes
 }
 
+test('long Sokoban range options keep the next actions and steps inside the phone panel', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 820 })
+  await openWithProgress(page)
+  const detail = page.locator('#challenge-route-detail')
+  for (const width of [375, 320]) {
+    if (width === 320) {
+      await page.setViewportSize({ width, height: 720 })
+      await page.getByRole('button', { name: 'EN', exact: true }).click()
+    }
+    for (const type of ['warehouse-enhanced', 'warehouse-hard']) {
+      await page.locator(`[data-challenge-route="${type}"]`).click()
+      const range = detail.getByRole('combobox')
+      await expect(range).toBeVisible()
+      await range.selectOption('1')
+      await expect(detail.locator('ol')).toHaveAttribute('start', '51')
+      const overflow = await detail.evaluate(panel => {
+        const bounds = panel.getBoundingClientRect()
+        return [...panel.querySelectorAll('select, [data-route-next], [data-route-skip], ol, li')].filter(el => {
+          const rect = el.getBoundingClientRect()
+          return rect.left < bounds.left || rect.right > bounds.right
+        }).map(el => el.className || el.tagName)
+      })
+      expect(overflow, `${type} at ${width}px`).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+  }
+})
+
 test('all gameplay routes include every challenge in difficulty order and fit a bilingual phone layout', async ({ page, request }) => {
   // The hard warehouse catalogue alone spans around a hundred real page changes.
   test.setTimeout(180_000)

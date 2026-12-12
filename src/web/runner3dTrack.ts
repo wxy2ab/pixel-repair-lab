@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { RUNNER_GEOMETRY } from '../shared/runner'
 import type { RunnerTrack } from '../shared/types'
 import type { createStationModels } from './station3d/models'
+import { sculptGeometry } from './sculptGeometry'
 
 // The track always runs towards -Z. The two cameras look at it from the side or from behind.
 export const RUNNER_LANE_WIDTH = 46
@@ -20,6 +21,7 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
   const stripe = { harbor: 0xe7c795, alpine: 0x9ec5ad, observatory: 0xbaafce }[setting]
   const steel: Block[] = [], lights: Block[] = [], drums: Block[] = [], domes: Block[] = []
   const backgroundSteel: Block[] = [], backgroundLights: Block[] = []
+  const crates: Block[] = []
   let behindTrack = false
   const rotorPositions: { x: number; y: number; distance: number; size: number }[] = []
   function box(x: number, y: number, distance: number, w: number, h: number, d: number, color: number, glow = false, pitch = 0) {
@@ -180,12 +182,9 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
   for (const obstacle of track.obstacles) {
     const x = 'lane' in obstacle ? laneX(obstacle.lane) : 0, mid = obstacle.x + obstacle.width / 2
     if (obstacle.kind === 'crate') {
-      const crate = models.cargoCrate()
-      crate.userData.parkedBadge.visible = false
       const height = vertical ? 27 : RUNNER_GEOMETRY.crateHeight
-      crate.scale.set((laneWidth - 9) / .76, height / .60, obstacle.width / .76)
-      crate.position.set(x, -1, -mid)
-      scene.add(crate)
+      crates.push({ x, y: -1, z: -mid, w: (laneWidth - 9) / .76, h: height / .60,
+        d: obstacle.width / .76, color: 0xffffff })
     } else if (obstacle.kind === 'beam') {
       const { beamTop, beamBottom } = RUNNER_GEOMETRY
       box(x, (beamTop + beamBottom) / 2, mid, laneWidth + 3, beamTop - beamBottom, obstacle.width, 0x25485b)
@@ -279,27 +278,17 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
   if (backgroundLights.length) batches.push(batch(backgroundLights, lit, cube, islands))
   if (drums.length) batches.push(batch(drums, painted, cylinder, islands))
   if (domes.length) batches.push(batch(domes, painted, dome, islands))
-  // Three tapered blades share a mesh. All turbines update in one instanced draw.
-  const blades: THREE.Shape[] = []
-  for (let i = 0; i < 3; i++) {
-    const bladeShape = new THREE.Shape()
-    const a = i * 2 * Math.PI / 3, c = Math.cos(a), s = Math.sin(a)
-    const at = (x: number, y: number) => new THREE.Vector2(x * c - y * s, y * c + x * s)
-    const polygon = [[-.065, -.02], [-.075, .32], [.065, 1], [.11, .98], [.07, .23], [.05, .01]]
-    for (const [j, point] of polygon.entries()) {
-      const p = at(point[0], point[1])
-      if (!j) bladeShape.moveTo(p.x, p.y)
-      else bladeShape.lineTo(p.x, p.y)
-    }
-    bladeShape.closePath()
-    blades.push(bladeShape)
-  }
-  const rotorGeometry = new THREE.ShapeGeometry(blades).rotateY(Math.PI / 2)
-  const rotorMaterial = new THREE.MeshStandardMaterial({ color: 0xc7d0b7, side: THREE.DoubleSide })
-  const rotors = new THREE.InstancedMesh(rotorGeometry, rotorMaterial, rotorPositions.length)
-  if (rotorPositions.length) islands.add(rotors)
+  // One draw per model. The Y-up rotor is mounted on the turbine's horizontal axle.
+  const enamel = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .14 })
+  const crateGeometry = crates.length ? sculptGeometry('freight') : null
+  if (crateGeometry) batches.push(batch(crates, enamel, crateGeometry))
+  const rotors = rotorPositions.length
+    ? new THREE.InstancedMesh(sculptGeometry('rotor').rotateZ(-Math.PI / 2), enamel, rotorPositions.length)
+    : null
+  if (rotors) islands.add(rotors)
   function animate(tick: number, parallax: number) {
     islands.position.z = -parallax
+    if (!rotors) return
     for (const [i, hub] of rotorPositions.entries()) {
       transform.position.set(hub.x, hub.y, -hub.distance)
       transform.rotation.set(i * 2.5 + tick * .009, 0, 0)
@@ -307,13 +296,14 @@ export function createRunnerTrack(scene: THREE.Scene, track: RunnerTrack, models
       transform.updateMatrix()
       rotors.setMatrixAt(i, transform.matrix)
     }
-    if (rotorPositions.length) rotors.instanceMatrix.needsUpdate = true
+    rotors.instanceMatrix.needsUpdate = true
   }
   return { cells, animate, dispose() {
     for (const mesh of batches) mesh.dispose()
-    rotors.dispose()
-    rotorGeometry.dispose()
-    rotorMaterial.dispose()
+    rotors?.dispose()
+    rotors?.geometry.dispose()
+    crateGeometry?.dispose()
+    enamel.dispose()
     glowMap.dispose()
     glint.dispose()
     cube.dispose()

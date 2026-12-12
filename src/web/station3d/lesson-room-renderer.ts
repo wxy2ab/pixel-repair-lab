@@ -4,6 +4,7 @@ import { createRoomControlRig } from './room-control-rig'
 import { initialRoomActivity, roomActivityReading, type RoomActivityState, type RoomTarget } from './roomActivity'
 import { createStationModels } from './models'
 import { Kit } from './workshop'
+import { addStationSculpt } from './sculpt'
 
 const steel = '#41636a'
 const dark = '#263d47'
@@ -137,7 +138,8 @@ function anglepoise() {
   kit.rod([-.12, .89, -.06], [.42, 1.34, .0], .025, brass)
   for (const [x, y] of [[0, .22], [-.18, .92], [.39, 1.36]])
     kit.cylinder([x, y, .037], .094, .094, .117, brass, front)
-  kit.cylinder([.48, 1.28, .04], .115, .286, .26, '#d38c4d', [0, 0, .34])
+  // Keep the bulb and spotlight independent of the enamel shade.
+  addStationSculpt(kit, 'lamp', 'root', [.53, 1.15, .04], [0, 0, .34])
   kit.cylinder([.53, 1.15, .04], .267, .27, .019, '#796e5b', [0, 0, .34])
   return kit
 }

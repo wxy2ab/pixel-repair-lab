@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { addStationSculpt } from './sculpt'
 
 type XYZ = [number, number, number]
 type Surface = 'metal' | 'glow'
@@ -128,30 +129,16 @@ function bench(kit: Kit) {
   kit.cylinder([.93, 1.065, -.12], .15, .19, .09, steel)
   kit.rod([.93, 1.10, -.12], [1.07, 1.65, -.16], .035, ink)
   kit.rod([1.07, 1.65, -.16], [.70, 1.92, -.12], .035, steel)
-  kit.cylinder([.67, 1.87, -.12], .12, .205, .19, ochre, [0, 0, -.24])
+  addStationSculpt(kit, 'lamp', 'root', [.65, 1.78, -.12], [0, 0, -.24], .65)
   kit.cylinder([.65, 1.78, -.12], .179, .181, .02, '#fff2b8', [0, 0, -.24], 'glow')
 }
 
 function reactor(kit: Kit, accent: string, cellLamps = kit) {
-  // Tall caged charging column with a luminous energy cell and a control pedestal.
-  kit.cylinder([0, .10, 0], 1.02, 1.10, .20, ink, origin, 'metal', 8)
-  kit.cylinder([0, .26, 0], .88, 1.0, .19, slate, origin, 'metal', 8)
-  kit.cylinder([0, .49, 0], .72, .85, .33, ochre, origin, 'metal', 8)
-  kit.cylinder([0, 1.35, 0], .41, .41, 1.65, '#764b38')
-  cellLamps.cylinder([0, 1.37, 0], .47, .47, 1.63, accent, origin, 'glow')
-  for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4
-    const x = .68 * Math.cos(a), z = .68 * Math.sin(a)
-    kit.rod([x, .47, z], [x, 2.37, z], .07, i % 2 ? steel : ochre)
-    if (i % 2 === 0) kit.box([x * 1.13, 1.33, z * 1.13], [.09, 1.39, .085], ivory)
-  }
-  for (const h of [.61, .80, 1.12, 1.55, 1.96, 2.19]) {
-    kit.ring([0, h, 0], .555, .034, h === 1.12 || h === 1.96 ? accent : '#e6ab70', 'glow')
-  }
-  kit.cylinder([0, 2.30, 0], .87, .78, .23, ochre, origin, 'metal', 8)
-  kit.cylinder([0, 2.49, 0], .62, .81, .18, ivory, origin, 'metal', 8)
-  kit.cylinder([0, 2.64, 0], .45, .61, .14, steel, origin, 'metal', 8)
-  cellLamps.cylinder([0, 2.75, 0], .24, .40, .11, accent, origin, 'glow')
+  // The hub pulses the cell and badge together. Keep its rotating bands
+  // between the fixed contacts, clear of the four outer clamps.
+  addStationSculpt(kit, 'reactor')
+  addStationSculpt(cellLamps, 'reactor', 'cell', origin, origin, 1, accent)
+  for (const h of [.79, 1.98]) kit.ring([0, h, 0], .555, .034, '#e6ab70', 'glow')
   kit.box([.52, .44, .91], [.28, .85, .27], steel)
   kit.casing([.52, .89, 1.0], [.67, .18, .47], ink, .045, [.19, 0, 0])
   kit.box([.52, .98, 1.0], [.49, .028, .29], '#76d7d1', [.19, 0, 0], 'glow')

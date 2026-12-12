@@ -346,8 +346,10 @@ function finalizeBoard(B) {
   B.pieces = [];
   B.group = new THREE.Group();
   { const TN = 72, raw = new Float32Array(TN * TN).fill(-99), top = new Float32Array(TN * TN);
-    const mark = S => { const P = S.P; for (let i = 0; i < P.length; i += 3) { const ix = Math.floor((P[i] + BH) * 2), iz = Math.floor((P[i + 2] + BH) * 2); if (ix < 0 || iz < 0 || ix >= TN || iz >= TN) continue; const o = iz * TN + ix; if (P[i + 1] > raw[o]) raw[o] = P[i + 1]; } };
-    for (const ch of B.chunks) mark(ch.soup); for (const st of B.structs) mark(st.soup);
+    // Static trim is appended after the collision geometry. Let flyers use
+    // the original height field so new silhouettes cannot change flight paths.
+    const mark = (S, count = S.verts) => { const P = S.P; for (let i = 0; i < count * 3; i += 3) { const ix = Math.floor((P[i] + BH) * 2), iz = Math.floor((P[i + 2] + BH) * 2); if (ix < 0 || iz < 0 || ix >= TN || iz >= TN) continue; const o = iz * TN + ix; if (P[i + 1] > raw[o]) raw[o] = P[i + 1]; } };
+    for (const ch of B.chunks) mark(ch.soup); for (const st of B.structs) mark(st.soup, st.flightVerts);
     for (let z = 0; z < TN; z++) for (let x = 0; x < TN; x++) { let m = -99; for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, zz = z + dz; if (xx >= 0 && zz >= 0 && xx < TN && zz < TN && raw[zz * TN + xx] > m) m = raw[zz * TN + xx]; } top[z * TN + x] = m; }
     B.topAt = (x, z) => { if (mir) { const t = x; x = z; z = t; } return top[clamp(Math.floor((z + BH) * 2), 0, TN - 1) * TN + clamp(Math.floor((x + BH) * 2), 0, TN - 1)]; }; }
   const mkPiece = (soup, cx, cy, cz, kind, water, extras) => {

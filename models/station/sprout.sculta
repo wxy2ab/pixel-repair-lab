@@ -1,0 +1,45 @@
+# title 芽芽 / Sprout
+# Origin at the neck. The sprig stays on the robot if the cover is damaged.
+ivory = (.91,.97,.86)
+mint = (.16,.78,.65)
+bronze = (.97,.62,.20)
+graphite = (.135,.22,.28)
+sea = (.08,.38,.37)
+
+# Curved folded leaves, in cross-sections perpendicular to the midrib.
+leaf = [(0,[(-.012,0),(0,-.010),(.012,0),(0,.008)]),(.083,[(-.068,-.018),(0,-.053),(.065,-.019),(0,-.006)]),(.165,[(-.075,-.02),(0,-.057),(.085,-.026),(0,-.006)]),(.235,[(-.047,-.017),(0,-.035),(.042,-.014),(0,-.003)]),(.282,[(-.005,-.001),(0,-.005),(.005,-.001),(0,.004)])]
+rib = [(0,-.010,0),(0,-.053,.083),(0,-.057,.165),(0,-.035,.235)]
+sprig__lime = loft(leaf,segs=8) | rot(-59,0,-77) | move(0,.031,.430) | mat("spring",color=(.645,.955,.333))
+sprig__limevein = tube(rib,r=.006,segs=6) | rot(-59,0,-77) | move(0,.031,.430) | mat("vein",color=(.875,1,.550))
+sprig__jade = loft(leaf,segs=8) | scale(.94,.9,.86) | rot(-65,0,110) | move(0,.032,.427) | mat("newleaf",color=(.29,.81,.41))
+sprig__jadevein = tube(rib,r=.006,segs=6) | scale(.94,.9,.86) | rot(-65,0,110) | move(0,.032,.427) | mat("spring",color=(.645,.955,.333))
+sprig__stem = tube([(0,.046,.357),(0,.038,.406),(0,.03,.446)],r=.018,segs=8) | mat("stem",color=(.16,.58,.38))
+sprig__socket = cone(.075,.058,.036,segs=12) | move(0,.046,.351) | mat("graphite",color=graphite)
+sprig__ferrule = cyl(.049,.016,segs=12) | move(0,.046,.375) | mat("bronze",color=bronze,metallic=.4)
+
+# Paired louvers and an amber indicator on the technician's cap.
+helmet__crown = box(.624,.445,.161) | bevel(vertical,.061,3) | bevel(top_rim,.047,2) | bevel(bottom_rim,.026) | move(0,.007,.262) | mat("ivory",color=ivory)
+helmet__louvers = box(.072,.131,.017) | bevel(vertical,.018) | move(-.199,.068,.343) | array(2,(.398,0,0)) | mat("sea",color=sea)
+helmet__vanes = box(.057,.026,.011) | move(-.199,.030,.353) | array(3,(0,.038,0)) | array(2,(.398,0,0)) | mat("mint",color=mint)
+helmet__bezel = box(.140,.080,.026) | bevel(vertical,.018) | move(0,-.103,.342) | mat("graphite",color=graphite)
+helmet__lamp = box(.112,.060,.024) | bevel(all,.010) | move(0,-.103,.361) | mat("bronze",color=bronze)
+
+# Status plate. The three illuminated bars echo the supply cell.
+hull__front = box(.279,.044,.164) | bevel(all,.017) | move(0,-.139,-.151) | mat("ivory",color=ivory)
+hull__gauge = box(.198,.049,.015) | bevel(vertical,.012) | rot(90,0,0) | move(0,-.165,-.139) | mat("graphite",color=graphite)
+hull__charge = box(.036,.007,.018) | move(-.056,-.174,-.139) | array(3,(.056,0,0)) | mat("indicator",color=(.54,1,.88),emissive=(.5,1,.8))
+hull__clasps = box(.015,.008,.040) | move(-.114,-.163,-.172) | array(2,(.228,0,0)) | mat("bronze",color=bronze)
+hull__port = box(.087,.012,.012) | move(0,-.162,-.199) | mat("sea",color=sea)
+
+# Fitting jig for the Sculta preview only. These surfaces let the artist check
+# the visor clearance, neck gap and side latches against the animated parts.
+preview__head = box(.61,.438,.28) | bevel(vertical,.076,2) | bevel(bottom_rim,.046,2) | move(0,0,.137) | mat("mint",color=mint)
+preview__frame = box(.527,.245,.108) | bevel(vertical,.044,2) | rot(90,0,0) | move(0,-.183,.153) | mat("graphite",color=graphite)
+preview__screen = box(.493,.212,.075) | bevel(vertical,.032,2) | rot(90,0,0) | move(0,-.218,.156) | mat("glass",color=(.06,.14,.19))
+preview__eyes = box(.043,.077,.017) | bevel(vertical,.019,2) | rot(90,0,0) | move(-.10,-.257,.172) | array(2,(.20,0,0)) | mat("indicator",color=(.54,1,.88),emissive=(.5,1,.8))
+preview__mouth = tube([(-.043,-.256,.117),(-.022,-.256,.105),(.022,-.256,.105),(.043,-.256,.117)],r=.006,segs=6) | mat("indicator",color=(.54,1,.88),emissive=(.5,1,.8))
+preview__cheeks = box(.047,.009,.012) | move(-.157,-.253,.116) | array(2,(.314,0,0)) | mat("bronze",color=bronze)
+preview__ears = cyl(.077,.076,segs=12) | rot(0,90,0) | move(-.309,.022,.146) | array(2,(.618,0,0)) | mat("graphite",color=graphite)
+preview__neck = cyl(.099,.072,segs=12) | move(0,0,-.029) | mat("graphite",color=graphite)
+preview__chassis = box(.392,.298,.266) | bevel(all,.039) | move(0,0,-.174) | mat("mint",color=mint)
+preview__belt = box(.338,.275,.056) | bevel(all,.018) | move(0,-.003,-.276) | mat("graphite",color=graphite)

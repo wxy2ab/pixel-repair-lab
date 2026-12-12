@@ -1,0 +1,47 @@
+# title 裂地鸣钟塔 / Faultbell
+# A stepped basalt bell. Its cracked bronze sounding plate is readable from
+# the board camera. Each rank group rests on the earlier masonry.
+def rock(m) = m | mat("basalt",color=(.215,.18,.245),roughness=.89)
+def slate(m) = m | mat("slate",color=(.415,.37,.39),roughness=.77)
+def copper(m) = m | mat("copper",color=(.765,.36,.153),metallic=.55,roughness=.54)
+def gilt(m) = m | mat("brass",color=(.996,.711,.286),metallic=.68,roughness=.36)
+def lava(m) = m | mat("magma",color=(1,.387,.069),emissive=(.85,.19,.01))
+def turn(m) = m | rot(0,0,22.5)
+
+base__apron = turn(slate(cone(1.33,1.24,.26,segs=8,at=(0,0,.13))))
+base__bed = turn(rock(cyl(1.17,.36,segs=8,at=(0,0,.43))))
+base__heel = turn(copper(cyl(1.21,.14,segs=8,at=(0,0,.62))))
+column__neck = turn(rock(cone(.94,.75,.92,segs=8,at=(0,0,1.05))))
+column__high = turn(copper(cone(.74,.99,.31,segs=8,at=(0,0,1.55))))
+column__seam = turn(lava(cyl(.89,.14,segs=8,at=(0,0,1.24))))
+crown__bell = turn(rock(cone(.98,1.12,.48,segs=8,at=(0,0,1.91))))
+crown__lip = turn(copper(cone(1.13,.95,.28,segs=8,at=(0,0,2.24))))
+crown__face = turn(rock(cyl(.84,.12,segs=8,at=(0,0,2.42))))
+crown__rim = turn(gilt(pipe(1.17,1.02,.12,segs=8,at=(0,0,2.11))))
+crown__crack = lava(extrude2d([
+  (-.78,-.064),(-.45,-.064),(-.28,-.31),(-.1,.03),(.1,-.61),
+  (.4,-.048),(.78,-.048),(.78,.068),(.3,.068),(.15,-.15),
+  (-.12,.58),(-.31,-.016),(-.38,.064),(-.78,.064)
+],2.46,2.52))
+
+# Four shoulders, with heat escaping through the stone at higher ranks.
+def rib(d) = extrude2d([(.73,.22),(1.35,.12),(1.15,1.48),(.93,1.62),(.71,1.53)],-.21,.21)
+  | rot(90,0,d)
+first__sides = slate(rib(0)) | mirror(x)
+first__ends = slate(rib(90)) | mirror(y)
+second__tongs = gilt(box(.34,.48,.14,at=(.99,0,1.33))) | mirror(x)
+second__tips = gilt(box(.48,.34,.14,at=(0,.99,1.33))) | mirror(y)
+second__flare = turn(lava(cyl(1.07,.08,segs=8,at=(0,0,1.84))))
+third__border = turn(lava(pipe(.835,.712,.08,segs=8,at=(0,0,2.47))))
+third__side = lava(box(.12,.18,.7,at=(1.24,0,.76)) | rot(0,-8,0) | move(.115,0,.16)) | mirror(x)
+third__end = third__side | rot(0,0,90)
+
+# Fins protrude above the drumhead, framing the glowing fault.
+def shard(d) = extrude2d([(.91,.8),(1.24,.94),(1.43,2.75),(.91,2.12)],-.205,.205)
+  | rot(90,0,d)
+ascend__prongs = rock(shard(45)) | mirror(x) | mirror(y)
+def split(d) = extrude2d([(1.13,1.71),(1.32,1.92),(1.42,2.7),(1.19,2.36)],-.22,.22)
+  | rot(90,0,d)
+master__mantle = lava(split(45)) | mirror(x) | mirror(y)
+master__caps = gilt(box(.17,.48,.17,at=(1.31,0,1.85)) | rot(0,0,45)) | mirror(x) | mirror(y)
+master__feet = turn(gilt(pipe(1.22,1.09,.08,segs=8,at=(0,0,.32))))

@@ -61,22 +61,6 @@ function humanKit(style, cap) {
     k.lArm = new PartBatch(S => { S.box(.052, .25, .052, 0, -.125, 0, bone, o()); S.box(.08, .08, .08, 0, -.28, 0, bd, o()); }, limb, { rad: .06, shadow: false });
     k.uLeg = new PartBatch(S => { S.box(.076, .27, .076, 0, -.135, 0, bone, o()); S.box(.09, .06, .09, 0, -.28, 0, bd, o()); }, limb, { rad: .07, shadow: false });
     k.lLeg = new PartBatch(S => { S.box(.062, .28, .062, 0, -.14, 0, bone, o()); S.box(.09, .05, .19, 0, -.295, .05, bd, o()); }, limb, { rad: .07, shadow: false });
-  } else if (style === 'foot') {
-    const mail = COL.steel, cloth = mulC(COL.clothB, 1.75), lea = COL.leather;
-    k.pelvis = new PartBatch(S => { S.box(.28, .14, .19, 0, 0, 0, mulC(COL.clothD, 1.6), { l: L_CLOTH }); S.box(.3, .05, .2, 0, .06, 0, lea, {}); }, cap, { rad: .12 });
-    k.torso = new PartBatch(S => {
-      S.box(.34, .4, .22, 0, .21, 0, cloth, { l: L_CLOTH, jit: 0 }); S.box(.12, .34, .23, 0, .2, 0, mulC(cloth, .62), { l: L_CLOTH, jit: 0 });
-      S.box(.42, .1, .25, 0, .4, 0, mail, { l: L_METAL, rough: .5 }); S.box(.16, .08, .16, 0, .45, 0, COL.skin, {});
-    }, cap, { rad: .17 });
-    k.head = new PartBatch(S => {
-      S.box(.19, .2, .19, 0, .12, .0, COL.skin, { jit: .04 }); S.box(.2, .08, .1, 0, .06, -.06, mulC(COL.leather, .7), {});
-      S.add(gDome(8, 3), { s: [.155, .13, .155], p: [0, .19, 0], c: mail, l: L_METAL, rough: .42 }); S.cyl(.21, .03, 0, .19, 0, mulC(mail, .85), { n: 8, l: L_METAL, rough: .42 });
-      for (const s of [-1, 1]) S.box(.03, .03, .02, s * .05, .14, .098, COL.black, { jit: 0 });
-    }, cap, { rad: .14 });
-    k.uArm = new PartBatch(S => { S.box(.1, .26, .1, 0, -.13, 0, mail, { l: L_METAL, rough: .5 }); S.box(.13, .09, .13, 0, -.03, 0, mulC(mail, 1.1), { l: L_METAL, rough: .45 }); }, limb, { rad: .07, shadow: false });
-    k.lArm = new PartBatch(S => { S.box(.085, .24, .085, 0, -.12, 0, lea, {}); S.box(.09, .08, .09, 0, -.27, 0, COL.skin, {}); }, limb, { rad: .07, shadow: false });
-    k.uLeg = new PartBatch(S => { S.box(.115, .28, .115, 0, -.14, 0, mulC(COL.clothD, 1.5), { l: L_CLOTH }); }, limb, { rad: .08, shadow: false });
-    k.lLeg = new PartBatch(S => { S.box(.1, .28, .1, 0, -.14, 0, mulC(lea, .7), {}); S.box(.11, .06, .2, 0, -.29, .045, mulC(lea, .6), {}); }, limb, { rad: .08, shadow: false });
   } else {
     const sk = COL.ogre, sdk = COL.ogreD, o = () => ({ jit: .06, d: 1 });
     k.pelvis = new PartBatch(S => { S.ico(.2, 0, 0, 0, sdk, { sc: [1.15, .6, .95], d: 1 }); clothPanel(S, { x0: -.15, x1: .15, yTop: .02, len: .3, z: .17, col: COL.leather, rng: makeRng(3), sway: 0, nx: 3, ny: 4 }); clothPanel(S, { x0: -.14, x1: .14, yTop: .02, len: .24, z: -.17, col: mulC(COL.leather, .7), rng: makeRng(4), sway: 0, nx: 3, ny: 3 }); S.box(.44, .05, .36, 0, .03, 0, mulC(COL.leather, .6), {}); }, cap, { rad: .2 });
@@ -98,10 +82,29 @@ function humanKit(style, cap) {
   return k;
 }
 
+// The .sculta files show an assembled guard at rest. Rebase each group onto
+// its joint once, reusing the same arm and leg geometry on both sides.
+function sentinelKit(model, cap) {
+  const sp = SPEC.foot, chest = sp.hip + sp.pelvisH, shoulder = chest + sp.shY;
+  const part = (joint, x, y, rad, limb = false) => new PartBatch(
+    S => addSculpt(S, model, joint, { p: [-x, -y, 0] }),
+    limb ? 2 * cap : cap, { rad, shadow: !limb });
+  return {
+    pelvis: part('pelvis', 0, sp.hip, .12),
+    torso: part('torso', 0, chest, .17),
+    head: part('head', 0, chest + sp.torsoH, .14),
+    uArm: part('uArm', sp.shX, shoulder, .07, true),
+    lArm: part('lArm', sp.shX, shoulder - sp.uArm, .07, true),
+    uLeg: part('uLeg', sp.hipX, sp.hip, .08, true),
+    lLeg: part('lLeg', sp.hipX, sp.hip - sp.uLeg, .08, true),
+  };
+}
+
 function initKits() {
   const iron = COL.iron, rust = mixC(COL.ironL, C(0x7a4a2a), .45);
   KIT.skel = humanKit('skel', 96);
-  KIT.foot = humanKit('foot', 40);
+  KIT.foot = sentinelKit('guard', 80);
+  KIT.vanguard = sentinelKit('vanguard', 3);
   KIT.giant = humanKit('giant', 2);
   KIT.ogre = humanKit('ogre', 30);
   for (const k of ['uArm', 'lArm', 'uLeg', 'lLeg']) KIT.giant[k].mesh.castShadow = true;
@@ -146,6 +149,13 @@ function initKits() {
       S.seg([0, 0, .1], [.46, .02, .06], .014, .008, c2, { n: 3 });
     }, 100, { rad: .1 }),
   };
+  // At the last evolution the crew carries floating, faceted star lances.
+  // Use the same crystal in hand and in flight. Its long axis points along +Z.
+  KIT.starLance = new PartBatch(S => {
+    S.add(gOct(), { s: [.046, .046, .65], p: [0, 0, -.08], c: COL.gold, l: L_METAL });
+    S.add(gOct(), { s: [.12, .09, .28], p: [0, 0, .48], c: C(0x70eaff), emis: 1.3 });
+    for (const side of [-1, 1]) S.add(gOct(), { s: [.05, .045, .17], p: [side * .09, 0, .31], c: COL.gold });
+  }, 128, { shadow: false });
   KIT.arrow = new PartBatch(S => { S.box(.022, .022, .5, 0, 0, 0, COL.woodL, { jit: 0 }); S.cone(.035, .09, 0, 0, .29, COL.ember, { n: 4, r: [HPI, 0, 0], emis: .9, jit: 0 }); for (const r of [0, HPI]) S.box(.07, .006, .1, 0, 0, -.2, COL.bone, { r: [0, 0, r], jit: 0 }); }, 120, { shadow: false });
   KIT.shell = new PartBatch(S => { S.sph(.12, 0, 0, 0, mulC(COL.iron, .8), { l: L_METAL, w: 7, h: 5, smooth: false, rough: .5 }); S.box(.04, .04, .04, 0, .12, 0, COL.ember, { emis: 1, jit: 0 }); }, 24, {});
   KIT.coin = new PartBatch(S => { S.cyl(.075, .022, 0, 0, 0, COL.gold, { n: 8, l: L_METAL, rough: .35, emis: .16, jit: 0 }); S.cyl(.05, .026, 0, 0, 0, mulC(COL.gold, 1.3), { n: 8, l: L_METAL, rough: .3, emis: .2, jit: 0 }); }, 160, { shadow: false, rad: .05 });
@@ -175,6 +185,11 @@ function rigHuman(kit, sp, e) {
   if (e.cast > 0) { const u = easeInOut(Math.min(1, e.cast * 1.6)); shR = lerp(shR, -2.7, u); elR = lerp(elR, -.25, u); shL = lerp(shL, -2.3, u); elL = lerp(elL, -.4, u); }
   if (e.drum) { const b = Math.sin(e.beat || 0); shR = -.95 - .5 * Math.max(0, b); elR = -1.15; shL = -.95 - .5 * Math.max(0, -b); elL = -1.15; bladeA = .9; }
   let atk = e.atk;
+  if (e.lancer) {
+    const d = e.draw || 0;
+    shR = -1.45 - 1.1 * d; elR = -.28 - .62 * d; shL = -.55;
+    twist = .15 + .33 * d; lean = .13 - .17 * d;
+  }
   if (e.bow) {
     const d = e.draw || 0; shL = -HPI + (e.pitch || 0); elL = -.05; rzL = .05; shR = -HPI + (e.pitch || 0) + .1; elR = -.2 - d * 1.9; twist = .2 + d * .25; atk = -1;
   }
@@ -202,6 +217,10 @@ function rigHuman(kit, sp, e) {
   if (e.shield) { const M9 = xf(_M[9], M5, .04, -sp.lArm * .6, .06, -psiL + .05, .25, 0); e.shield.put(M9, fl, e.shieldTint || null); }
   if (e.torch) { const M9 = xf(_M[9], M5, 0, -sp.lArm, 0, .25 - psiL, 0, 0); I.torch.put(M9, 0, null); RIGOUT.torch.set(0, .46, 0).applyMatrix4(M9); }
   if (e.bow) { const M9 = xf(_M[9], M5, 0, -sp.lArm, 0, HPI + .0, 0, 0); I.bow.put(M9, fl, null); }
+  if (e.lancer) {
+    const tilt = -.6 * (1 - e.draw) + e.pitch;
+    KIT.starLance.put(xf(_M[9], M7, 0, -sp.lArm, 0, tilt - psiR, 0, 0), fl);
+  }
   if (e.helm) I.helm.put(M3, fl, null);
   if (e.plate) I.plate.put(M2, fl, null);
   if (e.hood) I.hood.put(M3, fl, null); if (e.robe) I.robe.put(M2, fl, null); if (e.drum) I.drum.put(M2, fl, null); if (e.standard) I.standard.put(M2, 0, null);
@@ -240,7 +259,7 @@ function rigBat(e, K = KIT.bat, wx = .06, wy = .02) {
   const M0 = xf(_M[0], null, e.x, e.y + Math.sin(e.ph * .5) * .08, e.z, -.25 + (e.flinch || 0) * .8, e.yaw, Math.sin(e.ph * .25) * .15, s, s, s);
   K.body.put(M0, fl, tint);
   K.wing.put(xf(_M[1], M0, wx, wy, 0, 0, 0, f * .85 + .15), fl, tint);
-  K.wing.put(xf(_M[2], M0, -wx, wy, 0, 0, 0, -(f * .85 + .15), -1, 1, 1), fl, tint);
+  (K.left || K.wing).put(xf(_M[2], M0, -wx, wy, 0, 0, 0, -(f * .85 + .15), K.left ? 1 : -1, 1, 1), fl, tint);
   return M0;
 }
 

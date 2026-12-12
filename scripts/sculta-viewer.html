@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素维修站 · Sculta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eef7fa;background:#101d29;font:15px system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1120px,100%);margin:auto;padding:clamp(12px,3vw,32px)}
+header,footer,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}
+h1{font-size:21px;margin:0}
+small,#metrics{color:#99bbc7;font:13px ui-monospace,monospace}
+span{color:#84e6c4}
+button,select,a{padding:9px 14px;background:#203847;color:inherit;border:1px solid #40606e;font:inherit;border-radius:8px;text-decoration:none;cursor:pointer}
+select{min-width:0;max-width:100%}
+button:hover,a:hover,button[aria-pressed=true]{color:#92f5d3;border-color:#75cfb4}
+figure{position:relative;margin:0;background:radial-gradient(ellipse at 50% 46%,#324b61,#142637 78%);border:1px solid #365261;border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(300px,60vh,700px);touch-action:none}
+figcaption{position:absolute;top:16px;left:20px;pointer-events:none;max-width:90%}
+#name{font-size:23px;font-weight:650;margin:0 0 5px}
+nav{padding:14px 0}
+nav a:first-of-type{margin-left:auto}
+footer{justify-content:space-between;color:#b5cdd6;font-size:13px}
+#joints{overflow-wrap:anywhere;line-height:1.65}
+@media(max-width:560px){nav a:first-of-type{margin-left:0}button,select,a{padding:9px 11px}select{flex:auto}#name{font-size:18px}}
+</style>
+<main>
+  <header>
+    <h1><span>◆</span> <b id="brand">像素维修站</b> <small>/ SCULTA</small></h1>
+    <select id="picker" aria-label="选择模型"></select>
+    <button id="lang">EN</button>
+  </header>
+  <figure>
+    <canvas aria-label="拖动旋转，滚轮或双指缩放"></canvas>
+    <figcaption><p id="name"></p><div id="metrics"></div></figcaption>
+  </figure>
+  <nav>
+    <button id="reset">复位</button><button id="top">俯视</button><button id="front">正面</button>
+    <button id="wire" aria-pressed="false">线框</button>
+    <a id="quad" target="_blank" rel="noopener">四视图</a>
+    <a id="save" download>下载 GLB</a>
+  </nav>
+  <footer><div id="joints"></div><div id="hint">拖动旋转 · 滚轮或双指缩放</div></footer>
+</main>
+<script type="application/json" id="models">/*DATA*/</script>
+<script>/*VIEWER*/</script>
+</html>

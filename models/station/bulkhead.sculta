@@ -1,0 +1,20 @@
+# title 仓库隔墙 / Bulkhead
+# Warehouse barrier. One metre pitch, 0.46 m top. All fittings are flush
+# enough to clear the selection outline and keep the neighbouring cell readable.
+def panel(r,c,z0,z1) = extrude2d([
+  (c,r),(-c,r),(-r,c),(-r,-c),(-c,-r),(c,-r),(r,-c),(r,c)
+],z0,z1)
+root__sill = box(.98,.98,.165,at=(0,0,-.003))
+  | mat("rubber",color=(.12,.18,.24))
+root__cast = panel(.472,.39,.07,.325)
+  | mat("gunmetal",color=(.28,.36,.47))
+root__channel = panel(.45,.36,.322,.39)
+  | mat("slate",color=(.16,.215,.29))
+root__cap = panel(.484,.369,.363,.453) | bevel(top_rim,.041)
+  | mat("steel",color=(.41,.50,.60))
+# The stamp is kept to one corner so adjoining barriers read as a single mass.
+root__slots = box(.052,.154,.012,at=(-.298,-.265,.454),rot=(0,0,-26))
+  | array(3,(.099,0,0))
+  | mat("vent",color=(.28,.37,.45))
+root__bumper = box(.47,.034,.10,at=(0,-.475,.185)) | mirror(y)
+  | mat("slate",color=(.16,.215,.29))

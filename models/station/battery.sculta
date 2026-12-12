@@ -1,0 +1,30 @@
+# title 补给电池 / Supply cell
+# Supply cell. Full height 0.53, same contact and pick-up centre as the board.
+# A dark zigzag reads from the front, lit charge bars from the sides and a
+# raised plus on the positive terminal from directly overhead.
+graphite = (.135,.22,.28)
+gold = (1,.72,.20)
+amber = (.92,.435,.114)
+brass = (.98,.62,.19)
+warm = (1,.89,.59)
+lamp = (1,.965,.65)
+
+root__case = box(.324,.253,.313) | bevel(vertical,.041,2) | move(0,0,.255) | mat("gold",color=gold,roughness=.38)
+root__foot = box(.343,.271,.065) | bevel(all,.016) | move(0,0,.0595) | mat("graphite",color=graphite,metallic=.3)
+root__lightband = box(.329,.258,.022) | bevel(vertical,.038,2) | move(0,0,.099) | mat("lightband",color=lamp,emissive=(.7,.55,.15))
+root__lowerseal = box(.33,.259,.016) | bevel(vertical,.039,2) | move(0,0,.115) | mat("amber",color=amber)
+root__rim = box(.346,.274,.055) | bevel(all,.016) | move(0,0,.424) | mat("amber",color=amber)
+root__cap = box(.323,.251,.044) | bevel(all,.013) | move(0,0,.460) | mat("graphite",color=graphite,metallic=.3)
+root__lip = box(.312,.242,.014) | bevel(vertical,.025) | move(0,0,.482) | mat("brass",color=brass,metallic=.4)
+
+root__collar = cyl(.099,.018,segs=12) | move(0,0,.492) | mat("graphite",color=graphite,metallic=.3)
+root__terminal = cyl(.081,.031,segs=12) | bevel(top_rim,.008) | move(0,0,.511) | mat("contact",color=warm,metallic=.27)
+root__plus = extrude2d([(-.015,-.056),(.015,-.056),(.015,-.015),(.056,-.015),(.056,.015),(.015,.015),(.015,.056),(-.015,.056),(-.015,.015),(-.056,.015),(-.056,-.015),(-.015,-.015)],.525,.530) | mat("graphite",color=graphite)
+root__clips = box(.024,.086,.014) | bevel(vertical,.006) | move(-.129,0,.49) | array(2,(.258,0,0)) | mat("graphite",color=graphite)
+
+# Recessed side rails and three separated bars per side.
+root__rails = box(.018,.098,.228) | bevel(all,.008) | move(-.16,0,.261) | array(2,(.32,0,0)) | mat("graphite",color=graphite)
+root__bars = box(.009,.060,.047) | move(-.169,0,.195) | array(3,(0,0,.066)) | array(2,(.338,0,0)) | mat("lightband",color=lamp,emissive=(.7,.55,.15))
+zig = [(.026,.116),(-.093,-.012),(-.016,-.012),(-.036,-.115),(.092,.020),(.015,.020)]
+root__bolt = extrude2d(zig,0,.009) | rot(90,0,0) | move(0,-.125,.262) | mat("graphite",color=graphite)
+root__rear = extrude2d(zig,0,.009) | rot(90,0,180) | move(0,.125,.262) | mat("graphite",color=graphite)

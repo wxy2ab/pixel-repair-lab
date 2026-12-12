@@ -93,8 +93,7 @@
 @media (min-width: 561px) {
   .challenge-filters:has(> label:nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr); }
 }
-.challenge-filters select {
-  width: 100%;
+.challenge-filters select, .challenge-level-range select {
   min-width: 0;
   min-height: 39px;
   padding: 5px 8px;
@@ -104,6 +103,7 @@
   background: #18263a;
   text-overflow: ellipsis;
 }
+.challenge-filters select { width: 100%; }
 .challenge-filter-result {
   display: flex;
   align-items: center;
@@ -116,7 +116,16 @@
 .challenge-filter-result p, .challenge-filter-empty { margin: 0; color: var(--muted); font-size: 13px; }
 .challenge-filter-empty { padding: 14px 0; }
 .challenge-type + .challenge-type { margin-top: 19px; }
-.challenge-level-range { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .75rem; margin: .25rem 0 .6rem; }
+.challenge-level-range {
+  /* The longest option must not set the width of the route or sidebar grid. */
+  contain: inline-size;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .75rem;
+  margin: .25rem 0 .6rem;
+}
 .challenge-level-range select { max-width: 100%; min-height: 40px; }
 .challenge-type h4 { color: #e4edf9; font-size: 16px; margin: 2px 0 7px; }
 

@@ -3,7 +3,9 @@ https://github.com/kevintngo/cinderwatch
 Source revision 6640b81286df8b1fd2e5a745b48211c4a9323f83
 
 Pixel Repair Lab packages Cinderwatch locally with a bilingual interface,
-numbered battlefields, campaign results and player controls. The classic
+numbered battlefields, campaign results, active skills, star upgrades, custom
+tower loadouts and models, branching tower evolutions, boss spells, an updated
+AI commander and player controls. The classic
 Three.js bundle was generated using the upstream tools/build.py.
 
 MIT License

@@ -79,8 +79,11 @@ function step(rdt) {
   updateFX(dt, G.t);
   const live = G.phase === 'play' || G.phase === 'defeat' || G.phase === 'clear';
   if (live) {
-    updateWaves(dt); aiThink(dt);
+    updateWaves(dt);
+    if (G.phase === 'play') Siege.update(dt);
+    aiThink(dt);
     for (const t of G.towers) if (t.alive) t.update(dt);
+    if (G.phase === 'play') WatchSkills.update(dt);
     updateUnits(dt);
     for (let i = G.mons.length - 1; i >= 0; i--) if (G.mons[i].dead) swapRemove(G.mons, i);
     updateProjectiles(dt);
@@ -152,6 +155,7 @@ function frame(now) {
 }
 
 function boot() {
+  WatchUpgrades.init(G.maxLives);
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !HASH.noscale) R.quality = .85;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FX.shakeK = .25;
   initRenderer(); initMaterials(); resizeRenderer(); initLights(); initFX(); initWeather(); initKits(); UI.init();

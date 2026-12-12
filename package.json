@@ -11,6 +11,10 @@
     "start": "node --experimental-sqlite --env-file-if-exists=.env --import tsx src/server/index.ts --production",
     "refresh": "node scripts/refresh.mjs",
     "build": "tsc --noEmit && vite build",
+    "models:build": "node scripts/sculta.mjs build",
+    "models:check": "node scripts/sculta.mjs check",
+    "models:preview": "node scripts/sculta.mjs preview",
+    "models:spec": "sculta spec",
     "package": "node scripts/package-portable.mjs",
     "build:standalone": "node --import tsx scripts/build-standalone.mjs",
     "package:android": "npm run build:standalone && node scripts/android/build.mjs",
@@ -19,7 +23,7 @@
     "package:mac": "node scripts/package-portable.mjs --target mac",
     "package:mac:local": "node scripts/package-portable.mjs --format local-app",
     "package:linux": "node scripts/package-portable.mjs --target linux && node scripts/linux/package-deb.mjs",
-    "test": "node --import tsx --test tests/*.test.ts src/engine/*.test.ts src/ai/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs src/engine/*.test.ts src/ai/*.test.ts",
     "test:browser": "playwright test",
     "levels:check": "tsx src/server/check-levels.ts",
     "labs:setup": "python labs/setup.py",
@@ -44,6 +48,7 @@
     "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^5.1.0",
     "esbuild": "0.28.2",
+    "sculta-3d": "0.4.6",
     "typescript": "^5.9.3",
     "vite": "^7.2.0"
   }

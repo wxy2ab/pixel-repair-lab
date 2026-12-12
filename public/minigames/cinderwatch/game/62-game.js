@@ -33,7 +33,12 @@ function buildWave(k, level) {
     if (R[0] > budget + 5 || (R[0] >= 30 && heavy >= 1 + (level >> 1)) || (MON[type].fly && air <= 0)) { type = 'skel'; R = ROSTER.skel; }
     if (R[0] >= 30) heavy++;
     const n = Math.floor(rr(R[1], R[2] + .999)), gap = R[3];
-    for (let i = 0; i < n && budget > 0; i++) { q.push({ t, type, hpMul }); t += gap * rr(.8, 1.25); budget -= R[0]; if (MON[type].fly) air -= R[0]; }
+    for (let i = 0; i < n && budget > 0; i++) {
+      const variant = type === 'skel' && i === 0 ? 'emberkin'
+        : type === 'bat' && G.B.bio.key === 'frost' ? 'frostmoth' : type;
+      q.push({ t, type: variant, hpMul });
+      t += gap * rr(.8, 1.25); budget -= R[0]; if (MON[type].fly) air -= R[0];
+    }
     t += rr(1.1, 2.3) * (boss ? 1.5 : 1);
   }
   q.sort((a, b) => a.t - b.t);
@@ -86,74 +91,39 @@ function callWaveEarly() { if (G.phase === 'play' && !G.spawning && !G.bossWave 
 
 function padCoverage(pad, range, air) {
   const B = G.B; let c = 0; const r2 = range * range;
-  for (let i = 0; i < B.n; i += 2) if (dist2(pad.x, pad.z, B.px[i], B.pz[i]) < r2) c += PATH_STEP * 2;
+  const xs = air ? B.ax : B.px, zs = air ? B.az : B.pz;
+  for (let i = 0; i < B.n; i += 2) if (dist2(pad.x, pad.z, xs[i], zs[i]) < r2) c += PATH_STEP * 2;
   return c;
 }
 function buildTower(pad, kind, byPlayer) {
-  const def = TOWER[kind]; if (pad.tower || G.gold < def.cost[0] || G.phase !== 'play') return null;
+  const def = TOWER[kind]; if (!TOWER_KINDS.includes(kind) || !G.B.pads.includes(pad) || pad.tower || G.gold < def.cost[0] || G.phase !== 'play') return null;
   G.gold -= def.cost[0]; UI.goldShown = Math.min(UI.goldShown, G.gold);
   const t = new Tower(pad, kind, G.B.pads.indexOf(pad)); G.towers.push(t); UI.ping(pad.x, pad.y, pad.z, byPlayer); return t;
 }
-function upgradeTower(t, byPlayer) {
-  if (!t || t.lvl >= 2 || t.state !== 'active' || G.phase !== 'play') return false; const c = t.def.cost[t.lvl + 1]; if (G.gold < c) return false;
-  G.gold -= c; UI.goldShown = Math.min(UI.goldShown, G.gold); t.upgrade(); UI.ping(t.x, t.y, t.z, byPlayer); return true;
+function upgradeTower(t, byPlayer, branch) {
+  if (!t || !t.alive || t.pad.tower !== t || G.phase !== 'play' || t.state !== 'active'
+      || t.stun > 0 || Siege.disabled(t) || !TowerPath.valid(t, branch)) return false;
+  const cost = t.def.cost[t.lvl + 1];
+  if (G.gold < cost || !t.upgrade(branch)) return false;
+  G.gold -= cost;
+  UI.goldShown = Math.min(UI.goldShown, G.gold);
+  UI.ping(t.x, t.y, t.z, byPlayer);
+  return true;
 }
 function sellTower(t) {
   if (!t || !t.alive || G.phase !== 'play') return false; const refund = Math.round(t.spent * .6);
   G.gold += refund; t.sell(); const i = G.towers.indexOf(t); if (i >= 0) G.towers.splice(i, 1); return true;
 }
 
-const AI = { think: .15, wait: 0, last: '' };
-function aiThink(dt) {
-  if (G.phase !== 'play' || UI.playerActive()) return;
-  AI.think -= dt; if (AI.think > 0) return; AI.think = .5;
-  const B = G.B, towers = G.towers.filter(t => t.alive), empty = B.pads.filter(p => !p.tower), N = towers.length;
-  const cnt = { archer: 0, bombard: 0, spire: 0, guard: 0 }; for (const t of towers) cnt[t.kind]++;
-  const ideal = { archer: .36, bombard: .22, spire: .2, guard: .22 };
-  const lt = G.leakTypes; let air = 0, armor = 0, swarm = 0; for (const ty in lt) { const c = MON[ty].cat; if (c === 'air') air += lt[ty]; else if (c === 'armor') armor += lt[ty]; else if (c === 'swarm') swarm += lt[ty]; }
-  const gatePress = sat(G.leaks / 8);
-  const opts = [];
-  for (const kind of TOWER_KINDS) {
-    const def = TOWER[kind];
-    let need = ideal[kind] * (N + 1.6) - cnt[kind] + .35;
-    if (kind === 'archer') need += air * .2 + (N === 0 ? 1 : 0); if (kind === 'spire') need += air * .12 + armor * .1; if (kind === 'bombard') need += armor * .08 + swarm * .06 + (N >= 2 && cnt.bombard === 0 ? .5 : 0); if (kind === 'guard') need += swarm * .04 + (N >= 1 && cnt.guard === 0 ? .9 : 0);
-    if (need <= 0) continue;
-    for (const pad of empty) {
-      const cov = padCoverage(pad, def.range[0]) / (def.range[0] * 2);
-      let sc = need * (.55 + cov * .5);
-      const rel = pad.s / B.L;
-      if (N < 2) sc *= 1 - Math.abs(rel - .42) * .9;
-      sc *= 1 + gatePress * (rel - .5) * .8;
-      let syn = 0;
-      for (const t of towers) { const d = Math.hypot(t.x - pad.x, t.z - pad.z); if (kind === 'guard' && t.kind !== 'guard' && d < t.range + 1.5) syn += .16; if (kind !== 'guard' && t.kind === 'guard' && d < def.range[0] + 1) syn += .2; if (t.kind === kind && d < 6) syn -= .12; }
-      if (kind === 'guard') { sc *= .8 + .5 * rel; for (const t of towers) if (t.kind === 'guard' && Math.abs(t.pad.s - pad.s) < 9) syn -= .5; }
-      sc *= 1 + syn;
-      opts.push({ sc, cost: def.cost[0], act: 'build', kind, pad });
-    }
-  }
-  for (const t of towers) {
-    if (t.state !== 'active' || t.lvl >= 2) continue;
-    const c = t.def.cost[t.lvl + 1], use = sat(t.recent / 60);
-    let sc = (.5 + use * .9 + (t.lvl === 0 ? .12 : 0)) * (N >= 4 ? 1.25 : .7) * (empty.length === 0 ? 1.6 : 1) * (110 / c);
-    if (t.kind === 'archer') sc *= 1 + air * .06; if (t.kind === 'spire') sc *= 1 + armor * .05;
-    opts.push({ sc, cost: c, act: 'up', t });
-  }
-  if (!opts.length) return;
-  opts.sort((a, b) => b.sc - a.sc);
-  let pick = opts[0];
-  if (pick.cost > G.gold) {
-    AI.wait += .5;
-    const aff = opts.find(o => o.cost <= G.gold && o.sc > pick.sc * (AI.wait > 9 ? .45 : .8));
-    if (!aff) return; pick = aff;
-  }
-  AI.wait = 0;
-  if (pick.act === 'build') buildTower(pick.pad, pick.kind, false); else upgradeTower(pick.t, false);
-  AI.think = N < 3 ? .12 : .8;
-}
-
 function setPhase(p) {
   G.phase = p; G.phaseT = 0;
-  if (p === 'clear') { G.advance = true; UI.banner('The pass holds', 3.2, false); UI.closeMenu(); }
+  if (p === 'clear') {
+    G.advance = true;
+    const star = !watchLevel && WatchUpgrades.advance(G.level + 1);
+    UI.banner(star ? (CinderText.zh() ? '守住了 · 星星 +1' : 'The pass holds · +1 star') : 'The pass holds', 3.2, false);
+    UI.closeMenu();
+  }
+  if (p === 'clear' || p === 'defeat') WatchSkills.reset();
   if (p === 'defeat') { UI.banner('The beacon is out', 4.2, true); UI.closeMenu(); sfx('beaconOut', G.B.beacon.x, G.B.beacon.z, 1.2); fxEmbers(G.B.beacon.x, G.B.beacon.y, G.B.beacon.z, 60, .8); for (let i = 0; i < 14; i++) fxSmoke(G.B.beacon.x + rr(-.4, .4), G.B.beacon.y + rr(0, 1), G.B.beacon.z + rr(-.4, .4), rr(-.3, .3), rr(.8, 2), rr(-.3, .3), rr(2, 4), 1, 2, .2, .2, .22, .6, { drag: .5, rise: .2 }); }
   if (p === 'crumble') startCrumble();
   if (p === 'rise') startRise();
@@ -161,7 +131,7 @@ function setPhase(p) {
 function startCrumble() {
   const B = G.B;
   for (const m of G.mons) if (!m.dead) { shatter(e => rigMonster(e), m, [0, 1, 0], { spread: 1.2, life: 1 }); removeMonster(m); }
-  for (const f of G.men) if (!f.dead) { f.weapon = KIT.item.blade; shatter(e => rigHuman(KIT.foot, SPEC.foot, e), f, [0, 1, 0], { spread: 1, life: 1 }); f.dead = f.gone = true; f.alive = false; if (f.flame) removeFlame(f.flame); }
+  for (const f of G.men) if (!f.dead) { shatter(rigFootman, f, [0, 1, 0], { spread: 1, life: 1 }); f.dead = f.gone = true; f.alive = false; if (f.flame) removeFlame(f.flame); }
   G.mons.length = 0; G.men.length = 0; G.arrows.length = 0; G.shells.length = 0; G.stuck.length = 0;
   for (const t of G.towers) {
     t.em.alive = false; LT.emitters[t.idx] = null; removeFlame(t.flame); removeFlame(t.flame2); t.flame = t.flame2 = null; t.archers.length = 0; t.alive = false; t.state = 'gone';
@@ -192,11 +162,17 @@ function activateBoard(B, lit) {
   G.padCov = null;
 }
 function beginBattle(first) {
+  WatchSkills.reset();
+  Siege.reset();
+  UI.flameTaps = 0;
   const B = G.B;
-  G.lives = G.maxLives; G.gold = 300 + 80 * G.level; G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.think = .15; AI.wait = 0;
+  G.lives = G.maxLives; G.gold = 300 + 80 * G.level; G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.reset();
   G.openingTime = G.nextIn;
   const n = 4 + Math.min(3, G.level);
-  for (let i = 0; i < n; i++) spawnMonster(i === n - 1 && G.level > 0 ? 'knight' : 'skel', { s: B.cave.s + 2.2 + i * 1.15, lat: rr(-.7, .7), hpMul: 1 + .22 * G.level });
+  for (let i = 0; i < n; i++) {
+    const type = i === n - 1 ? (G.level > 0 ? 'knight' : 'emberkin') : 'skel';
+    spawnMonster(type, { s: B.cave.s + 2.2 + i * 1.15, lat: rr(-.7, .7), hpMul: 1 + .22 * G.level });
+  }
   G.phase = 'play'; G.phaseT = 0;
 }
 function updatePhase(dt) {

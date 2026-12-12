@@ -1,0 +1,23 @@
+# title 中继核心座 / Relay pedestal
+# Core. Width below one tower tile. The upper fork frames the live objective
+# crystal and its spinning orbit. Neither the crystal nor the ring is baked.
+def base(m) = m | mat("blue steel", color=(.16,.265,.35))
+def mint(m) = m | mat("sea ice", color=(.58,1,.883))
+def jade(m) = m | mat("celadon", color=(.195,.635,.591))
+def ivory(m) = m | mat("porcelain", color=(.834,.934,.816))
+def gold(m) = m | mat("honey", color=(1,.788,.435))
+root__plinth = base(cone(.478,.433,.192,segs=10)) | move(0,0,.16)
+root__tread = jade(cone(.427,.361,.114,segs=10)) | move(0,0,.285)
+root__core = mint(cyl(.316,.16,segs=10)) | move(0,0,.386)
+root__cap = base(cone(.327,.359,.092,segs=10)) | move(0,0,.493)
+root__aperture = gold(pipe(.31,.233,.048,segs=10)) | move(0,0,.548)
+root__lens = mint(cone(.206,.093,.078,segs=8)) | move(0,0,.548)
+
+# Stepped insulating fins and luminous pads mark the protected end of a route.
+root__fork = ivory(extrude2d([(.281,.221),(.447,.209),(.439,.504),(.349,.825),(.282,.666)],-.108,.108))
+  | mirror(x) | rot(90,0,0)
+root__fin = jade(extrude2d([(.329,.31),(.466,.275),(.464,.498),(.378,.751),(.335,.657)],-.148,.148))
+  | mirror(x) | rot(90,0,0)
+root__caps = mint(box(.087,.241,.082)) | move(.358,0,.788) | mirror(x)
+root__socket = base(box(.184,.104,.112)) | move(0,-.386,.263) | mirror(y)
+root__panel = gold(box(.103,.041,.057)) | move(0,-.437,.263) | mirror(y)

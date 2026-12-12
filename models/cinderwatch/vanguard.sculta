@@ -1,0 +1,56 @@
+# title 金翼援军 / Winged vanguard
+# Dawnwings. Same seven pivots as Sunwatch in guard.sculta, Z up and -Y forward.
+# A forked gold plume and a pair of trailing ribbons identify the summoned trio.
+def pearl(m) = m | mat("porcelain", color=(.99,.957,.812), metallic=.24, roughness=.29)
+def gold(m) = m | mat("saffron", color=(1,.672,.101), metallic=.52, roughness=.29, emissive=(.4,.14,.016))
+def tide(m) = m | mat("verdigris", color=(.03,.795,.683), roughness=.43, emissive=(.012,.34,.31))
+def shadow(m) = m | mat("midnight", color=(.051,.185,.251), roughness=.7)
+def spark(m) = m | mat("aurora", color=(.202,1,.83), emissive=(.18,1,.73))
+def oct(r,h,z) = cyl(r,h,segs=8) | rot(0,0,22.5) | move(0,0,z)
+
+# Helmet with a narrow visor and open, swept-back pinions.
+head__helm = pearl(cone(.128,.204,.255,segs=8)) | rot(0,0,22.5) | move(0,0,1.264)
+head__face = shadow(extrude2d([(-.151,.051),(-.114,-.034),(0,-.104),(.114,-.034),(.151,.051)],.074,.184)) | rot(90,0,0) | move(0,0,1.259)
+head__eyes = spark(extrude2d([(.016,-.033),(.095,-.011),(.123,.025),(.016,.012)],.17,.193)) | mirror(x) | rot(90,0,0) | move(0,0,1.26)
+head__crown = tide(cone(.21,.068,.124,segs=8)) | rot(0,0,22.5) | move(0,0,1.424)
+head__plumes = gold(extrude2d([(.055,-.051),(.197,-.028),(.316,.103),(.211,.081),(.356,.308),(.178,.227),(.098,.124)],-.044,.044))
+  | mirror(x) | rot(57,0,0) | move(0,0,1.346)
+head__star = gold(extrude2d([(0,-.097),(.065,.011),(0,.132),(-.065,.011)],.057,.194)) | rot(90,0,0) | move(0,0,1.358)
+
+# Long white surcoat with a sea-glass clasp. Two folds flare behind the arms.
+torso__jacket = pearl(cone(.178,.259,.365,segs=8)) | rot(0,0,22.5) | scale(1,.69,1) | move(0,0,.904)
+torso__collar = tide(oct(.222,.086,1.103)) | scale(1,.86,1)
+torso__chain = gold(extrude2d([(0,-.112),(.173,.08),(.173,.136),(0,.029),(-.173,.136),(-.173,.08)],.072,.163))
+  | rot(90,0,0) | move(0,0,.95)
+torso__clasp = spark(extrude2d([(0,-.083),(.063,.018),(0,.103),(-.063,.018)],.149,.182)) | rot(90,0,0) | move(0,0,.961)
+torso__tails = tide(extrude2d([(.018,.332),(.224,.313),(.268,-.467),(.05,-.242)],-.026,.026))
+  | mirror(x) | rot(114,0,0) | move(0,.28,.803)
+pelvis__tunic = tide(cone(.241,.164,.253,segs=6)) | scale(1,.78,1) | move(0,0,.588)
+pelvis__belt = shadow(oct(.199,.073,.707)) | scale(1,.754,1)
+pelvis__cinch = gold(box(.122,.068,.087)) | move(0,-.141,.706)
+
+# Shoulders z=1.09, elbows z=.82, hands z=.55.
+uArm__sleeve = shadow(box(.135,.138,.291)) | move(.23,0,.952)
+uArm__trim = gold(cyl(.137,.053,segs=6)) | move(.23,0,1.005)
+uArm__cap = pearl(cone(.139,.099,.147,segs=6)) | move(.23,0,1.089)
+lArm__cuff = tide(cone(.074,.098,.207,segs=6)) | move(.23,0,.719)
+lArm__edge = gold(cyl(.084,.048,segs=6)) | move(.23,0,.633)
+lArm__glove = shadow(box(.116,.134,.133)) | move(.23,0,.55)
+
+# Hips z=.59, knees z=.3.
+uLeg__leg = shadow(box(.135,.144,.307)) | move(.09,0,.45)
+lLeg__boot = pearl(box(.136,.142,.275)) | move(.09,0,.177)
+lLeg__cuff = gold(box(.15,.161,.059)) | move(.09,0,.281)
+lLeg__sole = shadow(box(.145,.245,.098)) | move(.09,-.046,.049)
+
+# The second side shares the same limb meshes in the game.
+preview__sleeve = uArm__sleeve | move(-.46,0,0)
+preview__trim = uArm__trim | move(-.46,0,0)
+preview__cap = uArm__cap | move(-.46,0,0)
+preview__cuff = lArm__cuff | move(-.46,0,0)
+preview__edge = lArm__edge | move(-.46,0,0)
+preview__glove = lArm__glove | move(-.46,0,0)
+preview__leg = uLeg__leg | move(-.18,0,0)
+preview__boot = lLeg__boot | move(-.18,0,0)
+preview__greave = lLeg__cuff | move(-.18,0,0)
+preview__sole = lLeg__sole | move(-.18,0,0)

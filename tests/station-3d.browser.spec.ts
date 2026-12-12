@@ -158,10 +158,21 @@ test('warehouse scenery, Sprout and a distant crate can be inspected without tak
   // Both crops exclude the fan blades, Sprout, and any landing effects.
   const flowMeter = () => closeup(-.163, .219, 24)
   const scannerLamp = () => closeup(.493, .543, 18)
+  // Media query changes are delivered by the browser, outside the virtual
+  // clock. Advance the first frame only after the renderer got the event.
+  async function switchMotion(value: 'reduce' | 'no-preference') {
+    const listener = await page.evaluateHandle(() => {
+      const media = matchMedia('(prefers-reduced-motion: reduce)')
+      return { changed: new Promise<void>(done => media.addEventListener('change', () => done(), { once: true })) }
+    })
+    await page.emulateMedia({ reducedMotion: value })
+    await listener.evaluate(state => state.changed)
+    await listener.dispose()
+    await page.clock.runFor(160)
+  }
   // Hold each pose while sampling both machines, even on a slow software renderer.
   await page.clock.pauseAt(new Date('2026-01-01T00:15:00Z'))
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.clock.runFor(160)
+  await switchMotion('no-preference')
   const movingMeter = await flowMeter(), movingLamp = await scannerLamp()
   await page.clock.runFor(1400)
   expect((await flowMeter()).equals(movingMeter)).toBe(false)
@@ -170,8 +181,7 @@ test('warehouse scenery, Sprout and a distant crate can be inspected without tak
   const restingRobot = await sprout()
   await page.clock.runFor(820)
   expect((await sprout()).equals(restingRobot)).toBe(false)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.clock.runFor(160)
+  await switchMotion('reduce')
   const stillMeter = await flowMeter(), stillLamp = await scannerLamp(), stillRobot = await sprout()
   await page.clock.runFor(1200)
   expect((await flowMeter()).equals(stillMeter)).toBe(true)
