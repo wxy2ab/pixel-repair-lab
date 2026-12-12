@@ -5,6 +5,7 @@ import { actor, advise, campaignSetup, heroes, leader, visiblePreview, regions, 
   tactics, teamScore, verdict, type Move, type Play } from './council'
 import { advance, openSession, resumeSession, saveSession } from './session'
 import { Emblem, Portrait, Town } from './Art'
+import { useCouncilMotion } from './motion'
 import './alliance.css'
 
 type Props = { locale: Locale; level?: number; seed?: number; onComplete?: () => void; nextHref?: string }
@@ -24,6 +25,7 @@ export default function AllianceGame({ locale, level, seed, onComplete, nextHref
   const [auto, setAuto] = useState(false)
   const [paused, pause] = useState(!!saved && actor(s) !== 0 && s.phase === 'play')
   const [speed, setSpeed] = useState(1)
+  const motion = useCouncilMotion(s, speed, saved?.state)
   const [panel, setPanel] = useState<Panel>()
   const [nextHero, chooseHero] = useState(s.heroes[0])
   const [nextMap, chooseMap] = useState(s.region)
@@ -43,6 +45,7 @@ export default function AllianceGame({ locale, level, seed, onComplete, nextHref
   const draw = (move: Move | null) => {
     const next = advance(session, move)
     if (next === session) return
+    if (move) motion.prepare(move, who)
     const end = next.state.phase === 'finished'
     playGameSound(end ? verdict(next.state) === 'won' ? 'win' : 'lose' : next.state.phase === 'tally' ? 'park' : move?.skill ? 'upgrade' : 'pick')
     setSession(next)
@@ -88,7 +91,7 @@ export default function AllianceGame({ locale, level, seed, onComplete, nextHref
   const buttons = {
     help: t('玩法', 'Rules'), new: t('选将换图', 'New match'), restart: t('重开', 'Restart'), log: t('战报', 'Log'),
   }
-  return <div className="sg-game" lang={locale} data-phase={s.phase} data-turn={who} data-round={s.round} data-region={s.region}>
+  return <div className="sg-game" ref={motion.table} lang={locale} data-phase={s.phase} data-turn={who} data-round={s.round} data-region={s.region}>
     <div className="sg-tools">
       <strong>{region[lang]} · {zh ? '第 ' + s.round + ' / ' + rounds + ' 轮' : 'Round ' + s.round + ' / ' + rounds}</strong>
       <div>
@@ -173,6 +176,11 @@ export default function AllianceGame({ locale, level, seed, onComplete, nextHref
           <button onClick={() => restart(!level)}>{level ? t('再试一次', 'Replay') : t('再来一局', 'Play again')}</button>
           {level && outcome === 'won' && <a href={nextHref ?? '#minigames'}>{nextHref ? t('下一关', 'Next level') : t('回大厅', 'All games')}</a>}
         </> : <button className="sg-next" data-action="next" onClick={() => { pause(false); draw(null) }}>{t('下一轮', 'Next round')} →</button>}
+      </div>
+    </div>}
+    {last && s.turn > 0 && <div className="sg-air" aria-hidden="true">
+      <div className="sg-flight" data-tactic={last.card} data-skill={last.skill}>
+        <Emblem card={last.card}/><b>{tactics[last.card][lang]}</b>
       </div>
     </div>}
     <dialog className="sg-dialog" ref={dialog} onCancel={() => setPanel(undefined)} aria-label={panel && buttons[panel]}>

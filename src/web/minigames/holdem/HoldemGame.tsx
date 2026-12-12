@@ -4,6 +4,7 @@ import { playGameSound } from '../../challengeSound'
 import { evaluate, face, handName, rank, suit, suits } from './hands'
 import { bot } from './opponent'
 import { readSession, saveSession } from './session'
+import { useHoldemFlights } from './useHoldemFlights'
 import {
   alive, choices, deal, nextHand, opening, play, profit, totalPot, won,
   type Entry, type Move, type Table,
@@ -74,6 +75,7 @@ export default function HoldemGame({ locale, level, seed = level, onComplete, ne
   const current = useRef(table)
   const [auto, setAuto] = useState(false)
   const [fast, setFast] = useState(false)
+  const felt = useHoldemFlights(table, fast)
   const [confirmReset, setConfirmReset] = useState(false)
   const finished = table.phase === 'finished'
   const hero = table.players[0]
@@ -157,7 +159,7 @@ export default function HoldemGame({ locale, level, seed = level, onComplete, ne
       <button type="button" data-action="auto" aria-pressed={auto} disabled={finished || confirmReset}
         onClick={() => setAuto(!auto)}>{auto ? t('接管', 'Take over') : t('托管', 'Auto')}</button>
     </div>
-    <div className="he-felt">
+    <div className="he-felt" ref={felt}>
       <div className="he-rivals">{[1, 2, 3].map(i => {
         const p = table.players[i]
         const revealed = showdown && !p.folded
@@ -171,12 +173,15 @@ export default function HoldemGame({ locale, level, seed = level, onComplete, ne
       <div className="he-pot"><span>{streets[table.phase]}</span>
         <strong>{t('底池 ', 'Pot ')}<b data-pot={totalPot(table)}>{totalPot(table)}</b></strong>
         <span>{!finished ? t('当前注 ', 'Bet ') + table.bet : message}</span></div>
-      <div className="he-board" aria-label={t('公共牌', 'Community cards')}>
-        {[0, 1, 2, 3, 4].map(i => table.board[i] !== undefined
-          ? <Card key={table.board[i]} card={table.board[i]} best={!hero.folded && made?.cards.includes(table.board[i])} />
-          : <span key={'empty-' + i} className="he-space">{['', '', '', 'Ⅳ', 'Ⅴ'][i]}</span>)}
+      <div className="he-runout">
+        <span className="he-stock he-back" aria-hidden="true" />
+        <div className="he-board" aria-label={t('公共牌', 'Community cards')}>
+          {[0, 1, 2, 3, 4].map(i => table.board[i] !== undefined
+            ? <Card key={table.board[i]} card={table.board[i]} best={!hero.folded && made?.cards.includes(table.board[i])} />
+            : <span key={'empty-' + i} className="he-space">{['', '', '', 'Ⅳ', 'Ⅴ'][i]}</span>)}
+        </div>
       </div>
-      <div className="he-hero" data-seat="0" data-active={mine || undefined}>
+      <div className="he-hero" data-seat="0" data-active={mine || undefined} data-folded={hero.folded || undefined}>
         <div><strong>{names[0]}</strong>{role(0)}<b className="he-stack">{hero.chips}</b></div>
         <div className="he-hole">{hero.hole.map(card => <Card key={card} card={card} best={!hero.folded && made?.cards.includes(card)} />)}</div>
         <div><strong>{hero.folded ? labels.fold : made ? handName(made, zh) : pocket}</strong>

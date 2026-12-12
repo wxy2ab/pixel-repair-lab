@@ -114,6 +114,7 @@
 .bridge-hand .bridge-playing-card span { font-size: 1.2em; }
 .bridge-hand .bridge-playing-card[data-muted=true] { opacity: .58; }
 .bridge-hand button.bridge-playing-card { transition: transform .15s; }
+[data-card-motion=off] .bridge-hand button.bridge-playing-card { transition: none; }
 .bridge-hand button.bridge-playing-card[aria-pressed=true] {
   transform: translateY(-7px); color: var(--br-pip, var(--br-ink)); background: #ffefbd; border-color: #ffd677;
   box-shadow: 0 0 0 2px #ffcb58, 0 6px 12px #07231d7d;
@@ -144,8 +145,17 @@
 .bridge-position[data-winning=true] { color: var(--br-gold); }
 .bridge-position[data-winning=true] .bridge-playing-card { box-shadow: 0 0 0 2px #ffd273, 0 0 15px #dbbc5c52; }
 .bridge-position .bridge-playing-card, .bridge-slot { width: var(--br-card-width); height: var(--br-card-height); flex: none; font-size: 1.27rem; }
-.bridge-position .bridge-playing-card { animation: bridge-drop .19s ease-out; }
-@keyframes bridge-drop { from { transform: translateY(-7px) scale(.9); opacity: .45; } }
+.bridge-pocket, .bridge-stock {
+  display: inline-block; vertical-align: middle; width: 14px; height: 19px; border: 1px solid #a9bde3;
+  border-radius: 3px; margin-right: 5px; background: repeating-linear-gradient(45deg, #244777 0 2px, #365c8a 2px 4px);
+  box-shadow: 2px 1px #183b5b, 3px 1px #aacbe4;
+}
+.bridge-emblem .bridge-stock {
+  position: absolute; right: 22px; top: 16px; width: 24px; height: 33px; margin: 0;
+  color: #b7d6f0; font-size: 1rem; line-height: 30px; text-align: center;
+}
+.bridge-last span { color: #ceeee4; }
+.bridge-last span[data-win=true] { font-weight: 750; color: var(--br-gold); }
 .bridge-slot { display: grid; place-items: center; border: 1px dashed #a4d7c86b; border-radius: 6px; }
 .bridge-slot[data-turn=true] { color: var(--br-gold); border-color: currentColor; }
 .bridge-last { text-align: center; color: var(--br-gold); font-size: .82rem; }

@@ -1,4 +1,5 @@
 .sg-game {
+  position: relative;
   --sg-gold: #ffda92; --sg-ink: #141f2c;
   max-width: 1000px; margin: 0 auto; color: #f5e9d6;
   font-size: .915rem; line-height: 1.4; font-variant-numeric: tabular-nums;
@@ -69,14 +70,22 @@
 .sg-game .sg-city:enabled:hover { transform: translateY(-2px); }
 .sg-law { color: #cfbec0; text-align: center; font-size: .85rem; margin-top: 10px; }
 .sg-hand { display: flex; align-items: stretch; justify-content: center; gap: clamp(6px,1.1vw,14px); margin: 19px auto 10px; }
-.sg-hand button {
+.sg-air { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 3; }
+.sg-flight {
+  position: absolute; top: 0; left: 0; opacity: 0; display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; border: 1px solid; border-radius: 8px; transform-origin: center;
+}
+.sg-hand button, .sg-flight {
   flex: 0 1 108px; padding: 9px 3px; min-width: 0; min-height: 92px; flex-direction: column; gap: 8px;
   color: #343a47; background: linear-gradient(140deg,#ffefd2,#c7aa78); border-color: #edd7b7;
   box-shadow: inset 0 0 0 3px #e0c89b, inset 0 0 0 4px #87664180, 0 5px 0 #59442e;
   transition: transform .16s ease-out;
 }
-.sg-hand button[data-card=rumor], .sg-hand button[data-card=reverse] { color: #923837; }
-.sg-hand button[data-card=scout], .sg-hand button[data-card=network] { color: #175966; }
+.sg-hand button[data-card=rumor], .sg-hand button[data-card=reverse],
+.sg-flight:is([data-tactic=rumor], [data-tactic=reverse]) { color: #923837; }
+.sg-hand button[data-card=scout], .sg-hand button[data-card=network],
+.sg-flight:is([data-tactic=scout], [data-tactic=network]) { color: #175966; }
+.sg-flight[data-skill=true] { box-shadow: inset 0 0 0 3px #f9de8d, inset 0 0 0 4px #bb6724, 0 0 18px 5px #ffc667; }
 .sg-hand button[aria-pressed=true]:enabled { transform: translateY(-7px); border-color: #71f3c5; background: #ffedc8;
   box-shadow: inset 0 0 0 3px #ffedc8, inset 0 0 0 4px #8e6629, 0 0 0 2px #66eebb, 0 6px 18px #59dea344; }
 .sg-hand button:disabled { opacity: .76; }
@@ -135,10 +144,10 @@
   .sg-game:lang(en) .sg-influence small { font-size: clamp(9px,2.45vw,11px); }
   .sg-claim { font-size: .85em; min-height: 30px; }
   .sg-hand { margin-top: 14px; gap: 4px; }
-  .sg-hand button { min-height: 73px; font-size: .92em; gap: 5px; padding: 6px 2px; overflow-wrap: anywhere; }
-  .sg-hand svg { width: 26px; height: 26px; }
+  .sg-hand button, .sg-flight { min-height: 73px; font-size: .92em; gap: 5px; padding: 6px 2px; overflow-wrap: anywhere; }
+  .sg-hand svg, .sg-flight svg { width: 26px; height: 26px; }
   .sg-hand .sg-skill { margin-left: 2px; }
-  .sg-game:lang(en) .sg-hand button { font-size: clamp(10px,2.8vw,13px); }
+  .sg-game:lang(en) :is(.sg-hand button, .sg-flight) { font-size: clamp(10px,2.8vw,13px); }
   .sg-orders { padding: 7px 8px; gap: 5px; margin-top: 10px; font-size: .82rem; }
   .sg-orders > div:last-child { width: 100%; }
   .sg-orders button { flex: 1; }

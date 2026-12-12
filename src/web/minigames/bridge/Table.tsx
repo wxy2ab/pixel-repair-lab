@@ -73,7 +73,7 @@ export function Hand({ state, locale, seat, selected, choose }: View & Choice & 
       {cards.map(card => legal.includes(card)
         ? <button key={card} type="button" className="bridge-playing-card" data-card={card} data-strain={suit(card)}
           aria-label={cardLabel(card)} aria-pressed={selected === card} onClick={() => choose?.(card)}><Face card={card} /></button>
-        : <span key={card} className="bridge-playing-card" data-strain={suit(card)} data-muted={active && !!choose}
+        : <span key={card} className="bridge-playing-card" data-card={card} data-strain={suit(card)} data-muted={active && !!choose}
           aria-label={cardLabel(card)}><Face card={card} /></span>)}
     </div>
   </section>
@@ -82,11 +82,11 @@ export function Hand({ state, locale, seat, selected, choose }: View & Choice & 
 export function TrickTable({ state, locale }: View) {
   const t = text(locale), c = state.contract!
   const last = state.trick.length === 0 ? state.history.at(-1) : undefined
-  const cards = last?.plays ?? state.trick
+  const cards = state.trick
   const winner = cards.length ? winningPlay(cards, c.strain).seat : undefined
   const dummy = partner(c.declarer)
   return <>
-    {!cards.length && <div className="bridge-covered">
+    {!cards.length && !last && <div className="bridge-covered">
       <span>{seatName(locale, dummy)} · {t('首攻后摊开明手', 'Dummy appears after the opening lead')}</span>
       <div aria-hidden="true">{Array.from({ length: 13 }, (_, i) => <i key={i} />)}</div>
     </div>}
@@ -94,14 +94,17 @@ export function TrickTable({ state, locale }: View) {
       <div className="bridge-compass" aria-hidden="true">✦</div>
       {[0, 1, 2, 3].map(s => {
         const play = cards.find(p => p.seat === s)
+        const hidden = s !== SOUTH && s !== (dummy === SOUTH ? 0 : dummy)
         return <div className="bridge-position" key={s} data-position={s} data-winning={s === winner}>
-          <span>{seatName(locale, s)}{s === c.declarer ? t(' · 庄', ' · D') : s === dummy ? t(' · 明', ' · DM') : ''}</span>
+          <span>{hidden && <i className="bridge-pocket" aria-hidden="true" />}
+            {seatName(locale, s)}{s === c.declarer ? t(' · 庄', ' · D') : s === dummy ? t(' · 明', ' · DM') : ''}</span>
           {play ? <div className="bridge-playing-card" key={play.card} data-strain={suit(play.card)}><Face card={play.card} /></div>
             : <div className="bridge-slot" data-turn={s === state.turn}>{s === state.turn ? '•••' : ''}</div>}
         </div>
       })}
     </div>
-    <div className="bridge-last">{last ? t('上一墩由', 'Last trick won by ') + seatName(locale, last.winner) + t('家赢得', '') :
+    <div className="bridge-last">{last ? <>{seatName(locale, last.winner)}{t('家赢得上一墩', ' won') + ' · '}
+      {last.plays.map(p => <span key={p.seat} data-win={p.seat === last.winner}>{cardLabel(p.card)} </span>)}</> :
       cards.length ? seatName(locale, cards[0].seat) + t('家引牌 ', ' led ') + cardLabel(cards[0].card) + ' · ' +
         seatName(locale, winner!) + t('家暂时领先', ' leads') : t('等待首攻', 'Opening lead')}</div>
   </>

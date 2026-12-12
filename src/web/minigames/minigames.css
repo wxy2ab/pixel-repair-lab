@@ -34,6 +34,21 @@
 .mini-play-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .mini-play-heading h1 { min-width: 0; flex: 1; }
 .mini-play-heading small { font: 500 .85rem var(--mono, monospace); margin-inline-start: .75em; color: var(--muted); }
+.mini-game-screen[data-card-motion=off] .mini-play-content :is(button, div, span, section, i) {
+  animation: none !important; transition: none !important;
+}
+.mini-motion-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
+.mini-motion-toggle[aria-pressed=true] { color: var(--mint); border-color: #3b746d; }
+@media (max-width:620px) {
+  .mini-play-heading:has(.mini-motion-toggle) { gap: 5px; }
+  .mini-motion-toggle span { display: none; }
+  .mini-motion-toggle { padding: 6px; justify-content: center; min-width: 40px; }
+}
+.card-celebration { position: fixed; container-type: size; overflow: hidden; pointer-events: none; z-index: 110; }
+.card-celebration > span { display: grid; place-items: center; position: absolute; left: 0; top: 0; }
+.victory-card { font-family: Georgia, serif; font-size: min(42px, 7.4cqw); font-weight: 700; width: 1.42em; height: 1.88em; line-height: 1;
+  background: #fff5d9; box-shadow: inset 0 0 0 2px #ffdc8b, 0 5px 10px #0c172b44; border-radius: .14em; }
+.victory-spark { width: 7px; height: 13px; border-radius: 1px; }
 .mini-view-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; white-space: nowrap; }
 .mini-game-screen[data-fullscreen] { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
   width: 100%; height: 100%; height: 100dvh; box-sizing: border-box; overflow: hidden; color: var(--text); background: var(--background);

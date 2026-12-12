@@ -81,8 +81,13 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   const [group, setGroup] = useState<Group>('all')
   const valid = !route?.[2] || Boolean(stage)
   useEffect(() => { if (valid && current) remember(current.id, stage?.id) }, [valid, current, stage, remember])
-  const onComplete = useCallback(() => { if (stage) complete(stage.id) }, [stage, complete])
-  const mode = stage ? { level: stage.scenario, onComplete } : {}
+  const cardTable = current && categories[current.id] === 'cards'
+  const [cardWins, countWin] = useState(0)
+  const onComplete = useCallback(() => {
+    if (stage) complete(stage.id)
+    if (cardTable) countWin(n => n + 1)
+  }, [stage, complete, cardTable])
+  const mode = stage ? { level: stage.scenario, onComplete } : cardTable ? { onComplete } : {}
   function galleryGame(game: typeof games[number]) {
     const list = campaigns[game.id]
     const free = list && freeGames.has(game.id)
@@ -135,7 +140,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
-    </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign}
+    </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}

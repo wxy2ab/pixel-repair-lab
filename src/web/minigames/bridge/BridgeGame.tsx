@@ -5,6 +5,7 @@ import { advice } from './advice'
 import { bidLevel, bridgeMove, dealBridge, DOUBLE, isPlayerTurn, legalCards, NORTH, NT, partner, PASS,
   result, SOUTH, suit, suits, vulnerable, type BridgeState } from './bridge'
 import { readSession, saveSession, type Session } from './session'
+import { useBridgeFlights } from './useBridgeFlights'
 import { Auction, BiddingBox, callLabel, cardLabel, contractLabel, Hand, RecordBook, seatName, signed, Summary, text, TrickTable } from './Table'
 import './bridge.css'
 
@@ -78,6 +79,7 @@ function TableGame({ level, seed, locale, nextHref, onComplete }: Props) {
   const [modal, open] = useState<'guide' | 'log' | 'restart' | 'deal'>()
   const [auto, setAuto] = useState(false)
   const [speed, setSpeed] = useState(1)
+  const { felt, beforePlay } = useBridgeFlights(state, speed)
   const mine = isPlayerTurn(state) && !auto
   const current = useRef(state)
   const score = result(state)
@@ -95,6 +97,7 @@ function TableGame({ level, seed, locale, nextHref, onComplete }: Props) {
     if (current.current !== before) return
     const next = bridgeMove(before, move)
     if (next === before) return
+    beforePlay(before, move)
     current.current = next
     setSession(old => ({ state: next, carried: old.carried }))
     setStep(undefined)
@@ -103,9 +106,9 @@ function TableGame({ level, seed, locale, nextHref, onComplete }: Props) {
       setAuto(false)
       const value = result(next)?.nsScore ?? 0
       playGameSound(value > 0 ? 'win' : value < 0 ? 'lose' : 'activate')
-      if (level && value > 0) onComplete?.()
+      if (value > 0) onComplete?.()
     } else playGameSound(next.history.length > before.history.length ? 'activate' : 'action')
-  }, [level, onComplete])
+  }, [beforePlay, onComplete])
 
   useEffect(() => {
     if (mine || modal || finished) return
@@ -187,9 +190,9 @@ function TableGame({ level, seed, locale, nextHref, onComplete }: Props) {
       </nav>
     </header>
     <div className="bridge-layout">
-      <div className="bridge-felt">
+      <div className="bridge-felt" ref={felt}>
         {auction ? <>
-          <div className="bridge-emblem" aria-hidden="true"><i />♠<i /></div>
+          <div className="bridge-emblem" aria-hidden="true"><i />♠<i /><span className="bridge-stock">♦</span></div>
           <Auction {...view} />
           <Hand {...view} seat={SOUTH} />
         </> : finished ? <Summary {...view} carried={carried} free={!level} /> : <>

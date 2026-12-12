@@ -12,6 +12,9 @@ export type Board = {
   home: number[] // Spider: suit of each completed run. FreeCell: rank per suit.
 }
 export type Move = { from: number; to: number; count: number }
+// Optional trace for replaying automatic collections. Physical card IDs matter
+// when Spider has multiple copies of the same rank and suit.
+export type Collection = { slot: number; cards: number[] }
 export const dealRow: Move = { from: -1, to: -1, count: 10 }
 export const collect: Move = { from: -2, to: -2, count: 1 }
 export const rank = (card: number) => card % 13 + 1
@@ -79,11 +82,12 @@ function safeHome(home: number[], card: number) {
   return home[s] + 1 === r && (r <= 2 || (home[s ^ 1] >= r - 1 && home[s ^ 3] >= r - 1))
 }
 
-function clearRuns(board: Board, i: number) {
+function clearRuns(board: Board, i: number, trace?: Collection[]) {
   const p = board.piles[i]
   while (true) {
     if (p.length && p.length === board.down[i]) board.down[i]--
     if (p.length < 13 || rank(top(p)) !== 1 || runLength(board, i) !== 13) return
+    trace?.push({ slot: board.home.length, cards: p.slice(-13) })
     board.home.push(suit(top(p), board.suits))
     p.length -= 13
   }
@@ -91,26 +95,31 @@ function clearRuns(board: Board, i: number) {
 
 // Every automatic flip, removal, or safe foundation move belongs to the same
 // transaction as the user's move. Undo restores the complete previous board.
-export function play(board: Board, move: Move): Board | null {
+export function play(board: Board, move: Move, trace?: Collection[]): Board | null {
   if (!canMove(board, move)) return null
   const { from, to, count } = move
   const next: Board = { ...board, piles: board.piles.map(p => p.slice()), down: board.down.slice(), home: board.home.slice() }
   const { piles, home } = next
   if (from === -1) {
     next.stock = board.stock.slice(10)
-    for (let i = 0; i < 10; i++) { piles[i].push(board.stock[i]); clearRuns(next, i) }
+    for (let i = 0; i < 10; i++) { piles[i].push(board.stock[i]); clearRuns(next, i, trace) }
   } else if (from >= 0) {
     const cards = piles[from].splice(-count)
-    if (to >= 12) home[to - 12]++
+    if (to >= 12) {
+      trace?.push({ slot: to - 12, cards })
+      home[to - 12]++
+    }
     else piles[to].push(...cards)
-    if (board.game === 'spider') { clearRuns(next, from); clearRuns(next, to) }
+    if (board.game === 'spider') { clearRuns(next, from, trace); clearRuns(next, to, trace) }
   }
   if (board.game === 'freecell') {
     let progress = true
     while (progress) {
       progress = false
       for (const p of piles) if (p.length && safeHome(home, top(p))) {
-        home[suit(p.pop()!, 4)]++
+        const card = p.pop()!, slot = suit(card, 4)
+        trace?.push({ slot, cards: [card] })
+        home[slot]++
         progress = true
       }
     }

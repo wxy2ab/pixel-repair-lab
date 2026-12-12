@@ -38,6 +38,7 @@
   border-radius: 4px; font: bold 1rem/1.7 Georgia, serif; box-shadow: 0 2px 1px #16252454; }
 .ct-open-card[data-red="true"], .ct-card[data-red="true"] { color: #a52d36; }
 .ct-open-card small { font-size: .78em; }
+.ct-lead .ct-open-card, .ct-trick .ct-open-card { position: relative; pointer-events: none; }
 .ct-public .ct-open-card { font-size: .77rem; }
 .ct-opening { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 8px 12px;
   min-height: 46px; color: #fff7dc; background: #15232b70; border: 1px solid #ffdf9196; border-radius: 9px; font-size: .85rem; }
@@ -96,22 +97,23 @@
 .ct-pattern > [data-pattern]:enabled:hover, .ct-pattern > [data-pattern][aria-pressed=true] { color: var(--mint); background: #224f46; }
 .ct-pattern > [data-pattern]:disabled { opacity: 1; color: var(--muted); }
 .ct-hand > .ct-card { width: var(--card); }
-.ct-card { position: relative; min-width: 0; min-height: 64px; display: flex; flex-direction: column;
-  align-items: flex-start; justify-content: center; line-height: 1; gap: 4px; padding: 5px 7px; border: 2px solid #ebdfbf;
-  border-radius: 6px; background: linear-gradient(135deg,#fff9e9,#f3e8cf); color: #193b47; box-shadow: 0 2px 1px #060e1966;
+.ct-card { position: relative; min-width: 0; display: grid; padding: 0; border: 0; background: transparent; color: #193b47;
   font-family: Georgia, 'Microsoft YaHei', serif; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.ct-card-face { position: relative; pointer-events: none; min-width: 0; min-height: 64px; display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center; line-height: 1; gap: 4px; padding: 5px 7px; border: 2px solid #ebdfbf;
+  border-radius: 6px; background: linear-gradient(135deg,#fff9e9,#f3e8cf); box-shadow: 0 2px 1px #060e1966; }
 .ct-card:disabled { opacity: 1; }
-.ct-card[data-trump] { border-color: #ffa745; background: linear-gradient(#fff1bd,#ffd375); }
+.ct-card[data-trump] .ct-card-face { border-color: #ffa745; background: linear-gradient(#fff1bd,#ffd375); }
 .ct-card[data-unavailable]:not([aria-pressed=true]) { opacity: .48; }
-.ct-card[data-needed]:not([aria-pressed=true]) { border-color: #5cdaff; box-shadow: 0 0 0 1px #5cdaff; }
+.ct-card[data-needed]:not([aria-pressed=true]) .ct-card-face { border-color: #5cdaff; box-shadow: 0 0 0 1px #5cdaff; }
 .ct-card b { font-size: 1.06rem; }
 .ct-hand .ct-card[data-joker] b { font: 800 .85rem/1 system-ui,sans-serif; white-space: nowrap; }
-.ct-card > span { align-self: flex-end; font-size: 1.22rem; }
-.ct-card > small { position: absolute; bottom: 2px; left: 2px; font: bold .61rem/1.1 system-ui,sans-serif; }
-.ct-card:has(small) { justify-content: flex-start; }
-.ct-card:has(small) > span { position: absolute; bottom: 16px; right: 3px; font-size: 1rem; }
-.ct-card[data-trump][aria-pressed=true] { background: linear-gradient(#fff4c4,#ffcf57); }
-.ct-card[aria-pressed="true"] { transform: translateY(-5px); border-color: var(--mint); box-shadow: 0 3px 0 var(--mint);
+.ct-card-face > span { align-self: flex-end; font-size: 1.22rem; }
+.ct-card-face > small { position: absolute; bottom: 2px; left: 2px; font: bold .61rem/1.1 system-ui,sans-serif; }
+.ct-card-face:has(small) { justify-content: flex-start; }
+.ct-card-face:has(small) > span { position: absolute; bottom: 16px; right: 3px; font-size: 1rem; }
+.ct-card[data-trump][aria-pressed=true] .ct-card-face { background: linear-gradient(#fff4c4,#ffcf57); }
+.ct-card[aria-pressed="true"] .ct-card-face { transform: translateY(-5px); border-color: var(--mint); box-shadow: 0 3px 0 var(--mint);
   background: linear-gradient(150deg,#ebffed,#b4eed7); }
 .ct-details { border-bottom: 1px solid var(--border); padding: 6px 0; }
 .ct-details summary { cursor: pointer; padding: 6px 0; font-weight: 650; }
@@ -146,10 +148,9 @@ html:has(.ct-review[open]) { overflow: hidden; }
 .ct-review-hand .ct-open-cards { justify-content: start; margin-top: 4px; }
 .ct-review-hand .ct-open-card, .ct-review-step > div .ct-open-card { font-size: .83rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .ct-remaining span { transition: width .24s ease; }
-  .ct-seat { transition: border-color .2s, background .2s; }
-  .ct-lead, .ct-outcome { animation: ct-land .2s ease-out; }
-  .ct-card { transition: transform .1s ease-out, border-color .1s; }
+  .card-game[data-motion="true"] .ct-remaining span { transition: width .24s ease; }
+  .card-game[data-motion="true"] .ct-seat { transition: border-color .2s, background .2s; }
+  .card-game[data-motion="true"] .ct-outcome { animation: ct-land .2s ease-out; }
   @keyframes ct-land { from { transform: translateY(-6px) scale(.94); opacity: .4; } }
 }
 @media (max-width: 650px) {
@@ -161,10 +162,10 @@ html:has(.ct-review[open]) { overflow: hidden; }
   .ct-badge { margin-left: 3px; }
   .ct-hand { --card: 44px; --gap: 4px; padding: 10px 6px 6px; }
   .ct-hand-tools button { padding-inline: 7px; }
-  .ct-card:has(small) > span { top: 3px; bottom: auto; font-size: .9rem; }
-  .ct-card:has(small) { justify-content: center; }
+  .ct-card-face:has(small) > span { top: 3px; bottom: auto; font-size: .9rem; }
+  .ct-card-face:has(small) { justify-content: center; }
   .ct-card:has(small) b { font-size: .96rem; }
-  .ct-card { min-height: 52px; padding: 3px 4px; }
+  .ct-card-face { min-height: 52px; padding: 3px 4px; }
   .ct-center { min-height: 93px; }
   .ct-controls button, .ct-near button { min-height: 44px; padding: 4px 10px; }
 }
