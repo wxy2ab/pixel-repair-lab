@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-07",
+  "game": "three-kingdoms",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "中原风起 · 黄月英",
+    "en": "Central Plains · Rising Wind · Huang Yueying"
+  },
+  "seed": 585270
+}

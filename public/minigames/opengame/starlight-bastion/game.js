@@ -31,6 +31,19 @@ const ASSETS = [
   ['crystal', 'crystal.webp']
 ];
 let player, enemies, bullets, wave, remaining, spawnClock, cool, crystal, score, damage, rate, shield, invuln;
+let defendCore = false;
+function switchPriority() {
+  if (state !== 'playing') return;
+  defendCore = !defendCore;
+  $('priority').setAttribute('aria-pressed', String(defendCore));
+  if (defendCore) put($('priority'), 'Aim · Crystal', '瞄准 · 护核');
+  else put($('priority'), 'Aim · Nearest', '瞄准 · 最近');
+  canvas.focus({ preventScroll: true });
+}
+function targetCost(enemy) {
+  if (defendCore && enemy.target === 'crystal') return Math.hypot(enemy.x - W / 2, enemy.y - 365) - W - H;
+  return Math.hypot(enemy.x - player.x, enemy.y - player.y);
+}
 function planSiege(level) {
   const random = campaignRandom(level, 0x73746172);
   const tier = Math.floor((level - 1) / 10);
@@ -51,7 +64,11 @@ function planSiege(level) {
 }
 const siege = campaignLevel ? planSiege(campaignLevel) : null;
 const wavesToHold = siege?.length ?? 5;
+let intact, perfectWaves;
 function reset() {
+  intact = true;
+  perfectWaves = 0;
+  $('upgrade-0').disabled = false;
   player = {
     x: W / 2 - 50,
     y: 470,
@@ -98,7 +115,7 @@ function spawn() {
   });
 }
 function upgrade(i) {
-  if (state !== 'upgrade') return;
+  if (state !== 'upgrade' || (i === 0 && rate <= .08)) return;
   if (i === 0) rate = Math.max(0.08, rate * 0.72);
   if (i === 1) {
     player.hp = Math.min(100, player.hp + 40);
@@ -108,6 +125,7 @@ function upgrade(i) {
   if (i === 2) damage++;
   $('upgrades').hidden = true;
   wave++;
+  intact = true;
   remaining = siege ? siege[wave - 1].length : 6 + wave * 2;
   spawnClock = 0.7;
   enemies = [];
@@ -151,7 +169,7 @@ function update(dt) {
   if (keys.has(' ') || keys.has('fire') || pointer.touch || !pointer.used)
     target = enemies.reduce(
       (best, e) =>
-        !best || Math.hypot(e.x - player.x, e.y - player.y) < Math.hypot(best.x - player.x, best.y - player.y)
+        !best || targetCost(e) < targetCost(best)
           ? e
           : best,
       null
@@ -203,6 +221,7 @@ function update(dt) {
     e.x += Math.cos(a) * (34 + wave * 9) * (e.elite ? 0.75 : 1) * dt;
     e.y += Math.sin(a) * (34 + wave * 9) * (e.elite ? 0.75 : 1) * dt;
     if (Math.hypot(e.x - W / 2, e.y - 365) < 58) {
+      intact = false;
       crystal -= 12 * shield;
       e.hp = 0;
       shake = 10;
@@ -232,13 +251,17 @@ function update(dt) {
     return;
   }
   if (!remaining && !enemies.length) {
+    if (intact) {
+      perfectWaves++;
+      score += 50;
+    }
     if (wave >= wavesToHold) {
       finish(
         true,
         ['A new constellation.', '星辉堡垒守住了'],
         [
-          `All ${siege ? wavesToHold : 'five'} waves repelled · ${score} points · ${Math.ceil(crystal)}% crystal integrity.`,
-          `${siege ? wavesToHold : '五'}波敌人已全部击退。得分 ${score}，晶核剩余 ${Math.ceil(crystal)}%。`
+          `All ${siege ? wavesToHold : 'five'} waves repelled · ${score} points · ${Math.ceil(crystal)}% crystal integrity. ${perfectWaves} flawless waves (+${50 * perfectWaves}).`,
+          `${siege ? wavesToHold : '五'}波敌人已全部击退。得分 ${score}，晶核剩余 ${Math.ceil(crystal)}%。其中 ${perfectWaves} 波晶核无伤，奖励 ${50 * perfectWaves} 分。`
         ]
       );
       return;
@@ -246,14 +269,22 @@ function update(dt) {
     setState('upgrade');
     $('upgrades').hidden = false;
     put($('wave-label'), 'WAVE 0' + wave + ' CLEARED', '第 ' + wave + ' 波已守住');
+    const nextCount = siege ? siege[wave].length : 6 + (wave + 1) * 2;
+    put($('wave-report'),
+      (intact ? 'Crystal untouched +50' : 'Crystal hit') + ' · ' + nextCount + ' incoming · Pick 1–3',
+      (intact ? '晶核无伤 +50 分' : '晶核受损') + ' · 下一波 ' + nextCount + ' 名敌人 · 选择 1–3');
     const interval = Math.round(rate * 1000) + ' → ' + Math.round(Math.max(0.08, rate * 0.72) * 1000) + ' ms';
-    put($('rapid-detail'), 'Fire interval ' + interval, '射击间隔 ' + interval);
+    $('upgrade-0').disabled = rate <= .08;
+    if (rate <= .08) put($('rapid-detail'), 'Maximum speed', '已达最高射速');
+    else put($('rapid-detail'), 'Fire interval ' + interval, '射击间隔 ' + interval);
+    const heal = Math.min(40, 100 - Math.ceil(player.hp)), repair = Math.min(30, 100 - Math.ceil(crystal));
+    put($('repair-detail'), `Health +${heal} · Crystal +${repair}`, `耐久 +${heal} · 晶核 +${repair}`);
     put(
       $('charge-detail'),
       'Damage ' + damage + ' → ' + (damage + 1),
       '伤害 ' + damage + ' → ' + (damage + 1)
     );
-    $('upgrade-0').focus({
+    $(rate <= .08 ? 'upgrade-1' : 'upgrade-0').focus({
       preventScroll: true
     });
     tone(600, 0.3, 'sine', 0.05, 1000);
@@ -301,9 +332,9 @@ function draw() {
   ctx.setLineDash([]);
   sprite('crystal', W / 2, 345 + Math.sin(clock * 2) * 5, 110, 200);
   ctx.textAlign = 'center';
-  ctx.font = '9px Arial';
-  ctx.fillStyle = '#a7eeea';
-  ctx.fillText('L U M E N  /  0 7', W / 2, 454);
+  ctx.font = 'bold 15px system-ui';
+  ctx.fillStyle = intact ? '#ffdc89' : '#a7eeea';
+  ctx.fillText(words('Left ', '剩余 ') + (remaining + enemies.length) + (intact ? '  ◆ +50' : ''), W / 2, 454);
   ctx.fillStyle = '#102b3a';
   ctx.fillRect(W / 2 - 50, 467, 100, 4);
   ctx.fillStyle = '#b0ffda';
@@ -325,6 +356,11 @@ function draw() {
     glow(ex, ey, 14, '#ff6cbd5c');
     ctx.fillStyle = '#fff1d8';
     ctx.fillRect(ex - 3, ey - 3, 6, 6);
+    if (e.target === 'crystal') {
+      const x = e.x, y = e.y + 34;
+      line(x - 8, y - 4, x, y + 2, '#ffdf97', 4);
+      line(x, y + 2, x + 8, y - 4, '#ffdf97', 4);
+    }
     if (e.hp < e.max) {
       ctx.fillStyle = '#f9b6da';
       ctx.fillRect(e.x - 18, e.y - 35, (36 * e.hp) / e.max, 3);
@@ -390,6 +426,7 @@ function hud() {
   $('score').textContent = String(score).padStart(4, '0');
 }
 function setup() {
+  $('priority').onclick = switchPriority;
   for (let i = 0; i < 3; i++) $('upgrade-' + i).onclick = () => upgrade(i);
   bindTouch('fire', 'fire');
 }
@@ -560,9 +597,9 @@ function begin() {
   shake = flash = 0;
   particles.length = floats.length = 0;
   setState('playing');
+  window.stationGame.publish();
   $('menu').hidden = true;
-  if (state === 'playing') canvas.focus({ preventScroll: true });
-  else if (state === 'upgrade') $('upgrade-0').focus({ preventScroll: true });
+  canvas.focus({ preventScroll: true });
   $('pause').textContent = 'Ⅱ';
   label($('pause'), 'Pause', '暂停');
   reset();
@@ -589,6 +626,7 @@ function finish(won, title, text) {
   shake = 12;
   tone(220, 0.5, 'triangle', 0.06, 90);
   menu('ended', title, text);
+  window.stationGame.publish();
 }
 let beforePause = 'playing';
 function pause() {
@@ -609,7 +647,7 @@ function resume() {
   $('upgrades').hidden = beforePause !== 'upgrade';
   $('menu').hidden = true;
   if (state === 'playing') canvas.focus({ preventScroll: true });
-  else if (state === 'upgrade') $('upgrade-0').focus({ preventScroll: true });
+  else if (state === 'upgrade') $(rate <= .08 ? 'upgrade-1' : 'upgrade-0').focus({ preventScroll: true });
   $('pause').textContent = 'Ⅱ';
   label($('pause'), 'Pause', '暂停');
   last = performance.now();
@@ -670,6 +708,10 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
   if (e.repeat) return;
   wake();
+  if (k === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    switchPriority();
+    return;
+  }
   if (k === 'p' || k === 'escape') {
     pause();
     return;
@@ -798,6 +840,7 @@ Promise.all(ASSETS.map(([name, file]) => image(name, file)))
   });
 requestAnimationFrame(frame);
 window.stationGame = {
+  recordValue: () => score,
   phase: () => (state === 'title' ? 'ready' : state === 'ended' ? outcome : state),
   pause() {
     if (state === 'playing' || state === 'upgrade') pause();

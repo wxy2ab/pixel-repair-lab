@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-02",
+  "game": "cinderwatch",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "霜落谷 · 雪松弯道",
+    "en": "Frostfall · Pine Bend"
+  },
+  "seed": 61
+}

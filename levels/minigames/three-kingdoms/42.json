@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-42",
+  "game": "three-kingdoms",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "河北落子 · 刘备",
+    "en": "Hebei · Opening Move · Liu Bei"
+  },
+  "seed": 963549
+}

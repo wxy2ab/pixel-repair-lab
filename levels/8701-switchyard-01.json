@@ -5,7 +5,7 @@
   "order": 8701,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "advanced",
+  "difficulty": "intermediate",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 头班车","en":"Switchyard · First Train In"},
   "brief": {"zh":"把红心箱、方块箱、黑桃箱推到各自花色的货位。箱子进出轨道要对准开口。芽芽可以横穿轨道绕到箱子侧面。","en":"Deliver the heart crate, the diamond crate, and the spade crate to their matching bays. A crate may enter or leave a rail only through an open end. Sprout can cross the rails to change pushing sides."},

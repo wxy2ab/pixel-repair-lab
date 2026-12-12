@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-23",
+  "game": "freecell",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "空当接龙 · 第 23 关",
+    "en": "FreeCell · Level 23"
+  },
+  "seed": 102519
+}

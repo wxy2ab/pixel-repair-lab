@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-41",
+  "game": "bridge",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "桥牌 · 加倍防守",
+    "en": "Bridge · Doubled Defense"
+  },
+  "seed": 670115
+}

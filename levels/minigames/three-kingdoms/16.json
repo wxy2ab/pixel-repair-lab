@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-16",
+  "game": "three-kingdoms",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "江东访贤 · 张辽",
+    "en": "Jiangdong · The Envoy · Zhang Liao"
+  },
+  "seed": 682029
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-04",
+  "game": "three-kingdoms",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "中原疑云 · 诸葛亮",
+    "en": "Central Plains · Clouds of Doubt · Zhuge Liang"
+  },
+  "seed": 553017
+}

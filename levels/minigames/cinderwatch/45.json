@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-45",
+  "game": "cinderwatch",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "暮沙高地 · 沙海王陵",
+    "en": "Duskmesa · Tomb of the Dunes"
+  },
+  "seed": 68
+}

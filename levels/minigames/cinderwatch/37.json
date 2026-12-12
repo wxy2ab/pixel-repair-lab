@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-37",
+  "game": "cinderwatch",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "霜落谷 · 孤松雪夜",
+    "en": "Frostfall · The Lone Pine"
+  },
+  "seed": 82
+}

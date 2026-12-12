@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-14",
+  "game": "three-kingdoms",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "江东疑云 · 鲁肃",
+    "en": "Jiangdong · Clouds of Doubt · Lu Su"
+  },
+  "seed": 664515
+}

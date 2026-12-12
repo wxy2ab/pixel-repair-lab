@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-25",
+  "game": "cinderwatch",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "暮沙高地 · 金甲虫群",
+    "en": "Duskmesa · Golden Swarm"
+  },
+  "seed": 89
+}

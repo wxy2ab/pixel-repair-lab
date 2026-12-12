@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-12",
+  "game": "three-kingdoms",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "江东落子 · 诸葛亮",
+    "en": "Jiangdong · Opening Move · Zhuge Liang"
+  },
+  "seed": 639025
+}

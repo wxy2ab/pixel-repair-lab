@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-45",
+  "game": "three-kingdoms",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "河北故人 · 周瑜",
+    "en": "Hebei · Old Friends · Zhou Yu"
+  },
+  "seed": 1010757
+}

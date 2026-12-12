@@ -1,10 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { Locale } from '../../shared/types'
 import { Icon } from '../icons'
 import { GameCover } from './GameCover'
 import { openGameShelf } from './openGameShelf'
 import campaigns from 'virtual:mini-game-levels'
-import MiniGameCampaign, { miniGameLink, useMiniGameProgress } from './MiniGameCampaign'
+import MiniGameCampaign, { miniGameLink, resumeStage, useMiniGameProgress } from './MiniGameCampaign'
 import MiniGameScreen from './MiniGameScreen'
 import './minigames.css'
 
@@ -13,6 +13,10 @@ const RoyalGames = lazy(() => import('./RoyalGames'))
 const StoneGames = lazy(() => import('./StoneGames'))
 const JumpGame = lazy(() => import('./JumpGame'))
 const CardGames = lazy(() => import('./cards/CardGames'))
+const HoldemGame = lazy(() => import('./holdem/HoldemGame'))
+const BridgeGame = lazy(() => import('./bridge/BridgeGame'))
+const SolitaireGame = lazy(() => import('./solitaire/SolitaireGame'))
+const AllianceGame = lazy(() => import('./three-kingdoms/AllianceGame'))
 const GlyphGarden = lazy(() => import('./GlyphGarden'))
 const GateLegion = lazy(() => import('./GateLegion'))
 const SkyRunner = lazy(() => import('./SkyRunner'))
@@ -33,12 +37,38 @@ const games = [
   { id: 'shuangkou', zh: '双扣', en: 'Shuang Kou', rule: ['与对家配合，争取包揽头两名。', 'Help your partner take the first two places.'] },
   { id: 'big-two', zh: '锄大地', en: 'Big Two', rule: ['从方块 3 起手，用单张、对子和五张牌型抢先出完。', 'Open with the three of diamonds and race to go out with singles, pairs and five-card hands.'] },
   { id: 'tractor', zh: '拖拉机（升级）', en: 'Tractor (Sheng Ji)', rule: ['与对家配合，用主牌和连对赢墩，争夺分牌与底牌。', 'Use trumps and consecutive pairs to win tricks, capture points and secure the kitty with your partner.'] },
+  { id: 'bridge', zh: '桥牌', en: 'Bridge', rule: ['与搭档叫牌定约，算准赢墩，争取完成定约或击败庄家。', 'Bid with your partner, then make your contract or defeat the declarer.'] },
+  { id: 'spider', zh: '蜘蛛纸牌', en: 'Spider Solitaire', rule: ['整理十列牌，把同一花色从 K 到 A 连成八组。', 'Build eight complete suited runs from king down to ace.'] },
+  { id: 'three-kingdoms', zh: '三国暗盟', en: 'Three Kingdoms · Secret Pact', rule: ['探明盟友，施展武将计策，四轮争夺三城金印。', 'Find your ally and use your special skill to win seals in three cities.'] },
+  { id: 'freecell', zh: '空当接龙', en: 'FreeCell', rule: ['借四个空当调动红黑相间的牌列，同花色从 A 到 K 归位。', 'Use four free cells to sort alternating runs and build each suit up from ace to king.'] },
+  { id: 'holdem', zh: '德州扑克', en: "Texas Hold’em", rule: ['看底牌和公共牌，选择跟注、加注或弃牌。', 'Read your hole cards and the board to decide when to call, raise or fold.'] },
   { id: 'glyph-garden', zh: '符花庭园', en: 'Glyph Garden', rule: ['交换相邻花朵，在步数用尽前连锁消除，达到目标分数。', 'Swap blooms and chain matches to reach the target before you run out of moves.'] },
   { id: 'gate-legion', zh: '草原军团', en: 'Gate Legion', rule: ['带队穿过算术门，在终点击败敌军。', 'Lead your squad through arithmetic gates to defeat the final army.'] },
   { id: 'sky-runner', zh: '霓虹天际跑者', en: 'Sky Runner', rule: ['在三条高架轨道间换道，收金币、躲路障。', 'Switch sky lanes, collect coins and dodge obstacles.'] },
   ...openGameShelf,
 ] as const
 export type MiniGameId = typeof games[number]['id']
+const groups = {
+  all: ['全部', 'All'], puzzle: ['益智', 'Puzzles'], board: ['棋类', 'Board games'],
+  cards: ['牌类', 'Cards'], action: ['动作', 'Action'], favorites: ['收藏', 'Favorites'],
+} as const
+type Group = keyof typeof groups
+const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
+  '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle',
+  gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board',
+  doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
+  bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
+  jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
+  'tilt-temple': 'action', 'slime-swell': 'action', 'rooftop-roast': 'action', 'starlight-bastion': 'action', cinderwatch: 'action',
+}
+
+function cover(game: typeof games[number]) {
+  if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={import.meta.env.BASE_URL + 'minigames/cinderwatch/cover.svg'} alt="" />
+  return 'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
+    ? <img className="mini-cover mini-cover-art" loading="lazy" src={import.meta.env.BASE_URL + 'minigames/opengame/' + game.id + '.webp'} alt="" />
+    : <GameCover game={game.id} />
+}
 
 export default function MiniGames({ hash, locale }: { hash: string; locale: Locale }) {
   const zh = locale === 'zh'
@@ -47,26 +77,56 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   const levels = current && campaigns[current.id]
   const stage = levels?.find(item => item.scenario === Number(route?.[2]))
   const next = stage && levels?.[levels.indexOf(stage) + 1]
-  const { recent, cleared, remember, complete } = useMiniGameProgress()
-  useEffect(() => { if (stage) remember(stage.game, stage.id) }, [stage, remember])
+  const { recent, cleared, remember, complete, lastGame, lastFree, freeGames, favorites, toggleFavorite } = useMiniGameProgress()
+  const [group, setGroup] = useState<Group>('all')
+  const valid = !route?.[2] || Boolean(stage)
+  useEffect(() => { if (valid && current) remember(current.id, stage?.id) }, [valid, current, stage, remember])
   const onComplete = useCallback(() => { if (stage) complete(stage.id) }, [stage, complete])
   const mode = stage ? { level: stage.scenario, onComplete } : {}
   function galleryGame(game: typeof games[number]) {
     const list = campaigns[game.id]
-    const last = list?.find(level => level.id === recent[game.id]) ?? list?.[0]
-    return <a key={game.id} className="mini-card" href={miniGameLink(game.id, last)} aria-label={game[locale]}>
-      {'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
-        ? <img className="mini-cover mini-cover-art" loading="lazy" src={import.meta.env.BASE_URL + 'minigames/opengame/' + game.id + '.webp'} alt="" />
-        : <GameCover game={game.id} />}
-      <div className="mini-card-copy"><h2>{game[locale]}</h2><p>{game.rule[zh ? 0 : 1]}</p>
-        <small className="mini-card-progress">{list ? (zh ? '已通关 ' : 'Cleared ') + list.filter(item => cleared.has(item.id)).length + ' / ' + list.length
-          : zh ? '无尽模式' : 'Endless play'}</small><Icon name="next" /></div>
-    </a>
+    const free = list && freeGames.has(game.id)
+    const last = list && !free ? resumeStage(list, recent[game.id], cleared) : undefined
+    const count = list?.filter(item => cleared.has(item.id)).length ?? 0
+    const pinned = favorites.has(game.id)
+    const label = (pinned ? (zh ? '取消收藏 ' : 'Unpin ') : (zh ? '收藏 ' : 'Pin ')) + game[locale]
+    const progress = count === list?.length ? (zh ? '全部通关' : 'All cleared') : (zh ? '已通关' : 'Cleared')
+    return <article key={game.id} className="mini-card-wrap">
+      <a className="mini-card" href={miniGameLink(game.id, last)} aria-label={game[locale]}>
+        {cover(game)}
+        <div className="mini-card-copy"><h2>{game[locale]}</h2><p>{game.rule[zh ? 0 : 1]}</p>
+          <small className="mini-card-progress">{free && (zh ? '自由模式 · ' : 'Free play · ')}{list ? progress + ' ' + count + ' / ' + list.length
+            : zh ? '无尽模式' : 'Endless play'}
+            {list && <progress value={count} max={list.length} aria-hidden="true" />}
+          </small><Icon name="next" /></div>
+      </a>
+      <button type="button" className="mini-favorite" onClick={() => toggleFavorite(game.id)} title={label} aria-label={label} aria-pressed={pinned}>
+        <Icon name="pin" size={19} />
+      </button>
+    </article>
   }
-  if (!current || (route?.[2] && !stage)) return <section className="mini-hub">
-    <header className="mini-hub-heading"><Icon name="gamepad" size={30} /><h1>{zh ? '小游戏' : 'Mini games'}</h1></header>
-    <div className="mini-cards">{games.map(galleryGame)}</div>
-  </section>
+  if (!current || !valid) {
+    const last = games.find(game => game.id === lastGame)
+    const list = campaigns[lastGame]
+    const resume = list && !lastFree ? resumeStage(list, recent[lastGame], cleared) : undefined
+    const visible = games.filter(({ id }) => group === 'all' || (group === 'favorites' ? favorites.has(id) : group === categories[id]))
+    return <section className="mini-hub">
+      <header className="mini-hub-heading"><Icon name="gamepad" size={30} /><h1>{zh ? '小游戏' : 'Mini games'}</h1>
+        {last && <a className="mini-continue" href={miniGameLink(last.id, resume)}>
+          <span>{zh ? '接着玩' : 'Continue'}</span>
+          <strong>{resume?.title[locale] ?? last[locale]}</strong>
+          {!resume && (list ? (zh ? '自由模式' : 'Free play') : (zh ? '无尽模式' : 'Endless play'))}
+          <Icon name="next" />
+        </a>}
+      </header>
+      <div className="mini-groups" role="group" aria-label={zh ? '游戏分类' : 'Game categories'}>
+        {(Object.keys(groups) as Group[]).map(key => <button type="button" key={key} onClick={() => setGroup(key)}
+          aria-pressed={group === key}>{key === 'favorites' && <Icon name="pin" />}{groups[key][zh ? 0 : 1]}</button>)}
+      </div>
+      <div className="mini-cards">{visible.map(galleryGame)}</div>
+      {!visible.length && <p className="mini-empty">{zh ? '点游戏封面上的图钉，就能在这里找到它。' : 'Use the pin on a game cover to save it here.'}</p>}
+    </section>
+  }
   const campaign = levels && <MiniGameCampaign locale={locale} game={current.id} levels={levels} selected={stage} recent={recent[current.id]} cleared={cleared} />
   const nextHref = next && miniGameLink(current.id, next)
   const loading = <p className="loading" role="status">{zh ? '正在打开游戏…' : 'Opening game…'}</p>
@@ -74,7 +134,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     <a className="mini-back" href="#minigames"><Icon name="previous" />{zh ? '返回小游戏' : 'All mini games'}</a>
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}
-      <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} nextHref={nextHref} {...mode} /></Suspense>
+      <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
@@ -87,9 +147,13 @@ function ClassicGame({ id, seed, nextHref, ...props }: {
 }) {
   if (id === '1024' || id === 'sudoku' || id === 'kenken') return <NumberGames game={id} {...props} />
   if (id === 'glyph-garden') return <GlyphGarden {...props} nextHref={nextHref} />
-  if (id === 'gate-legion') return <GateLegion {...props} />
-  if (id === 'sky-runner') return <SkyRunner {...props} />
+  if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
+  if (id === 'sky-runner') return <SkyRunner {...props} nextHref={nextHref} />
   if (id === 'chess' || id === 'xiangqi') return <RoyalGames game={id} {...props} />
+  if (id === 'three-kingdoms') return <AllianceGame {...props} seed={seed} nextHref={nextHref} />
+  if (id === 'holdem') return <HoldemGame {...props} seed={seed} nextHref={nextHref} />
+  if (id === 'bridge') return <BridgeGame {...props} seed={seed} nextHref={nextHref} />
+  if (id === 'spider' || id === 'freecell') return <SolitaireGame game={id} {...props} seed={seed} nextHref={nextHref} />
   if (id === 'doudizhu' || id === 'guandan' || id === 'shuangkou' || id === 'big-two' || id === 'tractor') return <CardGames game={id} seed={seed} {...props} />
-  return id === 'jump' ? <JumpGame {...props} /> : <StoneGames game={id} {...props} />
+  return id === 'jump' ? <JumpGame {...props} nextHref={nextHref} /> : <StoneGames game={id} {...props} />
 }

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-04",
+  "game": "freecell",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "空当接龙 · 第 4 关",
+    "en": "FreeCell · Level 4"
+  },
+  "seed": 102558
+}

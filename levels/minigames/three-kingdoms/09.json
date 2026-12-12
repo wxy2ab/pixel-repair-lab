@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-09",
+  "game": "three-kingdoms",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "中原破局 · 曹操",
+    "en": "Central Plains · Breakthrough · Cao Cao"
+  },
+  "seed": 609763
+}

@@ -5,7 +5,7 @@
   "order": 8713,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 橡胶垫出库","en":"Switchyard · Rubber Pads for Dispatch"},
   "brief": {"zh":"把星形箱、红心箱、梅花箱推到各自花色的货位。箱子进出轨道要对准开口。芽芽可以横穿轨道绕到箱子侧面。","en":"Deliver the star crate, the heart crate, and the club crate to their matching bays. A crate may enter or leave a rail only through an open end. Sprout can cross the rails to change pushing sides."},

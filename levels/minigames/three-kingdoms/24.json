@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-24",
+  "game": "three-kingdoms",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "荆楚疑云 · 张辽",
+    "en": "Jingchu · Clouds of Doubt · Zhang Liao"
+  },
+  "seed": 774019
+}

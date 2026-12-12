@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-40",
+  "game": "cinderwatch",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "暮沙高地 · 埋骨沙坡",
+    "en": "Duskmesa · Buried Bones"
+  },
+  "seed": 78
+}

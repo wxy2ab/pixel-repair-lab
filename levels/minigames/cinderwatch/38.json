@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-38",
+  "game": "cinderwatch",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "迷雾沼泽 · 苔石桥",
+    "en": "Mirefen · Mossy Bridge"
+  },
+  "seed": 71
+}

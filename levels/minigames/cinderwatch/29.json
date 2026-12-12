@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-29",
+  "game": "cinderwatch",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "熔火裂谷 · 熔岩回廊",
+    "en": "Emberscar · Lava Corridor"
+  },
+  "seed": 29
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-08",
+  "game": "spider",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 8 关",
+    "en": "Spider Solitaire · Level 8"
+  },
+  "seed": 211055
+}

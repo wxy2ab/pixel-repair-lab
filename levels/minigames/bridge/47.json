@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-47",
+  "game": "bridge",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "桥牌 · 加倍突围",
+    "en": "Bridge · Beating the Double"
+  },
+  "seed": 700044
+}

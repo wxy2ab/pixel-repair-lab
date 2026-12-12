@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-07",
+  "game": "cinderwatch",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "霜落谷 · 狼踪雪径",
+    "en": "Frostfall · Wolf Tracks"
+  },
+  "seed": 11
+}

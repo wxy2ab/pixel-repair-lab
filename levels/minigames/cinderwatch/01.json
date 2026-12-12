@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-01",
+  "game": "cinderwatch",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "灰烬隘口 · 第一簇烽火",
+    "en": "Ashen Pass · First Flame"
+  },
+  "seed": 4
+}

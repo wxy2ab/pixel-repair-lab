@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-41",
+  "game": "cinderwatch",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "灰烬隘口 · 亡者归途",
+    "en": "Ashen Pass · March of the Dead"
+  },
+  "seed": 13
+}

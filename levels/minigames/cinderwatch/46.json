@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-46",
+  "game": "cinderwatch",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "灰烬隘口 · 孤城残火",
+    "en": "Ashen Pass · The Last Coals"
+  },
+  "seed": 34
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-18",
+  "game": "cinderwatch",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "迷雾沼泽 · 鬼灯湾",
+    "en": "Mirefen · Ghostlight Bend"
+  },
+  "seed": 57
+}

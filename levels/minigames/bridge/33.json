@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-33",
+  "game": "bridge",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "桥牌 · 九墩红心",
+    "en": "Bridge · Nine in Hearts"
+  },
+  "seed": 630085
+}

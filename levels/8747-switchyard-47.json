@@ -5,7 +5,7 @@
   "order": 8747,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "advanced",
+  "difficulty": "intermediate",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 道口暂存单","en":"Switchyard · Temporary Storage"},
   "brief": {"zh":"把红心箱、方块箱推到各自花色的货位。灰箱可以停在任何位置。灰箱和货箱在轨道上都受开口方向限制。","en":"Deliver the heart crate and the diamond crate to their matching bays. The gray crate can finish anywhere. Both cargo and the gray crate must follow the open ends of the rails."},

@@ -3,7 +3,7 @@
   "kind": "grid",
   "id": "challenge-sokoban-star-chart-print-cabin",
   "order": 3181,
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
   "stage": "challenge",
   "prerequisites": [{"unit": "routing", "topic": "breadth-first"}, {"unit": "routing", "topic": "depth-first"}],

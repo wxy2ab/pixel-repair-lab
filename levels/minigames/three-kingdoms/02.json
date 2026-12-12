@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-02",
+  "game": "three-kingdoms",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "中原落子 · 刘备",
+    "en": "Central Plains · Opening Move · Liu Bei"
+  },
+  "seed": 538494
+}

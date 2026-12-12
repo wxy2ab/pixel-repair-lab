@@ -5,7 +5,7 @@
   "order": 8709,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "intermediate",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 信号灯交接","en":"Switchyard · Signal Lamp Handoff"},
   "brief": {"zh":"把红心箱、梅花箱、星形箱推到各自花色的货位。箱子进出轨道要对准开口。芽芽可以横穿轨道绕到箱子侧面。","en":"Deliver the heart crate, the club crate, and the star crate to their matching bays. A crate may enter or leave a rail only through an open end. Sprout can cross the rails to change pushing sides."},

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-32",
+  "game": "bridge",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "桥牌 · 争夺一墩",
+    "en": "Bridge · One Trick to Spare"
+  },
+  "seed": 625241
+}

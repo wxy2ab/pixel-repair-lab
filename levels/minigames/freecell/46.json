@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-46",
+  "game": "freecell",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "空当接龙 · 第 46 关",
+    "en": "FreeCell · Level 46"
+  },
+  "seed": 102561
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-38",
+  "game": "three-kingdoms",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "巴蜀夜谈 · 鲁肃",
+    "en": "Bashu · Night Council · Lu Su"
+  },
+  "seed": 921542
+}

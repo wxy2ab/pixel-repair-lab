@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-43",
+  "game": "three-kingdoms",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "河北金印 · 孙权",
+    "en": "Hebei · Golden Seal · Sun Quan"
+  },
+  "seed": 973303
+}

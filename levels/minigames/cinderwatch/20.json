@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-20",
+  "game": "cinderwatch",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "暮沙高地 · 风沙围城",
+    "en": "Duskmesa · Siege of Sand"
+  },
+  "seed": 35
+}

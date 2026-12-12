@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-05",
+  "game": "cinderwatch",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "暮沙高地 · 月牙沙丘",
+    "en": "Duskmesa · Crescent Dune"
+  },
+  "seed": 44
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-18",
+  "game": "three-kingdoms",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "江东夜谈 · 刘备",
+    "en": "Jiangdong · Night Council · Liu Bei"
+  },
+  "seed": 703531
+}

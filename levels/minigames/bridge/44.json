@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-44",
+  "game": "bridge",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "桥牌 · 黑桃关键墩",
+    "en": "Bridge · The Key Spade"
+  },
+  "seed": 685836
+}

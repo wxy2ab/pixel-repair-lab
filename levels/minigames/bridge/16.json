@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-16",
+  "game": "bridge",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "桥牌 · 低花竞叫",
+    "en": "Bridge · Minor Suit Bidding"
+  },
+  "seed": 545067
+}

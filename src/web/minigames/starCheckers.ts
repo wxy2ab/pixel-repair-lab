@@ -39,6 +39,20 @@ export function starMoves(cells: Cell[], from: number): Map<number, number[]> {
   return paths
 }
 
+/** Preview one hop at a time. The original piece has vacated the source hole. */
+export function nextStarLandings(cells: Cell[], path: number[]) {
+  const choices = new Map<number, number[]>()
+  for (const { step, jump } of starEdges[path[path.length - 1]]) {
+    if (step === undefined || step === path[0]) continue
+    if (!cells[step]) {
+      if (path.length === 1) choices.set(step, [...path, step])
+    } else if (jump !== undefined && !cells[jump] && !path.includes(jump)) {
+      choices.set(jump, [...path, jump])
+    }
+  }
+  return choices
+}
+
 function hexDistance(a: number, b: number) {
   const dq = starPoints[a].q - starPoints[b].q
   const dr = starPoints[a].r - starPoints[b].r

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-16",
+  "game": "cinderwatch",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "灰烬隘口 · 桥头伏兵",
+    "en": "Ashen Pass · Bridge Ambush"
+  },
+  "seed": 32
+}

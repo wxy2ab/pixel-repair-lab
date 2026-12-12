@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-20",
+  "game": "bridge",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "桥牌 · 九墩之约",
+    "en": "Bridge · Nine Tricks"
+  },
+  "seed": 565018
+}

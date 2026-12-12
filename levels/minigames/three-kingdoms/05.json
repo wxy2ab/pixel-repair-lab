@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-05",
+  "game": "three-kingdoms",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "中原故人 · 周瑜",
+    "en": "Central Plains · Old Friends · Zhou Yu"
+  },
+  "seed": 565762
+}

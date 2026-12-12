@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-48",
+  "game": "cinderwatch",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "迷雾沼泽 · 沉沼之冠",
+    "en": "Mirefen · The Sunken Crown"
+  },
+  "seed": 86
+}

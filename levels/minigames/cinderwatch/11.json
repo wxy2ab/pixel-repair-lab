@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-11",
+  "game": "cinderwatch",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "灰烬隘口 · 长夜巡山",
+    "en": "Ashen Pass · The Long Patrol"
+  },
+  "seed": 43
+}

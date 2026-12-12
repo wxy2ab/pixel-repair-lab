@@ -5,7 +5,7 @@
   "order": 8764,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 换向扳杆","en":"Switchyard · The Reversing Lever"},
   "brief": {"zh":"把红心箱、黑桃箱推到各自花色的货位。在相邻格拨动轨道阀，空轨会顺时针转动。箱子下方的轨道保持原来的朝向。","en":"Deliver the heart crate and the spade crate to their matching bays. Nudge the valve from an adjacent tile to turn empty rails clockwise. A rail under a crate keeps its orientation."},

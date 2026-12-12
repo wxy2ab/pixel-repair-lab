@@ -35,6 +35,8 @@
 .glyph-orders { margin: 8px 0; padding: 7px 9px; border-radius: 7px; background: #182c35ed; }
 .glyph-orders-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; color: #fff0d2; font-size: .82rem; }
 .glyph-orders-heading span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.glyph-budget { margin: 4px 0 0; color: #c8e6e1; font-size: .76rem; line-height: 1.35; }
+.glyph-budget[data-tight] { color: #ffcf83; }
 .glyph-orders ol { display: flex; flex-wrap: wrap; gap: 3px; margin: 5px 0 0; padding: 0; list-style: none; }
 .glyph-orders li { position: relative; width: clamp(22px, 3.3cqi, 30px); aspect-ratio: 1; border-radius: 4px; background: #324d57; }
 .glyph-orders li[aria-current] { outline: 2px solid var(--glyph-gold); }
@@ -57,6 +59,10 @@
 .glyph-board button[data-rejected] { box-shadow: inset 0 0 0 2px #efa797; }
 .glyph-board button[data-hint] { outline: 3px dashed #a9f4d4; outline-offset: -4px; }
 .glyph-board button[data-hint][aria-pressed="true"] { outline-style: solid; }
+.glyph-board button[data-swap] { --choice: #9cecc5; box-shadow: inset 0 0 0 2px var(--choice); }
+.glyph-board button[data-swap=order] { --choice: #ffdc82; }
+.glyph-choice { position: absolute; z-index: 2; top: 0; right: 0; color: #17343b; background: var(--choice);
+  border-radius: 0 4px; line-height: 1; padding: 1px 2px; pointer-events: none; font-weight: bold; font-size: clamp(.78rem, 2cqi, 1rem); }
 .glyph-flower { display: block; width: 100%; height: 100%; position: relative; pointer-events: none; }
 .glyph-board button[data-bloom] { z-index: 1; background: #7c7971; box-shadow: inset 0 0 0 2px #e9ca88; }
 .glyph-board button[data-bloom]::after {
@@ -100,6 +106,11 @@
 .glyph-moon { display: block; color: #f6dba5; font: 500 clamp(1.3rem, 4cqi, 2.2rem)/1 Georgia, serif; }
 .glyph-menu h2 { margin: 8px 0 5px; color: #fff0ce; font: 650 clamp(1.05rem, 3.2cqi, 1.65rem)/1.24 Georgia, 'Songti SC', serif; }
 .glyph-menu p { margin: 0 0 12px; font-size: .85rem; line-height: 1.4; color: #e9e5d6; }
+.glyph-menu .glyph-missing { color: #ffe09f; }
+.glyph-bonus { position: absolute; z-index: 2; top: 12%; left: 50%; transform: translateX(-50%); pointer-events: none;
+  padding: 5px 12px; border: 1px solid #ffe5a9; border-radius: 16px; background: #142d39f0; color: #ffe5a9;
+  font: bold clamp(.84rem, 2.1cqi, 1.2rem) var(--mono); animation: glyph-score .4s ease-out both; }
+@keyframes glyph-score { from { transform: translate(-50%, 25%); opacity: .6; } 56% { opacity: 1; } to { transform: translate(-50%, -75%); opacity: .2; } }
 .glyph-menu-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
 .glyph-menu-actions > *, .glyph-tools button { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 6px; font: inherit; font-weight: 650; touch-action: manipulation; }
 .glyph-menu-actions a { text-decoration: none; }
@@ -163,5 +174,6 @@
   .glyph-tools:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .glyph-bonus { display: none; }
   .glyph-petal[data-fall], .glyph-board button[data-bloom]::after, .glyph-board button[data-item-effect]::after { animation: none; }
 }

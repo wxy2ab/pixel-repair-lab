@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-42",
+  "game": "bridge",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "桥牌 · 加倍成局",
+    "en": "Bridge · Doubled Game"
+  },
+  "seed": 675656
+}

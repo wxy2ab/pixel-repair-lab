@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-36",
+  "game": "cinderwatch",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "灰烬隘口 · 幽魂叩门",
+    "en": "Ashen Pass · Wraiths at the Gate"
+  },
+  "seed": 60
+}

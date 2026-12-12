@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-13",
+  "game": "bridge",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "桥牌 · 盯紧红心",
+    "en": "Bridge · Tracking Hearts"
+  },
+  "seed": 530028
+}

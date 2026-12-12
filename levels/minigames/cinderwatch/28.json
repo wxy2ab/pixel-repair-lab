@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-28",
+  "game": "cinderwatch",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "迷雾沼泽 · 毒雾潭",
+    "en": "Mirefen · Venom Pool"
+  },
+  "seed": 41
+}

@@ -3,8 +3,8 @@ import type { Locale } from '../../shared/types'
 import { playGameSound } from '../challengeSound'
 import { tr } from '../text'
 import {
-  findGardenMove, GARDEN_SIZE, gardenItemCells, gardenNeighbors, gardenNextMilestone, gardenOrderFlower, gardenOrderLength, gardenSpecies,
-  settleGarden, startGarden, swapFlowers, useGardenItem, type GardenItem,
+  GARDEN_SIZE, gardenHint, gardenItemCells, gardenNeighbors, gardenNextMilestone, gardenOrderFlower, gardenOrderLength, gardenSpecies,
+  settleGarden, startGarden, swapFlowers, useGardenItem, type GardenItem, type GardenState,
 } from './glyph-garden-rules'
 import './glyph-garden.css'
 
@@ -24,12 +24,14 @@ const gardenTools: { kind: GardenItem; name: [string, string]; symbol: string; r
   { kind: 'vortex', name: ['旋涡', 'Vortex'], symbol: '◎', recipe: ['三连 + 四连', '3 + 4'], effect: ['消除全场与选中花朵同色的花。', 'Clear every flower of the chosen color.'] },
   { kind: 'steps', name: ['加步', 'Moves'], symbol: '+2', recipe: ['三连 + 五连', '3 + 5'], effect: ['增加两步。步数用尽仍未达标时，自动使用一份。', 'Gain two moves. One is used automatically if you run out before meeting the goals.'] },
 ]
-type Mode = 'ready' | 'play' | 'paused'
-type FlowerPair = { kind: 'rejected' | 'swapped' | 'hint'; cells: [number, number]; fillsOrder?: boolean }
+type Mode = 'ready' | 'play' | 'paused' | 'restart'
+type FlowerPair = { kind: 'rejected' | 'swapped'; cells: [number, number] }
+  | ({ kind: 'hint' } & NonNullable<ReturnType<typeof gardenHint>>)
   | { kind: 'frozen'; cells: [number] }
 
 export default function GlyphGarden({ locale, level, nextHref, onComplete }: { locale: Locale; level?: number; nextHref?: string; onComplete?: () => void }) {
   const [state, setState] = useState(() => startGarden(Math.random, level))
+  const [rewind, setRewind] = useState<GardenState | 'spent' | null>(null)
   const [mode, setMode] = useState<Mode>('ready')
   const [cursor, setCursor] = useState(middle)
   const [selected, select] = useState<number | null>(null)
@@ -63,6 +65,16 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
       : t(`最多 ${milestone.frost} 格结一层霜`, `a single frost layer can form on up to ${milestone.frost} ${tiles}`))
   }
   const orderOpen = state.ordersFilled < course.orders
+  const spareMoves = state.moves + 2 * state.inventory.steps - (course.orders - state.ordersFilled)
+  const choices = new Map<number, 'order' | 'match'>()
+  if (ongoing && !resolving && selected !== null) {
+    for (const cell of [selected - GARDEN_SIZE, selected + GARDEN_SIZE, selected - 1, selected + 1]) {
+      const swap = swapFlowers(state, selected, cell)
+      if (swap !== state) choices.set(cell, swap.ordersFilled > state.ordersFilled ? 'order' : 'match')
+    }
+  }
+  const bedsDone = course.beds.length - state.bedsLeft.length
+  const undoAvailable = rewind && rewind !== 'spent' && !resolving
   const orderKind = gardenOrderFlower(course, state.ordersFilled)
   const orderLength = gardenOrderLength(course, state.ordersFilled)
   const nextFlower = flowers[orderKind]
@@ -112,7 +124,7 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
   }, [ongoing])
 
   useEffect(() => {
-    if (mode === 'paused' || state.status !== 'playing') (nextLevel.current ?? resume.current)?.focus({ preventScroll: true })
+    if (mode === 'paused' || mode === 'restart' || state.status !== 'playing') (nextLevel.current ?? resume.current)?.focus({ preventScroll: true })
   }, [mode, state.status])
 
   function focusFlower(i: number) {
@@ -122,13 +134,31 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
   }
   function begin(fresh: boolean) {
     const nextCursor = fresh ? middle : cursor
-    if (fresh) { setState(startGarden(Math.random, level)); select(null); setPair(null) }
+    if (fresh) { setState(startGarden(Math.random, level)); setRewind(null); select(null); setPair(null) }
     if (fresh) setAddedMoves(false)
     setAiming(null)
     gesture.current = undefined
     swiped.current = false
     setMode('play')
     focusFlower(nextCursor)
+  }
+  function restart() {
+    if (state.status === 'playing' && state.turnsPlayed > 0) {
+      gesture.current = undefined
+      setMode('restart')
+    } else begin(true)
+  }
+  function commit(next: GardenState) {
+    if (rewind !== 'spent') setRewind(state)
+    setState(next)
+  }
+  function undo() {
+    if (!undoAvailable) return
+    setState(rewind)
+    setRewind('spent')
+    select(null); setPair(null); setAddedMoves(false)
+    begin(false)
+    playGameSound('undo')
   }
   function exchange(from: number, to: number) {
     if (!ongoing || resolving || aiming) return
@@ -141,7 +171,7 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
     setPair({ kind: next === state ? 'rejected' : 'swapped', cells: [from, to] })
     select(null)
     if (next === state) playGameSound('blocked')
-    else setState(next)
+    else commit(next)
   }
   function pick(i: number) {
     if (!ongoing || resolving) return
@@ -163,7 +193,7 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
     if (!ongoing || resolving) return
     const next = useGardenItem(state, item, cell)
     if (next === state) return
-    setState(next)
+    commit(next)
     select(null)
     setPair(null)
     setAiming(null)
@@ -185,13 +215,16 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
     setAiming(null)
     setAimCell(null)
     setAddedMoves(false)
-    const orderMove = orderOpen ? findGardenMove(state.board, orderKind, orderLength, state.frost) : undefined
-    const cells = orderMove ?? findGardenMove(state.board, undefined, 3, state.frost)
-    if (cells) { select(null); setPair({ kind: 'hint', cells, fillsOrder: Boolean(orderMove) }) }
+    const move = gardenHint(state)
+    if (move) { select(null); setPair({ kind: 'hint', ...move }) }
   }
   function handleKeys(event: KeyboardEvent<HTMLElement>) {
     if (event.metaKey || event.ctrlKey || event.altKey) return
     const key = event.key.toLowerCase()
+    if (mode === 'restart') {
+      if (key === 'escape') { event.preventDefault(); begin(false) }
+      return
+    }
     if (key === 'escape' && ongoing && aiming) {
       event.preventDefault()
       setAiming(null)
@@ -203,7 +236,7 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
       else begin(false)
     } else if (key === 'r') {
       event.preventDefault()
-      begin(true)
+      if (!event.repeat) restart()
     } else if (ongoing && field.current?.contains(event.target as Node)) {
       const row = Math.floor(cursor / GARDEN_SIZE), col = cursor % GARDEN_SIZE
       let to = cursor
@@ -267,14 +300,24 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
     : pair?.kind === 'frozen' ? t('霜格里的花无法交换。消除本格或上下左右的花可融一层霜，步数已保留。',
       'Frost holds this flower in place. Clear it or a flower directly beside it to melt one layer. Your move was kept.')
     : pair?.kind === 'rejected' ? t('这两朵换位后没有连成三朵同色花，步数已保留。', 'These flowers would not make a line of three. Your move was kept.')
+    : selected !== null && !resolving ? choices.size
+      ? t('点有标记的邻花可消除。', 'Tap a marked neighbor to match.') + (orderOpen ? t('金色星标还能交当前花单。', ' A gold star also fills the current order.') : '')
+      : t('这朵花和邻花交换都不能消除。再点它取消，换一朵试试。', 'No match from here. Tap again to deselect and try another flower.')
     : pair?.kind === 'hint' && orderOpen ? (pair.fillsOrder
       ? t(`交换描边的两朵花，可以交付${orderName}花单。`, 'Swap the outlined flowers to fill the current order.')
       : t(`当前没有能直接完成${orderName}花单的交换。可以先交换描边的两朵花，调整花圃。`, 'There is no direct match for this order. Swap the outlined flowers to rearrange the garden.'))
-    : pair?.kind === 'hint' ? t('交换描边的两朵花，可以连成三朵或更多同色花。', 'Swap the two outlined flowers to make a line of three or more.')
+    : pair?.kind === 'hint' ? t(`交换描边的两朵花，第一轮可消除 ${pair.blooms} 朵花。`, `Swap the outlined flowers to clear ${pair.blooms} flowers in the first bloom.`)
     : state.reshuffled ? t('花圃已重新排列，可以继续交换。', 'The garden was reshuffled. A new swap is available.')
     : resolving ? t(`正在绽放 · 连锁 ×${state.chain}`, `Blooming · cascade ×${state.chain}`)
-    : state.gain > 0 ? t(`上次绽放 +${state.gain} 分`, `Last bloom +${state.gain} points`)
+    : state.turnGain > 0 ? t(`这一步共得 ${state.turnGain} 分`, `Last move +${state.turnGain} points`)
     : t('每朵花 40 分，连锁第 2 层按 2 倍、第 3 层按 3 倍计分。', 'Each bloom earns 40 points times its cascade depth.')
+
+  const remainingGoals = [
+    state.score < course.target && t(`${course.target - state.score} 分`, `${course.target - state.score} points`),
+    orderOpen && t(`${course.orders - state.ordersFilled} 份花单`, `${course.orders - state.ordersFilled} orders`),
+    state.harvested < course.harvest && t(`${course.harvest - state.harvested} 朵${flowers[course.flower].zh}`, `${course.harvest - state.harvested} × ${flowers[course.flower].en}`),
+    bedsDone < course.bedGoal && t(`${course.bedGoal - bedsDone} 个金框`, `${course.bedGoal - bedsDone} gold tiles`),
+  ].filter(Boolean)
 
   return <section className="glyph-garden" data-testid="glyph-garden" data-phase={phase} onKeyDown={handleKeys}
     aria-label={t('符花庭园', 'Glyph Garden play area')}>
@@ -294,6 +337,11 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
             <strong>{orderOpen ? t(`花单 · 轮到${orderName}`, `Order · Match ${orderName}`) : t('花单已完成', 'Orders complete')}</strong>
             <span data-stat="orders">{state.ordersFilled} / {course.orders}</span>
           </div>
+          {orderOpen && <p className="glyph-budget" data-tight={spareMoves <= 2 || undefined}>
+            {spareMoves < 0 ? t(`交齐花单还缺 ${-spareMoves} 步，试着用三连和五连赚取加步。`, `Short by ${-spareMoves} moves. Combine a line of 3 with a line of 5 to earn moves.`)
+              : spareMoves === 0 ? t('余下每一步都要交单。', 'Every remaining swap must fill an order.')
+              : t(`还能用 ${spareMoves} 步调整花圃。`, `${spareMoves} moves to spare for rearranging.`)}
+          </p>}
           {orderOpen && <ol aria-label={t('接下来的花单', 'Upcoming flower orders')} start={state.ordersFilled + 1}>{Array.from({ length: Math.min(5, course.orders - state.ordersFilled) }, (_, offset) => {
             const i = state.ordersFilled + offset
             const kind = gardenOrderFlower(course, i)
@@ -306,7 +354,7 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
           })}</ol>}
         </div>}
         {course.harvest > 0 && <p className="glyph-unlock">{flowers[course.flower][locale]} · {Math.min(state.harvested, course.harvest)} / {course.harvest}</p>}
-        {course.bedGoal > 0 && <p className="glyph-unlock">{t('在金框内消花', 'Bloom on gold tiles')} · {Math.min(course.bedGoal, course.beds.length - state.bedsLeft.length)} / {course.bedGoal}</p>}
+        {course.bedGoal > 0 && <p className="glyph-unlock">{t('在金框内消花', 'Bloom on gold tiles')} · {Math.min(course.bedGoal, bedsDone)} / {course.bedGoal}</p>}
         <div className="glyph-season">
           <div className="glyph-season-counts">
             <span>{t('有效交换', 'Successful swaps')} <b data-stat="turns">{state.turnsPlayed}</b></span>
@@ -328,16 +376,19 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
             const thawed = state.thawed.includes(i)
             const pairKind = pair?.cells.includes(i) ? pair.kind : undefined
             const blooming = state.matched.includes(i)
+            const choice = choices.get(i)
             return <button key={i} type="button" data-flower-cell={i} data-kind={kind} data-bloom={blooming || undefined} data-bed={marked || undefined}
               data-frost={layers || undefined} data-thawed={thawed || undefined} data-new-frost={state.frostAdded.includes(i) || undefined}
               data-frost-blocked={pairKind === 'frozen' || undefined}
               data-item-preview={preview.includes(i) ? aiming : undefined} data-item-target={ongoing && aiming && target === i || undefined}
               data-item-effect={blooming && state.activeItem || undefined}
               data-rejected={pairKind === 'rejected' || undefined} data-hint={pairKind === 'hint' || undefined}
+              data-swap={choice}
               style={flowerStyle(kind)} aria-pressed={selected === i}
               aria-disabled={!ongoing || resolving} tabIndex={ongoing && i === cursor ? 0 : -1}
               aria-label={t(`第 ${row + 1} 行第 ${col + 1} 列，${bloom.zh}`, `Row ${row + 1}, column ${col + 1}, ${bloom.en}`) + (marked ? t('，金框', ', gold tile') : '')
                 + (layers ? t(`，${layers} 层霜，无法交换`, `, ${layers === 2 ? 'double' : 'single'} frost, cannot swap`) : '')
+                + (choice === 'order' ? t('，换位可交单', ', swap to fill the order') : choice ? t('，换位可消除', ', swap to match') : '')
                 + (pairKind === 'hint' ? t('，建议交换', ', suggested swap') : '')}
               onFocus={() => setCursor(i)}
               onPointerEnter={event => { if (aiming && event.pointerType !== 'touch') setAimCell(i) }}
@@ -363,27 +414,39 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
                 <i className="glyph-mark">{bloom.mark}</i>
               </span>
               {(layers > 0 || thawed) && <span className="glyph-frost-tag" aria-hidden="true">{layers > 0 ? `❄${layers}` : '❄✓'}</span>}
+              {choice && <span className="glyph-choice" aria-hidden="true">{choice === 'order' ? '★' :
+                selected === i - 1 ? '←' : selected === i + 1 ? '→' : selected === i - GARDEN_SIZE ? '↑' : '↓'}</span>}
             </button>
           })}
         </div>
+        {resolving && ongoing && <div className="glyph-bonus" aria-hidden="true" key={state.refills}>
+          ×{state.chain} · +{state.matched.length * 40 * state.chain}
+        </div>}
         {phase !== 'play' && <div className="glyph-overlay">
           <div className="glyph-menu">
             <span className="glyph-moon" aria-hidden="true">☾</span>
             <h2>{phase === 'ready' ? t('唤醒月下花园', 'Awaken the moon garden')
+              : phase === 'restart' ? t('放弃这局花圃？', 'Restart this garden?')
               : phase === 'paused' ? t('花园已暂停', 'Garden paused') : phase === 'won' && level ? t(`第 ${level} 关已通关`, `Level ${level} cleared`)
               : phase === 'won' ? t('月下花园苏醒了', 'The moon garden awakens') : t('再待一个春天', 'Another spring awaits')}</h2>
-            <p>{phase === 'ready' ? goals.join(locale === 'zh' ? '' : ' ') : phase === 'paused'
+            <p>{phase === 'ready' ? goals.join(locale === 'zh' ? '' : ' ') : phase === 'restart'
+              ? t(`将清空本局的 ${state.score} 分和已获得的道具。`, `Restarting clears your ${state.score} points and your tools for this game.`)
+              : phase === 'paused'
               ? t('继续后从当前花圃接着玩。', 'Resume from the same flower bed.')
               : t(`最终得分 ${state.score.toLocaleString(locale)} · 剩余 ${state.moves} 步`, `Final score ${state.score.toLocaleString(locale)} · ${state.moves} moves left`)
                 + (course.orders ? t(` · 花单 ${state.ordersFilled} / ${course.orders}`, ` · Orders ${state.ordersFilled} / ${course.orders}`) : '')}</p>
+            {phase === 'lost' && <p className="glyph-missing">{t('还差', 'Still needed ')}{remainingGoals.join(t('、', ', '))}</p>}
+            {(phase === 'won' || phase === 'lost') && <p>{t('最长连锁', 'Best cascade')} ×{state.longest}</p>}
             <div className="glyph-menu-actions">
+              {phase === 'lost' && undoAvailable && <button type="button" className="glyph-replay" onClick={undo}>{t('撤回最后一步', 'Undo last move')}</button>}
               {phase === 'won' && level && <a className="glyph-primary" href={nextHref ?? '#minigames'} ref={nextLevel}>
                 {nextHref ? t('下一关', 'Next level') : t('返回小游戏', 'All mini games')}<span aria-hidden="true"> →</span></a>}
               <button className={phase === 'won' && level ? 'glyph-replay' : 'glyph-primary'} type="button" ref={resume}
-                onClick={() => begin(phase !== 'paused' && phase !== 'ready')}>
-                {phase === 'ready' ? t('开始游戏', 'Start game') : phase === 'paused' ? t('继续游戏', 'Resume')
+                onClick={() => begin(phase === 'won' || phase === 'lost')}>
+                {phase === 'ready' ? t('开始游戏', 'Start game') : phase === 'paused' || phase === 'restart' ? t('继续游戏', 'Resume')
                   : level ? t('重玩本关', 'Replay level') : t('再玩一局', 'Play again')}
               </button>
+              {phase === 'restart' && <button type="button" className="glyph-replay" onClick={() => begin(true)}>{t('确认重新开始', 'Confirm restart')}</button>}
             </div>
           </div>
         </div>}
@@ -403,11 +466,16 @@ export default function GlyphGarden({ locale, level, nextHref, onComplete }: { l
           })}
         </div>}
         {phase === 'play' && <button type="button" onClick={hint} disabled={resolving}>{t('提示一步', 'Show a move')}</button>}
+        {phase === 'play' && <button type="button" onClick={undo} disabled={!undoAvailable}
+          title={t('每局可以撤回一次交换或道具。', 'Undo one swap or tool use per game.')}>
+          {t('撤回','Undo')} ×{rewind === 'spent' ? 0 : 1}</button>}
         {phase === 'play' && <button type="button" onClick={() => setMode('paused')}>{t('暂停', 'Pause')}</button>}
-        {(phase === 'play' || phase === 'paused') && <button type="button" onClick={() => begin(true)}>{t('重新开始', 'Restart')}</button>}
+        {(phase === 'play' || phase === 'paused') && <button type="button" onClick={restart}>{t('重新开始', 'Restart')}</button>}
       </div>
     </div>
     <div className="glyph-foot"><p className="glyph-status" role="status" aria-live="polite">{feedback}
+      {pair?.kind === 'hint' && pair.beds > 0 && <strong> · {t(`金框 +${pair.beds}`, `Gold tiles +${pair.beds}`)}</strong>}
+      {pair?.kind === 'hint' && pair.flowers > 0 && <strong> · {t(`采花 +${pair.flowers}`, `Harvest +${pair.flowers}`)}</strong>}
       {earned.length > 0 && <strong> · {t('获得', 'Earned')} {earned.join(t('、', ', '))}</strong>}
       {state.stepsRescued && <strong> · {t('已自动使用加步，续行 2 步。', 'A move token was used automatically for two more moves.')}</strong>}
       {state.thawed.length > 0 && <strong> · {t(`${state.thawed.length} 格融去一层霜`, `One frost layer melted on ${state.thawed.length} ${state.thawed.length === 1 ? 'tile' : 'tiles'}`)}</strong>}

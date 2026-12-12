@@ -5,7 +5,7 @@ import { runProgram } from '../src/engine/run'
 import { initialSnapshot } from '../src/engine/snapshot'
 import { scanLevels } from '../src/server/catalog'
 import { cardsToPython } from '../src/shared/cards'
-import { challengeDirectory } from '../src/shared/challengeDirectory'
+import { challengeDifficulties, challengeDirectory } from '../src/shared/challengeDirectory'
 import { prerequisiteIssues } from '../src/shared/coursePrerequisites'
 import { boardMatrix } from '../src/shared/gridMapIdentity'
 import type { GridLevel, Level, Position, Warehouse } from '../src/shared/types'
@@ -52,18 +52,20 @@ test('the warehouse route progresses from starter to expert with distinct layout
   const challengeCatalog = buildChallengeCatalog(pack, groupLevels(catalog), [])
   const route = buildChallengeRoutes(challengeCatalog.entries, []).find(route => route.type === 'warehouse')
   assert.ok(route)
-  const publishedOrders: number[] = []
-  for (const [first, count, difficulty] of [[2161, 6, 'starter'], [2301, 24, 'starter'],
-    [2167, 6, 'intermediate'], [2325, 48, 'intermediate'], [2409, 62, 'intermediate'], [2701, 120, 'intermediate'],
-    [1981, 30, 'advanced'], [2101, 60, 'advanced'], [2373, 36, 'advanced'], [2471, 130, 'advanced'], [2821, 220, 'advanced'],
-    [2601, 100, 'expert'], [3041, 160, 'expert']] as const) {
-    const expected = Array.from({ length: count }, (_, i) => first + i)
-    const freeChoice = filterChallenges(challengeCatalog.entries, { type: 'warehouse', difficulty })
-    assert.deepEqual(freeChoice.map(entry => entry.level.order).filter(order => order >= first && order < first + count), expected)
-    publishedOrders.push(...expected)
+  const publishedOrders = new Set(pack.map(level => level.order))
+  assert.equal(publishedOrders.size, pack.length)
+  for (const [first, last] of [[1981, 2010], [2101, 2173], [2301, 3206]]) {
+    for (let order = first; order <= last; order++) assert.ok(publishedOrders.has(order), 'Missing warehouse ' + order)
   }
-  assert.deepEqual(route.entries.map(entry => entry.level.order).filter(order => publishedOrders.includes(order)), publishedOrders)
-  assert.equal(new Set(pack.map(level => level.order)).size, pack.length)
+  const routeOrders: number[] = []
+  for (const difficulty of challengeDifficulties) {
+    const expected = pack.filter(level => level.difficulty === difficulty).map(level => level.order).sort((a, b) => a - b)
+    assert.ok(expected.length, difficulty)
+    const freeChoice = filterChallenges(challengeCatalog.entries, { type: 'warehouse', difficulty })
+    assert.deepEqual(freeChoice.map(entry => entry.level.order), expected)
+    routeOrders.push(...expected)
+  }
+  assert.deepEqual(route.entries.map(entry => entry.level.order), routeOrders)
   const layouts = new Map<string, string>()
   const pushesByOrder = new Map<number, number>()
   for (const level of pack) {
@@ -78,8 +80,9 @@ test('the warehouse route progresses from starter to expert with distinct layout
     assert.ok(level.objectives.some(goal => goal.type === 'parkBoxes'), level.id)
     const { boxes, targets } = level.warehouse
     assert.ok(warehouseParked(boxes, targets) < targets.length, level.id)
-    if (level.difficulty === 'advanced') assert.ok(boxes.length >= 3, level.id)
-    if (level.difficulty === 'expert') assert.ok(boxes.length >= 4, level.id)
+    if (level.order >= 2161 && level.order <= 2166 || level.order >= 2301 && level.order <= 2324) {
+      assert.equal(level.difficulty, 'starter', level.id)
+    }
     if (level.order >= 2167 && level.order <= 2172) assert.ok(boxes.length >= 2, level.id)
     const result = runProgram(level, cardsToPython(level.cards, level.solutionCards))
     assert.equal(result.won, true, level.id + ' ' + JSON.stringify(result.issue))
@@ -100,6 +103,75 @@ test('the warehouse route progresses from starter to expert with distinct layout
     assert.ok(pushes[0] >= minimum)
     assert.deepEqual(pushes, [...pushes].sort((a, b) => a - b))
   }
+})
+
+// Try every delivery order with other crates frozen. The active crate can turn,
+// cross a bay and change pushing side. Once parked it must stay put.
+function canDeliverOneAtATime({ tiles, start, warehouse }: WarehouseLevel) {
+  const width = tiles[0].length + 2
+  const size = (tiles.length + 2) * width
+  const cell = ({ x, y }: Position) => (y + 1) * width + x + 1
+  const steps = [1, -1, width, -width]
+  const floor = new Uint8Array(size)
+  tiles.forEach((row, y) => [...row].forEach((tile, x) => { if (tile === '.') floor[cell({ x, y })] = 1 }))
+  const bays = new Set(warehouse.targets.map(cell))
+  const visited = new Set<string>()
+
+  function deliver(player: number, boxes: number[]): boolean {
+    if (boxes.every(box => bays.has(box))) return true
+    const key = [player, ...boxes.toSorted((a, b) => a - b)].join(',')
+    if (visited.has(key)) return false
+    visited.add(key)
+    for (const active of boxes) {
+      if (bays.has(active)) continue
+      const fixed = boxes.filter(box => box !== active)
+      const free = (at: number) => floor[at] && !fixed.includes(at)
+      const queue = [player * size + active]
+      const seen = new Set(queue)
+      for (let head = 0; head < queue.length; head++) {
+        const from = Math.floor(queue[head] / size)
+        const crate = queue[head] % size
+        for (const step of steps) {
+          const to = from + step
+          const pushed = to === crate
+          const next = pushed ? crate + step : crate
+          if (!free(pushed ? next : to)) continue
+          const state = to * size + next
+          if (seen.has(state)) continue
+          if (pushed && bays.has(next) && deliver(to, [...fixed, next])) return true
+          seen.add(state)
+          queue.push(state)
+        }
+      }
+    }
+    return false
+  }
+  return deliver(cell(start), warehouse.boxes.map(cell))
+}
+
+test('generated expert warehouses require interleaving even when a different delivery order is allowed', () => {
+  const ordinary = catalog.filter((level): level is WarehouseLevel => level.kind === 'grid' && !!level.warehouse
+    && level.id.startsWith('challenge-sokoban-') && level.order <= 3200 && level.order !== 2173)
+  assert.equal(ordinary.length, 1002)
+  for (const level of ordinary) {
+    if (level.order === 2622 || level.order >= 3185) {
+      assert.equal(level.difficulty, 'intermediate', level.id)
+      assert.equal(canDeliverOneAtATime(level), true, level.id)
+    }
+    if (level.difficulty === 'expert') assert.equal(canDeliverOneAtATime(level), false, level.id)
+  }
+})
+
+test('staging and shared controls distinguish tight puzzles from long deliveries', () => {
+  const levels = new Map(catalog.map(level => [level.id, level]))
+  for (const [id, difficulty] of [
+    ['challenge-sokoban-diagonal-gantry', 'expert'],
+    ['challenge-sokoban-lyra-navigation-lamp', 'intermediate'],
+    ['challenge-sokoban-heliopause-deep-space-relay', 'intermediate'],
+    ['challenge-switchyard-14', 'advanced'],
+    ['challenge-gatehouse-64', 'expert'],
+    ['challenge-transfer-quay-13', 'intermediate'],
+  ]) assert.equal(levels.get(id)?.difficulty, difficulty, id)
 })
 
 test('the verified Boxoban challenges reproduce all four upstream hard files in order', () => {

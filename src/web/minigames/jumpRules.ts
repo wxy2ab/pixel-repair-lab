@@ -32,6 +32,17 @@ export function nextJumpPad(from: JumpPad, random = Math.random): JumpPad {
     radius: Math.max(18, 34 - index * 1.2) }
 }
 
+const centerScale = .32
+
+/** Distances along the actual jump heading. After an off-center landing it may cut diagonally across the next square. */
+export function jumpWindow(start: JumpPoint, target: JumpPad) {
+  const dx = Math.abs(target.x - start.x), dy = Math.abs(target.y - start.y)
+  const gap = Math.hypot(dx, dy)
+  const reach = target.radius * gap / Math.max(dx, dy)
+  const perfect = target.radius * centerScale
+  return { near: gap - reach, far: gap + reach, centerNear: gap - perfect, centerFar: gap + perfect }
+}
+
 export function planJump(start: JumpPoint, pad: JumpPad, target: JumpPad, heldMs: number) {
   const aimX = target.x - start.x, aimY = target.y - start.y
   const gap = Math.hypot(aimX, aimY)
@@ -39,6 +50,6 @@ export function planJump(start: JumpPoint, pad: JumpPad, target: JumpPad, heldMs
   const end = { x: start.x + distance * aimX / gap, y: start.y + distance * aimY / gap }
   const on = (p: JumpPad) => Math.max(Math.abs(end.x - p.x), Math.abs(end.y - p.y)) <= p.radius
   const landed = on(target) ? 'next' : on(pad) ? 'same' : 'miss'
-  const points = landed === 'next' ? (Math.hypot(end.x - target.x, end.y - target.y) <= target.radius * .32 ? 2 : 1) : 0
+  const points = landed === 'next' ? (Math.hypot(end.x - target.x, end.y - target.y) <= target.radius * centerScale ? 2 : 1) : 0
   return { start, end, distance, landed, points, duration: 300 + distance * 1.9 } as const
 }

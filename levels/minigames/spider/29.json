@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-29",
+  "game": "spider",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 29 关",
+    "en": "Spider Solitaire · Level 29"
+  },
+  "seed": 213371
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-42",
+  "game": "spider",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 42 关",
+    "en": "Spider Solitaire · Level 42"
+  },
+  "seed": 215868
+}

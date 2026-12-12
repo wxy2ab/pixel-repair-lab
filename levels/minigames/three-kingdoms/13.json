@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-13",
+  "game": "three-kingdoms",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "江东金印 · 周瑜",
+    "en": "Jiangdong · Golden Seal · Zhou Yu"
+  },
+  "seed": 649776
+}

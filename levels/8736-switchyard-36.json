@@ -5,7 +5,7 @@
   "order": 8736,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 弯道除冰车","en":"Switchyard · Deicing Crew"},
   "brief": {"zh":"把黑桃箱、梅花箱、星形箱推到各自花色的货位。推上冰面的货箱会一直滑到冰面外或障碍前。进出轨道要对准开口。","en":"Deliver the spade crate, the club crate, and the star crate to their matching bays. A crate pushed onto ice slides until it leaves the ice or meets an obstacle. Crates must follow the open ends of the rails."},

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-03",
+  "game": "spider",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 3 关",
+    "en": "Spider Solitaire · Level 3"
+  },
+  "seed": 210212
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-39",
+  "game": "three-kingdoms",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "巴蜀破局 · 黄月英",
+    "en": "Bashu · Breakthrough · Huang Yueying"
+  },
+  "seed": 929302
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-41",
+  "game": "three-kingdoms",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "河北初约 · 曹操",
+    "en": "Hebei · The Pact · Cao Cao"
+  },
+  "seed": 952798
+}

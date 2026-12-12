@@ -114,11 +114,15 @@ function burst(x, y, color = "#ffdc78", label = "") {
 function finish(won) {
   if (phase !== "playing") return;
   phase = won ? "won" : "lost";
+  window.stationGame.publish();
   pointer = null;
   tone(won ? 880 : 160);
 }
 function start() {
-  if (phase === "ready") phase = "playing";
+  if (phase === "ready") {
+    phase = "playing";
+    window.stationGame.publish();
+  }
 }
 function restart() {
   phase = "ready";
@@ -188,12 +192,16 @@ function frame(ts) {
   }
   floats = floats.filter((p) => p.life > 0);
   ctx.restore();
-  guide(117, 191, 167, 224, tr("拖动引导钢球", "Drag to guide the ball"));
+  if (!anchor && !held.size) guide(117, 191, 167, 224, tr("拖动引导钢球", "Drag to guide the ball"));
+  if (phase === "paused") {
+    box(105, 350, 240, 58, "#17263b");
+    text(tr("已暂停", "Paused"), 225, 379, 24);
+  }
   if (phase === "won" || phase === "lost") {
     box(25, 248, 400, 290, "#111c30", 24);
-    text(phase === "won" ? tr("挑战成功！", "YOU DID IT!") : tr("再试一次！", "TRY AGAIN!"), 225, 299, 31, "#ffdf8a");
+    text(phase === "won" ? tr("逃出神庙！", "Escaped!") : tr("时间到", "Time up"), 225, 299, 31, "#ffdf8a");
     text(result(), 225, 353, 19);
-    text(tr("得分 ", "SCORE ") + score, 225, 397, 23);
+    text(tr(`用时 ${elapsed.toFixed(1)} 秒 · 掉落 ${deaths} 次`, `${elapsed.toFixed(1)}s · Falls ${deaths}`), 225, 397, 21);
     box(95, 447, 260, 62, "#ffd077", 18);
     text(tr("再来一局 ↻", "PLAY AGAIN ↻"), 225, 478, 24, "#322435");
   }
@@ -230,7 +238,10 @@ function release(e, cancel = false) {
   pointer = null;
   if (phase === "playing") {
     if (cancel) cancelInput();
-    else up(pos(e));
+    else {
+      move(pos(e));
+      up(true);
+    }
   }
 }
 canvas.addEventListener("pointerup", (e) => release(e));
@@ -293,13 +304,19 @@ function init() {
 function down(p) {
   anchor = p;
 }
+function brake() {
+  ball.vx *= .15;
+  ball.vy *= .15;
+}
 function move(p) {
   if (anchor) {
+    if (Math.hypot(p.x - anchor.x, p.y - anchor.y) > 10) anchor.moved = true;
     tilt.x = clamp((p.x - anchor.x) / 65, -1, 1);
     tilt.y = clamp((p.y - anchor.y) / 65, -1, 1);
   }
 }
-function up() {
+function up(tap = false) {
+  if (tap && anchor && !anchor.moved) brake();
   anchor = null;
   tilt = { x: 0, y: 0 };
 }
@@ -335,9 +352,10 @@ function update(dt) {
   }
   for (const [x, y] of l.holes) if (Math.hypot(ball.x - x, ball.y - y) < 19) {
     deaths++;
+    held.clear();
     burst(x, y, "#a78aff", tr("掉入陷阱", "TRAP!"));
-    ball = { x: 110, y: 175, vx: 0, vy: 0 };
-    keyTaken = false;
+    const [safeX, safeY] = keyTaken ? l.key : [110, 175];
+    ball = { x: safeX, y: safeY, vx: 0, vy: 0 };
     tilt = { x: 0, y: 0 };
     anchor = null;
     break;
@@ -345,7 +363,7 @@ function update(dt) {
   if (!keyTaken && Math.hypot(ball.x - l.key[0], ball.y - l.key[1]) < 27) {
     keyTaken = true;
     score += 100;
-    burst(ball.x, ball.y, "#ffe68b", "+100");
+    burst(ball.x, ball.y, "#ffe68b", tr("存档点 +100", "Checkpoint +100"));
   }
   if (keyTaken && Math.hypot(ball.x - l.exit[0], ball.y - l.exit[1]) < 26) {
     const t = elapsed - levelStart, s = t < 18 ? 3 : t < 26 ? 2 : 1;
@@ -436,12 +454,17 @@ function draw() {
   g.addColorStop(1, "#263d4b");
   circle(ball.x, ball.y, 12, g);
   if (anchor) {
-    circle(anchor.x, anchor.y, 29, "#77749c");
+    circle(anchor.x, anchor.y, 29, "#77749c66");
     line(anchor.x, anchor.y, anchor.x + tilt.x * 28, anchor.y + tilt.y * 28, "#ffdf8a", 5);
   }
-  hint(phase === "ready" ? controls() : tr("小幅拖动更稳 · 每关越快星越多", "Small drags · faster clears earn more stars"));
+  const time = elapsed - levelStart;
+  const objective = keyTaken ? tr("已拿钥匙 · 前往出口", "Checkpoint · Find the exit") : tr("先拿钥匙", "Find the key");
+  const award = time < 18 ? "★★★" : time < 26 ? "★★" : "★";
+  const windowLeft = time < 26 ? "  " + Math.ceil((time < 18 ? 18 : 26) - time) + "s" : "";
+  hint(phase === "ready" ? controls() : objective + "    " + award + windowLeft + tr("  ·  轻点刹车", "  ·  Tap to brake"));
 }
 function result() {
+  if (phase === "lost") return keyTaken ? tr("已拿钥匙，尚未到达出口", "Key found · Exit not reached") : tr("还没有拿到钥匙", "Key not found");
   return tr("通关星级 ", "STARS ") + stars.map((s) => "★".repeat(s)).join(" / ");
 }
 function details() {
@@ -473,6 +496,7 @@ addEventListener("keydown", (e) => {
     if (!e.repeat) {
       if (phase === "won" || phase === "lost") stationGame.restart();
       else if (phase === "ready") stationGame.start();
+      else if (key === " ") brake();
     }
     return;
   }
@@ -493,6 +517,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) resetInput();
 });
 window.stationGame = {
+  recordValue: () => Number(elapsed.toFixed(1)),
   phase: () => phase,
   setLocale,
   state: () => ({ phase, score, elapsed, ...details() }),

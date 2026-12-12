@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-14",
+  "game": "holdem",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "德州扑克 · 筹码深浅 14",
+    "en": "Texas Hold’em · Mixed stacks 14"
+  },
+  "seed": 481922
+}

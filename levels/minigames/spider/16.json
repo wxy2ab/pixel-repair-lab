@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-16",
+  "game": "spider",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 16 关",
+    "en": "Spider Solitaire · Level 16"
+  },
+  "seed": 212954
+}

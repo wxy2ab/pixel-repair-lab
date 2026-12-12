@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-14",
+  "game": "cinderwatch",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "熔火裂谷 · 炭林余光",
+    "en": "Emberscar · Charred Grove"
+  },
+  "seed": 47
+}

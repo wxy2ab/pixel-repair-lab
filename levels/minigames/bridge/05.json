@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-05",
+  "game": "bridge",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "桥牌 · 方块长套",
+    "en": "Bridge · Long Diamonds"
+  },
+  "seed": 490170
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-49",
+  "game": "bridge",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "桥牌 · 满贯防线",
+    "en": "Bridge · Slam Defense"
+  },
+  "seed": 710039
+}

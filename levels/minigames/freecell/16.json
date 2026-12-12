@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-16",
+  "game": "freecell",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "空当接龙 · 第 16 关",
+    "en": "FreeCell · Level 16"
+  },
+  "seed": 102591
+}

@@ -4,6 +4,46 @@ import { Chess as Xiangqi, type Move as XiangqiMove, type Square as XiangqiSquar
 export type RoyalKind = 'chess' | 'xiangqi'
 export type Side = 'w' | 'b'
 export type RoyalMove = ChessMove | XiangqiMove
+type Marker = 'castle' | 'enPassant' | 'promotion' | 'screen' | 'horse' | 'elephant'
+
+/** Mark the unobvious parts of a move, keeping the engine's list as the only legal targets. */
+export function moveMarkers(kind: RoyalKind, source: string, piece: string, side: Side, legal: RoyalMove[],
+  occupied: ReadonlyMap<string, Side>) {
+  const markers = new Map<string, Marker>()
+  if (kind === 'chess') {
+    for (const move of legal) {
+      if (!('san' in move)) continue
+      if (move.isKingsideCastle() || move.isQueensideCastle()) markers.set(move.to, 'castle')
+      else if (move.isEnPassant()) markers.set(move.to, 'enPassant')
+      else if (move.isPromotion()) markers.set(move.to, 'promotion')
+    }
+    return markers
+  }
+  const file = source.charCodeAt(0), rank = Number(source[1])
+  const square = (x: number, y: number) => String.fromCharCode(file + x) + (rank + y)
+  if (piece === 'c') {
+    for (const { to, captured } of legal) {
+      if (!captured) continue
+      const dx = Math.sign(to.charCodeAt(0) - file), dy = Math.sign(Number(to[1]) - rank)
+      for (let i = 1; i <= 9; i++) {
+        const at = square(dx * i, dy * i)
+        if (at === to) break
+        if (occupied.has(at)) { markers.set(at, 'screen'); break }
+      }
+    }
+  }
+  if (piece === 'n' || piece === 'b') {
+    for (const dx of [-2, -1, 1, 2]) for (const dy of [-2, -1, 1, 2]) {
+      if (Math.abs(dx) + Math.abs(dy) !== (piece === 'n' ? 3 : 4)) continue
+      const to = square(dx, dy)
+      if (!/^[a-i][0-9]$/.test(to) || occupied.get(to) === side) continue
+      if (piece === 'b' && (side === 'w' ? rank + dy > 4 : rank + dy < 5)) continue
+      const via = square(Math.trunc(dx / 2), Math.trunc(dy / 2))
+      if (occupied.has(via)) markers.set(via, piece === 'n' ? 'horse' : 'elephant')
+    }
+  }
+  return markers
+}
 export type RoyalResult = { winner?: Side; reason: 'mate' | 'trapped' | 'stalemate' | 'material' | 'repetition' | 'quiet' | 'longCheck' | 'longChase' }
 export const opposite = (side: Side): Side => side === 'w' ? 'b' : 'w'
 const positionKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ')

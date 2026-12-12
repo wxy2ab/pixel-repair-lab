@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-11",
+  "game": "bridge",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "桥牌 · 初试防守",
+    "en": "Bridge · First Defense"
+  },
+  "seed": 520130
+}

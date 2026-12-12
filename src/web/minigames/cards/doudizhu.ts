@@ -270,6 +270,11 @@ function desiredBid(hand: Card[]) {
 }
 
 const doudizhu: CardEngine<DoudizhuState> = {
+  goal(s) {
+    if (s.phase === 'bid') return words('叫最高分可拿底牌，独自对战两位农民。', 'Bid highest to take the kitty and play against both farmers.')
+    return s.landlord === 0 ? words('你是地主，抢在两位农民之前出完。', 'As landlord, go out before either farmer.')
+      : words('你是农民，你或另一位农民先出完就赢。', 'As a farmer, help either farmer go out first.')
+  },
   rules: [
     words('三人各拿 17 张。依次不叫或叫 1–3 分，后叫须更高。3 分立即定地主，无人叫则重发。地主公开三张底牌，收入手中并先出。', 'Three players get 17 cards each. Pass or raise the bid to 1, 2 or 3. A bid of 3 ends the auction. Three passes redeal. The landlord reveals the three-card kitty, takes it and leads.'),
     words('点数从 3 到 A，再到 2、小王、大王。可出单张、对子、三张、三带一或三带一对。顺子至少五张，连对至少三对，飞机至少两组连续三张。顺子、连对和飞机的主体最高到 A。', 'Ranks ascend from 3 to ace, then 2 and the two jokers (small before big). Play singles, pairs, triples, triples with a single or pair, straights of 5+, runs of 3+ pairs, or airplanes of 2+ consecutive triples. Runs end at ace.'),
@@ -308,5 +313,14 @@ const doudizhu: CardEngine<DoudizhuState> = {
     return act(s, ids.length ? 'play' : 'pass', ids)!
   },
   detail: s => words(`底分 ${s.highBid} · 倍数 ×${s.multiplier}`, `Base ${s.highBid} · Multiplier ×${s.multiplier}`),
+  cardMark: (s, c) => s.exposed?.some(card => card.id === c.id) ? words('底牌', 'Kitty') : undefined,
+  handGuide(s, selected) {
+    if (s.phase !== 'play' || s.turn !== 0) return
+    const play = landlordPattern(selected.map(c => c.rank))
+    if (play?.kind === 'bomb' || play?.kind === 'rocket') return {
+      message: words('打出后倍数 ×' + s.multiplier * 2, 'After play ×' + s.multiplier * 2) }
+    if (s.landlord !== 0 && s.target && s.target.seat !== s.landlord) return {
+      message: words('农民搭档最大，过牌可让牌', 'Your fellow farmer leads. Pass to let it stand.') }
+  },
 }
 export default doudizhu

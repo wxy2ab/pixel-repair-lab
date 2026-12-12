@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-21",
+  "game": "three-kingdoms",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "荆楚初约 · 周瑜",
+    "en": "Jingchu · The Pact · Zhou Yu"
+  },
+  "seed": 735784
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-24",
+  "game": "bridge",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "桥牌 · 击宕三无将",
+    "en": "Bridge · Setting Three Notrump"
+  },
+  "seed": 585025
+}

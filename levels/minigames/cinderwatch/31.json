@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-31",
+  "game": "cinderwatch",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "灰烬隘口 · 残月营地",
+    "en": "Ashen Pass · Camp Under the Moon"
+  },
+  "seed": 23
+}

@@ -93,6 +93,26 @@
         background: #c2552b;
         border-radius: 3px;
       }
+      #targetZone {
+        position: absolute;
+        inset-inline: 0;
+        border-radius: 6px;
+        background: #2d846f9e;
+        border: 1px solid #115540;
+      }
+      #approach {
+        position: fixed;
+        top: 22%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 12px;
+        border-radius: 16px;
+        background: #253830ea;
+        color: #fff;
+        pointer-events: none;
+        font-size: 13px;
+        white-space: nowrap;
+      }
       .alt span {
         position: absolute;
         right: 20px;
@@ -231,6 +251,14 @@
           display: block;
         }
       }
+      @media (max-width: 510px) {
+        .bar { inset: 8px 10px auto; gap: 4px; align-items: center; }
+        .chip { padding: 7px 10px; font-size: 12px; }
+        .beans { gap: 4px; }
+        .bean { width: 10px; height: 14px; }
+        #pauseBtn { min-height: 40px; }
+        #shopChip { display: none; }
+      }
       .stick,
       .vbtn {
         touch-action: none;
@@ -300,7 +328,8 @@
       <div class="chip" id="timer">0.0s</div>
       <button class="chip" id="pauseBtn">Pause</button>
     </div>
-    <div class="alt" id="alt"><i id="altMark"></i></div>
+    <div class="alt" id="alt"><div id="targetZone" hidden></div><i id="altMark"></i></div>
+    <div id="approach" hidden></div>
     <div class="toast" id="toast" role="status"></div>
     <div class="stick" id="stick"><i id="knob"></i></div>
     <button class="vbtn" id="up">▲</button><button class="vbtn" id="down">▼</button>

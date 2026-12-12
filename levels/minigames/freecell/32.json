@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-32",
+  "game": "freecell",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "空当接龙 · 第 32 关",
+    "en": "FreeCell · Level 32"
+  },
+  "seed": 102580
+}

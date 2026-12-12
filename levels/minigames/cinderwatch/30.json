@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-30",
+  "game": "cinderwatch",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "暮沙高地 · 棕榈泉眼",
+    "en": "Duskmesa · Palm Spring"
+  },
+  "seed": 74
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-34",
+  "game": "three-kingdoms",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "巴蜀疑云 · 刘备",
+    "en": "Bashu · Clouds of Doubt · Liu Bei"
+  },
+  "seed": 875547
+}

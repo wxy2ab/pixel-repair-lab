@@ -1,0 +1,56 @@
+#watch {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  background: linear-gradient(transparent 44%, rgba(2, 4, 11, .8));
+  color: #fff2d6;
+  font: 500 14px/1.45 system-ui, "Microsoft YaHei", sans-serif;
+  text-align: center;
+  padding: 0 12px max(4vh, env(safe-area-inset-bottom));
+}
+#watch[hidden], #watch button[hidden] { display: none; }
+#watch:not([data-screen=ready]) { align-items: center; background: #04091480; padding-bottom: 0; }
+#watch .brief {
+  width: min(450px, 100%);
+  box-sizing: border-box;
+  padding: clamp(9px, 2.3vh, 18px) 16px;
+  background: linear-gradient(135deg, #171c29ef, #10111bf7);
+  border: 1px solid #c49352;
+  box-shadow: 0 0 0 3px #120f16, inset 0 0 0 3px #372d2b, 0 10px 40px #0008;
+  clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px));
+}
+#watch .eyebrow { font-weight: 650; color: #f7bf6c; font-size: 12px; letter-spacing: .095em; }
+#watch .eyebrow::before, #watch .eyebrow::after { content: "◆"; font-size: 9px; margin: 0 9px; color: #c99856; }
+#watch h1 { font-size: clamp(18px, 3.4vw, 23px); font-weight: 750; line-height: 1.25; margin: 4px auto; }
+#watch p { margin: 6px auto 12px; color: #d1cec7; text-wrap: pretty; }
+#watch .orders { display: flex; justify-content: center; gap: 10px; }
+#watch button {
+  cursor: pointer;
+  min-width: min(132px, 38vw);
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid #ffdf91;
+  box-shadow: inset 0 -3px #ca833f;
+  background: #f5b458;
+  color: #281713;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 750;
+  touch-action: manipulation;
+}
+#watch #secondary { color: #ffe6b6; background: #252938; box-shadow: inset 0 -3px #0a101b; border-color: #a5845d; }
+#watch button:hover { filter: brightness(1.13); }
+#watch button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+#watch button:active { transform: translateY(1px); }
+@media (max-height: 400px) {
+  #watch { font-size: 12px; padding-bottom: 8px; }
+  #watch h1 { font-size: 17px; }
+  #watch p { margin: 3px auto 8px; }
+}
+@media (max-width: 400px) {
+  #watch { font-size: 13px; }
+  #watch .brief { padding-inline: 10px; }
+  #watch button { min-height: 44px; padding: 6px 9px; }
+}

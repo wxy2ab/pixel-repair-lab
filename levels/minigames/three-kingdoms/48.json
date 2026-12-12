@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-48",
+  "game": "three-kingdoms",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "河北夜谈 · 张辽",
+    "en": "Hebei · Night Council · Zhang Liao"
+  },
+  "seed": 1026061
+}

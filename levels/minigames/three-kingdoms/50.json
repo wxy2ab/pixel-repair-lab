@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-50",
+  "game": "three-kingdoms",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "河北定鼎 · 刘备",
+    "en": "Hebei · Final Accord · Liu Bei"
+  },
+  "seed": 1064512
+}

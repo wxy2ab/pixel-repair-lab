@@ -8,8 +8,11 @@
     const phase = game.phase()
     if (phase === previous) return
     previous = phase
-    if (parent !== window) parent.postMessage({ type: 'station-game-phase', phase }, location.origin)
+    window.frameElement?.dispatchEvent(new Event('station-game-phase'))
   }
+  // A player can restart from the canvas before the next toolbar poll.
+  // Publish starts and finishes synchronously while the result is still readable.
+  game.publish = publish
   function observe() {
     clearInterval(timer)
     publish()

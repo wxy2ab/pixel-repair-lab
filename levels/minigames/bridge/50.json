@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-50",
+  "game": "bridge",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "桥牌 · 方块小满贯",
+    "en": "Bridge · Diamond Slam"
+  },
+  "seed": 717160
+}

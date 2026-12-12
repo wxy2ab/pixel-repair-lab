@@ -55,6 +55,8 @@ export interface GardenState {
   matched: number[]
   falls: number[]
   gain: number
+  turnGain: number
+  longest: number
   reshuffled: boolean
   inventory: Record<GardenItem, number>
   activeItem: GardenItem | null
@@ -181,7 +183,7 @@ export function startGarden(random = Math.random, level?: number): GardenState {
   const layout = course.seed === undefined ? random : arcadeRandom(course.seed)
   return { course, ordersFilled: 0, harvested: 0, bedsLeft: course.beds, refills: 0, board: newBoard(4, layout), score: 0, moves: course.moves, chain: 0, matched: [],
     turnsPlayed: 0, frost: Array<number>(cells).fill(0), thawed: [], frostAdded: [], frostPending: false,
-    falls: [], gain: 0, reshuffled: false, status: 'playing',
+    falls: [], gain: 0, turnGain: 0, longest: 0, reshuffled: false, status: 'playing',
     inventory: { bomb: 0, laser: 0, vortex: 0, steps: 0 }, activeItem: null, lastReward: null, rewards: [], stepsRescued: false }
 }
 
@@ -201,8 +203,29 @@ export function swapFlowers(state: GardenState, a: number, b: number): GardenSta
   const turnsPlayed = state.turnsPlayed + 1
   return { ...state, board, moves: state.moves - 1, ordersFilled, turnsPlayed,
     thawed: [], frostAdded: [], frostPending: Boolean(frostWave(turnsPlayed, course)),
-    matched, chain: 1, falls: [], gain: 0, reshuffled: false,
+    matched, chain: 1, falls: [], gain: 0, turnGain: 0, reshuffled: false,
     activeItem: null, lastReward: null, rewards: [], stepsRescued: false }
+}
+
+/** Prefer the requested order, then unfinished tile and harvest goals. Never look ahead at the seeded refills. */
+export function gardenHint(state: GardenState) {
+  const { course } = state
+  const bedsNeeded = Math.max(0, course.bedGoal - (course.beds.length - state.bedsLeft.length))
+  const flowersNeeded = Math.max(0, course.harvest - state.harvested)
+  const options: { cells: [number, number]; fillsOrder: boolean; beds: number; flowers: number; blooms: number }[] = []
+  for (let a = 0; a < cells; a++) {
+    for (const b of [a + 1, a + GARDEN_SIZE]) {
+      const swap = swapFlowers(state, a, b)
+      if (swap === state) continue
+      const fillsOrder = swap.ordersFilled > state.ordersFilled
+      const beds = Math.min(bedsNeeded, swap.matched.filter(i => state.bedsLeft.includes(i)).length)
+      const flowers = Math.min(flowersNeeded, swap.matched.filter(i => swap.board[i] === course.flower).length)
+      const blooms = swap.matched.length
+      options.push({ cells: [a, b], fillsOrder, beds, flowers, blooms })
+    }
+  }
+  options.sort((a, b) => Number(b.fillsOrder) - Number(a.fillsOrder) || b.beds - a.beds || b.flowers - a.flowers || b.blooms - a.blooms)
+  return options.at(0)
 }
 
 export function gardenItemCells(board: readonly number[], item: GardenItem, cell: number): number[] {
@@ -223,7 +246,7 @@ export function gardenItemCells(board: readonly number[], item: GardenItem, cell
 export function useGardenItem(state: GardenState, item: GardenItem, cell?: number): GardenState {
   if (state.status !== 'playing' || state.matched.length || !(state.inventory[item] > 0)) return state
   const inventory = { ...state.inventory, [item]: state.inventory[item] - 1 }
-  const feedback = { falls: [], gain: 0, reshuffled: false, lastReward: null, rewards: [], stepsRescued: false, thawed: [], frostAdded: [] }
+  const feedback = { falls: [], gain: 0, turnGain: 0, reshuffled: false, lastReward: null, rewards: [], stepsRescued: false, thawed: [], frostAdded: [] }
   if (item === 'steps') return { ...state, ...feedback, inventory, activeItem: null, moves: state.moves + 2 }
   const matched = cell === undefined ? [] : gardenItemCells(state.board, item, cell)
   if (!matched.length) return state
@@ -297,6 +320,7 @@ export function settleGarden(state: GardenState, random = Math.random): GardenSt
   const reshuffled = !matched.length && status === 'playing' && !gardenHasMove(board, frost)
   if (reshuffled) board = newBoard(species, refill, frost)
   return { ...state, harvested, bedsLeft, refills: state.refills + 1, board, score, gain, matched, chain: state.chain + (matched.length ? 1 : 0), falls: reshuffled ? [] : falls,
+    turnGain: state.turnGain + gain, longest: Math.max(state.longest, state.chain),
     reshuffled, status, moves, inventory, activeItem: null, lastReward: reward ?? state.lastReward,
     frost, thawed, frostAdded, frostPending: Boolean(matched.length && state.frostPending),
     rewards: reward ? [...state.rewards, reward] : state.rewards, stepsRescued }

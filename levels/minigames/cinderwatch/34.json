@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-34",
+  "game": "cinderwatch",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "熔火裂谷 · 烟柱下的桥",
+    "en": "Emberscar · Bridge of Smoke"
+  },
+  "seed": 96
+}

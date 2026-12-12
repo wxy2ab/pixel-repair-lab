@@ -100,6 +100,20 @@ export type GuandanState = TableState & {
   level: number; banker: number; topPlay: GuanPlay | null; passes: number; champion?: number; exchange?: Exchange
 }
 
+/** Display a declared run in rank order, including the position filled by a wild heart. */
+export function declaredCards(s: GuandanState, cards: Card[]) {
+  if (!cards.length) return cards
+  const hand = stock(cards, s.level)
+  const play = s.topPlay
+  const shape = play && patterns.find(p => p.kind === play.kind && p.count === play.count && p.rank === play.rank && fill(p, hand, s.level))
+  if (!shape) return cards
+  return shape.needs.flatMap(([rank, count]) => {
+    const matched = hand.groups[rank].slice(0, count)
+    while (matched.length < count) matched.push(hand.wilds.shift()!)
+    return matched
+  })
+}
+
 const ranksFinished = [words('上游', 'First'), words('二游', 'Second'), words('三游', 'Third'), words('下游', 'Last')]
 function badges(order: number[]) {
   const double = order.length >= 2 && order[1] === partner(order[0])
@@ -253,6 +267,14 @@ function suggestedPlay(s: GuandanState): { ids: number[]; action: string } {
 }
 
 const engine: CardEngine<GuandanState> = {
+  goal(s) {
+    if (s.phase === 'exchange') return exchangeAction(s) === 'tribute'
+      ? words('进贡最大牌，红桃级牌免贡。', 'Give a highest card. Wild hearts are exempt.')
+      : words('还一张不超过 10 的牌，没有就还最小牌。', 'Return a card up to 10 or your lowest if none qualifies.')
+    if (!s.order.length) return words('你和搭档中有一人先出完就赢，包揽前两名可升三级。', 'Either partner can win by going out first. Take both top spots to gain three levels.')
+    return s.order[0] % 2 === 0 ? words('我方已拿上游，另一人越早出完，升级越多。', 'Your side took first. Finish early for more levels.')
+      : words('对方已拿上游，抢在另一位对手前出完。', 'A rival took first. Finish ahead of the other rival.')
+  },
   rules: [
     words('两副牌共 108 张，每人 27 张。你和对面是搭档，逆时针出牌。首副随机定领出者，从 2 开始打。', 'Two decks give four players 27 cards each. Partner with the opposite seat and play anticlockwise. A random seat leads the first hand at level 2.'),
     words('可出单张、对子、三张、三带对、五张顺子、三连对（木板）和两连三（钢板）。同型才比大小，三带对比三张的点数。', 'Play singles, pairs, triples, a triple with a pair, a five-card straight, three consecutive pairs, or two consecutive triples. Match the pattern to beat it. A full house compares its triple.'),
@@ -298,7 +320,16 @@ const engine: CardEngine<GuandanState> = {
     return s
   },
   cardOrder: (s, c) => power(natural(c), s.level) * 10 + (wild(c, s.level) ? 1 : 0),
-  cardMark: (s, c) => wild(c, s.level) ? words('逢人配', 'Wild') : undefined,
+  cardMark: (s, c) => wild(c, s.level) ? words('逢人配', 'Wild') : natural(c) === s.level ? words('级牌', 'Level') : undefined,
+  handGuide(s) {
+    const level = rankName(s.level)
+    const guide = { badge: words('♥' + level + ' 逢人配', '♥' + level + ' Wild'), red: true }
+    if (s.phase !== 'exchange' || s.turn !== 0) return guide
+    const allowed = exchangeOptions(s)
+    return { ...guide, unavailable: s.hands[0].filter(c => !allowed.includes(c)).map(c => c.id),
+      message: exchangeAction(s) === 'tribute' ? words('选最大牌，逢人配免贡', 'Highest non-wild card')
+        : words('选 10 及以下，无则还最小牌', 'Return 10 or below, otherwise your lowest') }
+  },
   detail: s => words(`本副打 ${rankName(s.level)} · ♥${rankName(s.level)} 逢人配`, `Level ${rankName(s.level)} · ♥${rankName(s.level)} wild`),
 }
 export default engine

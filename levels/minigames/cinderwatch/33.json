@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-33",
+  "game": "cinderwatch",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "迷雾沼泽 · 泥沼伏击",
+    "en": "Mirefen · Marsh Stalkers"
+  },
+  "seed": 90
+}

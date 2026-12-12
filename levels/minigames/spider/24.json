@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-24",
+  "game": "spider",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 24 关",
+    "en": "Spider Solitaire · Level 24"
+  },
+  "seed": 212968
+}

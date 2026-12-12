@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-17",
+  "game": "three-kingdoms",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "江东风起 · 曹操",
+    "en": "Jiangdong · Rising Wind · Cao Cao"
+  },
+  "seed": 692780
+}

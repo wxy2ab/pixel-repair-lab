@@ -141,12 +141,14 @@ function burst(x, y, color = '#ffdc78', label = '') {
 function finish(won) {
   if (phase !== 'playing') return
   phase = won ? 'won' : 'lost'
+  window.stationGame.publish()
   pointer = null
   tone(won ? 880 : 160)
 }
 function start() {
   if (phase === 'ready') {
     phase = 'playing'
+    window.stationGame.publish()
     last = 0
     canvas.focus({ preventScroll: true })
   }
@@ -232,18 +234,18 @@ function frame(ts) {
   }
   floats = floats.filter((p) => p.life > 0)
   ctx.restore()
-  guide(72, 525, 27, 582, tr('向后拖动，松手发射', 'Pull back, release to launch'))
+  if (!stone && !aim && !lastPull) guide(72, 525, 27, 582, tr('向后拖动，松手发射', 'Pull back, release to launch'))
   if (phase === 'won' || phase === 'lost') {
     box(25, 248, 400, 290, '#111c30', 24)
     text(
-      phase === 'won' ? tr('挑战成功！', 'YOU DID IT!') : tr('再试一次！', 'TRY AGAIN!'),
+      phase === 'won' ? tr('城塔攻克！', 'Fort cleared!') : elapsed >= 90 ? tr('时间到', 'Time up') : tr('石块用完了', 'Out of stones'),
       225,
       299,
       31,
       '#ffdf8a',
     )
     text(result(), 225, 353, 19)
-    text(tr('得分 ', 'SCORE ') + score, 225, 397, 23)
+    text(tr(`投石 ${stonesUsed} 发 · 得分 ${score}`, `${stonesUsed} shots · ${score} points`), 225, 397, 21)
     box(95, 447, 260, 62, '#ffd077', 18)
     text(tr('再来一局 ↻', 'PLAY AGAIN ↻'), 225, 478, 24, '#322435')
   }
@@ -314,6 +316,7 @@ const omState = () => {
 }
 window.__omGame = { getState: omState }
 window.stationGame = {
+  recordValue: () => stonesUsed,
   phase: () => phase,
   start,
   pause,
@@ -339,6 +342,7 @@ let level = 0,
   debris = [],
   trail = []
 let keyboardAim = null
+let stonesUsed = 0, lastPull = null
 const sling = { x: 72, y: 525 },
   ground = 684
 function campaignTowers(number) {
@@ -370,6 +374,7 @@ function buildFortress(add) {
 }
 // Wood is fragile, stone transfers impacts; defenders are separate physical bodies.
 function build() {
+  lastPull = null
   keyboardAim = null
   bodies = []
   debris = []
@@ -420,6 +425,7 @@ function buildClassic(add) {
 }
 
 function init() {
+  stonesUsed = 0
   level = 0
   destroyed = 0
   build()
@@ -448,6 +454,8 @@ function up(p) {
     return
   }
   stone = { x: sling.x, y: sling.y, vx, vy, r: 13, age: 0, hit: new Set() }
+  lastPull = { ...aim }
+  stonesUsed++
   shots--
   aim = null
   settle = 0
@@ -476,11 +484,12 @@ canvas.addEventListener('keydown', (event) => {
   if (phase === 'paused' || pointer !== null || stone || transition || !shots) return
   start()
   unlock()
-  if (!keyboardAim) keyboardAim = { x: 18, y: 555 }
-  if (event.key === 'ArrowLeft') keyboardAim.x = clamp(keyboardAim.x - 4, 0, sling.x - 10)
-  if (event.key === 'ArrowRight') keyboardAim.x = clamp(keyboardAim.x + 4, 0, sling.x - 10)
-  if (event.key === 'ArrowUp') keyboardAim.y = clamp(keyboardAim.y + 4, sling.y - 18, sling.y + 84)
-  if (event.key === 'ArrowDown') keyboardAim.y = clamp(keyboardAim.y - 4, sling.y - 18, sling.y + 84)
+  if (!keyboardAim) keyboardAim = lastPull && lastPull.x < sling.x - 9 ? { ...lastPull } : { x: 18, y: 555 }
+  const step = event.shiftKey ? 1 : 4
+  if (event.key === 'ArrowLeft') keyboardAim.x = clamp(keyboardAim.x - step, 0, sling.x - 10)
+  if (event.key === 'ArrowRight') keyboardAim.x = clamp(keyboardAim.x + step, 0, sling.x - 10)
+  if (event.key === 'ArrowUp') keyboardAim.y = clamp(keyboardAim.y + step, sling.y - 84, sling.y + 84)
+  if (event.key === 'ArrowDown') keyboardAim.y = clamp(keyboardAim.y - step, sling.y - 84, sling.y + 84)
   aim = { ...keyboardAim }
   move(keyboardAim)
   if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) {
@@ -699,6 +708,16 @@ function draw() {
   line(72, 558, 48, 507, '#d7a777', 12)
   line(72, 558, 96, 507, '#d7a777', 12)
   const a = aim || sling
+  if (!stone && lastPull && shots > 0) {
+    ctx.save()
+    ctx.strokeStyle = '#fef5cd'
+    ctx.lineWidth = 2
+    ctx.setLineDash([4, 4])
+    ctx.beginPath()
+    ctx.arc(lastPull.x, lastPull.y, 14, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.restore()
+  }
   line(48, 507, a.x, a.y, '#603e48', 6)
   line(96, 507, a.x, a.y, '#603e48', 6)
   if (aim) {
@@ -744,10 +763,17 @@ function draw() {
     circle(stone.x, stone.y, 13, '#e6dbc5')
     circle(stone.x - 3, stone.y - 4, 4, '#fff1d7')
   }
+  const guards = bodies.filter(b => b.type === 'guard' && b.hp > 0).length
   hint(
     phase === 'ready'
       ? tr('拖动松手发射，或方向键瞄准、空格发射', 'Drag and release, or aim with arrows and press Space')
-      : tr(`本关 ${ammunition} 发 · 清除全部守卫`, `${ammunition} stones · Clear all guards`),
+      : transition ? tr('守卫已清除 · 下一座城塔', 'Fort cleared · Next fort')
+      : aim ? Math.hypot(aim.x - sling.x, aim.y - sling.y) < 65 / 7
+        ? tr('松手取消，不消耗投石', 'Release to cancel · Keep this stone')
+        : tr(`力度 ${Math.round(Math.hypot(aim.x - sling.x, aim.y - sling.y) / 85 * 100)}% · ${keyboardAim ? '按住 Shift 微调' : '拉回弹弓可取消'}`,
+          `Power ${Math.round(Math.hypot(aim.x - sling.x, aim.y - sling.y) / 85 * 100)}% · ${keyboardAim ? 'Shift for fine aim' : 'Return to sling to cancel'}`)
+      : lastPull && !stone && guards ? tr(`还剩 ${guards} 名守卫 · 虚线圈是上次松手的位置`, `${guards} left · Ring marks the last release`)
+      : tr(`还剩 ${guards} 名守卫 · 已投 ${stonesUsed} 发`, `${guards} guards left · ${stonesUsed} shots used`),
   )
 }
 function result() {
@@ -763,6 +789,7 @@ function details() {
   return {
     level: campaignLevel ?? level + 1,
     shots,
+    aim: aim && { ...aim }, lastPull: lastPull && { ...lastPull },
     guardsRemaining: bodies.filter((b) => b.type === 'guard' && b.hp > 0).length,
     destroyed,
     stone: stone ? { x: stone.x, y: stone.y, vx: stone.vx, vy: stone.vy } : null,

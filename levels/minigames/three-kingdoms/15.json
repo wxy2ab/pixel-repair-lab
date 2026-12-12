@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-15",
+  "game": "three-kingdoms",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "江东故人 · 黄月英",
+    "en": "Jiangdong · Old Friends · Huang Yueying"
+  },
+  "seed": 672275
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-35",
+  "game": "three-kingdoms",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "巴蜀故人 · 孙权",
+    "en": "Bashu · Old Friends · Sun Quan"
+  },
+  "seed": 887295
+}

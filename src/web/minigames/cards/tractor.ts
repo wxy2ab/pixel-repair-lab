@@ -320,6 +320,20 @@ function stage(number: number, seed: number) {
   return s
 }
 export const tractor: CardEngine<TractorState> = {
+  goal(s) {
+    if (s.phase === 'bid') return words('亮级牌选主花色，也可以不亮。', 'Show a level card to pick the trump suit, or pass.')
+    if (s.phase === 'exchange') return words('庄家扣 8 张底牌。5、10、K 都有分，留意末墩抠底。', 'Bury eight cards. Fives, tens and kings can score a kitty bonus on the last trick.')
+    return s.dealer % 2 === 0
+      ? words('守住分牌，让对手拿不到 80 分。5 计 5 分，10 和 K 各计 10 分。', 'Keep attackers below 80. Fives score 5, tens and kings score 10.')
+      : words('抢到 80 分就赢。5 计 5 分，10 和 K 各计 10 分。', 'Take 80 points to win. Fives score 5, tens and kings score 10.')
+  },
+  preview(s, cards) {
+    const lead = s.trick[0]
+    if (lead) return followsTractor(s, lead.cards, s.hands[s.turn], cards) ? words('跟牌', 'Follow') : undefined
+    // A mixed throw may be challenged. Only resolve that after the player commits.
+    const shape = tractorShape(s, cards)
+    return shape && names[shape.kind]
+  },
   start(previous) {
     if (previous?.phase === 'finished' && previous.champion === undefined) {
       const dealer = (previous.dealer + (previous.winningTeam === previous.dealer % 2 ? 2 : 1)) % 4
@@ -333,7 +347,54 @@ export const tractor: CardEngine<TractorState> = {
     : s.phase === 'exchange' ? [{id:'bury', label: words('扣底（8张）', 'Bury 8 cards'),cardCount:8}] : [],
   trump: tractorTrump,
   cardOrder: (s,c) => Number(tractorTrump(s,c))*20 + strength(s,c),
-  cardMark: (s,c) => tractorTrump(s,c) ? words('主','Trump') : undefined,
+  cardMark: (s,c) => {
+    const level = natural(c) === s.level
+    const mark = level ? words('级', 'Lv') : tractorTrump(s,c) ? words('主', 'T') : undefined
+    return points(c) ? words((mark?.zh ?? '') + points(c) + '分', (mark?.en ?? '') + points(c) + 'pt') : mark
+  },
+  handGuide(s, selected) {
+    const bid = s.phase === 'bid', declared = s.declaration?.cards[0].suit
+    const suit = bid ? declared === 'J' ? null : declared : s.trump
+    const symbol = suit ? symbols[suit] : ''
+    const name = suit ? { S: '黑桃', H: '红桃', C: '梅花', D: '方块' }[suit] : ''
+    const level = rankName(s.level)
+    const contract = {
+      badge: words((suit === undefined ? '待亮主' : (bid ? '暂定' : suit ? '主牌 ' : '') + (symbol + name || '无主')) + ' · 打 ' + level,
+        (suit === undefined ? 'Declaring' : (bid ? 'Bid ' : '') + (symbol ? 'Trump ' + symbol : 'No trump suit')) + ' · Lv ' + level),
+      red: suit === 'D' || suit === 'H',
+    }
+    if (s.phase === 'exchange' && s.turn === 0) return { ...contract,
+      message: words('底分 ' + tally(selected) + ' · 主牌 ' + selected.filter(c => tractorTrump(s,c)).length + ' 张',
+        'Kitty ' + tally(selected) + ' pts · ' + selected.filter(c => tractorTrump(s,c)).length + ' trumps') }
+    const lead = s.trick[0]?.cards
+    if (s.phase !== 'play' || !lead || s.turn !== 0) return contract
+    const led = color(s, lead[0])
+    const inSuit = (card: Card) => color(s, card) === led
+    const hand = s.hands[0], same = hand.filter(inSuit)
+    const count = lead.length, missing = count - same.length
+    const follow = led === 'T' ? words('主牌', 'trumps') : words(symbols[led], symbols[led])
+    const demand = tractorShape(s, lead)!
+    const matchingPairs = pairs(same)
+    const lengths = tractorLengths(s,lead,demand)
+    const pairsHeld = Math.min(demand.pairs, matchingPairs.length)
+    const run = lengths.some(n => runs(s,matchingPairs,n).length)
+    const shape = run ? words(' · 跟拖拉机', ' · Match tractor') : pairsHeld
+      ? words(' · 跟 ' + pairsHeld + ' 对', ' · ' + pairsHeld + ' pair(s)') : words('', '')
+    const trumps = hand.filter(c => tractorTrump(s,c)), trumpPairs = pairs(trumps)
+    const canRuff = !same.length && led !== 'T' && trumps.length >= count &&
+      trumpPairs.length >= demand.pairs && matchRuns(s,trumpPairs,lengths).cards.length === lengths.length
+    const current = winningPlay(s,s.trick).seat
+    const pointsOnTable = tally(s.trick.flatMap(play => play.cards))
+    const trick = words(`${seats[current].zh}暂大 · ${pointsOnTable} 分`, `${seats[current].en} ahead · ${pointsOnTable} pts`)
+    const instruction = !same.length ? words('缺门，垫 ' + count + ' 张' + (canRuff ? '或用同型主牌毙' : ''),
+      'Void. Discard ' + count + (canRuff ? ' or trump in shape' : ''))
+      : missing > 0 ? words('跟完 ' + follow.zh + '，再垫 ' + missing + ' 张', 'All ' + follow.en + ' + ' + missing + ' discards')
+      : words('跟 ' + follow.zh + ' ' + count + ' 张' + shape.zh, 'Follow ' + count + ' ' + follow.en + shape.en)
+    return { ...contract,
+      unavailable: missing <= 0 ? hand.filter(c => !inSuit(c)).map(c => c.id) : [],
+      required: missing >= 0 ? same.map(c => c.id) : [],
+      message: words(instruction.zh + ' · ' + trick.zh, instruction.en + ' · ' + trick.en) }
+  },
   detail(s) {
     const suit = s.phase === 'bid' ? words('亮主中','declaring') : s.trump ? words(symbols[s.trump],symbols[s.trump]) : words('无主','no suit')
     const goal = s.phase === 'bid' && s.freeDealer ? words('亮主者坐庄','Declarer becomes dealer')

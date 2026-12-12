@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-09",
+  "game": "cinderwatch",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "熔火裂谷 · 城下火河",
+    "en": "Emberscar · Lava at the Gate"
+  },
+  "seed": 19
+}

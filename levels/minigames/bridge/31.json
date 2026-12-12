@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-31",
+  "game": "bridge",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "桥牌 · 梅花险局",
+    "en": "Bridge · Clubs on the Line"
+  },
+  "seed": 620025
+}

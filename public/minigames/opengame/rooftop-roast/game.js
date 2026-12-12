@@ -82,6 +82,7 @@
     down.setAttribute('aria-label', zh ? '下降' : 'Descend')
     stick.setAttribute('aria-label', zh ? '方向摇杆' : 'Flight stick')
     renderBeans()
+    if (state === 'play' || state === 'paused') updateApproach(under(drone.x, drone.y))
     if (state === 'end') describeResult(resultKind)
   }
   const c = document.getElementById('c'),
@@ -164,6 +165,8 @@
     got = 0
     startT = t
     played = 0
+    altMark.style.bottom = (drone.z / 140) * 100 + '%'
+    approach.hidden = targetZone.hidden = true
     timer.textContent = flightSeconds.toFixed(1) + 's'
     fx = []
     renderBeans()
@@ -200,10 +203,52 @@
     toast.t = setTimeout(() => toast_.classList.remove('show'), 700)
   }
   const toast_ = document.getElementById('toast')
+  const approach = document.getElementById('approach')
+  const targetZone = document.getElementById('targetZone')
+  function updateApproach(building) {
+    const warning = coastPath().danger
+    if (warning) {
+      approach.hidden = false
+      targetZone.hidden = true
+      approach.textContent = zh ? '前方屋顶过高，立即爬升' : 'High roof ahead · Climb now'
+      return
+    }
+    const landing = building?.cafe && got === deliveries
+    const bean = building && beans.find(item => !item.got && item.b === building)
+    approach.hidden = targetZone.hidden = !landing && !bean
+    if (approach.hidden) return
+    const low = building.z + 4, high = landing ? low + 5 : bean.z + 22
+    targetZone.style.bottom = (low / 140) * 100 + '%'
+    targetZone.style.height = ((high - low) / 140) * 100 + '%'
+    const drift = Math.hypot(drone.vx, drone.vy)
+    const message = drift >= 90 || vz <= -60 ? (zh ? '松开减速' : 'Release to slow down')
+      : bean && Math.hypot(bean.x - drone.x, bean.y - drone.y) >= 26 ? (zh ? '让影子对准咖啡豆' : 'Line up your shadow with the bean')
+      : landing ? (zh ? '轻点下降，缓慢着陆' : 'Tap down to land gently')
+      : (zh ? '下降到绿色高度' : 'Descend into the green band')
+    if (approach.textContent !== message) approach.textContent = message
+  }
   function under(px, py) {
     let top = null
     for (const b of blds) if (px > b.x && px < b.x + b.w && py > b.y && py < b.y + b.h) top = b
     return top
+  }
+  // Project the decaying velocity after the controls are released, including vertical drift.
+  function coastPath() {
+    let px = drone.x, py = drone.y, pz = drone.z
+    let vx = drone.vx, vy = drone.vy, vertical = vz
+    for (let step = 0; step < 60; step++) {
+      vx *= .95
+      vy *= .95
+      vertical *= 1 - 4 / 60
+      px = Math.min(G * CELL, Math.max(0, px + vx / 60))
+      py = Math.min(G * CELL, Math.max(0, py + vy / 60))
+      pz += vertical / 60
+      if (step % 4 === 0) {
+        const roof = under(px, py)
+        if (roof && roof.z > pz + 6) return { px, py, danger: true }
+      }
+    }
+    return { px, py, danger: false }
   }
   let stickV = { x: 0, y: 0 },
     vbtn = 0
@@ -247,6 +292,7 @@
     fx.forEach((f) => (f.l -= dt))
     fx = fx.filter((f) => f.l > 0)
     const el = played
+    updateApproach(b)
     timer.textContent = Math.max(0, flightSeconds - el).toFixed(1) + 's'
     if (el >= flightSeconds) finish('time')
     altMark.style.bottom = (drone.z / 140) * 100 + '%'
@@ -255,6 +301,7 @@
     state = 'end'
     clearInput()
     resultKind = k
+    window.stationGame.publish()
     end.hidden = false
     describeResult(k)
     if (k === 'win')
@@ -282,6 +329,7 @@
       endTitle.textContent = L.timeout
       endText.textContent = L.timeText
     }
+    if (k !== 'win') endText.textContent += zh ? ` 已收集 ${got} / ${deliveries} 颗。` : ` Beans collected: ${got} / ${deliveries}.`
   }
   // ---- render: oblique 2.5D, height pushes up the screen ----
   const K = 0.75 // px per height unit
@@ -395,6 +443,24 @@
       x.font = 'bold 18px system-ui'
       x.fillText('+1', px - 8, py)
     })
+    if (state === 'play' && Math.hypot(drone.vx, drone.vy) > 35) {
+      const { px, py, danger } = coastPath()
+      const [fromX, fromY] = P(drone.x, drone.y, fz)
+      const [toX, toY] = P(px, py, under(px, py)?.z ?? 0)
+      x.save()
+      x.strokeStyle = danger ? '#a31222' : '#12574e'
+      x.lineWidth = 2
+      x.setLineDash([4, 3])
+      x.beginPath()
+      x.moveTo(fromX, fromY)
+      x.lineTo(toX, toY)
+      x.stroke()
+      x.setLineDash([])
+      x.beginPath()
+      x.arc(toX, toY, 9, 0, 2 * Math.PI)
+      x.stroke()
+      x.restore()
+    }
     if (state !== 'intro') drawDrone()
     // off-screen arrows
     ;[
@@ -476,6 +542,7 @@
   function go() {
     reset()
     state = 'play'
+    window.stationGame.publish()
     last = 0
     intro.hidden = pause.hidden = end.hidden = true
     c.focus({ preventScroll: true })
@@ -626,6 +693,7 @@
             : 'lost'
           : 'paused'
   window.stationGame = {
+    recordValue: () => Number(played.toFixed(1)),
     phase,
     start() {
       if (state === 'intro') go()

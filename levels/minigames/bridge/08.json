@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-08",
+  "game": "bridge",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "桥牌 · 明手的点力",
+    "en": "Bridge · Dummy’s Strength"
+  },
+  "seed": 505002
+}

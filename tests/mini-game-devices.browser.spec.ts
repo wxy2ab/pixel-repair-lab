@@ -6,17 +6,26 @@ import goSolutions from './fixtures/minigames/go-solutions.json' with { type: 'j
 import gomokuSolutions from './fixtures/minigames/gomoku-solutions.json' with { type: 'json' }
 import halmaSolutions from './fixtures/minigames/halma-solutions.json' with { type: 'json' }
 
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
+
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'jump',
-  ...tables, 'glyph-garden', 'gate-legion', 'sky-runner', ...openGameShelf.map(game => game.id)]
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner',
+  ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
   if (openGameShelf.some(entry => entry.id === game)) {
     await screen.locator('[data-game-action=start]').tap()
     await screen.locator('[data-game-action=pause]').tap()
     await expect(screen).toHaveAttribute('data-phase', 'paused')
-  } else if (tables.includes(game)) {
-    const auto = screen.locator('[data-action=auto]')
+  } else if (game === 'spider' || game === 'freecell') {
+    await screen.locator('[data-sol-action="hint"]').tap()
+    await screen.locator('[data-sol-action="apply"]').tap()
+    await expect(screen.locator('.solitaire-game')).toHaveAttribute('data-moves', '1')
+    await screen.locator('[data-sol-action="undo"]').tap()
+    await expect(screen.locator('.solitaire-game')).toHaveAttribute('data-moves', '0')
+  } else if (tables.includes(game) || game === 'bridge' || game === 'three-kingdoms' || game === 'holdem') {
+    const auto = screen.locator(game === 'bridge' ? '.bridge-auto' : '[data-action=auto]')
     await auto.tap()
     await expect(auto).toHaveAttribute('aria-pressed', 'true')
     await auto.tap()
@@ -67,7 +76,7 @@ for (const device of [
 ]) {
   test.describe(device.name, () => {
     test.use({ viewport: device.viewport, isMobile: true, hasTouch: true })
-    test('all 25 games accept touch in fullscreen and return to the current game', async ({ page }) => {
+    test(`all ${games.length} games accept touch in fullscreen and return to the current game`, async ({ page }) => {
       test.setTimeout(180_000)
       if (!device.native) await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
       for (const id of games) await test.step(id, async () => {

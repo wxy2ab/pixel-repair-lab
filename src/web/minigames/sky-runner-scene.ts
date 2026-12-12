@@ -107,7 +107,7 @@ export function skyRenderer(canvas: HTMLCanvasElement, onLoad: () => void) {
       c.fillStyle = '#09102366'; c.beginPath(); c.ellipse(x, y + 1, s * .34, s * .08, 0, 0, 2 * Math.PI); c.fill()
       sprite(c, art[object.kind], x, y, s, s)
     }
-    displayLane = run.phase === 'ready' || reduced ? run.lane : displayLane + (run.lane - displayLane) * Math.min(1, dt * 23)
+    displayLane = run.phase === 'ready' || run.phase === 'paused' || reduced ? run.lane : displayLane + (run.lane - displayLane) * Math.min(1, dt * 23)
     const x = roadX(displayLane, .94), y = roadY(.94)
     c.fillStyle = '#09102399'; c.beginPath(); c.ellipse(x, y, 32, 7, 0, 0, 2 * Math.PI); c.fill()
     if (run.boost > 0) {

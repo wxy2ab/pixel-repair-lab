@@ -141,12 +141,14 @@ function burst(x, y, color = '#ffdc78', label = '') {
 function finish(won) {
   if (phase !== 'playing') return
   phase = won ? 'won' : 'lost'
+  window.stationGame.publish()
   pointer = null
   tone(won ? 880 : 160)
 }
 function start() {
   if (phase === 'ready') {
     phase = 'playing'
+    window.stationGame.publish()
     last = 0
     canvas.focus({ preventScroll: true })
   }
@@ -232,18 +234,19 @@ function frame(ts) {
   }
   floats = floats.filter((p) => p.life > 0)
   ctx.restore()
-  guide(80, 410, 177, 410, tr('拖动相同点心合成', 'Drag matching pastries to merge'))
+  if (!drag && picked < 0 && board[0] === 0 && board[1] === 0 && !served) guide(80, 410, 177, 410, tr('点两块相同点心合成', 'Tap two matching pastries'))
   if (phase === 'won' || phase === 'lost') {
     box(25, 248, 400, 290, '#111c30', 24)
     text(
-      phase === 'won' ? tr('挑战成功！', 'YOU DID IT!') : tr('再试一次！', 'TRY AGAIN!'),
+      phase === 'won' ? tr('营业额达标！', 'Sales goal met!') : tr('打烊了', 'Closing time'),
       225,
       299,
       31,
       '#ffdf8a',
     )
     text(result(), 225, 353, 19)
-    text(tr('得分 ', 'SCORE ') + score, 225, 397, 23)
+    text(phase === 'won' ? tr(`用时 ${elapsed.toFixed(1)} 秒`, `Served in ${elapsed.toFixed(1)}s`)
+      : tr(`还差 ${bakeTarget - coins} 金币`, `Short by $${bakeTarget - coins}`), 225, 397, 21)
     box(95, 447, 260, 62, '#ffd077', 18)
     text(tr('再来一局 ↻', 'PLAY AGAIN ↻'), 225, 478, 24, '#322435')
   }
@@ -314,6 +317,7 @@ const omState = () => {
 }
 window.__omGame = { getState: omState }
 window.stationGame = {
+  recordValue: () => Number(elapsed.toFixed(1)),
   phase: () => phase,
   start,
   pause,
@@ -332,6 +336,7 @@ let board,
   customers,
   coins = 0,
   drag = null,
+  picked = -1,
   ovenCooldown = 0,
   served = 0,
   keyboardCell = null
@@ -343,6 +348,7 @@ const goods = ['●', '◒', '▰', '✿', '♛'],
   names = () =>
     zh ? ['面团', '小餐包', '可颂', '奶油蛋糕', '皇冠蛋糕'] : ['Dough', 'Bun', 'Croissant', 'Cake', 'Crown']
 const colors = ['#fce3ad', '#edac64', '#d97b47', '#ed8d9a', '#c4a2ee']
+const prices = [0, 15, 35, 75, 150]
 const cellPos = (i) => ({ x: 80 + (i % 4) * 97, y: 410 + Math.floor(i / 4) * 91 })
 function cellAt(p) {
   for (let i = 0; i < 12; i++) {
@@ -357,6 +363,7 @@ function order() {
 }
 function init() {
   keyboardCell = null
+  picked = -1
   nextOrder = campaignLevel ? campaignRandom(campaignLevel, 0x62616b65) : Math.random
   board = Array(12).fill(-1)
   board[0] = 0
@@ -379,8 +386,21 @@ function init() {
   ovenCooldown = 0
 }
 function down(p) {
+  if (p.y > 170 && p.y < 325) {
+    const order = customers[Math.floor((p.x - 24) / 134)]
+    if (!order) return
+    const i = board[picked] === order.want ? picked : board.indexOf(order.want)
+    if (i < 0) {
+      burst(225, 340, '#ffe08a', '2 × ' + names()[order.want - 1] + ' → ' + names()[order.want])
+    } else {
+      picked = -1
+      drag = { i, ...p }
+      up(p)
+    }
+    return
+  }
   if (p.y > 650 && p.y < 721) {
-    if (ovenCooldown > 0) return
+    if (p.x < 65 || p.x > 385 || ovenCooldown > 0) return
     const empty = board.indexOf(-1)
     if (empty >= 0) {
       board[empty] = 0
@@ -392,6 +412,10 @@ function down(p) {
   }
   const i = cellAt(p)
   if (i >= 0 && board[i] >= 0) drag = { i, x: p.x, y: p.y }
+  else if (i >= 0 && picked >= 0) {
+    drag = { i: picked, ...p }
+    picked = -1
+  } else picked = -1
 }
 function move(p) {
   if (drag) {
@@ -401,14 +425,29 @@ function move(p) {
 }
 function up(p) {
   if (!drag) return
-  const i = drag.i,
-    v = board[i]
+  let i = drag.i
+  const j = cellAt(p)
+  if (j === i && keyboardCell === null) {
+    if (picked < 0 || picked === i || board[i] !== board[picked] || board[i] === 4) {
+      picked = picked === i ? -1 : i
+      drag = null
+      return
+    }
+    i = picked
+  }
+  const v = board[i]
+  picked = -1
   drag = null
+  if (p.x >= 65 && p.x <= 385 && p.y > 650 && p.y < 721 && v > 0) {
+    board[i] = 0
+    burst(225, 660, colors[0], tr('回炉成面团', 'Back to dough'))
+    return
+  }
   if (p.y > 170 && p.y < 325) {
     const c = Math.floor((p.x - 24) / 134)
     if (c >= 0 && c < 3) {
       if (customers[c].want === v) {
-        const earned = [0, 15, 35, 75, 150][v]
+        const earned = prices[v]
         board[i] = -1
         coins += earned
         score = coins
@@ -420,7 +459,6 @@ function up(p) {
     }
     return
   }
-  const j = cellAt(p)
   if (j < 0 || j === i) return
   if (board[j] === v && v < 4) {
     board[j] = v + 1
@@ -435,11 +473,12 @@ function up(p) {
 }
 function cancelInput() {
   drag = null
+  picked = -1
 }
 canvas.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase()
   if (
-    !['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'enter', ' ', 'b', '1', '2', '3'].includes(key) ||
+    !['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'enter', ' ', 'b', 'r', '1', '2', '3'].includes(key) ||
     event.ctrlKey ||
     event.altKey ||
     event.metaKey
@@ -456,6 +495,7 @@ canvas.addEventListener('keydown', (event) => {
   if (phase === 'paused' || pointer !== null) return
   start()
   unlock()
+  picked = -1
   if (keyboardCell === null) keyboardCell = 0
   const col = keyboardCell % 4,
     row = Math.floor(keyboardCell / 4)
@@ -472,13 +512,19 @@ canvas.addEventListener('keydown', (event) => {
     return
   }
   const cell = cellPos(keyboardCell)
+  if (key === 'r') {
+    if (!drag) down(cell)
+    up({ x: 225, y: 680 })
+    return
+  }
   if (key === 'enter' || key === ' ') {
     if (drag) up(cell)
     else down(cell)
     return
   }
-  if (!drag) down(cell)
-  up({ x: 90 + (Number(key) - 1) * 134, y: 250 })
+  const orderPoint = { x: 90 + (Number(key) - 1) * 134, y: 250 }
+  if (drag) up(orderPoint)
+  else down(orderPoint)
 })
 function update(dt) {
   ovenCooldown = Math.max(0, ovenCooldown - dt)
@@ -555,9 +601,12 @@ function draw() {
   for (let i = 0; i < 3; i++) {
     const x = 90 + i * 134,
       c = customers[i]
-    box(x - 51, 165, 102, 73, '#fff8eb')
+    const ready = drag ? board[drag.i] === c.want : board.includes(c.want)
+    if (ready) box(x - 55, 161, 110, 81, '#339461')
+    box(x - 51, 165, 102, 73, ready ? '#dcffde' : '#fff8eb')
     pastry(c.want, x, 194, 23)
-    text(names()[c.want], x, 226, 12, '#6b4355')
+    fitText(names()[c.want] + ' $' + prices[c.want], x, 226, 13, '#553c45', 96)
+    if (ready) text('✓', x + 36, 179, 15, '#166245')
     circle(x, 273, 23, ['#b9b9dc', '#b3cfae', '#eab7bc'][i])
     circle(x - 7, 272, 2, '#553c55')
     circle(x + 7, 272, 2, '#553c55')
@@ -568,11 +617,15 @@ function draw() {
     box(x - 43, 310, 86, 7, '#d8b6aa', 3)
     box(x - 43, 310, 86 * clamp(c.wait / patience, 0, 1), 7, '#c57d86', 3)
   }
-  text(tr('相同点心拖到一起升级', 'Drag matching pastries together'), 225, 350, 16, '#fff5df')
+  text(customers.some(c => board.includes(c.want)) ? tr('点击绿色订单即可交付', 'Tap a green order to serve')
+    : tr('点击订单查看配方', 'Tap an order for its recipe'), 225, 350, 16, '#fff5df')
   for (let i = 0; i < 12; i++) {
     const p = cellPos(i)
     box(p.x - 43, p.y - 37, 86, 78, '#76472f', 12)
-    gradient(p.x - 40, p.y - 35, 80, 72, '#e0b886', '#c68f5d', 10)
+    const source = drag?.i ?? picked
+    const match = source >= 0 && i !== source && board[i] === board[source] && board[i] < 4
+    if (!drag && i === picked) box(p.x - 44, p.y - 39, 88, 80, '#ffef90', 11)
+    gradient(p.x - 40, p.y - 35, 80, 72, match ? '#dcffde' : '#e0b886', match ? '#6dc48e' : '#c68f5d', 10)
     if (board[i] >= 0 && drag?.i !== i) pastry(board[i], p.x, p.y, 29)
   }
   if (keyboardCell !== null) {
@@ -584,14 +637,15 @@ function draw() {
   box(65, 653, 320, 65, '#db9469', 18)
   box(82, 664, 55, 40, '#593f51', 8)
   text('♨', 109, 683, 30, '#ffd37d')
-  text(tr('点击烤炉 · 出面团', 'TAP OVEN · BAKE'), 260, 681, 18, '#412c40')
+  text(drag && board[drag.i] > 0 ? tr('松手回炉成面团', 'Return to dough') :
+    tr('点击烤炉 · 出面团', 'TAP OVEN · BAKE'), 260, 681, 18, '#412c40')
   if (drag) pastry(board[drag.i], drag.x, drag.y, 33)
   hint(
     phase === 'ready'
       ? tr('☝ 点烤炉，拖两个面团合成餐包', '☝ Tap oven, drag two doughs to merge')
       : tr(
-          'B 烘焙 · 方向键选格 · 空格合成 · 1–3 交单',
-          'B to bake · arrows select · Space merges · 1–3 serve',
+          '点心拖回烤炉可变回面团 · 键盘按 R',
+          'Drag a pastry to the oven or press R to recycle',
         ),
   )
 }
@@ -600,7 +654,7 @@ function result() {
 }
 function details() {
   return {
-    board: [...board],
+    board: [...board], picked,
     customers: customers.map((c) => ({ ...c })),
     coins,
     target: bakeTarget,

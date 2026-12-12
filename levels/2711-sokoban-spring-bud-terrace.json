@@ -3,7 +3,7 @@
   "kind": "grid",
   "id": "challenge-sokoban-spring-bud-terrace",
   "order": 2711,
-  "difficulty": "intermediate",
+  "difficulty": "advanced",
   "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
   "stage": "challenge",
   "prerequisites": [{"unit": "foundations", "topic": "sequence"}],

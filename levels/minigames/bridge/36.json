@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-36",
+  "game": "bridge",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "桥牌 · 梅花围堵",
+    "en": "Bridge · Club Blockade"
+  },
+  "seed": 645058
+}

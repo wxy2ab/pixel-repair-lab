@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-39",
+  "game": "cinderwatch",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "熔火裂谷 · 漫天飞灰",
+    "en": "Emberscar · Ash Storm"
+  },
+  "seed": 58
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-25",
+  "game": "bridge",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "桥牌 · 低花防守",
+    "en": "Bridge · Minor Suit Defense"
+  },
+  "seed": 590004
+}
