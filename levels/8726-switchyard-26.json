@@ -5,7 +5,7 @@
   "order": 8726,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 班车发车牌","en":"Switchyard · Departure Boards"},
   "brief": {"zh":"把方块箱、星形箱、梅花箱推到各自花色的货位。货箱沿轨道开口进出。芽芽离开箭头格时只能顺着箭头走。","en":"Deliver the diamond crate, the star crate, and the club crate to their matching bays. Crates follow the open ends of the rails. Sprout must leave an arrow tile in the direction it points."},

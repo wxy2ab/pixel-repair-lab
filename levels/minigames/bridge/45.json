@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-45",
+  "game": "bridge",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "桥牌 · 红心险胜",
+    "en": "Bridge · Hearts by a Whisker"
+  },
+  "seed": 690306
+}

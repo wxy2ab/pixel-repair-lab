@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-23",
+  "game": "three-kingdoms",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "荆楚金印 · 黄月英",
+    "en": "Jingchu · Golden Seal · Huang Yueying"
+  },
+  "seed": 761274
+}

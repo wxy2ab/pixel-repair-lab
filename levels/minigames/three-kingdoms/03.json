@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-03",
+  "game": "three-kingdoms",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "中原金印 · 孙权",
+    "en": "Central Plains · Golden Seal · Sun Quan"
+  },
+  "seed": 542266
+}

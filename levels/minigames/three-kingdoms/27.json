@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-27",
+  "game": "three-kingdoms",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "荆楚风起 · 孙权",
+    "en": "Jingchu · Rising Wind · Sun Quan"
+  },
+  "seed": 802284
+}

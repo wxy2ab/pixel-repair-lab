@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-32",
+  "game": "three-kingdoms",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "巴蜀落子 · 张辽",
+    "en": "Bashu · Opening Move · Zhang Liao"
+  },
+  "seed": 856039
+}

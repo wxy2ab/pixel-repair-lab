@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-50",
+  "game": "cinderwatch",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "暮沙高地 · 黎明前的烽火",
+    "en": "Duskmesa · Beacon Before Dawn"
+  },
+  "seed": 105
+}

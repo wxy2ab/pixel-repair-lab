@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-27",
+  "game": "cinderwatch",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "霜落谷 · 冰桥遭遇战",
+    "en": "Frostfall · Ice Bridge Ambush"
+  },
+  "seed": 80
+}

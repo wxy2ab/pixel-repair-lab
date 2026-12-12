@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-06",
+  "game": "freecell",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "空当接龙 · 第 6 关",
+    "en": "FreeCell · Level 6"
+  },
+  "seed": 102575
+}

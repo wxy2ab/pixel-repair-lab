@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-11",
+  "game": "three-kingdoms",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "江东初约 · 孙权",
+    "en": "Jiangdong · The Pact · Sun Quan"
+  },
+  "seed": 628274
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-19",
+  "game": "holdem",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "德州扑克 · 筹码深浅 19",
+    "en": "Texas Hold’em · Mixed stacks 19"
+  },
+  "seed": 482606
+}

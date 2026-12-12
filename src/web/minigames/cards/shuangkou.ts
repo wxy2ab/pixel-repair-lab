@@ -157,13 +157,26 @@ function hint(state: ShuangkouState): number[] {
 
 export const shuangkou: CardEngine<ShuangkouState> = {
   start, act, hint, actions: () => [],
+  goal(s) {
+    if (!s.order.length) return words('与搭档拿第一、第二名可得双扣，第一、第三名得单扣。', 'Place first and second with your partner for a double win, or first and third for a single.')
+    return s.order[0] % 2 === 0 ? words('我方拿到头游，再拿第二或第三名就赢。', 'Your team took first. Secure second or third to win.')
+      : words('对方拿到头游，我方包揽第二、第三名可追平。', 'A rival took first. Take second and third for a draw.')
+  },
   stage(number, seed) {
     const { hands } = stageDeal(2, 4, number, seed)
     return { hands, turn: (number - 1) % 4, phase: 'play', target: null, scores: [0, 0, 0, 0], round: 1,
       order: [], passed: [], teamBonus: [1, 1], badges: [null, null, null, null],
       message: words('与对家取得单扣或双扣。', 'Win a single or double victory with your partner.') }
   },
-  won: state => state.phase === 'finished' && state.scores[0] > 0,
+  won: state => state.phase === 'finished' && state.result !== 'tie' && state.order[0] % 2 === 0,
+  handGuide(s, selected) {
+    const play = shuangkouPattern(selected)
+    if (play && bonusFor(play) > s.teamBonus[0]) return {
+      message: words('打出后我方胜局 ×' + bonusFor(play), 'If played, team win ×' + bonusFor(play)) }
+    if (s.target?.seat === 2 && s.turn === 0) return {
+      message: s.hands[2].length ? words('搭档最大，过牌可让牌', 'Partner leads. Pass to let it stand.')
+        : words('搭档已出完，其他人都过就由你接风', 'Partner is out. You lead if all pass.') }
+  },
   bot(state) {
     if (state.phase !== 'play') return state
     const ids = hint(state)

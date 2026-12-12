@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-28",
+  "game": "three-kingdoms",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "荆楚夜谈 · 诸葛亮",
+    "en": "Jingchu · Night Council · Zhuge Liang"
+  },
+  "seed": 814032
+}

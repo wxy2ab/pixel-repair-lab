@@ -110,12 +110,15 @@ function pop(text2, x = 180, y = 330, color = "#fff0a8") {
 }
 function end(win) {
   phase = win ? "won" : "lost";
+  window.stationGame.publish();
   activePointer = null;
   tone(win ? 780 : 140);
 }
 function start() {
-  if (phase === "ready")
+  if (phase === "ready") {
     phase = "playing";
+    window.stationGame.publish();
+  }
 }
 function restart() {
   phase = "ready";
@@ -250,9 +253,16 @@ function frame(ms) {
     panel(14, 565, 332, 58);
     text(controls(), 180, 604, 13, "#8fe6bd");
   }
+  if (phase === "paused") {
+    panel(80, 288, 200, 64);
+    text(T("已暂停", "Paused"), 180, 328, 22);
+  }
   if (phase === "won" || phase === "lost") {
     rect(0, 100, 360, 540, "#06101fe8");
-    text(phase === "won" ? T("挑战成功", "SUCCESS") : T("挑战结束", "RUN OVER"), 180, 270, 30);
+    const rival = Math.max(...snapshot().rivals);
+    const behind = Math.max(0, Math.ceil(Math.max(requiredVolume, ...blobs.slice(1).map(b => b.v)) - blobs[0].v));
+    text(phase === "won" ? T("体积冠军", "City champion") : T("时间到", "Time up"), 180, 235, 30);
+    text(behind ? T(`还差 ${behind} 体积`, `Short by ${behind} volume`) : T(`领先对手 ${score - rival}`, `Lead +${score - rival}`), 180, 276, 18, "#8fe6bd");
     text(T("体积排名 ", "VOLUME RANK ") + snapshot().rank + "/4", 180, 320, 16);
     text(T("得分 ", "SCORE ") + score, 180, 354, 22, "#ffe299");
     panel(65, 386, 230, 60, "#23745b");
@@ -292,6 +302,7 @@ function init() {
   camY = 600;
 }
 const radius = (b) => Math.sqrt(b.v) * 1.3;
+const edible = (b, food) => food.size < radius(b) * .78;
 function snapshot() {
   return { remaining: Math.max(0, raceSeconds - elapsed), volume: Math.round(blobs[0].v), position: { x: blobs[0].x, y: blobs[0].y }, rank: 1 + blobs.slice(1).filter((b) => b.v > blobs[0].v).length, rivals: blobs.slice(1).map((b) => Math.round(b.v)), aiCap: rivalCap, aiRange: 125, objects: objects.length };
 }
@@ -314,7 +325,7 @@ function update(dt) {
     } else if (i && b.v < b.cap) {
       let target = null, best = 125;
       for (const o of objects)
-        if (o.size < radius(b) * 0.78) {
+        if (edible(b, o)) {
           let dist = Math.hypot(o.x - b.x, o.y - b.y);
           if (dist < best) {
             best = dist;
@@ -336,7 +347,7 @@ function update(dt) {
       return;
     for (let n = objects.length - 1; n >= 0; n--) {
       const o = objects[n];
-      if (o.size < radius(b) * 0.78 && Math.hypot(b.x - o.x, b.y - o.y) < radius(b)) {
+      if (edible(b, o) && Math.hypot(b.x - o.x, b.y - o.y) < radius(b)) {
         const gain = i ? Math.min(o.v * 0.38, 70, b.cap - b.v) : o.v;
         b.v += gain;
         b.chew = 0.3;
@@ -390,11 +401,21 @@ function draw() {
       rect(74 + k * 6, i * 200 - 18, 3, 36, "#dce7df");
     }
   }
+  let nearby = null, closest = Infinity;
   for (const o of objects) {
+    const distance = Math.hypot(o.x - camX, o.y - camY);
+    if (distance < closest && edible(blobs[0], o)) {
+      closest = distance;
+      nearby = o;
+    }
     const idx = [8, 7, 9, 10, 11, 11][o.kind], sz = Math.max(14, o.size * 1.9);
     if (Math.abs(o.x - camX) > 180 / zoom + sz || Math.abs(o.y - camY) > 350 / zoom + sz) continue;
     if (!sprite(idx, o.x - sz / 2, o.y - sz / 2, sz, sz))
       circle(o.x, o.y, o.size, "#789d7d");
+    if (phase === "playing" && edible(blobs[0], o)) {
+      circle(o.x, o.y + sz * .43, 4 / zoom, "#244d46");
+      circle(o.x, o.y + sz * .43, 2.5 / zoom, "#ffe299");
+    }
   }
   blobs.forEach((b, i) => {
     const r = radius(b), chew = b.chew || 0, sy = chew ? 1 + Math.sin(chew * 25) * 0.13 : 1;
@@ -414,6 +435,32 @@ function draw() {
     ? T(`第 ${campaignLevel} 关 · 体积达到 ${requiredVolume}，排名第一`, `Level ${campaignLevel} · Reach ${requiredVolume} volume and rank #1`)
     : T("吞吃小物体 · 60 秒争第一", "EAT SMALL OBJECTS · RANK #1");
   text(objective, 180, 122, 11, "#edffe5");
+  if (phase === "playing") {
+    if (nearby && closest * zoom > 115) {
+      c.save();
+      c.translate(180, 350);
+      c.rotate(Math.atan2(nearby.y - camY, nearby.x - camX));
+      c.fillStyle = "#ffe299";
+      c.strokeStyle = "#244d46";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(108, 0); c.lineTo(90, -9); c.lineTo(94, 0); c.lineTo(90, 9); c.closePath();
+      c.fill(); c.stroke(); c.restore();
+    }
+    const goal = Math.max(requiredVolume, ...blobs.slice(1).map(b => b.v));
+    rect(55, 130, 250, 4, "#142642");
+    rect(55, 130, Math.min(1, blobs[0].v / goal) * 250, 4, "#8bea9b");
+    // Only show food the player can currently eat. Map and city use the same axes.
+    panel(10, 539, 88, 92, "#0f2435e8");
+    const scale = 74 / 1200;
+    for (const food of objects) if (edible(blobs[0], food)) {
+      rect(16 + food.x * scale, 547 + food.y * scale, 2, 2, "#ffe299");
+    }
+    for (let i = blobs.length - 1; i >= 0; i--) {
+      const b = blobs[i];
+      circle(17 + b.x * scale, 548 + b.y * scale, i ? 3 : 5, b.color);
+    }
+  }
 }
 init();
 requestAnimationFrame(frame);
@@ -459,6 +506,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) resetInput();
 });
 window.stationGame = {
+  recordValue: () => Math.round(blobs[0].v),
   phase: () => phase === "ready" && Object.values(art).some(im => !im.complete) ? "loading" : phase,
   setLocale,
   state: () => ({ phase, score, elapsed, assetsReady: Object.values(art).filter(im => im.complete && im.naturalWidth).length, ...snapshot() }),

@@ -32,6 +32,7 @@ test('Sky Runner free play supports keyboard controls, pauses and records a comp
   await game.getByRole('button', { name: '再跑一局' }).click()
   await expect(game).toHaveAttribute('data-phase', 'running')
   await expect(game.locator('.sr-readout strong').last()).toHaveText(best)
+  await page.clock.resume()
   await page.reload()
   await expect(game).toHaveAttribute('data-phase', 'ready')
   await expect(game.locator('.sr-readout strong').last()).toHaveText(best)

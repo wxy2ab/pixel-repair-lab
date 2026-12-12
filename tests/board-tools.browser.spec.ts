@@ -1,0 +1,256 @@
+import { expect, test } from '@playwright/test'
+import { runKey } from '../src/web/minigames/numberSession'
+
+test('1024 commits even a last-instant swipe, survives leaving, and can undo an accidental restart', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => .01 })
+  await page.goto('/#minigames/1024')
+  const board = page.locator('.merge-field')
+  await board.evaluate(surface => {
+    surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    location.reload()
+  })
+  await expect(page.locator('.merge-rally')).toContainText('+4')
+  const slots = page.locator('.merge-slot')
+  const saved = await slots.allTextContents()
+  await page.getByRole('link', { name: '返回小游戏' }).click()
+  await page.getByRole('link', { name: '1024', exact: true }).click()
+  await expect(slots).toHaveText(saved)
+  await expect(page.locator('.number-feedback')).toContainText('1 步')
+  await page.getByRole('button', { name: '重新开始', exact: true }).click()
+  await page.reload()
+  await page.getByRole('button', { name: '撤回重开' }).click()
+  await expect(slots).toHaveText(saved)
+  await expect(page.locator('.merge-record b')).toHaveText(['4', '4', '1'])
+  await page.evaluate(key => {
+    const data = JSON.parse(localStorage.getItem(key)!)
+    data.longest = 'invalid'
+    data.best = null
+    localStorage.setItem(key, JSON.stringify(data))
+  }, runKey)
+  await page.reload()
+  await expect(slots).toHaveText(saved)
+  await expect(page.locator('.merge-record b')).toHaveText(['4', '4', '1'])
+  await page.evaluate(key => localStorage.setItem(key, '{'), runKey)
+  await page.reload()
+  await expect(page.locator('.merge-record b')).toHaveText(['0', '4', '0'])
+})
+
+test('1024 restores a full board and only sells items that actually rescue it', async ({ page }) => {
+  await page.addInitScript(key => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      board: { cells: Array.from({ length: 16 }, (_, i) => 2 ** (i + 1)), moves: 58000, score: 128 },
+      earned: 900096, best: 900096, streak: 0, longest: 8,
+    }))
+  }, runKey)
+  await page.goto('/#minigames/1024')
+  await expect(page.getByRole('button', { name: '从大到小重排 64 分' })).toBeDisabled()
+  await page.getByRole('button', { name: '清除小于 64 的方块 128 分' }).click()
+  await page.reload()
+  await expect(page.locator('.merge-tile')).toHaveCount(11)
+  await expect(page.locator('.number-metrics strong').first()).toHaveText('0')
+  await expect(page.locator('.merge-clear-notice')).toHaveCount(0)
+  await page.locator('.merge-field').press('ArrowUp')
+  await expect(page.locator('.merge-tile')).toHaveCount(12)
+})
+
+test('Sudoku protects pencil marks on a mistaken entry and points out the duplicate', async ({ page }) => {
+  await page.goto('/#minigames/sudoku/1')
+  const cell = (i: number) => page.locator('[data-cell="' + i + '"]')
+  await cell(2).press('n')
+  await cell(2).press('4')
+  await cell(3).press('7')
+  await cell(3).press('n')
+  await cell(2).press('7')
+  await expect(cell(1)).toHaveAttribute('data-conflict', 'true')
+  await expect(cell(3).locator('.number-notes')).toHaveText('7')
+  await cell(2).press('Delete')
+  await expect(cell(2).locator('.number-notes')).toHaveText('4')
+})
+
+test('KenKen narrows combinations when the other cells share a row or column', async ({ page }) => {
+  await page.goto('/#minigames/kenken/1')
+  const equations = page.locator('.kenken-equations')
+  await equations.locator('summary').click()
+  await expect(equations.locator('div')).toHaveCount(2)
+  await page.locator('[data-cell="0"]').press('2')
+  await expect(equations.locator('div')).toHaveText('2 × 2 × 1 = 4')
+  await page.locator('[data-cell="4"]').press('2')
+  await expect(equations).toContainText('没有可行组合')
+})
+
+test('Chess identifies an en passant square and performs the capture', async ({ page }) => {
+  await page.goto('/#minigames/chess')
+  const square = (at: string) => page.locator('[data-square="' + at + '"]')
+  for (const at of ['e2', 'e4', 'a7', 'a6', 'e4', 'e5', 'd7', 'd5', 'e5']) await square(at).click()
+  await expect(square('d6')).toHaveAttribute('data-marker', 'enPassant')
+  await square('d6').click()
+  await expect(square('d5').locator('.royal-piece')).toHaveCount(0)
+  await expect(square('d6').locator('.royal-piece')).toBeVisible()
+})
+
+test('Xiangqi points out a screen and an occupied horse leg', async ({ page }) => {
+  await page.goto('/#minigames/xiangqi')
+  const square = (at: string) => page.locator('[data-square="' + at + '"]')
+  await square('b2').click()
+  await expect(square('b7')).toHaveAttribute('data-marker', 'screen')
+  await expect(square('b9')).toHaveAttribute('data-capture', 'true')
+  await square('b0').click()
+  await expect(square('c0')).toHaveAttribute('data-marker', 'horse')
+  await expect(square('d1')).not.toHaveAttribute('data-legal')
+})
+
+test('Gomoku distinguishes a gap win from an urgent block', async ({ page }) => {
+  await page.goto('/#minigames/gomoku')
+  const point = (i: number) => page.locator('[data-point="' + i + '"]')
+  for (const i of [0, 15, 1, 16, 3, 17, 4, 18]) await point(i).click()
+  await page.getByRole('button', { name: '显示攻防点' }).click()
+  await expect(point(2).locator('[data-threat="win"]')).toBeVisible()
+  await expect(point(19).locator('[data-threat="block"]')).toBeVisible()
+  await point(2).click()
+  await expect(page.locator('.stone-score')).toContainText('黑方获胜')
+})
+
+test('Go previews a corner capture without changing the board until confirmed', async ({ page }) => {
+  await page.goto('/#minigames/go')
+  const point = (i: number) => page.locator('[data-point="' + i + '"]')
+  await point(1).click()
+  await point(0).click()
+  await page.getByRole('button', { name: '试下', exact: true }).click()
+  await point(9).click()
+  await expect(point(0)).toHaveAttribute('data-side', '2')
+  await expect(page.locator('.stone-annotation')).toContainText('提 1 子')
+  await expect(page.locator('.stone-liberty')).toHaveCount(3)
+  await page.getByRole('button', { name: '取消试下' }).click()
+  await expect(point(9)).toHaveAttribute('data-side', '0')
+  await point(9).click()
+  await point(9).click()
+  await expect(point(0)).toHaveAttribute('data-side', '0')
+  await expect(point(9)).toHaveAttribute('data-side', '1')
+})
+
+test('Chinese checkers lets players trace and shorten a chain before spending one turn', async ({ page }) => {
+  await page.goto('/#minigames/halma/1')
+  const point = (i: number) => page.locator('[data-point="' + i + '"]')
+  await page.getByRole('button', { name: '逐步连跳' }).click()
+  for (const i of [6, 28, 49, 67]) await point(i).click()
+  await expect(point(67)).toHaveAttribute('data-preview', '1')
+  await expect(page.locator('.stone-controls')).toContainText('已用步数 0 / 2')
+  await page.getByRole('button', { name: '退一跳' }).click()
+  await expect(point(49)).toHaveAttribute('data-preview', '1')
+  await page.getByRole('button', { name: '结束连跳' }).click()
+  await expect(point(49)).toHaveAttribute('data-side', '1')
+  await expect(page.locator('.stone-controls')).toContainText('已用步数 1 / 2')
+})
+
+for (const game of ['sudoku', 'kenken']) {
+  test(game + ' keeps pencil marks apart from answers, saves a draft and allows undo', async ({ page }) => {
+    await page.goto('/#minigames/' + game + '/1')
+    const cell = page.locator('.number-square:not([data-fixed])').first()
+    const candidates = game === 'sudoku' ? '48' : '12'
+    const answer = candidates[0]
+    await cell.click()
+    await page.getByRole('button', { name: '标出候选数' }).click()
+    await expect(cell.locator('.number-notes')).toHaveText(candidates)
+    await cell.press('n')
+    await cell.press(answer)
+    await expect(cell.locator('.number-notes')).toHaveText(candidates.slice(1))
+    await page.getByRole('button', { name: '撤销', exact: true }).click()
+    await page.reload()
+    await expect(cell.locator('.number-notes')).toHaveText(candidates)
+    await cell.press(answer)
+    await expect(cell.locator('.number-notes')).toHaveCount(0)
+    await page.reload()
+    await expect(cell).toContainText(answer)
+    await page.getByRole('button', { name: '重做本题' }).click()
+    await page.reload()
+    await expect(cell.locator('span')).toHaveText('')
+  })
+}
+
+test('free play resumes the last puzzle separately from numbered levels', async ({ page }) => {
+  await page.goto('/#minigames/kenken')
+  await page.getByRole('button', { name: '下一题' }).click()
+  const cell = page.locator('[data-cell="0"] span')
+  await page.locator('[data-cell="0"]').press('3')
+  await page.goto('/#minigames/kenken/2')
+  await expect(cell).toHaveText('')
+  await page.goto('/#minigames/kenken')
+  await expect(page.locator('.number-metrics strong').first()).toHaveText('02')
+  await expect(cell).toHaveText('3')
+})
+
+test('1024 saves the board and the earned score survives a purchase and restart', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => .01 })
+  await page.goto('/#minigames/1024')
+  const field = page.locator('.merge-field')
+  for (let i = 0; i < 6; i++) {
+    for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) await field.press(key)
+  }
+  const scores = page.locator('.merge-record b')
+  await expect(scores.first()).toHaveText('116')
+  await page.getByRole('button', { name: '从大到小重排 64 分' }).click()
+  const slots = field.locator('.merge-slot')
+  const saved = await slots.allTextContents()
+  await page.reload()
+  await expect(slots).toHaveText(saved)
+  await expect(page.locator('.number-metrics strong').first()).toHaveText('52')
+  await expect(scores.first()).toHaveText('116')
+  await page.getByRole('button', { name: '重新开始', exact: true }).click()
+  await expect(scores).toHaveText(['0', '116', '0'])
+})
+
+for (const [game, from, to] of [['chess', 'e2', 'e4'], ['xiangqi', 'e3', 'e4']]) {
+  test(game + ' lets players review a previous position without undoing', async ({ page }) => {
+    await page.goto('/#minigames/' + game)
+    const square = (name: string) => page.locator('[data-square="' + name + '"]')
+    await square(from).click()
+    await expect(page.locator('.royal-instruction')).toContainText('落点')
+    await square(to).click()
+    await page.getByRole('button', { name: '回看上一步' }).click()
+    await expect(square(from).locator('.royal-piece')).toBeVisible()
+    await expect(page.getByRole('button', { name: '悔棋' })).toBeDisabled()
+    await page.getByRole('button', { name: '返回当前棋局' }).click()
+    await expect(square(to).locator('.royal-piece')).toBeVisible()
+    await page.getByRole('button', { name: '悔棋' }).click()
+    await expect(square(from).locator('.royal-piece')).toBeVisible()
+    await expect(page.locator('.board-review')).toHaveCount(0)
+  })
+}
+
+test('Go highlights liberties and keeps marked dead groups through a review', async ({ page }) => {
+  await page.goto('/#minigames/go')
+  const point = (at: number) => page.locator('[data-point="' + at + '"]')
+  await point(0).click()
+  await point(0).click()
+  await expect(page.locator('.stone-liberty')).toHaveCount(2)
+  await point(80).click()
+  await page.getByRole('button', { name: '停着' }).click()
+  await page.getByRole('button', { name: '停着' }).click()
+  await point(80).click()
+  await expect(page.locator('.stone-territory[data-owner="1"]')).toHaveCount(80)
+  await page.getByRole('button', { name: '回看上一步' }).click()
+  await expect(page.locator('.stone-territory')).toHaveCount(0)
+  await page.getByRole('button', { name: '返回当前棋局' }).click()
+  await expect(point(80)).toHaveClass(/stone-dead/)
+})
+
+test('Gomoku shows the current line and a review can scrub back to the opening', async ({ page }) => {
+  await page.goto('/#minigames/gomoku')
+  for (const at of [0, 15, 1, 16, 2]) await page.locator('[data-point="' + at + '"]').click()
+  await expect(page.locator('.stone-point[data-connected]')).toHaveCount(3)
+  await page.getByRole('slider', { name: '回看棋局' }).press('Home')
+  await expect(page.locator('.stone-piece')).toHaveCount(0)
+  await page.getByRole('slider', { name: '回看棋局' }).press('End')
+  await expect(page.locator('.stone-piece')).toHaveCount(5)
+})
+
+test('Chinese checkers preserves the camp and the last landing during review', async ({ page }) => {
+  await page.goto('/#minigames/halma')
+  await page.locator('[data-point="112"]').click()
+  await expect(page.locator('.stone-annotation')).toContainText('2 个落点')
+  await page.locator('[data-point="103"]').click()
+  await page.getByRole('button', { name: '回看上一步' }).click()
+  await expect(page.locator('[data-point="112"]')).toHaveAttribute('data-side', '1')
+  await page.getByRole('button', { name: '回看下一步' }).click()
+  await expect(page.locator('[data-point="103"]')).toHaveAttribute('data-side', '1')
+})

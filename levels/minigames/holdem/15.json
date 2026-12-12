@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-15",
+  "game": "holdem",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "德州扑克 · 筹码深浅 15",
+    "en": "Texas Hold’em · Mixed stacks 15"
+  },
+  "seed": 482056
+}

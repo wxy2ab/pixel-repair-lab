@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-18",
+  "game": "spider",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 18 关",
+    "en": "Spider Solitaire · Level 18"
+  },
+  "seed": 211602
+}

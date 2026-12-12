@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-06",
+  "game": "three-kingdoms",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "中原访贤 · 鲁肃",
+    "en": "Central Plains · The Envoy · Lu Su"
+  },
+  "seed": 575516
+}

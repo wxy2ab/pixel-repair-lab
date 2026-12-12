@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-10",
+  "game": "cinderwatch",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "暮沙高地 · 商队旧道",
+    "en": "Duskmesa · Caravan Trail"
+  },
+  "seed": 66
+}

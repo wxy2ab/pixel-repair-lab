@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-47",
+  "game": "three-kingdoms",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "河北风起 · 黄月英",
+    "en": "Hebei · Rising Wind · Huang Yueying"
+  },
+  "seed": 1020295
+}

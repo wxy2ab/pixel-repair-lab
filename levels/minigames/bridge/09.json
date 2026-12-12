@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-09",
+  "game": "bridge",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "桥牌 · 方块接力",
+    "en": "Bridge · Diamond Relay"
+  },
+  "seed": 510146
+}

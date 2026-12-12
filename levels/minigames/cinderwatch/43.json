@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-43",
+  "game": "cinderwatch",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "迷雾沼泽 · 蛛后之巢",
+    "en": "Mirefen · The Queen’s Nest"
+  },
+  "seed": 45
+}

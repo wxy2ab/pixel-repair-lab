@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-29",
+  "game": "holdem",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "德州扑克 · 短筹应对 29",
+    "en": "Texas Hold’em · Short stack 29"
+  },
+  "seed": 484042
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-freecell-15",
+  "game": "freecell",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "空当接龙 · 第 15 关",
+    "en": "FreeCell · Level 15"
+  },
+  "seed": 102552
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-15",
+  "game": "spider",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 15 关",
+    "en": "Spider Solitaire · Level 15"
+  },
+  "seed": 210525
+}

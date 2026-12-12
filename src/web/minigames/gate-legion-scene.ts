@@ -53,12 +53,16 @@ export function paintLegion(p: CanvasRenderingContext2D, art: LegionArt, run: Le
   function squad(n: number, center: number, y: number, red: boolean) {
     if (!n) return
     // The number is exact even when a large formation shares pixels on a phone.
-    const shown = Math.min(n, 148), footprint = Math.min(Math.sqrt(n) * 3.2, 74)
-    const size = n > 180 ? 13 : 19
+    const shown = Math.min(n, 144), columns = Math.ceil(Math.sqrt(shown)), rows = Math.ceil(shown / columns)
+    const spacing = Math.min(20, 124 / Math.max(1, columns - 1)), pitch = Math.min(13, 78 / Math.max(1, rows - 1))
+    const halfWidth = (columns - 1) * spacing / 2, halfHeight = (rows - 1) * pitch / 2
+    const mid = Math.min(303 - halfWidth, Math.max(57 + halfWidth, center))
+    const size = Math.min(23, spacing * 1.3)
     for (let i = 0; i < shown; i++) {
-      const angle = i * 2.399963, radius = Math.sqrt((i + .5) / shown) * footprint
-      const x = Math.max(47, Math.min(313, center + Math.cos(angle) * radius))
-      const row = y + Math.sin(angle) * radius * .55
+      const rank = Math.floor(i / columns)
+      const inRow = Math.min(columns, shown - rank * columns)
+      const x = mid + (i % columns - (inRow - 1) / 2) * spacing + (rank % 2 ? spacing * .2 : 0)
+      const row = y - halfHeight + rank * pitch
       const secondFrame = !reduced && (Math.floor(t * 7 + i) % 2 !== 0)
       const file = red ? secondFrame ? 'red-step-b' : 'red-step-a' : secondFrame ? 'blue-step-b' : 'blue-step-a'
       const bob = reduced ? 0 : Math.sin(t * 12 + i) * 1.15
@@ -67,7 +71,7 @@ export function paintLegion(p: CanvasRenderingContext2D, art: LegionArt, run: Le
         rect(x - 3, row - 11, 6, 4, '#efd2a5')
       }
     }
-    label(String(n), center, y - footprint * .55 - size - 10, red ? '#792d30' : '#204d70', 18)
+    label(String(n), mid, y - halfHeight - size - 10, red ? '#792d30' : '#204d70', 18)
   }
   rect(0, 0, W, H, '#518542'); tile('grass', 0, W, 110, run.distance * .6)
   rect(38, 0, 284, H, '#6e713f')
@@ -104,15 +108,34 @@ export function paintLegion(p: CanvasRenderingContext2D, art: LegionArt, run: Le
     }
   }
   squad(run.army, run.x, 493, false)
-  if (run.lastGate) {
-    const delta = run.distance - run.lastGate.distance
+  const lastGate = run.crossings.at(-1)
+  if (lastGate) {
+    const delta = run.distance - gateDistance(run.gates - 1)
     if (delta < 100) {
-      const good = run.army >= run.lastGate.prior
-      const x = Math.max(86, Math.min(274, run.lastGate.x))
+      const good = run.army >= lastGate.prior
+      const x = Math.max(86, Math.min(274, lastGate.x))
       p.save(); p.globalAlpha = Math.min(1, (100 - delta) / 25)
       if (!reduced && delta < 36) sprite('spark', x - 23, 435 - delta / 2, 46, 46)
-      text(`${run.lastGate.prior} ${run.lastGate.op} → ${run.army}`, x, 410 - (reduced ? 0 : delta / 3.5), 20, good ? '#c5ffa1' : '#ffdbc9')
+      text(`${lastGate.prior} ${lastGate.op} → ${run.army}`, x, 410 - (reduced ? 0 : delta / 3.5), 20, good ? '#c5ffa1' : '#ffdbc9')
       p.restore()
+    }
+  }
+  if (run.phase === 'march') {
+    // Keep both choices visible on touchscreens even when the next gate is offscreen.
+    const pair = run.course.pairs[run.gates]
+    if (pair) {
+      for (const [side, op] of pair.entries()) {
+        const left = side === 0, selected = left === (run.x < 180), x = left ? 52 : 188
+        rect(x, 557, 120, 44, selected ? '#ffdf85' : '#967853')
+        rect(x + 3, 560, 114, 38, selected ? '#24543c' : '#2d3944')
+        text((left ? '← ' : '→ ') + op, x + 60, 579, 22, selected ? '#fff1b8' : '#cbd5de')
+      }
+      const previous = run.gates ? gateDistance(run.gates - 1) : 0
+      const remaining = (gateDistance(run.gates) - run.distance) / (gateDistance(run.gates) - previous)
+      rect(52, 607, 256, 7, '#29342d')
+      rect(53, 608, 254 * remaining, 5, remaining < .22 ? '#ffa074' : '#ffe6a1')
+    } else {
+      label(zh ? `我方 ${run.army} · 敌方 ${run.course.garrison}` : `${run.army} vs ${run.course.garrison}`, 180, 577, '#26445a', 18)
     }
   }
 }

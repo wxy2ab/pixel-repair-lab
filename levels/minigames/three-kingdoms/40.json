@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-40",
+  "game": "three-kingdoms",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "巴蜀定鼎 · 张辽",
+    "en": "Bashu · Final Accord · Zhang Liao"
+  },
+  "seed": 940053
+}

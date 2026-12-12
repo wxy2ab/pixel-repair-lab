@@ -3,7 +3,7 @@
   "kind": "grid",
   "id": "challenge-sokoban-phobos-transfer-cabin",
   "order": 3108,
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
   "stage": "challenge",
   "prerequisites": [{"unit": "routing", "topic": "breadth-first"}, {"unit": "routing", "topic": "depth-first"}],

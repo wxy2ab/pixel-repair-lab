@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-33",
+  "game": "three-kingdoms",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "巴蜀金印 · 曹操",
+    "en": "Bashu · Golden Seal · Cao Cao"
+  },
+  "seed": 864796
+}

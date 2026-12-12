@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-35",
+  "game": "cinderwatch",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "暮沙高地 · 流沙隘道",
+    "en": "Duskmesa · Shifting Sands"
+  },
+  "seed": 17
+}

@@ -3,7 +3,7 @@
   "kind": "grid",
   "id": "challenge-sokoban-tracing-paper-depot",
   "order": 2432,
-  "difficulty": "intermediate",
+  "difficulty": "advanced",
   "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
   "stage": "challenge",
   "prerequisites": [{"unit": "foundations", "topic": "sequence"}],

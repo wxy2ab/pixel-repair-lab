@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-25",
+  "game": "three-kingdoms",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "荆楚故人 · 曹操",
+    "en": "Jingchu · Old Friends · Cao Cao"
+  },
+  "seed": 781779
+}

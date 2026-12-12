@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-50",
+  "game": "spider",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 50 关",
+    "en": "Spider Solitaire · Level 50"
+  },
+  "seed": 215279
+}

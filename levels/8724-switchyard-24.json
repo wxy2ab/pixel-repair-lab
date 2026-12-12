@@ -5,7 +5,7 @@
   "order": 8724,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 换位通行证","en":"Switchyard · A Pass to Reposition"},
   "brief": {"zh":"把方块箱、梅花箱、黑桃箱推到各自花色的货位。货箱沿轨道开口进出。芽芽离开箭头格时只能顺着箭头走。","en":"Deliver the diamond crate, the club crate, and the spade crate to their matching bays. Crates follow the open ends of the rails. Sprout must leave an arrow tile in the direction it points."},

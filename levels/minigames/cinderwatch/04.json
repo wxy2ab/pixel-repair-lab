@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-04",
+  "game": "cinderwatch",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "熔火裂谷 · 玄武岩桥",
+    "en": "Emberscar · Basalt Bridge"
+  },
+  "seed": 8
+}

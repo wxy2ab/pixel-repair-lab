@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-19",
+  "game": "bridge",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "桥牌 · 黑桃支援",
+    "en": "Bridge · Spade Support"
+  },
+  "seed": 560046
+}

@@ -240,10 +240,13 @@ test('catch-up starts with the nearest challenge, survives a refresh, and return
     (level.unit?.id === 'routing' && level.topic?.id === 'breadth-first') ||
     (level.unit?.id === 'foundations' && level.topic?.id === 'sequence')))
   const sequenceLessonCount = studied.filter(level => level.topic?.id === 'sequence').length + 2
+  // The catch-up card appears only after all challenges unlocked by BFS have been cleared.
+  const cleared = levels.filter(level => level.unit?.id === 'challenge-zone' && level.prerequisites?.length
+    && level.prerequisites.every(({ unit, topic }) => unit === 'routing' && topic === 'breadth-first'))
   await page.addInitScript(ids => {
     const key = 'pixel-repair-lab:completed'
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(ids))
-  }, [...studied.map(level => level.id), 'challenge-marked-cargo-run'])
+  }, [...studied, ...cleared].map(level => level.id))
   await page.goto('/#challenge-zone')
 
   const nearest = page.getByTestId('nearest-challenge')

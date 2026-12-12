@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-26",
+  "game": "cinderwatch",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "灰烬隘口 · 盘山古道",
+    "en": "Ashen Pass · The Old Switchbacks"
+  },
+  "seed": 49
+}

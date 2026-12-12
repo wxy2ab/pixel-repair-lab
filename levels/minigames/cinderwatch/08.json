@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-08",
+  "game": "cinderwatch",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "迷雾沼泽 · 柳下浅滩",
+    "en": "Mirefen · Willow Ford"
+  },
+  "seed": 63
+}

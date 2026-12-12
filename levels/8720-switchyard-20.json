@@ -5,7 +5,7 @@
   "order": 8720,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "expert",
+  "difficulty": "advanced",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 人行便道","en":"Switchyard · The Crew Passage"},
   "brief": {"zh":"把红心箱、黑桃箱、星形箱推到各自花色的货位。货箱沿轨道开口进出。芽芽离开箭头格时只能顺着箭头走。","en":"Deliver the heart crate, the spade crate, and the star crate to their matching bays. Crates follow the open ends of the rails. Sprout must leave an arrow tile in the direction it points."},

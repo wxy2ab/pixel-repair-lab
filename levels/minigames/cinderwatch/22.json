@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-22",
+  "game": "cinderwatch",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "霜落谷 · 冰封城门",
+    "en": "Frostfall · Frozen Gate"
+  },
+  "seed": 50
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-10",
+  "game": "bridge",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "桥牌 · 梅花搭档",
+    "en": "Bridge · Partners in Clubs"
+  },
+  "seed": 515035
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-44",
+  "game": "spider",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 44 关",
+    "en": "Spider Solitaire · Level 44"
+  },
+  "seed": 213988
+}

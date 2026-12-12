@@ -14,6 +14,8 @@ async function open(page: Page, game: string, level: number) {
 }
 async function cleared(page: Page) {
   await expect(page.locator('.mini-stage-count')).toContainText('1 / 50')
+  // Let the lazy game screen finish rendering in the new document.
+  await page.clock.resume()
   await page.reload()
   await expect(page.locator('.mini-stage-count')).toContainText('1 / 50')
 }
@@ -36,6 +38,8 @@ test('land on the flag in a numbered jump route and keep its completion after re
     y += (target.y - y) * (maxDistance * ms / maxHoldMs) / gap
   }
   await expect(game).toHaveAttribute('data-phase', 'won')
+  await expect(game.locator('.jump-result')).toContainText('全程正中')
+  await expect(game.locator('.jump-result a')).toHaveAttribute('href', '#minigames')
   await cleared(page)
 })
 
@@ -57,6 +61,8 @@ test('the legion camp uses the selected gate pairs and garrison', async ({ page 
   }
   await page.clock.runFor(5500)
   await expect(game).toHaveAttribute('data-phase', 'won')
+  await expect(game.locator('.gate-legion-review li')).toHaveCount(course.pairs.length)
+  await expect(game.locator('.gate-legion-outcome a')).toHaveAttribute('href', '#minigames/gate-legion/33')
   await cleared(page)
 })
 
@@ -81,6 +87,8 @@ test('the skyline gallery entry opens a campaign track with pickups and a finish
   }
   await page.clock.runFor(4000)
   await expect(game).toHaveAttribute('data-phase', 'won')
+  await expect(game.locator('.sr-result')).toContainText('全程无碰撞')
+  await expect(game.locator('.sr-overlay a')).toHaveAttribute('href', '#minigames/sky-runner/2')
   await cleared(page)
 })
 

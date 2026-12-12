@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-42",
+  "game": "cinderwatch",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "霜落谷 · 巨人足迹",
+    "en": "Frostfall · Giant Footprints"
+  },
+  "seed": 92
+}

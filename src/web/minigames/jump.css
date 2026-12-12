@@ -1,16 +1,23 @@
 .mini-jump { max-width: 720px; margin: 0 auto; padding: clamp(10px,2vw,19px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; }
 .jump-readout,.jump-dashboard { display:flex; align-items:center; gap:clamp(10px,3vw,24px); }
-.jump-readout { flex-wrap:wrap; margin-bottom:10px; font-size:.92rem; color:var(--muted); }
+.jump-readout { flex-wrap:wrap; gap:6px 14px; margin-bottom:10px; font-size:.92rem; color:var(--muted); }
 .jump-readout b { color:var(--mint); font: bold 1.14rem var(--mono); }
 .jump-readout button { margin-left:auto; }
+.jump-streak { padding:3px 8px; border-radius:6px; border:1px solid var(--border-strong); font-size:.83rem; }
+.jump-streak[data-active] { background:#49321b; color:#ffe4a1; border-color:#c59248; }
 .jump-field { display:block; padding:0; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden; background:#203d4c; width:100%; }
 .jump-field canvas { display:block; width:100%; height:auto; }
+.jump-field:disabled { opacity:1; }
 .jump-field,.jump-charge { user-select:none; touch-action:none; -webkit-touch-callout:none; }
 .jump-dashboard { margin-top:13px; }
 .jump-charge { min-height:46px; min-width:112px; }
-.jump-gauge { flex:1; position:relative; }
-.jump-gauge progress { display:block; width:100%; height:12px; accent-color:var(--mint); }
-.jump-gauge i { position:absolute; top:-4px; bottom:-4px; width:3px; background:#ffcd7b; pointer-events:none; }
-.jump-status { color:var(--warm); margin:8px 0 0; }
-.jump-status:empty { margin:0; }
+.jump-gauge { flex:1; position:relative; min-width:0; }
+.jump-gauge progress { display:block; width:100%; height:12px; accent-color:#f4fcff; }
+.jump-gauge i { position:absolute; top:-5px; bottom:-5px; border-block:5px solid #82e3b9; background:#82e3b96b; border-radius:3px; }
+.jump-gauge i + i { border-color:#ffcd7b; background:#ffcd7b85; }
+.jump-result { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:12px; background:#173043; border:1px solid #487679; border-radius:8px; margin-top:10px; }
+.jump-result div { display:grid; gap:3px; color:#e6fcf2; margin-right:auto; font-size:.88rem; }
+.jump-result strong { color:#ffdf91; font-size:1.08rem; }
+.jump-result a { display:flex; align-items:center; text-decoration:none; }
+.jump-status { color:var(--warm); margin:8px 0 0; min-height:1.5em; }
 .jump-help { margin:8px 0 0; color:var(--muted); font-size:.88rem; }

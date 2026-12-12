@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-26",
+  "game": "three-kingdoms",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "荆楚访贤 · 刘备",
+    "en": "Jingchu · The Envoy · Liu Bei"
+  },
+  "seed": 791533
+}

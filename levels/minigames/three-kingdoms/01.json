@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-01",
+  "game": "three-kingdoms",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "中原初约 · 曹操",
+    "en": "Central Plains · The Pact · Cao Cao"
+  },
+  "seed": 520764
+}

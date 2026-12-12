@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-10",
+  "game": "three-kingdoms",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "中原定鼎 · 刘备",
+    "en": "Central Plains · Final Accord · Liu Bei"
+  },
+  "seed": 620514
+}

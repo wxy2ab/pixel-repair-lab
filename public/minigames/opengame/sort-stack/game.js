@@ -4,7 +4,7 @@ const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
 const W = 450, H = 800;
 let zh = (new URLSearchParams(location.search).get("lang") || navigator.language).toLowerCase().startsWith("zh");
 const tr = (a, b) => zh ? a : b;
-const controls = () => tr("数字 1 至 6 选择柱子，Z 撤销。也可点按或拖放。", "Choose poles with 1–6, undo with Z, or tap and drag rings.");
+const controls = () => tr("点选或按数字键选柱，Z 撤销，H 提示。", "Tap poles or use number keys. Z undoes, H gives a hint.");
 function setLocale(locale) {
   zh = locale === "zh";
   document.documentElement.lang = zh ? "zh-CN" : "en";
@@ -114,11 +114,15 @@ function burst(x, y, color = "#ffdc78", label = "") {
 function finish(won) {
   if (phase !== "playing") return;
   phase = won ? "won" : "lost";
+  window.stationGame.publish();
   pointer = null;
   tone(won ? 880 : 160);
 }
 function start() {
-  if (phase === "ready") phase = "playing";
+  if (phase === "ready") {
+    phase = "playing";
+    window.stationGame.publish();
+  }
 }
 function restart() {
   phase = "ready";
@@ -188,12 +192,19 @@ function frame(ts) {
   }
   floats = floats.filter((p) => p.life > 0);
   ctx.restore();
-  guide(99, 260, 150, 493, tr("拖动顶环到同色柱", "Drag top rings to a matching pole"));
+  if (moves === 0 && selected < 0 && !suggestion) {
+    const to = rodPos(rods.findIndex(r => !r.length));
+    guide(99, 260, to.x, to.y - 100, tr("把顶环移到空柱", "Move the top ring to an empty pole"));
+  }
+  if (phase === "paused") {
+    box(105, 350, 240, 58, "#17263b");
+    text(tr("已暂停", "Paused"), 225, 379, 24);
+  }
   if (phase === "won" || phase === "lost") {
     box(25, 248, 400, 290, "#111c30", 24);
-    text(phase === "won" ? tr("挑战成功！", "YOU DID IT!") : tr("再试一次！", "TRY AGAIN!"), 225, 299, 31, "#ffdf8a");
+    text(phase === "won" ? tr("全部归位！", "All sorted!") : tr("时间到", "Time up"), 225, 299, 31, "#ffdf8a");
     text(result(), 225, 353, 19);
-    text(tr("得分 ", "SCORE ") + score, 225, 397, 23);
+    text(tr(`用时 ${elapsed.toFixed(1)} 秒 · 提示 ${hints} 次`, `${elapsed.toFixed(1)} s · Hints ${hints}`), 225, 397, 19);
     box(95, 447, 260, 62, "#ffd077", 18);
     text(tr("再来一局 ↻", "PLAY AGAIN ↻"), 225, 478, 24, "#322435");
   }
@@ -247,6 +258,7 @@ document.addEventListener("visibilitychange", () => {
 });
 const puzzles = [[[0, 1, 2, 0], [1, 2, 0, 1], [2, 0, 1, 2], [], []], [[0, 2, 1, 0], [1, 0, 2, 1], [2, 1, 0, 2], [], []], [[0, 1, 2, 0], [1, 2, 0, 1], [2, 0, 1, 2], [], []], [[0, 1, 2, 3], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 1, 2], [], []], [[0, 1, 2, 3], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 1, 2], [], []]];
 let level = 0, rods, capacity = 4, selected = -1, history = [], moves = 0, cleared = 0, transition = 0;
+let suggestion, hints;
 // Bottom-to-top colors, with one or two empty work poles. Ordered by shortest solution.
 const campaignBoards = [
   '0001/0111/', '0011/1100/', '0011/0110/', '1100/0110/', '0002/0221/2111//',
@@ -269,9 +281,11 @@ function load() {
   selected = -1;
   rodDrag = null;
   history = [];
+  suggestion = null;
   transition = 0;
 }
 function init() {
+  hints = 0;
   level = 0;
   moves = 0;
   cleared = 0;
@@ -285,10 +299,44 @@ let rodDrag = null;
 function solved() {
   return rods.every((a) => a.length === 0 || a.length === capacity && a.every((v) => v === a[0]));
 }
+// Breadth-first search on the actual board. Interchanging whole poles is a symmetry.
+function sortHint(board) {
+  const key = poles => [...poles].sort().join('/');
+  const start = board.map(p => p.join(''));
+  const queue = [{ poles: start, first: null, depth: 0 }];
+  const seen = new Set([key(start)]);
+  for (let head = 0; head < queue.length; head++) {
+    const { poles, first, depth } = queue[head];
+    if (poles.every(p => !p || p === p[0].repeat(capacity))) return { first, depth };
+    for (const [a, from] of poles.entries()) {
+      if (!from || from === from[0].repeat(capacity)) continue;
+      const color = from.at(-1);
+      let run = 1;
+      while (from.at(-run - 1) === color) run++;
+      for (const [b, to] of poles.entries()) {
+        if (a === b || to.length === capacity || (to && to.at(-1) !== color)) continue;
+        if (!to && from.length === run) continue;
+        const moved = Math.min(capacity - to.length, run);
+        const next = [...poles];
+        next[a] = from.slice(0, -moved);
+        next[b] = to + color.repeat(moved);
+        const id = key(next);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        queue.push({ poles: next, first: first ?? [a, b], depth: depth + 1 });
+      }
+    }
+  }
+  return { first: null, depth: -1 };
+}
+function canTransfer(a, b) {
+  return a !== b && rods[a].length && rods[b].length < capacity &&
+    (!rods[b].length || rods[b].at(-1) === rods[a].at(-1));
+}
 function transfer(a, b) {
-  if (a === b || !rods[a].length || rods[b].length >= capacity) return false;
+  if (!canTransfer(a, b)) return false;
+  suggestion = null;
   const v = rods[a].at(-1);
-  if (rods[b].length && rods[b].at(-1) !== v) return false;
   history.push({ rods: rods.map((r) => [...r]), score });
   let count = 0;
   while (rods[a].at(-1) === v && rods[b].length < capacity) {
@@ -314,7 +362,17 @@ function transfer(a, b) {
 function down(p) {
   if (transition) return;
   if (p.y >= 654 && p.y < 714) {
-    if (history.length) {
+    if (p.x >= 256 && p.x < 425) {
+      selected = -1;
+      if (!suggestion) {
+        suggestion = sortHint(rods);
+        hints++;
+      }
+      tone(520);
+      return;
+    }
+    if (p.x >= 26 && p.x <= 240 && history.length) {
+      suggestion = null;
       const previous = history.pop();
       rods = previous.rods;
       score = previous.score;
@@ -336,7 +394,7 @@ function down(p) {
       } else {
         const a2 = selected;
         selected = -1;
-        if (!transfer(a2, i) && rods[i].length) selected = i;
+        if (a2 !== i && !transfer(a2, i) && rods[i].length) selected = i;
       }
       return;
     }
@@ -378,12 +436,14 @@ function update(dt) {
   }
   if (elapsed >= 90) finish(false);
 }
-function ring(x, y, color) {
+function ring(x, y, index) {
+  const color = palette[index];
   box(x - 43, y - 12, 86, 33, "#101b2d", 13);
   gradient(x - 43, y - 18, 86, 31, "#fff0dc", color, 12);
   box(x - 40, y - 7, 80, 17, color, 8);
   line(x - 31, y - 12, x + 27, y - 12, "#ffffff", 3);
   box(x - 7, y - 18, 14, 10, "#7b91a6", 4);
+  text(["●", "▲", "◆", "■"][index], x, y + 3, 16, "#24344d");
 }
 function draw() {
   gradient(0, 0, 450, 800, "#293b55", "#111e34", 0);
@@ -392,24 +452,45 @@ function draw() {
   pill(campaignLevel ? campaignLevel + ' / 50' : `${level + 1} / 5`, 75, 110);
   pill(`${moves} ↗`, 225, 110);
   pill(`${Math.ceil(90 - elapsed)}s`, 370, 110);
-  text(tr("同色装满一柱即可归位", "Fill each pole with one color"), 225, 176, 19, "#c5d2e8");
+  const run = selected < 0 ? 0 : rods[selected].length - 1 - rods[selected].findLastIndex(c => c !== rods[selected].at(-1));
+  const message = suggestion?.first
+    ? tr(`柱 ${suggestion.first[0] + 1} → ${suggestion.first[1] + 1} · 最少还需 ${suggestion.depth} 步`,
+        `Pole ${suggestion.first[0] + 1} → ${suggestion.first[1] + 1} · ${suggestion.depth} moves left`)
+    : suggestion ? tr("这里走不通了，试试撤销", "Dead end. Undo a move.")
+    : selected >= 0 ? rods.some((_, i) => canTransfer(selected, i))
+      ? tr(`柱 ${selected + 1} · 顶部同色 ${run} 环 · 绿框可放`, `Pole ${selected + 1} · ${run} on top · Green accepts`)
+      : tr("没有可放的位置，换一根柱子", "No room. Choose another pole.")
+    : tr("同色装满一柱即可归位", "Fill each pole with one color");
+  text(message, 225, 176, 19, suggestion ? "#ffdf8a" : "#c5d2e8");
   for (let i = 0; i < rods.length; i++) {
     const p = rodPos(i);
+    if (selected >= 0 && canTransfer(selected, i)) box(p.x - 52, p.y - 192, 104, 217, "#7edcba", 18);
+    if (suggestion?.first?.includes(i)) box(p.x - 52, p.y - 192, 104, 217, "#ffdf8a", 18);
     box(p.x - 49, p.y - 189, 98, 211, selected === i ? "#435d7b" : "#243b55", 16);
     gradient(p.x - 7, p.y - 177, 14, 183, "#e6eff4", "#637c95", 6);
     gradient(p.x - 47, p.y + 5, 94, 15, "#a1b6c8", "#4b657d", 6);
+    text(String(i + 1), p.x, p.y + 12, 15, "#fff");
     for (let k = 0; k < rods[i].length; k++) {
       const y = p.y - k * 38 - 17;
       ctx.save();
-      if (rodDrag?.moved && rodDrag.i === i && k === rods[i].length - 1) ctx.globalAlpha = 0.3;
-      ring(p.x, y, palette[rods[i][k]]);
+      if (rodDrag?.moved && rodDrag.i === i && k >= rods[i].length - run) ctx.globalAlpha = 0.3;
+      ring(p.x, y, rods[i][k]);
       ctx.restore();
     }
     if (rods[i].length === capacity && rods[i].every((c) => c === rods[i][0])) text("✓", p.x, p.y - 168, 26, "#a9e8d0");
   }
-  if (rodDrag?.moved) ring(rodDrag.x, rodDrag.y, palette[rods[rodDrag.i].at(-1)]);
-  box(120, 657, 210, 55, "#384968", 14);
-  text(tr("↶ 撤销", "↶ UNDO") + ` (${history.length})`, 225, 684, 21);
+  if (rodDrag?.moved) {
+    const to = rods.findIndex((_, i) => {
+      const p = rodPos(i);
+      return Math.abs(p.x - rodDrag.x) < 48 && rodDrag.y > p.y - 190 && rodDrag.y < p.y + 18;
+    });
+    const count = to >= 0 && canTransfer(selected, to) ? Math.min(run, capacity - rods[to].length) : run;
+    for (let i = 0; i < count; i++) ring(rodDrag.x, rodDrag.y - 32 - i * 30, rods[selected].at(-1));
+  }
+  box(26, 657, 214, 55, "#384968", 14);
+  text(tr("↶ 撤销", "↶ UNDO") + ` (${history.length})`, 133, 684, 20, history.length ? "#ffffff" : "#acbed2");
+  box(256, 657, 168, 55, "#23655e", 14);
+  text(tr("提示 · H", "HINT · H"), 340, 684, 20);
   hint(phase === "ready" ? controls() : campaignLevel ? tr("90 秒内将所有圆环按颜色归位", "Sort all rings by color in 90 seconds") : tr("空柱可接任意颜色 · 90秒挑战5关", "Empty poles accept any color · 5 stages / 90s"));
 }
 function result() {
@@ -417,7 +498,7 @@ function result() {
   return tr("已归位 ", "CLEARED ") + cleared + tr(" / 5关 · 步数 ", " / 5 · MOVES ") + moves;
 }
 function details() {
-  return { level: campaignLevel ?? level + 1, rods: rods.map((r) => [...r]), capacity, moves, selected, undoCount: history.length, cleared, timeLeft: Math.max(0, 90 - elapsed) };
+  return { level: campaignLevel ?? level + 1, rods: rods.map((r) => [...r]), capacity, moves, selected, undoCount: history.length, cleared, hints, suggestion, timeLeft: Math.max(0, 90 - elapsed) };
 }
 restart();
 requestAnimationFrame(frame);
@@ -436,13 +517,13 @@ addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (phase !== "ready" && phase !== "playing" || !/^[1-6]$/.test(key) && key !== "z") return;
+  if (phase !== "ready" && phase !== "playing" || !/^[1-6zh]$/.test(key) || pointer !== null) return;
   e.preventDefault();
   if (e.repeat) return;
   unlock();
   start();
-  if (key === "z") {
-    down({ x: 225, y: 681 });
+  if (key === "z" || key === "h") {
+    down({ x: key === "h" ? 340 : 133, y: 681 });
     return;
   }
   const index = Number(key) - 1;
@@ -456,6 +537,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) resetInput();
 });
 window.stationGame = {
+  recordValue: () => moves,
   phase: () => phase,
   setLocale,
   state: () => ({ phase, score, elapsed, ...details() }),

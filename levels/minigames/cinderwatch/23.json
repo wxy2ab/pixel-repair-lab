@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-23",
+  "game": "cinderwatch",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "迷雾沼泽 · 蛙鸣小径",
+    "en": "Mirefen · Toad Song Trail"
+  },
+  "seed": 15
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-29",
+  "game": "three-kingdoms",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "荆楚破局 · 周瑜",
+    "en": "Jingchu · Breakthrough · Zhou Yu"
+  },
+  "seed": 823786
+}

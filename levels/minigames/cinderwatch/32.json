@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-32",
+  "game": "cinderwatch",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "霜落谷 · 冰瀑险关",
+    "en": "Frostfall · Icefall Pass"
+  },
+  "seed": 38
+}

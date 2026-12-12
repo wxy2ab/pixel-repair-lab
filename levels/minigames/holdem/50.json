@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-50",
+  "game": "holdem",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "德州扑克 · 决胜回合 50",
+    "en": "Texas Hold’em · Final orbit 50"
+  },
+  "seed": 486850
+}

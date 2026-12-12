@@ -5,7 +5,7 @@
   "kind": "grid",
   "version": 1,
   "stage": "challenge",
-  "difficulty": "advanced",
+  "difficulty": "intermediate",
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "brief": {

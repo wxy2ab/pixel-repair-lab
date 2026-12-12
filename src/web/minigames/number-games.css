@@ -4,6 +4,8 @@
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
+  margin-inline: auto;
+  justify-content: center;
   gap: clamp(14px, 3vw, 32px);
   max-width: 830px;
   color: #e7f0ee;
@@ -45,6 +47,13 @@
 .merge-tile[data-value="256"] { background: #91b3ef; }
 .merge-tile[data-value="512"] { background: #75d1d2; }
 .merge-tile[data-large] { background: #88edb8; font-size: clamp(1rem, 5.8cqi, 1.85rem); }
+.merge-record { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 12px; text-align: center; }
+.merge-record span { padding: 6px 1px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+  color: var(--muted); font-size: .78rem; }
+.merge-record b { display: block; font: 750 1.06rem var(--mono); color: #e9f4ed; }
+.merge-record span:nth-child(2) b { color: var(--warm); }
+.merge-rally { margin-top: 8px; font-size: .86rem; text-align: center; color: var(--muted); }
+.merge-rally strong { color: var(--number-mint); display: inline-block; }
 .merge-clear-notice {
   position: absolute; inset-inline: 0; top: 8%; margin-inline: auto; width: max-content; max-width: 100%;
   padding: 8px 18px; border: 2px solid #88edb8; border-radius: 8px; pointer-events: none;
@@ -52,6 +61,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .merge-clear-notice { animation: merge-clear-enter .4s ease-out both; }
+  .merge-rally strong { animation: merge-clear-enter .22s ease-out both; }
 }
 @keyframes merge-clear-enter {
   from { opacity: 0; transform: translateY(8px) scale(.9); }
@@ -77,6 +87,7 @@
 .merge-items legend { margin-bottom: 5px; font-size: .9rem; font-weight: 650; }
 .merge-items button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: start; }
 .merge-items button span { color: var(--number-mint); white-space: nowrap; }
+.merge-items[data-rescue] button:enabled { border-color: var(--number-mint); background: #23453f; }
 .number-next { color: #baf0d8; border-color: #517c6d; background: #263e3c; }
 .number-grid { grid-template: repeat(var(--number-size), 1fr) / repeat(var(--number-size), 1fr); container-type: inline-size; overflow: hidden; border-color: #53706e; background: #eceddf; }
 .number-square {
@@ -89,9 +100,22 @@
 .number-square[data-left] { border-left: 3px solid #466367; }
 .number-square[data-fixed] { font-weight: 800; color: #2b3537; }
 .number-square[data-related] { background: #e0e8dc; }
+.number-square[data-match] { background: #f8dc9f; }
+.number-square[data-conflict] { background: #ffd19e; box-shadow: inset 0 0 0 2px #bd6329; }
+.number-duplicate { display: block; color: var(--warm); }
+.kenken-equations { margin-bottom: 8px; font-size: .85rem; color: var(--muted); }
+.kenken-equations summary { padding-block: 4px; cursor: pointer; color: var(--warm); }
+.kenken-equations div { font: 600 .9rem/1.6 var(--mono); color: var(--number-mint); }
 .number-square[aria-pressed="true"] { background: #b5e7ce; box-shadow: inset 0 0 0 2px #267763; }
 .number-square:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px #247563; }
 .number-square[data-error] { background: #ffdad2; box-shadow: inset 0 0 0 2px #a44037; color: #963529; }
+.number-notes { display: grid; grid-template-columns: repeat(3, 1fr); position: absolute; inset: 2%;
+  font: 700 clamp(8px, 2.6cqw, .8rem)/1 var(--mono); color: #365675; }
+.number-notes i { font-style: normal; display: grid; place-items: center; }
+.number-notes i[data-match] { background: #ffe078; border-radius: 50%; color: #382917; }
+.kenken-grid .number-notes { inset: 26% 5% 4%; font-size: clamp(10px, 3.8cqw, 1.14rem); }
+.number-grid[data-won] { border-color: var(--number-mint); box-shadow: 0 0 22px #66f0ae44; }
+.number-grid[data-won] .number-square:not([data-fixed]) { background: #d4f2df; }
 .kenken-grid .number-square { padding-top: .3em; font-size: clamp(1.48rem, 8.8cqi, 2.8rem); }
 .kenken-grid .number-square small {
   position: absolute; top: 7%; left: 7%; color: #335c57; font: 750 clamp(.64rem, 3.5cqi, 1rem)/1 var(--mono, monospace);
@@ -101,6 +125,7 @@
 .number-keypad { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 4px; }
 .number-keypad.nine-digits { grid-template-columns: repeat(3, 1fr); }
 .number-keypad button { height: 43px; font: 700 1.12rem var(--mono, monospace); }
+.number-game :is(.number-keypad button, .number-action)[aria-pressed=true] { color: var(--mint-dark); background: var(--number-mint); }
 .number-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .number-actions .number-next { margin-inline-start: auto; }
 @media (hover: hover) {
@@ -114,6 +139,13 @@
   .merge-arrows button { width: 48px; height: 44px; }
   .merge-dir-left { order: -1; }
   .number-metrics { min-height: 32px; }
+  .number-puzzle .number-controls { display: flex; flex-direction: column; }
+  .number-puzzle .number-controls > :is(h2, p:not(.number-feedback)) { order: 1; }
+  .number-merge .number-controls { display: flex; flex-direction: column; }
+  .number-merge .merge-arrows { order: -1; margin-top: 0; justify-content: center; }
+  .number-merge .merge-items { order: -1; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px; }
+  .number-merge .merge-items button { flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
+  .number-merge .number-actions { order: -1; margin: 0 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .merge-fusion, .merge-drop { animation: none; }

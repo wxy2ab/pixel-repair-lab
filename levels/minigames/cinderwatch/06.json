@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-06",
+  "game": "cinderwatch",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "灰烬隘口 · 山口鸣哨",
+    "en": "Ashen Pass · Watchman’s Call"
+  },
+  "seed": 53
+}

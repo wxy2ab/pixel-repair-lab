@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-36",
+  "game": "three-kingdoms",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "巴蜀访贤 · 诸葛亮",
+    "en": "Bashu · The Envoy · Zhuge Liang"
+  },
+  "seed": 899043
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-34",
+  "game": "bridge",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "桥牌 · 加倍试探",
+    "en": "Bridge · Testing a Double"
+  },
+  "seed": 635005
+}

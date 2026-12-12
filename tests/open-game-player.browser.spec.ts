@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { openGameShelf } from '../src/web/minigames/openGameShelf'
 
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
+
 for (const game of openGameShelf) {
   test(`${game.en} opens locally and keeps its session across toolbar actions`, async ({ page }) => {
+    if (game.id === 'cinderwatch') test.slow() // Software WebGL compiles the 3D scene on first load.
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     const requests: URL[] = []
@@ -12,7 +15,7 @@ for (const game of openGameShelf) {
     await page.goto('/#minigames/' + game.id)
     const player = page.locator('.open-game-player')
     const document = player.frameLocator('iframe').locator('html')
-    await expect(player).toHaveAttribute('data-phase', 'ready')
+    await expect(player).toHaveAttribute('data-phase', 'ready', game.id === 'cinderwatch' ? { timeout: 20_000 } : {})
     await expect(document).toHaveAttribute('lang', /^zh/)
     await player.locator('[data-game-action=start]').click()
     await expect(player).toHaveAttribute('data-phase', 'playing')
@@ -29,6 +32,10 @@ for (const game of openGameShelf) {
     await player.getByRole('button', { name: 'Resume game', exact: true }).click()
     await expect(player).toHaveAttribute('data-phase', 'playing')
     await player.locator('[data-game-action=restart]').click()
+    if (game.id === 'cinderwatch') {
+      await expect(player).toHaveAttribute('data-phase', 'paused')
+      await document.getByRole('button', { name: 'Keep playing' }).click()
+    }
     await expect(player).toHaveAttribute('data-phase', 'playing')
     await page.getByRole('link', { name: 'All mini games' }).click()
     await expect(player).toHaveCount(0)

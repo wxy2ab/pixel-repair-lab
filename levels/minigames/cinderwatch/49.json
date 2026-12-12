@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-49",
+  "game": "cinderwatch",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "熔火裂谷 · 地心怒焰",
+    "en": "Emberscar · Fury Below"
+  },
+  "seed": 51
+}

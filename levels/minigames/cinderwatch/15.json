@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-15",
+  "game": "cinderwatch",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "暮沙高地 · 落日关",
+    "en": "Duskmesa · Sunset Gate"
+  },
+  "seed": 22
+}

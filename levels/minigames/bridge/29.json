@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-29",
+  "game": "bridge",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "桥牌 · 防守反击",
+    "en": "Bridge · Turning the Tables"
+  },
+  "seed": 610035
+}

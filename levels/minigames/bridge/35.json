@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-35",
+  "game": "bridge",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "桥牌 · 无将险胜",
+    "en": "Bridge · A Narrow Game"
+  },
+  "seed": 640047
+}

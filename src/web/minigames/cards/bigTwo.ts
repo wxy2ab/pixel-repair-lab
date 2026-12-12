@@ -137,6 +137,8 @@ function hint(state: BigTwoState) {
 }
 
 export const bigTwo: CardEngine<BigTwoState> = {
+  goal: s => s.opening ? words('第一手必须带 ♦3，先出完手牌就赢。', 'Open with ♦3. Empty your hand first to win.')
+    : words('同张数才能压过上家。同点比花色，♦ < ♣ < ♥ < ♠。', 'Match the card count. For equal ranks, ♦ < ♣ < ♥ < ♠.'),
   rules: [
     words('四人各自为战。自由局用一副去掉大小王的牌，每人 13 张。拿到方块 3 的人先出，第一手必须包含它。', 'Four players compete individually. Free play deals 13 cards each from a 52-card deck. The opening play must include the three of diamonds.'),
     words('可出单张、对子、三张或五张组合。每次跟牌都须张数相同且更大。普通点数从 3 升到 A，2 最大；同点花色依次为方块、梅花、红桃、黑桃。', 'Play singles, pairs, triples or five-card hands. Match the previous card count and beat it. Ranks rise from 3 through ace to 2. Tied ranks use diamonds, clubs, hearts, spades in ascending order.'),
@@ -154,6 +156,13 @@ export const bigTwo: CardEngine<BigTwoState> = {
     return act(state, ids.length ? 'play' : 'pass', ids) ?? state
   },
   cardOrder: (_, card) => power(card),
+  cardMark: (s, c) => s.opening && diamondThree(c) ? words('首出', 'First') : undefined,
+  handGuide(s) {
+    if (s.opening && s.turn === 0) return { badge: words('必带 ♦3', 'Lead with ♦3'), red: true,
+      required: s.hands[0].filter(diamondThree).map(c => c.id) }
+    if (s.target?.cards.length === 5) return { message: words('顺子 < 同花 < 葫芦 < 四条带一 < 同花顺',
+      'Straight < Flush < Full house < Quads + 1 < Straight flush') }
+  },
   detail: () => words('四人单打 · 2 最大', 'Individual play · Twos high'),
 }
 

@@ -253,6 +253,21 @@ h1 {
   display: flex;
   gap: 9px;
 }
+#priority {
+  position: absolute;
+  bottom: 7%;
+  left: 12px;
+  z-index: 3;
+  color: #dafbf2;
+  border: 1px solid #b6eee082;
+  background: #102430ed;
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+#priority[aria-pressed=true] { color: #ffdf97; border-color: currentColor; }
+body:not([data-state=playing]) #priority, .touch .help { display: none; }
 .meter {
   position: absolute;
   bottom: 48px;
@@ -410,7 +425,7 @@ h1 {
   background: #0a162bf5;
   z-index: 4;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 30px;
   overflow: auto;
@@ -459,7 +474,7 @@ h1 {
 }
 @media (max-width: 650px) {
   .upgrade-panel {
-    padding: 125px 22px 25px;
+    padding: 16px;
     align-items: start;
   }
   .upgrade-inner h2 {
@@ -482,7 +497,26 @@ h1 {
     font-size: 11px;
   }
   .upgrade-panel .help {
-    font-size: 9px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .hud { padding: 8px; gap: 5px; }
+  .hud > div:first-child { display: none; }
+  .hud .stats { width: 100%; justify-content: space-between; gap: 5px; }
+  .hud .stat b { font-size: 18px; }
+  .hud .tools { margin-left: auto; }
+  .upgrade-grid button { min-height: 66px; padding: 8px 12px; }
+  .upgrade-grid strong { margin-block: 3px; font-size: 17px; }
+  .upgrade-inner h2 { display: none; }
+  .upgrade-grid { margin-top: 8px; gap: 6px; }
+  .upgrade-grid span { line-height: 1.35; }
+  .upgrade-inner .eyebrow { margin-bottom: 6px; }
+  .upgrade-inner .help { margin: 0; }
+}
+@media (max-width: 420px) and (max-height: 400px) {
+  .upgrade-grid button {
+    padding-block: 5px;
   }
 }
 canvas:focus {

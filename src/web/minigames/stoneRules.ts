@@ -33,19 +33,22 @@ export function goGroup(cells: Cell[], at: number) {
   return { stones, rim, liberties: [...rim].filter(p => !cells[p]) }
 }
 
-export function goScore(cells: Cell[], dead: ReadonlySet<number> = new Set()) {
+export function goArea(cells: Cell[], dead: ReadonlySet<number> = new Set()) {
   const scored = cells.map((v, i) => dead.has(i) ? 0 : v)
-  const area = [0, 0], counted = new Set<number>()
+  const owners = scored.slice(), counted = new Set<number>()
   for (let i = 0; i < scored.length; i++) {
-    const color = scored[i]
-    if (color) { area[color - 1]++; continue }
-    if (counted.has(i)) continue
+    if (scored[i] || counted.has(i)) continue
     const { stones: empty, rim } = goGroup(scored, i)
     const border = new Set([...rim].map(p => scored[p]))
-    for (const p of empty) counted.add(p)
-    if (border.size === 1) area[[...border][0] - 1] += empty.size
+    const owner = border.size === 1 ? [...border][0] : 0
+    for (const p of empty) { counted.add(p); owners[p] = owner }
   }
-  return { black: area[0], white: area[1] + KOMI }
+  return { owners, black: owners.filter(side => side === 1).length, white: owners.filter(side => side === 2).length + KOMI }
+}
+
+export function goScore(cells: Cell[], dead: ReadonlySet<number> = new Set()) {
+  const { black, white } = goArea(cells, dead)
+  return { black, white }
 }
 
 const axes = [[1, 0], [0, 1], [1, 1], [1, -1]]
@@ -63,6 +66,25 @@ function lineThrough(cells: Cell[], at: number, side: Side, dx: number, dy: numb
     }
   }
   return { points, open }
+}
+
+export function longestGomokuLine(cells: Cell[], at: number) {
+  const side = cells[at]
+  if (!side) return
+  return axes.map(([dx, dy]) => lineThrough(cells, at, side, dx, dy))
+    .sort((a, b) => b.points.length - a.points.length || b.open - a.open)[0]
+}
+
+/** Inspect the empty point itself, so a gap between two pairs counts as a winning move. */
+export function gomokuThreats(cells: Cell[], turn: Side) {
+  const result = new Map<number, 'win' | 'block'>()
+  const wins = (at: number, side: Side) => axes.some(([dx, dy]) => lineThrough(cells, at, side, dx, dy).points.length >= 5)
+  cells.forEach((cell, at) => {
+    if (cell) return
+    if (wins(at, turn)) result.set(at, 'win')
+    else if (wins(at, opposite(turn))) result.set(at, 'block')
+  })
+  return result
 }
 
 export function placeStone(match: StoneMatch, to: number, from?: number): MoveResult {

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-10",
+  "game": "holdem",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "德州扑克 · 初坐牌桌 10",
+    "en": "Texas Hold’em · First deal 10"
+  },
+  "seed": 481372
+}

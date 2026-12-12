@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-03",
+  "game": "cinderwatch",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "迷雾沼泽 · 萤火渡",
+    "en": "Mirefen · Firefly Crossing"
+  },
+  "seed": 21
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-24",
+  "game": "cinderwatch",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "熔火裂谷 · 红岩断崖",
+    "en": "Emberscar · Redstone Bluff"
+  },
+  "seed": 39
+}

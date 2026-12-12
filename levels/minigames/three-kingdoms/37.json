@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-37",
+  "game": "three-kingdoms",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "巴蜀风起 · 周瑜",
+    "en": "Bashu · Rising Wind · Zhou Yu"
+  },
+  "seed": 907800
+}

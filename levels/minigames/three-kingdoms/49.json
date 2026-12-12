@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-49",
+  "game": "three-kingdoms",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "河北破局 · 曹操",
+    "en": "Hebei · Breakthrough · Cao Cao"
+  },
+  "seed": 1037809
+}

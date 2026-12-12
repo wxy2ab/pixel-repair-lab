@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-44",
+  "game": "holdem",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "德州扑克 · 决胜回合 44",
+    "en": "Texas Hold’em · Final orbit 44"
+  },
+  "seed": 486101
+}

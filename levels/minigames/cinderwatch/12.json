@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-12",
+  "game": "cinderwatch",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "霜落谷 · 碎冰溪",
+    "en": "Frostfall · Shattered Ice"
+  },
+  "seed": 42
+}

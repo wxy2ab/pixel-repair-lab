@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-38",
+  "game": "bridge",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "桥牌 · 红心防线",
+    "en": "Bridge · Heart Defense"
+  },
+  "seed": 655137
+}

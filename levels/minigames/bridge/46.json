@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-46",
+  "game": "bridge",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "桥牌 · 无将决断",
+    "en": "Bridge · Notrump Judgment"
+  },
+  "seed": 695003
+}

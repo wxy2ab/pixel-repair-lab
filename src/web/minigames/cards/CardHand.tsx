@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
-import { rankName, words, type Card, type Words } from './table'
+import { rankName, words, type Card, type HandGuide, type PlayPreview, type TableState, type Words } from './table'
+import { layoutHand, layoutModes, layoutNames, type LayoutGame, type LayoutMode } from './handLayout'
 
 export const suits = { S: '♠', H: '♥', C: '♣', D: '♦', J: '★' }
-const suitOrder = { J: 4, S: 3, H: 2, C: 1, D: 0 }
 const suitNames = { S: words('黑桃', 'Spades'), H: words('红桃', 'Hearts'), C: words('梅花', 'Clubs'), D: words('方块', 'Diamonds') }
 export const red = (c: Card) => c.suit === 'H' || c.suit === 'D' || c.rank === 17
 export function face(card: Card, locale: Locale) {
@@ -15,22 +15,34 @@ export function cardName(card: Card, locale: Locale) {
     : [suitNames[card.suit][locale], rankName(card.rank)].join(locale === 'zh' ? '' : ' ')
 }
 
-type Sort = 'rank' | 'suit' | 'trump' | 'group'
-const sortNames = { rank: words('点数', 'Rank'), suit: words('花色', 'Suit'), trump: words('主牌', 'Trumps'), group: words('牌组', 'Groups') }
-type Group = { number: number; ids: number[] }
+type Sort = LayoutMode | 'group'
+export type Group = { number: number; ids: number[] }
 type Drag = { pointer: number; start: number; x: number; y: number; initial: number[]; result?: number[] }
 type Props = {
-  cards: Card[]; locale: Locale; selected: number[]; onSelect: (ids: number[]) => void
-  disabled: boolean; required?: number; order: (c: Card) => number
+  game: LayoutGame; state: TableState; locale: Locale; selected: number[]; onSelect: (ids: number[]) => void
+  assessment?: PlayPreview; guide?: HandGuide
+  canFollow?: (ids: number[]) => boolean
+  groups: Group[]; setGroups: (fn: (groups: Group[]) => Group[]) => void
+  disabled: boolean; required?: number
   mark: (c: Card) => Words | undefined; trump?: (c: Card) => boolean
 }
 
-export default function CardHand({ cards, locale, selected, onSelect, disabled, required, order, mark, trump }: Props) {
+export default function CardHand({ game, state, locale, selected, onSelect, disabled, required, mark, trump, assessment, guide, groups, setGroups, canFollow }: Props) {
+  const cards = state.hands[0], modes = layoutModes(game)
   const single = required === 1
-  const [sort, setSort] = useState<Sort>(trump ? 'trump' : 'rank')
-  const [groups, setGroups] = useState<Group[]>([])
-  const nextGroup = useRef(1)
-  const previousHand = useRef(cards)
+  const sortKey = 'pixel-repair-lab:cards:sort:' + game
+  const [sort, setSort] = useState<Sort>(() => {
+    try {
+      const saved = localStorage.getItem(sortKey) as LayoutMode
+      if (saved === 'rank' || saved === 'suit' || modes.includes(saved)) return saved
+    } catch { /* Use this table's default order. */ }
+    return modes[0]
+  })
+  function changeSort(mode: LayoutMode) {
+    setSort(mode)
+    try { localStorage.setItem(sortKey, mode) } catch { /* Keep the current hand sorted. */ }
+  }
+  const nextGroup = useRef(1 + Math.max(0, ...groups.map(g => g.number)))
   const drag = useRef<Drag | null>(null)
   const skipClick = useRef(false)
   const [preview, setPreview] = useState<number[] | null>(null)
@@ -39,29 +51,17 @@ export default function CardHand({ cards, locale, selected, onSelect, disabled, 
   useEffect(() => {
     drag.current = null
     setPreview(null)
-    const retained = new Set(previousHand.current)
-    const present = new Set(cards.filter(card => retained.has(card)).map(card => card.id))
-    previousHand.current = cards
-    setGroups(old => old.some(group => group.ids.some(id => !present.has(id)))
-      ? old.map(group => ({ ...group, ids: group.ids.filter(id => present.has(id)) })).filter(group => group.ids.length >= 2) : old)
   }, [cards, disabled, single])
 
   const groupOf = new Map(groups.flatMap(group => group.ids.map(id => [id, group.number] as const)))
-  const rank = trump && sort !== 'trump' ? (card: Card) => card.rank === 15 ? 2 : card.rank : order
-  const arranged = [...cards].sort((a, b) => {
-    const suit = suitOrder[b.suit] - suitOrder[a.suit]
-    if (sort === 'group') {
-      const group = (groupOf.get(a.id) ?? Infinity) - (groupOf.get(b.id) ?? Infinity)
-      if (group) return group
-    }
-    if (sort === 'trump' && trump) {
-      const main = Number(trump(b)) - Number(trump(a))
-      if (main) return main
-      if (!trump(a) && suit) return suit
-    }
-    if (sort === 'suit' && suit) return suit
-    return rank(b) - rank(a) || suit || a.id - b.id
-  })
+  const mode = sort === 'group' && !groups.length ? 'rank' : sort
+  const layout = useMemo(() => layoutHand(game, state, mode === 'group' ? 'rank' : mode), [game, state, mode])
+  const arranged = mode !== 'group' ? layout.cards : [...layout.cards].sort((a,b) =>
+    (groupOf.get(a.id) ?? Infinity) - (groupOf.get(b.id) ?? Infinity))
+  const cycle = modes.filter(m => m !== 'trump')
+  const current = cycle.findIndex(m => m === mode)
+  const next = cycle[(current + 1) % cycle.length]
+  const nextLabel = t('切换到', 'Switch to ') + layoutNames[next][locale]
   const active = preview ?? selected
   const exact = groups.find(group => group.ids.length === selected.length && group.ids.every(id => selected.includes(id)))
   const anchor = cards.find(card => card.id === selected.at(-1))
@@ -77,9 +77,12 @@ export default function CardHand({ cards, locale, selected, onSelect, disabled, 
     ])
     setSort('group')
   }
-  function toggleGroup(group: Group) {
+  function toggleGroup(group: Pick<Group, 'ids'>) {
     const other = selected.filter(id => !group.ids.includes(id))
-    onSelect(group.ids.every(id => selected.includes(id)) ? other : [...other, ...group.ids])
+    if (group.ids.every(id => selected.includes(id))) return onSelect(other)
+    const combined = [...other, ...group.ids]
+    // Keep kickers if the combination works. A complete response replaces an incompatible selection.
+    onSelect(other.length && canFollow?.(group.ids) && !canFollow(combined) ? [...group.ids] : combined)
   }
   function pointCard(event: PointerEvent<HTMLDivElement>) {
     const node = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-card-id]')
@@ -126,12 +129,33 @@ export default function CardHand({ cards, locale, selected, onSelect, disabled, 
     onSelect(selected.includes(id) ? selected.filter(card => card !== id) : single ? [id] : [...selected, id])
   }
 
-  return <section className="ct-hand-panel">
+  function renderCard(c: Card) {
+    const label = mark(c)?.[locale], group = groupOf.get(c.id)
+    const groupLabel = group && t('第 ' + group + ' 组', 'Group ' + group)
+    const needed = guide?.required?.includes(c.id)
+    const unavailable = guide?.unavailable?.includes(c.id)
+    const eligibility = needed ? t('必选', 'Required') : unavailable ? t('本轮不能用', 'Cannot play now') : undefined
+    return <button type="button" key={c.id} className="ct-card" data-card-id={c.id} data-red={red(c)} data-joker={c.suit === 'J' || undefined}
+      data-trump={trump?.(c) || undefined} data-needed={needed || undefined} data-unavailable={unavailable || undefined}
+      data-card-group={group} aria-label={[cardName(c, locale), label, groupLabel, eligibility].filter(Boolean).join(' ')}
+      aria-pressed={active.includes(c.id)} disabled={disabled} onClick={() => toggleCard(c.id)}>
+      <b>{face(c, locale)}</b><span aria-hidden="true">{suits[c.suit]}</span>
+      {(label || group) && <small>{[label, group && '#' + group].filter(Boolean).join(' ')}</small>}
+    </button>
+  }
+  const byId = new Map(cards.map(c => [c.id, c]))
+  const grouped = new Set(layout.groups.flatMap(g => g.ids))
+  return <section className="ct-hand-panel" data-layout={mode}>
     <div className="ct-hand-tools" role="group" aria-label={t('理牌', 'Sort hand')}>
-      <strong>{t('理牌', 'Sort')}</strong>
-      {(['rank', 'suit', ...(trump ? ['trump'] : []), ...(groups.length ? ['group'] : [])] as Sort[]).map(mode =>
-        <button type="button" key={mode} data-sort={mode} aria-pressed={(sort === 'group' && !groups.length ? 'rank' : sort) === mode}
-          onClick={() => setSort(mode)}>{sortNames[mode][locale]}</button>)}
+      <button type="button" data-action="cycle-sort" data-sort="pattern" aria-pressed={current >= 0}
+        title={nextLabel} onClick={() => changeSort(next)}>
+        <span aria-hidden="true">↻</span> {t('理牌', 'Sort')} · {current < 0 ? t('牌型', 'Pattern') : layoutNames[cycle[current]][locale]}
+      </button>
+      {(['rank', 'suit', ...(trump ? ['trump'] : [])] as LayoutMode[]).map(m =>
+        <button type="button" key={m} data-sort={m} aria-pressed={mode === m}
+          onClick={() => changeSort(m)}>{layoutNames[m][locale]}</button>)}
+      {groups.length > 0 && <button type="button" data-sort="group" aria-pressed={mode === 'group'}
+        onClick={() => setSort('group')}>{t('牌组','Groups')}</button>}
       {!disabled && !single && <>
         <button type="button" data-action="match-rank" disabled={!matches.length}
           onClick={() => onSelect([...selected, ...matches.map(card => card.id)])}>{trump ? t('选同牌', 'Match card') : t('选同点', 'Match rank')}</button>
@@ -147,24 +171,28 @@ export default function CardHand({ cards, locale, selected, onSelect, disabled, 
       </button>)}
     </div>}
     <div className="ct-hand-caption">
-      <span>{disabled ? t('手牌', 'Hand') : single ? t('点选一张牌', 'Choose one card') : t('点选或横划选牌', 'Tap or swipe across cards')}</span>
+      <span aria-live="polite" data-valid={assessment?.valid}>{assessment
+        ? (assessment.valid ? t('可出 · ', 'Legal · ') : '') + assessment.label[locale]
+        : disabled ? t('手牌', 'Hand') : single ? t('点选一张牌', 'Choose one card') : layout.groups.length
+        ? canFollow ? t('✓ 可直接跟牌，点牌型整组选', '✓ can follow. Tap a group to select')
+          : t('点牌型整组选，也可单点或横划', 'Tap a group, pick or swipe cards')
+        : current >= 0 ? t('无成组牌，点 ↻ 换个排法', 'No groups. Tap ↻ to sort again')
+        : t('点选或横划选牌', 'Tap or swipe across cards')}</span>
       {!disabled && <span>{t('已选 ', 'Selected ')}{active.length}{required && ' / ' + required}</span>}
     </div>
     <div className="ct-hand" role="group" aria-label={t('你的手牌', 'Your hand')} onPointerDown={startDrag} onPointerMove={moveDrag}
       onPointerUp={e => endDrag(e, false)} onPointerCancel={e => endDrag(e, true)}
       onLostPointerCapture={e => { if (e.target === e.currentTarget) endDrag(e, true) }}
       onClickCapture={e => { if (skipClick.current && e.detail) { e.stopPropagation(); skipClick.current = false } }}>
-      {arranged.map(c => {
-        const label = mark(c)?.[locale], group = groupOf.get(c.id)
-        const groupLabel = group && t('第 ' + group + ' 组', 'Group ' + group)
-        return <button type="button" key={c.id} className="ct-card" data-card-id={c.id} data-red={red(c)}
-          data-card-group={group} aria-label={[cardName(c, locale), label, groupLabel].filter(Boolean).join(' ')}
-          aria-pressed={active.includes(c.id)} disabled={disabled}
-          onClick={() => toggleCard(c.id)}>
-          <b>{face(c, locale)}</b><span aria-hidden="true">{suits[c.suit]}</span>
-          {(label || group) && <small>{[label, group && '#' + group].filter(Boolean).join(' ')}</small>}
+      {layout.groups.map(group => <div className="ct-pattern" key={group.ids.join('-')}
+        style={{ '--size': group.ids.length } as CSSProperties}>
+        <button type="button" data-pattern={group.ids.join(',')} aria-pressed={group.ids.every(id => active.includes(id))}
+          disabled={disabled || single} onClick={() => toggleGroup(group)}>
+          {canFollow?.(group.ids) && <span className="ct-playable">✓ </span>}{group.label[locale]}
         </button>
-      })}
+        {group.ids.map(id => renderCard(byId.get(id)!))}
+      </div>)}
+      {arranged.filter(c => !grouped.has(c.id)).map(renderCard)}
     </div>
   </section>
 }

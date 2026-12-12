@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-41",
+  "game": "spider",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 41 关",
+    "en": "Spider Solitaire · Level 41"
+  },
+  "seed": 215387
+}

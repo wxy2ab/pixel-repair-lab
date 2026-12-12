@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-46",
+  "game": "three-kingdoms",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "河北访贤 · 鲁肃",
+    "en": "Hebei · The Envoy · Lu Su"
+  },
+  "seed": 1007550
+}

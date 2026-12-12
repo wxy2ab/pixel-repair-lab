@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-30",
+  "game": "three-kingdoms",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "荆楚定鼎 · 鲁肃",
+    "en": "Jingchu · Final Accord · Lu Su"
+  },
+  "seed": 833540
+}

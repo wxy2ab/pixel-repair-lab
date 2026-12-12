@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-23",
+  "game": "bridge",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "桥牌 · 红心超墩",
+    "en": "Bridge · Heart Overtricks"
+  },
+  "seed": 580220
+}

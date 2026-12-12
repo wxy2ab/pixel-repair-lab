@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-31",
+  "game": "three-kingdoms",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "巴蜀初约 · 黄月英",
+    "en": "Bashu · The Pact · Huang Yueying"
+  },
+  "seed": 845288
+}

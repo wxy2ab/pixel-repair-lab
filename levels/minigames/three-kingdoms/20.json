@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-20",
+  "game": "three-kingdoms",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "江东定鼎 · 诸葛亮",
+    "en": "Jiangdong · Final Accord · Zhuge Liang"
+  },
+  "seed": 730018
+}

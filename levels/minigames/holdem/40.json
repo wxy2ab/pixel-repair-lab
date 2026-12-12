@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-holdem-40",
+  "game": "holdem",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "德州扑克 · 深筹博弈 40",
+    "en": "Texas Hold’em · Deep stack 40"
+  },
+  "seed": 485493
+}

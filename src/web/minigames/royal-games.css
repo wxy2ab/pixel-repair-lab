@@ -1,12 +1,12 @@
-.royal-game { --royal-ink: #233535; --royal-border: #bac5ba; color: var(--royal-ink); max-width: 990px; }
+.royal-game { --royal-ink: #e9eef7; --royal-border: var(--border-strong); color: var(--royal-ink); max-width: 940px; margin-inline: auto; }
 .royal-toolbar, .royal-mode, .royal-controls, .royal-status, .royal-choice, .royal-draw { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .royal-toolbar { justify-content: space-between; margin: 0 0 1rem; }
 .royal-game button { touch-action: manipulation; }
-.royal-mode button, .royal-controls button, .royal-draw button, .royal-choice button { min-height: 40px; padding: .4rem .85rem; border: 1px solid var(--royal-border); border-radius: 6px; background: #fbfcf7; color: var(--royal-ink); font: inherit; font-weight: 600; }
-.royal-mode button[aria-pressed=true] { background: #224c47; color: #fff; border-color: #224c47; }
+.royal-mode button, .royal-controls button, .royal-draw button, .royal-choice button { min-height: 40px; padding: .4rem .85rem; border: 1px solid var(--royal-border); border-radius: 6px; background: var(--surface-raised); color: var(--royal-ink); font: inherit; font-weight: 600; }
+.royal-mode button[aria-pressed=true] { background: #224c47; color: #bdf9dc; border-color: var(--mint); }
 .royal-game button:disabled { opacity: .47; }
 .royal-game button:focus-visible, .royal-game summary:focus-visible { outline: 3px solid #1577bb; outline-offset: 2px; z-index: 4; }
-.royal-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(175px, 240px); gap: clamp(1rem, 3vw, 2.3rem); align-items: start; }
+.royal-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 290px); gap: clamp(1rem, 3vw, 2.3rem); align-items: start; }
 .royal-frame { min-width: 0; width: 100%; box-sizing: border-box; padding: clamp(5px, .85vw, 10px); border-radius: 9px; border: 1px solid #34493e; background: #394c40; box-shadow: 0 4px 0 #24362b, 0 7px 14px #34493e20; }
 .royal-east { background: #885a38; border-color: #684524; box-shadow: 0 4px 0 #5a3823, 0 7px 14px #63401f25; }
 .royal-board { display: grid; position: relative; container-type: inline-size; overflow: hidden; isolation: isolate; aspect-ratio: 1; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
@@ -32,26 +32,42 @@
 .royal-river-name { box-sizing: border-box; display: flex; justify-content: space-around; align-items: center; color: #7c532d; font: 600 4.7cqw/1.1 'STKaiti','KaiTi','Noto Serif CJK SC',serif; }
 .royal-east .royal-piece { display: grid; place-items: center; width: 81%; aspect-ratio: 1; box-sizing: border-box; color: #221e18; border: max(1px,.37cqw) solid #846139; border-radius: 50%; background: radial-gradient(ellipse at 42% 30%,#ffedc5 25%,#eac88c 85%); box-shadow: inset 0 0 0 .3cqw #f7dca4,inset 0 0 0 .55cqw currentColor,0 .32cqw .2cqw #70532f8a; font: 700 5.35cqw/1 'STKaiti','KaiTi','Noto Serif CJK SC',serif; }
 .royal-east .royal-w { color: #a1201e; }
-.royal-sidebar { min-width: 0; padding: .3rem 0; }
-.royal-status { font-size: clamp(1.05rem,2vw,1.35rem); }
-.royal-turn { flex: 0 0 14px; width: 14px; height: 14px; background: #fffbed; border-radius: 50%; border: 1px solid #34463d; }
+.royal-sidebar { min-width: 0; padding: 14px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
+.royal-status { font-size: clamp(1.05rem,2vw,1.2rem); flex-wrap: nowrap; }
+.royal-status[data-ended] { color: var(--warm); }
+.royal-turn { flex: 0 0 16px; width: 16px; height: 16px; background: #fffbed; border-radius: 50%; border: 1px solid #95a9a4; }
 .royal-turn.royal-b { background: #273833; }
-.royal-game[data-game=xiangqi] .royal-turn.royal-w { background: #aa3829; border-color: #753020; }
-.royal-instruction, .royal-rules p { color: #475e53; line-height: 1.55; margin: .6rem 0 .85rem; }
+.royal-game[data-game=xiangqi] .royal-turn.royal-w { background: #cb4737; border-color: #ffa88a; }
+.royal-instruction, .royal-rules p { color: #c2d1df; font-size: .94rem; line-height: 1.55; margin: .6rem 0 .85rem; }
+.royal-instruction b { display: block; color: var(--mint); }
+.royal-instruction em { display: block; font-style: normal; color: var(--warm); white-space: pre-wrap; }
+.royal-marker { position: absolute; bottom: 1px; z-index: 1; max-width: 100%; padding: 1px 3px;
+  font: 750 clamp(8px, 2.2cqw, .86rem)/1.2 var(--mono); border-radius: 4px; color: #fff; background: #14534a; }
+.royal-cell:is([data-marker=horse], [data-marker=elephant]) .royal-marker { background: #8c3122; }
+.royal-promotion { position: absolute; inset-inline: 4%; top: 50%; transform: translateY(-50%); z-index: 5;
+  justify-content: center; background: var(--surface); box-shadow: 0 4px 30px #0007; text-align: center; }
+.royal-promotion button { flex: 1; padding-inline: 6px; }
+.royal-promotion button span { display: block; font: 1.6rem 'Segoe UI Symbol', serif; }
+.royal-sidebar .board-review { margin-bottom: .85rem; }
 .royal-choice { padding: .7rem; border: 1px solid var(--royal-border); border-radius: 6px; margin-bottom: .75rem; }
 .royal-choice strong { width: 100%; }
 .royal-draw { margin-bottom: 1rem; }
 .royal-log { border-top: 1px solid var(--royal-border); padding-top: .65rem; }
 .royal-log h3 { font-size: .85rem; margin: 0 0 .4rem; }
 .royal-log ol { list-style: none; padding: 0; margin: 0; font: .92rem/1.5 ui-monospace,monospace; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
-.royal-log li span { color: #687e71; margin-right: .3rem; }
+.royal-log li span { color: var(--muted); margin-right: .3rem; }
+.royal-log li:last-child b { color: var(--mint); }
+.royal-log p { margin: .6rem 0 0; font-size: .88rem; color: var(--warm); }
 .royal-rules { margin-top: 1rem; font-size: .88rem; }
 .royal-rules summary { cursor: pointer; font-weight: 650; }
 .royal-rules pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
 @media (max-width: 700px) {
-  .royal-layout { grid-template-columns: 1fr; gap: .85rem; }
+  .royal-layout { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
   .royal-frame { max-width: 510px; justify-self: center; }
   .royal-toolbar { gap: .6rem; margin-bottom: .65rem; }
   .royal-toolbar button { padding: .35rem .65rem; }
-  .royal-log ol { grid-template-columns: repeat(3, 1fr); }
+  .royal-log ol { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .mini-game-screen[data-fullscreen] .royal-sidebar { padding: 7px; }
 }

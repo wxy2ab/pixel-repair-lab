@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-22",
+  "game": "bridge",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "桥牌 · 无将成局",
+    "en": "Bridge · Notrump Game"
+  },
+  "seed": 575001
+}

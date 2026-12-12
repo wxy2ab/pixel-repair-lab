@@ -1,7 +1,7 @@
-.stone-game { display: grid; grid-template-columns: minmax(0, 560px) minmax(205px, 300px); align-items: start; gap: clamp(14px, 3vw, 32px); }
+.stone-game { display: grid; grid-template-columns: minmax(0, 560px) minmax(205px, 300px); justify-content: center; align-items: start; gap: clamp(14px, 3vw, 32px); }
 .stone-viewport { width: 100%; min-width: 0; overflow: auto; border: 2px solid #91704b; border-radius: 12px;
   background: #dbb680; box-shadow: var(--shadow-soft); }
-.stone-surface { position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 1;
+.stone-surface { position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 1; container-type: inline-size;
   background: repeating-linear-gradient(2deg, transparent 0 16px, #85572a0d 17px, transparent 18px 37px),
     linear-gradient(145deg, #f3d5a1, #e1b777 70%, #e9c58e); }
 .stone-surface canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -20,17 +20,44 @@
 .stone-star .stone-piece { width: 75%; }
 .stone-selected .stone-piece { outline: 3px solid #fff; box-shadow: 0 0 0 5px #285f67; }
 .stone-destination { box-sizing: border-box; width: 39%; aspect-ratio: 1; border: 2px solid #1c6676; border-radius: 50%; background: #bbf6de; }
+.stone-destination:not(:empty) { width: 78%; display: grid; place-items: center; background: #155b67; color: #fff;
+  border-color: #b5ffe6; font: 750 clamp(.63rem, 3.2cqw, 1rem)/1 var(--mono); }
+.stone-liberty { width: 38%; aspect-ratio: 1; border-radius: 50%; background: #88f4d9; border: 2px solid #104e51; }
+.stone-freed { position: absolute; right: 1%; bottom: 1%; }
+.stone-territory { position: absolute; width: 23%; aspect-ratio: 1; background: #171e2b; border: 1px solid #574128; }
+.stone-territory[data-owner="2"] { background: #fff; }
+.stone-dead .stone-territory { top: 4%; right: 4%; }
+.stone-point[data-connected] .stone-piece { outline: 2px solid #19a38e; outline-offset: 1px; }
+.stone-threat { display: grid; width: 88%; aspect-ratio: 1; place-items: center; border-radius: 50%;
+  font: 800 clamp(9px, 3.8cqw, 18px)/1 var(--mono); background: #146551; color: white; }
+.stone-threat[data-threat=block] { background: #993f25; }
+.stone-point[data-preview] .stone-piece { opacity: .8; outline: 2px dashed #117066; outline-offset: 1px; }
+.stone-point[data-preview="1"] .stone-piece { background: #191f2f; }
+.stone-point[data-preview="2"] .stone-piece { background: white; }
+.stone-star .stone-point[data-preview="1"] .stone-piece { background: #26739b; }
+.stone-star .stone-point[data-preview="2"] .stone-piece { background: #c34716; }
+.stone-point[data-vacated] .stone-piece { opacity: .24; }
+@media (prefers-reduced-motion: no-preference) {
+  .stone-last .stone-piece { animation: stone-arrive .21s ease-out; }
+}
+@keyframes stone-arrive { from { transform: scale(.78); } 65% { transform: scale(1.08); } }
 .stone-last .stone-piece::after { content: ''; position: absolute; inset: 37%; border-radius: 50%; background: #ffba77; }
 .stone-last[data-side="2"] .stone-piece::after { background: #774224; }
 .stone-dead .stone-piece { opacity: .5; }
-.stone-dead .stone-piece::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: #e04036; font-weight: bold; font-size: 1.05rem; }
-.stone-controls { display: grid; gap: 14px; }
+.stone-dead .stone-piece::after { content: '×'; position: absolute; inset: 8%; display: grid; place-items: center; color: #a31811; background: white;
+  font-weight: bold; font-size: 5cqw; line-height: 1; border-radius: 50%; }
+.stone-controls { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .stone-mode, .stone-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .stone-mode button, .stone-actions button { cursor: pointer; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; min-height: 40px; padding: 6px 12px; font: inherit; }
-.stone-mode button[aria-pressed="true"] { border-color: var(--mint); box-shadow: inset 0 -2px var(--mint); }
+.stone-mode button[aria-pressed="true"], .stone-assist button[aria-pressed="true"] { border-color: var(--mint); box-shadow: inset 0 -2px var(--mint); }
+.stone-assist button { flex-grow: 1; font-size: .88rem; padding-inline: 8px; }
+.stone-assist button:last-child:not(:only-child) { color: var(--mint-dark); background: var(--mint); }
+.stone-assist + small { color: var(--muted); }
 .stone-actions button:disabled { opacity: .45; cursor: default; }
 .stone-score { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 9px; padding: 13px 15px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
 .stone-score p { grid-column: 2; margin: 0; font-size: .9rem; }
+.stone-annotation { color: var(--mint); }
+.stone-score[data-ended] strong { color: var(--warm); }
 .stone-token { width: 21px; border: 1px solid #9b9a8c; }
 .stone-guide, .stone-error { margin: 0; line-height: 1.55; }
 .stone-error { color: var(--amber, #efac75); }

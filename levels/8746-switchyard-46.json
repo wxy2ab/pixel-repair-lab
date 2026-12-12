@@ -5,7 +5,7 @@
   "order": 8746,
   "unit": {"id":"challenge-zone","order":90,"title":{"zh":"挑战场","en":"Challenge Arena"}},
   "stage": "challenge",
-  "difficulty": "advanced",
+  "difficulty": "intermediate",
   "prerequisites": [{"unit":"foundations","topic":"sequence"}],
   "title": {"zh":"轨道工场 · 挪开检修箱","en":"Switchyard · Clear the Service Crate"},
   "brief": {"zh":"把红心箱、星形箱推到各自花色的货位。灰箱可以停在任何位置。灰箱和货箱在轨道上都受开口方向限制。","en":"Deliver the heart crate and the star crate to their matching bays. The gray crate can finish anywhere. Both cargo and the gray crate must follow the open ends of the rails."},

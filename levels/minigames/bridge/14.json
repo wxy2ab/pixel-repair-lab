@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-bridge-14",
+  "game": "bridge",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "桥牌 · 拦截黑桃",
+    "en": "Bridge · Stopping Spades"
+  },
+  "seed": 535001
+}

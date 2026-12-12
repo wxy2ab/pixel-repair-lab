@@ -14,8 +14,16 @@ export type TableState = {
   trick?: Lead[]; lastTrick?: Lead[]
 }
 export type TableAction = { id: string; label: Words; cardCount?: number }
+/** Hand-side information computed from public play and the player's own cards. */
+export type HandGuide = {
+  badge?: Words; red?: boolean; message?: Words
+  /** Cards that cannot participate in the current move, or must be included in it. */
+  unavailable?: number[]; required?: number[]
+}
 export interface CardEngine<S extends TableState> {
   rules: Words[]
+  /** The current player's objective, based only on information visible at the table. */
+  goal(state: S): Words
   start(previous?: S): S
   stage(number: number, seed: number): S
   won(state: S): boolean
@@ -29,10 +37,32 @@ export interface CardEngine<S extends TableState> {
   cardOrder?(state: S, card: Card): number
   trump?(state: S, card: Card): boolean
   cardMark?(state: S, card: Card): Words | undefined
+  handGuide?(state: S, selected: Card[]): HandGuide | undefined
   /** Distinct legal interpretations of the selected cards, when the player has a choice. */
   moves?(state: S, ids: number[]): TableAction[]
+  /** A preview for games where resolving the move would consult opponents' private cards. */
+  preview?(state: S, cards: Card[]): Words | undefined
   /** Optional active-level indicator or stake for the scoreboard. */
   detail?(state: S): Words
+}
+
+export type PlayPreview = { valid: boolean; label: Words }
+export function previewPlay<S extends TableState>(engine: CardEngine<S>, state: S, ids: number[]): PlayPreview | undefined {
+  if (state.phase !== 'play' || !ids.length) return
+  const cards = state.hands[state.turn].filter(card => ids.includes(card.id))
+  const label = engine.preview
+    ? engine.preview(state, cards)
+    : engine.act(state, 'play', ids)?.target?.label
+  if (label) return { valid: true, label }
+  const lead = state.target
+  if ('opening' in state && state.opening && !cards.some(card => card.rank === 3 && card.suit === 'D')) {
+    return { valid: false, label: words('首手要带 ♦3', 'Include ♦3 to open') }
+  }
+  if (state.trick) return { valid: false, label: !lead ? words('领牌须同门', 'Lead one suit')
+    : cards.length !== lead.cards.length ? words('跟足 ' + lead.cards.length + ' 张', 'Play ' + lead.cards.length + ' cards')
+    : words('先跟同门，能跟对须跟对', 'Match suit and pairs if held') }
+  if (lead) return { valid: false, label: words('未压过上家，可换牌或过牌', 'Too low or wrong pattern. Try again or pass.') }
+  return { valid: false, label: words('牌型未成，可继续选牌', 'Incomplete pattern. Adjust your cards.') }
 }
 
 export function makeDeck(packs: number): Card[] {

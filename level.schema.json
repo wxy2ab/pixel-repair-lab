@@ -75,7 +75,8 @@
         "id": { "$ref": "#/$defs/id" },
         "game": {
           "enum": ["kenken", "sudoku", "gomoku", "chess", "xiangqi", "go", "halma", "jump",
-            "doudizhu", "guandan", "shuangkou", "big-two", "tractor", "glyph-garden", "gate-legion", "sky-runner",
+            "doudizhu", "guandan", "shuangkou", "big-two", "tractor", "bridge", "spider", "three-kingdoms", "freecell", "holdem",
+            "glyph-garden", "gate-legion", "sky-runner", "cinderwatch",
             "starlight-bastion", "castle-crush", "merge-bakery", "rooftop-roast", "slime-swell", "sort-stack", "tilt-temple"]
         },
         "order": { "type": "integer", "minimum": 1 },
@@ -83,7 +84,8 @@
         "title": { "$ref": "#/$defs/localized" },
         "seed": { "type": "integer", "minimum": 1, "maximum": 4294967295 }
       },
-      "if": { "properties": { "game": { "enum": ["doudizhu", "guandan", "shuangkou", "big-two", "tractor"] } } },
+      "if": { "properties": { "game": { "enum": ["doudizhu", "guandan", "shuangkou", "big-two", "tractor", "cinderwatch",
+        "bridge", "spider", "three-kingdoms", "freecell", "holdem"] } } },
       "then": { "required": ["seed"] }
     },
     "id": {

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-08",
+  "game": "three-kingdoms",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "中原夜谈 · 张辽",
+    "en": "Central Plains · Night Council · Zhang Liao"
+  },
+  "seed": 605991
+}

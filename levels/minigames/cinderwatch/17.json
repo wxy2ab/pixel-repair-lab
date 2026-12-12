@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-17",
+  "game": "cinderwatch",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "霜落谷 · 迎风坡",
+    "en": "Frostfall · Windward Slope"
+  },
+  "seed": 56
+}

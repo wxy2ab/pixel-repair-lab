@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-21",
+  "game": "cinderwatch",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "灰烬隘口 · 渡鸦谷",
+    "en": "Ashen Pass · Raven Vale"
+  },
+  "seed": 31
+}

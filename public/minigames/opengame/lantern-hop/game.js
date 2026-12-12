@@ -39,6 +39,9 @@ const CFG = {
   pause: ['The lanterns will wait. Your run resumes right here.', '灯火会等你，从当前屋檐继续奔跑。']
 };
 let fox, roofs, lanterns, scroll, speed, collected, jumps, hold, dist, landGlow;
+let queuedJump = 0;
+let light, rescues;
+const lightCost = 8;
 function addRoof(end) {
   const prev = roofs[roofs.length - 1],
     gap = rand(92, 145);
@@ -61,8 +64,10 @@ function reset() {
   scroll = 0;
   speed = 250;
   collected = 0;
+  light = rescues = 0;
   dist = 0;
   jumps = 0;
+  queuedJump = 0;
   hold = false;
   landGlow = 0;
   roofs = [
@@ -92,12 +97,19 @@ function reset() {
   let e = roofs[0].x + roofs[0].w;
   while (e < W + 1600) e = addRoof(e);
 }
-function jump() {
-  if (jumps >= 2) return;
+function jump(held = true) {
+  if (jumps >= 2) {
+    // Keep a press just before touchdown. A released tap still makes a short hop.
+    if (fox.vy > 0) {
+      queuedJump = .14;
+      hold = held;
+    }
+    return;
+  }
   fox.vy = -455;
   fox.ground = false;
   jumps++;
-  hold = true;
+  hold = held;
   burst(W * 0.22, fox.y - 7, jumps === 2 ? '#b6e5dc' : '#ffdca3', 14, 120);
   tone(jumps === 2 ? 660 : 460, 0.13, 'triangle', 0.05, 900);
 }
@@ -125,15 +137,22 @@ function update(dt) {
       fox.vy = 0;
       fox.ground = true;
       jumps = 0;
+      if (queuedJump > 0) {
+        queuedJump = 0;
+        jump(hold);
+      }
       break;
     }
   }
+  queuedJump = Math.max(0, queuedJump - dt);
   for (const l of lanterns) {
     if (!l.got && Math.abs(l.x - fx) < 40 && Math.abs(l.y - (fox.y - 38)) < 52) {
       l.got = true;
       collected++;
+      const charged = light === lightCost - 1;
+      light = Math.min(lightCost, light + 1);
       burst(l.x - scroll, l.y, '#ffd178', 22, 160);
-      floatText(l.x - scroll, l.y - 25, words('+1 LANTERN', '+1 灯笼'), '#ffdb91');
+      floatText(l.x - scroll, l.y - 25, charged ? words('RESCUE READY', '灯火护身') : words('+1 LANTERN', '+1 灯笼'), '#ffdb91');
       tone(650 + (collected % 4) * 110, 0.13, 'sine', 0.055, 1300);
     }
   }
@@ -142,10 +161,26 @@ function update(dt) {
   roofs = roofs.filter((r) => r.x + r.w > scroll - 150);
   lanterns = lanterns.filter((l) => l.x > scroll - 100);
   landGlow = Math.max(0, landGlow - dt);
+  if (fox.y > H && light === lightCost) {
+    // Fly back up above a roof with enough room left to land at full speed.
+    const roof = roofs.find(r => r.x + r.w > fx + 170);
+    if (roof) {
+      light = 0;
+      rescues++;
+      queuedJump = 0;
+      fox.y = roof.y - 95;
+      fox.vy = 0;
+      jumps = 0;
+      hold = false;
+      burst(W * .22, fox.y, '#9bfde2', 28, 155);
+      floatText(W * .22, fox.y - 60, words('SAVED!', '灯火救援！'), '#9bfde2');
+      tone(420, .35, 'sine', .07, 1050);
+    }
+  }
   if (fox.y > H + 100)
     end([
-      `${collected} lanterns carried · ${Math.floor(dist)} m crossed.`,
-      `带回 ${collected} 盏灯笼，跑过 ${Math.floor(dist)} 米。`
+      `${collected} lanterns · ${Math.floor(dist)} m · ${rescues} ${rescues === 1 ? 'rescue' : 'rescues'}`,
+      `带回 ${collected} 盏灯笼，跑过 ${Math.floor(dist)} 米。灯火救援 ${rescues} 次。`
     ]);
 }
 function draw() {
@@ -189,6 +224,24 @@ function draw() {
     sprite('lantern', sx, y, 29, 45);
   }
   const fx = W * 0.22;
+  if (light === lightCost) {
+    ctx.strokeStyle = '#9bfde2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(fx, fox.y - 36, 58, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (!fox.ground && fox.vy > 0) {
+    // During descent the vertical acceleration is fixed. Mark the first reachable roof.
+    for (const roof of roofs) {
+      if (roof.y < fox.y) continue;
+      const dt = (Math.sqrt(fox.vy ** 2 + 3000 * (roof.y - fox.y)) - fox.vy) / 1500;
+      const x = scroll + fx + speed * dt + .9 * dt * dt;
+      if (x < roof.x - 20 || x > roof.x + roof.w + 20) continue;
+      line(x - scroll - 19, roof.y - 3, x - scroll + 19, roof.y - 3, '#a5ffde', 6);
+      break;
+    }
+  }
   glow(fx, fox.y - 30, 85, '#ffbf6420');
   ctx.fillStyle = '#090f2666';
   ctx.beginPath();
@@ -213,6 +266,9 @@ function draw() {
   }
 }
 function hud() {
+  const notice = document.querySelector('.notice');
+  if (light === lightCost) put(notice, 'Rescue ready · Your next fall is safe', '灯火护身 · 踏空时可获救一次');
+  else put(notice, `Rescue light  ${light} / ${lightCost}  ·  Jump twice to cross gaps`, `灯火护身  ${light} / ${lightCost}  ·  空中可再跳一次`);
   document.querySelector('#collected').textContent = String(collected).padStart(2, '0');
   document.querySelector('#distance').textContent = Math.floor(dist) + words(' m', ' 米');
   document.querySelector('#jumps').textContent = '◆'.repeat(2 - jumps) + '◇'.repeat(jumps);
@@ -353,6 +409,7 @@ function begin() {
   shake = 0;
 
   state = 'playing';
+  window.stationGame.publish();
   document.body.dataset.state = state;
   overlay.hidden = true;
   canvas.focus({ preventScroll: true });
@@ -379,9 +436,11 @@ function end(message) {
   tone(160, 0.4, 'sawtooth', 0.04, 40);
   shake = 16;
   showMenu('ended', CFG.end, message);
+  window.stationGame.publish();
 }
 function pause() {
   if (state === 'playing') {
+    queuedJump = 0;
     hold = false;
 
     showMenu('paused', ['Take a breath.', '跑酷已暂停'], CFG.pause);
@@ -539,6 +598,7 @@ Promise.all(CFG.assets.map(([name, file]) => load(name, file)))
   });
 requestAnimationFrame(frame);
 window.stationGame = {
+  recordValue: () => Math.floor(dist),
   phase: () => (state === 'title' ? 'ready' : state === 'ended' ? 'lost' : state),
   pause() {
     if (state === 'playing') pause();

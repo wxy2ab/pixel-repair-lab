@@ -3,7 +3,7 @@
   "kind": "grid",
   "id": "challenge-sokoban-midnight-chime-loft",
   "order": 2520,
-  "difficulty": "advanced",
+  "difficulty": "expert",
   "unit": {"id": "challenge-zone", "order": 90, "title": {"zh": "挑战场", "en": "Challenge Arena"}},
   "stage": "challenge",
   "prerequisites": [{"unit": "foundations", "topic": "sequence"}, {"unit": "routing", "topic": "depth-first"}],

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-13",
+  "game": "cinderwatch",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "迷雾沼泽 · 蛛网深处",
+    "en": "Mirefen · Deep in the Web"
+  },
+  "seed": 64
+}

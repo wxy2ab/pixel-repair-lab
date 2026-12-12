@@ -8,7 +8,7 @@
   "kind": "grid",
   "version": 1,
   "stage": "challenge",
-  "difficulty": "advanced",
+  "difficulty": "intermediate",
   "unit": {
     "id": "challenge-zone",
     "order": 90,

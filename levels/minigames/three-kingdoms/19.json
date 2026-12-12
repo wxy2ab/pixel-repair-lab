@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-19",
+  "game": "three-kingdoms",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "江东破局 · 孙权",
+    "en": "Jiangdong · Breakthrough · Sun Quan"
+  },
+  "seed": 714282
+}

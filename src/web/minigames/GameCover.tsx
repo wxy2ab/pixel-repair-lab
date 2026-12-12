@@ -8,6 +8,8 @@ const colors = {
   go: ['#3b4330', '#c1ad76'], halma: ['#28344d', '#6f9cbe'], jump: ['#203d4c', '#71ceb0'],
   doudizhu: ['#593926', '#b68c58'], guandan: ['#174b43', '#70aa91'], shuangkou: ['#243e61', '#83a8bb'],
   'big-two': ['#47273e', '#bb7f96'], tractor: ['#294335', '#a1ae6c'],
+  bridge: ['#192e50', '#4b8ca1'], spider: ['#31234d', '#986a9e'], freecell: ['#124c4c', '#58ad92'],
+  'three-kingdoms': ['#371e2d', '#c26945'], holdem: ['#153e32', '#438162'],
 } satisfies Record<string, [string, string]>
 const cardFaces = {
   doudizhu: [['K','♣'],['K','♦'],['K','♥']],
@@ -29,6 +31,17 @@ function textAt(p: Pen, value: string, x: number, y: number, size: number, color
 }
 function line(p: Pen, x: number, y: number, x2: number, y2: number) {
   p.beginPath(); p.moveTo(x, y); p.lineTo(x2, y2); p.stroke()
+}
+function face(p: Pen, x: number, y: number, rank: string, suit: string, tilt = 0, scale = 1) {
+  p.save()
+  p.translate(x, y); p.rotate(tilt); p.scale(scale, scale)
+  const ink = suit === '♥' || suit === '♦' ? '#b4473e' : '#244454'
+  tile(p, -25, -41, 57, 85, '#15202d68', 5)
+  tile(p, -28, -44, 56, 84, '#fff7e2', 5)
+  textAt(p, rank, -15, -30, 17, ink)
+  textAt(p, suit, -15, -14, 13, ink)
+  textAt(p, suit, 2, 8, 33, ink)
+  p.restore()
 }
 function paint(p: Pen, id: DrawnCover) {
   const [dark, light] = colors[id]
@@ -70,20 +83,70 @@ function paint(p: Pen, id: DrawnCover) {
         textAt(p,label,x,y,12,'#205c58')
       }
     }
+  } else if (id === 'bridge') {
+    disk(p, 0, 0, 54, '#152e46'); disk(p, 0, 0, 51, '#408086')
+    for (let i=0;i<4;i++) {
+      p.rotate(Math.PI/2)
+      face(p, 0, -22, ['Q', 'A', 'J', 'K'][i], ['♣', '♥', '♠', '♦'][i], 0, .6)
+    }
+    for (const dir of [-1, 1]) {
+      disk(p, 86*dir, 0, 19, '#12283d'); textAt(p, dir === -1 ? 'W' : 'E', 86*dir, 0, 18, '#ffda88')
+    }
+  } else if (id === 'spider') {
+    p.strokeStyle = '#f1cfed66'; p.lineWidth = 1
+    for (let i=0; i<12; i++) {
+      line(p, -84, 0, -84 + 104*Math.cos(i*Math.PI/6), 104*Math.sin(i*Math.PI/6))
+      for (let r=18; r<=84; r+=18) line(p, -84+r*Math.cos(i*Math.PI/6), r*Math.sin(i*Math.PI/6),
+        -84+r*Math.cos((i+1)*Math.PI/6), r*Math.sin((i+1)*Math.PI/6))
+    }
+    for(let j=0;j<4;j++) {
+      p.strokeStyle='#191427'; p.lineWidth=3
+      for(const d of [-1,1]) line(p,-84,4, -84+d*(18+Math.sin(j)*6), -19+j*13)
+    }
+    disk(p,-84,-4,13,'#191427'); disk(p,-84,9,9,'#191427'); disk(p,-87,11,2,'#ffbd66'); disk(p,-81,11,2,'#ffbd66')
+    ;['K','Q','J','10','9'].forEach((rank, i) => face(p, -31+i*28, -11+i*6, rank, '♠', -.17, .8))
+  } else if (id === 'freecell') {
+    for (let i=0;i<4;i++) {
+      const x = i * 52 - 78
+      p.strokeStyle = '#b4edd2'; p.lineWidth = 1.6; p.setLineDash([4, 3])
+      p.strokeRect(x-22, -41, 44, 70); p.setLineDash([])
+      if (i !== 1) face(p, x, -5, 'A', ['♥','♦','♠','♣'][i], 0, .76)
+    }
+    face(p, -24, 26, 'A', '♦', .1, .76)
+    p.strokeStyle='#fff2af'; p.lineWidth=3; line(p,-26,-26,-26,-15); line(p,-26,-26,-31,-21); line(p,-26,-26,-21,-21)
+  } else if (id === 'holdem') {
+    face(p, -59, -1, 'A', '♠', -.18); face(p, -16, 0, 'A', '♥', .1)
+    for (const [x,y,n,ink] of [[40,9,5,'#204b77'],[77,21,8,'#ad423c'],[36,36,3,'#b3742e']] as const) {
+      for (let i = 0; i < n; i++) {
+        p.save(); p.translate(x,y-i*5); p.scale(1,.56)
+        disk(p,0,4,24,'#202435'); disk(p,0,0,24,ink)
+        p.strokeStyle='#fff2cd'; p.lineWidth=5; p.setLineDash([6,10]); p.beginPath(); p.arc(0,0,21,0,2*Math.PI); p.stroke()
+        p.setLineDash([]); p.lineWidth=1; p.beginPath(); p.arc(0,0,15,0,2*Math.PI); p.stroke()
+        textAt(p,'♦',0,1,20,'#fff2cd'); p.restore()
+      }
+    }
+  } else if (id === 'three-kingdoms') {
+    disk(p, 68, -18, 31, '#ffcf84')
+    for (const d of [-1,1]) for(let i=0;i<5;i++) {
+      const x = (44+i*35)*d
+      p.fillStyle = i%2 ? '#48233688' : '#27233988'
+      p.beginPath(); p.moveTo(x-50,60); p.lineTo(x, -16+(i%3)*17); p.lineTo(x+52,60); p.fill()
+    }
+    for(const d of [-1,1,0]) {
+      p.save(); p.translate(d*57, d===0 ? -8 : 5); p.rotate(d*.17)
+      const ink = d<0 ? '#174965' : d>0 ? '#903136' : '#23564a'
+      for (const [w,y,color] of [[25,-40,'#f4c383'],[22,-37,ink]] as const) {
+        p.fillStyle=color; p.beginPath(); p.moveTo(-w,y); p.lineTo(w,y); p.lineTo(w,-y-5); p.lineTo(0,-y+9); p.lineTo(-w,-y-5); p.fill()
+      }
+      tile(p,-31,-43,62,4,'#ffdb98',1)
+      textAt(p,d<0?'魏':d>0?'吴':'蜀',0,-1,31,'#ffe2a4')
+      p.restore()
+    }
   } else if (id === 'doudizhu' || id === 'guandan' || id === 'shuangkou' || id === 'big-two' || id === 'tractor') {
     const faces = cardFaces[id]
     faces.forEach(([rank, suit], index) => {
       const offset = index - (faces.length - 1) / 2
-      const ink = suit === '♥' || suit === '♦' ? '#b4473e' : '#244454'
-      p.save()
-      p.translate(offset * 34, 1 + Math.abs(offset) * 5)
-      p.rotate(offset * .115)
-      tile(p, -25, -41, 57, 85, '#18283170', 5)
-      tile(p, -28, -44, 56, 84, '#fcf4dc', 5)
-      textAt(p, rank, -15, -30, 17, ink)
-      textAt(p, suit, -15, -14, 13, ink)
-      textAt(p, suit, 2, 8, 33, ink)
-      p.restore()
+      face(p, offset * 34, 1 + Math.abs(offset) * 5, rank, suit, offset * .115)
     })
   } else if (id === 'chess') {
     p.rotate(-.07); const s=28

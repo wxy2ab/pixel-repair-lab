@@ -49,6 +49,7 @@
       </div>
     </header>
     <div class="flash-note" id="message" role="status"></div>
+    <button type="button" id="priority" aria-pressed="false" data-zh="瞄准 · 最近">Aim · Nearest</button>
     <div class="notice" data-zh="WASD / 方向键移动，鼠标瞄准并按住左键射击，空格自动瞄准射击。" id="hint">
       WASD / arrows move · Mouse aims + hold click fires · Space auto-aims + fires
     </div>
@@ -62,7 +63,7 @@
       <div class="upgrade-inner">
         <p class="eyebrow" data-zh="已守住一波" id="wave-label">WAVE CLEARED</p>
         <h2 data-zh="选择本波升级">Make your next stand.</h2>
-        <p class="help" data-zh="点选一项升级，或使用数字键 1–3。">
+        <p class="help" id="wave-report" data-zh="点选一项升级，或使用数字键 1–3。">
           One upgrade. A little more hope. Select a card or press 1–3.
         </p>
         <div class="upgrade-grid">
@@ -75,7 +76,7 @@
             <small data-zh="2 · 防御"> 02 / DEFENCE </small>
             <strong data-zh="重整防线"> Second wind </strong>
             <span>
-              <span data-zh="恢复 40 点耐久和 30 点晶核。"> Restore 40 health + 30 crystal. </span>
+              <span id="repair-detail" data-zh="恢复 40 点耐久和 30 点晶核。"> Restore 40 health + 30 crystal. </span>
               <br />
               <span data-zh="受伤减少 20%，可以叠加。"> Take 20% less damage; stacks. </span>
             </span>

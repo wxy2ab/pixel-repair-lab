@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-44",
+  "game": "three-kingdoms",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "河北疑云 · 诸葛亮",
+    "en": "Hebei · Clouds of Doubt · Zhuge Liang"
+  },
+  "seed": 991033
+}

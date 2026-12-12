@@ -50,11 +50,11 @@ export function legionCourse(level: number): Course {
 export type LegionRun = {
   course: Course; phase: LegionPhase; x: number; army: number; enemies: number; gates: number; distance: number
   enteringArmy: number; battleSeconds: number
-  lastGate?: { op: GateOperation; prior: number; distance: number; x: number }
+  crossings: { op: GateOperation; prior: number; army: number; x: number; other: GateOperation; alternate: number }[]
 }
 export function createLegionRun(level?: number): LegionRun {
   const course = level ? legionCourse(level) : originalCourse
-  return { course, phase: 'ready', x: 180, army: course.initialArmy, enemies: course.garrison, gates: 0, distance: 0, enteringArmy: 0, battleSeconds: 0 }
+  return { course, phase: 'ready', x: 180, army: course.initialArmy, enemies: course.garrison, gates: 0, distance: 0, enteringArmy: 0, battleSeconds: 0, crossings: [] }
 }
 export function steerLegion(run: LegionRun, x: number) {
   if (run.phase === 'march' || run.phase === 'ready') run.x = Math.max(62, Math.min(298, x))
@@ -67,9 +67,10 @@ export function stepLegion(run: LegionRun, seconds: number) {
     const next = Math.min(finish, run.distance + travel)
     while (run.gates < pairs.length && gateDistance(run.gates) <= next) {
       const distance = gateDistance(run.gates)
-      const op = pairs[run.gates][run.x < 180 ? 0 : 1]
-      run.lastGate = { op, prior: run.army, distance, x: run.x }
-      run.army = passLegionGate(run.army, op)
+      const prior = run.army, pair = pairs[run.gates]
+      const op = pair[run.x < 180 ? 0 : 1], other = pair[run.x < 180 ? 1 : 0]
+      run.army = passLegionGate(prior, op)
+      run.crossings.push({ op, prior, army: run.army, x: run.x, other, alternate: passLegionGate(prior, other) })
       run.gates++
       if (!run.army) { run.distance = distance; run.phase = 'lost'; return }
     }

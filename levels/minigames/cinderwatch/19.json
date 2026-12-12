@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-19",
+  "game": "cinderwatch",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "熔火裂谷 · 流火滩",
+    "en": "Emberscar · Burning Shoals"
+  },
+  "seed": 14
+}

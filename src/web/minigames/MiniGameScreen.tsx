@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { createContext, useContext, useRef, type ReactNode } from 'react'
 import type { Locale } from '../../shared/types'
 import { Icon } from '../icons'
 import { useGameFullscreen } from '../useGameFullscreen'
@@ -6,6 +6,11 @@ import { useGameFullscreen } from '../useGameFullscreen'
 type Props = {
   title: string; locale: Locale; campaign: ReactNode; children: ReactNode; level?: number
   cleared: boolean; nextHref?: string
+}
+// Put the continuation next to the result when the level bar has scrolled away.
+const ContinueContext = createContext<ReactNode>(null)
+export function ContinueCampaign() {
+  return useContext(ContinueContext)
 }
 export default function MiniGameScreen({ title, locale, campaign, children, level, cleared, nextHref }: Props) {
   const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
@@ -35,7 +40,10 @@ export default function MiniGameScreen({ title, locale, campaign, children, leve
     </header>
     <div hidden={fullscreen}>{campaign}</div>
     <div className="mini-play-content" onFocusCapture={event => { lastControl.current = event.target }}>
-      {children}
+      <ContinueContext.Provider value={!fullscreen && nextHref &&
+        <a className="mini-result-next" href={nextHref}>{zh ? '继续闯关' : 'Continue campaign'}<Icon name="next" /></a>}>
+        {children}
+      </ContinueContext.Provider>
     </div>
   </section>
 }

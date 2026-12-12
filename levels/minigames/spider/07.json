@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-spider-07",
+  "game": "spider",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "蜘蛛纸牌 · 第 7 关",
+    "en": "Spider Solitaire · Level 7"
+  },
+  "seed": 210469
+}

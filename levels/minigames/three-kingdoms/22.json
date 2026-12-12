@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-three-kingdoms-22",
+  "game": "three-kingdoms",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "荆楚落子 · 鲁肃",
+    "en": "Jingchu · Opening Move · Lu Su"
+  },
+  "seed": 746535
+}

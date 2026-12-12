@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-cinderwatch-47",
+  "game": "cinderwatch",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "霜落谷 · 寒潮压境",
+    "en": "Frostfall · Winter’s Siege"
+  },
+  "seed": 48
+}
