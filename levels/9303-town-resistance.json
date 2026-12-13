@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "town-resistance",
+  "order": 9303,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-pairs",
+    "order": 1,
+    "title": {
+      "zh": "两盏灯怎么接",
+      "en": "Two lamps on a sign"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给面包坊选一对新灯",
+    "en": "Pick a new pair of lamps"
+  },
+  "brief": {
+    "zh": "两盏相同的灯串联在 8 V 电源上。选择每盏灯的电阻，让流过每盏灯的电流等于 20 mA。",
+    "en": "Two matching lamps are in series across 8 V. Choose their resistance so each carries exactly 20 mA."
+  },
+  "concept": {
+    "zh": "已知电压和电流，求每盏灯的电阻",
+    "en": "Find resistance from voltage and current"
+  },
+  "hints": [
+    {
+      "zh": "每盏灯只分到 4 V。将 20 mA 换成 0.02 A，再用电压除以电流。",
+      "en": "Each lamp gets just 4 V. Convert 20 mA to 0.02 A, then divide voltage by current."
+    }
+  ],
+  "workshop": {
+    "mode": "town",
+    "initial": {
+      "shops": 1,
+      "volts": 8,
+      "north": 60,
+      "ohms1": 100,
+      "target1": 20,
+      "parallel1": 0
+    },
+    "controls": [
+      {
+        "key": "ohms1",
+        "label": {
+          "zh": "每盏灯的电阻",
+          "en": "Resistance per lamp"
+        },
+        "options": [
+          {
+            "value": 100,
+            "label": {
+              "zh": "100 Ω",
+              "en": "100 Ω"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "200 Ω",
+              "en": "200 Ω"
+            }
+          },
+          {
+            "value": 400,
+            "label": {
+              "zh": "400 Ω",
+              "en": "400 Ω"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "ohms1": 200
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "harmony-cadence-notes",
+  "order": 9811,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-cadence",
+    "order": 2,
+    "title": { "zh": "从属和弦回到主和弦", "en": "From dominant to tonic" }
+  },
+  "stage": "explain",
+  "title": { "zh": "最后两个和弦为什么像回家？", "en": "Why does the ending feel like home?" },
+  "brief": { "zh": "街角合奏快结束了。旋律只剩三个小节，乐队用 F、G、C 三个和弦带它回家。", "en": "The street concert has three bars to go. The band uses F, G and C to bring the phrase home." },
+  "concept": { "zh": "下属、属、主与终止", "en": "Subdominant, dominant, tonic and cadence" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "同一个音有多种搭配", "en": "A note can fit more than one chord" },
+      "body": { "zh": "旋律里的 C 可以搭配 C 和弦，也可以搭配 F 和弦。重拍音能不能配上是第一步，还要听前后两个和弦怎样连接。", "en": "The melody note C fits either the C chord or the F chord. After matching the downbeat, listen to how neighboring chords connect." }
+    },
+    {
+      "title": { "zh": "听听 G 到 C", "en": "Listen to G moving to C" },
+      "body": { "zh": "在 C 大调里，C 是主和弦，常给人安定的感觉。G 是属和弦。G 和弦里的 B 离高一个半音的 C 很近，听起来像要走向它。用 G 接 C 可以给乐句收尾。", "en": "In C major the C chord is the tonic and often feels settled. G is the dominant. Its B is a semitone below C and can lead your ear toward it. Moving from G to C can close the phrase." }
+    },
+    {
+      "title": { "zh": "加一小节准备", "en": "Add a bar of preparation" },
+      "body": { "zh": "F 是下属和弦，可以放在属和弦之前。这首曲子约好用下属、属、主收尾。其他乐曲也可以选择别的结尾。", "en": "F is the subdominant. It can prepare the dominant. This tune calls for subdominant, dominant and tonic at the end. Other pieces can use other endings." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "乐队约好用属到主收尾。最后的重拍是 G，倒数第二小节配了 G 和弦。最后该接什么和弦？", "en": "The band wants a dominant-to-tonic close. The last downbeat is G and the previous chord was G. Which chord should finish?" },
+    "options": [
+      { "zh": "G · G B D", "en": "G · G B D" },
+      { "zh": "C · C E G", "en": "C · C E G" },
+      { "zh": "F · F A C", "en": "F · F A C" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "G 音在两个和弦里都能找到。接 C 和弦既配得上旋律，又回到了主和弦。", "en": "The note G fits both G and C. The C chord also brings the phrase home to the tonic." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "第一小节的重拍是 F。先用下属和弦 F 准备。", "en": "Bar one starts on F. The subdominant F prepares the next chord." },
+        "items": [
+          {
+            "id": "part0",
+            "label": { "zh": "下属", "en": "Subdominant" },
+            "value": { "zh": "F", "en": "F" },
+            "state": "active"
+          },
+          {
+            "id": "part1",
+            "label": { "zh": "属", "en": "Dominant" },
+            "value": { "zh": "G", "en": "G" },
+            "state": "muted"
+          },
+          {
+            "id": "part2",
+            "label": { "zh": "主", "en": "Tonic" },
+            "value": { "zh": "C", "en": "C" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第二小节的重拍是 B。换成 G 和弦，听听还没落稳的感觉。", "en": "The next downbeat is B. Switch to G and listen for the pull toward another chord." },
+        "items": [
+          {
+            "id": "part0",
+            "label": { "zh": "下属", "en": "Subdominant" },
+            "value": { "zh": "F", "en": "F" },
+            "state": "done"
+          },
+          {
+            "id": "part1",
+            "label": { "zh": "属", "en": "Dominant" },
+            "value": { "zh": "G", "en": "G" },
+            "state": "active"
+          },
+          {
+            "id": "part2",
+            "label": { "zh": "主", "en": "Tonic" },
+            "value": { "zh": "C", "en": "C" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "最后 B 向上走到 C。换回主和弦 C，乐句收住了。", "en": "Finally B rises to C. The tonic C closes the phrase." },
+        "items": [
+          {
+            "id": "part0",
+            "label": { "zh": "下属", "en": "Subdominant" },
+            "value": { "zh": "F", "en": "F" },
+            "state": "done"
+          },
+          {
+            "id": "part1",
+            "label": { "zh": "属", "en": "Dominant" },
+            "value": { "zh": "G", "en": "G" },
+            "state": "done"
+          },
+          {
+            "id": "part2",
+            "label": { "zh": "主", "en": "Tonic" },
+            "value": { "zh": "C", "en": "C" },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

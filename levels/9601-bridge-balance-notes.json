@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "bridge-balance-notes",
+  "order": 9601,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-balance",
+    "order": 1,
+    "title": { "zh": "力沿着哪根杆传？", "en": "How force travels" }
+  },
+  "stage": "explain",
+  "title": { "zh": "桥中间放一箱零件", "en": "A crate at midspan" },
+  "brief": { "zh": "芽芽把一箱重 8 N 的零件放到模型桥正中。看看两岸怎样分担重量，再把桥顶抬高一格。", "en": "Set an 8 N crate at the centre of the model bridge. See how the banks share its weight, then raise the top one square." },
+  "concept": { "zh": "力沿着哪根杆传？", "en": "How force travels" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "两端各托一半", "en": "The supports share equally" },
+      "body": { "zh": "小桥左右对称，只在中央放箱子。箱子重 8 N，两端各向上托 4 N。N 是牛顿，表示力的大小。", "en": "The bridge is symmetric and loaded only at its centre. The 8 N crate needs 4 N upward from each end. A newton (N) is a unit of force." }
+    },
+    {
+      "title": { "zh": "斜杆受压，底杆受拉", "en": "Diagonal compression and tie tension" },
+      "body": { "zh": "中央吊杆把载荷传到桥顶。每根斜杆向外推桥脚，底杆朝内拉住桥脚。半跨 4 格、高 2 格时，底杆拉力等于 4 × 4 ÷ 2 = 8 N。抬高到 3 格，拉力就变小了。", "en": "The hanger transfers the load to the top. The diagonals push the ends outward and the ties pull inward. With half-span 4 and height 2, each tie carries 4 × 4 ÷ 2 = 8 N. Raising the height to 3 lowers that force." }
+    },
+    {
+      "title": { "zh": "这是一座理想模型桥", "en": "A simplified model" },
+      "body": { "zh": "节点能自由转动，杆件只受拉或压。模拟忽略桥的自重、风和振动，只研究中央静载。", "en": "Joints rotate freely and members carry only tension or compression. The model considers a central static load and omits the bridge’s weight, wind and vibration." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "换成重 10 N 的箱子，仍放在桥中央。左端支座向上托多少？", "en": "An evenly centred 10 N crate replaces the first. How much upward force does the left support supply?" },
+    "options": [
+      { "zh": "2 N", "en": "2 N" },
+      { "zh": "5 N", "en": "5 N" },
+      { "zh": "10 N", "en": "10 N" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "左右对称，两个支座各向上托 10 ÷ 2 = 5 N。", "en": "Symmetry gives each support 10 ÷ 2 = 5 N." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "箱子还没放上去。", "en": "No load yet." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "箱子重量", "en": "Weight" },
+            "value": { "zh": "0 N", "en": "0 N" },
+            "state": "active"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "每端支撑", "en": "Each end" },
+            "value": { "zh": "0 N", "en": "0 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "底杆拉力", "en": "Tie tension" },
+            "value": { "zh": "0 N", "en": "0 N" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "箱子放在中央。两端各分到 8 ÷ 2 = 4 N。", "en": "Load the centre. Each end takes 8 ÷ 2 = 4 N." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "箱子重量", "en": "Weight" },
+            "value": { "zh": "8 N", "en": "8 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "每端支撑", "en": "Each end" },
+            "value": { "zh": "4 N", "en": "4 N" },
+            "state": "active"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "底杆拉力", "en": "Tie tension" },
+            "value": { "zh": "—", "en": "—" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "半跨 4 格、高 2 格。底杆要拉住 4 × 4 ÷ 2 = 8 N。", "en": "Half-span 4, height 2. Each tie must pull with 4 × 4 ÷ 2 = 8 N." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "箱子重量", "en": "Weight" },
+            "value": { "zh": "8 N", "en": "8 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "每端支撑", "en": "Each end" },
+            "value": { "zh": "4 N", "en": "4 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "底杆拉力", "en": "Tie tension" },
+            "value": { "zh": "8 N", "en": "8 N" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "抬高到 3 格，两端支撑力不变，底杆拉力减为约 5.33 N。", "en": "At height 3 the support reaction stays the same, but the tie force falls to about 5.33 N." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "箱子重量", "en": "Weight" },
+            "value": { "zh": "8 N", "en": "8 N" },
+            "state": "done"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "每端支撑", "en": "Each end" },
+            "value": { "zh": "4 N", "en": "4 N" },
+            "state": "done"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "底杆拉力", "en": "Tie tension" },
+            "value": { "zh": "≈ 5.33 N", "en": "≈ 5.33 N" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

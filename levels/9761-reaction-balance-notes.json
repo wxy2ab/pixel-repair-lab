@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "reaction-balance-notes",
+  "order": 9761,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-balance",
+    "order": 1,
+    "title": { "zh": "原子守恒与配平", "en": "Atoms and balance" }
+  },
+  "stage": "explain",
+  "title": { "zh": "氧原子去哪儿了？", "en": "Where did the oxygen go?" },
+  "brief": { "zh": "把氢和氧的原子卡片重新组合成水。怎样让每一张卡片都能找到去处？", "en": "Rearrange hydrogen and oxygen cards to make water. Can you account for every card?" },
+  "concept": { "zh": "原子守恒与配平", "en": "Atoms and balance" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "小数字跟着元素走", "en": "Subscripts belong to the formula" },
+      "body": { "zh": "H₂O 里的 2 只管 H。一份水有两个氢原子和一个氧原子。改掉小数字，物质就可能变了。", "en": "The 2 in H₂O applies only to H. Each water molecule has two hydrogen atoms and one oxygen atom. A different subscript can change the substance." }
+    },
+    {
+      "title": { "zh": "大数字乘整份", "en": "Coefficients multiply everything" },
+      "body": { "zh": "写在前面的数字叫系数，没写就表示 1。2H₂O 表示两份水，一共有四个氢原子和两个氧原子。", "en": "The number in front is the coefficient. A missing coefficient means 1. Two copies of H₂O contain four H atoms and two O atoms." }
+    },
+    {
+      "title": { "zh": "每种原子单独查", "en": "Check each element" },
+      "body": { "zh": "化学反应中原子会重新组合。每种原子的数量在箭头两边都相同，就配平了。最后把系数约成最简整数比。", "en": "A reaction rearranges atoms. Each element must have the same count on both sides. Reduce the coefficients to the smallest positive whole numbers." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "3H₂O 这组卡片一共有几个氢原子、几个氧原子？", "en": "How many hydrogen and oxygen atoms are in 3H₂O?" },
+    "options": [
+      { "zh": "H × 3，O × 1", "en": "3 H, 1 O" },
+      { "zh": "H × 6，O × 3", "en": "6 H, 3 O" },
+      { "zh": "H × 6，O × 1", "en": "6 H, 1 O" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "三份水，每份都有两个氢和一个氧。系数 3 同时乘两种原子的个数。", "en": "Each of the three copies has two H and one O. Multiply both counts by three." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "先各放一份。左边有两个氧原子，右边只有一个。", "en": "Start with one of each. There are two oxygen atoms on the left but only one on the right." },
+        "items": [
+          {
+            "id": "entry-0",
+            "label": { "zh": "氢气", "en": "Hydrogen" },
+            "value": { "zh": "H₂", "en": "H₂" },
+            "state": "active"
+          },
+          {
+            "id": "entry-1",
+            "label": { "zh": "氧气", "en": "Oxygen" },
+            "value": { "zh": "O₂", "en": "O₂" },
+            "state": "active"
+          },
+          {
+            "id": "entry-2",
+            "label": { "zh": "水", "en": "Water" },
+            "value": { "zh": "H₂O", "en": "H₂O" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "多放一份水，氧原子对上了。右边现在需要四个氢原子。", "en": "Double the water. Oxygen balances, but the right now needs four hydrogen atoms." },
+        "items": [
+          {
+            "id": "entry-0",
+            "label": { "zh": "氢气", "en": "Hydrogen" },
+            "value": { "zh": "H₂", "en": "H₂" },
+            "state": "active"
+          },
+          {
+            "id": "entry-1",
+            "label": { "zh": "氧气", "en": "Oxygen" },
+            "value": { "zh": "O₂", "en": "O₂" },
+            "state": "active"
+          },
+          {
+            "id": "entry-2",
+            "label": { "zh": "水", "en": "Water" },
+            "value": { "zh": "2H₂O", "en": "2H₂O" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "把氢气也加到两份。两边各有四个氢原子、两个氧原子。", "en": "Double the hydrogen as well. Each side has four H and two O atoms." },
+        "items": [
+          {
+            "id": "entry-0",
+            "label": { "zh": "氢气", "en": "Hydrogen" },
+            "value": { "zh": "2H₂", "en": "2H₂" },
+            "state": "done"
+          },
+          {
+            "id": "entry-1",
+            "label": { "zh": "氧气", "en": "Oxygen" },
+            "value": { "zh": "O₂", "en": "O₂" },
+            "state": "done"
+          },
+          {
+            "id": "entry-2",
+            "label": { "zh": "水", "en": "Water" },
+            "value": { "zh": "2H₂O", "en": "2H₂O" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

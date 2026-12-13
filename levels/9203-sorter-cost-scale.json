@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-cost-scale",
+  "order": 9203,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-cost",
+    "order": 1,
+    "title": { "zh": "数一数比较次数", "en": "Counting comparisons" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "多一倍电池要多比几次？", "en": "Double the row, double the work?" },
+  "brief": { "zh": "四块电池用选择排序比 6 次。现在有八块，先预测比较次数，再看每轮扫描。", "en": "Selection sort takes 6 comparisons for four batteries. Predict the count for eight, then watch each scan." },
+  "concept": { "zh": "数一数比较次数", "en": "Counting comparisons" },
+  "hints": [
+    { "zh": "第一轮要比 7 次，第二轮比 6 次，直到最后比 1 次。", "en": "Add 7 for the first pass, 6 for the next and so on down to 1." }
+  ],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 3,
+      "method": 0,
+      "budget": 28,
+      "bins": 0,
+      "guess": 12
+    },
+    "controls": [
+      {
+        "key": "guess",
+        "label": { "zh": "预测比较次数", "en": "Predict comparisons" },
+        "options": [
+          {
+            "value": 12,
+            "label": { "zh": "12 次", "en": "12" }
+          },
+          {
+            "value": 16,
+            "label": { "zh": "16 次", "en": "16" }
+          },
+          {
+            "value": 28,
+            "label": { "zh": "28 次", "en": "28" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "guess": 28
+    }
+  }
+}

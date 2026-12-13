@@ -1,0 +1,180 @@
+// Charter editor. This draws a low-cost strategic preview of the very map
+// the game will use, without preparing full-resolution terrain for every seed.
+;(() => {
+  const M=globalThis.MV
+  const modes=['war','puzzle','city','mixed']
+  const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
+  const label=(T,mode)=>T(['战略','解谜','经营','混合'],['War','Puzzles','City','Mixed'])[modes.indexOf(mode)]
+  const chapterMap=(config,chapter)=>M.mapOf({config,chapter})
+  function sketch(canvas,map,z,wards=[]){
+    const c=canvas.getContext('2d'), grid=map.layers[z]
+    const {w,h}=grid, r=Math.min(canvas.width/(w*1.5+.5),canvas.height/((h+.5)*1.732))
+    const ox=(canvas.width-(w-1)*1.5*r)/2, oy=(canvas.height-(h-.5)*1.732*r)/2
+    c.setTransform(r,0,0,r,ox,oy)
+    const pos=p=>[p.x*1.5,(p.y+(p.x%2)*.5)*1.732]
+    const palette=[
+      ['#789455','#285c42','#bf9958','#40543d','#3583a0','#bda371'],
+      ['#5d536f','#5b8fb8','#8b65b6','#2b243e','#c95628','#a18ca2'],
+      ['#7dba96','#b17067','#eeb964','#536f98','#53bdbb','#eed5a7'],
+    ][z]
+    for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+      const [x,y]=pos({x:i,y:j})
+      const tile=grid.tiles[j][i]
+      c.fillStyle=tile==='v'?'#fbeebe':palette['.fhmwbrck'.indexOf(tile)]??palette[5]
+      c.beginPath()
+      for(let n=0;n<6;n++)c.lineTo(x+1.027*Math.cos(Math.PI*n/3),y+1.027*Math.sin(Math.PI*n/3))
+      c.closePath();c.fill()
+    }
+    c.lineWidth=.2;c.strokeStyle='#101e28'
+    function symbol(p,color,size,kind='circle'){
+      if(p.z!==z)return
+      const [x,y]=pos(p)
+      c.fillStyle=color
+      c.beginPath()
+      if(kind==='square')c.rect(x-size,y-size,2*size,2*size)
+      else if(kind==='diamond'){c.moveTo(x-size,y);c.lineTo(x,y-size);c.lineTo(x+size,y);c.lineTo(x,y+size);c.closePath()}
+      else c.arc(x,y,size,0,7)
+      c.stroke();c.fill()
+    }
+    for(const p of map.economy?.sources??[])symbol(p,'#ffc17e',.42,'square')
+    for(const {a,b} of map.portals){symbol(a,'#fffbee',.57,'square');symbol(b,'#fffbee',.57,'square')}
+    for(const p of map.puzzles??[])symbol(p,'#f8a2ff',.95,'diamond')
+    for(const p of map.spawns)symbol(p,M.colors[p.side],p.type==='leader'?.95:.42)
+    for(const p of wards)symbol(p,'#ffdb46',.84,'diamond')
+    map.sites?.forEach((p,i)=>{
+      if(p.z!==z)return
+      symbol(p,'#ffc55c',1.1)
+      const [x,y]=pos(p)
+      c.font='bold 1.7px Georgia';c.textAlign='center';c.fillStyle='#4d201c';c.fillText(i+1,x,y+.55)
+    })
+  }
+  function setup(ui,launch,config,chapter=0,z=0,error=''){
+    const {box,bind,dialog,T,L,icon,btn}=ui
+    const draft=config??M.scenario({seed:randomSeed(),guarding:'varied'})
+    const c=M.stageConfig(draft,chapter)
+    const custom=!!draft.stages?.[chapter]
+    const map=chapterMap(draft,chapter), rules=map.rules, war=M.battle(map)
+    const wards=c.guarding&&c.guarding!=='treasure'?M.createExpedition(draft,chapter).wards:[]
+    const values={
+      difficulty:T(['悠闲','常规','险境'],['Relaxed','Normal','Hard']),
+      size:T(['紧凑','标准','辽阔'],['Small','Medium','Large']),
+      richness:T(['稀缺','丰饶','富足'],['Scarce','Normal','Rich']),
+      guarding:T(['仅守宝物','混合条件','资源赎买','勇武考验','城建要求'],['Treasure only','Mixed pacts','Tribute','Valor','City rank']),
+      victory:T(['击败领主','全歼部队'],['Defeat lords','Eliminate all']),
+      mixedCity:T(['含建设目标','仅战斗与解谜'],['Include building goal','War + puzzles only']),
+      project:T(['不要求','商路或灯塔','万里商路','星辉灯塔'],['None','Choose in play','Trade route','Beacon']),
+    }
+    const choose=(key,name)=>`<label>${name}<select name="${key}">${M.scenarioOptions[key].map((v,i)=>
+      `<option value="${i}" ${c[key]===v?'selected':''}>${key==='race'?L(M.clans[v].name):values[key]?.[i]??v}</option>`).join('')}</select></label>`
+    const ruleText={
+      war:T('各方独立行动。保护我方领主，击败所有对手。','Protect your lord and defeat every rival. All armies fight independently.'),
+      puzzle:T('无敌军。跨越三界寻找机关，推断最终星盘读数。','Explore without rivals. Solve the shrines and deduce the astral combination.'),
+      city:T('夺取产地，经营城镇。守住所需数量的建筑并击败对手。','Claim resources and develop your town. Hold enough buildings and defeat all rivals.'),
+      mixed:T('派出斥候寻找机关，主力保护领主。所有目标都要完成。','Send scouts to the shrines while your army guards the lord. Complete every objective.'),
+    }
+    const again=(next=draft,i=chapter,layer=z,msg='')=>setup(ui,launch,next,Math.min(next.length-1,i),layer,msg)
+    function edit(field,value){
+      const next={...draft,seed:seedInput.valueAsNumber}
+      if(field==='length'){
+        next.length=value
+        if(next.stages)next.stages=Array.from({length:value},(_,i)=>draft.stages[i]??null)
+      }else if(custom)next.stages=draft.stages.map((v,i)=>i===chapter?{...v,[field]:value}:v)
+      else next[field]=value
+      again(next)
+    }
+    box('generator',T('随机战役','New expedition'),`
+      <div class="itinerary">${Array.from({length:c.length},(_,i)=>`<button data-preview="${i}" aria-pressed="${chapter===i}">${i+1} · ${L(chapterMap(draft,i).title)} · ${label(T,M.stageConfig(draft,i).mode)}${draft.stages?.[i]?' ✦':''}</button>`).join('')}</div>
+      <div class="scope">
+        <b>${custom?T('单独配置第 '+(chapter+1)+' 章','Editing chapter '+(chapter+1)):T('通用配置','Shared settings')}</b>
+        <button data-gen="scope">${custom?T('沿用通用配置','Revert to shared'):T('单独配置本章','Customize chapter')}</button>
+        <button data-gen="tour">${T('四章示例','Four-chapter tour')}</button>
+      </div>
+      <div class="kinds">${modes.map((m,i)=>`<button class="landscape realm${[1,3,2,0][i]}" data-mode="${m}" aria-pressed="${m===c.mode}"><b>${label(T,m)}</b></button>`).join('')}</div>
+      <p class="rule-line">${ruleText[c.mode]}</p>
+      <div class="config-grid">
+        <div class="settings">
+          <div class="seedrow"><label>${T('地图种子','World seed')}<input name="seed" type="number" min="0" max="4294967295" step="1" value="${c.seed}"></label>
+          <button class="btn" data-gen="dice" title="${T('换个种子','Reroll seed')}">${icon('dice')}${T('换一张','Reroll')}</button></div>
+          ${choose('length',T('章节数','Chapters'))}${choose('size',T('地图大小','Map size'))}
+          ${choose('difficulty',T('难度','Difficulty'))}${choose('race',T('起始盟族','Starting allies'))}
+          ${choose('guarding',T('中立守护','Guardians'))}
+          ${war?choose('sides',T('阵营数','Armies'))+choose('victory',T('战斗目标','Combat goal')):''}
+          ${war?choose('richness',T('资源丰度','Resources')):''}
+          ${rules.city?choose('buildings',T('建筑目标','Buildings')):''}
+          ${rules.puzzle?choose('puzzles',T('前置机关数','Shrines needed')):''}
+          ${c.mode==='mixed'?choose('mixedCity',T('混合规则','Extra objective')):''}
+          ${rules.city?choose('project',T('三期工程','Town project')):''}
+        </div>
+        <div class="map-preview">
+          <div class="preview-meta"><b>${chapter+1} · ${L(map.title)}</b><small>${map.w} × ${map.h}</small></div>
+          <canvas id="draftmap" width="576" height="348"></canvas>
+          <div class="layerpick">${T(['地表','地下','天空'],['Surface','Depths','Sky']).map((name,i)=>`<button data-realm="${i}" aria-pressed="${z===i}">${name}</button>`).join('')}</div>
+          <small>${T('● 部队　□ 通道　','● Units　□ Gates　')}${rules.puzzle?T('◆ 机关　','◆ Shrines　'):''}${war?T('▪ 产地','▪ Deposits'):''}</small>
+          ${wards.length?`<small style="display:block;color:#ffda80">${T('◆ 额外守护 ','◆ Extra guards ')}${wards.length}${war?T(' · 村庄、碎片与物资',' · Village, fragment and supplies'):T(' · 仅需金币和满生命',' · Gold and full HP')}</small>`:''}
+          <p>${L(map.goal)}</p>
+        </div>
+      </div>
+      <div role="status" id="config-note">${error||T('种子和章节数整条路线共用。带 ✦ 的章节单独配置。远征使用独立存档。','Seed and length apply to the entire route. ✦ marks custom chapters. Expedition progress saves separately.')}</div>
+      <div class="row"><button class="btn" data-gen="read">${icon('load')}${T('读配置','Import')}</button>
+      <button class="btn" data-gen="write">${icon('save')}${T('存配置','Export')}</button>
+      ${btn('embark',T('开启战役','Embark')+icon('end'),'gold')}</div>`)
+    sketch(dialog.querySelector('#draftmap'),map,z,wards)
+    const track=dialog.querySelector('.itinerary'),currentTab=track.querySelector('[aria-pressed=true]')
+    track.scrollLeft=currentTab.offsetLeft-track.offsetLeft-(track.clientWidth-currentTab.offsetWidth)/2
+    const seedInput=dialog.querySelector('[name=seed]')
+    function validate(){
+      if(!seedInput.value||!seedInput.checkValidity()){
+        dialog.querySelector('#config-note').textContent=T('种子需为 0 到 4294967295 之间的整数。','Use a whole seed from 0 to 4294967295.')
+        seedInput.focus()
+        return false
+      }
+      return true
+    }
+    for(const sel of dialog.querySelectorAll('select'))sel.onchange=()=>{
+      if(validate())edit(sel.name,M.scenarioOptions[sel.name][+sel.value])
+    }
+    seedInput.onkeydown=e=>{if(e.key==='Enter'&&validate())again({...draft,seed:seedInput.valueAsNumber})}
+    seedInput.onblur=e=>{
+      if(!e.relatedTarget&&dialog.open&&seedInput.isConnected&&seedInput.valueAsNumber!==draft.seed&&validate())
+        again({...draft,seed:seedInput.valueAsNumber})
+    }
+    const read=document.querySelector('#blueprint')
+    read.onchange=async()=>{
+      const file=read.files[0];read.value=''
+      if(!file)return
+      try{
+        if(file.size>4096)throw Error()
+        const raw=JSON.parse(await file.text())
+        if(!Object.hasOwn(raw,'seed')||!Object.hasOwn(raw,'mode')||Object.hasOwn(raw,'book'))throw Error()
+        if(dialog.open&&seedInput.isConnected)again(M.scenario(raw),0,0)
+      }catch{if(dialog.open&&seedInput.isConnected)again(draft,chapter,z,T('无法读取此配置。请检查字段和数值。','Invalid campaign settings. Check the fields and values.'))}
+    }
+    bind(e=>{
+      const el=e.target.closest('button')
+      if(!el||el.dataset.do==='close')return
+      e.stopPropagation()
+      const d=el.dataset
+      if(d.gen==='dice')return again({...draft,seed:randomSeed()})
+      if(d.gen==='read')return read.click()
+      if(!validate())return
+      const current={...draft,seed:seedInput.valueAsNumber}
+      if(d.mode)return edit('mode',d.mode)
+      if(d.gen==='scope'){
+        const {length,seed,...local}=c
+        current.stages=Array.from({length},(_,i)=>i===chapter?(custom?null:local):draft.stages?.[i]??null)
+        if(current.stages.every(stage=>!stage))delete current.stages
+        return again(current)
+      }
+      if(d.gen==='tour')return again(M.tour(current.seed),0,0)
+      if(d.preview!==undefined)return again(current,+d.preview)
+      if(d.realm!==undefined)return again(current,chapter,+d.realm)
+      if(d.do==='embark')return launch(current)
+      if(d.gen==='write'){
+        M.downloadJSON('Mistvale-'+current.mode+'-'+current.seed+'.json',JSON.stringify(current,null,2))
+      }
+    })
+  }
+  M.showGenerator=setup
+  M.sketch=sketch
+  M.modeLabel=label
+})()

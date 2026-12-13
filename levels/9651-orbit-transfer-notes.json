@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "orbit-transfer-notes",
+  "order": 9651,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-transfer",
+    "order": 2,
+    "title": { "zh": "在外轨会合", "en": "Meet on the outer orbit" }
+  },
+  "stage": "explain",
+  "title": { "zh": "货站不会停下来等你", "en": "The station keeps moving" },
+  "brief": { "zh": "快递船从半径 4 格的内轨出发。沿半个椭圆飞到外轨时，货站也要刚好到达接收区。", "en": "Start on the inner ring of radius 4. The moving station must reach the receiving zone as the courier finishes half an ellipse." },
+  "concept": { "zh": "在外轨会合", "en": "Meet on the outer orbit" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "远点在出发方向的对面", "en": "The far end is opposite departure" },
+      "body": { "zh": "这里模拟同一平面上的两条圆轨道。转移时，快递船沿椭圆从近点飞到远点，绕过 180°。远点半径要与货站轨道半径相同。", "en": "The two circular orbits share a plane. The courier follows half an ellipse from its nearest to its farthest point, 180° away. Match that far radius to the station orbit." }
+    },
+    {
+      "title": { "zh": "把飞行时间也算进去", "en": "Include travel time" },
+      "body": { "zh": "椭圆的半长轴是近点与远点半径的平均数。把它代入周期公式，再取一半，就是飞行拍数。货站在这段时间也绕行。", "en": "The semimajor axis is the average of the near and far radii. Use it in the period formula, then halve the result to get the flight time. The station keeps circling throughout." }
+    },
+    {
+      "title": { "zh": "在内轨等待", "en": "Wait on the inner ring" },
+      "body": { "zh": "内轨每拍走 45°，比外轨货站快。等一会儿能缩短货站领先的角度。本实验只检查交货位置。到达同一轨道且角度相差不超过 1°，接驳车就能接货。", "en": "At 45° per tick, the inner ship moves through angles faster than the station. Waiting reduces the station’s lead. This model checks position only. The shuttle collects cargo at the matching radius within 1°." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "快递船从 135° 开始沿半个椭圆转移。远点在几度？", "en": "The courier starts its half ellipse at 135°. Where is the far end?" },
+    "options": [
+      { "zh": "180°", "en": "180°" },
+      { "zh": "225°", "en": "225°" },
+      { "zh": "315°", "en": "315°" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "远点在出发方向的对面，135° + 180° = 315°。", "en": "The opposite direction is 135° plus 180°, or 315°." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "外轨半径 9 格。货站从 101° 出发。若立刻转移，远点在 180°。", "en": "The station starts at 101° on radius 9. A flight starting now ends at 180°." },
+        "items": [
+          {
+            "id": "ship",
+            "label": { "zh": "船的位置", "en": "Ship" },
+            "value": { "zh": "0°", "en": "0°" },
+            "state": "muted"
+          },
+          {
+            "id": "station",
+            "label": { "zh": "货站位置", "en": "Station" },
+            "value": { "zh": "101°", "en": "101°" },
+            "state": "muted"
+          },
+          {
+            "id": "end",
+            "label": { "zh": "预计远点", "en": "Far end" },
+            "value": { "zh": "180°", "en": "180°" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "在内轨等一拍，快递船走到 45°。现在出发，远点改为 225°。", "en": "Wait one tick. At 45°, the ship can now depart for a far end at 225°." },
+        "items": [
+          {
+            "id": "ship",
+            "label": { "zh": "船的位置", "en": "Ship" },
+            "value": { "zh": "45°", "en": "45°" },
+            "state": "active"
+          },
+          {
+            "id": "station",
+            "label": { "zh": "货站位置", "en": "Station" },
+            "value": { "zh": "114.3°", "en": "114.3°" },
+            "state": "muted"
+          },
+          {
+            "id": "end",
+            "label": { "zh": "预计远点", "en": "Far end" },
+            "value": { "zh": "225°", "en": "225°" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "飞行约 8.29 拍，货站继续前进。抵达时双方相差不到 1°。", "en": "During about 8.29 flight ticks, the station keeps moving. The two arrive within 1°." },
+        "items": [
+          {
+            "id": "ship",
+            "label": { "zh": "船的位置", "en": "Ship" },
+            "value": { "zh": "225°", "en": "225°" },
+            "state": "done"
+          },
+          {
+            "id": "station",
+            "label": { "zh": "货站位置", "en": "Station" },
+            "value": { "zh": "224.8°", "en": "224.8°" },
+            "state": "done"
+          },
+          {
+            "id": "end",
+            "label": { "zh": "预计远点", "en": "Far end" },
+            "value": { "zh": "225°", "en": "225°" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-supports",
+  "order": 9603,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-balance",
+    "order": 1,
+    "title": { "zh": "力沿着哪根杆传？", "en": "How force travels" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "预测岸边的读数", "en": "Predict a support reading" },
+  "brief": { "zh": "桥中央是重 14 N 的箱子。预测一端支座的读数，再单步查看两个支座实际分到的力。", "en": "Place a 14 N crate at the centre. Predict the reaction at one end, then step through to check the forces." },
+  "concept": { "zh": "力沿着哪根杆传？", "en": "How force travels" },
+  "hints": [
+    { "zh": "两个支座向上托住的力相加要等于 14 N。", "en": "Both upward reactions must add up to 14 N." }
+  ],
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 14,
+      "rise": 3,
+      "brace": 12,
+      "tie": 10,
+      "prediction": 14
+    },
+    "controls": [
+      {
+        "key": "prediction",
+        "label": { "zh": "预测一端的支撑力", "en": "Predicted force per support" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 N", "en": "4 N" }
+          },
+          {
+            "value": 7,
+            "label": { "zh": "7 N", "en": "7 N" }
+          },
+          {
+            "value": 14,
+            "label": { "zh": "14 N", "en": "14 N" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "prediction": 7
+    }
+  }
+}

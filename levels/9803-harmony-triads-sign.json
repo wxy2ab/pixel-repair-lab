@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-triads-sign",
+  "order": 9803,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-triads",
+    "order": 1,
+    "title": { "zh": "重拍和三和弦", "en": "Downbeats and triads" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "为开场挑一个和弦", "en": "Choose an opening chord" },
+  "brief": { "zh": "招牌亮起，先唱 A，再唱 G。让键盘手用一个包含第一拍 A 的和弦加入。", "en": "The sign lights up. The singer starts on A and moves to G. Choose a chord containing A on the first beat." },
+  "concept": { "zh": "识别重拍音", "en": "Identify the downbeat" },
+  "hints": [
+    { "zh": "和弦按住两拍。先找三个和弦音里有 A 的那一个。", "en": "Hold the chord for both beats. Find the triad that includes A." }
+  ],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 1,
+      "cadence": 0,
+      "lead1": 6,
+      "echo1": 5,
+      "chord1": 1
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "chord1": 4
+    }
+  }
+}

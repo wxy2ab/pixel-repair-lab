@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "glider-thermal-notes",
+  "order": 9691,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-thermal",
+    "order": 2,
+    "title": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" }
+  },
+  "stage": "explain",
+  "title": { "zh": "在空中绕几圈，为什么能飞得更远？", "en": "Why can circling extend the glide?" },
+  "brief": { "zh": "飞到第二段末尾，滑翔机遇到一团上升的暖空气。看看在里面盘旋怎样把时间换成高度。", "en": "At the end of leg two the glider meets rising warm air. See how circling trades time for height." },
+  "concept": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "先到达上升气流", "en": "Reach the thermal first" },
+      "body": { "zh": "在模型里，热气流只出现在离起点 240 米的位置。飞到那里之前，高度必须一直大于零。", "en": "The model has one thermal, 240 m from the start. Stay above zero height all the way to it." }
+    },
+    {
+      "title": { "zh": "一圈有两笔账", "en": "Count time and height" },
+      "body": { "zh": "气流托起滑翔机的速度大于它自身下沉的速度，高度就会增加。模型中每圈用 5 秒，净升高度已经扣掉了下沉量。盘旋不增加沿航线走过的距离。", "en": "Height increases when rising air more than offsets the glider’s sink. Each model circle takes 5 s. The net gain includes sinking, and circles add no distance along the route." }
+    },
+    {
+      "title": { "zh": "给回程留时间", "en": "Leave time to get home" },
+      "body": { "zh": "如果每圈净升 8 米，盘旋两圈能多出 16 米，也会多花 10 秒。圈数太多，即使高度充足也会迟到。", "en": "At 8 m net gain per circle, two circles add 16 m and cost 10 s. Too many circles can make the glider late even with plenty of height." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "另一团热气流每圈净升 10 米。需要再升至少 25 米，最少花多少秒？", "en": "A new thermal adds 10 m per circle. How long do you need to gain at least 25 m in complete circles?" },
+    "options": [
+      { "zh": "10 s", "en": "10 s" },
+      { "zh": "15 s", "en": "15 s" },
+      { "zh": "25 s", "en": "25 s" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "两圈只有 20 米，三圈有 30 米。3 × 5 = 15 秒。", "en": "Two circles give only 20 m. Three give 30 m and take 3 × 5 = 15 s." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "从 48 米开始，按每秒 15 米飞两段。用时 16 秒，高度还剩 20 米。", "en": "Starting at 48 m, glide two legs at 15 m/s. After 16 s the glider is at 20 m." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "距离", "en": "Distance" },
+            "value": { "zh": "240 m", "en": "240 m" },
+            "state": "active"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "高度", "en": "Height" },
+            "value": { "zh": "20 m", "en": "20 m" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "时间", "en": "Time" },
+            "value": { "zh": "16 s", "en": "16 s" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "盘旋一圈，净升 8 米，用掉 5 秒。", "en": "One 5 s circle gains 8 m." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "距离", "en": "Distance" },
+            "value": { "zh": "240 m", "en": "240 m" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "高度", "en": "Height" },
+            "value": { "zh": "28 m", "en": "28 m" },
+            "state": "active"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "时间", "en": "Time" },
+            "value": { "zh": "21 s", "en": "21 s" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "又盘旋一圈。高度增到 36 米，时间来到 26 秒。", "en": "A second circle brings the height to 36 m at 26 s." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "距离", "en": "Distance" },
+            "value": { "zh": "240 m", "en": "240 m" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "高度", "en": "Height" },
+            "value": { "zh": "36 m", "en": "36 m" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "时间", "en": "Time" },
+            "value": { "zh": "26 s", "en": "26 s" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "再按每秒 15 米飞两段。第 42 秒飞过终点，还剩 8 米。", "en": "Two more legs at 15 m/s. Cross the finish after 42 s with 8 m left." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "距离", "en": "Distance" },
+            "value": { "zh": "480 m", "en": "480 m" },
+            "state": "done"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "高度", "en": "Height" },
+            "value": { "zh": "8 m", "en": "8 m" },
+            "state": "done"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "时间", "en": "Time" },
+            "value": { "zh": "42 s", "en": "42 s" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

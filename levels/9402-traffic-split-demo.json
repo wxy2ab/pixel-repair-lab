@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-split-demo",
+  "order": 9402,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-split",
+    "order": 1,
+    "title": { "zh": "两支队伍怎么分绿灯？", "en": "Sharing green time" }
+  },
+  "stage": "demo",
+  "title": { "zh": "给送电车多开一拍", "en": "Give battery vans one more tick" },
+  "brief": { "zh": "八辆车分两批赶到。先看主路和支路各亮两拍绿灯会留下几辆车。再调主路绿灯，对比哪条队伍变化最大。", "en": "Eight vans arrive in two waves. Try two green ticks per lane, then change the main green. Which queue changes most?" },
+  "concept": { "zh": "按车流分配绿灯时间", "en": "Sharing green time by demand" },
+  "hints": [],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 1,
+      "cycle": 4,
+      "green": 2,
+      "offset": 0
+    },
+    "controls": [
+      {
+        "key": "green",
+        "label": { "zh": "主路绿灯", "en": "Main green" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          }
+        ]
+      }
+    ]
+  }
+}

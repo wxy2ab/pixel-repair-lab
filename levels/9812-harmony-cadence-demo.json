@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-cadence-demo",
+  "order": 9812,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-cadence",
+    "order": 2,
+    "title": { "zh": "从属和弦回到主和弦", "en": "From dominant to tonic" }
+  },
+  "stage": "demo",
+  "title": { "zh": "同一段旋律，两种结尾", "en": "One tune, two endings" },
+  "brief": { "zh": "先听三个小节都配 C。把最后两小节改成 G、C，再试听合奏。即使重拍都合适，结尾听起来也会有变化。", "en": "Listen with C in all three bars. Change the last two to G and C, then play the band again. The downbeats fit both ways. How does the ending change?" },
+  "concept": { "zh": "属和弦到主和弦", "en": "Dominant to tonic" },
+  "hints": [],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 3,
+      "cadence": 2,
+      "lead1": 1,
+      "echo1": 3,
+      "chord1": 1,
+      "lead2": 5,
+      "echo2": 7,
+      "chord2": 1,
+      "lead3": 8,
+      "echo3": 8,
+      "chord3": 1
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord2",
+        "label": { "zh": "第 2 小节", "en": "Bar 2" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord3",
+        "label": { "zh": "第 3 小节", "en": "Bar 3" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ]
+  }
+}

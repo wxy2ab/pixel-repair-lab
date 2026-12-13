@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-crowded",
+  "order": 9724,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-capacity",
+    "order": 1,
+    "title": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "拥挤的草场", "en": "A crowded meadow" },
+  "brief": { "zh": "70 只鹿和一片没有狼的草场。哪一种承载量会让鹿群自然回落，到第 10 冬剩下 35 至 45 只？", "en": "Start with 70 deer and no wolves. Which meadow lets the herd decrease naturally to 35–45 deer by winter 10?" },
+  "concept": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" },
+  "hints": [
+    { "zh": "D 大于 K 时，1 − D/K 是负数。回看第一年的自然增减。", "en": "When D exceeds K, 1 − D/K is negative. Inspect the first year’s change." }
+  ],
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 70,
+      "wolves": 0,
+      "capacity": 80,
+      "minDeer": 35,
+      "maxDeer": 45,
+      "minWolves": 0,
+      "floor": 0
+    },
+    "controls": [
+      {
+        "key": "capacity",
+        "label": { "zh": "草场承载量 K", "en": "Carrying capacity K" },
+        "options": [
+          {
+            "value": 40,
+            "label": { "zh": "40", "en": "40" }
+          },
+          {
+            "value": 60,
+            "label": { "zh": "60", "en": "60" }
+          },
+          {
+            "value": 80,
+            "label": { "zh": "80", "en": "80" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "capacity": 40
+    }
+  }
+}

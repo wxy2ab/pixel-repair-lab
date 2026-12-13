@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "town-swap",
+  "order": 9313,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-lines",
+    "order": 2,
+    "title": {
+      "zh": "给街区分配电流",
+      "en": "Sharing the supply"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "两家店的线路分反了",
+    "en": "Swap the signs"
+  },
+  "brief": {
+    "zh": "面包坊和书屋各有两盏串联的灯。分配线路，让两家店都点亮。北线最多供 60 mA，南线最多供 40 mA。",
+    "en": "Each sign has two lamps in series. Light the bakery and bookshop within the limits of 60 mA on North and 40 mA on South."
+  },
+  "concept": {
+    "zh": "将较大的负载分给余量较多的线路",
+    "en": "Match a larger load to a larger allowance"
+  },
+  "hints": [
+    {
+      "zh": "串联的招牌只算一次单灯电流。南线能带动哪家店？",
+      "en": "Count the current once for each series pair. Which shop fits on South?"
+    }
+  ],
+  "workshop": {
+    "mode": "town",
+    "initial": {
+      "shops": 2,
+      "volts": 12,
+      "north": 60,
+      "south": 40,
+      "ohms1": 120,
+      "target1": 50,
+      "parallel1": 0,
+      "line1": 1,
+      "ohms2": 200,
+      "target2": 30,
+      "parallel2": 0,
+      "line2": 0
+    },
+    "controls": [
+      {
+        "key": "line1",
+        "label": {
+          "zh": "面包坊线路",
+          "en": "Bakery line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      },
+      {
+        "key": "line2",
+        "label": {
+          "zh": "书屋线路",
+          "en": "Bookshop line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "line1": 0,
+      "line2": 1
+    }
+  }
+}

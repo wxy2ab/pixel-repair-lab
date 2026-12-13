@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "glider-glide-notes",
+  "order": 9681,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-glide",
+    "order": 1,
+    "title": { "zh": "速度和高度的交换", "en": "Speed and height" }
+  },
+  "stage": "explain",
+  "title": { "zh": "一段路要花多少高度？", "en": "How much height does one leg cost?" },
+  "brief": { "zh": "芽芽放飞一架没有发动机的模型滑翔机。每一段都是 120 米，看看快一点能节省几秒，又多损失多少高度。", "en": "Launch a model glider with no engine. Compare time and height lost over the same 120 m leg." },
+  "concept": { "zh": "速度和高度的交换", "en": "Speed and height" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "先算飞多久", "en": "Start with flight time" },
+      "body": { "zh": "模型里没有水平风。水平速度为 10 米每秒，飞完 120 米要 12 秒。换成 20 米每秒，只要 6 秒。", "en": "With no horizontal wind, flying 120 m at 10 m/s takes 12 s. At 20 m/s it takes just 6 s." }
+    },
+    {
+      "title": { "zh": "再算下降多少", "en": "Now find the height loss" },
+      "body": { "zh": "这架虚拟滑翔机有三档。水平速度 10、15、20 米每秒时，每秒分别下沉 1、1.75、3 米。把下沉速度乘上用时，每段依次损失 12、14、18 米。", "en": "For this fictional glider, horizontal speeds of 10, 15 and 20 m/s have sink rates of 1, 1.75 and 3 m/s. Multiply each rate by its flight time. The losses are 12, 14 and 18 m per leg." }
+    },
+    {
+      "title": { "zh": "飞过终点还要留高度", "en": "Keep a height reserve" },
+      "body": { "zh": "本课只模拟滑翔到终点上空。高度降到零就停止，飞过终点时还要满足工单要求的备用高度。", "en": "The goal is to cross above the finish with the required reserve. The simulation stops if the height reaches zero." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "从 40 米高处出发，以每秒 15 米的水平速度飞一段 120 米，剩余高度是多少？", "en": "Start at 40 m and glide 120 m at 15 m/s. What height remains?" },
+    "options": [
+      { "zh": "22 m", "en": "22 m" },
+      { "zh": "26 m", "en": "26 m" },
+      { "zh": "28 m", "en": "28 m" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "飞 8 秒，下降 14 米，剩 40 − 14 = 26 米。", "en": "The leg takes 8 s and costs 14 m. That leaves 40 − 14 = 26 m." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "第一档每秒下沉 1 米。慢慢飞 12 秒，下降 12 米。", "en": "At 1 m/s sink, the slow 12 s leg costs 12 m." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "速度", "en": "Speed" },
+            "value": { "zh": "10 m/s", "en": "10 m/s" },
+            "state": "active"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "用时", "en": "Time" },
+            "value": { "zh": "12 s", "en": "12 s" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "高度损失", "en": "Loss" },
+            "value": { "zh": "12 m", "en": "12 m" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "中档只要 8 秒，下沉 1.75 × 8 = 14 米。", "en": "Middle speed takes 8 s. Loss is 1.75 × 8 = 14 m." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "速度", "en": "Speed" },
+            "value": { "zh": "15 m/s", "en": "15 m/s" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "用时", "en": "Time" },
+            "value": { "zh": "8 s", "en": "8 s" },
+            "state": "active"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "高度损失", "en": "Loss" },
+            "value": { "zh": "14 m", "en": "14 m" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "最快一档只用 6 秒，却下降了 18 米。", "en": "The fastest leg takes 6 s but costs 18 m." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "速度", "en": "Speed" },
+            "value": { "zh": "20 m/s", "en": "20 m/s" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "用时", "en": "Time" },
+            "value": { "zh": "6 s", "en": "6 s" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "高度损失", "en": "Loss" },
+            "value": { "zh": "18 m", "en": "18 m" },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

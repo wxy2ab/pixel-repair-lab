@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "training-exploration-notes",
+  "order": 9511,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-tuning",
+    "order": 2,
+    "title": {
+      "zh": "探索与折扣",
+      "en": "Exploration and discounting"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "让终点的奖励传回起点",
+    "en": "Bring the delivery reward back to the start"
+  },
+  "brief": {
+    "zh": "看一条两站路线。第一趟让机器人试到终点，第二趟回到起点时，它能用上刚学到的值吗？",
+    "en": "Follow a two-stop route. The robot reaches the finish on its first trip. Can it use that knowledge back at the first junction?"
+  },
+  "concept": {
+    "zh": "探索概率、折扣与 Q 值更新",
+    "en": "Exploration probability, discount factor and Q updates"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "探索带来新经历",
+        "en": "Exploring a different rail"
+      },
+      "body": {
+        "zh": "每一步以 ε 的概率随机选轨，其余时候按 Q 表选。探索太少，机器人可能反复停车。探索太多，即使知道路也可能走错。测试时停掉探索。",
+        "en": "Each step picks a random rail with probability ε and otherwise uses the Q-table. Too little exploration can lead to repeated parking. Too much can spoil known routes. Testing turns exploration off."
+      }
+    },
+    {
+      "title": {
+        "zh": "只改刚走过的那一格",
+        "en": "Update only the chosen action"
+      },
+      "body": {
+        "zh": "目标值等于本步得分加上 γ 乘下一站的最高 Q 值。停车或交货后没有下一站，目标就是本步得分。每次更新都从旧 Q 值往目标走一半。",
+        "en": "The target is the step reward plus γ times the best Q at the next junction. Parking and delivery end the trip, so their targets are just the step rewards. Each update moves the old Q halfway to its target."
+      }
+    },
+    {
+      "title": {
+        "zh": "训练和测试分开看",
+        "en": "Separate practice from testing"
+      },
+      "body": {
+        "zh": "训练时允许试错，训练送达率记录尝试的代价。测试时固定 Q 表，所有新路线各跑一次。重跑用同样的随机种子，方便每次只改一个参数做比较。",
+        "en": "Practice deliveries show the cost of trying different actions. During testing the Q-table is frozen and each new route runs once. Repeated runs use the same random seeds so you can change just one setting."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "另一张工单，当前 Q 为 0，通行花 1 分，下一站最高 Q 为 10，折扣是 50%。向目标走一半后，新 Q 是多少？",
+      "en": "On another order, Q starts at 0. Passing costs 1, the next best Q is 10 and the discount is 50%. What is Q halfway to its target?"
+    },
+    "options": [
+      {
+        "zh": "4",
+        "en": "4"
+      },
+      {
+        "zh": "5",
+        "en": "5"
+      },
+      {
+        "zh": "2",
+        "en": "2"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "先算目标 −1 + 0.5 × 10 = 4。从 0 走向 4 的一半是 2。",
+      "en": "The target is −1 + 0.5 × 10 = 4. Moving halfway from 0 to 4 gives 2."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "折扣设为 90%。第一趟探索走通菱形站时，终点的 Q 值还是 0。",
+          "en": "The discount is 90%. On the first exploratory pass, the final junction still has zero estimates."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "0 → −0.5",
+              "en": "0 → −0.5"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "目标 −1",
+              "en": "Target −1"
+            }
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted",
+            "annotation": {
+              "zh": "还没交货",
+              "en": "No delivery yet"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "到圆环站走上轨，交货得 12 分。终点动作的估计从 0 更新为 6。",
+          "en": "The upper rail at the ring earns 12. Its action estimate moves from 0 to 6."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "−0.5",
+              "en": "−0.5"
+            },
+            "state": "done"
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "0 → 6",
+              "en": "0 → 6"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "目标 12",
+              "en": "Target 12"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "再次经过这两个站，起点这次的目标是 −1 + 0.9 × 6 = 4.4。",
+          "en": "On a repeat trip, the first junction now has a target of −1 + 0.9 × 6 = 4.4."
+        },
+        "items": [
+          {
+            "id": "first",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "−0.5 → 1.95",
+              "en": "−0.5 → 1.95"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "向 4.4 走一半",
+              "en": "Halfway to 4.4"
+            }
+          },
+          {
+            "id": "second",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "6",
+              "en": "6"
+            },
+            "state": "done",
+            "annotation": {
+              "zh": "下一站最高值",
+              "en": "Next best Q"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

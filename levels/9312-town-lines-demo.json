@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "town-lines-demo",
+  "order": 9312,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-lines",
+    "order": 2,
+    "title": {
+      "zh": "给街区分配电流",
+      "en": "Sharing the supply"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "看看哪家店让北线过载",
+    "en": "Which shop overloads North?"
+  },
+  "brief": {
+    "zh": "三家店从北线开始试灯。看电流表在哪一步超出 60 mA，再把一家店换到南线。两条线的上限都是 60 mA。",
+    "en": "All three signs start on North. Notice when demand exceeds 60 mA, then move one sign to South. Each line can supply 60 mA."
+  },
+  "concept": {
+    "zh": "逐店叠加线路需求",
+    "en": "Add one sign at a time"
+  },
+  "hints": [],
+  "workshop": {
+    "mode": "town",
+    "initial": {
+      "shops": 3,
+      "volts": 6,
+      "north": 60,
+      "south": 60,
+      "ohms1": 100,
+      "target1": 30,
+      "parallel1": 0,
+      "line1": 0,
+      "ohms2": 150,
+      "target2": 20,
+      "parallel2": 0,
+      "line2": 0,
+      "ohms3": 200,
+      "target3": 30,
+      "parallel3": 1,
+      "line3": 0
+    },
+    "controls": [
+      {
+        "key": "line1",
+        "label": {
+          "zh": "面包坊线路",
+          "en": "Bakery line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      },
+      {
+        "key": "line2",
+        "label": {
+          "zh": "书屋线路",
+          "en": "Bookshop line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      },
+      {
+        "key": "line3",
+        "label": {
+          "zh": "车站线路",
+          "en": "Depot line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

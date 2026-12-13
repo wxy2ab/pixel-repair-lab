@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-offset-branches",
+  "order": 9414,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-offset",
+    "order": 2,
+    "title": { "zh": "让两个路口配合", "en": "Coordinating two junctions" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "两条支路也在等", "en": "Both side streets need a turn" },
+  "brief": { "zh": "周期固定为 5 拍，A 到 B 开 2 拍。调主路绿灯和 B 灯延后时间，让 14 辆车在 13 拍内送达，所有车累计等候不超过 20 拍。", "en": "Keep a 5-tick cycle and a 2-tick trip from A to B. Adjust the main green and B offset to deliver all 14 vans in 13 ticks with at most 20 ticks of total waiting." },
+  "concept": { "zh": "两路口的放行比例与相位差", "en": "Combining split and offset" },
+  "hints": [
+    { "zh": "先看 A 每批要放过多少主路车，再让 B 的支路车利用车队还没到的那几拍。", "en": "Count the main vans per batch at A. At B, let side vans use the ticks before the convoy arrives." }
+  ],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 6,
+      "cycle": 5,
+      "green": 2,
+      "offset": 1
+    },
+    "controls": [
+      {
+        "key": "green",
+        "label": { "zh": "主路绿灯", "en": "Main green" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 拍", "en": "4 ticks" }
+          }
+        ]
+      },
+      {
+        "key": "offset",
+        "label": { "zh": "B 灯延后", "en": "Offset at B" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0 拍", "en": "0 ticks" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 拍", "en": "4 ticks" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "green": 3,
+      "offset": 2
+    }
+  }
+}

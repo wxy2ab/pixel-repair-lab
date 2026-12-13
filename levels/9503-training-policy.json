@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-policy",
+  "order": 9503,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-policies",
+    "order": 1,
+    "title": {
+      "zh": "三种送货策略",
+      "en": "Three delivery policies"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "谁能跑完四张新工单？",
+    "en": "Who can deliver four new orders?"
+  },
+  "brief": {
+    "zh": "三站派送线上，Q 学习司机训练了 128 趟。选择一位司机，让它在四条新路线上全部送达。",
+    "en": "The Q driver practises 128 trips on a three-junction line. Pick the driver who can deliver on all four new routes."
+  },
+  "concept": {
+    "zh": "长期回报与送达率",
+    "en": "Long-term return and delivery rate"
+  },
+  "hints": [
+    {
+      "zh": "即时贪心司机看到停车给 2 分就会停下。谁学过后面几站的回报？",
+      "en": "The immediate greedy driver parks for 2 points. Who has learned what the later junctions are worth?"
+    }
+  ],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 3,
+      "policy": 1,
+      "rounds": 128,
+      "explore": 50,
+      "discount": 90,
+      "quota": 0
+    },
+    "controls": [
+      {
+        "key": "policy",
+        "label": {
+          "zh": "派哪位司机",
+          "en": "Choose a driver"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "随机",
+              "en": "Random"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "即时贪心",
+              "en": "Immediate greedy"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "Q 学习",
+              "en": "Q-learning"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "policy": 2
+    }
+  }
+}

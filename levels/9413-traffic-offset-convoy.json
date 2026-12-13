@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-offset-convoy",
+  "order": 9413,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-offset",
+    "order": 2,
+    "title": { "zh": "让两个路口配合", "en": "Coordinating two junctions" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "接住三辆一组的车队", "en": "Catch a convoy of three" },
+  "brief": { "zh": "主路车每组连过三辆，开 3 拍到 B。调 B 灯，让两条支路和主路的 12 辆车在 12 拍内送达，所有车累计等候不超过 6 拍。", "en": "Three vans in a row cross A and travel 3 ticks to B. Shift the signal at B to deliver all 12 main and side vans in 12 ticks with at most 6 ticks of total waiting." },
+  "concept": { "zh": "到达时间与绿灯窗口", "en": "Arrivals and green windows" },
+  "hints": [
+    { "zh": "看 M1、M2、M3 通过 A 的拍数。每辆都加上 3，再对照 B 的主路绿灯。", "en": "Take the ticks when M1, M2 and M3 cross A. Add 3 to each and compare with the main green at B." }
+  ],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 5,
+      "cycle": 5,
+      "green": 3,
+      "offset": 0
+    },
+    "controls": [
+      {
+        "key": "offset",
+        "label": { "zh": "B 灯延后", "en": "Offset at B" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0 拍", "en": "0 ticks" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 拍", "en": "4 ticks" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "offset": 3
+    }
+  }
+}

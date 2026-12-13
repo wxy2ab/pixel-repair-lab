@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-spring",
+  "order": 9723,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-capacity",
+    "order": 1,
+    "title": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "为小鹿群选择新家", "en": "Find a home for a small herd" },
+  "brief": { "zh": "18 只鹿来到一片没有狼的新草场。选择承载量，让第 10 冬的鹿数在 56 至 62 只之间。", "en": "Place 18 deer on a meadow with no wolves. Choose a capacity that leaves 56 to 62 deer at winter 10." },
+  "concept": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" },
+  "hints": [
+    { "zh": "取整可能让鹿数停在承载量稍下方。先试一个接近目标的 K。", "en": "Rounding can stop growth just below capacity. Try a K near the target." }
+  ],
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 18,
+      "wolves": 0,
+      "capacity": 40,
+      "minDeer": 56,
+      "maxDeer": 62,
+      "minWolves": 0,
+      "floor": 0
+    },
+    "controls": [
+      {
+        "key": "capacity",
+        "label": { "zh": "草场承载量 K", "en": "Carrying capacity K" },
+        "options": [
+          {
+            "value": 40,
+            "label": { "zh": "40", "en": "40" }
+          },
+          {
+            "value": 60,
+            "label": { "zh": "60", "en": "60" }
+          },
+          {
+            "value": 80,
+            "label": { "zh": "80", "en": "80" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "capacity": 60
+    }
+  }
+}

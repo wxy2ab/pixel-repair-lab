@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "town-festival",
+  "order": 9390,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "stage": "challenge",
+  "courseFinal": true,
+  "title": {
+    "zh": "灯会之夜，六盏全亮",
+    "en": "Festival night for six lamps"
+  },
+  "brief": {
+    "zh": "面包坊固定在北线。选择面包坊和书屋的接法，再分配书屋与车站的线路。每盏灯都要达到标牌上的电流。北线最多供 100 mA，南线最多供 90 mA。",
+    "en": "The bakery stays on North. Choose the wiring at the bakery and bookshop, then route the bookshop and depot. Match every lamp to its target within 100 mA on North and 90 mA on South."
+  },
+  "concept": {
+    "zh": "综合判断单灯电流、招牌总需求和线路容量",
+    "en": "Combine lamp current, sign demand and line capacity"
+  },
+  "hints": [
+    {
+      "zh": "先只看每盏灯的目标，选出各自的接法。两盏灯并联的招牌会占用两倍的单灯电流。",
+      "en": "Start with the targets to pick each wiring. A parallel pair needs twice the current of one lamp."
+    }
+  ],
+  "workshop": {
+    "mode": "town",
+    "initial": {
+      "shops": 3,
+      "volts": 12,
+      "north": 100,
+      "south": 90,
+      "ohms1": 100,
+      "target1": 60,
+      "parallel1": 1,
+      "line1": 0,
+      "ohms2": 300,
+      "target2": 40,
+      "parallel2": 0,
+      "line2": 0,
+      "ohms3": 150,
+      "target3": 40,
+      "parallel3": 0,
+      "line3": 1
+    },
+    "controls": [
+      {
+        "key": "parallel1",
+        "label": {
+          "zh": "面包坊接法",
+          "en": "Bakery lamps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "串联",
+              "en": "Series"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "并联",
+              "en": "Parallel"
+            }
+          }
+        ]
+      },
+      {
+        "key": "parallel2",
+        "label": {
+          "zh": "书屋接法",
+          "en": "Bookshop lamps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "串联",
+              "en": "Series"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "并联",
+              "en": "Parallel"
+            }
+          }
+        ]
+      },
+      {
+        "key": "line2",
+        "label": {
+          "zh": "书屋线路",
+          "en": "Bookshop line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      },
+      {
+        "key": "line3",
+        "label": {
+          "zh": "车站线路",
+          "en": "Depot line"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "parallel1": 0,
+      "parallel2": 1,
+      "line2": 1,
+      "line3": 0
+    }
+  }
+}

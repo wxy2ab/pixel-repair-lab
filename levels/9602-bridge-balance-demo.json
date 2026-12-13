@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-balance-demo",
+  "order": 9602,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-balance",
+    "order": 1,
+    "title": { "zh": "力沿着哪根杆传？", "en": "How force travels" }
+  },
+  "stage": "demo",
+  "title": { "zh": "把桥顶一格格抬高", "en": "Raise the truss one square at a time" },
+  "brief": { "zh": "桥中央放着 10 N 的电池箱。对比不同高度下的支撑力、斜杆压力和底杆拉力。哪一个读数始终不变？", "en": "The battery crate weighs 10 N. Change the height and compare the support, diagonal and tie readings. Which stays unchanged?" },
+  "concept": { "zh": "力沿着哪根杆传？", "en": "How force travels" },
+  "hints": [],
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 10,
+      "rise": 2,
+      "brace": 12,
+      "tie": 10
+    },
+    "controls": [
+      {
+        "key": "rise",
+        "label": { "zh": "桁架高度（格）", "en": "Truss height in squares" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5", "en": "5" }
+          }
+        ]
+      }
+    ]
+  }
+}

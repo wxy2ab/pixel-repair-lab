@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "reaction-oxygen-supply",
+  "order": 9773,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-yield",
+    "order": 2,
+    "title": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "补齐缺少的原料", "en": "Supply the missing input" },
+  "brief": { "zh": "有 6 mol 镁。选择氧气供应量，恰好用完两种原料，按 100% 的产率收集 6 mol 氧化镁。", "en": "Start with 6 mol of magnesium. Supply just enough oxygen to use up both inputs and collect 6 mol of magnesium oxide at 100% yield." },
+  "concept": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" },
+  "hints": [
+    { "zh": "先用镁的量除以它的系数，再乘氧气的系数。", "en": "Divide the magnesium amount by its coefficient, then multiply by the oxygen coefficient." }
+  ],
+  "workshop": {
+    "mode": "reaction",
+    "initial": {
+      "recipe": 1,
+      "left": 2,
+      "oxygen": 1,
+      "product": 2,
+      "stock": 6,
+      "gas": 2,
+      "target": 6,
+      "yieldPct": 100
+    },
+    "controls": [
+      {
+        "key": "gas",
+        "label": { "zh": "O₂ 供应量", "en": "O₂ supply" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "2 mol", "en": "2 mol" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 mol", "en": "3 mol" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 mol", "en": "4 mol" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 mol", "en": "6 mol" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "gas": 3
+    }
+  }
+}

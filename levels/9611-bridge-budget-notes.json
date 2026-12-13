@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "bridge-budget-notes",
+  "order": 9611,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-budget",
+    "order": 2,
+    "title": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" }
+  },
+  "stage": "explain",
+  "title": { "zh": "材料点留给哪根杆？", "en": "Where should the material points go?" },
+  "brief": { "zh": "模型库把不同杆件按承载上限分级。读出每种杆件需要承受的力，再给它们选等级。", "en": "The model shop rates each member by the force it can carry. Find the required forces before choosing ratings." },
+  "concept": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "两种力分开检查", "en": "Check each force separately" },
+      "body": { "zh": "中央重 6 N，桥高 3 格。每端向上托 3 N，水平拉力是 3 × 4 ÷ 3 = 4 N。按勾股定理，斜杆压力是 √(3² + 4²) = 5 N。刚好等于上限也通过。", "en": "With 6 N at the centre and height 3, each end supports 3 N. The tie pulls with 3 × 4 ÷ 3 = 4 N. Pythagoras gives √(3² + 4²) = 5 N for each diagonal. An exact match is allowed." }
+    },
+    {
+      "title": { "zh": "模型店怎么算材料点", "en": "The model shop’s price rule" },
+      "body": { "zh": "每升高一格收 2 点，另加两种上限的数值，各算一次。选 5 N 斜杆和 4 N 底杆，共花 2 × 3 + 5 + 4 = 15 点。这是课堂里的虚拟标价。", "en": "Allow 2 points per height square, then add the two rating numbers once each. A 5 N diagonal kit and a 4 N tie kit cost 2 × 3 + 5 + 4 = 15 points together in this classroom model." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "高 4 格，斜杆上限 9 N，底杆上限 7 N。总共花几点？", "en": "At height 4 with ratings 9 N and 7 N, how many points do you spend?" },
+    "options": [
+      { "zh": "16", "en": "16" },
+      { "zh": "20", "en": "20" },
+      { "zh": "24", "en": "24" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "两种上限各算一次，再加高度的两倍。9 + 7 + 2 × 4 = 24。", "en": "Add both ratings and twice the height. 9 + 7 + 2 × 4 = 24." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "高 3 格，选两套 6 N 杆件。能承重，但超过 15 点预算。", "en": "At height 3 two 6 N kits hold the load but exceed 15 points." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "斜杆上限", "en": "Diagonal" },
+            "value": { "zh": "6 N", "en": "6 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "底杆上限", "en": "Tie" },
+            "value": { "zh": "6 N", "en": "6 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "材料点", "en": "Cost" },
+            "value": { "zh": "18", "en": "18" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "把斜杆上限改为 5 N，刚好够用。", "en": "Reduce the diagonal rating to 5 N, exactly enough." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "斜杆上限", "en": "Diagonal" },
+            "value": { "zh": "5 N", "en": "5 N" },
+            "state": "active"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "底杆上限", "en": "Tie" },
+            "value": { "zh": "6 N", "en": "6 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "材料点", "en": "Cost" },
+            "value": { "zh": "17", "en": "17" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "底杆只要拉住 4 N，改用 4 N 杆件。", "en": "Each tie needs just 4 N. Switch to the 4 N kit." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "斜杆上限", "en": "Diagonal" },
+            "value": { "zh": "5 N", "en": "5 N" },
+            "state": "muted"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "底杆上限", "en": "Tie" },
+            "value": { "zh": "4 N", "en": "4 N" },
+            "state": "active"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "材料点", "en": "Cost" },
+            "value": { "zh": "15", "en": "15" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "两种杆都承受得住，材料费用正好 15 点。", "en": "Both ratings work for exactly 15 points." },
+        "items": [
+          {
+            "id": "meter0",
+            "label": { "zh": "斜杆上限", "en": "Diagonal" },
+            "value": { "zh": "5 N", "en": "5 N" },
+            "state": "done"
+          },
+          {
+            "id": "meter1",
+            "label": { "zh": "底杆上限", "en": "Tie" },
+            "value": { "zh": "4 N", "en": "4 N" },
+            "state": "done"
+          },
+          {
+            "id": "meter2",
+            "label": { "zh": "材料点", "en": "Cost" },
+            "value": { "zh": "15", "en": "15" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

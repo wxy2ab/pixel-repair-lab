@@ -1,0 +1,122 @@
+/* The left page is the same projection as the chapter atlas. */
+#modal.ward-editor{width:min(970px,95vw);max-width:95vw;max-height:93dvh}
+.ward-editor .heading{z-index:4}
+.ward-editor .content{padding:12px 18px 0;font-size:13px}
+.ward-editor .ic{height:17px;width:17px;flex:none}
+.ward-editor .btn{width:auto;height:38px;font-size:14px}
+.ward-editor button:focus-visible,.ward-editor input:focus-visible,.ward-editor select:focus-visible{outline:2px solid #ffe39f;outline-offset:-2px}
+.ward-intro,.ward-intro div,.ward-navigation,.ward-realms button,.ward-intro button,.ward-legend,.ward-legend span,
+.ward-site,.ward-choices button,.ward-term,.ward-term label,.ward-footer,.ward-warning{display:flex;align-items:center;gap:6px}
+.ward-intro{justify-content:space-between;color:#c1d2d8;margin-bottom:11px;flex-wrap:wrap}
+.ward-intro div{gap:12px}
+.ward-intro button{color:#fee0a3;min-height:31px;padding:0 5px;font-weight:600}
+.ward-intro button+button{color:#f7bda7}
+.ward-workspace{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:20px}
+.ward-location,.ward-detail{min-width:0}
+.ward-kinds,.ward-realms,.ward-choices,.ward-checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ward-kinds button,.ward-navigation button,.ward-realms button,.ward-choices button{
+  border:1px solid #47606e;border-radius:4px;color:#c5d8df;background:linear-gradient(145deg,#203747,#142330);line-height:1.25
+}
+.ward-kinds button{display:grid;grid-template-columns:auto auto;gap:4px;place-content:center;align-items:center;min-height:58px}
+.ward-kinds button b{grid-column:1/-1;color:#91e3d5;font:700 16px Georgia,serif}
+.ward-kinds button[aria-pressed=true],.ward-realms button[aria-pressed=true]{
+  background:linear-gradient(145deg,#305e60,#1c3c43);color:#d0fff3;border-color:#88d6bd;box-shadow:inset 0 0 0 2px #112932
+}
+.ward-navigation{margin-top:9px}
+.ward-navigation button{height:39px;width:36px;flex:none}
+.ward-navigation button:first-child .ic{transform:rotate(180deg)}
+.ward-navigation select{
+  flex:1;min-width:0;height:39px;padding:0 6px;background:#0d1d29;border:1px solid #92784b;border-radius:3px;
+  color:var(--pale);font:inherit;cursor:pointer;text-overflow:ellipsis
+}
+.ward-chart summary{cursor:pointer;color:#efd59b;padding:12px 0 9px}
+.ward-chart summary b{float:right;color:#c6d7d9;font-weight:500}
+.ward-realms,.ward-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ward-realms button{justify-content:center;min-height:33px}
+.ward-chart .atlas-raster{margin:10px 1px 12px}
+.ward-pins .atlas-pin{width:19px;height:19px;color:#ddf7f3;border-color:#88a8be;background:#132536}
+.ward-pins .atlas-pin .ic{width:12px;height:12px;pointer-events:none}
+.ward-pins .atlas-pin.ward-set{color:#382214;background:#f1c77c;border-color:#4f2e14}
+.ward-pins .atlas-pin:is([aria-pressed=true],:hover,:focus-visible){
+  z-index:2;box-shadow:0 0 0 2px #0a1c27,0 0 0 4px #91ffeb,0 0 11px 5px #133d47a6
+}
+.ward-legend{font-size:12px;gap:6px 15px;color:#d9e8ef;flex-wrap:wrap}
+.ward-legend span:first-child{color:#f6cc80}
+.ward-legend span:last-child{color:#97f9e5}
+.ward-site{justify-content:space-between;border-bottom:1px solid #776143;padding-bottom:8px;margin-bottom:9px}
+.ward-site strong{font:700 20px/1.2 var(--type);color:var(--pale)}
+.ward-site small{display:block;color:#b9ced5;font-size:12px}
+.ward-site .btn{flex-shrink:0;color:#a5f1df;border-color:#5f978f}
+.ward-site .btn[aria-pressed=true]{color:#ffccb4;border-color:#9c7666}
+.ward-site .btn .ic{color:currentColor}
+.ward-choices button{gap:6px;text-align:left;min-height:48px;padding:4px;overflow-wrap:anywhere;font-size:12px}
+.ward-choices button[aria-pressed=true]{background:linear-gradient(100deg,#765633,#3d3222);border-color:#ffdd91;color:#fff2bf}
+.ward-choices .portrait{width:36px;height:36px;flex:none;box-shadow:none;border:1px solid #a48e69;border-radius:3px}
+.ward-choices small{display:block;font-size:11px;color:#cbdbdf;margin-top:3px}
+.ward-detail p{color:#bbd6dd;margin:9px 0 7px;line-height:1.35}
+.ward-detail fieldset{min-width:0;margin:8px 0 0;padding:0;border:none}
+.ward-detail fieldset:disabled{opacity:.57}
+.ward-detail legend{font-weight:bold;color:#f2cb85;margin:0 0 5px;padding:0}
+.ward-detail fieldset+fieldset legend{color:#9ddad1}
+.ward-checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+.ward-term{gap:0;min-height:33px;color:#c4d1d7;border:1px solid #354a59;border-radius:4px;background:#13232f}
+.ward-term:has(:checked){border-color:#9c8353;color:#ffe3a7;background:#3c3529}
+.ward-term:has(:invalid){border-color:#e58068;color:#ffc3b4}
+.ward-term label{align-self:stretch;padding:3px 4px 3px 6px;flex:1;font-size:12px;line-height:1.25;cursor:pointer}
+.ward-term input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:#ffd07c;flex:none}
+.ward-term input[type=number]{
+  user-select:text;-webkit-user-select:text;width:66px;min-width:0;align-self:stretch;border:0;border-radius:3px;
+  background:#0b1824;color:var(--pale);font:600 14px "Segoe UI",sans-serif;padding:2px 3px 2px 5px
+}
+.ward-term input::placeholder{font-size:11px;font-weight:400;color:#8296a0}
+.ward-term input:invalid{background:#592e29}
+.ward-warning{flex-basis:100%;color:#ffc1a8;font-weight:600;text-align:left;min-height:30px}
+.ward-footer{
+  position:sticky;bottom:0;z-index:3;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;
+  margin:12px -18px 0;padding:11px 18px;border-top:1px solid #746344;background:linear-gradient(115deg,#213544,#101e2a)
+}
+.ward-footer b{margin-left:auto;color:#a8e7dc;font-weight:500}
+.ward-footer .gold{height:42px;padding:0 17px}
+@media(max-width:880px){
+  .ward-workspace{gap:12px;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+  .ward-kinds button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:66px;font-size:12px}
+  .ward-choices .portrait{width:31px;height:31px}
+  .ward-choices button{font-size:11px;gap:4px}
+  .ward-choices small{font-size:10px}
+  .ward-term input[type=number]{width:56px}
+}
+@media(max-width:700px){
+  .ward-editor .heading{padding:8px 10px}
+  .ward-editor .heading h2{font-size:18px}
+  .ward-editor .content{padding:9px 10px 0}
+  .ward-workspace{display:block}
+  .ward-intro{gap:0;margin-bottom:6px;font-size:12px}
+  .ward-intro div{width:100%;justify-content:space-between}
+  .ward-intro button{padding:0;min-height:35px}
+  .ward-chart{margin-bottom:6px}
+  .ward-chart summary{padding:10px 3px}
+  .ward-chart[open]{padding-bottom:9px}
+  .ward-site strong{font-size:17px}
+  .ward-site .btn{font-size:13px}
+  .ward-choices button{flex-direction:column;text-align:center;justify-content:flex-start;padding:5px 1px}
+  .ward-choices .portrait{width:37px;height:37px}
+  .ward-choices small{margin-top:1px}
+  .ward-term{min-height:38px}
+  .ward-term input[type=number]{font-size:16px;width:51px;padding:0 2px 0 4px}
+  .ward-term label{gap:4px;padding:3px 4px;overflow-wrap:anywhere}
+  .ward-checks{gap:4px}
+  .ward-footer{padding:9px 10px;margin:10px -10px 0;gap:5px;font-size:12px}
+  .ward-footer .btn{padding:0 8px;font-size:12px;white-space:normal;line-height:1.2}
+  .ward-footer b{line-height:1.2;text-align:center}
+  .ward-footer .gold{max-width:48%}
+}
+@media(max-width:360px){
+  .ward-footer .btn{padding:0 5px}
+  .ward-footer .gold{max-width:44%;flex:1}
+  .ward-footer .ic.play{display:none}
+  .ward-footer b{max-width:56px}
+}
+@media(max-height:500px){
+  .ward-editor .heading{position:static}
+  .ward-footer{position:static}
+}

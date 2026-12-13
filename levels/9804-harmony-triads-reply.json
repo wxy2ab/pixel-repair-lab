@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-triads-reply",
+  "order": 9804,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-triads",
+    "order": 1,
+    "title": { "zh": "重拍和三和弦", "en": "Downbeats and triads" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "两小节的问答", "en": "A two-bar call and response" },
+  "brief": { "zh": "第一小节从 D 开始，第二小节从 E 开始。为每小节分别选和弦，让两个重拍都落在对应的和弦里。", "en": "Bar one starts on D and bar two on E. Pick a chord for each bar so both downbeats fit." },
+  "concept": { "zh": "按小节更换和弦", "en": "Switch chords between bars" },
+  "hints": [
+    { "zh": "每小节只看第一个音。G 和弦里有 D，接下来再找包含 E 的和弦。", "en": "Read the first note in each bar. G includes D. Now look for a chord with E." }
+  ],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 2,
+      "cadence": 0,
+      "lead1": 2,
+      "echo1": 1,
+      "chord1": 4,
+      "lead2": 3,
+      "echo2": 5,
+      "chord2": 5
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord2",
+        "label": { "zh": "第 2 小节", "en": "Bar 2" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "chord1": 5,
+      "chord2": 1
+    }
+  }
+}

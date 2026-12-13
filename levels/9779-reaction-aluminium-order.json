@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "reaction-aluminium-order",
+  "order": 9779,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "courseFinal": true,
+  "stage": "challenge",
+  "title": { "zh": "氧化铝订单", "en": "An aluminium oxide order" },
+  "brief": { "zh": "先用最简整数比配平 Al + O₂ → Al₂O₃，再选两种原料的供应量。产率为 75%，要刚好收集 3 mol 氧化铝，且两种原料都用完。", "en": "Balance Al + O₂ → Al₂O₃ in the simplest whole-number ratio. Set both supplies to collect exactly 3 mol of aluminium oxide at 75% yield with no leftover inputs." },
+  "concept": { "zh": "配平并完成订单", "en": "Balance and fill the order" },
+  "hints": [
+    { "zh": "先让两边各有六个氧原子。再用 3 ÷ 0.75 求理论产量，按系数比换算出两种原料的量。", "en": "Start with six oxygen atoms on each side. Divide 3 by 0.75 to find the theoretical yield and scale the balanced ratio." }
+  ],
+  "workshop": {
+    "mode": "reaction",
+    "initial": {
+      "recipe": 3,
+      "left": 1,
+      "oxygen": 1,
+      "product": 1,
+      "stock": 4,
+      "gas": 3,
+      "target": 3,
+      "yieldPct": 75
+    },
+    "controls": [
+      {
+        "key": "left",
+        "label": { "zh": "Al 系数", "en": "Al coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      },
+      {
+        "key": "oxygen",
+        "label": { "zh": "O₂ 系数", "en": "O₂ coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          }
+        ]
+      },
+      {
+        "key": "product",
+        "label": { "zh": "Al₂O₃ 系数", "en": "Al₂O₃ coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          }
+        ]
+      },
+      {
+        "key": "stock",
+        "label": { "zh": "Al 供应量", "en": "Al supply" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 mol", "en": "4 mol" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 mol", "en": "6 mol" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8 mol", "en": "8 mol" }
+          }
+        ]
+      },
+      {
+        "key": "gas",
+        "label": { "zh": "O₂ 供应量", "en": "O₂ supply" },
+        "options": [
+          {
+            "value": 3,
+            "label": { "zh": "3 mol", "en": "3 mol" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 mol", "en": "4 mol" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 mol", "en": "6 mol" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "left": 4,
+      "oxygen": 3,
+      "product": 2,
+      "stock": 8,
+      "gas": 6
+    }
+  }
+}

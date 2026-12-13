@@ -1,0 +1,67 @@
+{
+  "seed": 130013,
+  "title": {
+    "zh": "第十三响",
+    "en": "The Thirteenth Chime"
+  },
+  "summary": {
+    "zh": "一口钟，一座封了九天的矿井。跟小钟匠穿过山谷，追查正午多出来的一声钟响。途中没有敌军，留心三界机关的读数。",
+    "en": "One town bell. One mine sealed for nine days. Follow a young bellmaker into the hills to trace an extra chime at noon. There are no rival armies here. Keep a record of the dial readings you find."
+  },
+  "chapters": [
+    {
+      "title": {
+        "zh": "第十三响",
+        "en": "The Thirteenth Chime"
+      },
+      "opening": {
+        "zh": "铜岚镇的午钟只该响十二声。封矿第九天，山里多响了一声。小钟匠梓禾拦住拆钟的车，说她昨天把钟敲慢了，那一声也跟着迟了。她要借你的耳朵，去东边的试音台听一听。",
+        "en": "The noon bell in Coppervale strikes twelve. Nine days after the mine was sealed, the hills answered with a thirteenth chime. Zihe, the bellmaker’s apprentice, stops the cart sent to take the bell away. Yesterday she played the twelve strokes slowly. The extra one waited for her. Will you listen with her at the Sounding Bench to the east?"
+      },
+      "turning": {
+        "zh": "梓禾敲出两短一长。脚下的铜管先是轻轻一震，接着也敲了两短一长。旧图上，这根管子一直通到地下的七号井。去井底找敲钟的人，再解开控制升降笼的三界星盘。",
+        "en": "Zihe taps twice quickly, then holds a long note. A copper pipe trembles under your feet. Two quick taps and a long one come back. On an old survey the pipe runs down to Shaft Seven. Find the signaller below and solve the astral lock that controls the lift cage."
+      },
+      "ending": {
+        "zh": "升降笼带上来十二名矿工，梓禾还在等。笼子又跑了一趟，里面蹲着一只灰耳驴，脖子上系着那把报信的小锤。如今铜岚镇的午钟响十三声，末一声由驴子拉绳。",
+        "en": "Twelve miners ride the lift to daylight. Zihe waits by the gate. On its second trip the cage brings up a grey donkey wearing the little signal hammer on a cord. The noon bell in Coppervale now strikes thirteen times. The donkey pulls the rope for the last one."
+      },
+      "mode": "puzzle",
+      "size": 0,
+      "difficulty": 0,
+      "sides": 2,
+      "victory": "leaders",
+      "buildings": 2,
+      "project": "off",
+      "richness": 2,
+      "puzzles": 1,
+      "mixedCity": false,
+      "race": 3,
+      "biome": "ridge",
+      "start": "sw",
+      "crossing": "north",
+      "quest": {
+        "kind": "visit",
+        "sites": [
+          {
+            "z": 0,
+            "zone": "e",
+            "name": {
+              "zh": "试音台",
+              "en": "Sounding Bench"
+            }
+          },
+          {
+            "z": 1,
+            "zone": "nw",
+            "name": {
+              "zh": "七号井",
+              "en": "Shaft Seven"
+            }
+          }
+        ]
+      },
+      "choices": []
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "town-lines-notes",
+  "order": 9311,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-lines",
+    "order": 2,
+    "title": {
+      "zh": "给街区分配电流",
+      "en": "Sharing the supply"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "还有余量，为什么北线停了？",
+    "en": "Why did the north line shut off?"
+  },
+  "brief": {
+    "zh": "北线能供 50 mA，南线能供 45 mA。夜幕降临，三家店依次打开招牌，看看电流需求怎样变化。",
+    "en": "North can supply 50 mA and South can supply 45 mA. Follow the demand as three signs switch on at dusk."
+  },
+  "concept": {
+    "zh": "并联支路的电流之和与线路上限",
+    "en": "Total current on parallel branches and line limits"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先算招牌，再算线路",
+        "en": "Count signs, then lines"
+      },
+      "body": {
+        "zh": "各店的招牌在线路上并联。面包坊需要 20 mA，书屋需要 30 mA，合在北线上正好需要 50 mA。",
+        "en": "Signs on a line are in parallel. The bakery needs 20 mA and the bookshop needs 30 mA. Together they need exactly 50 mA from North."
+      }
+    },
+    {
+      "title": {
+        "zh": "每条线单独核对",
+        "en": "Check each line separately"
+      },
+      "body": {
+        "zh": "小镇模型里，超过上限的线路会暂停供电。表上仍显示所有店开灯需要的电流。把车站分到南线后，两条线都能供得上。",
+        "en": "In the model an overloaded line shuts off. Its meter still shows what the shops need. Move the depot to South so both lines can meet demand."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "两条线各能供 60 mA。北线已有 35 mA，南线已有 25 mA。新来的 30 mA 花店能放在哪里？",
+      "en": "Each line can supply 60 mA. North already needs 35 mA and South 25 mA. Which line can take a 30 mA florist?"
+    },
+    "options": [
+      {
+        "zh": "北线",
+        "en": "North"
+      },
+      {
+        "zh": "两条线都行",
+        "en": "Either"
+      },
+      {
+        "zh": "南线",
+        "en": "South"
+      }
+    ],
+    "correct": 2,
+    "feedback": {
+      "zh": "北线会需要 65 mA，超出 5 mA。南线只需要 55 mA，还有 5 mA 余量。",
+      "en": "North would need 65 mA, over by 5 mA. South would need 55 mA with 5 mA to spare."
+    }
+  },
+  "animation": {
+    "layout": "bars",
+    "frames": [
+      {
+        "caption": {
+          "zh": "面包坊开灯，北线需要 20 mA。",
+          "en": "The bakery opens. North needs 20 mA."
+        },
+        "items": [
+          {
+            "id": "n",
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "height": 20,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 50",
+              "en": "Limit 50"
+            }
+          },
+          {
+            "id": "s",
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            },
+            "value": {
+              "zh": "0 mA",
+              "en": "0 mA"
+            },
+            "height": 0,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 45",
+              "en": "Limit 45"
+            }
+          },
+          {
+            "id": "t",
+            "label": {
+              "zh": "总需求",
+              "en": "Total demand"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "height": 20,
+            "annotation": {
+              "zh": "两线相加",
+              "en": "Both lines"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "书屋也接北线。20 加 30 等于 50 mA，恰好达到上限。",
+          "en": "The bookshop joins North. Adding 30 to 20 gives 50 mA, exactly the limit."
+        },
+        "items": [
+          {
+            "id": "n",
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            },
+            "value": {
+              "zh": "50 mA",
+              "en": "50 mA"
+            },
+            "height": 50,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 50",
+              "en": "Limit 50"
+            }
+          },
+          {
+            "id": "s",
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            },
+            "value": {
+              "zh": "0 mA",
+              "en": "0 mA"
+            },
+            "height": 0,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 45",
+              "en": "Limit 45"
+            }
+          },
+          {
+            "id": "t",
+            "label": {
+              "zh": "总需求",
+              "en": "Total demand"
+            },
+            "value": {
+              "zh": "50 mA",
+              "en": "50 mA"
+            },
+            "height": 50,
+            "annotation": {
+              "zh": "两线相加",
+              "en": "Both lines"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "车站再要 40 mA。两线总容量够，北线却单独承担了 90 mA 的需求，已经过载。",
+          "en": "The depot needs 40 mA more. The two lines together have room, but all 90 mA on North overload it."
+        },
+        "items": [
+          {
+            "id": "n",
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            },
+            "value": {
+              "zh": "90 mA",
+              "en": "90 mA"
+            },
+            "height": 90,
+            "state": "active",
+            "annotation": {
+              "zh": "超过 50",
+              "en": "Over 50"
+            }
+          },
+          {
+            "id": "s",
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            },
+            "value": {
+              "zh": "0 mA",
+              "en": "0 mA"
+            },
+            "height": 0,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 45",
+              "en": "Limit 45"
+            }
+          },
+          {
+            "id": "t",
+            "label": {
+              "zh": "总需求",
+              "en": "Total demand"
+            },
+            "value": {
+              "zh": "90 mA",
+              "en": "90 mA"
+            },
+            "height": 90,
+            "annotation": {
+              "zh": "两线相加",
+              "en": "Both lines"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "将车站改接南线。总需求仍是 90 mA，两条线都能供得上。",
+          "en": "Move the depot to South. Demand stays at 90 mA and both lines can supply their shops."
+        },
+        "items": [
+          {
+            "id": "n",
+            "label": {
+              "zh": "北线",
+              "en": "North"
+            },
+            "value": {
+              "zh": "50 mA",
+              "en": "50 mA"
+            },
+            "height": 50,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 50",
+              "en": "Limit 50"
+            }
+          },
+          {
+            "id": "s",
+            "label": {
+              "zh": "南线",
+              "en": "South"
+            },
+            "value": {
+              "zh": "40 mA",
+              "en": "40 mA"
+            },
+            "height": 40,
+            "state": "done",
+            "annotation": {
+              "zh": "上限 45",
+              "en": "Limit 45"
+            }
+          },
+          {
+            "id": "t",
+            "label": {
+              "zh": "总需求",
+              "en": "Total demand"
+            },
+            "value": {
+              "zh": "90 mA",
+              "en": "90 mA"
+            },
+            "height": 90,
+            "annotation": {
+              "zh": "两线相加",
+              "en": "Both lines"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

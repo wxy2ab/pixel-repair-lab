@@ -1,0 +1,15 @@
+{
+  "seed": 106,
+  "mode": "city",
+  "length": 3,
+  "sides": 2,
+  "size": 1,
+  "difficulty": 1,
+  "victory": "leaders",
+  "race": 4,
+  "richness": 3,
+  "puzzles": 2,
+  "buildings": 5,
+  "mixedCity": true,
+  "project": "beacon"
+}

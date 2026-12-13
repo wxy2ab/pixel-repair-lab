@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-offset-demo",
+  "order": 9412,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-offset",
+    "order": 2,
+    "title": { "zh": "让两个路口配合", "en": "Coordinating two junctions" }
+  },
+  "stage": "demo",
+  "title": { "zh": "跟着 M1 过两个路口", "en": "Follow M1 through two lights" },
+  "brief": { "zh": "主路从 A 到 B 要开 2 拍。观察 M1 到 B 时的灯色，再把 B 灯往后移。对比车队在 B 等了多少拍。", "en": "The trip from A to B takes 2 ticks. Watch the light as M1 reaches B, then shift the signal at B. Compare the main queue’s waiting time there." },
+  "concept": { "zh": "用相位差接住车队", "en": "Coordinating signals for a convoy" },
+  "hints": [],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 4,
+      "cycle": 4,
+      "green": 2,
+      "offset": 0
+    },
+    "controls": [
+      {
+        "key": "offset",
+        "label": { "zh": "B 灯延后", "en": "Offset at B" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0 拍", "en": "0 ticks" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          }
+        ]
+      }
+    ]
+  }
+}

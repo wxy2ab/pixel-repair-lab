@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "orbit-period-notes",
+  "order": 9641,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-period",
+    "order": 1,
+    "title": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" }
+  },
+  "stage": "explain",
+  "title": { "zh": "谁先绕行一圈？", "en": "Who finishes a lap first?" },
+  "brief": { "zh": "两艘快递船绕同一颗行星飞行。把一艘放远一点，它会先回到出发点吗？", "en": "Two couriers circle one planet. Will the one farther out come back first?" },
+  "concept": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "用拍数记周期", "en": "Count ticks per orbit" },
+      "body": { "zh": "这是理想的圆轨道模型。从行星中心量起的距离叫半径。快递船绕一圈的时间叫周期。", "en": "In our ideal circular model, measure radius from the planet’s center. The period is the time for a full orbit." }
+    },
+    {
+      "title": { "zh": "外轨要花更久", "en": "Outer orbits take longer" },
+      "body": { "zh": "选定格和拍作单位后，周期的平方等于半径的立方。半径 4 格时，4 × 4 × 4 = 64，周期就是 8 拍。半径 9 格时周期是 27 拍。", "en": "Our units give period squared equal to radius cubed. At radius 4, the cube is 64, so a lap takes 8 ticks. At radius 9, a lap takes 27 ticks." }
+    },
+    {
+      "title": { "zh": "从圈数读角度", "en": "Turn laps into angles" },
+      "body": { "zh": "一圈是 360°。快递船从右边的 0° 逆时针飞，向上是 90°，向左是 180°，向下是 270°。用拍数除以周期，再乘 360°。", "en": "A lap is 360°. Travel counterclockwise from the right at 0°. Up is 90°, left is 180° and down is 270°. Divide elapsed ticks by the period and multiply by 360°." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "另一艘船的周期是 12 拍。从 0° 出发，经过 3 拍到几度？", "en": "A different ship takes 12 ticks per lap. Where is it 3 ticks after starting at 0°?" },
+    "options": [
+      { "zh": "30°", "en": "30°" },
+      { "zh": "90°", "en": "90°" },
+      { "zh": "180°", "en": "180°" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "3 ÷ 12 是四分之一圈，360° ÷ 4 = 90°。", "en": "3 divided by 12 is a quarter turn, or 90°." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "两艘船从同一方向出发。", "en": "Both ships start on the same ray." },
+        "items": [
+          {
+            "id": "time",
+            "label": { "zh": "拍数", "en": "Ticks" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "active"
+          },
+          {
+            "id": "inner",
+            "label": { "zh": "半径 4", "en": "Radius 4" },
+            "value": { "zh": "0°", "en": "0°" },
+            "state": "muted"
+          },
+          {
+            "id": "outer",
+            "label": { "zh": "半径 9", "en": "Radius 9" },
+            "value": { "zh": "0°", "en": "0°" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 2 拍，内轨已走四分之一圈。", "en": "At tick 2 the inner ship has covered a quarter turn." },
+        "items": [
+          {
+            "id": "time",
+            "label": { "zh": "拍数", "en": "Ticks" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "muted"
+          },
+          {
+            "id": "inner",
+            "label": { "zh": "半径 4", "en": "Radius 4" },
+            "value": { "zh": "90°", "en": "90°" },
+            "state": "active"
+          },
+          {
+            "id": "outer",
+            "label": { "zh": "半径 9", "en": "Radius 9" },
+            "value": { "zh": "26.7°", "en": "26.7°" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 4 拍，内轨走到对面。", "en": "At tick 4 the inner ship is opposite the start." },
+        "items": [
+          {
+            "id": "time",
+            "label": { "zh": "拍数", "en": "Ticks" },
+            "value": { "zh": "4", "en": "4" },
+            "state": "muted"
+          },
+          {
+            "id": "inner",
+            "label": { "zh": "半径 4", "en": "Radius 4" },
+            "value": { "zh": "180°", "en": "180°" },
+            "state": "active"
+          },
+          {
+            "id": "outer",
+            "label": { "zh": "半径 9", "en": "Radius 9" },
+            "value": { "zh": "53.3°", "en": "53.3°" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 8 拍，内轨回到起点。外轨还不到半圈。", "en": "At tick 8 the inner ship is back. The outer ship is not halfway yet." },
+        "items": [
+          {
+            "id": "time",
+            "label": { "zh": "拍数", "en": "Ticks" },
+            "value": { "zh": "8", "en": "8" },
+            "state": "muted"
+          },
+          {
+            "id": "inner",
+            "label": { "zh": "半径 4", "en": "Radius 4" },
+            "value": { "zh": "0°", "en": "0°" },
+            "state": "muted"
+          },
+          {
+            "id": "outer",
+            "label": { "zh": "半径 9", "en": "Radius 9" },
+            "value": { "zh": "106.7°", "en": "106.7°" },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

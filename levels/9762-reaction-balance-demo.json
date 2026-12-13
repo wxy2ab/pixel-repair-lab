@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "reaction-balance-demo",
+  "order": 9762,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-balance",
+    "order": 1,
+    "title": { "zh": "原子守恒与配平", "en": "Atoms and balance" }
+  },
+  "stage": "demo",
+  "title": { "zh": "给原子点名", "en": "Take an atom roll call" },
+  "brief": { "zh": "从 H₂ + O₂ → H₂O 开始，单步比较每行的圆点。试试把三个系数一起翻倍，为什么还要约分？", "en": "Start with H₂ + O₂ → H₂O. Step through the dots in each row. Try doubling all three balanced coefficients. Why reduce them?" },
+  "concept": { "zh": "原子守恒与配平", "en": "Atoms and balance" },
+  "hints": [
+    { "zh": "先让氧原子一样多，再比较氢原子。", "en": "Balance oxygen first, then check hydrogen." }
+  ],
+  "workshop": {
+    "mode": "reaction",
+    "initial": {
+      "recipe": 0,
+      "left": 1,
+      "oxygen": 1,
+      "product": 1
+    },
+    "controls": [
+      {
+        "key": "left",
+        "label": { "zh": "H₂ 系数", "en": "H₂ coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      },
+      {
+        "key": "oxygen",
+        "label": { "zh": "O₂ 系数", "en": "O₂ coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          }
+        ]
+      },
+      {
+        "key": "product",
+        "label": { "zh": "H₂O 系数", "en": "H₂O coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ]
+  }
+}

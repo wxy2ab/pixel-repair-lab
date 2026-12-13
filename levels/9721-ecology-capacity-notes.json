@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ecology-capacity-notes",
+  "order": 9721,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-capacity",
+    "order": 1,
+    "title": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" }
+  },
+  "stage": "explain",
+  "title": { "zh": "草够吃时，鹿会一直增加吗？", "en": "Can the herd keep growing?" },
+  "brief": { "zh": "冬季巡查从 24 只鹿开始。保护区没有狼，草场能长期养活约 48 只鹿。观察十个冬天。", "en": "The reserve starts with 24 deer and no wolves. Its meadow supports about 48 deer. Watch ten winters pass." },
+  "concept": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "草地的承载量", "en": "What the meadow can support" },
+      "body": { "zh": "承载量 K 表示这片草场能长期支持的鹿数。这里的 K 保持不变。鹿多到超过 K 时，食物不足会让鹿群自然减少。", "en": "The carrying capacity K represents how many deer this habitat can sustain. Here K stays fixed. Above K, less food per deer leads to natural population decline." }
+    },
+    {
+      "title": { "zh": "每年重算一次", "en": "Recalculate every year" },
+      "body": { "zh": "用 D 表示年初鹿数。这个虚构模型的自然增减量是 D × (1 − D/K) ÷ 2，取最接近的整数，正好一半时向上取。起始有 24 只鹿，第一年增加 6 只。", "en": "Let D be the starting count. Our fictional model uses D × (1 − D/K) ÷ 2 for the natural change, rounded to the nearest integer with ties up. The first year adds 6 to 24." }
+    },
+    {
+      "title": { "zh": "曲线为什么变平？", "en": "Why does the curve flatten?" },
+      "body": { "zh": "越接近承载量，每只鹿能分到的余量越少。取整还会让很小的增量变成 0，所以这群鹿停在了 47 只。", "en": "Near capacity there is little room to grow. Rounding turns a tiny gain into zero, so this herd stabilizes at 47." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "另一个草场的 K 是 60。年初正好有 60 只鹿，没有狼。下一冬有多少只鹿？", "en": "Another meadow has K = 60. It starts with 60 deer and no wolves. How many deer next winter?" },
+    "options": [
+      { "zh": "30", "en": "30" },
+      { "zh": "60", "en": "60" },
+      { "zh": "90", "en": "90" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "60 ÷ 60 等于 1，自然增减为 0，所以仍是 60 只。", "en": "60 divided by 60 is 1. The natural change is zero, so 60 deer remain." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "初始调查有 24 只鹿。草场还能支持约 24 只。", "en": "At the first census, there is room for about 24 more deer." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          },
+          {
+            "id": "deer",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "24", "en": "24" },
+            "state": "active"
+          },
+          {
+            "id": "room",
+            "label": { "zh": "剩余空间", "en": "Room" },
+            "value": { "zh": "24", "en": "24" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第一个冬天，增加 6 只，剩余空间缩小。", "en": "By winter one, six deer are added and less room remains." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted"
+          },
+          {
+            "id": "deer",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "30", "en": "30" },
+            "state": "muted"
+          },
+          {
+            "id": "room",
+            "label": { "zh": "剩余空间", "en": "Room" },
+            "value": { "zh": "18", "en": "18" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第五个冬天，鹿群接近承载量。", "en": "By winter five, the herd is close to capacity." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "5", "en": "5" },
+            "state": "muted"
+          },
+          {
+            "id": "deer",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "46", "en": "46" },
+            "state": "active"
+          },
+          {
+            "id": "room",
+            "label": { "zh": "剩余空间", "en": "Room" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第十个冬天，鹿数已连续几年停在 47。", "en": "By winter ten, the herd has held at 47 for several years." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "10", "en": "10" },
+            "state": "done"
+          },
+          {
+            "id": "deer",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "47", "en": "47" },
+            "state": "done"
+          },
+          {
+            "id": "room",
+            "label": { "zh": "剩余空间", "en": "Room" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-cost-saving",
+  "order": 9204,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-cost",
+    "order": 1,
+    "title": { "zh": "数一数比较次数", "en": "Counting comparisons" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "七格电的出货单", "en": "Ship on seven charges" },
+  "brief": { "zh": "把这排电池从低到高排好，最多比较 7 次。选出方法，并预测它的比较次数。", "en": "Sort this row in ascending order using at most 7 comparisons. Choose a method and predict its comparison count." },
+  "concept": { "zh": "数一数比较次数", "en": "Counting comparisons" },
+  "hints": [
+    { "zh": "观察电量 3 这块。它越过 6 和 4 之后，还要和左边的 2 比一次。", "en": "Watch the battery marked 3. After passing 6 and 4, it still checks the 2 on its left." }
+  ],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 2,
+      "method": 0,
+      "budget": 7,
+      "bins": 0,
+      "guess": 5
+    },
+    "controls": [
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "选择排序", "en": "Selection" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          }
+        ]
+      },
+      {
+        "key": "guess",
+        "label": { "zh": "预测比较次数", "en": "Predict comparisons" },
+        "options": [
+          {
+            "value": 5,
+            "label": { "zh": "5 次", "en": "5" }
+          },
+          {
+            "value": 7,
+            "label": { "zh": "7 次", "en": "7" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 次", "en": "15" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "method": 1,
+      "guess": 7
+    }
+  }
+}

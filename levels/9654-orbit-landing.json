@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-landing",
+  "order": 9654,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-transfer",
+    "order": 2,
+    "title": { "zh": "在外轨会合", "en": "Meet on the outer orbit" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "对准外环接收区", "en": "Aim for the receiving zone" },
+  "brief": { "zh": "货站在半径 8 格处，从 92° 开始绕行。选远点半径和出发时间。抵达时要同轨，角度误差最多 1°。", "en": "The station starts at 92° on radius 8. Match the far radius and choose a wait. Arrive on the same ring within 1°." },
+  "concept": { "zh": "在外轨会合", "en": "Meet on the outer orbit" },
+  "hints": [
+    { "zh": "先看虚线末端落在哪一圈，再看抵达时谁领先。", "en": "Check which ring the dashed arc reaches before comparing the two angles." }
+  ],
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "station": 8,
+      "phase": 92,
+      "wait": 2,
+      "reach": 6
+    },
+    "controls": [
+      {
+        "key": "reach",
+        "label": { "zh": "转移远点半径（格）", "en": "Far-end radius (units)" },
+        "options": [
+          {
+            "value": 6,
+            "label": { "zh": "6", "en": "6" }
+          },
+          {
+            "value": 7,
+            "label": { "zh": "7", "en": "7" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8", "en": "8" }
+          }
+        ]
+      },
+      {
+        "key": "wait",
+        "label": { "zh": "出发前等几拍？", "en": "Wait before departure (ticks)" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "reach": 8,
+      "wait": 1
+    }
+  }
+}

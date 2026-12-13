@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "traffic-split-notes",
+  "order": 9401,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-split",
+    "order": 1,
+    "title": { "zh": "两支队伍怎么分绿灯？", "en": "Sharing green time" }
+  },
+  "stage": "explain",
+  "title": { "zh": "一拍只能过一辆", "en": "One van per tick" },
+  "brief": { "zh": "两辆送电池的车和一辆送工具的车同时到了。芽芽先放主路，再放支路。数数还有几辆在等。", "en": "Two battery vans and a tool van arrive together. Let the main road go first, then the side road. Count the waiting vans." },
+  "concept": { "zh": "先进先出、灯光周期、累计等候", "en": "First in, first out, signal cycles and total waiting" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "先到的车先走", "en": "The first van in leaves first" },
+      "body": { "zh": "在维修站的模拟路口，每拍先让新车排到队尾，再让绿灯方向的队头通过一辆。绿灯方向没有车，这一拍就空过去。", "en": "In this station simulation, new vans join the back of each queue first. One van at the front of the green lane can cross. An empty green lane leaves the slot unused." }
+    },
+    {
+      "title": { "zh": "分好一个周期", "en": "Split one cycle" },
+      "body": { "zh": "主路先亮绿灯，剩下的拍数给支路。两段合起来是一个周期，到下一拍再从头循环。给一条路加一拍，就要从另一条路减一拍，除非同时延长周期。", "en": "The main road goes first, and the side road gets the remaining ticks. Together they make one repeating cycle. Adding one tick to one road costs the other a tick unless the cycle grows too." }
+    },
+    {
+      "title": { "zh": "每辆每拍都要算", "en": "Count every waiting van" },
+      "body": { "zh": "每拍放行后，数一数还在排队的车。每辆车等一拍，累计等候就加 1 拍。把每拍的数字加起来，就能比较不同方案让车队等了多久。", "en": "After each crossing, count the vans still in line. Each waiting van adds one tick to the total. Add up all ticks to compare the total waiting time of different plans." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "三辆主路车和两辆支路车同时到达空路口。第一拍主路亮绿灯，放行后累计等候是多少？", "en": "Three main vans and two side vans arrive at an empty junction. After one tick of main green, how many ticks of waiting have the vans accumulated together?" },
+    "options": [
+      { "zh": "3 拍", "en": "3 ticks" },
+      { "zh": "4 拍", "en": "4 ticks" },
+      { "zh": "5 拍", "en": "5 ticks" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "主路开走一辆，剩下两辆。支路两辆也在等，一共是 2 + 2 = 4 拍。", "en": "One main van leaves. Two main vans and both side vans wait, adding 2 + 2 = 4 ticks." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "开灯前，主路排着两辆车，支路排着一辆。先给主路两拍，再给支路一拍。", "en": "Two vans wait on the main road and one on the side road. Give the main road two green ticks, then the side road one." },
+        "items": [
+          {
+            "id": "main",
+            "label": { "zh": "主路 →", "en": "Main →" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "active",
+            "annotation": { "zh": "绿灯", "en": "Green" }
+          },
+          {
+            "id": "side",
+            "label": { "zh": "支路 ↑", "en": "Side ↑" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted",
+            "annotation": { "zh": "红灯", "en": "Red" }
+          },
+          {
+            "id": "waiting",
+            "label": { "zh": "累计等候", "en": "Total wait" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "done",
+            "annotation": { "zh": "拍", "en": "Ticks" }
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 1 拍，主路第一辆通过。两条路各留一辆，记下 2 拍。", "en": "Tick 1. The first main van crosses. One van waits in each lane, adding 2 ticks." },
+        "items": [
+          {
+            "id": "main",
+            "label": { "zh": "主路 →", "en": "Main →" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "active",
+            "annotation": { "zh": "绿灯", "en": "Green" }
+          },
+          {
+            "id": "side",
+            "label": { "zh": "支路 ↑", "en": "Side ↑" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted",
+            "annotation": { "zh": "红灯", "en": "Red" }
+          },
+          {
+            "id": "waiting",
+            "label": { "zh": "累计等候", "en": "Total wait" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "done",
+            "annotation": { "zh": "拍", "en": "Ticks" }
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 2 拍，主路第二辆通过。支路还要等一拍，累计 2 + 1 = 3。", "en": "Tick 2. The next main van crosses. The side van waits once more, bringing the total to 2 + 1 = 3." },
+        "items": [
+          {
+            "id": "main",
+            "label": { "zh": "主路 →", "en": "Main →" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "active",
+            "annotation": { "zh": "绿灯", "en": "Green" }
+          },
+          {
+            "id": "side",
+            "label": { "zh": "支路 ↑", "en": "Side ↑" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted",
+            "annotation": { "zh": "红灯", "en": "Red" }
+          },
+          {
+            "id": "waiting",
+            "label": { "zh": "累计等候", "en": "Total wait" },
+            "value": { "zh": "3", "en": "3" },
+            "state": "done",
+            "annotation": { "zh": "拍", "en": "Ticks" }
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 3 拍，支路绿灯放行最后一辆。没有车再等，累计仍是 3 拍。", "en": "Tick 3. The side green lets the last van through. With both lines empty, the total stays at 3 ticks." },
+        "items": [
+          {
+            "id": "main",
+            "label": { "zh": "主路 →", "en": "Main →" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted",
+            "annotation": { "zh": "红灯", "en": "Red" }
+          },
+          {
+            "id": "side",
+            "label": { "zh": "支路 ↑", "en": "Side ↑" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "active",
+            "annotation": { "zh": "绿灯", "en": "Green" }
+          },
+          {
+            "id": "waiting",
+            "label": { "zh": "累计等候", "en": "Total wait" },
+            "value": { "zh": "3", "en": "3" },
+            "state": "done",
+            "annotation": { "zh": "拍", "en": "Ticks" }
+          }
+        ]
+      }
+    ]
+  }
+}

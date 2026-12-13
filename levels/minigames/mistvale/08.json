@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-08",
+  "game": "mistvale",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "悬空琴庭",
+    "en": "Skyharp Court"
+  }
+}

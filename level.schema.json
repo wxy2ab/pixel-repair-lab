@@ -50,6 +50,9 @@
       "$ref": "#/$defs/embedded"
     },
     {
+      "$ref": "#/$defs/workshop"
+    },
+    {
       "$ref": "#/$defs/model"
     },
     {
@@ -76,7 +79,7 @@
         "game": {
           "enum": ["kenken", "sudoku", "gomoku", "chess", "xiangqi", "go", "halma", "jump",
             "doudizhu", "guandan", "shuangkou", "big-two", "tractor", "bridge", "spider", "three-kingdoms", "freecell", "holdem",
-            "glyph-garden", "gate-legion", "sky-runner", "cinderwatch",
+            "glyph-garden", "gate-legion", "sky-runner", "cinderwatch", "mistvale",
             "starlight-bastion", "castle-crush", "merge-bakery", "rooftop-roast", "slime-swell", "sort-stack", "tilt-temple"]
         },
         "order": { "type": "integer", "minimum": 1 },
@@ -86,7 +89,11 @@
       },
       "if": { "properties": { "game": { "enum": ["doudizhu", "guandan", "shuangkou", "big-two", "tractor", "cinderwatch",
         "bridge", "spider", "three-kingdoms", "freecell", "holdem"] } } },
-      "then": { "required": ["seed"] }
+      "then": { "required": ["seed"] },
+      "else": {
+        "if": { "properties": { "game": { "const": "mistvale" } } },
+        "then": { "properties": { "scenario": { "type": "integer", "maximum": 12 } } }
+      }
     },
     "id": {
       "type": "string",
@@ -4049,6 +4056,31 @@
               "inputs": { "$ref": "#/$defs/labTarget" },
               "goal": { "$ref": "#/$defs/labTarget" }
             }
+          }
+        }
+      }
+    },
+    "workshop": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "id", "order", "unit", "stage", "title", "brief", "concept", "hints", "workshop"],
+      "properties": {
+        "version": { "const": 1 },
+        "kind": { "const": "workshop" },
+        "id": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "topic": { "$ref": "#/$defs/courseTopic" },
+        "stage": { "enum": ["demo", "exercise", "challenge"] },
+        "title": { "$ref": "#/$defs/localized" },
+        "brief": { "$ref": "#/$defs/localized" },
+        "concept": { "$ref": "#/$defs/localized" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/localized" }, "maxItems": 12 },
+        "courseFinal": { "const": true },
+        "workshop": {
+          "$ref": "#/$defs/numericLab", "type": "object",
+          "properties": {
+            "mode": { "enum": ["sorter", "town", "traffic", "training", "bridge", "orbit", "glider", "ecology", "reaction", "harmony"] },
+            "goal": false, "cases": false
           }
         }
       }

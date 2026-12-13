@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-dispatch",
+  "order": 9290,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "stage": "challenge",
+  "title": { "zh": "结课项目 · 省电分拣仓", "en": "Final project · Sort on a budget" },
+  "brief": { "zh": "三批电池共用 19 格电，每次比较花一格。每批可用 1 到 3 号计数格。为每批各选一种方法，全部按升序交货。", "en": "Three batches share 19 charges. Each comparison costs one. Bins 1 to 3 are available for each load. Choose a method per batch and ship all three in ascending order." },
+  "concept": { "zh": "按数据选择算法", "en": "Choose a sort for the input" },
+  "hints": [
+    { "zh": "第一批几乎有序，第二批逆序，第三批只有三种电量。每批都可换方法。", "en": "A is almost sorted, B is reversed and C has just three values. Switch methods between loads." }
+  ],
+  "courseFinal": true,
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 9,
+      "method": 0,
+      "batch2": 10,
+      "method2": 3,
+      "batch3": 11,
+      "method3": 1,
+      "budget": 19,
+      "bins": 3
+    },
+    "controls": [
+      {
+        "key": "method",
+        "label": { "zh": "批次 A", "en": "Batch A" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "选择排序", "en": "Selection" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "快速排序", "en": "Quicksort" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "计数排序", "en": "Counting" }
+          }
+        ]
+      },
+      {
+        "key": "method2",
+        "label": { "zh": "批次 B", "en": "Batch B" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "选择排序", "en": "Selection" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "快速排序", "en": "Quicksort" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "计数排序", "en": "Counting" }
+          }
+        ]
+      },
+      {
+        "key": "method3",
+        "label": { "zh": "批次 C", "en": "Batch C" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "选择排序", "en": "Selection" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "快速排序", "en": "Quicksort" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "计数排序", "en": "Counting" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "method": 1,
+      "method2": 2,
+      "method3": 4
+    }
+  }
+}

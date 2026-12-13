@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "sorter-bins-notes",
+  "order": 9221,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-bins",
+    "order": 3,
+    "title": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" }
+  },
+  "stage": "explain",
+  "title": { "zh": "能不比较就排好吗？", "en": "Can we sort without comparisons?" },
+  "brief": { "zh": "电池上只有 1、2、3 三种读数。给每种读数准备一个格子，看看能不能直接数出来。", "en": "The labels are just 1, 2 and 3. Try one bin per value and count each kind." },
+  "concept": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "用电量当格号", "en": "Use the value as a bin number" },
+      "body": { "zh": "读到一块电池，就给对应格子加一。再按格号从小到大，照着数量写出电量。", "en": "For every battery, increment the matching bin. Write out the values in bin order, repeating each as often as its count." }
+    },
+    {
+      "title": { "zh": "格子也占空间", "en": "Bins occupy space" },
+      "body": { "zh": "这里的格号从 1 连续编号到 k。处理 n 块电池并扫描 k 个格子需要 O(n + k) 时间。没有两块电池之间的比较，也要读取、计数和写回。", "en": "Bins here run from 1 through k. Processing n batteries and scanning k bins takes O(n + k) time. Even without pair comparisons, there are reads, counts and writes." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "只有编号 1 到 4 的格子。来货为 1、4、6、1，哪块没有格子？", "en": "Only bins 1 through 4 are available. Which value in 1, 4, 6, 1 has no bin?" },
+    "options": [
+      { "zh": "1", "en": "1" },
+      { "zh": "4", "en": "4" },
+      { "zh": "6", "en": "6" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "读数 6 没有对应的格号。要加格子或换一种排法。", "en": "No bin matches 6. Add bins or switch methods." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "读数依次是 3、1、3、2。三个计数格先清零。", "en": "Read 3, 1, 3, 2. Start with three empty bins." },
+        "items": [
+          {
+            "id": "bin0",
+            "label": { "zh": "1 号格", "en": "Bin 1" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          },
+          {
+            "id": "bin1",
+            "label": { "zh": "2 号格", "en": "Bin 2" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          },
+          {
+            "id": "bin2",
+            "label": { "zh": "3 号格", "en": "Bin 3" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "读到 3 和 1，各自的格子都加一。", "en": "After 3 and 1, both corresponding bins hold one." },
+        "items": [
+          {
+            "id": "bin0",
+            "label": { "zh": "1 号格", "en": "Bin 1" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted"
+          },
+          {
+            "id": "bin1",
+            "label": { "zh": "2 号格", "en": "Bin 2" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          },
+          {
+            "id": "bin2",
+            "label": { "zh": "3 号格", "en": "Bin 3" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "又读到 3，最后读到 2。", "en": "Count another 3 and finally a 2." },
+        "items": [
+          {
+            "id": "bin0",
+            "label": { "zh": "1 号格", "en": "Bin 1" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted"
+          },
+          {
+            "id": "bin1",
+            "label": { "zh": "2 号格", "en": "Bin 2" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "active"
+          },
+          {
+            "id": "bin2",
+            "label": { "zh": "3 号格", "en": "Bin 3" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "按格号写回，得到 1、2、3、3。", "en": "Write the bins out in order to get 1, 2, 3, 3." },
+        "items": [
+          {
+            "id": "bin0",
+            "label": { "zh": "1 号格", "en": "Bin 1" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "done"
+          },
+          {
+            "id": "bin1",
+            "label": { "zh": "2 号格", "en": "Bin 2" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "done"
+          },
+          {
+            "id": "bin2",
+            "label": { "zh": "3 号格", "en": "Bin 3" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+/* Guardian records also appear in the treasure map. */
+.wild-list{margin:15px 0}
+.wild-list h3,.wild-head,.wild-links,.wild-health,.wild-loot,.wild-card,.wild-actor{display:flex;align-items:center;gap:9px}
+.wild-list h3,.wild-head,.wild-links{justify-content:space-between}
+.wild-list h3{margin:0;color:var(--gold);font-size:16px}
+.wild-list p,.wild-list small,.wild small{font-size:13px;color:#bfcdd1}
+.wild-list p{margin:5px 0 9px}
+.wild-list .wild-record{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;height:auto;align-items:center;padding:9px 12px;gap:7px 12px;margin:8px 0;white-space:normal;text-align:left}
+.wild-record .portrait{width:49px;border-width:1px}
+.wild-record small,.wild-record b,.wild-loot small,.wild-actor small,.wild-weapons small{display:block;line-height:1.4}
+.wild-label,.wild-summary,.wild-loot div,.wild-body{min-width:0}
+.wild-summary{margin-left:auto;text-align:right;flex-shrink:0}
+.wild-summary b,.wild-state{font-size:13px;color:#f0ca82}
+.wild-record small{font-weight:400}
+.wild-prize{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding-top:7px;border-top:1px solid #76949f4a}
+.wild-prize b{font-size:14px;color:#ffdb94}
+.wild-badge{width:36px;height:36px;flex:none;margin:3px}
+.wild-prize .token{width:42px;height:42px}
+.wild-prize .wild-price,.wild-loot .wild-price{margin-top:3px;color:#94decb}
+.wild-summary[data-phase=angry] b,.wild-state[data-phase=angry]{color:#ffac92}
+.wild-summary[data-phase=bound] b,.wild-state[data-phase=bound]{color:#89e3b4}
+.wild-summary[data-phase=fallen] b,.wild-state[data-phase=fallen]{color:#bac9d0}
+.wild-record .wild-summary small .ic{color:#8fdcc5}
+dialog.wild{width:min(615px,94vw);max-width:94vw;max-height:94dvh;font-variant-numeric:tabular-nums;scroll-padding-block:65px}
+.wild .heading{z-index:2}
+.wild .content{padding:14px 17px;font-size:14px}
+.wild-profile{background:linear-gradient(110deg,var(--shade),#142431 53%,#0e1b25);border:1px solid #7c745c;border-radius:5px;box-shadow:inset 3px 0 var(--accent);padding:12px 14px 9px}
+.wild-card{gap:16px}
+.wild-card .portrait{width:75px;border-color:var(--edge)}
+.wild-card strong{font:700 21px/1.3 var(--type);color:#fff0c7}
+.wild-body{flex:1}
+.wild-head{line-height:1.35}
+.wild-state{padding:3px 8px;border-radius:3px;background:#03111f99;font-weight:600}
+.wild-health{color:#fff1d6;font-size:13px;margin:4px 0}
+.wild-bar{flex:1;min-width:20px;display:block;background:#08131b;border-radius:3px;overflow:hidden;height:6px;box-shadow:0 1px #ffffff17}
+.wild-bar i{display:block;height:100%;background:#88d29f}
+.wild-health .wild-bar i{background:linear-gradient(#fd9977,#bd4a4e)}
+.wild-attributes,.wild-attacks{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:#d1e3e4}
+.wild-attributes .ic,.wild-attacks .ic{margin-right:4px;width:15px;height:15px;color:#ebc482}
+.wild-attacks{margin-top:11px}
+.wild-attacks b{color:#fbdb8c}
+.wild-profile p,.wild-action p{font-size:13px;line-height:1.5;margin:6px 0;color:#cdd9d8}
+.wild-profile .wild-find{box-shadow:none;border:none;background:none;color:#9edae7;font-size:13px;height:28px;width:auto;padding:0;gap:4px}
+.wild-profile .wild-find .ic{color:inherit}
+.wild-sub{margin:11px 0 6px;color:#eec988;flex-wrap:wrap}
+.wild-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+.wild-check,.wild-action,.wild-loot{border-radius:4px;background:#0c1926a6;border:1px solid #3e5464}
+.wild-check{padding:7px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-size:13px}
+.wild-check .wild-head{gap:4px}
+.wild-check .wild-head span,.wild-check small:last-child{white-space:nowrap;color:#ffb088}
+.wild-check small{font-size:12px}
+.wild-check.met{background:#163032;border-color:#385e5d}
+.wild-check.met .wild-head span,.wild-check.met small:last-child,.wild .wild-ok{color:#93e7b6}
+.wild-check .wild-bar{flex:0 0 4px}
+.wild-check:not(.met) .wild-bar i{background:#e79651}
+.wild-check .ic{height:13px;width:13px;margin-right:2px}
+.wild-loot{padding:6px 10px;margin:9px 0;background:linear-gradient(98deg,#4a412d70,#16242c77);border-color:#665f4b;gap:6px}
+.wild-loot b{color:#ffdb94}
+.wild-loot .token{width:42px;height:42px}
+.wild-action{padding:9px 12px;margin-top:9px}
+.wild-action p:first-child,.wild-action p:last-child{margin:0}
+.wild-actor{gap:11px}
+.wild-actor .portrait{width:35px;border-width:1px}
+.wild-weapons,.wild-forecast,.wild-footer{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wild-weapons{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.wild-weapons .btn{font-size:13px;height:auto;min-height:39px;padding:4px 8px;line-height:1.25;white-space:normal;text-align:left}
+.wild-weapons small{font-size:12px;color:inherit;opacity:.88}
+.wild-forecast{text-align:center;margin:6px 0;border-block:1px solid #394e5d;padding:5px 0}
+.wild-forecast div{display:grid;align-content:center;line-height:1.35;font-size:13px}
+.wild-forecast b{color:#fed98a;font-size:17px}
+.wild-forecast span{color:#f3e4c5}
+.wild-action .wild-risk{color:#f1bb9a;display:block;font-size:12px;line-height:1.5}
+.wild-footer{grid-template-columns:1fr 2fr;margin:3px 0 -6px;position:sticky;bottom:0;padding:7px 0;background:#142430;box-shadow:0 0 0 4px #142430}
+.wild-footer .btn{height:42px;white-space:normal;line-height:1.2}
+.wild-footer .wild-fight:enabled{background:linear-gradient(#8c4937,#5b2b26);color:#fff0d1;border-color:#ee9c6c;box-shadow:inset 0 0 0 2px #5a2a23,0 2px 3px #0005}
+@media(max-width:520px){
+  .wild .heading{padding:9px 13px}
+  .wild .heading h2{font-size:19px}
+  .wild .content{padding:11px;font-size:13px}
+  .wild-card{gap:11px}
+  .wild-card .portrait{width:53px}
+  .wild-card strong{font-size:17px}
+  .wild-profile{padding:9px 10px 6px}
+  .wild-state{padding:2px 5px}
+  .wild-attributes,.wild-attacks{font-size:12px;column-gap:8px}
+  .wild-attacks{margin-top:8px}
+  .wild .wild-terms{grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:5px}
+  .wild-check{padding:6px;font-size:12px}
+  .wild-check .wild-head:last-child{flex-wrap:wrap}
+  .wild-list .wild-record{padding:7px 9px;gap:5px 8px;font-size:14px}
+  .wild-prize{gap:5px;padding-top:5px}
+  .wild-prize b{font-size:13px}
+  .wild-badge{width:28px;height:28px}
+  .wild-prize .token{width:34px;height:34px}
+  .wild-record .portrait{width:39px}
+  .wild-list small,.wild small,.wild-summary b{font-size:12px}
+  .wild-loot{padding:6px;gap:2px}
+  .wild-loot .token{width:34px;height:34px}
+  .wild-action{padding:8px}
+  .wild-profile p,.wild-action p{font-size:12px}
+  .wild .wild-find{height:31px;font-size:12px}
+}
+@media(max-width:360px){
+  .wild-list .wild-record{grid-template-columns:auto minmax(0,1fr) auto}
+  .wild-record>.ic{display:none}
+  .wild-profile .wild-head{flex-wrap:wrap;gap:3px}
+}

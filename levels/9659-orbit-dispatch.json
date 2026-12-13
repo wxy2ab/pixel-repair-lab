@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-dispatch",
+  "order": 9659,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "stage": "challenge",
+  "title": { "zh": "结课项目 · 星空邮班", "en": "Final project · Star mail" },
+  "brief": { "zh": "太空邮局每 27 拍绕一圈，起始角度 196°。选出转移远点和内轨等待拍数，使船在同一圈里进入邮局前后 1° 的接收区。", "en": "The orbital post office takes 27 ticks per lap and starts at 196°. Choose the far radius and wait to reach the same orbit within 1° of the post office." },
+  "concept": { "zh": "太空快递", "en": "Space Courier" },
+  "hints": [
+    { "zh": "内轨每拍比邮局多转约 31.7°。看抵达时还差几度，再改变等待拍数。", "en": "The inner ship gains about 31.7° per tick on the post office. Check the remaining angle before changing the wait." }
+  ],
+  "courseFinal": true,
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "station": 9,
+      "phase": 196,
+      "wait": 2,
+      "reach": 7
+    },
+    "controls": [
+      {
+        "key": "reach",
+        "label": { "zh": "转移远点半径（格）", "en": "Far-end radius (units)" },
+        "options": [
+          {
+            "value": 6,
+            "label": { "zh": "6", "en": "6" }
+          },
+          {
+            "value": 7,
+            "label": { "zh": "7", "en": "7" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8", "en": "8" }
+          },
+          {
+            "value": 9,
+            "label": { "zh": "9", "en": "9" }
+          }
+        ]
+      },
+      {
+        "key": "wait",
+        "label": { "zh": "出发前等几拍？", "en": "Wait before departure (ticks)" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5", "en": "5" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "reach": 9,
+      "wait": 4
+    }
+  }
+}

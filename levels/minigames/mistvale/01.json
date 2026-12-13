@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-01",
+  "game": "mistvale",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "晨雾渡口",
+    "en": "Mistwake Crossing"
+  }
+}

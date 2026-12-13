@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-sprint",
+  "order": 9694,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-thermal",
+    "order": 2,
+    "title": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "离开热气流后换挡", "en": "Change speed after the thermal" },
+  "brief": { "zh": "起点高 32 米，前两段每秒飞 15 米。每圈净升 10 米。选圈数和后两段速度，48 秒内飞到，至少保留 8 米。", "en": "Start at 32 m and glide two legs at 15 m/s. Each circle adds 10 m. Choose circles and speed for the last two legs. Keep at least 8 m and finish in 48 s or less." },
+  "concept": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" },
+  "hints": [
+    { "zh": "到热气流时用了 16 秒。每多盘旋一圈，后两段能用的时间就少 5 秒。", "en": "It takes 16 s to reach the thermal. Each extra circle leaves 5 s less for the last two legs." }
+  ],
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 32,
+      "legs": 4,
+      "speed": 15,
+      "returnSpeed": 15,
+      "loops": 3,
+      "lift": 10,
+      "reserve": 8,
+      "deadline": 48
+    },
+    "controls": [
+      {
+        "key": "loops",
+        "label": { "zh": "热气流内盘旋圈数", "en": "Circles in the thermal" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      },
+      {
+        "key": "returnSpeed",
+        "label": { "zh": "后两段速度", "en": "Last two legs" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 m/s", "en": "10 m/s" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 m/s", "en": "15 m/s" }
+          },
+          {
+            "value": 20,
+            "label": { "zh": "20 m/s", "en": "20 m/s" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "loops": 4,
+      "returnSpeed": 20
+    }
+  }
+}

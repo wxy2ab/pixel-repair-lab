@@ -9,7 +9,7 @@ import halmaSolutions from './fixtures/minigames/halma-solutions.json' with { ty
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
-const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'jump',
+const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
   ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner',
   ...openGameShelf.map(game => game.id)]
 
@@ -18,6 +18,11 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await screen.locator('[data-game-action=start]').tap()
     await screen.locator('[data-game-action=pause]').tap()
     await expect(screen).toHaveAttribute('data-phase', 'paused')
+  } else if (game === 'mistvale') {
+    const field = screen.frameLocator('iframe')
+    await field.locator('[data-do="menu"]').tap()
+    await expect(field.locator('dialog.menu')).toBeVisible()
+    await field.locator('[data-do="close"]').first().tap()
   } else if (game === 'spider' || game === 'freecell') {
     await screen.locator('[data-sol-action="hint"]').tap()
     await screen.locator('[data-sol-action="apply"]').tap()

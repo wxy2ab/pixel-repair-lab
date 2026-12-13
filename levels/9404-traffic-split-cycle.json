@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-split-cycle",
+  "order": 9404,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-split",
+    "order": 1,
+    "title": { "zh": "两支队伍怎么分绿灯？", "en": "Sharing green time" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "让信号灯跟上到车节奏", "en": "Match the arrival rhythm" },
+  "brief": { "zh": "第 1、5、9 拍各来两辆主路车，支路每次晚一拍也来两辆。调周期和主路绿灯，让 12 辆车在 12 拍内通过，所有车累计等候不超过 12 拍。", "en": "Two main vans arrive on ticks 1, 5 and 9. Two side vans follow each batch one tick later. Choose a cycle and split to clear 12 vans in 12 ticks with at most 12 ticks of total waiting." },
+  "concept": { "zh": "周期长度与空过的绿灯", "en": "Cycle length and unused green ticks" },
+  "hints": [
+    { "zh": "哪一拍亮着绿灯却没有车？试试让每个周期从一批主路车到达时开始。", "en": "Find a green tick with nobody to serve. Try starting a cycle with each batch of main vans." }
+  ],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 3,
+      "cycle": 6,
+      "green": 3,
+      "offset": 0
+    },
+    "controls": [
+      {
+        "key": "cycle",
+        "label": { "zh": "一个周期", "en": "Cycle length" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 拍", "en": "4 ticks" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5 拍", "en": "5 ticks" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 拍", "en": "6 ticks" }
+          }
+        ]
+      },
+      {
+        "key": "green",
+        "label": { "zh": "主路绿灯", "en": "Main green" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "cycle": 4,
+      "green": 2
+    }
+  }
+}

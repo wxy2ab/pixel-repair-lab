@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "training-signals-notes",
+  "order": 9501,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-policies",
+    "order": 1,
+    "title": {
+      "zh": "三种送货策略",
+      "en": "Three delivery policies"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "先拿两分，还是把货送到底？",
+    "en": "Take two points or finish the delivery?"
+  },
+  "brief": {
+    "zh": "看同一张派送单跑两次。机器人在每一站都要选上轨或下轨，只有跑完全程才算送达。",
+    "en": "Watch one delivery order twice. At each junction the robot chooses the upper or lower rail. Only a complete trip counts as a delivery."
+  },
+  "concept": {
+    "zh": "随机选择、即时贪心与长期回报",
+    "en": "Random choices, immediate rewards and long-term returns"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "信号告诉机器人走哪条轨",
+        "en": "Signals mark the through rail"
+      },
+      "body": {
+        "zh": "圆环走上轨，菱形走下轨。沿途通过一站花 1 分，最后一站交货得 12 分。选另一条轨会进停车位，得 2 分后立即收车，货没送到。",
+        "en": "Take the upper rail at rings and the lower rail at diamonds. Each through stop costs 1 point. The last earns 12 for delivery. The other rail parks for 2 points, ending the trip without delivering."
+      }
+    },
+    {
+      "title": {
+        "zh": "三位司机的选择",
+        "en": "Three ways to choose"
+      },
+      "body": {
+        "zh": "随机司机每次抛硬币。即时贪心司机只拿眼前较高的分数。Q 学习司机从零开始试跑，用经过的站号和信号查表，逐步记住每个动作往后能得多少分。测试时它选估计较高的轨道，同分走上轨。",
+        "en": "The random driver flips a coin. The greedy driver takes the larger immediate reward. The Q driver starts at zero and learns long-term values for both rails at each junction number and signal. In tests it picks the higher estimate, taking the upper rail on ties."
+      }
+    },
+    {
+      "title": {
+        "zh": "换路线再比",
+        "en": "Compare on fresh routes"
+      },
+      "body": {
+        "zh": "菱形个数为奇数的路线只用来训练，菱形个数为偶数的路线留给测试。每次测试都让三位司机跑相同的新路线，比较送达比例。测试期间不更新 Q 表。",
+        "en": "Routes with an odd number of diamonds are for training. Even counts are held out for testing. All drivers face the same new routes and are compared by delivery rate. The Q-table stays fixed throughout testing."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "三站路线中，前两站各花 1 分，最后送达得 12 分。不打折，整趟得几分？",
+      "en": "A three-stop route costs 1 at each of the first two stops and pays 12 at delivery. Without discounting, what is the total?"
+    },
+    "options": [
+      {
+        "zh": "2",
+        "en": "2"
+      },
+      {
+        "zh": "10",
+        "en": "10"
+      },
+      {
+        "zh": "12",
+        "en": "12"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "两次通行各花 1 分，最后一站只计交货奖励，所以得 −1 − 1 + 12 = 10 分。",
+      "en": "Two through stops cost one point each. The last stop pays the delivery reward, giving −1 − 1 + 12 = 10."
+    }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": {
+          "zh": "第一站有两条轨道。走上轨才能继续，走下轨会停车。",
+          "en": "At the ring, only the upper rail continues. The lower rail ends the trip."
+        },
+        "items": [
+          {
+            "id": "ring",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "○",
+              "en": "○"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "上 −1 / 下 +2",
+              "en": "Up −1 / Down +2"
+            }
+          },
+          {
+            "id": "diamond",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "◇",
+              "en": "◇"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "本趟得分",
+              "en": "Trip score"
+            },
+            "value": {
+              "zh": "0",
+              "en": "0"
+            },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "即时贪心司机看见 2 比 −1 大，立刻停车。",
+          "en": "The greedy driver sees 2 beats −1 and parks immediately."
+        },
+        "items": [
+          {
+            "id": "ring",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "↓ +2",
+              "en": "↓ +2"
+            },
+            "state": "done",
+            "annotation": {
+              "zh": "停车",
+              "en": "Park"
+            }
+          },
+          {
+            "id": "diamond",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "◇",
+              "en": "◇"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "本趟得分",
+              "en": "Trip score"
+            },
+            "value": {
+              "zh": "2",
+              "en": "2"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "未送达",
+              "en": "Not delivered"
+            }
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "换学会了路线的司机重跑。它走上轨，先花 1 分。",
+          "en": "A trained driver tries the order again and spends one point on the upper rail."
+        },
+        "items": [
+          {
+            "id": "ring",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "↑ −1",
+              "en": "↑ −1"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "通过",
+              "en": "Pass"
+            }
+          },
+          {
+            "id": "diamond",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "◇",
+              "en": "◇"
+            },
+            "state": "muted"
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "本趟得分",
+              "en": "Trip score"
+            },
+            "value": {
+              "zh": "−1",
+              "en": "−1"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "菱形站走下轨交货得 12 分。这趟合计 11 分。",
+          "en": "The lower rail at the diamond pays 12 for delivery. The trip earns 11 in all."
+        },
+        "items": [
+          {
+            "id": "ring",
+            "label": {
+              "zh": "圆环站",
+              "en": "Ring"
+            },
+            "value": {
+              "zh": "↑ −1",
+              "en": "↑ −1"
+            },
+            "state": "done"
+          },
+          {
+            "id": "diamond",
+            "label": {
+              "zh": "菱形站",
+              "en": "Diamond"
+            },
+            "value": {
+              "zh": "↓ +12",
+              "en": "↓ +12"
+            },
+            "state": "active",
+            "annotation": {
+              "zh": "交货",
+              "en": "Deliver"
+            }
+          },
+          {
+            "id": "score",
+            "label": {
+              "zh": "本趟得分",
+              "en": "Trip score"
+            },
+            "value": {
+              "zh": "11",
+              "en": "11"
+            },
+            "state": "done",
+            "annotation": {
+              "zh": "已送达",
+              "en": "Delivered"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

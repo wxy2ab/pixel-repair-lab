@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-discount",
+  "order": 9514,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-tuning",
+    "order": 2,
+    "title": {
+      "zh": "探索与折扣",
+      "en": "Exploration and discounting"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "终点的 12 分还值多少？",
+    "en": "What is the final 12 worth now?"
+  },
+  "brief": {
+    "zh": "探索概率固定在 75%，训练 256 趟。调整折扣，让机器人在八条新路线上全部送达。",
+    "en": "Keep exploration at 75% and practise 256 times. Set a discount that delivers on all eight new routes."
+  },
+  "concept": {
+    "zh": "延迟奖励与折扣",
+    "en": "Discounted future rewards"
+  },
+  "hints": [
+    {
+      "zh": "从 12 分开始，每往前推一站就乘一次折扣再减 1。连推三站，能比停车的 2 分高吗？",
+      "en": "Start at 12. At each earlier junction multiply by the discount and subtract 1. Can the value beat parking for 2 after three such steps?"
+    }
+  ],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 4,
+      "policy": 2,
+      "rounds": 256,
+      "explore": 75,
+      "discount": 50,
+      "quota": 0
+    },
+    "controls": [
+      {
+        "key": "discount",
+        "label": {
+          "zh": "未来奖励折扣 γ",
+          "en": "Reward discount γ"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 70,
+            "label": {
+              "zh": "70%",
+              "en": "70%"
+            }
+          },
+          {
+            "value": 90,
+            "label": {
+              "zh": "90%",
+              "en": "90%"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "discount": 90
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-diagonal",
+  "order": 9613,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-budget",
+    "order": 2,
+    "title": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "给斜杆选等级", "en": "Choose the diagonal rating" },
+  "brief": { "zh": "高 4 格的模型桥要承受 10 N 静载。底杆上限固定为 5 N。选能承载的斜杆，费用最多 21 点。", "en": "A model 4 squares high must carry 10 N. Each tie is rated at 5 N. Pick diagonals that work within 21 points." },
+  "concept": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" },
+  "hints": [
+    { "zh": "两个分力都是 5 N。斜杆实际压力略大于 7 N。", "en": "Both components are 5 N. The diagonal force is slightly above 7 N." }
+  ],
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 10,
+      "rise": 4,
+      "brace": 7,
+      "tie": 5,
+      "budget": 21
+    },
+    "controls": [
+      {
+        "key": "brace",
+        "label": { "zh": "每根斜杆的压力上限", "en": "Compression limit per diagonal" },
+        "options": [
+          {
+            "value": 7,
+            "label": { "zh": "7 N", "en": "7 N" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8 N", "en": "8 N" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10 N", "en": "10 N" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "brace": 8
+    }
+  }
+}

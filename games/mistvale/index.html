@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101b26">
+  <title>雾河战记 · Mistvale</title>
+  <link rel="icon" href="art/crest.svg">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="voyage.css">
+  <link rel="stylesheet" href="economy.css">
+  <link rel="stylesheet" href="puzzles.css">
+  <link rel="stylesheet" href="author.css">
+  <link rel="stylesheet" href="battle.css">
+  <link rel="stylesheet" href="wild.css">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="ward-editor.css">
+  <link rel="stylesheet" href="operation.css">
+</head>
+<body>
+  <header>
+    <button id="brand" data-do="story"><img src="art/crest.svg" alt=""><span></span></button>
+    <div id="resources"></div>
+    <nav id="tools"></nav>
+  </header>
+  <main>
+    <section id="field">
+      <canvas id="board" tabindex="0"></canvas>
+      <div class="vignette"></div>
+      <div id="layers"></div>
+      <div id="expedition"></div>
+      <div id="commandbar"></div>
+      <div id="transport"></div>
+      <div id="map-tools"></div>
+      <div id="minibox"><canvas id="mini" width="328" height="200"></canvas></div>
+      <div id="hint" role="status"></div>
+      <div id="notice" aria-live="polite"></div>
+    </section>
+    <aside>
+      <button id="mission" data-do="story"></button>
+      <button id="objective" data-do="report"></button>
+      <div id="details"></div>
+      <div id="roster"></div>
+      <div id="actions"></div>
+    </aside>
+  </main>
+  <dialog id="modal" aria-labelledby="heading"></dialog>
+  <input id="savefile" type="file" accept=".json,application/json" hidden>
+  <input id="blueprint" type="file" accept=".json,application/json" hidden>
+  <noscript>请开启 JavaScript。Enable JavaScript to play.</noscript>
+  <script src="campaign.js"></script>
+  <script src="legacy.js"></script>
+  <script src="units.js"></script>
+  <script src="creatures.js"></script>
+  <script src="abilities.js"></script>
+  <script src="items.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="expeditions.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="economy.js"></script>
+  <script src="tactics.js"></script>
+  <script src="engine.js"></script>
+  <script src="operations.js"></script>
+  <script src="wild.js"></script>
+  <script src="missions.js"></script>
+  <script src="stories.js"></script>
+  <script src="library.js"></script>
+  <script src="author-provider.js"></script>
+  <script src="terrain.js"></script>
+  <script src="ui.js"></script>
+  <script src="beasts.js"></script>
+  <script src="symbols.js"></script>
+  <script src="voyage.js"></script>
+  <script src="author.js"></script>
+  <script src="journal.js"></script>
+  <script src="economy-ui.js"></script>
+  <script src="puzzles-ui.js"></script>
+  <script src="board.js"></script>
+  <script src="battle-ui.js"></script>
+  <script src="wild-ui.js"></script>
+  <script src="atlas-ui.js"></script>
+  <script src="ward-editor.js"></script>
+  <script src="operation-ui.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

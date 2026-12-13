@@ -3,6 +3,7 @@ import test from 'node:test'
 import { projectDirectory } from '../src/projectDirectory'
 import { readMiniGameCatalog } from '../src/server/miniGameCatalog'
 import schema from '../level.schema.json'
+import '../games/mistvale/campaign.js'
 import doudizhu from '../src/web/minigames/cards/doudizhu'
 import guandan from '../src/web/minigames/cards/guandan'
 import shuangkou from '../src/web/minigames/cards/shuangkou'
@@ -14,10 +15,17 @@ test('each finite game has a complete ordered catalog of independent levels', as
   const { catalog, issues } = await library
   assert.deepEqual(issues, [])
   assert.deepEqual(Object.keys(catalog).sort(), [...schema.$defs['mini-game'].properties.game.enum].sort())
-  for (const levels of Object.values(catalog)) {
-    assert.ok(levels.length >= 50)
+  for (const [game, levels] of Object.entries(catalog)) {
+    if (game !== 'mistvale') assert.ok(levels.length >= 50, game)
     assert.equal(new Set(levels.map(level => level.scenario)).size, levels.length)
   }
+})
+
+test('Mistvale levels open the corresponding campaign chapters in order', async () => {
+  const { catalog } = await library
+  const { MV } = globalThis as typeof globalThis & { MV: { chapters: Pick<MiniGameLevel, 'title'>[] } }
+  assert.deepEqual(catalog.mistvale.map(({ scenario, title }) => ({ scenario, title })),
+    MV.chapters.map(({ title }, i) => ({ scenario: i + 1, title })))
 })
 
 function replayDeals<S extends TableState>(engine: CardEngine<S>, levels: MiniGameLevel[]) {

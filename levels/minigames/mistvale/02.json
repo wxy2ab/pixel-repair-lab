@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-02",
+  "game": "mistvale",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "月影森林",
+    "en": "Moonshade Forest"
+  }
+}

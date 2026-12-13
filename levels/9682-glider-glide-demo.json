@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-glide-demo",
+  "order": 9682,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-glide",
+    "order": 1,
+    "title": { "zh": "速度和高度的交换", "en": "Speed and height" }
+  },
+  "stage": "demo",
+  "title": { "zh": "同一段山谷，三种速度", "en": "One valley, three speeds" },
+  "brief": { "zh": "从 72 米开始，飞过四段各 120 米的山谷。试遍三档速度，对照每段的用时和剩余高度。", "en": "Start at 72 m. Compare all three speeds across four 120 m legs. Read the time and remaining height at each step." },
+  "concept": { "zh": "速度和高度的交换", "en": "Speed and height" },
+  "hints": [],
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 72,
+      "legs": 4,
+      "speed": 10,
+      "loops": 0,
+      "lift": 0,
+      "reserve": 5,
+      "deadline": 50
+    },
+    "controls": [
+      {
+        "key": "speed",
+        "label": { "zh": "水平速度", "en": "Horizontal speed" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 m/s", "en": "10 m/s" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 m/s", "en": "15 m/s" }
+          },
+          {
+            "value": 20,
+            "label": { "zh": "20 m/s", "en": "20 m/s" }
+          }
+        ]
+      }
+    ]
+  }
+}

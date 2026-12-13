@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-tuning-demo",
+  "order": 9512,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-tuning",
+    "order": 2,
+    "title": {
+      "zh": "探索与折扣",
+      "en": "Exploration and discounting"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "记录一次改动的影响",
+    "en": "Change one setting at a time"
+  },
+  "brief": {
+    "zh": "在四站线上先把探索从 0% 改成 75%，再改变折扣。观察训练送达率和八条新路线的测试结果。",
+    "en": "On a four-junction line, raise exploration from 0% to 75%, then change the discount. Compare training deliveries with results on eight new routes."
+  },
+  "concept": {
+    "zh": "探索和折扣如何影响送达",
+    "en": "Effects of exploration and discounting"
+  },
+  "hints": [],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 4,
+      "policy": 2,
+      "rounds": 256,
+      "explore": 0,
+      "discount": 90,
+      "quota": 0
+    },
+    "controls": [
+      {
+        "key": "explore",
+        "label": {
+          "zh": "探索概率 ε",
+          "en": "Exploration ε"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "未来奖励折扣 γ",
+          "en": "Reward discount γ"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 90,
+            "label": {
+              "zh": "90%",
+              "en": "90%"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

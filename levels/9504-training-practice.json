@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-practice",
+  "order": 9504,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-policies",
+    "order": 1,
+    "title": {
+      "zh": "三种送货策略",
+      "en": "Three delivery policies"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "给新司机多少趟练习？",
+    "en": "How many practice trips will it take?"
+  },
+  "brief": {
+    "zh": "Q 表从零开始，探索概率 50%，折扣 90%。增加训练趟数，让机器人在四条新路线上全部送达。",
+    "en": "Start with a blank Q-table, 50% exploration and a 90% discount. Increase training until the robot delivers on all four new routes."
+  },
+  "concept": {
+    "zh": "练习次数与未见路线表现",
+    "en": "Practice and performance on new routes"
+  },
+  "hints": [
+    {
+      "zh": "每次从头训练。先试 0 趟看看同分时选哪条轨道，再增加趟数。",
+      "en": "Every run trains from scratch. Try zero trips to see how ties are broken, then increase the trip count."
+    }
+  ],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 3,
+      "policy": 2,
+      "rounds": 0,
+      "explore": 50,
+      "discount": 90,
+      "quota": 0
+    },
+    "controls": [
+      {
+        "key": "rounds",
+        "label": {
+          "zh": "训练趟数",
+          "en": "Training trips"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0",
+              "en": "0"
+            }
+          },
+          {
+            "value": 8,
+            "label": {
+              "zh": "8",
+              "en": "8"
+            }
+          },
+          {
+            "value": 64,
+            "label": {
+              "zh": "64",
+              "en": "64"
+            }
+          },
+          {
+            "value": 128,
+            "label": {
+              "zh": "128",
+              "en": "128"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "rounds": 128
+    }
+  }
+}

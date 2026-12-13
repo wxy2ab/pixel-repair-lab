@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-03",
+  "game": "mistvale",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "赤砂断崖",
+    "en": "Redglass Canyon"
+  }
+}

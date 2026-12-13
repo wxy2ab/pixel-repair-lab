@@ -1,0 +1,15 @@
+{
+  "seed": 488,
+  "mode": "puzzle",
+  "length": 2,
+  "sides": 3,
+  "size": 0,
+  "difficulty": 1,
+  "victory": "leaders",
+  "race": 5,
+  "richness": 2,
+  "puzzles": 3,
+  "buildings": 3,
+  "mixedCity": true,
+  "project": "off"
+}

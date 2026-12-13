@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-south",
+  "order": 9643,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-period",
+    "order": 1,
+    "title": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "六拍抵达南侧", "en": "Reach the southern beacon" },
+  "brief": { "zh": "六拍后，快递船要从南侧 270° 标记经过。选一条合适的圆轨道，允许误差 1°。", "en": "Choose a circular orbit that reaches the southern marker at 270° after 6 ticks, within 1°." },
+  "concept": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" },
+  "hints": [
+    { "zh": "270° 是四分之三圈。用 6 拍除以四分之三，算出一整圈的时间。", "en": "270° is three quarters of a turn. Divide 6 ticks by three quarters for the full period." }
+  ],
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "radius": 6,
+      "ticks": 6,
+      "goal": 270
+    },
+    "controls": [
+      {
+        "key": "radius",
+        "label": { "zh": "轨道半径（格）", "en": "Radius (units)" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6", "en": "6" }
+          },
+          {
+            "value": 9,
+            "label": { "zh": "9", "en": "9" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "radius": 4
+    }
+  }
+}

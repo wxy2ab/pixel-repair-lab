@@ -1,0 +1,39 @@
+{
+  "seed": 2026,
+  "mode": "mixed",
+  "length": 4,
+  "sides": 3,
+  "size": 1,
+  "difficulty": 1,
+  "victory": "leaders",
+  "race": 2,
+  "richness": 2,
+  "puzzles": 2,
+  "buildings": 3,
+  "mixedCity": true,
+  "project": "off",
+  "stages": [
+    {
+      "mode": "puzzle",
+      "size": 0,
+      "puzzles": 1,
+      "race": 5,
+      "difficulty": 0
+    },
+    {
+      "mode": "city",
+      "sides": 2,
+      "buildings": 4,
+      "race": 3,
+      "richness": 3,
+      "project": "either"
+    },
+    {
+      "mode": "war",
+      "sides": 3,
+      "victory": "eliminate",
+      "race": 4
+    },
+    null
+  ]
+}

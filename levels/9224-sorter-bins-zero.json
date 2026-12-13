@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-bins-zero",
+  "order": 9224,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-bins",
+    "order": 3,
+    "title": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "比较器没电了", "en": "The comparator is out of charge" },
+  "brief": { "zh": "这一批不能做任何两块电池间的比较。选一种方法，并给它配上足够的计数格。", "en": "No pair comparisons are available for this load. Pick a method and give it enough bins." },
+  "concept": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" },
+  "hints": [
+    { "zh": "找出最大的读数。所有读数都要有自己的格号。", "en": "Look for the maximum reading. Every value needs a matching bin." }
+  ],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 13,
+      "method": 2,
+      "budget": 0,
+      "bins": 2
+    },
+    "controls": [
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "计数排序", "en": "Counting" }
+          }
+        ]
+      },
+      {
+        "key": "bins",
+        "label": { "zh": "计数格数量", "en": "Bins" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "method": 4,
+      "bins": 3
+    }
+  }
+}

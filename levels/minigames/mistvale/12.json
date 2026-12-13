@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-12",
+  "game": "mistvale",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "黑日之心",
+    "en": "Heart of the Eclipse"
+  }
+}

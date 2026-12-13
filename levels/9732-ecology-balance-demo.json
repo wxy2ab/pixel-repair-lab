@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-balance-demo",
+  "order": 9732,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-balance",
+    "order": 2,
+    "title": { "zh": "鹿群与狼群", "en": "Deer and wolves" }
+  },
+  "stage": "demo",
+  "title": { "zh": "观察两条种群曲线", "en": "Watch two population curves" },
+  "brief": { "zh": "草场承载量 80，起始 42 只鹿。只改变起始狼数，比较鹿群最低点与最终数量。两条曲线使用不同刻度。", "en": "Start with 42 deer and capacity 80. Change only the initial pack. Compare the lowest and final deer counts. The curves use different scales." },
+  "concept": { "zh": "鹿群与狼群", "en": "Deer and wolves" },
+  "hints": [],
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 42,
+      "wolves": 2,
+      "capacity": 80,
+      "minDeer": 0,
+      "maxDeer": 100,
+      "minWolves": 0,
+      "floor": 0
+    },
+    "controls": [
+      {
+        "key": "wolves",
+        "label": { "zh": "起始狼数", "en": "Starting wolves" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6", "en": "6" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10", "en": "10" }
+          }
+        ]
+      }
+    ]
+  }
+}
