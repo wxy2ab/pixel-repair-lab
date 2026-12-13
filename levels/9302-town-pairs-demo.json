@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "town-pairs-demo",
+  "order": 9302,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-pairs",
+    "order": 1,
+    "title": {
+      "zh": "两盏灯怎么接",
+      "en": "Two lamps on a sign"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "试亮面包坊的双灯招牌",
+    "en": "Try the bakery’s two lamps"
+  },
+  "brief": {
+    "zh": "先看一眼每盏灯的电流。只改变接法，再看一次。试着让每盏灯达到 30 mA，同时让整条线保持在 150 mA 以内。",
+    "en": "Check the current per lamp. Change just the wiring and compare. Try to reach 30 mA per lamp and keep the line at or below 150 mA."
+  },
+  "concept": {
+    "zh": "比较同一对灯串联与并联的电流",
+    "en": "Compare the same pair in series and parallel"
+  },
+  "hints": [],
+  "workshop": {
+    "mode": "town",
+    "initial": {
+      "shops": 1,
+      "volts": 6,
+      "north": 150,
+      "ohms1": 100,
+      "target1": 30,
+      "parallel1": 1
+    },
+    "controls": [
+      {
+        "key": "parallel1",
+        "label": {
+          "zh": "面包坊接法",
+          "en": "Bakery lamps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "串联",
+              "en": "Series"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "并联",
+              "en": "Parallel"
+            }
+          }
+        ]
+      },
+      {
+        "key": "ohms1",
+        "label": {
+          "zh": "每盏灯的电阻",
+          "en": "Resistance per lamp"
+        },
+        "options": [
+          {
+            "value": 100,
+            "label": {
+              "zh": "100 Ω",
+              "en": "100 Ω"
+            }
+          },
+          {
+            "value": 200,
+            "label": {
+              "zh": "200 Ω",
+              "en": "200 Ω"
+            }
+          },
+          {
+            "value": 300,
+            "label": {
+              "zh": "300 Ω",
+              "en": "300 Ω"
+            }
+          }
+        ]
+      },
+      {
+        "key": "volts",
+        "label": {
+          "zh": "电源电压",
+          "en": "Supply voltage"
+        },
+        "options": [
+          {
+            "value": 6,
+            "label": {
+              "zh": "6 V",
+              "en": "6 V"
+            }
+          },
+          {
+            "value": 12,
+            "label": {
+              "zh": "12 V",
+              "en": "12 V"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

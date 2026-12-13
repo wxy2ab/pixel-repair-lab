@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-thermal-demo",
+  "order": 9692,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-thermal",
+    "order": 2,
+    "title": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" }
+  },
+  "stage": "demo",
+  "title": { "zh": "数一数橙色气流中的圈数", "en": "Count circles in the orange thermal" },
+  "brief": { "zh": "从 43 米高处以每秒 15 米飞四段。在第二段末尾每圈净升 10 米。改变圈数，比较到达时间和高度。", "en": "Start at 43 m and glide four legs at 15 m/s. After two legs each circle adds 10 m. Vary the circle count and compare arrival times and heights." },
+  "concept": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" },
+  "hints": [],
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 43,
+      "legs": 4,
+      "speed": 15,
+      "loops": 0,
+      "lift": 10,
+      "reserve": 7,
+      "deadline": 45
+    },
+    "controls": [
+      {
+        "key": "loops",
+        "label": { "zh": "热气流内盘旋圈数", "en": "Circles in the thermal" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ]
+  }
+}

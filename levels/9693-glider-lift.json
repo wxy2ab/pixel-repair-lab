@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-lift",
+  "order": 9693,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-thermal",
+    "order": 2,
+    "title": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "给小风车送信", "en": "Mail for the windmill" },
+  "brief": { "zh": "从 45 米起飞，全程四段，水平速度每秒 15 米。每圈净升 8 米。48 秒内飞到，至少保留 9 米。", "en": "Start at 45 m and glide four legs at 15 m/s. Each circle adds 8 m. Arrive within 48 s with at least 9 m of height." },
+  "concept": { "zh": "在热气流中盘旋", "en": "Circling in a thermal" },
+  "hints": [
+    { "zh": "四段一共下沉 56 米。把备用高度也算上，看看至少要补多少米。", "en": "Four legs lose 56 m. Include the reserve when finding how much height to gain." }
+  ],
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 45,
+      "legs": 4,
+      "speed": 15,
+      "loops": 1,
+      "lift": 8,
+      "reserve": 9,
+      "deadline": 48
+    },
+    "controls": [
+      {
+        "key": "loops",
+        "label": { "zh": "热气流内盘旋圈数", "en": "Circles in the thermal" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "loops": 3
+    }
+  }
+}

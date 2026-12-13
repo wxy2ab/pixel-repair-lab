@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-cadence-close",
+  "order": 9813,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-cadence",
+    "order": 2,
+    "title": { "zh": "从属和弦回到主和弦", "en": "From dominant to tonic" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "在路灯下收尾", "en": "Close under the streetlight" },
+  "brief": { "zh": "两小节的重拍分别是 G、C。给它们配上合适的和弦，并按乐队约定从属和弦回到主和弦。", "en": "The two downbeats are G and C. Match them and finish by moving from the dominant to the tonic." },
+  "concept": { "zh": "重拍相合与终止", "en": "Downbeat fit and cadence" },
+  "hints": [
+    { "zh": "先听两个和弦有没有收住的感觉。C 大调的属和弦是 G，主和弦是 C。", "en": "Listen for a sense of closure. In C major G is the dominant and C is the tonic." }
+  ],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 2,
+      "cadence": 2,
+      "lead1": 5,
+      "echo1": 4,
+      "chord1": 1,
+      "lead2": 8,
+      "echo2": 5,
+      "chord2": 4
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord2",
+        "label": { "zh": "第 2 小节", "en": "Bar 2" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "chord1": 5,
+      "chord2": 1
+    }
+  }
+}

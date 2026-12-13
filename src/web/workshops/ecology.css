@@ -1,0 +1,22 @@
+.winter-lab { color: #d9eaf6; font: 500 14px/1.5 var(--sans, sans-serif); font-variant-numeric: tabular-nums; }
+.winter-census, .winter-scale { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; }
+.winter-census { padding: 6px 9px; background: #203d56; border-radius: 6px 6px 0 0; }
+.winter-census span { color: #8ee5c0; }
+.winter-census span + span { color: #ffabb6; }
+.winter-valley { display: block; width: 100%; margin-bottom: 5px; }
+.winter-trend { display: grid; grid-template-columns: 64px 1fr 26px; align-items: center; color: #ffd389; }
+.winter-trend[data-species="wolves"] { color: #8edfff; }
+.winter-trend b { display: block; font-size: 18px; }
+.winter-trend svg { width: 100%; }
+.winter-trend small { color: #abbfd2; text-align: right; line-height: 2; }
+.winter-scale { margin: 0 26px 0 64px; color: #bcd5e9; font-size: 12px; }
+.winter-log { padding: 9px 0; margin: 8px 0 0; border-top: 1px solid #3a5468; }
+.winter-log b { display: block; color: #ffd389; }
+.winter-lab summary { cursor: pointer; color: #9eddea; }
+.winter-lab table { width: 100%; text-align: center; }
+.winter-lab tr:nth-child(even) { background: #203950; }
+@container (max-width: 380px) {
+  .winter-lab { font-size: 13px; }
+  .winter-trend { grid-template-columns: 46px 1fr 22px; }
+  .winter-scale { margin: 0 22px 0 46px; font-size: 11px; gap: 2px; }
+}

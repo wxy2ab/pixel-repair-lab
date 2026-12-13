@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-river",
+  "order": 9619,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "stage": "challenge",
+  "title": { "zh": "结课项目 · 河谷模型桥", "en": "Final project · Valley model bridge" },
+  "brief": { "zh": "为重 16 N 的维修箱搭一座模型桥。调整高度和两种杆件等级，通过中央静载测试，总费用最多 28 点。", "en": "Build a model for a 16 N repair crate. Adjust height and both ratings to pass the static centre-load test within 28 points." },
+  "concept": { "zh": "桁架受力与材料费", "en": "Forces and material cost" },
+  "hints": [
+    { "zh": "抬高桥顶能减小杆件受力，也要多付材料点。每试一次，分开核对压力、拉力和费用。", "en": "Raising the top reduces member forces but costs extra points. Check compression, tension and cost separately." }
+  ],
+  "courseFinal": true,
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 16,
+      "rise": 2,
+      "brace": 10,
+      "tie": 8,
+      "budget": 28
+    },
+    "controls": [
+      {
+        "key": "rise",
+        "label": { "zh": "桁架高度（格）", "en": "Truss height in squares" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5", "en": "5" }
+          }
+        ]
+      },
+      {
+        "key": "brace",
+        "label": { "zh": "每根斜杆的压力上限", "en": "Compression limit per diagonal" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 N", "en": "10 N" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12 N", "en": "12 N" }
+          },
+          {
+            "value": 14,
+            "label": { "zh": "14 N", "en": "14 N" }
+          }
+        ]
+      },
+      {
+        "key": "tie",
+        "label": { "zh": "每段底杆的拉力上限", "en": "Tension limit per tie" },
+        "options": [
+          {
+            "value": 6,
+            "label": { "zh": "6 N", "en": "6 N" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8 N", "en": "8 N" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10 N", "en": "10 N" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12 N", "en": "12 N" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "rise": 4,
+      "brace": 12,
+      "tie": 8
+    }
+  }
+}

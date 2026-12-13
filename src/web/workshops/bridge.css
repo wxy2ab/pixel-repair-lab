@@ -1,0 +1,27 @@
+.bridge-lab {
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  color: #d8ecf4;
+  border: 1px solid #405d75;
+  background: #102334;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bridge-valley { width: 100%; display: block; background: linear-gradient(#153453, #2b5d75); }
+.bridge-stats, .bridge-tariff { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; padding: 8px 11px; }
+.bridge-stats b { color: #95eaca; }
+.bridge-readings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 10px; gap: 14px; }
+.bridge-meter { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 6px; }
+.bridge-meter b { color: #ffc46c; }
+.bridge-meter + .bridge-meter b { color: #69ddf7; }
+.bridge-meter i { width: 100%; height: 6px; background: #3a5162; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.bridge-meter i span { display: block; height: 100%; }
+.bridge-tariff { background: #223e52; color: #fce1a7; }
+.bridge-lab [data-over=true] b, .bridge-lab [data-over=true] { color: #ffb49f; }
+.bridge-caption { padding: 10px; min-height: 5.7em; }
+@container (max-width: 400px) {
+  .bridge-lab { font-size: 13px; }
+  .bridge-meter { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .bridge-caption { min-height: 7.3em; }
+}

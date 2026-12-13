@@ -1,0 +1,21 @@
+.sort-bench { color: #d2e6f0; border-radius: 9px; border: 1px solid #42596e; background: #102136; overflow: hidden; }
+.sort-inventory { padding: 10px; display: grid; gap: 4px; }
+.sort-inventory > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-radius: 4px; padding: 5px 8px; color: #aec3d6; font-size: 13px; }
+.sort-inventory > div[aria-current=true] { color: #c4f4ff; background: #244662; }
+.sort-inventory b { padding: 2px 6px; color: #172c3b; background: #82cce0; border-radius: 3px; }
+.sort-inventory code { flex: 1 1 auto; font-size: clamp(13px,3.5cqi,18px); }
+.sort-readout { display:flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; background: #0a192b; padding: 10px 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sort-readout strong { color: #82e8c0; font-size: 16px; }
+.sort-readout [data-deficit=true] strong { color: #ffac85; }
+.sort-rack { display:flex; gap: clamp(4px,2.2cqi,14px); justify-content: center; text-align: center; background: linear-gradient(#38577033 1px,transparent 1px) 0 0 / 100% 18px, #132f43; padding: 28px 12px 4px; border-bottom: 7px solid #567893; box-shadow: inset 0 -4px #324f68; }
+.sort-cell { --cell: #80bdee; flex: 1; max-width: 56px; color: var(--cell); }
+.sort-cell[data-focus=true] { --cell: #ffd46b; transform: translateY(-8px); }
+.sort-cell[data-done=true] { --cell: #6aefb3; }
+.sort-case { height: clamp(64px,20cqi,106px); position: relative; border: 2px solid var(--cell); background: #132130; border-radius: 4px; padding: 2px; display:flex; align-items: end; }
+.sort-case::before { content:''; position:absolute; width: 56%; left:22%; top:-7px; height:5px; border-radius: 2px 2px 0 0; background:var(--cell); }
+.sort-case i { width:100%; background: repeating-linear-gradient(to top,var(--cell) 0 7px,#112032 7px 9px); }
+.sort-cell b { display:block; font-size: 18px; padding: 5px 0; }
+.sort-bins { display: flex; flex-wrap: wrap; align-items: center; padding: 10px 10px 0; gap: 7px; font-size: 13px; }
+.sort-bins b { color: #ffd46b; }
+.sort-bins span + span { border: 1px solid #7099ae; border-radius: 4px; padding: 3px 6px; }
+.sort-caption { margin: 0; padding: 12px 14px; font-size: 14px; line-height: 1.6; min-height: 4.9em; color: #f0f6ff; }

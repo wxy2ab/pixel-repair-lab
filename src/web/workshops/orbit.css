@@ -1,0 +1,12 @@
+.courier-bench { font: 500 14px/1.5 var(--sans, sans-serif); font-variant-numeric: tabular-nums; color: #d8e9fc; }
+.courier-head, .courier-data, .courier-info { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+.courier-head { background: #223e5e; padding: 6px 10px; border-radius: 8px 8px 0 0; }
+.courier-sky { display: block; width: 100%; height: auto; max-height: 310px; background: radial-gradient(ellipse at 10% 20%, #272753, transparent 54%), #0a1831; }
+.courier-data { padding: 8px 10px; border-radius: 0 0 8px 8px; background: #102741; color: #83f8df; }
+.courier-data > :last-child { color: #ffd281; }
+.courier-info { padding: 9px 0; }
+.courier-caption { color: #c5d9ef; border-top: 1px solid #415575; padding-top: 8px; }
+@container (max-width: 354px) {
+  .courier-bench { font-size: 13px; }
+  .courier-data { padding-inline: 5px; gap: 3px 6px; }
+}

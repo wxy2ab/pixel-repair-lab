@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-clock",
+  "order": 9683,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-glide",
+    "order": 1,
+    "title": { "zh": "速度和高度的交换", "en": "Speed and height" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "在铃响前飞过", "en": "Beat the bell" },
+  "brief": { "zh": "从 60 米开始，飞过四段共 480 米。最多用 34 秒，飞过终点时至少还剩 3 米高度。", "en": "Start at 60 m. Cover four legs totalling 480 m in at most 34 s with at least 3 m left." },
+  "concept": { "zh": "速度和高度的交换", "en": "Speed and height" },
+  "hints": [
+    { "zh": "最快一档会很早用完高度。想一想，中档飞四段要多久？", "en": "The fastest setting spends height early. How long do four legs at middle speed take?" }
+  ],
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 60,
+      "legs": 4,
+      "speed": 10,
+      "loops": 0,
+      "lift": 0,
+      "reserve": 3,
+      "deadline": 34
+    },
+    "controls": [
+      {
+        "key": "speed",
+        "label": { "zh": "水平速度", "en": "Horizontal speed" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 m/s", "en": "10 m/s" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 m/s", "en": "15 m/s" }
+          },
+          {
+            "value": 20,
+            "label": { "zh": "20 m/s", "en": "20 m/s" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "speed": 15
+    }
+  }
+}

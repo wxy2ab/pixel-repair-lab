@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-survey",
+  "order": 9739,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "stage": "challenge",
+  "title": { "zh": "结课项目 · 十年巡查报告", "en": "Final project · A decade of counts" },
+  "brief": { "zh": "从 48 只鹿开始，选择草场承载量和起始狼数。每冬至少有 40 只鹿。第 10 冬需要 48 至 55 只鹿和至少 4 只狼。", "en": "Start with 48 deer. Set habitat capacity and initial pack size. Keep at least 40 deer every winter. Finish winter 10 with 48–55 deer and at least 4 wolves." },
+  "concept": { "zh": "十个冬天", "en": "Ten Winters" },
+  "hints": [
+    { "zh": "先看鹿群最低点有没有跌破红虚线。每次只改一个条件，再看终点。", "en": "Check the lowest deer count against the red dashes. Change one setting at a time, then compare final counts." }
+  ],
+  "courseFinal": true,
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 48,
+      "wolves": 8,
+      "capacity": 60,
+      "minDeer": 48,
+      "maxDeer": 55,
+      "minWolves": 4,
+      "floor": 40
+    },
+    "controls": [
+      {
+        "key": "capacity",
+        "label": { "zh": "草场承载量 K", "en": "Carrying capacity K" },
+        "options": [
+          {
+            "value": 60,
+            "label": { "zh": "60", "en": "60" }
+          },
+          {
+            "value": 80,
+            "label": { "zh": "80", "en": "80" }
+          },
+          {
+            "value": 100,
+            "label": { "zh": "100", "en": "100" }
+          }
+        ]
+      },
+      {
+        "key": "wolves",
+        "label": { "zh": "起始狼数", "en": "Starting wolves" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8", "en": "8" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "capacity": 80,
+      "wolves": 3
+    }
+  }
+}

@@ -2,6 +2,7 @@ import type { Level, Locale, Localized } from '../shared/types'
 import { isCourseFinal, isCourseOverview, isOptionalChallenge, levelStage } from './lessonTools'
 import { tr } from './text'
 import { modelSubjectCourses } from './modelSubjectCourses'
+import type { StemMode, WorkshopMode } from '../shared/workshops/types'
 
 export type Course = {
   id: string
@@ -16,6 +17,21 @@ export type Course = {
   review: Localized
   syllabus?: boolean
   elective?: boolean
+  stem?: { mode: StemMode; subject: Localized }
+}
+
+function workshop(id: WorkshopMode, prerequisite: string | undefined, icon: string, name: Localized, path: Localized): Course {
+  return {
+    id, units: [id], prerequisites: prerequisite ? [prerequisite] : [], icon, name, path, elective: true, syllabus: true,
+    title: { zh: name.zh + '选修课', en: name.en + ' elective' },
+    start: { zh: '开始学习' + name.zh, en: 'Start ' + name.en },
+    resume: { zh: '继续学习' + name.zh, en: 'Continue ' + name.en },
+    review: { zh: '复习' + name.zh, en: 'Review ' + name.en },
+  }
+}
+
+function stem(mode: StemMode, icon: string, name: Localized, subject: Localized, path: Localized): Course {
+  return { ...workshop(mode, undefined, icon, name, path), stem: { mode, subject } }
 }
 
 export const learningCourses: Course[] = [
@@ -110,6 +126,32 @@ export const learningCourses: Course[] = [
     review: { zh: '重看概览', en: 'Revisit the overview' },
   },
   ...modelSubjectCourses,
+  workshop('sorter', 'algorithm-intro', 'O', { zh: '大O仓库', en: 'Big-O Warehouse' },
+    { zh: '数一数排好电池要比较多少次，再为每批电池挑选省电的算法。', en: 'Count comparisons and choose an efficient sort for each battery shipment.' }),
+  workshop('town', 'digital-circuits', 'Ω', { zh: '点亮小镇', en: 'Light the Town' },
+    { zh: '把灯串联或并联，再分配各家店铺的用电，让街灯亮起来。', en: 'Wire lamps in series or parallel and balance the shops across supply lines.' }),
+  workshop('traffic', 'structures', '⇉', { zh: '一路绿灯', en: 'Green Wave' },
+    { zh: '观察路口的车队，分配绿灯时间，让下一个路口也恰好放行。', en: 'Watch traffic queue, divide the green time and synchronize two signals.' }),
+  workshop('training', 'ai-rl', '↻', { zh: '强化学习实战', en: 'Reinforcement Learning Lab' },
+    { zh: '训练派送机器人，再用没练过的路线对比随机、贪心和 Q 学习策略。', en: 'Train a delivery robot and compare random, greedy and Q-learning policies on unseen routes.' }),
+  stem('bridge', '△', { zh: '信我，桥能过', en: 'Bridge Engineering' },
+    { zh: '结构力学与桥梁工程', en: 'Structures and forces' },
+    { zh: '改变桁架高度，看看哪根杆受拉、哪根受压，再用有限的预算搭桥。', en: 'Change the height of a truss, trace tension and compression, then build within budget.' }),
+  stem('orbit', '◉', { zh: '太空快递', en: 'Space Courier' },
+    { zh: '天体运动与轨道力学', en: 'Orbital mechanics' },
+    { zh: '比较内外两条轨道的周期，选对出发时机，在外轨追上货站。', en: 'Compare orbital periods and time a transfer to meet a moving station.' }),
+  stem('glider', '↗', { zh: '滑翔回家', en: 'Glide Home' },
+    { zh: '飞行物理', en: 'Physics of flight' },
+    { zh: '读懂高度和速度的关系，借热气流爬升，赶在限时内滑翔到家。', en: 'Balance height and speed, climb in a thermal and glide home on time.' }),
+  stem('ecology', '♧', { zh: '十个冬天', en: 'Ten Winters' },
+    { zh: '数学建模与生态系统', en: 'Ecosystem modeling' },
+    { zh: '改变栖地条件，逐年跟踪鹿群与狼群，观察十个冬天后的变化。', en: 'Adjust the habitat and follow deer and wolves through ten winters.' }),
+  stem('reaction', '⚗', { zh: '一个原子都不浪费', en: 'Not One Atom' },
+    { zh: '化学方程式与计量', en: 'Chemical equations and stoichiometry' },
+    { zh: '用原子模型配平方程式，找出先用完的原料，按产率准备订单。', en: 'Balance a reaction, find the limiting reactant and plan an order using percent yield.' }),
+  stem('harmony', '♫', { zh: '街头乐队', en: 'Street Band' },
+    { zh: '音乐理论', en: 'Music theory' },
+    { zh: '听旋律、看琴键，给每小节选和弦，再听整段乐句如何收尾。', en: 'Read the keys, choose chords for each bar and listen to the ending of your arrangement.' }),
 ]
 
 export function courseFor(level: Level): Course | undefined {

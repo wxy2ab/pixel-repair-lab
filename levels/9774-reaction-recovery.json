@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "reaction-recovery",
+  "order": 9774,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-yield",
+    "order": 2,
+    "title": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "从收集量倒推", "en": "Work backward from the order" },
+  "brief": { "zh": "产率为 80%。要收集 8 mol 水，两种原料都不剩，应该各供应多少？", "en": "Collect 8 mol of water at 80% yield. Choose both supplies so neither is left over." },
+  "concept": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" },
+  "hints": [
+    { "zh": "用收集量除以 0.8，得到需要的理论产量。再看配平的方程式。", "en": "Divide the requested amount by 0.8 for the theoretical yield, then use the balanced equation." }
+  ],
+  "workshop": {
+    "mode": "reaction",
+    "initial": {
+      "recipe": 0,
+      "left": 2,
+      "oxygen": 1,
+      "product": 2,
+      "stock": 8,
+      "gas": 4,
+      "target": 8,
+      "yieldPct": 80
+    },
+    "controls": [
+      {
+        "key": "stock",
+        "label": { "zh": "H₂ 供应量", "en": "H₂ supply" },
+        "options": [
+          {
+            "value": 8,
+            "label": { "zh": "8 mol", "en": "8 mol" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10 mol", "en": "10 mol" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12 mol", "en": "12 mol" }
+          }
+        ]
+      },
+      {
+        "key": "gas",
+        "label": { "zh": "O₂ 供应量", "en": "O₂ supply" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 mol", "en": "4 mol" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5 mol", "en": "5 mol" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 mol", "en": "6 mol" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "stock": 10,
+      "gas": 5
+    }
+  }
+}

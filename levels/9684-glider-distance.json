@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-distance",
+  "order": 9684,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "topic": {
+    "id": "glider-glide",
+    "order": 1,
+    "title": { "zh": "速度和高度的交换", "en": "Speed and height" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "多飞一段的代价", "en": "The cost of an extra leg" },
+  "brief": { "zh": "航线加长到五段共 600 米。起点高 74 米，限时 65 秒，到达时至少保留 12 米。", "en": "The route now has five legs totalling 600 m. Start at 74 m and finish within 65 s with at least 12 m left." },
+  "concept": { "zh": "速度和高度的交换", "en": "Speed and height" },
+  "hints": [
+    { "zh": "先扣掉备用的 12 米，看看剩下的高度够不够飞五段。", "en": "Set aside 12 m first. Is the remaining height enough for five legs?" }
+  ],
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 74,
+      "legs": 5,
+      "speed": 15,
+      "loops": 0,
+      "lift": 0,
+      "reserve": 12,
+      "deadline": 65
+    },
+    "controls": [
+      {
+        "key": "speed",
+        "label": { "zh": "水平速度", "en": "Horizontal speed" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 m/s", "en": "10 m/s" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 m/s", "en": "15 m/s" }
+          },
+          {
+            "value": 20,
+            "label": { "zh": "20 m/s", "en": "20 m/s" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "speed": 10
+    }
+  }
+}

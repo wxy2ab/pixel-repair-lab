@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-bins-shortage",
+  "order": 9223,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-bins",
+    "order": 3,
+    "title": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "三格放得下吗？", "en": "Do three bins suffice?" },
+  "brief": { "zh": "先看这批读数。计数格只有 1、2、3 号，比较预算是 13 次。找到能按升序交货的方法。", "en": "Inspect the load. You have bins 1, 2 and 3 and at most 13 comparisons. Find a method that ships in ascending order." },
+  "concept": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" },
+  "hints": [
+    { "zh": "相同的数可以共用一格，但电量 4 需要 4 号格。", "en": "Duplicates share bins, but a 4 needs bin 4." }
+  ],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 8,
+      "method": 4,
+      "budget": 13,
+      "bins": 3
+    },
+    "controls": [
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "选择排序", "en": "Selection" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "计数排序", "en": "Counting" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "method": 2
+    }
+  }
+}

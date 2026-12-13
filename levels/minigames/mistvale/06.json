@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-06",
+  "game": "mistvale",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "余烬铸城",
+    "en": "Emberworks"
+  }
+}

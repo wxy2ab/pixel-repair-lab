@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-floor",
+  "order": 9734,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-balance",
+    "order": 2,
+    "title": { "zh": "鹿群与狼群", "en": "Deer and wolves" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "别漏看中途的低点", "en": "Look for a hidden low" },
+  "brief": { "zh": "32 只鹿，承载量 60。每个冬天至少保留 30 只鹿。第 10 冬要有 35 至 45 只鹿和至少 3 只狼。", "en": "Start with 32 deer and capacity 60. Keep at least 30 deer every winter. Finish winter 10 with 35–45 deer and at least 3 wolves." },
+  "concept": { "zh": "鹿群与狼群", "en": "Deer and wolves" },
+  "hints": [
+    { "zh": "红虚线表示每冬最低鹿数。打开十年记录，逐年检查。", "en": "Red dashes mark the winter minimum. Open the census log to check each year." }
+  ],
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 32,
+      "wolves": 6,
+      "capacity": 60,
+      "minDeer": 35,
+      "maxDeer": 45,
+      "minWolves": 3,
+      "floor": 30
+    },
+    "controls": [
+      {
+        "key": "wolves",
+        "label": { "zh": "起始狼数", "en": "Starting wolves" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6", "en": "6" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8", "en": "8" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "wolves": 3
+    }
+  }
+}

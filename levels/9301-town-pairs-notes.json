@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "town-pairs-notes",
+  "order": 9301,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-pairs",
+    "order": 1,
+    "title": {
+      "zh": "两盏灯怎么接",
+      "en": "Two lamps on a sign"
+    }
+  },
+  "stage": "explain",
+  "title": {
+    "zh": "为什么两盏灯能分到一样的电压？",
+    "en": "How do two lamps share voltage?"
+  },
+  "brief": {
+    "zh": "面包坊的招牌装了两盏相同的小灯。先让电流沿一条路依次经过它们，再分成两条路，各点亮一盏。",
+    "en": "The bakery sign has two matching lamps. First put them on one path, then give each its own path."
+  },
+  "concept": {
+    "zh": "电压、电阻和电流，串联与并联",
+    "en": "Voltage, resistance and current in series and parallel"
+  },
+  "hints": [],
+  "sections": [
+    {
+      "title": {
+        "zh": "先算一盏灯",
+        "en": "Start with one lamp"
+      },
+      "body": {
+        "zh": "在这座虚拟小镇，每盏灯都当作电阻不变的元件。电流（安）等于灯两端的电压（伏）除以电阻（欧）。1 安等于 1000 毫安。",
+        "en": "In this model, a lamp has fixed resistance. Current in amps equals the voltage across that lamp in volts divided by resistance in ohms. One amp is 1,000 milliamps."
+      }
+    },
+    {
+      "title": {
+        "zh": "串联只有一条路",
+        "en": "One path in series"
+      },
+      "body": {
+        "zh": "两盏灯的电阻相同，串联时各分一半电压。同一股电流流过两灯，在线路上只算一次。",
+        "en": "The lamps have equal resistance. In series, each gets half the supply voltage. The same current passes through both. Count it once on the line."
+      }
+    },
+    {
+      "title": {
+        "zh": "并联有两条路",
+        "en": "Two paths in parallel"
+      },
+      "body": {
+        "zh": "每盏灯两端都是电源电压。两路电流加起来，就是电源供给的电流。",
+        "en": "Each lamp gets the full supply voltage. Add the two branch currents to find how much the supply delivers."
+      }
+    }
+  ],
+  "question": {
+    "prompt": {
+      "zh": "换成 8 V 电源，两盏 100 Ω 的灯串联。线路电流是多少？",
+      "en": "Two 100 Ω lamps are in series across 8 V. What is the line current?"
+    },
+    "options": [
+      {
+        "zh": "80 mA",
+        "en": "80 mA"
+      },
+      {
+        "zh": "40 mA",
+        "en": "40 mA"
+      },
+      {
+        "zh": "160 mA",
+        "en": "160 mA"
+      }
+    ],
+    "correct": 1,
+    "feedback": {
+      "zh": "每盏分到 4 V，4 ÷ 100 = 0.04 安，也就是 40 毫安。串联电流只算一次。",
+      "en": "Each gets 4 V. Dividing 4 by 100 gives 0.04 A or 40 mA. Count the series current only once."
+    }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": {
+          "zh": "两盏 150 Ω 的灯串联，平分 6 V。每盏分到 3 V，电流是 20 mA。",
+          "en": "Two 150 Ω lamps in series split 6 V. Each gets 3 V and carries 20 mA."
+        },
+        "items": [
+          {
+            "id": "source",
+            "label": {
+              "zh": "电源",
+              "en": "Supply"
+            },
+            "value": {
+              "zh": "6 V",
+              "en": "6 V"
+            },
+            "annotation": {
+              "zh": "串联",
+              "en": "Series"
+            },
+            "state": "active"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "左灯",
+              "en": "Left lamp"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "annotation": {
+              "zh": "3 V · 150 Ω",
+              "en": "3 V · 150 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "右灯",
+              "en": "Right lamp"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "annotation": {
+              "zh": "3 V · 150 Ω",
+              "en": "3 V · 150 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "total",
+            "label": {
+              "zh": "线路电流",
+              "en": "Line current"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "annotation": {
+              "zh": "只有一路",
+              "en": "One path"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "改成并联，每盏都分到 6 V。每路 40 mA，线路一共要供给 80 mA。",
+          "en": "Switch to parallel. Each lamp gets 6 V. Two branches drawing 40 mA each need 80 mA in all."
+        },
+        "items": [
+          {
+            "id": "source",
+            "label": {
+              "zh": "电源",
+              "en": "Supply"
+            },
+            "value": {
+              "zh": "6 V",
+              "en": "6 V"
+            },
+            "annotation": {
+              "zh": "并联",
+              "en": "Parallel"
+            },
+            "state": "active"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "左灯",
+              "en": "Left lamp"
+            },
+            "value": {
+              "zh": "40 mA",
+              "en": "40 mA"
+            },
+            "annotation": {
+              "zh": "6 V · 150 Ω",
+              "en": "6 V · 150 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "右灯",
+              "en": "Right lamp"
+            },
+            "value": {
+              "zh": "40 mA",
+              "en": "40 mA"
+            },
+            "annotation": {
+              "zh": "6 V · 150 Ω",
+              "en": "6 V · 150 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "total",
+            "label": {
+              "zh": "线路电流",
+              "en": "Line current"
+            },
+            "value": {
+              "zh": "80 mA",
+              "en": "80 mA"
+            },
+            "annotation": {
+              "zh": "两路相加",
+              "en": "Add both"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "只把每盏灯的电阻加倍。电压没变，每路电流就减半了。",
+          "en": "Double both resistances and hold the voltage steady. Each branch draws half as much current."
+        },
+        "items": [
+          {
+            "id": "source",
+            "label": {
+              "zh": "电源",
+              "en": "Supply"
+            },
+            "value": {
+              "zh": "6 V",
+              "en": "6 V"
+            },
+            "annotation": {
+              "zh": "并联",
+              "en": "Parallel"
+            },
+            "state": "active"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "左灯",
+              "en": "Left lamp"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "annotation": {
+              "zh": "6 V · 300 Ω",
+              "en": "6 V · 300 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "右灯",
+              "en": "Right lamp"
+            },
+            "value": {
+              "zh": "20 mA",
+              "en": "20 mA"
+            },
+            "annotation": {
+              "zh": "6 V · 300 Ω",
+              "en": "6 V · 300 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "total",
+            "label": {
+              "zh": "线路电流",
+              "en": "Line current"
+            },
+            "value": {
+              "zh": "40 mA",
+              "en": "40 mA"
+            },
+            "annotation": {
+              "zh": "两路相加",
+              "en": "Add both"
+            },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": {
+          "zh": "电阻不动，把电源调到 12 V。电压加倍，每路电流也加倍。",
+          "en": "Keep those resistances and raise the supply to 12 V. Double the voltage, double the branch current."
+        },
+        "items": [
+          {
+            "id": "source",
+            "label": {
+              "zh": "电源",
+              "en": "Supply"
+            },
+            "value": {
+              "zh": "12 V",
+              "en": "12 V"
+            },
+            "annotation": {
+              "zh": "并联",
+              "en": "Parallel"
+            },
+            "state": "active"
+          },
+          {
+            "id": "a",
+            "label": {
+              "zh": "左灯",
+              "en": "Left lamp"
+            },
+            "value": {
+              "zh": "40 mA",
+              "en": "40 mA"
+            },
+            "annotation": {
+              "zh": "12 V · 300 Ω",
+              "en": "12 V · 300 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "b",
+            "label": {
+              "zh": "右灯",
+              "en": "Right lamp"
+            },
+            "value": {
+              "zh": "40 mA",
+              "en": "40 mA"
+            },
+            "annotation": {
+              "zh": "12 V · 300 Ω",
+              "en": "12 V · 300 Ω"
+            },
+            "state": "done",
+            "glyph": "lamp-on"
+          },
+          {
+            "id": "total",
+            "label": {
+              "zh": "线路电流",
+              "en": "Line current"
+            },
+            "value": {
+              "zh": "80 mA",
+              "en": "80 mA"
+            },
+            "annotation": {
+              "zh": "两路相加",
+              "en": "Add both"
+            },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

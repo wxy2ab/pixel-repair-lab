@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "glider-home",
+  "order": 9699,
+  "unit": {
+    "id": "glider",
+    "order": 360,
+    "title": { "zh": "滑翔回家", "en": "Glide Home" }
+  },
+  "stage": "challenge",
+  "title": { "zh": "结课项目 · 五段归航", "en": "Final project · Five legs home" },
+  "brief": { "zh": "从 34 米出发，飞五段共 600 米。第二段末尾每圈净升 10 米。选好前两段和后三段的速度及盘旋圈数，68 秒内飞回，至少保留 8 米。", "en": "Start at 34 m on a five-leg, 600 m course. Each circle after leg two adds 10 m. Plan both speeds and the circle count to finish within 68 s with at least 8 m left." },
+  "concept": { "zh": "按时飞过终点", "en": "Finish on time" },
+  "hints": [
+    { "zh": "先单步走到热气流，记下高度和用时。回程有三段，前后两档速度可以不同。", "en": "Step to the thermal and note time and height. There are three legs left. The two speeds can differ." }
+  ],
+  "courseFinal": true,
+  "workshop": {
+    "mode": "glider",
+    "initial": {
+      "start": 34,
+      "legs": 5,
+      "speed": 15,
+      "returnSpeed": 15,
+      "loops": 2,
+      "lift": 10,
+      "reserve": 8,
+      "deadline": 68
+    },
+    "controls": [
+      {
+        "key": "speed",
+        "label": { "zh": "前两段速度", "en": "First two legs" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 m/s", "en": "10 m/s" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 m/s", "en": "15 m/s" }
+          },
+          {
+            "value": 20,
+            "label": { "zh": "20 m/s", "en": "20 m/s" }
+          }
+        ]
+      },
+      {
+        "key": "loops",
+        "label": { "zh": "热气流内盘旋圈数", "en": "Circles in the thermal" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      },
+      {
+        "key": "returnSpeed",
+        "label": { "zh": "后三段速度", "en": "Last three legs" },
+        "options": [
+          {
+            "value": 10,
+            "label": { "zh": "10 m/s", "en": "10 m/s" }
+          },
+          {
+            "value": 15,
+            "label": { "zh": "15 m/s", "en": "15 m/s" }
+          },
+          {
+            "value": 20,
+            "label": { "zh": "20 m/s", "en": "20 m/s" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "speed": 10,
+      "loops": 4,
+      "returnSpeed": 15
+    }
+  }
+}

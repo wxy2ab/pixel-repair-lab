@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "reaction-yield-notes",
+  "order": 9771,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-yield",
+    "order": 2,
+    "title": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" }
+  },
+  "stage": "explain",
+  "title": { "zh": "谁先用完？", "en": "Which runs out first?" },
+  "brief": { "zh": "配平后的系数也是物质的量之比。用它预测原料能生成多少水，看看最后又能收集多少。", "en": "Use the balanced ratio to predict how much water can form, then calculate how much is collected." },
+  "concept": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "用摩尔数份量", "en": "Measure amounts in moles" },
+      "body": { "zh": "摩尔（mol）是物质的量的单位。1 mol 的不同物质含有同样多个指定粒子。按 2H₂ + O₂ → 2H₂O，每 2 mol 氢气和 1 mol 氧气可生成 2 mol 水。", "en": "A mole (mol) counts a fixed number of specified particles. In 2H₂ + O₂ → 2H₂O, 2 mol of hydrogen and 1 mol of oxygen can form 2 mol of water." }
+    },
+    {
+      "title": { "zh": "分别除以系数", "en": "Divide by each coefficient" },
+      "body": { "zh": "每种原料的摩尔数除以它的系数。结果较小的原料先用完，叫限量反应物。较小值乘产物系数就是理论产量。两者相等时，原料恰好一起用完。", "en": "Divide each supply by its coefficient. The smaller result identifies the limiting reactant. Multiply that result by the product coefficient for the theoretical yield. Equal results mean no input is left over." }
+    },
+    {
+      "title": { "zh": "只计算收集到的部分", "en": "Count what is collected" },
+      "body": { "zh": "本课假设反应进行到底，产率只反映收集到的比例。理论产量乘产率就是收集量，没收集到的产物仍然存在。", "en": "Here the reaction goes to completion. Percent yield models the fraction of product recovered. Multiply the theoretical yield by that fraction. Uncollected product still exists." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "理论产量为 10 mol，产率为 80%。能收集多少？", "en": "The theoretical yield is 10 mol. How much is collected at 80% yield?" },
+    "options": [
+      { "zh": "2 mol", "en": "2 mol" },
+      { "zh": "10 mol", "en": "10 mol" },
+      { "zh": "8 mol", "en": "8 mol" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "10 × 0.8 = 8 mol，另外 2 mol 产物没有收集到。", "en": "10 × 0.8 = 8 mol. The other 2 mol of product are not collected." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "按 2 ∶ 1 ∶ 2 算。氢气能支持 6 ÷ 2 = 3 份，氧气只能支持 2 ÷ 1 = 2 份。", "en": "Use 2 ∶ 1 ∶ 2. Hydrogen supports 6 ÷ 2 = 3 batches. Oxygen supports just 2 ÷ 1 = 2." },
+        "items": [
+          {
+            "id": "entry-0",
+            "label": { "zh": "氢气", "en": "Hydrogen" },
+            "value": { "zh": "6 mol", "en": "6 mol" },
+            "state": "active"
+          },
+          {
+            "id": "entry-1",
+            "label": { "zh": "氧气", "en": "Oxygen" },
+            "value": { "zh": "2 mol", "en": "2 mol" },
+            "state": "active"
+          },
+          {
+            "id": "entry-2",
+            "label": { "zh": "水", "en": "Water" },
+            "value": { "zh": "0 mol", "en": "0 mol" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "氧气先用完。两份反应消耗 4 mol 氢气，理论上生成 4 mol 水。", "en": "Oxygen runs out first. Two batches use 4 mol of hydrogen to form a theoretical 4 mol of water." },
+        "items": [
+          {
+            "id": "entry-0",
+            "label": { "zh": "氢气", "en": "Hydrogen" },
+            "value": { "zh": "2 mol", "en": "2 mol" },
+            "state": "active"
+          },
+          {
+            "id": "entry-1",
+            "label": { "zh": "氧气", "en": "Oxygen" },
+            "value": { "zh": "0 mol", "en": "0 mol" },
+            "state": "active"
+          },
+          {
+            "id": "entry-2",
+            "label": { "zh": "水", "en": "Water" },
+            "value": { "zh": "4 mol", "en": "4 mol" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "产率为 75%。收集到 4 × 0.75 = 3 mol 水，余下的氢气不变。", "en": "At 75% yield, collect 4 × 0.75 = 3 mol of water. Leftover hydrogen is unchanged." },
+        "items": [
+          {
+            "id": "entry-0",
+            "label": { "zh": "氢气", "en": "Hydrogen" },
+            "value": { "zh": "2 mol", "en": "2 mol" },
+            "state": "done"
+          },
+          {
+            "id": "entry-1",
+            "label": { "zh": "氧气", "en": "Oxygen" },
+            "value": { "zh": "0 mol", "en": "0 mol" },
+            "state": "done"
+          },
+          {
+            "id": "entry-2",
+            "label": { "zh": "水", "en": "Water" },
+            "value": { "zh": "3 mol", "en": "3 mol" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

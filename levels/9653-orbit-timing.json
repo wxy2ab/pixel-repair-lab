@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-timing",
+  "order": 9653,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-transfer",
+    "order": 2,
+    "title": { "zh": "在外轨会合", "en": "Meet on the outer orbit" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "追上图书舱", "en": "Catch the library pod" },
+  "brief": { "zh": "图书舱半径 7 格，起始角度 131°。选好等待时间，让快递船抵达时与它相差不超过 1°。", "en": "The library pod begins at 131° on radius 7. Pick a wait that puts the courier within 1° at arrival." },
+  "concept": { "zh": "在外轨会合", "en": "Meet on the outer orbit" },
+  "hints": [
+    { "zh": "若抵达时图书舱还在前方，就在内轨多等一会儿再出发。", "en": "If the pod is still ahead at arrival, wait longer before leaving the inner orbit." }
+  ],
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "station": 7,
+      "phase": 131,
+      "wait": 1,
+      "reach": 7
+    },
+    "controls": [
+      {
+        "key": "wait",
+        "label": { "zh": "出发前等几拍？", "en": "Wait before departure (ticks)" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "wait": 3
+    }
+  }
+}

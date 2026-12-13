@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-bins-demo",
+  "order": 9222,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-bins",
+    "order": 3,
+    "title": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" }
+  },
+  "stage": "demo",
+  "title": { "zh": "把电量当作格号", "en": "Route each reading to a bin" },
+  "brief": { "zh": "先数一遍重复读数，再把计数格减为两个。遇到放不下的读数时，试试归并排序。", "en": "Count the repeated readings, then reduce the storage to two bins. Try merge sort when a reading no longer fits." },
+  "concept": { "zh": "计数格与额外空间", "en": "Counting bins and extra space" },
+  "hints": [],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 7,
+      "method": 4,
+      "budget": 18,
+      "bins": 3
+    },
+    "controls": [
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "计数排序", "en": "Counting" }
+          }
+        ]
+      },
+      {
+        "key": "bins",
+        "label": { "zh": "计数格数量", "en": "Bins" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          }
+        ]
+      }
+    ]
+  }
+}

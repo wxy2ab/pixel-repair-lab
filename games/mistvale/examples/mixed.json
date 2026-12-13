@@ -1,0 +1,15 @@
+{
+  "seed": 2026,
+  "mode": "mixed",
+  "length": 3,
+  "sides": 3,
+  "size": 1,
+  "difficulty": 1,
+  "victory": "leaders",
+  "race": 2,
+  "richness": 2,
+  "puzzles": 2,
+  "buildings": 3,
+  "mixedCity": true,
+  "project": "off"
+}

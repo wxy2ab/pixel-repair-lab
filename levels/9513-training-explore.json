@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-explore",
+  "order": 9513,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-tuning",
+    "order": 2,
+    "title": {
+      "zh": "探索与折扣",
+      "en": "Exploration and discounting"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "学会了也要好好送货",
+    "en": "Balance discovery and delivery"
+  },
+  "brief": {
+    "zh": "四站线训练 512 趟，折扣 90%。调整探索概率，让训练送达率至少达到 10%，并在八条新路线上全部送达。",
+    "en": "Train for 512 trips at a 90% discount. Tune exploration to deliver at least 10% of practice orders and all eight new orders."
+  },
+  "concept": {
+    "zh": "平衡探索与利用",
+    "en": "Balance exploration and exploitation"
+  },
+  "hints": [
+    {
+      "zh": "训练时一直随机走，可能学到路线却送不了几单。试试在探索之间也照着 Q 表走。",
+      "en": "Purely random practice can learn the route but deliver very few orders. Try using the Q-table between exploratory actions."
+    }
+  ],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 4,
+      "policy": 2,
+      "rounds": 512,
+      "explore": 100,
+      "discount": 90,
+      "quota": 10
+    },
+    "controls": [
+      {
+        "key": "explore",
+        "label": {
+          "zh": "探索概率 ε",
+          "en": "Exploration ε"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "0%",
+              "en": "0%"
+            }
+          },
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "explore": 75
+    }
+  }
+}

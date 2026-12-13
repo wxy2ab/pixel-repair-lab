@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-07",
+  "game": "mistvale",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "五铃苇泽",
+    "en": "Five Bells Fen"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "town-wiring",
+  "order": 9304,
+  "unit": {
+    "id": "town",
+    "order": 310,
+    "title": {
+      "zh": "点亮小镇",
+      "en": "Light the Town"
+    }
+  },
+  "topic": {
+    "id": "town-pairs",
+    "order": 1,
+    "title": {
+      "zh": "两盏灯怎么接",
+      "en": "Two lamps on a sign"
+    }
+  },
+  "stage": "exercise",
+  "title": {
+    "zh": "让两盏灯共用一条小线路",
+    "en": "Fit both lamps on a small line"
+  },
+  "brief": {
+    "zh": "电源是 12 V。选灯和接法，让每盏灯恰好得到 40 mA，整条线的需求不超过 60 mA。",
+    "en": "Use a 12 V supply. Pick the lamps and wiring for exactly 40 mA per lamp while keeping the line demand at or below 60 mA."
+  },
+  "concept": {
+    "zh": "区分单灯电流与线路电流",
+    "en": "Distinguish lamp current from line demand"
+  },
+  "hints": [
+    {
+      "zh": "如果每路都是 40 mA，并联的两路一共需要多少？",
+      "en": "If each branch draws 40 mA, how much do two parallel branches need together?"
+    }
+  ],
+  "workshop": {
+    "mode": "town",
+    "initial": {
+      "shops": 1,
+      "volts": 12,
+      "north": 60,
+      "ohms1": 300,
+      "target1": 40,
+      "parallel1": 1
+    },
+    "controls": [
+      {
+        "key": "parallel1",
+        "label": {
+          "zh": "面包坊接法",
+          "en": "Bakery lamps"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "串联",
+              "en": "Series"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "并联",
+              "en": "Parallel"
+            }
+          }
+        ]
+      },
+      {
+        "key": "ohms1",
+        "label": {
+          "zh": "每盏灯的电阻",
+          "en": "Resistance per lamp"
+        },
+        "options": [
+          {
+            "value": 100,
+            "label": {
+              "zh": "100 Ω",
+              "en": "100 Ω"
+            }
+          },
+          {
+            "value": 150,
+            "label": {
+              "zh": "150 Ω",
+              "en": "150 Ω"
+            }
+          },
+          {
+            "value": 300,
+            "label": {
+              "zh": "300 Ω",
+              "en": "300 Ω"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "parallel1": 0,
+      "ohms1": 150
+    }
+  }
+}

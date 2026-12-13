@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-cadence-prepare",
+  "order": 9814,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-cadence",
+    "order": 2,
+    "title": { "zh": "从属和弦回到主和弦", "en": "From dominant to tonic" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "在收尾前加一点准备", "en": "Prepare the final turn" },
+  "brief": { "zh": "三个重拍是 C、B、E。配好每个重拍，再按下属、属、主的顺序为乐句收尾。", "en": "The downbeats are C, B and E. Match each one, closing with subdominant, dominant and tonic in order." },
+  "concept": { "zh": "下属和弦的准备作用", "en": "Preparing the dominant" },
+  "hints": [
+    { "zh": "第一小节的 C 能配两个和弦。选那个还能为 G 和弦做准备的。", "en": "The opening C fits two chords. Pick the one that prepares G." }
+  ],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 3,
+      "cadence": 3,
+      "lead1": 1,
+      "echo1": 5,
+      "chord1": 1,
+      "lead2": 7,
+      "echo2": 2,
+      "chord2": 5,
+      "lead3": 3,
+      "echo3": 2,
+      "chord3": 1
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord2",
+        "label": { "zh": "第 2 小节", "en": "Bar 2" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord3",
+        "label": { "zh": "第 3 小节", "en": "Bar 3" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "chord1": 4,
+      "chord2": 5,
+      "chord3": 1
+    }
+  }
+}

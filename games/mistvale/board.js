@@ -1,0 +1,792 @@
+// All hit testing, animation and the minimap share the same world coordinates.
+;(() => {
+  'use strict'
+  const M = globalThis.MV
+  M.center = (x,y) => ({x:64+72*x,y:72+84*y+42*(x&1)})
+  const layer = p => p.z ?? 0
+  const same = (a,b) => a && b && a.x===b.x && a.y===b.y && layer(a)===layer(b)
+  const pos = p => M.center(p.x,p.y)
+  const cap = (a,v,b) => Math.max(a,Math.min(v,b))
+  const mix = (a,b,f) => a+(b-a)*f
+  const sprites = new Image()
+  sprites.src = 'art/sprites.png'
+  const frames = [
+    [6,6,352,340],[378,4,332,344],[735,25,340,321],[1093,0,355,345],
+    [0,350,360,354],[366,356,348,348],[720,356,357,351],[1118,387,312,316],
+    [3,741,351,339],[378,723,329,360],[725,736,351,340],[1080,732,366,348],
+  ]
+  function pick(map,x,y,z) {
+    const col=Math.round((x-64)/72)
+    for(let i=col-1;i<=col+1;i++){
+      const row=Math.floor((y-30-42*(i&1))/84)
+      if(row<0||row>=map.h||i<0||i>=map.w) continue
+      const p=M.center(i,row), dy=Math.abs(y-p.y)
+      if(dy<=42 && Math.abs(x-p.x)+dy*24/42<=48.01) return {x:i,y:row,z}
+    }
+  }
+  const hex = new Path2D('M-48 0 L-24 -42 H24 L48 0 24 42 H-24Z')
+  const watchtower = new Path2D('M-9 -8 H-5 V-4 H-2 V-8 H2 V-4 H5 V-8 H9 V0 H7 V8 H-7 V0 H-9 Z')
+  const pennant = new Path2D('M-9 -10 H12 L9 -2 L12 6 H-9 Z')
+  const diamond = new Path2D('M0 -8 L7 0 0 8 -7 0Z')
+  const star = new Path2D('M0 -10 L3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z')
+  const gateColors={cave:'#ffb174',wind:'#79f4ff',rift:'#eea3ff'}
+  // A guardian covers the tile's own marker. Keep the replacement visible
+  // at its feet, separate from the numbered flag, temper and health bar.
+  const badges=new Map()
+  M.guardianBadge=({kind,resource})=>{
+    const key=kind+'/'+resource
+    if(badges.has(key))return badges.get(key)
+    const image=document.createElement('canvas')
+    image.width=image.height=64
+    const c=image.getContext('2d')
+    c.imageSmoothingEnabled=false
+    const ink='#111d28',rim={village:'#ffce7d',node:'#84f0cc',fragment:'#ffe287',cache:'#afe1ff'}[kind]
+    const box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
+    c.beginPath();c.arc(32,32,27,0,Math.PI*2)
+    c.fillStyle=ink;c.fill()
+    c.lineWidth=10;c.strokeStyle=ink;c.stroke()
+    c.lineWidth=4;c.strokeStyle=rim;c.stroke()
+    if(kind==='fragment')M.drawLoot(c,'fragment',32,33)
+    else if(kind==='village'){
+      box(16,30,32,18,'#df9848');box(16,32,26,16,'#fff2bf')
+      box(26,36,9,12,'#522d25');box(37,35,6,6,'#825643')
+      for(let i=0;i<5;i++){
+        box(12+4*i,28-4*i,40-8*i,5,'#df583a')
+        box(12+4*i,28-4*i,8,4,'#ffad6d')
+      }
+    }else{
+      c.drawImage(M.stamp(resource),5,8,48,48)
+      c.strokeStyle=ink;c.lineWidth=5;c.lineJoin='round'
+      if(kind==='node'){
+        c.translate(47,16)
+        box(-12,-11,8,36,ink);box(-10,-9,4,32,'#ffeba6')
+        c.stroke(pennant);c.fillStyle=rim;c.fill(pennant)
+      }else{
+        c.translate(48,14);c.stroke(star);c.fillStyle='#fff3a6';c.fill(star)
+      }
+    }
+    badges.set(key,image)
+    return image
+  }
+  class Board {
+    constructor(onTap,onHover) {
+      this.el=document.querySelector('#board')
+      this.mini=document.querySelector('#mini')
+      this.ctx=this.el.getContext('2d',{alpha:false})
+      this.onTap=onTap
+      this.onHover=onHover
+      this.z=0
+      this.scale=1
+      this.overviewing=false
+      this.w=0; this.h=0
+      this.moves=[]; this.targets=[]; this.recruits=[]
+      this.effects=[]; this.grid=true
+      new ResizeObserver(()=>this.resize()).observe(this.el)
+      this.bindInput()
+      let prior=0
+      const tick=ms=>{
+        if(this.map && (this.effect || ms-prior>(this.overviewing?100:47) || this.dirty)) {
+          this.draw(ms)
+          prior=ms; this.dirty=false
+        }
+        requestAnimationFrame(tick)
+      }
+      tick(0)
+    }
+    load(s) {
+      this.chapter=M.mapOf(s)
+      this.s=s
+      this.views=[]
+      this.map=null
+      this.select(s,null)
+      this.setLayer(layer(s.units.find(u=>!u.side && u.type==='leader')||{}))
+    }
+    setLayer(z) {
+      if(!Number.isInteger(z) || z<0 || z>2 || (this.z===z && this.map)) return
+      const map=M.atLayer?.(this.s,z) ?? this.chapter.layers?.[z] ?? (z===0 ? this.chapter : null)
+      if(!map) return
+      if(this.map && this.w) this.views[this.z]={
+        x:(this.w/2-this.x)/this.scale, y:(this.h/2-this.y)/this.scale, scale:this.scale,
+        overview:this.overviewing,
+      }
+      this.z=z
+      this.map=map
+      this.large=map.w>=22 || map.h>=17
+      this.bg=M.terrain(this.map)
+      this.deep=[]
+      this.keeps=[]
+      const here=p=>layer(p)===z
+      const lords=(this.chapter.spawns||[]).filter(u=>u.type==='leader'&&here(u))
+      for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){
+        if(map.tiles[y][x]==='w'&&M.waterKind(this.s,x,y,z)==='deep')this.deep.push({x,y,z})
+        if(map.tiles[y][x]==='k'){
+          const p={x,y,z}
+          this.keeps.push({...p,side:lords.find(u=>same(u,p))?.side})
+        }
+      }
+      // The full-resolution terrain is static. Downsample it only once per map.
+      this.mini.height=cap(154,Math.round(this.mini.width*this.bg.height/this.bg.width),300)
+      this.thumbnail=document.createElement('canvas')
+      this.thumbnail.width=this.mini.width
+      this.thumbnail.height=this.mini.height
+      const thumb=this.thumbnail.getContext('2d')
+      thumb.imageSmoothingQuality='high'
+      thumb.drawImage(this.bg,0,0,this.mini.width,this.mini.height)
+      this.portals=(this.chapter.portals||[]).flatMap(({a,b,kind})=>[a,b].filter(here).map(p=>({...p,kind})))
+      this.landmarks=(this.chapter.landmarks||[]).map((p,i)=>({
+        ...p,number:i+1,beacon:this.chapter.beacons?.some(q=>same(p,q)),
+      })).filter(here)
+      this.loot=[...(this.chapter.loot||[]),this.chapter.treasure].filter(p=>p && here(p))
+      this.markerState=null
+      this.focus=this.s.units.find(u=>!u.side && u.type==='leader' && here(u)) ||
+        this.s.units.find(u=>!u.side && here(u)) || this.portals[0] || this.landmarks[0] ||
+        {x:(map.w-1)/2,y:(map.h-1)/2}
+      if(this.hover) this.onHover(null)
+      this.hover=null
+      this.resize(true)
+      const view=this.views[z]
+      if(view?.overview) this.overviewMap()
+      else if(view && this.w) {
+        const zoom=cap(this.min,view.scale,this.max)
+        this.camera(this.w/2-view.x*zoom,this.h/2-view.y*zoom,zoom,true)
+      }
+      this.dirty=true
+      this.onLayer?.(z)
+    }
+    resize(reset) {
+      if(!this.bg) return
+      const w=this.el.clientWidth, h=this.el.clientHeight
+      if(!w||!h) return
+      const oldWidth=this.w, oldHeight=this.h
+      this.dpr=Math.min(2,window.devicePixelRatio||1)
+      this.w=w;this.h=h
+      this.el.width=Math.round(w*this.dpr); this.el.height=Math.round(h*this.dpr)
+      this.fit=Math.min(w/this.bg.width,h/this.bg.height)
+      this.max=Math.max(this.fit*2.1,1.72)
+      this.measureView()
+      if(reset || !oldWidth) this.home()
+      else if(this.overviewing) this.overviewMap()
+      else if((w>h)!==(oldWidth>oldHeight)||Math.abs(h-oldHeight)>100||Math.abs(w-oldWidth)>160){
+        if(!this.large){
+          this.home()
+          if(this.selected && layer(this.selected)===this.z) this.reveal(this.selected)
+        }else this.camera(this.x+(w-oldWidth)/2,this.y+(h-oldHeight)/2,this.scale,true)
+      }
+      else this.camera(this.x+(w-oldWidth)/2,this.y+(h-oldHeight)/2,cap(this.min,this.scale,this.max),true)
+    }
+    measureView() {
+      // Reserve the button rows, even before game.js populates their contents.
+      const {w,h,bg}=this
+      const compact=w<=830
+      this.top=Math.min(h*.31,compact?102:64)
+      this.bottom=Math.min(h*.29,compact?56:68)
+      this.min=Math.min((w-16)/bg.width,(h-this.top-this.bottom)/bg.height)
+    }
+    overviewMap() {
+      if(!this.w || !this.map) return
+      const {w,h,bg,top,bottom}=this
+      // A wide monitor often leaves room for the minimap beside the world.
+      const mini=this.mini.parentElement
+      const right=mini.hidden?8:mini.offsetWidth+22
+      const room=mini.hidden?0:mini.offsetHeight+22
+      const above=Math.min(this.min,(h-top-room)/bg.height)
+      const beside=Math.min(this.min,(w-right-8)/bg.width)
+      const zoom=Math.max(above,beside)
+      const foot=above>=beside?Math.max(bottom,room):bottom
+      this.x=(w-bg.width*zoom)/2
+      if(beside>above)this.x=Math.min(this.x,w-right-bg.width*zoom)
+      this.y=top+(h-top-foot-bg.height*zoom)/2
+      this.scale=zoom
+      const changed=!this.overviewing
+      this.overviewing=true
+      this.dirty=true
+      if(this.hover||changed){this.hover=null;this.onHover(null)}
+    }
+    detailZoom() {
+      return cap(this.fit, this.w<580?.72:.86, this.max)
+    }
+    focusAt(x,y,zoom=this.scale) {
+      this.camera(this.w/2-x*zoom, (this.h+this.top-this.bottom)/2-y*zoom, zoom, true)
+    }
+    home() {
+      const {w,h,bg}=this
+      const focus=pos(this.focus)
+      if(this.large) {
+        const zoom=this.detailZoom()
+        this.focusAt(focus.x+cap(-this.w*.16/zoom,bg.width/2-focus.x,this.w*.16/zoom),focus.y,zoom)
+        return
+      }
+      const fill=Math.max(w/bg.width,h/bg.height)
+      const zoom=Math.min(this.max,Math.max(.72,Math.min(fill,Math.max(this.fit*1.9,1))))
+      const overview=(this.s.chapter===0&&!this.s.config) || this.z>0
+      this.camera(w/2-(overview && w>=760 ? bg.width*.5 : focus.x+55)*zoom,
+        h/2-(overview && h>=420 ? bg.height*.49 : focus.y-20)*zoom,zoom)
+    }
+    camera(x,y,zoom=this.scale,drag=false) {
+      // Leave room to pull an edge hex out from under the controls or minimap.
+      const clamp=(offset,space,start,end=start)=>space>=start+end ? (space+start-end)/2 : cap(space-end,offset,start)
+      const mini=drag&&!this.mini.parentElement.hidden
+      const right=mini?Math.min(this.w*.36, this.mini.parentElement.offsetWidth+22):0
+      this.x=clamp(x,this.w-this.bg.width*zoom,drag?18:0,right)
+      this.y=clamp(y,this.h-this.bg.height*zoom,drag?this.top:0,drag?this.bottom:0)
+      this.scale=zoom
+      if(this.overviewing){
+        this.overviewing=false
+        this.hover=null;this.onHover(null)
+      }
+      this.dirty=true
+    }
+    zoom(by,x=this.w/2,y=this.h/2) {
+      if(!this.map)return
+      if(by<1 && this.scale*by<=this.min) return this.overviewMap()
+      const z=cap(this.min,this.scale*by,this.max)
+      this.camera(x+(this.x-x)*z/this.scale,y+(this.y-y)*z/this.scale,z,true)
+    }
+    reveal(unit,center=false) {
+      if(!unit) return
+      if(layer(unit)!==this.z) this.setLayer(layer(unit))
+      const {x,y}=pos(unit)
+      if(this.overviewing && !center)return
+      if(center && (this.overviewing||this.large && this.scale<.5))return this.focusAt(x,y,this.detailZoom())
+      const px=this.x+x*this.scale, py=this.y+y*this.scale
+      const mini=this.mini.parentElement
+      if(center || px<40 || px>this.w-40 || py<this.top+14 || py>this.h-this.bottom-12 ||
+        (!mini.hidden && px>this.w-mini.offsetWidth-42 && py>this.h-mini.offsetHeight-42)) this.focusAt(x,y)
+    }
+    select(s,unit,cells=[],cast='') {
+      this.s=s
+      this.selected=unit
+      this.recruits=cells
+      this.guardians=M.wildUnits(s)
+      this.guardianBadges=[]
+      for(const u of this.guardians){
+        const site=M.wildSite?.(s,u.wild)
+        if(site)this.guardianBadges[u.wild]=M.guardianBadge(site)
+      }
+      this.cast=cast
+      this.skillTargets=unit&&cast?M.skillTargets(s,unit.id,cast):[]
+      const ready=unit&&!unit.side&&!s.side&&!cells.length&&!cast
+      this.moves=ready?M.moves(s,unit.id):[]
+      this.targets=ready?M.targets(s,unit.id):[]
+      this.transit=new Map()
+      for(const dest of this.moves)for(const p of dest.path){
+        if(!M.canStand(s,p,unit))this.transit.set(M.villageKey(p),p)
+      }
+      this.aura=unit&&M.auraOf(unit)
+      this.dirty=true
+    }
+    bindInput() {
+      const el=this.el, active=new Map()
+      const xy=e=>{ const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top} }
+      const flagAt=point=>this.landmarks.find(p=>{
+        const {x,y,size}=this.flagPosition(p,this.scale)
+        return Math.abs(point.x-this.x-x)<=11*size && Math.abs(point.y-this.y-y+2*size)<=9*size
+      })
+      const tile=p=>{
+        const flag=flagAt(p)
+        return flag?{x:flag.x,y:flag.y,z:this.z}:pick(this.map,(p.x-this.x)/this.scale,(p.y-this.y)/this.scale,this.z)
+      }
+      const pair=()=>{
+        const [a,b]=[...active.values()]
+        return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}
+      }
+      let start,drag
+      el.addEventListener('pointerdown',e=>{
+        if(e.button!==0) return
+        el.setPointerCapture(e.pointerId)
+        start=xy(e);active.set(e.pointerId,start)
+        drag=active.size>1
+      })
+      el.addEventListener('pointermove',e=>{
+        if(!this.map) return
+        const p=xy(e), last=active.get(e.pointerId)
+        if(!last) {
+          const hit=tile(p)
+          if(!same(hit,this.hover)) {this.hover=hit;this.onHover(hit);this.dirty=true}
+          return
+        }
+        if(active.size===2) {
+          const prev=pair()
+          active.set(e.pointerId,p)
+          const next=pair()
+          this.zoom(next.d/Math.max(prev.d,1),prev.x,prev.y)
+          if(!this.overviewing)this.camera(this.x+next.x-prev.x,this.y+next.y-prev.y,this.scale,true)
+        }else{
+          active.set(e.pointerId,p)
+          if(!drag && Math.hypot(p.x-start.x,p.y-start.y)>5) drag=true
+          if(drag&&!this.overviewing) this.camera(this.x+p.x-last.x,this.y+p.y-last.y,this.scale,true)
+        }
+        if(drag) {
+          el.style.cursor='grabbing'
+          if(this.hover) {this.hover=null;this.onHover(null)}
+        }
+      })
+      el.addEventListener('pointerup',e=>{
+        if(active.delete(e.pointerId) && !drag && this.map) {
+          const p=xy(e)
+          if(Math.hypot(p.x-start.x,p.y-start.y)<=7){
+            if(this.overviewing){
+              const flag=flagAt(p)
+              const {x,y}=flag?pos(flag):{x:(p.x-this.x)/this.scale,y:(p.y-this.y)/this.scale}
+              if(x>=0&&x<this.bg.width&&y>=0&&y<this.bg.height)this.focusAt(x,y,this.detailZoom())
+            }else this.onTap(tile(p))
+          }
+        }
+        el.style.cursor=''
+      })
+      el.addEventListener('pointercancel',e=>{active.delete(e.pointerId);drag=true;el.style.cursor=''})
+      el.addEventListener('pointerleave',()=>{this.hover=null;this.onHover(null)})
+      el.addEventListener('wheel',e=>{
+        e.preventDefault()
+        const {x,y}=xy(e)
+        this.zoom(Math.exp(cap(-.3,-e.deltaY*.0015,.3)),x,y)
+      },{passive:false})
+      const pan=e=>{
+        if(!this.map)return
+        const r=this.mini.getBoundingClientRect()
+        const x=cap(0,(e.clientX-r.left)/r.width,1)*this.bg.width
+        const y=cap(0,(e.clientY-r.top)/r.height,1)*this.bg.height
+        this.focusAt(x,y,this.overviewing||this.scale<.5?this.detailZoom():this.scale)
+        if(this.hover){this.hover=null;this.onHover(null)}
+      }
+      this.mini.onpointerdown=e=>{if(!e.button){this.mini.setPointerCapture(e.pointerId);pan(e)}}
+      this.mini.onpointermove=e=>{if(this.mini.hasPointerCapture(e.pointerId))pan(e)}
+    }
+    mark(p,color,fill,width=2,size=1) {
+      if(layer(p)!==this.z) return
+      const c=this.ctx,{x,y}=pos(p)
+      c.save(); c.translate(x,y); c.scale(size,size)
+      if(fill){c.fillStyle=fill;c.fill(hex)}
+      c.strokeStyle=color;c.lineWidth=width;c.stroke(hex);c.restore()
+    }
+    markers() {
+      // The game commits an action by replacing the state. Tokens are stable
+      // between commits, including while panning a large, densely built map.
+      if(this.markerState===this.s&&this.markerWards===this.s.wards)return
+      this.markerState=this.s
+      this.markerWards=this.s.wards
+      this.arrivals=[]
+      for(const wave of this.chapter.waves||[])if(wave.round===this.s.round+1){
+        for(const p of wave.spawns)if(layer(p)===this.z)this.arrivals.push({p,friendly:p.side===0})
+      }
+      this.tokens=this.portals.map(p=>({p,kind:p.kind}))
+      for(const p of this.chapter.beacons||[]) if(layer(p)===this.z)this.tokens.push({p,kind:'beacon'})
+      for(const p of this.loot){
+        if(this.guardians.some(u=>same(u,p)))continue
+        const loot=M.lootAt?.(this.s,p)
+        if(loot)this.tokens.push({p,kind:same(p,this.chapter.treasure)?'treasure':loot.item})
+      }
+      for(const p of M.markers(this.s))if(layer(p)===this.z){
+        if((p.kind==='node'||p.kind==='cache')&&this.guardians.some(u=>same(u,p)&&this.guardianBadges[u.wild]))continue
+        const color=M.colors[p.side]??(p.kind==='mission'?(p.done?'#7cffae':'#ff912a'):p.kind==='puzzle'?'#affffc':'#e6cf75')
+        this.tokens.push({p,kind:p.kind,color,site:true})
+      }
+    }
+    draw(ms) {
+      const {ctx:c,dpr,scale:z,map,bg,s,selected}=this
+      c.setTransform(dpr,0,0,dpr,0,0)
+      c.fillStyle=['#101e25','#120e26','#528abd'][this.z];c.fillRect(0,0,this.w,this.h)
+      c.translate(this.x,this.y);c.scale(z,z)
+      c.imageSmoothingEnabled=z<.5
+      c.drawImage(bg,0,0)
+      M.flags(c,map,s,ms)
+      c.fillStyle=(this.z===1 ? ['#7134a410','#63b4fa0e','#5a195d19','#19073730'] :
+        ['#ffc17412','#ffde6407','#ab3e3036','#17205576'])[M.time(s)]
+      c.fillRect(0,0,bg.width,bg.height)
+      const x0=Math.max(0,Math.floor((-this.x/z-128)/72)),x1=Math.min(map.w,Math.ceil((this.w-this.x)/z/72)+1)
+      const y0=Math.max(0,Math.floor((-this.y/z-192)/84)),y1=Math.min(map.h,Math.ceil((this.h-this.y)/z/84)+1)
+      const visible=p=>p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1
+      this.markers()
+      const units=[...s.units,...this.guardians].filter(u=>layer(u)===this.z)
+      if(this.overviewing){
+        c.scale(1/z,1/z)
+        this.pins(c,z,z,units,false)
+        this.overview(units)
+        this.effects=this.effects.filter(f=>ms-f.time<f.duration)
+        return
+      }
+      if(this.grid && z>=.36) {
+        c.save();c.strokeStyle=this.z===1?'#c7e2ff40':'rgba(29,40,34,.24)';c.lineWidth=.85/z
+        for(let i=x0;i<x1;i++) for(let j=y0;j<y1;j++){
+          const {x,y}=M.center(i,j)
+          c.translate(x,y);c.stroke(hex);c.translate(-x,-y)
+        }
+        c.restore()
+      }
+      for(const p of this.deep)if(visible(p))this.mark(p,'#1a496246','#0b28545e',1,.99)
+      for(const p of this.moves)if(visible(p))this.mark(p,'#acfbf496','#50c4dc39',1.35,.98)
+      for(const p of this.transit.values()){
+        if(p.z!==this.z||!visible(p))continue
+        const {x,y}=pos(p)
+        c.save();c.lineWidth=3;c.lineCap='round';c.strokeStyle='#acf6ff'
+        for(const d of [-6,3]){
+          c.beginPath();c.moveTo(x+d-3,y-7);c.lineTo(x+d+3,y);c.lineTo(x+d-3,y+7);c.stroke()
+        }
+        c.restore()
+      }
+      for(const p of this.recruits) this.mark(p,'#fffaba','#ffce4766',3,.93)
+      const nearby=units.filter(visible).sort((a,b)=>pos(a).y-pos(b).y)
+      const occupied=new Set(nearby.map(M.villageKey))
+      for(const {p,kind,site} of this.tokens){
+        if(!visible(p))continue
+        const taken=occupied.has(M.villageKey(p))
+        if(site){M.drawSite(c,pos(p),p,taken,ms);continue}
+        if(kind!=='beacon'){M.drawToken(c,pos(p),kind,ms,taken,same(p,this.hover));continue}
+        const {x,y}=pos(p)
+        c.save()
+        const tagged=this.landmarks.some(q=>same(p,q))
+        c.translate(x-(tagged?9:26),y-(tagged?45:28)+2*Math.sin(ms/400))
+        if(tagged)c.scale(.84,.84)
+        c.strokeStyle='#552726'; c.lineWidth=4; c.fillStyle='#ffde59'
+        c.beginPath()
+        for(let i=0;i<8;i++){c.lineTo(0,i%2?4:12);c.rotate(Math.PI/4)}
+        c.closePath();c.stroke();c.fill()
+        c.fillStyle='#fff6d4';c.fillRect(-2,-2,4,4);c.restore()
+      }
+      for(const {p,friendly} of this.arrivals){
+        if(!visible(p))continue
+        this.mark(p,friendly?'#8dedff':'#ff9064',friendly?'#2a88ee6b':'#ce35355e',3,.95)
+        const {x,y}=pos(p),text=friendly?'+':'!'
+        c.save()
+        c.font='bold 26px system-ui';c.textAlign='center';c.lineWidth=5
+        c.strokeStyle=friendly?'#153e92':'#842829';c.fillStyle=friendly?'#aff4ff':'#ffec8c'
+        c.strokeText(text,x,y+8);c.fillText(text,x,y+8)
+        c.restore()
+      }
+      if(this.hover) {
+        const step=this.moves.find(p=>same(p,this.hover))
+        if(step) {
+          c.save()
+          c.lineCap='round';c.setLineDash([1,10]);c.lineWidth=5;c.strokeStyle='#fffbcc'
+          c.beginPath()
+          for(const p of [selected,...step.path]) {
+            if(!p||layer(p)!==this.z) continue
+            const {x,y}=pos(p);c.lineTo(x,y)
+          }
+          c.stroke();c.restore()
+        }
+        this.mark(this.hover,'#fff7d4','#ffe18d28',2,.96)
+      }
+      if(selected) {
+        this.mark(selected,'#67432299','#ffd66435',6,.94)
+        this.mark(selected,'#fff2a3',null,3,.94)
+      }
+      for(const u of nearby){
+        if(this.targets.includes(u.id))this.mark(u,'#ff785c','#e23c342f',3,.95)
+        else if(this.skillTargets.includes(u.id)){
+          const bad=M.skills[this.cast].enemy
+          this.mark(u,bad?'#ff9cbd':'#9fffd7',bad?'#b8257540':'#39efaa40',4,.95)
+        }else if(this.aura&&!this.cast&&u!==selected&&u.side===selected.side&&M.distance(selected,u)<=this.aura.reach){
+          this.mark(u,'#ffed9fbb',null,2,.82)
+        }
+        if(u.wild!==undefined)this.mark(u,s.wild[u.wild].phase==='angry'?'#ff6f52':'#ffe189','#da8e1926',2,.91)
+      }
+      for(const u of nearby)this.paintUnit(u,ms)
+      c.save();c.scale(1/z,1/z)
+      c.imageSmoothingEnabled=true
+      for(const u of nearby)if(this.guardianBadges[u.wild]){
+        const p=pos(u),r=Math.min(24*z,Math.max(9,14*z))
+        const x=p.x*z-Math.min(24*z,40*z-r),y=p.y*z+Math.min(10*z,25*z-r)
+        c.drawImage(this.guardianBadges[u.wild],x-r,y-r,2*r,2*r)
+      }
+      for(const p of this.landmarks)if(visible(p))this.flag(c,p,z)
+      c.restore()
+      this.drawEffects(ms)
+      this.overview(units)
+    }
+    paintUnit(u,ms) {
+      const c=this.ctx,e=this.effect,p=pos(u)
+      const chosen=this.selected?.id===u.id
+      const own=!u.side, tired=own && u.acted && this.s.side===0
+      const w=u.type==='leader'||u.type==='rider'||M.creatures[u.type]?73:64
+      let alpha=1, bob=Math.round(Math.sin(ms*.0028+u.id)*1.1)
+      if(e?.id===u.id) {
+        p.x+=e.dx||0;p.y+=e.dy||0
+        if(e.fade!==undefined) alpha=e.fade
+      }
+      if(e?.target===u.id) p.x+=e.shake||0
+      c.save()
+      c.translate(p.x,p.y);c.globalAlpha=alpha
+      c.beginPath();c.ellipse(0,16,29,10,0,0,Math.PI*2)
+      c.fillStyle='#102024bf';c.fill()
+      const color=u.wild!==undefined?'#ffcd6a':M.colors[u.side]
+      c.lineWidth=3;c.strokeStyle=color;c.stroke()
+      if(u.order){
+        c.fillStyle=u.order==='charge'?'#ffd86b':'#a9fbf6';c.strokeStyle='#162031';c.lineWidth=4
+        c.font='bold 20px Georgia';c.textAlign='center'
+        const sign=u.order==='charge'?'✦':'◆'
+        c.strokeText(sign,-24,15);c.fillText(sign,-24,15)
+      }
+      if(tired) c.globalAlpha*=.73
+      const custom=M.frameFor?.(u)
+      const frame=custom?.rect || frames[M.index(u)]
+      const sheet=custom?.image || sprites
+      if((sheet.naturalWidth??sheet.width) && frame) {
+        c.imageSmoothingEnabled=true
+        c.imageSmoothingQuality='high'
+        c.drawImage(sheet,...frame,-Math.floor(w/2),20-w+bob,w,w)
+      }
+      c.globalAlpha=alpha
+      if(u.wild!==undefined||u.effects?.length){
+        const angry=u.wild!==undefined&&this.s.wild[u.wild].phase==='angry'
+        const bad=u.effects?.some(e=>M.skills[e.skill].enemy)
+        const sign=u.wild!==undefined?(angry?'!':'◆'):(bad?'−':'+')
+        c.strokeStyle='#162034';c.lineWidth=4;c.fillStyle=angry||bad?'#ff887a':u.wild!==undefined?color:'#93ffca'
+        c.font='bold 22px Georgia';c.textAlign='center'
+        c.strokeText(sign,26,-20);c.fillText(sign,26,-20)
+      }
+      const hp=u.hp/M.stats(u).hp
+      c.fillStyle='#111d26';c.fillRect(-24,25,48,8)
+      c.fillStyle='#6b352a';c.fillRect(-22,27,44,4)
+      c.fillStyle=hp<.3?'#ff604f':hp<.6?'#ffcb52':own?'#89df74':color
+      c.fillRect(-22,27,Math.ceil(hp*44),4)
+      c.fillStyle='rgba(255,255,219,.44)';c.fillRect(-22,27,Math.ceil(hp*44),1)
+      if(chosen) {
+        const y=13-w+Math.sin(ms*.005)*2
+        c.beginPath(); c.moveTo(-9,y-10);c.lineTo(0,y);c.lineTo(9,y-10);c.closePath()
+        c.strokeStyle='#744420';c.lineWidth=3;c.stroke();c.fillStyle='#fff4a6';c.fill()
+      }
+      if(u.branch||M.promotable(u)||tired){
+        c.font='bold 19px Georgia';c.textAlign='center'
+        c.strokeStyle='#13212c';c.lineWidth=4
+        const char=M.promotable(u)?'↑':u.branch?'★':'✓'
+        c.strokeText(char,26,26);c.fillStyle=tired?'#bccdd6':'#ffd860';c.fillText(char,26,26)
+      }
+      c.restore()
+    }
+    flagPosition(p,z) {
+      const {x,y}=pos(p)
+      // A village's own banner waves to the right. Leave both the roof and
+      // the unit in the middle readable, even when a landmark has a garrison.
+      const size=this.overviewing?.97:cap(.88,z*1.14,1.51)
+      const px=x*z-Math.max(12,39*z),py=y*z-Math.max(13,34*z)
+      return {x:Math.max(10*size,px),y:Math.max(12*size,py),size}
+    }
+    flag(c,p,z) {
+      const {x,y,size}=this.flagPosition(p,z)
+      const complete=M.landmarkDone?.(this.s,p.number-1)
+      const quiet=this.chapter.mission==='cipher'&&!complete
+      c.save()
+      c.translate(x,y)
+      c.scale(size,size)
+      c.lineJoin='round'
+      c.strokeStyle='#382116';c.lineWidth=3.5
+      c.fillStyle='#432419';c.fillRect(-11,-13,4,29)
+      c.fillStyle='#ffeab1';c.fillRect(-10,-12,2,27)
+      c.stroke(pennant)
+      c.fillStyle=quiet?'#395770':complete?'#77efb1':'#ffcb55';c.fill(pennant)
+      c.fillStyle=quiet?'#96bcd4':complete?'#daffea':'#fff1a6';c.fillRect(-9,-10,20,2)
+      c.font='900 13px system-ui';c.textAlign='center';c.textBaseline='middle'
+      c.fillStyle=quiet?'#eff4ff':'#452215';c.fillText(String(p.number),0,-1,16)
+      c.restore()
+    }
+    // Draw icons in display pixels. A keep remains distinct from a troop
+    // even on a forty-column map fitted into a phone's width.
+    pins(g,kx,ky,units,mini) {
+      const sz=mini?1:cap(.72,kx*3,1.25)
+      const pin=(p,fn)=>{
+        const {x,y}=pos(p)
+        g.save();g.translate(x*kx,y*ky);g.scale(sz,sz);fn();g.restore()
+      }
+      g.save()
+      g.lineJoin='round';g.strokeStyle='#081923';g.lineWidth=3
+      for(const {p,kind,color} of this.tokens){
+        if(kind==='cache'||gateColors[kind]||['mission','beacon','puzzle'].includes(kind))continue
+        pin(p,()=>{
+          g.fillStyle=color??M.tokenColor(kind)
+          if(kind==='node'||kind==='building'){
+            g.strokeRect(-2,-2,4,4);g.fillRect(-2,-2,4,4)
+          }else{
+            g.scale(.63,.63);g.stroke(diamond);g.fill(diamond)
+          }
+        })
+      }
+      for(const u of units)pin(u,()=>{
+        if(!mini&&this.guardianBadges[u.wild]){
+          g.imageSmoothingEnabled=true
+          g.drawImage(this.guardianBadges[u.wild],-9,-9,18,18)
+          return
+        }
+        const leader=u.type==='leader', radius=leader?7:4
+        g.fillStyle=u.wild!==undefined?'#ffcd6a':M.colors[u.side]
+        g.beginPath();g.arc(0,0,radius,0,7);g.stroke();g.fill()
+        if(leader||u.id===this.selected?.id){
+          g.lineWidth=2;g.strokeStyle='#fff7c7';g.stroke()
+        }
+      })
+      for(const p of this.keeps)pin(p,()=>{
+        g.fillStyle=M.colors[p.side]??'#d9d6cd'
+        g.stroke(watchtower);g.fill(watchtower)
+        g.fillStyle='#182438';g.fillRect(-2,2,4,6)
+        g.fillStyle='#fff4cd';g.fillRect(-7,-2,14,2)
+      })
+      for(const {p,friendly} of this.arrivals)pin(p,()=>{
+        g.lineWidth=3;g.strokeStyle=friendly?'#88e4ff':'#ff6c57'
+        g.strokeRect(-5,-5,10,10)
+      })
+      for(const {p,kind,color} of this.tokens){
+        if(gateColors[kind])pin(p,()=>{
+          g.beginPath();g.arc(0,0,7,0,7);g.stroke();g.fillStyle=gateColors[kind];g.fill()
+          g.fillStyle='#162638';g.beginPath();g.arc(0,0,3.5,0,7);g.fill()
+        })
+        else if(['beacon','mission','puzzle'].includes(kind))pin(p,()=>{
+          const shape=kind==='beacon'?star:diamond
+          g.fillStyle=color??'#ffde59';g.stroke(shape);g.fill(shape)
+        })
+      }
+      for(const p of this.landmarks){
+        if(!mini)this.flag(g,p,kx)
+        else pin(p,()=>{
+          g.translate(-8,-9);g.scale(.73,.73)
+          g.fillStyle='#ffda63';g.stroke(pennant);g.fill(pennant)
+          g.fillRect(-10,-10,3,23)
+        })
+      }
+      g.restore()
+    }
+    overview(units) {
+      if(this.mini.parentElement.hidden){this.miniReady=false;return}
+      if(this.miniReady && !this.dirty && !this.effect && this.miniState===this.s)return
+      this.miniReady=true
+      this.miniState=this.s
+      const g=this.mini.getContext('2d'),{bg,scale:z}=this
+      const {width:w,height:h}=this.mini,kx=w/bg.width,ky=h/bg.height
+      g.resetTransform()
+      g.drawImage(this.thumbnail,0,0)
+      g.fillStyle='#0e213449';g.fillRect(0,0,w,h)
+      this.pins(g,kx,ky,units,true)
+      // Clip the frame to the actual map, including the padded edges.
+      const x=cap(1.5,-this.x/z*kx,w-1.5), y=cap(1.5,-this.y/z*ky,h-1.5)
+      const right=cap(x,(this.w-this.x)/z*kx,w-1.5),bottom=cap(y,(this.h-this.y)/z*ky,h-1.5)
+      g.fillStyle='#07142840'
+      g.fillRect(0,0,w,y);g.fillRect(0,bottom,w,h-bottom)
+      g.fillRect(0,y,x,bottom-y);g.fillRect(right,y,w-right,bottom-y)
+      g.strokeStyle='#ffefba';g.lineWidth=3
+      g.strokeRect(x,y,right-x,bottom-y)
+    }
+    drawEffects(ms) {
+      const c=this.ctx
+      this.effects=this.effects.filter(f=>ms-f.time<f.duration)
+      for(const f of this.effects){
+        if(layer(f)!==this.z)continue
+        const t=Math.max(0,(ms-f.time)/f.duration)
+        c.save()
+        c.translate(f.x,f.y-38-t*38);c.globalAlpha=Math.min(1,(1-t)*3)
+        c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#17212a';c.lineWidth=5
+        c.strokeText(f.label,0,0);c.fillStyle=f.color;c.fillText(f.label,0,0)
+        c.restore()
+      }
+      const e=this.effect
+      if(!e || e.z!==this.z) return
+      if(e.orb) {
+        c.fillStyle='#fff3a7';c.shadowColor='#47cbff';c.shadowBlur=12
+        c.beginPath();c.arc(e.orb.x,e.orb.y,6,0,Math.PI*2);c.fill();c.shadowBlur=0
+      }
+      if(e.spark) {
+        c.save();c.translate(e.spark.x,e.spark.y)
+        c.fillStyle=e.color
+        for(let i=0;i<10;i++) {c.rotate(2.4);c.fillRect(0,8+e.t*(20+i*3),3,8*(1-e.t))}
+        c.restore()
+      }
+    }
+    // Work on a throwaway visual copy. Save data always contains a complete action.
+    async animate(before,after,events,fast,miss) {
+      const s=structuredClone(before)
+      this.select(s,null)
+      const find=id=>s.units.find(u=>u.id===id)??this.guardians.find(u=>u.id===id)
+      const tween=(duration,frame)=>new Promise(resolve=>{
+        const start=performance.now()
+        const step=ms=>{
+          const t=cap(0,(ms-start)*(fast?3.5:1)/duration,1)
+          frame(t);this.dirty=true
+          if(t<1) requestAnimationFrame(step)
+          else resolve()
+        }
+        requestAnimationFrame(step)
+      })
+      const label=(u,word,color)=>this.effects.push({...pos(u),z:layer(u),label:word,color,time:performance.now(),duration:fast?360:690})
+      for(const ev of events) {
+        const u=find(ev.id)
+        const fx=this.effect={id:ev.id,z:layer(u||ev),t:0}
+        if(ev.kind==='move'){
+          for(const step of ev.path) {
+            this.reveal(step)
+            const a=pos(u),b=pos(step)
+            M.sound('move')
+            await tween(132,t=>{fx.dx=(b.x-a.x)*t;fx.dy=(b.y-a.y)*t-9*Math.sin(t*Math.PI)})
+            Object.assign(u,step); fx.dx=fx.dy=0
+          }
+        }else if(ev.kind==='travel'){
+          this.reveal(ev.from)
+          M.sound('promote')
+          fx.spark=pos(ev.from)
+          fx.color=M.tokenColor(ev.portal)
+          await tween(240,t=>{fx.t=t;fx.fade=1-t;fx.dy=-18*t})
+          Object.assign(u,ev.to)
+          fx.z=layer(ev.to);fx.spark=pos(ev.to)
+          this.reveal(ev.to,true)
+          await tween(260,t=>{fx.t=t;fx.fade=t;fx.dy=-18*(1-t)})
+        }else if(ev.kind==='skill'){
+          const v=find(ev.target),a=pos(u),b=pos(v),k=M.skills[ev.skill]
+          this.reveal(v)
+          M.sound(k.enemy?'strike':'heal')
+          await tween(240,t=>{fx.orb={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)-15-24*Math.sin(t*Math.PI)}})
+          fx.orb=null;fx.spark=b;fx.color=k.enemy?'#ff87ae':k.kind==='heal'?'#86ffc1':'#ffe080'
+          v.hp+=ev.amount
+          label(v,ev.amount?'+'+ev.amount:k.name[document.documentElement.lang.startsWith('en')?'en':'zh'],fx.color)
+          await tween(360,t=>{fx.t=t})
+        }else if(ev.kind==='bound'){
+          this.guardians=this.guardians.filter(v=>v.wild!==ev.den)
+          const v=after.units.find(x=>x.id===ev.ally)
+          s.units.push(v)
+          this.reveal(v)
+          M.sound('promote');fx.spark=pos(v);fx.color='#ffe393'
+          await tween(460,t=>{fx.t=t})
+        }else if(ev.kind==='strike'){
+          this.reveal(ev)
+          const a=pos(u),b=pos(ev),v=find(ev.target)
+          const ranged=ev.range==='ranged'
+          await tween(132,t=>{
+            fx.dx=(b.x-a.x)*t*(ranged?.12:.45)
+            fx.dy=(b.y-a.y)*t*(ranged?.12:.45)-4*Math.sin(t*Math.PI)
+            if(ranged) fx.orb={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)-15-18*Math.sin(t*Math.PI)}
+          })
+          fx.orb=null;fx.target=v.id
+          v.hp=ev.hp
+          M.sound(ev.damage?'strike':'miss')
+          label(v,ev.damage?'−'+ev.damage:miss,ev.damage?'#ffd297':'#eff6ff')
+          const {dx,dy}=fx
+          if(ev.damage) {fx.spark={x:b.x,y:b.y-8};fx.color='#ffe08b'}
+          await tween(214,t=>{
+            fx.dx=dx*(1-t);fx.dy=dy*(1-t);fx.t=t
+            fx.shake=(ev.damage?Math.sin(t*18)*7:15*Math.sin(t*Math.PI))*(1-t)
+          })
+        }else if(ev.kind==='death'){
+          await tween(280,t=>{fx.fade=1-t;fx.dy=t*14})
+          if(u.wild!==undefined)this.guardians=this.guardians.filter(v=>v!==u)
+          else s.units.splice(s.units.indexOf(u),1)
+        }else if(ev.kind==='heal'){
+          u.hp=ev.hp;label(u,'+'+ev.amount,'#99ff9b')
+        }else if(ev.kind==='loot'||ev.kind==='item'||ev.kind==='revive'){
+          if(ev.kind==='revive') u.hp=ev.hp
+          this.reveal(u)
+          M.sound('capture')
+          fx.spark=pos(u);fx.color='#ffec88'
+          await tween(200,t=>{fx.t=t})
+        }else if(ev.kind==='promote'||ev.kind==='recruit'){
+          M.sound(ev.kind)
+          const created=after.units.find(v=>v.id===ev.id)
+          if(!u)s.units.push(created)
+          fx.z=layer(created)
+          this.reveal(created);fx.spark=pos(created);fx.color='#fff1a1'
+          await tween(390,t=>{fx.t=t;fx.fade=t})
+        }else if(ev.kind==='capture') M.sound('capture')
+        else if(ev.kind==='turn' && !ev.side) M.sound('turn')
+        this.effect=null
+      }
+      this.s=after
+      this.guardians=M.wildUnits(after)
+    }
+  }
+  M.Board=Board
+})()

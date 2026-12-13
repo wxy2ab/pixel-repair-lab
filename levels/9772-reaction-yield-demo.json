@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "reaction-yield-demo",
+  "order": 9772,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-yield",
+    "order": 2,
+    "title": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" }
+  },
+  "stage": "demo",
+  "title": { "zh": "多给氧气，水一定更多吗？", "en": "Does more oxygen always make more water?" },
+  "brief": { "zh": "固定氢气量，只改氧气量。观察理论产量何时停止增加。再试着以 75% 的产率收集 6 mol 水，原料都用完。", "en": "Hold hydrogen steady and change oxygen. When does the theoretical yield stop growing? Then collect 6 mol of water at 75% yield with no leftover inputs." },
+  "concept": { "zh": "限量反应物与产率", "en": "Limiting reactants and yield" },
+  "hints": [
+    { "zh": "比较两种原料各自能支持的反应份数，只有较小的数变大，理论产量才会增加。", "en": "Compare how many batches each input supports. Only increasing the smaller number can raise the theoretical yield." }
+  ],
+  "workshop": {
+    "mode": "reaction",
+    "initial": {
+      "recipe": 0,
+      "left": 2,
+      "oxygen": 1,
+      "product": 2,
+      "stock": 4,
+      "gas": 1,
+      "target": 6,
+      "yieldPct": 75
+    },
+    "controls": [
+      {
+        "key": "stock",
+        "label": { "zh": "H₂ 供应量", "en": "H₂ supply" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 mol", "en": "4 mol" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 mol", "en": "6 mol" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8 mol", "en": "8 mol" }
+          }
+        ]
+      },
+      {
+        "key": "gas",
+        "label": { "zh": "O₂ 供应量", "en": "O₂ supply" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1 mol", "en": "1 mol" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 mol", "en": "2 mol" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 mol", "en": "3 mol" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 mol", "en": "4 mol" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5 mol", "en": "5 mol" }
+          }
+        ]
+      }
+    ]
+  }
+}

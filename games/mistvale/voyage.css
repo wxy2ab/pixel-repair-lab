@@ -1,0 +1,149 @@
+/* The center strip collapses its material counters before hiding text. */
+#field{container-type:inline-size}
+#commandbar{
+  position:absolute;z-index:1;top:15px;left:50%;transform:translateX(-50%);
+  display:flex;gap:2px;padding:3px;background:#0a1824ed;border-radius:5px;
+  border:1px solid #c5a670;box-shadow:0 2px 6px #03090cb3;white-space:nowrap
+}
+#commandbar button{display:flex;gap:6px;align-items:center;color:#f0d6a0;padding:0 11px;height:34px;font-size:14px;font-weight:600}
+#commandbar button+button{border-left:1px solid #726249}
+#commandbar button:hover,.layerpick button:hover,.itinerary button:hover{background:#32475a}
+#commandbar b{color:#e2eff5;font:bold 14px Georgia}
+#commandbar small{display:flex;align-items:center;gap:2px;color:#f7ebd5;font:600 14px Georgia}
+#commandbar small:first-of-type{margin-left:5px}
+#commandbar canvas{width:23px;height:23px}
+#commandbar.large-stock small{flex-direction:column;gap:0;font:600 12px/14px "Segoe UI",sans-serif}
+#commandbar.large-stock canvas{width:18px;height:18px}
+#commandbar [data-do=stop]{color:#ffe19a;background:#654326;border-radius:2px}
+#commandbar .ic{color:#f7cb76}
+#tools [data-do=random]{color:#ffdf83}
+#tools [data-do=random] span{display:none}
+@media(min-width:1090px) and (min-height:561px){
+  #tools [data-do=random]{width:auto;padding:0 11px}
+  #tools [data-do=random] span{display:inline;font-size:14px;font-weight:600}
+}
+.suggestion{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:12px 0;padding-block:9px;border-block:1px solid #776347;font-size:14px}
+.suggestion .btn{width:auto;flex:none;height:34px;font-size:13px}
+#objective{text-align:left}
+#objective:hover{background:#293a44}
+#objective .goal-list{font-size:13px}
+.goal-list{display:flex;gap:5px 13px;flex-wrap:wrap;line-height:1.6}
+.goal-list span{white-space:nowrap}
+.goal-list b{color:var(--gold)}
+.goal-list .achieved,.goal-list .achieved b,#objective .achieved b{color:#9de196}
+.army-report{display:grid;grid-template-columns:1fr auto;gap:2px 5px;margin:10px 0;background:#080f164f;border-block:1px solid #83949233;padding:9px 12px;align-items:center}
+.army-report small{grid-column:1;color:#cad4cf}
+.army-report .btn{width:auto;grid-area:1/2/3/3;height:37px;font-size:13px}
+.report .journal{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid #72849042;padding:7px 0;font-size:14px}
+.report .journal span{font-size:12px;min-width:6.6em}
+#modal.menu .choices{margin-top:12px}
+#modal.orders .entry>div{flex:1}
+#modal.orders .entry .btn{width:auto;flex:none}
+#modal.generator{width:min(888px,94vw)}
+.generator .content{padding:17px 20px}
+.kinds,.settings,.config-grid{display:grid;gap:10px}
+.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kinds button{position:relative;isolation:isolate;display:flex;align-items:end;text-align:left;box-shadow:0 3px 8px #09212a59;
+  background-size:auto 404%;background-position:57% var(--offset);height:87px;border:1px solid #82795b;border-radius:4px;overflow:hidden}
+.kinds button:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08131efc,transparent 86%);z-index:-1}
+.kinds button[aria-pressed=false]{filter:saturate(.54) brightness(.85)}
+.kinds button[aria-pressed=true]{border-color:#ffe5a7;box-shadow:inset 0 0 0 2px #e1ad61}
+.kinds button[aria-pressed=true]:after{content:"✓";font-weight:bold;position:absolute;top:0;right:0;line-height:1;background:#ffe3a0;padding:5px;color:#4a3625;border-bottom-left-radius:5px}
+.kinds b{font:700 21px var(--type);color:#ffedc0;text-shadow:0 1px 3px black;padding:9px 13px}
+.generator .rule-line{margin:11px 0 15px;font-size:14px}
+.config-grid{grid-template-columns:1.08fr 1fr;gap:22px}
+.settings{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:9px 13px}
+.settings label{display:grid;gap:3px;color:var(--muted);font-size:13px}
+.settings input,.settings select{background:#0b1924;border:1px solid #69716a;color:#ffedc2;border-radius:3px;padding:5px 9px;height:34px;font:500 14px "Segoe UI","Microsoft YaHei",sans-serif;min-width:0;width:100%}
+.settings input:focus,.settings select:focus{outline:1px solid var(--gold)}
+.settings option{background:#0b1924}
+.seedrow{display:flex;align-items:end;gap:10px;grid-column:span 2}
+.seedrow label{flex:1;min-width:0}
+.seedrow input{font:bold 18px Georgia;letter-spacing:.05em}
+.seedrow button{height:34px;width:auto;padding:0 16px}
+.map-preview{align-self:start;background:#0b1924a6;border:1px solid #62716e;border-radius:4px;padding:11px 15px;min-width:0}
+#draftmap{width:100%;height:auto;display:block;margin:8px auto}
+.preview-meta,.layerpick,.itinerary{display:flex;align-items:center;gap:5px}
+.preview-meta{justify-content:space-between;color:var(--gold)}
+.preview-meta b{font:700 19px var(--type)}
+.map-preview small,#config-note{color:var(--muted);font-size:13px}
+.map-preview p{font-size:14px;line-height:1.6;margin:7px 0 0}
+.layerpick{border-block:1px solid #625840;padding:4px 0;margin-bottom:5px}
+.layerpick button,.itinerary button{color:#bfcbd1;font-size:13px;white-space:nowrap;padding:5px 9px;border-radius:3px}
+.layerpick button{flex:1}
+.layerpick [aria-pressed=true],.itinerary [aria-pressed=true]{background:#324959;color:#ffe5ad}
+.itinerary{overflow:auto;border-bottom:1px solid #766442;padding:0 0 6px;scrollbar-width:thin}
+.scope{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:8px 0 12px;font-size:13px}
+.scope b{margin-right:auto;color:#ffe6b3}
+.scope button{color:#abdbeb;text-decoration:underline dotted;text-underline-offset:3px}
+#config-note{padding:10px 0}
+.generator .row .gold{width:130%}
+@media(min-width:761px) and (min-height:561px){
+  .generator .row{position:sticky;bottom:0;background:#142430;box-shadow:0 -6px 12px #142430;padding:5px 0}
+  .config-grid{grid-template-columns:1.33fr 1fr}
+  .settings{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .settings select{padding:5px}
+  .seedrow button{padding-inline:9px}
+  .generator .content{padding-block:12px}
+  .generator .settings label:has([name=mixedCity]){grid-column:span 2}
+}
+@media(min-width:761px) and (min-height:561px) and (max-height:840px){
+  .kinds button{height:68px}
+  .generator .rule-line{margin:6px 0 9px}
+  #draftmap{max-height:158px;object-fit:contain}
+  .map-preview p{font-size:13px;line-height:1.4}
+  .generator .row .btn{height:37px}
+}
+@container (max-width:1250px){
+  #commandbar:has([data-do=orders]) small{display:none}
+  #commandbar.large-stock button{padding-inline:5px;gap:4px}
+}
+@container (max-width:1010px){
+  #commandbar small{display:none}
+  #commandbar button{font-size:13px;padding:0 6px}
+  #commandbar:has([data-do=orders]) span{display:none}
+}
+@container (max-width:830px){
+  #commandbar{top:63px;left:16px;transform:none}
+  #commandbar:has([data-do=orders]) span{display:inline}
+  #commandbar button{height:28px}
+  #notice{top:107px}
+}
+@media(max-width:1080px){
+  #tools{gap:4px}
+  #tools button{width:34px}
+}
+@media(max-width:760px),(max-height:560px){
+  #tools button{width:30px}
+  #commandbar{left:7px;top:49px;transform:none;padding:2px}
+  #commandbar button{height:27px;font-size:12px;gap:4px;padding:0 6px}
+  #commandbar b{font-size:12px}
+  #notice{top:88px}
+  #objective .goal-list{font-size:11px;gap:0 7px}
+  .generator .content{padding:11px}
+  .config-grid{grid-template-columns:1fr;gap:12px}
+  .kinds{gap:5px}
+  .scope{gap:4px 7px;font-size:12px}
+  .kinds button{height:65px}
+  .kinds b{font-size:16px;padding:6px}
+  .settings{gap:6px 9px}
+  .settings input,.settings select{height:32px;padding:4px;font-size:13px}
+  .generator .rule-line{font-size:13px;margin:7px 0}
+  .generator .row{position:sticky;bottom:0;background:#142430;padding:6px 0;gap:4px}
+  .generator .row .btn{font-size:13px;height:39px}
+  #draftmap{max-width:295px}
+  .army-report{padding:8px}
+  #modal.menu .btn{font-size:13px}
+}
+@media(max-width:370px){
+  #tools [data-do=random]{display:none}
+  #commandbar button{padding:0 5px}
+  #commandbar .ic{width:14px}
+  .generator .row .ic{display:none}
+  #modal.menu .btn{font-size:12px}
+}
+@media(max-width:430px){
+  :lang(en) #commandbar:has([data-do=orders]) .ic{display:none}
+  :lang(en) #commandbar:has([data-do=orders]) button{padding:0 4px}
+  :lang(en) #objective .goal-list{gap:0 4px;font-size:10px}
+}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-valley",
+  "order": 9733,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-balance",
+    "order": 2,
+    "title": { "zh": "鹿群与狼群", "en": "Deer and wolves" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "让山谷留住两群动物", "en": "Keep both species in the valley" },
+  "brief": { "zh": "18 只鹿，承载量 80。选择起始狼数，让第 10 冬有 42 至 56 只鹿，至少 3 只狼。", "en": "Start with 18 deer and capacity 80. Choose a pack that leaves 42–56 deer and at least 3 wolves in winter 10." },
+  "concept": { "zh": "鹿群与狼群", "en": "Deer and wolves" },
+  "hints": [
+    { "zh": "狼太多，小鹿群来不及恢复。没有狼，又无法形成狼群。", "en": "A large pack may exhaust a small herd. A pack cannot start from zero." }
+  ],
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 18,
+      "wolves": 8,
+      "capacity": 80,
+      "minDeer": 42,
+      "maxDeer": 56,
+      "minWolves": 3,
+      "floor": 0
+    },
+    "controls": [
+      {
+        "key": "wolves",
+        "label": { "zh": "起始狼数", "en": "Starting wolves" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8", "en": "8" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "wolves": 2
+    }
+  }
+}

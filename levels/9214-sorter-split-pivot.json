@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-split-pivot",
+  "order": 9214,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-split",
+    "order": 2,
+    "title": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "试算基准两侧的工作量", "en": "Count the work on both sides" },
+  "brief": { "zh": "这次用末尾的 4 作基准。预测快速排序从头到尾总共比较几次。", "en": "Use the last value, 4, as pivot. Predict the total comparisons made by quicksort." },
+  "concept": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" },
+  "hints": [
+    { "zh": "首轮比 6 次，左右各余 3 块。两边的末尾都恰好是各自的中间值。", "en": "The first partition takes 6 comparisons. Each side then has three batteries with its median at the end." }
+  ],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 6,
+      "method": 3,
+      "budget": 14,
+      "bins": 0,
+      "guess": 6
+    },
+    "controls": [
+      {
+        "key": "guess",
+        "label": { "zh": "预测比较次数", "en": "Predict comparisons" },
+        "options": [
+          {
+            "value": 6,
+            "label": { "zh": "6 次", "en": "6" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10 次", "en": "10" }
+          },
+          {
+            "value": 21,
+            "label": { "zh": "21 次", "en": "21" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "guess": 10
+    }
+  }
+}

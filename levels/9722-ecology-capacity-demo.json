@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "ecology-capacity-demo",
+  "order": 9722,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-capacity",
+    "order": 1,
+    "title": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" }
+  },
+  "stage": "demo",
+  "title": { "zh": "换一片草场再数一次", "en": "Try a different meadow" },
+  "brief": { "zh": "保持起始鹿数不变，先后试两种承载量。再让起始鹿数超过承载量，观察曲线会往哪边走。", "en": "Keep the starting herd fixed and compare two capacities. Then start above capacity and see which way the curve moves." },
+  "concept": { "zh": "草场能养多少只鹿？", "en": "How many deer can the meadow support?" },
+  "hints": [],
+  "workshop": {
+    "mode": "ecology",
+    "initial": {
+      "deer": 20,
+      "wolves": 0,
+      "capacity": 40,
+      "minDeer": 0,
+      "maxDeer": 100,
+      "minWolves": 0,
+      "floor": 0
+    },
+    "controls": [
+      {
+        "key": "deer",
+        "label": { "zh": "起始鹿数", "en": "Starting deer" },
+        "options": [
+          {
+            "value": 20,
+            "label": { "zh": "20", "en": "20" }
+          },
+          {
+            "value": 50,
+            "label": { "zh": "50", "en": "50" }
+          }
+        ]
+      },
+      {
+        "key": "capacity",
+        "label": { "zh": "草场承载量 K", "en": "Carrying capacity K" },
+        "options": [
+          {
+            "value": 40,
+            "label": { "zh": "40", "en": "40" }
+          },
+          {
+            "value": 60,
+            "label": { "zh": "60", "en": "60" }
+          },
+          {
+            "value": 80,
+            "label": { "zh": "80", "en": "80" }
+          }
+        ]
+      }
+    ]
+  }
+}

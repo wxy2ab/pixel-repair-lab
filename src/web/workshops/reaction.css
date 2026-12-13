@@ -1,0 +1,26 @@
+.reaction-lab { display: grid; gap: 12px; color: #e6f4ff; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rx-equation { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 1.4cqi; align-items: center; font-size: clamp(16px, 4.4cqi, 25px); font-weight: bold; }
+.rx-formula { text-align: center; background: radial-gradient(#31475c 1px, transparent 1px) 0 0 / 12px 12px, #14283c; border: 1px solid #405b72; border-radius: 8px; padding: 7px 0; }
+.rx-formula svg { width: min(96%, 132px); display: block; margin: 0 auto 4px; }
+.rx-formula b { color: #ffe197; padding-right: 2px; }
+.rx-row { --dot: #83dcff; display: grid; grid-template-columns: 14% 1fr 8% 1fr; align-items: center; gap: 4px; padding: 6px; min-height: 38px; border-bottom: 1px solid #415670; }
+.rx-row:first-child { font-size: 13px; color: #b3cddd; min-height: 0; }
+.rx-row[data-oxygen=true] { --dot: #ff907b; }
+.rx-row[data-focus=true] { background-color: #273e53; }
+.rx-row strong { color: var(--dot); }
+.rx-row [data-match] { font-size: 20px; color: #ffe197; }
+.rx-row [data-match=true] { color: #8cf6d0; }
+.rx-tally { display: flex; align-items: center; gap: 6px; }
+.rx-tally b { min-width: 2ch; }
+.rx-tally span { display: flex; gap: 3px; flex-wrap: wrap; }
+.rx-tally i { background: var(--dot); border-radius: 50%; width: clamp(6px, 1.75cqi, 10px); aspect-ratio: 1; }
+.rx-supply { display: grid; grid-template-columns: 1.3fr 1fr 1fr; border: 1px solid #405b72; border-radius: 7px; background: #112237; font-size: 13px; color: #c8dff4; }
+.rx-supply div { padding: 8px; }
+.rx-supply div + div { border-left: 1px solid #405b72; }
+.rx-supply b { display: block; font-size: clamp(13px, 3.3cqi, 17px); color: #ffe197; margin-block: 4px; }
+.rx-supply div:last-child b { color: #94efd1; }
+.reaction-lab p { margin: 0; min-height: 4.8em; line-height: 1.6; }
+@container (max-width: 355px) {
+  .rx-supply { font-size: 12px; }
+  .rx-supply div { padding: 6px 4px; }
+}

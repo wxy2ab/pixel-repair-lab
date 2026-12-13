@@ -1,0 +1,45 @@
+.traffic-scene {
+  display: grid;
+  gap: 9px;
+  color: #d6ebf2;
+  font: 500 13px/1.45 var(--sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.traffic-metrics, .traffic-key, .traffic-report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.traffic-metrics { font-size: 14px; }
+.traffic-metrics b { color: #f8e6ae; font: 700 16px var(--mono, monospace); }
+.traffic-map { display: block; width: 100%; border-radius: 7px; }
+.traffic-key { justify-content: center; font-weight: 650; gap: 4px 20px; }
+.traffic-key span:first-child { color: #ffce6b; }
+.traffic-key span:nth-child(2) { color: #83ddfa; }
+.traffic-junction { display: grid; gap: 4px; }
+.traffic-schedule { display: flex; align-items: center; gap: 3px; }
+.traffic-schedule b { width: 16px; }
+.traffic-schedule span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font: 750 15px/1.42 var(--mono, monospace);
+  color: #90e6ff;
+  background: #214963;
+  border-radius: 3px;
+}
+.traffic-schedule [data-main=true] { color: #ffdc79; background: #59442d; }
+.traffic-schedule [data-current=true] { color: #142739; background: #89f3b5; box-shadow: 0 0 0 1px #e3ffe9; }
+.traffic-report { color: #c6e0ee; }
+.traffic-reading { color: #def6ff; padding-top: 7px; border-top: 1px solid #3a5468; }
+.traffic-arrivals { line-height: 1.65; }
+.traffic-arrivals summary { color: #9edecf; cursor: pointer; }
+@container (max-width: 410px) {
+  .traffic-scene { gap: 7px; font-size: 12px; }
+  .traffic-metrics, .traffic-report, .traffic-key { font-size: 12px; gap: 3px 8px; }
+  .traffic-metrics b { font-size: 13px; }
+  .traffic-schedule { gap: 2px; }
+  .traffic-schedule span { font-size: 12px; line-height: 1.7; }
+}

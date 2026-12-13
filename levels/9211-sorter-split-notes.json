@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "sorter-split-notes",
+  "order": 9211,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-split",
+    "order": 2,
+    "title": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" }
+  },
+  "stage": "explain",
+  "title": { "zh": "从中间拆，还是选一块作基准？", "en": "Split in half or pick a pivot?" },
+  "brief": { "zh": "库房进来一整排逆序电池。试试把大问题分成两小段，看两段的长度为什么重要。", "en": "A reversed shipment arrives. Split it into two smaller jobs and see why their sizes matter." },
+  "concept": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "归并先对半拆开", "en": "Merge sort halves the row" },
+      "body": { "zh": "把每一段继续对半拆到只剩一块。合并时比较两边的队头，先取较小的。一边空了，直接接上另一边。", "en": "Halve the runs down to single batteries. Merge by taking the smaller of the two front values. Append the leftovers when one side empties." }
+    },
+    {
+      "title": { "zh": "快排让基准先归位", "en": "Quicksort puts a pivot in place" },
+      "body": { "zh": "这里固定用末尾电池作基准。比它小的放左边，其余放右边，再分别排序。逆序且数值不重复时，每次都只缩短一格。", "en": "Here the last battery is the pivot. Place smaller values to the left and the rest to the right, then sort both sides. With distinct reversed values, each partition removes just one battery." }
+    },
+    {
+      "title": { "zh": "拆成几层？", "en": "How many layers?" },
+      "body": { "zh": "归并排序每层处理约 n 块，约有 log₂ n 层，时间复杂度是 O(n log n)，需要额外空间。这里的快排分得不均时，最坏会到 O(n²)。", "en": "Merge sort processes about n batteries per layer across about log₂ n layers, taking O(n log n) time and extra space. Badly skewed partitions can take this quicksort to O(n²)." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "快排处理 5、8、2、9，拿末尾的 9 作基准。左边有几块？", "en": "Quicksort uses 9 as the last pivot for 5, 8, 2, 9. How many go left?" },
+    "options": [
+      { "zh": "0", "en": "0" },
+      { "zh": "2", "en": "2" },
+      { "zh": "3", "en": "3" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "另外三块都比 9 小，这次分成了三块和零块。", "en": "All three other values are smaller. The split is three and zero." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "归并把 4、3、2、1 分成两半，再各分成单块。", "en": "Merge sort splits 4, 3, 2, 1 into halves, then singletons." },
+        "items": [
+          {
+            "id": "left",
+            "label": { "zh": "左段", "en": "Left" },
+            "value": { "zh": "4 | 3", "en": "4 | 3" },
+            "state": "active"
+          },
+          {
+            "id": "right",
+            "label": { "zh": "右段", "en": "Right" },
+            "value": { "zh": "2 | 1", "en": "2 | 1" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "每对比较一次，两小队都按升序排好。", "en": "Compare each pair once. Both halves are now sorted." },
+        "items": [
+          {
+            "id": "left",
+            "label": { "zh": "左段", "en": "Left" },
+            "value": { "zh": "3 4", "en": "3 4" },
+            "state": "done"
+          },
+          {
+            "id": "right",
+            "label": { "zh": "右段", "en": "Right" },
+            "value": { "zh": "1 2", "en": "1 2" },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "3 和 1 比，先取 1。再和 2 比，取 2。", "en": "Compare 3 with 1 and take 1. Compare 3 with 2 and take 2." },
+        "items": [
+          {
+            "id": "left",
+            "label": { "zh": "左段", "en": "Left" },
+            "value": { "zh": "3 4", "en": "3 4" },
+            "state": "active"
+          },
+          {
+            "id": "right",
+            "label": { "zh": "右段", "en": "Right" },
+            "value": { "zh": "—", "en": "—" },
+            "state": "muted"
+          },
+          {
+            "id": "out",
+            "label": { "zh": "新队", "en": "Output" },
+            "value": { "zh": "1 2", "en": "1 2" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "把 3、4 直接接到队尾，合计比较 4 次。", "en": "Append 3 and 4 without another comparison. Total cost is 4." },
+        "items": [
+          {
+            "id": "out",
+            "label": { "zh": "新队", "en": "Output" },
+            "value": { "zh": "1 2 3 4", "en": "1 2 3 4" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

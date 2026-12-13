@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "reaction-magnesium",
+  "order": 9763,
+  "unit": {
+    "id": "reaction",
+    "order": 380,
+    "title": { "zh": "一个原子都不浪费", "en": "Not One Atom" }
+  },
+  "topic": {
+    "id": "reaction-balance",
+    "order": 1,
+    "title": { "zh": "原子守恒与配平", "en": "Atoms and balance" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "一对氧原子，两份去处", "en": "One oxygen pair, two destinations" },
+  "brief": { "zh": "配平 Mg + O₂ → MgO。保留两边的原子数，用最小的正整数作系数。", "en": "Balance Mg + O₂ → MgO with the smallest positive whole-number coefficients." },
+  "concept": { "zh": "原子守恒与配平", "en": "Atoms and balance" },
+  "hints": [
+    { "zh": "每份 MgO 只带走一个氧原子。再看看需要几个 Mg 原子。", "en": "One MgO takes one oxygen atom. How much Mg goes with all the oxygen?" }
+  ],
+  "workshop": {
+    "mode": "reaction",
+    "initial": {
+      "recipe": 1,
+      "left": 1,
+      "oxygen": 1,
+      "product": 1
+    },
+    "controls": [
+      {
+        "key": "left",
+        "label": { "zh": "Mg 系数", "en": "Mg coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      },
+      {
+        "key": "oxygen",
+        "label": { "zh": "O₂ 系数", "en": "O₂ coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          }
+        ]
+      },
+      {
+        "key": "product",
+        "label": { "zh": "MgO 系数", "en": "MgO coefficient" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "left": 2,
+      "oxygen": 1,
+      "product": 2
+    }
+  }
+}

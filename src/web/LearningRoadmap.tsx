@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Locale } from '../shared/types'
 import type { Roadmap, RoadmapStage, RoadmapTrack } from './roadmapModel'
 import { tr } from './text'
+import { StemIllustration } from './StemIllustration'
 import './learning-roadmap.css'
 
 function stateOf({ done, total }: { done: number; total: number }) {
@@ -69,7 +70,8 @@ export function LearningRoadmap({ roadmap, locale, onOpenLevel, onOpenUnit, revi
   const nextLesson = resume ?? recommended
   const sharesRecommendation = nextLesson !== undefined && nextLesson.level.id === recommended?.level.id
   const coreTracks = tracks.filter(track => !track.course.elective)
-  const electives = tracks.filter(track => track.course.elective)
+  const electives = tracks.filter(track => track.course.elective && !track.course.stem)
+  const stem = tracks.filter(track => track.course.stem)
   const reviewUnit = coreTracks[0]?.stages[0]?.unit
 
   return <section id="learning-roadmap" className="learning-roadmap" aria-labelledby="learning-roadmap-title">
@@ -94,6 +96,7 @@ export function LearningRoadmap({ roadmap, locale, onOpenLevel, onOpenUnit, revi
           : reviewUnit && <button type="button" className="primary-button" data-testid="roadmap-resume"
             onClick={() => onOpenUnit(reviewUnit.id)}>{t('复习路线', 'Review the roadmap')}</button>}
         <a className="subtle-button" href="#free-choices">{t('自由选课', 'Choose a course')}</a>
+        {stem.length > 0 && <a className="subtle-button" href="#track-stem">{t('STEM 综合教育', 'STEM electives')}</a>}
       </div>
       {recommended && !sharesRecommendation && <div className="roadmap-recommendation" data-testid="roadmap-recommendation">
         <span>{t('按推荐顺序下一课', 'Next in the recommended order')}</span>
@@ -114,5 +117,29 @@ export function LearningRoadmap({ roadmap, locale, onOpenLevel, onOpenUnit, revi
         {electives.map(track => <RoadmapCourseCard key={track.course.id} track={track} locale={locale} onOpenUnit={onOpenUnit} />)}
       </ul>
     </>}
+    {stem.length > 0 && <section id="track-stem" aria-labelledby="roadmap-stem-title">
+      <h3 id="roadmap-stem-title">{t('STEM 综合教育', 'STEM electives')}</h3>
+      <p>{t('每门选修课都能直接开始。选一个实验，完成自己的结课项目。', 'Start with any subject. Try the experiments and finish your own project.')}</p>
+      <ul className="roadmap-track" aria-labelledby="roadmap-stem-title">
+        {stem.map(({ course, done, total, stages }) => {
+          const unit = stages[0].unit
+          const state = stateOf({ done, total })
+          return <li key={course.id} data-roadmap-course={course.id} data-state={state}>
+            <button type="button" className="stem-card" data-roadmap-unit={unit.id} data-state={state} onClick={() => onOpenUnit(unit.id)}>
+              <StemIllustration mode={course.stem!.mode} />
+              <span className="stem-card-title">
+                <small>{course.stem!.subject[locale]}</small>
+                <strong>{course.name[locale]}</strong>
+              </span>
+              <span className="stem-card-task">{course.path[locale]}</span>
+              <span className="roadmap-meter" aria-hidden="true"><span style={{ width: 100 * done / total + '%' }} /></span>
+              <span className="stem-card-start"><span>{stateLabel(locale, state)} · {done}/{total}</span>
+                <b>{state === 'completed' ? t('复习', 'Review') : done ? t('继续学习', 'Continue') : t('开始学习', 'Start')} →</b>
+              </span>
+            </button>
+          </li>
+        })}
+      </ul>
+    </section>}
   </section>
 }

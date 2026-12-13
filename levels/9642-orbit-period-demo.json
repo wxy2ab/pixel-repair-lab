@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-period-demo",
+  "order": 9642,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-period",
+    "order": 1,
+    "title": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" }
+  },
+  "stage": "demo",
+  "title": { "zh": "把快递船移到外轨", "en": "Move the ship outward" },
+  "brief": { "zh": "先看 4 拍后快递船离 180° 标记有多远。换个半径，保持时间不变，再试着多给它几拍。", "en": "After 4 ticks, compare the ship with the 180° marker. Change only the radius first, then give it more time." },
+  "concept": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" },
+  "hints": [],
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "radius": 4,
+      "ticks": 4,
+      "goal": 180
+    },
+    "controls": [
+      {
+        "key": "radius",
+        "label": { "zh": "轨道半径（格）", "en": "Radius (units)" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6", "en": "6" }
+          },
+          {
+            "value": 9,
+            "label": { "zh": "9", "en": "9" }
+          }
+        ]
+      },
+      {
+        "key": "ticks",
+        "label": { "zh": "经过的拍数", "en": "Elapsed ticks" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8", "en": "8" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12", "en": "12" }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-10",
+  "game": "mistvale",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "倒悬晶城",
+    "en": "The Inverted City"
+  }
+}

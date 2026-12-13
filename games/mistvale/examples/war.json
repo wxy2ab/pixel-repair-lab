@@ -1,0 +1,15 @@
+{
+  "seed": 11,
+  "mode": "war",
+  "length": 2,
+  "sides": 4,
+  "size": 1,
+  "difficulty": 1,
+  "victory": "eliminate",
+  "race": 3,
+  "richness": 2,
+  "puzzles": 2,
+  "buildings": 3,
+  "mixedCity": true,
+  "project": "off"
+}

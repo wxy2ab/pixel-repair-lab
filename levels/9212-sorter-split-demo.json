@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-split-demo",
+  "order": 9212,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-split",
+    "order": 2,
+    "title": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" }
+  },
+  "stage": "demo",
+  "title": { "zh": "观察两种拆法", "en": "Watch two ways to split" },
+  "brief": { "zh": "先在乱序来货中找出每次的基准，再换成逆序。对照归并写回的片段和快排归位的基准。", "en": "Follow each pivot on a shuffled load, then try a reversed one. Compare merged runs with settled pivots." },
+  "concept": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" },
+  "hints": [],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 4,
+      "method": 3,
+      "budget": 28,
+      "bins": 0
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": { "zh": "来货", "en": "Shipment" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "乱序", "en": "Shuffled" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "逆序", "en": "Reversed" }
+          }
+        ]
+      },
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "快速排序", "en": "Quicksort" }
+          }
+        ]
+      }
+    ]
+  }
+}

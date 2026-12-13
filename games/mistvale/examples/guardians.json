@@ -1,0 +1,25 @@
+{
+  "seed": 2026,
+  "mode": "mixed",
+  "sides": 2,
+  "length": 4,
+  "guarding": "varied",
+  "stages": [
+    {
+      "mode": "war",
+      "race": 2,
+      "guarding": "tribute"
+    },
+    {
+      "mode": "city",
+      "race": 3,
+      "guarding": "civic"
+    },
+    {
+      "mode": "war",
+      "race": 4,
+      "guarding": "valor"
+    },
+    null
+  ]
+}

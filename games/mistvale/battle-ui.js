@@ -1,0 +1,126 @@
+// Keep all displayed numbers attached to the same live rules as the forecast.
+;(() => {
+  'use strict'
+  const M=globalThis.MV
+  const skillIcon=k=>({heal:'heal',buff:'star',debuff:'moon',aura:'sun'})[k]
+  const sign=n=>(n>0?'+':'')+n
+  const span=(T,n)=>n+T(' 格',n===1?' hex':' hexes')
+  const badge=(icon,kind)=>icon(skillIcon(kind))
+  const actionName=(T,k)=>T({heal:'治疗',buff:'增益',debuff:'减益',aura:'光环'},{heal:'Heal',buff:'Buff',debuff:'Debuff',aura:'Aura'})[k]
+  const active=(s,u)=>!s.side&&!u.side&&s.phase==='playing'&&!u.acted
+  const tiles=T=>T({'.':'草地',r:'道路',f:'森林',h:'山丘',w:'水域',b:'桥梁',k:'主堡',c:'城墙',v:'村庄'},
+    {'.':'Meadow',r:'Road',f:'Woods',h:'Hills',w:'Water',b:'Bridge',k:'Keep',c:'Rampart',v:'Village'})
+  function waterHelp(T,travel){
+    return T({
+      aquatic:'深浅水域均可停留，耗 1 点。无法进入熔岩。',
+      hover:'水域耗 1 点，可悬停。可飞越熔岩，不可停留。',
+      soar:'水域和熔岩耗 1 点，只能飞越。须留足移动点落地。',
+      wade:'浅水耗 '+travel.ford+' 点，只能穿过。须一步指令抵达对岸，深水和熔岩不可通行。',
+      bridge:'水域与熔岩不可通行。请从桥梁绕行。'
+    },{
+      aquatic:'Hold shallow or deep water for 1 move. Lava is impassable.',
+      hover:'Hover over water for 1 move. Fly over lava without stopping.',
+      soar:'Cross water or lava for 1 move per tile. Land on dry ground in the same move.',
+      wade:'Shallows cost '+travel.ford+' moves. Reach land in one command. No entry into deep water or lava.',
+      bridge:'Cannot enter water or lava. Use bridges.'
+    })[travel.water]
+  }
+
+  function battleStrip({s,T,L,icon},u,cast){
+    const a=M.auraOf(u),live=M.skillEffects(s,u).list
+    const activeSkills=M.abilities(u).map(id=>{
+      const k=M.skills[id], targets=M.skillTargets(s,u.id,id)
+      const label=L(k.name)+' · '+span(T,k.reach)+' · '+L(k.description)
+      return `<button data-do="ability:${id}" class="${k.kind} ${targets.length?'usable':''}" aria-pressed="${id===cast}" title="${label}">
+        ${badge(icon,k.kind)}${L(k.name)}<b>${targets.length||'–'}</b></button>`
+    }).join('')
+    const ground=M.groundPower(u,M.atLayer(s,u.z).tiles[u.y][u.x])
+    return `<div class="battle-strip">
+      <button data-do="profile" title="${T('兵种、地形与相克','Unit, terrain and counters')}">${icon('info')}${L(M.roles[M.formation(u)])}
+      ${a?icon('sun'):''}${ground?`<em class="${ground>0?'buff':'debuff'}">${sign(ground)}%</em>`:''}</button>
+      ${activeSkills}
+      ${live.length?`<button data-do="profile" class="effects">${live.map(k=>`<span class="${k.kind}" title="${L(k.description)}">${badge(icon,k.kind)}${L(k.name)}</span>`).join('')}</button>`:''}
+    </div>`
+  }
+  function trainingNotes({T,L,icon},u){
+    const rank=M.stats(u), aura=M.auraOf(u)
+    const travel=rank.mobility
+    const codes=tiles(T)
+    const attacks=rank.attacks.map(a=>{
+      const match=Object.entries(M.counters[a.school])
+      const list=positive=>match.filter(([,n])=>n>0===positive).map(([role,n])=>L(M.roles[role])+' '+sign(n)+'%').join(' · ')
+      return `<section class="attack-row">
+        <b>${icon(a.range==='melee'?'blade':a.magic?'star':'bow')} ${L(a.name)} · ${span(T,a.reach)} · ${a.damage} × ${a.strikes}</b>
+        <div class="buff">${list(true)}</div><div class="debuff">${list(false)}</div>
+      </section>`
+    }).join('')
+    const grounds=Object.entries(codes).map(([t,name])=>{
+      const value=M.groundPower(u,t)
+      const cost=t==='f'?travel.woods:t==='h'?travel.hills:t==='w'?null:1
+      return `<div><span>${name}</span><b>${cost??L(M.travelTypes[travel.water])}</b><em class="${value>0?'buff':value<0?'debuff':''}">${value?sign(value)+'%':'–'}</em></div>`
+    }).join('')
+    return `<h3>${icon('blade')} ${T('相克 · 每击伤害修正','Matchups · damage per strike')}</h3>${attacks}
+      <h3>${icon('surface')} ${T('地形 · 移动消耗 · 攻击','Terrain · move cost · attack')}</h3>
+      <div class="ground-table">${grounds}</div><p>${waterHelp(T,travel)}
+      ${T('桥梁耗 1 点。四面及以上临水的格子是深水。险峰阻挡通行和远攻。','Bridges cost 1. Water touching four or more water hexes is deep. Peaks block movement and shots.')}</p>
+      ${aura?`<h3>${icon('sun')} ${L(aura.name)} · ${T('被动光环','Passive aura')}</h3><p>${L(aura.description)}</p>`:''}
+      ${rank.heal?`<p>${T('邻格疗愈','Adjacent healing')} +${rank.heal} · ${T('己方回合开始时自动生效','Automatic at the start of your turn')}</p>`:''}`
+  }
+  function showProfile(ui,u,focus){
+    const {s,T,L,icon,portrait,box,btn}=ui, r=M.stats(u)
+    const field=u.id!==undefined
+    const updates=field?M.skillEffects(s,u).list:[]
+    const ready=field&&active(s,u)
+    const skills=M.abilities(u).sort(id=>id===focus?-1:0).map(id=>{
+      const k=M.skills[id]
+      const targets=ready?M.skillTargets(s,u.id,id):[]
+      const hint=ready?T('暂无有效目标','No eligible targets'):T('本次无法使用','Unavailable this turn')
+      const targetList=targets.map(t=>{
+        const v=s.units.find(x=>x.id===t),verdict=M.skillPreview(s,u.id,id,t)
+        return btn('castOn:'+id+':'+t,portrait(v)+`<span>${L(M.stats(v).name)}
+        <small>${v.x+1}, ${v.y+1}　HP ${v.hp}${verdict.amount?' +'+verdict.amount:''}</small></span>`)
+      }).join('')
+      return `<section class="ability-box ${k.kind}">
+        <div><b>${badge(icon,k.kind)} ${L(k.name)}</b> · ${actionName(T,k.kind)} · ${span(T,k.reach)}</div>
+        <p>${L(k.description)}</p>
+        ${field?targets.length?`<div class="ability-targets">${targetList}</div>${btn('ability:'+id,icon('target')+T('在地图选择','Pick on map'))}`:`<small>${hint}</small>`:''}
+      </section>`
+    }).join('')
+    const den=ui.returnTo?.startsWith('wild:')
+    const back=ui.returnTo?btn(ui.returnTo,den?T('返回守护者','Back to guardian'):ui.returnTo==='promote'?T('返回晋升选择','Back to promotions'):T('返回招募','Back to recruitment')):''
+    const prefix=den?'wildProfile:'+ui.returnTo.split(':')[1]+':':'codex:'+u.type+':'+u.side
+    const tabs=field?'':back+(back&&!den?'':`<div class="row">${[0,1,2].map(branch=>btn(prefix+branch,T(['基础','晋升一','晋升二'],['Base','Path I','Path II'])[branch],u.branch===branch?'chosen':'')).join('')}</div>`)
+    box('profile',L(r.name),`
+      <div class="troop-head">${portrait(u)}<div><b>${L(M.roles[r.role])} · ${L(M.travelTypes[r.mobility.water])}</b>
+      <small>HP ${field?u.hp+'/':''}${r.hp}　${icon('move')} ${r.mp}　${icon('bow')} ${span(T,r.reach)}</small></div></div>
+      ${tabs}
+      ${updates.map(k=>`<div class="active-note ${k.kind}">${badge(icon,k.kind)} <b>${L(k.name)}</b> · ${L(k.description)}
+       ${k.until?T('第 '+k.until+' 轮该方行动前失效。',' Expires before this side acts in round '+k.until+'.'):''}</div>`).join('')}
+      ${skills?`<h3>${T('主动技能','Active skills')}</h3>${skills}
+      <p>${T('不能对自己使用。发动后结束行动。相同属性的同类状态不能重复施加。','Target another unit. Casting ends your action. Like effects on the same stat cannot be reapplied.')}</p>`:''}
+      ${trainingNotes(ui,u)}
+      ${back||(field?btn('close',T('返回战场','Return')):btn('clan:'+(M.creatures[u.type]?M.clans.length:M.clanOf(u)),T('返回种族图鉴','Back to peoples')))}`)
+    if(!focus)ui.dialog.scrollTop=0
+  }
+  function confirmSkill({s,T,L,portrait,icon,box,btn},u,id,v){
+    const k=M.skills[id],p=M.skillPreview(s,u.id,id,v.id)
+    if(!p)return
+    const target=r=>`<div>${portrait(r)}<b>${L(M.stats(r).name)}</b><small>HP ${r.hp} / ${M.stats(r).hp}</small></div>`
+    box('cast',L(k.name),`<div class="casting ${k.kind}">${target(u)}${icon('end')}${target(v)}</div>
+      <div class="cast-summary ${k.kind}">${badge(icon,k.kind)} ${actionName(T,k.kind)} · ${span(T,M.distance(u,v))}　${p.amount?`HP ${v.hp} → ${v.hp+p.amount}`:''}
+       ${p.cleanses?T('净化 ','Cleanse ')+p.cleanses:''}</div>
+      <p>${L(k.description)}</p><p>${T('施放必定生效，施法者本回合行动结束。','Guaranteed effect. This ends the caster’s action.')}</p>
+      <div class="row">${btn('close',T('取消','Cancel'))}${btn('cast:'+id+':'+v.id,L(k.name),'gold')}</div>`)
+  }
+  function modifiers({T,L},u,v,a){
+    if(!a)return ''
+    const base=M.stats(u).attacks.find(k=>k.name===a.name)
+    const row=(zh,en,n,tail='%')=>n?`<span class="${n>0?'buff':'debuff'}">${T(zh,en)} ${sign(n)}${tail}</span>`:''
+    return `<div class="combat-stats"><b>${L(M.roles[M.formation(u)])} → ${L(M.roles[M.formation(v)])}</b>
+      ${row('基础加成','Base',a.base-(base?.damage??a.base),'')}
+      ${row('相克','Matchup',a.counter)}${row('地形','Ground',a.ground)}${row('距离','Distance',-a.falloff)}
+      ${row('技能','Power',a.power)}${row('主堡','Keep',-a.fort)}${row('防护','Guard',a.fort-a.guard)}
+      ${row('命中','Accuracy',a.accuracy,'')}${row('闪避','Evasion',-a.evade,'')}</div>`
+  }
+  Object.assign(M,{battleStrip,showProfile,confirmSkill,modifiers})
+})()

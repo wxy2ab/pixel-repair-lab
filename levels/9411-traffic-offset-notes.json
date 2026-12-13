@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "traffic-offset-notes",
+  "order": 9411,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-offset",
+    "order": 2,
+    "title": { "zh": "让两个路口配合", "en": "Coordinating two junctions" }
+  },
+  "stage": "explain",
+  "title": { "zh": "车到时，灯刚好变绿", "en": "Green as the van arrives" },
+  "brief": { "zh": "芽芽要把电池从 A 路口送到 B 路口。这段路开两拍。看看两盏灯同时变绿会发生什么。", "en": "A van takes two ticks to reach B from A. Watch what happens if both lights turn green together." },
+  "concept": { "zh": "行驶时间、相位差和绿波", "en": "Travel time, signal offsets and green waves" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "车到 B 的时刻", "en": "When the van reaches B" },
+      "body": { "zh": "第 1 拍通过 A，路上开 2 拍，第 3 拍到 B。开车的时间不算等候。主路车通过 B 才算送达，支路车只需过自己的路口。", "en": "A van crossing A on tick 1 travels for 2 ticks and reaches B on tick 3. Moving time adds no waiting. Main vans finish at B. Side vans only cross their own junction." }
+    },
+    {
+      "title": { "zh": "把 B 的灯往后挪", "en": "Shift the whole cycle at B" },
+      "body": { "zh": "两个路口用同样的周期和主路绿灯时长。把 B 的绿灯起点向后移几拍，就是调整相位差。两盏灯一直循环，移出周期末尾的那几拍会绕回开头。", "en": "Both lights share a cycle length and main green duration. The offset moves the start of the main green at B. The signals keep repeating, so ticks shifted past the end wrap to the start." }
+    },
+    {
+      "title": { "zh": "给支路留出空当", "en": "Make room for side traffic" },
+      "body": { "zh": "车队一路遇到绿灯就形成了绿波。把 B 的延后拍数设成路程拍数可以让主路车连续通过。也要检查支路的队伍，尽量减少所有车的等候。", "en": "A series of green lights for a convoy is a green wave. Matching the offset to the travel time can keep main traffic moving. Check side queues too when minimizing total wait." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "两个路口的周期都是 5 拍，主路绿灯各亮 2 拍。车队在第 1、2 拍通过 A，开 3 拍到 B。B 的主路绿灯应在哪两拍亮起才能接住两辆车？", "en": "Both signals have a 5-tick cycle with 2 ticks of main green. Vans cross A on ticks 1 and 2, then travel for 3 ticks. Which green ticks at B let both cross immediately?" },
+    "options": [
+      { "zh": "第 1、2 拍", "en": "Ticks 1 and 2" },
+      { "zh": "第 3、4 拍", "en": "Ticks 3 and 4" },
+      { "zh": "第 4、5 拍", "en": "Ticks 4 and 5" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "两辆车分别在第 1 + 3 = 4 拍和第 2 + 3 = 5 拍到达，B 延后 3 拍刚好。", "en": "The vans arrive on ticks 1 + 3 = 4 and 2 + 3 = 5. A 3-tick offset catches both." }
+  },
+  "animation": {
+    "layout": "pipeline",
+    "frames": [
+      {
+        "caption": { "zh": "两灯同步，每 4 拍里前两拍主路绿。第 1 拍，M1 通过 A，此时 B 也是绿灯。", "en": "Both signals give the main road the first two ticks of each four. M1 leaves A on tick 1 while B is also green." },
+        "items": [
+          {
+            "id": "junction-a",
+            "label": { "zh": "路口 A", "en": "Junction A" },
+            "value": { "zh": "放行", "en": "Go" },
+            "state": "active"
+          },
+          {
+            "id": "trip",
+            "label": { "zh": "主路车 M1", "en": "Van M1" },
+            "value": { "zh": "出发", "en": "Start" },
+            "state": "muted",
+            "annotation": { "zh": "还要 2 拍", "en": "2 ticks left" }
+          },
+          {
+            "id": "junction-b",
+            "label": { "zh": "路口 B", "en": "Junction B" },
+            "value": { "zh": "绿灯", "en": "Green" },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 2 拍，M1 还在路上，B 的主路绿灯已经快结束了。", "en": "Tick 2. M1 is still on the road as the main green at B is about to end." },
+        "items": [
+          {
+            "id": "junction-a",
+            "label": { "zh": "路口 A", "en": "Junction A" },
+            "value": { "zh": "已过", "en": "Passed" },
+            "state": "done"
+          },
+          {
+            "id": "trip",
+            "label": { "zh": "主路车 M1", "en": "Van M1" },
+            "value": { "zh": "在途", "en": "Moving" },
+            "state": "active",
+            "annotation": { "zh": "还要 1 拍", "en": "1 tick left" }
+          },
+          {
+            "id": "junction-b",
+            "label": { "zh": "路口 B", "en": "Junction B" },
+            "value": { "zh": "绿灯", "en": "Green" },
+            "state": "done"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 3 拍，M1 到达，B 恰好变红。要等到第 5 拍才能走。", "en": "Tick 3. M1 reaches B as the light turns red and must wait until tick 5." },
+        "items": [
+          {
+            "id": "junction-a",
+            "label": { "zh": "路口 A", "en": "Junction A" },
+            "value": { "zh": "已过", "en": "Passed" },
+            "state": "done"
+          },
+          {
+            "id": "trip",
+            "label": { "zh": "主路车 M1", "en": "Van M1" },
+            "value": { "zh": "到达", "en": "Arrived" },
+            "state": "muted",
+            "annotation": { "zh": "第 3 拍", "en": "Tick 3" }
+          },
+          {
+            "id": "junction-b",
+            "label": { "zh": "路口 B", "en": "Junction B" },
+            "value": { "zh": "红灯", "en": "Red" },
+            "state": "muted",
+            "annotation": { "zh": "等候", "en": "Wait" }
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "重来一次，把 B 延后 2 拍。第 1 拍，M1 仍从 A 出发，B 先放支路车。", "en": "Try again with B shifted by 2 ticks. M1 leaves A on tick 1 while B serves side vans." },
+        "items": [
+          {
+            "id": "junction-a",
+            "label": { "zh": "路口 A", "en": "Junction A" },
+            "value": { "zh": "放行", "en": "Go" },
+            "state": "active"
+          },
+          {
+            "id": "trip",
+            "label": { "zh": "主路车 M1", "en": "Van M1" },
+            "value": { "zh": "出发", "en": "Start" },
+            "state": "muted",
+            "annotation": { "zh": "还要 2 拍", "en": "2 ticks left" }
+          },
+          {
+            "id": "junction-b",
+            "label": { "zh": "路口 B", "en": "Junction B" },
+            "value": { "zh": "红灯", "en": "Red" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 3 拍，M1 到达 B 时主路刚好变绿，不用等了。", "en": "Tick 3. The main light at B turns green just as M1 arrives. It crosses without waiting." },
+        "items": [
+          {
+            "id": "junction-a",
+            "label": { "zh": "路口 A", "en": "Junction A" },
+            "value": { "zh": "已过", "en": "Passed" },
+            "state": "done"
+          },
+          {
+            "id": "trip",
+            "label": { "zh": "主路车 M1", "en": "Van M1" },
+            "value": { "zh": "到达", "en": "Arrived" },
+            "state": "muted",
+            "annotation": { "zh": "第 3 拍", "en": "Tick 3" }
+          },
+          {
+            "id": "junction-b",
+            "label": { "zh": "路口 B", "en": "Junction B" },
+            "value": { "zh": "绿灯", "en": "Green" },
+            "state": "done",
+            "annotation": { "zh": "通过", "en": "Cross" }
+          }
+        ]
+      }
+    ]
+  }
+}

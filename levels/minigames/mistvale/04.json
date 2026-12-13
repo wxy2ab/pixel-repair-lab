@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-mistvale-04",
+  "game": "mistvale",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "枫叶急递",
+    "en": "The Amber Dispatch"
+  }
+}

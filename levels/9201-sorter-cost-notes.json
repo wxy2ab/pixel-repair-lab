@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "sorter-cost-notes",
+  "order": 9201,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-cost",
+    "order": 1,
+    "title": { "zh": "数一数比较次数", "en": "Counting comparisons" }
+  },
+  "stage": "explain",
+  "title": { "zh": "排好同一批电池，谁更省电？", "en": "Which sort uses less charge?" },
+  "brief": { "zh": "仓库机械臂每比较两块电池就耗一格电。只有一块位置不对，怎样少比几次？", "en": "Each comparison costs one charge. How can the arm save energy when only one battery is out of place?" },
+  "concept": { "zh": "数一数比较次数", "en": "Counting comparisons" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "选择排序每轮找最小值", "en": "Selection scans for a minimum" },
+      "body": { "zh": "四块电池要依次比较 3、2、1 次。即使它们已经排好，还是要比 6 次。", "en": "With four batteries, the passes take 3, 2 and 1 comparisons. Even an ordered row costs 6." }
+    },
+    {
+      "title": { "zh": "插入排序遇到合适的位置就停", "en": "Insertion stops at the right spot" },
+      "body": { "zh": "从第二块开始，逐块向左比较。左边更大就交换，否则停下。碰到最左端也要停。", "en": "Starting at the second battery, compare with the one to its left. Swap if the left one is larger. Stop otherwise or at the left edge." }
+    },
+    {
+      "title": { "zh": "看数量增加时的变化", "en": "Watch the cost grow" },
+      "body": { "zh": "用 n 表示电池数。选择排序做 n(n−1)/2 次比较，增长量级是 O(n²)。插入排序在有序时只比 n−1 次，是 O(n)，完全逆序时也会到 O(n²)。", "en": "For n batteries, selection uses n(n−1)/2 comparisons, growing as O(n²). Insertion needs only n−1 on sorted data, O(n), but grows as O(n²) in reverse order." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "五块电池已经排好。用插入排序再排一次，需要比较几次？", "en": "Five batteries are already sorted. How many comparisons does insertion need?" },
+    "options": [
+      { "zh": "0", "en": "0" },
+      { "zh": "4", "en": "4" },
+      { "zh": "10", "en": "10" }
+    ],
+    "correct": 1,
+    "feedback": { "zh": "从第二块到第五块，每块只和左邻比较一次。", "en": "Each of the last four batteries compares once with its left neighbor." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "先看插入排序。把第一块当作排好的小队。", "en": "Start insertion sort with a sorted team of one." },
+        "items": [
+          {
+            "id": "row",
+            "label": { "zh": "电池", "en": "Row" },
+            "value": { "zh": "1 3 2 4", "en": "1 3 2 4" },
+            "state": "active"
+          },
+          {
+            "id": "total",
+            "label": { "zh": "比较次数", "en": "Comparisons" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "1 比 3 小，3 留在原处。", "en": "1 is below 3, so 3 stays." },
+        "items": [
+          {
+            "id": "row",
+            "label": { "zh": "电池", "en": "Row" },
+            "value": { "zh": "1 3 2 4", "en": "1 3 2 4" },
+            "state": "active"
+          },
+          {
+            "id": "total",
+            "label": { "zh": "比较次数", "en": "Comparisons" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "3 比 2 大，交换两块。再看 1 比 2 小，停下。", "en": "Swap 3 and 2. Compare 1 and 2, then stop." },
+        "items": [
+          {
+            "id": "row",
+            "label": { "zh": "电池", "en": "Row" },
+            "value": { "zh": "1 2 3 4", "en": "1 2 3 4" },
+            "state": "active"
+          },
+          {
+            "id": "total",
+            "label": { "zh": "比较次数", "en": "Comparisons" },
+            "value": { "zh": "3", "en": "3" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "3 比 4 小。插入排序共比 4 次，比选择排序少 2 次。", "en": "3 is below 4. Insertion used 4 comparisons, saving 2 over selection." },
+        "items": [
+          {
+            "id": "row",
+            "label": { "zh": "电池", "en": "Row" },
+            "value": { "zh": "1 2 3 4", "en": "1 2 3 4" },
+            "state": "done"
+          },
+          {
+            "id": "total",
+            "label": { "zh": "比较次数", "en": "Comparisons" },
+            "value": { "zh": "4", "en": "4" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

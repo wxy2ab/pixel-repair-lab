@@ -11,6 +11,7 @@ import './minigames.css'
 const NumberGames = lazy(() => import('./NumberGames'))
 const RoyalGames = lazy(() => import('./RoyalGames'))
 const StoneGames = lazy(() => import('./StoneGames'))
+const MistvaleGame = lazy(() => import('./MistvaleGame'))
 const JumpGame = lazy(() => import('./JumpGame'))
 const CardGames = lazy(() => import('./cards/CardGames'))
 const HoldemGame = lazy(() => import('./holdem/HoldemGame'))
@@ -31,6 +32,7 @@ const games = [
   { id: 'xiangqi', zh: '中国象棋', en: 'Xiangqi', rule: ['隔河布阵，擒住对方将帅。', 'Cross the river and corner the general.'] },
   { id: 'go', zh: '围棋', en: 'Go', rule: ['在九路棋盘上围地、提子。', 'Surround territory on a nine-line board.'] },
   { id: 'halma', zh: '跳棋', en: 'Chinese checkers', rule: ['借棋子搭桥，先把全队送入对营。', 'Hop your whole team into the opposite camp.'] },
+  { id: 'mistvale', zh: '雾河战记', en: 'Mistvale', rule: ['占领村庄，招募部队，带领老兵穿越三界。', 'Capture villages and lead veterans across three realms.'] },
   { id: 'jump', zh: '跳一跳', en: 'Hop Along', rule: ['按住蓄力，松手跃向下一座平台。', 'Hold to charge and release to land on the next pad.'] },
   { id: 'doudizhu', zh: '斗地主', en: 'Dou Dizhu', rule: ['叫分争地主，或与另一位农民搭档出牌。', 'Bid for landlord or team up with the other farmer.'] },
   { id: 'guandan', zh: '掼蛋', en: 'Guan Dan', rule: ['巧用红心级牌，和对家从 2 打到 A。', 'Use heart wildcards to climb from 2 to ace with your partner.'] },
@@ -55,7 +57,7 @@ const groups = {
 type Group = keyof typeof groups
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle',
-  gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board',
+  gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
   jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
@@ -63,6 +65,8 @@ const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
 }
 
 function cover(game: typeof games[number]) {
+  if (game.id === 'mistvale') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={import.meta.env.BASE_URL + 'games/mistvale/art/valley.png'} alt="" />
   if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/cinderwatch/cover.svg'} alt="" />
   return 'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
@@ -151,6 +155,7 @@ function ClassicGame({ id, seed, nextHref, ...props }: {
   id: Exclude<MiniGameId, typeof openGameShelf[number]['id']>; locale: Locale; level?: number; seed?: number; nextHref?: string; onComplete?: () => void
 }) {
   if (id === '1024' || id === 'sudoku' || id === 'kenken') return <NumberGames game={id} {...props} />
+  if (id === 'mistvale') return <MistvaleGame nextHref={nextHref} {...props} />
   if (id === 'glyph-garden') return <GlyphGarden {...props} nextHref={nextHref} />
   if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
   if (id === 'sky-runner') return <SkyRunner {...props} nextHref={nextHref} />

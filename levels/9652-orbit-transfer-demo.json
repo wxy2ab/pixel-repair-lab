@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-transfer-demo",
+  "order": 9652,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-transfer",
+    "order": 2,
+    "title": { "zh": "在外轨会合", "en": "Meet on the outer orbit" }
+  },
+  "stage": "demo",
+  "title": { "zh": "让两条航迹相遇", "en": "Meet on a moving orbit" },
+  "brief": { "zh": "货站从 84° 开始绕行，半径 6 格。先立即转移，再改变等待时间，比较快递船抵达远点时两者的角度。", "en": "The station starts at 84° on radius 6. Depart immediately, then try waiting. Compare both angles at the far end." },
+  "concept": { "zh": "在外轨会合", "en": "Meet on the outer orbit" },
+  "hints": [],
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "station": 6,
+      "phase": 84,
+      "wait": 0,
+      "reach": 6
+    },
+    "controls": [
+      {
+        "key": "wait",
+        "label": { "zh": "出发前等几拍？", "en": "Wait before departure (ticks)" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0", "en": "0" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1", "en": "1" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ]
+  }
+}

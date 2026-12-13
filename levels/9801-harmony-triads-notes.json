@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "harmony-triads-notes",
+  "order": 9801,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-triads",
+    "order": 1,
+    "title": { "zh": "重拍和三和弦", "en": "Downbeats and triads" }
+  },
+  "stage": "explain",
+  "title": { "zh": "怎样弹出 C 和弦？", "en": "How do you play a C chord?" },
+  "brief": { "zh": "芽芽在街角弹出一个长音 E。键盘手想同时按下三个白键，让旋律里的 E 也在其中。", "en": "A long E rings out on the street corner. The keyboard player wants to press three white keys together, including E." },
+  "concept": { "zh": "C 大调、三和弦、重拍", "en": "C major, triads and downbeats" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "给琴键取名字", "en": "Name the keys" },
+      "body": { "zh": "在 C 大调里，七个白键 C、D、E、F、G、A、B 依次唱作 Do、Re、Mi、Fa、Sol、La、Si。再向上一个白键，又是 C，高了八度。", "en": "In C major the white keys C, D, E, F, G, A and B are Do, Re, Mi, Fa, Sol, La and Si. The next white key is another C, an octave higher." }
+    },
+    {
+      "title": { "zh": "隔一个白键取一个音", "en": "Skip a white key each time" },
+      "body": { "zh": "从 C 开始，隔一个白键取一个，共取三个。一起弹 C、E、G，就是 C 大三和弦。这堂课还用 F 和弦（F、A、C）和 G 和弦（G、B、D）。", "en": "Start on C and take every other white key until you have three. Play C, E and G together to make a C major triad. Our other chords are F (F, A, C) and G (G, B, D)." }
+    },
+    {
+      "title": { "zh": "先听每小节的第一拍", "en": "Listen to the first beat" },
+      "body": { "zh": "乐队约好每小节两拍，第一拍是重拍。让重拍的旋律音落在和弦里。第二拍可以用别的音。高音 C 和低音 C 都算作 C。", "en": "The band plays two beats per bar. The first is the downbeat. Pick a chord that contains its melody note. The second beat may use a different note. Both high and low C count as C." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "旋律从 B 开始，第二拍是 A。哪一个和弦包含这个小节的重拍音？", "en": "The melody starts on B and moves to A. Which chord contains the downbeat?" },
+    "options": [
+      { "zh": "C · C E G", "en": "C · C E G" },
+      { "zh": "F · F A C", "en": "F · F A C" },
+      { "zh": "G · G B D", "en": "G · G B D" }
+    ],
+    "correct": 2,
+    "feedback": { "zh": "第一拍是 B。G 和弦里有 B，F 和弦里的 A 是第二拍。", "en": "B lands on beat one and belongs to the G chord. A in the F chord falls on beat two." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "从 C 开始，先按住这个白键。", "en": "Start by holding the white key C." },
+        "items": [
+          {
+            "id": "note0",
+            "label": { "zh": "C", "en": "C" },
+            "value": { "zh": "Do", "en": "Do" },
+            "state": "active"
+          },
+          {
+            "id": "note1",
+            "label": { "zh": "D", "en": "D" },
+            "value": { "zh": "Re", "en": "Re" },
+            "state": "muted"
+          },
+          {
+            "id": "note2",
+            "label": { "zh": "E", "en": "E" },
+            "value": { "zh": "Mi", "en": "Mi" },
+            "state": "muted"
+          },
+          {
+            "id": "note3",
+            "label": { "zh": "F", "en": "F" },
+            "value": { "zh": "Fa", "en": "Fa" },
+            "state": "muted"
+          },
+          {
+            "id": "note4",
+            "label": { "zh": "G", "en": "G" },
+            "value": { "zh": "Sol", "en": "Sol" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "跳过 D，按下 E。旋律里的 E 就在这里。", "en": "Skip D and add E. This is the melody note." },
+        "items": [
+          {
+            "id": "note0",
+            "label": { "zh": "C", "en": "C" },
+            "value": { "zh": "Do", "en": "Do" },
+            "state": "active"
+          },
+          {
+            "id": "note1",
+            "label": { "zh": "D", "en": "D" },
+            "value": { "zh": "Re", "en": "Re" },
+            "state": "muted"
+          },
+          {
+            "id": "note2",
+            "label": { "zh": "E", "en": "E" },
+            "value": { "zh": "Mi", "en": "Mi" },
+            "state": "active"
+          },
+          {
+            "id": "note3",
+            "label": { "zh": "F", "en": "F" },
+            "value": { "zh": "Fa", "en": "Fa" },
+            "state": "muted"
+          },
+          {
+            "id": "note4",
+            "label": { "zh": "G", "en": "G" },
+            "value": { "zh": "Sol", "en": "Sol" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "再跳过 F，按下 G。三个亮起的键一起发声，组成 C 和弦。", "en": "Skip F and add G. The three lit keys together make the C chord." },
+        "items": [
+          {
+            "id": "note0",
+            "label": { "zh": "C", "en": "C" },
+            "value": { "zh": "Do", "en": "Do" },
+            "state": "active"
+          },
+          {
+            "id": "note1",
+            "label": { "zh": "D", "en": "D" },
+            "value": { "zh": "Re", "en": "Re" },
+            "state": "muted"
+          },
+          {
+            "id": "note2",
+            "label": { "zh": "E", "en": "E" },
+            "value": { "zh": "Mi", "en": "Mi" },
+            "state": "active"
+          },
+          {
+            "id": "note3",
+            "label": { "zh": "F", "en": "F" },
+            "value": { "zh": "Fa", "en": "Fa" },
+            "state": "muted"
+          },
+          {
+            "id": "note4",
+            "label": { "zh": "G", "en": "G" },
+            "value": { "zh": "Sol", "en": "Sol" },
+            "state": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

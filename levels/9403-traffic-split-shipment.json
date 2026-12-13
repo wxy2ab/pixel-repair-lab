@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-split-shipment",
+  "order": 9403,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "topic": {
+    "id": "traffic-split",
+    "order": 1,
+    "title": { "zh": "两支队伍怎么分绿灯？", "en": "Sharing green time" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "两批车都赶上发货", "en": "Get both batches out" },
+  "brief": { "zh": "每 5 拍有 3 辆主路车和 2 辆支路车。让 10 辆车在 10 拍内全部通过，所有车累计等候不超过 16 拍。", "en": "Every 5 ticks bring 3 main vans and 2 side vans. Clear all 10 vans in 10 ticks with at most 16 ticks of total waiting." },
+  "concept": { "zh": "每拍放行能力和车流比例", "en": "Service capacity and arrival ratios" },
+  "hints": [
+    { "zh": "一个周期只能放行 5 辆。把主路和支路的车数与各自的绿灯拍数对一对。", "en": "Each cycle can serve only 5 vans. Match each lane’s green ticks to the number of vans arriving there." }
+  ],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 2,
+      "cycle": 5,
+      "green": 2,
+      "offset": 0
+    },
+    "controls": [
+      {
+        "key": "green",
+        "label": { "zh": "主路绿灯", "en": "Main green" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4 拍", "en": "4 ticks" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "green": 3
+    }
+  }
+}

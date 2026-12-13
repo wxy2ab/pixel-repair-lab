@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-raise",
+  "order": 9604,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-balance",
+    "order": 1,
+    "title": { "zh": "力沿着哪根杆传？", "en": "How force travels" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "给底杆减轻负担", "en": "Ease the load on the ties" },
+  "brief": { "zh": "箱子重 12 N。改变桁架高度，让每根斜杆的压力不超过 9 N，每段底杆的拉力不超过 6 N。", "en": "The load is 12 N. Adjust the height to keep each diagonal at or below 9 N and each tie at or below 6 N." },
+  "concept": { "zh": "力沿着哪根杆传？", "en": "How force travels" },
+  "hints": [
+    { "zh": "每端向上托 6 N。底杆拉力等于 6 × 4 ÷ 高度。", "en": "Each support carries 6 N. Tie tension equals 6 × 4 divided by the height." }
+  ],
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 12,
+      "rise": 2,
+      "brace": 9,
+      "tie": 6
+    },
+    "controls": [
+      {
+        "key": "rise",
+        "label": { "zh": "桁架高度（格）", "en": "Truss height in squares" },
+        "options": [
+          {
+            "value": 2,
+            "label": { "zh": "2", "en": "2" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "4", "en": "4" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "rise": 4
+    }
+  }
+}

@@ -1,0 +1,75 @@
+.training-scene {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  color: #d9ecff;
+  background: #0e2031;
+  border: 1px solid #405873;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.48;
+}
+.training-header, .training-key, .training-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  justify-content: space-between;
+}
+.training-header strong, .training-turn strong { color: #91ffdd; }
+.training-key { justify-content: center; color: #a5c8ed; }
+.training-key span:nth-child(2) { color: #7be3c1; }
+.training-key span:last-child { color: #ffcc7e; }
+.training-rail {
+  display: block;
+  width: 100%;
+  max-height: 205px;
+  border: 1px solid #234059;
+  border-radius: 6px;
+  background: radial-gradient(#314b64 1px, transparent 1px) 0 0 / 15px 15px, #11283d;
+}
+.training-rail text { font-family: var(--mono); }
+@media (prefers-reduced-motion: no-preference) {
+  .training-bot { transition: transform 180ms ease-out; }
+}
+.training-turn {
+  padding: 8px 10px;
+  border-inline-start: 3px solid #71b6e2;
+  background: #18354c;
+  min-height: 5.7em;
+}
+.training-turn > span { margin-inline-start: 12px; }
+.training-counts { color: #d5e2ef; }
+.training-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.training-results > div {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 4px 10px;
+  text-align: center;
+  color: #b4cde5;
+  border: 1px solid #425b74;
+  border-radius: 6px;
+}
+.training-results > div[data-current=true] {
+  color: #9cffe0;
+  border-color: #66ddb6;
+  background: #173e43;
+}
+.training-results strong { display: block; color: #ecf6ff; }
+.training-results i {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 4px;
+  background: currentColor;
+}
+@container (max-width: 430px) {
+  .training-scene { padding: 8px; font-size: 13px; }
+  .training-key, .training-results { font-size: 12px; }
+  .training-turn { min-height: 7.3em; }
+  .training-results { gap: 4px; }
+}

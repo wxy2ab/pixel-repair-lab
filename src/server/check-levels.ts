@@ -5,6 +5,7 @@ import { runMachine } from '../engine/machine'
 import { runCpuLecture } from '../engine/cpuLecture'
 import { buildUnoProgram, powerOnUno, verifyArduinoSketch } from '../engine/arduino'
 import { runEmbedded, runEmbeddedChecks } from '../engine/embedded'
+import { runWorkshop } from '../shared/workshops'
 import { modelExperiments, runModelChecks } from '../engine/modelLab'
 import { breadboardWorks, readBreadboard, stepBreadboardUno } from '../engine/breadboard'
 import { breadboardFaultBuild, breadboardProgram, breadboardProgramIssues } from '../shared/breadboard'
@@ -759,6 +760,14 @@ function verifyReference(level: Level, summary: Check, catalog: Level[]): Issue[
       return summary.totalCases === summary.passedCases ? [] : [{
         path: path + '/lab', code: 'model-run', message: 'Run the model and reach all output targets with the reference settings.',
       }]
+    }
+    case 'workshop': {
+      const { mode, initial, solution } = level.workshop
+      const run = runWorkshop(mode, { ...initial, ...solution })
+      const passed = run.frames.length > 1 && (level.stage === 'demo' || run.passed)
+      summary.totalCases = 1
+      summary.passedCases = Number(passed)
+      return passed ? [] : [{ path: path + '/workshop', code: 'workshop-run', message: run.feedback.en }]
     }
     case 'embedded': {
       const lab = level.embedded

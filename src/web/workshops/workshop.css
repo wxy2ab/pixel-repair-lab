@@ -1,0 +1,24 @@
+.workshop-lesson .workshop-playback { min-width: 0; container-type: inline-size; }
+.workshop-lesson .workshop-position { display: flex; align-items: center; gap: 14px; margin: 14px 0 8px; font-size: 13px; color: #c0d9ea; font-variant-numeric: tabular-nums; }
+.workshop-position input { flex: 1; min-width: 0; accent-color: #70e4bf; cursor: pointer; }
+.workshop-actions, .workshop-settings fieldset div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.workshop-lesson .workshop-actions button, .workshop-lesson fieldset button { font-size: 13px; min-height: 36px; padding: 6px 10px; white-space: normal; }
+.workshop-lesson .workshop-actions .subtle-button[aria-pressed=true] { border-color: #81dbca; color: #81dbca; }
+.workshop-settings { display: grid; gap: 15px; font-size: 14px; line-height: 1.55; }
+.workshop-settings fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.workshop-settings legend { padding: 0 0 6px; font-weight: 700; }
+.workshop-settings fieldset button { flex: 1 0 auto; max-width: 100%; }
+.workshop-settings .subtle-button[aria-pressed=true] { color: white; background: #166459; border-color: #125347; }
+.workshop-settings .subtle-button[aria-pressed=true]:not(:disabled):hover { color: white; background: #104e46; }
+.workshop-settings .primary-button { flex: 1; }
+.workshop-settings summary { cursor: pointer; color: #254c6e; }
+.workshop-settings p { margin: 6px 0 0; }
+.workshop-settings small { font-size: 13px; color: #3c566a; }
+.workshop-code { margin-top: 15px; border-top: 1px solid #496076; padding-top: 10px; font-size: 14px; line-height: 1.55; }
+.workshop-code summary { cursor: pointer; color: #9de1ec; }
+.workshop-code p { margin: 8px 0; }
+.workshop-code pre { background: #0c1726; border-radius: 6px; margin: 0; padding: 12px; overflow: auto; color: #b9f1d3; font-size: 13px; }
+.workshop-result { padding: 10px 12px; background: #f8fcff; border-radius: 6px; border-inline-start: 4px solid #6693b3; }
+.workshop-result strong { display: block; }
+.workshop-result[data-pass=true] { color: #124938; background: #d5f5e4; border-color: #228165; }
+.workshop-result[data-pass=false] { color: #774119; background: #fff2d7; border-color: #bf7418; }

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-kits",
+  "order": 9614,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-budget",
+    "order": 2,
+    "title": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "两套杆件一起换", "en": "Replace both kits" },
+  "brief": { "zh": "高 3 格，中央载荷 12 N。选择斜杆和底杆的承载上限，材料点不超过 24。", "en": "Height is 3 and the central load is 12 N. Choose both ratings and spend at most 24 points." },
+  "concept": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" },
+  "hints": [
+    { "zh": "先减掉高度占的 6 点，再把剩余点数分给两种杆件。", "en": "Reserve 6 points for height and divide the rest between the kits." }
+  ],
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 12,
+      "rise": 3,
+      "brace": 12,
+      "tie": 10,
+      "budget": 24
+    },
+    "controls": [
+      {
+        "key": "brace",
+        "label": { "zh": "每根斜杆的压力上限", "en": "Compression limit per diagonal" },
+        "options": [
+          {
+            "value": 8,
+            "label": { "zh": "8 N", "en": "8 N" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10 N", "en": "10 N" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12 N", "en": "12 N" }
+          }
+        ]
+      },
+      {
+        "key": "tie",
+        "label": { "zh": "每段底杆的拉力上限", "en": "Tension limit per tie" },
+        "options": [
+          {
+            "value": 6,
+            "label": { "zh": "6 N", "en": "6 N" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8 N", "en": "8 N" }
+          },
+          {
+            "value": 10,
+            "label": { "zh": "10 N", "en": "10 N" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "brace": 10,
+      "tie": 8
+    }
+  }
+}

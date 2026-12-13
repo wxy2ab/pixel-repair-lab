@@ -19,8 +19,18 @@ export function lessonRoomFor(level: Level): LessonRoomFamily {
     case 'design-patterns': return 'coding'
     case 'computer': return 'systems'
     case 'embedded':
+    case 'town':
     case 'digital-circuits': return 'electronics'
+    case 'sorter':
+    case 'traffic':
     case 'algorithms': return 'algorithms'
+    case 'training':
+    case 'bridge':
+    case 'orbit':
+    case 'glider':
+    case 'ecology':
+    case 'reaction':
+    case 'harmony':
     case 'data': return 'data'
     case 'vision': return 'vision'
     case 'ai-rnn-cnn': return 'vision'

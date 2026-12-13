@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "orbit-relay",
+  "order": 9644,
+  "unit": {
+    "id": "orbit",
+    "order": 350,
+    "title": { "zh": "太空快递", "en": "Space Courier" }
+  },
+  "topic": {
+    "id": "orbit-period",
+    "order": 1,
+    "title": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "外环通信窗口", "en": "Outer relay window" },
+  "brief": { "zh": "快递船在半径 9 格的外环。选一个发送时刻，让它经过 240° 标记，允许误差 1°。", "en": "The outer ring has radius 9. Send a message as the ship crosses 240°, within 1°." },
+  "concept": { "zh": "绕一圈要多久？", "en": "How long is one orbit?" },
+  "hints": [
+    { "zh": "目标在三分之二圈处。", "en": "The marker is two thirds of a turn around the ring." }
+  ],
+  "workshop": {
+    "mode": "orbit",
+    "initial": {
+      "radius": 9,
+      "ticks": 9,
+      "goal": 240
+    },
+    "controls": [
+      {
+        "key": "ticks",
+        "label": { "zh": "经过的拍数", "en": "Elapsed ticks" },
+        "options": [
+          {
+            "value": 3,
+            "label": { "zh": "3", "en": "3" }
+          },
+          {
+            "value": 9,
+            "label": { "zh": "9", "en": "9" }
+          },
+          {
+            "value": 18,
+            "label": { "zh": "18", "en": "18" }
+          },
+          {
+            "value": 27,
+            "label": { "zh": "27", "en": "27" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "ticks": 18
+    }
+  }
+}

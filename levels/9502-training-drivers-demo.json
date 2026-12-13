@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-drivers-demo",
+  "order": 9502,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "topic": {
+    "id": "training-policies",
+    "order": 1,
+    "title": {
+      "zh": "三种送货策略",
+      "en": "Three delivery policies"
+    }
+  },
+  "stage": "demo",
+  "title": {
+    "zh": "跟车观察三位司机",
+    "en": "Ride with three different drivers"
+  },
+  "brief": {
+    "zh": "先让 Q 学习司机练 32 趟，再选一位司机回放。比较三位司机在两条新路线上的送达率。",
+    "en": "Train the Q driver for 32 trips and replay a driver of your choice. Compare all three delivery rates on two new routes."
+  },
+  "concept": {
+    "zh": "比较三种策略",
+    "en": "Compare three policies"
+  },
+  "hints": [],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 2,
+      "policy": 2,
+      "rounds": 32,
+      "explore": 50,
+      "discount": 90,
+      "quota": 0
+    },
+    "controls": [
+      {
+        "key": "policy",
+        "label": {
+          "zh": "回放哪种策略",
+          "en": "Policy to replay"
+        },
+        "options": [
+          {
+            "value": 0,
+            "label": {
+              "zh": "随机",
+              "en": "Random"
+            }
+          },
+          {
+            "value": 1,
+            "label": {
+              "zh": "即时贪心",
+              "en": "Immediate greedy"
+            }
+          },
+          {
+            "value": 2,
+            "label": {
+              "zh": "Q 学习",
+              "en": "Q-learning"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

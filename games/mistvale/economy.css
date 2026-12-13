@@ -1,0 +1,118 @@
+dialog.economy{width:min(734px,94vw);max-width:94vw;scroll-padding-top:96px}
+.economy .heading{height:54px;z-index:3}
+.economy .content{padding:15px 18px 19px;font-size:13px;font-variant-numeric:tabular-nums}
+.economy svg,.eco-glyph{flex:none;width:17px;height:17px;vertical-align:middle}
+.eco-glyph{image-rendering:pixelated}
+.eco-head .eco-glyph{width:30px;height:30px}
+.economy .gold{color:#f6c66a}
+.eco-stores,.eco-tabs,.eco-grid,.eco-trade{display:grid;gap:8px}
+.eco-stores{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.eco-stores>div,.eco-price,.eco-amount,.eco-yield,.eco-limit,.eco-head,.eco-line,.eco-locate,.eco-person,.eco-done,.eco-order,.eco-trade strong,.eco-card strong{display:flex;gap:6px;align-items:center}
+.eco-stores>div{justify-content:center;gap:7px;background:#08172396;box-shadow:0 1px #4f5f69;border:1px solid #131e25;padding:6px 2px;border-radius:4px}
+.eco-stores svg,.eco-stores .eco-glyph{width:25px;height:25px;filter:drop-shadow(0 2px 1px #06101a)}
+.eco-stores small{display:block;line-height:1.2;font-size:12px;color:#c8d6de}
+.eco-stores b{font-size:16px;color:#fff2cf}
+.eco-stores em{font-style:normal;color:#8cdcaf;margin-left:5px;font-size:12px}
+.eco-limit{justify-content:space-between;margin:10px 0 12px;color:#b9c5ca;font-size:12px;flex-wrap:wrap}
+.eco-limit b{font-size:13px;color:var(--gold)}
+.eco-overview{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 11px;margin:0 0 10px;color:#ffe7a5;background:linear-gradient(105deg,#424537,#25333c 70%);border:1px solid #948354;border-radius:4px}
+.eco-overview strong,.eco-overview span{display:flex;align-items:center;gap:7px}
+.eco-overview strong{font:700 16px var(--type)}
+.eco-overview span{white-space:nowrap}
+.eco-overview[aria-pressed=true]{border-color:var(--gold);background:#594a2f}
+.eco-shortcuts{display:flex;gap:7px;margin-bottom:9px}
+.eco-shortcuts .eco-overview{margin:0;min-height:40px}
+.eco-hall{background:linear-gradient(105deg,#264949,#1b313f);border-color:#548486;color:#a6e9df}
+.eco-hall[aria-pressed=true]{background:#28514e;border-color:#86dfc9;color:#e8ffff}
+.eco-skyline{display:flex;align-items:center;justify-content:space-between;gap:9px;background:#122533;border:1px solid #58767b;margin-top:10px;overflow:hidden;border-radius:5px}
+.eco-skyline>div{padding:10px 14px;color:#abddd0;font-size:13px}
+.eco-skyline h3{font:700 22px/1.2 var(--type);color:var(--pale);margin:2px 0 5px}
+.eco-skyline .eco-yield{flex-wrap:wrap;gap:1px;margin-bottom:4px}
+.eco-skyline .eco-locate{padding-bottom:0}
+.eco-skyline>canvas{width:48%;max-width:320px;image-rendering:pixelated;align-self:stretch;object-fit:cover;mask-image:linear-gradient(to right,transparent,#000 24%)}
+.eco-districts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.eco-districts .eco-card{min-width:0;padding:10px;gap:6px}
+.eco-districts summary{cursor:pointer;color:#a4d6de;font-size:12px;line-height:1.8}
+.eco-districts .eco-stage{border-top:0}
+.eco-districts .eco-tier{gap:7px;height:100%;padding:6px 4px;align-content:start;line-height:1.35}
+.eco-districts details .eco-tier{height:auto;border-top:1px solid #405363}
+.eco-districts .eco-tier.active{padding:9px;margin:0;display:flex;flex-direction:column}
+.eco-tier .eco-order{margin-top:auto;align-self:stretch}
+.eco-cost{font-size:12px}
+.eco-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.eco-meter i{height:3px;border-radius:2px;background:#41505a}
+.eco-meter i.full{background:#83d6ac;box-shadow:0 0 4px #74eeb543}
+.eco-route.locked{opacity:.68}
+.eco-stage{display:grid;gap:4px;padding:9px 1px 3px;border-top:1px solid #405363}
+.eco-stage.active{background:#253e41;padding:9px;margin:0 -5px;border:1px solid #659888;border-radius:4px}
+.eco-stage b{color:#f7db97}
+.eco-stage .eco-yield{flex-wrap:wrap;color:#a7e5c5;gap:1px 4px}
+.eco-stage .eco-yield .eco-price{margin-right:3px}
+.eco-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;border-bottom:1px solid #91774a;background:#172936;position:sticky;top:54px;z-index:2}
+.eco-tabs button,.eco-amount button{border:1px solid #495966;color:#c9d6db;background:#182a37;min-height:34px;padding:4px;border-radius:4px 4px 0 0;font-size:14px}
+.eco-tabs button{border-bottom:none}
+.eco-tabs button[aria-pressed=true],.eco-amount button[aria-pressed=true]{background:linear-gradient(#f1d49a,#c6a165);border-color:#e7c890;color:#271c0d;opacity:1;font-weight:700}
+.economy .content>p.eco-info{font-size:13px;line-height:1.5;color:#b9c8cf;margin:10px 1px 12px}
+.eco-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.eco-card,.eco-trade{padding:11px 13px;border:1px solid #465560;border-radius:5px;color:#c9d4d9;background:linear-gradient(110deg,#102231bf,#0b161fd9);box-shadow:inset 0 1px #ffffff06,0 1px 2px #0003}
+.eco-card{display:flex;flex-direction:column;gap:7px;min-height:100%}
+.eco-card.owned{background:linear-gradient(120deg,#203e3ffc,#102831);border-color:#577678}
+.eco-card.focused{border-color:#ddb369;box-shadow:inset 0 0 13px #cda55a3d}
+.eco-head,.eco-line{justify-content:space-between;gap:4px;flex-wrap:wrap}
+.eco-card strong,.eco-trade strong,.eco-person strong{font:700 17px/1.35 var(--type);color:var(--pale)}
+.eco-locate{color:#a9d4e1;font-size:12px;padding:4px 1px;gap:3px}
+.eco-locate:hover{text-decoration:underline}
+.eco-locate svg{width:14px;height:14px}
+.eco-yield{line-height:1.35}
+.eco-yield span:last-child{font-size:12px}
+.eco-line{margin-top:auto}
+.eco-price{display:inline-flex;vertical-align:middle;gap:3px;margin-right:7px;font-size:14px;color:#f4e5c7;font-weight:600;white-space:nowrap}
+.eco-price.gain,.eco-card .eco-done{color:#8cdcaf}
+.eco-price.short,.eco-card .eco-alert{color:#ffad8c}
+.eco-card small{font-size:12px}
+.eco-branch{border-top:1px solid #ffffff20;padding-top:7px}
+.eco-branch .eco-head{color:var(--gold);margin-bottom:2px}
+.eco-branch .eco-line{margin-top:4px}
+.eco-order{justify-content:center;min-height:32px;padding:4px 14px;border:1px solid #bea26c;box-shadow:inset 0 1px #fff1c435,0 1px 2px #0004;border-radius:4px;background:linear-gradient(#475459,#243842);color:var(--pale);font-weight:600}
+.eco-order:disabled{background:#14232e;border-color:#6b747a}
+.eco-card .token{width:34px;height:34px;margin:-2px 0 -2px -4px}
+.eco-roster{position:relative;display:flex;overflow:auto;padding:6px 2px 4px;gap:9px;scrollbar-width:thin}
+.eco-roster button{flex:none;min-width:65px;color:#b6c7cf}
+.eco-roster .portrait{width:42px;margin:0 auto 5px;border-width:1px;border-color:#687781}
+.eco-roster [aria-pressed=true]{color:#ffe79e}
+.eco-roster [aria-pressed=true] .portrait{border-color:#fff1ba;box-shadow:0 0 0 2px #b68c47,0 0 7px #efbc6e}
+.eco-person{margin:5px 0 11px;flex-wrap:wrap}
+.eco-person .eco-locate{margin-left:auto}
+.eco-amount{justify-content:center;margin:0 0 12px}
+.eco-amount button{min-width:53px;border-radius:4px}
+.eco-trade{grid-template-columns:1fr 25% 25%;margin-top:6px}
+.eco-trade strong .eco-glyph{width:24px;height:24px}
+@media(max-width:650px){
+ .economy .heading h2{font-size:19px}
+ .economy .content{padding:11px}
+ .eco-stores{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .eco-stores>div{padding:4px 1px;gap:5px}
+ .eco-stores svg,.eco-stores .eco-glyph{width:21px;height:21px}
+ .eco-stores b{font-size:14px}
+ .eco-grid{grid-template-columns:minmax(0,1fr)}
+ .eco-shortcuts{flex-direction:column;gap:5px}
+ .eco-shortcuts .eco-overview{min-height:34px;padding:6px 9px}
+ .eco-shortcuts strong{font-size:14px}
+ .eco-skyline{position:relative;gap:0}
+ .eco-skyline>div{position:relative;z-index:1;max-width:70%;padding:9px 10px;text-shadow:0 1px 2px #0c1922}
+ .eco-skyline>canvas{position:absolute;right:0;height:100%;width:63%;mask-image:linear-gradient(to right,transparent,#000 63%)}
+ .eco-skyline h3{font-size:18px}
+ .eco-districts{grid-template-columns:minmax(0,1fr)}
+ .eco-limit{gap:3px;margin:8px 0}
+ .eco-limit span{order:3;width:100%;text-align:center}
+ .eco-tabs button{font-size:13px;padding:2px 0}
+ .eco-trade{grid-template-columns:1fr 31% 31%;gap:4px;padding:8px 5px}
+ .eco-trade strong{font-size:14px;gap:3px}
+ .eco-trade strong .eco-glyph{width:18px;height:18px}
+ .eco-order{min-height:35px;gap:3px}
+ .eco-trade .eco-order{font-size:12px;padding:4px 1px}
+ .eco-card{padding:9px 10px}
+}
+@media(max-width:370px){
+ .eco-stores{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

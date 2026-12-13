@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-encore",
+  "order": 9819,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "stage": "challenge",
+  "courseFinal": true,
+  "title": { "zh": "结课项目 · 维修站的安可曲", "en": "Final project · Encore at the depot" },
+  "brief": { "zh": "为四小节新旋律选伴奏。每小节第一拍必须是和弦音，最后两小节要从属和弦回到主和弦。试听后交给乐队排练。", "en": "Arrange a new four-bar melody. Every first beat must be a chord tone. Finish the last two bars with dominant then tonic. Listen and send the arrangement to rehearsal." },
+  "concept": { "zh": "配写和弦与乐句收尾", "en": "Harmonize a phrase and resolve it" },
+  "hints": [
+    { "zh": "先找包含 E 和 A 的两个和弦。后两小节的 G、C 都有多种配法，再检查结尾的顺序。", "en": "First find chords for E and A. The last two downbeats, G and C, each fit more than one chord. Check the closing order." }
+  ],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 4,
+      "cadence": 2,
+      "lead1": 3,
+      "echo1": 5,
+      "chord1": 5,
+      "lead2": 6,
+      "echo2": 4,
+      "chord2": 1,
+      "lead3": 5,
+      "echo3": 7,
+      "chord3": 1,
+      "lead4": 8,
+      "echo4": 8,
+      "chord4": 4
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord2",
+        "label": { "zh": "第 2 小节", "en": "Bar 2" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord3",
+        "label": { "zh": "第 3 小节", "en": "Bar 3" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord4",
+        "label": { "zh": "第 4 小节", "en": "Bar 4" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "chord1": 1,
+      "chord2": 4,
+      "chord3": 5,
+      "chord4": 1
+    }
+  }
+}

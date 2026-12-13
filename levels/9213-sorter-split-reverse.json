@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-split-reverse",
+  "order": 9213,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-split",
+    "order": 2,
+    "title": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" }
+  },
+  "stage": "exercise",
+  "title": { "zh": "逆序的一车电池", "en": "A reversed shipment" },
+  "brief": { "zh": "七块电池从高到低排列。把它们重新排成升序，最多比较 12 次。", "en": "Seven batteries arrive in descending order. Put them in ascending order in at most 12 comparisons." },
+  "concept": { "zh": "归并与快速排序", "en": "Merge sort and quicksort" },
+  "hints": [
+    { "zh": "每次对半拆，就能避免一边始终为空。", "en": "Halving the row avoids repeated empty partitions." }
+  ],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 12,
+      "method": 3,
+      "budget": 12,
+      "bins": 0
+    },
+    "controls": [
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "归并排序", "en": "Merge" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "快速排序", "en": "Quicksort" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "method": 2
+    }
+  }
+}

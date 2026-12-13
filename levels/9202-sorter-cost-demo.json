@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "sorter-cost-demo",
+  "order": 9202,
+  "unit": {
+    "id": "sorter",
+    "order": 300,
+    "title": { "zh": "大O仓库", "en": "Big-O Warehouse" }
+  },
+  "topic": {
+    "id": "sorter-cost",
+    "order": 1,
+    "title": { "zh": "数一数比较次数", "en": "Counting comparisons" }
+  },
+  "stage": "demo",
+  "title": { "zh": "跟着机械臂数比较", "en": "Count with the sorting arm" },
+  "brief": { "zh": "先把同一排电池分别用选择和插入排一遍，再换成逆序。只数电量之间的比较，观察两种算法何时打平。", "en": "Try selection and insertion on the same row, then reverse the input. Count only comparisons between charges. When do the two methods tie?" },
+  "concept": { "zh": "数一数比较次数", "en": "Counting comparisons" },
+  "hints": [],
+  "workshop": {
+    "mode": "sorter",
+    "initial": {
+      "batch": 0,
+      "method": 0,
+      "budget": 15,
+      "bins": 0
+    },
+    "controls": [
+      {
+        "key": "batch",
+        "label": { "zh": "来货", "en": "Shipment" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "几乎排好", "en": "Nearly sorted" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "完全逆序", "en": "Reversed" }
+          }
+        ]
+      },
+      {
+        "key": "method",
+        "label": { "zh": "排序方法", "en": "Sorting method" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "选择排序", "en": "Selection" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "插入排序", "en": "Insertion" }
+          }
+        ]
+      }
+    ]
+  }
+}

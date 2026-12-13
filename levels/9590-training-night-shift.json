@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "training-night-shift",
+  "order": 9590,
+  "unit": {
+    "id": "training",
+    "order": 330,
+    "title": {
+      "zh": "强化学习实战",
+      "en": "Reinforcement Learning Lab"
+    }
+  },
+  "courseFinal": true,
+  "stage": "challenge",
+  "title": {
+    "zh": "结课项目 · 五站夜班快递",
+    "en": "Final project · Five-stop night shift"
+  },
+  "brief": {
+    "zh": "为五站新线训练一位 Q 学习司机。调整训练趟数、探索和折扣，让训练送达率至少达到 5%，再用同一张 Q 表送完 16 张新工单。",
+    "en": "Train a Q driver for a five-junction line. Tune trip count, exploration and discount to deliver at least 5% of training orders and all 16 new orders with one frozen Q-table."
+  },
+  "concept": {
+    "zh": "在训练和独立测试中验收派送策略",
+    "en": "Check a delivery policy in training and on independent tests"
+  },
+  "hints": [
+    {
+      "zh": "要让终点奖金穿过四次折扣。若测试已经全通，训练送达率却偏低，试着减少纯随机尝试或多跑几趟。",
+      "en": "The delivery bonus is discounted four times. If tests pass but practice deliveries fall short, try fewer random choices or more trips."
+    }
+  ],
+  "workshop": {
+    "mode": "training",
+    "initial": {
+      "gates": 5,
+      "policy": 2,
+      "rounds": 256,
+      "explore": 25,
+      "discount": 50,
+      "quota": 5
+    },
+    "controls": [
+      {
+        "key": "rounds",
+        "label": {
+          "zh": "训练趟数",
+          "en": "Training trips"
+        },
+        "options": [
+          {
+            "value": 256,
+            "label": {
+              "zh": "256",
+              "en": "256"
+            }
+          },
+          {
+            "value": 512,
+            "label": {
+              "zh": "512",
+              "en": "512"
+            }
+          },
+          {
+            "value": 1024,
+            "label": {
+              "zh": "1024",
+              "en": "1024"
+            }
+          }
+        ]
+      },
+      {
+        "key": "explore",
+        "label": {
+          "zh": "探索概率 ε",
+          "en": "Exploration ε"
+        },
+        "options": [
+          {
+            "value": 25,
+            "label": {
+              "zh": "25%",
+              "en": "25%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 100,
+            "label": {
+              "zh": "100%",
+              "en": "100%"
+            }
+          }
+        ]
+      },
+      {
+        "key": "discount",
+        "label": {
+          "zh": "未来奖励折扣 γ",
+          "en": "Reward discount γ"
+        },
+        "options": [
+          {
+            "value": 50,
+            "label": {
+              "zh": "50%",
+              "en": "50%"
+            }
+          },
+          {
+            "value": 75,
+            "label": {
+              "zh": "75%",
+              "en": "75%"
+            }
+          },
+          {
+            "value": 90,
+            "label": {
+              "zh": "90%",
+              "en": "90%"
+            }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "rounds": 1024,
+      "explore": 75,
+      "discount": 90
+    }
+  }
+}

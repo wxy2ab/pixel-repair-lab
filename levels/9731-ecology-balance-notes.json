@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "lecture",
+  "id": "ecology-balance-notes",
+  "order": 9731,
+  "unit": {
+    "id": "ecology",
+    "order": 370,
+    "title": { "zh": "十个冬天", "en": "Ten Winters" }
+  },
+  "topic": {
+    "id": "ecology-balance",
+    "order": 2,
+    "title": { "zh": "鹿群与狼群", "en": "Deer and wolves" }
+  },
+  "stage": "explain",
+  "title": { "zh": "鹿多了，狼群怎么变？", "en": "What happens when prey is abundant?" },
+  "brief": { "zh": "草场承载量是 80。40 只鹿和 1 只狼开始第一个冬天。看看两群动物的变化为什么会错开。", "en": "The meadow supports 80 deer. Start winter one with 40 deer and one wolf. See why the two populations change at different times." },
+  "concept": { "zh": "鹿群与狼群", "en": "Deer and wolves" },
+  "hints": [],
+  "sections": [
+    {
+      "title": { "zh": "先看年初的记录", "en": "Start with one census" },
+      "body": { "zh": "两群都用年初的数量计算。鹿群先算自然增减，再扣掉被捕食的鹿。这里假设每只狼一年最多捕食两只，鹿数不能低于 0。", "en": "Both updates use the counts at the start of the year. Subtract predation from natural deer growth. Each wolf takes up to two deer in our model. Counts never go below zero." }
+    },
+    {
+      "title": { "zh": "猎物够不够？", "en": "Is there enough prey?" },
+      "body": { "zh": "假设平均每只狼对应至少 14 只鹿时，狼群增加 1 只。少于 8 只时减少 1 只，其余情况不变。这里没有迁入，狼群为 0 时不会自己恢复。", "en": "If there are at least 14 deer per wolf, the pack gains one wolf. Below 8 it loses one. Otherwise it stays the same. Without immigration an empty pack cannot regrow." }
+    },
+    {
+      "title": { "zh": "回看整个过程", "en": "Check the whole history" },
+      "body": { "zh": "鹿多时，狼群可能扩大。狼多了，鹿的损失又会增加。第十年的数字相近，两条曲线中途的低点也可能不同。这些数字只用于这个虚构保护区。", "en": "More prey can grow the pack. More wolves can then increase deer losses. Similar final counts can hide different lows. The numbers describe only this fictional reserve." }
+    }
+  ],
+  "question": {
+    "prompt": { "zh": "另一片草场年初有 30 只鹿和 5 只狼。按模型，到下一冬有几只狼？", "en": "A different meadow starts with 30 deer and 5 wolves. How many wolves next winter?" },
+    "options": [
+      { "zh": "4", "en": "4" },
+      { "zh": "5", "en": "5" },
+      { "zh": "6", "en": "6" }
+    ],
+    "correct": 0,
+    "feedback": { "zh": "30 ÷ 5 = 6，少于 8。狼群减少 1 只。", "en": "30 divided by 5 is 6, below 8. The pack loses one wolf." }
+  },
+  "animation": {
+    "layout": "row",
+    "frames": [
+      {
+        "caption": { "zh": "年初 40 只鹿、1 只狼，猎物充足。", "en": "Start with 40 deer and one wolf. Prey is plentiful." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "0", "en": "0" },
+            "state": "muted"
+          },
+          {
+            "id": "herd",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "40", "en": "40" },
+            "state": "active"
+          },
+          {
+            "id": "pack",
+            "label": { "zh": "狼群", "en": "Wolves" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "鹿群自然增加 10 只，减去 2 只。狼群增加 1 只。", "en": "Deer gain 10 naturally and lose 2. One wolf joins the pack." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "1", "en": "1" },
+            "state": "muted"
+          },
+          {
+            "id": "herd",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "48", "en": "48" },
+            "state": "muted"
+          },
+          {
+            "id": "pack",
+            "label": { "zh": "狼群", "en": "Wolves" },
+            "value": { "zh": "2", "en": "2" },
+            "state": "active"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 4 冬，狼群已有 5 只，鹿群不再增加。", "en": "By winter 4 there are five wolves. The herd has stopped growing." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "4", "en": "4" },
+            "state": "muted"
+          },
+          {
+            "id": "herd",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "57", "en": "57" },
+            "state": "active"
+          },
+          {
+            "id": "pack",
+            "label": { "zh": "狼群", "en": "Wolves" },
+            "value": { "zh": "5", "en": "5" },
+            "state": "muted"
+          }
+        ]
+      },
+      {
+        "caption": { "zh": "第 10 冬，鹿群回落到 50 只，狼群仍有 5 只。", "en": "By winter 10, deer have fallen to 50 while the pack remains at five." },
+        "items": [
+          {
+            "id": "year",
+            "label": { "zh": "冬", "en": "Winter" },
+            "value": { "zh": "10", "en": "10" },
+            "state": "done"
+          },
+          {
+            "id": "herd",
+            "label": { "zh": "鹿群", "en": "Deer" },
+            "value": { "zh": "50", "en": "50" },
+            "state": "done"
+          },
+          {
+            "id": "pack",
+            "label": { "zh": "狼群", "en": "Wolves" },
+            "value": { "zh": "5", "en": "5" },
+            "state": "done"
+          }
+        ]
+      }
+    ]
+  }
+}

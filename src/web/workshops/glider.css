@@ -1,0 +1,15 @@
+.glider-scene { font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; color: #d6edf6; }
+.glider-totals, .glider-reserve { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.glider-totals b { color: #8ff2d0; }
+.glider-totals b[data-miss=true] { color: #ffab94; }
+.glider-valley { display: block; width: 100%; margin: 8px 0; background: linear-gradient(#204668,#5195ad 50%, #efbc86); border-radius: 8px; }
+.glider-reserve { color: #ffe3a5; }
+.glider-scene table { width: 100%; border-collapse: collapse; margin: 9px 0; table-layout: fixed; color: #c7e1ef; }
+.glider-scene th, .glider-scene td { padding: 4px 1px; font-size: 13px; text-align: center; border-bottom: 1px solid #405d72; }
+.glider-scene tr[data-selected=true] { background: #155451; color: #acf3d4; font-weight: 700; }
+.glider-caption { min-height: 4.8em; }
+@container (max-width: 390px) {
+  .glider-scene { font-size: 13px; }
+  .glider-scene th, .glider-scene td { font-size: 12px; line-height: 1.35; }
+  .glider-caption { min-height: 6.2em; }
+}

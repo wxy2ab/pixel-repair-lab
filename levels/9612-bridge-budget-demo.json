@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "bridge-budget-demo",
+  "order": 9612,
+  "unit": {
+    "id": "bridge",
+    "order": 340,
+    "title": { "zh": "信我，桥能过", "en": "Bridge Engineering" }
+  },
+  "topic": {
+    "id": "bridge-budget",
+    "order": 2,
+    "title": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" }
+  },
+  "stage": "demo",
+  "title": { "zh": "先看薄弱处，再换杆件", "en": "Find the weakest part" },
+  "brief": { "zh": "这座模型桥高 3 格，载荷 10 N，预算 23 点。先找出超限的杆件，再比较换杆前后的材料点。", "en": "The model is 3 squares high with a 10 N load and 23 points. Find the overloaded members and compare kit costs." },
+  "concept": { "zh": "在预算内选杆件", "en": "Choosing members on a budget" },
+  "hints": [],
+  "workshop": {
+    "mode": "bridge",
+    "initial": {
+      "load": 10,
+      "rise": 3,
+      "brace": 6,
+      "tie": 8,
+      "budget": 23
+    },
+    "controls": [
+      {
+        "key": "brace",
+        "label": { "zh": "每根斜杆的压力上限", "en": "Compression limit per diagonal" },
+        "options": [
+          {
+            "value": 6,
+            "label": { "zh": "6 N", "en": "6 N" }
+          },
+          {
+            "value": 9,
+            "label": { "zh": "9 N", "en": "9 N" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12 N", "en": "12 N" }
+          }
+        ]
+      },
+      {
+        "key": "tie",
+        "label": { "zh": "每段底杆的拉力上限", "en": "Tension limit per tie" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 N", "en": "4 N" }
+          },
+          {
+            "value": 8,
+            "label": { "zh": "8 N", "en": "8 N" }
+          },
+          {
+            "value": 12,
+            "label": { "zh": "12 N", "en": "12 N" }
+          }
+        ]
+      }
+    ]
+  }
+}

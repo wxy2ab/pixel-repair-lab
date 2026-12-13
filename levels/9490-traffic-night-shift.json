@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "traffic-night-shift",
+  "order": 9490,
+  "unit": {
+    "id": "traffic",
+    "order": 320,
+    "title": { "zh": "一路绿灯", "en": "Green Wave" }
+  },
+  "courseFinal": true,
+  "stage": "challenge",
+  "title": { "zh": "夜班调度：末班车进站", "en": "Night shift at the depot" },
+  "brief": { "zh": "从 A 到 B 要开 3 拍，B 的支路正赶上交班。安排周期、主路绿灯和 B 灯延后时间，让 17 辆车在 16 拍内全部送达，所有车累计等候不超过 32 拍。", "en": "The trip from A to B takes 3 ticks, and the shift change brings extra vans to side street B. Set the cycle, main green and B offset to deliver all 17 vans in 16 ticks with at most 32 ticks of total waiting." },
+  "concept": { "zh": "兼顾准时送达与全站等候", "en": "Meeting a deadline while reducing total waiting" },
+  "hints": [
+    { "zh": "主路一路绿灯时，支路可能排得更久。试试更短的周期，再把 B 的灯提前一拍，比较四条队伍的总等候。", "en": "An uninterrupted main green wave may keep side vans waiting. Try a shorter cycle, then move B’s light a tick earlier. Compare the total wait across all four queues." }
+  ],
+  "workshop": {
+    "mode": "traffic",
+    "initial": {
+      "scenario": 7,
+      "cycle": 6,
+      "green": 3,
+      "offset": 3
+    },
+    "controls": [
+      {
+        "key": "cycle",
+        "label": { "zh": "一个周期", "en": "Cycle length" },
+        "options": [
+          {
+            "value": 4,
+            "label": { "zh": "4 拍", "en": "4 ticks" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "5 拍", "en": "5 ticks" }
+          },
+          {
+            "value": 6,
+            "label": { "zh": "6 拍", "en": "6 ticks" }
+          }
+        ]
+      },
+      {
+        "key": "green",
+        "label": { "zh": "主路绿灯", "en": "Main green" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          }
+        ]
+      },
+      {
+        "key": "offset",
+        "label": { "zh": "B 灯延后", "en": "Offset at B" },
+        "options": [
+          {
+            "value": 0,
+            "label": { "zh": "0 拍", "en": "0 ticks" }
+          },
+          {
+            "value": 1,
+            "label": { "zh": "1 拍", "en": "1 tick" }
+          },
+          {
+            "value": 2,
+            "label": { "zh": "2 拍", "en": "2 ticks" }
+          },
+          {
+            "value": 3,
+            "label": { "zh": "3 拍", "en": "3 ticks" }
+          }
+        ]
+      }
+    ],
+    "solution": {
+      "cycle": 4,
+      "green": 2,
+      "offset": 2
+    }
+  }
+}

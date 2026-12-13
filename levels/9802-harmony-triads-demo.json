@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "workshop",
+  "id": "harmony-triads-demo",
+  "order": 9802,
+  "unit": {
+    "id": "harmony",
+    "order": 390,
+    "title": { "zh": "街头乐队", "en": "Street Band" }
+  },
+  "topic": {
+    "id": "harmony-triads",
+    "order": 1,
+    "title": { "zh": "重拍和三和弦", "en": "Downbeats and triads" }
+  },
+  "stage": "demo",
+  "title": { "zh": "给街口的旋律试音", "en": "Soundcheck at the corner" },
+  "brief": { "zh": "每小节有两拍。先听旋律，再听合奏。试着把第一小节从 F 换成 C，观察琴键上的三个和弦音里有没有重拍 E。", "en": "Each bar has two beats. Listen to the tune and then the band. Change bar one from F to C. Do the three highlighted keys now include E?" },
+  "concept": { "zh": "旋律与和弦音", "en": "Melody and chord tones" },
+  "hints": [],
+  "workshop": {
+    "mode": "harmony",
+    "initial": {
+      "length": 2,
+      "cadence": 0,
+      "lead1": 3,
+      "echo1": 2,
+      "chord1": 4,
+      "lead2": 5,
+      "echo2": 6,
+      "chord2": 5
+    },
+    "controls": [
+      {
+        "key": "chord1",
+        "label": { "zh": "第 1 小节", "en": "Bar 1" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      },
+      {
+        "key": "chord2",
+        "label": { "zh": "第 2 小节", "en": "Bar 2" },
+        "options": [
+          {
+            "value": 1,
+            "label": { "zh": "C", "en": "C" }
+          },
+          {
+            "value": 4,
+            "label": { "zh": "F", "en": "F" }
+          },
+          {
+            "value": 5,
+            "label": { "zh": "G", "en": "G" }
+          }
+        ]
+      }
+    ]
+  }
+}

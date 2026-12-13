@@ -4,6 +4,7 @@ import { canonicalValue } from './mapIdentityValue'
 import type { CircuitLevel, MachineLevel } from './hardware'
 import { arduinoIssues } from './arduino'
 import { embeddedIssues } from './embedded'
+import { workshopIssues } from './workshops'
 import { modelIssues } from '../engine/modelLab'
 import { breadboardIssues } from './breadboard'
 import { projectedColumns, validDataParameters, type DataLevel } from './dataCourse'
@@ -52,7 +53,7 @@ function patternLabIssues(lab: PatternLab, issues: Issue[]) {
 
 const ajv = new Ajv2020({ allErrors: true })
 ajv.addSchema(schema)
-const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'flight', 'pin-rescue', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'model', 'breadboard', 'data', 'vision'] as const
+const kinds = ['grid', 'ai', 'lecture', 'replay', 'algorithm', 'arena', 'runner', 'tower-defense', 'survival', 'flight', 'pin-rescue', 'lab', 'circuit', 'machine', 'arduino', 'embedded', 'workshop', 'model', 'breadboard', 'data', 'vision'] as const
 const validators = new Map(kinds.map(kind => [kind, ajv.compile<Level>({ $ref: schema.$id + '#/$defs/' + kind })]))
 
 function scenarioIssues(scenario: Scenario, prefix: string, issues: Issue[]) {
@@ -1532,6 +1533,7 @@ export function validateLevel(value: unknown): { level?: Level; issues: Issue[] 
     case 'machine': machineIssues(level, issues); break
     case 'arduino': issues.push(...arduinoIssues(level)); break
     case 'embedded': issues.push(...embeddedIssues(level)); break
+    case 'workshop': issues.push(...workshopIssues(level)); break
     case 'model': issues.push(...modelIssues(level)); break
     case 'breadboard': issues.push(...breadboardIssues(level)); break
     case 'data': dataIssues(level, issues); break
