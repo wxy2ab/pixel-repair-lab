@@ -36,6 +36,12 @@
     const skill = skills[id]
     if (!boost || !skill) return skill
     const power = skill.power + Math.sign(skill.power) * boost
+    if (skill.art) {
+      const base = skill.description
+      const gain = skill.stat ? change(skill.stat, power - skill.power)
+        : skill.enemy ? label('伤害 +' + boost, '+' + boost + ' damage') : label('治疗 +' + boost, '+' + boost + ' healing')
+      return { ...skill, power, description: label(base.zh + ' 主效果额外' + gain.zh + '。', base.en + ' Primary effect gains ' + gain.en + '.') }
+    }
     return { ...skill, power, description: describe(skill, power) }
   }
   function healing(id, zh, en, reach, power, cleanse = false) {
@@ -135,14 +141,43 @@
   }
   M.registerCreatureSkills = registerCreatureSkills
   registerCreatureSkills()
-  const actionOf = u => ((u.side && dusk[u.type]) || actions[u.type])?.[u.branch ?? 0]
-  const auraOf = u => u && auras[u.type]?.[u.branch ?? 0] || null
+  // Arts belong to the hero template, independent of the adopted weapon,
+  // promotion and study slots. Either module may be loaded first.
+  function registerHeroArts() {
+    if (!M.heroTactic || skills.art_sethi) return
+    function art(hero, type, kind, reach, power, stat) {
+      const { name, description } = M.heroTactic(hero)
+      const id = 'art_' + hero, enemy = kind === 'attack' || kind === 'debuff'
+      skills[id] = { id, art: hero, type, name, description, kind, reach, power, stat, enemy,
+        group: stat ? kind + '-' + stat : kind, duration: stat ? (enemy ? 1 : 2) : 0 }
+    }
+    art('sethi', 'mage', 'attack', 3, 8)
+    art('enno', 'priest', 'heal', 3, 16)
+    art('nalia', 'dryad', 'heal', 2, 6)
+    art('loven', 'siren', 'debuff', 2, -14, 'damage')
+    art('fiora', 'sunwing', 'heal', 2, 4)
+    art('tamu', 'runist', 'attack', 2, 8)
+    art('herro', 'smith', 'buff', 1, 16, 'guard')
+    art('reesha', 'coral', 'buff', 2, 10, 'evade')
+    art('kolan', 'tempest', 'attack', 3, 10)
+    art('corven', 'archer', 'attack', 4, 9)
+  }
+  M.registerHeroArts = registerHeroArts
+  registerHeroArts()
+  const ownsArt = (u, skill) => !u.side && u.hero?.id === skill.art && u.type === skill.type
+  const cinderActions = ['weaken','fracture','ward']
+  const cinderAuras = [null,lookout,wind]
+  const actionRanks = u => u.bookLord==='dusk'?cinderActions:(M.armyIndex(u) && dusk[u.type]) || actions[u.type]
+  const actionOf = u => actionRanks(u)?.[u.branch ?? 0]
+  const auraOf = u => u && (u.bookLord==='dusk'?cinderAuras:auras[u.type])?.[u.branch ?? 0] || null
   function abilities(u) {
     if (!u || !M.unitTypes.includes(u.type)) return []
     const result = []
     if (M.stats(u).heal > 0) result.push(cures[u.type]?.[u.branch ?? 0] || 'aid')
     const skill = actionOf(u)
     if (skill) result.push(skill)
+    const art = u.hero && skills['art_' + u.hero.id]
+    if (art && ownsArt(u, art)) result.push(art.id)
     if (Array.isArray(u.learned)) for (const id of u.learned) {
       if (Object.hasOwn(skills, id) && skills[id].school && !result.includes(id)) result.push(id)
     }
@@ -155,22 +190,55 @@
   const expiry = (s, u, skill) => s.round + (u.side < s.side ? 1 : 0) + skill.duration
   const byId = (s, id) => s.units.find(u => u.id === id)
   const canAct = (s, u) => s.phase === 'playing' && u?.side === s.side && u.hp > 0 && !u.acted
+  const activeEffects = (s, u) => u.effects?.filter(e => live(s, u, e)) ?? []
+  const hasGroup = (effects, skill) => effects.some(e => skills[e.skill].group === skill.group)
+  const healAmount = (u, amount) => Math.min(amount, Math.max(0, M.stats(u).hp - u.hp))
+  // Splash originates from the target. It never crosses a layer or side,
+  // even when rival armies meet. Resolve HP ties by stable deployment id.
+  function splash(s, caster, skill, target) {
+    const near = s.units.filter(u => u.side === target.side && u.hp > 0 &&
+      u.id !== caster.id && u.id !== target.id && M.inReach(s, target, u, 1))
+    if (skill.art === 'nalia') return near.map(u => ({ id: u.id, amount: healAmount(u, 5) })).filter(e => e.amount)
+    if (skill.art === 'loven') return near.filter(u => !hasGroup(activeEffects(s, u), skill))
+      .sort((a, b) => b.hp - a.hp || a.id - b.id).slice(0, 2)
+      .map(u => ({ id: u.id, amount: 0, until: expiry(s, u, skill) }))
+    return near.sort((a, b) => a.hp - b.hp || a.id - b.id).slice(0, 1)
+      .map(u => ({ id: u.id, amount: 0, damage: Math.min(6, u.hp) }))
+  }
   function previewFor(s, caster, skill, target) {
     if (!target || target.hp <= 0 || target.id === caster.id || skill.enemy !== (target.side !== caster.side) ||
         !M.inReach(s, caster, target, skill.reach)) return null
+    const current = activeEffects(s, target)
+    const p = { amount: 0, cleanses: 0, duration: skill.duration }
+    if (['nalia', 'loven', 'kolan'].includes(skill.art)) p.extra = splash(s, caster, skill, target)
     if (skill.kind === 'attack') {
-      const damage = Math.min(target.hp, skillInfo(caster, skill.id).power)
-      return { amount: 0, damage, cleanses: 0, duration: 0 }
+      if (skill.art === 'sethi') {
+        p.dispels = current.filter(e => skills[e.skill].kind === 'buff').length
+        if (p.dispels) p.bonus = 6
+      }
+      if (skill.art === 'tamu' && current.some(e => skills[e.skill].kind === 'debuff')) p.bonus = 10
+      if (skill.art === 'corven' && M.stats(target).mobility.fly) p.bonus = 10
+      p.damage = Math.min(target.hp, skillInfo(caster, skill.id).power + (p.bonus ?? 0))
+      return p
     }
-    const current = target.effects?.filter(e => live(s, target, e)) ?? []
+    if (skill.cleanse || skill.art === 'reesha') p.cleanses = current.filter(e => skills[e.skill].enemy).length
     if (skill.kind !== 'heal') {
-      if (current.some(e => skills[e.skill].group === skill.group)) return null
-      return { amount: 0, cleanses: 0, duration: skill.duration, until: expiry(s, target, skill) }
+      if (hasGroup(current, skill)) return null
+      if (skill.art === 'herro') p.amount = healAmount(target, 6)
+      p.until = expiry(s, target, skill)
+      return p
     }
-    const cleanses = skill.cleanse ? current.filter(e => skills[e.skill].enemy).length : 0
+    if (skill.art === 'enno') {
+      p.selfCost = 6
+      if (caster.hp <= p.selfCost) return null
+    }
+    if (skill.art === 'fiora') {
+      p.move = Math.min(3, M.stats(target).mp - target.mp)
+      if (target.acted || p.move <= 0) return null
+    }
     const healing = skillInfo(caster, skill.id).power + M.stats(caster).heal + (M.cityBonus?.(s, caster.side)?.healing ?? 0)
-    const amount = Math.min(healing, Math.max(0, M.stats(target).hp - target.hp))
-    return amount || cleanses ? { amount, cleanses, duration: 0 } : null
+    p.amount = healAmount(target, healing)
+    return p.amount || p.cleanses || p.move || p.extra?.length ? p : null
   }
   function skillTargets(s, id, skill) {
     const u = byId(s, id)
@@ -180,33 +248,58 @@
   function skillPreview(s, id, skill, target) {
     const u = byId(s, id)
     if (!canAct(s, u) || !abilities(u).includes(skill)) return null
-    return previewFor(s, u, skills[skill], byId(s, target))
+    const p = previewFor(s, u, skills[skill], byId(s, target))
+    if (!p || !skills[skill].art) return p
+    const parts = []
+    if (p.selfCost) parts.push(label('自身生命 −' + p.selfCost, 'Caster HP −' + p.selfCost))
+    if (p.move) parts.push(label('移动力 +' + p.move, 'Movement +' + p.move))
+    if (p.dispels) parts.push(label('驱散增益 ×' + p.dispels, 'Dispel ×' + p.dispels))
+    if (p.bonus) parts.push(label('触发伤害加成 +' + p.bonus, 'Bonus triggered +' + p.bonus + ' damage'))
+    for (const e of p.extra ?? []) {
+      const v = byId(s, e.id), cell = '(' + (v.x + 1) + ', ' + (v.y + 1) + ') '
+      const hp = e.amount ? 'HP +' + e.amount : 'HP −' + e.damage
+      const effect = e.until ? change(skills[skill].stat, skillInfo(u, skill).power) : label(hp, hp)
+      parts.push(label(cell + effect.zh, cell + effect.en))
+    }
+    if (parts.length) p.detail = label(parts.map(p => p.zh).join(' · '), parts.map(p => p.en).join(' · '))
+    return p
   }
   function skillCast(s, action, events) {
     if (action?.kind !== 'skill') return false
     const { id, target, skill } = action
     const preview = skillPreview(s, id, skill, target)
     if (!preview) return false
-    const caster = byId(s, id), receiver = byId(s, target)
+    const caster = byId(s, id)
     caster.mp = 0
     caster.acted = true
-    if (preview.cleanses) {
-      receiver.effects = receiver.effects.filter(e => !skills[e.skill].enemy)
-      if (!receiver.effects.length) delete receiver.effects
-    }
-    if (preview.until) {
-      receiver.effects ??= []
-      const effect = { skill, source: id, until: preview.until }
-      const boost = M.heroPower?.(caster) ?? 0
-      if (boost) effect.boost = boost
-      receiver.effects.push(effect)
-    }
-    receiver.hp += preview.amount - (preview.damage ?? 0)
+    if (preview.selfCost) caster.hp -= preview.selfCost
     s.skillCasts = (s.skillCasts ?? 0) + 1
-    const event = { kind: 'skill', id, skill, target, amount: preview.amount }
-    if (preview.damage) event.damage = preview.damage
-    events.push(event)
-    if (!receiver.hp) M.fallen(s, receiver, events)
+    // Resolve every hit before a fallen commander can rout their army.
+    const fallen = []
+    function apply(target, effect) {
+      const receiver = byId(s, target)
+      if (effect.cleanses || effect.dispels) {
+        const remove = effect.cleanses ? 'debuff' : 'buff'
+        receiver.effects = receiver.effects.filter(e => skills[e.skill].kind !== remove)
+        if (!receiver.effects.length) delete receiver.effects
+      }
+      if (effect.until) {
+        receiver.effects ??= []
+        const status = { skill, source: id, until: effect.until }
+        const boost = M.heroPower?.(caster) ?? 0
+        if (boost) status.boost = boost
+        receiver.effects.push(status)
+      }
+      if (effect.move) receiver.mp += effect.move
+      receiver.hp += effect.amount - (effect.damage ?? 0)
+      const event = { kind: 'skill', id, skill, target, amount: effect.amount }
+      if (effect.damage) event.damage = effect.damage
+      events.push(event)
+      if (!receiver.hp) fallen.push(receiver)
+    }
+    apply(target, preview)
+    for (const e of preview.extra ?? []) apply(e.id, e)
+    for (const u of fallen) if (s.units.includes(u)) M.fallen(s, u, events, caster)
     return true
   }
   function skillTurn(s) {
@@ -220,6 +313,10 @@
   function skillEffects(s, u) {
     const result = { damage: 0, guard: 0, accuracy: 0, evade: 0, list: [] }
     if (!u || u.hp <= 0) return result
+    // Inborn traits remain in force alongside timed effects and nearby auras.
+    const traits = M.heroPassive?.(u)
+    result.guard = traits?.guard ?? 0
+    result.accuracy = traits?.accuracy ?? 0
     const best = {}
     for (const v of s.units) {
       if (v.side !== u.side || v.id === u.id || v.hp <= 0 || (v.z ?? 0) !== (u.z ?? 0)) continue
@@ -252,16 +349,19 @@
         const skill = skills[e.skill], caster = byId(s, e.source)
         const boosted = Object.hasOwn(e, 'boost')
         if (Object.keys(e).length !== (boosted ? 4 : 3) ||
-            (boosted && (!Number.isInteger(e.boost) || e.boost < 1 || e.boost > 6)) ||
+            (boosted && (!Number.isInteger(e.boost) || e.boost < 1 || e.boost > (M.maxHeroPower ?? 6))) ||
             !['buff','debuff'].includes(skill.kind) || seen.has(skill.group) || e.until < 1 + skill.duration ||
             e.until > s.round + skill.duration + Number(skill.enemy && s.side > u.side)) return false
+        if (skill.art && (!s.hired?.includes(skill.art) || skill.enemy !== !!u.side ||
+            (!caster && s.units.some(v => v.hero?.id === skill.art)))) return false
         if (caster) {
           if (skill.enemy !== (caster.side !== u.side) || (boosted && e.boost > (M.heroPower?.(caster) ?? 0))) return false
-          if (skill.school) {
+          if (skill.art) {
+            if (!ownsArt(caster, skill)) return false
+          } else if (skill.school) {
             if (!Array.isArray(caster.learned) || !caster.learned.includes(e.skill)) return false
           } else {
-            const roles = (caster.side && dusk[caster.type]) || actions[caster.type]
-            if (!roles?.includes(skill.id)) return false
+            if (!actionRanks(caster)?.includes(skill.id)) return false
           }
         }
         seen.add(skill.group)
@@ -272,7 +372,7 @@
 
   // Compare sure damage against every available attack on the same target.
   // Finishing blows and risk-free casts from beyond normal reach take priority.
-  function attackScore(s, caster, target, damage) {
+  function attackScore(s, caster, target, damage, extra) {
     const lethal = damage === target.hp
     if (!lethal) {
       const attacks = M.stats(caster).attacks
@@ -281,10 +381,10 @@
         const duel = M.preview(s, caster.id, target.id, i)
         if (!duel) continue
         const retaliation = M.expected(duel.defender)
-        if (retaliation < caster.hp && M.expected(duel.attacker) - retaliation * risk >= damage) return 0
+        if (retaliation < caster.hp && M.expected(duel.attacker) - retaliation * risk >= damage + extra) return 0
       }
     }
-    return damage + (lethal ? 30 : 0) + (target.type === 'leader' ? 15 : 0)
+    return damage + extra + (lethal ? 30 : 0) + (target.type === 'leader' ? 15 : 0)
   }
   // A support order should not prevent another hero from saving the lord
   // or following up with a finishing blow. Each caster spends its own action.
@@ -307,33 +407,48 @@
       for (const id of abilities(caster)) {
         const skill = skills[id]
         const attack = skill.kind === 'attack'
-        if (s.skillCasts && !attack && skill.kind !== 'heal') continue
-        if (!attack && skill.kind !== 'heal' && (goal || (!skill.school && (close || (caster.type === 'leader' && !commander))))) continue
+        if (s.skillCasts && !attack && skill.kind !== 'heal' && !skill.art) continue
+        if (!attack && skill.kind !== 'heal' && (goal || (!skill.school && !skill.art && (close || (caster.type === 'leader' && !commander))))) continue
         for (const target of skill.enemy ? foes : allies) {
           const preview = previewFor(s, caster, skill, target)
           if (!preview) continue
           let score = 0
           if (attack) {
-            if (goal && target.hp > preview.damage && !canStrike) continue
-            score = attackScore(s, caster, target, preview.damage)
+            const arc = preview.extra?.[0], second = arc && byId(s, arc.id)
+            const finish = second && second.hp <= arc.damage
+            if (goal && target.hp > preview.damage && !canStrike && !finish) continue
+            const extra = (preview.dispels ?? 0) * 4 + (arc?.damage ?? 0) +
+              (finish ? 30 : 0) + (second?.type === 'leader' ? 15 : 0)
+            score = attackScore(s, caster, target, preview.damage, extra)
           } else if (skill.kind === 'heal') {
             const critical = target.hp * 2 <= M.stats(target).hp
             const lord = target.type === 'leader', hero = lord || !!target.hero
             if (s.skillCasts && !(critical && hero && !target.side)) continue
             if ((canStrike || goal) && !(critical && (hero || pressure(target)))) continue
-            if (preview.amount < 8 && !(preview.cleanses && pressure(target))) continue
-            score = preview.amount + preview.cleanses * 5 + (critical ? 7 : 0) + (hero ? 6 : 0)
+            if (preview.selfCost && caster.hp <= preview.selfCost + 10 && !(critical && lord)) continue
+            const healing = preview.amount + (preview.extra?.reduce((n, e) => n + e.amount, 0) ?? 0)
+            // The route planner only moves a fresh unit or a portal user.
+            const push = preview.move && free(target) && !lord && target.mp + preview.move === M.stats(target).mp
+            if (healing < 8 && !push && !(preview.cleanses && pressure(target))) continue
+            score = healing + preview.cleanses * 5 + (critical ? 7 : 0) + (hero ? 6 : 0)
+              + (push ? 5 + preview.move : 0) - (preview.selfCost ?? 0)
             if (critical && lord && !target.side && pressure(target)) score += 35
+          } else if (skill.art === 'loven') {
+            const group = [target, ...preview.extra.map(e => byId(s, e.id))]
+            const threats = group.filter(v => allies.some(u => M.inReach(s, v, u)))
+            if (!threats.length || (canStrike && threats.length < 2)) continue
+            score = 4 + threats.length * 6
           } else if (skill.enemy) {
             // Set up a hit only if another ally can exploit it immediately.
             const attackers = ready.filter(u => u !== caster && M.inReach(s, u, target)).length
             if (!attackers || (canStrike && attackers < 2) || target.hp <= 10) continue
             score = 7 + Math.min(attackers, 3) * 2 + (target.type === 'leader' ? 4 : 0)
           } else {
-            if (canStrike || !pressure(target)) continue
+            const rescue = preview.amount + preview.cleanses * 6
+            if ((canStrike && !rescue) || (!pressure(target) && !(preview.cleanses && free(target)))) continue
             const defense = skill.stat === 'guard' || skill.stat === 'evade'
             if (!defense && (target.acted || (commander && !foes.some(v => M.inReach(s, target, v))))) continue
-            score = 10 + (target.type === 'leader' ? 3 : target.hero ? 2 : 0) + (defense && target.hp <= 20 ? 2 : 0)
+            score = 10 + rescue + (target.type === 'leader' ? 3 : target.hero ? 2 : 0) + (defense && target.hp <= 20 ? 2 : 0)
           }
           if (score && skill.school && !attack) score += Math.abs(skillInfo(caster,id).power) / 10
           if (score > best) {

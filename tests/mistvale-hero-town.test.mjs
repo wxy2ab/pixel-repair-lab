@@ -1,4 +1,5 @@
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import assert from 'node:assert/strict'
 for (const name of ['campaign','legacy','units','creatures','abilities','heroes','studies','items',
   'scenarios','expeditions','puzzles','economy','tactics','engine','operations','wild','missions','stories','library'])
@@ -102,7 +103,7 @@ test('insufficient stock and craft quotas cannot be bypassed by hero recipes',()
 })
 
 test('upgrading old six-site towns retains loose supplies, guarded cache coordinates and existing buildings',()=>{
-  const fresh=M.newGame(0,22)
+  const fresh=M.oldFord(1,22)
   const s=structuredClone(fresh)
   const layout=M.mapOf(s).economy
   const p=layout.plots.find(p=>!p.home&&p.type==='hall')

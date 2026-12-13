@@ -205,7 +205,7 @@
       if (type === 'hall') {
         const discount = M.economy.hallDiscount({ branch, level })
         return discount ? T(`每位英雄少付 ${discount} 金`, `Save ${discount} gold per hire`)
-          : T('解锁六位英雄的招募', 'Unlock all six hero hires')
+          : T(`解锁英雄招募 · ${M.heroCount} 种模板`, `Unlock hiring from ${M.heroCount} templates`)
       }
       return ({
       mill: [T('提供建设与制作所需木材', 'Timber for building and crafting')],
@@ -298,8 +298,10 @@
         <span>${counter} <b>${rank.damage}</b></span></div>`
       let detail = ''
       if (p.side !== 0) {
-        if (rank.damage) detail = `<small class="eco-alert">${T(`夺取需至少 ${rank.damage + 1} 点生命或不死鸟之羽`,
-          `Capture requires ${rank.damage + 1} HP or a Phoenix Plume`)}</small>`
+        const covered = M.heroNear(s,'garr',p,2)
+        const damage = covered ? Math.ceil(rank.damage/2) : rank.damage
+        if (damage) detail = `<small class="eco-alert">${covered ? T('拆除陷阱 · ','Disarm traps · ') : ''}${T(`夺取需至少 ${damage + 1} 点生命或不死鸟之羽`,
+          `Capture requires ${damage + 1} HP or a Phoenix Plume`)}</small>`
       } else if (!next) {
         detail = `<small class="eco-done">${icon('check')}${T('防御已满级', 'Fully fortified')}</small>`
       } else {
@@ -317,7 +319,7 @@
       return info(T('己方村庄、产地和已建建筑可升级防御。夺取时先承受固定反击伤害，存活才能占领。易主后防御清零，建筑回到一级并清除分支。散落物资每三回合随机补充。',
         'Fortify your villages, resource sites and buildings. A unit must survive fixed counter damage to capture a site. Capture clears defenses and resets buildings to tier I with no branch. Loose supplies refill every three rounds.')) +
         grid(markers.map(p => {
-          const owner = p.kind === 'cache' ? T('拾取', 'Pickup') : p.side == null ? T('中立', 'Neutral') : L(M.armyNames[p.side])
+          const owner = p.kind === 'cache' ? T('拾取', 'Pickup') : p.side == null ? T('中立', 'Neutral') : ui.army(p.side)
           const gain = p.kind === 'building' ? rankOf(s.eco.sites[p.index]).output : { [p.type]: p.amount }
           const symbol = p.kind === 'village' ? icon('home') : glyph(p.type)
           return `<article class="eco-card eco-site${p.side === 0 ? ' owned' : ''}${same(p, position) ? ' focused' : ''}"
@@ -363,13 +365,15 @@
     function craft() {
       const card = ([type, spec]) => {
         const item = M.items[type]
+        const tactic = M.gearTacticText(type)
         const route = spec.level && plans[spec.need].choices[spec.branch - 1]
         return `<article class="eco-card eco-recipe${item.heroOnly ? ' heroic' : route ? ' master' : ''}">
           <div class="eco-head"><strong>${token(type)}${L(item.name)} ×${s.bag[type] || 0}</strong>
           <small>${item.heroOnly ? T('英雄专属', 'Heroes only') : item.kind === 'equip' ? T('装备', 'Gear') : T('消耗品', 'Consumable')}</small></div>
           ${route && spec.level > 2 ? `<small class="eco-unlock">${L(plans[spec.need].name)} → ${L(route.name)} Ⅱ</small>` : ''}
           ${prerequisite(spec)}<div>${L(item.effect ?? item.desc)}</div>
-          ${(route || item.heroOnly) && gearEffects[type] ? `<small>${T('精炼', 'Temper')} · ${L(gearEffects[type])}</small>` : ''}
+          ${tactic ? `<div class="eco-done">${icon('blade')}<span>${L(tactic)}</span></div>` : ''}
+          ${gearEffects[type] ? `<small>${T('精炼', 'Temper')} · ${L(gearEffects[type])}</small>` : ''}
           <div class="eco-line"><div>${resourceRow(spec.cost)}</div>${order({ op: 'craft', type }, T('制作', 'Craft'))}</div>
           ${shortage(spec.cost)}</article>`
       }

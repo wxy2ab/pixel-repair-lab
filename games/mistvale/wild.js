@@ -10,11 +10,22 @@
     const map=M.mapOf(s)
     if(!layouts.has(map)){
       const places=[map.treasure]
-      for(let z=0;z<3;z++){
+      // In the current campaign, the designer chooses guarded side sites.
+      // Never put a random beast on a tactical pickup intended for a flanking route.
+      const realms=map.realms ? (s.config ? map.realms : []) : [0,1,2]
+      for(const z of realms){
         if(z===(map.treasure.z??0))continue
         const loot=map.loot.filter(p=>(p.z??0)===z&&p.item!=='fragment')
         const target=loot.find(p=>M.items[p.item].kind==='equip')??loot[0]
         if(target)places.push(target)
+      }
+      // Short expeditions still have two guarded caches. Leave a usable
+      // supply near the opening party and protect the more distant prizes.
+      if(s.config&&places.length<3){
+        const caches=map.loot.filter(p=>p.item!=='fragment'&&!places.includes(p))
+        const distance=p=>M.distance(p,p.z?map.portals.find(g=>g.b.z===p.z).b:map.spawns[0])
+        caches.sort((a,b)=>distance(b)-distance(a))
+        places.push(...caches.slice(0,3-places.length))
       }
       const offset=((s.config?.seed??0)+s.chapter)%species.length
       layouts.set(map,places.map((p,i)=>{
@@ -254,7 +265,9 @@
   function resolve(s,u,unit,phase,events){
     const {wild:i,type,x,y,z}=unit
     s.wild[i]={phase,hp:0}
-    const ally=phase==='bound'?M.spawn(s,{x,y,z,type,side:0},true):null
+    const keeper=M.expeditionHero?.(s,'tess')
+    const reserve=!keeper||(keeper.z??0)!==(z??0)
+    const ally=phase==='bound'?M.spawn(s,{x,y,z,type,side:0},reserve):null
     events.push({kind:phase,id:u.id,ally:ally?.id,type,den:i,x,y,z})
     const site=wildSite(s,i)
     if(site?.kind==='village'){
@@ -314,7 +327,9 @@
     const m=M.mapOf(s)
     const guards=s.wards.filter((w,i)=>active(s.wild[sites(s).length+i]))
     const on=p=>guards.some(g=>key(g)===key(p))
-    if(m.mission==='cipher'){
+    if(m.mission==='tide'||m.mission==='chronicle'){
+      for(const p of m.landmarks)if(on(p))needed.add(key(p))
+    }else if(m.mission==='cipher'){
       for(const i of M.ringPlan(s.bells))if(on(m.landmarks[i]))needed.add(key(m.landmarks[i]))
     }else if(m.mission==='beacons'||m.mission==='foundry'){
       const flags=m.landmarks.filter(on)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import '../games/mistvale/campaign.js'
 import '../games/mistvale/units.js'
 import '../games/mistvale/abilities.js'
@@ -114,7 +115,7 @@ test('tempering follows gear swaps and changing armor never grants free HP', () 
 })
 
 test('incense preserves spent actions, the horn grants one stationary action, and wreaths respect distance', () => {
-  const s = game(), [lord, foot, bow] = s.units
+  const s = M.newGame(0, 731, [], pack, undefined, undefined, 1, 2), [lord, foot, bow] = s.units
   reject(s, { kind: 'use', id: lord.id, item: 'tailwind' })
   reject(s, { kind: 'use', id: lord.id, item: 'skyhorn' })
   play(s, { kind: 'skill', id: lord.id, skill: 'rally', target: foot.id })

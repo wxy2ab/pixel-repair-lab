@@ -58,22 +58,38 @@
     scroll:'M5 5q0-3 3-3h11q2 0 2 3v2h-4M5 5v12m12 2V5q0-3 2-3M2 17h12v2q0 3 3 3H5q-3 0-3-3zM9 8l4 4m0-4-4 4',
   }
   M.icon = k => '<svg class="ic ' + k + '" aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>'
-  M.index = u => ['leader','infantry','archer','priest','rider','mage'].indexOf(u.type) + (u.side ? 6 : 0)
+  M.index = u => ['leader','infantry','archer','priest','rider','mage'].indexOf(u.type) + 6*M.armyIndex(u)
   const clans = new Image()
   clans.src = 'art/clans.png'
   M.frameFor = u => {
     if(M.creatures?.[u.type])return {image:M.beastSprite(u),rect:[0,0,80,80]}
-    const i=M.clanUnits.indexOf(u.type)
+    const i=M.clanUnits.indexOf(u.tideLord?'siren':M.books[u.bookLord]?.art??u.type)
     if(i<0||!clans.naturalWidth)return null
     const w=clans.naturalWidth/4,h=clans.naturalHeight/4
     return {image:clans,rect:[i%4*w,Math.floor(i/4)*h,w,h]}
   }
-  M.portrait = u => {
+  // Personal heraldry stays the same across qualities, promotions and bonds.
+  const crests={
+    amber:{regent:'crown',odan:'surface',feye:'bow',mira:'shield',sol:'sky',lark:'blade',ves:'scroll',
+      bran:'flag',ryn:'target',alen:'heal',lyra:'star',syl:'moon',ilia:'sun',cael:'move',durn:'cave',
+      briga:'dawn',naro:'portal',neva:'sound',toru:'town',kiri:'frame',aela:'fast',orik:'pilot'},
+    violet:{sethi:'star',enno:'sun',nalia:'heal',loven:'moon',fiora:'fast',tamu:'scroll',herro:'shield',
+      reesha:'dawn',kolan:'sky',corven:'bow'},
+    azure:{redon:'shield',saven:'move',ivny:'blade',velan:'target',tavi:'heal',korm:'flag',berko:'surface',
+      heisa:'moon',lotu:'town',yalna:'sky'},
+    jade:{sira:'map',garr:'town',maeli:'dawn',vein:'book',haro:'portal',nemi:'move',vora:'cave',yuno:'bag',tess:'flag'},
+  }
+  const insignia = new Map()
+  for(const [color,group] of Object.entries(crests))for(const [hero,symbol] of Object.entries(group)){
+    insignia.set(hero,`<span class="personal-seal ${color}" aria-hidden="true">${M.icon(symbol)}</span>`)
+  }
+  M.portrait = (u,template=u.hero?.id) => {
     if(M.creatures?.[u.type])return M.beastPortrait(u)
-    const extra=M.clanUnits.indexOf(u.type)
-    if(extra>=0)return '<i class="portrait clan" style="background-position:'+(extra%4*100/3)+'% '+(Math.floor(extra/4)*100/3)+'%"></i>'
+    const extra=M.clanUnits.indexOf(u.tideLord?'siren':M.books[u.bookLord]?.art??u.type)
+    const seal=insignia.get(u.tideLord||u.bookLord?'regent':template)??''
+    if(extra>=0)return '<i class="portrait clan" style="background-position:'+(extra%4*100/3)+'% '+(Math.floor(extra/4)*100/3)+'%">'+seal+'</i>'
     const i = M.index(u)
-    return '<i class="portrait" style="background-position:' + (i%4 * 100/3) + '% ' + (Math.floor(i/4)*50) + '%"></i>'
+    return '<i class="portrait" style="background-position:' + (i%4 * 100/3) + '% ' + (Math.floor(i/4)*50) + '%">'+seal+'</i>'
   }
   let ctx, gain, ambience
   function tone(freq, duration, vol, type='sine', delay=0, end=freq) {

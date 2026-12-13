@@ -11,7 +11,7 @@
         "en": "The Thirteenth Chime"
       },
       "summary": {
-        "zh": "一口钟，一座封了九天的矿井。跟小钟匠穿过山谷，追查正午多出来的一声钟响。途中没有敌军，留心三界机关的读数。",
+        "zh": "一口钟，一座封了九天的矿井。跟小钟匠穿过山谷，追查正午多出来的一声钟响。途中没有敌军，记下各处机关的读数。",
         "en": "One town bell. One mine sealed for nine days. Follow a young bellmaker into the hills to trace an extra chime at noon. There are no rival armies here. Keep a record of the dial readings you find."
       },
       "chapters": [
@@ -25,7 +25,7 @@
             "en": "The noon bell in Coppervale strikes twelve. Nine days after the mine was sealed, the hills answered with a thirteenth chime. Zihe, the bellmaker’s apprentice, stops the cart sent to take the bell away. Yesterday she played the twelve strokes slowly. The extra one waited for her. Will you listen with her at the Sounding Bench to the east?"
           },
           "turning": {
-            "zh": "梓禾敲出两短一长。脚下的铜管先是轻轻一震，接着也敲了两短一长。旧图上，这根管子一直通到地下的七号井。去井底找敲钟的人，再解开控制升降笼的三界星盘。",
+            "zh": "梓禾敲出两短一长。脚下的铜管先是轻轻一震，接着也敲了两短一长。旧图上，这根管子一直通到地下的七号井。去井底找敲钟的人，再解开控制升降笼的星盘。",
             "en": "Zihe taps twice quickly, then holds a long note. A copper pipe trembles under your feet. Two quick taps and a long one come back. On an old survey the pipe runs down to Shaft Seven. Find the signaller below and solve the astral lock that controls the lift cage."
           },
           "ending": {

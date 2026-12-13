@@ -32,7 +32,7 @@ test('a hero needs a completed hall even with ample funds, while troop recruitme
   const s=funded()
   assert.ok(M.recruitCells(s).length>1)
   const offers=M.heroOffers(s)
-  assert.equal(offers.length,6)
+  assert.equal(offers.length,50)
   for(const o of offers){
     assert.match(o.reason.zh,/会馆/)
     assert.match(o.reason.en,/hall/i)
@@ -115,12 +115,26 @@ test('the lord starts as a hero, every recruit has a distinct signature and a re
   accept(base,buildHall)
   const offers=M.heroOffers(base)
   const signatures=new Set()
-  assert.equal(offers.length,6)
+  const troopTypes=M.unitTypes.filter(type=>type!=='leader'&&!M.creatures[type])
+  assert.deepEqual(new Set(offers.map(o=>o.type)),new Set(troopTypes))
+  assert.equal(new Set(offers.map(o=>o.id)).size,50)
+  assert.equal(M.heroCount,50)
+  const effects=offers.flatMap(o=>o.talents.map(t=>JSON.stringify(Object.entries(t.effect).sort())))
+  assert.equal(new Set(effects).size,100,'All signature talents have a distinct combination of effects')
+  for(const type of troopTypes)assert.ok([2,3].includes(offers.filter(o=>o.type===type).length))
+  for(const lang of ['zh','en']){
+    for(const field of ['name','title'])assert.equal(new Set(offers.map(o=>o[field][lang])).size,50)
+    for(const field of ['name','description'])assert.equal(new Set(offers.map(o=>M.heroTactic(o.id)[field][lang])).size,50)
+    assert.equal(new Set(offers.flatMap(o=>o.talents.map(n=>n.name[lang]))).size,100)
+  }
+  assert.deepEqual(['field','active','expedition'].map(kind=>offers.filter(o=>M.heroTactic(o.id).kind===kind).length),[31,10,9])
   for(const offer of offers){
     const s=funded(copy(base))
     const [event]=accept(s,hire(offer.id))
     const u=s.units.find(v=>v.id===event.id)
     assert.equal(M.heroInfo(u).id,offer.id)
+    assert.equal(u.type,offer.type)
+    assert.deepEqual(M.stats(u),offer.rank)
     assert.deepEqual(M.affinities(u),offer.traits)
     assert.equal(M.stats(u).hp,u.hp)
     assert.equal(u.acted,true)
@@ -129,6 +143,7 @@ test('the lord starts as a hero, every recruit has a distinct signature and a re
     assert.equal(s.gold[0],5000-offer.cost.gold)
     for(const [k,n] of Object.entries(offer.cost))if(k!=='gold')assert.equal(M.ecoStock(s)[k],5000-n)
     const tree=M.heroTree(s,u)
+    assert.deepEqual(offer.talents.map(n=>[n.level,n.name,n.effect]),tree.slice(-2).map(n=>[n.level,n.name,n.effect]))
     assert.ok(tree.every(n=>n.name.zh&&n.name.en&&n.description.zh&&n.description.en))
     signatures.add(tree.at(-1).name.zh)
     reject(s,hire(offer.id))
@@ -140,7 +155,7 @@ test('the lord starts as a hero, every recruit has a distinct signature and a re
     accept(s,bond(u,'infantry'))
     assert.ok(M.heroInfo(u).bond)
   }
-  assert.equal(signatures.size,6)
+  assert.equal(signatures.size,offers.length)
   reject(base,hire('regent'))
   reject(base,hire('__proto__'))
   base.gold[0]=0
@@ -285,6 +300,10 @@ test('chapter transfer preserves a hero, the lord and a trained soldier and clea
   reject(next,hire('odan'))
   accept(next,buildHall)
   reject(next,hire('feye'))
+  assert.ok(M.atCapacity(next))
+  reject(next,hire('odan'))
+  next.units = next.units.filter(u => u.side || u.type === 'leader' || u.hero || u.learned?.length)
+  assert.ok(!M.atCapacity(next))
   accept(next,hire('odan'))
   for(const change of [
     h=>h.level=61,h=>h.xp=-1,h=>h.id='mira',h=>h.talents={farshot:1},h=>h.bond={type:'leader',branch:0},

@@ -169,8 +169,15 @@
     rank('云海领航者','Skysailor',49,10,[melee('振翼','Wingbeat',12,3),ranged('云刃','Gust',9,3)]))
   MV.clanUnits = Object.keys(allies)
   MV.unitTypes = [...Object.keys(kingdom), ...MV.clanUnits]
+  // The six shared troop IDs use the opposite roster in Cinder's campaign.
+  // Keep ownership unchanged for AI, turns, income and friendly targeting.
+  MV.twilightUnit=(s,u)=>{
+    if(s.campaign!=='dusk'||!MV.twilightType(u.type))return u
+    return {...u,twilight:true,...(u.type==='leader'&&!u.side?{bookLord:'dusk'}:{})}
+  }
+  MV.armyIndex=u=>u.twilight?Number(!u.side):Number(!!u.side)
   const archetype=u=>MV.creatures?.[u.type]?.base??u.type
-  MV.clanOf = u => races[archetype(u)] ?? (u.side?1:0)
+  MV.clanOf = u => u.tideLord?4:MV.books?.[u.bookLord]?.race??races[archetype(u)] ?? MV.armyIndex(u)
 
   // A formation determines vulnerability. A particular attack can belong to
   // a different school (an archer's short blade uses the skirmisher row).
@@ -181,15 +188,15 @@
     bow: name('射手','Marksman'), spell: name('术士','Caster'), mend: name('祭司','Healer'),
   }
   const counters = {
-    lord:  {blade:15,mend:10,armor:-10},
-    line:  {rider:30,wing:15,blade:15,spell:-15},
-    armor: {line:20,blade:25,bow:10,spell:-20},
-    blade: {spell:25,mend:25,bow:20,armor:-20,line:-10},
-    rider: {bow:30,mend:20,spell:15,line:-20,armor:-10},
-    wing:  {spell:25,mend:20,armor:10,bow:-15,line:-10},
-    bow:   {wing:30,rider:15,mend:10,armor:-25},
-    spell: {armor:30,line:15,lord:10,mend:-20},
-    mend:  {spell:25,wing:10,armor:10,blade:-15},
+    lord:  {blade:20,mend:10,armor:-15,wing:-10},
+    line:  {rider:40,wing:20,blade:20,spell:-20,armor:-15},
+    armor: {line:25,blade:35,bow:10,spell:-25,wing:-10},
+    blade: {spell:25,mend:35,bow:25,armor:-25,line:-15,rider:-10},
+    rider: {bow:30,mend:25,spell:20,line:-20,armor:-15,wing:-10},
+    wing:  {spell:30,mend:25,armor:15,bow:-20,line:-15},
+    bow:   {wing:30,rider:20,mend:10,armor:-25,blade:-10},
+    spell: {armor:30,line:15,lord:15,mend:-20,wing:-10},
+    mend:  {spell:30,wing:10,armor:10,blade:-20,rider:-10},
   }
   // Type, base formation, two promotion overrides, favoured and difficult ground.
   const formations = {
@@ -217,10 +224,19 @@
     gryphon:   ['wing',null,null,'h.','f'],
   }
   const formation=u=>MV.creatures?.[u.type]?.ranks[u.branch||0].role??(formations[u.type][u.branch||0]||formations[u.type][0])
-  const groundFor=u=>({favoured:formations[archetype(u)][3],difficult:formations[archetype(u)][4]})
+  const lordGround={
+    grove:{favoured:'fk',difficult:'w'},forge:{favoured:'hck',difficult:'w'},
+    sky:{favoured:'hwk',difficult:'f'},tide:{favoured:'wbk',difficult:'h'},
+    dusk:{favoured:'hvk',difficult:'w'}
+  }
+  const groundFor=u=>u.tideLord?lordGround.tide:lordGround[u.bookLord]??{favoured:formations[archetype(u)][3],difficult:formations[archetype(u)][4]}
   const groundPower=(u,code)=>{
     const f=formations[archetype(u)]
     if(!code||!f)return 0
+    if(u.tideLord||u.bookLord){
+      const {favoured,difficult}=groundFor(u)
+      return favoured.includes(code)?15:difficult.includes(code)?-15:0
+    }
     return f[3].includes(code)?15:f[4].includes(code)?-15:0
   }
   const travelTypes={
@@ -257,9 +273,44 @@
     })
   }
   for(const roster of [...armies,allies])configure(roster)
+  // Lansi has a separate command profile while retaining the hero level,
+  // study and veteran systems shared by the two campaigns.
+  const seaRanks=[
+    rank('澜汐 · 潮汐领主','Lansi · Tidekeeper',46,6,[melee('分潮','Cleave the Tide',7,3),ranged('银沫','Spindrift',6,2,true)]),
+    rank('澜汐 · 破浪先锋','Lansi · Wavebreaker',62,7,[melee('惊涛','Surge',10,4),ranged('白浪','Whitecaps',7,2,true)]),
+    rank('澜汐 · 鲸歌祭主','Lansi · Whalesinger',54,6,[ranged('鲸歌','Whalesong',9,3,true),melee('回澜','Undertow',7,3)],7),
+  ].map(r=>({...r,cost:0,xp:16,terrain:'water'}))
+  configure({leader:seaRanks})
+  function lordRanks(type,terrain,ranks){
+    const line=ranks.map(r=>({...r,cost:0,xp:16,terrain}))
+    configure({[type]:line})
+    return line
+  }
+  const chronicles={
+    grove:lordRanks('thornbow','forest',[
+      rank('青翎 · 苔林守望者','Aelin · Grove Warden',40,7,[ranged('穿叶','Leafshot',7,3),melee('青枝','Greenwood',6,3)]),
+      rank('青翎 · 长弓哨长','Aelin · Longbow Captain',52,7,[ranged('逐影','Shadowflight',11,3),melee('横枝','Crosscut',8,3)]),
+      rank('青翎 · 轮歌医师','Aelin · Ringsinger',49,7,[ranged('花雨','Petal Rain',7,4,true),melee('繁枝','Wildwood',6,3)],8)
+    ]),
+    forge:lordRanks('ironwall','mountain',[
+      rank('铜砧 · 熔炉执印官','Torin · Sealkeeper',55,5,[melee('落锤','Hammerfall',11,2),ranged('炉印','Furnace Sigil',8,2,true)]),
+      rank('铜砧 · 关隘之盾','Torin · Gatekeeper',73,5,[melee('层岩','Strata',12,3),ranged('铁雨','Iron Rain',8,2)]),
+      rank('铜砧 · 铸火宗师','Torin · Flamewright',60,5,[ranged('赤印','Red Seal',11,3,true),melee('星锤','Star Hammer',11,2)],6)
+    ]),
+    sky:lordRanks('tempest','flying',[
+      rank('曦弦 · 云翼领航者','Lyren · Navigator',39,8,[ranged('风弦','Windstring',9,2,true),melee('掠影','Flyby',6,3)]),
+      rank('曦弦 · 霆云使','Lyren · Storm Envoy',48,8,[ranged('惊雷','Thunderclap',12,3,true),melee('虹刃','Prism Edge',7,3)]),
+      rank('曦弦 · 朝日巡使','Lyren · Dawn Herald',53,9,[melee('旭风','Sunrise',9,4),ranged('拂晓','Daybreak',8,2,true)],6)
+    ]),
+    dusk:lordRanks('mage',undefined,[
+      rank('烬灯 · 引魂人','Cinder · Soul Guide',44,6,[ranged('灯火','Lamplight',7,3,true),melee('杖击','Staff',6,3)]),
+      rank('烬灯 · 巡夜使','Cinder · Night Watcher',51,7,[ranged('冥灯','Ghostlight',10,3,true),melee('烬刃','Cinder Blade',7,3)]),
+      rank('烬灯 · 守灯人','Cinder · Flame Keeper',57,6,[ranged('余温','Afterglow',7,4,true),melee('守夜','Vigil',8,3)],8)
+    ])
+  }
   const matchup=(attack,foe)=>counters[attack.school]?.[formation(foe)]??0
   Object.assign(MV,{roles,counters,formation,groundFor,groundPower,matchup,travelTypes})
-  MV.baseRank = u => (MV.creatures?.[u.type]?.ranks ?? allies[u.type] ?? armies[u.side?1:0][u.type])[u.branch ?? 0]
+  MV.baseRank = u => (u.tideLord?seaRanks:chronicles[u.bookLord]??MV.creatures?.[u.type]?.ranks ?? allies[u.type] ?? armies[MV.armyIndex(u)][u.type])[u.branch ?? 0]
   MV.stats = u => {
     const raw=MV.baseRank(u)
     const base=MV.heroStats?MV.heroStats(u,raw):raw

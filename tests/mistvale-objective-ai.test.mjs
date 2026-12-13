@@ -1,4 +1,5 @@
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import assert from 'node:assert/strict'
 for (const file of ['campaign', 'units', 'creatures', 'abilities', 'heroes', 'studies',
   'items', 'scenarios', 'expeditions', 'puzzles', 'economy', 'tactics', 'engine',
@@ -38,20 +39,21 @@ test('a friendly blocker makes room for the main campaign courier after a mid-ch
   assert.deepEqual(s.dispatch, {step:3, carrier:runner.id})
 })
 
-test('the sky chord rebuilds its three-person garrison even after all rivals are defeated', () => {
+for(const legacy of [true,false])test('the sky chord can rebuild its '+(legacy?'old trio':'duet')+' after all rivals fall', () => {
   const s = M.newGame(7,2026)
+  if(legacy)delete s.fieldwork
   s.round = 7
   s.units = [lord(s)]
   assert.ok(M.recruitCells(s).length)
   const actions = finish(s)
-  assert.equal(actions.filter(c => c.kind === 'recruit').length, 2)
+  assert.equal(actions.filter(c => c.kind === 'recruit').length, legacy?2:1)
   assert.equal(s.resonance, 2)
-  assert.equal(s.units.length, 3)
+  assert.equal(s.units.length, legacy?3:2)
 })
 
-test('a lone commander can leave the keep to finish occupations once the fighting is over', () => {
+test('a lone commander in a second-atlas save can leave the keep to finish occupations once the fighting is over', () => {
   for (const chapter of [1,5,6,9]) {
-    const s = M.newGame(chapter-1,2026)
+    const s = M.newGame(chapter-1,2026,[],undefined,undefined,undefined,1,2)
     const waves = M.mapOf(s).waves ?? []
     s.round = 1 + Math.max(0,...waves.map(w => w.round))
     s.units = [lord(s)]
@@ -62,7 +64,7 @@ test('a lone commander can leave the keep to finish occupations once the fightin
 })
 
 test('a winning village garrison holds its flag through the enemy response', () => {
-  const s = M.newGame(8,2026)
+  const s = M.newGame(8,2026,[],undefined,undefined,undefined,1,2)
   const {landmarks,required} = M.mapOf(s)
   const open = landmarks.filter(p => !M.wildAt(s,p)).slice(0,required)
   s.units = s.units.filter(u => !open.some(p => key(p) === key(u)))
@@ -85,7 +87,7 @@ test('a winning village garrison holds its flag through the enemy response', () 
 
 test('the last survivor recovers buildings across realms when a project still lacks its prerequisite', () => {
   for (const project of ['trade','beacon','either']) {
-    const s = M.createExpedition({mode:'city',sides:2,buildings:2,project,seed:253})
+    const s = M.newGame(0,253,[],undefined,M.scenario({mode:'city',sides:2,buildings:2,project,seed:253}),undefined,1,2)
     s.units = [lord(s)]
     Object.assign(lord(s),pos(M.mapOf(s).portals[0].b))
     for (const [i,p] of M.mapOf(s).economy.plots.entries()) {
@@ -101,7 +103,7 @@ test('the last survivor recovers buildings across realms when a project still la
 })
 
 test('the warden uses nearby hero durability to choose a small watch without parking the army', () => {
-  const s = M.createExpedition({mode:'war', sides:2, size:1, seed:987, difficulty:1, race:3})
+  const s = M.createExpedition({mode:'war', sides:2, size:1, seed:984, difficulty:1, race:3})
   assert.ok(M.act(s,{kind:'economy', op:'build', type:'hall'}))
   const [{id}] = M.act(s,{kind:'hireHero', hero:'odan'})
   const chief = lord(s), odan = s.units.find(u => u.id === id)

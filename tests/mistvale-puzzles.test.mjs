@@ -29,7 +29,7 @@ function rejected(s, action) {
 test('each of the three realms has its own deterministic seal, clear of all other landmarks', () => {
   const layouts = new Set()
   for (const seed of [0, 1, 999, 3258, 22011, 4294967295]) {
-    const s = setup(seed, { mode: 'mixed', sides: 4, size: seed % 3, richness: 3 })
+    const s = setup(seed, { mode: 'mixed', sides: 4, size: seed % 3, richness: 3, puzzles: 3 })
     const map = M.mapOf(s)
     const regenerated = M.generate(s.config, 0)
     M.setupPuzzles(regenerated, s.config, 0)
@@ -138,7 +138,9 @@ test('expedition solver reaches shrines with real travel commands across difficu
       if (turn === 4) s = JSON.parse(JSON.stringify(s))
     }
     assert.equal(s.phase, 'won', 'seed ' + seed)
-    assert.ok(gates > 0)
+    assert.equal(M.realms(M.mapOf(s)).length, required)
+    if (required === 1) assert.equal(gates, 0)
+    else assert.ok(gates >= required - 1)
     assert.ok(M.puzzleSolved(s, 3))
     assert.equal(M.puzzleCount(s), required + 1)
     assert.equal(M.puzzleAI(s), null)

@@ -8,10 +8,13 @@
   const key = p => (p.z ? p.z + ':' : '') + p.x + ',' + p.y
   const same = (a, b) => a.x === b.x && a.y === b.y && (a.z ?? 0) === (b.z ?? 0)
   const pos = ({ x, y, z = 0 }) => ({ x, y, z })
+  const campaignMap = s => {
+    const base=(MV.bookOf?.(s)?.chapters??(s.campaign==='tide'?MV.tideChapters:s.atlas===2?MV.previousChapters:MV.chapters))[s.chapter]
+    return s.difficulty===undefined?base:(s.atlas===2?MV.previousClassic:MV.classicMap)(base,s.chapter,s.difficulty)
+  }
   const mapOf = s => {
-    if (MV.scenarioMap) return MV.scenarioMap(s)
-    const base=MV.chapters[s.chapter]
-    return s.difficulty===undefined?base:MV.classicMap(base,s.chapter,s.difficulty)
+    const map=MV.scenarioMap?MV.scenarioMap(s):campaignMap(s)
+    return map?.fieldwork&&s.units&&s.fieldwork===undefined?MV.priorFront(map):map
   }
   const atLayer = (s, z = 0) => mapOf(s).layers?.[z] ?? (z === 0 ? mapOf(s) : undefined)
   const at = (s, id) => s.units.find(u => u.id === id)
@@ -22,7 +25,14 @@
   const base = (s, side) => mapOf(s).spawns.find(u => u.side === side && u.type === 'leader')
   const mission = s => mapOf(s).mission ?? ['villages', 'hold', 'commander'][s.chapter]
   const villageCount = (s, side) => Object.values(s.villages).filter(v => v === side).length
-  const income = (s, side = s.side) => 3 + villageCount(s, side) * 3 + (s.eco ? MV.ecoIncome(s,side) : 0)
+  function villageIncome(s,p){
+    return s.villages[key(p)]===0&&MV.heroNear?.(s,'yuno',p,0)?6:3
+  }
+  function income(s, side = s.side) {
+    const steward=!side&&MV.expeditionHero?.(s,'yuno')
+    const bonus=steward?villageIncome(s,steward)-3:0
+    return 3 + villageCount(s, side) * 3 + (s.eco ? MV.ecoIncome(s,side) : 0) + bonus
+  }
   function progress(s) {
     const map = mapOf(s)
     switch (mission(s)) {
@@ -42,6 +52,8 @@
   }
   function controlsObjective(s) {
     if (!['villages', 'beacons'].includes(mission(s))) return false
+    const map=mapOf(s)
+    if(map.front==='trade'&&s.trade[0]<map.tradeGoal[0]||map.beaconTurns&&s.navigation<map.beaconTurns)return false
     const { current, required } = progress(s)
     return current >= required
   }
@@ -90,12 +102,18 @@
     let cost=info.cost, transit=false
     if(code==='f')cost=travel.woods
     if(code==='h')cost=travel.hills
+    if((code==='f'||code==='h')&&cost>1&&unit.side===0&&unit.hero?.id!=='sira'&&
+        MV.heroNear?.(s,'sira',{x,y,z},2))cost=1
     if(code==='w'){
       const water=waterKind(s,x,y,z)
       if(travel.fly){
         cost=1
         transit=water==='lava'||travel.water==='soar'
       }else if(travel.water==='aquatic'&&water!=='lava')cost=1
+      else if(water==='shallow'&&((s.campaign==='tide'&&s.round%2===1)||unit.side===0&&MV.heroNear?.(s,'nemi',{x,y,z},2))){
+        cost=1
+        transit=true
+      }
       else if(travel.water==='wade'&&water==='shallow'){
         cost=travel.ford
         transit=true
@@ -119,7 +137,8 @@
       const unit = p.id == null ? null : at(s, p.id)
       const ready = p.id == null || (active(s, unit) && same(p, unit) && !unit.guard && unit.mp > 0)
       const can = ready && canStand(s,to,unit) && !s.units.some(u => same(u, to))
-      return { kind, to: pos(to), can }
+      const guided=kind!=='cave'&&unit?.side===0&&MV.heroNear?.(s,'haro',unit)
+      return { kind, to: pos(to), can, ...(guided?{guided:true}:{}) }
     }
     return null
   }
@@ -256,7 +275,8 @@
   }
 
   function attackDamage(s, unit, attack) {
-    const damage = time(s) === (unit.side ? 3 : 1) ? Math.round(attack.damage * 1.25) : attack.damage
+    const night=s.campaign==='dusk'?!unit.side:!!unit.side
+    const damage = time(s) === (night ? 3 : 1) ? Math.round(attack.damage * 1.25) : attack.damage
     return damage + (MV.relicBonus?.(s, unit) ?? 0) + (unit.order==='charge'?2:0) + (MV.cityBonus?.(s,unit.side)?.damage??0)
   }
   const effects=(s,u)=>MV.skillEffects?.(s,u)??{guard:0,damage:0,accuracy:0,evade:0,list:[]}
@@ -267,19 +287,88 @@
     const info=terrainInfo(s,u.x,u.y,u)
     return Math.max(0,Math.round(4+base*.36)+info.defense-base+mods.evade)
   }
-  function weapon(s,unit,target,attack,off,def,d) {
+  // A blocking guard must be one hex closer to the shooter. Guards to the
+  // side or behind the target leave a clear shot. Count either shortest ray.
+  const front=u=>['armor','line'].includes(MV.formation(u))
+  function canScreen(unit,target,guard) {
+    const d=distance(unit,target)
+    return d>=2 && Number.isFinite(d) && guard.side===target.side && guard.hp>0 &&
+      distance(guard,target)===1 && distance(unit,guard)===d-1 && front(guard)
+  }
+  // Opposite neighbors must share the same axis, even across an odd column.
+  function pincerPartner(a,b,candidates) {
+    return distance(a,b)===1&&candidates.find(v=>v.hp>0&&v.side===a.side&&v.id!==a.id&&
+      v.x+a.x===2*b.x && v.y-(v.x>>1)+a.y-(a.x>>1)===2*(b.y-(b.x>>1)) &&
+      distance(v,b)===1 && stats(v).attacks.some(w=>w.range==='melee'))
+  }
+  // Skip ids (not references) so
+  // the AI and the player's position preview never see a unit's old square.
+  function neighborsOfFight(s,a,b) {
+    const allies=[],enemies=[],supports=[],protectors=[]
+    for(const v of s.units){
+      if(v.id===a.id||v.id===b.id||v.hp<=0)continue
+      if(distance(a,v)===1)(v.side===a.side?allies:enemies).push(v)
+      if(distance(b,v)===1){
+        if(v.side===b.side)protectors.push(v)
+        else if(v.side===a.side)supports.push(v)
+      }
+    }
+    const flank=!!pincerPartner(a,b,supports)
+    return {allies,enemies,supports,protectors,flank}
+  }
+  function weapon(s,unit,target,attack,off,def,d,adj,retaliation=false) {
     const base=attackDamage(s,unit,attack)
     const counter=MV.matchup(attack,target)
-    const ground=MV.groundPower(unit,tile(s,unit))
+    const from=tile(s,unit),to=tile(s,target)
+    const ground=MV.groundPower(unit,from)
     const falloff=(d-1)*12
-    const fort=tile(s,target)==='k'?20:0
+    const fort=to==='k'?20:0
     const guard=def.guard+(MV.cityBonus?.(s,target.side)?.guard??0)+fort
-    const multiplier=Math.max(35,100+counter+ground+off.damage-guard-falloff)
+    const melee=attack.range==='melee'
+    const flank=melee&&!retaliation&&adj.flank
+    const screen=d>=2&&!attack.magic&&adj.protectors.some(v=>canScreen(unit,target,v))
+    const tactics=[]
+    let modifier=100+counter+ground+off.damage-guard-falloff
+    let aim=0
+    function add(label,percent,stat){
+      if(stat==='accuracy'){
+        aim+=percent
+        tactics.push({label,percent,stat})
+      }else{
+        tactics.push({label,percent})
+        modifier+=percent
+      }
+    }
+    if(flank)add({zh:'两面夹击',en:'Pincer'},30)
+    if(retaliation&&melee&&adj.flank)add({zh:'腹背受敌',en:'Flanked'},-20)
+    if(screen)add({zh:'前排掩护',en:'Screen'},-25)
+    if(target.side&&target.type==='leader'&&MV.supplyArmor){
+      const armor=MV.supplyArmor(s)
+      if(armor)add({zh:'王庭补给',en:'Royal supplies'},-armor)
+    }
+    if(d>=2&&from==='h'&&to!=='h')add({zh:'居高临下',en:'High ground'},12)
+    if(d>=2&&to==='f'&&!attack.magic)add({zh:'林冠遮蔽',en:'Canopy cover'},-15)
+    if(melee&&from==='f'&&attack.school==='blade')add({zh:'林间突袭',en:'Woodland ambush'},20)
+    if(melee&&!flank&&front(target)&&(to==='c'||to==='b'))add({zh:'隘口固守',en:'Chokepoint'},-20)
+    if(from==='w'&&to==='b'&&stats(unit).mobility.water==='aquatic')add({zh:'水路奇袭',en:'River assault'},20)
+    if(s.campaign==='tide'&&s.round%2===0&&MV.clanOf(unit)===4&&'wb'.includes(from))
+      add({zh:'涨潮借势',en:'Rising tide'},20)
+    if(s.quest)MV.bookTactics(s,unit,target,adj,from,to,add,attack,retaliation)
+    if(s.campaign==='tide')MV.tideTactics?.({s,unit,target,adj,from,to,distance:d,attack,retaliation},add)
+    if(!retaliation&&attack.school==='rider'&&['.','r'].includes(to)&&!adj.protectors.length)
+      add({zh:'追击孤军',en:'Run down'},15)
+    const ctx={s,unit,target,attack,from,to,distance:d,counter,ground,flank,screen,retaliation,
+      allies:adj.allies,enemies:adj.enemies,supports:adj.supports,protectors:adj.protectors}
+    MV.heroTactics?.(ctx,add)
+    MV.gearTactics?.(ctx,add)
+    if(s.fieldwork)MV.frontTactics?.(ctx,add)
+    const multiplier=Math.max(35,Math.min(200,modifier))
     const damage=Math.max(1,Math.round(base*multiplier/100))
     const evade=evasion(s,target,def)
-    const accuracy=off.accuracy+(attack.magic?8:0)
+    const accuracy=off.accuracy+(attack.magic?8:0)+aim
     const chance=Math.max(60,Math.min(98,100-evade+accuracy))
-    return {...attack,damage,chance,base,counter,ground,falloff,guard,fort,power:off.damage,evade,accuracy}
+    return {...attack,damage,chance,base,counter,ground,falloff,guard,fort,power:off.damage,evade,accuracy,
+      tactics,aim,multiplier,limit:multiplier-modifier}
   }
   // A miss gives the same combatant +20 points on their next strike in
   // this exchange. Track the two streaks independently in AI and gameplay.
@@ -297,14 +386,26 @@
   function forecast(s, unit, enemy, attack) {
     const d=distance(unit,enemy)
     const off=effects(s,unit),def=effects(s,enemy)
-    const attacker = weapon(s,unit,enemy,attack,off,def,d)
+    const adj=neighborsOfFight(s,unit,enemy)
+    const attacker = weapon(s,unit,enemy,attack,off,def,d,adj)
     let defender = null
+    let reverse
     for (const counter of stats(enemy).attacks) {
       if (counter.range !== attack.range || counter.reach<d) continue
-      const candidate = weapon(s,enemy,unit,counter,def,off,d)
+      reverse??={...neighborsOfFight(s,enemy,unit),flank:adj.flank}
+      const candidate = weapon(s,enemy,unit,counter,def,off,d,reverse,true)
       if (expected(candidate) > expected(defender)) defender = candidate
     }
-    return { attacker, defender, distance:d }
+    // A prepared defender can act first even with no movement remaining.
+    // The formation belongs to the defender, even when a hero borrows a weapon.
+    let first=null
+    if(defender&&attack.range==='melee'&&!adj.flank){
+      const role=MV.formation(enemy),land=tile(s,enemy)
+      if(role==='line'&&['rider','wing'].includes(attack.school))first={zh:'列阵拒冲',en:'Set against charge'}
+      else if(role==='blade'&&land==='f')first={zh:'林中伏击',en:'Forest ambush'}
+      else if(front(enemy)&&(land==='b'||land==='c'))first={zh:'据险先击',en:'Hold the pass'}
+    }
+    return { attacker, defender, distance:d, first }
   }
   function preview(s, id, target, index) {
     const unit = at(s, id)
@@ -324,12 +425,20 @@
     s.reason = reason
   }
   // Site defenses and ordinary combat share revival, equipment and victory rules.
-  function fallen(s, target, events) {
+  function fallen(s, target, events, killer) {
     if (MV.revive?.(s, target, events)) return
     MV.dropGear?.(s, target)
     const index = s.units.indexOf(target)
     if (index >= 0) s.units.splice(index, 1)
     events.push({ kind: 'death', id: target.id, ...pos(target) })
+    const drain = killer && MV.heroPassive?.(killer)?.drain
+    if (drain && killer.hp > 0) {
+      const amount = Math.min(drain, stats(killer).hp - killer.hp)
+      if (amount > 0) {
+        killer.hp += amount
+        events.push({ kind: 'heal', id: killer.id, hp: killer.hp, amount })
+      }
+    }
     if (target.type === 'leader') {
       if (target.side === 0) finish(s, 'lost', 'leader')
       else if (mission(s) === 'commander') finish(s, 'won', 'commander')
@@ -353,28 +462,65 @@
     MV.clearFort(s, unit)
     return true
   }
-  function fight(s, a, b, { attacker, defender }, events) {
+  // Predicted and real fights share the order and stop on the first lethal
+  // strike, including a strike that consumes a Phoenix plume.
+  function exchange({attacker,defender,first},strike){
+    for(let i=0;i<Math.max(attacker.strikes,defender?.strikes??0);i++){
+      if(first&&i<defender.strikes&&strike(true,defender))break
+      if(i<attacker.strikes&&strike(false,attacker))break
+      if(!first&&defender&&i<defender.strikes&&strike(true,defender))break
+    }
+  }
+  function exchangeOdds(a,b,odds){
+    // Each fighter has an independent hit distribution up to the lethal
+    // threshold. Weight a strike by survival against the other's strikes so
+    // far. The two slots per hit count distinguish a prior hit from a miss.
+    const side=target=>({hp:target.hp,live:1,distribution:[1,0],damage:0,fatal:0})
+    const deal=side(b),take=side(a)
+    exchange(odds,(counter,attack)=>{
+      const who=counter?take:deal, other=counter?deal:take
+      const before=who.distribution
+      const after=Array(before.length+2).fill(0)
+      for(let i=0;i<before.length;i+=2){
+        const hits=(i/2)
+        const hit=(before[i]*attack.chance+before[i+1]*followup(attack.chance))/100
+        after[i+1]=before[i]+before[i+1]-hit
+        const hp=who.hp-hits*attack.damage
+        who.damage+=other.live*hit*Math.min(hp,attack.damage)
+        if(hp<=attack.damage){
+          who.fatal+=other.live*hit
+          who.live=Math.max(0,who.live-hit)
+        }else after[i+2]=hit
+      }
+      who.distribution=after
+    })
+    return {dealt:deal.damage,taken:take.damage,kill:b.gear==='phoenix'?0:deal.fatal,
+      loss:a.gear==='phoenix'?0:take.fatal,revive:a.gear==='phoenix'?take.fatal:0,
+      enemyRevive:b.gear==='phoenix'?deal.fatal:0}
+  }
+  function fight(s, a, b, odds, events) {
     a.mp = 0
     a.acted = true
     const missed=new Set()
-    function strike(from, target, attack) {
+    let first=odds.first
+    exchange(odds,(counter,attack)=>{
+      const from=counter?b:a, target=counter?a:b
       const chance=missed.has(from)?followup(attack.chance):attack.chance
       const damage = roll(s) < chance ? Math.min(attack.damage, target.hp) : 0
       if(damage)missed.delete(from)
       else missed.add(from)
       target.hp -= damage
-      events.push({ kind: 'strike', id: from.id, target: target.id, damage, chance, hp: target.hp, range: attack.range, ...pos(target) })
+      events.push({ kind: 'strike', id: from.id, target: target.id, damage, chance, hp: target.hp, range: attack.range,
+        ...(first?{first}:{}),...pos(target) })
+      first=null
       if (!target.hp) {
-        fallen(s, target, events)
+        fallen(s, target, events, from)
         return true
       }
-    }
-    for (let i = 0; i < Math.max(attacker.strikes, defender?.strikes ?? 0); i++) {
-      if (i < attacker.strikes && strike(a, b, attacker)) break
-      if (defender && i < defender.strikes && strike(b, a, defender)) break
-    }
-    if (a.hp) a.xp = Math.min(stats(a).xp, a.xp + (b.hp ? 4 : 12))
-    if (b.hp) b.xp = Math.min(stats(b).xp, b.xp + (a.hp ? 2 : 12))
+    })
+    const drill=u=>u.side===0&&!u.hero&&u.type!=='leader'&&MV.heroNear?.(s,'vein',u)?3:0
+    if (a.hp) a.xp = Math.min(stats(a).xp, a.xp + (b.hp ? 4 : 12) + drill(a))
+    if (b.hp) b.xp = Math.min(stats(b).xp, b.xp + (a.hp ? 2 : 12) + drill(b))
     if (a.hp) MV.gainHeroXP?.(a, b.hp ? 8 : 18)
     if (b.hp) MV.gainHeroXP?.(b, a.hp ? 4 : 14)
   }
@@ -382,6 +528,9 @@
   function spawn(s, unit, reserve = false, events = []) {
     const { type, side, branch = 0, xp = 0 } = unit
     const inherited = !side && s.config?.book ? {perks: MV.legacy(s)} : {}
+    if(s.campaign==='tide'&&!side&&type==='leader')inherited.tideLord=true
+    if(s.campaign==='dusk'&&MV.twilightType(type))inherited.twilight=true
+    if(!side&&type==='leader'&&MV.bookOf?.(s))inherited.bookLord=s.campaign
     if (inherited.perks && unit.training) inherited.training = {...unit.training}
     if (!side && unit.hero) inherited.hero = structuredClone(unit.hero)
     if (!side && unit.learned) inherited.learned = [...unit.learned]
@@ -406,15 +555,20 @@
       return next
     })
   }
-  function newGame(chapter = 0, seed = Date.now(), carry = [], inherit, config, lineage, difficulty=1) {
+  function newGame(chapter = 0, seed = Date.now(), carry = [], inherit, config, lineage, difficulty=1, version=3, campaign) {
     if(config&&difficulty!==1)throw Error('Generated chapters use their own difficulty')
-    const map = mapOf({chapter,config,lineage,difficulty:config?undefined:difficulty})
+    if(![2,3].includes(version)&&!(config&&version===1))throw Error('Invalid map version')
+    const map = mapOf(config ? {chapter,config,lineage,generator:version} : {chapter,difficulty,atlas:version,campaign})
     const s = {
       chapter, round: 1, side: 0, nextId: 1, seed: seed >>> 0, rng: seed >>> 0,
       gold: [...map.gold], units: [], villages: {}, phase: 'playing', reason: '',
     }
-    if(config){s.config={...config};s.generator=2}
-    else if(chapter>0)s.atlas=2
+    if(config){
+      s.config={...config}
+      if(version>1)s.generator=version
+    }else s.atlas=version
+    if(campaign)s.campaign=campaign
+    if(map.fieldwork)MV.initFieldwork(s,map.fieldwork)
     if(difficulty!==1)s.difficulty=difficulty
     if(config?.book)s.lineage=lineage?.slice()??Array(chapter).fill(0)
     const leader = carry.find(u => u.type === 'leader')
@@ -443,6 +597,13 @@
 
   const startClassic=(chapter=0,difficulty=1,seed=Date.now(),carry=[],bag)=>
     newGame(chapter,seed,carry,bag,undefined,undefined,difficulty)
+  MV.startTide=(chapter=0,difficulty=1,seed=Date.now(),carry=[],bag)=>
+    newGame(chapter,seed,carry,bag,undefined,undefined,difficulty,3,'tide')
+  MV.startBook=(id,chapter=0,difficulty=1,seed=Date.now(),carry=[],bag)=>{
+    const book=MV.books[id]
+    if(typeof id!=='string'||!Number.isInteger(chapter)||!book?.chapters[chapter])throw Error('Unknown campaign chapter')
+    return newGame(chapter,seed,carry,bag,undefined,undefined,difficulty,3,id)
+  }
   // Retune only a chapter's opening snapshot. Copy the saved party, deployment
   // and custom guardians verbatim, including any veterans from earlier maps.
   function retryClassic(initial,difficulty){
@@ -465,17 +626,35 @@
     return retry
   }
   const recruitTypes = s => mapOf(s).armies?.[s.side] ?? (s.side ? mapOf(s).enemies ?? mapOf(s).recruits : mapOf(s).recruits)
+  const oldFord=(difficulty=1,seed=Date.now())=>newGame(0,seed,[],undefined,undefined,undefined,difficulty,2)
+  function atCapacity(s){
+    const limit=mapOf(s).fieldCap
+    return !!limit&&s.units.filter(u=>!u.side).length>=limit
+  }
   function recruitCells(s) {
+    if(!s.side&&atCapacity(s))return []
     const leader = s.units.find(u => owns(s, u) && u.type === 'leader')
     if (!leader || tile(s, leader) !== 'k') return []
     return neighbors(leader.x, leader.y, leader.z).filter(p => tile(s, p) === 'c' && !s.units.some(u => same(u, p)))
   }
   function endTurn(s, events) {
+    if(!s.side&&s.campaign==='tide')MV.bellShock(s,events)
+    if(!s.side&&s.quest)MV.bookOf(s).shock?.(s,events)
     let next=s.side+1
     while(next<s.gold.length && s.config && MV.defeated(s,next)) next++
     if (next===s.gold.length) {
       next=0
-      MV.chordTurn?.(s,events)
+      if(s.quest){
+        const result=MV.bookTurn(s,events)
+        if(result)return finish(s,...result)
+      }else if(s.campaign==='tide'){
+        const result=MV.tideTurn(s,events)
+        if(result)return finish(s,...result)
+      }else if(mapOf(s).front||mapOf(s).beaconTurns){
+        const result=MV.frontTurn(s,events)
+        if(result)return finish(s,...result)
+      }
+      if(MV.chordTurn?.(s,events)==='discord')return finish(s,'lost','discord')
       if(s.resonance===2)return finish(s,'won','chord')
       if (controlsObjective(s)) return finish(s, 'won', mission(s))
       if (s.round >= mapOf(s).limit) {
@@ -490,21 +669,37 @@
     if (s.side === 0) {
       for (const wave of mapOf(s).waves ?? []) {
         if (wave.round !== s.round) continue
-        if(wave.requires!==undefined&&s.villages[key(mapOf(s).landmarks[wave.requires])]!==0)continue
+        const turned=wave.cut!==undefined&&mapOf(s).sealSupply&&MV.sealEnvoy(s,wave.cut)
+        if(!turned&&wave.cut!==undefined&&MV.landmarkDone(s,wave.cut)){
+          events.push({kind:'objective',op:'intercept',index:wave.cut,side:0})
+          continue
+        }
+        if(wave.requires!==undefined&&(s.villages[key(mapOf(s).landmarks[wave.requires])]!==0||
+          (s.fieldwork?.kind==='pyre'&&!(s.signals&(1<<wave.requires)))))continue
         if(mission(s)==='eclipse'&&!s.units.some(u=>u.side&&u.type==='leader'))continue
+        let converted=0
         for (const reinforcement of wave.spawns) {
           if (s.config && MV.defeated(s,reinforcement.side)) continue
           if (s.units.some(u => same(u, reinforcement))) continue
-          const unit = spawn(s, reinforcement, true, events)
+          const unit = spawn(s, turned?{...reinforcement,side:0}:reinforcement, true, events)
+          if(turned&&unit.hp)converted++
           if (unit.hp) events.push({ kind: 'recruit', id: unit.id })
         }
+        if(turned)events.push({kind:'objective',op:'defect',side:0,index:wave.cut,count:converted})
       }
     }
     if (s.eco) MV.ecoTurn(s,events)
     if (s.commands) MV.commandTurn(s)
+    if(!s.side&&s.campaign==='dusk')MV.duskMuster(s)
     MV.skillTurn?.(s)
     const army = s.units.filter(u => u.side === s.side)
     for (const unit of army) {
+      if(!unit.side&&unit.effects&&MV.heroNear?.(s,'maeli',unit)){
+        const kept=unit.effects.filter(e=>!MV.skills[e.skill].enemy)
+        if(kept.length<unit.effects.length)events.push({kind:'dew',id:unit.id,amount:unit.effects.length-kept.length})
+        if(kept.length)unit.effects=kept
+        else delete unit.effects
+      }
       const rank = stats(unit)
       unit.acted = false
       unit.mp = rank.mp
@@ -512,7 +707,8 @@
       for (const ally of army) {
         if (distance(unit, ally) === 1) healing = Math.max(healing, stats(ally).heal)
       }
-      const amount = Math.min(healing + (unit.perks?.healer??0)*3, rank.hp - unit.hp)
+      const regen = MV.heroPassive?.(unit)?.regen ?? 0
+      const amount = Math.min(healing + (unit.perks?.healer??0)*3 + regen, rank.hp - unit.hp)
       if (amount > 0) {
         unit.hp += amount
         events.push({ kind: 'heal', id: unit.id, hp: unit.hp, amount })
@@ -531,7 +727,7 @@
     if (!unit.hp) return
     MV.pickup?.(s, unit, events)
     if(mapOf(s).rules?.puzzle && !unit.side)MV.puzzleArrive(s,unit,events)
-    if (mission(s) === 'hold' && s.side === 1 && same(unit, base(s, 0))) finish(s, 'lost', 'fort')
+    if ((mission(s) === 'hold'||mapOf(s).defendKeep) && s.side === 1 && same(unit, base(s, 0))) finish(s, 'lost', 'fort')
   }
 
   // Commands are validated before mutation, including before any random roll.
@@ -578,20 +774,35 @@
         arrive(s, unit, events)
         break
       }
+      case 'recall': {
+        if(!MV.duskRecall?.(s,unit))return null
+        const to=pos(MV.duskAnchor(s,unit))
+        events.push({kind:'travel',id:unit.id,from:pos(unit),to,portal:'recall'})
+        Object.assign(unit,to,{mp:0,acted:true})
+        s.echo.spent=unit.id
+        arrive(s,unit,events)
+        break
+      }
+      case 'dial':
+        if(s.campaign!=='dusk'||s.side||!MV.books.dusk.dial(s,action,events))return null
+        break
       case 'travel': {
         const link = portalAt(s, unit)
         if (!link?.can) return null
         events.push({ kind: 'travel', id: unit.id, from: pos(unit), to: link.to, portal: link.kind })
         Object.assign(unit, link.to)
-        unit.mp = link.kind === 'cave' ? unit.mp - 1 : 0
-        if (link.kind === 'rift') unit.acted = true
+        unit.mp = link.guided ? Math.min(unit.mp-1,2) : link.kind === 'cave' ? unit.mp - 1 : 0
+        if (link.kind === 'rift'&&!link.guided) unit.acted = true
         arrive(s, unit, events)
         break
       }
       case 'attack': {
         const odds = preview(s, unit?.id, action.target, action.attack)
         if (!odds) return null
-        fight(s, unit, at(s, action.target), odds, events)
+        const defender=at(s,action.target)
+        fight(s, unit, defender, odds, events)
+        if(s.fieldwork?.kind==='duet'&&odds.defender&&defender.hp&&s.phase==='playing')
+          MV.frontStrike?.(s,defender,odds.defender,events)
         break
       }
       case 'use':
@@ -613,7 +824,7 @@
         const cell = recruitCells(s).find(p => same(p, { ...action, z: action.z ?? p.z }))
         if (!cell || !recruitTypes(s).includes(action.type)) return null
         const recruit = { ...pos(cell), side: s.side, type: action.type }
-        const price = stats(recruit).cost
+        const price = stats(MV.twilightUnit(s,recruit)).cost
         if (s.gold[s.side] < price) return null
         s.gold[s.side] -= price
         const created = spawn(s, recruit, true)
@@ -640,12 +851,15 @@
 
   // Give an exposed unit a risk penalty, especially if it is the commander.
   function combatScore(s, unit, foe, attack) {
-    const { attacker, defender } = forecast(s, unit, foe, attack)
-    const deal = expected(attacker)
-    const take = expected(defender)
-    const canFinish = attacker.strikes * attacker.damage >= foe.hp
-    const defeat = canFinish ? Math.min(1, deal / foe.hp) : 0
-    const danger = Math.min(1, take / unit.hp)
+    const odds = forecast(s, unit, foe, attack)
+    const { attacker, defender } = odds
+    const lethal=attacker.strikes*attacker.damage>=foe.hp ||
+      (defender && defender.strikes*defender.damage>=unit.hp)
+    const risk=lethal?exchangeOdds(unit,foe,odds):null
+    const deal = risk?.dealt??expected(attacker)
+    const take = risk?.taken??expected(defender)
+    const defeat = risk ? risk.kill + risk.enemyRevive*.4 : 0
+    const danger = risk ? risk.loss + risk.revive*.35 : 0
     return Math.min(deal, foe.hp) + defeat * 20 + (foe.type === 'leader' ? 22 : 0)
       - 0.55 * take - danger * (unit.type === 'leader' ? 45 : 9)
   }
@@ -666,6 +880,8 @@
       const work=MV.ecoAI(s)
       if(work)return work
     }
+    const deployment=!side&&MV.deployFront?.(s)
+    if(deployment)return deployment
     if(s.config || orders){
       const plan=MV.ordersAI?.(s,orders,combatScore)
       if(plan)return plan
@@ -676,10 +892,35 @@
     // Reserve strength varies by chapter. Leave room around a crowded keep.
     const cap = side ? map.enemyLimit ?? [4, 8, 11][s.chapter] ?? 11 : 15
     if (cells.length && enemies.length && allies.filter(u => !u.guard).length < cap) {
-      const reserve=!side&&task==='foundry'&&MV.capitalLevel(s,0)<3?16:0
-      const choices = recruitTypes(s).filter(type => stats({ type, side }).cost <= s.gold[side]-reserve)
+      const reserve=!side&&task==='foundry'&&!MV.foundryBuilt(s)?16:
+        !side&&task==='chronicle'&&map.works&&!MV.bookFunded(s)&&allies.length>4?map.reserve??9:
+        !side&&task==='tide'&&[5,8,11].includes(s.chapter)&&allies.length>4?9:0
+      const choices = recruitTypes(s).filter(type => stats(MV.twilightUnit(s,{type,side})).cost <= s.gold[side]-reserve)
       if (choices.length) {
-        const type = choices[(s.round + allies.length) % choices.length]
+        let type
+        if (side) type = choices[(s.round + allies.length) % choices.length]
+        else {
+          // Rebuild the field army after casualties. Garrison guards do
+          // not leave their chamber, so counter the mobile forces first.
+          const ranks = allies.map(stats)
+          const lacksHeal = !ranks.some(r => r.heal)
+          const lacksRange = !ranks.some(r => r.reach >= 3)
+          const foes = enemies.filter(u => !u.guard)
+          const surface = atLayer(s, cells[0].z).tiles.join('')
+          const water = cells[0].z !== 1 && surface.split('w').length - 1 > surface.length * .2
+          let best = -Infinity
+          for (const candidate of choices) {
+            const rank = stats(MV.twilightUnit(s,{type:candidate,side}))
+            const match = foes.reduce((sum, u) => sum +
+              Math.max(...rank.attacks.map(a => MV.matchup(a, u))), 0) / Math.max(1, foes.length)
+            const power = Math.max(...rank.attacks.map(a => a.damage * a.strikes))
+            const score = rank.mp + rank.hp * .2 + power * .4 + rank.reach * (water ? 3 : 2) +
+              (lacksRange && rank.reach >= 3 ? 7 : 0) + (lacksHeal && rank.heal ? 7 : 0) + match * .3 -
+              allies.filter(u => u.type === candidate).length * 4 +
+              (water && rank.mobility.water === 'aquatic' ? 7 : 0) - rank.cost * .3
+            if (score > best) { best = score; type = candidate }
+          }
+        }
         const goal = base(s, side ? 0 : 1) ?? enemies[0]
         cells.sort((a, b) => distance(a, goal) - distance(b, goal))
         return { kind: 'recruit', type, ...cells[0] }
@@ -687,7 +928,8 @@
     }
     const operation=MV.operationAI?.(s)
     if(operation)return operation
-    const flags=task==='beacons'?map.beacons:task==='foundry'?map.landmarks:[]
+    const flags=task==='chronicle'?(MV.bookOf(s).front?.(s)??[]):task==='tide'?MV.tideFront(s):task==='beacons'?map.beacons:task==='foundry'?map.landmarks:
+      map.front==='watch'&&!side?map.landmarks.filter((p,i)=>s.round<MV.signalRounds[i]):[]
     const locked=new Set(MV.wildUnits?.(s).map(key))
     const required=MV.requiredGuards?.(s)
     const unclaimed=p=>s.villages[key(p)]!==side&&(!locked.has(key(p))||required?.has(key(p)))
@@ -709,7 +951,7 @@
     function consider(score, action) {
       if (score > best) { best = score; choice = action }
     }
-    const attackingFort = side && task === 'hold'
+    const attackingFort = side && (task === 'hold'||map.defendKeep)
     const fort = base(s, 0)
     const objectives = villages.length ? villages : attackingFort ? [fort] : enemies.filter(u => !u.guard)
     const costs = new Map()
@@ -725,11 +967,14 @@
       const canMove = (unit.mp === rank.mp || link?.can) && unit.type !== 'leader' && !MV.operationReserved?.(s,unit)
       const destinations = canMove ? moves(s, id, true) : []
       if (attackingFort && destinations.some(p => same(p, fort))) return { kind: 'move', id, ...pos(fort) }
-      const goals = unit.guard ? [] : objectives
-      const movement = unit.type + ':' + unit.branch + ':' + rank.mp
+      const winches=map.winches&&unit.z===0?map.landmarks.slice(0,2).filter(unclaimed):[]
+      const goals = unit.guard ? [] : winches.length?winches:objectives
+      const movement = unit.type + ':' + unit.branch + ':' + rank.mp+(winches.length?':winch':'')
       if (canMove && goals.length && !costs.has(movement)) costs.set(movement, routes(s, unit, goals))
       const field = costs.get(movement)
       const remaining = p => field?.get(key(p))?.cost ?? 10000
+      const screenValue=MV.screenValue?.(s,unit,nearby)
+      const fixed=screenValue?.(unit)??0
       // Never spend a turn shuttling between the two ends of one passage.
       if (canMove && link?.can && field?.has(key(link.to)) && remaining(unit) > remaining(link.to) &&
           !MV.defensePreview?.(s, unit, link.to)?.failed) {
@@ -741,11 +986,14 @@
         const stationed = moving ? { ...unit, ...pos(p) } : unit
         const cover = terrainInfo(s, p.x, p.y, unit).defense
         const capture = tile(s, p) === 'v' && s.villages[key(p)] !== side
-        const cost = moving ? MV.defensePreview?.(s, unit, p)?.damage ?? 0 : 0
-        const objective = (capture ? (villages.some(v => same(p, v)) ? 90 : 16) : 0) - cost
+        const cost = (moving ? MV.defensePreview?.(s, unit, p)?.damage ?? 0 : 0) +
+          (task==='tide'?MV.bellDamage(s,p):0)
+        const objective = (capture ? (villages.some(v => same(p, v))||winches.some(v=>same(p,v)) ? 90 : 16) : 0) - cost
+        const protection=screenValue?.(p)??0
         if (moving && goals.length) {
           const gain = remaining(unit) - remaining(p)
-          if (gain > 0 || capture) consider(2 * gain + cover / 20 + objective, move)
+          const march=2 * gain + cover / 20 + objective + protection-fixed
+          if ((gain > 0 || capture) && march>0) consider(march, move)
         }
         for (const foe of nearby) {
           if (!inReach(s,p,foe,rank.reach)) continue
@@ -755,7 +1003,7 @@
             if (score < 0 && unit.type === 'leader') continue
             const action = { kind: 'attack', id, target: foe.id, attack: index }
             const screen=!side&&fort&&distance(foe,fort)<=stats(foe).reach+1?16:0
-            consider(40 + score + cover / 10 + screen + objective + (moving ? 0 : 16), moving ? move : action)
+            consider(40 + score + cover / 10 + screen + objective + protection + (moving ? 0 : 3), moving ? move : action)
           }
         }
       }
@@ -771,11 +1019,17 @@
   }
   function checkSave(s) {
     if (!s || !integer(s.chapter, 0, s.config ? MV.scenario(s.config).length-1 : MV.chapters.length - 1)) return false
+    if(s.campaign!==undefined&&((s.campaign!=='tide'&&!MV.bookOf?.(s))||s.config||s.atlas!==3||s.vintage))return false
+    if(!!MV.bookOf?.(s)!==(s.quest!==undefined))return false
+    if(s.campaign!=='tide'&&s.tide!==undefined)return false
+    if((s.campaign==='dusk')!==(s.echo!==undefined))return false
     if (s.config!==undefined && (!s.config || Object.keys(s.config).length!==Object.keys(MV.scenario(s.config)).length))return false
     if(s.difficulty!==undefined&&(s.config||s.vintage||!integer(s.difficulty,0,2)))return false
-    if(s.generator!==undefined&&(!s.config||s.generator!==2))return false
+    if(s.generator!==undefined&&(!s.config||![2,3].includes(s.generator)))return false
+    if(s.atlas!==undefined&&(s.config||![2,3].includes(s.atlas)))return false
     const map = mapOf(s)
     const lastSide=map.gold.length-1
+    if(s.fieldwork!==undefined&&(!map.fieldwork||MV.validFieldwork&&!MV.validFieldwork(s)))return false
     if(s.vintage!==undefined&&(s.vintage!==true||s.config||s.atlas||!MV.legacyChapters?.[s.chapter]))return false
     const size = (map.layers ?? [map]).reduce((sum, layer) => sum + layer.w * layer.h, 0)
     const square = p => {
@@ -804,13 +1058,16 @@
           || ids.has(u.id) || occupied.has(key(u)) || !integer(u.side, 0, lastSide)
           || !MV.unitTypes.includes(u.type) || u.wild!==undefined || (u.side && MV.creatures?.[u.type])
           || !integer(u.branch, 0, 2) || typeof u.acted !== 'boolean') return false
+      if(u.tideLord!==(s.campaign==='tide'&&!u.side&&u.type==='leader'?true:undefined))return false
+      if(u.twilight!==(s.campaign==='dusk'&&MV.twilightType(u.type)?true:undefined))return false
+      if(u.bookLord!==(!u.side&&u.type==='leader'?MV.bookOf?.(s)?.id:undefined))return false
       if(!canStand(s,u,u))return false
       if (u.guard !== undefined && (!u.guard || !square(u.guard) || distance(u, u.guard) > 3)) return false
       const rank = stats(u)
       if (!integer(u.hp, 1, rank.hp) || !integer(u.mp, 0, rank.mp) || !integer(u.xp, 0, rank.xp)
           || (u.acted && u.mp) || (tile(s, u) === 'v' && s.villages[key(u)] !== u.side)) return false
       if (u.type === 'leader') leaders[u.side]++
-      if (mission(s) === 'hold' && u.side && same(u, base(s, 0))) fortTaken = true
+      if ((mission(s) === 'hold'||map.defendKeep) && u.side && same(u, base(s, 0))) fortTaken = true
       ids.add(u.id)
       occupied.add(key(u))
     }
@@ -843,11 +1100,15 @@
       return s.side === 1 && controlsObjective(s)
     }
     if (s.phase !== 'lost') return false
+    if(s.campaign==='tide'&&['fleet','drowned'].includes(s.reason))return s.side===1
+    if(s.quest&&s.reason==='quest')return !!map.fail
+    if(s.reason==='frozen'||s.reason==='discord')return s.side===1&&map.fieldwork===(s.reason==='frozen'?'ice':'duet')
+    if(s.reason==='signals'||s.reason==='blockade')return s.side===1&&map.front===(s.reason==='signals'?'watch':'trade')
     return s.reason === 'leader' || s.reason === 'fort'
       || (s.reason === 'timeout' && mission(s) !== 'hold' && finalTurn && !controlsObjective(s))
   }
 
-  Object.assign(MV, { atLayer, mapOf, villageKey: key, portalAt, progress, neighbors, distance, time, terrainInfo, moves, targets, preview, income, attackDamage,
-    sight,inReach,evasion,expected,followup,canStand,waterKind,spawn,forecast,fight,defendSite,fallen,
-    veterans, newGame, startClassic, retryClassic, recruitTypes, recruitCells, act, ai, valid, pursue, routes })
+  Object.assign(MV, { atLayer, mapOf, villageKey: key, villageIncome, portalAt, progress, neighbors, distance, time, terrainInfo, moves, targets, preview, income, attackDamage,
+    sight,inReach,evasion,expected,followup,exchangeOdds,canStand,canScreen,pincerPartner,waterKind,spawn,forecast,fight,defendSite,fallen,
+    veterans, newGame, startClassic, oldFord, atCapacity, retryClassic, recruitTypes, recruitCells, act, ai, valid, pursue, routes })
 })()

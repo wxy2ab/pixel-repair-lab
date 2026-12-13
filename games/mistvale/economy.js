@@ -272,6 +272,15 @@
       }
     }
     const plots = [], sources = []
+    // Authored mines are contested terrain. Keep their cells clear of town
+    // plots, replenishing caches and all other deposits, on every difficulty.
+    for(const [type,x,y,z=0] of map.deposits??[]){
+      const p={x,y,z,type}
+      if(reserved.has(key(p))||!materials.includes(type)||!'.rfh'.includes(layers[z]?.tiles[y]?.[x]))
+        throw Error('Invalid deposit in '+map.theme+' '+key(p))
+      reserved.add(key(p))
+      sources.push(p)
+    }
     function take(list, origin, meta, radius) {
       let best, score = Infinity
       for (const p of candidates) {
@@ -289,9 +298,10 @@
     for (const type of plans.filter(type => !annexes.includes(type))) for (const home of homes) {
       take(plots, home, { home: home.side, type }, 2)
     }
-    for (const type of ['wood', 'stone']) for (const home of homes) take(sources, home, { type }, type === 'wood' ? 3 : 4)
+    if(!map.deposits)for (const type of ['wood', 'stone']) for (const home of homes) take(sources, home, { type }, type === 'wood' ? 3 : 4)
     for (const [z, type] of ['metal', 'gem', 'crystal'].entries()) {
-      const layer = layers[z] ?? layers[0]
+      if(map.deposits)break
+      const layer = layers[map.realms&&!map.realms.includes(z)?0:z] ?? layers[0]
       const count = map.rules?.city ? homes.length : 1
       for (let i = 0; i < count; i++) {
         take(sources, { x: Math.floor(layer.w * (i + 1) / (count + 1)), y: Math.floor(layer.h / 2), z: layer.z ?? 0 }, { type }, 2)
@@ -364,6 +374,14 @@
       owners: map.economy.sources.map(() => -1), sites: map.economy.plots.map(() => null),
     }
     if (projectMode(map) !== 'off') s.eco.projects = s.gold.map(() => null)
+    if(map.siege){
+      const [x,y,type]=map.siege
+      const index=map.economy.plots.findIndex(p=>p.type===type&&p.home===1)
+      const p={x,y,z:0}
+      if(index<0||s.villages[M.villageKey(p)]!==1)throw Error('Invalid opening garrison in '+map.theme)
+      s.eco.sites[index]={type,side:1,level:1,branch:0}
+      s.eco.forts[key(p)]={side:1,level:1}
+    }
   }
   const stock = (s, side = s.side) => s.eco?.stocks[side] ?? baseStock(0)
   const owned = (s, side) => s.eco?.sites.filter(b => b && b.side === side) ?? []
@@ -378,15 +396,28 @@
     return level === 2 ? route : route.upgrades[level - 3]
   }
   const ecoCount = (s, side = s.side) => owned(s, side).length
+  // Legacy campaigns finish as soon as they reach tier III. The current
+  // Emberworks also requires an uninterrupted casting run after construction.
+  const foundryGoal = s => mapOf(s).foundryGoal ?? { capital: 3, buildings: 3 }
+  function foundryBuilt(s) {
+    const goal = foundryGoal(s)
+    return capitalLevel(s, 0) >= goal.capital && ecoCount(s, 0) >= goal.buildings
+  }
+  const depositYield = (s,node,owner) => nodeYield[node.type] + (owner===0 && M.heroNear?.(s,'vora',node) ? 1 : 0)
   function production(s, side = s.side) {
     const result = { ...baseStock(0), gold: 0 }
     if (!s.eco) return result
     Object.assign(result, foundation.output)
+    if(mapOf(s).front==='foundry'){
+      const mines=mapOf(s).landmarks.filter(p=>s.villages[M.villageKey(p)]===side).length
+      result.metal+=mines
+      result.gold+=mines
+    }
     if (capitalLevel(s, side) > 1) {
       for (const [type, n] of entries(capitalRank(s, side).output)) result[type] += n
     }
     for (const [index, node] of mapOf(s).economy.sources.entries()) {
-      if (s.eco.owners[index] === side) result[node.type] += nodeYield[node.type]
+      if (s.eco.owners[index] === side) result[node.type] += depositYield(s,node,side)
     }
     for (const b of owned(s, side)) {
       for (const [type, n] of entries(rankOf(b).output)) result[type] += n
@@ -455,7 +486,7 @@
     const layout = mapOf(s).economy
     const markers = layout.sources.map((p, index) => {
       const side = s.eco.owners[index]
-      return { ...p, kind: 'node', title: nodes[p.type], amount: nodeYield[p.type], ...(side < 0 ? {} : { side }) }
+      return { ...p, kind: 'node', title: nodes[p.type], amount: depositYield(s,p,side), ...(side < 0 ? {} : { side }) }
     })
     for (const p of s.eco.caches) markers.push({ ...p, kind: 'cache', title: resources[p.type] })
     for (const [index, b] of s.eco.sites.entries()) {
@@ -469,7 +500,7 @@
   function townSites(s) {
     if (!s.eco) return []
     const villages = mapOf(s).economy.villages.map(p => ({
-      ...p, kind: 'village', type: 'gold', amount: 3, title: name('村庄', 'Village'), side: s.villages[M.villageKey(p)],
+      ...p, kind: 'village', type: 'gold', amount: M.villageIncome(s,p), title: name('村庄', 'Village'), side: s.villages[M.villageKey(p)],
     }))
     return [...ecoMarkers(s), ...villages]
   }
@@ -483,9 +514,11 @@
   function defensePreview(s, u, p) {
     const fort = fortAt(s, p)
     if (!fort || fort.side === u.side) return null
-    const damage = Math.min(fortRanks[fort.level].damage, u.hp)
+    const covered = !u.side && (u.hero?.id==='garr' || M.heroNear?.(s,'garr',p,2))
+    const base = fortRanks[fort.level].damage
+    const damage = Math.min(covered ? Math.ceil(base/2) : base, u.hp)
     const hp = u.hp - damage
-    return { ...fort, damage, hp, failed: hp === 0 && u.gear !== 'phoenix' }
+    return { ...fort, damage, hp, failed: hp === 0 && u.gear !== 'phoenix', ...(covered?{covered:true}:{}) }
   }
   function ecoGoals(s, side = s.side) {
     const guarded = new Set(M.wildUnits?.(s).map(key))
@@ -724,20 +757,38 @@
     const { side, eco } = s
     // Story mode leaves early deployments, recruitment and combat untouched.
     const foundry=!side&&!s.config&&mapOf(s).mission==='foundry'
-    if (!s.config && !foundry && s.round <= 2) return null
+    const tideWorks=!side&&s.campaign==='tide'&&[5,8,10,11].includes(s.chapter)
+    const bookWorks=!side&&s.quest&&M.mapOf(s).works
+    if (!s.config && !foundry && !tideWorks && !bookWorks && s.round <= 2) return null
     const tryAction = (op, type, detail) => {
       const action = { kind: 'economy', op, type, ...detail }
       return quote(s, action) ? action : null
     }
     const map = mapOf(s), rules = map.rules
-    if(foundry && (ecoCount(s,0)<3||capitalLevel(s,0)<3)){
+    if(tideWorks)return M.tideEconomy(s,tryAction)
+    if(bookWorks&&M.bookOf(s).economy)return M.bookOf(s).economy(s,tryAction)
+    if(map.front==='trade'&&!has(s,side,'market')){
+      const trade=tryAction('build','market')
+      if(trade)return trade
+    }
+    if(foundry&&map.front&&foundryBuilt(s)){
+      for(const [type,n] of [['stone',3],['metal',2]]){
+        if(stock(s)[type]<n&&M.foundryReady(s)){
+          const buy=tryAction('buy',type)
+          if(buy)return buy
+        }
+      }
+      // Keep one load ready for the furnace before buying discretionary upgrades.
+      if(stock(s).stone<10||stock(s).metal<7)return null
+    }
+    if(foundry && !foundryBuilt(s)){
       if(townBlocked(s,'build'))return null
       const path=eco.capitals?.[0]?.type??'citadel'
       const stage=capitalPaths[path].stages[capitalLevel(s,0)-1]
       const advance=stage&&tryAction('capital',path)
       if(advance)return advance
-      if(ecoCount(s,0)<3){
-        for(const type of ['mill','quarry','market','forge','academy','sanctum']){
+      if(ecoCount(s,0)<foundryGoal(s).buildings){
+        for(const type of ['mill','quarry','market','forge','academy','sanctum','hall','armory']){
           const build=tryAction('build',type)
           if(build)return build
         }
@@ -919,7 +970,7 @@
     townSites, fortAt, fortLevel, fortRanks, clearFort, defensePreview,
     setupEconomy, initEconomy, upgradeTown, openingCaches, ecoTurn, ecoArrive, ecoAct, ecoAI, validEconomy, ecoStats, ecoIncome, ecoCount,
     ecoMarkers, ecoInspect, ecoGoals, ecoStock: stock, ecoResourceNames: resources, ecoBuildings: buildings,
-    projects, projectLevel, capitalPaths, capitalLevel, cityBonus,
+    projects, projectLevel, capitalPaths, capitalLevel, cityBonus, foundryGoal, foundryBuilt,
     economy: { recipes, courses, gearEffects, production, prices, quote, has, rankOf, siteLevel, plotIndex, invaded,
       projectReady, capitalRank, keep, hallDiscount, uncollected },
   })

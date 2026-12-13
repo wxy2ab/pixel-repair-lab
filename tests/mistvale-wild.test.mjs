@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import { readFileSync } from 'node:fs'
 for(const name of ['campaign','units','creatures','abilities','items','scenarios','expeditions','puzzles','economy','tactics','engine','operations','wild','missions','stories','library']){
   await import('../games/mistvale/'+name+'.js')
@@ -38,7 +39,7 @@ function claimVillages(s){
 
 test('three distinct species protect the chest and two other caches without covering scrolls or mission sites',()=>{
   const seen=new Set()
-  const worlds=M.chapters.map((_,i)=>M.newGame(i,7))
+  const worlds=M.previousChapters.map((_,i)=>M.newGame(i,7,[],undefined,undefined,undefined,1,2))
   for(let seed=0;seed<18;seed++)for(const mode of ['mixed','puzzle','city','war'])
     worlds.push(M.createExpedition({seed,mode,size:seed%3,sides:seed%3+2}))
   for(const s of worlds){
@@ -46,7 +47,7 @@ test('three distinct species protect the chest and two other caches without cove
     assert.ok(M.valid(s))
     assert.equal(all.length,3+(s.wards?.length??0))
     assert.equal(new Set(all.map(M.villageKey)).size,all.length)
-    assert.deepEqual(beasts.map(p=>p.z).sort(),[0,1,2])
+    assert.deepEqual([...new Set(beasts.map(p=>p.z))].sort(),M.realms(map))
     assert.equal(new Set(beasts.map(p=>p.type)).size,3)
     assert.equal(M.distance(beasts[0],map.treasure),0)
     const forbidden=[...map.loot.filter(p=>p.item==='fragment'), ...map.portals.flatMap(p=>[p.a,p.b]),
@@ -64,7 +65,7 @@ test('three distinct species protect the chest and two other caches without cove
 })
 
 test('guarded caches reject direct pickups, landing, remote and malformed attempts without rolling RNG',()=>{
-  const s=M.newGame(0,5)
+  const s=M.oldFord(1,5)
   const {unit}=info(s,1)
   const before=structuredClone(s)
   M.pickup(s,{...unit,side:0},[])
@@ -83,7 +84,7 @@ test('guarded caches reject direct pickups, landing, remote and malformed attemp
 })
 
 test('a failed pact leaves tribute intact, persists wounds and causes one hostile exchange per turn',()=>{
-  const s=M.newGame(0,5)
+  const s=M.oldFord(1,5)
   const u=stand(s,0),n=s.units.length
   const money=s.gold[0],stock=structuredClone(M.ecoStock(s))
   const events=accept(s,challenge(s,0))
@@ -104,7 +105,7 @@ test('a failed pact leaves tribute intact, persists wounds and causes one hostil
 })
 
 test('a distant kill leaves the sealed chest intact, then fragments permit exactly one pickup',()=>{
-  const s=M.newGame(0,5)
+  const s=M.oldFord(1,5)
   const u=envoy(s)
   Object.assign(u,{x:5,y:5})
   s.wild[0]={phase:'angry',hp:1}
@@ -128,7 +129,7 @@ test('a distant kill leaves the sealed chest intact, then fragments permit exact
 })
 
 test('a promoted and equipped envoy can bind the chest guardian, then bring it into the next chapter',()=>{
-  const s=M.newGame(0,5)
+  const s=M.oldFord(1,5)
   const u=stand(s,0)
   chart(s)
   assert.ok(!info(s,0).qualified)
@@ -153,7 +154,7 @@ test('a promoted and equipped envoy can bind the chest guardian, then bring it i
 })
 
 test('tribute uses only the displayed price and can calm a wounded beast, with no double payment',()=>{
-  const s=M.newGame(0,2)
+  const s=M.oldFord(1,2)
   stand(s,1)
   const costs=info(s,1).checks.filter(c=>c.spend)
   assert.equal(costs.length,4)
@@ -206,7 +207,7 @@ test('capital and territory are separate checks, with a gold alternative in a pu
 })
 
 test('legacy imports relocate unsupported water stops and never restore a looted guard',()=>{
-  const s=M.newGame(0,5)
+  const s=M.oldFord(1,5)
   const u=envoy(s)
   const loot=info(s,1).unit
   s.taken.push(M.mapOf(s).loot.findIndex(p=>!M.distance(p,loot)))
@@ -234,7 +235,7 @@ const same=(a,b)=>M.distance(a,b)===0
 const point=({x,y,z=0})=>({x,y,z})
 const ward=(p,terms={hp:100},type='stormrook')=>({kind:p.kind,...point(p),type,terms})
 function guarded(kind,terms){
-  const s=M.newGame(0,2026),p=M.guardTargets(s).find(q=>q.kind===kind)
+  const s=M.oldFord(1,2026),p=M.guardTargets(s).find(q=>q.kind===kind)
   assert.ok(p,kind)
   assert.equal(M.setWards(s,[ward(p,terms)]),true)
   const u=stand(s,extra)
@@ -271,7 +272,7 @@ function settle(s,bind){
 }
 
 test('custom guard targets, default terms and site names survive a save without changing the three treasure dens',()=>{
-  const s=M.newGame(0,2026),targets=M.guardTargets(s)
+  const s=M.oldFord(1,2026),targets=M.guardTargets(s)
   const before=clone(M.wildUnits(s)),rng=s.rng
   assert.equal(s.wild.length,3)
   assert.deepEqual([...new Set(targets.map(p=>p.kind))].sort(),kinds.slice().sort())
@@ -417,7 +418,7 @@ test('fragment and cache rewards arrive once on either a pact or a victory, even
 })
 
 test('guard edits reject invalid sites, species, terms and duplicates atomically, including on import',()=>{
-  const s=M.newGame(0,2026)
+  const s=M.oldFord(1,2026)
   const p=M.guardTargets(s).find(q=>q.kind==='fragment')
   const base=ward(p),limits=M.wardLimits(s,p)
   assert.equal(M.setWards(s,[base]),true)
@@ -442,7 +443,7 @@ test('guard edits reject invalid sites, species, terms and duplicates atomically
 })
 
 test('defeating the last fragment guard at range opens an already cleared chest under the envoy',()=>{
-  const s=M.newGame(0,2026),map=M.mapOf(s)
+  const s=M.oldFord(1,2026),map=M.mapOf(s)
   const fragment=M.guardTargets(s).find(p=>p.kind==='fragment'&&!p.z)
   assert.ok(M.setWards(s,[ward(fragment)]))
   for(const p of map.loot)if(p.item==='fragment'&&p.z)M.pickup(s,{...p,side:0},[])
@@ -484,7 +485,7 @@ test('an active guardian excludes an owner or receipt and a spent cache stays sp
   while(s.round<4)accept(s,{kind:'end'})
   assert.equal(s.eco.refreshed,4)
   // Force the same chapter's catalogue to use a different seed before reload.
-  M.guardTargets(M.newGame(0,87))
+  M.guardTargets(M.oldFord(1,87))
   const restored=clone(s)
   assert.ok(M.valid(restored))
   assert.deepEqual(M.wildSite(restored,extra),p)
@@ -495,7 +496,7 @@ test('an active guardian excludes an owner or receipt and a spent cache stays sp
 })
 
 test('limits exclude the guarded fragment or village and omit economic requirements on puzzle maps',()=>{
-  const s=M.newGame(0,2026)
+  const s=M.oldFord(1,2026)
   for(const p of M.guardTargets(s)){
     const limits=M.wardLimits(s,p)
     assert.equal(limits.fragments,p.kind==='fragment'?2:3)
@@ -513,9 +514,9 @@ test('limits exclude the guarded fragment or village and omit economic requireme
   assert.ok(M.valid(puzzle))
 })
 
-test('chapter presets apply to new games while old three-den saves stay unchanged on migration',()=>{
+test('second atlas chapter presets apply to new games while old three-den saves stay unchanged on migration',()=>{
   for(let i=1;i<M.chapters.length;i++){
-    const s=M.newGame(i,2026)
+    const s=M.newGame(i,2026,[],undefined,undefined,undefined,1,2)
     assert.ok(s.wards.length>0)
     assert.equal(s.wild.length,3+s.wards.length)
     assert.ok(M.valid(clone(s)))
@@ -554,7 +555,7 @@ test('expedition and story guard styles survive JSON, honor chapter overrides an
 })
 
 test('autoplay can open mandatory villages without spending tribute or awakening optional guardians',()=>{
-  const s=M.newGame(0,2026)
+  const s=M.oldFord(1,2026)
   const wards=M.guardTargets(s).filter(p=>p.kind==='village').map(p=>({...M.defaultWard(s,p),terms:{gold:1,hp:100}}))
   assert.ok(M.setWards(s,wards))
   assert.equal(M.requiredGuards(s).size,2)

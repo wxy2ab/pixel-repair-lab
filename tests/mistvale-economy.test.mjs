@@ -333,7 +333,7 @@ test('an opt-in project follows the map’s one-stage limit and locks its chosen
 })
 
 test('beacon alternative prerequisites survive a captured plot and heal allies on all layers', () => {
-  const s = city({ project: 'beacon' })
+  const s = city({ mode: 'mixed', puzzles: 3, project: 'beacon' })
   supplies(s)
   const advance = order('project', 'beacon')
   for (const type of ['quarry', 'mill', 'academy', 'market', 'forge']) {

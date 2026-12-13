@@ -53,29 +53,77 @@ test('default assist spends XP and talents only on the player turn, without chan
   assert.equal(suggest(s,full),null)
 })
 
-test('hero talent paths and promotions reflect class, squad role and orders', () => {
-  for (const [id,path] of Object.entries({
-    odan:'strength', feye:'footwork', lark:'footwork', sol:'insight', mira:'insight', ves:'insight',
-  })) {
+test('all 50 hero templates can be hired, trained, promoted, bonded and carried into a new chapter', t => {
+  const offers = M.heroOffers, roster = offers(game())
+  assert.equal(roster.length,50)
+  assert.equal(new Set(roster.map(o => o.id)).size,50)
+  const troops = M.unitTypes.filter(type => type !== 'leader' && !M.creatures[type])
+  assert.deepEqual(new Set(roster.map(o => o.type)),new Set(troops))
+  for (const type of troops) assert.ok(roster.filter(o => o.type === type).length >= 2,type)
+  // Make each candidate the last one available, then execute the real orders.
+  let remaining
+  t.mock.method(M,'heroOffers',s => offers(s).filter(o => o.id === remaining))
+  for (const {id,type} of roster) {
+    remaining = id
     const s = rich()
     play(s,build('hall'))
-    const [joined] = play(s,{kind:'hireHero',hero:id})
+    const hire = suggest(s,full)
+    assert.deepEqual(hire,{kind:'hireHero',hero:id})
+    const [joined] = play(s,hire)
     const u = s.units.find(v => v.id === joined.id)
-    u.hero.level = 3
+    const study = suggest(s,full)
+    assert.equal(study.id,u.id)
+    assert.equal(study.kind,'learn')
+    assert.ok(M.studyList(s,u).some(k => k.id === study.skill && !k.reason))
+    play(s,study)
+    const path = ['infantry','ironwall','tidelance','turtle'].includes(type) ? 'strength' :
+      ['priest','mage','coral','runist','tempest','siren','dryad','sunwing','smith'].includes(type) ? 'insight' : 'footwork'
+    const item = path === 'insight' ? 'mistorb' : 'oathblade'
+    s.bag[item] = 1
+    const gear = suggest(s,full)
+    assert.deepEqual(gear,{kind:'equip',id:u.id,item})
+    play(s,gear)
+    M.gainHeroXP(u,17)
+    for (const level of [2,3]) {
+      const command = suggest(s)
+      assert.deepEqual(command,{kind:'levelHero',id:u.id,method:'xp'})
+      play(s,command)
+      assert.equal(u.hero.level,level)
+    }
     const point = suggest(s)
     assert.deepEqual(point,{kind:'talent',id:u.id,talent:path})
     play(s,point)
     assert.equal(M.heroPromotion(s,u,manual),undefined)
-    if (id === 'odan') {
-      u.xp = M.stats(u).xp
+    u.xp = M.stats(u).xp
+    const promotion = M.ai(s,{style:'balanced'})
+    assert.equal(promotion.kind,'promote')
+    assert.ok([1,2].includes(M.heroPromotion(s,u)))
+    assert.equal(promotion.branch,M.heroPromotion(s,u))
+    if (id === 'odan' || type === 'infantry') {
       assert.equal(M.ai(s,{style:'warden'}).branch,1)
       assert.equal(M.ai(s,{style:'raider'}).branch,2)
     }
-    u.hero.level = 25
-    u.hp = M.stats(u).hp
-    const own = suggest(s)
-    assert.equal(own.talent,id+'0')
-    play(s,own)
+    play(s,promotion)
+    for (const [tier,level] of [25,45].entries()) {
+      u.hero.level = level
+      u.hp = M.stats(u).hp
+      const own = suggest(s)
+      assert.equal(own.talent,id+tier)
+      play(s,own)
+    }
+    play(s,{kind:'end'})
+    play(s,{kind:'end'})
+    play(s,{kind:'bond',id:u.id,type:'archer',branch:0})
+    const saved = JSON.parse(JSON.stringify(s))
+    const next = M.newGame(1,909,M.veterans(saved,[u.id]))
+    assert.ok(M.valid(next),id)
+    const veteran = next.units.find(v => v.hero?.id === id)
+    assert.deepEqual(M.heroInfo(veteran),M.heroInfo(u))
+    assert.deepEqual(veteran.hero.talents,u.hero.talents)
+    assert.deepEqual(veteran.learned,u.learned)
+    assert.deepEqual(veteran.hero.bond,{type:'archer',branch:0})
+    assert.equal(veteran.hero.bondRound,undefined)
+    assert.equal(M.abilities(veteran).includes('art_'+id),M.heroTactic(id).kind === 'active')
   }
 })
 
@@ -100,20 +148,114 @@ test('a hero changes attacks to reach a distant target, then keeps the bond and 
   assert.equal(suggest(s),null)
 })
 
+test('same-troop hiring weighs formations, skill partners, route objectives and terrain', t => {
+  const offers = M.heroOffers
+  let type
+  t.mock.method(M,'heroOffers',s => offers(s).filter(o => o.type === type))
+  const ready = chapter => {
+    const s = rich(game(chapter))
+    play(s,build('hall'))
+    return s
+  }
+  function choose(s, troop, hero) {
+    type = troop
+    const command = suggest(s,full)
+    assert.deepEqual(command,{kind:'hireHero',hero})
+    return play(s,command)[0].id
+  }
+  // Keep the encounter identical except for the flier at the crossing.
+  const base = ready(0), airRaid = structuredClone(base)
+  const rider = base.units.find(u=>u.side && u.type==='rider')
+  rider.type = 'infantry'
+  rider.hp = M.stats(rider).hp
+  rider.mp = M.stats(rider).mp
+  const first = choose(base,'archer','ryn')
+  const flier = airRaid.units.find(u=>u.id===rider.id)
+  flier.type = 'falcon'
+  flier.hp = M.stats(flier).hp
+  flier.mp = M.stats(flier).mp
+  choose(airRaid,'archer','corven')
+  const both = rich(M.newGame(1,2026,M.veterans(base,[first])))
+  play(both,build('hall'))
+  assert.equal(M.atCapacity(both),true)
+  const veteran = both.units.find(u=>u.hero?.id==='ryn')
+  const regular = both.units.find(u=>!u.side && u.type==='archer' && u!==veteran)
+  both.units = both.units.filter(u=>u!==regular)
+  choose(both,'archer','corven')
+  assert.deepEqual(both.hired,['ryn','corven'])
+  assert.ok(both.units.some(u => u.hero?.id === 'ryn' && !M.abilities(u).includes('art_corven')))
+  assert.ok(both.units.some(u => u.hero?.id === 'corven' && M.abilities(u).includes('art_corven')))
+
+  const armor = ready(0), enemy = armor.units[5]
+  enemy.type = 'ironwall'
+  enemy.hp = M.stats(enemy).hp
+  enemy.mp = M.stats(enemy).mp
+  const noMark = structuredClone(armor)
+  noMark.units = noMark.units.filter(u => u.side || u.type !== 'archer')
+  choose(armor,'runist','tamu')
+  choose(noMark,'runist','ves')
+  choose(ready(0),'rider','lark')
+  choose(ready(4),'rider','haro')
+  choose(ready(1),'groveblade','syl')
+  choose(ready(2),'groveblade','ivny')
+})
+
+test('a guaranteed finishing art conserves the formation switch even with no learned spell', () => {
+  const s = rich()
+  play(s,build('hall'))
+  const [hero] = play(s,{kind:'hireHero',hero:'sethi'})
+  play(s,{kind:'end'})
+  play(s,{kind:'end'})
+  Object.assign(lord(s),{acted:true,mp:0})
+  const target = s.units[5]
+  Object.assign(target,{x:5,y:5,hp:8})
+  assert.equal(M.preview(s,hero.id,target.id),null)
+  assert.equal(suggest(s),null)
+  const cast = M.skillAI(s)
+  assert.deepEqual(cast,{kind:'skill',skill:'art_sethi',id:hero.id,target:target.id})
+  play(s,cast)
+  assert.ok(!s.units.includes(target))
+})
+
+test('an army without a fast flier recruits a scout on the long siege and courier routes of the previous atlas', async () => {
+  await import('../games/mistvale/atlas-v2.js')
+  const scout = rank => rank.mobility.fly && rank.mp >= 7
+  for (const chapter of [2,3]) {
+    const s = M.newGame(chapter,2026,[],undefined,undefined,undefined,1,2)
+    assert.ok(M.mapOf(s).w >= 30)
+    assert.ok(!s.units.some(u => !u.side && scout(M.stats(u))))
+    const hall = suggest(s,full)
+    assert.deepEqual(hall,build('hall'))
+    play(s,hall)
+    const command = suggest(s,full)
+    assert.equal(command.kind,'hireHero')
+    const [joined] = play(s,command)
+    assert.ok(scout(M.stats(s.units.find(u => u.id === joined.id))))
+  }
+})
+
 test('full management fills missing roles, studies only eligible courses and honors shared training limits', () => {
-  for (const [style,id] of [['raider','feye'],['warden','odan'],['explore','lark']]) {
+  for (const [style,fits] of [
+    ['raider',r => r.reach >= 3],
+    ['warden',r => r.role === 'armor' && r.hp >= 45],
+    ['explore',r => r.mobility.fly && r.mp >= 7],
+    ['mystic',r => r.attacks.some(a => a.magic)],
+  ]) {
     const s = rich()
     const hall = suggest(s,{...full,style})
     assert.deepEqual(hall,build('hall'))
     assert.deepEqual(M.ai(s,{...full,style}),hall)
     play(s,hall)
-    assert.deepEqual(suggest(s,{...full,style}),{kind:'hireHero',hero:id})
+    const action = suggest(s,{...full,style})
+    assert.equal(action.kind,'hireHero')
+    assert.ok(fits(M.heroOffers(s).find(o => o.id === action.hero).rank),style)
+    play(s,action)
   }
   const s = rich(M.createExpedition({mode:'war',seed:20,sides:2,townLimits:{train:1}}))
   s.units = s.units.filter(u => u.side || !M.stats(u).heal)
   play(s,build('hall'))
   const hire = suggest(s,full)
-  assert.equal(hire.hero,'mira')
+  assert.ok(M.heroOffers(s).find(o => o.id === hire.hero).rank.heal >= 7)
   const [joined] = play(s,hire)
   const study = suggest(s,full)
   assert.deepEqual(study,{kind:'learn',skill:'sunmantle',id:joined.id})
@@ -125,6 +267,30 @@ test('full management fills missing roles, studies only eligible courses and hon
   }
   assert.equal(suggest(s,full),null)
   assert.equal(s.hired.length,1)
+})
+
+test('a strong mythic roll is attractive but does not override missing healing or a depleted stock', () => {
+  const s = rich(M.newGame(0,1))
+  play(s,build('hall'))
+  const rare = M.heroOffers(s).find(o => o.quality === 4)
+  assert.equal(rare.rank.heal,0)
+  const unstaffed = structuredClone(s), depleted = structuredClone(s)
+  const recruit = suggest(s,full)
+  assert.deepEqual(recruit,{kind:'hireHero',hero:rare.id})
+  const [joined] = play(s,recruit)
+  const candidate = s.units.find(u => u.id === joined.id)
+  assert.deepEqual(M.stats(candidate),rare.rank)
+  assert.deepEqual(M.heroInfo(candidate).perks,rare.perks)
+  unstaffed.units = unstaffed.units.filter(u => u.side || !M.stats(u).heal)
+  const healer = suggest(unstaffed,full)
+  assert.ok(M.heroOffers(unstaffed).find(o => o.id === healer.hero).rank.heal > 0)
+  play(unstaffed,healer)
+  assert.ok(rare.cost.gem)
+  M.ecoStock(depleted).gem = 0
+  const alternate = suggest(depleted,full)
+  assert.equal(alternate.kind,'hireHero')
+  assert.notEqual(alternate.hero,rare.id)
+  play(depleted,alternate)
 })
 
 test('a paid hero level respects the level 25 transition and the town cap', () => {
@@ -194,9 +360,10 @@ test('a returning veteran can be joined by a flier on an island map without exha
   assert.deepEqual(hall,build('hall'))
   play(chapter,hall)
   const companion = suggest(chapter,full)
-  assert.deepEqual(companion,{kind:'hireHero',hero:'sol'})
+  assert.equal(companion.kind,'hireHero')
+  assert.ok(M.heroOffers(chapter).find(o => o.id === companion.hero).rank.mobility.fly)
   play(chapter,companion)
-  assert.deepEqual(chapter.hired,['odan','sol'])
+  assert.deepEqual(chapter.hired,['odan',companion.hero])
   assert.ok(M.recruitTypes(chapter).some(type => M.stats({type,side:0}).cost <= chapter.gold[0]))
 })
 

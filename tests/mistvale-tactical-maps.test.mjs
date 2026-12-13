@@ -1,0 +1,99 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+for (const file of ['campaign','legacy','units','creatures','abilities','heroes','studies','hero-ai','items',
+  'scenarios','expeditions','puzzles','economy','tactics','engine','operations','wild','missions','stories','library']) {
+  await import('../games/mistvale/' + file + '.js')
+}
+const M = globalThis.MV
+const move = (id,x,y) => ({kind:'move',id,x,y})
+import { openings as plannedOrders } from './mistvale-openings.mjs'
+
+// Each pair changes only the opening orders. Same map, starting company,
+// standard difficulty, seed and follow-up policy. No veterans or free items.
+const openings = [
+  {
+    chapter:2, name:'hold both bridges under covering fire instead of charging the banks',
+    direct:[move(2,2,6),move(3,12,6),move(4,3,6),move(6,11,6)],
+    planned:plannedOrders[2],
+  },
+  {
+    chapter:3, name:'send the rune apprentice with the prism around the canyon crossfire',
+    direct:[move(4,9,7),move(2,8,7),move(3,7,7),move(6,6,7)],
+    planned:plannedOrders[3],
+  },
+  {
+    chapter:4, name:'collect the cloak for the exposed courier before picking up the dispatch',
+    direct:[move(2,6,9),move(3,7,5)],
+    planned:plannedOrders[4],
+  },
+  {
+    chapter:7, name:'arm the siren before approaching the guarded Clay bell',
+    direct:[move(2,9,7),move(3,7,7),move(4,8,7)],
+    planned:plannedOrders[7],
+  },
+]
+
+function begin(chapter,seed,orders) {
+  const s = M.startClassic(chapter-1,1,seed)
+  for (const cmd of orders) assert.ok(M.act(s,cmd),JSON.stringify(cmd))
+  assert.equal(s.round,1)
+  assert.equal(s.side,0)
+  assert.ok(M.valid(s))
+  return s
+}
+
+function finish(s,idle=false) {
+  for (let i=0; i<700 && s.phase==='playing'; i++) {
+    const command = s.side ? M.ai(s) : idle ? {kind:'end'} :
+      M.ai(s,{style:'balanced',focus:0,heroMode:'manual'})
+    assert.ok(M.act(s,command),JSON.stringify(command))
+  }
+  assert.notEqual(s.phase,'playing')
+  assert.ok(M.valid(s))
+  return s.phase==='won'
+}
+
+test('Moonshade has two bridge choke points with uphill bow positions covering both riders', () => {
+  const s = begin(2,2026,openings[0].planned)
+  for (const [line,archer,rider] of [[2,4,8],[3,6,11]]) {
+    const u = s.units.find(v=>v.id===line)
+    assert.equal(M.mapOf(s).tiles[u.y][u.x],'b')
+    const duel = M.preview(s,archer,rider,0)
+    assert.ok(duel.attacker.ground>0)
+    assert.ok(duel.attacker.counter>0)
+    assert.equal(duel.defender,null)
+  }
+})
+
+test('a lone Sunwing cannot fly straight through the ambush with the dispatch', () => {
+  const s = begin(4,2026,[{kind:'recruit',type:'sunwing',x:3,y:9}])
+  const wing = s.units.find(u=>u.type==='sunwing')
+  function skipToNextTurn() {
+    assert.ok(M.act(s,{kind:'end'}))
+    for (let i=0; i<50 && s.side; i++) assert.ok(M.act(s,M.ai(s)))
+    assert.equal(s.side,0)
+  }
+  skipToNextTurn()
+  assert.ok(M.act(s,move(wing.id,6,9)))
+  assert.equal(s.dispatch.carrier,wing.id)
+  assert.ok(wing.acted)
+  skipToNextTurn()
+  assert.equal(s.units.includes(wing),false)
+  assert.deepEqual(s.dispatch,{carrier:0,step:0})
+  assert.ok(M.valid(s))
+})
+
+for (const {chapter,name,direct,planned} of openings) {
+  test('chapter '+chapter+' on standard difficulty — '+name, t => {
+    const idle = begin(chapter,2026,[])
+    assert.equal(finish(idle,true),false)
+    assert.ok(idle.round < M.mapOf(idle).limit,'An undefended company must fall before timeout')
+    const seeds = [2026,2027,2028,2029,2030]
+    const wins = orders => seeds.filter(seed=>finish(begin(chapter,seed,orders))).length
+    const rushWins = wins(direct), tacticalWins = wins(planned)
+    t.diagnostic('Wins in '+seeds.length+' paired games, direct '+rushWins+', planned '+tacticalWins)
+    assert.ok(tacticalWins>=3,'A planned opening must be reproducible')
+    assert.ok(tacticalWins>rushWins,'The tactical opening should outperform a direct rush')
+  })
+}
