@@ -27,7 +27,7 @@
     }
     c.lineWidth=.2;c.strokeStyle='#101e28'
     function symbol(p,color,size,kind='circle'){
-      if(p.z!==z)return
+      if((p.z??0)!==z)return
       const [x,y]=pos(p)
       c.fillStyle=color
       c.beginPath()
@@ -42,7 +42,7 @@
     for(const p of map.spawns)symbol(p,M.colors[p.side],p.type==='leader'?.95:.42)
     for(const p of wards)symbol(p,'#ffdb46',.84,'diamond')
     map.sites?.forEach((p,i)=>{
-      if(p.z!==z)return
+      if((p.z??0)!==z)return
       symbol(p,'#ffc55c',1.1)
       const [x,y]=pos(p)
       c.font='bold 1.7px Georgia';c.textAlign='center';c.fillStyle='#4d201c';c.fillText(i+1,x,y+.55)
@@ -62,6 +62,9 @@
       return count?T('已设 '+count+' 项','Limits set · '+count):T('不限次数','Unlimited')
     }
     const map=chapterMap(draft,chapter), rules=map.rules, war=M.battle(map)
+    const planes=M.realms(map)
+    if(!planes.includes(z))z=planes[0]
+    const labels=T(['地表','地下','天空'],['Surface','Depths','Sky'])
     const wards=c.guarding&&c.guarding!=='treasure'?M.createExpedition(draft,chapter).wards:[]
     const values={
       difficulty:M.difficultyNames(T),
@@ -76,7 +79,7 @@
       `<option value="${i}" ${c[key]===v?'selected':''}>${key==='race'?L(M.clans[v].name):values[key]?.[i]??v}</option>`).join('')}</select></label>`
     const ruleText={
       war:T('各方独立行动。保护我方领主，击败所有对手。','Protect your lord and defeat every rival. All armies fight independently.'),
-      puzzle:T('无敌军。跨越三界寻找机关，推断最终星盘读数。','Explore without rivals. Solve the shrines and deduce the astral combination.'),
+      puzzle:T('没有敌军。寻找机关，推断最终星盘读数。','Explore without rivals. Solve the shrines and deduce the astral combination.'),
       city:T('夺取产地，经营城镇。守住所需数量的建筑并击败对手。','Claim resources and develop your town. Hold enough buildings and defeat all rivals.'),
       mixed:T('派出斥候寻找机关，主力保护领主。所有目标都要完成。','Send scouts to the shrines while your army guards the lord. Complete every objective.'),
     }
@@ -123,8 +126,8 @@
         <div class="map-preview">
           <div class="preview-meta"><b>${chapter+1} · ${L(map.title)}</b><small>${map.w} × ${map.h}</small></div>
           <canvas id="draftmap" width="576" height="348"></canvas>
-          <div class="layerpick">${T(['地表','地下','天空'],['Surface','Depths','Sky']).map((name,i)=>`<button data-realm="${i}" aria-pressed="${z===i}">${name}</button>`).join('')}</div>
-          <small>${T('● 部队　□ 通道　','● Units　□ Gates　')}${rules.puzzle?T('◆ 机关　','◆ Shrines　'):''}${war?T('▪ 产地','▪ Deposits'):''}</small>
+          ${planes.length>1?`<div class="layerpick">${planes.map(i=>`<button data-realm="${i}" aria-pressed="${z===i}">${labels[i]}</button>`).join('')}</div>`:''}
+          <small>${T('● 部队　','● Units　')}${map.portals.length?T('□ 通道　','□ Gates　'):''}${rules.puzzle?T('◆ 机关　','◆ Shrines　'):''}${war?T('▪ 产地','▪ Deposits'):''}</small>
           ${wards.length?`<small style="display:block;color:#ffda80">${T('◆ 额外守护 ','◆ Extra guards ')}${wards.length}${war?T(' · 村庄、碎片与物资',' · Village, fragment and supplies'):T(' · 仅需金币和满生命',' · Gold and full HP')}</small>`:''}
           <div class="challenge-facts">${M.difficultySummary(ui,map,c.difficulty)}</div>
           <p>${L(map.goal)}</p>

@@ -1,4 +1,5 @@
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import assert from 'node:assert/strict'
 import '../games/mistvale/campaign.js'
 import '../games/mistvale/units.js'
@@ -79,7 +80,7 @@ test('each rank keeps the designated formation and mobility but uses its own att
 })
 
 test('ground, amphibious and hovering creatures have distinct landing and crossing rules', () => {
-  const s = game()
+  const s = M.oldFord(1, 731)
   const water = { x: 7, y: 0, z: 0 }
   assert.ok(M.waterKind(s, water.x, water.y))
   for (const type of kinds) {

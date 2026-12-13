@@ -72,6 +72,42 @@
     }
     return choice
   }
+  // Price the actual conditional effect of an item on the current field.
+  // Project the wearer into the formation too, so protective equipment can
+  // help the neighbor who is about to be hit, not just its owner.
+  function gearFit(s,u,item) {
+    const wearer={...u,gear:item}
+    const view={...s,units:s.units.map(v=>v===u?wearer:v)}
+    const nearby=view.units.filter(v=>v.side===u.side&&M.distance(v,u)<=1)
+    const label=M.items[item].name
+    const effect=a=>Math.abs(a?.tactics?.find(t=>t.label===label)?.percent??0)
+    const rank=M.stats(wearer)
+    let attack=0,defense=0,support=0
+    if(rank.heal>M.stats(u).heal){
+      for(const friend of nearby)if(friend!==wearer)
+        support+=Math.min(rank.heal,M.stats(friend).hp-friend.hp)/3
+    }
+    for(const foe of s.units){
+      if(foe.side===u.side||M.distance(u,foe)===Infinity)continue
+      const rival=M.stats(foe)
+      for(const friend of nearby){
+        const d=M.distance(friend,foe)
+        const r=friend===wearer?rank:M.stats(friend)
+        if(d>Math.max(r.reach,rival.reach)||!M.sight(s,friend,foe))continue
+        if(!friend.acted)for(const a of r.attacks){
+          if(a.reach<d)continue
+          const exchange=M.forecast(view,friend,foe,a)
+          attack=Math.max(attack,effect(exchange.attacker)+effect(exchange.defender))
+        }
+        for(const a of rival.attacks){
+          if(a.reach<d)continue
+          const exchange=M.forecast(view,foe,friend,a)
+          defense=Math.max(defense,effect(exchange.attacker)+effect(exchange.defender))
+        }
+      }
+    }
+    return (attack+defense)/3+Math.min(5,support)
+  }
   // Use only available equipment and supplies. Avoid swapping gear repeatedly.
   function supplies(s,own){
     const chief=own.find(u=>u.type==='leader')
@@ -87,7 +123,17 @@
     }
     for(const item of ['crown','phoenix','prism','boots','cloak','bell']){
       if(!s.bag[item]||(item==='crown'&&own.some(u=>u.gear==='crown')))continue
-      const wearer=own.find(u=>!u.gear&&(item!=='boots'||u!==chief))
+      let best=-Infinity,wearer
+      for(const u of own){
+        if(u.gear||(item==='boots'&&u===chief))continue
+        const r=M.stats(u)
+        // Relics belong with the lord. A prism scales with strike count,
+        // while boots need a mobile scout to exploit a flanking route.
+        const value=item==='crown'||item==='phoenix'?(u===chief?10:0):gearFit(s,u,item)+
+          (item==='prism'?Math.max(...r.attacks.map(a=>a.strikes)):
+           item==='boots'?r.mp/3:item==='cloak'&&M.atLayer(s,u.z).tiles[u.y][u.x]==='f'?2:0)
+        if(value>best){best=value;wearer=u}
+      }
       if(wearer)return {kind:'equip',id:wearer.id,item}
     }
   }
@@ -104,7 +150,8 @@
         for(const attack of M.stats(u).attacks.keys()){
           const duel=M.preview(s,u.id,v.id,attack)
           if(!duel)continue
-          const score=M.expected(duel.attacker)-M.expected(duel.defender)/2
+          const odds=M.exchangeOdds(u,v,duel)
+          const score=odds.dealt+odds.kill*12-odds.taken/2-odds.loss*20
           if(score>best){
             best=score
             choice={kind:'attack',id:u.id,target:v.id,attack}
@@ -136,7 +183,7 @@
     if(!lord)return null
     const [cell]=M.recruitCells(s)
     if(cell){
-      const cost=type=>M.stats({type,side:0}).cost
+      const cost=type=>M.stats(M.twilightUnit(s,{type,side:0})).cost
       const [type]=[...M.recruitTypes(s)].sort((a,b)=>cost(a)-cost(b))
       return type&&s.gold[0]>=cost(type)?{kind:'recruit',type,...cell}:null
     }
@@ -177,6 +224,31 @@
       (wounded&&M.stats(u).heal?36:0)-3*M.distance(u,lord)
     return nearby.sort((a,b)=>score(b)-score(a)).slice(0,count)
   }
+  // Only a live line or armored unit can screen. Price the last available
+  // screen for each exposed ally once, before evaluating movement options.
+  function screenValue(s,unit,foes){
+    if(!['line','armor'].includes(M.formation(unit)))return
+    const threats=foes.filter(f=>M.stats(f).attacks.some(a=>a.reach>=2&&!a.magic))
+    if(!threats.length)return
+    const own=s.units.filter(u=>u.side===unit.side&&u.id!==unit.id)
+    const cells=new Map()
+    for(const foe of threats){
+      const attacks=M.stats(foe).attacks.filter(a=>a.reach>=2&&!a.magic)
+      for(const target of own){
+        const d=M.distance(foe,target)
+        if(d<2||!attacks.some(a=>a.reach>=d)||!M.sight(s,foe,target))continue
+        if(own.some(v=>M.canScreen(foe,target,v)))continue
+        const danger=attacks.some(a=>a.reach>=d&&a.damage*a.strikes>=target.hp)
+        const weight=6+(danger?4:0)+(target.type==='leader'?5:0)
+        for(const p of M.neighbors(target.x,target.y,target.z)){
+          if(!M.canScreen(foe,target,{...unit,...p}))continue
+          const k=M.villageKey(p)
+          cells.set(k,Math.min(14,(cells.get(k)??0)+weight))
+        }
+      }
+    }
+    if(cells.size)return p=>cells.get(M.villageKey(p))??0
+  }
   // Each AI move returns one public command. A handover never teleports units,
   // bypasses prices, restores spent actions or advances the combat RNG.
   function ordersAI(s,prefs={},combatScore){
@@ -197,7 +269,7 @@
     const staff=M.recruitCells(s)
     const cap=side?[5,7,10][map.rules.difficulty]:13
     if(foes.length&&staff.length&&allies.filter(u=>!u.guard).length<cap){
-      const picks=M.recruitTypes(s).map(type=>({type,...M.stats({side,type})})).filter(v=>v.cost<=s.gold[side])
+      const picks=M.recruitTypes(s).map(type=>({type,...M.stats(M.twilightUnit(s,{side,type}))})).filter(v=>v.cost<=s.gold[side])
       const healing=allies.some(u=>M.stats(u).heal>0)
       const value=u=>(!healing&&u.heal?14:0)+(style==='warden'?u.hp/4:style==='raider'||style==='settler'?u.mp*1.7:
         style==='mystic'&&u.attacks.some(a=>a.magic)?14:0)+u.attacks[0].damage*u.attacks[0].strikes/3+
@@ -251,6 +323,8 @@
       const link=M.portalAt(s,u)
       const march=(u!==chief||allies.length===1)&&u.mp>0&&(u.mp===rank.mp||link?.can)
       const places=march?M.moves(s,id,true):[]
+      const screen=screenValue(s,u,local)
+      const held=screen?.(u)??0
       const guard=side?style==='warden'&&home&&id%3===1&&allies.length>=4&&!threats.length:watch.includes(u)
       const aims=u.guard?[]:guard?[post]:hunt
       const code=u.type+':'+u.branch+':'+rank.mp+':'+guard
@@ -262,7 +336,8 @@
         const moving=p!==u
         if(moving&&!side&&guard&&M.distance(p,post)>2)continue
         const move={kind:'move',id,x:p.x,y:p.y,z:p.z}
-        const cover=M.terrainInfo(s,p.x,p.y,u).defense
+        const cover=M.terrainInfo(s,p.x,p.y,u,p.z,rank).defense
+        const shield=screen?.(p)??0
         const village=M.atLayer(s,p.z).tiles[p.y][p.x]==='v'&&s.villages[M.villageKey(p)]!==side
         const resource=goals.find(g=>same(g,p))
         const loot=side?null:M.lootAt(s,p)
@@ -271,19 +346,19 @@
         const near=local.filter(f=>M.inReach(s,p,f,rank.reach))
         if(moving){
           const gain=cost(u)-cost(p)
-          if(gain>0 || bonus>0){
+          if(gain>0 || bonus>0 || shield>held){
             const danger=near.length*(style==='warden'?4:1)
-            const score=(style==='raider'?3:2)*Math.max(-8,gain)+cover/15+bonus-danger
+            const score=(style==='raider'?3:2)*Math.max(-8,gain)+cover/15+bonus-danger+shield-held
             if(score>0)consider(score,move)
           }
         }
         for(const f of near)for(const [attack,a] of rank.attacks.entries()){
           if(M.distance(p,f)>a.reach)continue
-          const est=combatScore(s,moving?{...u,x:p.x,y:p.y}:u,f,a)
+          const est=combatScore(s,moving?{...u,x:p.x,y:p.y,z:p.z}:u,f,a)
           if(est<0&&u===chief&&u.hp<rank.hp*.5)continue
           const focus=priority.includes(f)?12:0
           const objective=threats.includes(f)?22:0
-          consider(43+est+focus+objective+cover/12+bonus*.35+(moving?0:18),
+          consider(43+est+focus+objective+cover/12+bonus*.35+shield+(moving?0:3),
             moving?move:{kind:'attack',id,target:f.id,attack})
         }
       }
@@ -291,5 +366,5 @@
     if(clue&&best<44)return clue
     return choice??{kind:'end'}
   }
-  Object.assign(M,{commandTypes:types,initOrders,validOrders,commandTurn,recipients,command,ordersAI,objectiveStep,objectiveReinforcement,reclaimBuilding})
+  Object.assign(M,{commandTypes:types,initOrders,validOrders,commandTurn,recipients,command,ordersAI,objectiveStep,objectiveReinforcement,reclaimBuilding,gearFit,screenValue})
 })()

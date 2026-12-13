@@ -41,6 +41,7 @@
     return `<div class="battle-strip${crowded?' many':''}">
       <button data-do="profile" title="${T('兵种、技能、地形与相克','Unit, skills, terrain and counters')}">${icon('info')}${crowded?T('全部技能 ','All skills ')+ids.length:L(M.roles[M.formation(u)])}
       ${a?icon('sun'):''}${ground?`<em class="${ground>0?'buff':'debuff'}">${sign(ground)}%</em>`:''}</button>
+      ${active(s,u)&&!cast?`<button class="plan-open" data-do="formation" title="${T('比较站位、交战和威胁范围','Compare positions, attacks and threats')}">${icon('target')}${T('布阵','Plan')}</button>`:''}
       ${crowded?`<div class="ability-rail" role="group" aria-label="${T('滑动选择技能','Scroll to select a skill')}">${activeSkills}</div>`:activeSkills}
       ${live.length?`<button data-do="profile" class="effects">${live.map(k=>`<span class="${k.kind}" title="${L(k.description)}">${badge(icon,k.kind)}${L(k.name)}</span>`).join('')}</button>`:''}
     </div>`
@@ -72,6 +73,8 @@
   function showProfile(ui,u,focus){
     const {s,T,L,icon,portrait,box,btn}=ui, r=M.stats(u)
     const field=u.id!==undefined
+    const hero=field&&M.heroInfo?.(u)
+    const tactic=hero&&M.heroTactic(hero.id)
     const updates=field?M.skillEffects(s,u).list:[]
     const ready=field&&active(s,u)
     const ids=M.abilities(u).sort((a,b)=>Number(b===focus)-Number(a===focus))
@@ -97,14 +100,18 @@
     const prefix=den?'wildProfile:'+ui.returnTo.split(':')[1]+':':'codex:'+u.type+':'+u.side
     const tabs=field?'':back+(back&&!den?'':`<div class="row">${[0,1,2].map(branch=>btn(prefix+branch,T(['基础','晋升一','晋升二'],['Base','Path I','Path II'])[branch],u.branch===branch?'chosen':'')).join('')}</div>`)
     box('profile',L(r.name),`
-      <div class="troop-head">${portrait(u)}<div><b>${L(M.roles[r.role])} · ${L(M.travelTypes[r.mobility.water])}</b>
+      <div class="troop-head">${portrait(u)}<div><b>${L(M.roles[r.role])} · ${L(M.travelTypes[r.mobility.water])}</b> ${M.heroBadge?.(ui,hero)??''}
       <small>HP ${field?u.hp+'/':''}${r.hp}　${icon('move')} ${r.mp}　${icon('bow')} ${span(T,r.reach)}</small></div></div>
+      ${M.birthTraits?.(ui,hero)??''}
+      ${tactic?M.tacticLine(ui,hero):''}
+      ${M.gearTacticText?.(u.gear)?`<div class="ac-tactic"><b>${L(M.items[u.gear].name)}</b>${L(M.gearTacticText(u.gear))}</div>`:''}
       ${tabs}
       ${updates.map(k=>`<div class="active-note ${k.kind}">${badge(icon,k.kind)} <b>${L(k.name)}</b> · ${L(k.description)}
        ${k.until?T('第 '+k.until+' 轮该方行动前失效。',' Expires before this side acts in round '+k.until+'.'):''}</div>`).join('')}
       ${skills?`<h3>${T('主动技能','Active skills')}</h3>${skills}
       <p>${T('不能对自己使用。发动后结束行动。相同属性的同类状态不能重复施加。','Target another unit. Casting ends your action. Like effects on the same stat cannot be reapplied.')}</p>`:''}
       ${trainingNotes(ui,u)}
+      ${tacticsGuide(ui)}
       ${back||(field?btn('close',T('返回战场','Return')):btn('clan:'+(M.creatures[u.type]?M.clans.length:M.clanOf(u)),T('返回种族图鉴','Back to peoples')))}`)
     ui.dialog.scrollTop=0
   }
@@ -115,6 +122,7 @@
     box('cast',L(k.name),`<div class="casting ${k.kind}">${target(u)}${icon('end')}${target(v)}</div>
       <div class="cast-summary ${k.kind}">${badge(icon,k.kind)} ${skillName(T,k)} · ${span(T,M.distance(u,v))}　${p.amount||p.damage?`HP ${v.hp} → ${v.hp+p.amount-(p.damage??0)}`:''}
        ${p.cleanses?T('净化 ','Cleanse ')+p.cleanses:''}</div>
+      ${p.detail?`<div class="ac-tactic" data-kind="active">${L(p.detail)}</div>`:''}
       <p>${L(k.description)}</p><p>${T('施放必定生效，施法者本回合行动结束。','Guaranteed effect. This ends the caster’s action.')}</p>
       <div class="row">${btn('close',T('取消','Cancel'))}${btn('cast:'+id+':'+v.id,L(k.name),'gold')}</div>`)
   }
@@ -122,11 +130,38 @@
     if(!a)return ''
     const base=M.stats(u).attacks.find(k=>k.name===a.name)
     const row=(zh,en,n,tail='%')=>n?`<span class="${n>0?'buff':'debuff'}">${T(zh,en)} ${sign(n)}${tail}</span>`:''
-    return `<div class="combat-stats"><b>${L(M.roles[M.formation(u)])} → ${L(M.roles[M.formation(v)])}</b>
+    return `<div class="combat-stats"><b>${L(M.roles[a.school])} → ${L(M.roles[M.formation(v)])} · ${a.multiplier}%</b>
       ${row('基础加成','Base',a.base-(base?.damage??a.base),'')}
       ${row('相克','Matchup',a.counter)}${row('地形','Ground',a.ground)}${row('距离','Distance',-a.falloff)}
       ${row('技能','Power',a.power)}${row('主堡','Keep',-a.fort)}${row('防护','Guard',a.fort-a.guard)}
-      ${row('命中','Accuracy',a.accuracy,'')}${row('闪避','Evasion',-a.evade,'')}</div>`
+      ${a.tactics.map(t=>t.stat==='accuracy'?row(t.label.zh+' · 命中',t.label.en+' · Accuracy',t.percent,''):row(t.label.zh,t.label.en,t.percent)).join('')}
+      ${row('倍率限制','Damage cap',a.limit)}
+      ${row('命中','Accuracy',a.accuracy-(a.aim??0),'')}${row('闪避','Evasion',-a.evade,'')}</div>`
   }
-  Object.assign(M,{battleStrip,showProfile,confirmSkill,modifiers})
+  const probability=n=>n>0&&n<.005?'&lt;1%':n>.995&&n<1?'&gt;99%':Math.round(100*n)+'%'
+  function exchangeSummary({T,L},u,v,odds,risk=M.exchangeOdds(u,v,odds)){
+    const result=(n,hp,label,p)=>`<div><span>${n} <b>${hp.toFixed(1)}</b></span><span>${label} <b>${probability(p)}</b></span></div>`
+    const feather=T('耗羽','Revive')
+    return `<div class="exchange-risk">${result(T('预计造成','Est. dealt'),risk.dealt,v.gear==='phoenix'?feather:T('击杀','Kill'),risk.kill+risk.enemyRevive)}
+      ${result(T('预计承受','Est. taken'),risk.taken,u.gear==='phoenix'?feather:T('阵亡','Loss'),risk.loss+risk.revive)}</div>
+      ${odds.first?`<div class="first-strike">${L(odds.first)} · ${T('守方先出手，近战夹击可破','Defender strikes first. Break with a pincer.')}</div>`:''}`
+  }
+  function tacticsGuide({T,L}){
+    const roles=Object.keys(M.roles)
+    const head=role=>`<th>${L(M.roles[role])}</th>`
+    const row=role=>`<tr>${head(role)}${roles.map(target=>{
+      const n=M.counters[role][target]
+      return `<td class="${!n?'':n>0?'good':'bad'}">${n?sign(n):'·'}</td>`
+    }).join('')}</tr>`
+    return `<details class="battle-guide"><summary>${T('布阵要领与兵种相克表','Positioning and matchup table')}</summary>
+      <p>${T('纵向看招式，横向看守方阵型，格内为伤害修正百分比。换招会改变攻击类别，防守仍用本身阵型。','Rows show the attack school, columns the defending formation. Values change damage by percentage points. Bonds change attacks only.')}</p>
+      <div class="match-scroll"><table><thead><tr><th>↓ / →</th>${roles.map(head).join('')}</tr></thead><tbody>${roles.map(row).join('')}</tbody></table></div>
+      <p><b>${T('抢先反击','First strike')}</b>　${T('卫队迎击骑乘或飞行近战，游击守森林，卫队和重甲守桥梁或城墙时，若能反击则守方先出手。桥梁、城墙上的卫队或重甲还减免 20% 近战伤害。','A line facing mounted or flying melee, a skirmisher in woods, or a line or armored unit on a bridge or rampart can counter first. The last two formations also take 20% less melee damage on those crossings and walls.')}</p>
+      <p><b>${T('两面夹击','Pincer')}</b>　${T('把有近战招式的友军放到目标正对面，再从另一侧近战。攻击 +30%，敌方反击 −20%，并破掉上述先手和隘口减伤。友军行动过也能配合。','Place a melee-capable ally directly opposite across the target. Melee attacks gain 30%, counters lose 20%, and first strike and chokepoint protection are canceled. A spent ally still helps.')}</p>
+      <p><b>${T('前排掩护','Screen')}</b>　${T('卫队或重甲紧贴后排，且距射手比后排近一格，两格及以外的非魔法射击伤害 −25%。从侧面绕过或用魔法破解。多名护卫不叠加。','An adjacent line or armored guard one hex closer to the shooter reduces nonmagic fire from 2+ hexes by 25%. Use another angle or magic. Extra guards do not stack.')}</p>
+      <p><b>${T('地形与孤军','Ground and isolation')}</b>　${T('两格及以外从山丘打向非山丘 +12%，非魔法射击打入森林 −15%。游击招式在林中近战 +20%，两栖单位从水面攻桥 +20%。骑乘招式主动攻击草地或道路上没有邻军的目标 +15%。','From 2+ hexes, shooting downhill adds 12% and nonmagic shots into woods lose 15%. Skirmisher melee from woods and amphibious attacks from water onto bridges gain 20%. Mounted attacks gain 15% against isolated targets on roads or grass.')}</p>
+      <p>${T('每次攻防只取最强的一项英雄战术和最强的一件护邻装备。百分比相加，最终倍率限制在 35% 至 200%。主动施放的技能独立结算。','Only the strongest hero tactic and strongest allied protection item apply to each strike. Modifiers add up, with damage limited to 35–200% of base. Active skills resolve separately.')}</p>
+    </details>`
+  }
+  Object.assign(M,{battleStrip,showProfile,confirmSkill,modifiers,tacticsGuide,exchangeSummary})
 })()

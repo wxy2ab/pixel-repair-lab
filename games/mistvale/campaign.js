@@ -42,8 +42,8 @@
         en: 'Both lanterns went dark last night. The ferrymen are waiting for our signal. I’ll take the northern village, my liege. Lead the others over the south bridge!',
       },
       tip: {
-        zh: '让游侠进北村升旗，步兵沿路上桥。村里即使无人驻守，旗帜也会保留，直到敌军进入。',
-        en: 'Send the ranger north to raise a flag and move the infantry onto the bridge. The flag stays until an enemy enters.',
+        zh: '南桥只容一队。领主鼓舞射手，射手上西岸山丘。先让冲锋队撞上桥头的卫队，再过河。',
+        en: 'Only one unit fits on the south bridge. Rally an archer on the western hill. Let the charge hit your line before you cross.',
       },
       outro: {
         zh: '两盏灯隔河相望。最后一艘渡船带来一张桦树皮信，信上只有四个字——月林告急。',
@@ -60,7 +60,7 @@
         '.f.rrf.w..rck.',
         '...r...wf.rfhh',
         'h.ccf..ww.rf.h',
-        'hckcrrrrbrvf.h',
+        'hckcrrhrbrvf.h',
         'f...f..ww..fff',
         'ffff..wwf.hhfh',
         'hhhf.ww.hhmhhf',
@@ -68,51 +68,24 @@
       spawns: [
         ally('leader', 2, 6), ally('infantry', 4, 6),
         ally('archer', 3, 4), ally('priest', 3, 6),
-        foe('leader', 12, 3), foe('infantry', 9, 6), foe('archer', 10, 2),
+        foe('leader', 12, 3), foe('infantry', 9, 6), foe('archer', 10, 2),foe('rider',11,5),
       ],
       veterans: [],
     }
-  opening.layers=[
-    {w:14,h:10,z:0,tiles:opening.tiles,spawns:opening.spawns},
-    { w:14,h:10,z:1, tiles:[
-      'mmmmmmmf..mmmm',
-      'mmmmmmf...hmmm',
-      'mmmmm..rrrhwmm',
-      'm..f.w.rrhr.hm',
-      '...rrrr.r.r.hm',
-      '..rrh...r.rwhm',
-      '.w.rwhw.m.rr.f',
-      'mm.wr.frrrrrh.',
-      'mmmhrrr.f.hwh.',
-      'mmm.fh.wmm.wfm'
-    ], spawns:[{"side":1,"type":"miner","x":8,"y":5,"z":1,"guard":true}] },
-    { w:14,h:10,z:2, tiles:[
-      'm.h.mhhhmmmmmm',
-      'f.hw.rrrm.mmmm',
-      '.frrrm.rh...mm',
-      '.fr..wh.rrf.mm',
-      'mmr..h.w.rw.mm',
-      'm.rr.rrr.r..mm',
-      'm..rrffwrr..mm',
-      'm.wf.wff.wf.mm',
-      'mm..wmmm..wmmm',
-      'mmmmmmmmmmmmmm'
-    ], spawns:[{"side":1,"type":"falcon","x":8,"y":6,"z":2,"guard":true}] },
-  ]
-  opening.spawns=opening.layers.flatMap(l=>l.spawns)
-  opening.portals=[{"kind":"cave","a":{"x":2,"y":4,"z":0},"b":{"x":2,"y":5,"z":1}},{"kind":"wind","a":{"x":5,"y":7,"z":0},"b":{"x":3,"y":6,"z":2}},{"kind":"rift","a":{"x":10,"y":4,"z":1},"b":{"x":9,"y":3,"z":2}}]
-  opening.loot=[{"x":5,"y":5,"z":0,"item":"fragment"},{"x":2,"y":7,"z":0,"item":"potion"},{"x":6,"y":2,"z":0,"item":"boots"},{"x":9,"y":7,"z":0,"item":"purse"},{"x":5,"y":4,"z":1,"item":"fragment"},{"x":8,"y":2,"z":1,"item":"cloak"},{"x":6,"y":5,"z":2,"item":"fragment"},{"x":9,"y":6,"z":2,"item":"prism"}]
-  opening.treasure={"x":6,"y":4,"z":0,"item":"crown"}
-
-  // The first crossing is also the tutorial. Keep its camera, opening moves
-  // and site indices intact across editions.
+  // The old three-realm crossing remains a separate practice map.
+  MV.realms=map=>map.realms??(map.layers??[map]).map((l,i)=>l.z??i)
+  opening.realms=[0]
+  opening.layers=[{w:14,h:10,z:0,tiles:opening.tiles,spawns:opening.spawns,theme:'dawn'}]
+  opening.portals=[]
+  opening.loot=[['fragment',5,5],['potion',2,7],['boots',6,2],['purse',9,7],
+    ['fragment',4,3],['cloak',5,3],['fragment',6,7],['prism',6,6]].map(([item,x,y])=>({x,y,z:0,item}))
+  opening.treasure={x:6,y:4,z:0,item:'crown'}
   opening.theme='dawn'
   opening.motif=text('双桥教学','Twin bridges')
-  opening.routes=text('北村适合游侠先行。南桥只能并排一队，用领主振奋后方射手，隔河掩护步兵。',
-    'Send the ranger north. Rally a second archer to cover the infantry on the narrow southern bridge.')
+  opening.routes=text('上路借树林掩护去北村，取靴子转线。下路的山丘能压住桥头，等敌骑冲过来再还手。',
+    'Use woods en route to the northern village. Take the boots to switch fronts. Cover the southern bridge from the hill and let cavalry come to you.')
   opening.landmarks=[]
   opening.wards=[]
-  for(const l of opening.layers)l.theme=opening.theme
   MV.chapters=[opening]
 
   // Paint continuous hex strokes. A road through open water becomes a bridge.
@@ -153,24 +126,32 @@
   const unit=(side,[type,...p])=>({type,side,...coord(p)})
   const item=([type,...p])=>({item:type,...coord(p)})
   const gate=([kind,start,end])=>({kind,a:point(start,kind==='rift'?1:0),b:point(end,kind==='cave'?1:2)})
-  function draw({home,keep,allies,enemy,posts=[],guards,vets,villages,plan,gates,fragments,goods,vault,ambush=[],...m}){
+  function draw({home,keep,allies,enemy,posts=[],guards,vets,villages,plan,gates,fragments,goods,vault,ambush=[],...m},book=MV.chapters){
     const {w,h}=m
-    const fields=plan.map((paint,z)=>canvas(w,h,z,paint))
+    const realms=m.realms??plan.map((_,i)=>i)
+    // Keep realm IDs stable for all coordinates (sky is always 2). The
+    // inactive slot between surface and sky is rock and has no sites or spawns.
+    const fields=Array.from({length:Math.max(...realms)+1},(_,z)=>canvas(w,h,z,realms.includes(z)?plan[z]:()=>{}))
     const land=p=>fields[p.z][p.y][p.x]
     const put=(p,t)=>{fields[p.z][p.y][p.x]=t}
     m.portals=gates.map(gate)
-    m.loot=[...fragments.map((p,z)=>({...point(p,z),item:'fragment'})),...goods.map(item)]
+    m.loot=[...fragments.map((p,i)=>({...point(p,p[2]??realms[i%realms.length]),item:'fragment'})),...goods.map(item)]
     m.treasure=item(vault)
     m.landmarks=posts.map(([x,y,z,zh,en])=>({x,y,z,name:text(zh,en)}))
     if(m.mission==='beacons')m.beacons=m.landmarks.map(({x,y,z})=>({x,y,z}))
     m.veterans=vets.map(coord)
-    m.waves=ambush.map(([round,group,requires])=>({
-      round,spawns:group.map(p=>unit(requires===undefined?1:0,p)),...(requires===undefined?{}:{requires})
+    m.waves=ambush.map(([round,group,requires,cut])=>({
+      round,spawns:group.map(p=>unit(requires==null?1:0,p)),...(requires==null?{}:{requires}),...(cut==null?{}:{cut})
     }))
     const stages=[unit(0,['leader',...home]),...allies.map(p=>unit(0,p)),unit(1,['leader',...keep]),...enemy.map(p=>unit(1,p)),
       ...guards.map(p=>({...unit(1,p),guard:true}))]
+    // The commander is the objective. Give the court time to answer a
+    // veteran rune caster's opening volley before the keep can fall.
+    if(m.mission==='commander'||m.mission==='eclipse'||m.court){
+      stages.find(u=>u.side&&u.type==='leader').branch=1
+    }
     for(const p of [...m.loot,m.treasure,...m.portals.flatMap(g=>[g.a,g.b]),...m.landmarks,...m.veterans,...stages,...m.waves.flatMap(w=>w.spawns)]){
-      if(!land(p))throw Error(m.theme+' outside map '+JSON.stringify(p))
+      if(!realms.includes(p.z)||!land(p))throw Error(m.theme+' outside map '+JSON.stringify(p))
       if('mwb'.includes(land(p)))put(p,'r')
     }
     for(const p of villages.map(coord))put(p,'v')
@@ -182,297 +163,318 @@
     m.layers=fields.map((grid,z)=>({w,h,z,theme:m.theme,tiles:grid.map(row=>row.join('')),spawns:stages.filter(u=>u.z===z)}))
     m.tiles=m.layers[0].tiles
     m.spawns=m.layers.flatMap(l=>l.spawns)
-    MV.chapters.push(m)
+    if(m.mission==='tide')m.spawns.find(u=>!u.side&&u.type==='leader').tideLord=true
+    book.push(m)
   }
+  MV.tideChapters=[]
+  // Maps, progress and saves are addressed by an immutable book id, never
+  // by the order in which the player opened the campaigns.
+  const book=(id,race,art,theme,title,name,role,feature,rule,intro)=>({
+    id,race,art,theme,chapters:[],title:text(...title),name:text(...name),role:text(...role),
+    feature:text(...feature),rule:text(...rule),intro:text(...intro)
+  })
+  MV.books=Object.assign(Object.create(null),{
+    grove:book('grove',2,'thornbow','moonwood',['无声的年轮','The Silent Rings'],['青翎','Aelin'],
+      ['苔林守望者','Warden of the Grove'],['林间协击','Canopy ambush'],
+      ['精灵在森林中有相邻友军时，普攻伤害 +15%。','Elves in woods gain +15% strike damage with an adjacent ally.'],
+      ['桦树唱到母亲的名字时忽然停住。带青翎追查失窃的名字，拆掉抽走人声的机器。','The birch fell silent at her mother’s name. Lead Aelin in search of the stolen names and dismantle the machines that drain voices.']),
+    forge:book('forge',3,'smith','ember',['炉心失窃案','The Stolen Heartfire'],['铜砧','Torin'],
+      ['熔炉执印官','Keeper of the Forge'],['并肩铁壁','Shield lock'],
+      ['矮人在山丘、城墙或主堡与另一名矮人相邻时，受到的普攻伤害 −15%。','Dwarves on hills, ramparts or keeps take 15% less strike damage beside a fellow dwarf.'],
+      ['炉火熄灭，线索通向矿井深处。护住运输线，在下一座炉城陷落前追回炉心。','The fire is out. Follow the trail into the mines, protect the supply lines and recover the Heartfire.']),
+    sky:book('sky',5,'tempest','zephyr',['风暴以北','North of the Storm'],['曦弦','Lyren'],
+      ['云翼领航者','Sky Navigator'],['顺风突袭','Tailwind'],
+      ['云翼族顺风普攻伤害 +20%。奇数回合向右，偶数回合向左，正上和正下不受益。','Skywings gain +20% strike damage to the right on odd rounds and left on even rounds. Vertical attacks gain nothing.'],
+      ['风向每回合逆转一次。带领云翼族穿越风暴，寻找失联的航路。','The wind reverses every round. Guide the Skywings through the storm and reopen the lost routes.']),
+    dusk:book('dusk',1,'leader','dusk',['借来的黎明','Borrowed Dawn'],['烬灯','Cinder'],
+      ['引魂人','Soul Guide'],['归影','Recall'],
+      ['全军每轮可让一队亡灵回到本轮起点，攻击后也可用。原格须空，归影后结束行动。亡灵夜战、敌方昼战基础伤害 +25%。','Once per round, return one Duskborn to its starting hex, even after attacking. The hex must be empty. Recall ends that unit’s action. Your side gains 25% base damage by night, the enemy by day.'],
+      ['每天黎明，阵亡者又回到昨天的战场。烬灯想让他们睡个好觉。线索是一枚刻着明天日期的钱币。','At dawn the fallen wake on yesterday’s battlefield. Cinder wants to let them rest. His only clue is a coin dated tomorrow.'])
+  })
+  MV.bookOf=s=>typeof s.campaign==='string'?MV.books[s.campaign]:undefined
+  function drawBook(id,spec){
+    const chapters=MV.books[id].chapters
+    draw({...spec,mission:'chronicle',bookId:id},chapters)
+    const map=chapters.at(-1)
+    map.spawns.find(u=>!u.side&&u.type==='leader').bookLord=id
+    if(id==='dusk')for(const u of [...map.spawns,...map.waves.flatMap(w=>w.spawns)]){
+      if(MV.twilightType(u.type))u.twilight=true
+    }
+    for(const layer of map.layers)layer.bookId=id
+  }
+  MV.twilightType=type=>['leader','infantry','archer','priest','rider','mage'].includes(type)
+  MV.tideKit={draw:spec=>draw(spec,MV.tideChapters),drawBook,text,ward,tide,grove,forge,cloud}
 
-  // II. A defensive crescent with two ways around the old hollow tree.
+  // II. Two exposed bridges feed the same courtyard. A forest draw allows an
+  // enemy skirmisher to bypass the eastern bridge, and an archer to cover it.
   draw({
     theme:'moonwood',title:text('月影森林','Moonshade Forest'),speaker:'priest',
-    w:20,h:14,mission:'hold',limit:8,enemyLimit:8,gold:[27,14],
-    motif:text('林间伏击','Forest ambush'),
+    w:18,h:13,realms:[0],mission:'hold',limit:8,enemyLimit:9,fieldCap:7,gold:[18,5],
+    motif:text('两桥夹攻','Between two bridges'),
     goal:text('守住月林主堡 8 回合。敌军一旦入堡，村民就会被截断。','Keep enemies out of Moonshade Keep for eight rounds.'),
-    story:text('月光照不透树冠。我们把村民的马车拴成一列，从西侧树洞送出去。第八声钟响，最后一辆车才能过桥。',
-      'We tied the wagons together in the dark and sent them through the hollow tree. The last wagon will reach the bridge at the eighth bell.'),
-    tip:text('第 6 回合北林和南溪会出现援敌。提前占住叹号格可封锁对应来路。','Reinforcements enter by the northern trees and southern stream on round 6. Block their marked hexes beforehand.'),
-    routes:text('守西侧双岔口，在林中架起弓线。也可派翼狮飞过溪谷，提前堵住伏兵。','Hold the two western forks with archers in cover. A griffin can cross the ravine and stop an ambush.'),
+    story:text('夜里有人砍断了林道上的缆绳。车队困在河心岛上，西桥也亮起了敌人的灯！拖到第八声钟响，船夫就能把人全接走。',
+      'Someone cut the towrope. The wagons are stranded on the island, and enemy lanterns are crossing the western bridge! Hold until the eighth bell so the ferrymen can get everyone out.'),
+    tip:text('卫队在桥头能先击骑兵。东桥北岸有一道林间缺口，提防敌人从那里绕到弓手背后。',
+      'Line troops strike first against cavalry on bridges. Watch the opening in the woods north of the east bridge. A flanker can slip behind your archers.'),
+    routes:text('西桥有影叶披风，东桥有回春铃。第 4 回合西岸来袭，第 6 回合东岸再攻。林地和高坡都能掩护射手。',
+      'Find the cloak by the west bridge and the healing bell by the east. Expect western reinforcements on turn 4 and eastern ones on turn 6. Cover the crossings from the trees or the hills.'),
     outro:text('最后一辆车没有载人。树皮下藏着一封没寄出的信，封蜡里嵌着赤砂。','The last wagon carried no passengers. Beneath a sheet of bark lay an unsent letter with red sand in its seal.'),
-    recruits:['infantry','archer','priest','rider',...grove,'ironwall','runist'],enemies:['infantry','archer','priest','rider'],
-    home:[3,7],keep:[17,7],vets:[[5,6],[2,8]],
-    allies:[['infantry',6,8],['archer',5,7],['priest',4,6],['rider',6,4]],
-    enemy:[['infantry',11,8],['thornbow',12,8],['rider',12,2],['infantry',14,3],['priest',14,8]],
-    ambush:[[6,[['archer',8,1],['infantry',8,11],['groveblade',9,10]]]],
-    gates:[['cave',[4,5],[3,9]],['wind',[5,9],[4,8]],['rift',[13,3],[14,4]]],
-    fragments:[[4,4],[6,7],[10,10]],goods:[['boots',7,4],['potion',3,9],['bell',10,3,1],['prism',16,6,2]],
-    vault:['phoenix',12,5,1],guards:[['groveblade',11,4,1],['falcon',15,5,2]],
-    villages:[[6,3],[11,2],[10,9]],
-    wards:[ward('village',[11,2],'briarhart',{villages:1,wood:8,gold:16,hp:100})],
-    posts:[[8,1,0,'北林伏兵','Northern ambush'],[8,11,0,'南溪伏兵','Stream ambush']],
-    plan:[
-      ({fill,line,patch,road})=>{
-        fill('f')
-        line('h',1,[8,6],[11,4],[15,6]);patch('m',1,[10,5],[1,1],[18,1])
-        patch('m',0,[0,0])
-        line('w',0,[0,10],[5,11],[8,10],[12,11],[15,13])
-        patch('.',1,[3,7],[6,4],[14,3],[12,9],[17,7],[8,11])
-        road([3,7],[6,3],[11,2],[14,3],[17,7],[10,9],[6,8],[3,7])
-      },
-      ({strait,road,patch})=>{
-        strait(1,[3,9],[6,7],[6,3],[13,3],[12,5]);strait(1,[6,7],[11,9],[15,8],[13,3])
-        patch('f',1,[5,5],[12,4]);road([3,9],[6,7],[6,3],[13,3])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[4,8],[8,4],[14,4],[16,6],[10,10],[4,8])
-        patch('h',1,[8,4],[15,6]);patch('f',1,[11,10]);road([4,8],[8,4],[14,4])
-      }
-    ]
+    recruits:['infantry','archer','priest','rider',...grove,'ironwall','runist'],enemies:['infantry','archer','groveblade'],
+    home:[7,6],keep:[15,6],vets:[[7,4],[7,8]],
+    allies:[['infantry',6,6],['infantry',8,6],['archer',6,5],['priest',7,7],['archer',8,5]],
+    enemy:[['rider',2,7],['groveblade',0,11],['archer',1,4],['stag',12,7],['infantry',16,8],['thornbow',13,4],['groveblade',14,2]],
+    ambush:[[4,[['infantry',1,7],['archer',2,4],['groveblade',1,9]]],
+      [6,[['stag',13,7],['mage',13,5],['infantry',12,8]]]],
+    gates:[],fragments:[[5,4],[8,3],[8,8]],goods:[['cloak',5,6],['bell',9,6],['potion',7,9]],
+    vault:['aurora',7,3],guards:[],
+    villages:[[2,6],[7,2],[12,6]],
+    wards:[ward('village',[7,2],'briarhart',{wood:8,gold:16,hp:100})],
+    posts:[[1,7,0,'西岸援军','West bank wave'],[13,7,0,'东岸援军','East bank wave']],
+    plan:[({fill,line,patch,road})=>{
+      fill('f')
+      patch('m',1,[0,1],[2,11],[15,1],[16,11]);patch('m',0,[3,12],[17,12])
+      line('w',0,[4,0],[4,12]);line('w',0,[10,0],[10,12])
+      line('m',0,[4,2],[4,10]);line('m',0,[10,2],[10,10])
+      patch('w',0,[4,6],[10,6])
+      line('f',0,[9,1],[11,1])
+      patch('f',0,[14,2])
+      patch('.',1,[7,6],[1,6],[13,6],[15,6])
+      patch('h',0,[5,5],[5,7],[9,5],[9,7],[12,4],[8,3])
+      patch('.',0,[2,7],[12,7])
+      road([1,6],[7,6],[15,6]);road([7,6],[7,2])
+    }]
   })
 
-  // III. Two narrow ledges overlook the canyon. The mine bypasses its north wall.
+  // III. A firing gallery overlooks the direct road. The shoulders on
+  // either side let the player trade reinforcements for a flanking position.
   draw({
     theme:'ochre',title:text('赤砂断崖','Redglass Canyon'),speaker:'runist',
-    w:30,h:18,mission:'commander',limit:22,enemyLimit:7,gold:[42,18],
-    motif:text('峡谷围城','Canyon siege'),
-    goal:text('22 回合内击败东部城台的暗影统领。','Defeat the commander on the eastern plateau by round 22.'),
-    story:text('那封信是我弟弟写的。他说河水被人引走了，取水令锁在赤砂堡。看对面崖壁上露出的旧矿轨，矿车当年能直通堡后。',
-      'My brother wrote that letter. Someone diverted the river, and the water orders lie in Redglass Fort. Those mine rails used to run behind its walls.'),
-    tip:text('险峰遮挡远射。争夺崖顶高地，或从西井进入地下，走东井绕过正面守军。','Peaks break sight lines. Take the high ledge or travel from the west mine to the east shaft behind the line.'),
-    routes:text('北线沿高坡迂回，南线有两座村庄补给。两条矿道在地下相通。','The northern ridge has cover. The southern road has two villages. The two mine shafts connect underground.'),
+    w:22,h:15,realms:[0],mission:'commander',limit:14,enemyLimit:8,fieldCap:8,gold:[23,13],
+    motif:text('高地破阵','Siege from the rim'),
+    goal:text('14 回合内击败东部城台的暗影统领。','Defeat the commander on the eastern plateau by round 14.'),
+    story:text('那封信是我弟弟写的。取水令锁在赤砂堡。守军把护盾架在谷底，崖顶的箭却够不着废矿轨。顺着轨道往北，能看见他们的后背。',
+      'My brother wrote that letter. The water order is locked in Redglass Fort. Shields choke the canyon road, but the old rails are beyond bowshot. Follow them north to look down behind the guards.'),
+    tip:text('重甲挡箭，符文学徒在山丘上用法术克制重甲。中路一旦走进两侧弓手的射程，就很难全身而退。',
+      'Armor stops arrows. Cast from hills with your rune apprentice to break it. The central road sits in the crossfire of two archers.'),
+    routes:text('北崖的火晶石能强化多段远攻。南村有药水，适合分兵诱敌。第 7 回合赤砂堡会派出解围队。',
+      'The northern prism improves multi-strike ranged attacks. A tonic near the southern village helps a diversion. A relief column leaves the fort on turn 7.'),
     outro:text('水令背面写着三个驿站的名字。红印还没干，运河的闸门就要落下。','Three posthouses were listed on the back of the order. The ink was still wet. The locks would close soon.'),
     recruits:['infantry','archer','mage','priest','rider',...forge,'stag'],enemies:['infantry','archer','miner','mage'],
-    home:[3,9],keep:[26,6],vets:[[2,7],[5,10]],
-    allies:[['ironwall',6,9],['archer',5,8],['miner',4,11],['priest',3,7],['runist',6,11]],
-    enemy:[['ironwall',16,5],['archer',17,4],['infantry',19,13],['mage',21,12],['miner',23,6]],
-    gates:[['cave',[5,6],[4,10]],['cave',[22,3],[23,4]],['wind',[11,14],[7,12]],['rift',[17,13],[19,4]]],
-    fragments:[[13,5],[12,8],[15,9]],goods:[['medal',9,5],['boots',10,13],['potion',21,11],['cloak',17,5,1],['bell',22,7,2]],
-    vault:['hourglass',23,12],guards:[['miner',18,6,1],['tempest',21,7,2]],
-    villages:[[9,12],[19,14],[12,4],[23,7]],
-    wards:[ward('node',[15,7,1],'slagboar',{stone:9,metal:4,gold:20,hp:95}),
-      ward('fragment',[15,9,2],'stormrook',{promoted:1,attack:25,hp:90})],
-    posts:[[5,6,0,'西井','West shaft'],[22,3,0,'东井','East shaft'],[26,6,0,'赤砂堡','Redglass Fort']],
-    plan:[
-      ({fill,patch,line,road})=>{
-        fill('h');line('.',2,[1,9],[7,10],[9,13],[21,14],[28,9])
-        line('m',1,[9,8],[14,6],[18,8],[19,10]);line('m',1,[9,0],[15,2],[21,0])
-        line('m',0,[12,0],[16,0]);line('m',0,[15,17],[17,17])
-        line('m',1,[11,17],[18,16]);line('w',0,[14,0],[15,4],[11,9],[15,13],[16,17])
-        patch('f',1,[7,12],[19,13],[22,6]);patch('.',1,[24,5],[13,4])
-        road([3,9],[7,6],[12,4],[17,4],[23,7],[26,6])
-        road([3,9],[9,12],[13,14],[19,14],[23,12],[26,6])
-      },
-      ({strait,patch,road,line})=>{
-        strait(1,[4,10],[12,8],[17,5],[23,4]);strait(1,[12,8],[17,13],[21,10],[17,5])
-        line('w',0,[11,10],[16,12],[19,11]);patch('h',1,[10,7],[19,5])
-        road([4,10],[12,8],[17,5],[23,4])
-      },
-      ({strait,patch,road})=>{
-        strait(0,[7,12],[15,9],[19,4],[22,7],[15,9])
-        patch('.',2,[7,12],[15,9],[22,7]);patch('h',1,[15,8],[22,8]);patch('f',1,[7,11])
-        road([7,12],[15,9],[19,4])
-      }
-    ]
+    home:[2,7],keep:[18,7],vets:[[3,5],[3,9]],
+    allies:[['ironwall',4,7],['archer',4,6],['miner',4,8],['priest',2,5],['runist',5,5]],
+    enemy:[['ironwall',10,7],['miner',11,5],['infantry',13,11],['stag',15,9]],
+    guards:[['archer',10,5],['thornbow',10,9],['ironwall',16,7],['archer',17,5],['mage',18,9]],
+    ambush:[[7,[['infantry',16,6],['miner',16,8],['archer',19,9]]]],
+    gates:[],fragments:[[7,3],[11,10],[14,5]],goods:[['prism',6,4],['potion',8,11],['medal',13,3]],
+    vault:['hourglass',14,8],
+    villages:[[7,11],[13,4],[15,11]],
+    wards:[ward('fragment',[11,10],'slagboar',{equipped:1,metal:4,gold:20,hp:95})],
+    posts:[[6,4,0,'矿轨北坡','North rails'],[7,11,0,'南麓水站','South well'],[18,7,0,'赤砂堡','Redglass Fort']],
+    plan:[({fill,line,patch,road})=>{
+      fill('h')
+      line('m',1,[0,0],[5,1],[11,0],[19,1],[21,0])
+      line('m',1,[0,14],[10,13],[17,14],[21,13]);line('m',0,[0,14],[21,14])
+      line('.',1,[2,7],[10,7],[18,7])
+      line('m',0,[6,6],[9,6]);line('m',0,[6,8],[9,8])
+      line('m',0,[11,3],[11,5]);line('m',0,[11,9],[13,9])
+      line('m',0,[14,6],[15,6]);line('m',0,[14,8],[15,8])
+      patch('f',1,[6,10],[15,10],[19,4]);patch('.',1,[7,11],[16,11],[18,7])
+      road([2,7],[18,7]);road([2,7],[7,11],[15,11],[18,7])
+      road([2,7],[6,3],[10,2],[12,2],[13,4],[16,4],[18,7])
+      patch('h',0,[6,4],[7,5],[8,5],[9,5],[10,5],[10,9],[11,5],[13,5],[14,5],[16,5],[17,5],[18,9])
+    }]
   })
 
-  // IV. A winding relay through the orchards. A travelling seal belongs to a unit.
+  // IV. A switchback between two heavily watched posthouses. The escort
+  // can break east at the fork while the courier climbs to the stamp.
   draw({
     theme:'autumn',title:text('枫叶急递','The Amber Dispatch'),speaker:'stag',
-    w:31,h:17,mission:'courier',limit:16,enemyLimit:6,gold:[30,8],
-    motif:text('单骑护送','Courier run'),
-    goal:text('16 回合内由同一队依次到达 1、2、3 号驿站。','Visit posts 1, 2 and 3 in order with one courier by round 16.'),
-    story:text('东岸只认盖齐三枚邮戳的开闸令。驿丞还记得每一匹鹿的步子，半路换人，追兵一眼就能认出来。','The east lock needs three postmarks. The postmasters know each stag by its stride. Change couriers and the patrols will see through us.'),
-    tip:text('首位停在 1 号驿站的友军接信。信使阵亡须回 1 号重领。用其他部队提前清空终点。','The first ally to stop at post 1 takes the letter. If lost, collect another at post 1. Clear the destination with an escort.'),
-    routes:text('枫林马道绕过山脊。南侧风梯在空中相距很近，可跨过两处断桥。','Use the woodland track over the ridge. Two southern lifts are close together in the sky and bypass the broken bridges.'),
+    w:21,h:14,realms:[0],mission:'courier',limit:11,enemyLimit:6,fieldCap:7,gold:[18,8],
+    motif:text('分队护送','Split escort'),
+    goal:text('11 回合内由同一队依次到达 1、2、3 号驿站。取信和盖印都会结束信使本回合的行动。','Visit posts 1, 2 and 3 with one courier by round 11. Collecting and stamping each end the courier’s action.'),
+    story:text('东岸只认盖齐三枚邮戳的开闸令。第二枚印藏在北崖，第三枚却在东南闸口。驿丞认得每匹鹿的步子，半路换人瞒不过他。',
+      'The lock will only open for three postmarks. The second seal is on the northern bluff, the third by the southeast sluice. The postmaster knows every stag by its stride. He will know if we change couriers.'),
+    tip:text('信使阵亡须回 1 号重领。先派护卫压住 2 号驿旁的弓手，再让信使停下盖印。敌人也会封锁终点。',
+      'A fallen courier costs all stamps. Send an escort against the archer near post 2 before the courier stops there. Watch for a blockade at the lock.'),
+    routes:text('影叶披风能保住停驿的信使。另一队可走南堤先攻东闸，把第 5 回合的追兵引离山道。北坡有疾风露。',
+      'Give the waiting courier the cloak. Send a second party down the southern dike to draw turn 5 pursuers off the hill trail. Wind dew lies on the north slope.'),
     outro:text('第三枚邮戳刚落下，运河准时开闸。一艘冰封的小艇逆水而来，舱中放着三盏灯。','The third stamp released the lock. A skiff crusted with ice drifted upstream carrying three lanterns.'),
     recruits:['infantry','archer','rider',...grove,'sunwing'],enemies:['groveblade','archer','infantry'],
-    home:[3,12],keep:[26,3],vets:[[4,10],[2,10]],
-    allies:[['stag',6,11],['groveblade',6,12],['thornbow',5,10],['dryad',5,13]],
-    enemy:[['miner',14,6],['infantry',22,10],['archer',24,10],['rider',22,5]],
-    ambush:[[6,[['groveblade',20,13],['archer',21,14]]]],
-    gates:[['wind',[15,7],[10,8]],['wind',[25,13],[16,10]],['cave',[9,10],[5,9]],['rift',[22,10],[21,6]]],
-    fragments:[[11,5],[14,5],[21,8]],goods:[['medal',8,12],['potion',17,6],['prism',21,9,1],['cloak',12,11,2]],
-    vault:['phoenix',9,5,2],guards:[['runist',20,8,1],['falcon',10,6,2]],
-    posts:[[8,9,0,'枫林驿 · 取信','Maple Post · Collect'],[15,4,0,'高坡驿 · 盖印','Hill Post · Stamp'],[28,12,0,'东闸 · 送达','East lock · Deliver']],
-    villages:[[7,7],[16,9],[25,8],[11,13]],
-    wards:[ward('village',[11,13],'mistlynx',{attack:24,villages:1,hp:100}),
-      ward('node',[17,8],'slagboar',{capital:2,buildings:2,stone:8})],
-    plan:[
-      ({fill,line,patch,road})=>{
-        fill('f');line('h',1,[9,0],[12,8],[17,10],[20,16]);line('m',1,[12,8],[15,11],[18,14])
-        line('.',1,[3,12],[7,7],[15,4],[22,7],[28,12])
-        line('w',0,[1,4],[9,4],[11,8],[16,7],[20,11],[30,8])
-        line('w',0,[19,0],[20,5],[20,12],[24,16])
-        patch('h',1,[6,2],[25,15]);patch('.',1,[26,3],[11,13],[23,10])
-        road([3,12],[8,9],[7,7],[11,5],[15,4],[20,6],[25,8],[28,12])
-        road([7,7],[11,13],[16,9],[20,6],[26,3])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[5,9],[9,5],[14,5],[20,8],[22,10]);strait(0,[9,5],[9,12],[18,12],[20,8])
-        patch('f',2,[14,5],[21,9]);patch('h',1,[9,11]);road([5,9],[9,5],[14,5],[20,8],[22,10])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[9,5],[10,8],[12,11],[16,10],[21,8],[21,6]);strait(0,[9,5],[15,3],[21,6])
-        patch('f',1,[12,10],[15,3]);road([10,8],[16,10],[21,8])
-      }
-    ]
+    home:[2,10],keep:[18,3],vets:[[2,8],[4,11]],
+    allies:[['stag',4,9],['groveblade',5,8],['thornbow',4,8],['dryad',4,10]],
+    enemy:[['infantry',9,4],['miner',12,8],['rider',14,9],['archer',15,8]],
+    ambush:[[5,[['groveblade',13,10],['archer',15,11]]]],
+    gates:[],fragments:[[6,6],[12,4],[9,10]],goods:[['cloak',6,8],['elixir',13,4],['potion',10,10]],
+    vault:['phoenix',14,7],guards:[['archer',11,2],['groveblade',12,3],['tidelance',17,9],['thornbow',17,11]],
+    posts:[[6,9,0,'枫林驿 · 取信','Maple Post · Collect'],[10,3,0,'高坡驿 · 盖印','Hill Post · Stamp'],[18,10,0,'东闸 · 送达','East lock · Deliver']],
+    villages:[[7,5],[11,10],[15,6]],
+    wards:[ward('fragment',[9,10],'mistlynx',{attack:24,villages:1,hp:100})],
+    plan:[({fill,line,patch,road})=>{
+      fill('f');line('h',1,[7,1],[11,2],[14,5],[17,9])
+      line('m',1,[9,7],[13,6]);line('m',0,[11,1],[16,2])
+      line('w',0,[0,5],[5,4],[9,6],[10,9],[14,12],[14,13])
+      line('w',0,[15,0],[14,4],[16,8],[16,13])
+      line('w',0,[16,12],[20,12]);line('w',0,[16,13],[20,13])
+      patch('.',1,[2,10],[6,9],[10,3],[17,10],[18,3])
+      road([2,10],[6,9],[7,5],[10,3],[13,4],[15,6],[18,3])
+      road([2,10],[11,10],[18,10],[15,6])
+      patch('h',0,[11,2],[8,4],[17,11],[15,8])
+    }]
   })
 
   // V. A lake whose three beacons can be approached from either end of the rift.
   draw({
     theme:'frost',title:text('冻湖三灯','The Glass Lake'),speaker:'coral',
-    w:26,h:23,mission:'beacons',limit:21,enemyLimit:6,gold:[44,10],
-    motif:text('三界分兵','Three fronts'),
-    goal:text('21 回合内夺取三界各一座灯村，守到敌方回合结束。','Hold the three beacon villages through an enemy turn by round 21.'),
-    story:text('三盏灯是同一束火的倒影。湖底冰裂后，守灯人躲进了不同的世界。只要有一面灯旗易手，冰层就会重新合拢。',
-      'Three lanterns reflect one flame. When the lake split, the keepers fled to separate worlds. Lose even one flag and the ice will close again.'),
-    tip:text('灯村有金星标识。夺村后可以离开，但敌军踏入就会夺回。','Stars mark the beacons. Leave a captured village if needed, but an enemy can reclaim it.'),
-    routes:text('海族渡湖争北灯。西侧矿道通往地底，东南风梯直上天空。中间的裂隙可互援。','Send Tidekin over the lake. Use the western tunnel and southeastern lift for the other lights. Reinforce through the rift.'),
+    w:21,h:17,realms:[0,1,2],mission:'beacons',beaconTurns:2,limit:15,enemyLimit:7,fieldCap:10,gold:[29,12],
+    fieldwork:'ice',motif:text('冰裂引航','Breaking ice'),
+    goal:text('15 回合内连续两轮守住三界灯村。轮末，地下、天空每空一层就裂一道冰，累计五道即败。该层有友军或我方灯旗便算安全。','Hold all three lamps for two full rounds by round 15. Each round, an abandoned lower or upper realm cracks the ice. Five cracks sink the boat. A friendly unit or lamp flag secures its realm.'),
+    story:text('冰下的矿灯和云上的风灯必须同时映在湖心。守灯人还要两夜，才能把巡航船引过冰隙。','The mine lamp and the wind lantern must shine together on the lake. The pilots need two nights to clear the ice.'),
+    tip:text('轮末，地表水面上有佩戴火晶石的友军，能抵消本轮一道新裂纹。井下重甲带回春铃护住后排，天上的射手从高坡克制飞兵。第 5 回合两翼来敌。','A prism bearer on surface water prevents one new crack per round. Take a bell below with heavy armor and fire on fliers from the sky ridge. Both flanks face reinforcements in round 5.'),
+    routes:text('海族走湖心，弓手上岸压制飞兵。矿道分队从岩脊上射击，与风梯分队通过裂隙互援。灯旗易手会中断引航。','Cross the ice with Tidekin. Put archers ashore to threaten fliers. Use the ridge below and the rift to reinforce either flank. A lost flag resets the signal.'),
     outro:text('三盏灯映出水下的黑烟。那不是乌云，是沉在湖底的旧铸炉还在喘息。','The lights revealed black smoke beneath the water. The drowned foundry was still breathing.'),
     recruits:['archer','mage','rider','ironwall',...tide,...cloud],enemies:['tidelance','infantry','falcon','archer'],
-    home:[12,19],keep:[19,3],vets:[[10,20],[14,19]],
-    allies:[['tidelance',12,16],['coral',11,17],['gryphon',15,17],['ironwall',9,18],['sunwing',14,16],['archer',10,17],['turtle',15,18],['falcon',18,17]],
-    enemy:[['turtle',15,6],['siren',16,5],['infantry',7,5],['archer',21,6]],
-    gates:[['cave',[7,17],[6,17]],['wind',[17,17],[20,16]],['rift',[13,7],[12,7]]],
-    fragments:[[5,10],[13,13],[17,10]],goods:[['prism',16,18],['elixir',19,12],['bell',15,7,1],['boots',8,9,2]],
-    vault:['aurora',12,11],guards:[['smith',14,8,1],['tempest',9,8,2]],
-    posts:[[12,5,0,'湖心灯','Ice lantern'],[9,9,1,'石英灯','Quartz lantern'],[16,6,2,'星帆灯','Sail lantern']],
-    villages:[[12,5],[9,9,1],[16,6,2],[6,14],[21,11]],
-    wards:[ward('village',[21,11],'tidewyrm',{villages:2,capital:2,hp:90}),
-      ward('fragment',[13,13,1],'glowmoth',{fragments:1,gem:4,crystal:3,hp:100})],
+    home:[10,14],keep:[17,3],vets:[[8,14],[12,14]],
+    allies:[['tidelance',10,11],['coral',9,12],['gryphon',15,13],['ironwall',5,13],['sunwing',12,11],['archer',7,12],['turtle',13,13]],
+    enemy:[['turtle',11,5],['siren',13,5],['falcon',14,7],['archer',16,6],['infantry',6,6,1],['gryphon',14,5,2]],
+    gates:[['cave',[5,12],[5,13]],['wind',[15,12],[16,13]],['rift',[10,5],[10,5]]],
+    ambush:[[5,[['miner',4,4,1],['falcon',17,4,2]]],[8,[['siren',8,4],['tidelance',13,4]]]],
+    fragments:[[8,10],[8,8,1],[13,8,2]],goods:[['prism',8,12],['elixir',15,11,2],['bell',6,11,1],['potion',12,6]],
+    vault:['aurora',9,8],guards:[['smith',6,5,1],['tempest',14,4,2]],
+    posts:[[10,4,0,'湖心灯','Ice lantern'],[6,4,1,'石英灯','Quartz lantern'],[14,4,2,'星帆灯','Sail lantern']],
+    villages:[[10,4],[6,4,1],[14,4,2],[5,9],[15,9]],
+    wards:[ward('village',[15,9],'tidewyrm',{villages:2,capital:2,hp:90})],
     plan:[
       ({fill,line,patch,road})=>{
-        fill('h');patch('w',8,[12,11]);patch('w',5,[16,11]);patch('.',2,[12,11],[12,5])
-        line('.',1,[12,19],[6,14],[5,9],[8,5],[12,5],[19,3],[21,11],[17,17],[12,19])
-        patch('f',2,[4,7],[4,17],[20,16],[22,4]);patch('m',1,[1,4],[7,1],[24,14],[2,20])
-        patch('.',2,[13,17])
-        road([12,19],[6,14],[5,9],[8,5],[12,5],[19,3],[21,11],[17,17],[12,19])
-        road([12,5],[12,11])
+        fill('h');patch('w',6,[10,8]);line('.',1,[5,12],[5,6],[10,4],[17,3],[15,12])
+        patch('.',3,[10,14]);patch('.',1,[9,8],[10,4]);patch('h',1,[5,7],[15,8])
+        patch('f',1,[3,10],[13,5],[17,11]);patch('m',1,[2,5],[6,1],[18,8])
+        road([5,12],[5,9],[6,5],[10,4],[17,3],[15,9],[15,12],[10,14],[5,12])
+        road([8,12],[9,8]);line('w',0,[10,6],[10,10])
+      },
+      ({strait,patch,road,line})=>{
+        strait(1,[5,13],[4,9],[6,4],[10,5],[8,8],[5,13])
+        line('w',0,[5,8],[6,9]);road([5,13],[8,8],[10,5],[6,4])
+        patch('h',1,[6,7],[8,5]);patch('f',1,[4,10]);patch('m',0,[7,6])
       },
       ({strait,patch,road})=>{
-        strait(1,[6,17],[6,10],[9,9],[13,7],[15,7],[18,13],[13,13],[6,17])
-        strait(0,[9,9],[13,13]);patch('h',2,[13,7],[13,13]);patch('w',1,[6,13])
-        road([6,17],[13,13],[9,9],[13,7])
-      },
-      ({strait,patch,line,road})=>{
-        strait(1,[20,16],[17,10],[16,6],[12,7],[8,9],[12,14],[20,16])
-        patch('f',2,[8,9],[15,6]);line('h',1,[17,10],[20,16]);road([20,16],[17,10],[16,6],[12,7])
+        strait(1,[16,13],[13,8],[10,5],[14,4],[17,7],[16,13])
+        road([16,13],[13,8],[14,4],[10,5]);patch('h',1,[13,7],[16,6])
+        patch('f',1,[16,9],[11,5]);patch('m',0,[14,9],[15,7])
       }
     ]
   })
 
-  // VI. A compact economy race in the caldera. Ladders lead to the ore shelf.
+  // VI. Two productive rims around a broken caldera. The direct cut from
+  // the smelter to the enemy's fortified pit is blocked by a relic guardian.
   draw({
-    theme:'ember',title:text('余烬铸城','Emberworks'),speaker:'smith',
-    w:24,h:17,mission:'foundry',limit:18,enemyLimit:7,gold:[48,11],
-    motif:text('战时重建','Wartime industry'),
-    goal:text('18 回合内主城升到三级，控制至少三座建筑和两座矿村。','Reach capital level III and hold at least three buildings and two mining villages by round 18.'),
-    story:text('铸炉的风箱还好好的，断的是输水管。要让整片河谷的水泵一起转，我们得在火山口建起一座能供养三个工坊的城。','The bellows still work. The pipes are broken. To run all the valley pumps at once we need a town that can supply three workshops.'),
-    tip:text('资源够就能连续施工。先建伐木工坊和采石场，再升级主城，三条路线均可。矿村须同时掌握两座。','Build a sawmill and quarry, then upgrade the capital on any path. You can build repeatedly as funds allow. Hold two mines at once.'),
-    routes:text('主堡在火山口西缘，沿北道和南道分取矿村。缺金属时进矿道，或在城建中交易。','Split along the north and south rims to claim the villages. Use the mine tunnel or trade for metal.'),
+    theme:'ember',title:text('余烬铸城','Emberworks'),speaker:'smith',realms:[0],
+    w:24,h:17,mission:'foundry',front:'foundry',foundryGoal:{capital:4,buildings:5},limit:18,enemyLimit:9,gold:[39,11],
+    motif:text('双矿供炉','Twin furnaces'),
+    goal:text('18 回合内主城升至四级，控制至少五座建筑和两座矿村。连续三轮守住并每轮供给 2 金属、3 石料。','By round 18, hold a tier IV capital, five buildings and two mines for three consecutive rounds. Supply 2 metal and 3 stone per round.'),
+    story:text('一座炉烧不透灰渣。北矿有铁，南矿有煤，东边旧坑的矿车还能装下两样。两座矿村须同时给主城的工坊供料，断火一次，泵轴就得回炉。','Iron from the north and coal from the south can cast a new pump shaft. The eastern pit has stockpiles of both. Feed our workshops from any two mines without a break or the casting starts over.'),
+    tip:text('每座矿村每回合多产 1 金属、1 金币。南矿西坡有石料，紧邻矿村的宝石能帮要塞升至四级。敌方回合结束时先扣料再结算产出，失守或断供都会让铸造从头开始。','Each mine adds 1 metal and 1 gold per turn. West of the southern mine lie stone and the gems needed for a tier IV Citadel. Materials are due before income at the end of the enemy turn. Lost ground or a missed shipment can reset the casting.'),
+    routes:text('第 5、9 回合敌军从北、南两翼增援。守两翼可保全产出。也可取中道王冠，夺取东面已加固的旧坑，集中守一翼。','Reinforcements arrive north on round 5 and south on round 9. Hold both rims for income, or seek the crown in the central cut and seize the fortified Old Pit so you can abandon one rim.'),
     outro:text('第一股水冲开了灰渣。泵轴上缠着一束芦苇，泥里藏着五枚铜舌。','The first surge washed out the ash. Tangled around the pump shaft were reeds and five bronze bell tongues.'),
-    recruits:['infantry','archer','mage','priest',...forge,'gryphon'],enemies:['miner','ironwall','runist','archer'],
-    home:[4,8],keep:[20,8],vets:[[2,7],[2,9]],
-    allies:[['miner',6,6],['smith',5,10],['ironwall',7,8],['runist',6,10],['rider',4,5]],
-    enemy:[['ironwall',16,6],['miner',15,11],['archer',18,10],['rider',17,4]],
-    ambush:[[7,[['runist',11,2],['infantry',11,14]]]],
-    gates:[['cave',[7,9],[7,12]],['wind',[6,4],[5,10]],['rift',[18,5],[18,6]],['cave',[16,10],[17,11]]],
-    fragments:[[9,12],[9,5],[12,5]],goods:[['purse',8,7],['potion',12,3],['prism',16,5,1],['elixir',15,11,2]],
-    vault:['crown',12,9,1],guards:[['runist',13,9,1],['gryphon',14,10,2]],
-    posts:[[9,4,0,'北矿村','North mine'],[9,13,0,'南矿村','South mine'],[17,8,0,'旧坑村','Old pit']],
-    villages:[[9,4],[9,13],[17,8]],
-    wards:[ward('node',[15,9],'slagboar',{capital:2,buildings:3,hp:90}),
-      ward('node',[10,8,2],'stormrook',{wood:10,metal:5,gold:22}),
-      ward('fragment',[9,5,1],'glowmoth',{capital:3,gem:4,hp:95})],
-    plan:[
-      ({fill,patch,line,road})=>{
-        fill('h');patch('m',4,[12,8]);patch('m',2,[1,1],[22,15])
-        line('.',1,[4,8],[9,4],[14,3],[20,8],[14,13],[9,13],[4,8])
-        patch('f',1,[4,4],[5,12],[19,5]);patch('.',1,[17,8])
-        road([4,8],[9,4],[14,3],[20,8],[14,13],[9,13],[4,8]);road([17,8],[20,8])
-      },
-      ({strait,patch,line,road})=>{
-        strait(2,[7,12],[9,5],[17,5],[17,11],[7,12]);patch('w',3,[12,8]);patch('.',1,[12,9])
-        line('h',0,[11,10],[7,12]);road([7,12],[9,5],[18,5],[17,11],[12,9])
-      },
-      ({strait,patch,road})=>{
-        strait(0,[5,10],[12,5],[18,6],[15,11],[5,10]);patch('.',2,[5,10],[15,11],[12,5]);patch('h',1,[14,11])
-        road([5,10],[12,5],[18,6])
-      }
-    ]
+    recruits:['infantry','archer','mage','priest',...forge,'gryphon'],enemies:['miner','ironwall','runist','archer','smith'],
+    home:[4,8],keep:[20,8],vets:[[2,7],[2,9]],siege:[17,8,'forge'],
+    allies:[['miner',6,6],['smith',5,10],['ironwall',7,8],['runist',6,5],['rider',5,11]],
+    enemy:[['ironwall',15,4],['miner',16,13],['archer',18,13],['smith',16,4],['rider',20,10]],
+    ambush:[[5,[['runist',12,1],['ironwall',13,1]]],
+      [9,[['miner',12,15],['archer',13,15],['rider',15,14]]],
+      [12,[['mage',16,6],['ironwall',16,9]]]],
+    gates:[],fragments:[[9,2],[8,14],[10,8]],
+    goods:[['purse',7,6],['cloak',8,11],['bell',8,4],['potion',13,12],['elixir',14,5]],
+    vault:['crown',12,8],guards:[['runist',17,8],['archer',15,8]],
+    posts:[[10,3,0,'北矿村','Iron mine'],[10,13,0,'南矿村','Coal mine'],[17,8,0,'旧坑村','Old Pit']],
+    villages:[[10,3],[10,13],[17,8]],
+    deposits:[['wood',4,4],['stone',8,13],['wood',20,12],['stone',19,5],
+      ['metal',10,2],['metal',15,13],['gem',9,13],['crystal',15,7]],
+    wards:[ward('node',[15,7],'slagboar',{capital:2,buildings:3,hp:90}),
+      ward('fragment',[10,8],'glowmoth',{metal:5,gem:3,hp:95})],
+    plan:[({fill,patch,line,road})=>{
+      fill('h')
+      line('m',1,[0,1],[6,0],[9,0])
+      line('m',1,[15,0],[22,1],[23,4])
+      line('m',1,[0,16],[0,14],[5,16],[8,16])
+      line('m',1,[16,16],[23,15])
+      patch('m',4,[12,8])
+      line('.',1,[4,8],[7,5],[10,3],[14,3],[17,5],[20,8],[17,12],[13,13],[10,13],[6,11],[4,8])
+      patch('f',1,[4,4],[6,12],[20,12],[18,5])
+      line('f',0,[8,11],[9,12],[10,12],[12,12],[14,12])
+      road([4,8],[7,5],[10,3],[14,3],[17,5],[20,8],[17,12],[13,13],[10,13],[6,11],[4,8])
+      road([4,8],[17,8],[20,8])
+      patch('c',0,[11,3],[11,13],[14,8])
+      patch('h',0,[8,4],[9,4],[10,2],[7,10],[8,13],[12,14],[15,7],[15,8],[16,6])
+    }]
   })
 
 
-  // VII. Bell states are shared across the five islands. There are two short solutions.
+  // VII. The two minimum solutions share the guarded Clay bell. A shallow
+  // channel splits the safe land route from the exposed amphibious shortcut.
   draw({
     theme:'marsh',title:text('五铃苇泽','Five Bells Fen'),speaker:'dryad',
-    w:32,h:20,mission:'cipher',limit:17,enemyLimit:6,gold:[35,8],motif:text('连锁解谜','Linked bells'),
-    goal:text('17 回合内让五盏铃灯全部亮起。停在铃台上会翻转本灯及相邻编号的灯。','Light all five bells by round 17. Stop at a bell to flip it and its immediate neighbors by number.'),
-    story:text('我们把五枚铜舌装回汊河里的钟。第二座和第四座已经发亮。水面传声，敲响一座，前后一座也会跟着变调。',
-      'We returned the tongues to the five bells. The second and fourth are already alight. A note carries across water to the bells just before and after it.'),
-    tip:text('只在停下时响铃，途经不触发。再次踏入可以反转。点战局查看灯色和编号。','Passing through is safe. Leave and return to reverse a change. Open the field report to inspect all five lights.'),
-    routes:text('第一、三、四铃在沼泽。第二铃沉入地底，第五铃挂在云上。地底和天空之间有裂隙。','Bells 1, 3 and 4 stand in the fen. Bell 2 sank underground. Bell 5 hangs in the sky. A rift connects the two.'),
+    w:20,h:15,realms:[0],mission:'cipher',limit:10,enemyLimit:7,fieldCap:7,gold:[20,8],
+    motif:text('水上连锁','Reedbed circuit'),
+    goal:text('10 回合内让五盏铃灯全部亮起。停在铃台上会翻转本灯及相邻编号的灯。','Light all five bells by round 10. Stop at a bell to flip it and its immediate neighbors by number.'),
+    story:text('第二盏和第四盏还亮着。苇泽的钟匠说，水能传声，哪一盏响了，前后两盏都会变调。敌军听罢，便把最厚的盾立在泥铃上。',
+      'The second and fourth lamps still shine. The bell maker said a note travels through water to either neighbor. When the enemy heard this, they set their heaviest shield on the Clay bell.'),
+    tip:text('只在停下时响铃，途经不触发。响铃后耗尽移动点，仍可攻击。再次踏入可反转。先推算哪盏铃无论如何都要敲。',
+      'Stopping at a bell spends your remaining movement but still lets you attack. Passing through is safe. Return to undo a change. Which bell does every solution need?'),
+    routes:text('海族可从水面突袭桥头。北堤连着苇铃和鹤铃，南堤连着雨铃和舟铃。中央守军有三名弓手，第 4 回合猎隼从两翼切入。',
+      'Tidekin can strike bridges from the water. The north dike connects Reed and Crane, the south connects Rain and Ferry. Three archers cover the center. Falcons attack on both flanks on turn 4.'),
     outro:text('最后一盏亮了。水面忽然静下来，一架失踪百年的风梯从苇丛中升起。','The last light steadied the water. A wind lift missing for a century rose from the reeds.'),
     recruits:['archer','priest','stag','falcon',...tide],enemies:['infantry','groveblade','archer'],
-    home:[3,10],keep:[28,9],vets:[[2,8],[4,12]],
-    allies:[['tidelance',6,10],['turtle',5,9],['siren',5,12],['stag',7,8],['falcon',6,7]],
-    enemy:[['infantry',23,10],['thornbow',22,8],['groveblade',25,14]],
-    gates:[['cave',[10,14],[7,13]],['cave',[24,12],[24,10]],['wind',[6,5],[8,7]],['rift',[17,5],[21,12]]],
-    fragments:[[13,9],[12,6],[16,14]],goods:[['boots',5,6],['elixir',17,12],['purse',24,14],['bell',20,10,1],['medal',15,5,2]],
-    vault:['phoenix',18,4],guards:[['miner',19,10,1],['sunwing',16,5,2]],
-    posts:[[9,4,0,'苇铃','Reed'],[12,6,1,'鹤铃','Crane'],[16,16,0,'泥铃','Clay'],[19,8,0,'舟铃','Ferry'],[20,11,2,'雨铃','Rain']],
-    villages:[[6,13],[12,6],[20,13],[25,6]],
-    wards:[ward('village',[25,6],'briarhart',{villages:2,wood:10,gem:4}),
-      ward('fragment',[16,14,2],'tidewyrm',{equipped:1,attack:26,fragments:1})],
-    plan:[
-      ({fill,line,patch,road})=>{
-        fill('w')
-        line('f',2,[0,6],[3,10],[6,13],[3,18]);line('f',2,[27,0],[28,9],[25,15],[30,18])
-        line('.',1,[6,5],[12,6],[13,9],[12,12]);line('f',1,[14,17],[20,13],[19,8],[23,4])
-        patch('.',2,[3,10],[9,4],[12,12],[16,16],[19,8],[23,4],[28,9],[24,13])
-        patch('h',1,[14,4],[25,9],[15,13])
-        road([3,10],[6,13],[12,12],[16,16],[20,13],[24,12],[28,9])
-        road([3,10],[9,4],[12,6],[13,9],[19,8],[23,4],[25,6],[28,9]);road([19,8],[18,4])
-      },
-      ({strait,line,patch,road})=>{
-        strait(1,[7,13],[11,10],[12,6],[17,5],[19,10],[24,10])
-        strait(1,[11,10],[15,14],[19,10]);line('f',1,[11,10],[12,6],[17,5]);patch('w',1,[19,8])
-        road([7,13],[11,10],[15,14],[19,10],[24,10])
-      },
-      ({strait,patch,road})=>{
-        strait(0,[8,7],[15,5],[21,12],[16,14],[8,7]);strait(0,[15,5],[16,14])
-        patch('.',2,[8,7],[15,5],[16,14],[21,12]);patch('f',1,[15,4],[8,7],[16,14]);road([8,7],[15,5],[21,12])
-      }
-    ]
+    home:[2,7],keep:[17,7],vets:[[2,5],[2,9]],
+    allies:[['tidelance',5,7],['turtle',4,6],['siren',4,8],['coral',4,7]],
+    enemy:[['infantry',10,4],['groveblade',10,11],['tidelance',11,7]],
+    ambush:[[4,[['falcon',6,1],['falcon',6,13]]]],
+    gates:[],fragments:[[8,3],[8,11],[10,7]],goods:[['prism',6,7],['medal',7,4],['potion',7,10]],
+    vault:['phoenix',11,9],guards:[['ironwall',13,7],['archer',13,5],['archer',13,9],['thornbow',12,8]],
+    posts:[[6,2,0,'苇铃','Reed'],[11,3,0,'鹤铃','Crane'],[13,7,0,'泥铃','Clay'],[11,11,0,'舟铃','Ferry'],[6,12,0,'雨铃','Rain']],
+    villages:[[5,4],[5,10],[15,4],[15,10]],
+    wards:[ward('fragment',[10,7],'tidewyrm',{equipped:1,attack:26,fragments:1})],
+    plan:[({fill,line,patch,road})=>{
+      fill('w')
+      line('f',1,[0,2],[2,7],[0,12]);line('f',1,[19,1],[17,7],[19,13])
+      patch('.',2,[2,7],[17,7],[6,2],[6,12])
+      line('f',1,[5,4],[8,3],[11,3]);line('f',1,[5,10],[8,11],[11,11])
+      patch('.',1,[5,7],[10,7],[13,7],[15,4],[15,10])
+      patch('h',1,[13,5],[13,9])
+      road([2,7],[5,4],[6,2],[11,3],[15,4],[17,7])
+      road([2,7],[5,10],[6,12],[11,11],[15,10],[17,7])
+      road([2,7],[17,7])
+      patch('h',0,[13,5],[13,9]);patch('f',0,[11,9],[11,5])
+      line('f',0,[10,10],[11,9],[12,9]);line('f',0,[10,4],[11,5],[12,5])
+    }]
   })
 
-  // VIII. A compact three-arm sky instrument, designed for simultaneous occupation.
+  // VIII. A bass and two independent answers. A counter-class strike
+  // from a ridge lets the second instrument answer without being occupied.
   draw({
     theme:'zephyr',title:text('悬空琴庭','Skyharp Court'),speaker:'sunwing',
-    w:18,h:18,mission:'chord',limit:13,enemyLimit:5,gold:[33,8],motif:text('三人合奏','Three-part chord'),
-    goal:text('13 回合内同时驻守天空三座琴座，连续守过两个敌方回合。','Hold all three sky pedestals through two successive enemy turns by round 13.'),
-    story:text('风梯把整座营地托到了云上。古琴少了三根弦，只有撑住三处支柱，才听得见琴庭下面那片海。',
-      'The lift carried our camp into the clouds. Three strings were missing from the court harp. Hold its pillars together to hear the sea below.'),
-    tip:text('必须有部队站在格内，离开会松弦。空隙无法飞越。保住至少三队，或让领主回堡招募。','An empty pad loses tension. No unit crosses the void. Protect three troops or recruit more at the keep.'),
-    routes:text('中岛连接所有琴座。左右两翼先就位，最后从中岛向北突进。地表风梯也可绕至北端。','The center links all three pedestals. Set the flanks, then push north. Surface lifts offer a detour to the upper rim.'),
+    w:18,h:18,realms:[0,2],mission:'chord',fieldwork:'duet',limit:13,enemyLimit:7,fieldCap:10,gold:[26,12],motif:text('隔空对奏','Call and response'),
+    goal:text('13 回合内用①分别回应②和③。轮末守住①与任一未奏天空座，且该天空座两格内无敌军，永久记下一音。每轮限一音。①无友军驻守且一格内有敌军，记一次杂音，累计三次即败。','Pair ① with ② and ③ by round 13. Hold ① and an unplayed sky seat with no enemies within two of that seat through the round. Bank one note per round. Foes on or beside an unguarded ① add discord. Three marks lose.'),
+    story:text('拨弦的人在天上，低音却从脚下传来。只有岸上的共鸣箱也有人按住，风里才会浮现群岛的航线。','The harp is overhead, but its bass shakes the shore. Hold the sound box below and both strings above to hear the island course.'),
+    tip:text('也可诱敌先攻。守住①时，在未奏天空座两格内从山丘用克制兵种反击，伤害 +25%，命中且存活立即得音。英雄和晋升兵不限地形。可用勇气勋章帮新兵晋升。两座同驻先记②。','Bait a foe into attacking. With ① manned, favorable counters from hills within two hexes of a sky seat deal +25%. Hit and survive to bank it. Heroes and promoted units can respond on any terrain. Use a medal to promote. Ties favor ②.'),
+    routes:text('可用两队从西梯下到地面，取得火晶石后选留守，或沿海堤去北梯，出现在主音座后侧。逆流沙漏能把一支已行动的部队送回前线。','Send a pair down the west lift. Keep the prism at the bass or flank the melody via the north lift. Use the hourglass to refresh a spent unit.'),
     outro:text('琴声震落一层白盐。海面亮起航线，每一道波纹都指向破碎的群岛。','A chord shook loose white salt. The sea lit up with sailing routes, each pointing towards the broken islands.'),
     recruits:['archer','priest',...cloud,'ironwall'],enemies:['falcon','archer','infantry'],
     home:[8,15,2],keep:[14,3,2],vets:[[6,15,2],[10,15,2]],
-    allies:[['falcon',6,13,2],['gryphon',10,13,2],['sunwing',9,12,2],['tempest',8,11,2],['infantry',7,13,2],['ironwall',9,10,2],['archer',7,11,2]],
-    enemy:[['archer',10,6,2],['falcon',12,9,2],['infantry',7,7,2]],
-    ambush:[[3,[['falcon',4,7,2],['tempest',13,8,2]]],[6,[['archer',10,4,2]]]],
-    gates:[['wind',[4,11],[5,12]],['wind',[10,6],[6,4]],['cave',[12,12],[11,12]],['rift',[6,6],[12,12]]],
-    fragments:[[9,8],[10,5],[8,9]],goods:[['prism',5,6],['medal',11,10,1],['potion',9,13,2],['elixir',5,8,2]],
-    vault:['hourglass',3,11,1],guards:[['runist',11,9,1],['sunwing',4,8,2]],
-    posts:[[3,9,2,'低音座','Bass'],[8,4,2,'主音座','Melody'],[14,10,2,'高音座','Treble']],
-    villages:[[5,10],[13,8],[5,11,2],[12,8,2]],
-    wards:[ward('village',[13,8],'briarhart',{villages:1,promoted:1,hp:95}),
-      ward('fragment',[10,5,1],'mistlynx',{equipped:1,hp:100,gold:25})],
+    allies:[['falcon',6,13,2],['gryphon',10,13,2],['sunwing',9,12,2],['infantry',7,13,2],['ironwall',9,10,2],['archer',7,11,2],['groveblade',5,11]],
+    enemy:[['archer',10,6,2],['falcon',12,9,2],['infantry',7,7,2],['gryphon',13,7,2],['infantry',10,7]],
+    ambush:[[3,[['falcon',4,7,2],['tempest',13,8,2]]],[5,[['archer',7,6]]],[7,[['archer',10,4,2]]]],
+    gates:[['wind',[4,11],[5,12]],['wind',[10,6],[6,4]]],
+    fragments:[[6,9],[10,9,2],[8,7,2]],goods:[['prism',5,9],['medal',7,9,2],['potion',9,13,2],['elixir',11,10,2]],
+    vault:['hourglass',9,6,2],guards:[['thornbow',4,7],['tempest',9,4,2]],
+    posts:[[4,8,0,'地表低音座','Shore bass'],[8,4,2,'主音座','Melody'],[14,10,2,'高音座','Treble']],
+    villages:[[5,10],[10,8],[5,11,2],[12,8,2]],
+    wards:[],
     plan:[
       ({fill,patch,line,road})=>{
-        fill('w');line('.',2,[4,11],[5,6],[10,6],[13,8],[12,12],[4,11]);patch('f',1,[6,7],[12,11])
-        road([4,11],[5,10],[5,6],[10,6],[13,8],[12,12],[4,11])
+        fill('w');line('.',1,[4,11],[4,7],[10,6],[10,8],[4,11]);patch('f',1,[4,8],[10,8])
+        road([4,11],[5,10],[7,7],[10,6],[10,8],[6,9]);patch('h',0,[5,7],[6,8],[8,7])
       },
-      ({strait,patch,road})=>{
-        strait(1,[3,11],[6,6],[10,5],[11,12],[3,11]);patch('w',1,[7,9]);patch('h',1,[10,5],[11,10]);road([6,6],[10,5],[11,12])
-      },
+      null,
       ({strait,patch,road})=>{
         strait(0,[3,9],[8,9],[14,10]);strait(0,[8,15],[8,4],[14,3],[14,10],[8,15],[3,9],[8,4])
         patch('.',2,[8,15],[3,9],[8,9],[14,10],[8,4],[14,3])
@@ -482,157 +484,168 @@
     ]
   })
 
-  // IX. An archipelago, with the player starting in the northeast.
+  // IX. Each port has a dry pier. Only amphibious troops can screen the
+  // open-water shortcuts between the central anchorage and either coast.
   draw({
-    theme:'tide',title:text('珊瑚群港','The Coral Ports'),speaker:'tidelance',
-    w:35,h:23,mission:'villages',required:5,limit:23,enemyLimit:9,gold:[46,19],motif:text('群岛争夺','Island race'),
-    goal:text('23 回合内控制七港中的五座，守到敌方回合结束。','Hold five of seven ports through an enemy turn by round 23.'),
-    story:text('港主们互不信任。五家肯在潮契上签字，剩下两家才会放行。我们的船从东北靠岸，西南的暮影船队已经先到了。',
-      'Five harbor seals will bind all seven ports to a truce. We land in the northeast. The Duskborn fleet has already entered from the southwest.'),
-    tip:text('深水中海族能停留作战。只会飞渡的兵种必须留足落地的移动点，重甲部队沿栈桥推进。','Tidekin can hold deep water. Fliers that cannot hover need landing points. Send armored troops along the piers.'),
-    routes:text('沿北链争夺①②③，分海族守⑦。⑤潮汐港紧邻敌堡，也可改从④海心港南下。','Contest ①②③ in the north and defend ⑦. Tidemouth ⑤ lies close to the enemy keep. You can also head south from Heartwater ④.'),
+    theme:'tide',title:text('珊瑚群港','The Coral Ports'),speaker:'tidelance',realms:[0],
+    w:35,h:23,mission:'villages',front:'trade',required:5,tradeGoal:[48,60],limit:23,enemyLimit:10,gold:[44,15],
+    motif:text('七港商战','Race for the sea lanes'),
+    goal:text('23 回合内控制七港中的五座，累计 48 点贸易额。若敌军先达 60 点，航路即被封锁。','Hold five of seven ports and earn 48 trade by round 23. If the enemy reaches 60 first, the blockade closes.'),
+    story:text('暮影商船已占海心港和潮汐港，连集市都开张了。港主们要看货单才肯交出海图。运够四十八船，再请五位港主同时盖印。','Duskborn merchants already hold Heartwater and Tidemouth, and their market is open. The harbor masters will release the chart after forty-eight shipments and five seals on a single manifest.'),
+    tip:text('每轮敌军行动后，每港送出一船，有港再有集市可多送一船。抢占敌港能同时打击对方收入。让海族从水上袭击栈桥，弓手上岸防空。','After each enemy turn, each port ships one cargo. A market ships one more if you hold a port. Take enemy ports to cut their income. Attack bridges from water and use archers to cover the sky.'),
+    routes:text('北线从①沿栈桥争②③，西来的援军第 6 回合抵达。南线经⑦和⑥包抄④，提防第 10 回合白沙港背后的登陆队。⑤有驻防。','Contest ①②③ along the northern piers before reinforcements arrive on round 6. Sail via ⑦ and ⑥ to flank ④. Watch the landing behind Whitesand on round 10. Port ⑤ is fortified.'),
     outro:text('五位港主交出海图。海图底部有一座倒画的山，山顶的入口在水下。','Five seals bought us a chart. It showed an upside-down mountain whose peak lay under the sea.'),
-    recruits:['archer','priest','rider',...tide,...cloud],enemies:['tidelance','siren','archer','rider'],
-    home:[30,4],keep:[4,18],vets:[[32,5],[30,6]],
-    allies:[['tidelance',27,4],['coral',28,5],['siren',28,3],['turtle',29,7],['falcon',26,5],['archer',31,7],['tidelance',27,6]],
-    enemy:[['turtle',12,16],['tidelance',14,13],['siren',10,9],['rider',17,15],['infantry',8,18],['archer',17,4],['turtle',17,11]],
-    ambush:[[8,[['tidelance',7,5],['falcon',11,4]]]],
-    gates:[['wind',[26,3],[24,6]],['wind',[8,4],[10,8]],['cave',[23,12],[17,15]],['rift',[9,7],[8,14]],['cave',[11,16],[11,11]]],
-    fragments:[[19,8],[20,10],[16,7]],goods:[['cloak',22,5],['potion',28,14],['medal',11,15],['boots',14,8,1],['prism',10,12,2]],
-    vault:['aurora',16,11],guards:[['turtle',13,8,1],['gryphon',9,11,2]],
+    recruits:['archer','priest','rider',...tide,...cloud],enemies:['tidelance','siren','archer','rider','coral','turtle'],
+    home:[30,4],keep:[4,18],vets:[[32,5],[30,6]],siege:[9,15,'market'],
+    allies:[['tidelance',27,4],['coral',28,5],['siren',28,3],['turtle',29,7],['falcon',28,4],['archer',31,7],['tidelance',27,6]],
+    enemy:[['turtle',9,15],['siren',15,10],['rider',9,4],['tidelance',15,13],['infantry',11,5],['coral',12,16],['miner',11,14]],
+    ambush:[[6,[['tidelance',7,5],['falcon',10,4],['archer',9,7]]],
+      [10,[['siren',28,17],['tidelance',29,17],['rider',27,17]]],
+      [14,[['turtle',14,12],['siren',15,12]]]],
+    gates:[],fragments:[[21,5],[25,14],[18,8]],
+    goods:[['cloak',22,5],['potion',28,14],['medal',16,5],['boots',29,9],['prism',20,14]],
+    vault:['aurora',19,11],guards:[['tidelance',17,11],['archer',10,14]],
     villages:[[24,5],[17,4],[9,5],[17,11],[9,15],[23,16],[29,13]],
-    wards:[ward('village',[9,15],'tidewyrm',{villages:3,capital:2,hp:95}),
-      ward('node',[17,14,1],'glowmoth',{crystal:4,metal:5,gold:25}),
-      ward('fragment',[16,7,2],'stormrook',{promoted:1,attack:27,hp:95})],
+    deposits:[['wood',28,6],['stone',26,4],['wood',6,16],['stone',8,17],
+      ['metal',17,5],['gem',23,15],['crystal',16,11],['gem',9,6],['metal',28,13]],
+    wards:[ward('node',[9,6],'tidewyrm',{villages:3,capital:2,hp:95}),
+      ward('fragment',[18,8],'stormrook',{promoted:1,attack:27,hp:95})],
     posts:[[24,5,0,'东帆港','Eastsail'],[17,4,0,'北灯港','Northlight'],[9,5,0,'盐船港','Saltfleet'],
       [17,11,0,'海心港','Heartwater'],[9,15,0,'潮汐港','Tidemouth'],[23,16,0,'珊瑚港','Coral Bay'],[29,13,0,'白沙港','Whitesand']],
-    plan:[
-      ({fill,patch,line,road})=>{
-        fill('w');patch('.',4,[30,4],[4,18],[17,11]);patch('.',3,[24,5],[17,4],[9,5],[9,15],[23,16],[29,13])
-        patch('.',1,[23,12],[19,8],[12,16]);patch('h',2,[8,6],[28,14],[18,11]);patch('f',1,[22,5],[23,17],[30,6],[7,17],[15,4])
-        line('f',0,[21,16],[22,14],[23,12])
-        road([30,4],[24,5],[17,4],[9,5]);road([30,4],[29,13],[23,16],[17,11],[9,15],[4,18])
-        road([17,11],[17,4])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[9,7],[14,8],[20,10],[24,14],[17,15],[11,11],[9,7])
-        patch('w',2,[17,11]);patch('h',1,[13,8],[17,15]);road([9,7],[11,11],[17,15],[24,14])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[24,6],[16,7],[10,8],[8,14]);strait(0,[24,6],[23,13],[15,15],[8,14])
-        patch('h',2,[16,7]);patch('f',1,[10,12],[23,13]);road([24,6],[16,7],[10,8],[8,14])
-      }
-    ]
+    plan:[({fill,patch,line,road})=>{
+      fill('w')
+      patch('.',4,[30,4],[4,18])
+      patch('.',3,[17,11],[9,15],[23,16],[29,13],[9,5])
+      patch('.',2,[24,5],[17,4],[28,17])
+      patch('.',1,[21,5],[14,4],[29,9],[19,15],[12,16],[18,8])
+      patch('h',1,[8,6],[28,14],[18,11],[16,5],[10,14],[22,15],[26,4])
+      patch('f',1,[22,5],[23,17],[29,6],[6,16],[16,10],[24,14])
+      line('f',0,[27,17],[28,16],[29,15])
+      road([30,4],[24,5],[17,4],[9,5])
+      road([30,4],[29,13],[23,16],[17,11],[9,15],[4,18])
+      road([17,11],[17,4])
+      road([9,5],[9,15])
+      road([29,13],[29,17],[23,16])
+      patch('h',0,[19,11],[17,5],[16,5],[20,14],[21,5],[8,17],[26,4])
+      patch('f',0,[12,4],[28,6],[25,14],[7,5])
+    }]
   })
 
 
   // X. Start beneath the sea. The two ascending shafts are a genuine surface bypass.
   draw({
     theme:'violet',title:text('倒悬晶城','The Inverted City'),speaker:'miner',
-    w:32,h:24,mission:'commander',limit:25,enemyLimit:8,gold:[48,17],motif:text('地底突围','Underdeep assault'),
-    goal:text('25 回合内攻克地下西北角的倒悬晶城，击败统领。','Defeat the commander in the northwestern undercity by round 25.'),
-    story:text('城是从洞顶往下长的。我们沿水井下到东南工棚，正门却在熔岩对面。工头把一把生锈的地表钥匙塞到我手里。','The city hangs from the ceiling. We descended to the southeastern workshops, across lava from the gate. A foreman slipped me a rusted key to the surface.'),
-    tip:text('熔岩只可飞越。通往西北的矿轨有两条，中部岩壁会挡住远攻。','Only fliers can cross lava. Two rail lines lead northwest. The central rock wall blocks ranged attacks.'),
-    routes:text('从地下出发，北道易守，南道绕远但有村落。上地表沿驿路走，可从第二口井回到敌侧。','Start underground. The north rail is narrow. The south has villages. Cross the surface and descend behind the line.'),
+    w:24,h:17,realms:[0,1],mission:'commander',limit:18,enemyLimit:9,gold:[33,15],motif:text('断供攻城','Break the supply line'),
+    goal:text('18 回合内击败地下晶城统领。地表两座绞盘村为他输送护甲和援军。','Defeat the underground lord by round 18. Two surface winches supply his armor and reserves.'),
+    story:text('我们脚下的矿道通往晶城，头顶却传来铁链声。地面的绞盘正把铁卫连同整箱铠甲送进城。','The rails run straight to the city. Overhead, chains rattle as surface crews lower armored guards by the dozen.'),
+    tip:text('每座未夺取的绞盘村为敌方统领提供 20% 普攻减伤。占东村截断第 5、9 回合援军，占西村截断第 7、11 回合援军。','Each uncaptured winch reduces strikes against the enemy lord by 20%. Take east to stop waves on turns 5 and 9, west to stop turns 7 and 11.'),
+    routes:text('铁卫卡住南矿桥，铭文师从后方破甲。地表小队占矿村、拾火晶石，再由西井下去夹击。两村都能加固，失守时绞盘会重新运转。','Block the south rail bridge with a guard and cast from behind. Capture the winches, take the prism and descend the west shaft to flank. Fortify the villages or risk losing them.'),
     outro:text('城主的石桌上摊着日蚀历。下一次黑日就在明晚，暮影要趁那一刻越过长墙。','An eclipse calendar lay open on the stone desk. Tomorrow evening, under a black sun, the Duskborn would cross the wall.'),
     recruits:['archer','mage','priest','rider',...forge,'tempest','sunwing'],enemies:['ironwall','runist','infantry','mage'],
-    home:[27,19,1],keep:[5,4,1],vets:[[25,20,1],[29,18,1]],
-    allies:[['ironwall',24,18,1],['miner',26,16,1],['runist',27,16,1],['rider',24,16,1],['smith',29,16,1],['archer',26,18,1]],
-    enemy:[['miner',18,17,1],['runist',17,16,1],['mage',12,8,1],['ironwall',16,6,1],['archer',10,10,1]],
-    gates:[['cave',[22,15],[25,15]],['cave',[11,9],[9,7]],['wind',[16,13],[12,14]],['rift',[21,6],[17,7]]],
-    fragments:[[18,8],[16,12],[20,11]],goods:[['cloak',13,15],['medal',21,15,1],['potion',24,10,1],['bell',14,8,2]],
-    vault:['hourglass',11,17,1],guards:[['ironwall',11,16,1],['tempest',15,8,2]],
-    villages:[[13,10],[19,14],[20,7,1],[12,17,1],[22,16,1]],
-    wards:[ward('village',[13,10],'mistlynx',{promoted:1,equipped:1,attack:28}),
-      ward('node',[14,12,1],'slagboar',{capital:3,buildings:3,hp:90}),
-      ward('fragment',[18,8],'briarhart',{wood:12,gem:5,crystal:4,hp:95})],
-    posts:[[25,15,1,'工棚升井','Workshop shaft'],[9,7,1,'旧城井','Old city shaft'],[5,4,1,'晶城王座','Crystal throne']],
+    home:[20,13,1],keep:[4,4,1],vets:[[18,14,1],[21,11,1]],winches:true,
+    allies:[['ironwall',16,12,1],['miner',18,11,1],['runist',17,12,1],['smith',19,10,1],['rider',18,12],['archer',17,11],['groveblade',16,13]],
+    enemy:[['miner',12,12,1],['runist',11,11,1],['mage',8,5,1],['ironwall',12,5,1],['archer',8,9,1],
+      ['ironwall',7,4,1],['archer',8,6],['rider',13,5],['thornbow',9,8]],
+    gates:[['cave',[19,11],[17,10]],['cave',[6,7],[11,6]]],
+    fragments:[[12,9],[13,11,1],[10,7,1]],goods:[['cloak',15,11],['medal',16,11,1],['potion',12,6,1],['prism',8,8],['bell',16,7,1]],
+    vault:['hourglass',9,9,1],guards:[['infantry',9,7],['turtle',6,4,1],['runist',6,5,1],['ironwall',5,6,1]],
+    posts:[[14,10,0,'东绞盘','East winch'],[8,7,0,'西绞盘','West winch'],[4,4,1,'晶城王座','Crystal throne']],
+    villages:[[14,10],[8,7],[15,5,1],[10,12,1],[16,9,1]],
+    ambush:[[5,[['ironwall',12,10,1],['archer',11,10,1]],null,0],[7,[['runist',8,4,1],['ironwall',8,3,1]],null,1],
+      [9,[['miner',12,10,1],['runist',11,10,1]],null,0],[11,[['ironwall',8,4,1],['mage',8,3,1]],null,1]],
+    deposits:[['wood',16,14,1],['stone',18,10,1],['wood',3,6,1],['stone',6,6,1],
+      ['metal',13,12,1],['gem',11,7],['crystal',15,9],['metal',10,4,1]],
+    wards:[ward('fragment',[10,7,1],'slagboar',{capital:2,buildings:3,hp:90})],
     plan:[
       ({fill,line,patch,road})=>{
-        fill('h');line('w',2,[1,1],[11,4],[18,8],[31,13]);line('.',2,[11,9],[13,15],[22,15])
-        patch('f',2,[15,13],[22,17],[8,9]);patch('m',2,[10,19],[26,6],[6,12])
-        road([11,9],[13,10],[16,13],[19,14],[22,15]);road([13,10],[18,8],[22,5])
+        fill('m');line('h',3,[6,7],[11,6],[17,11],[18,13]);line('.',2,[6,7],[10,10],[17,12],[19,11])
+        patch('f',1,[15,11],[8,8],[13,5]);line('w',0,[12,3],[11,8],[10,12]);patch('m',0,[13,8],[12,7])
+        road([6,7],[8,7],[11,7],[14,10],[19,11]);road([9,7],[10,10],[14,10])
       },
       ({strait,patch,line,road})=>{
-        strait(2,[27,19],[25,15],[25,9],[20,7],[14,5],[5,4]);strait(2,[27,19],[22,16],[12,17],[8,12],[5,4])
-        strait(1,[8,12],[16,12],[22,16]);strait(1,[16,12],[14,5])
-        line('w',1,[16,8],[19,11],[17,14],[17,18]);line('w',0,[24,12],[27,13])
-        patch('h',2,[5,4],[20,7],[12,17],[25,18]);patch('f',1,[15,11],[9,13],[25,10])
-        road([27,19],[25,15],[25,9],[20,7],[14,5],[5,4]);road([27,19],[22,16],[12,17],[8,12],[5,4])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[12,14],[12,8],[17,7],[20,11],[17,16],[12,14]);patch('h',2,[17,7],[17,16])
-        patch('f',1,[14,8]);road([12,14],[12,8],[17,7])
+        strait(1,[20,13],[17,10],[17,6],[12,5],[4,4]);strait(1,[20,13],[16,12],[10,12],[7,7],[4,4])
+        strait(1,[7,7],[10,7],[12,5]);strait(1,[12,5],[12,12]);strait(1,[7,7],[9,9],[10,12])
+        line('w',0,[14,3],[14,14]);line('w',0,[8,8],[13,8])
+        road([20,13],[17,10],[15,5],[12,5],[4,4]);road([20,13],[16,12],[10,12],[7,7],[4,4])
+        patch('h',0,[16,11],[15,11],[10,4],[8,9],[6,6],[12,6]);patch('f',1,[17,7],[10,10])
+        patch('.',0,[3,6],[16,14],[18,10],[8,3]);road([12,5],[12,10])
       }
     ]
   })
 
-  // XI. Allied sorties use the same reinforcement rule as enemy incursions.
+  // XI. Three passes compete for the same reinforcements, income and
+  // fortification stone. Muster checks happen before the new troops can act.
   draw({
-    theme:'dusk',title:text('日落长墙','The Sunset Wall'),speaker:'ironwall',
-    w:38,h:18,mission:'hold',limit:12,enemyLimit:12,gold:[52,26],motif:text('长墙驰援','Relief columns'),
-    goal:text('守住南门主堡 12 回合。第 4、7、10 回合依次检查西、东、中三哨。','Defend Southgate for 12 rounds. West, east and center posts muster on rounds 4, 7 and 10.'),
-    story:text('城墙太长，没有足够的人把它站满。三座烽哨各藏了一支援队，只有看见我们的旗帜才肯出城。','The wall is longer than our line. Each watchtower shelters a relief column. They will march only if our flag is flying.'),
-    tip:text('在指定回合开始前控制对应哨村，援军从南门两侧出现。不要堵住蓝军出发格。','Claim each watch village before its muster. Keep the blue arrival hexes beside Southgate clear.'),
-    routes:text('骑兵向西，精灵向东。三处山口会遭到轮番冲击，敌军入堡即败。','Send riders west and elves east. Raids rotate between the three passes. One enemy in Southgate ends the defense.'),
+    theme:'dusk',title:text('日落长墙','The Sunset Wall'),speaker:'ironwall',realms:[0],
+    w:38,h:18,mission:'hold',front:'watch',limit:12,enemyLimit:13,gold:[42,21],
+    fieldwork:'pyre',motif:text('烽火备薪','Fuel the watch'),
+    goal:text('守住南门主堡 12 回合。第 4、7、10 回合开始时分别检查西、东、中哨，至少两哨须在各自期限持旗且备满 3 捆柴。','Defend Southgate for 12 rounds. West, east and center signal at the start of rounds 4, 7 and 10. Have your flag and 3 bundles ready at two of the three deadlines.'),
+    story:text('日落前只有三次点火的机会。山后的援军认得烽烟，守军却认不得我们的脸。若少了两道信号，末班驳船就会在南门下游掉头。','There are three chances to light the beacons. Our reserves across the ridge can only see the smoke. If two signals fail, the last barges will turn back downstream of Southgate.'),
+    tip:text('轮末每座己方哨村备柴 1 捆。有防御工事再加 1，英雄或回春铃持有者驻村再加 1。丢村清零。点火期限前，在该哨两格内从树林、山丘、桥或城墙打出克制普攻，伤害再加 25%。','Each friendly post stacks one bundle per round. Add one for fortifications and one for a hero or bell bearer on site. Capture clears the pile. Before its deadline, counter-class strikes from woods, hills, bridges or walls within two of a post deal +25% for your army.'),
+    routes:text('西哨失守仍可守住东、中两哨。抢西哨南侧的采石点和林场，加固下一个烽哨，或袭取东北粮仓削减敌军收入。中门山脊能俯射，但法师能从山口打到重甲守军。敌军入堡即败。','If the west falls, hold east and center. Use the quarry and mill south of the west post to fortify them, or raid the northeastern granary. Archers can fire down from the center ridge, but hostile mages can reach your armor through the gap. Lose Southgate and the wall falls.'),
     outro:text('长墙撑过了最后一线夕阳。日蚀开始时，黑曜王庭的两道影子同时指向了地下和天空。','The wall held until the last red sliver of sun. As the eclipse began, two shadows pointed from the Obsidian Court into the earth and sky.'),
-    recruits:['infantry','archer','priest','mage','rider',...forge,...grove,'sunwing'],enemies:['rider','archer','ironwall','infantry','mage'],
-    home:[19,14],keep:[19,2],vets:[[17,15],[21,15]],
+    recruits:['infantry','archer','priest','mage','rider',...forge,...grove,'sunwing'],enemies:['rider','archer','ironwall','infantry','mage','stag'],
+    home:[19,14],keep:[19,2],vets:[[17,15],[21,15]],siege:[30,3,'mill'],
     allies:[['rider',11,11],['stag',27,11],['archer',17,11],['ironwall',19,10],['runist',21,10],['priest',19,12],['groveblade',29,12]],
-    enemy:[['infantry',11,4],['rider',8,3],['mage',17,4],['ironwall',20,5],['archer',25,4],['rider',28,4],['miner',30,3]],
-    ambush:[[4,[['infantry',15,13],['archer',16,13]],0],[4,[['rider',4,7],['infantry',5,7],['mage',7,6]]],
-      [7,[['thornbow',23,13],['groveblade',22,13]],1],[7,[['rider',32,7],['mage',30,6],['rider',33,6]]],
-      [10,[['ironwall',17,12],['sunwing',21,12]],2],[10,[['ironwall',18,7],['mage',19,6],['archer',20,7]]]],
-    gates:[['cave',[9,13],[12,9]],['cave',[27,13],[25,10]],['wind',[20,12],[19,11]],['rift',[18,5],[14,6]]],
-    fragments:[[12,9],[20,10],[25,6]],goods:[['medal',24,11],['elixir',10,11],['potion',16,12],['prism',22,6,1],['bell',12,9,2]],
-    vault:['aurora',18,11],guards:[['miner',22,7,1],['falcon',13,9,2]],
+    enemy:[['infantry',11,2],['rider',8,3],['mage',17,4],['ironwall',20,5],['archer',25,4],['archer',28,4],['thornbow',11,3]],
+    ambush:[[4,[['infantry',15,13],['archer',16,13]],0],[4,[['infantry',6,6],['mage',7,6],['rider',9,6]]],
+      [7,[['thornbow',23,13],['groveblade',22,13]],1],[7,[['rider',32,6],['mage',30,6],['rider',28,6]]],
+      [10,[['ironwall',17,12],['sunwing',21,12]],2],[10,[['ironwall',18,6],['mage',19,6],['archer',20,6],['gryphon',22,6]]]],
+    gates:[],fragments:[[11,12],[19,11],[27,12]],
+    goods:[['medal',10,10],['elixir',26,11],['potion',16,11],['prism',21,8],['bell',25,12]],
+    vault:['aurora',19,9],guards:[['miner',30,3],['archer',31,3]],
     posts:[[8,9,0,'西哨 · 第4回合','West · R4'],[29,9,0,'东哨 · 第7回合','East · R7'],[19,8,0,'中哨 · 第10回合','Center · R10']],
-    villages:[[8,9],[29,9],[19,8],[3,12],[34,13]],
+    villages:[[8,9],[29,9],[19,8],[3,12],[34,13],[30,3]],
+    deposits:[['wood',13,12],['stone',9,11],['wood',25,3],['stone',15,4],['wood',31,12],
+      ['metal',18,10],['gem',27,10],['crystal',20,10],['stone',23,11],['metal',29,4]],
     wards:[ward('village',[3,12],'briarhart',{gold:30,wood:10,stone:10,hp:100}),
       ward('village',[34,13],'mistlynx',{promoted:1,villages:2,attack:26}),
-      ward('fragment',[25,6,2],'stormrook',{equipped:1,crystal:5,hp:100})],
-    plan:[
-      ({patch,line,road})=>{
-        line('h',2,[0,9],[37,8]);line('m',0,[0,8],[37,8])
-        patch('.',1,[8,8],[19,8],[29,8]);patch('f',2,[5,12],[12,3],[26,3],[31,13],[15,15],[23,15])
-        line('c',0,[3,10],[34,10]);line('w',0,[0,15],[11,16],[26,16],[37,14])
-        road([3,12],[8,9],[8,6],[19,2],[29,6],[29,9],[34,13])
-        road([8,9],[11,11],[19,14],[27,11],[29,9]);road([19,14],[19,8],[19,2])
-        road([3,12],[3,17]);road([34,13],[34,17])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[12,9],[18,5],[22,6],[25,10],[20,10],[12,9]);patch('w',1,[18,9]);patch('h',1,[23,8])
-        road([12,9],[18,5],[22,6],[25,10])
-      },
-      ({strait,patch,road})=>{
-        strait(1,[12,9],[14,6],[25,6],[19,11],[12,9]);patch('f',1,[12,9],[25,6]);road([14,6],[19,11],[25,6])
-      }
-    ]
+      ward('fragment',[19,11],'stormrook',{equipped:1,crystal:5,hp:100})],
+    plan:[({patch,line,road})=>{
+      line('h',2,[0,9],[37,8])
+      line('m',0,[0,8],[37,8])
+      line('w',0,[24,8],[37,8])
+      line('m',0,[23,7],[27,7]);line('m',0,[31,7],[37,7])
+      patch('.',1,[8,8],[19,8])
+      patch('f',2,[5,12],[12,3],[26,3],[31,13],[15,15],[23,15])
+      line('f',0,[8,10],[10,10],[11,11],[13,12])
+      line('c',0,[4,10],[34,10])
+      line('w',0,[0,15],[11,16],[26,16],[37,14])
+      road([3,12],[8,9],[8,6],[19,2],[29,6],[29,9],[34,13])
+      road([8,9],[11,11],[19,14],[27,11],[29,9])
+      road([19,14],[19,8],[19,2]);road([29,6],[30,3])
+      road([3,12],[3,17]);road([34,13],[34,17])
+      patch('f',0,[7,9],[8,10],[9,10],[10,10],[11,10],[12,11],[13,12],[31,12],[25,3])
+      patch('h',0,[18,10],[20,10],[17,9],[21,9],[27,10],[9,11],[23,11])
+      patch('c',0,[8,8],[19,7],[18,9],[20,9])
+    }]
   })
 
   // XII. Opposite seals, two return routes and the final keep inside a broken ring.
   draw({
     theme:'eclipse',title:text('黑日之心','Heart of the Eclipse'),speaker:'leader',
-    w:40,h:26,mission:'eclipse',limit:32,enemyLimit:9,gold:[62,20],motif:text('三界决战','Three-realm finale'),
-    goal:text('32 回合内踏入地底与天空的两座印台，并击败黑曜王庭的统领。顺序不限。','Visit both seals in the depths and sky and defeat the lord of the Obsidian Court by round 32, in any order.'),
-    story:text('我们一路追查的水令终于有了落款。王庭用两枚倒印抽走雾河，一半灌进了地心，一半冻在云上。今天得让河水自己选路。','At last we know who signed the order. Two reversed seals send half the Mist underground and freeze the rest above the clouds. Today the river takes its own course.'),
-    tip:text('踩过的印台永久开启。两界深处都有返回东岸的通道。先打倒统领可阻止后续招兵，仍需开启双印。','Seals stay open. Both realms have exits on the eastern bank. Killing the commander stops recruitment, but both seals are required.'),
-    routes:text('西南主营分兵向北井和南梯。不必原路折返，穿过裂隙可换线，东部出口直抵王庭两翼。','Split at the western camp for the northern mine and southern lift. Switch fronts at the rift or emerge on either flank of the court.'),
+    w:40,h:26,realms:[0,1,2],mission:'eclipse',limit:27,enemyLimit:13,gold:[42,22],motif:text('双印策反','Turn the royal guard'),
+    goal:text('27 回合内开启地底与天空双印，击败黑曜统领。保住主堡，失守即败。','Open both seals and defeat the Obsidian lord by round 27. Do not lose your keep.'),
+    story:text('王庭的两枚倒印抽走了雾河，也把矿工和驯鹰人征去打仗。一个逃兵交来半面军旗。「他们认得旧军号。只要自己人站上印台，我们就把旗翻过来。」','The seals drained the Mist and pressed miners and falconers into service. A deserter brought us half a standard. “They know our old call. Put one of ours on the seal and we turn our colors.”'),
+    tip:text('踏上印台即断援，解除统领 20% 普攻减伤。增援到达时若重甲或火晶石持有者驻守①，射手或影叶披风持有者驻守②，对应援军会在地表为我方作战。英雄能代守任一印。','Open a seal to cut its reinforcements and strip 20% strike resistance. To convert the wave instead, hold ① with armor or a prism bearer, ② with a bow or a cloak bearer. A hero works on either seal.'),
+    routes:text('①在第 5、11、17 回合召来铁卫，②在第 7、13、19 回合召来飞兵。蓝色增援格要留空。可以留人策反下一批，也可撤出印台经东井夹击。统领倒下后不再增援。','① calls armor on rounds 5, 11 and 17. ② calls fliers on 7, 13 and 19. Keep blue arrival hexes clear. Hold out for defectors or leave via the east shafts to flank the court. Waves cease when the lord falls.'),
     outro:text('雾河回到了自己的河床。翌日天亮，两盏引航灯隔河相望。渡口的船夫解开缆绳，说今天谁都不用再出示通行令了。','The Mist returned to its bed. At dawn the two ferry lamps faced one another once more. The ferryman untied the rope. No one would need a pass today.'),
     recruits:['infantry','archer','mage','priest','rider',...grove,...forge,...tide,...cloud],enemies:['mage','ironwall','rider','archer','tempest'],
     home:[4,14],keep:[34,12],vets:[[3,12],[3,16]],
     allies:[['rider',8,15],['tempest',7,17],['miner',6,11],['ironwall',7,10],['archer',8,13],['priest',5,12],['tidelance',9,14],['stag',7,13]],
     enemy:[['ironwall',18,12],['mage',21,12],['archer',23,14],['rider',25,8],['infantry',27,16],['sunwing',31,12],['miner',20,8,1],['falcon',20,17,2]],
-    ambush:[[9,[['rider',30,15],['tempest',29,9]]]],
+    defendKeep:true,sealSupply:true,
+    ambush:[[5,[['ironwall',14,11],['runist',15,12]],null,0],[7,[['gryphon',13,17],['falcon',14,17]],null,1],
+      [9,[['rider',30,15],['tempest',29,9],['archer',30,16]]],
+      [11,[['ironwall',14,11],['runist',15,12]],null,0],[13,[['gryphon',13,17],['tempest',14,17]],null,1],
+      [17,[['ironwall',14,11],['mage',15,12]],null,0],[19,[['gryphon',13,17],['tempest',14,17]],null,1]],
     gates:[['cave',[8,8],[7,15]],['wind',[9,19],[7,9]],['cave',[29,7],[31,9]],['wind',[30,18],[30,15]],['rift',[23,12],[23,12]]],
-    fragments:[[15,19],[13,9],[14,16]],goods:[['boots',10,12],['potion',13,11],['prism',23,8,1],['cloak',24,17,2],['purse',27,20]],
-    vault:['crown',21,6,2],guards:[['runist',21,8,1],['gryphon',22,6,2]],
+    fragments:[[10,13],[13,9],[14,16]],goods:[['boots',7,9],['potion',13,11],['prism',14,9,1],['cloak',14,15,2],['purse',11,17],['bell',13,12]],
+    vault:['crown',21,17,2],guards:[['runist',18,7,1],['ironwall',19,7,1],['gryphon',19,18,2],['tempest',21,18,2],['ironwall',32,12],['archer',33,10]],
     posts:[[19,7,1,'地心印','Deep seal'],[19,18,2,'天穹印','Sky seal'],[34,12,0,'黑曜王庭','Obsidian Court']],
     villages:[[11,8],[12,18],[23,13],[28,6],[29,20],[16,11,1],[16,14,2]],
     wards:[ward('village',[28,6],'mistlynx',{capital:3,villages:3,buildings:4,hp:90}),
-      ward('node',[22,13,1],'slagboar',{metal:8,stone:12,gold:30}),
-      ward('fragment',[15,19],'tidewyrm',{promoted:1,equipped:1,attack:28,hp:90}),
-      ward('fragment',[14,16,2],'glowmoth',{fragments:1,gem:6,crystal:5,hp:100})],
+      ward('fragment',[14,16,2],'glowmoth',{fragments:1,gem:6,crystal:5,hp:90})],
     plan:[
       ({line,patch,road})=>{
         patch('h',9,[23,12]);patch('m',7,[23,12]);patch('w',6,[23,12]);patch('.',3,[23,12])
@@ -659,27 +672,59 @@
   // Difficulty never edits the authored map. Its terrain, scripted muster
   // turns, story flags and all coordinates are shared by all three versions.
   const variants=new WeakMap()
-  const hardDeadlines=[9,8,16,12,16,13,12,10,17,18,12,26]
+  // In-progress games made before the three new fronts finish with their
+  // original objectives. No past enemy turns are retroactively scored.
+  const priorFronts=new WeakMap()
+  MV.priorFront=map=>{
+    if(!priorFronts.has(map)){
+      const copy={...map}
+      delete copy.fieldwork
+      if(map.fieldwork==='ice'){
+        copy.goal=text(map.limit+' 回合内夺取三界灯村，连续守住两轮。','Hold all three lamps for two rounds by round '+map.limit+'.')
+        copy.motif=text('三路夺灯','Three lamps')
+      }else if(map.fieldwork==='duet'){
+        copy.goal=text(map.limit+' 回合内同时驻守三座琴座，连续守住两轮。','Hold all three pedestals for two rounds by round '+map.limit+'.')
+        copy.motif=text('风梯换防','Lift relief')
+      }else{
+        copy.goal=text('守住主堡 12 轮，第 4、7、10 轮开始分别检查西、东、中哨旗色，至少成功两次。','Defend the keep for 12 rounds. Hold two flags at their deadlines, west at 4, east at 7 and center at 10.')
+        copy.motif=text('烽哨接力','Signal chain')
+      }
+      copy.tip=copy.routes
+      priorFronts.set(map,copy)
+    }
+    return priorFronts.get(map)
+  }
+  MV.initFieldwork=(s,kind)=>{
+    s.fieldwork=kind==='ice'?{kind,cracks:0}:kind==='duet'?{kind,discord:0,notes:0,last:0}:{kind,fuel:[0,0,0]}
+  }
+  const hardDeadlines=[9,8,11,9,12,15,8,10,19,15,12,22]
   const vanguard=[[],['infantry'],['ironwall'],['archer'],['siren'],['miner'],
     ['thornbow'],['falcon'],['tidelance','archer'],['runist','ironwall'],['infantry'],['ironwall','miner']]
   MV.difficultyOf=s=>s.config?MV.stageConfig(s.config,s.chapter).difficulty:s.difficulty??1
   MV.difficultyNames=T=>T(['轻松','标准','困难'],['Easy','Standard','Hard'])
   MV.classicMap=(base,i,difficulty=1)=>{
     if(difficulty===1)return base
-    if(![0,2].includes(difficulty)||base!==MV.chapters[i])throw Error('Invalid difficulty')
+    const sea=base?.mission==='tide'||base?.mission==='chronicle'
+    const chapters=base?.bookId?MV.books[base.bookId].chapters:sea?MV.tideChapters:MV.chapters
+    if(![0,2].includes(difficulty)||base!==chapters[i])throw Error('Invalid difficulty')
     if(!variants.has(base))variants.set(base,[])
     const rows=variants.get(base)
     if(rows[difficulty]&&rows[difficulty].economy===base.economy)return rows[difficulty]
     const easy=difficulty===0
-    const limit=base.mission==='hold'?base.limit:easy?base.limit+Math.ceil(base.limit/4):hardDeadlines[i]
+    const limit=base.mission==='hold'?base.limit:easy?base.limit+Math.ceil(base.limit/4):sea?base.hardLimit:hardDeadlines[i]
     const goal=limit===base.limit?base.goal:text(base.goal.zh.replace(base.limit+' 回合',limit+' 回合'),
       base.goal.en.replace('round '+base.limit,'round '+limit))
     const [player,enemy]=base.gold
     const gold=easy?[player+(i<3?14:18),Math.max(0,enemy-7)]:
       [Math.max(14,player-(i<4||i===11?3:6)),enemy+(i===0||i===11?6:10)]
     const enemyLimit=Math.max(3,(base.enemyLimit??4)+(easy?-1:1))
-    const elite=new Set(easy?[]:vanguard[i])
+    const elite=new Set(easy?[]:sea?base.elites??base.spawns.filter(u=>u.side&&!u.guard&&u.type!=='leader')
+      .slice(0,i<1?0:i<8?1:2).map(u=>u.type):vanguard[i])
     const spawns=base.spawns.map(u=>{
+      if(easy&&u.side&&u.type==='leader'&&u.branch){
+        const {branch,...novice}=u
+        return novice
+      }
       if(!u.side||u.guard||!elite.delete(u.type))return u
       return {...u,branch:1}
     })

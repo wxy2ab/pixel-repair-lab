@@ -47,6 +47,30 @@ test('both schools cover all three kinds and every troop has several compatible 
   }
 })
 
+test('the hall previews the permanent traits used to unlock studies for every hero', () => {
+  const base = game()
+  play(base, {kind:'economy',op:'build',type:'hall'})
+  const offers = M.heroOffers(base)
+  assert.equal(offers.length, 50)
+  for (const {id:hero, traits} of offers) {
+    const s = structuredClone(base)
+    const [{id}] = play(s, {kind:'hireHero',hero})
+    const u = s.units.find(unit => unit.id === id)
+    assert.deepEqual(M.affinities(u), traits, hero)
+    const courses = M.studyList(s, u)
+    for (const course of courses) {
+      const eligible = Object.entries(course.need).every(([key,minimum]) => traits[key] >= minimum)
+      assert.equal(!course.reason, eligible, hero + ' ' + course.id)
+    }
+    const available = courses.filter(c => !c.reason)
+    assert.ok(available.length, hero)
+    const choice = available.at(-1)
+    play(s, learn(id, choice.id))
+    assert.ok(M.abilities(u).includes(choice.id))
+    assert.equal(M.skills[choice.id].power + Math.sign(choice.power) * M.heroPower(u), choice.power)
+  }
+})
+
 test('learning pays only once and shares training limits without consuming the soldier’s action', () => {
   const s = game(), [,foot] = s.units
   for (const a of [learn(2,'skybolt'),learn(2,'heal'),learn(6,'impact'),learn(99,'impact'),learn(2,'__proto__')]) reject(s,a)
@@ -159,6 +183,25 @@ test('hero power affects healing, innate states and learned attacks and snapshot
   play(s,cast(1,'battlecry',2))
   assert.equal(M.skillEffects(s,foot).damage,30)
   assert.match(M.skillEffects(s,foot).list.at(-1).description.en,/30%/)
+})
+
+test('a mythic caster can save a maximum-power buff which lasts after the caster falls', () => {
+  // Origin 8959 draws Resonance, Seer’s blood and Starborn on Neva.
+  const hero = {id:'neva', level:60, xp:0, origin:8959, talents:{neva0:1, insight:1, focus:2}}
+  const s = M.newGame(1, 13, [{type:'siren', branch:0, xp:0, hero, learned:['sunmantle']}])
+  const lord = s.units[0], neva = s.units.find(u => u.hero?.id === 'neva')
+  assert.equal(M.heroInfo(neva).quality, 4)
+  assert.equal(M.heroPower(neva), 15)
+  assert.equal(M.heroPower(neva), M.maxHeroPower)
+  play(s, cast(neva.id, 'sunmantle', lord.id))
+  assert.equal(lord.effects[0].boost, 15)
+  assert.equal(M.skillEffects(s, lord).guard, M.skills.sunmantle.power + 15)
+  s.units = s.units.filter(u => u !== neva)
+  const loaded = JSON.parse(JSON.stringify(s))
+  assert.ok(M.valid(loaded))
+  assert.equal(M.skillEffects(loaded, loaded.units[0]).guard, M.skills.sunmantle.power + 15)
+  loaded.units[0].effects[0].boost++
+  assert.equal(M.valid(loaded), false)
 })
 
 test('learned debuffs affect combat forecasts and can be cleansed by a priest', () => {

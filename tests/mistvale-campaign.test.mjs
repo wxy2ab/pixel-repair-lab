@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import '../games/mistvale/campaign.js'
 import '../games/mistvale/units.js'
 import '../games/mistvale/creatures.js'
@@ -21,10 +22,10 @@ const unique = (points, id) => assert.equal(new Set(points.map(cell)).size, poin
 
 // Width, height, objective and the starting layer shared by the two armies.
 const layouts = [
-  [14, 10, 'villages', 0], [20, 14, 'hold', 0], [30, 18, 'commander', 0],
-  [31, 17, 'courier', 0], [26, 23, 'beacons', 0], [24, 17, 'foundry', 0],
-  [32, 20, 'cipher', 0], [18, 18, 'chord', 2], [35, 23, 'villages', 0],
-  [32, 24, 'commander', 1], [38, 18, 'hold', 0], [40, 26, 'eclipse', 0],
+  [14, 10, 'villages', 0], [18, 13, 'hold', 0], [22, 15, 'commander', 0],
+  [21, 14, 'courier', 0], [21, 17, 'beacons', 0], [24, 17, 'foundry', 0],
+  [20, 15, 'cipher', 0], [18, 18, 'chord', 2], [35, 23, 'villages', 0],
+  [24, 17, 'commander', 1], [38, 18, 'hold', 0], [40, 26, 'eclipse', 0],
 ]
 
 test('twelve distinct battlefields have bilingual briefings and legal deployments in their home realm', () => {
@@ -41,12 +42,19 @@ test('twelve distinct battlefields have bilingual briefings and legal deployment
     for (const key of ['title', 'story', 'goal', 'tip', 'outro', 'motif', 'routes']) {
       bilingual(map[key], theme + ' ' + key)
     }
-    assert.deepEqual(layers.map(layer => layer.z), [0, 1, 2])
+    const realms = [[0],[0],[0],[0],[0,1,2],[0],[0],[0,2],[0],[0,1],[0],[0,1,2]][index]
+    assert.deepEqual(MV.realms(map), realms)
+    assert.deepEqual(layers.map(layer => layer.z).filter(z => realms.includes(z)), realms)
     assert.deepEqual(spawns, layers.flatMap(layer => layer.spawns))
     assert.deepEqual(map.tiles, layers[0].tiles)
     for (const layer of layers) {
       assert.deepEqual([layer.w, layer.h, layer.theme], [w, h, theme])
       assert.equal(layer.tiles.length, h)
+      if (!realms.includes(layer.z)) {
+        assert.equal(layer.spawns.length, 0)
+        assert.match(layer.tiles.join(''), /^m+$/)
+        continue
+      }
       // A different forest, road or keep alone does not make a new layout.
       outlines.add(layer.tiles.join('\n').replace(/[^mw\n]/g, '.'))
       for (const row of layer.tiles) {
@@ -74,7 +82,7 @@ test('twelve distinct battlefields have bilingual briefings and legal deployment
       assert.ok(cells.every(p => p.z === home && tile(map, p) === 'c'))
     }
   }
-  assert.equal(outlines.size, 36)
+  assert.equal(outlines.size, 18)
 })
 
 test('numbered objectives, gates, treasures and arriving armies correspond to each mission', () => {
@@ -83,37 +91,39 @@ test('numbered objectives, gates, treasures and arriving armies correspond to ea
     const game = MV.newGame(index, 2026)
     const links = map.portals.flatMap(({ a, b }) => [a, b])
     const items = [...map.loot, map.treasure]
-    const spawns = waves.flatMap(w => w.spawns)
+    const fixed = [...items, ...links, ...map.spawns, ...map.veterans]
     // A pennant can deliberately identify a gate, enemy keep or ambush site.
-    unique([...items, ...links, ...map.spawns, ...map.veterans, ...spawns], theme + ' occupied twice')
+    unique(fixed, theme + ' occupied twice')
     unique(landmarks, theme + ' duplicate objective')
     for (const p of landmarks) bilingual(p.name, theme + ' landmark ' + cell(p))
     for (const wave of waves) {
       assert.ok(wave.round > 1 && wave.round <= map.limit && wave.spawns.length)
+      unique([...fixed, ...waves.filter(w => w.round === wave.round).flatMap(w => w.spawns)], theme)
       const ally = wave.requires !== undefined
       if (ally) assert.equal(tile(map, landmarks[wave.requires]), 'v')
       assert.ok(wave.spawns.every(p => p.side === (ally ? 0 : 1) && MV.unitTypes.includes(p.type)))
     }
     for (const p of [...items, ...links]) assert.match(tile(map, p) ?? '', /^[.fhr]$/)
-    assert.deepEqual([...new Set(map.portals.map(p => p.kind))].sort(), ['cave', 'rift', 'wind'])
+    const realms = MV.realms(map)
+    const kinds = realms.length === 3 ? ['cave', 'rift', 'wind'] : realms.length === 1 ? [] : [realms.includes(1) ? 'cave' : 'wind']
+    assert.deepEqual([...new Set(map.portals.map(p => p.kind))].sort(), kinds)
     for (const { a, b, kind } of map.portals) {
       assert.deepEqual([a.z, b.z], { cave: [0, 1], wind: [0, 2], rift: [1, 2] }[kind])
       assert.deepEqual(MV.portalAt(game, a).to, b)
       assert.deepEqual(MV.portalAt(game, b).to, a)
     }
     const shards = map.loot.filter(p => p.item === 'fragment')
-    assert.deepEqual(shards.map(p => p.z).sort(), [0, 1, 2])
+    assert.equal(shards.length, 3)
+    assert.deepEqual([...new Set(shards.map(p => p.z))].sort(), realms)
     assert.ok(map.loot.length - 3 >= 3 && map.loot.length - 3 <= 6)
     assert.ok(map.loot.every(p => MV.items[p.item] && !MV.items[p.item].rare))
     assert.ok(MV.items[map.treasure.item].rare)
-    const guardians = MV.wildUnits(game).slice(0, 3)
-    assert.deepEqual(guardians.map(p => p.z).sort(), [0, 1, 2])
-    for (const u of guardians) assert.ok(items.some(p => cell(p) === cell(u) && p.item !== 'fragment'))
+    const [guardian] = MV.wildUnits(game)
+    assert.equal(cell(guardian), cell(map.treasure))
     assert.deepEqual(game.wards, map.wards)
-    assert.equal(game.wild.length, 3 + map.wards.length)
-    assert.equal(map.wards.length > 0, index > 0)
+    assert.equal(game.wild.length, 1 + map.wards.length)
     for (const [i, w] of map.wards.entries()) {
-      const site = MV.wildSite(game, i + 3)
+      const site = MV.wildSite(game, i + 1)
       assert.equal(site.kind, w.kind)
       assert.equal(cell(site), cell(w))
       assert.equal(MV.wildAt(game, site).type, w.type)
@@ -134,14 +144,14 @@ test('numbered objectives, gates, treasures and arriving armies correspond to ea
       assert.equal(cell(landmarks.at(-1)), cell(map.spawns.find(u => u.side && u.type === 'leader')))
     }
     if (['courier', 'foundry', 'chord', 'eclipse'].includes(mission)) assert.equal(landmarks.length, 3)
-    if (mission === 'chord') assert.ok(landmarks.every(p => p.z === 2))
+    if (mission === 'chord') assert.deepEqual(landmarks.map(p => p.z), [0,2,2])
     if (mission === 'cipher') {
       assert.equal(landmarks.length, 5)
       assert.ok(MV.ringPlan(game.bells).every(i => landmarks[i]))
     }
-    if (['cipher', 'eclipse'].includes(mission)) assert.equal(new Set(landmarks.map(p => p.z)).size, 3)
+    if (['cipher', 'eclipse'].includes(mission)) assert.deepEqual([...new Set(landmarks.map(p => p.z))].sort(), realms)
   }
-  assert.deepEqual([...new Set(MV.chapters.map(m => m.portals.length))].sort(), [3, 4, 5])
+  assert.deepEqual([...new Set(MV.chapters.map(m => m.portals.length))].sort(), [0, 2, 3, 5])
 })
 
 // A route may leave the road, cross a bridge or change realms. An ordinary
@@ -170,8 +180,8 @@ test('both keeps have dry routes to every objective, reinforcement, loot and res
     const game = MV.newGame(index, 2026)
     const { plots, sources, clearings } = map.economy
     const leaders = game.units.filter(u => u.type === 'leader')
-    // The first four battles teach continuous road and bridge routes.
-    if (index < 4) {
+    // The relief columns in II–IV have continuous roads and bridges.
+    if (index > 0 && index < 4) {
       const road = walkableFrom(game, map, leaders.find(u => !u.side), true)
       assert.equal(road.size, map.tiles.join('').match(/[rkbvc]/g).length, map.theme)
     }
@@ -191,7 +201,7 @@ test('both keeps have dry routes to every objective, reinforcement, loot and res
     unique([...plots, ...sources, ...clearings], map.theme + ' resource overlap')
     for (const p of [...plots, ...sources, ...clearings]) assert.ok(!reserved.has(cell(p)), cell(p))
     const pools = new Set(clearings.map(cell))
-    assert.deepEqual([...new Set(game.eco.caches.map(p => p.z))].sort(), [0, 1, 2])
+    assert.deepEqual([...new Set(game.eco.caches.map(p => p.z))].sort(), MV.realms(map))
     for (const p of game.eco.caches) assert.ok(pools.has(cell(p)))
     // Include every possible cache spawn across all seeds.
     const goals = [...fixed, ...towns, ...plots, ...sources, ...clearings, ...MV.ecoMarkers(game), ...MV.wildUnits(game)]
@@ -241,10 +251,10 @@ test('routes stop in a new village but can cross one already held', () => {
   assert.equal(crosses(), true)
 })
 
-test('on round six only unguarded approaches receive reinforcements', () => {
-  const game = MV.newGame(1, 2026)
+test('in second-atlas saves on round six only unguarded approaches receive reinforcements', () => {
+  const game = MV.newGame(1, 2026, [], undefined, undefined, undefined, 1, 2)
   const rider = game.units.find(u => u.side === 0 && u.type === 'rider')
-  const [north, ...south] = MV.chapters[1].waves[0].spawns
+  const [north, ...south] = MV.previousChapters[1].waves[0].spawns
   assert.ok(MV.act(game, { kind: 'move', id: rider.id, x: north.x, y: north.y }))
   // Both sides pass to isolate the ambush from normal combat and recruiting.
   for (let i = 0; i < 9; i++) assert.ok(MV.act(game, { kind: 'end' }))
@@ -267,16 +277,16 @@ function play(state) {
     assert.ok(MV.valid(state))
   }
   assert.equal(state.phase, 'won', 'Chapter ' + (state.chapter + 1) + ', round ' + state.round + ', ' + state.reason)
-  assert.equal(state.reason, MV.chapters[state.chapter].mission)
+  assert.equal(state.reason, MV.mapOf(state).mission)
   assert.ok(MV.progress(state).current >= MV.progress(state).required)
-  assert.ok(state.round <= MV.chapters[state.chapter].limit)
+  assert.ok(state.round <= MV.mapOf(state).limit)
 }
 
-test('a full legal campaign retains the lord and two selected veterans', () => {
+test('a saved second-atlas campaign retains the lord and two selected veterans', () => {
   let veterans = []
   let bag = {}
-  for (const [chapter, map] of MV.chapters.entries()) {
-    const game = MV.newGame(chapter, 2026, veterans, bag)
+  for (const [chapter, map] of MV.previousChapters.entries()) {
+    const game = MV.newGame(chapter, 2026, veterans, bag, undefined, undefined, 1, 2)
     assert.deepEqual(game.bag, bag)
     if (chapter) {
       assert.equal(game.units.length, map.spawns.length + 2)
@@ -300,6 +310,6 @@ test('a full legal campaign retains the lord and two selected veterans', () => {
   }
 })
 
-test('the base armies can complete the later chapters without veterans', () => {
-  for (let chapter = 1; chapter < MV.chapters.length; chapter++) play(MV.newGame(chapter, 2026))
+test('second-atlas base armies can complete the later chapters without veterans', () => {
+  for (let chapter = 1; chapter < MV.chapters.length; chapter++) play(MV.newGame(chapter, 2026, [], undefined, undefined, undefined, 1, 2))
 })

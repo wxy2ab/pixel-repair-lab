@@ -48,7 +48,7 @@
         const done=M.puzzleSolved(s,p.id), a=s.puzzles[p.id]
         const hint=done?T('已解开','Solved'):!a.active?T('待探索','Unvisited'):
           M.puzzleUnlocked(s,p.id)?T('可解谜','Ready'):T('石印','Seals')+' '+solved+'/'+goal
-        const read=done&&p.id<3?' · '+T('刻盘读数 ','Dial ')+map.puzzles[3].target[p.z]:''
+        const read=done&&p.id<3?' · '+worlds(T)[p.id]+T('刻盘读数 ',' dial ')+map.puzzles[3].target[p.id]:''
         const name=worlds(T)[p.z]+' · '+hint+read
         return '<div class="pz-row pz-'+p.kind+(done?' solved':'')+'">'+
           btn('open:'+p.id,emblem(glyphs[p.kind])+'<span><b>'+L(p.title)+'</b><small>'+name+'</small></span>','pz-entry')+
@@ -162,7 +162,7 @@
     else content+=mosaic(T,p,a.board,done)
     if(done){
       return content+'<div class="pz-prize">'+icon('check')+T('机关已解开','Solved')+' · '+icon('gold')+' +8'+
-        (p.id<3?' · '+worlds(T)[p.z]+T('读数 ',' reading ')+M.mapOf(s).puzzles[3].target[p.z]:'')+
+        (p.id<3?' · '+worlds(T)[p.id]+T('刻盘读数 ',' dial ')+M.mapOf(s).puzzles[3].target[p.id]:'')+
         '</div>'+btn('journal',T('返回解谜手册','Return to journal'),'btn gold')
     }
     return content+hint(T,p,a)+'<div class="pz-controls">'+

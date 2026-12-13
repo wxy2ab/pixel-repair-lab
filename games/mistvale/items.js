@@ -10,7 +10,7 @@
     heroOnly:true, effect:{zh:cn,en:english},
   })
   const items = {
-    fragment:define('map','藏宝图碎片','Map fragment','每层一片，集齐三片后标出秘宝。','Collect one in each realm to reveal the treasure.'),
+    fragment:define('map','藏宝图碎片','Map fragment','集齐本章三张碎片，藏宝图会标出秘宝。','Collect all three fragments in this chapter to reveal the treasure.'),
     purse:define('instant','旅商钱袋','Merchant purse','拾取立即获得 12 金币。','Gain 12 gold immediately.'),
     potion:define('use','红莓药水','Berry tonic','为一支部队恢复 18 点生命。','Restore up to 18 HP to one unit.'),
     elixir:define('use','疾风露','Wind dew','未结束行动的部队恢复全部移动点。','Restore full movement to a unit that has not finished acting.'),
@@ -36,7 +36,7 @@
     crown:define('equip','万军王冠','Crown of Hosts','佩戴时全军每击伤害 +2。多顶王冠不叠加。','While worn, all allied strikes deal 2 more damage. Does not stack.',true),
     phoenix:define('equip','不死鸟之羽','Phoenix plume','承受致命一击时消耗羽毛，恢复半数生命并结束交战。','Breaks on a fatal hit, restoring half HP and ending combat.',true),
     hourglass:define('use','逆流沙漏','Hourglass','恢复一支已行动部队的移动和攻击机会。','Fully refresh a unit that has finished acting.',true),
-    aurora:define('use','极光圣杯','Aurora chalice','三层所有友军立即恢复 24 点生命。','Restore up to 24 HP to each ally in all three realms.',true),
+    aurora:define('use','极光圣杯','Aurora chalice','全军立即恢复 24 点生命，不受层级限制。','Restore up to 24 HP to each ally across the entire map.',true),
   }
   const held = id => Object.hasOwn(items,id) && ['equip','use'].includes(items[id].kind)
   function initItems(s,inherit={}) {
@@ -76,6 +76,67 @@
     oathblade:{damage:2,hp:5}, mistorb:{heal:6,evade:5},
     sunlance:{damage:3,mp:1,hp:6}, moonaegis:{heal:9,hp:12,evade:5},
     lionheart:{damage:5,hp:22,evade:5}, starveil:{heal:15,evade:15,mp:2},
+  }
+  // The engine evaluates each direction of an exchange from its starting
+  // positions. Keep the numbers in the bag, forge and forecast in sync.
+  function tactic(who,percent,zh,en,when) {
+    const sign=(percent>0?'+':'−')+Math.abs(percent)+'%'
+    const text=who==='ally' ? {
+      zh:zh+'，受到的伤害 '+sign+'。护邻只取最高值。',
+      en:en+' take '+sign+' damage. Only the strongest gear aura applies.',
+    } : {
+      zh:zh+'，'+(who==='unit'?'伤害':'受到的伤害')+' '+sign+'。',
+      en:en+(who==='unit'?' deal ':' take ')+sign+' damage.',
+    }
+    return {who,percent,when,text}
+  }
+  const tactics = {
+    boots:tactic('unit',12,'主动近战夹击时','Flanking melee attacks',c=>c.flank),
+    cloak:tactic('target',-14,'身处森林且敌人相距至少两格时','In woods, against strikes from 2+ hexes away, you',
+      c=>c.to==='f' && c.distance>=2),
+    prism:tactic('unit',12,'招式克制目标阵型时','Strikes with a favorable matchup',c=>c.counter>0),
+    bell:tactic('ally',-14,'邻军遭敌人主动攻击，交战之初生命不超过一半时',
+      'Adjacent allies that start combat defending at half HP or less',
+      c=>!c.retaliation && c.target.hp*2<=M.stats(c.target).hp),
+    emberseal:tactic('unit',15,'攻击村庄、城墙或主堡上的目标时',
+      'Strikes against units on villages, ramparts or keeps',c=>['v','c','k'].includes(c.to)),
+    drakeplate:tactic('target',-16,'遭近战攻击且攻击者有同伴贴身围攻时',
+      'When facing two or more adjacent foes of one side in melee, you',c=>c.attack.range==='melee' && c.supports.length>0),
+    cloudstep:tactic('unit',16,'占据擅长地形且没有相邻友军时',
+      'On favored terrain with no adjacent allies, you',c=>c.ground>0 && !c.allies.length),
+    starlamp:tactic('ally',-18,'邻军遭魔法普攻时（反击和技能除外）',
+      'Adjacent allies attacked by a magic strike (excluding counters and skills)',c=>!c.retaliation && c.attack.magic),
+    oathblade:tactic('unit',15,'紧邻友军并发动近战反击时','With an adjacent ally, your melee counters',
+      c=>c.retaliation && c.attack.range==='melee' && c.allies.length>0),
+    mistorb:tactic('unit',14,'紧邻卫队或重甲友军，攻击距离至少两格时',
+      'With adjacent allied Line or Armored troops, your strikes at 2+ hexes',
+      c=>c.distance>=2 && c.allies.some(u=>['line','armor'].includes(M.formation(u)))),
+    sunlance:tactic('unit',18,'攻击受掩护或被夹击的目标时',
+      'Strikes against screened or flanked targets',c=>c.flank || c.screen),
+    moonaegis:tactic('ally',-16,'邻军被两格及以外的敌人主动攻击时',
+      'Adjacent allies attacked from 2+ hexes away',c=>!c.retaliation && c.distance>=2),
+    lionheart:tactic('unit',16,'反击时若没有相邻友军','Without adjacent allies, your counters',
+      c=>c.retaliation && !c.allies.length),
+    starveil:tactic('ally',-20,'穿戴者行动结束后，邻军遭反击时',
+      'After the wearer acts, adjacent allies facing a counter', (c,owner)=>c.retaliation && owner.acted),
+  }
+  const gearTacticText=id=>tactics[id]?.text??null
+  for(const [id,rule] of Object.entries(tactics)){
+    const item=items[id]
+    item.effect??=item.desc
+    item.desc={zh:item.desc.zh+rule.text.zh,en:item.desc.en+' '+rule.text.en}
+  }
+  function gearTactics(ctx,add) {
+    const {unit,target,protectors}=ctx
+    const attack=tactics[unit.gear],defense=tactics[target.gear]
+    if(attack?.who==='unit' && attack.when(ctx))add(items[unit.gear].name,attack.percent)
+    if(defense?.who==='target' && defense.when(ctx))add(items[target.gear].name,defense.percent)
+    let best
+    for(const ally of protectors){
+      const rule=tactics[ally.gear]
+      if(rule?.who==='ally' && (!best || rule.percent<tactics[best].percent) && rule.when(ctx,ally))best=ally.gear
+    }
+    if(best)add(items[best].name,tactics[best].percent)
   }
   function gearStats(r,id) {
     const bonus=bonuses[id]
@@ -120,9 +181,12 @@
   }
   const canWear = (u,item) => u.side===0 && items[item].kind==='equip' &&
     (!items[item].heroOnly || u.type==='leader' || !!M.heroInfo?.(u))
+  // After an attack, passing one damage item down the line would give the
+  // whole army its bonus. A newly recruited unit can still fill an empty slot.
+  const gearLocked = u => !!(u?.gear && u.acted)
   function usable(s,u,item) {
     if(!u || u.side || s.side || s.phase!=='playing'||!held(item)||!s.bag[item])return false
-    if(items[item].kind==='equip')return u.gear!==item && canWear(u,item)
+    if(items[item].kind==='equip')return !gearLocked(u) && u.gear!==item && canWear(u,item)
     switch(item){
       case 'potion':
       case 'aurora':return recipients(s,u,item).some(wounded)
@@ -139,7 +203,7 @@
   function itemAction(s,u,{kind,item},events) {
     if(!u||u.side||s.side)return false
     if(kind==='unequip'){
-      if(!u.gear)return false
+      if(!u.gear||gearLocked(u))return false
       item=u.gear
       dropGear(s,u)
     }else{
@@ -184,5 +248,6 @@
     if(!Object.entries(s.bag).every(([id,n])=>held(id)&&Number.isSafeInteger(n)&&n>=1))return false
     return s.units.every(u=>u.gear===undefined||(typeof u.gear==='string'&&held(u.gear)&&canWear(u,u.gear)))
   }
-  Object.assign(M,{items,initItems,fragments,lootAt,pickup,gearStats,dropGear,revive,relicBonus,usable,itemAction,carryItems,validItems})
+  Object.assign(M,{items,initItems,fragments,lootAt,pickup,gearStats,gearTactics,gearTacticText,gearLocked,
+    dropGear,revive,relicBonus,usable,itemAction,carryItems,validItems})
 })()

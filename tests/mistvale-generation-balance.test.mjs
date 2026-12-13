@@ -47,24 +47,29 @@ test('no dry island can strand a puzzle, treasure, resource or replenishment slo
   }
 })
 
-test('unversioned saves retain the exact original map and cannot replace the new preview in cache', () => {
-  const s = M.createExpedition(sample(0))
+test('both earlier generators retain their layouts without replacing the current preview in cache', () => {
+  const s = M.createExpedition(sample(0), 0, [], undefined, undefined, 2)
   assert.equal(s.generator, 2)
-  const preview = M.mapOf(s)
+  const version2 = M.mapOf(s)
+  assert.ok(M.valid(structuredClone(s)))
+  const preview = M.mapOf({ chapter: 0, config: s.config })
+  assert.deepEqual(M.realms(preview), [0])
+  assert.deepEqual(M.realms(version2), [0, 1, 2])
+  assert.equal(M.mapOf(structuredClone(s)), version2)
   delete s.generator
   const original = M.mapOf(s)
   assert.notEqual(original, preview)
   assert.deepEqual(original.gold, [45, 8])
   assert.ok(!walk(original).has('1:6,9'))
-  assert.ok(walk(preview).has('1:6,9'))
+  assert.ok(walk(version2).has('1:6,9'))
   // On this map no reservations move. A new bridge joins two dry patches.
-  assert.deepEqual(preview.economy, original.economy)
-  assert.deepEqual(preview.spawns, original.spawns)
+  assert.deepEqual(version2.economy, original.economy)
+  assert.deepEqual(version2.spawns, original.spawns)
   s.gold = [...original.gold]
   assert.ok(M.valid(structuredClone(s)))
   assert.equal(M.mapOf(structuredClone(s)), original)
   assert.equal(M.mapOf({ chapter: 0, config: s.config }), preview)
-  s.generator = 3
+  s.generator = 4
   assert.equal(M.valid(s), false)
 
   const config = M.scenario(sample(1409))
@@ -73,6 +78,42 @@ test('unversioned saves retain the exact original map and cannot replace the new
   assert.deepEqual([shrine.kind, shrine.x, shrine.y, shrine.z, old.limit], ['lights',21,7,1,40])
   assert.ok(!walk(old).has(key(shrine)))
   assert.ok(walk(M.mapOf({ config, chapter: 0 })).has(key(shrine)))
+})
+
+test('finishing a saved expedition preserves its generator and escorts in the next chapter', () => {
+  const config = { seed:23, mode:'puzzle', puzzles:1, length:2, stages:[null,{mode:'war'}] }
+  for (const version of [1,2,3]) {
+    const s = M.createExpedition(config,0,[],undefined,undefined,version)
+    for (let i=0; i<250 && s.phase==='playing'; i++)
+      assert.ok(M.act(s, M.puzzleAI(s) ?? {kind:'end'}))
+    assert.equal(s.phase, 'won')
+    const next = M.nextChapter(structuredClone(s), [s.units[1].id])
+    assert.ok(M.valid(structuredClone(next)))
+    assert.equal(next.generator, version === 1 ? undefined : version)
+    const map = M.mapOf(next)
+    assert.deepEqual(M.realms(map), version === 3 ? [0] : [0,1,2])
+    assert.equal(next.units.find(u=>key(u)===key(map.veterans[0])).type, s.units[1].type)
+  }
+})
+
+test('compact campaigns keep three distinct guarded prizes and all resource types in active realms', () => {
+  for (const mode of ['war','city','mixed','puzzle']) for (const puzzles of [1,2,3]) {
+    const s = M.createExpedition({mode, puzzles, seed:13, size:0, sides:4, richness:1, guarding:'varied'})
+    const map = M.mapOf(s), active = M.realms(map), guardians = M.wildUnits(s)
+    assert.ok(M.valid(s))
+    assert.equal(guardians.length, 3+s.wards.length)
+    assert.equal(new Set(guardians.slice(0,3).map(p=>p.type)).size, 3)
+    assert.equal(new Set(guardians.map(key)).size, guardians.length)
+    assert.ok(guardians.every(p=>active.includes(p.z)))
+    assert.equal(key(guardians[0]),key(map.treasure))
+    const prizes = map.loot.filter(p=>p.item!=='fragment').map(key)
+    for (const p of guardians.slice(1,3)) assert.ok(prizes.includes(key(p)))
+    if (s.eco) {
+      const {sources} = map.economy
+      assert.deepEqual([...new Set(sources.map(p=>p.type))].sort(), ['crystal','gem','metal','stone','wood'])
+      assert.ok([...sources,...s.eco.caches].every(p=>active.includes(p.z)))
+    }
+  }
 })
 
 test('compact multi-army deployments leave every stronghold ten hexes and six ramparts', () => {

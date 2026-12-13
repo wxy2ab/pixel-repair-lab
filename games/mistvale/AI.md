@@ -4,7 +4,7 @@
 
 单文件版和源码版都能离线游玩。AI 托管在游戏内运算。只有使用「AI 编剧」向模型生成或修改设计时，才需要可访问的模型服务。请先确认服务支持 OpenAI 兼容的 Chat Completions 接口。
 
-**调整难度**　生成或导入故事后，在预览里选择「本章难度」。若要统一所有章节，点「应用到全战役」。可先统一为标准，再把序章调到轻松，终章调到困难。调整后可重新预览三层地图，导出时会一并保存设置。这些操作在本地完成。
+**调整难度**　生成或导入故事后，在预览里选择「本章难度」。若要统一所有章节，点「应用到全战役」。可先统一为标准，再把序章调到轻松，终章调到困难。预览只显示任务所需的层。若要玩家走访地下或天空，请把剧情地标放在对应层，或设置需要跨层的机关。导出时会一并保存设置。这些操作在本地完成。
 
 **设计城建节奏**　故事战役默认每回合经营不限次。可在创作要求里写「只把第二章的买卖限制为每回合一笔」，或在剧本 JSON 的第二章加入 `"townLimits":{"trade":1}`。建设、特训、制作和工程仍可按资源和前置条件连续进行。详见[每回合经营次数](README.md#每回合经营次数)。
 
@@ -78,7 +78,7 @@ try {
 
 Both the single HTML file and the source edition support offline play. Autoplay runs inside the game. To generate or revise designs with **AI Writer**, use a model service that supports OpenAI-compatible Chat Completions.
 
-**Difficulty**　After generating or importing a story, select **Difficulty** in the chapter preview. Choose **Apply to all** to set a baseline, then set the opening chapter to Easy and the finale to Hard. You can preview the new layouts on all three layers and export your settings offline.
+**Difficulty**　After generating or importing a story, select **Difficulty** in the chapter preview. Choose **Apply to all** to set a baseline, then set the opening chapter to Easy and the finale to Hard. Preview shows only the layers required by the chapter. Place a story site in the Depths or Sky or add a multi-layer puzzle to take the party there. You can export your settings offline.
 
 **Setting the pace of a town**　Town actions are unlimited by default. Ask the writer to “allow only one purchase or sale per turn in chapter 2” or add `"townLimits":{"trade":1}` to the second chapter in your story JSON. Building, training, crafting and project work can continue while resources and prerequisites allow. See [Town action limits](README.md#town-action-limits).
 

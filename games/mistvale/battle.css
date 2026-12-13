@@ -96,3 +96,88 @@ dialog.profile{width:min(620px,96vw)}
   #details{max-height:32dvh}
   #actions>.btn:not(.gold){font-size:14px}
 }
+/* Position planning shares the combat odds and the formation reference. */
+.battle-strip button.plan-open{color:#8ee6d5!important;background:#103036;border-color:#498477}
+.battle-strip.many{grid-template-columns:minmax(0,1fr) auto}
+.battle-strip.many .ability-rail{grid-column:1/-1}
+.battle-strip.many:not(:has(.plan-open)){grid-template-columns:minmax(0,1fr)}
+dialog.combat{width:min(540px,94vw)}
+.combat .duel{margin-bottom:7px}
+.combat .fighter .portrait{width:clamp(52px,9vh,87px);margin:0 auto 2px}
+.exchange-risk{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px;font-size:13px;margin:8px 0 12px}
+.exchange-risk>div{display:flex;gap:3px 10px;justify-content:center;flex-wrap:wrap;border-block:1px solid #558b7c70;background:#112f32;color:#a0e4ca;padding:7px 3px}
+.exchange-risk>div+div{background:#312628;color:#ffb29c;border-color:#9f66546b}
+.exchange-risk span{white-space:nowrap}
+.exchange-risk b{font-variant-numeric:tabular-nums}
+.first-strike,.plan-protection,.plan-danger{padding:7px 10px;border-left:2px solid #76cfc2;background:#113339;color:#a2e4d6;font-size:13px;line-height:1.5;margin-block:7px}
+.first-strike,.plan-danger.hot{border-color:#ee9365;color:#ffc4a5;background:#3c2a27}
+.battle-guide,.plan-return{color:#c7d8de;font-size:13px;line-height:1.55;margin-top:9px}
+.battle-guide summary,.plan-return summary{cursor:pointer;color:#ffdc9c;padding:7px 0}
+.battle-guide b{color:#ffdf9c}
+.match-scroll{overflow:auto;scrollbar-width:thin}
+.battle-guide table{width:100%;border-collapse:separate;border-spacing:2px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.battle-guide th,.battle-guide td{padding:5px 4px;background:#0e202a;font-size:12px}
+.battle-guide th{background:#263b49;color:#ecd7a2}
+.battle-guide tr>:first-child{position:sticky;left:0}
+.battle-guide tr:hover td{outline:1px solid #d9c285}
+.battle-guide td.good{color:#97e6bb;background:#1d4038}
+.battle-guide td.bad{color:#ffb698;background:#412b2a}
+dialog.formation{width:min(860px,95vw);max-width:95vw;max-height:94dvh;font-variant-numeric:tabular-nums}
+.formation .content{padding:14px 18px 0}
+.formation .ic{width:16px;height:16px;vertical-align:middle}
+.plan-controls,.plan-layout{display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr;align-items:center;margin-bottom:12px}
+.plan-layout{grid-template-columns:minmax(0,1.3fr) minmax(302px,1fr);align-items:start}
+.plan-actor,.plan-opponent,.plan-line,.plan-versus,.plan-legend,.plan-switch{display:flex;align-items:center;gap:9px}
+.plan-actor{grid-column:1/-2}
+.plan-controls:has([data-plan=weapon]) .plan-actor{grid-column:auto}
+.plan-controls select,.plan-switch select,.plan-switch button{font:inherit;font-size:14px;min-width:0;padding:7px;color:#ffe6ac;background:#1d3344;border:1px solid #597383;border-radius:4px;min-height:38px;cursor:pointer}
+.plan-opponent{border-top:1px solid #46606b;padding:10px 0}
+.plan-actor b,.plan-opponent b{font:700 17px var(--type);color:#ffebbe}
+.plan-actor small,.plan-opponent small{display:block;color:#c4d8df;font-size:13px}
+.plan-opponent .portrait,.plan-actor .portrait{width:46px}
+.plan-actor .portrait{border-color:#8edccc}
+.plan-opponent .portrait{border-color:#ef9c7a}
+.plan-chart,.plan-results{border-radius:5px;border:1px solid #425f6d;padding:11px;background:linear-gradient(145deg,#1a303f,#0e1e2d)}
+.plan-caption{font-size:14px;text-align:center;color:#d4e6eb}
+.plan-map{display:block;width:100%;height:clamp(200px,37vh,365px);background:#0a1923;border-radius:3px;touch-action:manipulation;margin:8px auto}
+.plan-map text{font:bold 17px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.plan-map [data-cell]{cursor:pointer}
+.plan-map [data-cell]:hover path{stroke:#fff5c0;stroke-width:3px}
+.plan-legend{justify-content:center;gap:16px;font-size:12px;color:#ffde83}
+.plan-legend span:first-child{color:#89e2ff}
+.plan-legend span:last-child{color:#ff9e90}
+.plan-switch{gap:5px;margin-top:10px}
+.plan-switch button{font:600 23px/1 Georgia;width:38px;padding:0}
+.plan-switch select{flex:1}
+.plan-line,.plan-versus{justify-content:space-between;color:#ffe3a5;font-size:14px;flex-wrap:wrap;gap:3px}
+.plan-line{padding:0 1px 9px}
+.plan-versus span{color:#ffba9a}
+.plan-results .exchange-risk{margin:8px 0}
+.plan-results .combat-stats{padding:6px 9px}
+.plan-results .combat-stats b{width:100%}
+.plan-danger{margin-bottom:0}
+.plan-pin{display:block;font-size:13px;line-height:1.4;margin:8px 0 1px;padding:7px;color:#a9e2eb;border:1px solid #466a79;border-radius:4px;width:100%}
+.plan-pin:hover,.plan-pin[aria-pressed=true]{color:#ffe195;background:#2a3437}
+.plan-results small,.plan-delta{display:block;font-size:12px;line-height:1.6;color:#bfd6e0}
+.plan-delta{font-size:13px;margin-top:9px;color:#ffdf94}
+.formation .content>.plan-note{font-size:13px;margin-bottom:6px;color:#c0d3dd;line-height:1.55}
+.plan-actions{position:sticky;bottom:0;padding:10px 0 13px;background:#142633;z-index:1}
+@media(max-width:730px){
+  .formation .content{padding:9px 10px 0}
+  .plan-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+  .plan-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .plan-controls:has([data-plan=weapon]) .plan-actor{grid-column:1/-1}
+  .plan-actor .portrait,.plan-opponent .portrait{width:36px}
+  .plan-map{height:clamp(155px,26vh,270px);margin-block:4px}
+  .plan-chart,.plan-results{padding:8px}
+  .plan-controls select,.plan-switch select,.plan-caption{font-size:12px;padding:3px}
+  .plan-line,.plan-opponent{padding-block:3px}
+  .plan-switch{margin-top:5px}
+  .exchange-risk{font-size:12px}
+  .plan-legend{gap:10px}
+  .plan-danger,.plan-protection{font-size:12px;padding:4px 6px}
+  .combat .content{padding:12px}
+  .combat .fighter b{font-size:16px}
+  .combat .row .btn{font-size:12px}
+}
+@media(max-height:440px){.plan-actions{position:static}}

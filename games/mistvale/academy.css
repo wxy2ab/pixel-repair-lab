@@ -1,5 +1,10 @@
 /* Field academy. The tabs and available stock remain legible on narrow screens. */
 dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padding-top:110px}
+dialog.academy.hiring{scroll-padding-top:206px}
+@media(min-width:1130px){
+  dialog.academy.hiring{width:min(1240px,95vw)}
+  .ac-grid.ac-offers{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 .academy .heading{height:53px;z-index:3}
 .academy .content{padding:0 18px 18px;font-size:14px;font-variant-numeric:tabular-nums}
 .academy .ic{width:17px;height:17px;flex:none}
@@ -96,7 +101,55 @@ dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padd
 .ac-candidate .portrait{width:56px}
 .ac-candidate strong{display:block;font-size:19px}
 .ac-candidate small .ic{margin-right:5px;width:15px}
-.ac-card.ac-offer{border-left:3px solid var(--accent);padding:14px}
+[data-quality="0"]{--quality:#ced9de}
+[data-quality="1"]{--quality:#85e6b4}
+[data-quality="2"]{--quality:#81caff}
+[data-quality="3"]{--quality:#ffbf65}
+[data-quality="4"]{--quality:#f7a4ee}
+.hero-link[data-quality]{color:var(--quality,#ffdc8c)}
+.hero-badge[data-quality]{color:var(--quality,#ffdd91);border-color:currentColor;background:#111e29}
+.ac-grade{display:inline-flex;align-items:center;gap:4px;color:var(--quality);font-size:13px;font-weight:700;white-space:nowrap;line-height:1.5;border:1px solid currentColor;border-radius:4px;padding:2px 7px;background:#10202e;border-color:color-mix(in srgb,currentColor 50%,transparent)}
+.ac-grade .ic{width:15px;height:15px}
+.ac-candidate .ac-grade{margin-left:auto}
+.ac-candidate>div{min-width:0;overflow-wrap:anywhere}
+.ac-card.ac-offer{--accent:var(--quality,#ebcd91);border-left:3px solid var(--accent);padding:14px}
+.ac-offer[data-quality="4"]{background:linear-gradient(125deg,#412c49,#231f35 55%,#141d2a)}
+.ac-offer[data-quality="3"]{background:linear-gradient(125deg,#44362d,#252832 55%,#131f2b)}
+.ac-traits{display:grid;gap:4px 16px;padding:7px 10px;font-size:13px;line-height:1.5;background:#06132466;border-radius:4px}
+.ac-profile>.ac-traits{grid-column:1/-1}
+.ac-tactic{grid-column:1/-1;padding:6px 10px;font-size:13px;line-height:1.5;color:#d4e4e8;border-left:2px solid #bd9753;background:#e3c27a0a}
+.ac-tactic b{margin-right:9px;color:#ffe19a}
+.ac-tactic[data-kind="active"]{border-color:#be91ed;background:#9c7dde10}
+.ac-tactic[data-kind="active"] b{color:#dfbcff}
+.ac-tactic[data-kind="expedition"]{border-color:#6fcfb5;background:#71ceaa0a}
+.ac-tactic[data-kind="expedition"] b{color:#91e4ca}
+.ac-origin .ac-future{margin:6px 0;line-height:1.55}
+.ac-future b{display:block;color:#efcf92}
+.ac-offer[hidden]{display:none}
+.ac-variation{display:flex;flex-wrap:wrap;gap:2px 10px;grid-column:1/-1;color:#c0d3dc}
+.ac-variation span{white-space:nowrap}
+.ac-variation .gain{color:#97ebc3}
+.ac-variation .loss{color:#ffa58f}
+.ac-perk{color:#e0e6e9}
+.ac-perk b{margin-right:10px;color:var(--quality)}
+.ac-odds summary,.ac-origin summary{cursor:pointer;color:#d6e5ed;font-size:13px;padding:5px 0}
+.ac-odds summary:hover,.ac-origin summary:hover{color:#ffdf9f}
+.ac-origin p,.ac-odds p{font-size:13px;margin:2px 0 6px;color:#bfcfd8}
+.ac-odds>div{display:flex;gap:4px 18px;flex-wrap:wrap;padding:5px 0}
+.ac-odds span{color:var(--quality)}
+.ac-finder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:sticky;top:111px;z-index:1;padding:6px 0;background:#13232f}
+.ac-finder select{min-width:0;width:100%;color:#ffdf9f;background:#203647;border:1px solid #5b7584;border-radius:4px;padding:6px;min-height:36px;font:inherit;cursor:pointer}
+.ac-search{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+.ac-search input{flex:1;min-width:0;background:#0a1823;color:#f3e8ce;padding:7px 10px;font:inherit;border:1px solid #496774;border-radius:4px}
+.ac-search input::placeholder{color:#adc1ca}
+.ac-search output{font-size:13px;font-variant-numeric:tabular-nums;color:#bad8df}
+.ac-search .ac-reset{padding:6px 9px;color:#efcf92;font-size:13px}
+.ac-finder :focus-visible{outline:2px solid #e3c488}
+@media(min-width:761px){.ac-finder{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){.ac-finder{grid-template-columns:repeat(6,minmax(0,1fr))}.ac-finder select{grid-column:span 2}.ac-finder select:nth-of-type(-n+2){grid-column:span 3}}
+.ac-grid.ac-offers{margin-top:4px}
+.ac-offers>.ac-note{grid-column:1/-1}
+.troop-head+.ac-traits{margin:8px 0}
 .ac-footer{margin-top:auto;padding-top:7px;border-top:1px solid #57707b59}
 .ac-footer small{display:block}
 .ac-footer>.ac-line{margin-top:6px}
@@ -113,6 +166,7 @@ dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padd
 .ac-study-title .ic{height:22px;width:22px}
 .ac-study-title small{font-size:12px}
 @media(min-width:601px){
+  .ac-profile>.ac-traits{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ac-signature{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
   .ac-signature h4{grid-column:1/-1}
   .ac-signature .ac-node+.ac-node{margin-top:0}
@@ -124,6 +178,12 @@ dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padd
   .academy .heading h2{font-size:20px}
   .academy .content{padding:0 11px 12px;font-size:13px}
   .ac-tabs{top:47px;padding:7px 0}
+  .ac-finder{top:101px}
+  .ac-finder select{font-size:12px;padding:4px;min-height:38px}
+  .ac-candidate{gap:8px}
+  .ac-grade{font-size:12px;padding:2px 5px}
+  .ac-traits{font-size:12px;padding:6px 8px}
+  .ac-tactic{font-size:12px;padding:5px 8px}
   .ac-tabs button{gap:4px;font-size:14px}
   .ac-profile{padding:11px 12px 9px;grid-template-columns:minmax(0,1fr) minmax(190px,36%);gap:8px}
   .ac-nameplate{gap:11px}
@@ -156,6 +216,11 @@ dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padd
   .ac-filters button{min-height:40px}
 }
 @media(max-width:440px){
+  .ac-finder{gap:4px}
+  .ac-search{gap:5px;font-size:13px}
+  .ac-search .ac-reset{padding:6px}
+  html[lang=en] .ac-finder select{font-size:11px}
+  .ac-origin summary,.ac-odds summary{padding:8px 0}
   .ac-tabs button{font-size:13px}
   .ac-item canvas{width:19px;height:19px}
   .ac-stock{gap:2px 8px;font-size:13px}
@@ -176,6 +241,6 @@ dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padd
   .ac-filters button{font-size:11px}
 }
 @media(max-height:460px){
-  .ac-tabs{position:static}
+  .ac-tabs,.ac-finder{position:static}
   .academy .heading{height:42px}
 }

@@ -10,12 +10,14 @@ const { values: args } = parseArgs({ options: {
   source: string, suite: string, seed: string, samples: string, chapters: string,
   mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
   victory: string, project: string, buildings: string, richness: string,
-  story: string, choices: string, batch: flag, verify: flag, json: flag, help: flag,
+  story: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string,
 } })
 if (args.help) {
   console.log(`node scripts/simulate-mistvale.mjs [options]
   --suite classic,random,story   Default sets. Add tour for the four-stage examples/tour.json
                                  Add campaign for a connected twelve-chapter main campaign
+                                 tide for independent Tidekin maps, tide-route for their connected story
+                                 grove, forge, sky and dusk for faction maps, append -route for a full campaign
   --batch                        3 samples, all 12 classic chapters (default 1 sample, chapters 1–3)
   --seed 2026                    First uint32 seed (default 2026, authored seed for stories)
   --samples 3                    Consecutive seeds per case, 1–24
@@ -30,6 +32,7 @@ if (args.help) {
   --story file.json              Test a local AI story in place of both bundled books
   --choices 01                   Story decisions, one digit per transition, default 0
   --style balanced               Player AI (balanced, raider, warden, settler, explore)
+  --charge 0                     First N player turns march at the enemy keep before normal AI
   --source path                  Trusted game source directory, e.g. a frozen baseline
   --verify                       Validate saves after every command (slower)
   --json                         Print machine-readable summaries and per-game records
@@ -49,13 +52,17 @@ function select(value, allowed) {
   return [...new Set(choices)]
 }
 const source = resolve(args.source ?? fileURLToPath(new URL('../games/mistvale/', import.meta.url)))
-const suites = select(args.suite ?? 'classic,random,story', ['classic', 'random', 'story', 'tour','campaign'])
+const bookIds=['grove','forge','sky','dusk']
+const suites = select(args.suite ?? 'classic,random,story', ['classic', 'random', 'story', 'tour','campaign','tide','tide-route',
+  ...bookIds.flatMap(id=>[id,id+'-route'])])
 const samples = number(args.samples ?? (args.batch ? 3 : 1), 1, 24, 'samples')
 const seed = args.seed === undefined ? undefined : number(args.seed, 0, 0xffffffff, 'seed')
 const modes = select(args.mode, ['war', 'city', 'mixed', 'puzzle'])
 const choices = args.choices ?? '0'
 const style = args.style ?? 'balanced'
 const heroMode = args.heroes ?? 'assist'
+const charge = number(args.charge??0,0,99,'charge')
+if(charge&&suites.some(name=>!['classic','tide',...bookIds].includes(name)))throw Error('Use --charge with standalone classic, tide, grove, forge, sky or dusk')
 if (!['manual','assist','full'].includes(heroMode)) throw Error('Unknown hero management mode')
 if (!/^[01]{1,7}$/.test(choices)) throw Error('Use 1–7 binary story choices')
 if (!['balanced', 'raider', 'warden', 'settler', 'explore'].includes(style)) throw Error('Unknown AI style')
@@ -67,8 +74,12 @@ const options = {
   richness: number(args.richness ?? 2, 1, 3, 'richness'),
   project: args.project ?? 'off', victory: args.victory ?? 'leaders',
 }
-for (const script of ['campaign', 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'scenarios', 'expeditions',
-  'puzzles', 'economy', 'tactics', 'engine', 'operations', 'wild', 'missions', 'stories', 'library']) {
+const tideScripts = suites.some(name=>name.startsWith('tide')) ?
+  ['tide-early','tide-middle','tide-finale','tide','tide-ai'] : []
+const books=bookIds.filter(id=>suites.includes(id)||suites.includes(id+'-route'))
+const bookFiles=books.flatMap(id=>id==='dusk'?['dusk','dusk-early','dusk-middle','dusk-finale']:[id])
+for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'scenarios', 'expeditions',
+  'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library']) {
   const file = resolve(source, script + '.js')
   if (['creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations'].includes(script) && !existsSync(file)) continue // Earlier baselines
   await import(pathToFileURL(file).href)
@@ -147,6 +158,18 @@ function recordEvents(metrics, events, side) {
   }
 }
 
+// A reproducible comparison opening. Keep the lord home to recruit and
+// move each existing company once towards the closest enemy keep. Do not
+// touch any RNG or change the opposition, roster or resources in either run.
+function directOrder(s,marched) {
+  const destination=M.mapOf(s).spawns.find(u=>u.side&&u.type==='leader')
+  for(const u of s.units){
+    if(u.side||u.type==='leader'||u.acted||marched.has(u.id))continue
+    marched.add(u.id)
+    const move=M.pursue(s,u,destination)
+    if(move)return move
+  }
+}
 function simulate(s, suite, mode) {
   const map = M.mapOf(s)
   const id = { suite, mode, chapter: s.chapter + 1, seed: s.config?.seed ?? s.seed, lineage: s.lineage }
@@ -156,6 +179,7 @@ function simulate(s, suite, mode) {
   }
   const roundsMs = []
   let elapsed = 0, steps = 0, commands = 0
+  const marched = new Set()
   const fail = (message, action) => {
     throw Error(message + ' ' + JSON.stringify({ ...id, round: s.round, side: s.side, action }))
   }
@@ -163,7 +187,8 @@ function simulate(s, suite, mode) {
   while (s.phase === 'playing') {
     const { side, round: turn } = s
     const started = performance.now()
-    const action = M.ai(s, side ? undefined : { style, focus: 0, heroMode })
+    const push=!side&&turn<=charge?directOrder(s,marched):null
+    const action = push??M.ai(s, side ? undefined : { style, focus: 0, heroMode })
     if (!action || ++steps > 6 * s.units.length + 150) fail('AI stalled', action)
     const info = action.kind === 'attack' && attackInfo(s, action)
     const events = M.act(s, action)
@@ -174,7 +199,7 @@ function simulate(s, suite, mode) {
     recordEvents(metrics, events, side)
     add(metrics.commands, action.kind)
     commands++
-    if (turn !== s.round || side !== s.side) steps = 0
+    if (turn !== s.round || side !== s.side) {steps = 0;marched.clear()}
     if (turn !== s.round || s.phase !== 'playing') {
       roundsMs.push(round(elapsed))
       elapsed = 0
@@ -195,14 +220,15 @@ function simulate(s, suite, mode) {
 const veterans = s => s.units.filter(u => !u.side && u.type !== 'leader')
   .sort((a,b)=>(b.hero?.level??0)-(a.hero?.level??0)||b.branch-a.branch||b.xp-a.xp).slice(0,2).map(u=>u.id)
 const main = (i,seed,party,gear)=>M.startClassic ? M.startClassic(i,options.difficulty,seed,party,gear) : M.newGame(i,seed,party,gear)
-function mainRoute(seed) {
-  let s=main(0,seed)
+const tide = (i,seed,party,gear)=>M.startTide(i,options.difficulty,seed,party,gear)
+function mainRoute(seed, start=main, name='campaign', length=M.chapters.length) {
+  let s=start(0,seed)
   for (;;) {
-    simulate(s,'campaign',M.mapOf(s).mission)
-    if (s.phase!=='won'||s.chapter+1>=M.chapters.length)break
-    s=main(s.chapter+1,seed,M.veterans(s,veterans(s)),M.carryItems(s))
+    simulate(s,name,M.mapOf(s).mission)
+    if (s.phase!=='won'||s.chapter+1>=length)break
+    s=start(s.chapter+1,seed,M.veterans(s,veterans(s)),M.carryItems(s))
   }
-  routes.push({name:'campaign',seed,won:s.phase==='won',cleared:s.chapter+Number(s.phase==='won'),length:M.chapters.length})
+  routes.push({name,seed,won:s.phase==='won',cleared:s.chapter+Number(s.phase==='won'),length})
 }
 function playRoute(config, name) {
   if (args.difficulty!==undefined) {
@@ -225,6 +251,14 @@ for (let i = 0; i < samples; i++) {
     for (const n of chapters) simulate(main(n - 1, next), 'classic', M.chapters[n - 1].mission)
   }
   if (suites.includes('campaign')) mainRoute(next)
+  if (suites.includes('tide')) for (const n of chapters) simulate(tide(n-1,next),'tide',M.tideChapters[n-1].theme)
+  if (suites.includes('tide-route')) mainRoute(next,tide,'tide-route',M.tideChapters.length)
+  for(const id of books){
+    const start=(i,seed,party,gear)=>M.startBook(id,i,options.difficulty,seed,party,gear)
+    const maps=M.books[id].chapters
+    if(suites.includes(id))for(const n of chapters)simulate(start(n-1,next),id,maps[n-1].motif.en)
+    if(suites.includes(id+'-route'))mainRoute(next,start,id+'-route',maps.length)
+  }
   if (suites.includes('random')) {
     for (const mode of modes) simulate(M.createExpedition({ ...options, length: 1, mode, seed: next }), 'random', mode)
   }
@@ -268,7 +302,7 @@ const groups = Object.groupBy(games, g => g.suite)
 const bySuite = Object.fromEntries(Object.entries(groups).map(([key, rows]) => [key, summary(rows)]))
 const total = summary(games)
 if (args.json) {
-  console.log(JSON.stringify({ source, samples, seed, choices, style, heroMode, options, total, bySuite, routes, games }, null, 2))
+  console.log(JSON.stringify({ source, samples, seed, choices, style, heroMode, ...(charge?{charge}:{}), options, total, bySuite, routes, games }, null, 2))
 } else {
   for (const g of games) {
     console.log(g.suite, g.seed, g.chapter, g.mode, g.title, g.outcome, g.reason, g.rounds + '/' + g.limit, 'rounds')

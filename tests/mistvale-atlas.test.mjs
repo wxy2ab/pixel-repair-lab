@@ -41,7 +41,7 @@ async function offline(t, mobile = false) {
   return page
 }
 
-test('chapter atlas previews all 36 maps and follows gates without changing campaign progress', async t => {
+test('chapter atlas draws only the playable realms and follows gates without changing campaign progress', async t => {
   const page = await offline(t)
   if (!page) return
   const original = await saved(page)
@@ -50,16 +50,18 @@ test('chapter atlas previews all 36 maps and follows gates without changing camp
   const modal = page.locator('dialog.chapters')
   assert.equal(await modal.locator('[data-do^="trial:"]').count(), 12)
   for (let i = 0; i < 12; i++) {
+    const realms = await page.evaluate(i => MV.realms(MV.chapters[i]), i)
     await modal.locator('[data-atlas-preview="' + i + '"]').click()
     const view = await modal.evaluate(async (dialog, i) => {
       const chapter = MV.chapters[i]
+      const game = MV.startClassic(i, 1, 2026)
       const start = chapter.spawns.find(u => !u.side && u.type === 'leader').z ?? 0
       const cover = dialog.querySelector('.atlas-cover')
       const photo = getComputedStyle(cover, '::before').backgroundImage
       const thumb = dialog.querySelectorAll('.atlas-thumb')[i]
       const images = [...dialog.querySelectorAll('.atlas-raster img')]
       await Promise.all(images.map(img => img.decode()))
-      const layers = [...dialog.querySelectorAll('.atlas-layer')]
+      const layer = z => dialog.querySelector('.atlas-layer.plane-' + z)
       return {
         matches: cover.dataset.atlasTheme === chapter.theme && cover.innerText.includes(chapter.title.zh) &&
           cover.innerText.includes(chapter.motif.zh) && dialog.querySelector('.atlas-route').innerText.includes(chapter.routes.zh),
@@ -67,27 +69,111 @@ test('chapter atlas previews all 36 maps and follows gates without changing camp
           images.every(img => img.naturalWidth && img.naturalHeight),
         embedded: photo.includes('data:image/'),
         distinct: new Set(images.map(img => img.src)).size,
-        startsHere: layers[start].offsetWidth > 0,
+        startsHere: layer(start).offsetWidth > 0,
+        realms: [0,1,2].filter(layer),
         gates: dialog.querySelectorAll('.atlas-pin.passage').length === chapter.portals.length * 2,
-        points: chapter.landmarks.every(p => layers[p.z].textContent.includes(p.name.zh)),
+        guardians: game.wild.length === 1 + game.wards.length && MV.wildInfo(game, 0).item === chapter.treasure.item &&
+          game.wards.every((ward, j) => MV.wildSite(game, j + 1)?.kind === ward.kind),
+        points: chapter.landmarks.every(p => layer(p.z).textContent.includes(p.name.zh)),
       }
     }, i)
     assert.deepEqual(view, {
-      matches: true, painted: true, embedded: bundled, distinct: 3, startsHere: true, gates: true, points: true,
+      matches: true, painted: true, embedded: bundled, distinct: realms.length, startsHere: true, realms, gates: true, points: true, guardians: true,
     }, 'Preview for chapter ' + (i + 1))
-    // Two shafts in Redglass Canyon are also numbered objective markers.
+    assert.equal(await modal.locator('.atlas-tab').count(), realms.length === 1 ? 0 : realms.length)
+    if (realms.length === 1) continue
     // A real pointer click catches an overlapping pin blocking the gate.
     const gate = modal.locator('.atlas-layer:visible .atlas-pin.passage').first()
     const destination = await gate.getAttribute('for')
     await gate.click()
     assert.equal(await modal.locator('.atlas-radio:checked').getAttribute('id'), destination)
-    for (const z of [0, 1, 2]) {
-      await modal.locator('.atlas-tab').nth(z).click()
+    for (const z of realms) {
+      await modal.locator(`.atlas-tab[for="atlas-${i}-${z}"]`).click()
       assert.ok(await modal.locator('.plane-' + z).isVisible())
     }
   }
   assert.deepEqual(await saved(page), original)
   assert.equal(await page.evaluate(() => MV.board.z), 0)
+})
+
+test('the surface tutorial tracks all three fragments and keeps the practice ford separate', async t => {
+  const page = await offline(t, true)
+  if (!page) return
+  const original = await saved(page)
+  assert.equal(await page.locator('#layers [data-do]').count(), 0)
+  assert.ok(await page.locator('#layers').isHidden())
+  for (const key of ['2','3']) {
+    await page.keyboard.press(key)
+    assert.equal(await page.evaluate(() => MV.board.z), 0)
+  }
+  const shards = await page.evaluate(() => MV.board.chapter.loot.filter(p => p.item === 'fragment'))
+  assert.equal(shards.length, 3)
+  for (const [i, shard] of shards.entries()) {
+    await click(page, 'chart')
+    assert.equal(await page.locator('#modal .link').count(), 0)
+    assert.equal(await page.locator('#modal .wild-record').count(), 1)
+    await page.locator('#modal .shard-list button').nth(i).tap()
+    assert.deepEqual(await page.evaluate(() => MV.board.hover), shard)
+  }
+  await click(page, 'menu')
+  await click(page, 'levels')
+  await page.locator('[data-do="oldFord"]').tap()
+  await page.locator('dialog.story').waitFor()
+  assert.equal(await page.locator('.atlas-brief .atlas-tab').count(), 3)
+  await click(page, 'close')
+  await click(page, 'layer:1')
+  assert.equal(await page.evaluate(() => MV.board.z), 1)
+  await click(page, 'chart')
+  assert.equal(await page.locator('#modal .wild-record').count(), 3)
+  await click(page, 'close')
+  await click(page, 'menu')
+  await click(page, 'campaign')
+  assert.deepEqual(await page.evaluate(() => MV.board.s), original.state)
+  assert.ok(await page.locator('#layers').isHidden())
+})
+
+test('battle previews link deployments and supplies to the map and the live army cap', async t => {
+  const page = await offline(t)
+  if (!page) return
+  const original = await saved(page)
+  await click(page, 'menu')
+  await click(page, 'levels')
+  await page.locator('[data-atlas-preview="1"]').click()
+  const layer = page.locator('#modal .atlas-layer:visible')
+  const sizes = await page.evaluate(() => {
+    const map = MV.chapters[1]
+    return [map.spawns.length, map.loot.length, map.economy.sources.length]
+  })
+  await layer.locator('[data-survey="army"]').click()
+  assert.equal(await layer.locator('.atlas-signal:visible').count(), sizes[0])
+  const foe = layer.locator('.atlas-roster [data-intel^="foe-"][title*="克制招式"]').first()
+  await foe.click()
+  assert.match(await layer.locator('.atlas-readout').innerText(), /克制招式.*\+\d+%/)
+  assert.ok(await layer.locator('.atlas-signal.foe.lit').count())
+  await layer.locator('[data-survey="stock"]').click()
+  assert.equal(await layer.locator('.atlas-signal.lit').count(), 0)
+  assert.equal(await layer.locator('.atlas-signal.loot:visible').count(), sizes[1])
+  assert.equal(await layer.locator('.atlas-signal.source:visible').count(), sizes[2])
+  const fragments = layer.locator('.atlas-roster button').filter({hasText:'碎片'})
+  await fragments.click()
+  assert.equal(await layer.locator('.atlas-signal.loot.lit').count(), 3)
+  await page.locator('[data-atlas-play]').click()
+  await page.locator('dialog.story').waitFor()
+  assert.match(await page.locator('#modal .atlas-limit').innerText(), /6\/7/)
+  await click(page, 'close')
+  await click(page, 'recruit')
+  assert.match(await page.locator('.recruit-limit').innerText(), /6\/7/)
+  await click(page, 'hire:infantry')
+  const point = await page.evaluate(() => {
+    const b = MV.board, {x,y} = b.recruits[0], center = MV.center(x,y), rect = b.el.getBoundingClientRect()
+    return [rect.left + b.x + center.x*b.scale, rect.top + b.y + center.y*b.scale]
+  })
+  await page.mouse.click(...point)
+  await page.waitForFunction(() => MV.atCapacity(MV.board.s) && !MV.board.effect)
+  assert.equal(await page.locator('.army-cap.full').textContent(), '7/7')
+  await click(page, 'recruit')
+  assert.match(await page.locator('#notice').innerText(), /满编 7\/7/)
+  assert.deepEqual(await saved(page), original)
 })
 
 test('touch free play starts in the sky and the depths and keeps the main save separate', async t => {
@@ -113,6 +199,10 @@ test('touch free play starts in the sky and the depths and keeps the main save s
     assert.ok(await modal.locator('.plane-0').isVisible())
     await click(page, 'close')
     assert.equal(await page.evaluate(() => MV.board.z), z)
+    await page.keyboard.press(z === 2 ? '2' : '3')
+    assert.equal(await page.evaluate(() => MV.board.z), z)
+    assert.deepEqual(await page.locator('#layers [data-do]').evaluateAll(els => els.map(el => el.dataset.do)),
+      ['layer:0','layer:' + z])
     assert.equal(await page.locator('#mission strong').textContent(), title)
     assert.ok(await page.locator('#mission').evaluate(el => el.dataset.atlasTheme === MV.board.chapter.theme &&
       getComputedStyle(el, '::before').backgroundImage !== 'none'))
@@ -132,6 +222,7 @@ test('a free game can recruit a custom village guardian and retain the pact on d
   await click(page, 'menu')
   await click(page, 'levels')
   await page.locator('[data-atlas-wards]').click()
+  assert.equal(await page.locator('[data-ward-z]').count(), 0)
   await page.locator('[data-ward-clear]').click()
   await page.locator('[data-ward-kind="village"]').click()
   await page.locator('[data-ward-type="mistlynx"]').click()
@@ -147,6 +238,10 @@ test('a free game can recruit a custom village guardian and retain the pact on d
   await page.locator('dialog.story').waitFor()
   await click(page, 'close')
   const trial = await page.evaluate(() => MV.board.s)
+  await click(page, 'chart')
+  assert.equal(await page.locator('#modal .wild-record').count(), 2)
+  assert.match(await page.locator('#modal [data-do="wild:1"]').innerText(), /村庄/)
+  await click(page, 'close')
   assert.deepEqual(trial.wards, [{kind:'village',x:4,y:2,z:0,type:'mistlynx',terms:{gold:5}}])
   const tile = async (x,y) => {
     const pos = await page.evaluate(([x,y]) => {
@@ -164,16 +259,39 @@ test('a free game can recruit a custom village guardian and retain the pact on d
   assert.match(await page.locator('.wild-ok').innerText(), /金币 × 5/)
   assert.match(await page.locator('.wild-loot').innerText(), /村庄/)
   await page.locator('[data-do^="meet:"]').click()
-  await page.waitForFunction(() => !MV.board.effect && MV.board.s.wild[3].phase === 'bound')
+  const guardian = await page.evaluate(() => MV.board.s.wild.findIndex((_,i) => MV.wildSite(MV.board.s,i)?.kind === 'village'))
+  assert.ok(guardian >= 0)
+  await page.waitForFunction(i => !MV.board.effect && MV.board.s.wild[i].phase === 'bound', guardian)
   await page.reload()
   await page.waitForFunction(() => window.MV?.board?.s)
   const state = await page.evaluate(() => MV.board.s)
   assert.deepEqual(state.wards,trial.wards)
   assert.equal(state.gold[0],trial.gold[0]-5)
   assert.equal(state.villages['4,2'],0)
-  assert.equal(state.wild[3].phase,'bound')
+  assert.equal(state.wild[guardian].phase,'bound')
   assert.ok(state.units.some(u=>!u.side&&u.type==='mistlynx'&&u.x===4&&u.y===2&&u.acted))
   assert.deepEqual(await saved(page), original)
+})
+
+test('a previous-atlas save retains its original map and difficulty choices on restart', async t => {
+  const page = await offline(t)
+  if (!page) return
+  await page.evaluate(key => {
+    const initial = MV.newGame(11, 2026, [], undefined, undefined, undefined, 1, 2)
+    delete initial.atlas
+    localStorage.setItem(key, JSON.stringify({ version: 1, landRules: 2, atlas: 2, initial, state: initial, log: [] }))
+  }, saveKey)
+  await page.reload()
+  await page.waitForFunction(() => window.MV?.board?.s?.chapter === 11 && MV.board.scale > 0)
+  assert.equal(await page.evaluate(() => MV.board.chapter === MV.previousChapters[11]), true)
+  await click(page, 'menu')
+  await click(page, 'difficulty')
+  assert.match(await page.locator('[data-do="changeDifficulty:2"]').innerText(), /26 回合/)
+  await click(page, 'changeDifficulty:2')
+  await click(page, 'confirm')
+  await page.locator('dialog.story').waitFor()
+  assert.match(await page.locator('#modal .atlas-order').innerText(), /26 回合/)
+  assert.equal((await saved(page)).state.atlas, 2)
 })
 
 test('an unversioned chapter-three atlas save reopens on the original Obsidian Citadel after reload', async t => {

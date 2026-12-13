@@ -123,6 +123,7 @@
       'For multiple chapters tell ONE continuing story with recurring characters, causal links, evolving stakes and different maps. Each non-final ending leads into two plausible choices with DISTINCT perks. Each next is a specific consequence read just before the following opening. The opening must work with either choice. Final chapter resolves all threads and has choices: [].',
       'Each choice.route changes the NEXT chapter only: crossing controls the bridge lane (twins = two bridges), kind replaces the next quest.kind. Use different routes with a story reason in next. Keep named sites and the next story compatible with both approaches. Use the same kind if required by the narrative.',
       'quest.kind visit: reach the sites in order with any allies. escort: the same unit carries something from first to second, restart from first if lost. hold: simultaneously occupy both with two allies in either order. Always provide exactly two distinct named sites. z 0 surface, 1 depths, 2 sky. zone '+layouts.zone.join('/')+'.',
+      'Keep both sites on the surface unless the story gives a concrete reason to descend or fly. Required sites determine which realms exist. For puzzle or mixed maps, puzzles 1, 2 or 3 requires at least that many realms. Use puzzles 1 for surface-only maps. Tie travel between realms to the discovery or ending.',
       'Perks persist: scout +1 movement, smith +1 damage, healer regeneration, steward start supplies, warden +4 HP. Veterans retain XP and training. No other custom rules.',
       'mode war defeats opponents, city also requires buildings, puzzle has NO enemies or economy and requires shrines and an astral lock, mixed combines battle with puzzles and optional building goals (mixedCity). project only for city or mixedCity. sides includes player. race 0 human, 2 forest, 3 mountain, 4 tide, 5 sky. size and difficulty 0 small/easy to 2 large/hard. Allowed fields:',
       'Optional guarding sets neutral pacts per chapter. treasure keeps only the original three treasure guards. varied, tribute (payment), valor (veterancy), civic (city progress) also protect a village, a fragment and both types of supply. In puzzle-only maps these additional pacts use gold and full health, with no supply sites.',
@@ -177,7 +178,7 @@
   function nextChapter(s,ids,choice){
     if(s.phase!=='won'||!s.config||s.chapter+1>=s.config.length)throw Error('No next chapter')
     if(s.config.book&&choice!==0&&choice!==1)throw Error('Choose a legacy')
-    return M.createExpedition(s.config,s.chapter+1,M.veterans(s,ids),M.carryItems(s),s.lineage?.concat(choice))
+    return M.createExpedition(s.config,s.chapter+1,M.veterans(s,ids),M.carryItems(s),s.lineage?.concat(choice),s.generator??1)
   }
   const bridges={
     north:pair('北桥','North bridge'),center:pair('中桥','Central bridge'),

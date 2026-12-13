@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import '../games/mistvale/units.js'
 import '../games/mistvale/abilities.js'
 import '../games/mistvale/campaign.js'
@@ -31,9 +32,9 @@ function waitRound(s) {
 }
 
 test('the three fragments reveal the chest, with or without a unit waiting there', () => {
-  const chest = M.chapters[0].treasure
+  const chest = M.previousChapters[0].treasure
   for (const waitOnChest of [true, false]) {
-    const s = start()
+    const s = M.oldFord(1, 2026)
     const guard = byType(s, 'infantry'), scout = byType(s, 'archer'), priest = byType(s, 'priest')
     move(s, guard, 5, 5)
     if (waitOnChest) move(s, guard, chest.x, chest.y)
@@ -154,13 +155,16 @@ test('crowns do not stack, revive stops all strikes and death returns worn gear'
     guard.hp = 1
     act(s, { kind: 'end' })
     const events = act(s, { kind: 'attack', id: foe.id, target: guard.id })
+    // The line on the bridge strikes first. The enemy's first hit ends the duel.
+    assert.deepEqual(events.slice(0,2).map(e=>e.id),[guard.id,foe.id])
+    assert.equal(events[0].first.zh,'据险先击')
     if (gear === 'phoenix') {
-      assert.deepEqual(events.map(e => e.kind), ['strike', 'revive'])
+      assert.deepEqual(events.map(e => e.kind), ['strike', 'strike', 'revive'])
       assert.equal(guard.hp, Math.ceil(M.stats(guard).hp / 2))
       assert.equal(guard.gear, undefined)
       assert.equal(s.bag.phoenix, undefined)
     } else {
-      assert.deepEqual(events.map(e => e.kind), ['strike', 'death'])
+      assert.deepEqual(events.map(e => e.kind), ['strike', 'strike', 'death'])
       assert.ok(!s.units.includes(guard))
       assert.equal(s.bag.prism, 1)
     }
@@ -168,7 +172,7 @@ test('crowns do not stack, revive stops all strikes and death returns worn gear'
 })
 
 test('consumables are atomic, respect action state and can heal across realms', () => {
-  const s = start({ hourglass: 1, elixir: 1, potion: 1, aurora: 1 })
+  const s = M.newGame(0, 2026, [], { hourglass: 1, elixir: 1, potion: 1, aurora: 1 }, undefined, undefined, 1, 2)
   const guard = byType(s, 'infantry'), archer = byType(s, 'archer')
   for (const item of Object.keys(s.bag)) reject(s, { kind: 'use', id: guard.id, item })
   const atCave = move(s, archer, 2, 4)

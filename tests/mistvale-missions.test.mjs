@@ -43,7 +43,7 @@ function arrive(s, unit, target) {
   return scenes
 }
 
-// No unit-specific movement shortcuts here. All three realms, including
+// No unit-specific movement shortcuts here. All active realms, including
 // optional objectives, must be connected even for ordinary infantry.
 function reachable(map, accept, start, jump = new Map()) {
   const reached = new Set(), queue = [start]
@@ -57,6 +57,23 @@ function reachable(map, accept, start, jump = new Map()) {
   return reached
 }
 
+test('story sites reuse a required puzzle realm and can require the sky without a cavern', () => {
+  for (const mode of ['war','city','mixed','puzzle']) {
+    for (const [a,b] of [[0,0],[0,1],[0,2],[2,2],[1,2]]) {
+      const sites = [site(a,'nw','Tower'),site(b,'se','Library')]
+      const s = game('escort', {mode, puzzles:1}, sites)
+      const map = M.mapOf(s)
+      assert.deepEqual(M.realms(map), [...new Set([0,a,b])].sort())
+      assert.deepEqual(map.sites.map(p=>p.z), [a,b])
+      if ([a,b].includes(2) && ![a,b].includes(1)) {
+        assert.ok(map.portals.every(p=>p.kind==='wind'))
+        assert.deepEqual(map.layers[1].tiles, Array(map.h).fill('m'.repeat(map.w)))
+      }
+      assert.ok(M.valid(structuredClone(s)))
+    }
+  }
+})
+
 test('all 64 authored layouts honor compass directions, bridge lanes, terrain and connected sites', () => {
   const density = { wood: 0, ridge: 0, moor: 0, tide: 0 }
   for (let i = 0; i < 64; i++) {
@@ -66,6 +83,7 @@ test('all 64 authored layouts honor compass directions, bridge lanes, terrain an
     const sites = [site(i % 3, zones[i % 9], 'Hill'), site((i + 1) % 3, zones[(i + 5) % 9], 'Dell')]
     const s = game('visit', { mode: 'mixed', size: i % 3, sides: 4, biome, start, crossing }, sites, 301 + i)
     const map = M.mapOf(s), lord = s.units[0], opposite = s.units.find(u => u.side === 1 && u.type === 'leader')
+    assert.deepEqual(M.realms(map), [...new Set([0,...sites.map(p=>p.z)])].sort())
     assert.equal(start, (lord.y < map.h / 2 ? 'n' : 's') + (lord.x < map.w / 2 ? 'w' : 'e'))
     const n = Math.floor((map.h - 1) / 4), south = map.h - 1 - n
     const rows = map.tiles.flatMap((row, y) => row.includes('b') ? [y] : [])

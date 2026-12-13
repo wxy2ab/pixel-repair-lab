@@ -22,7 +22,7 @@ const positions = map => [
 
 test('a campaign seed recovers the exact itinerary, terrain, encounters and treasure', () => {
   const original = structuredClone(M.chapters)
-  const config = M.scenario({ seed: 0, length: 8, sides: 4 })
+  const config = M.scenario({ seed: 0, length: 8, sides: 4, puzzles: 3 })
   const journey = Array.from({ length: config.length }, (_, i) => M.generate(config, i))
   const other = M.generate({ ...config, seed: 0xffffffff }, 0)
   assert.notDeepEqual(cells(journey[0]), cells(other))
@@ -80,7 +80,7 @@ function checkRoute(map, extra) {
   assert.equal(reached.size, cells(map).join('').replace(/[m\n]/g, '').length)
 }
 
-test('three linked realms stay playable across sizes, party counts and game types', () => {
+test('only objective realms are linked across sizes, party counts and game types', () => {
   const modes = ['war', 'city', 'puzzle', 'mixed', 'mixed']
   for (let i = 0; i < 90; i++) {
     const sides = 2 + i % 3
@@ -105,12 +105,19 @@ test('three linked realms stay playable across sizes, party counts and game type
     assert.equal(map.rules.victory, config.victory)
     assert.equal(!!map.economy, mode !== 'puzzle')
     assert.equal(map.puzzles?.length ?? 0, puzzle ? 4 : 0)
-    assert.deepEqual(map.layers.map(layer => layer.z), [0, 1, 2])
+    const realms = M.realms(map)
+    assert.equal(realms.length, puzzle ? config.puzzles : 1)
+    assert.equal(realms[0], 0)
+    assert.deepEqual([...new Set([0, ...map.portals.flatMap(link => [link.a.z, link.b.z])])].sort(), realms)
+    if (realms.length === 1) assert.deepEqual(map.portals, [])
+    if (puzzle && realms.length > 1) assert.notEqual(map.puzzles[3].z, 0)
+    assert.ok(positions(map).every(p => realms.includes(p.z)))
     assert.deepEqual(map.spawns, map.layers.flatMap(layer => layer.spawns))
-    for (const { tiles } of map.layers) {
+    for (const { tiles, z } of map.layers) {
       assert.equal(tiles.length, map.h)
       assert.ok(tiles.every(row => row.length === map.w && /^[.bckfhmrvw]+$/.test(row)))
-      assert.ok(tiles.some(row => row.includes('v')))
+      if (realms.includes(z)) assert.ok(tiles.some(row => row.includes('v')))
+      else assert.ok(tiles.every(row => /^m+$/.test(row)))
     }
     const leaders = game.units.filter(u => u.type === 'leader')
     assert.equal(leaders.length, mode === 'puzzle' ? 1 : sides)
@@ -118,7 +125,9 @@ test('three linked realms stay playable across sizes, party counts and game type
     assert.ok(M.recruitCells(game).length > 0)
     assert.ok(map.recruits.some(type => M.clanOf({ side: 0, type }) === race))
     assert.equal(map.veterans.length, 2)
-    assert.deepEqual(map.loot.filter(p => p.item === 'fragment').map(p => p.z), [0, 1, 2])
+    assert.deepEqual(map.loot.filter(p => p.item === 'fragment').map(p => p.z),
+      [0, 1, 2].map(i => realms[i % realms.length]))
+    assert.equal(map.loot.length, 6 + config.richness)
     assert.ok(M.items[map.treasure.item].rare)
     if (mode === 'puzzle') assert.ok(game.units.every(u => u.side === 0))
     for (const lord of leaders) {

@@ -10,8 +10,10 @@
 
   M.showWardEditor = function (ui, index, atlas) {
     const { T, L, dialog, icon, portrait } = ui
-    const state = M.startClassic(index,atlas.difficulty)
+    const state = M.books[atlas.campaign]?M.startBook(atlas.campaign,index,atlas.difficulty):
+      (atlas.campaign==='tide'?M.startTide:M.startClassic)(index,atlas.difficulty)
     const chapter = M.mapOf(state)
+    const planes = M.realms(chapter)
     const realms = T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])
     const names = T({ village: '村庄', node: '固定产地', fragment: '碎片', cache: '散落物资' },
       { village: 'Villages', node: 'Sites', fragment: 'Fragments', cache: 'Caches' })
@@ -89,10 +91,10 @@
       select.innerHTML = locations.map(t =>
         `<option value="${t.id}" ${t === active ? 'selected' : ''}>${full(t)}</option>`).join('')
       dialog.querySelectorAll('[data-ward-step]').forEach(el => { el.disabled = locations.length < 2 })
-      q('summary').innerHTML = `${T('分层地图', 'Site map')}<b>${address(p)}</b>`
-      q('.ward-realms').innerHTML = realms.map((name, i) =>
+      q('summary').innerHTML = `${T('守护地点', 'Site map')}<b>${address(p)}</b>`
+      q('.ward-realms').innerHTML = planes.length < 2 ? '' : planes.map(i =>
         `<button data-ward-z="${i}" aria-pressed="${z === i}" ${targets.some(t => t.p.z === i) ? '' : 'disabled'}>
-          ${icon(['surface', 'cave', 'sky'][i])}${name}</button>`).join('')
+          ${icon(['surface', 'cave', 'sky'][i])}${realms[i]}</button>`).join('')
       const image = q('.ward-chart img')
       if (image.dataset.z !== String(z)) {
         image.src = atlas.image(z)

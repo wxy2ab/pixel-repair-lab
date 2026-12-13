@@ -55,7 +55,7 @@
           ${form.campaign?`<select id="chapter-count" aria-label="${T('章节数','Chapter count')}">${[2,3,4,5,6,7,8].map(n=>option(n,n+T(' 章',' chapters'),form.length)).join('')}</select>`:''}</div>
           <p class="writer-help">${form.campaign?
             T('让同一群人走过多张地图。章末决定同行者，传承能力和老兵训练。','One continuing story. Decisions, lasting perks and veteran training follow you across maps.'):
-            T('一张三界地图，一段有起因、线索和结局的独立任务。','One three-realm map with a self-contained quest, a clue and a resolution.')}</p>
+            T('一张地图，一段有起因、线索和结局的独立任务。','One map with a self-contained quest, a clue and a resolution.')}</p>
           <div class="theme-head"><label for="theme">${revision?T('改稿要求','Revision request'):T('故事构想','Story idea')}</label>
           <button data-write="${revision?'unrevise':'inspire'}" class="inline-action">${revision?T('取消改稿','Cancel revision'):icon('dice')+T('换个灵感','Inspire me')}</button></div>
           ${revision?`<small class="revision">${T('本次会发送完整剧本','Sending the full draft')} · ${L(revision.title)}</small>`:''}
@@ -224,6 +224,8 @@
       const lineage=Array(i).fill(0)
       if(i)lineage[i-1]=route
       const map=M.mapOf({config,chapter:i,lineage})
+      const planes=M.realms(map)
+      if(!planes.includes(z))z=planes[0]
       const routes=M.storyRoutes(config,i)
       const mode=M.modeLabel(T,ch.mode)
       const change=j=>button('chapter:'+j,(j+1)+'　'+L(book.chapters[j].title),'','aria-pressed="'+(i===j)+'"')
@@ -234,8 +236,8 @@
         <div class="atlas-proof">
           ${routes.length>1?`<small>${T('上章选择','Previous choice')}</small><div class="post-links">${routes.map(j=>button('route:'+j,L(book.chapters[i-1].choices[j].name),j===route?'chosen':'')).join('')}</div>`:''}
           <canvas width="700" height="480" id="story-map" aria-label="${T('地图预览','Map preview')}"></canvas>
-          <div class="layerpick">${types.map((v,j)=>button('layer:'+j,v,z===j?'chosen':'')).join('')}</div>
-          <small>${T('① 任务地标　□ 通道　● 部队　◆ 机关','① Quest　□ Gate　● Unit　◆ Shrine')}</small>
+          ${planes.length>1?`<div class="layerpick">${planes.map(j=>button('layer:'+j,types[j],z===j?'chosen':'')).join('')}</div>`:''}
+          <small>${T('① 任务地标　● 部队','① Quest　● Unit')}${map.portals.length?T('　□ 通道','　□ Gate'):''}${map.puzzles?.length?T('　◆ 机关','　◆ Shrine'):''}</small>
         </div>
         <div class="chapter-proof">
           <small>${mode}　·　${L(M.clans[ch.race].name)}　·　${map.w} × ${map.h}</small>
@@ -247,7 +249,9 @@
           <h3>${L(ch.title)}</h3>
           <p>${L(ch.opening)}</p>
           <h4>${icon('flag')} ${L(M.missionKind[ch.quest.kind])}　·　${L(M.bridges[ch.crossing])}</h4>
-          <div class="post-links">${map.sites.map((p,j)=>button('layer:'+p.z,(j+1)+' · '+L(p.name)+' / '+types[p.z])).join('')}</div>
+          <div class="post-links">${map.sites.map((p,j)=>planes.length>1?
+            button('layer:'+p.z,(j+1)+' · '+L(p.name)+' / '+types[p.z]):
+            `<small>${j+1} · ${L(p.name)} (${p.x+1}, ${p.y+1})</small>`).join('')}</div>
           <p>${L(M.missionHelp[ch.quest.kind])} ${L(map.goal)}</p>
           <details class="memories"><summary>${T('展开剧情、结局与传承（含剧透）','Reveal plot, ending and choices')}</summary>
             <p>${L(ch.turning)}</p><p>${L(ch.ending)}</p>

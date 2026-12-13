@@ -90,7 +90,9 @@
       'Within ' + map.limit + ' rounds, ' + english.join(english.length > 2 ? ', ' : ' ') + '.')
     map.title = text(zh, en)
     const situation = alone
-      ? text('这里的居民把线索分藏在三界。', 'The villagers hid their clues across the realms.')
+      ? map.realms
+        ? text('沿着石印留下的读数，就能推算星盘的刻度。', 'The seals hold the readings you need to set the astral dials.')
+        : text('这里的居民把线索分藏在三界。', 'The villagers hid their clues across the realms.')
       : city
         ? text('商路已经断了，得先把城镇建起来。', 'Trade has stopped. The settlement needs us.')
         : text('几支军队在河边扎下营地。', 'Rival armies have camped on the river.')
@@ -294,7 +296,7 @@
     map.quest = chapter.quest
     map.sites = []
     for (const { z, zone, name } of chapter.quest.sites) {
-      const f = fields[z]
+      const f = fields.find(layer => layer.z === z)
       const code = zone === 'center' ? '' : zone
       const column = code.includes('w') ? 0 : code.includes('e') ? 2 : 1
       const row = code.includes('n') ? 0 : code.includes('s') ? 2 : 1
@@ -413,29 +415,31 @@
     })
   }
   function passages(map, fields, bases, rng) {
-    const [surface, below, sky] = fields
-    const links = []
-    const firstTunnel = gate(surface, bases[0], rng)
-    const firstLift = gate(surface, bases[0], rng)
-    for (const [kind, a, f] of [['cave', firstTunnel, below], ['wind', firstLift, sky]]) {
+    const [surface, ...destinations] = fields
+    const links = map.portals = []
+    if (!destinations.length) return
+    const kind = f => f.z === 1 ? 'cave' : 'wind'
+    for (const f of destinations) {
+      const a = gate(surface, bases[0], rng)
       const b = f.reserve(f.at(a.x, a.y))
       b.tile = 'r'
       f.stops.push(b)
-      links.push({ kind, a, b: pos(b) })
+      links.push({ kind: kind(f), a, b: pos(b) })
     }
     // Mirror the first pair with shortcuts on the far side, so taking a
     // detour through another layer can bypass the main front.
     for (const base of bases.slice(1)) {
-      const f = rng.pick([below, sky])
+      const f = rng.pick(destinations)
       const a = gate(surface, base, rng)
-      links.push({ kind: f.z === 1 ? 'cave' : 'wind', a, b: gate(f, null, rng) })
+      links.push({ kind: kind(f), a, b: gate(f, null, rng) })
     }
-    links.push({ kind: 'rift', a: gate(below, null, rng), b: gate(sky, null, rng) })
+    if (destinations.length === 2) {
+      links.push({ kind: 'rift', a: gate(destinations[0], null, rng), b: gate(destinations[1], null, rng) })
+    }
     if (bases.length === 1 || map.w > 21) {
-      const f = rng.pick([below, sky])
-      links.push({ kind: f.z === 1 ? 'cave' : 'wind', a: gate(surface, null, rng), b: gate(f, null, rng) })
+      const f = rng.pick(destinations)
+      links.push({ kind: kind(f), a: gate(surface, null, rng), b: gate(f, null, rng) })
     }
-    map.portals = links
   }
 
   function deploy(map, surface, bases, config, index, rng, generator) {
@@ -500,13 +504,18 @@
   function supplies(map, fields, bases, config, rng) {
     const stack = rng.shuffle(['potion', 'boots', 'elixir', 'purse', 'medal', 'cloak', 'bell', 'prism'])
     map.loot = []
-    for (const f of fields) {
+    // A chart always has three pieces. Shift missing realms' supplies onto
+    // progressively more distant fronts instead of clustering at the keep.
+    for (let i = 0; i < 3; i++) {
+      const f = fields[i % fields.length]
       const entry = f.stops[0]
-      const shard = allocate(f, rng, entry, f.z ? 5 + rng.int(3) : 3)
+      const farther = i >= fields.length
+      const radius = farther ? Math.round(map.w * (i === 1 ? .42 : .68)) : f.z ? 5 + rng.int(3) : 3
+      const shard = allocate(f, rng, entry, radius, farther ? map.loot.filter(p => p.z === f.z) : [])
       map.loot.push({ ...pos(shard), item: 'fragment' })
-      const cache = allocate(f, rng, entry, 6 + rng.int(3), [shard])
+      const cache = allocate(f, rng, entry, farther ? radius + 1 : 6 + rng.int(3), [shard])
       map.loot.push({ ...pos(cache), item: stack.pop() })
-      if (f.z < config.richness) {
+      if (i < config.richness) {
         const bonus = allocate(f, rng, entry, 3 + rng.int(3), [shard, cache])
         map.loot.push({ ...pos(bonus), item: stack.pop() })
       }
@@ -521,7 +530,17 @@
     map.treasure = { ...pos(p), item: rng.pick(['aurora', 'crown', 'phoenix', 'hourglass']) }
   }
 
-  function generate(config, index = 0, generator = 2) {
+  // A quest's two sites are mandatory. Reuse those realms for seals first.
+  // With two required seals the final lock forces the second realm to matter.
+  function itinerary(config, index, rules, chapter) {
+    if (rules.puzzle && rules.puzzles === 3) return [0, 1, 2]
+    const realms = new Set([0])
+    for (const p of chapter?.quest.sites ?? []) realms.add(p.z)
+    if (rules.puzzle && rules.puzzles > realms.size) realms.add(1 + ((config.seed + index) & 1))
+    return [...realms].sort()
+  }
+
+  function generate(config, index = 0, generator = 3) {
     const { seed, mode, sides, size, difficulty, richness, victory, puzzles, buildings } = config
     const chapter = config.book?.chapters[index]
     const journey = random(seed)
@@ -544,8 +563,9 @@
     const travel = generator >= 2 && mode !== 'puzzle'
       ? 2 * (sides - 2) + (victory === 'eliminate' ? 3 + size : 0) : 0
     const map = { w, h, rules, limit: limit + travel + (chapter ? 8 + size * 3 : 0), mission: 'expedition' }
+    if (generator >= 3) map.realms = itinerary(config, index, rules, chapter)
     describe(map, config, index, places, arc)
-    const fields = [0, 1, 2].map(z => field(w, h, z, rng))
+    const fields = (map.realms ?? [0, 1, 2]).map(z => field(w, h, z, rng))
     const surface = fields[0]
     const bases = reserveSites(surface, mode === 'puzzle' ? 1 : sides, rng, chapter?.start, generator)
     countryside(surface, chapter?.biome ?? places[index][2], rng, chapter?.crossing)
@@ -560,10 +580,13 @@
     deploy(map, surface, bases, config, index, rng, generator)
     supplies(map, fields, bases, config, rng)
     if (generator >= 2) fields.forEach(connectGround)
-    map.layers = fields.map(({ z, cells }) => ({
-      w, h, z, spawns: map.spawns.filter(u => u.z === z),
-      tiles: Array.from({ length: h }, (_, y) => cells.slice(y * w, (y + 1) * w).map(p => p.tile).join('')),
-    }))
+    // Sky coordinates always have z=2, even without a playable underground.
+    map.layers = Array.from({ length: fields.at(-1).z + 1 }, (_, z) => {
+      const cells = fields.find(f => f.z === z)?.cells
+      return { w, h, z, spawns: map.spawns.filter(u => u.z === z),
+        tiles: Array.from({ length: h }, (_, y) => cells
+          ? cells.slice(y * w, (y + 1) * w).map(p => p.tile).join('') : 'm'.repeat(w)) }
+    })
     map.tiles = map.layers[0].tiles
     return map
   }

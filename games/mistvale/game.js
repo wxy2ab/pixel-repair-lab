@@ -9,6 +9,8 @@
   const levelKey=n=>'mistvale:station:v1:'+n
   const key=level?levelKey(level):'mistvale:campaign:v1'
   const freeKey='mistvale:skirmish:v1'
+  const tideKey='mistvale:tide:v1'
+  const tideFreeKey='mistvale:tide:skirmish:v1'
   const voyageKey='mistvale:expedition:v1'
   const bookKey='mistvale:stories:v1'
   const prefs=station?'mistvale:station:prefs':'mistvale:prefs'
@@ -18,11 +20,15 @@
   let attackChoice, escort, page='', timer, slot=key, mainSlot=key, campaignSave, trialSave
   let voyageSave, pilot='', quiet=false, style='balanced', focus=0, history=[]
   let bookSave, choice, cast='',heroMode='assist'
+  let tideSave, tideTrialSave
+  const chronicles=new Map()
+  const bookSlot=(id,trial=false)=>'mistvale:'+id+(trial?':skirmish':'')+':v1'
   const pilotOptions=()=>({style,focus,heroMode})
   let goldTaps=0
   const T=(zh,en)=>lang==='zh'?zh:en
   const L=obj=>obj[lang]
   const num=n=>T('第'+['一','二','三','四','五','六','七','八','九','十','十一','十二'][n]+'章',`Chapter ${n+1}`)
+  const wave='<svg class="ic wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16c6-1 6-12 14-12 3 0 5 2 5 5-3-3-7-1-7 2 0 4 5 6 8 4M2 20q3 1 5-1t5 0 5 0q2 2 5 0"/></svg>'
   const times=()=>T(['黎明','白昼','黄昏','夜晚'],['Dawn','Day','Dusk','Night'])
   const terrain=()=>T({'.':'草地',r:'道路',v:'村庄',f:'森林',h:'山丘',m:'险峰',w:'浅水',b:'石桥',c:'城墙',k:'主堡'},
     {'.':'Grass',r:'Road',v:'Village',f:'Forest',h:'Hills',m:'Peak',w:'Ford',b:'Bridge',c:'Rampart',k:'Keep'})
@@ -33,8 +39,15 @@
   const map=()=>M.mapOf(s)
   const difficultyName=()=>M.difficultyNames(T)[M.difficultyOf(s)]
   const episode=()=>s.config?.book?.chapters[s.chapter]
-  const length=()=>s.config?.length??chapters.length
-  const army=side=>L(M.armyNames[side])
+  const tide=()=>s.campaign==='tide'
+  const tideTitle=()=>T('逆潮十二夜','Twelve Nights Against the Tide')
+  const book=()=>M.bookOf(s)
+  const campaignMaps=()=>book()?.chapters??(tide()?M.tideChapters:chapters)
+  const free=()=>slot===freeKey||slot===tideFreeKey||!!book()&&slot===bookSlot(s.campaign,true)
+  const beginChapter=(...args)=>book()?M.startBook(s.campaign,...args):(tide()?M.startTide:M.startClassic)(...args)
+  const length=()=>s.config?.length??campaignMaps().length
+  const army=side=>book()?(side?T('敌军','Rivals'):L(M.clans[book().race].name)):
+    tide()?(side?T('黑旗叛军','Black Flag rebels'):T('潮汐海族','Tidekin')):L(M.armyNames[side])
   const goals=()=>M.objectives(s).map(g=>{
     const label=g.kind==='mission'?L(M.missionKind[map().quest.kind]):T({leaders:'击败领主',eliminate:'全歼敌军',city:'掌控建筑',project:'工程',puzzle:'机关',orbits:'星盘'},
       {leaders:'Lords',eliminate:'Eliminated',city:'Buildings',project:'Project',puzzle:'Shrines',orbits:'Astral lock'})[g.kind]
@@ -44,9 +57,12 @@
   const sceneClass=i=>i<3?'':'landscape realm'+Math.min(3,Math.floor((i-3)/2))
   const vista=()=>s.chapter<3?`<img class="vista" src="${scene(s.chapter)}" alt="">`:`<div class="vista ${sceneClass(s.chapter)}"></div>`
   const where=z=>T(['地表','地下','天空'],['Surface','Depths','Sky'])[z??0]
+  const capacity=()=>map().fieldCap?`${s.units.filter(ally).length}/${map().fieldCap}`:''
+  const capRule=()=>T('招募上限包括领主、英雄与老兵。收服守护者可以超编。','The limit counts the lord, heroes and veterans. Binding a guardian can exceed it.')
   const gateName=k=>T({cave:'矿道',wind:'风梯',rift:'裂隙'},{cave:'Tunnel',wind:'Wind lift',rift:'Rift'})[k]
   const gatePlace=(kind,p)=>where(p.z)+(map().portals.filter(g=>g.kind===kind).length>1?' ('+(p.x+1)+','+(p.y+1)+')':'')
-  const gateCost=k=>T({cave:'消耗 1 移动点',wind:'耗尽移动，仍可攻击',rift:'结束本次行动'},
+  const gateCost=(k,guided)=>guided?T('接力穿行 · 耗 1 点，最多保留 2 点，仍可行动','Gate relay · Spend 1, keep up to 2 and act'):
+    T({cave:'消耗 1 移动点',wind:'耗尽移动，仍可攻击',rift:'结束本次行动'},
     {cave:'Costs 1 move',wind:'Spend movement, keep attack',rift:'Ends action'})[k]
   const layerName=p=>[{},T({m:'岩壁',h:'晶簇',f:'荧光菇林',w:'熔岩浅滩'},{m:'Rock wall',h:'Crystal',f:'Glowcaps',w:'Lava shoal'}),
     T({m:'云隙',h:'风环神坛',f:'彩树',w:'天池'},{m:'Void',h:'Wind shrine',f:'Sky grove',w:'Sky pool'})][p.z??0][tile(p)]||terrain()[tile(p)]
@@ -61,11 +77,12 @@
   const glyph=(a,k,title,cls='')=>`<button class="glyph ${cls}" data-do="${a}" aria-label="${title}" title="${title}">${icon(k)}</button>`
   const btn=(action,label,kind='',dis=false)=>`<button data-do="${action}" class="btn ${kind}" ${dis?'disabled':''}>${label}</button>`
   const team=u=>`<button data-do="clan:${M.creatures[u.type]?M.clans.length:M.clanOf(u)}" class="team" style="color:${M.colors[u.side]}">${M.creatures[u.type]?T('异兽','Beasts'):s.config&&u.side?army(u.side):L(M.clans[M.clanOf(u)].name)} · ${where(u.z)}</button>`
+  const qualityName=h=>h?.quality==null?'':L(M.heroQualities[h.quality].name)
   const unitLabel=u=>{
     const h=M.heroInfo(u)
     if(h){
       const gain=h.points?'+'+h.points+' '+T('天赋','pts'):h.nextXP?h.xp+'/'+h.nextXP+' XP':T('满级','Max')
-      return `<b>${L(stats(u).name)}</b><button class="hero-link" data-do="academy:growth">${icon('crown')}${T('英雄','Hero')} Lv.${h.level} <span>· ${gain}</span></button>`
+      return `<b>${L(stats(u).name)}</b><button class="hero-link" data-quality="${h.quality??''}" data-do="academy:growth">${icon('crown')}${qualityName(h)||T('英雄','Hero')} Lv.${h.level} <span>· ${gain}</span></button>`
     }
     return `<b>${L(stats(u).name)}</b><small>${u.branch?T('精锐','Elite'):T('初阶','Base')} · ${T('等级','Lv.')} ${u.branch?2:1}</small>`
   }
@@ -94,12 +111,15 @@
   function remember(){
     try{localStorage.setItem(prefs,JSON.stringify({lang,fast,quiet,heroMode,sound:M.soundOn,grid:board.grid,hideMap:$('#minibox').hidden}))}catch{stored=false}
   }
-  function encode(base=initial,state=s,log=history){return JSON.stringify({version:1,landRules:2,atlas:2,initial:base,state,log})}
+  function encode(base=initial,state=s,log=history){
+    return JSON.stringify({version:1,landRules:2,atlas:state.atlas??3,initial:base,state,log,...(free()?{trial:true}:{})})
+  }
   function decode(text){
     if(text.length>500000) throw Error('Size')
     const data=JSON.parse(text)
     for(const state of [data.initial,data.state]){
       if(state&&!state.config&&state.chapter>0&&data.atlas===undefined&&!state.atlas)state.vintage=true
+      if(state&&!state.config&&!state.vintage&&state.atlas===undefined)state.atlas=2
       if(state && state.bag===undefined&&state.taken===undefined&&state.opened===undefined&&state.chapter<3){
         M.initItems(state)
         for(const u of state.units)u.z??=0
@@ -110,11 +130,13 @@
     }
     if(data.version!==1||!M.valid(data.initial)||!M.valid(data.state)||data.initial.chapter!==data.state.chapter||
       data.initial.side!==0||data.initial.round!==1||data.initial.phase!=='playing'||data.initial.seed!==data.state.seed||data.initial.vintage!==data.state.vintage||
+      data.initial.atlas!==data.state.atlas||data.initial.campaign!==data.state.campaign||
+      data.initial.fieldwork?.kind!==data.state.fieldwork?.kind||
       data.initial.difficulty!==data.state.difficulty||data.initial.generator!==data.state.generator||
       JSON.stringify(data.initial.wards)!==JSON.stringify(data.state.wards)||
       JSON.stringify(data.initial.config)!==JSON.stringify(data.state.config)||
       JSON.stringify(data.initial.lineage)!==JSON.stringify(data.state.lineage)) throw Error('Save')
-    if(level&&(data.state.config||data.state.chapter!==level-1))throw Error('Wrong chapter')
+    if(level&&(data.state.config||data.state.campaign||data.state.chapter!==level-1))throw Error('Wrong chapter')
     if(!Array.isArray(data.log)||data.log.length>50||!data.log.every(e=>
       e&&Number.isInteger(e.side)&&e.side>=0&&e.side<data.state.gold.length&&
       Number.isInteger(e.round)&&e.round>=1&&e.round<=data.state.round&&
@@ -126,16 +148,20 @@
     const raw=encode()
     if(slot===bookKey)bookSave=raw
     else if(slot===voyageKey)voyageSave=raw
+    else if(slot===tideKey)tideSave=raw
+    else if(slot===tideFreeKey)tideTrialSave=raw
+    else if(book())chronicles.set(slot,raw)
     else if(slot===freeKey)trialSave=raw
     else campaignSave=raw
     try{
       localStorage.setItem(slot,raw)
-      if(!level)localStorage.setItem('mistvale:mode',slot===bookKey?'story':slot===voyageKey?'expedition':slot===freeKey?'trial':'campaign')
+      if(!level)localStorage.setItem('mistvale:mode',book()?s.campaign+(free()?'-trial':''):slot===bookKey?'story':slot===voyageKey?'expedition':
+        slot===tideKey?'tide':slot===tideFreeKey?'tide-trial':slot===freeKey?'trial':'campaign')
       stored=true
     }
     catch{if(stored)tell(T('浏览器禁止存储，请从菜单导出存档。','Storage blocked. Export a save from the menu.'));stored=false}
   }
-  function download(){M.downloadJSON(`Mistvale-${s.chapter+1}-${s.round}.json`,encode())}
+  function download(){M.downloadJSON(`Mistvale-${book()?s.campaign+'-':tide()?'Tide-':''}${s.chapter+1}-${s.round}.json`,encode())}
   $('#savefile').onchange=async e=>{
     const file=e.target.files[0]
     e.target.value=''
@@ -144,8 +170,13 @@
       if(file.size>500000)throw Error()
       const data=decode(await file.text())
       if(page!=='menu')return
-      const dest=data.state.config?.book?bookKey:data.state.config?voyageKey:slot===freeKey?freeKey:mainSlot
-      const name=level?L(map().title):dest===bookKey?T('故事战役','Story'):dest===voyageKey?T('随机战役','Expedition'):dest===freeKey?T('自由选关','Free play'):T('主线','Campaign')
+      const dest=level?mainSlot:data.state.config?.book?bookKey:data.state.config?voyageKey:
+        M.bookOf(data.state)?bookSlot(data.state.campaign,data.trial):
+        data.state.campaign==='tide'?(data.trial?tideFreeKey:tideKey):data.trial||slot===freeKey?freeKey:mainSlot
+      const name=level?L(map().title):dest===bookKey?T('故事战役','Story'):dest===voyageKey?T('随机战役','Expedition'):
+        M.bookOf(data.state)?L(M.bookOf(data.state).title)+(data.trial?T(' · 自由局',' · Free play'):''):
+        dest===tideKey?tideTitle():dest===tideFreeKey?T('海族自由局','Tidekin free play'):
+        dest===freeKey?T('自由选关','Free play'):T('雾河主线','River campaign')
       confirmBox(T('载入进度','Import save'),`${L(M.mapOf(data.state).title)} · ${T('回合','Round')} ${data.state.round}`+
         T('。确认替换「'+name+'」进度？','. Replace the '+name+' save?'),()=>{slot=dest;start(data.initial,data.state,false,data.log)})
     }catch{tell(T('存档不完整或版本不兼容。原进度已保留。','Invalid save. Current progress is intact.'));menu(T('无法载入该存档，请检查文件。','Could not read the save file.'))}
@@ -176,8 +207,12 @@
     try{
       const raw=localStorage.getItem(key)
       if(raw) {
-        try{data=decode(raw)}
+        try{
+          data=decode(raw)
+          if(data.state.campaign||data.state.config)throw Error('Wrong campaign')
+        }
         catch{
+          data=undefined
           slot=key+':recovery'
           const recovery=localStorage.getItem(slot)
           if(recovery)data=decode(recovery)
@@ -194,10 +229,33 @@
     if(error||!stored)tell(T('未能读取存档。可在菜单中手动导入或导出。','Save unavailable. Import or export from the menu.'),4500)
   }
   function restoreOptional(data){
+    for(const id of Object.keys(M.books))for(const trial of [false,true]){
+      const target=bookSlot(id,trial)
+      try{
+        const raw=localStorage.getItem(target)
+        if(!raw)continue
+        const game=decode(raw)
+        if(game.state.campaign!==id||!!game.trial!==trial)continue
+        chronicles.set(target,raw)
+        if(localStorage.getItem('mistvale:mode')===id+(trial?'-trial':'')){data=game;slot=target}
+      }catch{ /* Preserve unreadable slots and continue loading other books. */ }
+    }
+    for(const [target,mode] of [[tideKey,'tide'],[tideFreeKey,'tide-trial']]){
+      try{
+        const raw=localStorage.getItem(target)
+        if(!raw)continue
+        const game=decode(raw)
+        if(game.state.campaign!=='tide'||!!game.trial!==(target===tideFreeKey))continue
+        if(target===tideKey)tideSave=raw
+        else tideTrialSave=raw
+        if(localStorage.getItem('mistvale:mode')===mode){data=game;slot=target}
+      }catch{ /* An incompatible tide save cannot block the other campaigns. */ }
+    }
     try{
       const raw=localStorage.getItem(freeKey)
       if(raw){
         const trial=decode(raw)
+        if(trial.state.campaign||trial.state.config)throw Error('Wrong trial')
         trialSave=JSON.stringify(trial)
         if(campaignSave&&localStorage.getItem('mistvale:mode')==='trial'){data=trial;slot=freeKey}
       }
@@ -235,11 +293,17 @@
     const time=M.time(s)
     $('#resources').innerHTML=
       stat('turn',T('回合','Round'),s.round,`<span>/ ${map().limit}</span>`)+
-      stat(['dawn','sun','dawn','moon'][time],T('时段','Time'),times()[time])+
+      stat(['dawn','sun','dawn','moon'][time],T('时段','Time'),times()[time],
+        s.campaign==='dusk'?`<b class="tide-phase shadow${s.echo.spent?' spent':''}">${s.echo.spent?T('已归影','Spent'):T('归影','Recall')}</b>`:
+        s.campaign==='sky'?`<b class="tide-phase high">${s.round%2?T('向东 →','E →'):T('← 向西','← W')}</b>`:
+        tide()?`<b class="tide-phase ${s.round%2?'low':'high'}">${s.round%2?T('退潮','Low'):T('涨潮','High')}</b>`:'')+
       `<button class="resource" data-do="gold" title="${T('金币','Gold')}">${icon('gold')}<span><small>${T('金币','Gold')}</small><strong>${s.gold[0]}</strong> <em>+${M.income(s,0)}</em></span></button>`+
-      stat('home',T('村庄','Villages'),v,`<span>/ ${map().layers.flatMap(layer=>layer.tiles).join('').split('v').length-1}</span>`)
+      stat('home',T('村庄','Villages'),v,`<span>/ ${M.realms(map()).flatMap(z=>map().layers[z].tiles).join('').split('v').length-1}</span>`)
     const author=T('AI 编剧','AI Writer')
-    $('#tools').innerHTML=(level?'':`<button class="glyph" data-do="author" aria-label="${author}" title="${author}">${icon('quill')}<span>${author}</span></button>`+
+    const shelf=T('种族战役','Campaigns')
+    $('#tools').innerHTML=(level?'':`<button class="glyph" data-do="chronicles" aria-label="${shelf}" title="${shelf}">${icon('book')}<span>${shelf}</span></button>`+
+      `<button class="glyph" data-do="tide" aria-label="${tideTitle()}" title="${tideTitle()}">${wave}<span>${T('逆潮十二夜','Tidekin')}</span></button>`+
+      `<button class="glyph" data-do="author" aria-label="${author}" title="${author}">${icon('quill')}<span>${author}</span></button>`+
       `<button class="glyph" data-do="random" aria-label="${T('随机战役','New expedition')}" title="${T('随机战役','New expedition')}">${icon('dice')}<span>${T('随机战役','Expedition')}</span></button>`)+glyph('help','help',T('玩法指南','How to play'))+
       glyph('sound',M.soundOn?'sound':'mute',M.soundOn?T('静音','Mute'):T('开启音效','Sound on'))+
       glyph('menu','menu',T('战役菜单','Campaign menu'))
@@ -274,12 +338,12 @@
     const list=$('#roster')
     const left=list.querySelector('.portraits')?.scrollLeft||0
     const readyCount=allies.filter(ready).length
-    list.innerHTML=`<div class="section"><b>${T('我方部队','Your army')}</b><small>${readyCount} / ${allies.length} ${T('可行动','ready')}</small></div>
+    list.innerHTML=`<div class="section"><b>${T('我方部队','Your army')} ${capacity()}</b><small>${readyCount} / ${allies.length} ${T('可行动','ready')}</small></div>
       <div class="portraits">${allies.map(u=>{
         const h=M.heroInfo(u)
-        const label=L(stats(u).name)+(h?' · Lv.'+h.level:'')+' · '+u.hp+' HP'
+        const label=[L(stats(u).name),qualityName(h),h?'Lv.'+h.level:'',u.hp+' HP'].filter(Boolean).join(' · ')
         return `<button data-do="unit:${u.id}" title="${label}" aria-label="${label}" aria-pressed="${u===selected}" class="${ready(u)?'':'spent'}">
-          ${portrait(u)}${h?'<em class="hero-badge">'+h.level+'</em>':''}<i class="pip ${M.promotable(u)?'level':''}"></i></button>`
+          ${portrait(u)}${h?`<em class="hero-badge" data-quality="${h.quality??''}">${h.level}</em>`:''}<i class="pip ${M.promotable(u)?'level':''}"></i></button>`
       }).join('')}</div>`
     const tray=list.querySelector('.portraits')
     tray.scrollLeft=left
@@ -292,8 +356,8 @@
   function realmGuide(z){
     const here=s.units.filter(u=>(u.z??0)===z)
     const own=here.filter(ally).length
-    const shard=map().loot.find(p=>p.item==='fragment'&&p.z===z)
-    const got=!M.lootAt(s,shard)
+    const shards=map().loot.filter(p=>p.item==='fragment'&&(p.z??0)===z)
+    const next=shards.find(p=>M.lootAt(s,p))
     const entrances=map().portals.map(({kind,a,b},i)=>{
       if(a.z!==z&&b.z!==z)return ''
       const source=a.z===z?b:a
@@ -303,8 +367,10 @@
     return `<div class="realm-guide">
       <div class="section"><b>${icon(['surface','cave','sky'][z])} ${where(z)}</b>
         <small>${T('我军','Allies')} ${own}　${T('敌军','Foes')} ${here.length-own}</small></div>
-      ${btn('shard:'+z,icon(got?'check':'scroll')+T(got?'本层碎片已收集':'定位本层碎片',got?'Scroll collected':'Locate scroll'),'',got)}
-      <p>${T('选择入口定位。派兵站上入口后，点金色按钮传送。','Locate an entrance, move a unit onto it and press the gold travel button.')}</p>
+      ${shards.length ? btn('shard:'+map().loot.indexOf(next),icon(next?'scroll':'check')+
+        T(next?'定位待收集碎片':'本层碎片已收集',next?'Locate next scroll':'Scrolls collected'),'',!next) : ''}
+      ${entrances?`<p>${T('选择入口定位。派兵站上入口后，点金色按钮传送。','Locate an entrance, move a unit onto it and press the gold travel button.')}</p>`:
+        `<p>${L(map().tip)}</p>`}
       <div class="routes">${entrances}</div>
     </div>`
   }
@@ -313,7 +379,10 @@
     commands()
     roster()
     exploration()
-    $('#mission').innerHTML=`<div><small>${s.config?M.modeLabel(T,M.stageConfig(s.config,s.chapter).mode)+' · '+(s.chapter+1):slot===freeKey?T('自由 · ','Free · ')+(s.chapter+1):num(s.chapter)} / ${length()} · ${difficultyName()}</small><strong>${L(map().title)}</strong></div>${icon('book')}`
+    const chapter=book()?`<small class="sea-chapter"><span>${L(book().title)} · </span>${free()?T('自由 ','Free '):''}${s.chapter+1}/${length()} · ${difficultyName()}</small>`:
+      tide()?`<small class="sea-chapter">${free()?`<span>${T('逆潮','Tidekin')} · </span>${T('自由','Free')}`:T('逆潮','Tidekin')} ${s.chapter+1}/${length()} · ${difficultyName()}</small>`:
+      `<small>${s.config?M.modeLabel(T,M.stageConfig(s.config,s.chapter).mode)+' · '+(s.chapter+1):free()?T('自由 · ','Free · ')+(s.chapter+1):num(s.chapter)} / ${length()} · ${difficultyName()}</small>`
+    $('#mission').innerHTML=`<div>${chapter}<strong>${L(map().title)}</strong></div>${icon('book')}`
     $('#mission').title=T('战役简报','Chapter briefing')
     const progress=M.progress(s)
     $('#objective').innerHTML=icon('flag')+(s.config?`<div class="goal-list">${goals()}</div>`:map().landmarks?.length?M.routeSummary(ui()):`<span>${L(map().goal)} <b>${progress.current}/${progress.required}</b></span>`)
@@ -340,6 +409,8 @@
         ${can&&ally(u)&&M.promotable(u)?btn('promote',icon('star')+T('选择晋升','Promote'),'gold promote'):''}`
     }else detail.innerHTML=realmGuide(board.z)
     const enemy=s.side&&s.phase==='playing'
+    const anchor=can&&M.duskRecall(s,u)?M.duskAnchor(s,u):null
+    const recall=anchor?`<button class="btn recall" data-do="recall" title="${T('回到本轮起点并结束行动','Return to the starting hex and end action')} · ${where(anchor.z)} ${anchor.x+1}, ${anchor.y+1}">${icon('moon')}${T('归影','Recall')}</button>`:''
     $('#actions').innerHTML=pilot?
       `<div class="waiting">${icon('pilot')}${T('托管中','Autoplay')} · ${army(s.side)}</div>${btn('stop',icon('stop')+T('停止托管','Stop autoplay'),'gold')}`:
       enemy ?
@@ -347,7 +418,8 @@
       s.phase!=='playing'?btn('result',T('查看结算','Results'),'gold'):
       cast?btn('cancel',T('取消施放','Cancel cast'))+btn('profile',T('选择目标','Targets'),'gold'):
       recruit?btn('cancel',T('取消招募','Cancel recruitment')) :
-      `<div class="row">${btn('recruit',icon('recruit')+T('招募','Recruit'),'',!can)}${btn('next',icon('next')+T('下一队','Next unit'),'',!can)}</div>
+      `<div class="row">${btn('recruit',icon('recruit')+T('招募','Recruit')+
+        (map().fieldCap?`<small class="army-cap${M.atCapacity(s)?' full':''}" title="${capRule()}">${capacity()}</small>`:''),'',!can)}${recall}${btn('next',icon('next')+T('下一队','Next unit'),'',!can)}</div>
       ${btn('end',T('结束回合','End turn')+icon('end'),'gold',!can)}`
     hover(hovered)
   }
@@ -363,6 +435,11 @@
       (info.transit?T(' · 只可穿越，须在本次移动中落地',' · Cross only. Reach land this move'):
        (water?T(' · 可停留',' · Can stop'):'')+' · '+T('闪避 ','Evade ')+M.evasion(s,{...selected,...p})+'%'+
        (bonus?' · '+T('攻击 ','Attack ')+(bonus>0?'+':'')+bonus+'%':'')+
+       (tide()&&s.round%2===0&&M.clanOf(selected)===4&&'wb'.includes(tile(p))?T(' · 涨潮 +20%',' · High tide +20%'):'')+
+       (tide()&&M.bellDamage(s,p)?T(' · 结束时钟震 −',' · Bell shock at end −')+M.bellDamage(s,p):'')+
+       (step?.burn?T(' · 收兵时镜灼 −',' · Burn at end −')+step.burn:'')+
+       (step?.terrainPlay?' · '+L(step.terrainPlay):'')+
+       (book()?M.bookGround(ui(),p,tile(p)):'')+
        (step&&step.cost!==info.cost?' · '+T('全程 ','Trip ')+step.cost:''))
   }
   function hover(p){
@@ -382,11 +459,15 @@
         const site=M.ecoInspect(s,p),shrine=map().puzzles?.find(x=>same(x,p))
         const post=map().sites?.findIndex(x=>same(x,p))??-1
         const marker=map().landmarks?.findIndex(x=>same(x,p))??-1
+        const hint=marker>=0&&book()?.hint(s,marker,T,L)
         if(wild){
           const ward=M.wildSite(s,wild.wild)
           line=L(stats(wild).name)+' · '+wild.hp+' HP · '+(ward?L(ward.title)+' · ':'')+T('查看收服与交战条件','Inspect pact and combat')
         }
         else if(marker>=0)line=(marker+1)+' · '+L(map().landmarks[marker].name)+(foe?' · '+L(stats(foe).name):'')+
+          (hint?' · '+hint:'')+
+          (tide()&&s.chapter===6&&marker<4?' · '+M.tideHint(s,marker,T,L):'')+
+          (s.fieldwork?' · '+M.fieldHint(s,marker,T):'')+
           (map().mission==='cipher'?T(' · 翻转 ',' · Flip ')+[marker,marker+1,marker+2].filter(i=>i&&i<=5).join(' / '):'')
         else if(post>=0)line=(post+1)+' · '+L(map().sites[post].name)+' · '+L(M.missionKind[map().quest.kind])+(M.siteDone(s,post)?' ✓':'')
         else if(foe)line=L(stats(foe).name)+' · '+foe.hp+' HP'+(s.mission?.carrier===foe.id?T(' · 护送中',' · Escorting'):'')
@@ -396,13 +477,20 @@
         else if(found)line=L(M.items[found.item].name)+' · '+T('停在此格拾取','Stop here to collect')
         else if(gate)line=gateName(gate.kind)+' → '+gatePlace(gate.kind,gate.to)+' · '+gateCost(gate.kind)
         else line=groundHint(p)
+        if(foe&&s.tide?.boats?.includes(foe.id))line+=T(' · 载有幸存者，返回③',' · Survivors aboard, return to 3')
+        if(foe&&s.tide?.carrier===foe.id)line+=s.chapter===2?T(' · 持有密信',' · Carrying the letter'):T(' · 携带真钟',' · Carrying the bell')
+        const pincer=board.pincers.find(mark=>same(mark.p,p))
+        if(pincer)line+=T(' · 夹击 ',' · Pincer ')+L(stats(pincer.foe).name)+' +30%'
         const fort=M.fortAt(s,p)
         if(fort){
           const rank=M.fortRanks[fort.level]
-          line+=' · '+L(rank.name)+T(' 反击 ',' counters for ')+rank.damage
-          if(ally(selected)&&M.defensePreview(s,selected,p)?.failed)line+=T(' · 将阵亡',' · Fatal')
+          const defense=ally(selected)&&M.defensePreview(s,selected,p)
+          line+=' · '+L(rank.name)+T(' 反击 ',' counters for ')+(defense?.covered?Math.ceil(rank.damage/2):rank.damage)
+          if(defense?.covered)line+=T(' · 拆除陷阱',' · Disarm traps')
+          if(defense?.failed)line+=T(' · 将阵亡',' · Fatal')
         }
-      }else if(board.targets.length)line=T('点红色目标查看交战预测','Select a red target to preview combat')
+      }else if(board.pincers.length)line=T('金色对箭标出夹击位 · 近战 +30%，破先手','Gold arrows mark pincers · +30% melee, cancel first strike')
+      else if(board.targets.length)line=T('点红色目标查看交战预测','Select a red target to preview combat')
       else if(first)line=T('点击部队，再点击亮起的格子移动','Select a unit, then a lit tile to move')
       else if(selected&&ally(selected)&&M.promotable(selected))line=T('经验已满，可晋升','Ready for promotion')
     }
@@ -431,7 +519,7 @@
         (site.kind==='building'&&site.level>1?T('建筑退回一级。',' The building returns to tier I.'):'')
     const remaining=(hp||failed)?hp:Math.ceil(stats(unit).hp/2)
     confirmBox(T('夺取','Capture ')+L(site.title),
-      `${army(side)} · ${L(rank.name)} · ${T('反击伤害 ','Counter damage ')}${rank.damage}<br>
+      `${army(side)} · ${L(rank.name)} · ${T('反击伤害 ','Counter damage ')}${defense.covered?rank.damage+' → '+Math.ceil(rank.damage/2)+T('（拆除陷阱）',' (Disarm traps)'):rank.damage}<br>
       ${L(stats(unit).name)}　HP ${unit.hp} → <b>${remaining}</b><br><br>${result}`,()=>perform(action))
   }
   function tap(p){
@@ -495,12 +583,16 @@
     render()
     if(skip){
       const unit=get(id)
-      if(unit&&['move','travel','attack'].includes(action.kind))board.reveal(unit)
+      if(unit&&['move','travel','attack','recall'].includes(action.kind))board.reveal(unit)
       await downtime(48)
       return events
     }
     await board.animate(before,after,events,fast,T('闪避','Miss'))
-    if(events.some(e=>e.kind==='capture'))tell(before.side?T('敌军占领了村庄','Village taken by enemy'):T('村庄已占领 · 每回合 +3 金币','Village captured · +3 gold per round'))
+    const captured=events.find(e=>e.kind==='capture')
+    if(captured){
+      const gold=M.villageIncome(s,captured)
+      tell(before.side?T('敌军占领了村庄','Village taken by enemy'):T(`村庄已占领 · 每回合 +${gold} 金币`,`Village captured · +${gold} gold per round`))
+    }
     for(const event of events){
       if(event.kind==='loot'){
         const m=M.items[event.item]
@@ -559,7 +651,12 @@
       selected=get(old?.id)
       if(!ally(selected))selected=lord()
       board.reveal(selected)
-      if(s.phase==='playing')tell(!s.config && s.chapter===1 && s.round===5?
+      if(s.phase==='playing')tell(s.campaign==='tide'?
+        (M.bellDamage(s)?T('退潮 · 收兵时地表水域和桥上的我军受到钟震 −','Low tide · Bell damage on surface water and bridges at turn end −')+M.bellDamage(s):
+          s.round%2?T('退潮 · 浅水通行只耗 1 点移动力','Low tide · Shallows cost 1 MP'):
+          T('涨潮 · 海族从水域或桥上攻击 +20%','High tide · Tidekin gain +20% from water and bridges')):
+        book()?M.bookTurnHint(ui()):
+        !s.config && s.chapter===1 && s.round===5?
         T('援军将至！占住感叹号格可以阻止敌人。','Reinforcements next round! Block the marked tiles.'):
         map().theme==='dusk'&&map().waves.some(w=>w.round===s.round+1)?
         T('下一轮有援军。控制哨村，腾出蓝色增援格。','Reinforcements next round. Hold watch villages and clear blue hexes.'):
@@ -592,7 +689,7 @@
     dialog.scrollTop=scroll
   }
   function ui(){
-    return {s,selected,T,L,icon,portrait,token,btn,box,bag,close,tell,dialog,lang,launchTrial:game=>pickTrial(game.chapter,game),
+    return {s,selected,T,L,army,icon,portrait,token,btn,box,bag,close,tell,dialog,lang,launchTrial:game=>pickTrial(game.chapter,game,game.campaign),
       bind:fn=>{dialog.onclick=fn},locate:p=>browse(p.z??0,p),act:perform}
   }
   function eventLabel(before,e,locale=lang){
@@ -601,6 +698,7 @@
     const unit=before.units.find(u=>u.id===e.id)||get(e.id)
     const name=unit?L(stats(unit).name):''
     if(e.kind==='objective')return M.routeEvent(before,e,T,L)
+    if(e.kind==='dew')return name+T(' · 晨露净身 · 清除减益 ×',' · Cleansing dew · Debuffs cleared ×')+e.amount
     if(e.kind==='skill')return name+' · '+L(M.skills[e.skill].name)+' → '+L(stats(before.units.find(u=>u.id===e.target)).name)+(e.damage?' −'+e.damage:e.amount?' +'+e.amount:'')
     if(e.kind==='learn')return name+T(' 习得 ',' learned ')+L(M.skills[e.skill].name)
     if(e.kind==='levelHero')return name+T(' 升至 ',' advanced to ')+'Lv.'+e.level
@@ -632,6 +730,7 @@
     if(e.kind==='solved')return T('解开 · ','Solved · ')+L(map().puzzles[e.puzzle].title)
     if(e.kind==='loot')return name+' · '+L(M.items[e.item].name)
     if(e.kind==='death')return name+T('阵亡',' fell')
+    if(e.kind==='travel'&&e.portal==='recall')return name+T(' 归影',' recalled')+' · '+(e.to.x+1)+', '+(e.to.y+1)
     if(e.kind==='travel')return name+' → '+T(['地表','地下','天空'],['Surface','Depths','Sky'])[e.to.z]
     if(e.kind==='promote')return name+T('晋升',' promoted')
     if(e.kind==='recruit')return (e.hero?T('英雄加入 · ','New hero · '):T('增援 · ','Recruited · '))+name
@@ -645,10 +744,11 @@
         const pair=[e.id,e.target].sort().join('/')
         if(logged.has(pair))continue
         logged.add(pair)
-        const a=fighters.get(e.id),b=fighters.get(e.target)
+        const a=fighters.get(e.first?e.target:e.id),b=fighters.get(e.first?e.id:e.target)
         const sum=id=>events.reduce((n,k)=>k.kind==='strike'&&k.id===id&&[e.id,e.target].includes(k.target)?n+k.damage:n,0)
         const label=lang=>stats(a).name[lang]+' → '+stats(b).name[lang]+' · '+M.distance(a,b)+
-          (lang==='zh'?' 格 · 伤害 ':' hex · dealt ')+sum(e.id)+(lang==='zh'?' · 反击 ':' · counter ')+sum(e.target)
+          (lang==='zh'?' 格 · 伤害 ':' hex · dealt ')+sum(a.id)+(lang==='zh'?' · 反击 ':' · counter ')+sum(b.id)+
+          (e.first?' · '+e.first[lang]:'')
         history.unshift({side:a.wild===undefined?a.side:0,guardian:a.wild!==undefined,round:before.round,text:{zh:label('zh'),en:label('en')}})
         continue
       }
@@ -670,7 +770,8 @@
         ${target?btn('track:'+i,icon('target')+where(target.z)):T('已出局','Out')}</div>`
     }).join('')
     box('report',T('战局与行动记录','Field report'),`
-      <h3>${L(map().title)} · ${s.round} / ${map().limit}</h3><p>${L(map().goal)}</p>
+      <h3>${L(map().title)} · ${s.round} / ${map().limit}</h3>${tide()?M.tideGuide(ui(),s.round):`<p>${L(map().goal)}</p>`}
+      ${M.mintPanel(ui())}
       ${M.waypoints(ui())}
       ${s.config?'<div class="goal-list">'+goals()+'</div><p class="muted">'+T('战役种子 ','Seed ')+s.config.seed+'</p>':''}
       ${s.mission?btn('story',icon('book')+T('任务手记 · ','Quest journal · ')+L(M.missionKind[map().quest.kind])):''}
@@ -704,7 +805,10 @@
     const name=troop?L(stats(troop).name):''
     const nextAction=()=>{
       switch(move?.kind){
-        case 'hireHero':return T('招募英雄 · ','Hire hero · ')+L(M.heroOffers(s).find(o=>o.id===move.hero).name)
+        case 'hireHero':{
+          const offer=M.heroOffers(s).find(o=>o.id===move.hero)
+          return [T('招募英雄','Hire hero'),L(offer.name),qualityName(offer)].filter(Boolean).join(' · ')
+        }
         case 'levelHero':return name+' → Lv.'+M.heroUpgrade(s,troop).level+' · '+T({xp:'经验',resources:'资源',both:'经验和资源'},{xp:'XP',resources:'Supplies',both:'XP and supplies'})[move.method]
         case 'talent':return name+' · '+L(M.heroTree(s,troop).find(n=>n.id===move.talent).name)
         case 'bond':return name+' → '+L(M.heroBonds(s,troop).find(r=>r.type===move.type&&r.branch===move.branch).name)
@@ -717,7 +821,9 @@
         case 'travel':return name+' → '+where(M.portalAt(s,troop).to.z)
         case 'move':return name+' → '+where(move.z)+' ('+(move.x+1)+', '+(move.y+1)+')'
         case 'attack':return name+' → '+L(stats(foe).name)
-        case 'recruit':return T('招募 · ','Recruit · ')+L(stats({type:move.type,side:0}).name)
+        case 'recruit':return T('招募 · ','Recruit · ')+L(stats(M.twilightUnit(s,{type:move.type,side:0})).name)
+        case 'recall':return name+' · '+T('归影','Recall')
+        case 'dial':return move.dir===4?T('字模复位','Reset dies'):T('推动日模 ','Move sun ')+'↑→↓←'[move.dir]
         case 'puzzle':return L(map().puzzles[move.puzzle].title)
         case 'promote':return name+' → '+L(M.baseRank({...troop,branch:move.branch}).name)
         case 'use':case 'equip':return name+' · '+L(M.items[move.item].name)
@@ -729,7 +835,7 @@
       <h3>${icon('crown')}${T('英雄培养','Hero management')}</h3>
       <div class="hero-preview">${s.units.filter(u=>M.heroInfo(u)).map(u=>{
         const h=M.heroInfo(u)
-        return `<span>${portrait(u)}<span><b>${L(h.name)} · Lv.${h.level}</b><small>${L(h.title)} · ${T('研习','Study')} ${u.learned?.length??0}/${h.slots}</small></span></span>`
+        return `<span>${portrait(u)}<span><b>${L(h.name)} · Lv.${h.level} ${qualityName(h)}</b><small>${L(h.title)} · ${T('研习','Study')} ${u.learned?.length??0}/${h.slots}</small></span></span>`
       }).join('')}</div>
       <div class="tabs">${['manual','assist','full'].map((key,i)=>btn('heroMode:'+key,T(['手动培养','辅助培养','全权培养'],['Manual','Assist','Full'])[i],heroMode===key?'chosen':'')).join('')}</div>
       <div class="hero-policy">${T({
@@ -770,7 +876,10 @@
 
   function exploration(){
     const n=M.fragments(s)
-    $('#layers').innerHTML=['surface','cave','sky'].map((k,z)=>{
+    const planes=M.realms(map())
+    $('#layers').hidden=planes.length<2
+    $('#layers').innerHTML=planes.length<2?'':planes.map(z=>{
+      const k=['surface','cave','sky'][z]
       const count=s.units.filter(u=>!u.side&&(u.z??0)===z).length
       return `<button data-do="layer:${z}" aria-pressed="${board.z===z}" title="${where(z)} · ${count} ${T('支部队','units')}">${icon(k)}${where(z)}${count?`<small>${count}</small>`:''}</button>`
     }).join('')
@@ -783,10 +892,11 @@
     if(link){
       const blocked=s.units.some(u=>same(u,link.to))
       const reason=blocked?T('出口被占用','Exit occupied'):T('下回合再传送','Wait until next turn')
-      gate.innerHTML=btn('travel',`${icon('portal')}<div>${gateName(link.kind)} → ${gatePlace(link.kind,link.to)}<small>${link.can?gateCost(link.kind):reason}</small></div>`,'gold',!link.can)
+      gate.innerHTML=btn('travel',`${icon('portal')}<div>${gateName(link.kind)} → ${gatePlace(link.kind,link.to)}<small>${link.can?gateCost(link.kind,link.guided):reason}</small></div>`,'gold',!link.can)
     }
   }
   function browse(z,p){
+    if(!M.realms(map()).includes(z))return
     close()
     tell('')
     board.setLayer(z)
@@ -801,17 +911,92 @@
     }else if(unit)board.reveal(unit)
     else tell(T('这是地图预览。让部队站上通道，再点传送按钮。','Preview only. Move a unit to a gate and use its travel button.'),3000)
   }
-  function chooseCampaign(){
-    M.showCampaign(ui(),{main:slot!==freeKey,trial:!!trialSave})
+  function tideHall(){
+    const trail=tideSave&&JSON.parse(tideSave).state
+    const saved=trail&&M.mapOf(trail)
+    const current=slot===tideKey
+    const saveInfo=trail?num(trail.chapter)+' · '+L(saved.title)+' · '+T('回合 ','Round ')+trail.round:''
+    const progress=trail?(trail.phase==='won'?T('胜利','Victory'):trail.phase==='lost'?T('战败','Defeat'):M.difficultyNames(T)[M.difficultyOf(trail)]):''
+    const difficulty=M.difficultyOf(s)
+    box('tide-hall',tideTitle(),`
+      <div class="tide-vista">
+        <span>${wave}${T('潮汐海族 · 独立战役','Tidekin campaign')}</span>
+        <b>${T('涨潮钟响，海面却退了一里。','The flood bell rang. The sea drew back a mile.')}</b>
+        <div>${['tidelance','coral','siren','turtle'].map(type=>portrait({type,side:0})).join('')}</div>
+      </div>
+      <p>${T('跟随澜汐救出困在浅滩的族人，追查伪造的潮钟。十二章连战，领主、两名随行老兵与背包可以一路带到终章。','Lead Lansi’s rescue on the shoals and uncover the forged tide bell. Your lord, two veterans and your pack can travel through all twelve chapters.')}</p>
+      ${M.tideGuide(ui(),current?s.round:0)}
+      ${trail?`<div class="tide-save"><span>${saveInfo}</span><b>${progress}</b></div>
+        ${btn('resumeTide',icon('play')+T('继续海族战役','Resume the campaign'),'gold')}`:
+        `<h3>${T('选择难度','Choose difficulty')}</h3>
+        <div class="tabs tide-difficulty">${M.difficultyNames(T).map((name,i)=>`<button class="btn ${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" data-tide-difficulty="${i}">${name}</button>`).join('')}</div>
+        <small class="tide-stakes"></small>
+        ${btn('newTide',icon('play')+T('开启海族战役','Begin campaign'),'gold')}`}
+      ${btn('levels:tide',icon('map')+T('海族十二章 · 自由选关','Tidekin chapters · Free play'))}
+      ${slot===mainSlot?'':btn('campaign',icon('book')+T('返回雾河主线','Resume river campaign'))}
+      <small class="tide-separate">${T('各战役和自由局分别存档。','Each campaign and its free game have separate saves.')}</small>`)
+    M.styleChapter(dialog.querySelector('.tide-vista'),{theme:'tide'},8)
+    if(!trail){
+      const choose=d=>{
+        for(const button of dialog.querySelectorAll('[data-tide-difficulty]')){
+          const chosen=Number(button.dataset.tideDifficulty)===d
+          button.setAttribute('aria-pressed',String(chosen))
+          button.classList.toggle('chosen',chosen)
+        }
+        const opening=M.mapOf({campaign:'tide',chapter:0,difficulty:d})
+        dialog.querySelector('.tide-stakes').textContent=L(opening.title)+' · '+M.difficultySummary(ui(),opening,d)
+      }
+      choose(difficulty)
+      dialog.onclick=e=>{
+        const button=e.target.closest('[data-tide-difficulty]')
+        if(button)choose(Number(button.dataset.tideDifficulty))
+      }
+    }
+  }
+  function chooseCampaign(campaign=s.campaign){
+    if(M.books[campaign]){
+      const target=bookSlot(campaign,true)
+      return M.showCampaign(ui(),{main:slot!==target,trial:chronicles.has(target),campaign})
+    }
+    const sea=campaign==='tide'
+    const main=slot!==(sea?tideFreeKey:freeKey)
+    M.showCampaign(ui(),{main,trial:!!(sea?tideTrialSave:trialSave),campaign:sea?'tide':undefined})
   }
   function restoreSlot(saved,target){
+    if(target===slot){
+      close()
+      if(s.phase!=='playing')finale()
+      return
+    }
+    if(!saved&&target===mainSlot){
+      slot=mainSlot
+      return start(M.startClassic(0))
+    }
     const data=decode(saved)
     slot=target;start(data.initial,data.state,false,data.log)
   }
-  function pickTrial(i,custom){
+  // A newer or damaged Tidekin save does not appear as resumable. Still ask
+  // before replacing it, including if another tab saved since page load.
+  function hasSlot(target){
+    try{return localStorage.getItem(target)!==null}catch{return false}
+  }
+  function pickTrial(i,custom,campaign){
+    const sea=campaign==='tide'
+    const b=M.books[campaign]
     const difficulty=Number(dialog.querySelector('[data-atlas-difficulty][aria-pressed=true]')?.dataset.atlasDifficulty??1)
-    const launch=()=>{slot=freeKey;start(custom??M.startClassic(i,difficulty),undefined,true)}
-    if(trialSave)confirmBox(L(chapters[i].title),T('开始新的自由局会替换上次自由局，主线进度保留。','Replace the previous free game? Your main campaign will be kept.'),launch)
+    const launch=()=>{
+      const game=custom??(b?M.startBook(campaign,i,difficulty):(sea?M.startTide:M.startClassic)(i,difficulty))
+      slot=b?bookSlot(campaign,true):sea?tideFreeKey:freeKey
+      start(game,undefined,true)
+    }
+    if(b){
+      const target=bookSlot(campaign,true)
+      return chronicles.has(target)||hasSlot(target)?confirmBox(L(b.chapters[i].title),
+        T('替换《'+L(b.title)+'》的自由局？连战进度保留。','Replace free play in '+L(b.title)+'? Campaign progress is kept.'),launch):launch()
+    }
+    if(sea?tideTrialSave||hasSlot(tideFreeKey):trialSave)confirmBox(L((sea?M.tideChapters:chapters)[i].title),sea?
+      T('替换上次海族自由局？各战役的进度均保留。','Replace the Tidekin free game? Campaign saves will be kept.'):
+      T('开始新的自由局会替换上次自由局，主线进度保留。','Replace the previous free game? Your main campaign will be kept.'),launch)
     else launch()
   }
   function atlas(index){
@@ -840,7 +1025,7 @@
       const label=equipped?T('卸下','Remove'):item.kind==='equip'?T('装备','Equip'):T('使用','Use')
       return `<div class="entry ${item.rare?'rare':''}">${token(id)}<div><b>${L(item.name)} ${equipped?'':'×'+s.bag[id]}</b>
         <small>${L(item.desc)}</small></div>
-        ${btn((equipped?'unequip':item.kind)+':'+id,label,'',!active()||(!equipped&&!M.usable(s,u,id)))}</div>`
+        ${btn((equipped?'unequip':item.kind)+':'+id,label,'',!active()||(equipped?M.gearLocked(u):!M.usable(s,u,id)))}</div>`
     }
     if(!u)return
     if((u.z??0)!==board.z)board.reveal(u,true)
@@ -849,7 +1034,8 @@
     box('bag',T('远征背包','Expedition pack'),`
       <div class="recipients">${s.units.filter(ally).map(a=>`<button title="${L(stats(a).name)} · ${where(a.z)}" data-do="recipient:${a.id}" aria-pressed="${a===u}">${portrait(a)}</button>`).join('')}</div>
       <h3>${L(stats(u).name)} · ${where(u.z)}　HP ${u.hp}/${stats(u).hp}</h3>
-      <p>${T('点头像选择使用者。每队可装备一件，换装会收回旧装备。','Pick a recipient above. Each unit can wear one item. Swaps return the previous item.')}</p>
+      <p>${T('点头像选择使用者。每队可装备一件，换装会收回旧装备。','Pick a recipient above. Each unit can wear one item. Swaps return the previous item.')}
+      ${M.gearLocked(u)?T('该队已行动，恢复行动后才能换装或卸下。','This unit has acted. Refresh its action before swapping or removing gear.'):''}</p>
       ${u.gear?line(u.gear,true):''}
       ${ids.map(id=>line(id)).join('')||`<p>${T('背包里还没有道具。停在物品上即可拾取。','Your pack is empty. Stop on an item to collect it.')}</p>`}
       <div class="row">${btn('chart',icon('scroll')+T('藏宝图','Map'))}${btn('collection',T('道具图鉴','Item guide'))}</div>`)
@@ -864,22 +1050,24 @@
   function chart(){
     const n=M.fragments(s), chest=map().treasure
     const goal=s.opened?T('宝箱已开启','Treasure claimed'):n===3?(M.wildAt(s,chest)?T('藏宝图已拼合，收服或击败守护者即可取宝。','Map complete. Recruit or defeat the guardian to claim the relic.'):T('藏宝图已拼合，前往红叉处取宝。','Map complete. Collect the chest at the red cross.')):
-      T('三层各藏一片。普通碎片停在卷轴格即可拾取。盾牌标记的碎片要收服或击败守护者。集齐后地图会标出藏宝地。','Stop on unguarded scrolls. For shield-marked fragments, recruit or defeat the guardian. All three pieces reveal the cache.')
+      T('点下方坐标定位碎片。停在卷轴格即可拾取，盾牌标记的碎片要先收服或击败守护者。集齐后地图会标出藏宝地。','Tap coordinates to locate a fragment. Stop on unguarded scrolls. Recruit or defeat guards at shield-marked scrolls. All three pieces reveal the cache.')
     const shards=map().loot.filter(p=>p.item==='fragment')
-    box('chart',T('三界藏宝图','Treasure map')+'　'+n+'/3',`
+    const passages=map().portals.length?`<h3>${T('跨层通道','Realm passages')}</h3>
+      <p>${T('点击下方地点查看入口。军队站上入口后，点击金色传送按钮。出口被占用时无法传送。','Tap a place below to find its gate. Stand on the entrance and press the gold travel button. Exits must be clear.')}</p>
+      ${map().portals.map(({kind,a,b},i)=>`<div class="link"><div><b>${gateName(kind)}</b><small>${gateCost(kind)}</small></div>${btn('gate:'+i+'a',gatePlace(kind,a))}↔${btn('gate:'+i+'b',gatePlace(kind,b))}</div>`).join('')}`:''
+    box('chart',T('藏宝图','Treasure map')+'　'+n+'/3',`
       <div class="chart-paper"><canvas id="parchment" width="760" height="300"></canvas></div>
       <p>${goal}</p>
-      <div class="row">${shards.map(p=>{
+      <div class="row shard-list">${shards.map(p=>{
         const got=!M.lootAt(s,p)
         const protectedBy=M.wildAt(s,p)
-        return btn('shard:'+p.z,icon(got?'check':protectedBy?'shield':'target')+where(p.z),got?'found':'',got)
+        return btn('shard:'+map().loot.indexOf(p),icon(got?'check':protectedBy?'shield':'target')+
+          `<span>${where(p.z)}<small>${p.x+1}, ${p.y+1}</small></span>`,got?'found':'',got)
       }).join('')}</div>
       ${n===3?`<div class="entry rare">${token(chest.item)}<div><b>${where(chest.z)} · ${L(M.items[chest.item].name)}</b>
         <small>${L(M.items[chest.item].desc)}</small></div>${s.opened?btn('bag',T('背包','Bag')):btn('locate',T('定位','Locate'),'gold')}</div>`:''}
       ${M.wildList(ui())}
-      <h3>${T('跨层通道','Realm passages')}</h3>
-      <p>${T('点击下方地点查看入口。军队站上入口后，点击金色传送按钮。出口被占用时无法传送。','Tap a place below to find its gate. Stand on the entrance and press the gold travel button. Exits must be clear.')}</p>
-      ${map().portals.map(({kind,a,b},i)=>`<div class="link"><div><b>${gateName(kind)}</b><small>${gateCost(kind)}</small></div>${btn('gate:'+i+'a',gatePlace(kind,a))}↔${btn('gate:'+i+'b',gatePlace(kind,b))}</div>`).join('')}`)
+      ${passages}`)
     drawTokens()
     // Each recovered shard reveals a slit of the real destination map.
     const canvas=$('#parchment'),ctx=canvas.getContext('2d')
@@ -905,7 +1093,7 @@
         }))
       }else{
         ctx.fillStyle='#e2c890';ctx.font='italic bold 76px Georgia';ctx.fillText('?',127+i*253,125)
-        ctx.font='bold 26px sans-serif';ctx.fillText(where(shard.z),127+i*253,196)
+        ctx.font='bold 26px sans-serif';ctx.fillText(where(shard.z)+' · '+(shard.x+1)+','+(shard.y+1),127+i*253,196)
       }
       ctx.restore();ctx.strokeStyle='#674726';ctx.lineWidth=2;ctx.stroke()
     })
@@ -917,16 +1105,17 @@
   }
   function story(turning=false){
     if(episode())return M.showJournal(ui(),turning)
-    const ch=map(),hero={type:ch.speaker,side:0}
-    box('story',num(s.chapter)+'　'+L(ch.title),`${ch.theme?M.chapterBrief(ui(),ch):vista()}
+    const ch=map(),hero=ch.speaker==='leader'?lord():M.twilightUnit(s,{type:ch.speaker,side:0})
+    box('story',num(s.chapter)+'　'+L(ch.title),`${ch.theme?M.chapterBrief({...ui(),openingArmy:initial.units},ch):vista()}
       <div class="speaker">${portrait(hero)}<div><b>${L(stats(hero).name)}</b><p>${L(ch.story)}</p></div></div>
-      <h3>${icon('flag')}${L(ch.goal)}</h3>${ch.landmarks?.length?M.waypoints(ui()):`<p>${L(ch.tip)}</p>`}
+      ${tide()?'':`<h3>${icon('flag')}${L(ch.goal)}</h3>`}${ch.landmarks?.length?M.waypoints(ui()):`<p>${L(ch.tip)}</p>`}
       ${s.wards?.length?btn('chart',icon('shield')+T('查看守护地点与收服条件','Guarded sites and terms')):''}
       ${!s.config&&!s.vintage?btn('difficulty',icon('flag')+T('难度 · ','Difficulty · ')+difficultyName()):''}
       ${btn('close',T('返回战场','To the field')+icon('end'),'gold')}`)
   }
   function help(){
     const topics=T([
+      ['战前侦察','在选关或简报中点「开局兵力」，选敌方兵种，看同层我军有哪些招式能克制它。再点「道具与产地」规划路线。小地图的招募上限包括领主、老兵和已收服的守护者，满编后仍能收服。'],
       ['守护设置','在自由选关里给村庄、固定产地、散落物资或碎片安排守护者。收服后由它驻守村庄或产地，击败后还需派兵进驻。物资和碎片在解除守护时立即获得。'],
       ['全图与地标','按 G 查看本层全图，点击任意区域放大。主线地图的编号旗帜对应简报中的地标，绿色表示已达成或正占领。点目标栏，再点地标可跨层定位。'],
       ['AI 编剧','点羽毛笔，选独立地图或连续战役。可以试玩离线剧本、接入模型，或复制提示词给其他 AI，再粘贴剧本。预览时切换上章选择，对比桥位和任务。剧本与战局进度分开导出。'],
@@ -935,55 +1124,69 @@
       ['城建与军令','小旗标出固定产地，站上后持续产出。散落物资每三回合补充。资源足够且满足条件时，可在同一回合连续建设、升级、训练、制作、交易和推进工程。地图设有次数上限时，城建面板会显示剩余次数。远征中可向身边友军发布军令，控制两座村庄可加快恢复指挥点。'],
       ['据点防御','打开「城建 → 据点」，为己方村庄、固定产地和建筑加固。三档防御在敌军进驻时分别反击 8、16、26 点。只有活下来的部队能夺取据点。易主后防御清零，建筑回到一级并清除分支。每次加固计一次建设。'],
       ['英雄与研习','先建英雄会馆，领主驻守主堡且有空城墙时，按 H 招募英雄。英雄铸坊可制作英雄与领主专属装备。参战、施法、夺点和胜利都会获得英雄经验。当前等级不足 25 时可用经验或资源升级，25 级起两者都要，60 级满级。3 级起每 5 级获得一个天赋点。'],
+      ['英雄品质',`每章有 ${M.heroCount} 种英雄模板。每名新候选独立生成品质，普通 65%、稀有 25%、罕见 7%、传说 2%、神话 1%。普通的属性有增有减，其余四档依次附带 1 至 4 个特质。重试和读档保留结果，随行英雄保留品质和特质。`],
+      ['挑选英雄','在招募页按兵种比较不同英雄，或搜索“浅水”“驱散”等效果。阵地战术影响普攻与反击，主动绝技无需研习，远征专长随位置或任务生效。展开卡片可比较两项专属天赋。'],
+      ['远征专长','同层英雄即使已经行动，仍能提供支援。奈弥能让重甲穿过浅水，希菈能降低对岸山林的移动消耗。让哈洛守在传送入口，可保留跨层行动。伽尔能使夺取据点的反击伤害减半。驻村的尤诺每回合多收 3 金。'],
       ['组合与学习','每回合行动前，英雄可选择一支友军的兵种招式替换自己的普通攻击，原部队仍能行动。在「研习」中按力量、敏捷和精神选择魔法与战技。普通兵可学两项，英雄从四项起步。资源升级和学习共用地图的特训次数。'],
       ['机关与托管','选机关定位谜题，派兵站上去后随时可解。完成前置机关再校准星盘。按 A 选择 AI 托管，按 Esc 停止。'],
-      ['穿梭三界','左上方按钮切换视野。先让部队站上通道，剩余至少 1 移动点，再点金色按钮传送。矿道消耗 1 点，风梯耗尽移动但保留攻击，裂隙会结束行动。出口不能有单位。'],
-      ['藏宝图与道具','三层各有一张碎片。部队停在物品上自动拾取。点藏宝图定位碎片和各层通道，拼齐后前往红叉取得秘宝。点背包选择使用者，每队限一件装备。过关时装备收回背包，未用的道具随队进入下一章。'],
+      ['跨层通道','只有多层地图显示切层按钮，切换视野不消耗行动。部队站上通道后，剩余至少 1 移动点才能传送。矿道消耗 1 点，风梯耗尽移动但保留攻击，裂隙会结束行动。出口不能有单位。'],
+      ['藏宝图与道具','碎片可以在同一层。点藏宝图查看坐标，停在物品上自动拾取，拼齐后前往红叉取得秘宝。点背包选择使用者，每队限一件装备。过关时装备收回背包，未用的道具随队进入下一章。'],
       ['行军与撤销','点选蓝队单位，点高亮格移动。移动可分多次完成，下一次行动前可撤销上次移动。拖动平移，滚轮或双指缩放。点头像定位部队。'],
-      ['守护者','点金色菱形或藏宝图查看交涉条件。让未行动的部队靠近并确认，邻格达标时自动收服并扣除标记的赎金，否则出手交战。激怒的守护者每逢我方回合结束会攻击射程内一队友军，离开射程可避战。收服后下回合可用，也能晋升和跨章随行。'],
+      ['守护者','点金色菱形或藏宝图查看交涉条件。让未行动的部队靠近并确认，邻格达标时自动收服并扣除标记的赎金，否则出手交战。激怒的守护者每逢我方回合结束会攻击射程内一队友军。收服后下回合可用，若苔丝在同层则可立即行动。异兽能晋升和跨章随行。'],
       ['发起交战','点红色目标查看交战预测。近战打邻格，远攻和魔法最远可达 2 至 4 格，超过邻格每格损失 12% 基础伤害。险峰挡住视线。只有同类且射程足够的招式可反击。通常命中率为 60% 至 98%，落空后本次交战的下一击额外获得 20 个百分点。'],
+      ['以少胜多','选中可行动部队，点「布阵」。切换目标比较落点，选「防守」看威胁。让步兵守桥，弓手在身后山丘射击。金色对箭代表能与友军夹击，近战可破守方先手。点开「布阵要领与兵种相克表」查看规则。'],
+      ['英雄战术与装备','工坊和背包会标出装备生效的站位。普攻和反击分别取最强的一项阵地战术和护邻装备。已行动的单位须恢复行动后才能换装或卸下。'],
       ['技能与光环','点部队面板里的技能，再选高亮单位确认。治疗、强化友军或削弱敌军会结束施法者的行动。光环随部队移动而生效，同类只取最强。点兵种定位图标旁的兵种类别可查技能、相克和地形。'],
       ['地形与渡水','熟悉的地形可节省移动并提高 15% 伤害，劣势地形降低 15%。深水周围至少四格是水。双箭头标记只可途经的格子。涉浅者要一步走到岸上，飞渡者须在陆地落脚，悬停和两栖可留在水面，循桥者须找桥。熔岩只能飞越。'],
       ['升级城市','主城和八类建筑均有四级。升主城前先控制 1、3、5 座建筑。主城二级选发展方向，建筑二级选分支，后续继续升级需要不同物资。打开城建查看造价与效果。'],
-      ['昼夜与疗愈','黎明、白昼、黄昏、夜晚逐轮循环。白昼我方伤害提高 25%，夜间敌军提高 25%。回合开始时，驻村恢复 8 点生命，祭司治疗邻格，取最高疗效。'],
+      ['昼夜与疗愈','黎明、白昼、黄昏、夜晚逐轮循环。白昼我方伤害提高 25%，夜间敌军提高 25%。《借来的黎明》双方昼夜优势互换。回合开始时，驻村恢复 8 点生命，祭司治疗邻格，取最高疗效。'],
       ['村庄与招募','每回合收入 3 金，每座村庄另加 3 金。进入新村会耗尽移动点，仍能攻击。领主在主堡时，点招募后选择兵种和空城墙格，新兵下回合行动。'],
       ['晋升与战役','进攻得 4 经验，防守得 2 经验，击败对手改得 12 经验。满经验可选一条晋升路线，恢复全部生命。过关后领主和最多两名老兵随队，领主阵亡即失败。'],
       ['快捷键','N 下一队，R 招募，U 撤回移动，空格结束回合，Esc 取消选择。进度自动保存在当前浏览器，可在菜单导出备份。'],
     ],[
+      ['Scouting','Open Deployment in the chapter picker or briefing. Select a foe to see a favorable attack available on that realm. Switch to Supplies to plan a route. Where a cap applies, your lord, veterans and recruited guardians count toward it. Guardians can still join a full army.'],
       ['Guardian setup','In free play, guard villages, deposits, loose supplies or fragments. Recruited guardians hold their villages and deposits for you. After defeating them, move in to claim the site. Supplies and fragments are granted immediately either way.'],
       ['Map and landmarks','Press G for an overview of the current realm. Tap an area to zoom in. Numbered flags match the briefing. Green marks completed or occupied objectives. Open the objective and select a landmark to find it across realms.'],
       ['AI Writer','Use the quill to create a single map or campaign. Try an offline story, connect a model or copy a prompt and paste the response. Preview the effect of earlier choices on bridges and quests. Export scripts and saves separately.'],
       ['Story campaigns','Open Quest to locate the flags. A relay allows handoffs. An escort requires one unit. Hold both posts simultaneously for twin posts. Meet the other objectives too. Choose a route at each chapter end. Returning veterans keep their training.'],
-      ['Realm travel','Top-left buttons only change the view. Stand on a gate with at least 1 move left and use the travel button. Tunnels cost 1 move. Lifts spend all moves but keep your attack. Rifts end your action. Exits must be clear.'],
+      ['Realm travel','Maps spanning multiple realms have view buttons at the top left. Stand on a gate with at least 1 move left and use the travel button. Tunnels cost 1 move. Lifts spend all moves but keep your attack. Rifts end your action. Exits must be clear.'],
       ['Expeditions','Roll the dice to set up a campaign. Defeat rival lords or all forces, hold buildings or solve shrines. Meet all objectives in mixed mode. Click the goal for army positions and recent events.'],
       ['Town and orders','Claim flagged deposits for steady production. Loose supplies replenish every three rounds. Build, upgrade, train, craft, trade and advance projects repeatedly while you meet the costs and requirements. Town shows any limits set by the map. In expeditions, issue orders to nearby allies. Hold two villages to gain more command points.'],
       ['Site defenses','Open Town → Sites to fortify villages, deposits and buildings you control. The three tiers inflict 8, 16 or 26 damage on an invading unit. Only survivors capture the site. A change of owner clears defenses and resets buildings to tier I with no branch. Each fortification counts as construction.'],
       ['Heroes and study','Build a Heroes’ hall, keep your lord on a keep and leave an adjacent rampart open. Press H to hire heroes. Build a Hero armory for exclusive gear. Fight, cast, capture and win to earn hero XP. Spend XP or resources until level 25. Further levels require both, up to level 60. Gain a talent point every five levels from level 3.'],
+      ['Hero quality',`Each chapter has ${M.heroCount} templates. Each new candidate rolls independently. Common (65%) trades stats, while Rare (25%), Exceptional (7%), Legendary (2%) and Mythic (1%) add one to four traits. Reloads, retries and veteran transfers preserve these rolls.`],
+      ['Choosing heroes','Compare heroes by troop type or search for effects like “shallows” or “wards”. Field tactics modify strikes and counters. Signature arts need no study. Expedition abilities depend on position or mission. Expand cards to compare unique talents.'],
+      ['Expedition specialties','Heroes still support their layer after acting. Nemi helps armor cross shallows. Sira eases the climb onto wooded banks. Leave Haro at a gate to keep actions on arrival. Garr halves counter damage from sites. Yuno earns 3 extra gold per turn in a friendly village.'],
       ['Bonds and skills','Before acting, adopt the attacks of a friendly troop. The troop stays in play. Study spells and techniques according to Might, Agility and Spirit. Troops learn two abilities and heroes start with four slots. Study and paid leveling share the map’s training limit.'],
       ['Shrines and autoplay','Visit a shrine to activate it. Use the journal to solve it later. Solve the required shrines before the astral lock. Press A for autoplay, Esc to stop.'],
-      ['Treasure','Stop on loot to collect it. Find one map piece per realm. Treasure shows passages and fragments, then marks the chest after all three pieces. In Bag, select a recipient. Each unit wears one item. All gear and unused supplies return to the pack between chapters.'],
+      ['Treasure','Stop on loot to collect it. Several pieces may share a realm. Treasure shows coordinates and any passages, then marks the chest after all three pieces. In Bag, select a recipient. Each unit wears one item. All gear and unused supplies return to the pack between chapters.'],
       ['March','Select a blue unit, then a lit hex to move. Move in stages and undo your latest move before another command. Drag to pan, pinch or scroll to zoom. Tap a portrait to center.'],
-      ['Guardians','Tap a gold diamond or open Treasure to see the terms. Confirm beside a guardian with all conditions met to pay the marked costs and recruit it. Otherwise you fight. Angry guardians strike one ally within reach at the end of each player turn. Companions act next turn, can be promoted and may return as veterans.'],
+      ['Guardians','Tap a gold diamond or open Treasure to see the terms. Confirm beside a guardian with all conditions met to pay the marked costs and recruit it. Otherwise you fight. Angry guardians strike one ally within reach at the end of each player turn. Companions act next turn, or immediately if Tess is on their layer. They can be promoted and return as veterans.'],
       ['Combat','Tap a red target to preview combat. Melee requires adjacency. Ranged attacks and magic reach 2–4 hexes. Lose 12% of base damage per extra hex. Peaks block sight. Only matching attacks with enough reach can counter. Normal hit chances range from 60% to 98%. A miss adds 20 points to that unit’s next strike this fight.'],
+      ['Outnumbered','Select an active unit and choose Plan. Compare attack positions or inspect threats under Defense. Hold a bridge with a line unit and shoot from a hill behind it. Gold arrows mark pincer positions that cancel first strike. Open the matchup table for details.'],
+      ['Hero tactics and gear','Check the workshop or pack for positioning effects. Only the strongest field tactic and strongest gear aura count per strike or counter. Units must regain their action to change or remove worn gear.'],
       ['Skills and auras','Select a skill and confirm a highlighted target to heal or strengthen allies, or weaken enemies. This ends the caster’s action. Moving a unit moves its aura. Only the strongest of each kind applies. Open the role button for skills, counters and terrain.'],
       ['Terrain and water','Favored ground can save moves and adds 15% damage. Difficult ground costs 15% damage. Deep water has four or more water neighbors. Chevrons mean transit only. Waders cross shallows and fliers can cross lava. Land in the same move. Only hovering and amphibious units may stop on water. Others need bridges.'],
       ['City upgrades','The capital and eight building types each have four levels. Hold 1, 3 and 5 buildings for capital upgrades. Choose a path at level two, then supply the materials for each stage. Town lists costs and benefits.'],
-      ['Time and healing','Dawn, day, dusk and night alternate each round. Allies gain 25% damage by day and foes by night. Start a turn in a village to heal 8 HP or beside a priest to receive aid. Only the best heal applies.'],
+      ['Time and healing','Dawn, day, dusk and night alternate each round. Allies gain 25% damage by day and foes by night. These bonuses switch sides in Borrowed Dawn. Start a turn in a village to heal 8 HP or beside a priest to receive aid. Only the best heal applies.'],
       ['Income and recruitment','Earn 3 gold plus 3 per owned village per turn. Capturing spends remaining movement but allows an attack. With your lord on a keep, recruit onto a vacant adjacent rampart. Recruits act next turn.'],
       ['Veterans','Gain 4 XP for attacking, 2 for defending or 12 for defeating a foe. Promotion fully heals a unit. Carry over your lord and up to two survivors. Losing your lord ends the battle.'],
       ['Controls','N next unit, R recruit, U undo move, Space end turn, Esc cancel. Saves are local to your browser. Export a copy from the menu.'],
     ])
-    box('help',T('行军手册','Field guide'),topics.map(([k,text])=>`<h3>${k}</h3><p>${text}</p>`).join('')+btn('close',T('返回战场','Return'),'gold'))
+    const guide=book()?M.bookGuide(ui(),book()):tide()?`<h3>${tideTitle()}</h3>${M.tideGuide(ui(),s.round)}<p>${T('点击任务栏查看潮汐和目标位置。接人、取信或取钟后，还可在这里定位运送队。','Open the objective panel to check the tide and locate each post. Once your units pick up survivors, the letter or the bell, you can track them here too.')}</p>`:''
+    box('help',T('行军手册','Field guide'),guide+topics.map(([k,text])=>`<h3>${k}</h3><p>${text}</p>`).join('')+btn('close',T('返回战场','Return'),'gold'))
   }
   function difficultyDialog(reset=false){
     const chapter=reset?0:s.chapter
     const current=M.difficultyOf(s)
-    const label=reset?T('重启战役','New campaign'):slot===freeKey?T('自由局难度','Free play difficulty'):T('战役难度','Campaign difficulty')
-    const explain=reset?T('选择新战役的难度。确认后将从第一章重新开始，替换当前主线进度。','Choose the difficulty for a new campaign. Confirming replaces the current campaign from chapter one.'):
+    const label=reset?T('重启战役','New campaign'):free()?T('自由局难度','Free play difficulty'):T('战役难度','Campaign difficulty')
+    const explain=reset?(book()?T('从第一章重新开始，仅替换《'+L(book().title)+'》连战进度。','Restart only the '+L(book().title)+' campaign from chapter one.'):
+      tide()?T('从第一章重新开始，仅替换海族战役进度。','Starting from chapter one replaces only the Tidekin campaign save.'):
+      T('选择新战役的难度。确认后将从第一章重新开始，替换当前主线进度。','Choose the difficulty for a new campaign. Confirming replaces the current campaign from chapter one.')):
       T('更改难度将从本章开局重来，保留带进本章的队伍、道具和守护设置。后续章节沿用新难度。','Changing difficulty restarts this chapter with its original party, items and guards. Later chapters keep this difficulty.')
-    box('difficulty',label,`<p>${explain}</p><h3>${num(chapter)} · ${L(chapters[chapter].title)}</h3>
+    box('difficulty',label,`<p>${explain}</p><h3>${num(chapter)} · ${L(reset?campaignMaps()[0].title:map().title)}</h3>
       <div class="challenge-choices">${M.difficultyNames(T).map((name,i)=>{
-        const m=M.mapOf({chapter,difficulty:i})
+        const m=M.mapOf({chapter,campaign:s.campaign,difficulty:i,atlas:reset?undefined:s.atlas})
         return `<button data-do="${reset?'newDifficulty':'changeDifficulty'}:${i}" aria-pressed="${i===current}" ${!reset&&i===current?'disabled':''}>
           <b>${name} ${i===current?icon('check'):''}</b><span>${M.difficultySummary(ui(),m,i)}</span></button>`
       }).join('')}</div>
@@ -993,6 +1196,10 @@
   function menu(warning=''){
     box('menu',T('战役菜单','Campaign menu'),`
       <p class="muted">${warning||(!stored?T('自动保存不可用，请导出进度。','Storage unavailable. Export a backup.'):T('每次行动后自动保存','Autosaves after every action'))}</p>
+      ${level?'':`<button class="book-entry" data-do="chronicles">${icon('book')}<strong>${T('种族战役','Campaigns')}</strong><small>${T('六族 · 七十二章','Six factions · 72 chapters')}</small>${icon('end')}</button>
+        <button class="tide-entry" data-do="tide">${wave}<span><strong>${tideTitle()}</strong>
+        <small>${T('潮汐海族 · 全十二章','Tidekin · 12 chapters')}</small></span>
+        <b>${slot===tideKey?T('本战役','Current'):tideSave?T('继续','Resume'):T('新战役','New')}${icon('end')}</b></button>`}
       ${voyageSave&&slot!==voyageKey?btn('journey',icon('play')+T('继续随机战役','Resume expedition'),'gold'):''}
       ${bookSave&&slot!==bookKey?btn('resumeBook',icon('book')+T('继续故事战役','Resume story'),'gold'):''}
       ${!s.config&&!s.vintage?btn('difficulty',icon('flag')+T('调整难度 · ','Change difficulty · ')+difficultyName()):''}
@@ -1004,8 +1211,11 @@
       ${btn('collection',icon('bag')+T('道具图鉴','Items'))}${btn('chart',icon('scroll')+T('藏宝图','Treasure'))}
       ${btn('export',icon('save')+T('导出存档','Export'))}${btn('import',icon('load')+T('导入存档','Import'))}
       ${btn('fast',icon('fast')+(fast?'3.5×':'1×')+T(' 动画',' speed'))}${btn('lang',T('English','简体中文'))}
-      ${btn('retry',T('重试本章','Retry chapter'))}${level?'':slot!==mainSlot?btn('campaign',T('返回主线','Campaign')):btn('reset',T('重启战役','New campaign'))}</div>
+      ${btn('retry',T('重试本章','Retry chapter'))}${level?'':slot!==mainSlot?btn('campaign',T('返回雾河主线','River campaign')):btn('reset',T('重启战役','New campaign'))}
+      ${book()?free()?btn('chronicle:'+s.campaign,T('战役进度','Campaign progress')):btn('reset',T('重启本战役','Restart campaign')):
+        slot===tideKey?btn('reset',T('重启海族战役','Restart Tidekin')):slot===tideFreeKey&&tideSave?btn('resumeTide',T('返回海族战役','Resume Tidekin')):''}</div>
       ${btn('close',T('继续游戏','Resume'),'gold')}`)
+    if(!level)M.styleChapter(dialog.querySelector('.tide-entry'),{theme:'tide'},8)
   }
   let confirmed
   function confirmBox(title,body,submit){
@@ -1023,11 +1233,12 @@
       <div class="roll">${a?`<strong>${a.damage} × ${a.strikes}</strong><span>${L(a.name)} · ${a.chance}% ${T('命中','hit')}</span>`:T('无法反击','No counter')}</div></div>`
     box('combat',T('交战预测','Combat forecast'),`
       <div class="duel">${side(u,attacker)}<i>VS</i>${side(target,defender)}</div>
+      ${M.exchangeSummary(ui(),u,target,options[index])}
       <div class="row">${stats(u).attacks.map((a,i)=>btn('weapon:'+i,attackIcon(a)+L(a.name)+' · '+range(a),i===index?'chosen':'',!options[i])).join('')}</div>
       <h3>${T('相距 '+distance+' 格 · 每击修正','Distance '+distance+' · Strike modifiers')}</h3>
       ${M.modifiers(ui(),u,target,attacker)}${M.modifiers(ui(),target,u,defender)}
       <p>${T('每击伤害 × 次数。未命中后，本次交战的下一击命中率提高 20 个百分点。','Damage × strikes. A miss adds 20 points to that unit’s next hit chance in this fight.')}</p>
-      <div class="row">${btn('close',T('取消','Cancel'))}${btn('fight',icon('blade')+T('发起攻击','Attack'),'gold')}</div>`)
+      <div class="row">${btn('close',T('取消','Cancel'))}${btn('formation:'+target.id,T('比较站位','Positions'))}${btn('fight',icon('blade')+T('发起攻击','Attack'),'gold')}</div>`)
   }
   function card(u,action,right,cls='',dis=false){
     const r=stats(u)
@@ -1041,20 +1252,26 @@
       <small class="card-talents">${summary.join(' · ')}</small></div><strong>${right}</strong>`,'card '+cls,dis)
   }
   function hire(filter=-1){
+    if(M.atCapacity(s)){
+      tell(T('已满编 ','Army full ')+capacity()+' · '+capRule(),3700)
+      return
+    }
     const cells=M.recruitCells(s)
     if(!cells.length){
       select(lord(),true)
-      tell(tile(lord())==='k'?T('相邻城墙已满，请先腾出位置。','Clear an adjacent rampart first.'):T('请让银辉领主回到主堡。','Return your lord to the keep.'),3100)
+      tell(tile(lord())==='k'?T('相邻城墙已满，请先腾出位置。','Clear an adjacent rampart first.'):T('请让领主回到主堡。','Return your lord to the keep.'),3100)
       return
     }
-    const kinds=M.recruitTypes(s), races=[...new Set(kinds.map(type=>M.clanOf({type,side:0})))]
+    const kinds=M.recruitTypes(s),troop=type=>M.twilightUnit(s,{side:0,type,perks:lord().perks})
+    const races=[...new Set(kinds.map(type=>M.clanOf(troop(type))))]
     box('hire',T('招募部队','Recruit troops')+'　'+icon('gold')+' '+s.gold[0],`
+      ${map().fieldCap?`<p class="recruit-limit"><b>${T('当前编制 ','Army ')}${capacity()}</b> · ${capRule()}</p>`:''}
       ${s.eco?btn('academy:hire',icon('crown')+T('招募英雄','Hire heroes'),'gold'):''}
       <p>${T('选兵后点金色城墙格。新兵下回合行动。','Choose a troop and a golden rampart. Recruits act next turn.')}</p>
       <div class="tabs">${[-1,...races].map(i=>btn('filter:'+i,i<0?T('全部','All'):L(M.clans[i].name),i===filter?'chosen':'')).join('')}</div>
       ${filter>=0?`<p>${L(M.clans[filter].trait)}</p>`:''}
-      ${kinds.filter(type=>filter<0||M.clanOf({type,side:0})===filter).map(type=>{
-        const u={side:0,type,perks:lord().perks},cost=stats(u).cost
+      ${kinds.filter(type=>filter<0||M.clanOf(troop(type))===filter).map(type=>{
+        const u=troop(type),cost=stats(u).cost
         return `<div class="recruit-pair">${card(u,'hire:'+type,icon('gold')+cost,'',s.gold[0]<cost)}
           ${glyph('prospect:'+type+':'+filter,'info',T('查看兵种资料','Inspect troop'))}</div>`
       }).join('')}`)
@@ -1068,20 +1285,35 @@
   function finale(refresh=false){
     const win=s.phase==='won',last=s.chapter===length()-1
     if(!win){
-      const reasons={leader:T('银辉领主倒下了。','Your lord has fallen.'),timeout:T('未能在期限内完成任务。','Time ran out.'),fort:T('敌军进入了我方主堡。','Your keep was overrun.')}
+      const reasons={leader:tide()?T('澜汐倒下了。','Lansi has fallen.'):T('银辉领主倒下了。','Your lord has fallen.'),timeout:T('未能在期限内完成任务。','Time ran out.'),fort:T('敌军进入了我方主堡。','Your keep was overrun.')}
+      reasons.fleet=T('乌铎的舰队已经下水，航道被封锁了。','Udor’s fleet launched first and cut off the channel.')
+      if(book()){
+        reasons.leader=L(book().name)+T('倒下了。',' has fallen.')
+        if(map().fail)reasons.quest=L(map().fail)
+      }
+      reasons.drowned=T('错过了 '+s.tide?.missed+' 船平民，撤离失败。渡口升到一级防御就能撤走驻军。','You missed '+s.tide?.missed+' ferries. Build a palisade before moving a garrison away.')
+      reasons.signals=T('已经错过两次烽哨，援军无法穿过长墙。','Two signals missed. Relief cannot pass the wall.')
+      reasons.frozen=T('冰裂达到五道，引航船沉没。分兵下井、登天，或让携带火晶石的队伍留在水上。','Five cracks sank the pilot boat. Send crews below and aloft, or put a prism bearer on the water.')
+      reasons.discord=T('敌军在低音座旁奏出第三声杂音，琴弦断了。先派剑客占住林间低音座，或赶走附近的敌人。','The third hostile beat snapped the strings. Hold the wooded bass or clear enemies around it.')
+      reasons.blockade=T('敌方先达贸易目标，封锁了航道。','The enemy reached its trade goal and blockaded the sea lanes.')
       box('result',T('战役受挫','Defeat'),`<p>${reasons[s.reason]}</p><p>${L(map().tip)}</p>${btn('report',T('查看战报','Field report'))}${!s.config&&!s.vintage?btn('difficulty',T('调整难度','Change difficulty')):''}${btn('retryNow',icon('turn')+T('重试本章','Retry chapter'),'gold')}`)
       return
     }
     const troops=s.units.filter(u=>!u.side&&u.type!=='leader').sort((a,b)=>(M.heroInfo(b)?.level??0)-(M.heroInfo(a)?.level??0)||b.branch-a.branch||b.xp-a.xp)
     if(!refresh){escort=troops.slice(0,2).map(u=>u.id);choice=undefined}
-    box('result',last?(episode()?L(s.config.book.title)+T(' · 终章',' · Finale'):T('雾河重归安宁','Peace in Mistvale')):T('本章胜利','Victory'),`
-      ${map().theme?'<div class="vista"></div>':vista()}<p>${L(map().outro)}</p>
+    box('result',last?(book()?L(book().title)+T(' · 终章',' · Finale'):tide()?T('逆潮十二夜 · 黑潮退去','The black tide recedes'):episode()?L(s.config.book.title)+T(' · 终章',' · Finale'):T('雾河重归安宁','Peace in Mistvale')):T('本章胜利','Victory'),`
+      ${map().theme?'<div class="vista"></div>':vista()}<p>${L(book()?.outro?.(s)??map().outro)}</p>
       ${s.config?'<div class="goal-list">'+goals()+'</div>'+btn('report',T('查看战报','Field report')):''}
       ${episode()?M.storyResult(ui(),choice):''}
-      ${last?(level?btn('lobby',T('返回小游戏','All mini games'),'gold'):slot!==mainSlot?btn('campaign',T('返回主线','Resume campaign'),'gold'):btn('reset',T('重新开始战役','New campaign'),'gold')):
-      `<h3>${T('随行老兵','Veterans')}　${escort.length} / 2</h3><p>${T('领主自动随队。另选至多两名英雄或老兵，保留等级、经验、晋升、天赋、组合和研习成果。装备收回背包。','Select up to two heroes or veterans to join your lord. They retain XP, promotions, levels, talents, bonds and learned skills. Gear returns to your pack.')}</p>`+
-      troops.map(u=>card(u,'escort:'+u.id,(escort.includes(u.id)?icon('check'):'')+(u.hero?' Lv.'+u.hero.level:` XP ${u.xp}`),escort.includes(u.id)?'chosen':'')).join('')+
-      btn('advance',L(M.mapOf({chapter:s.chapter+1,config:s.config}).title)+icon('end'),'gold',!!episode()&&choice===undefined)}`)
+      ${last?(level?btn('lobby',T('返回小游戏','All mini games'),'gold'):slot!==mainSlot?
+        (book()?btn('levels:'+s.campaign,icon('map')+T('重游十二章','Revisit the chapters'))+(!free()?btn('reset',T('重启本战役','Restart campaign')):''):'')+
+        btn('chronicles',icon('book')+T('选择种族战役','Choose campaign'))+
+        (tide()?btn('levels:tide',icon('map')+T('重游海族十二章','Revisit the Tidekin maps')):'')+
+        (slot===tideKey?btn('reset',T('重启海族战役','Restart Tidekin')):'')+btn('campaign',T('返回雾河主线','River campaign'),'gold'):
+        btn('chronicles',icon('book')+T('种族战役','Campaigns'),'gold')+btn('tide',wave+tideTitle())+btn('reset',T('重新开始战役','New campaign'))):
+      `<h3>${T('随行老兵','Veterans')}　${escort.length} / 2</h3><p>${T('领主自动随队。另选至多两名英雄或老兵，保留品质、特质、等级、经验、晋升、天赋、组合和研习成果。装备收回背包。','Select up to two heroes or veterans to join your lord. They retain quality, traits, XP, promotions, levels, talents, bonds and learned skills. Gear returns to your pack.')}</p>`+
+      troops.map(u=>card(u,'escort:'+u.id,(escort.includes(u.id)?icon('check'):'')+(u.hero?` ${qualityName(M.heroInfo(u))} Lv.${u.hero.level}`:` XP ${u.xp}`),escort.includes(u.id)?'chosen':'')).join('')+
+      btn('advance',L(M.mapOf({chapter:s.chapter+1,campaign:s.campaign,config:s.config,generator:s.generator??1}).title)+icon('end'),'gold',!!episode()&&choice===undefined)}`)
     if(map().theme)M.styleChapter(dialog.querySelector('.vista'),map(),s.chapter)
   }
 
@@ -1136,19 +1368,23 @@
         browse(point.z,point)
         break
       }
-      case 'carrier':close();select(get(s.mission.carrier),true);break
+      case 'carrier':case 'dispatch':{
+        const carrier=get(+arg||s.tide?.carrier||s.dispatch?.carrier||s.mission?.carrier)
+        if(carrier){close();select(carrier,true)}
+        break
+      }
       case 'legacy':choice=+arg;finale(true);break
       case 'journey':restoreSlot(voyageSave,voyageKey);break
       case 'economy':if(s.eco)M.showEconomy(ui());break
       case 'academy':M.showAcademy(ui(),arg||(ally(selected)&&!M.heroInfo(selected)?'study':'growth'));break
       case 'puzzles':if(s.puzzles)M.showPuzzle(ui());break
       case 'report':report();break
+      case 'dial':if(active()&&s.echo&&M.duskMold.canDial(s,+arg))perform({kind:'dial',dir:+arg},report);break
       case 'pin':{
         const p=map().landmarks[+arg]
         browse(p.z,p)
         break
       }
-      case 'dispatch':close();select(get(s.dispatch.carrier),true);break
       case 'track':{
         const a=s.units.filter(u=>u.side===+arg)
         close();select(a.find(u=>u.type==='leader')||a[0],true);break
@@ -1162,12 +1398,47 @@
       case 'heroMode':heroMode=arg;remember();autoplay();break
       case 'suggestion':if(active())perform(M.ai(s,pilotOptions()));break
       case 'auto':if(active()){pilot=arg;recruit=null;undo=null;render();perform()}break
-      case 'levels':chooseCampaign();break
+      case 'levels':chooseCampaign(arg);break
+      case 'chronicles':M.showChronicles(ui(),id=>chronicles.get(bookSlot(id)));break
+      case 'chronicle':M.showChronicle(ui(),M.books[arg],chronicles.get(bookSlot(arg)));break
+      case 'beginChronicle':{
+        const target=bookSlot(arg)
+        const difficulty=Number(dialog.querySelector('[data-book-difficulty][aria-pressed=true]').dataset.bookDifficulty)
+        const begin=()=>{
+          const opening=M.startBook(arg,0,difficulty)
+          slot=target
+          start(opening,undefined,true)
+        }
+        if(hasSlot(target))confirmBox(L(M.books[arg].title),T('这会替换本战役的连战进度。','This will replace this campaign save.'),begin)
+        else begin()
+        break
+      }
+      case 'resumeChronicle':restoreSlot(chronicles.get(bookSlot(arg)),bookSlot(arg));break
+      case 'bookTrial':
+        if(extra===undefined)restoreSlot(chronicles.get(bookSlot(arg,true)),bookSlot(arg,true))
+        else pickTrial(+extra,undefined,arg)
+        break
+      case 'tide':tideHall();break
+      case 'newTide':{
+        const d=Number(dialog.querySelector('[data-tide-difficulty][aria-pressed=true]').dataset.tideDifficulty)
+        const begin=()=>{
+          const opening=M.startTide(0,d)
+          slot=tideKey
+          start(opening,undefined,true)
+        }
+        if(hasSlot(tideKey))confirmBox(tideTitle(),T('已有未载入的海族存档。开启新战役会替换该进度。','An existing Tidekin save was not loaded. Replace it with a new campaign?'),begin)
+        else begin()
+        break
+      }
+      case 'resumeTide':restoreSlot(tideSave,tideKey);break
+      case 'tideTrial':if(arg===undefined)restoreSlot(tideTrialSave,tideFreeKey);else pickTrial(+arg,undefined,'tide');break
       case 'trial':if(arg===undefined)restoreSlot(trialSave,freeKey);else pickTrial(+arg);break
+      case 'oldFord':pickTrial(0,M.oldFord(Number(dialog.querySelector('[data-atlas-difficulty][aria-pressed=true]')?.dataset.atlasDifficulty??1)));break
       case 'campaign':restoreSlot(campaignSave,mainSlot);break
       case 'clan':atlas(+arg);break
       case 'profile':if(selected)M.showProfile(ui(),selected,cast);break
-      case 'prospect':M.showProfile({...ui(),returnTo:'filter:'+extra},{type:arg,side:0,branch:0,perks:lord().perks});break
+      case 'formation':if(active()&&ally(selected)&&!selected.acted)M.showFormation({...ui(),enterSite,combat,layerName},selected,+arg);break
+      case 'prospect':M.showProfile({...ui(),returnTo:'filter:'+extra},M.twilightUnit(s,{type:arg,side:0,branch:0,perks:lord().perks}));break
       case 'compare':M.showProfile({...ui(),returnTo:'promote'},{...selected,id:undefined,branch:+arg});break
       case 'codex':M.showProfile(ui(),{type:arg,side:+extra[0],branch:+extra[1]});break
       case 'wild':case 'wildAttack':M.showWild(ui(),+arg,+extra||0);break
@@ -1195,9 +1466,13 @@
       case 'chart':chart();break
       case 'bag':bag();break
       case 'recipient':bag(get(+arg));break
-      case 'shard':browse(+arg,map().loot.find(p=>p.z===+arg&&p.item==='fragment'));break
+      case 'shard':{
+        const p=map().loot[+arg]
+        if(p?.item==='fragment')browse(p.z??0,p)
+        break
+      }
       case 'gate':{
-        const p=map().portals[Number(arg[0])][arg[1]]
+        const p=map().portals[Number(arg.slice(0,-1))][arg.at(-1)]
         browse(p.z,p)
         break
       }
@@ -1212,9 +1487,11 @@
       case 'newDifficulty':case 'changeDifficulty':{
         const fresh=action==='newDifficulty',d=+arg
         const label=M.difficultyNames(T)[d]
-        const prompt=fresh?T('替换主线进度，从第一章开始？','Replace campaign progress and start at chapter one?'):
+        const prompt=fresh?(book()?T('替换《'+L(book().title)+'》连战进度，从第一章开始？','Replace the '+L(book().title)+' campaign save and start over?'):
+          tide()?T('替换海族战役进度，从第一章开始？','Replace the Tidekin campaign and start at chapter one?'):
+          T('替换主线进度，从第一章开始？','Replace campaign progress and start at chapter one?')):
           T('按新难度从本章开局重来？本章内的进度会被替换。','Restart from the beginning of this chapter? Progress within it will be replaced.')
-        confirmBox(label+' · '+L(chapters[fresh?0:s.chapter].title),prompt,()=>start(fresh?M.startClassic(0,d):M.retryClassic(initial,d),undefined,true))
+        confirmBox(label+' · '+L(fresh?campaignMaps()[0].title:map().title),prompt,()=>start(fresh?beginChapter(0,d):M.retryClassic(initial,d),undefined,true))
         break
       }
       case 'export':download();break
@@ -1231,7 +1508,7 @@
       case 'advance':{
         const party=M.veterans(s,escort),bag=M.carryItems(s)
         if(level)return advanceLevel(party,bag)
-        start(episode()?M.nextChapter(s,escort,choice):s.config?M.createExpedition(s.config,s.chapter+1,party,bag):M.startClassic(s.chapter+1,M.difficultyOf(s),Date.now(),party,bag),undefined,true)
+        start(s.config?M.nextChapter(s,escort,choice):beginChapter(s.chapter+1,M.difficultyOf(s),Date.now(),party,bag),undefined,true)
         break
       }
       default:
@@ -1241,6 +1518,7 @@
             if(undo){s=undo.state;history=undo.history;const unit=get(undo.id);undo=null;save();tell('');select(unit,true)}
             break
           case 'travel':enterSite({kind:'travel',id:selected.id});break
+          case 'recall':if(M.duskRecall(s,selected))perform({kind:'recall',id:selected.id});break
           case 'use':case 'equip':case 'unequip':perform({kind:action,id:selected.id,item:arg});break
           case 'filter':hire(+arg);break
           case 'cancel':select(selected);break
@@ -1284,6 +1562,8 @@
     M.enableSound()
   })
   document.addEventListener('click',e=>{
+    const lens=e.target.closest('[data-survey],[data-intel]')
+    if(lens)return M.surveyClick(lens)
     const action=e.target.closest('[data-do]')?.dataset.do
     if(action==='gold')return tapGold()
     goldTaps=0
@@ -1304,6 +1584,7 @@
     }
     const action=({a:'autoplay',g:'overview',e:'economy',h:'academy',p:'puzzles',n:'next',u:'undo',r:'recruit',b:'bag',t:'chart',1:'layer:0',2:'layer:1',3:'layer:2',' ':'end','+':'in','-':'out','?':'help'})[e.key.toLowerCase()]
     if(e.key==='Escape'&&active())select(recruit||cast?selected:null)
+    if(action?.startsWith('layer:')&&!$('#layers').querySelector(`[data-do="${action}"]`))return
     if(action){goldTaps=0;e.preventDefault();dispatch(action)}
   })
   M.board=board

@@ -309,7 +309,7 @@ test('a commander killed by a defended mill triggers the same victory and rout r
 })
 
 test('fort saves keep layers separate and reject forged ranks, mismatched owners and unsupported sites', () => {
-  const s = fresh({}), villages = M.townSites(s).filter(p => p.kind === 'village')
+  const s = fresh({ mode: 'mixed', puzzles: 3, seed: 1 }), villages = M.townSites(s).filter(p => p.kind === 'village')
   const surface = villages.find(p => !p.z && villages.some(q => q.z && q.x === p.x && q.y === p.y))
   assert.ok(surface)
   const sky = villages.find(q => q.z && q.x === surface.x && q.y === surface.y)

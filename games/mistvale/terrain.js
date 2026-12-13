@@ -213,9 +213,23 @@
       return blend(stops[j],stops[j+1],t-j)
     })
   }
-  function region(name,z) {
-    if(!Object.hasOwn(regions,name))return null
-    const [grass,trail,river,canopy,stone,accent]=regions[name].map(colors)
+  // Draw the local season through each homeland's vegetation, mineral and
+  // water colors. Keep the light/dark steps of the original pixel ramps.
+  const homelands={
+    dusk:['312449 655a82 b4a5c6','624750 b77773 f4cb92','102742 276784 6edcce','19213b 38555c 80ba9f','27273d 646381 c0aba7','643454 dc7987 ffd59c'],
+    grove:['215442 598c64 bbe08b','764d35 b78853 ffd6a7','0b3545 177585 5ae7c0','112d2f 226642 87cf65','364441 7a887b b8c1a7','752157 d96985 ffdf9c'],
+    forge:['533032 926650 d59b60','8a3f26 c1733b f8d49e','172d46 376078 9ed3db','243339 5c5845 d0933b','342337 875047 eea965','b32e17 ff992b fff198'],
+    sky:['477695 81b6b7 d3e5cb','a8805b eac48d fff5de','194482 368eda 91eeff','2a4277 5362ad e5b7fe','354478 8c9cd2 d8eaff','90559a f9b2c3 fffac6']
+  }
+  function region(name,z,bookId) {
+    const home=homelands[bookId]
+    if(!Object.hasOwn(regions,name)&&!home)return null
+    const swatches=(regions[name]??home).map(colors)
+    const [grass,trail,river,canopy,stone,accent]=swatches.map((r,i)=>{
+      if(!home)return r
+      const local=colors(home[i])
+      return r.map((c,j)=>blend(c,local[j],[.28,.25,.26,.41,.34,.47][i]))
+    })
     const below=z===1, above=z===2
     const shade=(list,color,t)=>list.map(c=>blend(c,color,t))
     const ink=stone[0], light=accent[2]
@@ -1318,7 +1332,7 @@
       c.near = MV.neighbors(c.col, c.row).map(n => grid[n.y]?.[n.x]).filter(Boolean)
     }
     const flags = [], glints = [], rings = []
-    const theme=region(chapter.theme,z)
+    const theme=region(chapter.theme,z,chapter.bookId)
     const image=ctx.createImageData(width,height)
     const pen=brush(ctx,theme?image:null)
     ground(ctx, fields(width, height, tiles, cells, z), rand, glints, z, theme, image, pen)

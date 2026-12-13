@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import '../games/mistvale/atlas-v2.js'
 import '../games/mistvale/units.js'
 import '../games/mistvale/abilities.js'
 import '../games/mistvale/campaign.js'
 import '../games/mistvale/engine.js'
+import '../games/mistvale/operations.js'
 
 const M = globalThis.MV
 const get = (s, type, side = 0) => s.units.find(u => u.side === side && u.type === type)
@@ -65,7 +67,8 @@ test('preview and illegal commands leave the board and RNG untouched; resumed st
   assert.deepEqual(s, saved)
   const strikes = action(s, attack(a, b))
   assert.deepEqual(strikes.map(e => e.id), [a.id, b.id, a.id, b.id, a.id, b.id])
-  assert.deepEqual(strikes.map(e => e.damage), [7, 6, 7, 6, 7, 6])
+  // The attacking infantry is on a bridge, so its return damage is reduced.
+  assert.deepEqual(strikes.map(e => e.damage), [7, 5, 7, 5, 7, 5])
   assert.deepEqual(action(saved, attack(a, b)), strikes)
   assert.deepEqual(saved, s)
   assert.equal(M.act(s, attack(a, b)), null)
@@ -176,12 +179,12 @@ test('malformed save files are rejected before they reach map, profile or render
 })
 
 test('old surface saves remain valid and layers separate occupants, attacks, healing and moves', () => {
-  const s = M.newGame(0, 2026)
+  const s = M.oldFord(1, 2026)
   s.units = s.units.filter(u => !u.z)
   for (const u of s.units) delete u.z
   assert.ok(M.valid(roundTrip(s)))
   const scout = get(s, 'archer'), ally = get(s, 'infantry'), foe = get(s, 'infantry', 1)
-  const link = M.chapters[0].portals.find(p => p.kind === 'cave')
+  const link = M.previousChapters[0].portals.find(p => p.kind === 'cave')
   Object.assign(scout, link.b)
   Object.assign(ally, { x: scout.x, y: scout.y })
   Object.assign(foe, { x: scout.x + 1, y: scout.y })
@@ -204,8 +207,8 @@ test('old surface saves remain valid and layers separate occupants, attacks, hea
 })
 
 test('caves cost one move, wind lifts leave an attack and rifts exhaust the unit', () => {
-  for (const { kind, a, b } of M.chapters[0].portals) {
-    const s = M.newGame(0, 1)
+  for (const { kind, a, b } of M.previousChapters[0].portals) {
+    const s = M.oldFord(1, 1)
     const ranger = get(s, 'archer'), foe = get(s, 'infantry', 1)
     const start = { ...foe }
     Object.assign(ranger, a)
@@ -284,8 +287,8 @@ test('guards stay near home and enemy recruitment uses the keep and roster in it
 })
 
 test('the AI follows a remote commander through the cave, attacks and never returns in a loop', () => {
-  const s = M.newGame(2, 2026)
-  const { a, b } = M.chapters[2].portals.find(p => p.kind === 'cave')
+  const s = M.newGame(2, 2026, [], undefined, undefined, undefined, 1, 2)
+  const { a, b } = M.mapOf(s).portals.find(p => p.kind === 'cave')
   const ranger = get(s, 'archer'), commander = get(s, 'leader', 1)
   s.units = s.units.filter(u => u.type === 'leader' || u === ranger)
   s.gold[0] = 0
@@ -315,6 +318,7 @@ test('beacons must all be held across layers, with canonical ownership keys', ()
   assert.equal(M.valid(corrupt), false)
   s.villages[M.villageKey(surface)] = s.villages[M.villageKey(cave)] = 0
   s.villages[M.villageKey(sky)] = 1
+  s.units = s.units.filter(u => M.distance(u, sky))
   end(s)
   end(s)
   assert.equal(s.phase, 'playing')
@@ -323,6 +327,16 @@ test('beacons must all be held across layers, with canonical ownership keys', ()
   end(s)
   assert.equal(s.phase, 'playing')
   end(s)
+  assert.equal(s.navigation, 1)
+  assert.equal(s.phase, 'playing')
+  assert.equal(M.valid({ ...s, navigation: 2 }), false)
+  s.villages[M.villageKey(sky)] = 1
+  M.operationAfter(s, {kind: "move"}, [])
+  assert.equal(s.navigation, 0)
+  end(s)
+  end(s)
+  s.villages[M.villageKey(sky)] = 0
+  for (let i = 0; i < 4; i++) end(s)
   assert.equal(s.reason, 'beacons')
   assert.deepEqual(M.progress(s), { current: 3, required: 3 })
 })

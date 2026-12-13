@@ -136,7 +136,7 @@
       this.setLayer(layer(s.units.find(u=>!u.side && u.type==='leader')||{}))
     }
     setLayer(z) {
-      if(!Number.isInteger(z) || z<0 || z>2 || (this.z===z && this.map)) return
+      if(!M.realms(this.chapter).includes(z) || (this.z===z && this.map)) return
       const map=M.atLayer?.(this.s,z) ?? this.chapter.layers?.[z] ?? (z===0 ? this.chapter : null)
       if(!map) return
       if(this.map && this.w) this.views[this.z]={
@@ -279,6 +279,7 @@
     reveal(unit,center=false) {
       if(!unit) return
       if(layer(unit)!==this.z) this.setLayer(layer(unit))
+      if(layer(unit)!==this.z)return
       const {x,y}=pos(unit)
       if(this.overviewing && !center)return
       if(center && (this.overviewing||this.large && this.scale<.5))return this.focusAt(x,y,this.detailZoom())
@@ -301,7 +302,20 @@
       this.skillTargets=unit&&cast?M.skillTargets(s,unit.id,cast):[]
       const ready=unit&&!unit.side&&!s.side&&!cells.length&&!cast
       this.moves=ready?M.moves(s,unit.id):[]
+      for(const p of this.moves){
+        if(s.fieldwork)p.terrainPlay=M.terrainPlay(s,unit,p)
+        if(s.campaign==='tide'&&s.chapter===9)p.burn=Math.min(unit.hp-1,M.tideGlare(s,unit,p))
+      }
       this.targets=ready?M.targets(s,unit.id):[]
+      this.pincers=[]
+      if(this.moves.length&&M.stats(unit).attacks.some(a=>a.range==='melee')){
+        const foes=s.units.filter(v=>v.side!==unit.side&&M.distance(v,unit)<=unit.mp+1)
+        for(const p of this.moves){
+          const ghost={...p,side:unit.side,id:unit.id}
+          const foe=foes.find(v=>M.pincerPartner(ghost,v,s.units))
+          if(foe&&!M.defensePreview?.(s,unit,p)?.failed)this.pincers.push({p,foe})
+        }
+      }
       this.transit=new Map()
       for(const dest of this.moves)for(const p of dest.path){
         if(!M.canStand(s,p,unit))this.transit.set(M.villageKey(p),p)
@@ -399,6 +413,8 @@
       if(this.markerState===this.s&&this.markerWards===this.s.wards)return
       this.markerState=this.s
       this.markerWards=this.s.wards
+      this.rays=this.s.echo?M.books.dusk.rayCells(this.s):[]
+      this.listen=this.s.echo?M.books.dusk.listening(this.s):[]
       this.forts=[]
       // Fort keys always include the layer, even on the surface.
       for(const [key,fort] of Object.entries(this.s.eco?.forts??{})){
@@ -408,7 +424,10 @@
       }
       this.arrivals=[]
       for(const wave of this.chapter.waves||[])if(wave.round===this.s.round+1){
-        for(const p of wave.spawns)if(layer(p)===this.z)this.arrivals.push({p,friendly:p.side===0})
+        if(this.chapter.sealSupply&&!this.s.units.some(u=>u.side&&u.type==='leader'))continue
+        const turned=this.chapter.sealSupply&&wave.cut!==undefined&&M.sealEnvoy(this.s,wave.cut)
+        if(!turned&&wave.cut!==undefined&&M.landmarkDone(this.s,wave.cut))continue
+        for(const p of wave.spawns)if(layer(p)===this.z)this.arrivals.push({p,friendly:p.side===0||!!turned})
       }
       this.tokens=this.portals.map(p=>({p,kind:p.kind}))
       for(const p of this.chapter.beacons||[]) if(layer(p)===this.z)this.tokens.push({p,kind:'beacon'})
@@ -455,7 +474,35 @@
         c.restore()
       }
       for(const p of this.deep)if(visible(p))this.mark(p,'#1a496246','#0b28545e',1,.99)
-      for(const p of this.moves)if(visible(p))this.mark(p,'#acfbf496','#50c4dc39',1.35,.98)
+      for(const p of this.moves)if(visible(p)){
+        if(p.burn)this.mark(p,'#ff9b63','#ee521d4f',2.2,.91)
+        else if(p.terrainPlay)this.mark(p,'#ffe07b','#edb53442',2.5,.9)
+        else this.mark(p,'#acfbf496','#50c4dc39',1.35,.98)
+      }
+      for(const p of this.rays)if(visible(p))this.mark(p,'#ffd567','#f7bf3450',2.3,.90)
+      for(const p of this.listen)if(visible(p)){
+        if(p.danger)this.mark(p,'#ff837b','#f335293b',2.3,.87)
+        else this.mark(p,'#9af9dc','#4ff1ae4a',2.6,.86)
+      }
+      if(s.echo&&M.duskRecall(s,selected)){
+        const anchor=M.duskAnchor(s,selected)
+        this.mark(anchor,'#ebbdff','#bb62f14f',3.6,.93)
+        this.mark(anchor,'#ffd6ff',null,1.5,.81)
+      }
+      for(const {p,foe} of this.pincers)if(visible(p)){
+        this.mark(p,'#ffe08d','#edc24444',2.7,.92)
+        const {x,y}=pos(p),end=pos(foe)
+        c.save()
+        c.translate(x,y);c.rotate(Math.atan2(end.y-y,end.x-x))
+        c.lineCap='round';c.lineJoin='round'
+        c.beginPath()
+        for(const sign of [-1,1]){
+          c.moveTo(sign*16,-8);c.lineTo(sign*6,0);c.lineTo(sign*16,8)
+        }
+        c.lineWidth=7;c.strokeStyle='#362512';c.stroke()
+        c.lineWidth=4;c.strokeStyle='#ffe18b';c.stroke()
+        c.restore()
+      }
       for(const p of this.transit.values()){
         if(p.z!==this.z||!visible(p))continue
         const {x,y}=pos(p)
@@ -467,6 +514,12 @@
       }
       for(const p of this.recruits) this.mark(p,'#fffaba','#ffce4766',3,.93)
       const nearby=units.filter(visible).sort((a,b)=>pos(a).y-pos(b).y)
+      if(this.s.campaign==='tide'&&M.bellDamage(this.s)){
+        for(const u of nearby)if(!u.side&&M.bellDamage(this.s,u))this.mark(u,'#ff8e65','#f44e3433',4,.98)
+      }
+      if(s.campaign==='tide'&&s.chapter===9&&!s.side){
+        for(const u of nearby)if(!u.side&&u.hp>1&&M.tideGlare(s,u))this.mark(u,'#ff8e65','#f44e3433',4,.98)
+      }
       const occupied=new Set(nearby.map(M.villageKey))
       for(const {p,kind,site} of this.tokens){
         if(!visible(p))continue
@@ -541,6 +594,54 @@
       this.drawEffects(ms)
       this.overview(units)
     }
+    // A travelling objective must stay visible after the player selects
+    // another unit. The badge follows the carrier through a handoff or gate.
+    campaignBadge(c,u,bob){
+      const t=this.s.tide
+      if(u.tideLord||u.bookLord){
+        c.save()
+        c.translate(0,bob-44)
+        c.beginPath()
+        c.moveTo(-10,4);c.lineTo(-13,-7);c.lineTo(-5,-2);c.lineTo(0,-12)
+        c.lineTo(5,-2);c.lineTo(13,-7);c.lineTo(10,4);c.closePath()
+        c.lineWidth=3;c.lineJoin='round';c.strokeStyle='#482543';c.stroke()
+        c.fillStyle='#f3b545';c.fill()
+        c.lineWidth=1.5;c.strokeStyle='#fff3a2';c.stroke()
+        c.fillStyle='#165563';c.fillRect(-4,-4,8,8)
+        c.fillStyle=({grove:'#a6ff6e',forge:'#ff9853',sky:'#bbbcff',dusk:'#e8baff'})[u.bookLord]??'#8ffff2'
+        c.fillRect(-2,-3,4,5)
+        c.restore()
+      }
+      if(!t){
+        if(!M.bookCarriers(this.s).includes(u.id))return
+        c.save();c.translate(24,-39)
+        c.beginPath();c.moveTo(0,-12);c.lineTo(11,0);c.lineTo(0,12);c.lineTo(-11,0);c.closePath()
+        c.fillStyle='#142433';c.fill();c.strokeStyle='#ffe09a';c.lineWidth=2;c.stroke()
+        c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fillStyle='#ffdd77';c.fill()
+        c.restore()
+        return
+      }
+      const boat=t.boats?.indexOf(u.id)??-1
+      if(boat<0&&t.carrier!==u.id)return
+      c.save()
+      c.translate(24,-39)
+      c.beginPath();c.arc(0,0,12,0,Math.PI*2)
+      c.fillStyle='#083748';c.fill()
+      c.strokeStyle='#9cfff1';c.lineWidth=2;c.stroke()
+      c.fillStyle='#ffdf85'
+      if(boat>=0){
+        c.textAlign='center';c.textBaseline='middle';c.font='bold 14px Georgia'
+        c.fillText(String(boat+1),0,-2)
+        c.beginPath();c.moveTo(-8,4);c.lineTo(8,4);c.lineTo(5,8);c.lineTo(-5,8);c.closePath();c.fill()
+      }else if(t.letter){
+        c.fillRect(-8,-6,16,12);c.strokeStyle='#7c472a'
+        c.beginPath();c.moveTo(-8,-5);c.lineTo(0,1);c.lineTo(8,-5);c.stroke()
+      }else{
+        c.beginPath();c.arc(0,-2,5,Math.PI,0);c.lineTo(7,4);c.lineTo(-7,4);c.fill()
+        c.fillRect(-2,5,4,3);c.fillRect(-1,-9,2,3)
+      }
+      c.restore()
+    }
     paintUnit(u,ms) {
       const c=this.ctx,e=this.effect,p=pos(u)
       const chosen=this.selected?.id===u.id
@@ -575,6 +676,7 @@
         c.drawImage(sheet,...frame,-Math.floor(w/2),20-w+bob,w,w)
       }
       c.globalAlpha=alpha
+      if(own&&(this.s.tide||this.s.quest))this.campaignBadge(c,u,bob)
       if(u.wild!==undefined||u.effects?.length){
         const angry=u.wild!==undefined&&this.s.wild[u.wild].phase==='angry'
         const bad=u.effects?.some(e=>M.skills[e.skill].enemy)
@@ -803,7 +905,7 @@
           this.reveal(ev.from)
           M.sound('promote')
           fx.spark=pos(ev.from)
-          fx.color=M.tokenColor(ev.portal)
+          fx.color=ev.portal==='recall'?'#e1bbff':M.tokenColor(ev.portal)
           await tween(240,t=>{fx.t=t;fx.fade=1-t;fx.dy=-18*t})
           Object.assign(u,ev.to)
           fx.z=layer(ev.to);fx.spark=pos(ev.to)

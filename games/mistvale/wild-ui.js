@@ -46,7 +46,7 @@
         if (resolved) {
           const owner = village ? s.villages[M.villageKey(unit)] : M.ecoInspect(s, unit)?.side
           effect = owner === 0 ? T('我方控制', 'Under your control') :
-            owner > 0 ? T('当前控制方', 'Held by') + ' · ' + L(M.armyNames[owner]) :
+            owner > 0 ? T('当前控制方', 'Held by') + ' · ' + ui.army(owner) :
             T('封锁已解除，派兵进驻即可占领。', 'Unguarded. Move an ally here to claim it.')
         }
         return { icon, name, effect }
@@ -156,7 +156,9 @@
         `<b>${T('无法反击', 'No counter')}</b>`}</div>`
       return `<div class="wild-weapons">${options}</div>${preview ? `<div class="wild-forecast">
         ${hit(preview.attacker, T('我方攻击', 'Our attack'))}${hit(preview.defender, T('守护者反击', 'Counterattack'))}
-        </div>` : ''}`
+        </div>${M.exchangeSummary(ui,actor,unit,preview)}
+        <details class="battle-guide"><summary>${T('查看交战修正','Strike modifiers')}</summary>
+        ${M.modifiers(ui,actor,unit,preview.attacker)}${M.modifiers(ui,unit,actor,preview.defender)}</details>` : ''}`
     }
     if (resolved) {
       ui.box('wild', T('守护者档案', 'Guardian record'), profile + spoils() + btn('close', T('关闭', 'Close')))
@@ -165,8 +167,12 @@
       // only the second weapon available, so confirm that exact forecast.
       if (!previews[index]) index = Math.max(0, previews.findIndex(Boolean))
       const canFight = ready && !!previews[index]
+      const keeper = M.expeditionHero?.(ui.s,'tess')
+      const instant = keeper && (keeper.z ?? 0) === (unit.z ?? 0)
       const status = tamed ? (payments ? T('支付 ', 'Pay ') + payments + T('。', '. ') : '') +
-        T('确认后守护者入队，交涉者结束行动。', 'Confirm to recruit the guardian and end your envoy’s action.') :
+        T('确认后守护者入队，交涉者结束行动。', 'Confirm to recruit the guardian and end your envoy’s action.') +
+        (instant ? T('苔丝的共鸣契约使守护者可立即行动。', ' Tess’s Pact of kin lets this guardian act immediately.')
+          : T('守护者下回合可行动。', ' The guardian can act next turn.')) :
         !actor ? T('请先在地图上选择一支未行动的友军。', 'Select an ally with an action left on the map.') :
         !ready ? T('这支部队无法行动，请换一支未行动的友军。', 'Choose a different ally with an action left.') :
         !adjacent && qualified ? T('条件已满足。移到邻格即可收服。', 'Terms met. Move adjacent to recruit.') +

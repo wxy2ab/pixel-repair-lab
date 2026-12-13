@@ -32,6 +32,8 @@
 .ward-chart summary{cursor:pointer;color:#efd59b;padding:12px 0 9px}
 .ward-chart summary b{float:right;color:#c6d7d9;font-weight:500}
 .ward-realms,.ward-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ward-realms{grid-template-columns:none;grid-auto-columns:1fr;grid-auto-flow:column}
+.ward-realms:empty{display:none}
 .ward-realms button{justify-content:center;min-height:33px}
 .ward-chart .atlas-raster{margin:10px 1px 12px}
 .ward-pins .atlas-pin{width:19px;height:19px;color:#ddf7f3;border-color:#88a8be;background:#132536}

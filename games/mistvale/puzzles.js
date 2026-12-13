@@ -205,7 +205,10 @@
     }
     const kinds=shuffle(rand,['runes','lights','pipes'])
     kinds.push('orbits')
-    const layers=[0,1,2,rand(2)+1]
+    // A seal's ID determines its dial. The physical shrine can share a realm
+    // with another seal. Place the final lock away from home when possible.
+    const realms=map.realms??[0,1,2]
+    const layers=[0,realms[1]??0,realms[2]??0,realms[1+rand(Math.max(1,realms.length-1))]??0]
     const level=config.difficulty
     for(const [id,kind] of kinds.entries()){
       const z=layers[id]

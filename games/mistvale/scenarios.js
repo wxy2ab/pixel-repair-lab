@@ -72,18 +72,18 @@
   const classicSetup=new WeakSet()
   function scenarioMap(s) {
     if(s.config===undefined){
-      const map=(s.vintage?M.legacyChapters:M.chapters)[s.chapter]
+      const map=(M.bookOf?.(s)?.chapters??(s.campaign==='tide'?M.tideChapters:s.vintage?M.legacyChapters:s.atlas===2?M.previousChapters:M.chapters))[s.chapter]
       if(map && M.setupEconomy && !classicSetup.has(map)){
         M.setupEconomy(map,undefined,s.chapter)
         classicSetup.add(map)
       }
-      return s.difficulty===undefined?map:M.classicMap(map,s.chapter,s.difficulty)
+      return s.difficulty===undefined?map:(s.atlas===2?M.previousClassic:M.classicMap)(map,s.chapter,s.difficulty)
     }
     const known=byState.get(s)
     const route=s.lineage?.[s.chapter-1]??0
     // A preview has no units. A saved expedition without a generator number
     // predates the terrain and balance pass and must reconstruct the old map.
-    const generator=s.generator??(s.units?1:2)
+    const generator=s.generator??(s.units?1:3)
     if(known&&known.config===s.config&&known.chapter===s.chapter&&known.route===route&&known.generator===generator)return known.map
     const key=generator+'|'+s.chapter+'|'+route+'|'+JSON.stringify(s.config)
     const remember=map=>{
@@ -138,9 +138,9 @@
     }),{current:0,required:0})
   }
   const chapterSeed=(config,i)=> (config.seed+Math.imul(0x9e3779b9,i))>>>0
-  const createExpedition=(options,index=0,carry=[],bag,lineage)=>{
+  const createExpedition=(options,index=0,carry=[],bag,lineage,generator=3)=>{
     const config=scenario(options)
-    return M.newGame(index,chapterSeed(config,index),carry,bag,config,lineage)
+    return M.newGame(index,chapterSeed(config,index),carry,bag,config,lineage,1,generator)
   }
   M.colors=['#65e6ff','#ff7156','#c291ff','#ffca48']
   M.armyNames=[
