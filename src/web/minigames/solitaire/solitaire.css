@@ -31,7 +31,7 @@
   --sol-cols: 10;
   --sol-edge: clamp(4px, 1.4cqw, 16px);
   --sol-gap: clamp(2px, .72cqw, 8px);
-  --sol-w: calc((100cqw - 2 * var(--sol-edge) + var(--sol-gap) - 2px) / var(--sol-cols) - var(--sol-gap));
+  --sol-w: calc((100cqw - var(--sol-sidebar, 0px) - 2 * var(--sol-edge) + var(--sol-gap) - 2px) / var(--sol-cols) - var(--sol-gap));
   --sol-h: calc(1.38 * var(--sol-w));
   --sol-up: clamp(17px, .32 * var(--sol-w), 34px);
   --sol-down: clamp(13px, .16 * var(--sol-w), 18px);
@@ -125,7 +125,7 @@
 }
 .sol-pile[data-target] .sol-card:last-child .sol-face, .sol-home[data-target] .sol-face { background: #d9ffec; }
 .sol-card:focus-visible, .sol-pile button:focus-visible { z-index: 2; }
-.sol-ghost { position: fixed; width: var(--sol-w); pointer-events: none; z-index: 8; opacity: .89; filter: drop-shadow(0 6px 8px #001e1b88); }
+.sol-ghost { position: absolute; width: var(--sol-w); pointer-events: none; z-index: 8; opacity: .89; filter: drop-shadow(0 6px 8px #001e1b88); }
 .sol-felt[data-dragging] .sol-card[aria-pressed=true] .sol-face { opacity: .2; }
 .sol-air { position: absolute; inset: 0; z-index: 6; overflow: clip; pointer-events: none; }
 .sol-air > i { position: absolute; height: var(--sol-up); }
@@ -172,10 +172,10 @@
   .sol-corner b { font-size: .94em; }
 }
 @media (orientation: portrait) {
-  .mini-game-screen[data-fullscreen] .solitaire-game {
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .solitaire-game {
     display: flex; flex-direction: column; min-height: 100%;
   }
-  .mini-game-screen[data-fullscreen] .sol-felt {
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .sol-felt {
     flex: 1 0 auto;
     --sol-h: clamp(56px, 1.76 * var(--sol-w), 140px);
     --sol-up: clamp(19px, (100dvh - 268px - var(--sol-top) - var(--sol-h)) / var(--sol-rows), min(48px, .8 * var(--sol-h)));
@@ -184,23 +184,51 @@
   .mini-game-screen[data-fullscreen] .sol-corner { line-height: min(1.6em, var(--sol-up)); }
   .mini-game-screen[data-fullscreen] .sol-card:not(:last-child) .sol-corner:first-child { line-height: var(--sol-up); }
   .mini-game-screen[data-fullscreen] .sol-card:not(:last-child) .sol-pip { display: none; }
-  .mini-game-screen[data-fullscreen] .sol-reserve { margin-bottom: clamp(12px, 3dvh, 30px); }
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .sol-reserve { margin-bottom: clamp(12px, 3dvh, 30px); }
 }
 @media (orientation: landscape) and (max-height: 620px) {
-  .mini-game-screen[data-fullscreen] .solitaire-game { max-width: min(1020px, 155dvh); }
-  .mini-game-screen[data-fullscreen] .sol-felt {
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .solitaire-game { max-width: min(1020px, 155dvh); }
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .sol-felt {
     --sol-top: min(12dvh, var(--sol-h)); --sol-up: clamp(14px, 4dvh, 22px);
     --sol-down: 7px; min-height: var(--sol-flight-space); --sol-edge: 5px;
   }
-  .mini-game-screen[data-fullscreen] .solitaire-game[data-game=freecell] .sol-felt {
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .solitaire-game[data-game=freecell] .sol-felt {
     --sol-h: min(calc(1.38 * var(--sol-w)), 20dvh); --sol-top: min(11dvh, var(--sol-h));
   }
   .mini-game-screen[data-fullscreen] .sol-reserve { margin-bottom: 6px; padding-bottom: 5px; }
   .mini-game-screen[data-fullscreen] .sol-bar { flex-wrap: nowrap; padding: 2px 5px; }
   .mini-game-screen[data-fullscreen] .sol-counters { width: auto; white-space: nowrap; font-size: .73rem; }
-  .mini-game-screen[data-fullscreen] .sol-actions { width: auto; }
-  .mini-game-screen[data-fullscreen] .sol-actions button { padding: 3px 6px; font-size: .75rem; min-height: 32px; }
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .sol-actions { width: auto; }
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .sol-actions button { padding: 3px 6px; font-size: .75rem; min-height: 32px; }
   .mini-game-screen[data-fullscreen] .sol-message { padding: 2px 6px; min-height: 34px; }
   .mini-game-screen[data-fullscreen] .sol-corner { font-size: min(3.6dvh, 1.25rem); }
   .mini-game-screen[data-fullscreen] .sol-reserve .sol-pip { top: 67%; }
+}
+.mini-game-screen[data-landscape] .sol-felt {
+  --sol-edge: 7px;
+  --sol-h: clamp(55px, min(24cqh, 1.38 * var(--sol-w)), 144px);
+  --sol-top: clamp(42px, 17cqh, 105px);
+  --sol-up: clamp(16px, (100cqh - var(--sol-controls, 112px) - var(--sol-top) - var(--sol-h) - 30px) / var(--sol-rows), 40px);
+  --sol-down: min(24px, .67 * var(--sol-up));
+  min-height: max(100cqh - var(--sol-controls, 112px), var(--sol-flight-space));
+}
+.mini-game-screen[data-landscape] .sol-reserve { margin-bottom: 8px; padding-bottom: 6px; }
+.mini-game-screen[data-landscape] .sol-corner { font-size: clamp(13px, min(.34 * var(--sol-w), .85 * var(--sol-up)), 24px); }
+.mini-game-screen[data-landscape] .sol-card:not(:last-child) .sol-pip { display: none; }
+@container mini-landscape (max-height: 620px) {
+  .solitaire-game {
+    --sol-controls: 0px; --sol-sidebar: clamp(145px, 23cqw, 215px);
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--sol-sidebar); grid-template-rows: auto 1fr;
+  }
+  .sol-felt { grid-column: 1; grid-row: 1 / span 2; border-radius: 12px 0 0 12px; }
+  .sol-bar, .sol-message { flex-direction: column; padding: 6px; gap: 5px; font-size: .81rem; }
+  .sol-bar { border-radius: 0 12px 0 0; }
+  .sol-counters { flex-wrap: wrap; justify-content: space-evenly; gap: 3px 6px; }
+  .sol-actions { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .sol-actions button { padding: 4px; min-height: clamp(34px, 12cqh, 46px); font-size: .8rem; }
+  .sol-actions button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sol-message { border-radius: 0 0 12px; text-align: center; }
+  .sol-message button { min-height: 36px; padding: 4px; width: 100%; }
+  .sol-corner:last-child, .sol-pip svg { display: none; }
+  .sol-pip, .sol-reserve .sol-pip { top: 66%; font-size: min(9cqh, .5 * var(--sol-w)); }
 }

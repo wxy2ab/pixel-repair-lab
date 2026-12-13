@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { motionEnabled, subscribeCardMotion } from '../cardMotion'
+import { gameRect } from '../gameGeometry'
 import type { Council, Move } from './council'
 
 const hand = (table: HTMLElement) => Array.from(table.querySelectorAll<HTMLElement>('.sg-hand [data-card]'))
@@ -15,11 +16,11 @@ export function useCouncilMotion(state: Council, speed: number, restored?: Counc
     cancel.current()
     const root = table.current
     if (!root || !motionEnabled()) return
-    const cards = hand(root).map(node => node.getBoundingClientRect())
+    const cards = hand(root).map(gameRect)
     const card = actor === 0 ? cards.splice(move.index, 1)[0] : cards[0]
     // Only public information goes into the flight. Opponents play from their
     // seat and the face is rendered from the committed log entry.
-    const origin = actor === 0 ? card : root.querySelectorAll('.sg-seat')[actor].getBoundingClientRect()
+    const origin = actor === 0 ? card : gameRect(root.querySelectorAll('.sg-seat')[actor])
     pending.current = { origin, card, remaining: actor === 0 ? cards : [] }
   }
 
@@ -32,9 +33,9 @@ export function useCouncilMotion(state: Council, speed: number, restored?: Counc
     const cards = hand(root)
     const last = state.plays.at(-1)
     if (!state.turn) {
-      const center = cx(root.getBoundingClientRect())
+      const center = cx(gameRect(root))
       for (const [i, node] of cards.entries()) {
-        const dx = center - cx(node.getBoundingClientRect())
+        const dx = center - cx(gameRect(node))
         actions.push(node.animate([
           { transform: 'translate(' + dx + 'px,-65%) rotate(-12deg) scale(.52)', opacity: 0 },
           { opacity: 1, offset: .55 },
@@ -44,9 +45,9 @@ export function useCouncilMotion(state: Council, speed: number, restored?: Counc
     } else if (before && last) {
       const { origin, card, remaining } = before
       const flyer = root.querySelector<HTMLElement>('.sg-flight')!
-      const area = flyer.parentElement!.getBoundingClientRect()
+      const area = gameRect(flyer.parentElement!)
       const city = root.querySelectorAll('.sg-city')[last.city]
-      const target = city.querySelector('.sg-town')!.getBoundingClientRect()
+      const target = gameRect(city.querySelector('.sg-town')!)
       const dx = cx(target) - cx(origin), dy = cy(target) - cy(origin)
       const tilt = Math.sign(dx) * 8
       Object.assign(flyer.style, {
@@ -70,8 +71,9 @@ export function useCouncilMotion(state: Council, speed: number, restored?: Counc
       for (const [i, prev] of remaining.entries()) {
         const node = cards[i]
         if (!node) continue
-        const offset = cx(prev) - cx(node.getBoundingClientRect())
-        actions.push(node.animate([{ transform: 'translateX(' + offset + 'px)' }, { transform: 'none' }],
+        const next = gameRect(node)
+        const shift = 'translate(' + (cx(prev) - cx(next)) + 'px,' + (cy(prev) - cy(next)) + 'px)'
+        actions.push(node.animate([{ transform: shift }, { transform: 'none' }],
           { duration: duration * .52, easing: 'ease-out' }))
       }
     }

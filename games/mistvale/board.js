@@ -106,6 +106,7 @@
     constructor(onTap,onHover) {
       this.el=document.querySelector('#board')
       this.mini=document.querySelector('#mini')
+      this.commands=document.querySelector('#commandbar')
       this.ctx=this.el.getContext('2d',{alpha:false})
       this.onTap=onTap
       this.onHover=onHover
@@ -201,23 +202,25 @@
       if(reset || !oldWidth) this.home()
       else if(this.overviewing) this.overviewMap()
       else if((w>h)!==(oldWidth>oldHeight)||Math.abs(h-oldHeight)>100||Math.abs(w-oldWidth)>160){
-        if(!this.large){
-          this.home()
-          if(this.selected && layer(this.selected)===this.z) this.reveal(this.selected)
-        }else this.camera(this.x+(w-oldWidth)/2,this.y+(h-oldHeight)/2,this.scale,true)
+        if(!this.large)this.home()
+        else this.camera(this.x+(w-oldWidth)/2,this.y+(h-oldHeight)/2,this.scale,true)
+        if(this.selected && layer(this.selected)===this.z) this.reveal(this.selected)
       }
       else this.camera(this.x+(w-oldWidth)/2,this.y+(h-oldHeight)/2,cap(this.min,this.scale,this.max),true)
     }
     measureView() {
-      // Reserve the button rows, even before game.js populates their contents.
+      // The command strip can wrap below the realm selector in a short landscape frame.
       const {w,h,bg}=this
       const compact=w<=830
-      this.top=Math.min(h*.31,compact?102:64)
+      this.top=w>h && this.commands?.childElementCount
+        ?Math.min(h*.5,this.commands.offsetTop+this.commands.offsetHeight+6)
+        :Math.min(h*.31,compact?102:64)
       this.bottom=Math.min(h*.29,compact?56:68)
       this.min=Math.min((w-16)/bg.width,(h-this.top-this.bottom)/bg.height)
     }
     overviewMap() {
       if(!this.w || !this.map) return
+      this.measureView()
       const {w,h,bg,top,bottom}=this
       // A wide monitor often leaves room for the minimap beside the world.
       const mini=this.mini.parentElement

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { motionEnabled, subscribeCardMotion } from './cardMotion'
+import { gameRect } from './gameGeometry'
 
 // Two small fountains leave the middle of the table clear for the result and
 // next-level controls. Sample a ballistic arc relative to the visible table.
@@ -13,9 +14,9 @@ export function CardCelebration() {
     // Collecting a long run can shrink the board and scroll the document
     // without user input. Keep the celebration anchored through that change.
     function position() {
-      const area = table.getBoundingClientRect()
+      const area = gameRect(table)
       const top = Math.max(0, area.top)
-      const height = Math.max(0, Math.min(area.bottom, window.innerHeight) - top)
+      const height = table.closest('[data-landscape]') ? area.height : Math.max(0, Math.min(area.bottom, window.innerHeight) - top)
       Object.assign(el!.style, { left: area.left + 'px', top: top + 'px', width: area.width + 'px', height: height + 'px' })
     }
     position()

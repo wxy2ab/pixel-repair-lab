@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { motionEnabled, subscribeCardMotion } from '../cardMotion'
+import { gameRect } from '../gameGeometry'
 import { play, type Board, type Collection, type Move } from './rules'
 import type { Session } from './session'
 
@@ -13,14 +14,14 @@ export type Drop = { from: number; count: number; x: number; y: number }
 
 function measure(felt: HTMLElement, board: Board, drop?: Drop) {
   const layer = felt.querySelector<HTMLElement>('.sol-air')!
-  const bounds = layer.getBoundingClientRect()
+  const bounds = gameRect(layer)
   function box(element: HTMLElement): Box {
-    const { x, y, width, height } = element.getBoundingClientRect()
+    const { x, y, width, height } = gameRect(element)
     return { x: x - bounds.x, y: y - bounds.y, width, height, element }
   }
   const cards = new Map<number, Box>()
   const empty = new Map<number, Box>()
-  const gap = layer.querySelector('i')!.getBoundingClientRect().height
+  const gap = gameRect(layer.querySelector('i')!).height
   const home = Array.from(felt.querySelectorAll<HTMLElement>('.sol-completed, .sol-home'), node => {
     const spot = box(node)
     spot.element = node.querySelector<HTMLElement>('.sol-face') ?? undefined

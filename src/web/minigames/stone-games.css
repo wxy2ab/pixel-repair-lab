@@ -70,3 +70,21 @@
   .stone-surface.stone-zoom { min-width: 575px; }
   .stone-actions .stone-zoom-button { display: block; }
 }
+@container mini-landscape (width > 0px) {
+  .mini-game-screen[data-landscape] .stone-game {
+    grid-template-columns: min(59cqw, var(--board-width, 100cqh), 690px) minmax(0, 380px);
+    gap: clamp(8px, 2cqw, 28px); align-items: center; height: 100%;
+  }
+  .stone-game.stone-star { --board-width: 89cqh; }
+  .stone-viewport, .stone-controls { max-height: 100cqh; overscroll-behavior: contain; }
+  .stone-controls { overflow: auto; gap: 8px; padding: 3px; }
+}
+@container mini-landscape (height < 520px) {
+  .stone-controls { font-size: .88rem; gap: 5px; }
+  .stone-guide { line-height: 1.3; }
+  .stone-score { padding: 6px 9px; gap: 3px 7px; }
+  .stone-score p { font-size: .82rem; }
+  .stone-mode button, .stone-actions button { padding-inline: 8px; }
+  .stone-actions .stone-zoom-button { display: block; }
+  .stone-surface.stone-zoom { min-width: 575px; }
+}

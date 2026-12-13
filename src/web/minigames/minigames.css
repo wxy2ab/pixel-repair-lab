@@ -50,6 +50,12 @@
   background: #fff5d9; box-shadow: inset 0 0 0 2px #ffdc8b, 0 5px 10px #0c172b44; border-radius: .14em; }
 .victory-spark { width: 7px; height: 13px; border-radius: 1px; }
 .mini-view-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; white-space: nowrap; }
+.mini-view-stage { display: contents; }
+.mini-workbench .mini-landscape-toggle { min-height: 44px; touch-action: manipulation; }
+.mini-workbench .mini-landscape-toggle[aria-pressed=true] { color: var(--mint); border-color: #3b746d; }
+@media (min-width: 1025px) and (not (any-pointer: coarse)) {
+  .mini-workbench .mini-landscape-toggle[aria-pressed=false] { display: none; }
+}
 .mini-game-screen[data-fullscreen] { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
   width: 100%; height: 100%; height: 100dvh; box-sizing: border-box; overflow: hidden; color: var(--text); background: var(--background);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -72,9 +78,61 @@
 }
 .mini-game-screen[data-fullscreen] .mini-play-content:has(.mistvale-game) { padding: 0; }
 .mini-game-screen[data-fullscreen] .mistvale-game { height: 100%; border: 0; border-radius: 0; }
+@media (max-width: 560px) {
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .mini-play-heading:has(.mini-landscape-toggle) {
+    flex-wrap: wrap; gap: 2px 5px; }
+  .mini-game-screen:not([data-landscape]) .mini-play-heading:has(.mini-landscape-toggle) h1 {
+    flex-basis: 5em; line-height: 1.3; overflow-wrap: anywhere; }
+  .mini-game-screen:not([data-landscape]) .mini-play-heading:has(.mini-landscape-toggle) small { display: inline-block; }
+  .mini-play-heading:has(.mini-landscape-toggle) button { gap: 4px; padding-inline: 7px; }
+}
+@media (max-width: 430px) {
+  .mini-game-screen:not([data-landscape]) .mini-play-heading:has(.mini-landscape-toggle):is(:lang(en), :has(.mini-stage-step)) h1 {
+    flex-basis: 100%; }
+  .mini-game-screen:not([data-landscape]) .mini-play-heading:has(.mini-landscape-toggle) :is(.mini-view-toggle, .mini-landscape-toggle) {
+    flex: 1; font-size: 13px; }
+  .mini-game-screen:not([data-landscape]) .mini-play-heading:has(.mini-stage-step) :is(.mini-view-toggle, .mini-landscape-toggle) svg {
+    display: none; }
+}
+/* Keep the fullscreen element itself upright. Native fullscreen can override its
+   transform, and the same game subtree must survive both view changes. */
+html:has(.mini-workbench [data-landscape]) { overflow: hidden; }
+.mini-workbench [data-fullscreen][data-landscape] {
+  height: 100dvh; padding: 0; overflow: clip; container-type: size;
+}
+[data-landscape] > .mini-view-stage {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.mini-game-screen[data-landscape] .mini-play-content { container: mini-landscape / size; padding: clamp(3px, 1vmin, 10px); }
+.mini-game-screen[data-landscape] .mini-play-heading { padding: 0 8px; gap: 6px; }
+.mini-game-screen[data-landscape] .mini-play-heading h1 { display: flex; align-items: baseline; white-space: nowrap; }
+.mini-game-screen[data-landscape] .mini-play-heading h1 span { overflow: hidden; text-overflow: ellipsis; }
+.mini-game-screen[data-landscape] .mini-play-heading button { gap: 5px; padding: 4px 9px; }
+@media (max-height: 520px), (max-width: 520px) {
+  [data-landscape] .mini-motion-toggle span { display: none; }
+}
+@media (max-width: 660px) and (max-height: 660px) {
+  .mini-game-screen[data-landscape] .mini-play-heading button { padding-inline: 6px; font-size: 13px; }
+  .mini-game-screen[data-landscape] .mini-play-heading:has(.mini-stage-step) :is(.mini-view-toggle, .mini-landscape-toggle) svg {
+    display: none; }
+}
+@media (orientation: portrait) {
+  [data-landscape] > .mini-view-stage {
+    inset: 0 0 auto auto; width: 100cqh; height: 100cqw;
+    transform-origin: top right; transform: rotate(90deg) translateX(100%);
+    padding: env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top);
+  }
+  /* Modal dialogs live in the browser's top layer, outside the rotated stage. */
+  .mini-game-screen[data-landscape] dialog:modal {
+    inset: 50% auto auto 50%; margin: 0; transform: translate(-50%, -50%) rotate(90deg);
+    width: min(540px, 94dvh); max-width: none; max-height: calc(100dvw - 20px);
+    overflow: auto; overscroll-behavior: contain;
+  }
+}
 @media (orientation: landscape) and (min-width: 560px) {
-  .mini-game-screen[data-fullscreen] .stone-game { justify-content: center; grid-template-columns: minmax(0, min(560px, 85dvh)) minmax(160px, 300px); }
-  .mini-game-screen[data-fullscreen] .royal-layout { justify-content: center; grid-template-columns: minmax(0, min(590px, 72dvh)) minmax(160px, 260px); }
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .stone-game { justify-content: center; grid-template-columns: minmax(0, min(560px, 85dvh)) minmax(160px, 300px); }
+  .mini-game-screen[data-fullscreen]:not([data-landscape]) .royal-layout { justify-content: center; grid-template-columns: minmax(0, min(590px, 72dvh)) minmax(160px, 260px); }
   .mini-game-screen[data-fullscreen] .number-game { justify-content: center; }
   .mini-game-screen[data-fullscreen] .number-game-main { flex: 0 1 min(454px, 75dvh); }
   .mini-game-screen[data-fullscreen] .glyph-frame { max-width: min(494px, 79dvh); }
