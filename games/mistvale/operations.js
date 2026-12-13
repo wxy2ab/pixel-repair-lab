@@ -57,7 +57,7 @@
     if(s.phase!=='playing')return
     if(!s.side&&['move','travel'].includes(action.kind)){
       const u=s.units.find(v=>v.id===action.id)
-      const i=landmarks.findIndex(p=>!M.distance(p,u))
+      const i=u?landmarks.findIndex(p=>!M.distance(p,u)):-1
       if(i>=0)switch(mission){
         case 'courier':
           if(i===s.dispatch.step&&(!i||s.dispatch.carrier===u.id)){
@@ -115,15 +115,44 @@
   }
   function operationReserved(s,u){
     const map=M.mapOf(s)
-    return !u.side&&(s.dispatch?.carrier===u.id||
-      map.mission==='chord'&&map.landmarks.some(p=>!M.distance(p,u)))
+    if(u.side)return false
+    // Occupation is checked after the enemy turn. Keep a winning garrison
+    // on its flag until then, but still allow it to attack without moving.
+    if(map.mission==='villages'&&(s.chapter||!u.z)&&held(s,u)){
+      const {current,required}=M.progress(s)
+      return current>=required
+    }
+    return s.dispatch?.carrier===u.id||
+      map.mission==='chord'&&map.landmarks.some(p=>!M.distance(p,u))
   }
   function operationAI(s){
-    if(s.side||!special(s))return
-    const {mission,landmarks}=M.mapOf(s)
+    if(s.side||s.config)return
+    const {mission,landmarks,beacons,economy}=M.mapOf(s)
+    // Regular military orders keep the lord at the keep. After the fighting
+    // ends a sole survivor must be free to finish an occupation objective.
+    if(['villages','beacons','foundry'].includes(mission)&&!s.units.some(u=>u.side)){
+      if(mission==='foundry'&&M.ecoCount(s,0)<3){
+        const recover=M.reclaimBuilding(s,s.units)
+        if(recover)return recover
+      }
+      if(s.units.length!==1)return
+      const [lord]=s.units
+      const sites=mission==='villages'?economy?.villages??[]:beacons??landmarks
+      const goals=sites.filter(p=>(s.chapter||!p.z)&&!held(s,p))
+      if(mission==='foundry'&&sites.length-goals.length>=2)return
+      for(const site of goals.sort((a,b)=>M.distance(lord,a)-M.distance(lord,b))){
+        if(M.defensePreview?.(s,lord,site)?.failed)continue
+        const march=M.objectiveStep(s,lord,site)
+        if(march)return march
+      }
+    }
+    if(!special(s))return
     if(mission==='foundry')return
     const army=s.units.filter(player)
-    if(mission==='chord'&&army.length<3&&M.recruitCells(s).length)return
+    if(mission==='chord'&&army.length<landmarks.length){
+      const reinforcement=M.objectiveReinforcement(s,army.find(u=>u.type==='leader'))
+      if(reinforcement)return reinforcement
+    }
     const courier=s.dispatch?.carrier
     const goals=mission==='courier'?[landmarks[s.dispatch.step]]:
       mission==='cipher'?ringPlan(s.bells).map(i=>landmarks[i]):
@@ -132,6 +161,7 @@
     const pairs=[]
     for(const u of army){
       if(u.acted||!u.mp||courier&&u.id!==courier||!courier&&operationReserved(s,u))continue
+      if(mission==='chord'&&u.type==='leader'&&army.length<landmarks.length)continue
       if(u.type==='leader'&&army.length>(mission==='chord'?3:1)&&u.id!==courier)continue
       for(const p of goals){
         if(mission==='eclipse'||mission==='cipher'){
@@ -150,11 +180,11 @@
     }
     for(const {u,p} of pairs.sort((a,b)=>a.score-b.score)){
       if(!M.distance(u,p)){
-        const exit=M.moves(s,u.id).find(q=>!landmarks.some(a=>!M.distance(a,q)))
+        const exit=M.moves(s,u.id,true).find(q=>!landmarks.some(a=>!M.distance(a,q)))
         if(exit)return {kind:'move',id:u.id,x:exit.x,y:exit.y,z:exit.z}
         continue
       }
-      const cmd=M.pursue(s,u,p)
+      const cmd=mission==='courier'?M.objectiveStep(s,u,p):M.pursue(s,u,p)
       if(cmd)return cmd
     }
   }

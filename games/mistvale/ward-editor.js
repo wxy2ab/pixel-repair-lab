@@ -10,8 +10,8 @@
 
   M.showWardEditor = function (ui, index, atlas) {
     const { T, L, dialog, icon, portrait } = ui
-    const state = M.newGame(index, Date.now() >>> 0)
-    const chapter = M.chapters[index]
+    const state = M.startClassic(index,atlas.difficulty)
+    const chapter = M.mapOf(state)
     const realms = T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])
     const names = T({ village: '村庄', node: '固定产地', fragment: '碎片', cache: '散落物资' },
       { village: 'Villages', node: 'Sites', fragment: 'Fragments', cache: 'Caches' })

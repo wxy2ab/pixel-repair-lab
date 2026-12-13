@@ -2,7 +2,7 @@
 ;(() => {
   'use strict'
   const M = globalThis.MV ??= {}
-  const same = (p, q) => q && q.x === p.x && q.y === p.y && (q.z ?? 0) === p.z
+  const same = (p, q) => q && q.x === p.x && q.y === p.y && (q.z ?? 0) === (p.z ?? 0)
   const entries = Object.entries
   const button = (id, label, cls = '', disabled = false, pressed) =>
     `<button data-eco="${id}" class="${cls}" ${disabled ? 'disabled' : ''}${pressed == null ? '' : ' aria-pressed="' + pressed + '"'}>${label}</button>`
@@ -88,7 +88,7 @@
       for (let j = 0; j < 5; j++) rect(x - j, 35 + j * 2 + i % 4, 2 * j + 1, 3, i % 2 ? '#284951' : '#1a3940')
     }
   }
-  function showEconomy(ui, tab = 'city', position, unitId = ui.selected?.id, amount = 1) {
+  function showEconomy(ui, tab = 'city', position = ui.selected, unitId = ui.selected?.id, amount = 1) {
     const { s, T, L, icon, portrait, token, dialog } = ui
     if (!s.eco) return
     const { recipes, courses, gearEffects, production, prices, quote, has, rankOf, invaded, siteLevel, capitalRank, keep } = M.economy
@@ -106,11 +106,25 @@
     const locate = p => button('locate:' + (locations.push(p) - 1), icon('frame') + place(p), 'eco-locate')
     const resourceRow = (value, gain = false) => entries(value).map(([type, n]) =>
       `<span class="eco-price${gain ? ' gain' : stock[type] < n ? ' short' : ''}" title="${L(names[type])}" aria-label="${L(names[type])} ${n}">${glyph(type)}${gain ? '+' : ''}${n}</span>`).join('')
+    const limits = M.townLimits?.(s) ?? {}, counts = M.townCounts?.(s) ?? {}
+    const categories = {
+      actions: T('经营总计', 'Total'), build: T('建设与升级', 'Build & upgrade'), train: T('特训', 'Train'),
+      craft: T('制作', 'Craft'), trade: T('买卖', 'Trade'), project: T('工程', 'Projects'),
+    }
+    const capped = Object.keys(categories).filter(key => limits[key] > 0 && (key !== 'project' || s.eco.projects))
+    const allowance = capped.length ? `<span>${T('本回合剩余', 'Left this turn')}</span>` + capped.map(key => {
+      const left = Math.max(0, limits[key] - (counts[key] ?? 0))
+      return `<span class="eco-quota${left ? '' : ' spent'}">${categories[key]} <b>${left}/${limits[key]}</b></span>`
+    }).join('') : `<span class="eco-unlimited">${T('本回合经营不限次', 'Unlimited actions this turn')}</span>`
+    let blocked
     const orders = new Map()
     const order = (action, label) => {
-      const key = [action.op, action.type, action.index, action.branch].filter(v => v != null).join(':')
+      const key = [action.op, action.type, action.index, action.branch, action.x, action.y, action.z]
+        .filter(v => v != null).join(':')
+      const reason = M.townBlocked?.(s, action.op)
+      blocked ??= reason
       orders.set(key, { kind: 'economy', ...action })
-      return button(key, label, 'eco-order', s.side !== 0 || !quote(s, action))
+      return button(key, label, 'eco-order', s.side !== 0 || !!reason || !quote(s, action))
     }
     const stores = entries(names).map(([type, name]) =>
       `<div>${glyph(type)}<div><small>${L(name)}</small><b>${stock[type]}</b><em>+${income[type]}</em></div></div>`).join('')
@@ -118,7 +132,7 @@
       city: T('建设', 'Build'), map: T('据点', 'Sites'), train: T('特训', 'Train'),
       craft: T('工坊', 'Craft'), trade: T('交易', 'Trade'),
     }
-    const limit = map.rules?.city ? '/' + map.rules.buildings : ''
+    const goal = map.rules?.city ? '/' + map.rules.buildings : ''
     const seat = s.eco.capitals?.[0], tier = M.capitalLevel(s), home = keep(s, 0)
     const title = L(capitalRank(s).name)
     const capitalLink = button('tab:capital',
@@ -130,12 +144,12 @@
       `<strong>${icon(route === 'trade' ? 'gold' : 'star')}${M.projects[route] ? L(M.projects[route].name) : T('选择工程路线', 'Choose a project')}</strong>
        <span>${level}/3 ${level === 3 ? icon('check') : icon('next')}</span>`,
       'eco-overview', false, tab === 'project') : ''
-    const summary = `<div class="eco-stores">${stores}</div>
-      <div class="eco-limit"><b>${T('本回合指令', 'Orders left')} ${2 - s.eco.used}/2</b>
-      <span>${s.eco.built ? T('本回合已施工', 'Built this turn') : T('每回合可施工一次', 'One build or upgrade per turn')}</span>
-      <b>${T('控制建筑', 'Held')} ${M.ecoCount(s, 0)}${limit}</b></div>
+    const summary = () => `<div class="eco-stores">${stores}</div>
+      <div class="eco-limit">${allowance}
+      <b>${T('控制建筑', 'Buildings held')} ${M.ecoCount(s, 0)}${goal}</b></div>
       <div class="eco-shortcuts">${capitalLink}${progress}</div>
-      <nav class="eco-tabs">${entries(tabs).map(([key, label]) => button('tab:' + key, label, '', tab === key, tab === key)).join('')}</nav>`
+      <nav class="eco-tabs">${entries(tabs).map(([key, label]) => button('tab:' + key, label, '', tab === key, tab === key)).join('')}
+      ${blocked ? `<div class="eco-blocked" role="status">${icon('info')}${categories[blocked]} · ${T('本回合次数已用完', 'Turn limit reached')}</div>` : ''}</nav>`
     const info = line => `<p class="eco-info">${line}</p>`
     const grid = content => `<div class="eco-grid">${content}</div>`
     const numerals = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ']
@@ -159,17 +173,15 @@
         ${effects(rank.bonus)}${locate(home)}</div>
         <canvas width="160" height="64" aria-hidden="true"></canvas></section>`
       const notice = info(T(
-        '升级主城占用一次施工。二级选定路线后不可更改，二、三级主城分别解锁建筑三级和四级。保留基础木材和石料各 1，路线收益以当前等级为准。',
-        'Upgrading uses one build. Tier II locks the path. Capital tiers II and III unlock building tiers III and IV. Each tier replaces the previous bonus. Base income of 1 wood and 1 stone remains.'))
+        '二级选定路线后不可更改。主城二、三级分别解锁建筑三级和四级。保留基础木材和石料各 1，路线收益按当前等级计算。',
+        'Tier II locks your path. Capital tiers II and III unlock building tiers III and IV. Each tier replaces the previous bonus. Base income of 1 wood and 1 stone remains.'))
       function stageCard(type, plan, n) {
         const { name, output, cost, need, bonus } = plan.stages[n - 2]
         const done = n <= tier, next = n === tier + 1
         const state = n < tier ? T('已建', 'Built') : done ? T('当前', 'Current') :
           next ? T('下一阶', 'Next') : T('待解锁', 'Later')
         const enough = count >= need
-        const reason = invaded(s, home) ? T('主城被占，先夺回城堡', 'Reclaim your occupied keep') :
-          s.eco.built ? T('本回合已施工', 'Built this turn') :
-          s.eco.used >= 2 ? T('指令已用完', 'No orders left') : ''
+        const reason = invaded(s, home) ? T('主城被占，先夺回城堡', 'Reclaim your occupied keep') : ''
         const orderButton = next ? order({ op: 'capital', type, level: n }, seat ? T('升级', 'Upgrade') : T('选定并升级', 'Choose & upgrade')) : ''
         return `<div class="eco-stage eco-tier${next ? ' active' : ''}">
           <div class="eco-head"><b>${numerals[n]} · ${L(name)}</b><small>${state}</small></div>
@@ -189,14 +201,29 @@
           </details></article>`)
       return cover + notice + `<div class="eco-districts">${cards.join('')}</div>`
     }
-    const benefit = (type, branch) => ({
+    const benefit = (type, branch, level = 2) => {
+      if (type === 'hall') {
+        const discount = M.economy.hallDiscount({ branch, level })
+        return discount ? T(`每位英雄少付 ${discount} 金`, `Save ${discount} gold per hire`)
+          : T('解锁六位英雄的招募', 'Unlock all six hero hires')
+      }
+      return ({
       mill: [T('提供建设与制作所需木材', 'Timber for building and crafting')],
       quarry: [T('积累石料，可升级开采金属', 'Stockpile stone or expand into mining')],
       market: [T('买入每份少花 1 金', 'Buy for 1 less gold per unit'), T('保留买入折扣', 'Keeps purchase discount'), T('买卖每份各优惠 1 金', 'Improve both prices by 1 gold')],
       forge: [T('制作旅风靴、披风，开放精炼', 'Boots, cloaks and gear tempering'), T('增设火晶石配方', 'Adds fire prisms'), T('增设回春铃配方', 'Adds verdant bells')],
       academy: [T('开放强健、疾行训练', 'Unlock vigor and stride'), T('连击 · 首项攻击多击一次', 'Flurry · +1 first attack strike'), T('凝神 · 所有攻击每击伤害 +2', 'Focus · +2 damage per strike')],
       sanctum: [T('制作红莓药水', 'Brew berry tonics'), T('增设疾风露配方', 'Adds wind dew'), T('增设勇气勋章配方', 'Adds valor medals')],
-    })[type][branch] || ''
+      armory: [T('打造英雄与领主专属装备', 'Forge exclusive gear for heroes and lords'),
+        T('烈日长枪 · 四级解锁狮心战甲', 'Sun lance · Lionheart plate at IV'),
+        T('皓月圣盾 · 四级解锁星幕法袍', 'Moonlit aegis · Starveil robe at IV')],
+      })[type][branch] || ''
+    }
+    const unlock = (type, branch, level) => {
+      if (type === 'hall') return benefit(type, branch, level)
+      const key = Object.keys(recipes).find(k => recipes[k].need === type && recipes[k].branch === branch && recipes[k].level === level)
+      return key ? `<small class="eco-unlock">${icon('star')}${T('解锁配方', 'Unlocks')} · ${L(M.items[key].name)}</small>` : ''
+    }
     function city() {
       const card = (p, index) => {
         const site = s.eco.sites[index], { type } = p, plan = plans[type]
@@ -206,9 +233,13 @@
           `<div class="eco-line"><div>${resourceRow(project.cost)}</div>${order(action, label)}</div>${shortage(project.cost)}`
         const main = `<div class="eco-head"><strong>${glyph(type)}${L(rank.name)} ${numerals[held]}</strong>${locate(p)}</div>
           <div class="eco-meter" aria-label="${held}/4">${[1, 2, 3, 4].map(n => `<i class="${held >= n ? 'full' : ''}"></i>`).join('')}</div>
-          <div class="eco-yield">${resourceRow(rank.output, true)}<span>${benefit(type, site?.branch || 0)}</span></div>`
+          <div class="eco-yield">${resourceRow(rank.output, true)}<span>${benefit(type, site?.branch || 0, held)}</span></div>`
+        const shortcut = !site || occupied ? '' : type === 'hall'
+          ? button('heroes:hire', icon('crown') + T('招募英雄', 'Hire heroes') + icon('next'), 'eco-hero-link')
+          : type === 'armory' ? button('heroes:craft', icon('blade') + T('打造英雄装备', 'Forge hero gear') + icon('next'), 'eco-hero-link') : ''
         let actions
         if (occupied) actions = `<small class="eco-alert">${T('敌军占领，派兵夺回此地。', 'Enemy held. Send a unit to reclaim this site.')}</small>`
+        else if (M.economy.uncollected(s, p)) actions = `<small class="eco-alert">${T('先拾取此地的散落物资。', 'Collect the supplies on this plot first.')}</small>`
         else if (!site) actions = line(T('建造', 'Build'), { op: 'build', type }, plan)
         else if (held === 4) actions = `<small class="eco-done">${icon('check')}${T('已达四级', 'Fully upgraded')}</small>`
         else {
@@ -219,19 +250,22 @@
               T(`需要主城 ${numerals[held]} 级`, `Requires capital ${numerals[held]}`) + icon('next'), 'eco-locate') : ''
             return `<div class="eco-branch"><div class="eco-head"><b>${numerals[level]} · ${L(choice.name)}</b>
               <div>${resourceRow(choice.output, true)}</div></div>
-              ${held === 1 ? benefit(type, branch) : ''}${need}
+              ${held === 1 ? benefit(type, branch) : unlock(type, branch, level)}${need}
               ${line(T('升级', 'Upgrade'), { op: 'upgrade', type, index, branch, level }, choice)}</div>`
           }).join('')
         }
-        return `<article class="eco-card${site && !occupied ? ' owned' : ''}">${main}${actions}</article>`
+        return `<article class="eco-card${site && !occupied ? ' owned' : ''}" data-plan="${type}">${main}${shortcut}${actions}</article>`
       }
-      return info(T('绿色数字是每回合产量。二级选定分支后可升至四级，新产量替代旧产量。敌军占领会夺走整座建筑。',
-        'Green figures show income per turn. Choose a permanent branch at tier II and expand to IV. New yields replace old ones. Enemies can capture upgraded buildings.')) +
-        grid(plots.map(card).join(''))
+      const heroSite = p => p.type === 'hall' || p.type === 'armory'
+      const cards = plots.map(card)
+      const district = hero => grid(cards.filter((_, i) => heroSite(plots[i]) === hero).join(''))
+      return info(T('绿色数字是每回合产量。二级选定分支后可升至四级，新产量替代旧产量。在「据点」升级防御。建筑易主后回到一级，分支和防御清空。',
+        'Green figures show income per turn. Choose a branch at tier II and expand to IV. New yields replace old ones. Add defenses under Sites. Captured buildings return to tier I and lose their branch and defenses.')) +
+        district(true) + district(false)
     }
     function project() {
-      const overview = info(T('开工即锁定路线。每回合可用一条指令推进一期，仍可施工。各期收益从下回合开始累加，建筑失守后仍保留。',
-        'The first stage locks your route. Spend one order per turn to advance one stage, in addition to building. Benefits stack from your next turn and survive capture.'))
+      const overview = info(T('开工即锁定路线。满足各期条件后可依次推进。从下回合起累加各期收益，完成的工程不受建筑易主影响。',
+        'The first stage locks your route. Meet each stage’s requirements to advance. Benefits stack from your next turn. Losing a building does not undo completed stages.'))
       const routes = entries(M.projects).sort(([a], [b]) => Number(b === route) - Number(a === route))
       return overview + grid(routes.map(([type, plan]) => {
         const locked = route !== 'either' && route !== type
@@ -242,35 +276,65 @@
           const ready = M.economy.projectReady(s, 0, type, i)
           const specialist = L(plans[need].name) + (i === 2 ? ' Ⅱ' : '')
           const requirement = T(`${specialist} 或任意 ${i + 2} 座建筑`, `${specialist} or ${i + 2} buildings`)
-          const waiting = current?.round === s.round ? T('本回合已推进', 'Advanced this turn') :
-            s.eco.used >= 2 ? T('本回合指令已用完', 'No orders left') : ''
           const action = active ? order({ op: 'project', type }, done ? T('推进', 'Advance') : T('开工', 'Start')) : ''
           return `<div class="eco-stage${active ? ' active' : ''}">
             <div class="eco-head"><b>${i + 1} · ${L(name)}</b>${finished ? icon('check') : ''}</div>
             <div class="eco-yield">${resourceRow(output, true)}${heal ? T('全军生命 +' + heal, 'All allies +' + heal + ' HP') : ''} ${T('/回合', '/turn')}</div>
             ${finished ? '' : `<small class="${ready ? 'eco-done' : 'eco-alert'}">${ready ? icon('check') : ''}${requirement}</small>`}
             <div class="eco-line"><div>${resourceRow(cost)}</div>${action}</div>
-            ${active ? shortage(cost) : ''}
-            ${active && waiting ? `<small>${waiting}</small>` : ''}</div>`
+            ${active ? shortage(cost) : ''}</div>`
         }).join('')
         return `<article class="eco-card eco-route${locked ? ' locked' : ''}">
           <div class="eco-head"><strong>${icon(type === 'trade' ? 'gold' : 'star')}${L(plan.name)}</strong>${status}</div>
           ${stages}</article>`
       }).join(''))
     }
+    function defenses(p) {
+      const level = M.fortLevel(s, p)
+      const rank = M.fortRanks[level], next = M.fortRanks[level + 1]
+      const counter = T('反击伤害', 'Counter damage')
+      const status = `<div class="eco-head eco-fort-rank">
+        <b>${icon('shield')}${T('防御', 'Defense')} ${level}/3 · ${L(rank.name)}</b>
+        <span>${counter} <b>${rank.damage}</b></span></div>`
+      let detail = ''
+      if (p.side !== 0) {
+        if (rank.damage) detail = `<small class="eco-alert">${T(`夺取需至少 ${rank.damage + 1} 点生命或不死鸟之羽`,
+          `Capture requires ${rank.damage + 1} HP or a Phoenix Plume`)}</small>`
+      } else if (!next) {
+        detail = `<small class="eco-done">${icon('check')}${T('防御已满级', 'Fully fortified')}</small>`
+      } else {
+        const action = { op: 'fortify', type: p.kind, x: p.x, y: p.y, z: p.z ?? 0, level: level + 1 }
+        detail = `<div class="eco-head"><small>${T('下一档', 'Next')} · ${L(next.name)}</small>
+          <small>${counter} ${next.damage}</small></div>
+          <div class="eco-line"><div class="eco-cost">${T('费用', 'Cost')} ${resourceRow(next.cost)}</div>
+            ${order(action, T('升级防御', 'Fortify'))}</div>${shortage(next.cost)}`
+      }
+      return `<div class="eco-fort${level ? ' reinforced' : ''}">${status}${detail}</div>`
+    }
     function sites() {
-      const markers = M.ecoMarkers(s).sort((a, b) => Number(!!same(b, position)) - Number(!!same(a, position)) || a.z - b.z)
-      return info(T('派兵停在据点或建筑上即可占领。散落物资可拾取一次，每三回合随机补充。',
-        'Stop on sites or buildings to claim them. Loose supplies refill at random locations every three rounds.')) +
+      const priority = p => same(p, position) ? 0 : p.side === 0 ? 1 : p.kind === 'cache' ? 4 : p.side == null ? 3 : 2
+      const markers = M.townSites(s).sort((a, b) => priority(a) - priority(b) || (a.z ?? 0) - (b.z ?? 0))
+      return info(T('己方村庄、产地和已建建筑可升级防御。夺取时先承受固定反击伤害，存活才能占领。易主后防御清零，建筑回到一级并清除分支。散落物资每三回合随机补充。',
+        'Fortify your villages, resource sites and buildings. A unit must survive fixed counter damage to capture a site. Capture clears defenses and resets buildings to tier I with no branch. Loose supplies refill every three rounds.')) +
         grid(markers.map(p => {
           const owner = p.kind === 'cache' ? T('拾取', 'Pickup') : p.side == null ? T('中立', 'Neutral') : L(M.armyNames[p.side])
           const gain = p.kind === 'building' ? rankOf(s.eco.sites[p.index]).output : { [p.type]: p.amount }
-          return `<article class="eco-card${same(p, position) ? ' focused' : ''}"><div class="eco-head"><strong>${glyph(p.type)}${L(p.title)} ${numerals[p.level] || ''}</strong>${locate(p)}</div>
-            <div class="eco-line"><b style="color:${M.colors[p.side] || 'inherit'}">${owner}</b><div>${resourceRow(gain, true)} ${p.kind === 'cache' ? '' : T('/回合', '/turn')}</div></div></article>`
+          const symbol = p.kind === 'village' ? icon('home') : glyph(p.type)
+          return `<article class="eco-card eco-site${p.side === 0 ? ' owned' : ''}${same(p, position) ? ' focused' : ''}"
+              data-site="${p.kind}:${p.x}:${p.y}:${p.z ?? 0}">
+            <div class="eco-head"><strong>${symbol}${L(p.title)} ${numerals[p.level] || ''}</strong>${locate(p)}</div>
+            <div class="eco-head"><b style="color:${M.colors[p.side] || 'inherit'}">${owner}</b>
+              <div>${resourceRow(gain, true)} ${p.kind === 'cache' ? '' : T('/回合', '/turn')}</div></div>
+            ${p.kind === 'cache' ? '' : defenses(p)}</article>`
         }).join(''))
     }
     function prerequisite(spec) {
-      const { need, branch } = spec
+      const { need, branch, level } = spec
+      if (level) {
+        const ready = has(s, 0, need, branch, level)
+        const rank = rankOf({ type: need, branch, level })
+        return `<small class="${ready ? 'eco-done' : 'eco-alert'}">${ready ? icon('check') : T('需要', 'Requires ')}${L(rank.name)} ${numerals[level]}</small>`
+      }
       if (has(s, 0, need, branch)) return ''
       const name = L((branch ? plans[need].choices[branch - 1] : plans[need]).name)
       return `<small class="eco-alert">${T('需要', 'Requires ')}${name}</small>`
@@ -297,17 +361,37 @@
         `<div class="eco-roster">${roster}</div><div class="eco-person"><strong>${L(rank.name)}</strong> HP ${unit.hp}/${rank.hp} · ${icon('move')} ${rank.mp} · ${icon('blade')} ${rank.attacks.map(a => a.damage + '×' + a.strikes).join(' / ')} ${locate(unit)}</div>` + grid(cards)
     }
     function craft() {
-      return info(T('制作完成后放入背包，可分配给任意友军。升级建筑保留原有配方。',
-        'Crafted items go to your bag for any ally. Upgraded buildings retain their original recipes.')) +
-        grid(entries(recipes).map(([type, spec]) => {
-          const item = M.items[type]
-          return `<article class="eco-card"><div class="eco-head"><strong>${token(type)}${L(item.name)} ×${s.bag[type] || 0}</strong>${prerequisite(spec)}</div>
-            <div>${L(item.desc)}</div><div class="eco-line"><div>${resourceRow(spec.cost)}</div>${order({ op: 'craft', type }, T('制作', 'Craft'))}</div></article>`
-        }).join(''))
+      const card = ([type, spec]) => {
+        const item = M.items[type]
+        const route = spec.level && plans[spec.need].choices[spec.branch - 1]
+        return `<article class="eco-card eco-recipe${item.heroOnly ? ' heroic' : route ? ' master' : ''}">
+          <div class="eco-head"><strong>${token(type)}${L(item.name)} ×${s.bag[type] || 0}</strong>
+          <small>${item.heroOnly ? T('英雄专属', 'Heroes only') : item.kind === 'equip' ? T('装备', 'Gear') : T('消耗品', 'Consumable')}</small></div>
+          ${route && spec.level > 2 ? `<small class="eco-unlock">${L(plans[spec.need].name)} → ${L(route.name)} Ⅱ</small>` : ''}
+          ${prerequisite(spec)}<div>${L(item.effect ?? item.desc)}</div>
+          ${(route || item.heroOnly) && gearEffects[type] ? `<small>${T('精炼', 'Temper')} · ${L(gearEffects[type])}</small>` : ''}
+          <div class="eco-line"><div>${resourceRow(spec.cost)}</div>${order({ op: 'craft', type }, T('制作', 'Craft'))}</div>
+          ${shortage(spec.cost)}</article>`
+      }
+      const group = kind => grid(entries(recipes).filter(([, spec]) =>
+        (spec.need === 'armory' ? 'hero' : spec.level ? 'master' : 'basic') === kind).map(card).join(''))
+      const ready = has(s, 0, 'armory')
+      const hero = `<div class="eco-recipe-title eco-hero-gear">${icon('crown')}${T('英雄铸坊', 'Hero armory')}
+        ${ready ? button('heroes:bag', T('去背包装备', 'Equip from bag') + icon('next'), 'eco-locate')
+          : button('require:city', T('前往建设', 'Build armory') + icon('next'), 'eco-locate')}</div>` +
+        info(T('成品存入背包，仅英雄与领主可穿戴。二级选择烈日或皓月，四级解锁本分支的最终配方。',
+          'Gear goes into the bag for heroes and lords. Choose Sun or Moon at tier II for a final recipe at tier IV.')) + group('hero')
+      const regular = `<div class="eco-recipe-title eco-basic">${T('基础配方', 'Basic recipes')}</div>` +
+        group('basic') + `<h3 class="eco-master">${icon('star')}${T('高阶配方', 'Masterwork recipes')}</h3>` + group('master')
+      return `<div class="eco-recipe-nav">${button('jump:hero', icon('crown') + T('英雄装备', 'Hero gear'), 'eco-locate')}
+        ${button('jump:basic', T('基础配方', 'Basic recipes'), 'eco-locate')}
+        ${button('jump:master', T('高阶配方', 'Masterwork recipes'), 'eco-locate')}</div>` +
+        (ready ? hero + regular : regular + hero)
     }
     function trade() {
-      return info(T('每笔交易消耗一条指令。建集市后买价降低，升级为交易所还可提高卖价。',
-        'Each trade costs one order. A market lowers purchase prices. An exchange raises sale prices too.')) +
+      return info(T('建集市后买价降低，升级为交易所还可提高卖价。',
+        'A market lowers purchase prices. An exchange raises sale prices too.') +
+        (limits.actions || limits.trade ? T('买卖按笔计次，与数量无关。', ' Each purchase or sale counts once, regardless of quantity.') : '')) +
         `<div class="eco-amount">${T('每笔数量', 'Quantity')}${[1, 3, 5].map(n => button('amount:' + n, '×' + n, '', false, amount === n)).join('')}</div>` +
         entries(M.ecoResourceNames).map(([type, resource]) => {
           const { buy, sell } = prices(s, type, 0)
@@ -316,9 +400,10 @@
             ${order({ op: 'sell', type, amount }, T('卖出', 'Sell') + glyph('gold') + sell * amount)}</article>`
         }).join('')
     }
-    const panel = { city, map: sites, craft, train, trade, project, capital }[tab]
+    // Collect a shared limit notice only for actions offered in this panel.
+    const panel = { city, map: sites, craft, train, trade, project, capital }[tab]()
     const offset = dialog.querySelector('.eco-roster')?.scrollLeft || 0
-    ui.box('economy', T('领地经营', 'Realm management'), summary + panel())
+    ui.box('economy', T('领地经营', 'Realm management'), summary() + panel)
     const cityscape = dialog.querySelector('.eco-skyline > canvas')
     if (cityscape) skyline(cityscape, seat?.type, tier)
     dialog.querySelectorAll('.eco-glyph').forEach(c => c.getContext('2d').drawImage(M.stamp(c.dataset.glyph), 0, 0))
@@ -336,6 +421,16 @@
       if (!target || target.disabled) return
       e.stopPropagation()
       const key = target.dataset.eco, [op, arg] = key.split(':')
+      if (op === 'jump') return dialog.querySelector(arg === 'hero' ? '.eco-hero-gear' : '.eco-' + arg).scrollIntoView({ block: 'start' })
+      if (op === 'heroes') {
+        if (arg === 'hire') return M.showAcademy(ui, 'hire')
+        if (arg === 'craft') {
+          showEconomy(ui, 'craft', position, unit?.id)
+          dialog.scrollTop = 0
+          return
+        }
+        return ui.bag(M.heroInfo(unit) ? unit : troops.find(u => u.type === 'leader'))
+      }
       if (op === 'locate') return ui.locate(locations[+arg])
       if (op === 'tab' || op === 'require') {
         showEconomy(ui, arg, position, unit?.id, amount)

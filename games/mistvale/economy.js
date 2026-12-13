@@ -14,6 +14,12 @@
   }
   const materials = Object.keys(resources)
   const nodeYield = { wood: 3, stone: 3, gem: 1, metal: 2, crystal: 1 }
+  const fortRanks = [
+    { name: name('无防御', 'Unfortified'), damage: 0, cost: {} },
+    { name: name('木栅哨楼', 'Palisade'), damage: 8, cost: { wood: 3, stone: 2 } },
+    { name: name('石墙箭塔', 'Stone tower'), damage: 16, cost: { wood: 4, stone: 5, metal: 2 } },
+    { name: name('晶辉堡垒', 'Crystal bastion'), damage: 26, cost: { stone: 7, metal: 4, gem: 2, crystal: 3 } },
+  ]
   const tariffs = { wood: 2, stone: 2, gem: 5, metal: 4, crystal: 5 }
   const rank = (zh, en, cost, output) => ({ name: name(zh, en), cost, output })
   // The second tier locks the branch. Later ranks replace its yield, but
@@ -86,8 +92,31 @@
           rank('长明圣殿', 'Dawn temple', { metal: 5, gem: 3, stone: 5 }, { crystal: 3, gold: 8 })),
       ],
     },
+    hall: {
+      ...rank('英雄会馆', 'Heroes’ hall', { wood: 2, stone: 2 }, { gold: 1 }),
+      choices: [
+        path(rank('佣兵会所', 'Mercenary lodge', { wood: 4, metal: 2 }, { gold: 2 }),
+          rank('远征营地', 'Expedition camp', { wood: 6, metal: 3, gem: 1 }, { gold: 3, metal: 1 }),
+          rank('冠军议会', 'Champions’ council', { wood: 8, metal: 5, gem: 3 }, { gold: 5, metal: 2 })),
+        path(rank('贤者客舍', 'Sages’ inn', { stone: 4, gem: 2 }, { gold: 1, gem: 1 }),
+          rank('贤者长廊', 'Sages’ gallery', { stone: 6, gem: 3, crystal: 1 }, { gold: 1, gem: 1, crystal: 1 }),
+          rank('群星议会', 'Stellar council', { stone: 8, gem: 5, crystal: 3 }, { gold: 2, gem: 2, crystal: 2 })),
+      ],
+    },
+    armory: {
+      ...rank('英雄铸坊', 'Hero armory', { wood: 3, stone: 2, metal: 1 }, { metal: 1 }),
+      choices: [
+        path(rank('烈日砧台', 'Sun anvil', { stone: 3, metal: 2 }, { metal: 2 }),
+          rank('辉日重炉', 'Solar furnace', { stone: 5, metal: 4, gem: 1 }, { metal: 3, gem: 1 }),
+          rank('狮心铸殿', 'Lionheart smithy', { stone: 8, metal: 6, gem: 3 }, { metal: 4, gem: 2 })),
+        path(rank('皓月织台', 'Moon loom', { wood: 3, crystal: 2 }, { crystal: 1 }),
+          rank('月华织院', 'Moonweave atelier', { wood: 5, gem: 2, crystal: 2 }, { crystal: 2, gem: 1 }),
+          rank('星幕织殿', 'Starveil atelier', { wood: 8, gem: 3, crystal: 4 }, { crystal: 3, gem: 2 })),
+      ],
+    },
   }
   const plans = Object.keys(buildings)
+  const hallDiscount = b => b?.branch ? (siteLevel(b) - 1) * (b.branch === 1 ? 2 : 1) : 0
   const town = (zh, en, need, cost, output, effects) => ({
     ...rank(zh, en, cost, output), need, bonus: { damage: 0, guard: 0, healing: 0, ...effects },
   })
@@ -162,6 +191,20 @@
     potion: { need: 'sanctum', cost: { wood: 2, crystal: 1 } },
     elixir: { need: 'sanctum', branch: 1, cost: { gem: 1, crystal: 2 } },
     medal: { need: 'sanctum', branch: 2, cost: { metal: 1, gem: 2 } },
+    emberseal: { need: 'forge', branch: 1, level: 3, cost: { metal: 5, gem: 2, crystal: 2 } },
+    drakeplate: { need: 'forge', branch: 1, level: 4, cost: { metal: 8, stone: 6, gem: 3, crystal: 4 } },
+    cloudstep: { need: 'forge', branch: 2, level: 3, cost: { wood: 5, metal: 3, gem: 4 } },
+    starlamp: { need: 'forge', branch: 2, level: 4, cost: { metal: 5, gem: 6, crystal: 5 } },
+    tailwind: { need: 'sanctum', branch: 1, level: 3, cost: { wood: 4, gem: 2, crystal: 3 } },
+    skyhorn: { need: 'sanctum', branch: 1, level: 4, cost: { gold: 15, metal: 4, crystal: 6 } },
+    laurel: { need: 'sanctum', branch: 2, level: 3, cost: { wood: 4, metal: 2, gem: 4 } },
+    daybreak: { need: 'sanctum', branch: 2, level: 4, cost: { gold: 12, gem: 5, crystal: 4 } },
+    oathblade: { need: 'armory', cost: { metal: 2, wood: 1 } },
+    mistorb: { need: 'armory', cost: { gem: 1, crystal: 1 } },
+    sunlance: { need: 'armory', branch: 1, level: 2, cost: { metal: 4, wood: 3, gem: 2 } },
+    moonaegis: { need: 'armory', branch: 2, level: 2, cost: { metal: 2, gem: 2, crystal: 3 } },
+    lionheart: { need: 'armory', branch: 1, level: 4, cost: { gold: 10, metal: 9, gem: 4, crystal: 3 } },
+    starveil: { need: 'armory', branch: 2, level: 4, cost: { gold: 10, wood: 6, gem: 6, crystal: 6 } },
   }
   const courses = {
     vigor: { name: name('强健', 'Vigor'), slot: 'attribute', need: 'academy',
@@ -180,6 +223,16 @@
     cloak: name('闪避再 +5%', 'Another +5% evasion'),
     prism: name('每击伤害再 +1', 'Another +1 damage per strike'),
     bell: name('邻格治疗再 +4', 'Another +4 adjacent healing'),
+    emberseal: name('每击伤害再 +1', 'Another +1 damage per strike'),
+    drakeplate: name('闪避提高 10 个百分点', '+10 points of evasion'),
+    cloudstep: name('移动上限再 +2', 'Another +2 max movement'),
+    starlamp: name('邻格和主动治疗量再 +5', 'Another +5 adjacent and active healing'),
+    oathblade: name('每击伤害再 +1', 'Another +1 damage per strike'),
+    mistorb: name('邻格和主动治疗量再 +4', 'Another +4 adjacent and active healing'),
+    sunlance: name('移动上限再 +1', 'Another +1 max movement'),
+    moonaegis: name('闪避再提高 5 个百分点', 'Another +5 points of evasion'),
+    lionheart: name('每击伤害再 +1', 'Another +1 damage per strike'),
+    starveil: name('邻格和主动治疗量再 +5', 'Another +5 adjacent and active healing'),
     crown: name('佩戴者每击伤害再 +1', 'Bearer deals another +1 per strike'),
     phoenix: name('羽毛仍在时闪避 +5%', '+5% evasion while the plume lasts'),
   }
@@ -232,7 +285,8 @@
       }
     }
     // Interleave factions so every keep gets first choice of nearby sites.
-    for (const type of plans) for (const home of homes) {
+    const annexes = ['hall', 'armory']
+    for (const type of plans.filter(type => !annexes.includes(type))) for (const home of homes) {
       take(plots, home, { home: home.side, type }, 2)
     }
     for (const type of ['wood', 'stone']) for (const home of homes) take(sources, home, { type }, type === 'wood' ? 3 : 4)
@@ -243,12 +297,27 @@
         take(sources, { x: Math.floor(layer.w * (i + 1) / (count + 1)), y: Math.floor(layer.h / 2), z: layer.z ?? 0 }, { type }, 2)
       }
     }
-    map.economy = { plots, sources, clearings: candidates.filter(p => !reserved.has(key(p))) }
+    // Append hero plots after all existing sites to keep their indices,
+    // fixed resources and authored guardian coordinates stable.
+    const originalPlots = plots.length
+    const originalClearings = candidates.filter(p => !reserved.has(key(p)))
+    for (const type of annexes) for (const home of homes) {
+      take(plots, home, { home: home.side, type }, 2)
+    }
+    const villages = []
+    for (const { tiles, z = 0 } of layers) {
+      for (let y = 0; y < tiles.length; ++y) {
+        for (let x = 0; x < tiles[y].length; ++x) if (tiles[y][x] === 'v') villages.push({ x, y, z })
+      }
+    }
+    map.economy = { plots, sources, villages, originalPlots, originalClearings,
+      clearings: originalClearings.filter(p => !reserved.has(key(p))) }
   }
 
   const cacheLimit = (s, map) => (map.rules?.richness ?? 1) + (map.rules?.city ? s.gold.length : 1)
-  function replenish(s) {
+  function replenish(s, original = false) {
     const map = mapOf(s), eco = s.eco
+    const pool = original ? map.economy.originalClearings : map.economy.clearings
     const occupied = new Set([...s.units, ...eco.caches].map(key))
     const count = cacheLimit(s, map)
     const draw = n => {
@@ -257,7 +326,7 @@
     }
     for (const layer of map.layers ?? [map]) {
       const z = layer.z ?? 0
-      const free = map.economy.clearings.filter(p => p.z === z && !occupied.has(key(p)))
+      const free = pool.filter(p => p.z === z && !occupied.has(key(p)))
       const needed = count - eco.caches.filter(p => p.z === z).length
       for (let i = 0; i < needed && free.length; i++) {
         const [p] = free.splice(draw(free.length), 1)
@@ -270,25 +339,36 @@
   // The clearing pool already excludes every spawn and veteran slot.
   function openingCaches(s) {
     const eco = { rng: (s.seed ^ 0x67ad4213) >>> 0, caches: [] }
-    replenish({ ...s, units: [], eco })
+    replenish({ ...s, units: [], eco }, s.eco?.originalDrops === true)
     return eco
   }
+  // Old saves can have a guarded cache on a new plot. Keep the original
+  // opening pool for their ward records. Future drops avoid all eight plots.
+  function upgradeTown(s) {
+    if (!Array.isArray(s.eco?.sites)) return
+    const layout = mapOf(s)?.economy
+    if (!layout || s.eco.sites.length !== layout.originalPlots) return
+    s.eco.sites.push(...layout.plots.slice(layout.originalPlots).map(() => null))
+    s.eco.originalDrops = true
+  }
+  const uncollected = (s, p) => !!s.eco?.originalDrops && s.eco.caches.some(c => key(c) === key(p))
   function initEconomy(s) {
     const map = mapOf(s)
     if (!allowed(map)) return
     setupEconomy(map)
     const rich = map.rules?.richness ?? 1
     s.eco = {
-      ...openingCaches(s), used: 0, built: false, refreshed: 1,
+      ...openingCaches(s), used: 0, built: false, counts: emptyCounts(), refreshed: 1,
       stocks: s.gold.map(() => ({ ...baseStock(1 + rich), wood: 6 + rich, stone: 6 + rich })),
-      capitals: s.gold.map(() => null),
+      capitals: s.gold.map(() => null), forts: {},
       owners: map.economy.sources.map(() => -1), sites: map.economy.plots.map(() => null),
     }
     if (projectMode(map) !== 'off') s.eco.projects = s.gold.map(() => null)
   }
   const stock = (s, side = s.side) => s.eco?.stocks[side] ?? baseStock(0)
   const owned = (s, side) => s.eco?.sites.filter(b => b && b.side === side) ?? []
-  const has = (s, side, type, branch) => owned(s, side).some(b => b.type === type && (!branch || b.branch === branch))
+  const has = (s, side, type, branch, level = 1) => owned(s, side).some(b =>
+    b.type === type && (!branch || b.branch === branch) && siteLevel(b) >= level)
   // Legacy saves have only a branch, and no capital record.
   const siteLevel = b => b ? b.level ?? (b.branch ? 2 : 1) : 0
   const rankOf = b => {
@@ -325,6 +405,7 @@
     if (!eco) return
     eco.used = 0
     eco.built = false
+    eco.counts = emptyCounts()
     const delta = production(s)
     // Gold is collected by the host engine through ecoIncome.
     for (const type of materials) stock(s)[type] += delta[type]
@@ -357,13 +438,15 @@
     }
     const node = index(layout.sources)
     const building = s.eco.sites[index(layout.plots)]
+    if ((node >= 0 || building) && !M.defendSite(s, u, events)) return
     if (node >= 0 && s.eco.owners[node] !== side) {
       s.eco.owners[node] = side
       events.push({ kind: 'economy', op: 'occupy', id, side, type: layout.sources[node].type, ...point(u) })
     }
     if (building && building.side !== side) {
-      building.side = side
-      events.push({ kind: 'economy', op: 'occupy', id, side, type: building.type, ...point(u) })
+      const reset = siteLevel(building) > 1
+      Object.assign(building, { side, branch: 0, level: 1 })
+      events.push({ kind: 'economy', op: 'occupy', id, side, type: building.type, ...point(u), ...(reset ? { reset } : {}) })
     }
   }
 
@@ -383,21 +466,50 @@
     return markers
   }
   const ecoInspect = (s, p) => p && ecoMarkers(s).find(x => key(x) === key(p))
+  function townSites(s) {
+    if (!s.eco) return []
+    const villages = mapOf(s).economy.villages.map(p => ({
+      ...p, kind: 'village', type: 'gold', amount: 3, title: name('村庄', 'Village'), side: s.villages[M.villageKey(p)],
+    }))
+    return [...ecoMarkers(s), ...villages]
+  }
+  // Forts belong to a location and its current owner, independently of a
+  // workshop's production branch. The surface uses the same key as all layers.
+  const fortAt = (s, p) => s.eco?.forts?.[key(p)]
+  const fortLevel = (s, p) => fortAt(s, p)?.level ?? 0
+  function clearFort(s, p) {
+    if (s.eco?.forts) delete s.eco.forts[key(p)]
+  }
+  function defensePreview(s, u, p) {
+    const fort = fortAt(s, p)
+    if (!fort || fort.side === u.side) return null
+    const damage = Math.min(fortRanks[fort.level].damage, u.hp)
+    const hp = u.hp - damage
+    return { ...fort, damage, hp, failed: hp === 0 && u.gear !== 'phoenix' }
+  }
   function ecoGoals(s, side = s.side) {
     const guarded = new Set(M.wildUnits?.(s).map(key))
     return ecoMarkers(s).filter(p => p.side !== side && !guarded.has(key(p)))
       .map(p => ({ ...point(p), weight: p.kind === 'building' ? 20 : p.kind === 'node' ? 10 : 5 }))
   }
+  const tempered = {
+    oathblade: { damage: 1 }, mistorb: { heal: 4 }, sunlance: { mp: 1 },
+    moonaegis: { evade: 5 }, lionheart: { damage: 1 }, starveil: { heal: 5 },
+    prism: { damage: 1 }, crown: { damage: 1 }, emberseal: { damage: 1 },
+    boots: { mp: 1 }, cloudstep: { mp: 2 },
+    cloak: { evade: 5 }, phoenix: { evade: 5 }, drakeplate: { evade: 10 },
+    bell: { heal: 4 }, starlamp: { heal: 5 },
+  }
   function ecoStats(unit, rank) {
     const t = unit.training
     if (!t) return rank
-    const gear = t.temper ? unit.gear : null
-    const damage = (t.skill === 'focus' ? 2 : 0) + (gear === 'prism' || gear === 'crown' ? 1 : 0)
+    const bonus = t.temper ? tempered[unit.gear] : null
+    const damage = (t.skill === 'focus' ? 2 : 0) + (bonus?.damage ?? 0)
     return {
       ...rank, hp: rank.hp + (t.attribute === 'vigor' ? 8 : 0),
-      mp: rank.mp + (t.attribute === 'march' ? 1 : 0) + (gear === 'boots' ? 1 : 0),
-      evade: (rank.evade ?? 0) + (gear === 'cloak' || gear === 'phoenix' ? 5 : 0),
-      heal: rank.heal + (gear === 'bell' ? 4 : 0),
+      mp: rank.mp + (t.attribute === 'march' ? 1 : 0) + (bonus?.mp ?? 0),
+      evade: (rank.evade ?? 0) + (bonus?.evade ?? 0),
+      heal: rank.heal + (bonus?.heal ?? 0),
       attacks: rank.attacks.map((a, i) => ({
         ...a, damage: a.damage + damage, strikes: a.strikes + (t.skill === 'flurry' && !i ? 1 : 0),
       })),
@@ -407,18 +519,66 @@
     buy: tariffs[type] + (has(s, side, 'market') ? 0 : 1),
     sell: tariffs[type] - (has(s, side, 'market', 2) ? 0 : 1),
   })
-  const canPay = (s, cost) => entries(cost).every(([type, n]) => (type === 'gold' ? s.gold[s.side] : stock(s)[type]) >= n)
+  const canPay = (s, cost, reserved) => entries(cost).every(([type, n]) =>
+    (type === 'gold' ? s.gold[s.side] : stock(s)[type]) >= n + (reserved?.[type] ?? 0))
   const plotIndex = (s, type) => mapOf(s).economy.plots.findIndex(p => p.home === s.side && p.type === type)
   const invaded = (s, p) => s.units.some(u => u.side !== s.side && key(u) === key(p))
   const keep = (s, side) => mapOf(s).spawns.find(p => p.type === 'leader' && p.side === side)
+  const emptyCounts = () => ({ build: 0, train: 0, craft: 0, trade: 0, project: 0 })
+  const townGroup = op => op === 'upgrade' || op === 'capital' || op === 'fortify' ? 'build'
+    : op === 'buy' || op === 'sell' ? 'trade' : op
+  function townLimits(s) {
+    const map = mapOf(s)
+    return { actions: 0, ...emptyCounts(), ...(map.rules?.townLimits ?? map.townLimits) }
+  }
+  // Old saves recorded only the total, a construction flag and project dates.
+  // Preserve unclassified actions until this army's turn ends.
+  function priorCounts(s) {
+    const counts = emptyCounts()
+    counts.build = Number(s.eco.built)
+    counts.project = Number(s.eco.projects?.[s.side]?.round === s.round)
+    const unknown = s.eco.used - counts.build - counts.project
+    if (unknown) counts.legacy = unknown
+    return counts
+  }
+  function townCounts(s) {
+    if (!s.eco) return { actions: 0, ...emptyCounts() }
+    const { legacy, ...counts } = s.eco.counts ?? priorCounts(s)
+    return { actions: s.eco.used, ...counts }
+  }
+  function townBlocked(s, op) {
+    const limits = townLimits(s), group = townGroup(op)
+    if (limits.actions && s.eco.used >= limits.actions) return 'actions'
+    return limits[group] && (s.eco.counts ?? priorCounts(s))[group] >= limits[group] ? group : null
+  }
+  // Record only validated actions, before changing a project's date. Older
+  // saves need its previous value to reconstruct this turn's prior counts.
+  function recordTown(s, op) {
+    const { eco } = s
+    eco.counts ??= priorCounts(s)
+    eco.used++
+    eco.counts[townGroup(op)]++
+    eco.built = eco.counts.build > 0
+  }
   // Resolve costs and prerequisites in one place for the UI, controllers and AI.
   function quote(s, action) {
     const { type, op, id, index, branch, amount = 1 } = action
     const { side, eco } = s
-    if (!eco || s.phase !== 'playing' || eco.used >= 2 || !active(s, side) || typeof type !== 'string') return null
+    if (!eco || s.phase !== 'playing' || !active(s, side) || typeof type !== 'string' ||
+        typeof op !== 'string' || townBlocked(s, op)) return null
+    if (op === 'fortify') {
+      const { x, y, z = 0 } = action
+      if (![x, y, z].every(Number.isInteger)) return null
+      const p = townSites(s).find(p => p.x === x && p.y === y && p.z === z)
+      if (!p || p.kind !== type || p.side !== side || invaded(s, p)) return null
+      const level = fortLevel(s, p) + 1
+      if (!fortRanks[level] || (action.level !== undefined && action.level !== level)) return null
+      const { cost } = fortRanks[level]
+      return canPay(s, cost) ? { cost, p, fort: { side, level } } : null
+    }
     if (op === 'capital') {
       const current = eco.capitals?.[side], level = capitalLevel(s, side) + 1
-      if (eco.built || !Object.hasOwn(capitalPaths, type) || level > 4 || (current && current.type !== type) ||
+      if (!Object.hasOwn(capitalPaths, type) || level > 4 || (current && current.type !== type) ||
           (action.level !== undefined && action.level !== level)) return null
       const { need, cost } = capitalPaths[type].stages[level - 2]
       const home = keep(s, side)
@@ -428,7 +588,7 @@
     if (op === 'project') {
       const mode = projectMode(mapOf(s)), current = eco.projects?.[side]
       if (!eco.projects || !Object.hasOwn(projects, type) || (mode !== 'either' && mode !== type) ||
-          (current && (current.type !== type || current.round === s.round || current.level === 3))) return null
+          (current && (current.type !== type || current.level === 3))) return null
       const index = projectLevel(s, side)
       const { cost } = projects[type].stages[index]
       if (!projectReady(s, side, type, index) || !canPay(s, cost)) return null
@@ -441,7 +601,7 @@
       return { gold: op === 'buy' ? -price : price, cost: { [type]: op === 'buy' ? -amount : amount } }
     }
     if (op === 'upgrade' || op === 'build') {
-      if (eco.built || !plans.includes(type)) return null
+      if (!plans.includes(type)) return null
       const i = op === 'build' ? plotIndex(s, type) : index
       if (!integer(i, 0, eco.sites.length - 1)) return null
       const current = eco.sites[i]
@@ -451,7 +611,7 @@
       if (op === 'upgrade' && (!current || current.side !== side || current.type !== type || ![1, 2].includes(chosen) ||
           (current.branch && chosen !== current.branch) || capitalLevel(s, side) < level - 1)) return null
       const p = mapOf(s).economy.plots[i]
-      if ((op === 'build' && (current || (branch !== undefined && branch !== 0))) || invaded(s, p)) return null
+      if ((op === 'build' && (current || (branch !== undefined && branch !== 0))) || invaded(s, p) || uncollected(s, p)) return null
       const site = { side, type, branch: op === 'upgrade' ? chosen : 0, level }
       const { cost } = rankOf(site)
       return canPay(s, cost) ? { cost, index: i, site, p } : null
@@ -459,9 +619,9 @@
     if (op !== 'train' && op !== 'craft') return null
     const catalog = op === 'train' ? courses : recipes
     if (!Object.hasOwn(catalog, type)) return null
-    const { need, cost, slot, branch: specialization } = catalog[type]
-    if (!has(s, side, need, specialization) || !canPay(s, cost)) return null
-    if (op === 'craft') return !side && s.bag && (s.bag[type] ?? 0) < 200 ? { cost } : null
+    const { need, cost, slot, branch: specialization, level } = catalog[type]
+    if (!has(s, side, need, specialization, level) || !canPay(s, cost)) return null
+    if (op === 'craft') return !side && s.bag && (s.bag[type] ?? 0) < Number.MAX_SAFE_INTEGER ? { cost } : null
     const unit = s.units.find(u => u.side === side && u.id === id)
     if (!unit || unit.training?.[slot] || (slot === 'temper' && !unit.gear)) return null
     return { cost, unit, slot }
@@ -472,22 +632,25 @@
     const { side, eco } = s
     const { type, op } = action
     const { cost, site, index, unit, slot, gold } = request
+    recordTown(s, op)
     for (const [material, n] of entries(cost)) {
       if (material === 'gold') s.gold[side] -= n
       else stock(s)[material] -= n
     }
     const event = { kind: 'economy', op, type, side }
-    if (request.capital) {
+    if (request.fort) {
+      eco.forts ??= {}
+      eco.forts[key(request.p)] = request.fort
+      Object.assign(event, point(request.p), { level: request.fort.level })
+    } else if (request.capital) {
       eco.capitals ??= s.gold.map(() => null)
       eco.capitals[side] = request.capital
-      eco.built = true
       event.level = request.capital.level
     } else if (request.project) {
       eco.projects[side] = request.project
       event.level = request.project.level
     } else if (site) {
       eco.sites[index] = site
-      eco.built = true
       Object.assign(event, point(request.p), { level: site.level })
     } else if (unit) {
       unit.training ??= {}
@@ -499,7 +662,6 @@
       s.gold[side] += gold
       event.amount = action.amount ?? 1
     }
-    eco.used++
     events.push(event)
     return true
   }
@@ -507,7 +669,7 @@
   // with recruitment for gold. Independent armies specialize differently.
   function invest(s, tryAction, firstOnly = false) {
     const { eco, side } = s
-    if (eco.built || s.round < 4) return null
+    if (townBlocked(s, 'capital') || s.round < 4) return null
     const level = capitalLevel(s, side)
     if (firstOnly && level > 1) return null
     const options = Object.keys(capitalPaths)
@@ -517,8 +679,8 @@
     if (stage && ecoCount(s, side) >= stage.need && s.gold[side] >= stage.cost.gold + reserve) {
       const advance = tryAction('capital', type)
       if (advance) return advance
-      // Buy at most one scarce ingredient per turn. Leave another order to
-      // develop a workshop, sell excess resources or instruct a unit.
+      // Plan a discretionary purchase only as an opening move, so we never
+      // buy back materials sold later in the same turn to fund recruitment.
       if (!firstOnly && !eco.used && !invaded(s, keep(s, side))) {
         const yieldNext = production(s)
         for (const [resource, n] of entries(stage.cost)) {
@@ -535,19 +697,41 @@
     }
     return null
   }
+  // Invest spare supplies on the threatened frontier. A fortified site still
+  // needs an army nearby against enemies strong enough to survive entry.
+  function reinforce(s, tryAction) {
+    if (s.round < 3 || townBlocked(s, 'fortify')) return null
+    const foes = s.units.filter(u => u.side !== s.side && !u.guard)
+    if (!foes.length) return null
+    const fronts = []
+    for (const p of townSites(s)) {
+      if (p.side !== s.side) continue
+      const level = fortLevel(s, p) + 1, next = fortRanks[level]
+      if (!next || !canPay(s, next.cost, { wood: 3, stone: 3 })) continue
+      const near = foes.filter(u => M.distance(u, p) <= 2)
+      if (!near.length) continue
+      const urgency = Math.max(...near.map(u => 5 - M.distance(u, p) + (u.hp <= next.damage ? 3 : 0)))
+      fronts.push({ p, level, score: urgency + (p.kind === 'building' ? p.level : 1) })
+    }
+    for (const { p, level } of fronts.sort((a,b) => b.score - a.score)) {
+      const action = tryAction('fortify', p.kind, { ...point(p), level })
+      if (action) return action
+    }
+    return null
+  }
   function ecoAI(s) {
-    if (!s.eco || s.eco.used >= 2 || s.phase !== 'playing' || !active(s, s.side)) return null
+    if (!s.eco || s.phase !== 'playing' || !active(s, s.side) || townBlocked(s, 'actions')) return null
     const { side, eco } = s
     // Story mode leaves early deployments, recruitment and combat untouched.
     const foundry=!side&&!s.config&&mapOf(s).mission==='foundry'
-    if (!s.config && !foundry && (s.round <= 2 || eco.used)) return null
+    if (!s.config && !foundry && s.round <= 2) return null
     const tryAction = (op, type, detail) => {
       const action = { kind: 'economy', op, type, ...detail }
       return quote(s, action) ? action : null
     }
     const map = mapOf(s), rules = map.rules
     if(foundry && (ecoCount(s,0)<3||capitalLevel(s,0)<3)){
-      if(eco.built)return null
+      if(townBlocked(s,'build'))return null
       const path=eco.capitals?.[0]?.type??'citadel'
       const stage=capitalPaths[path].stages[capitalLevel(s,0)-1]
       const advance=stage&&tryAction('capital',path)
@@ -580,15 +764,16 @@
       if (found) return found
     }
     const order = s.config ? ['mill', 'quarry', 'academy', 'market', 'forge', 'sanctum'] : ['mill', 'quarry']
-    if (!eco.built) {
+    if (!townBlocked(s, 'build')) {
       for (const type of order) {
         const build = tryAction('build', type)
         if (build) return build
       }
     }
-    if (!s.config) return invest(s, tryAction)
+    if (!s.config) return invest(s, tryAction) || reinforce(s, tryAction)
     // Reserve scarce materials for the city objective. A controller taking over
     // after manual spending can buy missing inputs even if all mines are lost.
+    let reserved
     if (rules.city && (pending || ecoCount(s, side) < rules.buildings)) {
       const missing = order.find(type => {
         const i = plotIndex(s, type)
@@ -614,21 +799,28 @@
         const spare = materials.find(m => (pending || !cost[m]) && stock(s)[m] >= (cost[m] ?? 0) + 4)
         if (spare) return tryAction('sell', spare, { amount: 3 })
       }
-      return null
+      if (!canPay(s, cost)) return null
+      // A map may cap building or project work while allowing training.
+      // Keep the next milestone funded and train only from the surplus.
+      reserved = cost
     }
-    const expansion = invest(s, tryAction)
+    const expansion = !reserved && (reinforce(s, tryAction) || invest(s, tryAction))
     if (expansion) return expansion
-    if (has(s, side, 'academy')) {
+    if (has(s, side, 'academy') && !townBlocked(s, 'train')) {
+      const lesson = (type, id) => {
+        if (reserved && !canPay(s, courses[type].cost, reserved)) return null
+        return tryAction('train', type, { id })
+      }
       const troops = s.units.filter(u => u.side === side && !u.guard)
         .sort((a, b) => Number(b.type === 'leader') - Number(a.type === 'leader') || b.branch - a.branch)
       for (const u of troops) {
         const stat = u.type === 'leader' || u.hp < 20 ? 'vigor' : 'march'
-        const train = tryAction('train', stat, { id: u.id }) ||
-          tryAction('train', 'flurry', { id: u.id }) || tryAction('train', 'focus', { id: u.id })
+        const train = lesson(stat, u.id) || lesson('flurry', u.id) || lesson('focus', u.id)
         if (train) return train
       }
     }
-    if (!eco.built) {
+    if (reserved) return null
+    if (!townBlocked(s, 'build')) {
       for (const type of ['academy', 'quarry', 'market', 'mill', 'forge', 'sanctum']) {
         const index = eco.sites.findIndex(b => b?.side === side && b.type === type && !b.branch)
         const preferred = type === 'quarry' || (type === 'academy' && side % 2) ? 2 : 1
@@ -644,24 +836,50 @@
     return null
   }
 
+  function validCounts(s, limits) {
+    const { eco } = s
+    if (!Number.isSafeInteger(eco.used) || eco.used < 0 || typeof eco.built !== 'boolean') return false
+    const limited = Object.values(limits).some(Boolean)
+    if (eco.counts === undefined && (limited || eco.used > 2)) return false
+    const counts = eco.counts === undefined ? priorCounts(s) : eco.counts
+    if (!counts || typeof counts !== 'object' || Array.isArray(counts)) return false
+    const keys = Object.keys(emptyCounts())
+    if (Object.hasOwn(counts, 'legacy')) {
+      if (limited || !integer(counts.legacy, 1, 2)) return false
+      keys.push('legacy')
+    }
+    return Object.keys(counts).length === keys.length && keys.every(k => integer(counts[k], 0, limits[k] || eco.used)) &&
+      (!limits.actions || eco.used <= limits.actions) && keys.reduce((n, k) => n + counts[k], 0) === eco.used &&
+      eco.built === (counts.build > 0)
+  }
   function validEconomy(s) {
     const map = mapOf(s), eco = s.eco
     if (!allowed(map)) return eco === undefined && (s.config?.book ? validTraining(s) : s.units.every(u => !u.training))
-    if (!eco || !map.economy || !integer(eco.used, 0, 2) || typeof eco.built !== 'boolean' ||
-        (eco.built && !eco.used) || !integer(eco.rng, 0, 0xffffffff) || !integer(eco.refreshed, 1, s.round)) return false
+    const limits = townLimits(s)
+    if (!eco || !map.economy || !validCounts(s, limits) ||
+        !integer(eco.rng, 0, 0xffffffff) || !integer(eco.refreshed, 1, s.round)) return false
+    const counts = townCounts(s)
+    // A rank may have advanced several times this turn. Check its date against
+    // the map's actual budget and the current army's recorded actions.
+    function validProgress(side, round, levels, group) {
+      if (!integer(round, 1, s.round) || (round === s.round && side > s.side)) return false
+      const perTurn = Math.min(limits.actions || levels, limits[group] || levels)
+      const last = side === s.side && round === s.round ? counts[group] : perTurn
+      return last > 0 && levels <= (round - 1) * perTurn + last
+    }
     const { plots, sources, clearings } = map.economy
     const shape = (array, size) => Array.isArray(array) && array.length === size
     if (eco.capitals !== undefined && (!shape(eco.capitals, s.gold.length) || !eco.capitals.every((city, side) =>
       city === null || (city && typeof city.type === 'string' && Object.hasOwn(capitalPaths, city.type) &&
-        integer(city.level, 2, 4) && integer(city.round, city.level - 1, s.round) &&
-        (city.round < s.round || side < s.side || (side === s.side && eco.built)))))) return false
+        integer(city.level, 2, 4) && validProgress(side, city.round, city.level - 1, 'build'))))) return false
     const mode = projectMode(map)
     if (mode === 'off') {
       if (eco.projects !== undefined) return false
     } else if (!shape(eco.projects, s.gold.length) || !eco.projects.every((p, side) =>
       p === null || (p && typeof p.type === 'string' && Object.hasOwn(projects, p.type) &&
-        (mode === 'either' || mode === p.type) && integer(p.level, 1, 3) && integer(p.round, p.level, s.round) &&
-        (p.round < s.round || side < s.side || (side === s.side && eco.used > Number(eco.built)))))) return false
+        (mode === 'either' || mode === p.type) && integer(p.level, 1, 3) && validProgress(side, p.round, p.level, 'project')))) return false
+    const currentProject = eco.projects?.[s.side]
+    if (counts.project && (currentProject?.round !== s.round || counts.project > currentProject.level)) return false
     if (!shape(eco.stocks, s.gold.length) || !shape(eco.sites, plots.length) || !shape(eco.owners, sources.length)) return false
     if (!eco.stocks.every((b, side) => b && Object.keys(b).length === materials.length &&
           materials.every(type => integer(b[type], 0, side ? 100000 : Number.MAX_SAFE_INTEGER)))) return false
@@ -669,8 +887,22 @@
     if (!eco.sites.every((b, i) => b === null || (b && b.type === plots[i].type &&
           integer(b.side, 0, s.gold.length - 1) && integer(b.branch, 0, 2) &&
           (b.level === undefined || (b.branch ? integer(b.level, 2, 4) : b.level === 1))))) return false
+    if (eco.forts !== undefined) {
+      if (!eco.forts || typeof eco.forts !== 'object' || Array.isArray(eco.forts)) return false
+      if (Object.keys(eco.forts).length) {
+        const ownedSites = new Map(townSites(s).filter(p => p.side != null).map(p => [key(p), p.side]))
+        if (!entries(eco.forts).every(([k, f]) => f && Object.keys(f).length === 2 && integer(f.level, 1, fortRanks.length - 1) &&
+          integer(f.side, 0, s.gold.length - 1) && ownedSites.get(k) === f.side)) return false
+      }
+    }
     const perLayer = [0, 0, 0], limit = cacheLimit(s, map)
+    if (eco.originalDrops !== undefined && eco.originalDrops !== true) return false
     const validCells = new Set(clearings.map(key))
+    if (eco.originalDrops) {
+      for (let i = map.economy.originalPlots; i < plots.length; i++) {
+        if (!eco.sites[i]) validCells.add(key(plots[i]))
+      }
+    }
     if (!Array.isArray(eco.caches) || eco.caches.length > limit * perLayer.length ||
         !eco.caches.every(p => p && Number.isInteger(p.x) && Number.isInteger(p.y) && integer(p.z, 0, 2) &&
           ++perLayer[p.z] <= limit && validCells.delete(key(p)) && materials.includes(p.type) &&
@@ -683,10 +915,12 @@
         typeof value === 'string' && Object.hasOwn(courses, value) && courses[value].slot === slot)))
   }
   Object.assign(M, {
-    setupEconomy, initEconomy, openingCaches, ecoTurn, ecoArrive, ecoAct, ecoAI, validEconomy, ecoStats, ecoIncome, ecoCount,
+    townLimits, townCounts, townBlocked, recordTown,
+    townSites, fortAt, fortLevel, fortRanks, clearFort, defensePreview,
+    setupEconomy, initEconomy, upgradeTown, openingCaches, ecoTurn, ecoArrive, ecoAct, ecoAI, validEconomy, ecoStats, ecoIncome, ecoCount,
     ecoMarkers, ecoInspect, ecoGoals, ecoStock: stock, ecoResourceNames: resources, ecoBuildings: buildings,
     projects, projectLevel, capitalPaths, capitalLevel, cityBonus,
     economy: { recipes, courses, gearEffects, production, prices, quote, has, rankOf, siteLevel, plotIndex, invaded,
-      projectReady, capitalRank, keep },
+      projectReady, capitalRank, keep, hallDiscount, uncollected },
   })
 })()

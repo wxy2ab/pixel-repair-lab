@@ -199,7 +199,7 @@ test('both keeps have dry routes to every objective, reinforcement, loot and res
       const reached = walkableFrom(game, map, leader)
       const dry = map.layers.flatMap(l => l.tiles).join('').match(/[.rfhbckv]/g)
       assert.equal(reached.size, dry.length, map.theme + ' has isolated dry terrain')
-      assert.equal(new Set(plots.filter(p => p.home === leader.side).map(p => p.type)).size, 6)
+      assert.deepEqual(plots.filter(p => p.home === leader.side).map(p => p.type), Object.keys(MV.ecoBuildings))
       for (const p of goals) {
         assert.ok(reached.has(cell(p)), map.theme + ' side ' + leader.side + ' cannot reach ' + cell(p))
       }

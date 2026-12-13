@@ -26,10 +26,44 @@
   }
   const hex = new Path2D('M-48 0 L-24 -42 H24 L48 0 24 42 H-24Z')
   const watchtower = new Path2D('M-9 -8 H-5 V-4 H-2 V-8 H2 V-4 H5 V-8 H9 V0 H7 V8 H-7 V0 H-9 Z')
+  const shield = new Path2D('M0 -13 L11 -9 V-2 Q11 7 0 13 Q-11 7 -11 -2 V-9Z')
+  const palisade = new Path2D('M-19 35 V25 L-16 22 -13 25 V28 H-11 V25 L-8 22 -5 25 V28 H-3 V25 L0 22 3 25 V28 H5 V25 L8 22 11 25 V28 H13 V25 L16 22 19 25 V35Z')
+  const parapet = new Path2D('M-20 36 V24 H-13 V28 H-8 V24 H-3 V28 H3 V24 H8 V28 H13 V24 H20 V36Z')
   const pennant = new Path2D('M-9 -10 H12 L9 -2 L12 6 H-9 Z')
   const diamond = new Path2D('M0 -8 L7 0 0 8 -7 0Z')
   const star = new Path2D('M0 -10 L3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z')
   const gateColors={cave:'#ffb174',wind:'#79f4ff',rift:'#eea3ff'}
+  // The rim identifies the holder. Gold bars give the defense rank, distinct
+  // from building tiers on pennants and numbered flags on mission sites.
+  function fortShield(c,p){
+    c.lineJoin='round'
+    c.strokeStyle='#0d1421';c.lineWidth=5;c.stroke(shield)
+    c.fillStyle='#162539';c.fill(shield)
+    c.strokeStyle=M.colors[p.side];c.lineWidth=2.5;c.stroke(shield)
+    c.fillStyle='#ffeb9d'
+    for(let i=0;i<p.level;i++)c.fillRect((i-(p.level-1)/2)*4.5-1.3,-6,2.6,11)
+  }
+  function fortWall(c,p){
+    const {x,y}=pos(p),wood=p.level===1,wall=wood?palisade:parapet
+    c.save();c.translate(x,y)
+    c.strokeStyle='#1d202d';c.lineWidth=3;c.lineJoin='round';c.stroke(wall)
+    c.fillStyle=wood?'#9b5024':p.level===2?'#586474':'#59467c';c.fill(wall)
+    c.fillStyle=wood?'#ffca70':'#f8efd0'
+    if(wood)for(let i=-17;i<17;i+=8)c.fillRect(i,24,2,10)
+    else{
+      for(const x of [-20,-8,3,13])c.fillRect(x,24,5,2)
+      c.fillStyle='#292e3d'
+      for(const x of [-14,-3,8])c.fillRect(x,31,2,5)
+    }
+    c.fillStyle=M.colors[p.side];c.fillRect(-20,29,40,2)
+    if(p.level===3)for(const edge of [-17,17]){
+      c.save();c.translate(edge,24);c.scale(.72,.85)
+      c.stroke(diamond);c.fillStyle='#8a8cff';c.fill(diamond)
+      c.fillStyle='#afffff';c.fillRect(-3,-4,3,8)
+      c.restore()
+    }
+    c.restore()
+  }
   // A guardian covers the tile's own marker. Keep the replacement visible
   // at its feet, separate from the numbered flag, temper and health bar.
   const badges=new Map()
@@ -365,6 +399,13 @@
       if(this.markerState===this.s&&this.markerWards===this.s.wards)return
       this.markerState=this.s
       this.markerWards=this.s.wards
+      this.forts=[]
+      // Fort keys always include the layer, even on the surface.
+      for(const [key,fort] of Object.entries(this.s.eco?.forts??{})){
+        if(!key.startsWith(this.z+':'))continue
+        const [x,y]=key.slice(2).split(',').map(Number)
+        this.forts.push({x,y,z:this.z,...fort})
+      }
       this.arrivals=[]
       for(const wave of this.chapter.waves||[])if(wave.round===this.s.round+1){
         for(const p of wave.spawns)if(layer(p)===this.z)this.arrivals.push({p,friendly:p.side===0})
@@ -443,6 +484,7 @@
         c.closePath();c.stroke();c.fill()
         c.fillStyle='#fff6d4';c.fillRect(-2,-2,4,4);c.restore()
       }
+      for(const p of this.forts)if(visible(p)&&!occupied.has(M.villageKey(p)))fortWall(c,p)
       for(const {p,friendly} of this.arrivals){
         if(!visible(p))continue
         this.mark(p,friendly?'#8dedff':'#ff9064',friendly?'#2a88ee6b':'#ce35355e',3,.95)
@@ -489,6 +531,11 @@
         const x=p.x*z-Math.min(24*z,40*z-r),y=p.y*z+Math.min(10*z,25*z-r)
         c.drawImage(this.guardianBadges[u.wild],x-r,y-r,2*r,2*r)
       }
+      for(const p of this.forts)if(visible(p)){
+        const {x,y}=pos(p),size=Math.min(1.24*z,Math.max(.73,.93*z))
+        c.save();c.translate(x*z-Math.min(29*z,44*z-15*size),y*z+7*z)
+        c.scale(size,size);fortShield(c,p);c.restore()
+      }
       for(const p of this.landmarks)if(visible(p))this.flag(c,p,z)
       c.restore()
       this.drawEffects(ms)
@@ -515,7 +562,8 @@
         c.fillStyle=u.order==='charge'?'#ffd86b':'#a9fbf6';c.strokeStyle='#162031';c.lineWidth=4
         c.font='bold 20px Georgia';c.textAlign='center'
         const sign=u.order==='charge'?'✦':'◆'
-        c.strokeText(sign,-24,15);c.fillText(sign,-24,15)
+        const y=this.forts.some(f=>same(f,u))?-11:15
+        c.strokeText(sign,-24,y);c.fillText(sign,-24,y)
       }
       if(tired) c.globalAlpha*=.73
       const custom=M.frameFor?.(u)
@@ -541,6 +589,14 @@
       c.fillStyle=hp<.3?'#ff604f':hp<.6?'#ffcb52':own?'#89df74':color
       c.fillRect(-22,27,Math.ceil(hp*44),4)
       c.fillStyle='rgba(255,255,219,.44)';c.fillRect(-22,27,Math.ceil(hp*44),1)
+      if(own&&(u.hero||u.type==='leader')){
+        c.save();c.translate(-24,-26)
+        c.fillStyle='#182939';c.strokeStyle='#f5d889';c.lineWidth=1.5
+        c.beginPath();c.arc(0,0,11,0,2*Math.PI);c.fill();c.stroke()
+        c.fillStyle='#ffe18b';c.textAlign='center';c.textBaseline='middle'
+        c.font='bold 13px Georgia';c.fillText(String(u.hero?.level??1),0,1)
+        c.restore()
+      }
       if(chosen) {
         const y=13-w+Math.sin(ms*.005)*2
         c.beginPath(); c.moveTo(-9,y-10);c.lineTo(0,y);c.lineTo(9,y-10);c.closePath()
@@ -601,6 +657,14 @@
           }
         })
       }
+      for(const p of this.forts)pin(p,()=>{
+        if(mini){
+          g.translate(-4,3);g.scale(.36,.36)
+          g.fillStyle=M.colors[p.side];g.lineWidth=6;g.stroke(shield);g.fill(shield)
+        }else{
+          g.translate(-8,7);g.scale(.62,.62);fortShield(g,p)
+        }
+      })
       for(const u of units)pin(u,()=>{
         if(!mini&&this.guardianBadges[u.wild]){
           g.imageSmoothingEnabled=true
@@ -666,6 +730,26 @@
     }
     drawEffects(ms) {
       const c=this.ctx
+      const e=this.effect
+      if(e?.defense&&e.z===this.z){
+        // Each corner closes in on the arrival tile. The flash then spreads
+        // out from the impact, leaving the damage number visible above it.
+        const {x,y,side,level}=e.defense
+        const radius=e.spark ? .25+e.t : 1-e.charge*.75
+        const tail=46*radius+(e.spark?-6:6)
+        c.save();c.translate(x,y-8)
+        c.globalAlpha=1-e.t
+        c.strokeStyle=e.color??M.colors[side]
+        c.lineWidth=2+level
+        c.beginPath()
+        for(let i=0;i<6;i++){
+          c.moveTo(tail,-7);c.lineTo(46*radius,0);c.lineTo(tail,7)
+          c.rotate(Math.PI/3)
+        }
+        c.stroke()
+        c.scale(radius,radius);c.strokeStyle='#fff4bc';c.lineWidth=2/radius;c.stroke(hex)
+        c.restore()
+      }
       this.effects=this.effects.filter(f=>ms-f.time<f.duration)
       for(const f of this.effects){
         if(layer(f)!==this.z)continue
@@ -676,7 +760,6 @@
         c.strokeText(f.label,0,0);c.fillStyle=f.color;c.fillText(f.label,0,0)
         c.restore()
       }
-      const e=this.effect
       if(!e || e.z!==this.z) return
       if(e.orb) {
         c.fillStyle='#fff3a7';c.shadowColor='#47cbff';c.shadowBlur=12
@@ -726,14 +809,29 @@
           fx.z=layer(ev.to);fx.spark=pos(ev.to)
           this.reveal(ev.to,true)
           await tween(260,t=>{fx.t=t;fx.fade=t;fx.dy=-18*(1-t)})
+        }else if(ev.kind==='defense'){
+          this.reveal(ev,this.overviewing||this.scale<.5)
+          const p=pos(ev)
+          fx.defense={...p,side:ev.side,level:ev.level}
+          fx.charge=0
+          await tween(170,t=>{fx.charge=t})
+          if(u)u.hp=ev.hp
+          fx.target=ev.id;fx.spark={x:p.x,y:p.y-8}
+          fx.color=ev.failed?'#ff8770':'#ffd389'
+          const failed=document.documentElement.lang.startsWith('en')?'Repelled ':'占领失败 '
+          label(ev,(ev.failed?failed:'')+'−'+ev.damage,fx.color)
+          M.sound('strike')
+          await tween(ev.failed?370:280,t=>{
+            fx.t=t;fx.shake=Math.sin(t*18)*(6+ev.level)*(1-t)
+          })
         }else if(ev.kind==='skill'){
           const v=find(ev.target),a=pos(u),b=pos(v),k=M.skills[ev.skill]
           this.reveal(v)
           M.sound(k.enemy?'strike':'heal')
           await tween(240,t=>{fx.orb={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)-15-24*Math.sin(t*Math.PI)}})
           fx.orb=null;fx.spark=b;fx.color=k.enemy?'#ff87ae':k.kind==='heal'?'#86ffc1':'#ffe080'
-          v.hp+=ev.amount
-          label(v,ev.amount?'+'+ev.amount:k.name[document.documentElement.lang.startsWith('en')?'en':'zh'],fx.color)
+          v.hp+=ev.amount-(ev.damage??0)
+          label(v,ev.damage?'−'+ev.damage:ev.amount?'+'+ev.amount:k.name[document.documentElement.lang.startsWith('en')?'en':'zh'],fx.color)
           await tween(360,t=>{fx.t=t})
         }else if(ev.kind==='bound'){
           this.guardians=this.guardians.filter(v=>v.wild!==ev.den)
@@ -761,7 +859,7 @@
             fx.dx=dx*(1-t);fx.dy=dy*(1-t);fx.t=t
             fx.shake=(ev.damage?Math.sin(t*18)*7:15*Math.sin(t*Math.PI))*(1-t)
           })
-        }else if(ev.kind==='death'){
+        }else if(ev.kind==='death'&&u){
           await tween(280,t=>{fx.fade=1-t;fx.dy=t*14})
           if(u.wild!==undefined)this.guardians=this.guardians.filter(v=>v!==u)
           else s.units.splice(s.units.indexOf(u),1)

@@ -2,11 +2,13 @@
 ;(() => {
   'use strict'
   const M=globalThis.MV
-  const skillIcon=k=>({heal:'heal',buff:'star',debuff:'moon',aura:'sun'})[k]
+  const skillIcon=k=>({heal:'heal',buff:'star',debuff:'moon',aura:'sun',attack:'blade'})[k]
   const sign=n=>(n>0?'+':'')+n
   const span=(T,n)=>n+T(' 格',n===1?' hex':' hexes')
   const badge=(icon,kind)=>icon(skillIcon(kind))
-  const actionName=(T,k)=>T({heal:'治疗',buff:'增益',debuff:'减益',aura:'光环'},{heal:'Heal',buff:'Buff',debuff:'Debuff',aura:'Aura'})[k]
+  const actionName=(T,k)=>T({heal:'治疗',buff:'增益',debuff:'减益',aura:'光环',attack:'攻击'},{heal:'Heal',buff:'Buff',debuff:'Debuff',aura:'Aura',attack:'Attack'})[k]
+  const skillName=(T,k)=>(k.school==='magic'?T('魔法 · ','Magic · '):k.school==='skill'?T('战技 · ','Art · '):'')+actionName(T,k.kind)
+  const info=(u,id)=>M.skillInfo?.(u,id)??M.skills[id]
   const active=(s,u)=>!s.side&&!u.side&&s.phase==='playing'&&!u.acted
   const tiles=T=>T({'.':'草地',r:'道路',f:'森林',h:'山丘',w:'水域',b:'桥梁',k:'主堡',c:'城墙',v:'村庄'},
     {'.':'Meadow',r:'Road',f:'Woods',h:'Hills',w:'Water',b:'Bridge',k:'Keep',c:'Rampart',v:'Village'})
@@ -28,17 +30,18 @@
 
   function battleStrip({s,T,L,icon},u,cast){
     const a=M.auraOf(u),live=M.skillEffects(s,u).list
-    const activeSkills=M.abilities(u).map(id=>{
-      const k=M.skills[id], targets=M.skillTargets(s,u.id,id)
+    const ids=M.abilities(u), crowded=ids.length>2
+    const activeSkills=ids.map(id=>{
+      const k=info(u,id), targets=M.skillTargets(s,u.id,id)
       const label=L(k.name)+' · '+span(T,k.reach)+' · '+L(k.description)
       return `<button data-do="ability:${id}" class="${k.kind} ${targets.length?'usable':''}" aria-pressed="${id===cast}" title="${label}">
         ${badge(icon,k.kind)}${L(k.name)}<b>${targets.length||'–'}</b></button>`
     }).join('')
     const ground=M.groundPower(u,M.atLayer(s,u.z).tiles[u.y][u.x])
-    return `<div class="battle-strip">
-      <button data-do="profile" title="${T('兵种、地形与相克','Unit, terrain and counters')}">${icon('info')}${L(M.roles[M.formation(u)])}
+    return `<div class="battle-strip${crowded?' many':''}">
+      <button data-do="profile" title="${T('兵种、技能、地形与相克','Unit, skills, terrain and counters')}">${icon('info')}${crowded?T('全部技能 ','All skills ')+ids.length:L(M.roles[M.formation(u)])}
       ${a?icon('sun'):''}${ground?`<em class="${ground>0?'buff':'debuff'}">${sign(ground)}%</em>`:''}</button>
-      ${activeSkills}
+      ${crowded?`<div class="ability-rail" role="group" aria-label="${T('滑动选择技能','Scroll to select a skill')}">${activeSkills}</div>`:activeSkills}
       ${live.length?`<button data-do="profile" class="effects">${live.map(k=>`<span class="${k.kind}" title="${L(k.description)}">${badge(icon,k.kind)}${L(k.name)}</span>`).join('')}</button>`:''}
     </div>`
   }
@@ -71,20 +74,23 @@
     const field=u.id!==undefined
     const updates=field?M.skillEffects(s,u).list:[]
     const ready=field&&active(s,u)
-    const skills=M.abilities(u).sort(id=>id===focus?-1:0).map(id=>{
-      const k=M.skills[id]
+    const ids=M.abilities(u).sort((a,b)=>Number(b===focus)-Number(a===focus))
+    const skills=ids.map(id=>{
+      const k=info(u,id)
       const targets=ready?M.skillTargets(s,u.id,id):[]
       const hint=ready?T('暂无有效目标','No eligible targets'):T('本次无法使用','Unavailable this turn')
       const targetList=targets.map(t=>{
         const v=s.units.find(x=>x.id===t),verdict=M.skillPreview(s,u.id,id,t)
         return btn('castOn:'+id+':'+t,portrait(v)+`<span>${L(M.stats(v).name)}
-        <small>${v.x+1}, ${v.y+1}　HP ${v.hp}${verdict.amount?' +'+verdict.amount:''}</small></span>`)
+        <small>${v.x+1}, ${v.y+1}　HP ${v.hp}${verdict.damage?' −'+verdict.damage:verdict.amount?' +'+verdict.amount:''}</small></span>`)
       }).join('')
-      return `<section class="ability-box ${k.kind}">
-        <div><b>${badge(icon,k.kind)} ${L(k.name)}</b> · ${actionName(T,k.kind)} · ${span(T,k.reach)}</div>
-        <p>${L(k.description)}</p>
-        ${field?targets.length?`<div class="ability-targets">${targetList}</div>${btn('ability:'+id,icon('target')+T('在地图选择','Pick on map'))}`:`<small>${hint}</small>`:''}
-      </section>`
+      const title=`<b>${badge(icon,k.kind)} ${L(k.name)}</b> · ${skillName(T,k)} · ${span(T,k.reach)}`
+      const body=`<p>${L(k.description)}</p>
+        ${field?targets.length?`<div class="ability-targets">${targetList}</div>${btn('ability:'+id,icon('target')+T('在地图选择','Pick on map'))}`:`<small>${hint}</small>`:''}`
+      if(ids.length<=2)return `<section class="ability-box ${k.kind}"><div>${title}</div>${body}</section>`
+      const count=ready?`<small>${icon('target')}${targets.length}</small>`:''
+      return `<details class="ability-box ${k.kind}" data-skill="${id}" ${id===focus?'open':''}>
+        <summary>${count}${title}</summary>${body}</details>`
     }).join('')
     const den=ui.returnTo?.startsWith('wild:')
     const back=ui.returnTo?btn(ui.returnTo,den?T('返回守护者','Back to guardian'):ui.returnTo==='promote'?T('返回晋升选择','Back to promotions'):T('返回招募','Back to recruitment')):''
@@ -100,14 +106,14 @@
       <p>${T('不能对自己使用。发动后结束行动。相同属性的同类状态不能重复施加。','Target another unit. Casting ends your action. Like effects on the same stat cannot be reapplied.')}</p>`:''}
       ${trainingNotes(ui,u)}
       ${back||(field?btn('close',T('返回战场','Return')):btn('clan:'+(M.creatures[u.type]?M.clans.length:M.clanOf(u)),T('返回种族图鉴','Back to peoples')))}`)
-    if(!focus)ui.dialog.scrollTop=0
+    ui.dialog.scrollTop=0
   }
   function confirmSkill({s,T,L,portrait,icon,box,btn},u,id,v){
-    const k=M.skills[id],p=M.skillPreview(s,u.id,id,v.id)
+    const k=info(u,id),p=M.skillPreview(s,u.id,id,v.id)
     if(!p)return
     const target=r=>`<div>${portrait(r)}<b>${L(M.stats(r).name)}</b><small>HP ${r.hp} / ${M.stats(r).hp}</small></div>`
     box('cast',L(k.name),`<div class="casting ${k.kind}">${target(u)}${icon('end')}${target(v)}</div>
-      <div class="cast-summary ${k.kind}">${badge(icon,k.kind)} ${actionName(T,k.kind)} · ${span(T,M.distance(u,v))}　${p.amount?`HP ${v.hp} → ${v.hp+p.amount}`:''}
+      <div class="cast-summary ${k.kind}">${badge(icon,k.kind)} ${skillName(T,k)} · ${span(T,M.distance(u,v))}　${p.amount||p.damage?`HP ${v.hp} → ${v.hp+p.amount-(p.damage??0)}`:''}
        ${p.cleanses?T('净化 ','Cleanse ')+p.cleanses:''}</div>
       <p>${L(k.description)}</p><p>${T('施放必定生效，施法者本回合行动结束。','Guaranteed effect. This ends the caster’s action.')}</p>
       <div class="row">${btn('close',T('取消','Cancel'))}${btn('cast:'+id+':'+v.id,L(k.name),'gold')}</div>`)

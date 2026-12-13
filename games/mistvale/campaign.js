@@ -365,7 +365,7 @@
     motif:text('战时重建','Wartime industry'),
     goal:text('18 回合内主城升到三级，控制至少三座建筑和两座矿村。','Reach capital level III and hold at least three buildings and two mining villages by round 18.'),
     story:text('铸炉的风箱还好好的，断的是输水管。要让整片河谷的水泵一起转，我们得在火山口建起一座能供养三个工坊的城。','The bellows still work. The pipes are broken. To run all the valley pumps at once we need a town that can supply three workshops.'),
-    tip:text('每回合只可施工一次。先建伐木工坊，再升级主城，选要塞、圣泉或商都均可。矿村须同时掌握两座。','Build once per round. Open a mill and upgrade the capital on any path. Hold two mines at once.'),
+    tip:text('资源够就能连续施工。先建伐木工坊和采石场，再升级主城，三条路线均可。矿村须同时掌握两座。','Build a sawmill and quarry, then upgrade the capital on any path. You can build repeatedly as funds allow. Hold two mines at once.'),
     routes:text('主堡在火山口西缘，沿北道和南道分取矿村。缺金属时进矿道，或在城建中交易。','Split along the north and south rims to claim the villages. Use the mine tunnel or trade for metal.'),
     outro:text('第一股水冲开了灰渣。泵轴上缠着一束芦苇，泥里藏着五枚铜舌。','The first surge washed out the ash. Tangled around the pump shaft were reeds and five bronze bell tongues.'),
     recruits:['infantry','archer','mage','priest',...forge,'gryphon'],enemies:['miner','ironwall','runist','archer'],
@@ -656,5 +656,33 @@
     ]
   })
 
-  // End of atlas
+  // Difficulty never edits the authored map. Its terrain, scripted muster
+  // turns, story flags and all coordinates are shared by all three versions.
+  const variants=new WeakMap()
+  const hardDeadlines=[9,8,16,12,16,13,12,10,17,18,12,26]
+  const vanguard=[[],['infantry'],['ironwall'],['archer'],['siren'],['miner'],
+    ['thornbow'],['falcon'],['tidelance','archer'],['runist','ironwall'],['infantry'],['ironwall','miner']]
+  MV.difficultyOf=s=>s.config?MV.stageConfig(s.config,s.chapter).difficulty:s.difficulty??1
+  MV.difficultyNames=T=>T(['轻松','标准','困难'],['Easy','Standard','Hard'])
+  MV.classicMap=(base,i,difficulty=1)=>{
+    if(difficulty===1)return base
+    if(![0,2].includes(difficulty)||base!==MV.chapters[i])throw Error('Invalid difficulty')
+    if(!variants.has(base))variants.set(base,[])
+    const rows=variants.get(base)
+    if(rows[difficulty]&&rows[difficulty].economy===base.economy)return rows[difficulty]
+    const easy=difficulty===0
+    const limit=base.mission==='hold'?base.limit:easy?base.limit+Math.ceil(base.limit/4):hardDeadlines[i]
+    const goal=limit===base.limit?base.goal:text(base.goal.zh.replace(base.limit+' 回合',limit+' 回合'),
+      base.goal.en.replace('round '+base.limit,'round '+limit))
+    const [player,enemy]=base.gold
+    const gold=easy?[player+(i<3?14:18),Math.max(0,enemy-7)]:
+      [Math.max(14,player-(i<4||i===11?3:6)),enemy+(i===0||i===11?6:10)]
+    const enemyLimit=Math.max(3,(base.enemyLimit??4)+(easy?-1:1))
+    const elite=new Set(easy?[]:vanguard[i])
+    const spawns=base.spawns.map(u=>{
+      if(!u.side||u.guard||!elite.delete(u.type))return u
+      return {...u,branch:1}
+    })
+    return rows[difficulty]={...base,limit,gold,goal,enemyLimit,spawns}
+  }
 })()

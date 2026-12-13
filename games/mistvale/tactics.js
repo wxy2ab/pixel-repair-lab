@@ -91,6 +91,92 @@
       if(wearer)return {kind:'equip',id:wearer.id,item}
     }
   }
+  // The delivery hex or a gate may be occupied when control changes hands.
+  // Move a blocking ally to a safe side hex without abandoning another post.
+  function objectiveStep(s,u,goal){
+    if(!u||u.acted||!goal)return null
+    const map=M.mapOf(s)
+    const occupant=p=>s.units.find(v=>same(v,p))
+    function clear(v){
+      if(!v)return null
+      if(v.side){
+        let best=-Infinity, choice=null
+        for(const attack of M.stats(u).attacks.keys()){
+          const duel=M.preview(s,u.id,v.id,attack)
+          if(!duel)continue
+          const score=M.expected(duel.attacker)-M.expected(duel.defender)/2
+          if(score>best){
+            best=score
+            choice={kind:'attack',id:u.id,target:v.id,attack}
+          }
+        }
+        return choice
+      }
+      if(v!==u&&(M.missionReserved?.(s,v)||M.operationReserved?.(s,v)))return null
+      const marks=map.sites??map.landmarks??[]
+      const free=M.moves(s,v.id,true).filter(p=>!marks.some(site=>same(p,site))&&
+        !M.portalAt(s,p)&&!M.defensePreview?.(s,v,p))
+      const p=free.sort((a,b)=>a.cost-b.cost)[0]
+      return p?{kind:'move',id:v.id,x:p.x,y:p.y,z:p.z}:null
+    }
+    const v=occupant(goal)
+    if(v?.side&&M.distance(u,v)===1)return clear(v)
+    if(!u.mp)return null
+    if(v&&!v.side){
+      const aside=clear(v)
+      if(aside||v===u)return aside
+    }
+    const action=M.pursue(s,u,goal)
+    if(action)return action
+    const next=M.routes(s,u,[goal]).get(M.villageKey(u))?.prev
+    return clear(next&&occupant(next))
+  }
+  // A multi-post mission may need recruits even after the last enemy falls.
+  function objectiveReinforcement(s,lord){
+    if(!lord)return null
+    const [cell]=M.recruitCells(s)
+    if(cell){
+      const cost=type=>M.stats({type,side:0}).cost
+      const [type]=[...M.recruitTypes(s)].sort((a,b)=>cost(a)-cost(b))
+      return type&&s.gold[0]>=cost(type)?{kind:'recruit',type,...cell}:null
+    }
+    const keeps=M.mapOf(s).spawns.filter(p=>p.type==='leader'&&!same(lord,p))
+    keeps.sort((a,b)=>M.distance(lord,a)-M.distance(lord,b))
+    const target=keeps.find(p=>!s.units.some(v=>same(v,p)))??keeps[0]
+    return target?objectiveStep(s,lord,target):null
+  }
+  function missingProjectSite(s,rules){
+    if(!rules.project||rules.project==='off')return
+    const index=M.projectLevel(s)
+    if(index===3)return
+    const route=s.eco.projects[0]?.type??(rules.project==='either'?'trade':rules.project)
+    if(M.economy.projectReady(s,0,route,index))return
+    const need=M.projects[route].stages[index].need
+    // An owned workshop can be upgraded in place at the final stage.
+    if(!M.economy.has(s,0,need))return need
+  }
+  function reclaimBuilding(s,allies,neededType){
+    const sites=M.ecoMarkers(s).filter(p=>p.kind==='building'&&p.side!==0)
+    const actors=allies.filter(u=>!u.acted&&u.mp&&!M.missionReserved?.(s,u))
+    const pairs=sites.flatMap(p=>actors.map(u=>({p,u,cost:M.distance(p,u)/M.stats(u).mp})))
+    for(const {p,u} of pairs.sort((a,b)=>Number(b.p.type===neededType)-Number(a.p.type===neededType)||a.cost-b.cost)){
+      if(M.defensePreview?.(s,u,p)?.failed)continue
+      const capture=objectiveStep(s,u,p)
+      if(capture)return capture
+    }
+  }
+  // Reassign a small watch after casualties. Unit IDs carry no information
+  // about durability, and a whole surviving army must not be put on guard.
+  function sentries(s,allies,lord){
+    const available=allies.filter(u=>u!==lord&&!u.guard&&!M.missionReserved?.(s,u))
+    const count=Math.min(2,Math.floor(available.length/3))
+    if(!count)return []
+    const wounded=lord.hp*2<M.stats(lord).hp
+    const nearby=available.filter(u=>M.distance(u,lord)<=M.stats(u).mp)
+    const score=u=>u.hp+(M.formation(u)==='armor'?16:0)+
+      (wounded&&M.stats(u).heal?36:0)-3*M.distance(u,lord)
+    return nearby.sort((a,b)=>score(b)-score(a)).slice(0,count)
+  }
   // Each AI move returns one public command. A handover never teleports units,
   // bypasses prices, restores spent actions or advances the combat RNG.
   function ordersAI(s,prefs={},combatScore){
@@ -136,17 +222,17 @@
     if(!foes.length && !map.rules.city)return {kind:'end'}
     // A defeated army can still hold outlying property. A sole survivor
     // must be able to leave the keep to retake it, even on another layer.
-    if(!foes.length && M.ecoCount(s,side)<map.rules.buildings){
-      const sites=M.ecoMarkers(s).filter(p=>p.kind==='building'&&p.side!==side)
-      const pairs=sites.flatMap(p=>allies.filter(u=>!u.acted&&u.mp&&!M.missionReserved?.(s,u)).map(u=>({p,u,cost:M.distance(p,u)/M.stats(u).mp})))
-      for(const {p,u} of pairs.sort((a,b)=>a.cost-b.cost)){
-        const capture=M.pursue(s,u,p)
-        if(capture)return capture
-      }
+    const missing=!foes.length&&missingProjectSite(s,map.rules)
+    if(!foes.length && (missing||M.ecoCount(s,side)<map.rules.buildings)){
+      const capture=reclaimBuilding(s,allies,missing)
+      if(capture)return capture
     }
     const home=map.spawns.find(p=>p.side===side&&p.type==='leader')
     const goals=(s.eco?M.ecoGoals(s,side):[])
-    const threats=home?foes.filter(f=>M.distance(home,f)<=3):[]
+    const protect=!side&&style==='warden'&&chief
+    const post=protect||home
+    const threats=post?foes.filter(f=>M.distance(post,f)<=3||protect&&M.inReach(s,f,post)):[]
+    const watch=protect&&!threats.length?sentries(s,allies,chief):[]
     const priority=side?[]:foes.filter(f=>f.side===prefs.focus)
     const objectives=threats.length?threats:priority.length?priority:foes
     const main=objectives.filter(u=>u.type==='leader')
@@ -164,23 +250,24 @@
       if(u.guard&&!local.length)continue
       const link=M.portalAt(s,u)
       const march=(u!==chief||allies.length===1)&&u.mp>0&&(u.mp===rank.mp||link?.can)
-      const places=march?M.moves(s,id):[]
-      const guard=style==='warden'&&home&&id%3===1&&allies.length>=4&&!threats.length
-      const aims=u.guard?[]:guard?[home]:hunt
+      const places=march?M.moves(s,id,true):[]
+      const guard=side?style==='warden'&&home&&id%3===1&&allies.length>=4&&!threats.length:watch.includes(u)
+      const aims=u.guard?[]:guard?[post]:hunt
       const code=u.type+':'+u.branch+':'+rank.mp+':'+guard
       if(places.length&&aims.length&&!fields.has(code))fields.set(code,M.routes(s,u,aims))
       const field=fields.get(code)
       const cost=p=>field?.get(M.villageKey(p))?.cost??10000
-      if(march&&link?.can&&cost(link.to)<cost(u))consider(28,{kind:'travel',id})
+      if(march&&link?.can&&cost(link.to)<cost(u)&&!M.defensePreview?.(s,u,link.to)?.failed)consider(28,{kind:'travel',id})
       for(const p of [u,...places]){
         const moving=p!==u
+        if(moving&&!side&&guard&&M.distance(p,post)>2)continue
         const move={kind:'move',id,x:p.x,y:p.y,z:p.z}
         const cover=M.terrainInfo(s,p.x,p.y,u).defense
         const village=M.atLayer(s,p.z).tiles[p.y][p.x]==='v'&&s.villages[M.villageKey(p)]!==side
         const resource=goals.find(g=>same(g,p))
         const loot=side?null:M.lootAt(s,p)
         const bonus=(village?(phase?28:17):0)+(resource?Math.min(24,resource.weight??10)*(phase?1.1:.65):0)
-          +(loot?(loot.item==='fragment'?14:8):0)
+          +(loot?(loot.item==='fragment'?14:8):0)-(M.defensePreview?.(s,u,p)?.damage??0)
         const near=local.filter(f=>M.inReach(s,p,f,rank.reach))
         if(moving){
           const gain=cost(u)-cost(p)
@@ -204,5 +291,5 @@
     if(clue&&best<44)return clue
     return choice??{kind:'end'}
   }
-  Object.assign(M,{commandTypes:types,initOrders,validOrders,commandTurn,recipients,command,ordersAI})
+  Object.assign(M,{commandTypes:types,initOrders,validOrders,commandTurn,recipients,command,ordersAI,objectiveStep,objectiveReinforcement,reclaimBuilding})
 })()

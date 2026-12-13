@@ -51,6 +51,10 @@
         if(k==='guarding'&&ch[k]===undefined)continue
         if(k!=='length')rules[k]=read(k,ch[k]===undefined&&k!=='mode'?defaults[k]:ch[k],allowed)
       }
+      if(ch.townLimits!==undefined){
+        try{rules.townLimits=M.readTownLimits(ch.townLimits)}
+        catch{fail('townLimits',section)}
+      }
       stages.push(rules)
       if(!Array.isArray(ch.quest?.sites)||ch.quest.sites.length!==2)fail('quest.sites (2)',section)
       const quest={kind:read('kind',ch.quest.kind),sites:ch.quest.sites.map(p=>({
@@ -122,6 +126,7 @@
       'Perks persist: scout +1 movement, smith +1 damage, healer regeneration, steward start supplies, warden +4 HP. Veterans retain XP and training. No other custom rules.',
       'mode war defeats opponents, city also requires buildings, puzzle has NO enemies or economy and requires shrines and an astral lock, mixed combines battle with puzzles and optional building goals (mixedCity). project only for city or mixedCity. sides includes player. race 0 human, 2 forest, 3 mountain, 4 tide, 5 sky. size and difficulty 0 small/easy to 2 large/hard. Allowed fields:',
       'Optional guarding sets neutral pacts per chapter. treasure keeps only the original three treasure guards. varied, tribute (payment), valor (veterancy), civic (city progress) also protect a village, a fragment and both types of supply. In puzzle-only maps these additional pacts use gold and full health, with no supply sites.',
+      'Unless requested, omit townLimits. The optional chapter object townLimits sets per-army limits per turn. Use integers 0–999 (0 or absent = unlimited) for actions (total town actions), build (construction and all building or capital upgrades), train, craft, trade (buy and sell combined), project (stages).',
       JSON.stringify({...M.scenarioOptions,...layouts}),
     ].join('\n')
     const prompt=JSON.stringify({creativeBrief:theme,seed,chaptersRequired:count,mode:mode||'choose per chapter',difficulty:difficulty===''?'choose per chapter':Number(difficulty)})

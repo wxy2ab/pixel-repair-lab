@@ -12,6 +12,13 @@
     guarding:['treasure','varied','tribute','valor','civic'],
     richness:[1,2,3], puzzles:[1,2,3], buildings:[2,3,4,5,6], length:[1,2,3,4,5,6,7,8],
   }
+  const townFields=['actions','build','train','craft','trade','project']
+  function readTownLimits(value){
+    if(!value||typeof value!=='object'||Array.isArray(value)||
+        !Object.entries(value).every(([key,n])=>townFields.includes(key)&&Number.isInteger(n)&&n>=0&&n<=999))
+      throw Error('Invalid townLimits')
+    return {...value}
+  }
   function scenario(values={}) {
     if(!values||Array.isArray(values)||typeof values!=='object')throw Error('Invalid scenario')
     if(Object.hasOwn(values,'book')){
@@ -22,6 +29,10 @@
     const config={...defaults}
     for(const [name,value] of Object.entries(values)){
       if(name==='stages')continue
+      if(name==='townLimits'){
+        config.townLimits=readTownLimits(value)
+        continue
+      }
       if(name==='seed' ? (value>>>0)!==value : !Object.hasOwn(options,name)||!options[name].includes(value))
         throw Error('Invalid campaign option '+name)
       config[name]=value
@@ -31,10 +42,15 @@
       config.stages=values.stages.map(stage=>{
         if(stage===null)return null
         if(!stage||typeof stage!=='object'||Array.isArray(stage))throw Error('Invalid override')
+        const local={...stage}
         for(const [key,v] of Object.entries(stage)){
+          if(key==='townLimits'){
+            local.townLimits=readTownLimits(v)
+            continue
+          }
           if(!Object.hasOwn(options,key)||key==='length'||!options[key].includes(v))throw Error('Invalid chapter setting')
         }
-        return {...stage}
+        return local
       })
     }
     return config
@@ -61,14 +77,17 @@
         M.setupEconomy(map,undefined,s.chapter)
         classicSetup.add(map)
       }
-      return map
+      return s.difficulty===undefined?map:M.classicMap(map,s.chapter,s.difficulty)
     }
     const known=byState.get(s)
     const route=s.lineage?.[s.chapter-1]??0
-    if(known&&known.config===s.config&&known.chapter===s.chapter&&known.route===route)return known.map
-    const key=s.chapter+'|'+route+'|'+JSON.stringify(s.config)
+    // A preview has no units. A saved expedition without a generator number
+    // predates the terrain and balance pass and must reconstruct the old map.
+    const generator=s.generator??(s.units?1:2)
+    if(known&&known.config===s.config&&known.chapter===s.chapter&&known.route===route&&known.generator===generator)return known.map
+    const key=generator+'|'+s.chapter+'|'+route+'|'+JSON.stringify(s.config)
     const remember=map=>{
-      byState.set(s,{map,config:s.config,chapter:s.chapter,route})
+      byState.set(s,{map,config:s.config,chapter:s.chapter,route,generator})
       return map
     }
     if(cache.has(key))return remember(cache.get(key))
@@ -79,14 +98,14 @@
       // previews, saves and other branches retain their original source text.
       config.book.chapters[s.chapter]=M.storyChapter(config,s.chapter,route)
     }
-    const map=M.generate(config,s.chapter)
+    const map=M.generate(config,s.chapter,generator)
     if(config.book){
       const ch=config.book.chapters[s.chapter]
       map.title=ch.title
       map.story=ch.opening
       map.outro=ch.ending
     }
-    if(map.rules.puzzle)M.setupPuzzles(map,config,s.chapter)
+    if(map.rules.puzzle)M.setupPuzzles(map,config,s.chapter,generator)
     if(map.rules.city||map.rules.war)M.setupEconomy?.(map,config,s.chapter)
     if(cache.size>=12)cache.delete(cache.keys().next().value)
     cache.set(key,map)
@@ -128,5 +147,5 @@
     {zh:'晨辉联军',en:'Dawn League'}, {zh:'绯红军',en:'Crimson Host'},
     {zh:'紫荆军',en:'Violet Court'}, {zh:'金砂军',en:'Amber Guard'},
   ]
-  Object.assign(M,{scenario,stageConfig,tour,scenarioMap,scenarioOptions:options,createExpedition,defeated,objectives,expeditionProgress,battle})
+  Object.assign(M,{scenario,stageConfig,tour,scenarioMap,scenarioOptions:options,createExpedition,defeated,objectives,expeditionProgress,battle,readTownLimits})
 })()

@@ -9,6 +9,7 @@
     quarry:['#655145','#ab8877','#ffdaa1'],forge:['#76221c','#da4827','#ffc356'],
     academy:['#243d85','#4b8de7','#97ecff'],sanctum:['#5d257d','#9646c9','#ffc8ff'],
     market:['#874724','#d88e38','#fff08a'],
+    hall:['#223857','#336ab1','#a2eaff'],armory:['#742f22','#d24f20','#ffce4e'],
     lights:['#693e15','#ffaf29','#fff3a2'],pipes:['#074e60','#03bcc3','#bdffff'],
     runes:['#674291','#bd8cff','#ffe6ff'],orbits:['#98452f','#fc8b42','#fff49e'],
   }
@@ -60,7 +61,34 @@
       }
       r(4,8,17,1,hi); r(9,5,2,2,'#fff')
     }else if(type==='crystal'){shard(4,10,10);shard(15,7,12);shard(9,2,19)}
-    else if(['lights','runes','pipes','orbits'].includes(type)){
+    else if(type==='hall'){
+      b(2,20,20,2,'#ba8753');r(3,20,17,1,'#ffebbd')
+      b(4,9,16,10,dark);b(9,13,6,6,ink);r(10,12,4,2,ink)
+      for(const x of [5,16]){
+        b(x,11,3,8,'#bb8259');r(x,11,2,8,'#ffebbd')
+        r(x-1,11,5,1,'#efa23e');r(x-1,18,5,2,'#efa23e')
+      }
+      for(let i=0;i<5;i++){
+        const x=10-2*i
+        r(x-1,3+i,2,2,ink);r(23-x,3+i,2,2,ink)
+        r(x,4+i,12-x,1,mid);r(x,4+i,1,1,hi);r(12,4+i,12-x,1,dark)
+      }
+      b(2,9,20,1,'#ffdc86')
+      b(10,4,4,7,'#bb2436');r(11,11,2,2,'#811935')
+      r(11,5,2,5,'#ffdc86');r(10,6,4,1,'#fff5ba')
+      b(11,1,2,2,'#ffdc86')
+    }else if(type==='armory'){
+      for(const x of [4,16]){
+        b(x,4,4,12,dark);r(x,5,1,8,mid);b(x-1,3,6,2,'#637088')
+        r(x,3,4,1,'#bdd9de')
+      }
+      b(3,10,18,11,dark);b(6,8,12,11,mid);b(8,6,8,10,dark)
+      r(7,11,10,6,mid);r(9,9,6,7,mid);r(9,12,6,5,hi);r(11,10,2,6,hi)
+      r(11,13,2,3,'#fff7c3')
+      b(2,20,20,2,'#55566b');b(4,15,15,2,'#6f84a0');r(4,15,15,1,'#deffff')
+      r(6,17,11,1,ink);b(9,17,6,3,'#475575');r(8,17,8,1,'#8296ae')
+      r(8,19,8,1,'#8296ae');r(7,20,10,1,'#b7d4e6')
+    }else if(['lights','runes','pipes','orbits'].includes(type)){
       b(2,18,20,3,'#776059');r(3,18,18,1,'#ffdb88')
       b(4,6,16,12,dark);b(6,4,12,14,'#233244')
       r(5,5,1,12,mid);r(18,5,1,12,mid);b(8,2,8,2,mid)
@@ -129,4 +157,259 @@
     ...(M.mapOf(s).puzzles??[]).map(p=>({...p,type:p.kind,kind:'puzzle',done:M.puzzleSolved(s,p.id)})),
   ]
   M.stamp=stamp
+
+  // Each masterwork has its own silhouette. Keep the same pixel scale as the
+  // travelling supplies in the pack, item guide and workshop.
+  const patterns={
+    oathblade:['#3d467e','#558ecf','#9cf0ff',[
+      '............xxx',
+      '..........xxlwx',
+      '.........xlwwlx',
+      '........xlwwmdx',
+      '.......xlwwmdx.',
+      '...x..xlwwmdx..',
+      '..xgxxlwwmdx...',
+      '..xwgxwwmdx....',
+      '...xgggmdx.....',
+      '....xglggxx....',
+      '...xmdxggwgx...',
+      '..xmdx.xxgx....',
+      '.xgdx....x.....',
+      'xwgx...........',
+      '.xx............']],
+    mistorb:['#174364','#15b6af','#87ffe1',[
+      '.....xxxxx.....',
+      '...xxlllmmxx...',
+      '..xllwwllmmmx..',
+      '.xlwwlmmlmmdmx.',
+      '.xlwlmmmmlmdmx.',
+      'xlwlmmlmmmlmmdx',
+      'xlmmlwwlmmlmmdx',
+      'xmmllmlmmmllmdx',
+      '.xmmddmmmllmdx.',
+      'xgxmllmlllmdxgx',
+      '.xggxmmdmdxggx.',
+      '..xxgggwgggxx..',
+      '....xxglgxx....',
+      '...xggmlmggx...',
+      '...xxxxxxxxx...']],
+    sunlance:['#772237','#cd3825','#ffdc67',[
+      '.......x......x',
+      '.......g....xgx',
+      '.....g.....xglx',
+      '.........xxglwx',
+      '.........xglwgx',
+      '......x.xglwgx.',
+      '.....xggxgwgx..',
+      '......xgllgx...',
+      '.....xlgxggmmxx',
+      '....xlgx.xmdmmx',
+      '...xlgx..xmmddx',
+      '..xlgx....xmx..',
+      '.xlgx.....xmx..',
+      'xlgx.......x...',
+      '.xx............']],
+    moonaegis:['#273780','#476fda','#ace9ff',[
+      '.......x.......',
+      '.....xxgxx.....',
+      '..xxxggwggxxx..',
+      '.xgggllmmlgggx.',
+      '.xglmdwldddmgx.',
+      '.xgmdwwddddmgx.',
+      '.xgmlwwdddlmgx.',
+      '.xgmlwwldwlmgx.',
+      '..xgmwwwllmgx..',
+      '..xglmlllmmgx..',
+      '...xgmmmmmgx...',
+      '....xglmlgx....',
+      '.....xglgx.....',
+      '......xgx......',
+      '.......x.......']],
+    lionheart:['#733030','#c05124','#ffda7a',[
+      '...xxx...xxx...',
+      '..xglgxxxglgx..',
+      '.xglmgdddgmlgx.',
+      'xglmmlggglmmlgx',
+      'xlgdxlgmgldxglx',
+      'xgdxglggglgxdgx',
+      '.xxglwdgdwlgxx.',
+      '...xgldgdlgx...',
+      '...xmlgxglmx...',
+      '...xmdllldmx...',
+      '...xggmlmggx...',
+      '...xmdgggdmx...',
+      '..xglmdgdmglx..',
+      '..xxxgglggxxx..',
+      '.....xxxxx.....']],
+    starveil:['#35206e','#8f4ac5','#ddaaff',[
+      '.....xxxxx.....',
+      '....xlmmmlx....',
+      '...xlmdddmlx...',
+      '..xlmgdddgmlx..',
+      '..xlllgwglllx..',
+      '.xlmdmgwgmdmlx.',
+      '.xmlxdmlmdxlmx.',
+      'xllmxddwddxmllx',
+      'xmgxmmwwwmmxgmx',
+      '.xx.xldwdlx.xx.',
+      '...xlmdddmlx...',
+      '...xmldgdlmx...',
+      '..xlmdgwgdmlx..',
+      '.xggggglgggggx.',
+      '.xxxxxxxxxxxxx.']],
+    emberseal:['#841c38','#ea3824','#ff9350',[
+      '.......x.......',
+      '......xgx......',
+      '.....xgwgx.....',
+      '..xxxgdddgxxx..',
+      '.xgggdmlmdgggx.',
+      '..xgdmlwlmdgx..',
+      '...xdmlwlmdx...',
+      '..xgdllwllldgx.',
+      '.xgdllwwwlldgx.',
+      '.xgdmwwwwlmdgx.',
+      '..xgdmlllmdgx..',
+      '...xggdddggx...',
+      '..xggxgggxggx..',
+      '..xxx.xgx.xxx..',
+      '.......x.......']],
+    drakeplate:['#652546','#ae384c','#ff8253',[
+      '..xxx.....xxx..',
+      '.xglgxxxxxglgx.',
+      'xglmdgdddgdlmgx',
+      'xgmdxgggggxdmgx',
+      'xgdxllmdmllxdgx',
+      '.xxlmmgggmmlxx.',
+      '..xmmgwwwgmmx..',
+      '..xdmdgwgdmdx..',
+      '...xglmgmlgx...',
+      '...xmmldlmmx...',
+      '...xggmdmggx...',
+      '..xlddgggddlx..',
+      '..xdmmmdmmmdx..',
+      '..xxddgxgddxx..',
+      '....xx...xx....']],
+    cloudstep:['#274987','#398ec8','#83f1ff',[
+      '.........xxxxx.',
+      '.....xx.xggwwgx',
+      '.....xlxmgmgggx',
+      '.xx..xwlxmlmdx.',
+      '.xlxxwlwllmdx..',
+      '..xwlwwllmgdx..',
+      '...xwllmmggdx..',
+      '..xxllmmgmdx...',
+      '..xwllggmmdx...',
+      '...xxglmmmmdx..',
+      '..xllwmmddmdx..',
+      '.xlmmlmddgggx..',
+      'xllllmdggxxxx..',
+      'xggggggxx......',
+      '.xxxxxx........']],
+    starlamp:['#22494d','#39c7ae','#b7ffbb',[
+      '......xxx......',
+      '.....xgwgx.....',
+      '.....xgxgx.....',
+      '....xxgggxx....',
+      '...xgllwllgx...',
+      '..xgggggggggx..',
+      '...xgdmlmdgx...',
+      '...xgmlwlmgx...',
+      '...xglwwwlgx...',
+      '...xgmlwlmgx...',
+      '...xgdmlmdgx...',
+      '..xgggggggggx..',
+      '...xxgggggxx...',
+      '.....xgwgx.....',
+      '......xxx......']],
+    tailwind:['#3b3376','#8769da','#9de7ff',[
+      '.........l.....',
+      '...ll...lwll...',
+      '..lw....l..wl..',
+      '...llwl...ll...',
+      '.....lwlll.....',
+      '....ll..l......',
+      '.......x.......',
+      '....xxxgxxx....',
+      '...xgggwgggx...',
+      '..xmlmdmdmlmx..',
+      '.xgggggggggggx.',
+      '..xdmlmwlmmdx..',
+      '...xdmmgmmdx...',
+      '....xgggggx....',
+      '...xxx...xxx...']],
+    skyhorn:['#325f87','#5db7dd','#ecfcff',[
+      '..........xx...',
+      '.........xggx..',
+      '........xglwgx.',
+      '.......xgmllwgx',
+      '......xgmmllmgx',
+      '.....xgmllmdgx.',
+      '....xggllmdgx..',
+      '....xlgmdgdxx..',
+      '...xllmgdxxgx..',
+      '..xglmmgxxmmx..',
+      '.xggldgx.xdlx..',
+      'xglgggx..xgmx..',
+      'xggxx....xgdx..',
+      '.xx......xldx..',
+      '.........x.x...']],
+    laurel:['#23584b','#55a15c','#cbf37c',[
+      '.......w.......',
+      '....xx.g.xx....',
+      '..xxlxx.xxlxx..',
+      '.xlmmx...xmmlx.',
+      '.xmgx.....xgmx.',
+      'xlxgx.....xgxlx',
+      'xllmx.....xmllx',
+      '.xmgxx...xxgmx.',
+      'xlxglmxxxmlgxlx',
+      '.xllmggxggmllx.',
+      '..xxmllgllmxx..',
+      '....xxgwgxx....',
+      '....xgmxmlx....',
+      '...xmdx.xdmx...',
+      '...xxx...xxx...']],
+    daybreak:['#933954','#fa7522','#ffe877',[
+      '......xxx......',
+      '..w..xgwgx..w..',
+      '....xgggggx....',
+      '.....xlllx.....',
+      '.....xwllx.....',
+      '....xgggggx....',
+      '...xlwlllmlx...',
+      '..xlwmmmmlmmx..',
+      '..xwmmlwlmmdx..',
+      '..xlmlwwwlmdx..',
+      '..xlmmlwlmmdx..',
+      '..xmmllmlmmdx..',
+      '...xgmmdddgx...',
+      '....xgggggx....',
+      '.....xxxxx.....']],
+  }
+  const drawBase=M.drawLoot, baseColor=M.tokenColor, masterSprites=new Map()
+  M.tokenColor=item=>Object.hasOwn(patterns,item)?patterns[item][2]:baseColor(item)
+  M.drawLoot=(ctx,item,x,y,ms=0)=>{
+    if(!Object.hasOwn(patterns,item))return drawBase(ctx,item,x,y,ms)
+    const [d,m,l,rows]=patterns[item]
+    if(!masterSprites.has(item)){
+      const tile=document.createElement('canvas')
+      tile.width=tile.height=15
+      const c=tile.getContext('2d'),palette={d,m,l,x:'#19162a',g:'#eeb65d',w:'#fffde6'}
+      rows.forEach((row,j)=>[...row].forEach((k,i)=>{
+        if(k==='.')return
+        c.fillStyle=palette[k]
+        c.fillRect(i,j,1,1)
+      }))
+      masterSprites.set(item,tile)
+    }
+    ctx.save()
+    ctx.imageSmoothingEnabled=false
+    ctx.shadowColor=l;ctx.shadowBlur=6
+    ctx.drawImage(masterSprites.get(item),x-22,y-22,45,45)
+    ctx.fillStyle='#fff8c8'
+    const size=3+Math.round(Math.sin(ms/210))
+    ctx.fillRect(x+17-size,y-17,size*2+1,2)
+    ctx.fillRect(x+16,y-17-size,2,size*2+1)
+    ctx.restore()
+  }
 })()

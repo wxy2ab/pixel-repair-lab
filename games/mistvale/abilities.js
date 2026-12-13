@@ -15,21 +15,37 @@
     const percent = stat === 'damage' || stat === 'guard'
     return label(text.zh + ' ' + n + (percent ? '%' : ' 个百分点'), n + (percent ? '% ' : ' points of ') + text.en)
   }
-  function healing(id, zh, en, reach, power, cleanse = false) {
-    const description = label(
+  function describe({kind, stat, cleanse, enemy}, power) {
+    if (kind === 'attack') return label('直接对一名敌人造成 ' + power + ' 点伤害，必中且不会被反击。',
+      'Deal ' + power + ' damage to one foe. Cannot miss or trigger a counterattack.')
+    if (kind === 'heal') return label(
       '为一支友军恢复 ' + power + ' 点生命，另加施法者的治疗值' + (cleanse ? '，清除全部减益。' : '。'),
       'Restore ' + power + ' HP plus the caster’s healing to one ally.' + (cleanse ? ' Clear all debuffs.' : ''))
-    skills[id] = { id, name: label(zh, en), description, kind: 'heal', group: 'heal', reach,
-      power, enemy: false, duration: 0, cleanse }
+    const text = change(stat, power)
+    return enemy
+      ? label('令一名敌人' + text.zh + '，覆盖其下次行动回合。', 'One foe gets ' + text.en + ' through its next turn.')
+      : label('令一支友军' + text.zh + '，持续本回合和下个己方回合。', 'Give one ally ' + text.en + ' for this turn and your next turn.')
+  }
+  function registerSkill(skill) {
+    skill.description = describe(skill, skill.power)
+    skills[skill.id] = skill
+  }
+  // Active statuses use the boost earned at cast time. A later level-up or
+  // the caster's death cannot change a bonus the other player has seen.
+  function skillInfo(u, id, boost = M.heroPower?.(u) ?? 0) {
+    const skill = skills[id]
+    if (!boost || !skill) return skill
+    const power = skill.power + Math.sign(skill.power) * boost
+    return { ...skill, power, description: describe(skill, power) }
+  }
+  function healing(id, zh, en, reach, power, cleanse = false) {
+    registerSkill({ id, name: label(zh, en), kind: 'heal', group: 'heal', reach,
+      power, enemy: false, duration: 0, cleanse })
   }
   function status(id, zh, en, reach, stat, power) {
     const enemy = power < 0, kind = enemy ? 'debuff' : 'buff'
-    const text = change(stat, power)
-    const description = enemy
-      ? label('令一名敌人' + text.zh + '，覆盖其下次行动回合。', 'One foe gets ' + text.en + ' through its next turn.')
-      : label('令一支友军' + text.zh + '，持续本回合和下个己方回合。', 'Give one ally ' + text.en + ' for this turn and your next turn.')
-    skills[id] = { id, name: label(zh, en), description, kind, group: kind + '-' + stat,
-      stat, power, enemy, reach, duration: enemy ? 1 : 2 }
+    registerSkill({ id, name: label(zh, en), kind, group: kind + '-' + stat,
+      stat, power, enemy, reach, duration: enemy ? 1 : 2 })
   }
   healing('heal', '圣光祈祷', 'Healing prayer', 2, 9, true)
   healing('bloom', '花雨', 'Spring bloom', 2, 10)
@@ -127,6 +143,9 @@
     if (M.stats(u).heal > 0) result.push(cures[u.type]?.[u.branch ?? 0] || 'aid')
     const skill = actionOf(u)
     if (skill) result.push(skill)
+    if (Array.isArray(u.learned)) for (const id of u.learned) {
+      if (Object.hasOwn(skills, id) && skills[id].school && !result.includes(id)) result.push(id)
+    }
     return result
   }
 
@@ -139,13 +158,17 @@
   function previewFor(s, caster, skill, target) {
     if (!target || target.hp <= 0 || target.id === caster.id || skill.enemy !== (target.side !== caster.side) ||
         !M.inReach(s, caster, target, skill.reach)) return null
+    if (skill.kind === 'attack') {
+      const damage = Math.min(target.hp, skillInfo(caster, skill.id).power)
+      return { amount: 0, damage, cleanses: 0, duration: 0 }
+    }
     const current = target.effects?.filter(e => live(s, target, e)) ?? []
     if (skill.kind !== 'heal') {
       if (current.some(e => skills[e.skill].group === skill.group)) return null
       return { amount: 0, cleanses: 0, duration: skill.duration, until: expiry(s, target, skill) }
     }
     const cleanses = skill.cleanse ? current.filter(e => skills[e.skill].enemy).length : 0
-    const healing = skill.power + M.stats(caster).heal + (M.cityBonus?.(s, caster.side)?.healing ?? 0)
+    const healing = skillInfo(caster, skill.id).power + M.stats(caster).heal + (M.cityBonus?.(s, caster.side)?.healing ?? 0)
     const amount = Math.min(healing, Math.max(0, M.stats(target).hp - target.hp))
     return amount || cleanses ? { amount, cleanses, duration: 0 } : null
   }
@@ -173,11 +196,17 @@
     }
     if (preview.until) {
       receiver.effects ??= []
-      receiver.effects.push({ skill, source: id, until: preview.until })
+      const effect = { skill, source: id, until: preview.until }
+      const boost = M.heroPower?.(caster) ?? 0
+      if (boost) effect.boost = boost
+      receiver.effects.push(effect)
     }
-    receiver.hp += preview.amount
+    receiver.hp += preview.amount - (preview.damage ?? 0)
     s.skillCasts = (s.skillCasts ?? 0) + 1
-    events.push({ kind: 'skill', id, skill, target, amount: preview.amount })
+    const event = { kind: 'skill', id, skill, target, amount: preview.amount }
+    if (preview.damage) event.damage = preview.damage
+    events.push(event)
+    if (!receiver.hp) M.fallen(s, receiver, events)
     return true
   }
   function skillTurn(s) {
@@ -204,7 +233,7 @@
     }
     for (const e of u.effects ?? []) {
       if (!live(s, u, e)) continue
-      const skill = skills[e.skill]
+      const skill = e.boost ? skillInfo(null, e.skill, e.boost) : skills[e.skill]
       result[skill.stat] += skill.power
       result.list.push({ ...skill, until: e.until, source: e.source })
     }
@@ -217,16 +246,23 @@
       if (!Array.isArray(u.effects) || !u.effects.length || u.effects.length > 8) return false
       const seen = new Set()
       for (const e of u.effects) {
-        if (!e || Object.keys(e).length !== 3 || typeof e.skill !== 'string' || !Object.hasOwn(skills, e.skill) ||
+        if (!e || typeof e.skill !== 'string' || !Object.hasOwn(skills, e.skill) ||
             !Number.isInteger(e.source) || e.source < 1 || e.source === u.id || e.source >= s.nextId ||
             !Number.isInteger(e.until) || !live(s, u, e)) return false
         const skill = skills[e.skill], caster = byId(s, e.source)
-        if (skill.kind === 'heal' || seen.has(skill.group) || e.until < 1 + skill.duration ||
+        const boosted = Object.hasOwn(e, 'boost')
+        if (Object.keys(e).length !== (boosted ? 4 : 3) ||
+            (boosted && (!Number.isInteger(e.boost) || e.boost < 1 || e.boost > 6)) ||
+            !['buff','debuff'].includes(skill.kind) || seen.has(skill.group) || e.until < 1 + skill.duration ||
             e.until > s.round + skill.duration + Number(skill.enemy && s.side > u.side)) return false
         if (caster) {
-          if (skill.enemy !== (caster.side !== u.side)) return false
-          const roles = (caster.side && dusk[caster.type]) || actions[caster.type]
-          if (!roles?.includes(skill.id)) return false
+          if (skill.enemy !== (caster.side !== u.side) || (boosted && e.boost > (M.heroPower?.(caster) ?? 0))) return false
+          if (skill.school) {
+            if (!Array.isArray(caster.learned) || !caster.learned.includes(e.skill)) return false
+          } else {
+            const roles = (caster.side && dusk[caster.type]) || actions[caster.type]
+            if (!roles?.includes(skill.id)) return false
+          }
         }
         seen.add(skill.group)
       }
@@ -234,14 +270,32 @@
     return true
   }
 
-  // A spell should not delay an objective or replace a good attack. The AI
-  // budgets one support action per side, without restricting human players.
+  // Compare sure damage against every available attack on the same target.
+  // Finishing blows and risk-free casts from beyond normal reach take priority.
+  function attackScore(s, caster, target, damage) {
+    const lethal = damage === target.hp
+    if (!lethal) {
+      const attacks = M.stats(caster).attacks
+      const risk = caster.type === 'leader' ? 1.5 : caster.hero ? 1 : .5
+      for (let i = 0; i < attacks.length; i++) {
+        const duel = M.preview(s, caster.id, target.id, i)
+        if (!duel) continue
+        const retaliation = M.expected(duel.defender)
+        if (retaliation < caster.hp && M.expected(duel.attacker) - retaliation * risk >= damage) return 0
+      }
+    }
+    return damage + (lethal ? 30 : 0) + (target.type === 'leader' ? 15 : 0)
+  }
+  // A support order should not prevent another hero from saving the lord
+  // or following up with a finishing blow. Each caster spends its own action.
   function skillAI(s) {
-    if (s.phase !== 'playing' || s.skillCasts) return null
+    if (s.phase !== 'playing') return null
     const allies = s.units.filter(u => u.side === s.side && u.hp > 0)
+    if (s.skillCasts && !allies.some(u => !u.acted && (u.learned?.length || u.hero || M.stats(u).heal))) return null
     const foes = s.units.filter(u => u.side !== s.side && u.hp > 0)
     if (!foes.length) return null
-    const free = u => !u.acted && !u.guard && s.mission?.carrier !== u.id && !M.missionReserved?.(s, u)
+    const free = u => !u.acted && !u.guard && s.mission?.carrier !== u.id &&
+      s.dispatch?.carrier !== u.id && !M.missionReserved?.(s, u)
     const ready = allies.filter(free)
     const pressure = u => foes.some(v => M.inReach(s, v, u))
     const goal = !s.side && (s.mission?.done?.includes(false) || (s.puzzles && !M.puzzleSolved?.(s, 3)))
@@ -249,19 +303,27 @@
     for (const caster of ready) {
       const close = foes.some(v => M.distance(v, caster) === 1)
       const canStrike = close || foes.some(v => M.inReach(s, caster, v))
+      const commander = caster.type === 'leader' && !!M.heroInfo?.(caster)
       for (const id of abilities(caster)) {
         const skill = skills[id]
-        if (skill.kind !== 'heal' && (close || goal || caster.type === 'leader')) continue
+        const attack = skill.kind === 'attack'
+        if (s.skillCasts && !attack && skill.kind !== 'heal') continue
+        if (!attack && skill.kind !== 'heal' && (goal || (!skill.school && (close || (caster.type === 'leader' && !commander))))) continue
         for (const target of skill.enemy ? foes : allies) {
           const preview = previewFor(s, caster, skill, target)
           if (!preview) continue
           let score = 0
-          if (skill.kind === 'heal') {
+          if (attack) {
+            if (goal && target.hp > preview.damage && !canStrike) continue
+            score = attackScore(s, caster, target, preview.damage)
+          } else if (skill.kind === 'heal') {
             const critical = target.hp * 2 <= M.stats(target).hp
-            const hero = target.type === 'leader'
+            const lord = target.type === 'leader', hero = lord || !!target.hero
+            if (s.skillCasts && !(critical && hero && !target.side)) continue
             if ((canStrike || goal) && !(critical && (hero || pressure(target)))) continue
             if (preview.amount < 8 && !(preview.cleanses && pressure(target))) continue
             score = preview.amount + preview.cleanses * 5 + (critical ? 7 : 0) + (hero ? 6 : 0)
+            if (critical && lord && !target.side && pressure(target)) score += 35
           } else if (skill.enemy) {
             // Set up a hit only if another ally can exploit it immediately.
             const attackers = ready.filter(u => u !== caster && M.inReach(s, u, target)).length
@@ -270,9 +332,10 @@
           } else {
             if (canStrike || !pressure(target)) continue
             const defense = skill.stat === 'guard' || skill.stat === 'evade'
-            if (!defense && target.acted) continue
-            score = 10 + (target.type === 'leader' ? 3 : 0) + (defense && target.hp <= 20 ? 2 : 0)
+            if (!defense && (target.acted || (commander && !foes.some(v => M.inReach(s, target, v))))) continue
+            score = 10 + (target.type === 'leader' ? 3 : target.hero ? 2 : 0) + (defense && target.hp <= 20 ? 2 : 0)
           }
+          if (score && skill.school && !attack) score += Math.abs(skillInfo(caster,id).power) / 10
           if (score > best) {
             best = score
             command = { kind: 'skill', id: caster.id, skill: id, target: target.id }
@@ -283,5 +346,5 @@
     return command
   }
 
-  Object.assign(M, { skills, abilities, skillTargets, skillPreview, skillCast, skillTurn, skillEffects, auraOf, skillAI, validSkills })
+  Object.assign(M, { skills, registerSkill, skillInfo, abilities, skillTargets, skillPreview, skillCast, skillTurn, skillEffects, auraOf, skillAI, validSkills })
 })()

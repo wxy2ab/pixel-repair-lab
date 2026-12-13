@@ -5,16 +5,34 @@
   const define = (kind,zh,en,cn,english,rare=false) => ({
     kind, name:{zh,en}, desc:{zh:cn,en:english}, rare,
   })
+  const heroGear = (zh,en,cn,english) => ({
+    ...define('equip',zh,en,'英雄与领主专属。'+cn,'Heroes and lords only. '+english),
+    heroOnly:true, effect:{zh:cn,en:english},
+  })
   const items = {
     fragment:define('map','藏宝图碎片','Map fragment','每层一片，集齐三片后标出秘宝。','Collect one in each realm to reveal the treasure.'),
     purse:define('instant','旅商钱袋','Merchant purse','拾取立即获得 12 金币。','Gain 12 gold immediately.'),
     potion:define('use','红莓药水','Berry tonic','为一支部队恢复 18 点生命。','Restore up to 18 HP to one unit.'),
     elixir:define('use','疾风露','Wind dew','未结束行动的部队恢复全部移动点。','Restore full movement to a unit that has not finished acting.'),
-    medal:define('use','勇气勋章','Valor medal','未晋升的部队获得 8 经验。','Give 8 XP to an unpromoted unit.'),
+    medal:define('use','勇气勋章','Valor medal','未晋升的部队获得 8 点晋升经验。','Give 8 promotion XP to an unpromoted unit.'),
     boots:define('equip','旅风靴','Wayfarer boots','移动上限 +2，下回合回满。','Gain 2 maximum movement. Refill next turn.'),
     cloak:define('equip','影叶披风','Veil cloak','所有地形闪避提高 15 个百分点。','Add 15 percentage points to evasion on all terrain.'),
     prism:define('equip','火晶石','Fire prism','每击基础伤害 +2。','Add 2 base damage to every strike.'),
     bell:define('equip','回春铃','Verdant bell','回合开始时为邻格友军额外提供 6 点治疗能力。','Increase this unit’s adjacent healing by 6.'),
+    emberseal:define('equip','赤焰徽印','Ember seal','每击伤害 +3，移动上限 +1。','Add 3 damage per strike and 1 maximum movement.'),
+    drakeplate:define('equip','龙心重铠','Drakeplate','每击伤害 +4，生命上限 +16。穿戴时不恢复生命。','Add 4 damage per strike and 16 maximum HP. Equipping does not heal.'),
+    cloudstep:define('equip','飞云履','Cloudstep boots','移动上限 +3，闪避提高 12 个百分点。','Gain 3 maximum movement and 12 points of evasion.'),
+    starlamp:define('equip','星泉灯','Wellspring lantern','邻格和主动治疗量 +12，闪避提高 15 个百分点。可主动治疗友军。','Gain 12 adjacent and active healing and 15 points of evasion. Grants a healing skill.'),
+    oathblade:heroGear('誓约长剑','Oathblade','每击伤害 +2，生命上限 +5。','Add 2 damage per strike and 5 maximum HP.'),
+    mistorb:heroGear('雾光宝珠','Mistlight orb','邻格和主动治疗量 +6，闪避提高 5 个百分点。','Gain 6 adjacent and active healing and 5 points of evasion.'),
+    sunlance:heroGear('烈日长枪','Sun lance','每击伤害 +3，移动上限 +1，生命上限 +6。','Add 3 damage per strike, 1 maximum movement and 6 maximum HP.'),
+    moonaegis:heroGear('皓月圣盾','Moonlit aegis','邻格和主动治疗量 +9，生命上限 +12，闪避提高 5 个百分点。','Gain 9 adjacent and active healing, 12 maximum HP and 5 points of evasion.'),
+    lionheart:heroGear('狮心战甲','Lionheart plate','每击伤害 +5，生命上限 +22，闪避提高 5 个百分点。','Add 5 damage per strike, 22 maximum HP and 5 points of evasion.'),
+    starveil:heroGear('星幕法袍','Starveil robe','邻格和主动治疗量 +15，闪避提高 15 个百分点，移动上限 +2。','Gain 15 adjacent and active healing, 15 points of evasion and 2 maximum movement.'),
+    tailwind:define('use','风行香','Wind incense','为同层所有未结束行动的友军回满移动点。','Refill movement for all allies on this layer who can still act.'),
+    skyhorn:define('use','云海号角','Sky horn','让一支已行动部队恢复 12 点生命，可原地再次行动。移动点仍为 0。','Heal a spent unit for up to 12 HP and let it act again with zero movement.'),
+    laurel:define('use','荣光花环','Laurel wreath','使用者及邻格友军中，未晋升者各获得 8 点晋升经验。','Grant 8 promotion XP to each unpromoted ally on or adjacent to the selected hex.'),
+    daybreak:define('use','破晓圣油','Dawn oil','为同层所有友军恢复 20 点生命，清除技能施加的负面状态。','Restore up to 20 HP and clear skill debuffs for all allies on this layer.'),
     crown:define('equip','万军王冠','Crown of Hosts','佩戴时全军每击伤害 +2。多顶王冠不叠加。','While worn, all allied strikes deal 2 more damage. Does not stack.',true),
     phoenix:define('equip','不死鸟之羽','Phoenix plume','承受致命一击时消耗羽毛，恢复半数生命并结束交战。','Breaks on a fatal hit, restoring half HP and ending combat.',true),
     hourglass:define('use','逆流沙漏','Hourglass','恢复一支已行动部队的移动和攻击机会。','Fully refresh a unit that has finished acting.',true),
@@ -51,18 +69,35 @@
       if(waiting)pickup(s,waiting,events)
     }
   }
+  const bonuses = {
+    prism:{damage:2}, boots:{mp:2}, bell:{heal:6}, cloak:{evade:15},
+    emberseal:{damage:3,mp:1}, drakeplate:{damage:4,hp:16},
+    cloudstep:{mp:3,evade:12}, starlamp:{heal:12,evade:15},
+    oathblade:{damage:2,hp:5}, mistorb:{heal:6,evade:5},
+    sunlance:{damage:3,mp:1,hp:6}, moonaegis:{heal:9,hp:12,evade:5},
+    lionheart:{damage:5,hp:22,evade:5}, starveil:{heal:15,evade:15,mp:2},
+  }
   function gearStats(r,id) {
-    if(id==='prism')return {...r,attacks:r.attacks.map(a=>({...a,damage:a.damage+2}))}
-    if(id==='boots')return {...r,mp:r.mp+2}
-    if(id==='bell')return {...r,heal:r.heal+6}
-    if(id==='cloak')return {...r,evade:15}
-    return r
+    const bonus=bonuses[id]
+    if(!bonus)return r
+    const rank={...r}
+    for(const [stat,amount] of Object.entries(bonus)){
+      if(stat==='damage')rank.attacks=r.attacks.map(a=>({...a,damage:a.damage+amount}))
+      else rank[stat]=(r[stat]??0)+amount
+    }
+    return rank
+  }
+  function changeGear(s,u,item) {
+    if(u.gear)s.bag[u.gear]=(s.bag[u.gear]||0)+1
+    if(item)u.gear=item
+    else delete u.gear
+    // Clamp once against the final loadout so a swap keeps earned HP and movement.
+    const rank=M.stats(u)
+    u.mp=Math.min(u.mp,rank.mp)
+    u.hp=Math.min(u.hp,rank.hp)
   }
   function dropGear(s,u) {
-    if(!u.gear)return
-    s.bag[u.gear]=(s.bag[u.gear]||0)+1
-    delete u.gear
-    u.mp=Math.min(u.mp,M.stats(u).mp)
+    if(u.gear)changeGear(s,u)
   }
   function revive(s,u,events) {
     if(u.gear!=='phoenix')return false
@@ -72,16 +107,32 @@
     return true
   }
   const relicBonus = (s,u) => !u.side && s.units.some(v=>v.gear==='crown'&&!v.side) ? 2 : 0
+  const debuff=e=>M.skills?.[e.skill]?.enemy
+  const canLearn=u=>!u.branch&&u.xp<M.stats(u).xp
+  const canRefill=u=>!u.acted&&u.mp<M.stats(u).mp
+  const wounded=u=>u.hp<M.stats(u).hp
+  function recipients(s,u,item) {
+    if(item==='aurora')return s.units.filter(a=>!a.side)
+    if(item==='tailwind'||item==='daybreak'||item==='laurel'){
+      return s.units.filter(a=>!a.side&&(a.z??0)===(u.z??0)&&(item!=='laurel'||M.distance(a,u)<=1))
+    }
+    return [u]
+  }
+  const canWear = (u,item) => u.side===0 && items[item].kind==='equip' &&
+    (!items[item].heroOnly || u.type==='leader' || !!M.heroInfo?.(u))
   function usable(s,u,item) {
     if(!u || u.side || s.side || s.phase!=='playing'||!held(item)||!s.bag[item])return false
-    if(items[item].kind==='equip')return u.gear!==item
-    const rank=M.stats(u)
+    if(items[item].kind==='equip')return u.gear!==item && canWear(u,item)
     switch(item){
-      case 'potion':return u.hp<rank.hp
-      case 'elixir':return !u.acted&&u.mp<rank.mp
-      case 'medal':return !u.branch&&u.xp<rank.xp
+      case 'potion':
+      case 'aurora':return recipients(s,u,item).some(wounded)
+      case 'elixir':
+      case 'tailwind':return recipients(s,u,item).some(canRefill)
+      case 'medal':
+      case 'laurel':return recipients(s,u,item).some(canLearn)
+      case 'daybreak':return recipients(s,u,item).some(a=>wounded(a)||a.effects?.some(debuff))
+      case 'skyhorn':
       case 'hourglass':return u.acted
-      case 'aurora':return s.units.some(a=>!a.side&&a.hp<M.stats(a).hp)
       default:return false
     }
   }
@@ -95,15 +146,22 @@
       if(!usable(s,u,item)||items[item].kind!==kind)return false
       if(--s.bag[item]===0)delete s.bag[item]
       if(kind==='equip'){
-        dropGear(s,u)
-        u.gear=item
-      }else if(item==='hourglass'||item==='elixir'){
+        changeGear(s,u,item)
+      }else if(item==='hourglass'){
         u.mp=M.stats(u).mp;u.acted=false
-      }else if(item==='medal'){
-        u.xp=Math.min(M.stats(u).xp,u.xp+8)
+      }else if(item==='elixir'||item==='tailwind'){
+        for(const a of recipients(s,u,item))if(canRefill(a))a.mp=M.stats(a).mp
+      }else if(item==='medal'||item==='laurel'){
+        for(const a of recipients(s,u,item))if(canLearn(a))a.xp=Math.min(M.stats(a).xp,a.xp+8)
       }else{
-        for(const a of item==='potion'?[u]:s.units.filter(a=>!a.side)){
-          const amount=Math.min(M.stats(a).hp-a.hp,item==='potion'?18:24)
+        if(item==='skyhorn'){u.mp=0;u.acted=false}
+        const healing={potion:18,aurora:24,skyhorn:12,daybreak:20}[item]
+        for(const a of recipients(s,u,item)){
+          if(item==='daybreak'&&a.effects?.some(debuff)){
+            a.effects=a.effects.filter(e=>!debuff(e))
+            if(!a.effects.length)delete a.effects
+          }
+          const amount=Math.min(M.stats(a).hp-a.hp,healing)
           if(!amount)continue
           a.hp+=amount
           events.push({kind:'heal',id:a.id,hp:a.hp,amount})
@@ -123,8 +181,8 @@
     if(s.taken.length>loot(s).length||new Set(s.taken).size!==s.taken.length||
       !s.taken.every(i=>Number.isInteger(i)&&i>=0&&i<loot(s).length))return false
     if(s.opened&&fragments(s)!==3)return false
-    if(!Object.entries(s.bag).every(([id,n])=>held(id)&&Number.isInteger(n)&&n>=1&&n<=1000))return false
-    return s.units.every(u=>u.gear===undefined||(!u.side&&typeof u.gear==='string'&&held(u.gear)&&items[u.gear].kind==='equip'))
+    if(!Object.entries(s.bag).every(([id,n])=>held(id)&&Number.isSafeInteger(n)&&n>=1))return false
+    return s.units.every(u=>u.gear===undefined||(typeof u.gear==='string'&&held(u.gear)&&canWear(u,u.gear)))
   }
   Object.assign(M,{items,initItems,fragments,lootAt,pickup,gearStats,dropGear,revive,relicBonus,usable,itemAction,carryItems,validItems})
 })()
