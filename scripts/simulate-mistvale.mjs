@@ -8,19 +8,22 @@ import { parseArgs } from 'node:util'
 const string = { type: 'string' }, flag = { type: 'boolean' }
 const { values: args } = parseArgs({ options: {
   source: string, suite: string, seed: string, samples: string, chapters: string,
-  mode: string, difficulty: string, size: string, sides: string, style: string,
+  mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
   victory: string, project: string, buildings: string, richness: string,
   story: string, choices: string, batch: flag, verify: flag, json: flag, help: flag,
 } })
 if (args.help) {
   console.log(`node scripts/simulate-mistvale.mjs [options]
   --suite classic,random,story   Default sets. Add tour for the four-stage examples/tour.json
+                                 Add campaign for a connected twelve-chapter main campaign
   --batch                        3 samples, all 12 classic chapters (default 1 sample, chapters 1–3)
   --seed 2026                    First uint32 seed (default 2026, authored seed for stories)
   --samples 3                    Consecutive seeds per case, 1–24
   --chapters 1,3,6               Classic chapters, each starting with its base army
   --mode war,city,mixed,puzzle   Random single-map modes
-  --size 1 --difficulty 1 --sides 3   Random map settings (0–2, 0–2 and 2–4)
+  --size 1 --sides 3             Random map settings (0–2 and 2–4)
+  --difficulty 1                 Set easy (0), standard (1) or hard (2) for all chapters
+  --heroes assist                Hero management (manual, assist or full)
   --victory leaders              Random victory rule (leaders or eliminate)
   --project off --buildings 3 --richness 2   Random city goals and resources
                                  (off, trade, beacon or either, 2–6 and 1–3)
@@ -46,12 +49,14 @@ function select(value, allowed) {
   return [...new Set(choices)]
 }
 const source = resolve(args.source ?? fileURLToPath(new URL('../games/mistvale/', import.meta.url)))
-const suites = select(args.suite ?? 'classic,random,story', ['classic', 'random', 'story', 'tour'])
+const suites = select(args.suite ?? 'classic,random,story', ['classic', 'random', 'story', 'tour','campaign'])
 const samples = number(args.samples ?? (args.batch ? 3 : 1), 1, 24, 'samples')
 const seed = args.seed === undefined ? undefined : number(args.seed, 0, 0xffffffff, 'seed')
 const modes = select(args.mode, ['war', 'city', 'mixed', 'puzzle'])
 const choices = args.choices ?? '0'
 const style = args.style ?? 'balanced'
+const heroMode = args.heroes ?? 'assist'
+if (!['manual','assist','full'].includes(heroMode)) throw Error('Unknown hero management mode')
 if (!/^[01]{1,7}$/.test(choices)) throw Error('Use 1–7 binary story choices')
 if (!['balanced', 'raider', 'warden', 'settler', 'explore'].includes(style)) throw Error('Unknown AI style')
 const options = {
@@ -62,10 +67,10 @@ const options = {
   richness: number(args.richness ?? 2, 1, 3, 'richness'),
   project: args.project ?? 'off', victory: args.victory ?? 'leaders',
 }
-for (const script of ['campaign', 'units', 'creatures', 'abilities', 'items', 'scenarios', 'expeditions',
+for (const script of ['campaign', 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'scenarios', 'expeditions',
   'puzzles', 'economy', 'tactics', 'engine', 'operations', 'wild', 'missions', 'stories', 'library']) {
   const file = resolve(source, script + '.js')
-  if (['creatures', 'abilities', 'wild', 'operations'].includes(script) && !existsSync(file)) continue // Earlier baselines
+  if (['creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations'].includes(script) && !existsSync(file)) continue // Earlier baselines
   await import(pathToFileURL(file).href)
 }
 const M = globalThis.MV
@@ -158,7 +163,7 @@ function simulate(s, suite, mode) {
   while (s.phase === 'playing') {
     const { side, round: turn } = s
     const started = performance.now()
-    const action = M.ai(s, side ? undefined : { style, focus: 0 })
+    const action = M.ai(s, side ? undefined : { style, focus: 0, heroMode })
     if (!action || ++steps > 6 * s.units.length + 150) fail('AI stalled', action)
     const info = action.kind === 'attack' && attackInfo(s, action)
     const events = M.act(s, action)
@@ -182,16 +187,33 @@ function simulate(s, suite, mode) {
     row.projectAtEnd = M.projectLevel(s, 0)
     add(row, 'finalCapital.level' + (M.capitalLevel?.(s, 0) ?? 1))
   }
-  games.push({ ...id, title: map.title.en, outcome: s.phase, reason: s.reason, rounds: s.round,
+  games.push({ ...id, difficulty: M.difficultyOf?.(s) ?? map.rules?.difficulty ?? 1,
+    heroes: s.units.filter(u=>M.heroInfo?.(u)).map(u=>({id:M.heroInfo(u).id,level:M.heroInfo(u).level,skills:u.learned??[]})),
+    title: map.title.en, outcome: s.phase, reason: s.reason, rounds: s.round,
     limit: map.limit, roundsMs, commands, progress: M.progress(s), goals: s.config && M.objectives(s), metrics })
 }
+const veterans = s => s.units.filter(u => !u.side && u.type !== 'leader')
+  .sort((a,b)=>(b.hero?.level??0)-(a.hero?.level??0)||b.branch-a.branch||b.xp-a.xp).slice(0,2).map(u=>u.id)
+const main = (i,seed,party,gear)=>M.startClassic ? M.startClassic(i,options.difficulty,seed,party,gear) : M.newGame(i,seed,party,gear)
+function mainRoute(seed) {
+  let s=main(0,seed)
+  for (;;) {
+    simulate(s,'campaign',M.mapOf(s).mission)
+    if (s.phase!=='won'||s.chapter+1>=M.chapters.length)break
+    s=main(s.chapter+1,seed,M.veterans(s,veterans(s)),M.carryItems(s))
+  }
+  routes.push({name:'campaign',seed,won:s.phase==='won',cleared:s.chapter+Number(s.phase==='won'),length:M.chapters.length})
+}
 function playRoute(config, name) {
+  if (args.difficulty!==undefined) {
+    if(config.book)config=M.storyConfig({...config.book,chapters:config.book.chapters.map(c=>({...c,difficulty:options.difficulty}))})
+    else config=M.scenario({...config,difficulty:options.difficulty,stages:config.stages.map(c=>c&&({...c,difficulty:options.difficulty}))})
+  }
   let s = M.createExpedition(config)
   for (;;) {
     simulate(s, name ? 'story' : 'tour', name ?? M.stageConfig(config, s.chapter).mode)
     if (s.phase !== 'won' || s.chapter + 1 >= config.length) break
-    const party = s.units.filter(u => !u.side && u.type !== 'leader')
-      .sort((a, b) => b.branch - a.branch || b.xp - a.xp).slice(0, 2).map(u => u.id)
+    const party = veterans(s)
     s = M.nextChapter(s, party, Number(choices[s.chapter] ?? 0))
   }
   routes.push({ name: name ?? 'tour', seed: config.seed, lineage: s.lineage,
@@ -200,8 +222,9 @@ function playRoute(config, name) {
 for (let i = 0; i < samples; i++) {
   const next = ((seed ?? 2026) + i) >>> 0
   if (suites.includes('classic')) {
-    for (const n of chapters) simulate(M.newGame(n - 1, next), 'classic', M.chapters[n - 1].mission)
+    for (const n of chapters) simulate(main(n - 1, next), 'classic', M.chapters[n - 1].mission)
   }
+  if (suites.includes('campaign')) mainRoute(next)
   if (suites.includes('random')) {
     for (const mode of modes) simulate(M.createExpedition({ ...options, length: 1, mode, seed: next }), 'random', mode)
   }
@@ -245,7 +268,7 @@ const groups = Object.groupBy(games, g => g.suite)
 const bySuite = Object.fromEntries(Object.entries(groups).map(([key, rows]) => [key, summary(rows)]))
 const total = summary(games)
 if (args.json) {
-  console.log(JSON.stringify({ source, samples, seed, choices, style, options, total, bySuite, routes, games }, null, 2))
+  console.log(JSON.stringify({ source, samples, seed, choices, style, heroMode, options, total, bySuite, routes, games }, null, 2))
 } else {
   for (const g of games) {
     console.log(g.suite, g.seed, g.chapter, g.mode, g.title, g.outcome, g.reason, g.rounds + '/' + g.limit, 'rounds')

@@ -50,13 +50,21 @@
   }
   function setup(ui,launch,config,chapter=0,z=0,error=''){
     const {box,bind,dialog,T,L,icon,btn}=ui
-    const draft=config??M.scenario({seed:randomSeed(),guarding:'varied'})
+    let draft=config??M.scenario({seed:randomSeed(),guarding:'varied'})
     const c=M.stageConfig(draft,chapter)
     const custom=!!draft.stages?.[chapter]
+    const caps={
+      actions:T('经营总计','All actions'), build:T('建设与升级','Construction'), train:T('训练','Training'),
+      craft:T('制作','Crafting'), trade:T('买卖合计','Trading'), project:T('工程期数','Project stages'),
+    }
+    const limitSummary=()=>{
+      const count=Object.values(c.townLimits??{}).filter(Boolean).length
+      return count?T('已设 '+count+' 项','Limits set · '+count):T('不限次数','Unlimited')
+    }
     const map=chapterMap(draft,chapter), rules=map.rules, war=M.battle(map)
     const wards=c.guarding&&c.guarding!=='treasure'?M.createExpedition(draft,chapter).wards:[]
     const values={
-      difficulty:T(['悠闲','常规','险境'],['Relaxed','Normal','Hard']),
+      difficulty:M.difficultyNames(T),
       size:T(['紧凑','标准','辽阔'],['Small','Medium','Large']),
       richness:T(['稀缺','丰饶','富足'],['Scarce','Normal','Rich']),
       guarding:T(['仅守宝物','混合条件','资源赎买','勇武考验','城建要求'],['Treasure only','Mixed pacts','Tribute','Valor','City rank']),
@@ -83,7 +91,7 @@
       again(next)
     }
     box('generator',T('随机战役','New expedition'),`
-      <div class="itinerary">${Array.from({length:c.length},(_,i)=>`<button data-preview="${i}" aria-pressed="${chapter===i}">${i+1} · ${L(chapterMap(draft,i).title)} · ${label(T,M.stageConfig(draft,i).mode)}${draft.stages?.[i]?' ✦':''}</button>`).join('')}</div>
+      <div class="itinerary">${Array.from({length:c.length},(_,i)=>`<button data-preview="${i}" aria-pressed="${chapter===i}">${i+1} · ${L(chapterMap(draft,i).title)} · ${label(T,M.stageConfig(draft,i).mode)} · ${values.difficulty[M.stageConfig(draft,i).difficulty]}${draft.stages?.[i]?' ✦':''}</button>`).join('')}</div>
       <div class="scope">
         <b>${custom?T('单独配置第 '+(chapter+1)+' 章','Editing chapter '+(chapter+1)):T('通用配置','Shared settings')}</b>
         <button data-gen="scope">${custom?T('沿用通用配置','Revert to shared'):T('单独配置本章','Customize chapter')}</button>
@@ -104,6 +112,13 @@
           ${rules.puzzle?choose('puzzles',T('前置机关数','Shrines needed')):''}
           ${c.mode==='mixed'?choose('mixedCity',T('混合规则','Extra objective')):''}
           ${rules.city?choose('project',T('三期工程','Town project')):''}
+          ${war?`<details class="town-limits">
+            <summary>${T('每回合经营上限','Town limits per turn')}<span>${limitSummary()}</span></summary>
+            <div class="limit-fields">${Object.entries(caps).map(([key,name])=>
+              `<label>${name}<input type="number" inputmode="numeric" min="0" max="999" step="1" data-limit="${key}"
+                  placeholder="${T('不限','Unlimited')}" value="${c.townLimits?.[key]||''}"></label>`).join('')}</div>
+            <small>${T('每个阵营单独计数，留空或填 0 表示不限。主城升级计入建设，推进一期工程计一次经营。','Each army has its own limits. Leave blank or enter 0 for unlimited. Capital upgrades count as construction. Each project stage is one action.')}</small>
+          </details>`:''}
         </div>
         <div class="map-preview">
           <div class="preview-meta"><b>${chapter+1} · ${L(map.title)}</b><small>${map.w} × ${map.h}</small></div>
@@ -111,6 +126,7 @@
           <div class="layerpick">${T(['地表','地下','天空'],['Surface','Depths','Sky']).map((name,i)=>`<button data-realm="${i}" aria-pressed="${z===i}">${name}</button>`).join('')}</div>
           <small>${T('● 部队　□ 通道　','● Units　□ Gates　')}${rules.puzzle?T('◆ 机关　','◆ Shrines　'):''}${war?T('▪ 产地','▪ Deposits'):''}</small>
           ${wards.length?`<small style="display:block;color:#ffda80">${T('◆ 额外守护 ','◆ Extra guards ')}${wards.length}${war?T(' · 村庄、碎片与物资',' · Village, fragment and supplies'):T(' · 仅需金币和满生命',' · Gold and full HP')}</small>`:''}
+          <div class="challenge-facts">${M.difficultySummary(ui,map,c.difficulty)}</div>
           <p>${L(map.goal)}</p>
         </div>
       </div>
@@ -122,10 +138,30 @@
     const track=dialog.querySelector('.itinerary'),currentTab=track.querySelector('[aria-pressed=true]')
     track.scrollLeft=currentTab.offsetLeft-track.offsetLeft-(track.clientWidth-currentTab.offsetWidth)/2
     const seedInput=dialog.querySelector('[name=seed]')
+    const limitsPanel=dialog.querySelector('.town-limits')
+    if(limitsPanel)limitsPanel.ontoggle=()=>{
+      if(limitsPanel.open)limitsPanel.scrollIntoView({block:'nearest'})
+    }
+    const limitInputs=[...dialog.querySelectorAll('[data-limit]')]
+    for(const field of limitInputs)field.oninput=()=>{
+      if(limitInputs.some(el=>!el.checkValidity()))return
+      const townLimits=Object.fromEntries(limitInputs.filter(el=>el.valueAsNumber>0)
+        .map(el=>[el.dataset.limit,el.valueAsNumber]))
+      // Keep a chapter's empty override when clearing a shared limit.
+      c.townLimits=townLimits
+      draft=custom?{...draft,stages:draft.stages.map((v,i)=>i===chapter?{...v,townLimits}:v)}:{...draft,townLimits}
+      limitsPanel.querySelector('summary span').textContent=limitSummary()
+    }
     function validate(){
       if(!seedInput.value||!seedInput.checkValidity()){
         dialog.querySelector('#config-note').textContent=T('种子需为 0 到 4294967295 之间的整数。','Use a whole seed from 0 to 4294967295.')
         seedInput.focus()
+        return false
+      }
+      const bad=limitInputs.find(el=>!el.checkValidity())
+      if(bad){
+        bad.closest('details').open=true
+        bad.reportValidity()
         return false
       }
       return true
@@ -143,7 +179,7 @@
       const file=read.files[0];read.value=''
       if(!file)return
       try{
-        if(file.size>4096)throw Error()
+        if(file.size>16384)throw Error()
         const raw=JSON.parse(await file.text())
         if(!Object.hasOwn(raw,'seed')||!Object.hasOwn(raw,'mode')||Object.hasOwn(raw,'book'))throw Error()
         if(dialog.open&&seedInput.isConnected)again(M.scenario(raw),0,0)

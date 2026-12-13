@@ -58,7 +58,7 @@ test('autoplay walks back to recover a captured building when opposing armies ha
   s.units=[chief]
   s.round=12
   for(const [i,p] of M.mapOf(s).economy.plots.entries()){
-    if(!p.home)s.eco.sites[i]={type:p.type,side:p.type==='mill'?1:0,branch:0}
+    if(!p.home)s.eco.sites[i]={type:p.type,side:['mill','hall','armory'].includes(p.type)?1:0,branch:0}
   }
   assert.equal(M.ecoCount(s,0),5)
   assert.ok(M.valid(s))

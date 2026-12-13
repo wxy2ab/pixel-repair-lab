@@ -180,7 +180,7 @@
 
   // Place shrines only on reachable empty cells. Expand over all portal
   // pairs, including maps that have several independent caverns.
-  function setupPuzzles(map,config,index) {
+  function setupPuzzles(map,config,index,generator=2) {
     map.puzzles=[]
     if(!map.rules?.puzzle)return
     const rand=random(config.seed^Math.imul(index+1,0x91d4375b))
@@ -191,7 +191,7 @@
     const reached=[], seen=new Set()
     const enqueue=(p,cost)=>{
       const {x,y,z=0}=p, tile=map.layers[z]?.tiles[y]?.[x]
-      if(!tile || tile==='m' || seen.has(key(p)))return
+      if(!tile || tile==='m' || (generator>=2 && tile==='w') || seen.has(key(p)))return
       seen.add(key(p))
       reached.push({x,y,z,cost,tile})
     }
@@ -211,7 +211,11 @@
       const z=layers[id]
       const spots=reached.filter(p=>p.z===z && '.rfh'.includes(p.tile) && !blocked.has(key(p)))
       if(!spots.length)throw Error('No reachable shrine in realm '+z)
-      const want=id===3 ? Math.max(4,Math.round(map.w/2)) : spots[0].cost+Math.min(3,1+level)
+      // Ascending difficulty changes the expedition as well as the boards.
+      // Walk dry routes from the starting party. On hard maps the far seals
+      // are a full march beyond the first open hex in their realm.
+      const pace=generator>=2 ? [0,2,4+Math.floor(map.w/10)][level] : 0
+      const want=(id===3 ? Math.max(4,Math.round(map.w/2)) : spots[0].cost+Math.min(3,1+level))+pace
       const rank=p=>Math.abs(p.cost-want)+(p.tile==='.'||p.tile==='r'?0:2)
         + (map.puzzles.some(q=>q.z===z&&M.distance(p,q)<3)?6:0)
       const p=shuffle(rand,spots).sort((a,b)=>rank(a)-rank(b))[0]

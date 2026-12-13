@@ -241,13 +241,21 @@
   }
 
   const scale = (ui, ch) => `${ch.w} × ${ch.h} · ${ch.limit} ${ui.T('回合', 'rounds')}`
+  function difficultySummary({T},map,difficulty) {
+    const elite=map.spawns.filter(u=>u.side&&u.branch).length
+    const detail=map.rules?
+      (M.battle(map)?T('敌方开局 ','Rivals start with ')+map.spawns.filter(u=>u.side&&!u.guard).length+T(' 队',' units'):''):
+      T('敌军招募上限 ','Enemy army cap ')+(map.enemyLimit??4)
+    return [map.limit+T(' 回合',' rounds'),M.battle(map)?T('起始 ','Start ')+map.gold[0]+T(' 金',' gold'):'',
+      detail,elite?T('精锐 ','Elite ')+elite:'',map.rules?.puzzle?T(['基础机关','进阶机关','复杂机关'],['Simple puzzles','Intermediate puzzles','Advanced puzzles'])[difficulty]:''].filter(Boolean).join(' · ')
+  }
   function approach(ui, ch) {
     const { T, L, icon } = ui
     return ch.routes ? `<div class="atlas-route"><b>${icon('move')}${T('行军建议', 'Approach')}</b><p>${L(ch.routes)}</p></div>` : ''
   }
   function chapterBrief(ui, map) {
     const { T, icon } = ui
-    const index = M.chapters.indexOf(map)
+    const index = ui.s?.chapter??M.chapters.indexOf(map)
     const start = home(map)
     return `<div class="atlas-brief">
       ${survey(ui, map, index)}
@@ -260,10 +268,11 @@
     </div>`
   }
 
-  function showCampaign(ui, { main = true, trial = false, index } = {}) {
+  function showCampaign(ui, { main = true, trial = false, index, difficulty } = {}) {
     const { T, L, s, icon, btn, dialog } = ui
     const { chapters } = M
     let active = index ?? (s.config ? 0 : s.chapter)
+    difficulty??=M.difficultyOf(s)
     const number = i => String(i + 1).padStart(2, '0')
     const tab = (ch, i) => `<div class="atlas-entry">
       <button data-atlas-preview="${i}" aria-pressed="${active === i}" title="${T('查看地图', 'Preview map')}">
@@ -275,7 +284,7 @@
     const resume = !main ? btn('campaign', icon('book') + T('返回主线战役', 'Resume campaign')) :
       trial ? btn('trial', icon('load') + T('继续上次自由局', 'Resume free play')) : ''
     const preview = () => {
-      const ch = chapters[active]
+      const ch = M.mapOf({chapter:active,difficulty})
       return `<div class="atlas-cover"><div>
           <small>${T('第 ', 'Chapter ')}${number(active)}${T(' 章', '')} · ${tag(ui, ch)}</small>
           <strong>${L(ch.title)}</strong><span>${scale(ui, ch)}</span>
@@ -283,6 +292,10 @@
           <button class="btn gold" data-atlas-play>${icon('play')}${T('开始自由局', 'Start free play')}</button>
           <button class="btn" data-atlas-wards>${icon('shield')}${T('守护设置', 'Guard settings')}</button>
         </div></div>
+        <div class="atlas-challenge">
+          <div class="tabs">${M.difficultyNames(T).map((name,i)=>`<button class="btn ${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" data-atlas-difficulty="${i}">${name}</button>`).join('')}</div>
+          <small>${difficultySummary(ui,ch,difficulty)}</small>
+        </div>
         <div class="atlas-goal">${icon('flag')}<b>${L(ch.goal)}</b></div>
         ${survey(ui, ch, active)}
         ${approach(ui, ch)}`
@@ -306,11 +319,20 @@
     }
     highlight()
     ui.bind(e => {
+      const pick=e.target.closest('[data-atlas-difficulty]')
+      if(pick){
+        e.stopPropagation()
+        difficulty=Number(pick.dataset.atlasDifficulty)
+        pane.innerHTML=preview()
+        highlight()
+        return
+      }
       if (e.target.closest('[data-atlas-wards]')) {
         e.stopPropagation()
         const ch = chapters[active]
         M.showWardEditor(ui, active, {
-          back: () => showCampaign(ui, { main, trial, index: active }),
+          difficulty,
+          back: () => showCampaign(ui, { main, trial, index: active, difficulty }),
           image: z => miniature(ch, active, ch.layers[z]),
           pin: p => pin(ch.layers[p.z ?? 0], p)
         })
@@ -332,5 +354,5 @@
       highlight()
     })
   }
-  Object.assign(M, { styleChapter, chapterBrief, showCampaign })
+  Object.assign(M, { styleChapter, chapterBrief, showCampaign, difficultySummary })
 })()

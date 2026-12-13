@@ -117,8 +117,8 @@ test('loose supplies are single use and respawn independently of the combat RNG'
   assert.equal(s.eco.caches.length, count)
 })
 
-test('construction limits, exclusive upgrades, capture and income transfer', () => {
-  const s = city()
+test('a single-build map enforces its limit and a captured timber guild loses its gold bonus', () => {
+  const s = city({ townLimits: { build: 1 } })
   supplies(s)
   const plot = M.economy.plotIndex(s, 'mill')
   const p = M.mapOf(s).economy.plots[plot]
@@ -142,11 +142,13 @@ test('construction limits, exclusive upgrades, capture and income transfer', () 
   assert.equal(s.gold[0], gold + income)
   rejected(s, { ...upgrade, branch: 1 })
   assert.equal(M.ecoInspect(s, p).level, 2)
+  const wood = M.economy.production(s, 1).wood
   Object.assign(enemy, point(p))
   M.ecoArrive(s, enemy, [])
   assert.ok(M.valid(s))
   assert.equal(M.ecoIncome(s, 0), 0)
-  assert.equal(M.ecoIncome(s, 1), 3)
+  assert.equal(M.ecoIncome(s, 1), 0)
+  assert.equal(M.economy.production(s, 1).wood, wood + M.ecoBuildings.mill.output.wood)
   assert.equal(M.ecoCount(s, 0), 0)
   assert.equal(M.ecoCount(s, 1), 1)
   rejected(s, order('build', 'mill'))
@@ -154,7 +156,7 @@ test('construction limits, exclusive upgrades, capture and income transfer', () 
 })
 
 test('market quotes match settlement, prevent arbitrage and reject malformed orders', () => {
-  const s = city()
+  const s = city({ townLimits: { trade: 1 } })
   const gold = s.gold[0], stock = M.ecoStock(s)
   const quote = () => M.economy.prices(s, 'gem')
   assert.deepEqual(quote(), { buy: 6, sell: 4 })
@@ -253,7 +255,7 @@ test('crafting, equipped gear refinement, swapping and movement caps', () => {
 })
 
 test('AI develops all four realms, buys scarce inputs and stops after two orders per side', () => {
-  const s = city({ sides: 4, buildings: 6, richness: 1, size: 0 })
+  const s = city({ sides: 4, buildings: 6, richness: 1, size: 0, townLimits: { actions: 2, build: 1 } })
   M.ecoStock(s, 2).crystal = 0
   const purchased = new Set()
   while (s.round < 10) {
@@ -286,14 +288,14 @@ test('city victory requires opponents defeated and the construction target met',
   assert.equal(s.phase, 'won')
 })
 
-test('projects are opt-in and advance one paid stage a turn on a single route', () => {
+test('an opt-in project follows the map’s one-stage limit and locks its chosen route', () => {
   const build = order('project', 'trade')
   for (const s of [M.newGame(0, 11), city(), city({ mode: 'war', project: 'trade' })]) {
     assert.equal(s.eco.projects, undefined)
     assert.equal(M.projectLevel(s), 0)
     rejected(s, build)
   }
-  const s = city({ project: 'either' })
+  const s = city({ project: 'either', townLimits: { project: 1 } })
   supplies(s)
   rejected(s, build)
   accepted(s, order('build', 'mill'))
@@ -363,7 +365,8 @@ test('beacon alternative prerequisites survive a captured plot and heal allies o
 
 test('four AI economies can finish either project with low resources and limited orders', () => {
   for (const project of ['trade', 'beacon', 'either']) {
-    const s = city({ project, sides: 4, size: 0, richness: 1, buildings: 6 })
+    const s = city({ project, sides: 4, size: 0, richness: 1, buildings: 6,
+      townLimits: { actions: 2, build: 1, project: 1 } })
     M.ecoStock(s, 2).crystal = M.ecoStock(s, 3).metal = 0
     while (s.round < 13) {
       let orders = 0
@@ -379,7 +382,7 @@ test('four AI economies can finish either project with low resources and limited
 })
 
 test('a selected project gates victory and invalid project saves are refused', () => {
-  const s = city({ project: 'trade', buildings: 2 })
+  const s = city({ project: 'trade', buildings: 2, townLimits: { project: 1 } })
   supplies(s)
   s.units = s.units.filter(u => !u.side)
   accepted(s, order('build', 'mill'))

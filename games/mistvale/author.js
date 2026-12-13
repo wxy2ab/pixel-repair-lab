@@ -238,7 +238,12 @@
           <small>${T('① 任务地标　□ 通道　● 部队　◆ 机关','① Quest　□ Gate　● Unit　◆ Shrine')}</small>
         </div>
         <div class="chapter-proof">
-          <small>${mode}　·　${L(M.clans[ch.race].name)}　·　${map.w} × ${map.h}　·　${T(['轻松','标准','困难'],['Easy','Standard','Hard'])[ch.difficulty]}</small>
+          <small>${mode}　·　${L(M.clans[ch.race].name)}　·　${map.w} × ${map.h}</small>
+          <div class="story-challenge">
+            <label>${T('本章难度','Difficulty')}<select id="chapter-difficulty">${M.difficultyNames(T).map((v,j)=>option(j,v,ch.difficulty)).join('')}</select></label>
+            ${config.length>1?button('allDifficulty',T('应用到全战役','Apply to all')):''}
+          </div>
+          <div class="challenge-facts">${M.difficultySummary(ui,map,ch.difficulty)}</div>
           <h3>${L(ch.title)}</h3>
           <p>${L(ch.opening)}</p>
           <h4>${icon('flag')} ${L(M.missionKind[ch.quest.kind])}　·　${L(M.bridges[ch.crossing])}</h4>
@@ -257,7 +262,15 @@
       const tab=dialog.querySelector('.chapter-rail [aria-pressed=true]')
       if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-30
       M.sketch(el('story-map'),map,z)
+      function retune(difficulty,all=false){
+        const chapters=book.chapters.map((c,j)=>all||i===j?{...c,difficulty}:c)
+        const updated=M.storyConfig({...book,chapters})
+        draft=updated
+        preview(updated,i,z,route)
+      }
+      el('chapter-difficulty').onchange=e=>retune(Number(e.target.value))
       actions((op,n)=>{
+        if(op==='allDifficulty')retune(ch.difficulty,true)
         if(op==='chapter')preview(config,n,0)
         if(op==='layer')preview(config,i,n,route)
         if(op==='route')preview(config,i,z,n)

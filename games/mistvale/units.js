@@ -259,8 +259,10 @@
   for(const roster of [...armies,allies])configure(roster)
   const matchup=(attack,foe)=>counters[attack.school]?.[formation(foe)]??0
   Object.assign(MV,{roles,counters,formation,groundFor,groundPower,matchup,travelTypes})
+  MV.baseRank = u => (MV.creatures?.[u.type]?.ranks ?? allies[u.type] ?? armies[u.side?1:0][u.type])[u.branch ?? 0]
   MV.stats = u => {
-    const base = (MV.creatures?.[u.type]?.ranks ?? allies[u.type] ?? armies[u.side?1:0][u.type])[u.branch ?? 0]
+    const raw=MV.baseRank(u)
+    const base=MV.heroStats?MV.heroStats(u,raw):raw
     const rank = u.gear && MV.gearStats ? MV.gearStats(base,u.gear) : base
     const trained = MV.ecoStats ? MV.ecoStats(u,rank) : rank
     return u.perks ? MV.storyStats(u,trained) : trained

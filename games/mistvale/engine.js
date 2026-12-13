@@ -8,7 +8,11 @@
   const key = p => (p.z ? p.z + ':' : '') + p.x + ',' + p.y
   const same = (a, b) => a.x === b.x && a.y === b.y && (a.z ?? 0) === (b.z ?? 0)
   const pos = ({ x, y, z = 0 }) => ({ x, y, z })
-  const mapOf = s => MV.scenarioMap ? MV.scenarioMap(s) : MV.chapters[s.chapter]
+  const mapOf = s => {
+    if (MV.scenarioMap) return MV.scenarioMap(s)
+    const base=MV.chapters[s.chapter]
+    return s.difficulty===undefined?base:MV.classicMap(base,s.chapter,s.difficulty)
+  }
   const atLayer = (s, z = 0) => mapOf(s).layers?.[z] ?? (z === 0 ? mapOf(s) : undefined)
   const at = (s, id) => s.units.find(u => u.id === id)
   const tile = (s, p) => atLayer(s, p.z)?.tiles[p.y]?.[p.x]
@@ -149,9 +153,9 @@
       for (const step of buckets[i] ?? []) {
         const current=step.crossing?crossings.get(key(step))[step.crossing]:found.get(key(step))
         if (current !== step || step.cost === limit) continue
-        // Entering a new village consumes all remaining movement. Keep the
-        // destination reachable but do not use it as a shortcut to other cells.
-        if (!goals && step.cost > 0 && tile(s, step) === 'v' && s.villages[key(step)] !== unit.side) continue
+        // Hostile villages and fortified sites are destinations, never shortcuts.
+        if (!goals && step.cost > 0 && ((tile(s, step) === 'v' && s.villages[key(step)] !== unit.side) ||
+            MV.defensePreview?.(s, unit, step))) continue
         const back = goals && terrainInfo(s, step.x, step.y, unit, step.z, rank)
         // A target hovering beyond the bank is still a valid destination
         // for an approach, even when the attacker cannot occupy its tile.
@@ -183,13 +187,14 @@
     }
     return found
   }
-  function moves(s, id) {
+  function moves(s, id, avoidLoss = false) {
     const unit = at(s, id)
     if (!active(s, unit) || !unit.mp) return []
     const result = []
     const dens=MV.wildUnits?.(s)??[]
     for (const dest of routes(s, unit).values()) {
       if (!dest.cost || !canStand(s,dest,unit) || dens.some(p=>same(p,dest))) continue
+      if (avoidLoss && MV.defensePreview?.(s, unit, dest)?.failed) continue
       const path = []
       for (let step = dest; step.prev; step = step.prev) path.push(pos(step))
       result.push({ ...pos(dest), cost: dest.cost, path: path.reverse() })
@@ -234,13 +239,13 @@
   function pursue(s,u,goal) {
     if(!active(s,u)||!u.mp||!goal||same(u,goal))return null
     const link=portalAt(s,u)
-    const destinations=moves(s,u.id)
+    const destinations=moves(s,u.id,true)
     const step=p=>({kind:'move',id:u.id,...pos(p)})
     if(destinations.some(p=>same(p,goal)))return step(goal)
     for(const avoid of [true,false]){
       const field=routes(s,u,[goal],avoid)
       const cost=p=>field.get(key(p))?.cost??Infinity
-      if(link?.can&&cost(link.to)<cost(u))return {kind:'travel',id:u.id}
+      if(link?.can&&cost(link.to)<cost(u)&&!MV.defensePreview?.(s,u,link.to)?.failed)return {kind:'travel',id:u.id}
       let best=cost(u), pick
       for(const p of destinations){
         if(cost(p)<best){best=cost(p);pick=p}
@@ -318,6 +323,36 @@
     s.phase = phase
     s.reason = reason
   }
+  // Site defenses and ordinary combat share revival, equipment and victory rules.
+  function fallen(s, target, events) {
+    if (MV.revive?.(s, target, events)) return
+    MV.dropGear?.(s, target)
+    const index = s.units.indexOf(target)
+    if (index >= 0) s.units.splice(index, 1)
+    events.push({ kind: 'death', id: target.id, ...pos(target) })
+    if (target.type === 'leader') {
+      if (target.side === 0) finish(s, 'lost', 'leader')
+      else if (mission(s) === 'commander') finish(s, 'won', 'commander')
+    }
+    // Under elimination rules the army fights on after losing its commander.
+    const side = target.side
+    if (!s.config || !side || target.wild !== undefined || !MV.defeated(s, side)) return
+    s.units = s.units.filter(u => u.side !== side)
+    for (const [k, owner] of Object.entries(s.villages)) if (owner === side) delete s.villages[k]
+    for (const [k, fort] of Object.entries(s.eco?.forts ?? {})) if (fort.side === side) delete s.eco.forts[k]
+    events.push({ kind: 'rout', side })
+  }
+  function defendSite(s, unit, events) {
+    const defense = MV.defensePreview?.(s, unit, unit)
+    if (!defense) return true
+    unit.mp = 0
+    unit.hp = defense.hp
+    events.push({ kind: 'defense', id: unit.id, ...pos(unit), ...defense })
+    if (!unit.hp) fallen(s, unit, events)
+    if (!unit.hp) return false
+    MV.clearFort(s, unit)
+    return true
+  }
   function fight(s, a, b, { attacker, defender }, events) {
     a.mp = 0
     a.acted = true
@@ -330,14 +365,7 @@
       target.hp -= damage
       events.push({ kind: 'strike', id: from.id, target: target.id, damage, chance, hp: target.hp, range: attack.range, ...pos(target) })
       if (!target.hp) {
-        if (MV.revive?.(s, target, events)) return true
-        MV.dropGear?.(s, target)
-        if(target.wild===undefined)s.units.splice(s.units.indexOf(target), 1)
-        events.push({ kind: 'death', id: target.id, ...pos(target) })
-        if (target.type === 'leader') {
-          if (target.side === 0) finish(s, 'lost', 'leader')
-          else if (mission(s) === 'commander') finish(s, 'won', 'commander')
-        }
+        fallen(s, target, events)
         return true
       }
     }
@@ -347,52 +375,61 @@
     }
     if (a.hp) a.xp = Math.min(stats(a).xp, a.xp + (b.hp ? 4 : 12))
     if (b.hp) b.xp = Math.min(stats(b).xp, b.xp + (a.hp ? 2 : 12))
-    // In a command victory all troops surrender when their leader falls.
-    // In elimination games they fight on but can no longer recruit.
-    if(s.config)for(const fallen of [a,b]){
-      if(fallen.hp || !fallen.side || fallen.wild!==undefined || !MV.defeated(s,fallen.side))continue
-      s.units=s.units.filter(u=>u.side!==fallen.side)
-      for(const [k,side] of Object.entries(s.villages))if(side===fallen.side)delete s.villages[k]
-      events.push({kind:'rout',side:fallen.side})
-    }
+    if (a.hp) MV.gainHeroXP?.(a, b.hp ? 8 : 18)
+    if (b.hp) MV.gainHeroXP?.(b, a.hp ? 4 : 14)
   }
 
-  function spawn(s, unit, reserve = false) {
+  function spawn(s, unit, reserve = false, events = []) {
     const { type, side, branch = 0, xp = 0 } = unit
     const inherited = !side && s.config?.book ? {perks: MV.legacy(s)} : {}
     if (inherited.perks && unit.training) inherited.training = {...unit.training}
+    if (!side && unit.hero) inherited.hero = structuredClone(unit.hero)
+    if (!side && unit.learned) inherited.learned = [...unit.learned]
     const rank = stats({...unit,...inherited})
     const result = { ...pos(unit), id: s.nextId++, type, side, branch, xp,
       hp: rank.hp, mp: reserve ? 0 : rank.mp, acted: reserve, ...inherited }
     if (unit.guard) result.guard = pos(unit)
     s.units.push(result)
-    if (tile(s, result) === 'v') s.villages[key(result)] = side
+    if (tile(s, result) === 'v' && defendSite(s, result, events)) s.villages[key(result)] = side
     return result
   }
   function veterans(s, ids = []) {
     const army = s.units.filter(u => !u.side && u.hp > 0)
     const leader = army.find(u => u.type === 'leader')
     const escort = army.filter(u => u !== leader && ids.includes(u.id)).slice(0, 2)
-    return [leader, ...escort].filter(Boolean).map(({ type, branch, xp, training }) =>
-      s.config?.book && training ? {type,branch,xp,training:{...training}} : {type,branch,xp})
+    return [leader, ...escort].filter(Boolean).map(u => {
+      const {type,branch,xp,training}=u
+      const next={type,branch,xp}
+      if (s.config?.book && training) next.training={...training}
+      if (u.hero) next.hero=MV.heroCarry(u)
+      if (u.learned) next.learned=[...u.learned]
+      return next
+    })
   }
-  function newGame(chapter = 0, seed = Date.now(), carry = [], inherit, config, lineage) {
-    const map = mapOf({chapter,config,lineage})
+  function newGame(chapter = 0, seed = Date.now(), carry = [], inherit, config, lineage, difficulty=1) {
+    if(config&&difficulty!==1)throw Error('Generated chapters use their own difficulty')
+    const map = mapOf({chapter,config,lineage,difficulty:config?undefined:difficulty})
     const s = {
       chapter, round: 1, side: 0, nextId: 1, seed: seed >>> 0, rng: seed >>> 0,
       gold: [...map.gold], units: [], villages: {}, phase: 'playing', reason: '',
     }
-    if(config)s.config={...config}
+    if(config){s.config={...config};s.generator=2}
     else if(chapter>0)s.atlas=2
+    if(difficulty!==1)s.difficulty=difficulty
     if(config?.book)s.lineage=lineage?.slice()??Array(chapter).fill(0)
     const leader = carry.find(u => u.type === 'leader')
     for (const unit of map.spawns) {
       const returning = !unit.side && unit.type === 'leader' && leader
-      spawn(s, returning ? { ...unit, branch: leader.branch, xp: leader.xp, training: leader.training } : unit)
+      spawn(s, returning ? { ...unit, branch: leader.branch, xp: leader.xp, training: leader.training,
+        hero: leader.hero, learned: leader.learned } : unit)
     }
     const escort = carry.filter(u => u.type !== 'leader').slice(0, 2)
     for (const [i, u] of escort.entries()) {
-      if (map.veterans[i]) spawn(s, { ...pos(map.veterans[i]), type: u.type, side: 0, branch: u.branch, xp: u.xp, training: u.training })
+      if (map.veterans[i]) {
+        spawn(s, { ...pos(map.veterans[i]), type: u.type, side: 0, branch: u.branch, xp: u.xp,
+          training: u.training, hero: u.hero, learned: u.learned })
+        if (u.hero) (s.hired??=[]).push(u.hero.id)
+      }
     }
     MV.initItems?.(s, inherit)
     if(map.rules?.puzzle)MV.initPuzzles(s)
@@ -404,6 +441,29 @@
     return s
   }
 
+  const startClassic=(chapter=0,difficulty=1,seed=Date.now(),carry=[],bag)=>
+    newGame(chapter,seed,carry,bag,undefined,undefined,difficulty)
+  // Retune only a chapter's opening snapshot. Copy the saved party, deployment
+  // and custom guardians verbatim, including any veterans from earlier maps.
+  function retryClassic(initial,difficulty){
+    if(initial.config||initial.vintage||initial.round!==1||initial.side||initial.phase!=='playing'||
+       ![0,1,2].includes(difficulty))throw Error('Expected a classic chapter start')
+    const retry=structuredClone(initial)
+    if(difficulty===1)delete retry.difficulty
+    else retry.difficulty=difficulty
+    const map=mapOf(retry)
+    retry.gold=[...map.gold]
+    for(const p of map.spawns){
+      if(!p.side||p.guard)continue
+      const u=retry.units.find(v=>v.side===p.side&&v.type===p.type&&same(v,p))
+      if(!u||u.branch===(p.branch??0))continue
+      u.branch=p.branch??0
+      const rank=stats(u)
+      u.hp=rank.hp
+      u.mp=rank.mp
+    }
+    return retry
+  }
   const recruitTypes = s => mapOf(s).armies?.[s.side] ?? (s.side ? mapOf(s).enemies ?? mapOf(s).recruits : mapOf(s).recruits)
   function recruitCells(s) {
     const leader = s.units.find(u => owns(s, u) && u.type === 'leader')
@@ -435,8 +495,8 @@
         for (const reinforcement of wave.spawns) {
           if (s.config && MV.defeated(s,reinforcement.side)) continue
           if (s.units.some(u => same(u, reinforcement))) continue
-          const unit = spawn(s, reinforcement, true)
-          events.push({ kind: 'recruit', id: unit.id })
+          const unit = spawn(s, reinforcement, true, events)
+          if (unit.hp) events.push({ kind: 'recruit', id: unit.id })
         }
       }
     }
@@ -462,12 +522,14 @@
 
   function arrive(s, unit, events) {
     if (tile(s, unit) === 'v' && s.villages[key(unit)] !== s.side) {
+      if (!defendSite(s, unit, events)) return
       s.villages[key(unit)] = s.side
       unit.mp = 0
       events.push({ kind: 'capture', id: unit.id, ...pos(unit), side: s.side })
     }
-    MV.pickup?.(s, unit, events)
     if(s.eco)MV.ecoArrive(s,unit,events)
+    if (!unit.hp) return
+    MV.pickup?.(s, unit, events)
     if(mapOf(s).rules?.puzzle && !unit.side)MV.puzzleArrive(s,unit,events)
     if (mission(s) === 'hold' && s.side === 1 && same(unit, base(s, 0))) finish(s, 'lost', 'fort')
   }
@@ -478,11 +540,24 @@
     const unit = at(s, action.id)
     const events = []
     switch (action.kind) {
+      case 'hireHero':
+      case 'levelHero':
+      case 'talent':
+      case 'bond':
+        if(!MV.heroAct?.(s,action,events))return null
+        break
+      case 'learn':
+        if(!MV.learn?.(s,action,events))return null
+        break
       case 'encounter':
         if(!MV.wildAct?.(s,action,events))return null
         break
       case 'skill':
         if(!MV.skillCast?.(s,action,events))return null
+        if (events.some(e=>e.kind==='skill' && e.damage)) {
+          unit.xp=Math.min(stats(unit).xp,unit.xp+(events.some(e=>e.kind==='death')?12:4))
+        }
+        MV.gainHeroXP?.(unit,events.some(e=>e.kind==='death')?18:8)
         break
       case 'order':
         if(!MV.command?.(s,action,events))return null
@@ -552,12 +627,14 @@
       default:
         return null
     }
+    if (unit && events.some(e=>e.kind==='capture'||e.op==='occupy'||e.kind==='bound')) MV.gainHeroXP?.(unit,6)
     if(s.config?.book)MV.missionAfter(s,action,events)
     if(!s.config)MV.operationAfter?.(s,action,events)
     if(s.config && s.phase==='playing'){
       const {current,required}=progress(s)
       if(current===required)finish(s,'won','expedition')
     }
+    if(s.phase==='won'&&MV.gainHeroXP)for(const u of s.units)MV.gainHeroXP(u,24)
     return events
   }
 
@@ -580,7 +657,9 @@
     const map = mapOf(s)
     const task = mission(s)
     const promoted = allies.find(promotable)
-    if (promoted) return { kind: 'promote', id: promoted.id, branch: promoted.id % 2 + 1 }
+    if (promoted) return { kind: 'promote', id: promoted.id, branch: MV.heroPromotion?.(s,promoted,orders) ?? promoted.id % 2 + 1 }
+    const hero=!side&&MV.heroAI?.(s,orders)
+    if(hero)return hero
     const pact=MV.wildAI?.(s)
     if(pact)return pact
     if(s.eco){
@@ -644,7 +723,7 @@
       const id = unit.id
       const link = portalAt(s, unit)
       const canMove = (unit.mp === rank.mp || link?.can) && unit.type !== 'leader' && !MV.operationReserved?.(s,unit)
-      const destinations = canMove ? moves(s, id) : []
+      const destinations = canMove ? moves(s, id, true) : []
       if (attackingFort && destinations.some(p => same(p, fort))) return { kind: 'move', id, ...pos(fort) }
       const goals = unit.guard ? [] : objectives
       const movement = unit.type + ':' + unit.branch + ':' + rank.mp
@@ -652,7 +731,8 @@
       const field = costs.get(movement)
       const remaining = p => field?.get(key(p))?.cost ?? 10000
       // Never spend a turn shuttling between the two ends of one passage.
-      if (canMove && link?.can && field?.has(key(link.to)) && remaining(unit) > remaining(link.to)) {
+      if (canMove && link?.can && field?.has(key(link.to)) && remaining(unit) > remaining(link.to) &&
+          !MV.defensePreview?.(s, unit, link.to)?.failed) {
         consider(25 + remaining(unit) - remaining(link.to), { kind: 'travel', id })
       }
       for (const p of [unit, ...destinations]) {
@@ -661,7 +741,8 @@
         const stationed = moving ? { ...unit, ...pos(p) } : unit
         const cover = terrainInfo(s, p.x, p.y, unit).defense
         const capture = tile(s, p) === 'v' && s.villages[key(p)] !== side
-        const objective = capture ? (villages.some(v => same(p, v)) ? 90 : 16) : 0
+        const cost = moving ? MV.defensePreview?.(s, unit, p)?.damage ?? 0 : 0
+        const objective = (capture ? (villages.some(v => same(p, v)) ? 90 : 16) : 0) - cost
         if (moving && goals.length) {
           const gain = remaining(unit) - remaining(p)
           if (gain > 0 || capture) consider(2 * gain + cover / 20 + objective, move)
@@ -691,6 +772,8 @@
   function checkSave(s) {
     if (!s || !integer(s.chapter, 0, s.config ? MV.scenario(s.config).length-1 : MV.chapters.length - 1)) return false
     if (s.config!==undefined && (!s.config || Object.keys(s.config).length!==Object.keys(MV.scenario(s.config)).length))return false
+    if(s.difficulty!==undefined&&(s.config||s.vintage||!integer(s.difficulty,0,2)))return false
+    if(s.generator!==undefined&&(!s.config||s.generator!==2))return false
     const map = mapOf(s)
     const lastSide=map.gold.length-1
     if(s.vintage!==undefined&&(s.vintage!==true||s.config||s.atlas||!MV.legacyChapters?.[s.chapter]))return false
@@ -705,6 +788,8 @@
         || !integer(s.nextId, 2, 10000) || !Array.isArray(s.units) || s.units.length > size
         || !Array.isArray(s.gold) || s.gold.length !== map.gold.length || !s.gold.every((n,side) => integer(n, 0, side ? 10000 : Number.MAX_SAFE_INTEGER))
         || !s.villages || typeof s.villages !== 'object' || Array.isArray(s.villages)) return false
+    if (MV.validHeroes && !MV.validHeroes(s))return false
+    if (MV.validStudies && !MV.validStudies(s))return false
     for (const [id, side] of Object.entries(s.villages)) {
       const [y, x, z = 0] = id.split(/[:,]/).reverse().map(Number)
       const p = { x, y, z }
@@ -763,6 +848,6 @@
   }
 
   Object.assign(MV, { atLayer, mapOf, villageKey: key, portalAt, progress, neighbors, distance, time, terrainInfo, moves, targets, preview, income, attackDamage,
-    sight,inReach,evasion,expected,followup,canStand,waterKind,spawn,forecast,fight,
-    veterans, newGame, recruitTypes, recruitCells, act, ai, valid, pursue, routes })
+    sight,inReach,evasion,expected,followup,canStand,waterKind,spawn,forecast,fight,defendSite,fallen,
+    veterans, newGame, startClassic, retryClassic, recruitTypes, recruitCells, act, ai, valid, pursue, routes })
 })()

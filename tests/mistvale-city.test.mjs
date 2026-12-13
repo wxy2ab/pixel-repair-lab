@@ -43,7 +43,7 @@ function funded() {
 
 test('each of the three capital paths reaches tier IV on a scarce map using only legal income and trade', () => {
   for (const [type, path] of Object.entries(M.capitalPaths)) {
-    const s = newCity({ richness: 1 })
+    const s = newCity({ richness: 1, townLimits: { build: 1 } })
     assert.equal(M.capitalLevel(s), 1)
     reject(s, capital(type))
     const tasks = ['mill', 'quarry', type, 'academy', type, 'sanctum', 'forge', type]
@@ -86,7 +86,7 @@ test('each of the three capital paths reaches tier IV on a scarce map using only
   }
 })
 
-test('all twelve building paths progress through four paid ranks, keep their specialty and transfer intact', () => {
+test('all sixteen building paths reach tier IV and fall back to the base building after capture', () => {
   for (const type of Object.keys(M.ecoBuildings)) for (const branch of [1, 2]) {
     const s = funded()
     accept(s, build(type))
@@ -104,8 +104,6 @@ test('all twelve building paths progress through four paid ranks, keep their spe
           }
         }
         accept(s, capital('citadel'))
-        reject(s, cmd)
-        nextRound(s)
         reject(s, { ...cmd, branch: 3 - branch })
       }
       reject(s, { ...cmd, level: level + 1 })
@@ -128,9 +126,11 @@ test('all twelve building paths progress through four paid ranks, keep their spe
     reject(s, cmd)
     const foreign = M.economy.production(s, 1)
     M.ecoArrive(s, { ...plot, id: 11, side: 1 }, [])
-    assert.equal(M.ecoInspect(s, plot).level, 4)
-    assert.ok(M.economy.has(s, 1, type, branch))
-    for (const [k, n] of Object.entries(M.economy.rankOf(s.eco.sites[cmd.index]).output)) foreign[k] += n
+    assert.equal(M.ecoInspect(s, plot).level, 1)
+    assert.equal(s.eco.sites[cmd.index].branch, 0)
+    assert.ok(M.economy.has(s, 1, type))
+    assert.ok(!M.economy.has(s, 1, type, branch))
+    for (const [k, n] of Object.entries(M.ecoBuildings[type].output)) foreign[k] += n
     assert.deepEqual(M.economy.production(s, 1), foreign)
     assert.ok(M.valid(clone(s)))
   }
@@ -210,7 +210,8 @@ test('haven spells and citadel combat previews use the caster and target realms 
 })
 
 test('four AI realms preserve construction goals and fund their own paths, workshops and three project stages', () => {
-  const s = newCity({ sides: 4, seed: 73, project: 'either', richness: 1 })
+  const s = newCity({ sides: 4, seed: 73, project: 'either', richness: 1,
+    townLimits: { actions: 2, build: 1, project: 1 } })
   while (s.round < 19) {
     for (let command; (command = M.ecoAI(s));) {
       if (command.op === 'capital') {

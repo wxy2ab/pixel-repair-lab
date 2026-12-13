@@ -143,20 +143,23 @@
   }
   const dist = (a, b) => M.distance(a, b)
   const nearest = (p, list) => list.reduce((d, q) => Math.min(d, dist(p, q)), Infinity)
-  function reserveSites(f, count, rng, start) {
+  function reserveSites(f, count, rng, start, generator) {
     const { w, h, at } = f
-    const left = 2, right = w - 3, low = h - 3
+    // On compact three- or four-army maps, two keeps shared a flank only
+    // eight hexes apart. Leave ten hexes and keep all six ramparts playable.
+    const high = generator >= 2 && h === 13 && count >= 3 ? 1 : 2
+    const left = 2, right = w - 3, low = h - 1 - high
     const south = start ? start[0] === 's' : rng.int(2)
     const mid = Math.floor(low / 2) + 1
     let seats
     if (start) {
       // Put the first rival across the river. Further rivals occupy the
       // remaining corners, leaving at least eight hexes between any keeps.
-      seats = [[left, 2], [right, low], [right, 2], [left, low]].slice(0, count)
+      seats = [[left, high], [right, low], [right, high], [left, low]].slice(0, count)
     } else if (count === 4) {
-      seats = [[left, 2], [right, 2], [right, low], [left, low]]
+      seats = [[left, high], [right, high], [right, low], [left, low]]
     } else if (count === 3) {
-      seats = [[left, mid], [right, 2], [right, low]]
+      seats = [[left, mid], [right, high], [right, low]]
     } else {
       const y = 2 + rng.int(h - 4)
       seats = [[left, y], [right, h - 1 - y]].slice(0, count)
@@ -356,6 +359,51 @@
     }
     for (const p of f.cells) if (!reached.has(p)) p.tile = 'm'
   }
+  // The road network connects the main stops. Small patches behind water or
+  // lava can still hold a shrine, supplies or loot. Join every dry patch to the
+  // main network without using a flight ability, a ford or a guardian pact.
+  // Run after placement and never draw from the layout or combat RNG.
+  function connectGround(f) {
+    const dry = p => p.tile !== 'm' && p.tile !== 'w'
+    const reached = new Set()
+    function flood(start) {
+      const queue = [start]
+      reached.add(start)
+      for (const p of queue) for (const q of p.near) {
+        if (!dry(q) || reached.has(q)) continue
+        reached.add(q)
+        queue.push(q)
+      }
+    }
+    flood(f.stops[0])
+    for (const island of f.cells) {
+      if (!dry(island) || reached.has(island)) continue
+      // Prefer extending an existing shore. Leave authored river channels
+      // untouched, even when this means opening a pass through the bank.
+      const cost = new Map([[island, 0]]), prev = new Map()
+      const buckets = [[island]]
+      let bank
+      search: for (let i = 0; i < buckets.length; i++) {
+        for (const p of buckets[i] ?? []) {
+          if (cost.get(p) !== i) continue
+          if (reached.has(p)) { bank = p; break search }
+          for (const q of p.near) {
+            if (q.channel) continue
+            const next = i + (dry(q) ? 0 : q.tile === 'w' ? 1 : 5)
+            if (next >= (cost.get(q) ?? Infinity)) continue
+            prev.set(q, p)
+            cost.set(q, next)
+            ;(buckets[next] ??= []).push(q)
+          }
+        }
+      }
+      if (!bank) throw Error('No dry route to realm ' + f.z)
+      for (let q = prev.get(bank); q; q = prev.get(q)) {
+        if (!dry(q)) q.tile = q.tile === 'w' ? 'b' : 'h'
+      }
+      flood(island)
+    }
+  }
   const openGround = p => '.rfh'.includes(p.tile)
   function allocate(f, rng, origin, radius, away = []) {
     return f.choose(p => {
@@ -390,14 +438,19 @@
     map.portals = links
   }
 
-  function deploy(map, surface, bases, config, index, rng) {
+  function deploy(map, surface, bases, config, index, rng, generator) {
     const { difficulty, race } = config
     const peaceful = bases.length === 1
     const climax = index > 0 && index === config.length - 1
     const strategies = rng.shuffle(Object.keys(styles))
     const clans = rng.shuffle([2, 3, 4, 5].filter(c => c !== race))
     const center = surface.at(Math.floor(map.w / 2), Math.floor(map.h / 2))
-    map.gold = [45 - 7 * difficulty + 4 * Math.max(0, bases.length - 2)]
+    // With an extra opponent the player must cover another approach to the
+    // keep. In a duel the sole rival also needs enough to field a first recruit.
+    const extraFronts = Math.max(0, bases.length - 2)
+    const allowance = generator >= 2 && !peaceful ? 2 * extraFronts + (difficulty === 0 ? 9 : 0) : 0
+    const duel = generator >= 2 && bases.length === 2 && difficulty === 1 ? 5 : 0
+    map.gold = [45 - 7 * difficulty + 4 * extraFronts + allowance]
     map.armies = []
     map.tactics = ['player']
     map.enemyLimit = 4 + difficulty + Number(climax)
@@ -410,7 +463,7 @@
       map.armies.push(options)
       if (side) {
         map.tactics.push(strategies[side - 1])
-        map.gold.push(5 + difficulty * 6 + (climax ? 5 : 0) + rng.int(5))
+        map.gold.push(5 + difficulty * 6 + duel + (climax ? 5 : 0) + rng.int(5))
       }
       map.spawns.push(troop(side, 'leader', base))
       const count = side ? 2 + Number(bases.length === 2) + Number(difficulty === 2) : peaceful ? 4 : 5
@@ -468,7 +521,7 @@
     map.treasure = { ...pos(p), item: rng.pick(['aurora', 'crown', 'phoenix', 'hourglass']) }
   }
 
-  function generate(config, index = 0) {
+  function generate(config, index = 0, generator = 2) {
     const { seed, mode, sides, size, difficulty, richness, victory, puzzles, buildings } = config
     const chapter = config.book?.chapters[index]
     const journey = random(seed)
@@ -481,15 +534,20 @@
       difficulty, richness, victory, buildings, puzzles,
     }
     rules.project=rules.city ? config.project??'off' : 'off'
+    if(config.townLimits)rules.townLimits={...config.townLimits}
     const w = 17 + 4 * size, h = 13 + 3 * size
     const grace = sides === 4 && difficulty === 0 ? 3 : 0
     const limit = mode === 'puzzle' ? 15 + 3 * puzzles + 3 * size
       : 20 + 4 * size + 3 * (sides - 2) + (rules.city ? buildings : 0) + (rules.puzzle ? puzzles * 2 : 0) + grace + (rules.project==='off'?0:5)
-    const map = { w, h, rules, limit: limit + (chapter ? 8 + size * 3 : 0), mission: 'expedition' }
+    // Allow time to cross additional fronts and finish stragglers. A puzzle
+    // board costs actions, not turns, so its travel budget is independent.
+    const travel = generator >= 2 && mode !== 'puzzle'
+      ? 2 * (sides - 2) + (victory === 'eliminate' ? 3 + size : 0) : 0
+    const map = { w, h, rules, limit: limit + travel + (chapter ? 8 + size * 3 : 0), mission: 'expedition' }
     describe(map, config, index, places, arc)
     const fields = [0, 1, 2].map(z => field(w, h, z, rng))
     const surface = fields[0]
-    const bases = reserveSites(surface, mode === 'puzzle' ? 1 : sides, rng, chapter?.start)
+    const bases = reserveSites(surface, mode === 'puzzle' ? 1 : sides, rng, chapter?.start, generator)
     countryside(surface, chapter?.biome ?? places[index][2], rng, chapter?.crossing)
     passages(map, fields, bases, rng)
     if (chapter) landmarks(map, fields, chapter)
@@ -499,8 +557,9 @@
       for (let i = 0; i < extra; i++) settlement(f, null, rng)
       buildNetwork(f, rng)
     }
-    deploy(map, surface, bases, config, index, rng)
+    deploy(map, surface, bases, config, index, rng, generator)
     supplies(map, fields, bases, config, rng)
+    if (generator >= 2) fields.forEach(connectGround)
     map.layers = fields.map(({ z, cells }) => ({
       w, h, z, spawns: map.spawns.filter(u => u.z === z),
       tiles: Array.from({ length: h }, (_, y) => cells.slice(y * w, (y + 1) * w).map(p => p.tile).join('')),

@@ -16,6 +16,23 @@ import '../games/mistvale/library.js'
 
 const M = globalThis.MV
 const copy = () => structuredClone(M.storySamples.campaign)
+test('AI-authored town limits apply only to the requested chapter and survive story export', () => {
+  const book = copy()
+  book.chapters[0].mode = 'war'
+  book.chapters[0].townLimits = { build: 1 }
+  const config = M.readStory(JSON.stringify(book))
+  assert.deepEqual(M.readStory(JSON.stringify(config.book)), config)
+  assert.equal(config.stages[1].townLimits, undefined)
+  const s = M.createExpedition(config)
+  assert.ok(M.act(s, { kind: 'economy', op: 'build', type: 'mill' }))
+  assert.equal(M.act(s, { kind: 'economy', op: 'build', type: 'quarry' }), null)
+  assert.equal(M.townBlocked(s, 'capital'), 'build')
+  assert.equal(M.townBlocked(s, 'train'), null)
+  assert.ok(M.valid(JSON.parse(JSON.stringify(s))))
+  book.chapters[0].townLimits = { train: -1 }
+  assert.throws(() => M.storyConfig(book), e => Boolean(e.storyError?.zh && e.storyError?.en))
+})
+
 test('writer accepts fenced JSON and keeps explicit seed, chapter length, mode and difficulty constraints', () => {
   const settings = { seed: 9, difficulty: '0', mode: 'war', theme: '钟声', count: 1 }
   const { system, prompt } = M.storyPrompt({ ...settings, apiKey: 'ignore-me', baseUrl: 'ignore-this', state: 'private' })

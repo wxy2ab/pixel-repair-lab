@@ -1,0 +1,252 @@
+// Hero management and field study share one picker. Every offer, price and
+// restriction comes from the live game so a refresh also reflects spent stock.
+;(() => {
+  'use strict'
+  const M = globalThis.MV
+  const button = (key, label, style = '', disabled = false, selected) =>
+    `<button type="button" data-academy="${key}" class="${style}"${disabled ? ' disabled' : ''}
+      ${selected == null ? '' : `aria-pressed="${selected}"`}>${label}</button>`
+  const marks = (n, max) => `<span class="ac-pips" aria-hidden="true">${Array.from({ length: max },
+    (_, i) => `<i class="${i < n ? 'lit' : ''}"></i>`).join('')}</span>`
+  const pathColors = ['#eaa575', '#7ce1c1', '#bca6fa', '#f3cc81']
+  const pathway = ['blade', 'move', 'star', 'crown']
+  const roleColors = { blade: '#e49a74', armor: '#72cbd7', line: '#81c7e5', rider: '#efa66d', wing: '#8db5ef', mend: '#6ad9bc', bow: '#92c783', spell: '#d4a5f5' }
+
+  function showAcademy(ui, tab = 'growth', id = ui.selected?.id, filter = 'all') {
+    const { s, T, L, icon, portrait, dialog } = ui
+    const tabs = {
+      hire: ['recruit', T('招募', 'Hire')], growth: ['crown', T('成长', 'Growth')],
+      bond: ['blade', T('组合', 'Bond')], study: ['book', T('研习', 'Study')],
+    }
+    const troops = s.units.filter(u => u.side === 0)
+    const heroes = troops.filter(u => M.heroInfo(u))
+    const roster = tab === 'study' ? troops : heroes
+    const unit = roster.find(u => u.id === id) || roster[0]
+    const hero = unit && M.heroInfo(unit)
+    const rank = unit && M.stats(unit)
+    const orders = new Map()
+    const stock = { gold: s.gold[0], ...(s.eco ? M.ecoStock(s, 0) : {}) }
+    const resources = { gold: { zh: '金币', en: 'Gold' }, ...M.ecoResourceNames }
+    const place = p => T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])[p.z ?? 0] + ' · ' + (p.x + 1) + ',' + (p.y + 1)
+    const where = p => button('locate', icon('frame') + place(p), 'ac-locate')
+    const role = u => roleColors[M.formation(u)] || '#e5bc75'
+    const reach = n => n + T(' 格', n === 1 ? ' hex' : ' hexes')
+    const command = (key, action, caption, reason, style = '') => {
+      orders.set(key, action)
+      return button(key, caption, 'btn ac-run ' + style, !!reason || s.side !== 0 || s.phase !== 'playing')
+    }
+    const note = text => `<p class="ac-note">${icon('info')}<span>${text}</span></p>`
+    const warning = reason => reason ? `<small class="ac-reason">${L(reason)}</small>` : ''
+    function materials(cost) {
+      if (typeof cost === 'number') cost = { gold: cost }
+      return Object.entries(cost || {}).filter(([, n]) => n > 0 || cost === stock).map(([key, value]) => {
+        const title = L(resources[key])
+        const glyph = key === 'gold' ? icon('gold') : `<canvas data-material="${key}" width="24" height="24"></canvas>`
+        return `<span class="ac-item ${value > (stock[key] ?? 0) ? 'short' : ''}" title="${title}" aria-label="${title} ${value}">${glyph}${value}</span>`
+      }).join('')
+    }
+    function attacks(lines) {
+      return `<div class="ac-attacks">${lines.map(a => `<span>${icon(a.range === 'melee' ? 'blade' : a.magic ? 'star' : 'bow')}
+        ${L(a.name)} <b>${a.damage}×${a.strikes}</b> · ${reach(a.reach ?? 1)}</span>`).join('')}</div>`
+    }
+    function picker() {
+      if (roster.length < 2) return ''
+      return `<div class="ac-roster">${roster.map(u => {
+        const h = M.heroInfo(u)
+        const name = L(h?.name ?? M.stats(u).name)
+        return button('unit:' + u.id, portrait(u) + `<span><b>${name}</b><small>${h ? 'Lv. ' + h.level + ' · ' : ''}${place(u)}</small></span>`,
+          'ac-choice', false, unit === u)
+      }).join('')}</div>`
+    }
+    function profile() {
+      const a = M.affinities(unit)
+      const title = L(hero?.title ?? M.roles[M.formation(unit)])
+      const power = [['blade', T('力量', 'Might'), a.might], ['move', T('敏捷', 'Agility'), a.agility], ['star', T('精神', 'Spirit'), a.spirit]]
+      return `<section class="ac-profile" style="--accent:${role(unit)}">
+        <div class="ac-nameplate">${portrait(unit)}
+          <div><div class="ac-line"><small>${hero ? icon('crown') : ''}${title}</small>${where(unit)}</div>
+            <div class="ac-identity"><strong>${L(hero?.name ?? rank.name)}</strong>${hero ? `<b>Lv. ${hero.level}</b>` : ''}</div>
+            <div class="ac-vitals"><span>HP ${unit.hp}/${rank.hp}</span><span>${icon('move')} ${rank.mp}</span>
+              ${hero ? `<span>${icon('book')} ${T('研习', 'Study')} ${unit.learned?.length ?? 0}/${hero.slots}</span>` : ''}
+            </div></div></div>
+        <div class="ac-values">${power.map(([symbol, label, value]) =>
+          `<span>${icon(symbol)}${label}<b>${value}</b></span>`).join('')}</div>
+        ${tab === 'study' ? '' : attacks(rank.attacks)}
+      </section>`
+    }
+    function hire() {
+      const offers = M.heroOffers(s)
+      const ready = M.economy.has(s, 0, 'hall')
+      const saving = offers[0].discount
+      const hall = !s.eco ? '' : ready
+        ? `<div class="ac-section"><b class="ac-positive">${icon('check')} ${T('已控制英雄会馆', 'Heroes’ hall held')}</b>${saving ? T(`每人已减 ${saving} 金`, `Save ${saving} gold per hire`) : ''}</div>`
+        : `<div class="ac-line ac-note"><span>${icon('town')} ${T('招募需要英雄会馆', 'Hiring requires a Heroes’ hall')}</span>${button('town:hall', T('前往建设', 'Open town') + icon('next'), 'btn gold')}</div>`
+      return hall + note(T('领主驻守主堡时，英雄会出现在相邻的空城墙上，下回合可行动。每人每章限招一次。',
+        'Keep your lord in the keep and leave an adjacent rampart free. Each hero can join once per chapter and act next turn.')) +
+        `<div class="ac-grid">${offers.map(o => {
+          const u = { type: o.type, branch: 0, side: 0 }
+          return `<article class="ac-card ac-offer" style="--accent:${role(u)}">
+            <div class="ac-line ac-candidate">${portrait(u)}<div><small>${icon('star')}${L(o.title)}</small>
+              <strong>${L(o.name)}</strong></div></div>
+            <p>${L(o.description)}</p>
+            <div class="ac-vitals"><span>${icon('blade')}${T('力量','Might')} ${o.traits.might}</span>
+              <span>${icon('move')}${T('敏捷','Agility')} ${o.traits.agility}</span>
+              <span>${icon('star')}${T('精神','Spirit')} ${o.traits.spirit}</span></div>
+            <div class="ac-footer">${o.reason ? warning(o.reason) : o.cell ? `<small>${icon('flag')} ${T('部署', 'Deploy')} · ${place(o.cell)}</small>` : ''}
+              <div class="ac-line"><span class="ac-cost">${materials(o.cost)}</span>
+              ${command('hire:' + o.id, { kind: 'hireHero', hero: o.id }, T('招募', 'Hire'), o.reason, 'gold')}</div>
+            </div></article>`
+        }).join('')}</div>` + note(s.eco ? T('占领村庄可增加金币收入。也可以在城建的交易页出售多余材料。', 'Claim villages for gold or sell surplus materials in Town.') :
+          T('纯解谜章节没有城建物资，可在此查阅英雄资料。', 'Puzzle chapters have no town supplies. You can still inspect the heroes.'))
+    }
+    function promotion() {
+      const next = M.heroUpgrade(s, unit)
+      if (next.level > 60) return `<div class="ac-section ac-positive">${icon('crown')} ${T('已达最高等级', 'Maximum level reached')} · Lv. 60</div>`
+      const progress = Math.min(100, 100 * hero.xp / next.xp)
+      const xp = `<span class="ac-xp">${next.xp} XP</span>`
+      const offers = next.methods.map(method => {
+        const price = (method.id === 'resources' ? '' : xp) + (method.id === 'xp' ? '' : materials(next.cost))
+        const labels = { xp: T('经验升级', 'Spend XP'), resources: T('资源升级', 'Spend resources'), both: T('升级', 'Level up') }
+        return `<div class="ac-method"><div class="ac-line"><span class="ac-cost">${price}</span>
+          ${command('level:' + method.id, { kind: 'levelHero', id: unit.id, method: method.id }, labels[method.id], method.reason, 'gold')}</div>
+          ${warning(method.reason)}</div>`
+      }).join('')
+      return `<section class="ac-upgrade">
+        <div class="ac-line"><b>${T('下一级', 'Next level')} · Lv. ${next.level}</b><b class="ac-xp">${hero.xp}/${next.xp} XP</b></div>
+        <div class="ac-progress"><i style="width:${progress}%"></i></div>
+        <p>${L(next.bonus)}</p>
+        <div class="ac-methods">${offers}</div>
+        <small>${T('参战、击杀、施法和夺点可获英雄经验，和晋升经验分开累计。从 25 级起，升级需要经验和资源。',
+          'Combat, kills, casting and captures earn hero XP separately from promotion XP. From level 25, upgrades cost both XP and resources.')}</small>
+      </section>`
+    }
+    function growth() {
+      const branches = new Map()
+      for (const node of M.heroTree(s, unit)) {
+        const path = L(node.path)
+        if (!branches.has(path)) branches.set(path, [])
+        branches.get(path).push(node)
+      }
+      const tree = [...branches].map(([path, nodes], i) => {
+        const levels = nodes.map(n => {
+          const full = n.rank >= n.max
+          const title = full ? icon('check') + T('已满', 'Max') : icon('plus') + T('投入 1 点', '1 point')
+          return `<article class="ac-node ${n.rank ? 'active' : ''} ${n.reason ? 'locked' : ''}">
+            <small>Lv. ${n.level}</small><strong>${L(n.name)}</strong>
+            <p>${L(n.description)}</p>
+            <div class="ac-footer">${full ? '' : warning(n.reason)}
+              <div class="ac-line"><span class="ac-ranks">${marks(n.rank, n.max)}${n.rank}/${n.max}</span>
+              ${command('talent:' + n.id, { kind: 'talent', id: unit.id, talent: n.id }, title, full || n.reason)}</div>
+            </div></article>`
+        }).join('')
+        return `<section class="ac-path ${i === 3 ? 'ac-signature' : ''}" style="--accent:${pathColors[i]}"><h4>${icon(pathway[i])} ${path}</h4>${levels}</section>`
+      }).join('')
+      return promotion() + `<div class="ac-section"><b>${T('天赋树', 'Talent tree')}</b>
+        <b class="ac-positive">${T('可用天赋点', 'Available points')} · ${hero.points}</b></div>
+        <p class="ac-caption">${T('从 3 级开始，每 5 级获得 1 点，最多 12 点。25 级和 45 级可学习职业专属天赋。',
+          'Gain 1 point every 5 levels from level 3, up to 12. Class talents become available at levels 25 and 45.')}</p>
+        <div class="ac-tree">${tree}</div>` +
+        note(T('过关时将英雄选为随行老兵，可把等级、天赋和已学技能带入下一章。', 'Choose a hero as a veteran to keep their level, talents and learned skills in the next chapter.'))
+    }
+    function bond() {
+      const list = M.heroBonds(s, unit)
+      const cards = list.map(b => {
+        const base = !b.type
+        const preview = base ? unit : { type: b.type, branch: b.branch, side: 0 }
+        const label = b.active ? icon('check') + T('使用中', 'Active') : base ? T('解除组合', 'Unbind') : T('组合', 'Bond')
+        return `<article class="ac-card ac-template ${b.active ? 'ac-owned' : ''}">
+          <div class="ac-line ac-candidate">${portrait(preview)}<div>
+            <small>${base ? L(hero.title) : b.active ? T('当前组合', 'Current bond') : T('在场兵种', 'Deployed type')}</small>
+            <strong>${L(b.name)}</strong></div></div>${attacks(b.attacks)}
+          <div class="ac-line ac-footer">${b.active ? '' : warning(b.reason)}
+            ${command('bond:' + (b.type || 'base') + ':' + b.branch,
+              { kind: 'bond', id: unit.id, type: b.type, branch: b.branch }, label, b.active || b.reason, b.active ? '' : 'gold')}
+          </div></article>`
+      }).join('')
+      return note(T('每回合在英雄行动前可更换一次。组合替换英雄的默认攻击，不消耗士兵或材料，也不复制装备。选原生攻击可解除。',
+        'Change once per turn before the hero acts. Copy a fielded unit’s attacks without its gear. Keep the unit and all materials. Choose native attacks to unbind.')) +
+        `<div class="ac-grid">${cards}</div>`
+    }
+    function study() {
+      const catalog = M.studyList(s, unit)
+      const learned = catalog.filter(a => a.learned)
+      const slots = M.studySlots(unit)
+      const attrs = M.affinities(unit)
+      const categories = {
+        all: T('全部', 'All'), ready: T('可研习', 'Ready'),
+        'magic-buff': T('增益魔法', 'Magic buff'), 'magic-debuff': T('减益魔法', 'Magic debuff'),
+        'magic-attack': T('攻击魔法', 'Magic attack'), 'skill-buff': T('增益技能', 'Skill buff'),
+        'skill-debuff': T('减益技能', 'Skill debuff'), 'skill-attack': T('攻击技能', 'Skill attack'),
+      }
+      const key = a => a.school + '-' + a.kind
+      const eligible = a => !a.learned && !a.reason
+      const matches = a => filter === 'all' || (filter === 'ready' ? eligible(a) : filter === key(a))
+      const filters = Object.entries(categories).map(([k, title]) =>
+        button('filter:' + k, title + (k === 'ready' ? ' ' + catalog.filter(eligible).length : ''), '', false, filter === k)).join('')
+      const cards = catalog.filter(matches).map(a => {
+        const enough = Object.entries(a.need ?? {}).every(([k, n]) => attrs[k] >= n)
+        const symbol = { buff: 'sun', debuff: 'moon', attack: a.school === 'magic' ? 'star' : 'blade' }[a.kind]
+        const action = a.learned ? icon('check') + T('已学会', 'Learned') : T('研习', 'Learn')
+        return `<article class="ac-card ac-study ${a.learned ? 'ac-owned' : ''}" data-effect="${a.kind}">
+          <div class="ac-line ac-study-title"><span>${icon(symbol)}<b>${L(a.name)}</b></span>
+            <small>${categories[key(a)]} · ${reach(a.reach)}</small></div>
+          <p>${L(a.description)}</p>
+          <div class="ac-footer">
+            <small class="${enough ? 'ac-positive' : 'ac-reason'}">${enough ? icon('check') : icon('info')} ${L(a.requirement)}</small>
+            ${a.learned ? '' : warning(a.reason)}
+            <div class="ac-line"><span class="ac-cost">${a.learned ? '' : materials(a.cost)}</span>
+              ${command('learn:' + a.id, { kind: 'learn', id: unit.id, skill: a.id }, action, !eligible(a), 'gold')}</div>
+          </div></article>`
+      }).join('')
+      return `<div class="ac-section"><b>${T('已研习', 'Learned')} · ${learned.length}/${slots}</b>${marks(learned.length, slots)}</div>
+        <p class="ac-caption">${learned.length ? learned.map(a => L(a.name)).join(' · ') :
+          hero ? T('英雄初始有 4 个槽位，每 10 级增加 1 个。冥想天赋也能增加槽位。', 'Heroes start with 4 slots. Gain one every 10 levels or invest in Meditation.') :
+          T('先选部队，再核对属性和费用。每项研习占用一个槽位。', 'Choose a unit and check its stats and costs. Each learned ability fills one slot.')}</p>
+        <div class="ac-filters">${filters}</div>
+        <div class="ac-grid">${cards || note(T('没有符合条件的项目。选择「全部」查看要求。', 'No matches. Choose All to inspect the requirements.'))}</div>`
+    }
+
+    const panel = tab === 'hire' ? hire() : !unit ? button('tab:hire', T('招募英雄', 'Hire heroes'), 'btn gold') :
+      picker() + profile() + ({ growth, bond, study })[tab]()
+    const tabsHTML = Object.entries(tabs).map(([key, [symbol, name]]) =>
+      button('tab:' + key, icon(symbol) + name, '', false, key === tab)).join('')
+    const counts = M.townCounts(s), limits = M.townLimits(s)
+    const allowance = s.eco && (tab === 'study' || tab === 'growth') ? ['actions', 'train'].filter(k => limits[k] > 0)
+      .map(k => `<span>${k === 'actions' ? T('经营剩余', 'Actions left') : T('特训剩余', 'Training left')} ${limits[k] - counts[k]}/${limits[k]}</span>`).join('') : ''
+    const quota = allowance ? note(T('消耗资源升级或研习各占一次特训，纯经验升级不限次。',
+      'A level paid with resources or a learned ability uses one training action. XP-only levels are unlimited.')) : ''
+    ui.box('academy', T('英雄与研习', 'Heroes & study'),
+      `<nav class="ac-tabs">${tabsHTML}</nav>${tab === 'bond' ? '' :
+        `<div class="ac-stock">${materials(stock)}${allowance}</div>`}${quota}${panel}`)
+    dialog.querySelectorAll('[data-material]').forEach(c => c.getContext('2d').drawImage(M.stamp(c.dataset.material), 0, 0))
+    const strip = dialog.querySelector('.ac-roster')
+    const chosen = strip?.querySelector('[aria-pressed=true]')
+    if (chosen) strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2
+
+    let busy = false
+    ui.bind(e => {
+      const target = e.target.closest('[data-academy]')
+      if (!target || target.disabled || busy) return
+      e.stopPropagation()
+      const key = target.dataset.academy, [op, arg] = key.split(':')
+      if (op === 'town') return M.showEconomy(ui, 'city')
+      if (op === 'locate') return ui.locate(unit)
+      if (op === 'tab' || op === 'unit' || op === 'filter') {
+        showAcademy(ui, op === 'tab' ? arg : tab, op === 'unit' ? +arg : unit?.id,
+          op === 'filter' ? arg : op === 'tab' ? 'all' : filter)
+        if (op !== 'filter') dialog.scrollTop = 0
+        return
+      }
+      const action = orders.get(key)
+      if (!action) return
+      busy = true
+      const scroll = dialog.scrollTop
+      ui.act(action, fresh => {
+        const hired = op === 'hire' && fresh.s.units.find(u => !u.side && M.heroInfo(u)?.id === action.hero)
+        showAcademy(fresh, hired ? 'growth' : tab, hired ? hired.id : unit.id, filter)
+        fresh.dialog.scrollTop = hired ? 0 : scroll
+      })
+    })
+  }
+  M.showAcademy = showAcademy
+})()
