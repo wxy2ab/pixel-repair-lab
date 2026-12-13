@@ -69,7 +69,7 @@ test('turning motion back on after a Secret Pact victory does not replay the cel
         if (child instanceof Element && child.matches('.card-celebration')) wins.push(child.className)
       }
     })
-    observer.observe(root, { childList: true })
+    observer.observe(root, { childList: true, subtree: true })
     return wins
   })
   await table.locator('[data-action=auto]').click()

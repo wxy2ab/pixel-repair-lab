@@ -4,7 +4,7 @@ test('Mistvale clears the selected chapter, carries veterans and resumes from th
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   // The original engine seeds combat with Date.now(). Replay its verified opening.
-  await page.clock.setFixedTime(new Date(2026))
+  await page.clock.setFixedTime(new Date(2027))
   await page.goto('/#minigames')
   await page.getByRole('button', { name: '棋类', exact: true }).click()
   const cover = page.getByRole('link', { name: '雾河战记', exact: true })
@@ -84,7 +84,8 @@ test('numbered saves stay separate from free play and reject imports from a stor
 test('a phone keeps the battle across language, sound and fullscreen changes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
-  await page.goto('/#minigames/mistvale/1')
+  // Use a chapter with both surface and underground controls.
+  await page.goto('/#minigames/mistvale/12')
   const field = page.frameLocator('.mistvale-game')
   await expect(field.locator('[data-do="end"]')).toBeInViewport({ ratio: .99 })
   await field.locator('[data-do="layer:1"]').click()
@@ -92,7 +93,7 @@ test('a phone keeps the battle across language, sound and fullscreen changes', a
   await expect(page.getByRole('button', { name: '游戏音效' })).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('group', { name: '语言', exact: true }).getByRole('button', { name: 'EN' }).click()
   await expect(field.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(field.locator('#mission')).toContainText('Mistwake Crossing')
+  await expect(field.locator('#mission')).toContainText('Heart of the Eclipse')
   await expect(field.locator('[data-do="layer:1"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(field.getByRole('button', { name: 'Sound on' })).toBeVisible()
   await page.getByRole('button', { name: 'Full screen', exact: true }).click()

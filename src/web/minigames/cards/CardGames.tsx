@@ -170,32 +170,34 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
   const passes = myTurns.filter(entry => entry.cards.length === 0).length
   return <div ref={table} className="card-game" data-game={game} data-testid="card-table" data-round={state.round} data-turn={state.turn} data-phase={state.phase}>
     <section className="ct-felt" aria-label={t('牌桌', 'Card table')}>
-      <div className="ct-meta"><strong>{t('第 ' + state.round + ' 局', 'Hand ' + state.round)} · {phaseName}</strong>{detail && <span>{detail[locale]}</span>}</div>
-      {!finished && <div className="ct-goal"><Icon name="challenge" />{engine.goal(state)[locale]}</div>}
-      <div className="ct-rivals" data-players={state.hands.length}>
-        {state.hands.length === 4 ? <>{seatBox(3)}{seatBox(2)}{seatBox(1)}</> : <>{seatBox(2)}{seatBox(1)}</>}
-      </div>
-      <div className="ct-center" role="status" aria-atomic="true">
-        {Boolean(state.exposed?.length) && <div className="ct-public"><span>{game === 'tractor' && !finished ? t('亮主牌', 'Trump declaration') :
-          game === 'doudizhu' || game === 'tractor' ? t('底牌', 'Kitty') : t('贡还牌', 'Exchange')}</span>
-          <OpenCards cards={state.exposed!} locale={locale} /></div>}
-        {displayedTrick?.length ? <section className="ct-trick"><strong>{state.trick?.length ? t('本墩', 'Current trick') : t('上一墩', 'Last trick')}</strong>
-          <div>{displayedTrick.map(play => <div key={play.seat}><b>{seatName(play.seat)}</b> · {play.label[locale]}<OpenCards cards={play.cards} locale={locale} /></div>)}</div>
-        </section> : state.target ? <div className="ct-lead" key={state.target.cards[0].id}><strong>{seatName(state.target.seat)} · {state.target.label[locale]}</strong>
-          <OpenCards cards={targetCards} locale={locale} /></div>
-          : null}
-        {finished && <div className="ct-outcome" data-outcome={wins ? 'win' : draw ? 'draw' : 'loss'}>
-          <strong>{wins ? t('本局胜利', 'You won') : draw ? t('本局平局', 'Draw') : t('本局惜败', 'You lost')}</strong>
-          <span>{ranks ? rankName(initial.current.scores[0]) + ' → ' + rankName(state.scores[0])
-            : (delta > 0 ? '+' : '') + delta + t(' 分', ' pts')}</span>
-        </div>}
-        {opening ? <button type="button" className="ct-opening" data-action="opening" onClick={() => { select(opening.ids); setNotice(undefined) }}>
-          {t('试试这手', 'Try this lead')} · {opening.label[locale]}
-          <OpenCards cards={opening.cards} locale={locale} /><Icon name="touch" />
-        </button> : showMessage && <p className="ct-message" data-result={finished}>{state.target && !finished && latest && !latest.cards.length
-          ? t(seatName(latest.seat) + '过牌。', seatName(latest.seat) + ' passed.') : state.message[locale]}</p>}
-        {finished && <span className="ct-summary">{t('你出牌 ' + (myTurns.length - passes) + ' 次', 'Your plays · ' + (myTurns.length - passes))}
-          {game !== 'tractor' && t(' · 过牌 ' + passes + ' 次', ' · Passes ' + passes)}</span>}
+      <div className="ct-board">
+        <div className="ct-meta"><strong>{t('第 ' + state.round + ' 局', 'Hand ' + state.round)} · {phaseName}</strong>{detail && <span>{detail[locale]}</span>}</div>
+        {!finished && <div className="ct-goal"><Icon name="challenge" />{engine.goal(state)[locale]}</div>}
+        <div className="ct-rivals" data-players={state.hands.length}>
+          {state.hands.length === 4 ? <>{seatBox(3)}{seatBox(2)}{seatBox(1)}</> : <>{seatBox(2)}{seatBox(1)}</>}
+        </div>
+        <div className="ct-center" role="status" aria-atomic="true">
+          {Boolean(state.exposed?.length) && <div className="ct-public"><span>{game === 'tractor' && !finished ? t('亮主牌', 'Trump declaration') :
+            game === 'doudizhu' || game === 'tractor' ? t('底牌', 'Kitty') : t('贡还牌', 'Exchange')}</span>
+            <OpenCards cards={state.exposed!} locale={locale} /></div>}
+          {displayedTrick?.length ? <section className="ct-trick"><strong>{state.trick?.length ? t('本墩', 'Current trick') : t('上一墩', 'Last trick')}</strong>
+            <div>{displayedTrick.map(play => <div key={play.seat}><b>{seatName(play.seat)}</b> · {play.label[locale]}<OpenCards cards={play.cards} locale={locale} /></div>)}</div>
+          </section> : state.target ? <div className="ct-lead" key={state.target.cards[0].id}><strong>{seatName(state.target.seat)} · {state.target.label[locale]}</strong>
+            <OpenCards cards={targetCards} locale={locale} /></div>
+            : null}
+          {finished && <div className="ct-outcome" data-outcome={wins ? 'win' : draw ? 'draw' : 'loss'}>
+            <strong>{wins ? t('本局胜利', 'You won') : draw ? t('本局平局', 'Draw') : t('本局惜败', 'You lost')}</strong>
+            <span>{ranks ? rankName(initial.current.scores[0]) + ' → ' + rankName(state.scores[0])
+              : (delta > 0 ? '+' : '') + delta + t(' 分', ' pts')}</span>
+          </div>}
+          {opening ? <button type="button" className="ct-opening" data-action="opening" onClick={() => { select(opening.ids); setNotice(undefined) }}>
+            <span><span className="ct-opening-label">{t('试试这手', 'Try this lead')} · </span>{opening.label[locale]}</span>
+            <OpenCards cards={opening.cards} locale={locale} /><Icon name="touch" />
+          </button> : showMessage && <p className="ct-message" data-result={finished}>{state.target && !finished && latest && !latest.cards.length
+            ? t(seatName(latest.seat) + '过牌。', seatName(latest.seat) + ' passed.') : state.message[locale]}</p>}
+          {finished && <span className="ct-summary">{t('你出牌 ' + (myTurns.length - passes) + ' 次', 'Your plays · ' + (myTurns.length - passes))}
+            {game !== 'tractor' && t(' · 过牌 ' + passes + ' 次', ' · Passes ' + passes)}</span>}
+        </div>
       </div>
       <div className="ct-near">{seatBox(0)}
         {returning && !mine && <button className="ct-primary" data-action="continue-deal" onClick={() => setReturning(false)}>
@@ -216,10 +218,12 @@ function CardTable<S extends TableState>({ game, locale, engine, level, seed, on
         <strong>{seatName(state.target.seat)} · {state.target.label[locale]}</strong>
         <span>{targetCards.map(c => (game === 'big-two' || game === 'tractor' ? suits[c.suit] : '') + face(c, locale)).join(' ')}</span>
       </div>}
-      {guide?.badge && <strong className="ct-contract" data-red={guide.red}>{guide.badge[locale]}</strong>}
-      <strong className="ct-turn">{returning ? (mine ? t('已续局，轮到你', 'Resumed · Your turn') : t('对局已暂停', 'Deal paused'))
-        : mine ? t('轮到你了', 'Your turn') : auto && state.turn === 0 ? t('托管中', 'Auto-playing')
-        : t(seatName(state.turn) + '行动中', seatName(state.turn) + ' to act')}</strong>
+      <div className="ct-turn-label">
+        {guide?.badge && <strong className="ct-contract" data-red={guide.red}>{guide.badge[locale]}</strong>}
+        <strong className="ct-turn">{returning ? (mine ? t('已续局，轮到你', 'Resumed · Your turn') : t('对局已暂停', 'Deal paused'))
+          : mine ? t('轮到你了', 'Your turn') : auto && state.turn === 0 ? t('托管中', 'Auto-playing')
+          : t(seatName(state.turn) + '行动中', seatName(state.turn) + ' to act')}</strong>
+      </div>
       {state.phase === 'play' && <>{variants.length ? variants.map(a =>
         <button key={a.id} className="ct-primary" data-interpretation={a.id} onClick={() => act(a.id)}>{t('出', 'Play ')}{a.label[locale]}</button>)
         : <button className="ct-primary" data-action="play" data-invalid={assessment?.valid === false} disabled={!mine || !selected.length} onClick={() => act('play')}>{t('出牌', 'Play')}</button>}

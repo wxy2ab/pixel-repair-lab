@@ -145,6 +145,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
+      supportsLandscape={cardTable || categories[current.id] === 'board'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}

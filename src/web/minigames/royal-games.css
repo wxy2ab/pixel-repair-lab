@@ -71,3 +71,26 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .mini-game-screen[data-fullscreen] .royal-sidebar { padding: 7px; }
 }
+/* Put the controls beside the board so opening rules or reviewing a long game
+   doesn't move the board or shrink the squares. */
+@container mini-landscape (width > 0px) {
+  .royal-game {
+    --board-width: 98cqh;
+    display: grid; max-width: 1120px; height: 100%;
+    grid-template-columns: min(59cqw, var(--board-width), 690px) minmax(0, 390px);
+    grid-template-rows: auto minmax(0, 1fr); justify-content: center;
+    gap: 8px clamp(8px, 2cqw, 28px);
+  }
+  .royal-game[data-game=xiangqi] { --board-width: 88cqh; }
+  .royal-layout { display: contents; }
+  .royal-frame { grid-area: 1 / 1 / 3 / 2; align-self: center; max-width: none; }
+  .royal-toolbar { margin: 0; gap: 5px; }
+  .royal-sidebar { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+}
+@container mini-landscape (height < 520px) {
+  .royal-toolbar, .royal-instruction, .royal-rules p { font-size: .86rem; }
+  .royal-toolbar button { padding-inline: 7px; }
+  .royal-sidebar { padding: 7px; }
+  .royal-instruction { margin: 4px 0 6px; }
+  .royal-rules { margin-top: 6px; }
+}

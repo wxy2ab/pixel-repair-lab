@@ -178,3 +178,40 @@
   .he-slider, .he-presets { margin-top: 3px; }
   .he-info { grid-column: 1 / -1; }
 }
+@container mini-landscape (min-width: 510px) {
+  .he-game {
+    grid-template-columns: minmax(0, 1fr) clamp(234px, 36%, 390px);
+    grid-template-rows: auto 1fr auto; max-width: 1140px; height: min(100%, 700px);
+    gap: clamp(6px, 1.6cqh, 14px); font-size: clamp(.8rem, 3.8cqh, 1rem);
+  }
+  .he-felt {
+    grid-column: 1; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; container-type: inline-size;
+    justify-content: space-evenly; padding: clamp(5px, 2cqh, 14px); border-radius: 6% / 10%;
+  }
+  .he-seat .he-hole { --he-card: clamp(22px, 7cqh, 42px); }
+  .he-runout { --he-card: clamp(30px, min(12cqh, 14cqw), 70px); }
+  .he-hero { width: 100%; }
+  .he-hero .he-hole { --he-card: clamp(34px, 12cqh, 64px); }
+  .he-controls { align-self: center; }
+  .he-game :is(button, a) { padding: 4px; }
+  .he-slider input[type=range] { touch-action: none; }
+  .he-slider input[type=number] { width: 60px; }
+  .he-info { grid-column: 2; }
+  .he-info :is(summary, button) { padding: 4px 1px; font-size: .93em; }
+  .he-info:has([open]) { grid-column: 1 / -1; }
+  .he-game:has(details[open]) .he-felt { grid-row-end: span 2; }
+}
+@container mini-landscape (max-height: 440px) {
+  .he-game small, .he-game .he-role { font-size: .72rem; }
+  .he-seat { padding: 3px 0; gap: 0; }
+  .he-pot { margin: 4px auto; }
+  .he-pot strong { padding: 3px 7px; }
+  .he-hero { margin-top: 6px; padding: 5px; gap: 6px; }
+  .he-controls { padding: 6px; }
+  .he-actions, .he-bar, .he-slider { gap: 4px; }
+  .he-game :is(button, a), .he-slider input { min-height: clamp(34px, 12cqh, 44px); }
+  .he-slider input[type=range], .he-slider input[type=number] { height: 34px; }
+  .he-slider, .he-presets { margin-top: 3px; }
+  .he-bar button { min-width: 38px; }
+  .he-info { gap: 2px; }
+}

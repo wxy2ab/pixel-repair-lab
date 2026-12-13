@@ -18,6 +18,7 @@ const paths = {
   next: <path d="m7.5 4.5 5.5 5.5-5.5 5.5" />,
   close: <path d="m5 5 10 10M15 5 5 15" />,
   fullscreen: <path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5" />,
+  landscape: <><rect x="1.5" y="5" width="17" height="10" rx="2" /><path d="M15.5 9v2" /></>,
   refresh: <><path d="M16.2 8.2A6.4 6.4 0 1 0 16.4 12" /><path d="M16.6 3.8v4.6H12" /></>,
 } as const
 

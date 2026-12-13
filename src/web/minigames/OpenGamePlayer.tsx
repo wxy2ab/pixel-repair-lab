@@ -3,7 +3,7 @@ import type { MiniGameLevel } from '../../shared/miniGameLevel'
 import type { Locale } from '../../shared/types'
 import { gameSoundEnabled, subscribeChallengeSound } from '../challengeSound'
 import { Icon } from '../icons'
-import { useGameFullscreen } from '../useGameFullscreen'
+import { LandscapeToggle, useMiniGameView } from './LandscapeToggle'
 import type { OpenGame } from './openGameShelf'
 import './open-game-player.css'
 
@@ -40,7 +40,7 @@ export default function OpenGamePlayer({ game, locale, stage, nextHref, onComple
   game: OpenGame; locale: Locale; stage?: MiniGameLevel; nextHref?: string; onComplete?: () => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
-  const { hostRef, toggleRef, fullscreen, toggleFullscreen } = useGameFullscreen()
+  const { hostRef, toggleRef, fullscreen, toggleFullscreen, landscape, setLandscape } = useMiniGameView()
   const [phase, setPhase] = useState<GamePhase>('loading')
   const cinderwatch = game.id === 'cinderwatch'
   const endlessWatch = cinderwatch && !stage
@@ -133,40 +133,43 @@ export default function OpenGamePlayer({ game, locale, stage, nextHref, onComple
   const actionLabel = { start: zh ? '开始游戏' : 'Start game', pause: zh ? '暂停' : 'Pause',
     resume: zh ? '继续游戏' : 'Resume game', restart: zh ? '再来一局' : 'Play again' }[action]
   return <section ref={hostRef} tabIndex={-1} className="open-game-player" data-layout={game.layout}
-    data-game={game.id} data-phase={phase} data-fullscreen={fullscreen || undefined}>
+    data-game={game.id} data-phase={phase} data-fullscreen={fullscreen || undefined} data-landscape={landscape || undefined}>
     {cinderwatch && !fullscreen && <p className="open-game-goal">
       <strong>{stage ? stage.title[locale] : zh ? '无尽模式' : 'Endless mode'}</strong>{' '}
       {stage ? game.rule[zh ? 0 : 1] : zh ? '守护烽火，挑战更高波数。' : 'Keep the beacon burning for as many waves as you can.'}
     </p>}
-    <div className="open-game-screen">
-      <iframe ref={frame} key={reload} tabIndex={0} title={game[locale]} onLoad={loaded}
-        src={base + 'index.html?lang=' + frameLocale + scenario} />
-    </div>
-    <div className="open-game-panel">
-      <div className="open-game-actions">
-        {phase === 'won' && stage && (fullscreen || nextHref) && <a className="mini-stage-step" href={nextHref ?? '#minigames'}>
-          {nextHref ? (zh ? '下一关' : 'Next level') : (zh ? '返回小游戏' : 'All mini games')}<Icon name="next" /></a>}
-        {failed ? <button className="primary-button" onClick={() => { setFailed(false); setPhase('loading'); setReload(n => n + 1) }}>{zh ? '重新加载' : 'Reload game'}</button>
-          : <button className="primary-button" data-game-action={action} disabled={phase === 'loading'} onClick={() => act(action)}>
-            {phase === 'loading' ? (zh ? '加载中…' : 'Loading…') : actionLabel}</button>}
-        {(playing || phase === 'paused') && <button className="subtle-button" data-game-action="restart" onClick={() => act('restart')}>
-          <Icon name="refresh" />{zh ? '重开' : 'Restart'}</button>}
-        <button className="subtle-button" ref={toggleRef} aria-pressed={fullscreen} onClick={toggleView}>
-          <Icon name="fullscreen" />{fullscreen ? (zh ? '退出全屏' : 'Exit full screen') : (zh ? '全屏' : 'Full screen')}</button>
+    <div className="mini-view-stage">
+      <div className="open-game-screen">
+        <iframe ref={frame} key={reload} tabIndex={0} title={game[locale]} onLoad={loaded}
+          src={base + 'index.html?lang=' + frameLocale + scenario} />
       </div>
-      {!failed && best !== undefined && (!fullscreen || result) &&
-        <div className="open-game-best" role="status" data-new={result?.better || undefined}>
-          <Icon name="challenge" />
-          {result && (result.better ? <strong>{zh ? '新纪录！' : 'New best!'}</strong> :
-            <span>{zh ? '本局 ' : 'This run '}{format(result.value)}</span>)}
-          <span>{zh ? zhMetric : enMetric} <b>{format(best)}</b></span>
-        </div>}
-      {failed ? <p role="alert">{zh ? '游戏未能载入。' : 'The game could not load.'}</p> : <>
-        {!cinderwatch && <p className="open-game-goal">{game.rule[zh ? 0 : 1]}</p>}
-        <p>{game.controls[zh ? 0 : 1]}</p>
-        {cinderwatch && <p>Cinderwatch · kevintngo · <a href={base + 'LICENSE.txt'} target="_blank" rel="noopener noreferrer">
-          {zh ? '查看 MIT 许可' : 'MIT license'}</a></p>}
-      </>}
+      <div className="open-game-panel">
+        <div className="open-game-actions">
+          {phase === 'won' && stage && (fullscreen || nextHref) && <a className="mini-stage-step" href={nextHref ?? '#minigames'}>
+            {nextHref ? (zh ? '下一关' : 'Next level') : (zh ? '返回小游戏' : 'All mini games')}<Icon name="next" /></a>}
+          {failed ? <button className="primary-button" onClick={() => { setFailed(false); setPhase('loading'); setReload(n => n + 1) }}>{zh ? '重新加载' : 'Reload game'}</button>
+            : <button className="primary-button" data-game-action={action} disabled={phase === 'loading'} onClick={() => act(action)}>
+              {phase === 'loading' ? (zh ? '加载中…' : 'Loading…') : actionLabel}</button>}
+          {(playing || phase === 'paused') && <button className="subtle-button" data-game-action="restart" onClick={() => act('restart')}>
+            <Icon name="refresh" />{zh ? '重开' : 'Restart'}</button>}
+          {fullscreen && game.layout === 'wide' && <LandscapeToggle locale={locale} landscape={landscape} setLandscape={setLandscape} />}
+          <button className="subtle-button" ref={toggleRef} aria-pressed={fullscreen} onClick={toggleView}>
+            <Icon name="fullscreen" />{fullscreen ? (zh ? '退出全屏' : 'Exit full screen') : (zh ? '全屏' : 'Full screen')}</button>
+        </div>
+        {!failed && best !== undefined && (!fullscreen || result) &&
+          <div className="open-game-best" role="status" data-new={result?.better || undefined}>
+            <Icon name="challenge" />
+            {result && (result.better ? <strong>{zh ? '新纪录！' : 'New best!'}</strong> :
+              <span>{zh ? '本局 ' : 'This run '}{format(result.value)}</span>)}
+            <span>{zh ? zhMetric : enMetric} <b>{format(best)}</b></span>
+          </div>}
+        {failed ? <p role="alert">{zh ? '游戏未能载入。' : 'The game could not load.'}</p> : <>
+          {!cinderwatch && <p className="open-game-goal">{game.rule[zh ? 0 : 1]}</p>}
+          <p>{game.controls[zh ? 0 : 1]}</p>
+          {cinderwatch && <p>Cinderwatch · kevintngo · <a href={base + 'LICENSE.txt'} target="_blank" rel="noopener noreferrer">
+            {zh ? '查看 MIT 许可' : 'MIT license'}</a></p>}
+        </>}
+      </div>
     </div>
   </section>
 }

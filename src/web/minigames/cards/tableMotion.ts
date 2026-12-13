@@ -1,12 +1,13 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { motionEnabled, subscribeCardMotion } from '../cardMotion'
+import { gameRect } from '../gameGeometry'
 import type { Card, TableState } from './table'
 
 type Point = { x: number; y: number }
 type Play = { next: TableState; seat: number; origins: Map<number, Point> }
 
 function center(element: Element, frame: DOMRect): Point {
-  const r = element.getBoundingClientRect()
+  const r = gameRect(element)
   return { x: r.left + r.width / 2 - frame.left, y: r.top + r.height / 2 - frame.top }
 }
 
@@ -23,7 +24,7 @@ export function useTableMotion(state: TableState, speed: number, reviewing: bool
   const capturePlay = useCallback((next: TableState, seat: number, cards: Card[]) => {
     const root = table.current
     if (!root || document.hidden || !motionEnabled()) return
-    const frame = root.getBoundingClientRect()
+    const frame = gameRect(root)
     const robot = root.querySelector('[data-seat="' + seat + '"] .ct-robot')
     const origins = new Map<number, Point>()
     for (const c of cards) {
@@ -61,7 +62,7 @@ export function useTableMotion(state: TableState, speed: number, reviewing: bool
     const hand = root.querySelector('.ct-hand')
     if (!hand) return
     stop(hand)
-    const frame = hand.getBoundingClientRect()
+    const frame = gameRect(hand)
     const cards = Array.from(hand.querySelectorAll<HTMLElement>('.ct-card-face'), face =>
       ({ face, ...center(face, frame) }))
     const pace = Math.min(1, 1 / speed)
@@ -93,7 +94,7 @@ export function useTableMotion(state: TableState, speed: number, reviewing: bool
 
     // Keep the play and trick collection inside one bot turn, including at 4×.
     const pace = Math.min(1, 1 / speed)
-    const frame = root.getBoundingClientRect()
+    const frame = gameRect(root)
     const won = !state.trick?.length && state.lastTrick?.length === 4
     const winner = won && root.querySelector('[data-seat="' + state.turn + '"] .ct-robot')
     const goal = winner && center(winner, frame)
@@ -129,7 +130,7 @@ export function useTableMotion(state: TableState, speed: number, reviewing: bool
 type Slot = Point & { lift: number }
 function measureHand(root: Element, mode: string) {
   if (!motionEnabled() || document.hidden) return null
-  const frame = root.getBoundingClientRect()
+  const frame = gameRect(root)
   const slots = new Map<string, Slot>()
   for (const button of root.querySelectorAll<HTMLElement>('[data-card-id]')) {
     slots.set(button.dataset.cardId!, { ...center(button, frame), lift: button.getAttribute('aria-pressed') === 'true' ? -5 : 0 })

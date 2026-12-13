@@ -14,10 +14,18 @@ const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', '
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
-  if (openGameShelf.some(entry => entry.id === game)) {
+  const embedded = openGameShelf.find(entry => entry.id === game)
+  if (embedded) {
     await screen.locator('[data-game-action=start]').tap()
     await screen.locator('[data-game-action=pause]').tap()
     await expect(screen).toHaveAttribute('data-phase', 'paused')
+    const landscape = screen.getByRole('button', { name: '横屏', exact: true })
+    if (embedded.layout === 'wide') {
+      await landscape.tap()
+      await expect.poll(() => screen.frameLocator('iframe').locator('html').evaluate(() => innerWidth > innerHeight)).toBe(true)
+      await screen.getByRole('button', { name: '退出横屏' }).tap()
+      await expect(screen).toHaveAttribute('data-phase', 'paused')
+    } else await expect(landscape).toHaveCount(0)
   } else if (game === 'mistvale') {
     const field = screen.frameLocator('iframe')
     await field.locator('[data-do="menu"]').tap()

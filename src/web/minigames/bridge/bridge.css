@@ -215,24 +215,52 @@
   .bridge-log-row small { display: block; }
 }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 625px) {
-  .mini-game-screen[data-fullscreen] .bridge-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 6px; }
-  .mini-game-screen[data-fullscreen] .bridge-toolbar { margin-bottom: 4px; }
-  .mini-game-screen[data-fullscreen] .bridge-toolbar nav { flex: none; }
-  .mini-game-screen[data-fullscreen] .bridge-toolbar nav button { min-height: 30px; }
-  .mini-game-screen[data-fullscreen] .bridge-felt { min-height: 0; gap: 2px; padding: 9px; --br-card-height: 40px; }
-  .mini-game-screen[data-fullscreen] .bridge-panel { gap: 4px; padding: 6px; }
-  .mini-game-screen[data-fullscreen] .bridge-panel button { min-height: 32px; font-size: .83rem; }
-  .mini-game-screen[data-fullscreen] .bridge-contract b { font-size: 1rem; }
-  .mini-game-screen[data-fullscreen] .bridge-plan { display: block; font-size: .75rem; }
-  .mini-game-screen[data-fullscreen] .bridge-plan div { margin-bottom: 0; }
-  .mini-game-screen[data-fullscreen] .bridge-prompt { padding: 4px; }
-  .mini-game-screen[data-fullscreen] .bridge-prompt p { min-height: 0; display: inline; margin-inline-start: 6px; font-size: .78rem; }
-  .mini-game-screen[data-fullscreen] .bridge-emblem { display: none; }
-  .mini-game-screen[data-fullscreen] .bridge-hand header { margin-bottom: 3px; font-size: .72rem; }
-  .mini-game-screen[data-fullscreen] .bridge-trick { height: 114px; --br-card-width: 30px; --br-card-height: 37px; }
-  .mini-game-screen[data-fullscreen] .bridge-playing-card { font-size: 1rem; }
-  .mini-game-screen[data-fullscreen] .bridge-position { gap: 2px; font-size: .7rem; }
-  .mini-game-screen[data-fullscreen] .bridge-compass { width: 100px; height: 100px; }
+  .mini-game-screen[data-fullscreen] .bridge-game { height: 100%; container-type: size; }
+}
+.mini-game-screen[data-landscape] .bridge-game {
+  display: flex; flex-direction: column; height: 100%; container-type: size;
+}
+.mini-game-screen[data-landscape] .bridge-layout {
+  flex: 1; grid-template-columns: minmax(0, 1fr) clamp(236px, 34cqw, 345px);
+}
+@container bridge (max-height: 570px) {
+  .bridge-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 6px; }
+  .bridge-toolbar { margin-bottom: 4px; flex-wrap: nowrap; }
+  .bridge-toolbar > div { gap: 3px 8px; font-size: .79rem; }
+  .bridge-toolbar nav { flex: none; }
+  .bridge-toolbar nav button { min-height: clamp(32px, 11cqh, 42px); }
+  .bridge-felt { min-height: 0; gap: 2px; padding: 6px; --br-card-height: clamp(40px, 13cqh, 64px); }
+  .bridge-panel { gap: 3px; padding: 4px; }
+  .bridge-panel button, .bridge-panel .bridge-confirm, .bridge-actions .bridge-hint { min-height: clamp(32px, 11cqh, 42px); font-size: .83rem; }
+  .bridge-box { gap: 3px; }
+  .bridge-contract { font-size: .8rem; line-height: 1.15; }
+  .bridge-contract b { font-size: 1rem; }
+  .bridge-plan { display: block; font-size: .75rem; }
+  .bridge-plan div { margin-bottom: 0; }
+  .bridge-prompt { padding: 3px 5px; font-size: .78rem; line-height: 1.2; }
+  .bridge-prompt strong { font-size: .85rem; }
+  .bridge-prompt p { min-height: 0; display: inline; margin-inline-start: 6px; font: inherit; }
+  .bridge-emblem { display: none; }
+  .bridge-hand header { margin-bottom: 3px; font-size: .75rem; line-height: 1.1; }
+  .bridge-hand .bridge-playing-card { font-size: clamp(.93rem, 5cqh, 1.25rem); }
+  .bridge-felt .bridge-auction-seats strong { min-height: 38px; }
+  .bridge-felt .bridge-auction-calls { grid-auto-rows: 28px; min-height: 56px; max-height: 34cqh; }
+  .bridge-trick { height: clamp(92px, 34cqh, 160px); --br-card-width: 32px; --br-card-height: 40px; }
+  .bridge-trick .bridge-playing-card { font-size: 1rem; }
+  .bridge-position { gap: 2px; font-size: .72rem; }
+  .bridge-position:is([data-position="0"], [data-position="2"]) > span { position: absolute; right: calc(100% + 4px); top: 34%; white-space: nowrap; }
+  .bridge-compass { width: 88px; height: 88px; }
+  .bridge-result { gap: 4px; padding: 0; }
+  .bridge-result > strong { font-size: 2rem; }
+}
+@container bridge (max-height: 295px) {
+  .bridge-panel { gap: 2px; padding-block: 2px; }
+  .bridge-box { gap: 2px; }
+  .bridge-prompt { padding-block: 2px; max-height: 38px; overflow: auto; }
+  .bridge-felt { gap: 1px; padding-block: 4px; }
+  .bridge-trick { height: 86px; }
+  .bridge-covered i { height: 32px; margin-top: 3px; }
+  .bridge-last { line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bridge-game .bridge-playing-card { animation: none; transition: none; }

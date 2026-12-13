@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { subscribeCardMotion } from '../cardMotion'
+import { gameRect } from '../gameGeometry'
 import './flight.css'
 
 export type Box = { x: number; y: number; width: number; height: number }
 
 // Coordinates live inside the felt, so a scroll moves the flight and its target together.
 export function cardBox(felt: HTMLElement, element: Element): Box {
-  const base = felt.getBoundingClientRect(), rect = element.getBoundingClientRect()
+  const base = gameRect(felt), rect = gameRect(element)
   return { x: rect.left + rect.width / 2 - base.left - felt.clientLeft,
     y: rect.top + rect.height / 2 - base.top - felt.clientTop, width: rect.width, height: rect.height }
 }

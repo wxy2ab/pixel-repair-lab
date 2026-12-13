@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import type { Locale } from '../../../shared/types'
 import { rankName, words, type Card, type HandGuide, type PlayPreview, type TableState, type Words } from './table'
 import { layoutHand, layoutModes, layoutNames, type LayoutGame, type LayoutMode } from './handLayout'
+import { gamePoint } from '../gameGeometry'
 import { useHandMotion } from './tableMotion'
 
 export const suits = { S: '♠', H: '♥', C: '♣', D: '♦', J: '★' }
@@ -94,13 +95,15 @@ export default function CardHand({ game, state, locale, selected, onSelect, disa
     if (disabled || !event.isPrimary || event.button !== 0) return
     skipClick.current = false
     const id = pointCard(event)
-    if (id !== undefined) drag.current = { pointer: event.pointerId, start: id, x: event.clientX, y: event.clientY, initial: [...selected] }
+    if (id !== undefined) drag.current = { pointer: event.pointerId, start: id,
+      ...gamePoint(event.currentTarget, event.clientX, event.clientY), initial: [...selected] }
   }
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const gesture = drag.current
     if (!gesture || gesture.pointer !== event.pointerId) return
     if (!gesture.result) {
-      const dx = Math.abs(event.clientX - gesture.x), dy = Math.abs(event.clientY - gesture.y)
+      const point = gamePoint(event.currentTarget, event.clientX, event.clientY)
+      const dx = Math.abs(point.x - gesture.x), dy = Math.abs(point.y - gesture.y)
       if (Math.max(dx, dy) < 8) return
       if (single || dy >= dx) { drag.current = null; return }
       event.currentTarget.setPointerCapture(event.pointerId)

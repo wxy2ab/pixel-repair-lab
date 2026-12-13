@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import type { Locale } from '../../../shared/types'
 import { playGameSound } from '../../challengeSound'
 import { Icon } from '../../icons'
+import { gamePoint, gameRect } from '../gameGeometry'
 import { solveFreeCell } from './freecellSolver'
 import { canMove, capacity, collect, dealRow, foundation, rank, runLength, suggest, suit, won, type Board, type Move, type Solitaire, type Suits } from './rules'
 import { advance, newSession, persist, restore, type Session } from './session'
@@ -192,8 +193,9 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
     if (!node) return
     const from = Number(node.closest<HTMLElement>('[data-sol-pile]')?.dataset.solPile), count = Number(node.dataset.count)
     if (count > runLength(board, from)) return
-    const { left, top } = node.getBoundingClientRect()
-    gesture.current = { from, count, pointer: event.pointerId, x: event.clientX, y: event.clientY, left, top, active: false }
+    const { left, top } = gameRect(node)
+    const { x, y } = gamePoint(node, event.clientX, event.clientY)
+    gesture.current = { from, count, pointer: event.pointerId, x, y, left, top, active: false }
   }
   function dropAt(e: PointerEvent<HTMLDivElement>) {
     const pile = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-sol-pile]')
@@ -202,14 +204,17 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
   function pointerMove(e: PointerEvent<HTMLDivElement>) {
     const g = gesture.current
     if (!g || g.pointer !== e.pointerId) return
-    const dx = e.clientX - g.x, dy = e.clientY - g.y
+    const felt = e.currentTarget
+    const { x, y } = gamePoint(felt, e.clientX, e.clientY)
+    const dx = x - g.x, dy = y - g.y
     if (!g.active) {
       if (Math.hypot(dx, dy) < 6) return
       g.active = true
       e.currentTarget.setPointerCapture(e.pointerId)
       pick({ from: g.from, count: g.count }); setHint(undefined); setNote('')
     }
-    setGhost({ x: g.left + dx, y: g.top + dy, to: dropAt(e) })
+    const bounds = gameRect(felt)
+    setGhost({ x: g.left + dx - bounds.left - felt.clientLeft, y: g.top + dy - bounds.top - felt.clientTop, to: dropAt(e) })
   }
   function pointerEnd(e: PointerEvent<HTMLDivElement>) {
     const g = gesture.current
@@ -218,7 +223,8 @@ export default function SolitaireGame({ game, locale, level, seed, onComplete, n
     if (g.active) {
       suppress.current = true
       const to = dropAt(e)
-      const drop = { from: g.from, count: g.count, x: g.left + e.clientX - g.x, y: g.top + e.clientY - g.y }
+      const { x, y } = gamePoint(e.currentTarget, e.clientX, e.clientY)
+      const drop = { from: g.from, count: g.count, x: g.left + x - g.x, y: g.top + y - g.y }
       clear()
       if (e.type === 'pointerup' && to !== undefined && to !== g.from) move({ from: g.from, count: g.count, to }, drop)
       else motion.snapBack(drop)
