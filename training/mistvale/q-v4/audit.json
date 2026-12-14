@@ -1,0 +1,219 @@
+{
+  "training": {
+    "maps": 492,
+    "attempts": 4506,
+    "turns": 25779,
+    "commands": 394109,
+    "solved": 415,
+    "bestDecisive": 61,
+    "improvedWin": 147,
+    "betterSuffix": 106
+  },
+  "totalGenerated": 652,
+  "decisions": 382,
+  "simulations": 4495,
+  "simulatedCommands": 89593,
+  "campaigns": {
+    "classic": {
+      "won": 12,
+      "decisive": 2,
+      "streak": 12,
+      "routeDecisive": 3
+    },
+    "tide": {
+      "won": 9,
+      "decisive": 1,
+      "streak": 12,
+      "routeDecisive": 3
+    },
+    "grove": {
+      "won": 12,
+      "decisive": 1,
+      "streak": 12,
+      "routeDecisive": 3
+    },
+    "forge": {
+      "won": 12,
+      "decisive": 6,
+      "streak": 12,
+      "routeDecisive": 6
+    },
+    "sky": {
+      "won": 11,
+      "decisive": 3,
+      "streak": 8,
+      "routeDecisive": 5
+    },
+    "dusk": {
+      "won": 11,
+      "decisive": 3,
+      "streak": 8,
+      "routeDecisive": 2
+    }
+  },
+  "losses": [
+    {
+      "suite": "tide",
+      "chapter": 7,
+      "title": "芦苇里的回信",
+      "reason": "leader",
+      "round": 2,
+      "progress": {
+        "current": 4,
+        "required": 5
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 9,
+      "title": "三港的欠条",
+      "reason": "leader",
+      "round": 6,
+      "progress": {
+        "current": 5,
+        "required": 9
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 11,
+      "title": "鼓手不等人",
+      "reason": "drowned",
+      "round": 10,
+      "progress": {
+        "current": 5,
+        "required": 8
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 11,
+      "title": "八个没有名字的包裹",
+      "reason": "leader",
+      "round": 5,
+      "progress": {
+        "current": 4,
+        "required": 8
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 9,
+      "title": "死者也能作证",
+      "reason": "quest",
+      "round": 2,
+      "progress": {
+        "current": 0,
+        "required": 2
+      }
+    }
+  ],
+  "rescued": [
+    {
+      "suite": "classic",
+      "chapter": 4,
+      "title": "枫叶急递"
+    },
+    {
+      "suite": "classic",
+      "chapter": 5,
+      "title": "冻湖三灯"
+    },
+    {
+      "suite": "classic",
+      "chapter": 6,
+      "title": "余烬铸城"
+    },
+    {
+      "suite": "tide",
+      "chapter": 4,
+      "title": "最后十二根龙骨"
+    },
+    {
+      "suite": "tide",
+      "chapter": 6,
+      "title": "活堤三折"
+    },
+    {
+      "suite": "tide",
+      "chapter": 8,
+      "title": "借风还钟"
+    },
+    {
+      "suite": "grove",
+      "chapter": 4,
+      "title": "一桶春天"
+    },
+    {
+      "suite": "grove",
+      "chapter": 5,
+      "title": "没有倒影的泉"
+    },
+    {
+      "suite": "grove",
+      "chapter": 7,
+      "title": "三家人的渡口"
+    },
+    {
+      "suite": "grove",
+      "chapter": 11,
+      "title": "火线上的空位"
+    },
+    {
+      "suite": "sky",
+      "chapter": 2,
+      "title": "气球上的针脚"
+    },
+    {
+      "suite": "dusk",
+      "chapter": 5,
+      "title": "吃掉明天的利息"
+    }
+  ],
+  "regressions": [
+    {
+      "suite": "tide",
+      "chapter": 7,
+      "title": "芦苇里的回信"
+    },
+    {
+      "suite": "tide",
+      "chapter": 9,
+      "title": "三港的欠条"
+    },
+    {
+      "suite": "sky",
+      "chapter": 11,
+      "title": "八个没有名字的包裹"
+    },
+    {
+      "suite": "dusk",
+      "chapter": 9,
+      "title": "死者也能作证"
+    }
+  ],
+  "frequency": {
+    "won": [
+      2,
+      2,
+      4,
+      64
+    ],
+    "decisive": [
+      41,
+      17,
+      7,
+      7
+    ]
+  },
+  "regression": {
+    "wins": 68,
+    "decisive": 16,
+    "changed": [
+      {
+        "suite": "dusk",
+        "chapter": 9
+      }
+    ]
+  }
+}

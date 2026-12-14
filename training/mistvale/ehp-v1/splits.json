@@ -1,0 +1,312 @@
+[
+  {
+    "split": "train",
+    "start": 100000,
+    "file": "train-00.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100050,
+    "file": "train-01.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100100,
+    "file": "train-02.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100150,
+    "file": "train-03.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100200,
+    "file": "train-04.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100250,
+    "file": "train-05.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100300,
+    "file": "train-06.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100350,
+    "file": "train-07.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100400,
+    "file": "train-08.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100450,
+    "file": "train-09.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100500,
+    "file": "train-10.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100550,
+    "file": "train-11.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100600,
+    "file": "train-12.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100650,
+    "file": "train-13.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100700,
+    "file": "train-14.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100750,
+    "file": "train-15.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100800,
+    "file": "train-16.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100850,
+    "file": "train-17.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100900,
+    "file": "train-18.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 100950,
+    "file": "train-19.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101000,
+    "file": "train-20.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101050,
+    "file": "train-21.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101100,
+    "file": "train-22.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101150,
+    "file": "train-23.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101200,
+    "file": "train-24.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101250,
+    "file": "train-25.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101300,
+    "file": "train-26.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101350,
+    "file": "train-27.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101400,
+    "file": "train-28.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101450,
+    "file": "train-29.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101500,
+    "file": "train-30.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101550,
+    "file": "train-31.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101600,
+    "file": "train-32.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101650,
+    "file": "train-33.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101700,
+    "file": "train-34.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101750,
+    "file": "train-35.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101800,
+    "file": "train-36.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101850,
+    "file": "train-37.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101900,
+    "file": "train-38.jsonl.gz"
+  },
+  {
+    "split": "train",
+    "start": 101950,
+    "file": "train-39.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110000,
+    "file": "select-00.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110050,
+    "file": "select-01.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110100,
+    "file": "select-02.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110150,
+    "file": "select-03.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110200,
+    "file": "select-04.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110250,
+    "file": "select-05.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110300,
+    "file": "select-06.jsonl.gz"
+  },
+  {
+    "split": "select",
+    "start": 110350,
+    "file": "select-07.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150000,
+    "file": "holdout-00.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150050,
+    "file": "holdout-01.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150100,
+    "file": "holdout-02.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150150,
+    "file": "holdout-03.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150200,
+    "file": "holdout-04.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150250,
+    "file": "holdout-05.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150300,
+    "file": "holdout-06.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150350,
+    "file": "holdout-07.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150400,
+    "file": "holdout-08.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150450,
+    "file": "holdout-09.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150500,
+    "file": "holdout-10.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150550,
+    "file": "holdout-11.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150600,
+    "file": "holdout-12.jsonl.gz"
+  },
+  {
+    "split": "holdout",
+    "start": 150650,
+    "file": "holdout-13.jsonl.gz"
+  }
+]

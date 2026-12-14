@@ -1,0 +1,1378 @@
+{
+  "arms": [
+    "field",
+    "march",
+    "guard"
+  ],
+  "games": 1728,
+  "results": [
+    {
+      "book": "classic",
+      "chapter": 1,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 2,
+      "wins": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 3,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 4,
+      "wins": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 5,
+      "wins": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 6,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 7,
+      "wins": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "selected": "march"
+    },
+    {
+      "book": "classic",
+      "chapter": 8,
+      "wins": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 9,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "march"
+    },
+    {
+      "book": "classic",
+      "chapter": 10,
+      "wins": [
+        [
+          4,
+          0
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 11,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "classic",
+      "chapter": 12,
+      "wins": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 1,
+      "wins": [
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 2,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 3,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 4,
+      "wins": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 5,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 6,
+      "wins": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 7,
+      "wins": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 8,
+      "wins": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 9,
+      "wins": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 10,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 11,
+      "wins": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "tide",
+      "chapter": 12,
+      "wins": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 1,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 2,
+      "wins": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 3,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 4,
+      "wins": [
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 5,
+      "wins": [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 6,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 7,
+      "wins": [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "guard"
+    },
+    {
+      "book": "forge",
+      "chapter": 8,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 9,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 10,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 11,
+      "wins": [
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "forge",
+      "chapter": 12,
+      "wins": [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 1,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 2,
+      "wins": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 3,
+      "wins": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 4,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 5,
+      "wins": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 6,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 7,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 8,
+      "wins": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 9,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 10,
+      "wins": [
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 11,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "dusk",
+      "chapter": 12,
+      "wins": [
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 1,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 2,
+      "wins": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 3,
+      "wins": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 4,
+      "wins": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 5,
+      "wins": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 6,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 7,
+      "wins": [
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 8,
+      "wins": [
+        [
+          4,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 9,
+      "wins": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 10,
+      "wins": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 11,
+      "wins": [
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "grove",
+      "chapter": 12,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 1,
+      "wins": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 2,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 3,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 4,
+      "wins": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 5,
+      "wins": [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 6,
+      "wins": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 7,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 8,
+      "wins": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 9,
+      "wins": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 10,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 11,
+      "wins": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "selected": "field"
+    },
+    {
+      "book": "sky",
+      "chapter": 12,
+      "wins": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "selected": "field"
+    }
+  ]
+}

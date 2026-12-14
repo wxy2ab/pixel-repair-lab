@@ -154,7 +154,7 @@
 
   // Dijkstra with small integer buckets. A reverse search seeds several goals at
   // once and ignores occupants, so AI can plan beyond its current legal move.
-  function routes(s, unit, goals, avoidTraffic=false) {
+  function routes(s, unit, goals, avoidTraffic=false, allowed) {
     const rank = stats(unit)
     const blocked = goals && !avoidTraffic ? new Set() : new Set(s.units.filter(u=>u!==unit).map(key))
     const limit = goals ? Infinity : unit.mp
@@ -190,7 +190,7 @@
         const backCost=goals&&(back.cost===Infinity&&!step.prev?1:back.cost)
         for (const next of neighbors(step.x, step.y, step.z)) {
           const id = key(next)
-          if (blocked.has(id)) continue
+          if (blocked.has(id) || allowed && !allowed(next)) continue
           if (unit.guard && distance(unit.guard, next) > 3) continue
           const info = terrainInfo(s, next.x, next.y, unit, step.z, rank)
           if (info.cost === Infinity) continue
@@ -284,18 +284,76 @@
     return null
   }
 
-  function attackDamage(s, unit, attack) {
-    const night=s.campaign==='dusk'?!unit.side:!!unit.side
-    const damage = time(s) === (night ? 3 : 1) ? Math.round(attack.damage * 1.25) : attack.damage
-    return damage + (MV.relicBonus?.(s, unit) ?? 0) + (unit.order==='charge'?2:0) + (MV.cityBonus?.(s,unit.side)?.damage??0)
+  function favoredTime(s,unit) {
+    const phase=time(s)
+    if(phase!==1&&phase!==3)return false
+    const night=(s.campaign==='dusk'||MV.duskExpedition?.(s))?!unit.side:!!unit.side
+    return phase===(night?3:1)
+  }
+  // The phase rewards fighting from cover. Airborne mounts cannot use the
+  // woods or ridge below them. Projected positions use the same calculation.
+  // Preserve the historical combat rolls on the two retired campaign atlases.
+  const legacyCombat=s=>s.atlas===2||s.vintage
+  const watchBonus=(s,u,land=tile(s,u))=>!legacyCombat(s)&&!u.transport?.airborne&&
+    (land==='f'||land==='h')&&favoredTime(s,u)?2:0
+  const phasePower=(s,unit,attack)=>favoredTime(s,unit)?Math.round(attack.damage*.25):0
+  function attackDamage(s, unit, attack,phase=phasePower(s,unit,attack)) {
+    return attack.damage + phase + (MV.relicBonus?.(s, unit) ?? 0) + (unit.order==='charge'?2:0) + (MV.cityBonus?.(s,unit.side)?.damage??0)
   }
   const effects=(s,u)=>MV.skillEffects?.(s,u)??{guard:0,damage:0,accuracy:0,evade:0,list:[]}
+  const limit=(n,low,high)=>Math.max(low,Math.min(n,high))
+  const critLimit=45
+  // Rank armor includes growth and permanent equipment. Add transient fields
+  // exactly once for a real or a projected position, including retaliation.
+  function combatProfile(s,u,mods){
+    const rank=u.gear||u.hero?stats(u):MV.baseRank(u)
+    const active=mods??(s?effects(s,u):{})
+    const tonic=s&&u.tonic&&MV.tonicCombat?.(s,u)
+    const town=s&&MV.townCombat?.(s,u)
+    const gear=u.gear&&MV.gearCombat?.(u)
+    const guard=(active.guard??0)+(s?MV.cityBonus?.(s,u.side)?.guard??0:0)
+    const bonus=k=>(active[k]??0)+(tonic?.[k]??0)+(town?.[k]??0)
+    const critical=bonus('crit')
+    return {
+      crit:limit(rank.crit+critical,0,critLimit),magicCrit:limit(rank.magicCrit+critical,0,critLimit),
+      physicalDefense:limit(rank.physicalDefense+guard+bonus('physicalDefense'),-30,55),
+      magicDefense:limit(rank.magicDefense+guard+bonus('magicDefense'),-30,55),
+      physicalDamage:bonus('physicalDamage')+(gear?.physicalDamage??0),
+      magicDamage:bonus('magicDamage')+(gear?.magicDamage??0),
+      allDamage:(active.damage??0)+bonus('allDamage')+(gear?.allDamage??0),
+      critSpecialist:rank.critSpecialist,guard
+    }
+  }
+  function channel(off,def,damageType){
+    const pure=damageType==='true',magic=damageType==='magic'
+    const resistance=pure?0:magic?def.magicDefense:def.physicalDefense
+    const damageBonus=limit(off.allDamage+(pure?0:magic?off.magicDamage:off.physicalDamage),-50,60)
+    return {damageType,resistance,damageBonus}
+  }
   // Compress base terrain cover while keeping each point of equipment,
   // orders and natural affinity effective. The final hit roll has a floor.
-  function evasion(s,u,mods=effects(s,u)){
-    const base=(u.transport&&MV.travelBase(s,u))??terrain[tile(s,u)].defense
+  const baseEvasion=base=>Math.round(4+base*.36)
+  const groundEvasion=code=>baseEvasion(terrain[code].defense)
+  const hitChance=(evade,aim=0)=>limit(100-evade+aim,60,98)
+  // Weapon tactics already emit domain and transport modifiers for the
+  // combat breakdown. Casts have no weapon context, so read them directly.
+  const baseAim=(u,mods)=>mods.accuracy+(stats(u).accuracy??0)
+  function attackAim(s,u,mods=effects(s,u)){
+    return baseAim(u,mods)+(s.domains?MV.domainBuff(s,u).accuracy:0)+
+      (u.transport?MV.travelBuff(s,u)?.accuracy??0:0)
+  }
+  const skillAimBonus=skill=>skill?.school==='magic'||skill?.damageType==='magic'?8:0
+  function skillHitChance(s,caster,target,skill,off,def){
+    return hitChance(evasion(s,target,def),attackAim(s,caster,off)+skillAimBonus(skill))
+  }
+  function evasion(s,u,mods=effects(s,u),watch=watchBonus(s,u)){
+    const code=tile(s,u)
+    // terrainInfo replaces the water base with open ground for hoverers.
+    // Use that same base here, or its 20-point difference counts as an aura.
+    const base=(u.transport&&MV.travelBase(s,u))??
+      (code==='w'&&!legacyCombat(s)&&MV.baseRank(u).mobility.fly?terrain['.']:terrain[code]).defense
     const info=terrainInfo(s,u.x,u.y,u)
-    return Math.max(0,Math.round(4+base*.36)+info.defense-base+mods.evade)
+    return Math.max(0,baseEvasion(base)+info.defense-base+mods.evade+watch)
   }
   // A blocking guard must be one hex closer to the shooter. Guards to the
   // side or behind the target leave a clear shot. Count either shortest ray.
@@ -328,29 +386,36 @@
   }
   // Rates are percentages of *hits*, not of attempts. One outcome per hit.
   // Freeze the modifiers at the start of the exchange, like damage and aim.
-  function impactProfile(damage,{from,to,distance,flank,screen,counter},aim,def,hp=Infinity){
+  function impactProfile(damage,{from,to,distance,flank,screen,counter,watch},aim,def,profile,damageType,hp=Infinity){
     let crit=0,precision=0
     const impactReasons=[]
     function add(zh,en,c,p){
-      const dc=Math.max(-crit,Math.min(24-crit,c))
+      const dc=Math.max(-crit,Math.min(critLimit-crit,c))
       const dp=Math.max(-precision,Math.min(12-precision,p))
       if(!dc&&!dp)return
       impactReasons.push({label:{zh,en},crit:dc,precision:dp})
       crit+=dc
       precision+=dp
     }
-    add('基础','Base',6,1)
+    const magic=damageType==='magic'
+    const specialist=!magic&&profile.critSpecialist
+    if(magic)add('魔法基础','Magic base',profile.magicCrit,1)
+    else if(specialist)add('暴击专精','Crit specialist',profile.crit,1)
+    else add('物理基础','Physical base',profile.crit,1)
     if(counter>0)add('兵种克制','Favorable matchup',4,1)
     if(flank)add('两面夹击','Pincer',6,6)
     if(distance>=2&&from==='h'&&to!=='h')add('居高临下','High ground',3,2)
+    if(watch&&'.rb'.includes(to))add('择时伏击','Timed ambush',watch,0)
     if(aim>=5)add('精准加成','Improved aim',3,2)
-    if(def.guard<0||def.evade<0)add('破甲或显形','Exposed target',4,3)
+    const weakened=def.guard+(magic?def.magicDefense??0:def.physicalDefense??0)
+    if(weakened<0||def.evade<0)add('破甲或显形','Exposed target',4,3)
+    if(specialist&&(flank||weakened<0||def.evade<0))add('追击破绽','Exploit opening',5,0)
     if(counter<0)add('兵种受克','Poor matchup',-3,-1)
     if(aim<=-5)add('命中受损','Impaired aim',-3,-1)
     if(!flank&&to==='f')add('森林掩蔽','Woodland cover',-6,-1)
     if(to==='k'||to==='c')add('工事掩体','Fortifications',-6,-2)
     if(screen)add('前排掩护','Screen',-4,-2)
-    if(def.guard>=10)add('守护','Protected',-5,-3)
+    if(weakened>=10)add('守护','Protected',-5,-3)
     return {crit,precision,impactReasons,critDamage:Math.min(hp,Math.round(damage*1.5)),
       precisionDamage:Math.min(hp,damage*2)}
   }
@@ -369,26 +434,45 @@
     return a.damage+(a.crit?(a.critDamage-a.damage)*a.crit/100:0)+
       (a.precision?(a.precisionDamage-a.damage)*a.precision/100:0)
   }
-  function skillImpact(s,caster,target,damage){
-    if(!damage||damage>=target.hp)return
-    return impactProfile(damage,{
+  function skillImpact(s,caster,target,base,skill){
+    const damageType=skill?.damageType??(skill?.school==='skill'?'physical':'magic')
+    const off=effects(s,caster),def=effects(s,target)
+    const attacker=combatProfile(s,caster,off)
+    const result=channel(attacker,combatProfile(s,target,def),damageType)
+    // Avoidance precedes mitigation. True damage bypasses only the latter.
+    const aim=attackAim(s,caster,off)
+    result.accuracy=aim+skillAimBonus(skill)
+    result.evade=evasion(s,target,def)
+    result.chance=hitChance(result.evade,result.accuracy)
+    const multiplier=limit(100+result.damageBonus-result.resistance,35,200)
+    const damage=Math.min(target.hp,base>0?Math.max(1,Math.round(base*multiplier/100)):0)
+    result.damage=damage
+    if(damage&&damage<target.hp&&damageType!=='true')Object.assign(result,impactProfile(damage,{
       from:caster.transport?.airborne?'.':tile(s,caster),to:target.transport?.airborne?'.':tile(s,target),
       distance:distance(caster,target)
-    },effects(s,caster).accuracy,effects(s,target),target.hp)
+    },aim,def,attacker,damageType,target.hp))
+    const fatal=damage>=target.hp?1:((result.critDamage>=target.hp?result.crit:0)+
+      (result.precisionDamage>=target.hp?result.precision:0))/100
+    result.expected=expectedHit(result)*result.chance/100
+    result.killChance=fatal*result.chance/100
+    return result
   }
-  function weapon(s,unit,target,attack,off,def,d,adj,retaliation=false) {
-    const base=attackDamage(s,unit,attack)
+  function weapon(s,unit,target,attack,off,def,d,adj,attacker,defender,initiating) {
+    const retaliation=!!initiating
+    const phase=phasePower(s,unit,attack)
+    const base=attackDamage(s,unit,attack,phase)
     const counter=MV.matchup(attack,target)
     const from=unit.transport?.airborne?'.':tile(s,unit),to=target.transport?.airborne?'.':tile(s,target)
     const ground=unit.transport&&MV.travelMode(s,unit)?0:MV.groundPower(unit,from)
     const falloff=(d-1)*12
     const fort=to==='k'?20:0
-    const guard=def.guard+(MV.cityBonus?.(s,target.side)?.guard??0)+fort
+    const guard=defender.guard+fort
+    const hit=channel(attacker,defender,attack.magic?'magic':'physical')
     const melee=attack.range==='melee'
     const flank=melee&&!retaliation&&adj.flank
     const screen=d>=2&&!attack.magic&&adj.protectors.some(v=>canScreen(unit,target,v))
     const tactics=[]
-    let modifier=100+counter+ground+off.damage-guard-falloff
+    let modifier=100+counter+ground+hit.damageBonus-hit.resistance-fort-falloff
     let aim=0
     function add(label,percent,stat){
       if(stat==='accuracy'){
@@ -417,20 +501,25 @@
     if(s.campaign==='tide')MV.tideTactics?.({s,unit,target,adj,from,to,distance:d,attack,retaliation},add)
     if(!retaliation&&attack.school==='rider'&&['.','r'].includes(to)&&!adj.protectors.length)
       add({zh:'追击孤军',en:'Run down'},15)
-    const ctx={s,unit,target,attack,from,to,distance:d,counter,ground,flank,screen,retaliation,
+    const ctx={s,unit,target,attack,from,to,distance:d,counter,ground,flank,screen,retaliation,initiating,watch:watchBonus(s,unit,from),
       allies:adj.allies,enemies:adj.enemies,supports:adj.supports,protectors:adj.protectors}
+    MV.unitTactics(ctx,add)
+    MV.neutralTactics?.(ctx,add)
+    if(s.pact)MV.pactPlan(s)?.tactics?.(ctx,add,s.pact)
     MV.heroTactics?.(ctx,add)
     MV.gearTactics?.(ctx,add)
+    if(s.eco?.heritage||unit.training||target.training)MV.townTactics?.(ctx,add)
     if(unit.transport||target.transport)MV.travelTactics(ctx,add)
     if(s.domains)MV.domainTactics(ctx,add)
     if(s.fieldwork)MV.frontTactics?.(ctx,add)
     const multiplier=Math.max(35,Math.min(200,modifier))
     const damage=Math.max(1,Math.round(base*multiplier/100))
-    const evade=evasion(s,target,def)
-    const accuracy=off.accuracy+(attack.magic?8:0)+aim
-    const chance=Math.max(60,Math.min(98,100-evade+accuracy))
-    return {...attack,damage,chance,base,counter,ground,falloff,guard,fort,power:off.damage,evade,accuracy,
-      tactics,aim,multiplier,limit:multiplier-modifier,...impactProfile(damage,ctx,off.accuracy+aim,def)}
+    const coverTime=watchBonus(s,target,to)
+    const evade=evasion(s,target,def,coverTime)
+    const accuracy=baseAim(unit,off)+(attack.magic?8:0)+aim
+    const chance=hitChance(evade,accuracy)
+    return {...attack,...hit,damage,chance,base,phase,counter,ground,falloff,guard,fort,power:off.damage,evade,coverTime,accuracy,
+      tactics,aim,multiplier,limit:multiplier-modifier,...impactProfile(damage,ctx,accuracy-(attack.magic?8:0),def,attacker,hit.damageType)}
   }
   // A miss gives the same combatant +20 points on their next strike in
   // this exchange. Track the two streaks independently in AI and gameplay.
@@ -449,13 +538,14 @@
     const d=distance(unit,enemy)
     const off=effects(s,unit),def=effects(s,enemy)
     const adj=neighborsOfFight(s,unit,enemy)
-    const attacker = weapon(s,unit,enemy,attack,off,def,d,adj)
+    const a=combatProfile(s,unit,off),b=combatProfile(s,enemy,def)
+    const attacker = weapon(s,unit,enemy,attack,off,def,d,adj,a,b)
     let defender = null
     let reverse
     for (const counter of stats(enemy).attacks) {
       if (counter.range !== attack.range || counter.reach<d) continue
       reverse??={...neighborsOfFight(s,enemy,unit),flank:adj.flank}
-      const candidate = weapon(s,enemy,unit,counter,def,off,d,reverse,true)
+      const candidate = weapon(s,enemy,unit,counter,def,off,d,reverse,b,a,attack)
       if (expected(candidate) > expected(defender)) defender = candidate
     }
     // A prepared defender can act first even with no movement remaining.
@@ -603,7 +693,7 @@
     const { type, side, branch = 0, xp = 0 } = unit
     const inherited = !side && s.config?.book ? {perks: MV.legacy(s)} : {}
     if(s.campaign==='tide'&&!side&&type==='leader')inherited.tideLord=true
-    if(s.campaign==='dusk'&&MV.twilightType(type))inherited.twilight=true
+    if((s.campaign==='dusk'||MV.duskExpedition?.(s))&&MV.twilightType(type))inherited.twilight=true
     if(!side&&type==='leader'&&MV.bookOf?.(s))inherited.bookLord=s.campaign
     if (inherited.perks && unit.training) inherited.training = {...unit.training}
     if (!side && unit.hero) inherited.hero = structuredClone(unit.hero)
@@ -702,7 +792,28 @@
     }
     return retry
   }
-  const recruitTypes = s => mapOf(s).armies?.[s.side] ?? (s.side ? mapOf(s).enemies ?? mapOf(s).recruits : mapOf(s).recruits)
+  function specialistAccess(s, side=0){
+    if(!MV.specialistsFor||!MV.townRace)return null
+    const map=mapOf(s)
+    if(s.config){
+      if(!map.armies?.[side])return null
+      const race=MV.townRace(s,side), types=MV.specialistsFor(race)
+      return types.every(type=>map.armies[side].includes(type))?{race,types,available:true}:null
+    }
+    // The campaign's curated garrisons, opening lessons, restricted rosters
+    // and earlier atlases stay intact. Visiting allies grant no unlocks.
+    if(side||!s.eco||s.atlas!==3||s.chapter<1||!map.recruits)return null
+    const race=MV.townRace(s), types=MV.specialistsFor(race)
+    if(!MV.rosterFor(race).every(type=>types.includes(type)||map.recruits.includes(type)))return null
+    return {race,types,available:MV.heritageLevel(s)>0}
+  }
+  function recruitTypes(s){
+    const map=mapOf(s)
+    if(map.armies?.[s.side])return map.armies[s.side]
+    if(s.side)return map.enemies??map.recruits
+    const access=specialistAccess(s)
+    return access?.available?[...map.recruits,...access.types]:map.recruits
+  }
   const oldFord=(difficulty=1,seed=Date.now())=>newGame(0,seed,[],undefined,undefined,undefined,difficulty,2)
   function atCapacity(s){
     const limit=mapOf(s).fieldCap
@@ -712,7 +823,7 @@
     if(!s.side&&atCapacity(s))return []
     const leader = s.units.find(u => owns(s, u) && u.type === 'leader')
     if (!leader || tile(s, leader) !== 'k') return []
-    return neighbors(leader.x, leader.y, leader.z).filter(p => tile(s, p) === 'c' && !s.units.some(u => same(u, p)))
+    return neighbors(leader.x, leader.y, leader.z).filter(p => tile(s, p) === 'c' && !s.units.some(u => same(u, p)) && !MV.wildAt?.(s,p))
   }
   function endTurn(s, events) {
     if(!s.side&&s.campaign==='tide')MV.bellShock(s,events)
@@ -721,6 +832,7 @@
     while(next<s.gold.length && s.config && MV.defeated(s,next)) next++
     if (next===s.gold.length) {
       next=0
+      MV.pactStep?.(s,'onRound',events)
       if(s.quest){
         const result=MV.bookTurn(s,events)
         if(result)return finish(s,...result)
@@ -739,6 +851,7 @@
         return finish(s, 'lost', 'timeout')
       }
       s.round++
+      MV.tonicTurn?.(s)
     }
     s.side = next
     if(!next&&s.shifts)MV.triggerTerrain(s,null,events)
@@ -900,6 +1013,9 @@
           MV.frontStrike?.(s,defender,odds.defender,events)
         break
       }
+      case 'autoEquip':
+        if (!MV.autoEquip?.(s, action, events)) return null
+        break
       case 'use':
       case 'equip':
       case 'unequip':
@@ -927,6 +1043,7 @@
         break
       }
       case 'end':
+        if(!s.side)MV.pactStep?.(s,'onEnd',events)
         if(!s.side)MV.wildTurn?.(s,events)
         if(s.phase==='playing')endTurn(s, events)
         break
@@ -934,8 +1051,10 @@
         return null
     }
     if(s.shifts?.waiting.length)MV.releaseTerrain(s,events)
+    if(events.some(e=>e.kind==='death'||e.kind==='rout'))MV.clearWildTargets?.(s)
     if (unit && events.some(e=>e.kind==='capture'||e.op==='occupy'||e.kind==='bound')) MV.gainHeroXP?.(unit,6)
     if(s.config?.book)MV.missionAfter(s,action,events)
+    MV.pactStep?.(s,'after',action,events)
     if(!s.config)MV.operationAfter?.(s,action,events)
     if(s.config && s.phase==='playing'){
       const {current,required}=progress(s)
@@ -961,6 +1080,12 @@
       - 0.55 * take - danger * (unit.type === 'leader' ? 45 : 9)
   }
   function ai(s, orders) {
+    if (!s.side && orders?.super===true && MV.superPlan) return MV.superPlan(s,orders)?.action ?? null
+    return standardAI(s,orders)
+  }
+  // Let an optional planner distinguish an authored mission order from
+  // a generic move. The tag never enters an action, replay or save.
+  function standardAI(s, orders, intent) {
     if (s.phase !== 'playing') return null
     const side = s.side
     const allies = s.units.filter(u => u.side === side)
@@ -969,20 +1094,23 @@
     const task = mission(s)
     const promoted = allies.find(promotable)
     if (promoted) return { kind: 'promote', id: promoted.id, branch: MV.heroPromotion?.(s,promoted,orders) ?? promoted.id % 2 + 1 }
+    // A second pass can reserve a budget or price a side trip against
+    // the best order available without it. Never alter the actual state.
+    const allowed=a=>a&&!intent?.exclude?.(a)
     const hero=!side&&MV.heroAI?.(s,orders)
-    if(hero)return hero
+    if(allowed(hero)){if(intent)intent.source='hero';return hero}
     const pact=MV.wildAI?.(s)
-    if(pact)return pact
+    if(allowed(pact)){if(intent)intent.source='pact';return pact}
     const field=s.domains&&MV.domainAI(s)||map.docks?.length&&MV.transportAI?.(s)
-    if(field)return field
+    if(allowed(field))return field
     if(s.eco){
-      const work=MV.ecoAI(s)
-      if(work)return work
+      const work=MV.ecoAI(s,orders)
+      if(allowed(work))return work
     }
     const deployment=!side&&MV.deployFront?.(s)
-    if(deployment)return deployment
+    if(allowed(deployment)){if(intent)intent.source='mission';return deployment}
     if(s.config || orders){
-      const plan=MV.ordersAI?.(s,orders,combatScore)
+      const plan=MV.ordersAI?.(s,orders,combatScore,intent)
       if(plan)return plan
     }
     const skill=MV.skillAI?.(s)
@@ -990,7 +1118,7 @@
     const cells = recruitCells(s)
     // Reserve strength varies by chapter. Leave room around a crowded keep.
     const cap = side ? map.enemyLimit ?? [4, 8, 11][s.chapter] ?? 11 : 15
-    if (cells.length && enemies.length && allies.filter(u => !u.guard).length < cap) {
+    if (!intent?.save && cells.length && enemies.length && allies.filter(u => !u.guard).length < cap) {
       const reserve=!side&&task==='foundry'&&!MV.foundryBuilt(s)?16:
         !side&&task==='chronicle'&&map.works&&!MV.bookFunded(s)&&allies.length>4?map.reserve??9:
         !side&&task==='tide'&&[5,8,11].includes(s.chapter)&&allies.length>4?9:0
@@ -1026,7 +1154,7 @@
       }
     }
     const operation=MV.operationAI?.(s)
-    if(operation)return operation
+    if(allowed(operation)){if(intent)intent.source='mission';return operation}
     const flags=task==='chronicle'?(MV.bookOf(s).front?.(s)??[]):task==='tide'?MV.tideFront(s):task==='beacons'?map.beacons:task==='foundry'?map.landmarks:
       map.front==='watch'&&!side?map.landmarks.filter((p,i)=>s.round<MV.signalRounds[i]):[]
     const locked=new Set(MV.wildUnits?.(s).map(key))
@@ -1056,7 +1184,7 @@
       !side&&s.fog&&!enemies.length?MV.scoutGoals(s):enemies.filter(u => !u.guard)
     const costs = new Map()
     for (const unit of allies) {
-      if (unit.acted) continue
+      if (unit.acted || intent?.hold===unit.id) continue
       // Loot guardians defend their own room, never the far end of a portal.
       const nearby = enemies.filter(u => (u.z ?? 0) === (unit.z ?? 0) &&
         (!unit.guard || distance(unit.guard, u) <= 3))
@@ -1065,7 +1193,7 @@
       const id = unit.id
       const link = portalAt(s, unit)
       const canMove = (unit.mp === rank.mp || link?.can || MV.travelReady?.(s,unit,rank)) &&
-        unit.type !== 'leader' && !MV.operationReserved?.(s,unit)
+        (unit.type !== 'leader' || intent?.advanceLord) && !MV.operationReserved?.(s,unit)
       const destinations = canMove ? moves(s, id, true) : []
       if (attackingFort && destinations.some(p => same(p, fort))) return { kind: 'move', id, ...pos(fort) }
       const winches=map.winches&&unit.z===0?map.landmarks.slice(0,2).filter(unclaimed):[]
@@ -1084,6 +1212,7 @@
       for (const p of [unit, ...destinations]) {
         const moving = p !== unit
         const move = { kind: 'move', id, ...pos(p) }
+        if (moving && intent?.exclude?.(move)) continue
         const stationed = moving ? { ...unit, ...pos(p) } : unit
         const cover = terrainInfo(s, p.x, p.y, unit).defense
         const capture = tile(s, p) === 'v' && s.villages[key(p)] !== side
@@ -1093,14 +1222,15 @@
         const protection=screenValue?.(p)??0
         if (moving && goals.length) {
           const gain = remaining(unit) - remaining(p)
-          const march=2 * gain + cover / 20 + objective + protection-fixed
+          const march=2 * gain + cover / 20 + objective + protection-fixed +
+            (intent?.position?.(unit,p,gain,cover) ?? 0)
           if ((gain > 0 || capture) && march>0) consider(march, move)
         }
         for (const foe of nearby) {
           if (!inReach(s,p,foe,rank.reach)) continue
           for (const [index, attack] of rank.attacks.entries()) {
             if(distance(p,foe)>attack.reach)continue
-            const score = combatScore(s, stationed, foe, attack)
+            const score = intent?.exchange ? intent.exchange(unit,stationed,foe,attack,cover) : combatScore(s, stationed, foe, attack)
             if (score < 0 && unit.type === 'leader') continue
             const action = { kind: 'attack', id, target: foe.id, attack: index }
             const screen=!side&&fort&&distance(foe,fort)<=stats(foe).reach+1?16:0
@@ -1167,7 +1297,7 @@
           || !MV.unitTypes.includes(u.type) || u.wild!==undefined || (u.side && MV.creatures?.[u.type])
           || !integer(u.branch, 0, 2) || typeof u.acted !== 'boolean') return false
       if(u.tideLord!==(s.campaign==='tide'&&!u.side&&u.type==='leader'?true:undefined))return false
-      if(u.twilight!==(s.campaign==='dusk'&&MV.twilightType(u.type)?true:undefined))return false
+      if(u.twilight!==((s.campaign==='dusk'||MV.duskExpedition?.(s))&&MV.twilightType(u.type)?true:undefined))return false
       if(u.bookLord!==(!u.side&&u.type==='leader'?MV.bookOf?.(s)?.id:undefined))return false
       if(!canStand(s,u,u))return false
       if (u.guard !== undefined && (!u.guard || !square(u.guard) || distance(u, u.guard) > 3)) return false
@@ -1217,6 +1347,7 @@
   }
 
   Object.assign(MV, { atLayer, mapOf, villageKey: key, villageIncome, keepSide, portalAt, progress, neighbors, distance, time, terrainInfo, moves, targets, preview, income, attackDamage,
-    sight,inReach,evasion,expected,expectedHit,maxHit,impactAt,skillImpact,followup,exchangeOdds,canStand,canScreen,pincerPartner,waterKind,spawn,forecast,fight,defendSite,fallen,
-    veterans, newGame, startClassic, oldFord, atCapacity, retryClassic, recruitTypes, recruitCells, act, ai, valid, pursue, routes })
+    sight,inReach,evasion,groundEvasion,favoredTime,watchBonus,expected,expectedHit,maxHit,impactAt,skillImpact,combatProfile,followup,exchangeOdds,canStand,canScreen,pincerPartner,waterKind,spawn,forecast,fight,defendSite,fallen,
+    hitChance,attackAim,skillHitChance,skillAimBonus,
+    veterans, newGame, startClassic, oldFord, atCapacity, retryClassic, specialistAccess, recruitTypes, recruitCells, act, ai, standardAI, valid, pursue, routes })
 })()

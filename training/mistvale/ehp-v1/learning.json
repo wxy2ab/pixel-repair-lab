@@ -1,0 +1,574 @@
+{
+  "sha256": {
+    "train": "80b062b21d9682d3cac3684a7903bc5376a59db46d4139bbcb8751c01c14ed89",
+    "select": "7f7e401cc2de514aede557b64a754f3fa687152c3fb943871471f307c90f9c2b",
+    "holdout": "1f05e8c3e52ac8e28db2ad08db2efe02528ecee5043cc3933747b751c6936b33"
+  },
+  "sizes": {
+    "train": {
+      "boards": 2000,
+      "games": 6000,
+      "positions": 8937
+    },
+    "select": {
+      "boards": 400,
+      "games": 1200,
+      "positions": 1713
+    },
+    "holdout": {
+      "boards": 700,
+      "games": 2100,
+      "positions": 3095
+    }
+  },
+  "epoch": 25,
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 0.210403,
+      "n": 1713,
+      "correct": 1249,
+      "accuracy": 0.72913,
+      "brier": 0.167695,
+      "pairs": 258,
+      "ordered": 153,
+      "pairAccuracy": 0.593023,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        19.596674,
+        23.111757
+      ]
+    },
+    {
+      "epoch": 2,
+      "loss": 0.205499,
+      "n": 1713,
+      "correct": 1260,
+      "accuracy": 0.735552,
+      "brier": 0.164398,
+      "pairs": 258,
+      "ordered": 154,
+      "pairAccuracy": 0.596899,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        18.581233,
+        22.520063
+      ]
+    },
+    {
+      "epoch": 3,
+      "loss": 0.200842,
+      "n": 1713,
+      "correct": 1279,
+      "accuracy": 0.746643,
+      "brier": 0.160872,
+      "pairs": 258,
+      "ordered": 162,
+      "pairAccuracy": 0.627907,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.763078,
+        22.206727
+      ]
+    },
+    {
+      "epoch": 4,
+      "loss": 0.200056,
+      "n": 1713,
+      "correct": 1289,
+      "accuracy": 0.752481,
+      "brier": 0.159804,
+      "pairs": 258,
+      "ordered": 165,
+      "pairAccuracy": 0.639535,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        18.394842,
+        21.857186
+      ]
+    },
+    {
+      "epoch": 5,
+      "loss": 0.197531,
+      "n": 1713,
+      "correct": 1275,
+      "accuracy": 0.744308,
+      "brier": 0.158428,
+      "pairs": 258,
+      "ordered": 161,
+      "pairAccuracy": 0.624031,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.233291,
+        21.870083
+      ]
+    },
+    {
+      "epoch": 6,
+      "loss": 0.194293,
+      "n": 1713,
+      "correct": 1287,
+      "accuracy": 0.751313,
+      "brier": 0.154939,
+      "pairs": 258,
+      "ordered": 162,
+      "pairAccuracy": 0.627907,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.588027,
+        21.765882
+      ]
+    },
+    {
+      "epoch": 7,
+      "loss": 0.190302,
+      "n": 1713,
+      "correct": 1304,
+      "accuracy": 0.761238,
+      "brier": 0.151334,
+      "pairs": 258,
+      "ordered": 166,
+      "pairAccuracy": 0.643411,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.406635,
+        21.56137
+      ]
+    },
+    {
+      "epoch": 8,
+      "loss": 0.192447,
+      "n": 1713,
+      "correct": 1316,
+      "accuracy": 0.768243,
+      "brier": 0.153589,
+      "pairs": 258,
+      "ordered": 161,
+      "pairAccuracy": 0.624031,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.286748,
+        21.571324
+      ]
+    },
+    {
+      "epoch": 9,
+      "loss": 0.190985,
+      "n": 1713,
+      "correct": 1312,
+      "accuracy": 0.765908,
+      "brier": 0.151984,
+      "pairs": 258,
+      "ordered": 163,
+      "pairAccuracy": 0.631783,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.517282,
+        21.48367
+      ]
+    },
+    {
+      "epoch": 10,
+      "loss": 0.190486,
+      "n": 1713,
+      "correct": 1309,
+      "accuracy": 0.764156,
+      "brier": 0.152045,
+      "pairs": 258,
+      "ordered": 164,
+      "pairAccuracy": 0.635659,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.062125,
+        21.379191
+      ]
+    },
+    {
+      "epoch": 11,
+      "loss": 0.187375,
+      "n": 1713,
+      "correct": 1309,
+      "accuracy": 0.764156,
+      "brier": 0.148921,
+      "pairs": 258,
+      "ordered": 163,
+      "pairAccuracy": 0.631783,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.200739,
+        21.25327
+      ]
+    },
+    {
+      "epoch": 12,
+      "loss": 0.188901,
+      "n": 1713,
+      "correct": 1315,
+      "accuracy": 0.767659,
+      "brier": 0.148907,
+      "pairs": 258,
+      "ordered": 163,
+      "pairAccuracy": 0.631783,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.538651,
+        22.455699
+      ]
+    },
+    {
+      "epoch": 13,
+      "loss": 0.18543,
+      "n": 1713,
+      "correct": 1300,
+      "accuracy": 0.758903,
+      "brier": 0.147323,
+      "pairs": 258,
+      "ordered": 162,
+      "pairAccuracy": 0.627907,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.223164,
+        20.883338
+      ]
+    },
+    {
+      "epoch": 14,
+      "loss": 0.183758,
+      "n": 1713,
+      "correct": 1326,
+      "accuracy": 0.774081,
+      "brier": 0.145432,
+      "pairs": 258,
+      "ordered": 166,
+      "pairAccuracy": 0.643411,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.000066,
+        21.325784
+      ]
+    },
+    {
+      "epoch": 15,
+      "loss": 0.185989,
+      "n": 1713,
+      "correct": 1309,
+      "accuracy": 0.764156,
+      "brier": 0.147527,
+      "pairs": 258,
+      "ordered": 165,
+      "pairAccuracy": 0.639535,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.192222,
+        21.270239
+      ]
+    },
+    {
+      "epoch": 16,
+      "loss": 0.186063,
+      "n": 1713,
+      "correct": 1307,
+      "accuracy": 0.762989,
+      "brier": 0.147302,
+      "pairs": 258,
+      "ordered": 168,
+      "pairAccuracy": 0.651163,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.487397,
+        21.274027
+      ]
+    },
+    {
+      "epoch": 17,
+      "loss": 0.185401,
+      "n": 1713,
+      "correct": 1316,
+      "accuracy": 0.768243,
+      "brier": 0.147456,
+      "pairs": 258,
+      "ordered": 170,
+      "pairAccuracy": 0.658915,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.175196,
+        20.769942
+      ]
+    },
+    {
+      "epoch": 18,
+      "loss": 0.185359,
+      "n": 1713,
+      "correct": 1321,
+      "accuracy": 0.771162,
+      "brier": 0.146963,
+      "pairs": 258,
+      "ordered": 165,
+      "pairAccuracy": 0.639535,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.304969,
+        21.090921
+      ]
+    },
+    {
+      "epoch": 19,
+      "loss": 0.18382,
+      "n": 1713,
+      "correct": 1314,
+      "accuracy": 0.767075,
+      "brier": 0.145642,
+      "pairs": 258,
+      "ordered": 169,
+      "pairAccuracy": 0.655039,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.238693,
+        20.939182
+      ]
+    },
+    {
+      "epoch": 20,
+      "loss": 0.184157,
+      "n": 1713,
+      "correct": 1324,
+      "accuracy": 0.772913,
+      "brier": 0.145034,
+      "pairs": 258,
+      "ordered": 169,
+      "pairAccuracy": 0.655039,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.558975,
+        21.564201
+      ]
+    },
+    {
+      "epoch": 21,
+      "loss": 0.181839,
+      "n": 1713,
+      "correct": 1323,
+      "accuracy": 0.772329,
+      "brier": 0.143588,
+      "pairs": 258,
+      "ordered": 167,
+      "pairAccuracy": 0.647287,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.136656,
+        21.114011
+      ]
+    },
+    {
+      "epoch": 22,
+      "loss": 0.180905,
+      "n": 1713,
+      "correct": 1325,
+      "accuracy": 0.773497,
+      "brier": 0.143103,
+      "pairs": 258,
+      "ordered": 169,
+      "pairAccuracy": 0.655039,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.082365,
+        20.719371
+      ]
+    },
+    {
+      "epoch": 23,
+      "loss": 0.184672,
+      "n": 1713,
+      "correct": 1321,
+      "accuracy": 0.771162,
+      "brier": 0.145335,
+      "pairs": 258,
+      "ordered": 165,
+      "pairAccuracy": 0.639535,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.388773,
+        21.94859
+      ]
+    },
+    {
+      "epoch": 24,
+      "loss": 0.188635,
+      "n": 1713,
+      "correct": 1310,
+      "accuracy": 0.76474,
+      "brier": 0.150713,
+      "pairs": 258,
+      "ordered": 165,
+      "pairAccuracy": 0.639535,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.052948,
+        20.868758
+      ]
+    },
+    {
+      "epoch": 25,
+      "loss": 0.18008,
+      "n": 1713,
+      "correct": 1334,
+      "accuracy": 0.778751,
+      "brier": 0.141405,
+      "pairs": 258,
+      "ordered": 168,
+      "pairAccuracy": 0.651163,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.24707,
+        21.428132
+      ]
+    },
+    {
+      "epoch": 26,
+      "loss": 0.184802,
+      "n": 1713,
+      "correct": 1326,
+      "accuracy": 0.774081,
+      "brier": 0.146524,
+      "pairs": 258,
+      "ordered": 163,
+      "pairAccuracy": 0.631783,
+      "constantMAE": [
+        36.846354,
+        37.697629
+      ],
+      "mae": [
+        17.24518,
+        21.032778
+      ]
+    }
+  ],
+  "test": {
+    "n": 3095,
+    "correct": 2533,
+    "accuracy": 0.818417,
+    "brier": 0.126379,
+    "pairs": 400,
+    "ordered": 297,
+    "pairAccuracy": 0.7425,
+    "constantMAE": [
+      36.042516,
+      39.312673
+    ],
+    "mae": [
+      18.075856,
+      21.340378
+    ]
+  },
+  "bySide": [
+    {
+      "n": 1394,
+      "correct": 1149,
+      "accuracy": 0.824247,
+      "brier": 0.125278,
+      "pairs": 183,
+      "ordered": 141,
+      "pairAccuracy": 0.770492,
+      "constantMAE": [
+        23.436608,
+        58.022878
+      ],
+      "mae": [
+        21.737441,
+        19.265296
+      ]
+    },
+    {
+      "n": 1701,
+      "correct": 1384,
+      "accuracy": 0.813639,
+      "brier": 0.127281,
+      "pairs": 217,
+      "ordered": 156,
+      "pairAccuracy": 0.718894,
+      "constantMAE": [
+        46.373283,
+        23.979323
+      ],
+      "mae": [
+        15.075121,
+        23.040946
+      ]
+    }
+  ]
+}

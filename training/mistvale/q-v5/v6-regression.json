@@ -1,0 +1,4447 @@
+{
+  "seed": 7540319,
+  "difficulty": 1,
+  "modelSHA256": "3a9cb1fd7a6a54bf4dbf0c4eb395c04d9c308b64ad5fe9e587fbef534522b45e",
+  "policySHA256": "3588517a5e549006375264234eadec55b7de3a9f9f2ba2b9c9c0c0be9306eb2f",
+  "n": 72,
+  "scores": {
+    "v6": {
+      "wins": 70,
+      "losses": 2,
+      "winPct": 97.222222,
+      "decisive": 17,
+      "timeouts": 0,
+      "meanTurns": 5.847222,
+      "meanWinTurns": 5.842857,
+      "casualties": 273,
+      "meanCasualties": 3.791667,
+      "meanWinCasualties": 3.671429
+    }
+  },
+  "groups": {
+    "classic": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 1,
+          "timeouts": 0,
+          "meanTurns": 7.083333,
+          "meanWinTurns": 7.083333,
+          "casualties": 55,
+          "meanCasualties": 4.583333,
+          "meanWinCasualties": 4.583333
+        }
+      }
+    },
+    "tide": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 1,
+          "timeouts": 0,
+          "meanTurns": 8.166667,
+          "meanWinTurns": 8.166667,
+          "casualties": 59,
+          "meanCasualties": 4.916667,
+          "meanWinCasualties": 4.916667
+        }
+      }
+    },
+    "grove": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 11,
+          "losses": 1,
+          "winPct": 91.666667,
+          "decisive": 2,
+          "timeouts": 0,
+          "meanTurns": 5.25,
+          "meanWinTurns": 5,
+          "casualties": 52,
+          "meanCasualties": 4.333333,
+          "meanWinCasualties": 3.636364
+        }
+      }
+    },
+    "forge": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 11,
+          "losses": 1,
+          "winPct": 91.666667,
+          "decisive": 6,
+          "timeouts": 0,
+          "meanTurns": 5.333333,
+          "meanWinTurns": 5.454545,
+          "casualties": 32,
+          "meanCasualties": 2.666667,
+          "meanWinCasualties": 2.545455
+        }
+      }
+    },
+    "sky": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 4,
+          "timeouts": 0,
+          "meanTurns": 4.5,
+          "meanWinTurns": 4.5,
+          "casualties": 35,
+          "meanCasualties": 2.916667,
+          "meanWinCasualties": 2.916667
+        }
+      }
+    },
+    "dusk": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 3,
+          "timeouts": 0,
+          "meanTurns": 4.75,
+          "meanWinTurns": 4.75,
+          "casualties": 40,
+          "meanCasualties": 3.333333,
+          "meanWinCasualties": 3.333333
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "suite": "classic",
+      "chapter": 1,
+      "title": {
+        "zh": "晨雾渡口",
+        "en": "Mistwake Crossing"
+      },
+      "mission": "villages",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "villages",
+        "rounds": 2,
+        "casualties": 0,
+        "lordHP": 1,
+        "commands": 35,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            4,
+            13,
+            15,
+            240
+          ],
+          [
+            2,
+            11,
+            15,
+            225
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 2,
+      "title": {
+        "zh": "月影森林",
+        "en": "Moonshade Forest"
+      },
+      "mission": "hold",
+      "limit": 8,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "hold",
+        "rounds": 8,
+        "casualties": 8,
+        "lordHP": 1,
+        "commands": 168,
+        "progress": {
+          "current": 8,
+          "required": 8
+        },
+        "decisions": [
+          [
+            3,
+            0,
+            17,
+            489
+          ],
+          [
+            4,
+            25,
+            27,
+            580
+          ],
+          [
+            5,
+            0,
+            20,
+            416
+          ],
+          [
+            3,
+            0,
+            20,
+            464
+          ],
+          [
+            3,
+            0,
+            20,
+            344
+          ],
+          [
+            3,
+            0,
+            20,
+            403
+          ],
+          [
+            3,
+            0,
+            17,
+            277
+          ],
+          [
+            3,
+            10,
+            13,
+            124
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 3,
+      "title": {
+        "zh": "赤砂断崖",
+        "en": "Redglass Canyon"
+      },
+      "mission": "commander",
+      "limit": 14,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "commander",
+        "rounds": 4,
+        "casualties": 3,
+        "lordHP": 1,
+        "commands": 79,
+        "progress": {
+          "current": 1,
+          "required": 1
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            354
+          ],
+          [
+            2,
+            13,
+            15,
+            309
+          ],
+          [
+            2,
+            11,
+            14,
+            264
+          ],
+          [
+            5,
+            10,
+            11,
+            79
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 4,
+      "title": {
+        "zh": "枫叶急递",
+        "en": "The Amber Dispatch"
+      },
+      "mission": "courier",
+      "limit": 11,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "courier",
+        "rounds": 5,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 73,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            11,
+            15,
+            160
+          ],
+          [
+            2,
+            13,
+            15,
+            216
+          ],
+          [
+            2,
+            10,
+            14,
+            278
+          ],
+          [
+            5,
+            11,
+            15,
+            243
+          ],
+          [
+            2,
+            11,
+            14,
+            65
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 5,
+      "title": {
+        "zh": "冻湖三灯",
+        "en": "The Glass Lake"
+      },
+      "mission": "beacons",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "beacons",
+        "rounds": 9,
+        "casualties": 8,
+        "lordHP": 1,
+        "commands": 226,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            0,
+            10,
+            269
+          ],
+          [
+            3,
+            0,
+            10,
+            239
+          ],
+          [
+            4,
+            0,
+            8,
+            249
+          ],
+          [
+            0,
+            0,
+            8,
+            212
+          ],
+          [
+            2,
+            1,
+            10,
+            222
+          ],
+          [
+            0,
+            0,
+            10,
+            276
+          ],
+          [
+            5,
+            0,
+            10,
+            225
+          ],
+          [
+            0,
+            0,
+            17,
+            434
+          ],
+          [
+            4,
+            0,
+            10,
+            160
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 6,
+      "title": {
+        "zh": "余烬铸城",
+        "en": "Emberworks"
+      },
+      "mission": "foundry",
+      "limit": 18,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "foundry",
+        "rounds": 7,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 139,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            14,
+            328
+          ],
+          [
+            5,
+            12,
+            14,
+            328
+          ],
+          [
+            5,
+            11,
+            14,
+            290
+          ],
+          [
+            2,
+            10,
+            14,
+            280
+          ],
+          [
+            4,
+            10,
+            13,
+            308
+          ],
+          [
+            3,
+            10,
+            13,
+            253
+          ],
+          [
+            3,
+            10,
+            13,
+            117
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 7,
+      "title": {
+        "zh": "五铃苇泽",
+        "en": "Five Bells Fen"
+      },
+      "mission": "cipher",
+      "limit": 10,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "cipher",
+        "rounds": 4,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 60,
+        "progress": {
+          "current": 5,
+          "required": 5
+        },
+        "decisions": [
+          [
+            5,
+            12,
+            15,
+            279
+          ],
+          [
+            5,
+            11,
+            15,
+            256
+          ],
+          [
+            5,
+            13,
+            14,
+            281
+          ],
+          [
+            5,
+            10,
+            13,
+            93
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 8,
+      "title": {
+        "zh": "悬空琴庭",
+        "en": "Skyharp Court"
+      },
+      "mission": "chord",
+      "limit": 13,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chord",
+        "rounds": 3,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 69,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            14,
+            410
+          ],
+          [
+            3,
+            11,
+            14,
+            343
+          ],
+          [
+            3,
+            10,
+            14,
+            320
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 9,
+      "title": {
+        "zh": "珊瑚群港",
+        "en": "The Coral Ports"
+      },
+      "mission": "villages",
+      "limit": 23,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "villages",
+        "rounds": 12,
+        "casualties": 10,
+        "lordHP": 1,
+        "commands": 279,
+        "progress": {
+          "current": 7,
+          "required": 5
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            14,
+            233
+          ],
+          [
+            2,
+            10,
+            8,
+            213
+          ],
+          [
+            3,
+            10,
+            8,
+            198
+          ],
+          [
+            5,
+            11,
+            8,
+            225
+          ],
+          [
+            0,
+            10,
+            14,
+            275
+          ],
+          [
+            1,
+            10,
+            8,
+            206
+          ],
+          [
+            5,
+            11,
+            14,
+            295
+          ],
+          [
+            5,
+            10,
+            14,
+            239
+          ],
+          [
+            0,
+            10,
+            14,
+            247
+          ],
+          [
+            5,
+            10,
+            8,
+            175
+          ],
+          [
+            4,
+            10,
+            8,
+            200
+          ],
+          [
+            5,
+            12,
+            14,
+            324
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 10,
+      "title": {
+        "zh": "倒悬晶城",
+        "en": "The Inverted City"
+      },
+      "mission": "commander",
+      "limit": 18,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "commander",
+        "rounds": 7,
+        "casualties": 6,
+        "lordHP": 1,
+        "commands": 179,
+        "progress": {
+          "current": 1,
+          "required": 1
+        },
+        "decisions": [
+          [
+            2,
+            13,
+            9,
+            275
+          ],
+          [
+            2,
+            10,
+            9,
+            300
+          ],
+          [
+            2,
+            10,
+            8,
+            220
+          ],
+          [
+            2,
+            10,
+            14,
+            362
+          ],
+          [
+            4,
+            10,
+            14,
+            398
+          ],
+          [
+            0,
+            10,
+            14,
+            225
+          ],
+          [
+            2,
+            10,
+            14,
+            63
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 11,
+      "title": {
+        "zh": "日落长墙",
+        "en": "The Sunset Wall"
+      },
+      "mission": "hold",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "hold",
+        "rounds": 12,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 178,
+        "progress": {
+          "current": 12,
+          "required": 12
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            9,
+            272
+          ],
+          [
+            5,
+            13,
+            9,
+            225
+          ],
+          [
+            5,
+            12,
+            8,
+            168
+          ],
+          [
+            5,
+            11,
+            8,
+            213
+          ],
+          [
+            5,
+            10,
+            8,
+            85
+          ],
+          [
+            5,
+            10,
+            8,
+            42
+          ],
+          [
+            5,
+            10,
+            8,
+            156
+          ],
+          [
+            5,
+            10,
+            8,
+            45
+          ],
+          [
+            3,
+            10,
+            6,
+            12
+          ],
+          [
+            5,
+            10,
+            8,
+            137
+          ],
+          [
+            5,
+            10,
+            6,
+            12
+          ],
+          [
+            5,
+            10,
+            6,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "classic",
+      "chapter": 12,
+      "title": {
+        "zh": "黑日之心",
+        "en": "Heart of the Eclipse"
+      },
+      "mission": "eclipse",
+      "limit": 27,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "eclipse",
+        "rounds": 12,
+        "casualties": 11,
+        "lordHP": 1,
+        "commands": 293,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            9,
+            215
+          ],
+          [
+            5,
+            11,
+            9,
+            301
+          ],
+          [
+            3,
+            10,
+            8,
+            259
+          ],
+          [
+            5,
+            12,
+            8,
+            257
+          ],
+          [
+            5,
+            10,
+            8,
+            241
+          ],
+          [
+            0,
+            10,
+            8,
+            215
+          ],
+          [
+            5,
+            10,
+            13,
+            235
+          ],
+          [
+            5,
+            10,
+            13,
+            325
+          ],
+          [
+            3,
+            10,
+            9,
+            237
+          ],
+          [
+            5,
+            13,
+            14,
+            328
+          ],
+          [
+            5,
+            10,
+            13,
+            197
+          ],
+          [
+            5,
+            10,
+            13,
+            58
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 1,
+      "title": {
+        "zh": "两只空甲",
+        "en": "Two Empty Shells"
+      },
+      "mission": "tide",
+      "limit": 9,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 6,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 89,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            17,
+            301
+          ],
+          [
+            0,
+            10,
+            14,
+            215
+          ],
+          [
+            5,
+            11,
+            14,
+            233
+          ],
+          [
+            3,
+            10,
+            14,
+            295
+          ],
+          [
+            5,
+            11,
+            14,
+            235
+          ],
+          [
+            5,
+            10,
+            14,
+            51
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 2,
+      "title": {
+        "zh": "水线上的刻痕",
+        "en": "Notches at High Water"
+      },
+      "mission": "tide",
+      "limit": 10,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 6,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 92,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            14,
+            268
+          ],
+          [
+            5,
+            11,
+            14,
+            235
+          ],
+          [
+            4,
+            10,
+            18,
+            342
+          ],
+          [
+            4,
+            10,
+            14,
+            198
+          ],
+          [
+            5,
+            10,
+            14,
+            217
+          ],
+          [
+            3,
+            10,
+            14,
+            120
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 3,
+      "title": {
+        "zh": "一封信，两行脚印",
+        "en": "Two Trails in the Salt"
+      },
+      "mission": "tide",
+      "limit": 11,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 9,
+        "casualties": 3,
+        "lordHP": 1,
+        "commands": 117,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            14,
+            238
+          ],
+          [
+            5,
+            11,
+            12,
+            191
+          ],
+          [
+            5,
+            10,
+            12,
+            196
+          ],
+          [
+            5,
+            11,
+            14,
+            282
+          ],
+          [
+            5,
+            11,
+            12,
+            165
+          ],
+          [
+            5,
+            11,
+            12,
+            138
+          ],
+          [
+            5,
+            11,
+            13,
+            193
+          ],
+          [
+            3,
+            10,
+            13,
+            138
+          ],
+          [
+            5,
+            10,
+            7,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 4,
+      "title": {
+        "zh": "最后十二根龙骨",
+        "en": "The Last Twelve Keels"
+      },
+      "mission": "tide",
+      "limit": 18,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 8,
+        "casualties": 8,
+        "lordHP": 1,
+        "commands": 203,
+        "progress": {
+          "current": 12,
+          "required": 12
+        },
+        "decisions": [
+          [
+            2,
+            10,
+            14,
+            311
+          ],
+          [
+            2,
+            11,
+            8,
+            223
+          ],
+          [
+            2,
+            11,
+            8,
+            260
+          ],
+          [
+            2,
+            10,
+            8,
+            216
+          ],
+          [
+            5,
+            10,
+            8,
+            240
+          ],
+          [
+            5,
+            11,
+            14,
+            276
+          ],
+          [
+            4,
+            10,
+            14,
+            312
+          ],
+          [
+            5,
+            10,
+            14,
+            250
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 5,
+      "title": {
+        "zh": "双井盐契",
+        "en": "The Two Salt Ledgers"
+      },
+      "mission": "tide",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 3,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 80,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            14,
+            390
+          ],
+          [
+            2,
+            10,
+            8,
+            228
+          ],
+          [
+            5,
+            10,
+            13,
+            322
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 6,
+      "title": {
+        "zh": "活堤三折",
+        "en": "The Living Dike"
+      },
+      "mission": "tide",
+      "limit": 20,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 6,
+        "casualties": 4,
+        "lordHP": 0.925926,
+        "commands": 145,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            2,
+            10,
+            8,
+            257
+          ],
+          [
+            5,
+            11,
+            8,
+            308
+          ],
+          [
+            5,
+            12,
+            14,
+            335
+          ],
+          [
+            2,
+            10,
+            14,
+            321
+          ],
+          [
+            5,
+            10,
+            14,
+            224
+          ],
+          [
+            5,
+            10,
+            13,
+            238
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 7,
+      "title": {
+        "zh": "芦苇里的回信",
+        "en": "A Reply in the Reeds"
+      },
+      "mission": "tide",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "tide",
+        "rounds": 4,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 74,
+        "progress": {
+          "current": 5,
+          "required": 5
+        },
+        "decisions": [
+          [
+            1,
+            10,
+            17,
+            455
+          ],
+          [
+            2,
+            1,
+            17,
+            355
+          ],
+          [
+            5,
+            10,
+            14,
+            304
+          ],
+          [
+            5,
+            10,
+            11,
+            67
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 8,
+      "title": {
+        "zh": "借风还钟",
+        "en": "A Bell on Borrowed Wind"
+      },
+      "mission": "tide",
+      "limit": 17,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 15,
+        "casualties": 9,
+        "lordHP": 1,
+        "commands": 256,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            3,
+            10,
+            14,
+            392
+          ],
+          [
+            2,
+            11,
+            14,
+            280
+          ],
+          [
+            5,
+            10,
+            14,
+            211
+          ],
+          [
+            2,
+            10,
+            14,
+            225
+          ],
+          [
+            2,
+            11,
+            14,
+            190
+          ],
+          [
+            0,
+            10,
+            12,
+            177
+          ],
+          [
+            2,
+            21,
+            41,
+            543
+          ],
+          [
+            2,
+            11,
+            15,
+            256
+          ],
+          [
+            2,
+            11,
+            15,
+            360
+          ],
+          [
+            2,
+            12,
+            14,
+            262
+          ],
+          [
+            1,
+            10,
+            17,
+            203
+          ],
+          [
+            5,
+            11,
+            15,
+            237
+          ],
+          [
+            3,
+            0,
+            17,
+            361
+          ],
+          [
+            4,
+            10,
+            14,
+            310
+          ],
+          [
+            4,
+            10,
+            14,
+            31
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 9,
+      "title": {
+        "zh": "三港的欠条",
+        "en": "Debts of the Three Ports"
+      },
+      "mission": "tide",
+      "limit": 18,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 16,
+        "casualties": 15,
+        "lordHP": 1,
+        "commands": 371,
+        "progress": {
+          "current": 9,
+          "required": 9
+        },
+        "decisions": [
+          [
+            4,
+            0,
+            8,
+            392
+          ],
+          [
+            4,
+            0,
+            20,
+            541
+          ],
+          [
+            2,
+            1,
+            17,
+            550
+          ],
+          [
+            3,
+            0,
+            17,
+            498
+          ],
+          [
+            4,
+            0,
+            10,
+            310
+          ],
+          [
+            0,
+            22,
+            44,
+            1109
+          ],
+          [
+            3,
+            0,
+            17,
+            416
+          ],
+          [
+            3,
+            0,
+            10,
+            158
+          ],
+          [
+            4,
+            0,
+            8,
+            194
+          ],
+          [
+            2,
+            0,
+            8,
+            171
+          ],
+          [
+            4,
+            0,
+            8,
+            220
+          ],
+          [
+            3,
+            0,
+            8,
+            213
+          ],
+          [
+            2,
+            0,
+            8,
+            176
+          ],
+          [
+            0,
+            0,
+            8,
+            78
+          ],
+          [
+            5,
+            0,
+            6,
+            12
+          ],
+          [
+            5,
+            0,
+            6,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 10,
+      "title": {
+        "zh": "折光海峡",
+        "en": "The Crossing Beams"
+      },
+      "mission": "tide",
+      "limit": 14,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 6,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 101,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            3,
+            10,
+            14,
+            281
+          ],
+          [
+            1,
+            10,
+            14,
+            274
+          ],
+          [
+            5,
+            12,
+            14,
+            273
+          ],
+          [
+            5,
+            11,
+            14,
+            239
+          ],
+          [
+            5,
+            10,
+            14,
+            173
+          ],
+          [
+            3,
+            10,
+            14,
+            123
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 11,
+      "title": {
+        "zh": "鼓手不等人",
+        "en": "The Ferryman’s Drum"
+      },
+      "mission": "tide",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 10,
+        "casualties": 4,
+        "lordHP": 1,
+        "commands": 173,
+        "progress": {
+          "current": 8,
+          "required": 8
+        },
+        "decisions": [
+          [
+            4,
+            0,
+            15,
+            609
+          ],
+          [
+            5,
+            0,
+            17,
+            449
+          ],
+          [
+            0,
+            0,
+            15,
+            328
+          ],
+          [
+            2,
+            0,
+            15,
+            286
+          ],
+          [
+            2,
+            0,
+            15,
+            396
+          ],
+          [
+            0,
+            0,
+            17,
+            172
+          ],
+          [
+            2,
+            0,
+            15,
+            251
+          ],
+          [
+            0,
+            0,
+            12,
+            58
+          ],
+          [
+            2,
+            0,
+            15,
+            293
+          ],
+          [
+            0,
+            0,
+            15,
+            176
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "tide",
+      "chapter": 12,
+      "title": {
+        "zh": "第十二夜",
+        "en": "The Twelfth Night"
+      },
+      "mission": "tide",
+      "limit": 26,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "tide",
+        "rounds": 9,
+        "casualties": 9,
+        "lordHP": 1,
+        "commands": 263,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            8,
+            301
+          ],
+          [
+            5,
+            11,
+            8,
+            304
+          ],
+          [
+            5,
+            10,
+            11,
+            355
+          ],
+          [
+            3,
+            0,
+            17,
+            661
+          ],
+          [
+            5,
+            10,
+            8,
+            188
+          ],
+          [
+            5,
+            10,
+            8,
+            185
+          ],
+          [
+            5,
+            10,
+            8,
+            196
+          ],
+          [
+            5,
+            10,
+            8,
+            210
+          ],
+          [
+            0,
+            10,
+            8,
+            214
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 1,
+      "title": {
+        "zh": "少了半句的歌",
+        "en": "Half a Song"
+      },
+      "mission": "chronicle",
+      "limit": 9,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 3,
+        "casualties": 2,
+        "lordHP": 0.975,
+        "commands": 64,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            363
+          ],
+          [
+            5,
+            13,
+            13,
+            238
+          ],
+          [
+            5,
+            10,
+            13,
+            203
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 2,
+      "title": {
+        "zh": "蹄印朝西",
+        "en": "Hooves Point West"
+      },
+      "mission": "chronicle",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 65,
+        "progress": {
+          "current": 4,
+          "required": 4
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            329
+          ],
+          [
+            5,
+            11,
+            14,
+            253
+          ],
+          [
+            3,
+            10,
+            13,
+            225
+          ],
+          [
+            3,
+            10,
+            13,
+            78
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 3,
+      "title": {
+        "zh": "拔楔的人",
+        "en": "The Wedge Pullers"
+      },
+      "mission": "chronicle",
+      "limit": 11,
+      "v6": {
+        "won": false,
+        "decisive": false,
+        "reason": "leader",
+        "rounds": 8,
+        "casualties": 12,
+        "lordHP": 0,
+        "commands": 157,
+        "progress": {
+          "current": 1,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            411
+          ],
+          [
+            3,
+            13,
+            14,
+            238
+          ],
+          [
+            5,
+            10,
+            18,
+            333
+          ],
+          [
+            5,
+            13,
+            19,
+            275
+          ],
+          [
+            5,
+            28,
+            30,
+            501
+          ],
+          [
+            2,
+            2,
+            19,
+            220
+          ],
+          [
+            2,
+            25,
+            37,
+            380
+          ],
+          [
+            4,
+            0,
+            34,
+            277
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 4,
+      "title": {
+        "zh": "一桶春天",
+        "en": "A Barrel of Spring"
+      },
+      "mission": "chronicle",
+      "limit": 17,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 7,
+        "casualties": 3,
+        "lordHP": 1,
+        "commands": 149,
+        "progress": {
+          "current": 32,
+          "required": 32
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            9,
+            256
+          ],
+          [
+            5,
+            13,
+            9,
+            196
+          ],
+          [
+            5,
+            10,
+            8,
+            158
+          ],
+          [
+            5,
+            10,
+            8,
+            203
+          ],
+          [
+            5,
+            10,
+            14,
+            299
+          ],
+          [
+            3,
+            10,
+            13,
+            205
+          ],
+          [
+            3,
+            10,
+            13,
+            253
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 5,
+      "title": {
+        "zh": "没有倒影的泉",
+        "en": "A Spring Without Reflections"
+      },
+      "mission": "chronicle",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 6,
+        "casualties": 7,
+        "lordHP": 1,
+        "commands": 149,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            9,
+            306
+          ],
+          [
+            5,
+            13,
+            15,
+            337
+          ],
+          [
+            5,
+            13,
+            15,
+            386
+          ],
+          [
+            0,
+            10,
+            16,
+            320
+          ],
+          [
+            0,
+            0,
+            17,
+            325
+          ],
+          [
+            3,
+            10,
+            13,
+            221
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 6,
+      "title": {
+        "zh": "沉默的十一拍",
+        "en": "Eleven Silent Beats"
+      },
+      "mission": "chronicle",
+      "limit": 11,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 24,
+        "progress": {
+          "current": 12,
+          "required": 12
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            18,
+            350
+          ],
+          [
+            5,
+            10,
+            16,
+            115
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 7,
+      "title": {
+        "zh": "三家人的渡口",
+        "en": "Beds Across the River"
+      },
+      "mission": "chronicle",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 6,
+        "casualties": 8,
+        "lordHP": 1,
+        "commands": 130,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            15,
+            311
+          ],
+          [
+            2,
+            13,
+            19,
+            373
+          ],
+          [
+            2,
+            10,
+            14,
+            317
+          ],
+          [
+            2,
+            1,
+            17,
+            404
+          ],
+          [
+            2,
+            11,
+            15,
+            291
+          ],
+          [
+            2,
+            10,
+            15,
+            71
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 8,
+      "title": {
+        "zh": "名字的标价",
+        "en": "The Price of a Name"
+      },
+      "mission": "chronicle",
+      "limit": 21,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 108,
+        "progress": {
+          "current": 6,
+          "required": 6
+        },
+        "decisions": [
+          [
+            2,
+            0,
+            10,
+            425
+          ],
+          [
+            3,
+            0,
+            17,
+            533
+          ],
+          [
+            2,
+            0,
+            8,
+            161
+          ],
+          [
+            0,
+            0,
+            10,
+            228
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 9,
+      "title": {
+        "zh": "不眠的印官",
+        "en": "The Sleepless Clerks"
+      },
+      "mission": "chronicle",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 3,
+        "lordHP": 1,
+        "commands": 98,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            12,
+            14,
+            205
+          ],
+          [
+            2,
+            14,
+            16,
+            375
+          ],
+          [
+            0,
+            10,
+            14,
+            228
+          ],
+          [
+            4,
+            10,
+            14,
+            215
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 10,
+      "title": {
+        "zh": "去年的雨",
+        "en": "Last Year’s Rain"
+      },
+      "mission": "chronicle",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 9,
+        "casualties": 8,
+        "lordHP": 1,
+        "commands": 150,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            3,
+            10,
+            9,
+            315
+          ],
+          [
+            0,
+            10,
+            15,
+            351
+          ],
+          [
+            5,
+            11,
+            15,
+            275
+          ],
+          [
+            3,
+            10,
+            15,
+            266
+          ],
+          [
+            5,
+            11,
+            15,
+            353
+          ],
+          [
+            5,
+            11,
+            15,
+            194
+          ],
+          [
+            3,
+            10,
+            14,
+            202
+          ],
+          [
+            3,
+            10,
+            7,
+            28
+          ],
+          [
+            3,
+            10,
+            11,
+            28
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 11,
+      "title": {
+        "zh": "火线上的空位",
+        "en": "A Gap in the Firebreak"
+      },
+      "mission": "chronicle",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 3,
+        "lordHP": 0.912281,
+        "commands": 140,
+        "progress": {
+          "current": 5,
+          "required": 5
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            9,
+            332
+          ],
+          [
+            5,
+            11,
+            8,
+            210
+          ],
+          [
+            0,
+            10,
+            8,
+            293
+          ],
+          [
+            5,
+            12,
+            16,
+            392
+          ],
+          [
+            5,
+            10,
+            12,
+            170
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "grove",
+      "chapter": 12,
+      "title": {
+        "zh": "记住我的名字",
+        "en": "Remember My Name"
+      },
+      "mission": "chronicle",
+      "limit": 24,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 137,
+        "progress": {
+          "current": 4,
+          "required": 4
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            9,
+            329
+          ],
+          [
+            5,
+            13,
+            9,
+            269
+          ],
+          [
+            5,
+            12,
+            8,
+            170
+          ],
+          [
+            5,
+            10,
+            8,
+            170
+          ],
+          [
+            5,
+            10,
+            8,
+            157
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 1,
+      "title": {
+        "zh": "裂模上的手印",
+        "en": "The Broken Die"
+      },
+      "mission": "chronicle",
+      "limit": 10,
+      "v6": {
+        "won": false,
+        "decisive": false,
+        "reason": "leader",
+        "rounds": 4,
+        "casualties": 4,
+        "lordHP": 0,
+        "commands": 68,
+        "progress": {
+          "current": 0,
+          "required": 2
+        },
+        "decisions": [
+          [
+            4,
+            28,
+            42,
+            724
+          ],
+          [
+            2,
+            26,
+            23,
+            253
+          ],
+          [
+            4,
+            0,
+            26,
+            391
+          ],
+          [
+            4,
+            0,
+            19,
+            214
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 2,
+      "title": {
+        "zh": "七斤的谎话",
+        "en": "Seven Pounds of Lies"
+      },
+      "mission": "chronicle",
+      "limit": 13,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 3,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 59,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            14,
+            306
+          ],
+          [
+            3,
+            11,
+            14,
+            304
+          ],
+          [
+            5,
+            12,
+            13,
+            254
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 3,
+      "title": {
+        "zh": "钥匙缺了六齿",
+        "en": "The Sixth Tooth"
+      },
+      "mission": "chronicle",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 3,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 44,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            274
+          ],
+          [
+            2,
+            13,
+            15,
+            290
+          ],
+          [
+            3,
+            10,
+            13,
+            106
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 4,
+      "title": {
+        "zh": "没有车夫的七号车",
+        "en": "The Driverless Seven"
+      },
+      "mission": "chronicle",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 6,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 123,
+        "progress": {
+          "current": 5,
+          "required": 5
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            9,
+            229
+          ],
+          [
+            5,
+            10,
+            8,
+            157
+          ],
+          [
+            5,
+            12,
+            8,
+            197
+          ],
+          [
+            3,
+            10,
+            8,
+            182
+          ],
+          [
+            5,
+            10,
+            13,
+            221
+          ],
+          [
+            3,
+            10,
+            13,
+            150
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 5,
+      "title": {
+        "zh": "井底的冬天",
+        "en": "Winter at the Bottom"
+      },
+      "mission": "chronicle",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 121,
+        "progress": {
+          "current": 12,
+          "required": 12
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            9,
+            268
+          ],
+          [
+            3,
+            11,
+            8,
+            180
+          ],
+          [
+            5,
+            10,
+            13,
+            277
+          ],
+          [
+            3,
+            10,
+            13,
+            263
+          ],
+          [
+            0,
+            10,
+            13,
+            339
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 6,
+      "title": {
+        "zh": "一座桥的价钱",
+        "en": "The Price of a Bridge"
+      },
+      "mission": "chronicle",
+      "limit": 21,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 7,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 164,
+        "progress": {
+          "current": 6,
+          "required": 6
+        },
+        "decisions": [
+          [
+            3,
+            0,
+            10,
+            324
+          ],
+          [
+            4,
+            0,
+            10,
+            290
+          ],
+          [
+            2,
+            0,
+            8,
+            211
+          ],
+          [
+            2,
+            0,
+            10,
+            279
+          ],
+          [
+            4,
+            0,
+            8,
+            131
+          ],
+          [
+            2,
+            0,
+            8,
+            159
+          ],
+          [
+            0,
+            0,
+            6,
+            24
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 7,
+      "title": {
+        "zh": "把门往里推",
+        "en": "Push Inward"
+      },
+      "mission": "chronicle",
+      "limit": 13,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 8,
+        "casualties": 7,
+        "lordHP": 1,
+        "commands": 161,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            10,
+            15,
+            383
+          ],
+          [
+            5,
+            11,
+            15,
+            304
+          ],
+          [
+            5,
+            13,
+            18,
+            270
+          ],
+          [
+            5,
+            12,
+            19,
+            355
+          ],
+          [
+            4,
+            0,
+            20,
+            316
+          ],
+          [
+            2,
+            1,
+            17,
+            318
+          ],
+          [
+            5,
+            11,
+            13,
+            130
+          ],
+          [
+            5,
+            10,
+            12,
+            205
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 8,
+      "title": {
+        "zh": "滚烫的钥匙",
+        "en": "Too Hot to Hold"
+      },
+      "mission": "chronicle",
+      "limit": 17,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 6,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 134,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            2,
+            12,
+            15,
+            313
+          ],
+          [
+            2,
+            13,
+            9,
+            233
+          ],
+          [
+            2,
+            10,
+            8,
+            185
+          ],
+          [
+            2,
+            10,
+            14,
+            286
+          ],
+          [
+            2,
+            10,
+            14,
+            316
+          ],
+          [
+            2,
+            10,
+            12,
+            39
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 9,
+      "title": {
+        "zh": "行会只要两票",
+        "en": "Two Votes Are Enough"
+      },
+      "mission": "chronicle",
+      "limit": 21,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 6,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 141,
+        "progress": {
+          "current": 4,
+          "required": 4
+        },
+        "decisions": [
+          [
+            4,
+            0,
+            8,
+            347
+          ],
+          [
+            2,
+            0,
+            17,
+            483
+          ],
+          [
+            0,
+            0,
+            10,
+            241
+          ],
+          [
+            2,
+            0,
+            10,
+            207
+          ],
+          [
+            2,
+            0,
+            8,
+            133
+          ],
+          [
+            0,
+            0,
+            8,
+            127
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 10,
+      "title": {
+        "zh": "借我一面镜子",
+        "en": "One More Mirror"
+      },
+      "mission": "chronicle",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 0,
+        "lordHP": 1,
+        "commands": 45,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            14,
+            380
+          ],
+          [
+            3,
+            10,
+            8,
+            141
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 11,
+      "title": {
+        "zh": "最后一班升降机",
+        "en": "Last Cage to the Surface"
+      },
+      "mission": "chronicle",
+      "limit": 22,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 138,
+        "progress": {
+          "current": 6,
+          "required": 6
+        },
+        "decisions": [
+          [
+            4,
+            0,
+            8,
+            265
+          ],
+          [
+            4,
+            0,
+            8,
+            230
+          ],
+          [
+            0,
+            0,
+            8,
+            185
+          ],
+          [
+            4,
+            0,
+            8,
+            164
+          ],
+          [
+            5,
+            0,
+            8,
+            189
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "forge",
+      "chapter": 12,
+      "title": {
+        "zh": "最后一寸山河",
+        "en": "One Last Inch"
+      },
+      "mission": "chronicle",
+      "limit": 26,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 9,
+        "casualties": 10,
+        "lordHP": 0.927273,
+        "commands": 253,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            0,
+            8,
+            432
+          ],
+          [
+            2,
+            0,
+            17,
+            689
+          ],
+          [
+            0,
+            0,
+            10,
+            300
+          ],
+          [
+            2,
+            0,
+            8,
+            218
+          ],
+          [
+            2,
+            0,
+            8,
+            226
+          ],
+          [
+            2,
+            0,
+            8,
+            176
+          ],
+          [
+            2,
+            0,
+            8,
+            176
+          ],
+          [
+            3,
+            0,
+            17,
+            592
+          ],
+          [
+            0,
+            0,
+            10,
+            188
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 1,
+      "title": {
+        "zh": "两面风旗",
+        "en": "Flags Facing Both Ways"
+      },
+      "mission": "chronicle",
+      "limit": 9,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 38,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            3,
+            10,
+            18,
+            329
+          ],
+          [
+            3,
+            0,
+            17,
+            279
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 2,
+      "title": {
+        "zh": "气球上的针脚",
+        "en": "Running Stitches"
+      },
+      "mission": "chronicle",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 87,
+        "progress": {
+          "current": 4,
+          "required": 4
+        },
+        "decisions": [
+          [
+            2,
+            12,
+            15,
+            235
+          ],
+          [
+            5,
+            13,
+            15,
+            255
+          ],
+          [
+            5,
+            10,
+            14,
+            286
+          ],
+          [
+            2,
+            10,
+            13,
+            229
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 3,
+      "title": {
+        "zh": "峡谷里的双声道",
+        "en": "Two Grooves in the Sand"
+      },
+      "mission": "chronicle",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 3,
+        "lordHP": 1,
+        "commands": 32,
+        "progress": {
+          "current": 5,
+          "required": 5
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            411
+          ],
+          [
+            5,
+            10,
+            15,
+            73
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 4,
+      "title": {
+        "zh": "按里出售的秋天",
+        "en": "Autumn by the Mile"
+      },
+      "mission": "chronicle",
+      "limit": 18,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 6,
+        "casualties": 5,
+        "lordHP": 1,
+        "commands": 137,
+        "progress": {
+          "current": 24,
+          "required": 24
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            9,
+            241
+          ],
+          [
+            5,
+            10,
+            9,
+            227
+          ],
+          [
+            5,
+            12,
+            14,
+            269
+          ],
+          [
+            5,
+            10,
+            8,
+            193
+          ],
+          [
+            3,
+            10,
+            14,
+            305
+          ],
+          [
+            5,
+            10,
+            14,
+            242
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 5,
+      "title": {
+        "zh": "一根绳子的两端",
+        "en": "Both Ends of a Rope"
+      },
+      "mission": "chronicle",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 9,
+        "casualties": 6,
+        "lordHP": 1,
+        "commands": 147,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            12,
+            15,
+            492
+          ],
+          [
+            5,
+            11,
+            15,
+            376
+          ],
+          [
+            5,
+            11,
+            15,
+            363
+          ],
+          [
+            5,
+            10,
+            14,
+            251
+          ],
+          [
+            5,
+            11,
+            14,
+            284
+          ],
+          [
+            5,
+            11,
+            15,
+            267
+          ],
+          [
+            5,
+            10,
+            14,
+            141
+          ],
+          [
+            3,
+            11,
+            14,
+            132
+          ],
+          [
+            3,
+            10,
+            7,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 6,
+      "title": {
+        "zh": "不能渡水的火",
+        "en": "A Flame Afraid of Water"
+      },
+      "mission": "chronicle",
+      "limit": 14,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 8,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 105,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            11,
+            14,
+            280
+          ],
+          [
+            2,
+            13,
+            15,
+            297
+          ],
+          [
+            2,
+            10,
+            14,
+            226
+          ],
+          [
+            4,
+            10,
+            14,
+            242
+          ],
+          [
+            5,
+            10,
+            12,
+            84
+          ],
+          [
+            5,
+            12,
+            12,
+            72
+          ],
+          [
+            4,
+            10,
+            11,
+            107
+          ],
+          [
+            5,
+            10,
+            7,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 7,
+      "title": {
+        "zh": "芦荡引雷人",
+        "en": "The Reed Catchers"
+      },
+      "mission": "chronicle",
+      "limit": 19,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 5,
+        "lordHP": 1,
+        "commands": 125,
+        "progress": {
+          "current": 10,
+          "required": 10
+        },
+        "decisions": [
+          [
+            3,
+            0,
+            17,
+            543
+          ],
+          [
+            3,
+            0,
+            8,
+            216
+          ],
+          [
+            3,
+            0,
+            10,
+            312
+          ],
+          [
+            0,
+            0,
+            10,
+            231
+          ],
+          [
+            0,
+            0,
+            10,
+            210
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 8,
+      "title": {
+        "zh": "雁阵的缺口",
+        "en": "A Gap in the V"
+      },
+      "mission": "chronicle",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 0,
+        "lordHP": 1,
+        "commands": 55,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            13,
+            15,
+            374
+          ],
+          [
+            3,
+            10,
+            9,
+            229
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 9,
+      "title": {
+        "zh": "不指北的罗盘",
+        "en": "A Compass Without North"
+      },
+      "mission": "chronicle",
+      "limit": 14,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 93,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            3,
+            0,
+            17,
+            476
+          ],
+          [
+            1,
+            0,
+            17,
+            321
+          ],
+          [
+            0,
+            0,
+            15,
+            327
+          ],
+          [
+            3,
+            0,
+            17,
+            404
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 10,
+      "title": {
+        "zh": "最后三张座票",
+        "en": "Three Seats Left"
+      },
+      "mission": "chronicle",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 31,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            9,
+            238
+          ],
+          [
+            5,
+            10,
+            8,
+            60
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 11,
+      "title": {
+        "zh": "八个没有名字的包裹",
+        "en": "Eight Unmarked Parcels"
+      },
+      "mission": "chronicle",
+      "limit": 21,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 7,
+        "casualties": 5,
+        "lordHP": 1,
+        "commands": 151,
+        "progress": {
+          "current": 8,
+          "required": 8
+        },
+        "decisions": [
+          [
+            3,
+            0,
+            10,
+            391
+          ],
+          [
+            2,
+            0,
+            10,
+            264
+          ],
+          [
+            2,
+            0,
+            17,
+            622
+          ],
+          [
+            2,
+            0,
+            17,
+            523
+          ],
+          [
+            4,
+            0,
+            8,
+            183
+          ],
+          [
+            0,
+            0,
+            6,
+            36
+          ],
+          [
+            1,
+            0,
+            8,
+            54
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "sky",
+      "chapter": 12,
+      "title": {
+        "zh": "风暴以北",
+        "en": "North of the Storm"
+      },
+      "mission": "chronicle",
+      "limit": 25,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 3,
+        "casualties": 4,
+        "lordHP": 1,
+        "commands": 69,
+        "progress": {
+          "current": 8,
+          "required": 8
+        },
+        "decisions": [
+          [
+            2,
+            10,
+            9,
+            330
+          ],
+          [
+            5,
+            11,
+            8,
+            208
+          ],
+          [
+            5,
+            10,
+            14,
+            99
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 1,
+      "title": {
+        "zh": "迟到一天的葬礼",
+        "en": "A Funeral One Day Late"
+      },
+      "mission": "chronicle",
+      "limit": 9,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 22,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            18,
+            326
+          ],
+          [
+            5,
+            10,
+            15,
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 2,
+      "title": {
+        "zh": "隔墙有耳",
+        "en": "The Listening Wall"
+      },
+      "mission": "chronicle",
+      "limit": 10,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 2,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 17,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            1,
+            10,
+            15,
+            238
+          ],
+          [
+            0,
+            0,
+            20,
+            280
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 3,
+      "title": {
+        "zh": "代签人",
+        "en": "The Cosigners"
+      },
+      "mission": "chronicle",
+      "limit": 13,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 7,
+        "casualties": 7,
+        "lordHP": 1,
+        "commands": 136,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            14,
+            287
+          ],
+          [
+            5,
+            11,
+            15,
+            424
+          ],
+          [
+            2,
+            10,
+            15,
+            326
+          ],
+          [
+            5,
+            13,
+            18,
+            358
+          ],
+          [
+            5,
+            11,
+            14,
+            293
+          ],
+          [
+            5,
+            11,
+            13,
+            158
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 4,
+      "title": {
+        "zh": "一枚钱的两面",
+        "en": "Two Sides of a Coin"
+      },
+      "mission": "chronicle",
+      "limit": 15,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 3,
+        "lordHP": 0.755556,
+        "commands": 85,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            2,
+            10,
+            9,
+            258
+          ],
+          [
+            5,
+            12,
+            8,
+            178
+          ],
+          [
+            1,
+            10,
+            14,
+            411
+          ],
+          [
+            5,
+            10,
+            12,
+            78
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 5,
+      "title": {
+        "zh": "吃掉明天的利息",
+        "en": "Interest Due Tomorrow"
+      },
+      "mission": "chronicle",
+      "limit": 20,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 3,
+        "lordHP": 1,
+        "commands": 122,
+        "progress": {
+          "current": 48,
+          "required": 48
+        },
+        "decisions": [
+          [
+            0,
+            0,
+            8,
+            240
+          ],
+          [
+            0,
+            0,
+            10,
+            355
+          ],
+          [
+            2,
+            0,
+            17,
+            455
+          ],
+          [
+            2,
+            0,
+            10,
+            239
+          ],
+          [
+            0,
+            0,
+            8,
+            133
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 6,
+      "title": {
+        "zh": "钱背的三道纹",
+        "en": "Three Marks on the Reverse"
+      },
+      "mission": "chronicle",
+      "limit": 11,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 3,
+        "casualties": 2,
+        "lordHP": 1,
+        "commands": 68,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            15,
+            401
+          ],
+          [
+            5,
+            10,
+            15,
+            293
+          ],
+          [
+            3,
+            10,
+            14,
+            333
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 7,
+      "title": {
+        "zh": "三副字模",
+        "en": "Cold Type"
+      },
+      "mission": "chronicle",
+      "limit": 13,
+      "v6": {
+        "won": true,
+        "decisive": true,
+        "reason": "chronicle",
+        "rounds": 4,
+        "casualties": 1,
+        "lordHP": 1,
+        "commands": 57,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            15,
+            313
+          ],
+          [
+            5,
+            10,
+            14,
+            215
+          ],
+          [
+            5,
+            10,
+            14,
+            216
+          ],
+          [
+            5,
+            10,
+            12,
+            63
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 8,
+      "title": {
+        "zh": "最后一次发薪",
+        "en": "The Last Payday"
+      },
+      "mission": "chronicle",
+      "limit": 19,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 5,
+        "casualties": 7,
+        "lordHP": 1,
+        "commands": 142,
+        "progress": {
+          "current": 5,
+          "required": 5
+        },
+        "decisions": [
+          [
+            3,
+            0,
+            8,
+            384
+          ],
+          [
+            0,
+            0,
+            17,
+            602
+          ],
+          [
+            2,
+            0,
+            17,
+            470
+          ],
+          [
+            5,
+            0,
+            8,
+            233
+          ],
+          [
+            0,
+            0,
+            17,
+            402
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 9,
+      "title": {
+        "zh": "死者也能作证",
+        "en": "A Dead Witness"
+      },
+      "mission": "chronicle",
+      "limit": 10,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 3,
+        "casualties": 4,
+        "lordHP": 1,
+        "commands": 61,
+        "progress": {
+          "current": 2,
+          "required": 2
+        },
+        "decisions": [
+          [
+            4,
+            10,
+            18,
+            417
+          ],
+          [
+            5,
+            13,
+            15,
+            425
+          ],
+          [
+            5,
+            10,
+            16,
+            157
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 10,
+      "title": {
+        "zh": "太阳底下的盲文",
+        "en": "Braille in the Sun"
+      },
+      "mission": "chronicle",
+      "limit": 12,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 8,
+        "casualties": 0,
+        "lordHP": 1,
+        "commands": 104,
+        "progress": {
+          "current": 9,
+          "required": 9
+        },
+        "decisions": [
+          [
+            5,
+            11,
+            9,
+            271
+          ],
+          [
+            3,
+            10,
+            8,
+            196
+          ],
+          [
+            3,
+            11,
+            13,
+            337
+          ],
+          [
+            3,
+            10,
+            13,
+            170
+          ],
+          [
+            3,
+            10,
+            13,
+            100
+          ],
+          [
+            3,
+            10,
+            11,
+            39
+          ],
+          [
+            3,
+            10,
+            11,
+            28
+          ],
+          [
+            3,
+            10,
+            11,
+            39
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 11,
+      "title": {
+        "zh": "守钟人死过几次",
+        "en": "The Watch That Never Ends"
+      },
+      "mission": "chronicle",
+      "limit": 16,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 7,
+        "casualties": 4,
+        "lordHP": 1,
+        "commands": 109,
+        "progress": {
+          "current": 3,
+          "required": 3
+        },
+        "decisions": [
+          [
+            2,
+            10,
+            14,
+            216
+          ],
+          [
+            2,
+            10,
+            8,
+            48
+          ],
+          [
+            2,
+            10,
+            8,
+            80
+          ],
+          [
+            2,
+            10,
+            8,
+            112
+          ],
+          [
+            2,
+            12,
+            14,
+            361
+          ],
+          [
+            5,
+            11,
+            12,
+            235
+          ],
+          [
+            5,
+            10,
+            14,
+            93
+          ]
+        ]
+      }
+    },
+    {
+      "suite": "dusk",
+      "chapter": 12,
+      "title": {
+        "zh": "第十根蜡烛",
+        "en": "The Tenth Candle"
+      },
+      "mission": "chronicle",
+      "limit": 22,
+      "v6": {
+        "won": true,
+        "decisive": false,
+        "reason": "chronicle",
+        "rounds": 7,
+        "casualties": 7,
+        "lordHP": 1,
+        "commands": 165,
+        "progress": {
+          "current": 4,
+          "required": 4
+        },
+        "decisions": [
+          [
+            5,
+            10,
+            9,
+            286
+          ],
+          [
+            0,
+            10,
+            8,
+            276
+          ],
+          [
+            5,
+            12,
+            8,
+            200
+          ],
+          [
+            5,
+            11,
+            8,
+            182
+          ],
+          [
+            3,
+            11,
+            14,
+            319
+          ],
+          [
+            3,
+            10,
+            12,
+            144
+          ],
+          [
+            3,
+            10,
+            12,
+            30
+          ]
+        ]
+      }
+    }
+  ]
+}

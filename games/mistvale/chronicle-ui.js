@@ -31,8 +31,7 @@
     return `<div class="book-rule" data-race="${b.id}"><b>${icon(bookIcon(b))} ${L(b.feature)}</b>${L(b.rule)}</div>`
   }
   const label=(ui,b)=>ui.L(M.clans[b.race].name)
-  const portraits=({portrait},b)=>(b.id==='dusk'?['infantry','archer','priest','rider','mage']:
-    M.clanUnits.filter(type=>M.clanOf({type})===b.race))
+  const portraits=({portrait},b)=>M.rosterFor(b.race)
     .map(type=>portrait(M.twilightUnit({campaign:b.id},{type,side:0}))).join('')
   function saveLabel({T,L},saved){
     if(!saved)return T('从第一章开始','Begin chapter 1')

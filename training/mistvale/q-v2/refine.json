@@ -1,0 +1,165 @@
+{
+  "gamma": 0.985,
+  "actions": [
+    "balance",
+    "muster",
+    "assault",
+    "guard",
+    "claim",
+    "supply",
+    "invest",
+    "train"
+  ],
+  "jobs": [
+    {
+      "part": "refine",
+      "base": 32000,
+      "count": 16,
+      "file": "refine-000.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32016,
+      "count": 16,
+      "file": "refine-001.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32032,
+      "count": 16,
+      "file": "refine-002.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32048,
+      "count": 16,
+      "file": "refine-003.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32064,
+      "count": 16,
+      "file": "refine-004.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32080,
+      "count": 16,
+      "file": "refine-005.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32096,
+      "count": 16,
+      "file": "refine-006.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32112,
+      "count": 16,
+      "file": "refine-007.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32128,
+      "count": 16,
+      "file": "refine-008.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32144,
+      "count": 16,
+      "file": "refine-009.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32160,
+      "count": 16,
+      "file": "refine-010.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32176,
+      "count": 16,
+      "file": "refine-011.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32192,
+      "count": 16,
+      "file": "refine-012.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32208,
+      "count": 16,
+      "file": "refine-013.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32224,
+      "count": 16,
+      "file": "refine-014.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32240,
+      "count": 16,
+      "file": "refine-015.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32256,
+      "count": 16,
+      "file": "refine-016.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32272,
+      "count": 16,
+      "file": "refine-017.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32288,
+      "count": 16,
+      "file": "refine-018.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32304,
+      "count": 16,
+      "file": "refine-019.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32320,
+      "count": 16,
+      "file": "refine-020.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32336,
+      "count": 16,
+      "file": "refine-021.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32352,
+      "count": 16,
+      "file": "refine-022.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32368,
+      "count": 16,
+      "file": "refine-023.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 32384,
+      "count": 16,
+      "file": "refine-024.jsonl.gz"
+    }
+  ]
+}

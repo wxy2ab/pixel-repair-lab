@@ -1,0 +1,4777 @@
+{
+  "schema": 1,
+  "protocol": "mistvale-league",
+  "maps": 36,
+  "games": 168,
+  "settings": {
+    "sides": 2,
+    "difficulty": 2,
+    "victory": "leaders",
+    "mode": "war",
+    "neutral": "off",
+    "frontier": "off",
+    "ordinary": {
+      "style": "balanced",
+      "focus": 0,
+      "heroMode": "assist"
+    },
+    "classicSuper": {
+      "style": "balanced",
+      "focus": 0,
+      "heroMode": "assist",
+      "super": true
+    },
+    "qTrial": false,
+    "legacyFog": "public existence of rival lord only when no enemy is visible",
+    "firstSeat": "blue",
+    "swapped": "controllers only",
+    "timeout": "draw",
+    "drawPoints": 0.5,
+    "elapsedMs": "sum of per-game wall times across workers, including observation and logging"
+  },
+  "models": {
+    "v10": "2100d9df5dd953c7a19931d786c2e802b560c1c45ca9a55ce2a2570463314e86",
+    "v11": "343e31fde3d4cfd44b54c40a3b0831b489fbc2f421d938116b014bff939e5257",
+    "v12": "405370ae023c5bfc56c5523f073c140222cffe62b67733550c29e1c7a8cf6ff3"
+  },
+  "hashes": {
+    "mistvale-league.mjs": "728a43f2f27f4b38b837aa8f91dcd89b3f9e5317f4d0199110ba36714d6a2a61",
+    "mistvale-parallel.mjs": "9c3008d6b7e7228f61290a4ed6b5b2d2db6f5b3ca0ed7658d0f233447192bb5b",
+    "duel-mistvale-v12.mjs": "7732f840eb2cc5b9b88b9669b44fcb57d0becb24f82f3893cee68a6573fad9f8",
+    "mistvale-v4-runtime.mjs": "182cf8cb6ad4e268bc80e25b5ad3554c029f41940a4b8d399e06f9fa2701d9a8",
+    "mistvale-v5-runtime.mjs": "e2650c92a806669f95b3f138156c4f610b1e0fab0fac582755a0b243c34fce92",
+    "mistvale-v7-runtime.mjs": "2bea9b1fca9630dbe1c4ac4ba59cd0ebcf5386ba8817ccf9205fdf301121c012",
+    "mistvale-v8-runtime.mjs": "c223f27499f4d9116bfc377b6ebeaac4150ae80cffb0ff5ba0ca3b7dc7eacff5",
+    "mistvale-v9-runtime.mjs": "7a672a736c757ce8438b6024ca37f14e5a0d2045a1f6173be0fbacd361048d64",
+    "mistvale-v10-runtime.mjs": "67bacd3879ae2268bc4937fbcd0316d0fb735af68fa1639eb545ea34d7fb8360",
+    "mistvale-v11-runtime.mjs": "2421f195bac7301660d805d336c0304a17225c4a759d1375e14ed102a5152bb2",
+    "mistvale-v12-runtime.mjs": "f0c328505341229e351c59a45ff1f7ff26b9d3b5351a33ed5f6a6020ef79670e",
+    "mistvale-v7-lessons.mjs": "97164417fa6431b2de23390bede233ce5afbecb205a260b43447e5f8628a43db",
+    "mistvale-v8-lessons.mjs": "5ff3f3eb1c8186e663e9fe2c875d2a2a254cfbac75ca7516d1785e1400147a01",
+    "mistvale-v9-lessons.mjs": "7f94b940ec73736a84623221ad063181ebb1c22dec7753b4dab81a0d6206be01",
+    "mistvale-v10-lessons.mjs": "f744bf3a8910eb87c4a5ce7d34317167c48743408badca786dd457c20ca0f945",
+    "games/mistvale/abilities.js": "4584a7d21571cabc65c1d3291e864a2318f249da04e09d3cf59abdfcfef50481",
+    "games/mistvale/budget-weights.js": "eba339659adb30e5850a5bb1a431647f9338ae860f899276a783c65f27f1b49f",
+    "games/mistvale/campaign-policy.js": "098df2cdbe1d526f3117908b0ff5dc5d3c7eccaa3aa62a38bcc38c74f738c860",
+    "games/mistvale/campaign.js": "c9bca61b49b677159ee565bbd30ee097729ed8b9ca355880243e5c7c924e194b",
+    "games/mistvale/chronicles.js": "c5fc983e3395e5177105c00150f91b505f65c9c5f3bc32311cd581dd5e1b0a71",
+    "games/mistvale/creatures.js": "fa8f22d4f3f76cd53d98dd5a7ead516e96af455f25e466e5279edfb4191d9c23",
+    "games/mistvale/domains.js": "c16504fa94c54eebc92b5a96b63564568312eba51190c0bdbc24597a26ed854c",
+    "games/mistvale/duel-weights.js": "69fc8ab711784a225d910a33c4907df1aab2e5c124d7ce3dda8f81e442fc5ed3",
+    "games/mistvale/dusk-early.js": "3ad132b71154c334da9aead407b34567d5828a074975ec5ee704b86a6fcf462e",
+    "games/mistvale/dusk-finale.js": "c36c28124fe15f52ba559313fbc313e779f86421518e43efcf4c14dd5f3e885b",
+    "games/mistvale/dusk-middle.js": "05f8eb3b49d46809db7391629f1e8c7a841eff557b118dc292e3abd210cd3464",
+    "games/mistvale/dusk.js": "d00a50f04126a02931eb299903e1ba0d78353243a5dce901ee126db7179644bd",
+    "games/mistvale/economy.js": "38e16345177dc203f69544f9b1d77bda56a19216b7969d9f27a540810a330f7a",
+    "games/mistvale/engine.js": "ee066e0a69accdc6ca2f08139c11bad6d030b7b21f46d8084dc1512da71038b7",
+    "games/mistvale/expeditions.js": "b7abfa32ca1260922fb2f107a9870bdf17c413d2028e0967ff886e26459e40ae",
+    "games/mistvale/fog-chapters.js": "8053bbe309262d596cf430a69b1b01f0f5202a87914fd6fef54191a2712300cf",
+    "games/mistvale/fog.js": "8d86a340dbc0b99adc10d77286bf246470b43154816cb6a089aadd33e2e47795",
+    "games/mistvale/forge.js": "dd4e65ac7c6266eaecd6846df7c7a391b31b1a080f596d5c26f10e260e77c79b",
+    "games/mistvale/front-maps.js": "41a99e99a79846a9c367fe586e1e257654a92f5d2352b26f95038e938ee1df74",
+    "games/mistvale/gear-advisor.js": "38b79d0e7efc8b74d845df94c510a94080634ea1fef16c8e194792f6c7a6795c",
+    "games/mistvale/grove.js": "c74a47086efcf27cdeed0fcfc65350eaff0cfe0ad786dae6074b269fe22b9cc4",
+    "games/mistvale/hero-ai.js": "43540db8a77167421ba7f9814848a008ffe2522f8cc255b2c2173134c3f52eba",
+    "games/mistvale/heroes.js": "2e682b11b3f1763f37006d0e0ad32e20d74802e632b2b91a85ec159b1e98abed",
+    "games/mistvale/items.js": "1cc1063faae1cf75e1c84d44abbe554b0db0c6e2923502b464b55edbca8011ab",
+    "games/mistvale/library.js": "7f5a5440fd0b652f43aac0c87d597429bb50bd08fcd7c8f6a818222af1d15e75",
+    "games/mistvale/missions.js": "baffdb92b50978e55922fefacf99b74c1e1dfae05cd2f224621534a2463253f3",
+    "games/mistvale/operations.js": "662081413b53284bc04f19c455c673a3fff5ecbf808b4405fb212f8225b9f131",
+    "games/mistvale/pack-gear.js": "fbbd951c284b4b0ccd0f45f220d7fb7259235a68fda04be112a4051ce90d59f8",
+    "games/mistvale/puzzles.js": "364b010ddad86b0df27a47fb9a642c86628058bb7a139ad99a5194bde86423d8",
+    "games/mistvale/q-company-model.js": "c6d2eeed60f58adb832c4d06d93fd6c31ab5ad3e98a48c4f3fe643de5e5612d3",
+    "games/mistvale/q-company-state.js": "14928a40cc920e0e2f325cd0b7d5f83c7b8f9268b435b9f032ad6410052f4ab2",
+    "games/mistvale/q-company-weights.js": "fd21e1b9b9d6dc767d022036a44e3c0b2199e92780eb82a025a6f8172dae53b6",
+    "games/mistvale/q-company.js": "6c9ca33de92816cbf8e397be72cafca0b0e7c7e4690cc8eedebdf5708356e59d",
+    "games/mistvale/q-state.js": "636756941ac85cd9859a495e7024d0db05baf4a560790355bfd1f4c9dabea3d7",
+    "games/mistvale/scenarios.js": "9d51df73aae539847a8d9fd9e09806e74fe1c54ebdcab4d14c1aa9216ddd9017",
+    "games/mistvale/search-weights.js": "b4f2fb7fd21b8a0f311ed233a44207b2e7493141ec7457879787d348b7119b56",
+    "games/mistvale/sky.js": "c04f99a0b22144eaea535aaea3c09c9254e8eacd2e374387f4f0c2df5dd89923",
+    "games/mistvale/stories.js": "d03f9109d3ba9ecd4c317d9deecc20445ec5b22f73784a1e0ecd536e10d3cca0",
+    "games/mistvale/strategy-field.js": "ddf72f52fff71994b50e169f5c3494c82c4589f86e6296d8b616b40549112047",
+    "games/mistvale/strategy-value.js": "49eab2d46a3eea55a6bfed9b3c6bceee0ddfcc46e2aa1be0d04ddd513e8366b3",
+    "games/mistvale/studies.js": "1fb46f2b8870b9dd2ae52241fabaf6ec98f05fd4b2e28beb7951b17b3133424c",
+    "games/mistvale/super-ai.js": "e4e04452e37f0218eeedbaacb1a4b741e136470fe2111b9b88963b1f4faeb12f",
+    "games/mistvale/super-budget.js": "01ea13b06016f68244f586bbde1890cf3df000d4054156e15c078ad12486c742",
+    "games/mistvale/super-duel.js": "2576efad989bc02ba1dba1d864b5ac48a6c38e23643cd745bde2af4aa6ba551e",
+    "games/mistvale/super-economy.js": "ee77bf31a88af673c60a4f5d9bdb43336291bf0a3f8e7913e03be29b6dbb836f",
+    "games/mistvale/super-growth.js": "4ae4ffeed0bc8e8c0f42091a781580abed0b104a0008084b108aab5e1f1235a8",
+    "games/mistvale/super-invest.js": "ca708ef4d232b245de79a6f0fde1215f401356431b86401c3f920c32293955d1",
+    "games/mistvale/super-items.js": "e067e90b847345641c77aff096b10a0f01d4978e2dd937d6a2ced66ed7d9a9b5",
+    "games/mistvale/super-search.js": "2a6456b0e0b5da9e8a30f3dc8fa9a8eb20473ed7ba2fc0c9b8dc13622b5809e3",
+    "games/mistvale/tactics.js": "1cf9b41ee197edd3f785320833e8b192728af28da16b24168b2b0fc84e424ce4",
+    "games/mistvale/tide-ai.js": "8a9f467b425a3b39505e29b37c7d98f7e6510b8e4d39380a599780a65d729300",
+    "games/mistvale/tide-early.js": "72f88e1e3a1dfeeff50b98af6aba97207d21e0c4956272dbb6f2b0f2445091eb",
+    "games/mistvale/tide-finale.js": "5f60b32a862bf7a6f53ac5e5e4efdac88308da7be2082d814b426debec63d15f",
+    "games/mistvale/tide-middle.js": "0c72fbb553857f9e12cdae063c116825398752c2cdce6c19004f9e1e26f73faf",
+    "games/mistvale/tide.js": "983579a5125a190fa39f48b2aee5dfa5fd59d3049024be20aa324dab13651180",
+    "games/mistvale/transport.js": "3e220187d132be50a42457b545c5aa7533981e524af3de82820417035209c4d0",
+    "games/mistvale/units.js": "f51c76df1ab37b330b8c7ffe1c2b7681743b55c6ce92c690696147435a99361f",
+    "games/mistvale/v10-command.js": "25118d0cdb98c3f3c5c7675bd888e2cd4ffe1fcf1bcd19655e84232682530c0d",
+    "games/mistvale/v10-policy.js": "050c4a65535448d74db8e220d824cc160b5f8358d1d866ba2f42538c826da4ed",
+    "games/mistvale/v10-weights.js": "84ca4ac83c1821e32939adad5ef7c051313a5eac451ab91781a0327226f518da",
+    "games/mistvale/v11-command.js": "fe815c781a506a22b30283d14eb9fb77eb31fcd376595c78977168d972f46edd",
+    "games/mistvale/v11-policy.js": "bb019e24aa840d6fc2348e0ac553910c22ccb6cd4a6f8b8cdb8fe3a2a7f2659b",
+    "games/mistvale/v11-weights.js": "5366beaf87f0d2f16223e0dce107f4cbc1dc5ae3ee712bc0937e41f8a6c8f3cc",
+    "games/mistvale/v12-command.js": "00d552bc5a012790699bda24eadf47214cc0a4cc67e4135bf574b71472ac6500",
+    "games/mistvale/v12-policy.js": "91a7bfddb32d4eed038df9c86c95ab6f4e5c446ee667a113246d700f8ffbcd2b",
+    "games/mistvale/v12-weights.js": "ce1305dd7f201cbb14ae8cf804650e9678d933e1b736ad2c753848b67d9cb2b5",
+    "games/mistvale/v4-command.js": "92c97a4556424eac224efe3e6487b81c4d0d9c607d51890efeab5d03ace2ba84",
+    "games/mistvale/v4-fog-weights.js": "ab63724c646683551a0beba0140b002e98b6ec6185ef5d7ce27ce93338dae89e",
+    "games/mistvale/v4-policy.js": "dcdce34ee19b122f40d94152cf384fdb7befb5d96adb3da1deaf874753f87386",
+    "games/mistvale/v4-weights.js": "13daae6fb6d5f5791d8cf31d9c9dff83db4a89fdcf1f834d35ca3dd7a572a9ab",
+    "games/mistvale/v5-command.js": "1492785f000051e4e259be6ea263d429cd73db6fb93b5878f052fabaca72988e",
+    "games/mistvale/v5-policy.js": "d2ba68d7d48f21061b5d604eb2590a5e51bbeeb894d3cdaf513cd835aa078d98",
+    "games/mistvale/v5-weights.js": "3d43bf244cf961367b23134e486e9583207b08bf598046a083075dacd808cdd6",
+    "games/mistvale/v7-command.js": "9180e9a7070fc3d3e72712f57a1c242d36f8b9c03d446e70e745415d5ee7fa95",
+    "games/mistvale/v7-policy.js": "c9185052b3084ed54208e4235049ec4281a36c16c7328e1de8ad0dbfbfd80cc8",
+    "games/mistvale/v7-weights.js": "761660bb84e3c45f6e1d8daf815770bb2b2d5a0d169ccbff919c7004643cd042",
+    "games/mistvale/v8-command.js": "a85946cf03377f2ac7fb2c9938df55d6ec66f5a1ce0a88793ae3879e9fa2de51",
+    "games/mistvale/v8-policy.js": "34e0138d6bc96bbba3a04fa42327a8e7dc4254c5317460d9ab036c4e6afba489",
+    "games/mistvale/v8-weights.js": "98588108e77bf19c6679616900382fcee56fbfff1b1b89c4ac14edd325d40670",
+    "games/mistvale/v9-command.js": "a59936320b43de28751aa8722a5ccb6c7ad8ae8aaeef1c8217f857e08e7af834",
+    "games/mistvale/v9-policy.js": "f9bc0ee8de3d7bc958d09af871495baea489c7cd685f0932d276c922d685654a",
+    "games/mistvale/v9-weights.js": "e716671eb6316717f0a00a3eab87a7ff29888d01d4c8f01b1c75b650b89ea122",
+    "games/mistvale/wild.js": "c300f0091af241152dfbc497bcd2d505fb791a6e4b963b7670e9a1ca1fa0cd99",
+    "games/mistvale/world.js": "d72c053c9842fb5ee48f08543d808442803aaa54c183aa695cdd9d2c54873806"
+  },
+  "scheduleSHA256": "f50544360891da9d50a016fda0abca675300cb3fc58771ae5124f2eba2acb6c8",
+  "duelsSHA256": "872b1d94d442e0059622d2c966d04d5c4ef97524241d3b0c313f28729a461e44",
+  "matches": {
+    "v12-vs-v11": {
+      "overall": {
+        "n": 72,
+        "wins": 51,
+        "draws": 6,
+        "losses": 15,
+        "timeouts": 6,
+        "winPct": 70.83333,
+        "scorePct": 75,
+        "losslessWins": 27,
+        "rounds": 936,
+        "meanRounds": 13,
+        "elapsedMs": 470584,
+        "meanMs": 6535.88889,
+        "player": {
+          "casualties": 685,
+          "meanCasualties": 9.51389,
+          "meanSurvivors": 6.81944,
+          "meanHP": 216.54167,
+          "meanLordHP": 44.70833,
+          "commands": 16016
+        },
+        "rival": {
+          "casualties": 742,
+          "meanCasualties": 10.30556,
+          "meanSurvivors": 2.88889,
+          "meanHP": 96.30556,
+          "meanLordHP": 19.94444,
+          "commands": 16613
+        }
+      },
+      "paired": {
+        "maps": 36,
+        "ahead": 20,
+        "tied": 13,
+        "behind": 3,
+        "swept": 19,
+        "sweptByRival": 0,
+        "nonTiedSignTestP": 0.000488281
+      },
+      "first12": {
+        "n": 24,
+        "wins": 17,
+        "draws": 3,
+        "losses": 4,
+        "timeouts": 3,
+        "winPct": 70.83333,
+        "scorePct": 77.08333,
+        "losslessWins": 9,
+        "rounds": 339,
+        "meanRounds": 14.125,
+        "elapsedMs": 279211,
+        "meanMs": 11633.79167,
+        "player": {
+          "casualties": 278,
+          "meanCasualties": 11.58333,
+          "meanSurvivors": 7,
+          "meanHP": 228.95833,
+          "meanLordHP": 49.625,
+          "commands": 5771
+        },
+        "rival": {
+          "casualties": 308,
+          "meanCasualties": 12.83333,
+          "meanSurvivors": 2.75,
+          "meanHP": 97.04167,
+          "meanLordHP": 20.16667,
+          "commands": 5869
+        }
+      },
+      "bySeat": {
+        "blue": {
+          "n": 36,
+          "wins": 27,
+          "draws": 3,
+          "losses": 6,
+          "timeouts": 3,
+          "winPct": 75,
+          "scorePct": 79.16667,
+          "losslessWins": 15,
+          "rounds": 468,
+          "meanRounds": 13,
+          "elapsedMs": 235977,
+          "meanMs": 6554.91667,
+          "player": {
+            "casualties": 327,
+            "meanCasualties": 9.08333,
+            "meanSurvivors": 7.13889,
+            "meanHP": 224.83333,
+            "meanLordHP": 47.02778,
+            "commands": 8032
+          },
+          "rival": {
+            "casualties": 378,
+            "meanCasualties": 10.5,
+            "meanSurvivors": 2.44444,
+            "meanHP": 81.22222,
+            "meanLordHP": 18.30556,
+            "commands": 7587
+          }
+        },
+        "red": {
+          "n": 36,
+          "wins": 24,
+          "draws": 3,
+          "losses": 9,
+          "timeouts": 3,
+          "winPct": 66.66667,
+          "scorePct": 70.83333,
+          "losslessWins": 12,
+          "rounds": 468,
+          "meanRounds": 13,
+          "elapsedMs": 234607,
+          "meanMs": 6516.86111,
+          "player": {
+            "casualties": 358,
+            "meanCasualties": 9.94444,
+            "meanSurvivors": 6.5,
+            "meanHP": 208.25,
+            "meanLordHP": 42.38889,
+            "commands": 7984
+          },
+          "rival": {
+            "casualties": 364,
+            "meanCasualties": 10.11111,
+            "meanSurvivors": 3.33333,
+            "meanHP": 111.38889,
+            "meanLordHP": 21.58333,
+            "commands": 9026
+          }
+        }
+      },
+      "byFog": {
+        "off": {
+          "n": 24,
+          "wins": 16,
+          "draws": 2,
+          "losses": 6,
+          "timeouts": 2,
+          "winPct": 66.66667,
+          "scorePct": 70.83333,
+          "losslessWins": 7,
+          "rounds": 316,
+          "meanRounds": 13.16667,
+          "elapsedMs": 331037,
+          "meanMs": 13793.20833,
+          "player": {
+            "casualties": 252,
+            "meanCasualties": 10.5,
+            "meanSurvivors": 6.70833,
+            "meanHP": 214.625,
+            "meanLordHP": 43.83333,
+            "commands": 5678
+          },
+          "rival": {
+            "casualties": 249,
+            "meanCasualties": 10.375,
+            "meanSurvivors": 3.29167,
+            "meanHP": 119.08333,
+            "meanLordHP": 24.20833,
+            "commands": 5759
+          }
+        },
+        "partial": {
+          "n": 24,
+          "wins": 17,
+          "draws": 2,
+          "losses": 5,
+          "timeouts": 2,
+          "winPct": 70.83333,
+          "scorePct": 75,
+          "losslessWins": 11,
+          "rounds": 305,
+          "meanRounds": 12.70833,
+          "elapsedMs": 82910,
+          "meanMs": 3454.58333,
+          "player": {
+            "casualties": 208,
+            "meanCasualties": 8.66667,
+            "meanSurvivors": 6.75,
+            "meanHP": 212.25,
+            "meanLordHP": 44.5,
+            "commands": 5264
+          },
+          "rival": {
+            "casualties": 230,
+            "meanCasualties": 9.58333,
+            "meanSurvivors": 3.04167,
+            "meanHP": 98.04167,
+            "meanLordHP": 18.70833,
+            "commands": 5475
+          }
+        },
+        "all": {
+          "n": 24,
+          "wins": 18,
+          "draws": 2,
+          "losses": 4,
+          "timeouts": 2,
+          "winPct": 75,
+          "scorePct": 79.16667,
+          "losslessWins": 9,
+          "rounds": 315,
+          "meanRounds": 13.125,
+          "elapsedMs": 56637,
+          "meanMs": 2359.875,
+          "player": {
+            "casualties": 225,
+            "meanCasualties": 9.375,
+            "meanSurvivors": 7,
+            "meanHP": 222.75,
+            "meanLordHP": 45.79167,
+            "commands": 5074
+          },
+          "rival": {
+            "casualties": 263,
+            "meanCasualties": 10.95833,
+            "meanSurvivors": 2.33333,
+            "meanHP": 71.79167,
+            "meanLordHP": 16.91667,
+            "commands": 5379
+          }
+        }
+      },
+      "byBudget": {
+        "open": {
+          "n": 48,
+          "wins": 43,
+          "draws": 0,
+          "losses": 5,
+          "timeouts": 0,
+          "winPct": 89.58333,
+          "scorePct": 89.58333,
+          "losslessWins": 27,
+          "rounds": 428,
+          "meanRounds": 8.91667,
+          "elapsedMs": 59897,
+          "meanMs": 1247.85417,
+          "player": {
+            "casualties": 45,
+            "meanCasualties": 0.9375,
+            "meanSurvivors": 7.45833,
+            "meanHP": 234.60417,
+            "meanLordHP": 47.3125,
+            "commands": 7716
+          },
+          "rival": {
+            "casualties": 80,
+            "meanCasualties": 1.66667,
+            "meanSurvivors": 0.91667,
+            "meanHP": 33.89583,
+            "meanLordHP": 6.3125,
+            "commands": 8266
+          }
+        },
+        "limited": {
+          "n": 24,
+          "wins": 8,
+          "draws": 6,
+          "losses": 10,
+          "timeouts": 6,
+          "winPct": 33.33333,
+          "scorePct": 45.83333,
+          "losslessWins": 0,
+          "rounds": 508,
+          "meanRounds": 21.16667,
+          "elapsedMs": 410687,
+          "meanMs": 17111.95833,
+          "player": {
+            "casualties": 640,
+            "meanCasualties": 26.66667,
+            "meanSurvivors": 5.54167,
+            "meanHP": 180.41667,
+            "meanLordHP": 39.5,
+            "commands": 8300
+          },
+          "rival": {
+            "casualties": 662,
+            "meanCasualties": 27.58333,
+            "meanSurvivors": 6.83333,
+            "meanHP": 221.125,
+            "meanLordHP": 47.20833,
+            "commands": 8347
+          }
+        }
+      },
+      "byLimits": {
+        "open": {
+          "n": 48,
+          "wins": 43,
+          "draws": 0,
+          "losses": 5,
+          "timeouts": 0,
+          "winPct": 89.58333,
+          "scorePct": 89.58333,
+          "losslessWins": 27,
+          "rounds": 428,
+          "meanRounds": 8.91667,
+          "elapsedMs": 59897,
+          "meanMs": 1247.85417,
+          "player": {
+            "casualties": 45,
+            "meanCasualties": 0.9375,
+            "meanSurvivors": 7.45833,
+            "meanHP": 234.60417,
+            "meanLordHP": 47.3125,
+            "commands": 7716
+          },
+          "rival": {
+            "casualties": 80,
+            "meanCasualties": 1.66667,
+            "meanSurvivors": 0.91667,
+            "meanHP": 33.89583,
+            "meanLordHP": 6.3125,
+            "commands": 8266
+          }
+        },
+        "1+1": {
+          "n": 8,
+          "wins": 2,
+          "draws": 2,
+          "losses": 4,
+          "timeouts": 2,
+          "winPct": 25,
+          "scorePct": 37.5,
+          "losslessWins": 0,
+          "rounds": 181,
+          "meanRounds": 22.625,
+          "elapsedMs": 62998,
+          "meanMs": 7874.75,
+          "player": {
+            "casualties": 175,
+            "meanCasualties": 21.875,
+            "meanSurvivors": 4.5,
+            "meanHP": 155.5,
+            "meanLordHP": 31.125,
+            "commands": 2415
+          },
+          "rival": {
+            "casualties": 206,
+            "meanCasualties": 25.75,
+            "meanSurvivors": 7.625,
+            "meanHP": 247.375,
+            "meanLordHP": 47.75,
+            "commands": 2418
+          }
+        },
+        "3+2": {
+          "n": 8,
+          "wins": 3,
+          "draws": 1,
+          "losses": 4,
+          "timeouts": 1,
+          "winPct": 37.5,
+          "scorePct": 43.75,
+          "losslessWins": 0,
+          "rounds": 131,
+          "meanRounds": 16.375,
+          "elapsedMs": 69245,
+          "meanMs": 8655.625,
+          "player": {
+            "casualties": 170,
+            "meanCasualties": 21.25,
+            "meanSurvivors": 6.125,
+            "meanHP": 191.375,
+            "meanLordHP": 37.25,
+            "commands": 2280
+          },
+          "rival": {
+            "casualties": 165,
+            "meanCasualties": 20.625,
+            "meanSurvivors": 8.125,
+            "meanHP": 250.75,
+            "meanLordHP": 46,
+            "commands": 2345
+          }
+        },
+        "2+1": {
+          "n": 8,
+          "wins": 3,
+          "draws": 3,
+          "losses": 2,
+          "timeouts": 3,
+          "winPct": 37.5,
+          "scorePct": 56.25,
+          "losslessWins": 0,
+          "rounds": 196,
+          "meanRounds": 24.5,
+          "elapsedMs": 278444,
+          "meanMs": 34805.5,
+          "player": {
+            "casualties": 295,
+            "meanCasualties": 36.875,
+            "meanSurvivors": 6,
+            "meanHP": 194.375,
+            "meanLordHP": 50.125,
+            "commands": 3605
+          },
+          "rival": {
+            "casualties": 291,
+            "meanCasualties": 36.375,
+            "meanSurvivors": 4.75,
+            "meanHP": 165.25,
+            "meanLordHP": 47.875,
+            "commands": 3584
+          }
+        }
+      },
+      "bySize": {
+        "3": {
+          "n": 36,
+          "wins": 26,
+          "draws": 1,
+          "losses": 9,
+          "timeouts": 1,
+          "winPct": 72.22222,
+          "scorePct": 73.61111,
+          "losslessWins": 13,
+          "rounds": 406,
+          "meanRounds": 11.27778,
+          "elapsedMs": 151687,
+          "meanMs": 4213.52778,
+          "player": {
+            "casualties": 256,
+            "meanCasualties": 7.11111,
+            "meanSurvivors": 6.63889,
+            "meanHP": 211.5,
+            "meanLordHP": 41.27778,
+            "commands": 6908
+          },
+          "rival": {
+            "casualties": 268,
+            "meanCasualties": 7.44444,
+            "meanSurvivors": 2.91667,
+            "meanHP": 97.66667,
+            "meanLordHP": 18.58333,
+            "commands": 7396
+          }
+        },
+        "4": {
+          "n": 36,
+          "wins": 25,
+          "draws": 5,
+          "losses": 6,
+          "timeouts": 5,
+          "winPct": 69.44444,
+          "scorePct": 76.38889,
+          "losslessWins": 14,
+          "rounds": 530,
+          "meanRounds": 14.72222,
+          "elapsedMs": 318897,
+          "meanMs": 8858.25,
+          "player": {
+            "casualties": 429,
+            "meanCasualties": 11.91667,
+            "meanSurvivors": 7,
+            "meanHP": 221.58333,
+            "meanLordHP": 48.13889,
+            "commands": 9108
+          },
+          "rival": {
+            "casualties": 474,
+            "meanCasualties": 13.16667,
+            "meanSurvivors": 2.86111,
+            "meanHP": 94.94444,
+            "meanLordHP": 21.30556,
+            "commands": 9217
+          }
+        }
+      },
+      "byRichness": {
+        "1": {
+          "n": 24,
+          "wins": 17,
+          "draws": 1,
+          "losses": 6,
+          "timeouts": 1,
+          "winPct": 70.83333,
+          "scorePct": 72.91667,
+          "losslessWins": 8,
+          "rounds": 283,
+          "meanRounds": 11.79167,
+          "elapsedMs": 79844,
+          "meanMs": 3326.83333,
+          "player": {
+            "casualties": 181,
+            "meanCasualties": 7.54167,
+            "meanSurvivors": 6.66667,
+            "meanHP": 208.58333,
+            "meanLordHP": 41.16667,
+            "commands": 4801
+          },
+          "rival": {
+            "casualties": 185,
+            "meanCasualties": 7.70833,
+            "meanSurvivors": 3.04167,
+            "meanHP": 103.41667,
+            "meanLordHP": 19.25,
+            "commands": 4974
+          }
+        },
+        "2": {
+          "n": 24,
+          "wins": 19,
+          "draws": 0,
+          "losses": 5,
+          "timeouts": 0,
+          "winPct": 79.16667,
+          "scorePct": 79.16667,
+          "losslessWins": 9,
+          "rounds": 248,
+          "meanRounds": 10.33333,
+          "elapsedMs": 105107,
+          "meanMs": 4379.45833,
+          "player": {
+            "casualties": 112,
+            "meanCasualties": 4.66667,
+            "meanSurvivors": 7.33333,
+            "meanHP": 235.95833,
+            "meanLordHP": 44.45833,
+            "commands": 4018
+          },
+          "rival": {
+            "casualties": 125,
+            "meanCasualties": 5.20833,
+            "meanSurvivors": 2.75,
+            "meanHP": 82.16667,
+            "meanLordHP": 14.04167,
+            "commands": 4199
+          }
+        },
+        "3": {
+          "n": 24,
+          "wins": 15,
+          "draws": 5,
+          "losses": 4,
+          "timeouts": 5,
+          "winPct": 62.5,
+          "scorePct": 72.91667,
+          "losslessWins": 10,
+          "rounds": 405,
+          "meanRounds": 16.875,
+          "elapsedMs": 285633,
+          "meanMs": 11901.375,
+          "player": {
+            "casualties": 392,
+            "meanCasualties": 16.33333,
+            "meanSurvivors": 6.45833,
+            "meanHP": 205.08333,
+            "meanLordHP": 48.5,
+            "commands": 7197
+          },
+          "rival": {
+            "casualties": 432,
+            "meanCasualties": 18,
+            "meanSurvivors": 2.875,
+            "meanHP": 103.33333,
+            "meanLordHP": 26.54167,
+            "commands": 7440
+          }
+        }
+      },
+      "byRace": {
+        "0": {
+          "n": 12,
+          "wins": 11,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 91.66667,
+          "scorePct": 95.83333,
+          "losslessWins": 8,
+          "rounds": 149,
+          "meanRounds": 12.41667,
+          "elapsedMs": 138869,
+          "meanMs": 11572.41667,
+          "player": {
+            "casualties": 115,
+            "meanCasualties": 9.58333,
+            "meanSurvivors": 9.33333,
+            "meanHP": 288.33333,
+            "meanLordHP": 57.16667,
+            "commands": 2607
+          },
+          "rival": {
+            "casualties": 120,
+            "meanCasualties": 10,
+            "meanSurvivors": 0.5,
+            "meanHP": 21.91667,
+            "meanLordHP": 7.5,
+            "commands": 2644
+          }
+        },
+        "1": {
+          "n": 12,
+          "wins": 8,
+          "draws": 2,
+          "losses": 2,
+          "timeouts": 2,
+          "winPct": 66.66667,
+          "scorePct": 75,
+          "losslessWins": 3,
+          "rounds": 164,
+          "meanRounds": 13.66667,
+          "elapsedMs": 49097,
+          "meanMs": 4091.41667,
+          "player": {
+            "casualties": 140,
+            "meanCasualties": 11.66667,
+            "meanSurvivors": 6.5,
+            "meanHP": 192.66667,
+            "meanLordHP": 42,
+            "commands": 2785
+          },
+          "rival": {
+            "casualties": 153,
+            "meanCasualties": 12.75,
+            "meanSurvivors": 3.08333,
+            "meanHP": 101.66667,
+            "meanLordHP": 25.66667,
+            "commands": 2871
+          }
+        },
+        "2": {
+          "n": 12,
+          "wins": 10,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 83.33333,
+          "scorePct": 87.5,
+          "losslessWins": 6,
+          "rounds": 160,
+          "meanRounds": 13.33333,
+          "elapsedMs": 127981,
+          "meanMs": 10665.08333,
+          "player": {
+            "casualties": 118,
+            "meanCasualties": 9.83333,
+            "meanSurvivors": 8,
+            "meanHP": 244.08333,
+            "meanLordHP": 53.5,
+            "commands": 2684
+          },
+          "rival": {
+            "casualties": 139,
+            "meanCasualties": 11.58333,
+            "meanSurvivors": 1.41667,
+            "meanHP": 55.58333,
+            "meanLordHP": 12.91667,
+            "commands": 2898
+          }
+        },
+        "3": {
+          "n": 12,
+          "wins": 8,
+          "draws": 2,
+          "losses": 2,
+          "timeouts": 2,
+          "winPct": 66.66667,
+          "scorePct": 75,
+          "losslessWins": 6,
+          "rounds": 196,
+          "meanRounds": 16.33333,
+          "elapsedMs": 71293,
+          "meanMs": 5941.08333,
+          "player": {
+            "casualties": 160,
+            "meanCasualties": 13.33333,
+            "meanSurvivors": 7.16667,
+            "meanHP": 264.66667,
+            "meanLordHP": 52.08333,
+            "commands": 3865
+          },
+          "rival": {
+            "casualties": 206,
+            "meanCasualties": 17.16667,
+            "meanSurvivors": 2.16667,
+            "meanHP": 78.66667,
+            "meanLordHP": 25.41667,
+            "commands": 3638
+          }
+        },
+        "4": {
+          "n": 12,
+          "wins": 7,
+          "draws": 0,
+          "losses": 5,
+          "timeouts": 0,
+          "winPct": 58.33333,
+          "scorePct": 58.33333,
+          "losslessWins": 2,
+          "rounds": 139,
+          "meanRounds": 11.58333,
+          "elapsedMs": 58380,
+          "meanMs": 4865,
+          "player": {
+            "casualties": 80,
+            "meanCasualties": 6.66667,
+            "meanSurvivors": 5.33333,
+            "meanHP": 173.91667,
+            "meanLordHP": 33.41667,
+            "commands": 2243
+          },
+          "rival": {
+            "casualties": 76,
+            "meanCasualties": 6.33333,
+            "meanSurvivors": 4.91667,
+            "meanHP": 157.33333,
+            "meanLordHP": 25.08333,
+            "commands": 2418
+          }
+        },
+        "5": {
+          "n": 12,
+          "wins": 7,
+          "draws": 0,
+          "losses": 5,
+          "timeouts": 0,
+          "winPct": 58.33333,
+          "scorePct": 58.33333,
+          "losslessWins": 2,
+          "rounds": 128,
+          "meanRounds": 10.66667,
+          "elapsedMs": 24964,
+          "meanMs": 2080.33333,
+          "player": {
+            "casualties": 72,
+            "meanCasualties": 6,
+            "meanSurvivors": 4.58333,
+            "meanHP": 135.58333,
+            "meanLordHP": 30.08333,
+            "commands": 1832
+          },
+          "rival": {
+            "casualties": 48,
+            "meanCasualties": 4,
+            "meanSurvivors": 5.25,
+            "meanHP": 162.66667,
+            "meanLordHP": 23.08333,
+            "commands": 2144
+          }
+        }
+      },
+      "byEnemyRace": {
+        "0": {
+          "n": 12,
+          "wins": 8,
+          "draws": 1,
+          "losses": 3,
+          "timeouts": 1,
+          "winPct": 66.66667,
+          "scorePct": 70.83333,
+          "losslessWins": 4,
+          "rounds": 155,
+          "meanRounds": 12.91667,
+          "elapsedMs": 142750,
+          "meanMs": 11895.83333,
+          "player": {
+            "casualties": 126,
+            "meanCasualties": 10.5,
+            "meanSurvivors": 6,
+            "meanHP": 186.5,
+            "meanLordHP": 37.91667,
+            "commands": 2715
+          },
+          "rival": {
+            "casualties": 134,
+            "meanCasualties": 11.16667,
+            "meanSurvivors": 3.5,
+            "meanHP": 111,
+            "meanLordHP": 24.25,
+            "commands": 2829
+          }
+        },
+        "1": {
+          "n": 12,
+          "wins": 8,
+          "draws": 0,
+          "losses": 4,
+          "timeouts": 0,
+          "winPct": 66.66667,
+          "scorePct": 66.66667,
+          "losslessWins": 6,
+          "rounds": 139,
+          "meanRounds": 11.58333,
+          "elapsedMs": 40637,
+          "meanMs": 3386.41667,
+          "player": {
+            "casualties": 77,
+            "meanCasualties": 6.41667,
+            "meanSurvivors": 6.33333,
+            "meanHP": 196.5,
+            "meanLordHP": 38.66667,
+            "commands": 2174
+          },
+          "rival": {
+            "casualties": 88,
+            "meanCasualties": 7.33333,
+            "meanSurvivors": 3.83333,
+            "meanHP": 110.83333,
+            "meanLordHP": 18.75,
+            "commands": 2431
+          }
+        },
+        "2": {
+          "n": 12,
+          "wins": 8,
+          "draws": 2,
+          "losses": 2,
+          "timeouts": 2,
+          "winPct": 66.66667,
+          "scorePct": 75,
+          "losslessWins": 3,
+          "rounds": 179,
+          "meanRounds": 14.91667,
+          "elapsedMs": 150733,
+          "meanMs": 12561.08333,
+          "player": {
+            "casualties": 177,
+            "meanCasualties": 14.75,
+            "meanSurvivors": 6.33333,
+            "meanHP": 209,
+            "meanLordHP": 50.41667,
+            "commands": 3246
+          },
+          "rival": {
+            "casualties": 173,
+            "meanCasualties": 14.41667,
+            "meanSurvivors": 2.75,
+            "meanHP": 94,
+            "meanLordHP": 22.25,
+            "commands": 3355
+          }
+        },
+        "3": {
+          "n": 12,
+          "wins": 9,
+          "draws": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 79.16667,
+          "losslessWins": 5,
+          "rounds": 163,
+          "meanRounds": 13.58333,
+          "elapsedMs": 45007,
+          "meanMs": 3750.58333,
+          "player": {
+            "casualties": 137,
+            "meanCasualties": 11.41667,
+            "meanSurvivors": 6.91667,
+            "meanHP": 220.16667,
+            "meanLordHP": 46.75,
+            "commands": 2718
+          },
+          "rival": {
+            "casualties": 118,
+            "meanCasualties": 9.83333,
+            "meanSurvivors": 3.16667,
+            "meanHP": 116.33333,
+            "meanLordHP": 16.75,
+            "commands": 2961
+          }
+        },
+        "4": {
+          "n": 12,
+          "wins": 10,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 83.33333,
+          "scorePct": 87.5,
+          "losslessWins": 6,
+          "rounds": 146,
+          "meanRounds": 12.16667,
+          "elapsedMs": 49154,
+          "meanMs": 4096.16667,
+          "player": {
+            "casualties": 79,
+            "meanCasualties": 6.58333,
+            "meanSurvivors": 8.08333,
+            "meanHP": 257.5,
+            "meanLordHP": 49,
+            "commands": 2417
+          },
+          "rival": {
+            "casualties": 100,
+            "meanCasualties": 8.33333,
+            "meanSurvivors": 1.75,
+            "meanHP": 55.91667,
+            "meanLordHP": 14.91667,
+            "commands": 2407
+          }
+        },
+        "5": {
+          "n": 12,
+          "wins": 8,
+          "draws": 1,
+          "losses": 3,
+          "timeouts": 1,
+          "winPct": 66.66667,
+          "scorePct": 70.83333,
+          "losslessWins": 3,
+          "rounds": 154,
+          "meanRounds": 12.83333,
+          "elapsedMs": 42303,
+          "meanMs": 3525.25,
+          "player": {
+            "casualties": 89,
+            "meanCasualties": 7.41667,
+            "meanSurvivors": 7.25,
+            "meanHP": 229.58333,
+            "meanLordHP": 45.5,
+            "commands": 2746
+          },
+          "rival": {
+            "casualties": 129,
+            "meanCasualties": 10.75,
+            "meanSurvivors": 2.33333,
+            "meanHP": 89.75,
+            "meanLordHP": 22.75,
+            "commands": 2630
+          }
+        }
+      }
+    },
+    "v12-vs-v10": {
+      "overall": {
+        "n": 24,
+        "wins": 17,
+        "draws": 3,
+        "losses": 4,
+        "timeouts": 3,
+        "winPct": 70.83333,
+        "scorePct": 77.08333,
+        "losslessWins": 9,
+        "rounds": 340,
+        "meanRounds": 14.16667,
+        "elapsedMs": 271105,
+        "meanMs": 11296.04167,
+        "player": {
+          "casualties": 281,
+          "meanCasualties": 11.70833,
+          "meanSurvivors": 7.04167,
+          "meanHP": 230.16667,
+          "meanLordHP": 50.29167,
+          "commands": 5737
+        },
+        "rival": {
+          "casualties": 302,
+          "meanCasualties": 12.58333,
+          "meanSurvivors": 2.91667,
+          "meanHP": 103.41667,
+          "meanLordHP": 20.16667,
+          "commands": 5918
+        }
+      },
+      "paired": {
+        "maps": 12,
+        "ahead": 7,
+        "tied": 4,
+        "behind": 1,
+        "swept": 7,
+        "sweptByRival": 0,
+        "nonTiedSignTestP": 0.0703125
+      },
+      "first12": {
+        "n": 24,
+        "wins": 17,
+        "draws": 3,
+        "losses": 4,
+        "timeouts": 3,
+        "winPct": 70.83333,
+        "scorePct": 77.08333,
+        "losslessWins": 9,
+        "rounds": 340,
+        "meanRounds": 14.16667,
+        "elapsedMs": 271105,
+        "meanMs": 11296.04167,
+        "player": {
+          "casualties": 281,
+          "meanCasualties": 11.70833,
+          "meanSurvivors": 7.04167,
+          "meanHP": 230.16667,
+          "meanLordHP": 50.29167,
+          "commands": 5737
+        },
+        "rival": {
+          "casualties": 302,
+          "meanCasualties": 12.58333,
+          "meanSurvivors": 2.91667,
+          "meanHP": 103.41667,
+          "meanLordHP": 20.16667,
+          "commands": 5918
+        }
+      },
+      "bySeat": {
+        "blue": {
+          "n": 12,
+          "wins": 8,
+          "draws": 2,
+          "losses": 2,
+          "timeouts": 2,
+          "winPct": 66.66667,
+          "scorePct": 75,
+          "losslessWins": 5,
+          "rounds": 179,
+          "meanRounds": 14.91667,
+          "elapsedMs": 129953,
+          "meanMs": 10829.41667,
+          "player": {
+            "casualties": 166,
+            "meanCasualties": 13.83333,
+            "meanSurvivors": 6.41667,
+            "meanHP": 210.91667,
+            "meanLordHP": 51.66667,
+            "commands": 3085
+          },
+          "rival": {
+            "casualties": 155,
+            "meanCasualties": 12.91667,
+            "meanSurvivors": 3.25,
+            "meanHP": 115.91667,
+            "meanLordHP": 25.41667,
+            "commands": 2967
+          }
+        },
+        "red": {
+          "n": 12,
+          "wins": 9,
+          "draws": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 79.16667,
+          "losslessWins": 4,
+          "rounds": 161,
+          "meanRounds": 13.41667,
+          "elapsedMs": 141152,
+          "meanMs": 11762.66667,
+          "player": {
+            "casualties": 115,
+            "meanCasualties": 9.58333,
+            "meanSurvivors": 7.66667,
+            "meanHP": 249.41667,
+            "meanLordHP": 48.91667,
+            "commands": 2652
+          },
+          "rival": {
+            "casualties": 147,
+            "meanCasualties": 12.25,
+            "meanSurvivors": 2.58333,
+            "meanHP": 90.91667,
+            "meanLordHP": 14.91667,
+            "commands": 2951
+          }
+        }
+      },
+      "byFog": {
+        "off": {
+          "n": 8,
+          "wins": 5,
+          "draws": 2,
+          "losses": 1,
+          "timeouts": 2,
+          "winPct": 62.5,
+          "scorePct": 75,
+          "losslessWins": 3,
+          "rounds": 147,
+          "meanRounds": 18.375,
+          "elapsedMs": 236130,
+          "meanMs": 29516.25,
+          "player": {
+            "casualties": 173,
+            "meanCasualties": 21.625,
+            "meanSurvivors": 7.375,
+            "meanHP": 240.625,
+            "meanLordHP": 54.625,
+            "commands": 2710
+          },
+          "rival": {
+            "casualties": 173,
+            "meanCasualties": 21.625,
+            "meanSurvivors": 3.25,
+            "meanHP": 120.25,
+            "meanLordHP": 30.625,
+            "commands": 2684
+          }
+        },
+        "partial": {
+          "n": 8,
+          "wins": 6,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 81.25,
+          "losslessWins": 4,
+          "rounds": 114,
+          "meanRounds": 14.25,
+          "elapsedMs": 24262,
+          "meanMs": 3032.75,
+          "player": {
+            "casualties": 68,
+            "meanCasualties": 8.5,
+            "meanSurvivors": 6.875,
+            "meanHP": 223.375,
+            "meanLordHP": 50.125,
+            "commands": 1745
+          },
+          "rival": {
+            "casualties": 86,
+            "meanCasualties": 10.75,
+            "meanSurvivors": 2.375,
+            "meanHP": 83.125,
+            "meanLordHP": 14,
+            "commands": 1866
+          }
+        },
+        "all": {
+          "n": 8,
+          "wins": 6,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 2,
+          "rounds": 79,
+          "meanRounds": 9.875,
+          "elapsedMs": 10713,
+          "meanMs": 1339.125,
+          "player": {
+            "casualties": 40,
+            "meanCasualties": 5,
+            "meanSurvivors": 6.875,
+            "meanHP": 226.5,
+            "meanLordHP": 46.125,
+            "commands": 1282
+          },
+          "rival": {
+            "casualties": 43,
+            "meanCasualties": 5.375,
+            "meanSurvivors": 3.125,
+            "meanHP": 106.875,
+            "meanLordHP": 15.875,
+            "commands": 1368
+          }
+        }
+      },
+      "byBudget": {
+        "open": {
+          "n": 16,
+          "wins": 15,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 93.75,
+          "scorePct": 93.75,
+          "losslessWins": 9,
+          "rounds": 138,
+          "meanRounds": 8.625,
+          "elapsedMs": 15420,
+          "meanMs": 963.75,
+          "player": {
+            "casualties": 9,
+            "meanCasualties": 0.5625,
+            "meanSurvivors": 7.8125,
+            "meanHP": 243.125,
+            "meanLordHP": 48.625,
+            "commands": 2426
+          },
+          "rival": {
+            "casualties": 25,
+            "meanCasualties": 1.5625,
+            "meanSurvivors": 0.625,
+            "meanHP": 21.9375,
+            "meanLordHP": 3,
+            "commands": 2560
+          }
+        },
+        "limited": {
+          "n": 8,
+          "wins": 2,
+          "draws": 3,
+          "losses": 3,
+          "timeouts": 3,
+          "winPct": 25,
+          "scorePct": 43.75,
+          "losslessWins": 0,
+          "rounds": 202,
+          "meanRounds": 25.25,
+          "elapsedMs": 255685,
+          "meanMs": 31960.625,
+          "player": {
+            "casualties": 272,
+            "meanCasualties": 34,
+            "meanSurvivors": 5.5,
+            "meanHP": 204.25,
+            "meanLordHP": 53.625,
+            "commands": 3311
+          },
+          "rival": {
+            "casualties": 277,
+            "meanCasualties": 34.625,
+            "meanSurvivors": 7.5,
+            "meanHP": 266.375,
+            "meanLordHP": 54.5,
+            "commands": 3358
+          }
+        }
+      },
+      "byLimits": {
+        "open": {
+          "n": 16,
+          "wins": 15,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 93.75,
+          "scorePct": 93.75,
+          "losslessWins": 9,
+          "rounds": 138,
+          "meanRounds": 8.625,
+          "elapsedMs": 15420,
+          "meanMs": 963.75,
+          "player": {
+            "casualties": 9,
+            "meanCasualties": 0.5625,
+            "meanSurvivors": 7.8125,
+            "meanHP": 243.125,
+            "meanLordHP": 48.625,
+            "commands": 2426
+          },
+          "rival": {
+            "casualties": 25,
+            "meanCasualties": 1.5625,
+            "meanSurvivors": 0.625,
+            "meanHP": 21.9375,
+            "meanLordHP": 3,
+            "commands": 2560
+          }
+        },
+        "1+1": {
+          "n": 4,
+          "wins": 1,
+          "draws": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "winPct": 25,
+          "scorePct": 37.5,
+          "losslessWins": 0,
+          "rounds": 95,
+          "meanRounds": 23.75,
+          "elapsedMs": 41238,
+          "meanMs": 10309.5,
+          "player": {
+            "casualties": 89,
+            "meanCasualties": 22.25,
+            "meanSurvivors": 5,
+            "meanHP": 187.25,
+            "meanLordHP": 39.25,
+            "commands": 1297
+          },
+          "rival": {
+            "casualties": 100,
+            "meanCasualties": 25,
+            "meanSurvivors": 8.5,
+            "meanHP": 307,
+            "meanLordHP": 46,
+            "commands": 1298
+          }
+        },
+        "3+2": {
+          "n": 2,
+          "wins": 1,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 27,
+          "meanRounds": 13.5,
+          "elapsedMs": 7353,
+          "meanMs": 3676.5,
+          "player": {
+            "casualties": 35,
+            "meanCasualties": 17.5,
+            "meanSurvivors": 7,
+            "meanHP": 225,
+            "meanLordHP": 44.5,
+            "commands": 400
+          },
+          "rival": {
+            "casualties": 33,
+            "meanCasualties": 16.5,
+            "meanSurvivors": 7.5,
+            "meanHP": 252,
+            "meanLordHP": 39.5,
+            "commands": 421
+          }
+        },
+        "2+1": {
+          "n": 2,
+          "wins": 0,
+          "draws": 2,
+          "losses": 0,
+          "timeouts": 2,
+          "winPct": 0,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 80,
+          "meanRounds": 40,
+          "elapsedMs": 207094,
+          "meanMs": 103547,
+          "player": {
+            "casualties": 148,
+            "meanCasualties": 74,
+            "meanSurvivors": 5,
+            "meanHP": 217.5,
+            "meanLordHP": 91.5,
+            "commands": 1614
+          },
+          "rival": {
+            "casualties": 144,
+            "meanCasualties": 72,
+            "meanSurvivors": 5.5,
+            "meanHP": 199.5,
+            "meanLordHP": 86.5,
+            "commands": 1639
+          }
+        }
+      },
+      "bySize": {
+        "3": {
+          "n": 12,
+          "wins": 10,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 83.33333,
+          "scorePct": 83.33333,
+          "losslessWins": 5,
+          "rounds": 128,
+          "meanRounds": 10.66667,
+          "elapsedMs": 39001,
+          "meanMs": 3250.08333,
+          "player": {
+            "casualties": 63,
+            "meanCasualties": 5.25,
+            "meanSurvivors": 8,
+            "meanHP": 254,
+            "meanLordHP": 47.25,
+            "commands": 2079
+          },
+          "rival": {
+            "casualties": 71,
+            "meanCasualties": 5.91667,
+            "meanSurvivors": 2.5,
+            "meanHP": 88.91667,
+            "meanLordHP": 12.58333,
+            "commands": 2184
+          }
+        },
+        "4": {
+          "n": 12,
+          "wins": 7,
+          "draws": 3,
+          "losses": 2,
+          "timeouts": 3,
+          "winPct": 58.33333,
+          "scorePct": 70.83333,
+          "losslessWins": 4,
+          "rounds": 212,
+          "meanRounds": 17.66667,
+          "elapsedMs": 232104,
+          "meanMs": 19342,
+          "player": {
+            "casualties": 218,
+            "meanCasualties": 18.16667,
+            "meanSurvivors": 6.08333,
+            "meanHP": 206.33333,
+            "meanLordHP": 53.33333,
+            "commands": 3658
+          },
+          "rival": {
+            "casualties": 231,
+            "meanCasualties": 19.25,
+            "meanSurvivors": 3.33333,
+            "meanHP": 117.91667,
+            "meanLordHP": 27.75,
+            "commands": 3734
+          }
+        }
+      },
+      "byRichness": {
+        "1": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 4,
+          "rounds": 87,
+          "meanRounds": 10.875,
+          "elapsedMs": 27067,
+          "meanMs": 3383.375,
+          "player": {
+            "casualties": 26,
+            "meanCasualties": 3.25,
+            "meanSurvivors": 8.25,
+            "meanHP": 274.125,
+            "meanLordHP": 51,
+            "commands": 1450
+          },
+          "rival": {
+            "casualties": 35,
+            "meanCasualties": 4.375,
+            "meanSurvivors": 1.875,
+            "meanHP": 70.375,
+            "meanLordHP": 9,
+            "commands": 1411
+          }
+        },
+        "2": {
+          "n": 8,
+          "wins": 6,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 2,
+          "rounds": 79,
+          "meanRounds": 9.875,
+          "elapsedMs": 12839,
+          "meanMs": 1604.875,
+          "player": {
+            "casualties": 41,
+            "meanCasualties": 5.125,
+            "meanSurvivors": 6.5,
+            "meanHP": 201.875,
+            "meanLordHP": 43.875,
+            "commands": 1225
+          },
+          "rival": {
+            "casualties": 42,
+            "meanCasualties": 5.25,
+            "meanSurvivors": 3.125,
+            "meanHP": 106.875,
+            "meanLordHP": 15.875,
+            "commands": 1386
+          }
+        },
+        "3": {
+          "n": 8,
+          "wins": 4,
+          "draws": 3,
+          "losses": 1,
+          "timeouts": 3,
+          "winPct": 50,
+          "scorePct": 68.75,
+          "losslessWins": 3,
+          "rounds": 174,
+          "meanRounds": 21.75,
+          "elapsedMs": 231199,
+          "meanMs": 28899.875,
+          "player": {
+            "casualties": 214,
+            "meanCasualties": 26.75,
+            "meanSurvivors": 6.375,
+            "meanHP": 214.5,
+            "meanLordHP": 56,
+            "commands": 3062
+          },
+          "rival": {
+            "casualties": 225,
+            "meanCasualties": 28.125,
+            "meanSurvivors": 3.75,
+            "meanHP": 133,
+            "meanLordHP": 35.625,
+            "commands": 3121
+          }
+        }
+      },
+      "byRace": {
+        "0": {
+          "n": 4,
+          "wins": 3,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 87.5,
+          "losslessWins": 2,
+          "rounds": 71,
+          "meanRounds": 17.75,
+          "elapsedMs": 102202,
+          "meanMs": 25550.5,
+          "player": {
+            "casualties": 95,
+            "meanCasualties": 23.75,
+            "meanSurvivors": 9,
+            "meanHP": 292.75,
+            "meanLordHP": 73.5,
+            "commands": 1363
+          },
+          "rival": {
+            "casualties": 89,
+            "meanCasualties": 22.25,
+            "meanSurvivors": 2,
+            "meanHP": 65,
+            "meanLordHP": 22.5,
+            "commands": 1324
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 1,
+          "rounds": 33,
+          "meanRounds": 8.25,
+          "elapsedMs": 4461,
+          "meanMs": 1115.25,
+          "player": {
+            "casualties": 5,
+            "meanCasualties": 1.25,
+            "meanSurvivors": 6.25,
+            "meanHP": 160.25,
+            "meanLordHP": 30.5,
+            "commands": 550
+          },
+          "rival": {
+            "casualties": 5,
+            "meanCasualties": 1.25,
+            "meanSurvivors": 2.5,
+            "meanHP": 87.75,
+            "meanLordHP": 12,
+            "commands": 601
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 2,
+          "rounds": 74,
+          "meanRounds": 18.5,
+          "elapsedMs": 122991,
+          "meanMs": 30747.75,
+          "player": {
+            "casualties": 86,
+            "meanCasualties": 21.5,
+            "meanSurvivors": 5.5,
+            "meanHP": 186.5,
+            "meanLordHP": 50.5,
+            "commands": 1272
+          },
+          "rival": {
+            "casualties": 88,
+            "meanCasualties": 22,
+            "meanSurvivors": 4.5,
+            "meanHP": 175.5,
+            "meanLordHP": 38.75,
+            "commands": 1406
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 3,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 87.5,
+          "losslessWins": 2,
+          "rounds": 75,
+          "meanRounds": 18.75,
+          "elapsedMs": 29108,
+          "meanMs": 7277,
+          "player": {
+            "casualties": 46,
+            "meanCasualties": 11.5,
+            "meanSurvivors": 9.5,
+            "meanHP": 352.5,
+            "meanLordHP": 67.25,
+            "commands": 1254
+          },
+          "rival": {
+            "casualties": 91,
+            "meanCasualties": 22.75,
+            "meanSurvivors": 0.25,
+            "meanHP": 16,
+            "meanLordHP": 16,
+            "commands": 1112
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 1,
+          "rounds": 35,
+          "meanRounds": 8.75,
+          "elapsedMs": 3252,
+          "meanMs": 813,
+          "player": {
+            "casualties": 3,
+            "meanCasualties": 0.75,
+            "meanSurvivors": 8,
+            "meanHP": 268.75,
+            "meanLordHP": 52,
+            "commands": 622
+          },
+          "rival": {
+            "casualties": 7,
+            "meanCasualties": 1.75,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 651
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 2,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 1,
+          "rounds": 52,
+          "meanRounds": 13,
+          "elapsedMs": 9091,
+          "meanMs": 2272.75,
+          "player": {
+            "casualties": 46,
+            "meanCasualties": 11.5,
+            "meanSurvivors": 4,
+            "meanHP": 120.25,
+            "meanLordHP": 28,
+            "commands": 676
+          },
+          "rival": {
+            "casualties": 22,
+            "meanCasualties": 5.5,
+            "meanSurvivors": 8.25,
+            "meanHP": 276.25,
+            "meanLordHP": 31.75,
+            "commands": 824
+          }
+        }
+      },
+      "byEnemyRace": {
+        "0": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 70,
+          "meanRounds": 17.5,
+          "elapsedMs": 117407,
+          "meanMs": 29351.75,
+          "player": {
+            "casualties": 90,
+            "meanCasualties": 22.5,
+            "meanSurvivors": 5.5,
+            "meanHP": 173.5,
+            "meanLordHP": 40,
+            "commands": 1267
+          },
+          "rival": {
+            "casualties": 93,
+            "meanCasualties": 23.25,
+            "meanSurvivors": 4.5,
+            "meanHP": 160.75,
+            "meanLordHP": 40.5,
+            "commands": 1358
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 3,
+          "rounds": 35,
+          "meanRounds": 8.75,
+          "elapsedMs": 5011,
+          "meanMs": 1252.75,
+          "player": {
+            "casualties": 1,
+            "meanCasualties": 0.25,
+            "meanSurvivors": 8.25,
+            "meanHP": 269,
+            "meanLordHP": 56,
+            "commands": 617
+          },
+          "rival": {
+            "casualties": 6,
+            "meanCasualties": 1.5,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 637
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 3,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 75,
+          "meanRounds": 18.75,
+          "elapsedMs": 111195,
+          "meanMs": 27798.75,
+          "player": {
+            "casualties": 89,
+            "meanCasualties": 22.25,
+            "meanSurvivors": 8.25,
+            "meanHP": 280,
+            "meanLordHP": 65.25,
+            "commands": 1388
+          },
+          "rival": {
+            "casualties": 87,
+            "meanCasualties": 21.75,
+            "meanSurvivors": 2,
+            "meanHP": 65,
+            "meanLordHP": 22.5,
+            "commands": 1358
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 2,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 1,
+          "rounds": 56,
+          "meanRounds": 14,
+          "elapsedMs": 15280,
+          "meanMs": 3820,
+          "player": {
+            "casualties": 44,
+            "meanCasualties": 11,
+            "meanSurvivors": 4.25,
+            "meanHP": 129.25,
+            "meanLordHP": 27.5,
+            "commands": 712
+          },
+          "rival": {
+            "casualties": 17,
+            "meanCasualties": 4.25,
+            "meanSurvivors": 8.25,
+            "meanHP": 291,
+            "meanLordHP": 30,
+            "commands": 838
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 4,
+          "rounds": 35,
+          "meanRounds": 8.75,
+          "elapsedMs": 2696,
+          "meanMs": 674,
+          "player": {
+            "casualties": 0,
+            "meanCasualties": 0,
+            "meanSurvivors": 8.75,
+            "meanHP": 274.5,
+            "meanLordHP": 56,
+            "commands": 637
+          },
+          "rival": {
+            "casualties": 7,
+            "meanCasualties": 1.75,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 671
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 1,
+          "rounds": 69,
+          "meanRounds": 17.25,
+          "elapsedMs": 19516,
+          "meanMs": 4879,
+          "player": {
+            "casualties": 57,
+            "meanCasualties": 14.25,
+            "meanSurvivors": 7.25,
+            "meanHP": 254.75,
+            "meanLordHP": 57,
+            "commands": 1116
+          },
+          "rival": {
+            "casualties": 92,
+            "meanCasualties": 23,
+            "meanSurvivors": 2.75,
+            "meanHP": 103.75,
+            "meanLordHP": 28,
+            "commands": 1056
+          }
+        }
+      }
+    },
+    "v12-vs-ordinary": {
+      "overall": {
+        "n": 24,
+        "wins": 22,
+        "draws": 0,
+        "losses": 2,
+        "timeouts": 0,
+        "winPct": 91.66667,
+        "scorePct": 91.66667,
+        "losslessWins": 1,
+        "rounds": 235,
+        "meanRounds": 9.79167,
+        "elapsedMs": 33097,
+        "meanMs": 1379.04167,
+        "player": {
+          "casualties": 91,
+          "meanCasualties": 3.79167,
+          "meanSurvivors": 7.875,
+          "meanHP": 238.91667,
+          "meanLordHP": 50.125,
+          "commands": 3714
+        },
+        "rival": {
+          "casualties": 177,
+          "meanCasualties": 7.375,
+          "meanSurvivors": 0.79167,
+          "meanHP": 29.45833,
+          "meanLordHP": 5.875,
+          "commands": 2815
+        }
+      },
+      "paired": {
+        "maps": 12,
+        "ahead": 10,
+        "tied": 2,
+        "behind": 0,
+        "swept": 10,
+        "sweptByRival": 0,
+        "nonTiedSignTestP": 0.00195313
+      },
+      "first12": {
+        "n": 24,
+        "wins": 22,
+        "draws": 0,
+        "losses": 2,
+        "timeouts": 0,
+        "winPct": 91.66667,
+        "scorePct": 91.66667,
+        "losslessWins": 1,
+        "rounds": 235,
+        "meanRounds": 9.79167,
+        "elapsedMs": 33097,
+        "meanMs": 1379.04167,
+        "player": {
+          "casualties": 91,
+          "meanCasualties": 3.79167,
+          "meanSurvivors": 7.875,
+          "meanHP": 238.91667,
+          "meanLordHP": 50.125,
+          "commands": 3714
+        },
+        "rival": {
+          "casualties": 177,
+          "meanCasualties": 7.375,
+          "meanSurvivors": 0.79167,
+          "meanHP": 29.45833,
+          "meanLordHP": 5.875,
+          "commands": 2815
+        }
+      },
+      "bySeat": {
+        "blue": {
+          "n": 12,
+          "wins": 12,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 1,
+          "rounds": 117,
+          "meanRounds": 9.75,
+          "elapsedMs": 14869,
+          "meanMs": 1239.08333,
+          "player": {
+            "casualties": 35,
+            "meanCasualties": 2.91667,
+            "meanSurvivors": 8.83333,
+            "meanHP": 275,
+            "meanLordHP": 55,
+            "commands": 1833
+          },
+          "rival": {
+            "casualties": 80,
+            "meanCasualties": 6.66667,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 1216
+          }
+        },
+        "red": {
+          "n": 12,
+          "wins": 10,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 83.33333,
+          "scorePct": 83.33333,
+          "losslessWins": 0,
+          "rounds": 118,
+          "meanRounds": 9.83333,
+          "elapsedMs": 18228,
+          "meanMs": 1519,
+          "player": {
+            "casualties": 56,
+            "meanCasualties": 4.66667,
+            "meanSurvivors": 6.91667,
+            "meanHP": 202.83333,
+            "meanLordHP": 45.25,
+            "commands": 1881
+          },
+          "rival": {
+            "casualties": 97,
+            "meanCasualties": 8.08333,
+            "meanSurvivors": 1.58333,
+            "meanHP": 58.91667,
+            "meanLordHP": 11.75,
+            "commands": 1599
+          }
+        }
+      },
+      "byFog": {
+        "off": {
+          "n": 8,
+          "wins": 8,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 78,
+          "meanRounds": 9.75,
+          "elapsedMs": 15731,
+          "meanMs": 1966.375,
+          "player": {
+            "casualties": 26,
+            "meanCasualties": 3.25,
+            "meanSurvivors": 10.125,
+            "meanHP": 286.125,
+            "meanLordHP": 49.75,
+            "commands": 1271
+          },
+          "rival": {
+            "casualties": 66,
+            "meanCasualties": 8.25,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 929
+          }
+        },
+        "partial": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 89,
+          "meanRounds": 11.125,
+          "elapsedMs": 11269,
+          "meanMs": 1408.625,
+          "player": {
+            "casualties": 42,
+            "meanCasualties": 5.25,
+            "meanSurvivors": 6.875,
+            "meanHP": 218.875,
+            "meanLordHP": 49.625,
+            "commands": 1376
+          },
+          "rival": {
+            "casualties": 69,
+            "meanCasualties": 8.625,
+            "meanSurvivors": 1.125,
+            "meanHP": 41,
+            "meanLordHP": 10.625,
+            "commands": 1058
+          }
+        },
+        "all": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 1,
+          "rounds": 68,
+          "meanRounds": 8.5,
+          "elapsedMs": 6097,
+          "meanMs": 762.125,
+          "player": {
+            "casualties": 23,
+            "meanCasualties": 2.875,
+            "meanSurvivors": 6.625,
+            "meanHP": 211.75,
+            "meanLordHP": 51,
+            "commands": 1067
+          },
+          "rival": {
+            "casualties": 42,
+            "meanCasualties": 5.25,
+            "meanSurvivors": 1.25,
+            "meanHP": 47.375,
+            "meanLordHP": 7,
+            "commands": 828
+          }
+        }
+      },
+      "byBudget": {
+        "open": {
+          "n": 16,
+          "wins": 15,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 93.75,
+          "scorePct": 93.75,
+          "losslessWins": 0,
+          "rounds": 139,
+          "meanRounds": 8.6875,
+          "elapsedMs": 13355,
+          "meanMs": 834.6875,
+          "player": {
+            "casualties": 40,
+            "meanCasualties": 2.5,
+            "meanSurvivors": 6.3125,
+            "meanHP": 194.9375,
+            "meanLordHP": 48.6875,
+            "commands": 2517
+          },
+          "rival": {
+            "casualties": 90,
+            "meanCasualties": 5.625,
+            "meanSurvivors": 0.5625,
+            "meanHP": 20.8125,
+            "meanLordHP": 3.5,
+            "commands": 1850
+          }
+        },
+        "limited": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 1,
+          "rounds": 96,
+          "meanRounds": 12,
+          "elapsedMs": 19742,
+          "meanMs": 2467.75,
+          "player": {
+            "casualties": 51,
+            "meanCasualties": 6.375,
+            "meanSurvivors": 11,
+            "meanHP": 326.875,
+            "meanLordHP": 53,
+            "commands": 1197
+          },
+          "rival": {
+            "casualties": 87,
+            "meanCasualties": 10.875,
+            "meanSurvivors": 1.25,
+            "meanHP": 46.75,
+            "meanLordHP": 10.625,
+            "commands": 965
+          }
+        }
+      },
+      "byLimits": {
+        "open": {
+          "n": 16,
+          "wins": 15,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 93.75,
+          "scorePct": 93.75,
+          "losslessWins": 0,
+          "rounds": 139,
+          "meanRounds": 8.6875,
+          "elapsedMs": 13355,
+          "meanMs": 834.6875,
+          "player": {
+            "casualties": 40,
+            "meanCasualties": 2.5,
+            "meanSurvivors": 6.3125,
+            "meanHP": 194.9375,
+            "meanLordHP": 48.6875,
+            "commands": 2517
+          },
+          "rival": {
+            "casualties": 90,
+            "meanCasualties": 5.625,
+            "meanSurvivors": 0.5625,
+            "meanHP": 20.8125,
+            "meanLordHP": 3.5,
+            "commands": 1850
+          }
+        },
+        "1+1": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 54,
+          "meanRounds": 13.5,
+          "elapsedMs": 9419,
+          "meanMs": 2354.75,
+          "player": {
+            "casualties": 28,
+            "meanCasualties": 7,
+            "meanSurvivors": 10,
+            "meanHP": 321.5,
+            "meanLordHP": 46,
+            "commands": 614
+          },
+          "rival": {
+            "casualties": 45,
+            "meanCasualties": 11.25,
+            "meanSurvivors": 2.25,
+            "meanHP": 82,
+            "meanLordHP": 21.25,
+            "commands": 537
+          }
+        },
+        "3+2": {
+          "n": 2,
+          "wins": 2,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 1,
+          "rounds": 16,
+          "meanRounds": 8,
+          "elapsedMs": 1625,
+          "meanMs": 812.5,
+          "player": {
+            "casualties": 9,
+            "meanCasualties": 4.5,
+            "meanSurvivors": 9,
+            "meanHP": 271,
+            "meanLordHP": 64,
+            "commands": 200
+          },
+          "rival": {
+            "casualties": 18,
+            "meanCasualties": 9,
+            "meanSurvivors": 0.5,
+            "meanHP": 23,
+            "meanLordHP": 0,
+            "commands": 143
+          }
+        },
+        "2+1": {
+          "n": 2,
+          "wins": 2,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 26,
+          "meanRounds": 13,
+          "elapsedMs": 8698,
+          "meanMs": 4349,
+          "player": {
+            "casualties": 14,
+            "meanCasualties": 7,
+            "meanSurvivors": 15,
+            "meanHP": 393.5,
+            "meanLordHP": 56,
+            "commands": 383
+          },
+          "rival": {
+            "casualties": 24,
+            "meanCasualties": 12,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 285
+          }
+        }
+      },
+      "bySize": {
+        "3": {
+          "n": 12,
+          "wins": 12,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 1,
+          "rounds": 103,
+          "meanRounds": 8.58333,
+          "elapsedMs": 12262,
+          "meanMs": 1021.83333,
+          "player": {
+            "casualties": 37,
+            "meanCasualties": 3.08333,
+            "meanSurvivors": 7.58333,
+            "meanHP": 225.58333,
+            "meanLordHP": 51.83333,
+            "commands": 1692
+          },
+          "rival": {
+            "casualties": 94,
+            "meanCasualties": 7.83333,
+            "meanSurvivors": 0.08333,
+            "meanHP": 3.83333,
+            "meanLordHP": 0,
+            "commands": 1275
+          }
+        },
+        "4": {
+          "n": 12,
+          "wins": 10,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 83.33333,
+          "scorePct": 83.33333,
+          "losslessWins": 0,
+          "rounds": 132,
+          "meanRounds": 11,
+          "elapsedMs": 20835,
+          "meanMs": 1736.25,
+          "player": {
+            "casualties": 54,
+            "meanCasualties": 4.5,
+            "meanSurvivors": 8.16667,
+            "meanHP": 252.25,
+            "meanLordHP": 48.41667,
+            "commands": 2022
+          },
+          "rival": {
+            "casualties": 83,
+            "meanCasualties": 6.91667,
+            "meanSurvivors": 1.5,
+            "meanHP": 55.08333,
+            "meanLordHP": 11.75,
+            "commands": 1540
+          }
+        }
+      },
+      "byRichness": {
+        "1": {
+          "n": 8,
+          "wins": 8,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 72,
+          "meanRounds": 9,
+          "elapsedMs": 8337,
+          "meanMs": 1042.125,
+          "player": {
+            "casualties": 14,
+            "meanCasualties": 1.75,
+            "meanSurvivors": 8.25,
+            "meanHP": 256.25,
+            "meanLordHP": 54.875,
+            "commands": 1176
+          },
+          "rival": {
+            "casualties": 48,
+            "meanCasualties": 6,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 909
+          }
+        },
+        "2": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 1,
+          "rounds": 69,
+          "meanRounds": 8.625,
+          "elapsedMs": 7186,
+          "meanMs": 898.25,
+          "player": {
+            "casualties": 32,
+            "meanCasualties": 4,
+            "meanSurvivors": 6,
+            "meanHP": 182,
+            "meanLordHP": 50.75,
+            "commands": 1158
+          },
+          "rival": {
+            "casualties": 54,
+            "meanCasualties": 6.75,
+            "meanSurvivors": 1.25,
+            "meanHP": 47.375,
+            "meanLordHP": 7,
+            "commands": 835
+          }
+        },
+        "3": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 94,
+          "meanRounds": 11.75,
+          "elapsedMs": 17574,
+          "meanMs": 2196.75,
+          "player": {
+            "casualties": 45,
+            "meanCasualties": 5.625,
+            "meanSurvivors": 9.375,
+            "meanHP": 278.5,
+            "meanLordHP": 44.75,
+            "commands": 1380
+          },
+          "rival": {
+            "casualties": 75,
+            "meanCasualties": 9.375,
+            "meanSurvivors": 1.125,
+            "meanHP": 41,
+            "meanLordHP": 10.625,
+            "commands": 1071
+          }
+        }
+      },
+      "byRace": {
+        "0": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 38,
+          "meanRounds": 9.5,
+          "elapsedMs": 5347,
+          "meanMs": 1336.75,
+          "player": {
+            "casualties": 17,
+            "meanCasualties": 4.25,
+            "meanSurvivors": 9.75,
+            "meanHP": 282.75,
+            "meanLordHP": 60,
+            "commands": 610
+          },
+          "rival": {
+            "casualties": 27,
+            "meanCasualties": 6.75,
+            "meanSurvivors": 0.25,
+            "meanHP": 11.5,
+            "meanLordHP": 0,
+            "commands": 425
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 33,
+          "meanRounds": 8.25,
+          "elapsedMs": 3482,
+          "meanMs": 870.5,
+          "player": {
+            "casualties": 13,
+            "meanCasualties": 3.25,
+            "meanSurvivors": 5.25,
+            "meanHP": 139.75,
+            "meanLordHP": 30.75,
+            "commands": 577
+          },
+          "rival": {
+            "casualties": 18,
+            "meanCasualties": 4.5,
+            "meanSurvivors": 2.25,
+            "meanHP": 83.25,
+            "meanLordHP": 14,
+            "commands": 430
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 42,
+          "meanRounds": 10.5,
+          "elapsedMs": 9740,
+          "meanMs": 2435,
+          "player": {
+            "casualties": 22,
+            "meanCasualties": 5.5,
+            "meanSurvivors": 8.5,
+            "meanHP": 222.25,
+            "meanLordHP": 58.25,
+            "commands": 682
+          },
+          "rival": {
+            "casualties": 37,
+            "meanCasualties": 9.25,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 535
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 50,
+          "meanRounds": 12.5,
+          "elapsedMs": 5959,
+          "meanMs": 1489.75,
+          "player": {
+            "casualties": 13,
+            "meanCasualties": 3.25,
+            "meanSurvivors": 11.5,
+            "meanHP": 405.5,
+            "meanLordHP": 59.75,
+            "commands": 737
+          },
+          "rival": {
+            "casualties": 44,
+            "meanCasualties": 11,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 507
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 35,
+          "meanRounds": 8.75,
+          "elapsedMs": 2883,
+          "meanMs": 720.75,
+          "player": {
+            "casualties": 6,
+            "meanCasualties": 1.5,
+            "meanSurvivors": 7,
+            "meanHP": 216.25,
+            "meanLordHP": 52,
+            "commands": 591
+          },
+          "rival": {
+            "casualties": 25,
+            "meanCasualties": 6.25,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 459
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 1,
+          "rounds": 37,
+          "meanRounds": 9.25,
+          "elapsedMs": 5686,
+          "meanMs": 1421.5,
+          "player": {
+            "casualties": 20,
+            "meanCasualties": 5,
+            "meanSurvivors": 5.25,
+            "meanHP": 167,
+            "meanLordHP": 40,
+            "commands": 517
+          },
+          "rival": {
+            "casualties": 26,
+            "meanCasualties": 6.5,
+            "meanSurvivors": 2.25,
+            "meanHP": 82,
+            "meanLordHP": 21.25,
+            "commands": 459
+          }
+        }
+      },
+      "byEnemyRace": {
+        "0": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 1,
+          "rounds": 38,
+          "meanRounds": 9.5,
+          "elapsedMs": 8042,
+          "meanMs": 2010.5,
+          "player": {
+            "casualties": 12,
+            "meanCasualties": 3,
+            "meanSurvivors": 9.5,
+            "meanHP": 264,
+            "meanLordHP": 45.75,
+            "commands": 585
+          },
+          "rival": {
+            "casualties": 32,
+            "meanCasualties": 8,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 461
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 36,
+          "meanRounds": 9,
+          "elapsedMs": 3845,
+          "meanMs": 961.25,
+          "player": {
+            "casualties": 13,
+            "meanCasualties": 3.25,
+            "meanSurvivors": 6,
+            "meanHP": 197.25,
+            "meanLordHP": 56,
+            "commands": 727
+          },
+          "rival": {
+            "casualties": 27,
+            "meanCasualties": 6.75,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 501
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 39,
+          "meanRounds": 9.75,
+          "elapsedMs": 6623,
+          "meanMs": 1655.75,
+          "player": {
+            "casualties": 12,
+            "meanCasualties": 3,
+            "meanSurvivors": 10.5,
+            "meanHP": 308.5,
+            "meanLordHP": 51.5,
+            "commands": 612
+          },
+          "rival": {
+            "casualties": 37,
+            "meanCasualties": 9.25,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 425
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 40,
+          "meanRounds": 10,
+          "elapsedMs": 6563,
+          "meanMs": 1640.75,
+          "player": {
+            "casualties": 22,
+            "meanCasualties": 5.5,
+            "meanSurvivors": 5.75,
+            "meanHP": 158,
+            "meanLordHP": 41.75,
+            "commands": 545
+          },
+          "rival": {
+            "casualties": 24,
+            "meanCasualties": 6,
+            "meanSurvivors": 2.25,
+            "meanHP": 82,
+            "meanLordHP": 21.25,
+            "commands": 522
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 35,
+          "meanRounds": 8.75,
+          "elapsedMs": 3145,
+          "meanMs": 786.25,
+          "player": {
+            "casualties": 8,
+            "meanCasualties": 2,
+            "meanSurvivors": 7,
+            "meanHP": 226.5,
+            "meanLordHP": 56,
+            "commands": 622
+          },
+          "rival": {
+            "casualties": 20,
+            "meanCasualties": 5,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 460
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 47,
+          "meanRounds": 11.75,
+          "elapsedMs": 4879,
+          "meanMs": 1219.75,
+          "player": {
+            "casualties": 24,
+            "meanCasualties": 6,
+            "meanSurvivors": 8.5,
+            "meanHP": 279.25,
+            "meanLordHP": 49.75,
+            "commands": 623
+          },
+          "rival": {
+            "casualties": 37,
+            "meanCasualties": 9.25,
+            "meanSurvivors": 2.5,
+            "meanHP": 94.75,
+            "meanLordHP": 14,
+            "commands": 446
+          }
+        }
+      }
+    },
+    "v12-vs-super": {
+      "overall": {
+        "n": 24,
+        "wins": 18,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "winPct": 75,
+        "scorePct": 77.08333,
+        "losslessWins": 0,
+        "rounds": 300,
+        "meanRounds": 12.5,
+        "elapsedMs": 157151,
+        "meanMs": 6547.95833,
+        "player": {
+          "casualties": 215,
+          "meanCasualties": 8.95833,
+          "meanSurvivors": 6.875,
+          "meanHP": 211.375,
+          "meanLordHP": 42.91667,
+          "commands": 5061
+        },
+        "rival": {
+          "casualties": 318,
+          "meanCasualties": 13.25,
+          "meanSurvivors": 2.58333,
+          "meanHP": 91.33333,
+          "meanLordHP": 12.20833,
+          "commands": 3919
+        }
+      },
+      "paired": {
+        "maps": 12,
+        "ahead": 7,
+        "tied": 5,
+        "behind": 0,
+        "swept": 6,
+        "sweptByRival": 0,
+        "nonTiedSignTestP": 0.015625
+      },
+      "first12": {
+        "n": 24,
+        "wins": 18,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "winPct": 75,
+        "scorePct": 77.08333,
+        "losslessWins": 0,
+        "rounds": 300,
+        "meanRounds": 12.5,
+        "elapsedMs": 157151,
+        "meanMs": 6547.95833,
+        "player": {
+          "casualties": 215,
+          "meanCasualties": 8.95833,
+          "meanSurvivors": 6.875,
+          "meanHP": 211.375,
+          "meanLordHP": 42.91667,
+          "commands": 5061
+        },
+        "rival": {
+          "casualties": 318,
+          "meanCasualties": 13.25,
+          "meanSurvivors": 2.58333,
+          "meanHP": 91.33333,
+          "meanLordHP": 12.20833,
+          "commands": 3919
+        }
+      },
+      "bySeat": {
+        "blue": {
+          "n": 12,
+          "wins": 11,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 91.66667,
+          "scorePct": 91.66667,
+          "losslessWins": 0,
+          "rounds": 130,
+          "meanRounds": 10.83333,
+          "elapsedMs": 26221,
+          "meanMs": 2185.08333,
+          "player": {
+            "casualties": 61,
+            "meanCasualties": 5.08333,
+            "meanSurvivors": 8.25,
+            "meanHP": 247.75,
+            "meanLordHP": 49,
+            "commands": 2112
+          },
+          "rival": {
+            "casualties": 113,
+            "meanCasualties": 9.41667,
+            "meanSurvivors": 0.83333,
+            "meanHP": 27.83333,
+            "meanLordHP": 4.08333,
+            "commands": 1420
+          }
+        },
+        "red": {
+          "n": 12,
+          "wins": 7,
+          "draws": 1,
+          "losses": 4,
+          "timeouts": 1,
+          "winPct": 58.33333,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 170,
+          "meanRounds": 14.16667,
+          "elapsedMs": 130930,
+          "meanMs": 10910.83333,
+          "player": {
+            "casualties": 154,
+            "meanCasualties": 12.83333,
+            "meanSurvivors": 5.5,
+            "meanHP": 175,
+            "meanLordHP": 36.83333,
+            "commands": 2949
+          },
+          "rival": {
+            "casualties": 205,
+            "meanCasualties": 17.08333,
+            "meanSurvivors": 4.33333,
+            "meanHP": 154.83333,
+            "meanLordHP": 20.33333,
+            "commands": 2499
+          }
+        }
+      },
+      "byFog": {
+        "off": {
+          "n": 8,
+          "wins": 7,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 87.5,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 105,
+          "meanRounds": 13.125,
+          "elapsedMs": 104187,
+          "meanMs": 13023.375,
+          "player": {
+            "casualties": 85,
+            "meanCasualties": 10.625,
+            "meanSurvivors": 8.375,
+            "meanHP": 246,
+            "meanLordHP": 44.875,
+            "commands": 1893
+          },
+          "rival": {
+            "casualties": 139,
+            "meanCasualties": 17.375,
+            "meanSurvivors": 1,
+            "meanHP": 33.5,
+            "meanLordHP": 6,
+            "commands": 1446
+          }
+        },
+        "partial": {
+          "n": 8,
+          "wins": 6,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 81.25,
+          "losslessWins": 0,
+          "rounds": 120,
+          "meanRounds": 15,
+          "elapsedMs": 40487,
+          "meanMs": 5060.875,
+          "player": {
+            "casualties": 92,
+            "meanCasualties": 11.5,
+            "meanSurvivors": 6.75,
+            "meanHP": 206.75,
+            "meanLordHP": 47.875,
+            "commands": 1901
+          },
+          "rival": {
+            "casualties": 131,
+            "meanCasualties": 16.375,
+            "meanSurvivors": 3,
+            "meanHP": 106.75,
+            "meanLordHP": 15.625,
+            "commands": 1527
+          }
+        },
+        "all": {
+          "n": 8,
+          "wins": 5,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 62.5,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 75,
+          "meanRounds": 9.375,
+          "elapsedMs": 12477,
+          "meanMs": 1559.625,
+          "player": {
+            "casualties": 38,
+            "meanCasualties": 4.75,
+            "meanSurvivors": 5.5,
+            "meanHP": 181.375,
+            "meanLordHP": 36,
+            "commands": 1267
+          },
+          "rival": {
+            "casualties": 48,
+            "meanCasualties": 6,
+            "meanSurvivors": 3.75,
+            "meanHP": 133.75,
+            "meanLordHP": 15,
+            "commands": 946
+          }
+        }
+      },
+      "byBudget": {
+        "open": {
+          "n": 16,
+          "wins": 13,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 81.25,
+          "scorePct": 81.25,
+          "losslessWins": 0,
+          "rounds": 142,
+          "meanRounds": 8.875,
+          "elapsedMs": 22850,
+          "meanMs": 1428.125,
+          "player": {
+            "casualties": 51,
+            "meanCasualties": 3.1875,
+            "meanSurvivors": 5.5625,
+            "meanHP": 181.9375,
+            "meanLordHP": 44.8125,
+            "commands": 2560
+          },
+          "rival": {
+            "casualties": 105,
+            "meanCasualties": 6.5625,
+            "meanSurvivors": 2.0625,
+            "meanHP": 71.875,
+            "meanLordHP": 7.3125,
+            "commands": 1884
+          }
+        },
+        "limited": {
+          "n": 8,
+          "wins": 5,
+          "draws": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "winPct": 62.5,
+          "scorePct": 68.75,
+          "losslessWins": 0,
+          "rounds": 158,
+          "meanRounds": 19.75,
+          "elapsedMs": 134301,
+          "meanMs": 16787.625,
+          "player": {
+            "casualties": 164,
+            "meanCasualties": 20.5,
+            "meanSurvivors": 9.5,
+            "meanHP": 270.25,
+            "meanLordHP": 39.125,
+            "commands": 2501
+          },
+          "rival": {
+            "casualties": 213,
+            "meanCasualties": 26.625,
+            "meanSurvivors": 3.625,
+            "meanHP": 130.25,
+            "meanLordHP": 22,
+            "commands": 2035
+          }
+        }
+      },
+      "byLimits": {
+        "open": {
+          "n": 16,
+          "wins": 13,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 81.25,
+          "scorePct": 81.25,
+          "losslessWins": 0,
+          "rounds": 142,
+          "meanRounds": 8.875,
+          "elapsedMs": 22850,
+          "meanMs": 1428.125,
+          "player": {
+            "casualties": 51,
+            "meanCasualties": 3.1875,
+            "meanSurvivors": 5.5625,
+            "meanHP": 181.9375,
+            "meanLordHP": 44.8125,
+            "commands": 2560
+          },
+          "rival": {
+            "casualties": 105,
+            "meanCasualties": 6.5625,
+            "meanSurvivors": 2.0625,
+            "meanHP": 71.875,
+            "meanLordHP": 7.3125,
+            "commands": 1884
+          }
+        },
+        "1+1": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 83,
+          "meanRounds": 20.75,
+          "elapsedMs": 36482,
+          "meanMs": 9120.5,
+          "player": {
+            "casualties": 76,
+            "meanCasualties": 19,
+            "meanSurvivors": 8.25,
+            "meanHP": 229,
+            "meanLordHP": 38.25,
+            "commands": 1122
+          },
+          "rival": {
+            "casualties": 91,
+            "meanCasualties": 22.75,
+            "meanSurvivors": 4.75,
+            "meanHP": 177,
+            "meanLordHP": 31.75,
+            "commands": 971
+          }
+        },
+        "3+2": {
+          "n": 2,
+          "wins": 1,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 22,
+          "meanRounds": 11,
+          "elapsedMs": 4821,
+          "meanMs": 2410.5,
+          "player": {
+            "casualties": 21,
+            "meanCasualties": 10.5,
+            "meanSurvivors": 8,
+            "meanHP": 244,
+            "meanLordHP": 32,
+            "commands": 312
+          },
+          "rival": {
+            "casualties": 22,
+            "meanCasualties": 11,
+            "meanSurvivors": 5,
+            "meanHP": 167,
+            "meanLordHP": 24.5,
+            "commands": 246
+          }
+        },
+        "2+1": {
+          "n": 2,
+          "wins": 2,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 53,
+          "meanRounds": 26.5,
+          "elapsedMs": 92998,
+          "meanMs": 46499,
+          "player": {
+            "casualties": 67,
+            "meanCasualties": 33.5,
+            "meanSurvivors": 13.5,
+            "meanHP": 379,
+            "meanLordHP": 48,
+            "commands": 1067
+          },
+          "rival": {
+            "casualties": 100,
+            "meanCasualties": 50,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 818
+          }
+        }
+      },
+      "bySize": {
+        "3": {
+          "n": 12,
+          "wins": 8,
+          "draws": 0,
+          "losses": 4,
+          "timeouts": 0,
+          "winPct": 66.66667,
+          "scorePct": 66.66667,
+          "losslessWins": 0,
+          "rounds": 112,
+          "meanRounds": 9.33333,
+          "elapsedMs": 23170,
+          "meanMs": 1930.83333,
+          "player": {
+            "casualties": 66,
+            "meanCasualties": 5.5,
+            "meanSurvivors": 5.33333,
+            "meanHP": 160,
+            "meanLordHP": 36.58333,
+            "commands": 1883
+          },
+          "rival": {
+            "casualties": 98,
+            "meanCasualties": 8.16667,
+            "meanSurvivors": 3.66667,
+            "meanHP": 124,
+            "meanLordHP": 13.83333,
+            "commands": 1455
+          }
+        },
+        "4": {
+          "n": 12,
+          "wins": 10,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 83.33333,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 188,
+          "meanRounds": 15.66667,
+          "elapsedMs": 133981,
+          "meanMs": 11165.08333,
+          "player": {
+            "casualties": 149,
+            "meanCasualties": 12.41667,
+            "meanSurvivors": 8.41667,
+            "meanHP": 262.75,
+            "meanLordHP": 49.25,
+            "commands": 3178
+          },
+          "rival": {
+            "casualties": 220,
+            "meanCasualties": 18.33333,
+            "meanSurvivors": 1.5,
+            "meanHP": 58.66667,
+            "meanLordHP": 10.58333,
+            "commands": 2464
+          }
+        }
+      },
+      "byRichness": {
+        "1": {
+          "n": 8,
+          "wins": 6,
+          "draws": 0,
+          "losses": 2,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 73,
+          "meanRounds": 9.125,
+          "elapsedMs": 13756,
+          "meanMs": 1719.5,
+          "player": {
+            "casualties": 21,
+            "meanCasualties": 2.625,
+            "meanSurvivors": 6,
+            "meanHP": 192.875,
+            "meanLordHP": 40.75,
+            "commands": 1212
+          },
+          "rival": {
+            "casualties": 42,
+            "meanCasualties": 5.25,
+            "meanSurvivors": 2.625,
+            "meanHP": 92.5,
+            "meanLordHP": 8.875,
+            "commands": 932
+          }
+        },
+        "2": {
+          "n": 8,
+          "wins": 5,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 62.5,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 77,
+          "meanRounds": 9.625,
+          "elapsedMs": 14440,
+          "meanMs": 1805,
+          "player": {
+            "casualties": 46,
+            "meanCasualties": 5.75,
+            "meanSurvivors": 5.25,
+            "meanHP": 167,
+            "meanLordHP": 35.75,
+            "commands": 1241
+          },
+          "rival": {
+            "casualties": 66,
+            "meanCasualties": 8.25,
+            "meanSurvivors": 3.75,
+            "meanHP": 126.5,
+            "meanLordHP": 17.875,
+            "commands": 980
+          }
+        },
+        "3": {
+          "n": 8,
+          "wins": 7,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 87.5,
+          "scorePct": 93.75,
+          "losslessWins": 0,
+          "rounds": 150,
+          "meanRounds": 18.75,
+          "elapsedMs": 128955,
+          "meanMs": 16119.375,
+          "player": {
+            "casualties": 148,
+            "meanCasualties": 18.5,
+            "meanSurvivors": 9.375,
+            "meanHP": 274.25,
+            "meanLordHP": 52.25,
+            "commands": 2608
+          },
+          "rival": {
+            "casualties": 210,
+            "meanCasualties": 26.25,
+            "meanSurvivors": 1.375,
+            "meanHP": 55,
+            "meanLordHP": 9.875,
+            "commands": 2007
+          }
+        }
+      },
+      "byRace": {
+        "0": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 44,
+          "meanRounds": 11,
+          "elapsedMs": 10697,
+          "meanMs": 2674.25,
+          "player": {
+            "casualties": 21,
+            "meanCasualties": 5.25,
+            "meanSurvivors": 12,
+            "meanHP": 351,
+            "meanLordHP": 56,
+            "commands": 777
+          },
+          "rival": {
+            "casualties": 48,
+            "meanCasualties": 12,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 494
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 33,
+          "meanRounds": 8.25,
+          "elapsedMs": 5103,
+          "meanMs": 1275.75,
+          "player": {
+            "casualties": 15,
+            "meanCasualties": 3.75,
+            "meanSurvivors": 4.75,
+            "meanHP": 138,
+            "meanLordHP": 39.25,
+            "commands": 564
+          },
+          "rival": {
+            "casualties": 24,
+            "meanCasualties": 6,
+            "meanSurvivors": 1.75,
+            "meanHP": 66,
+            "meanLordHP": 12,
+            "commands": 432
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 66,
+          "meanRounds": 16.5,
+          "elapsedMs": 93368,
+          "meanMs": 23342,
+          "player": {
+            "casualties": 72,
+            "meanCasualties": 18,
+            "meanSurvivors": 7.25,
+            "meanHP": 206.75,
+            "meanLordHP": 38,
+            "commands": 1250
+          },
+          "rival": {
+            "casualties": 103,
+            "meanCasualties": 25.75,
+            "meanSurvivors": 3.25,
+            "meanHP": 103.5,
+            "meanLordHP": 11.5,
+            "commands": 1056
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 53,
+          "meanRounds": 13.25,
+          "elapsedMs": 10305,
+          "meanMs": 2576.25,
+          "player": {
+            "casualties": 25,
+            "meanCasualties": 6.25,
+            "meanSurvivors": 8.25,
+            "meanHP": 276.25,
+            "meanLordHP": 40,
+            "commands": 818
+          },
+          "rival": {
+            "casualties": 53,
+            "meanCasualties": 13.25,
+            "meanSurvivors": 2,
+            "meanHP": 67,
+            "meanLordHP": 12,
+            "commands": 550
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 36,
+          "meanRounds": 9,
+          "elapsedMs": 5533,
+          "meanMs": 1383.25,
+          "player": {
+            "casualties": 11,
+            "meanCasualties": 2.75,
+            "meanSurvivors": 5,
+            "meanHP": 167.75,
+            "meanLordHP": 42,
+            "commands": 668
+          },
+          "rival": {
+            "casualties": 23,
+            "meanCasualties": 5.75,
+            "meanSurvivors": 3.25,
+            "meanHP": 118,
+            "meanLordHP": 5.75,
+            "commands": 467
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 68,
+          "meanRounds": 17,
+          "elapsedMs": 32145,
+          "meanMs": 8036.25,
+          "player": {
+            "casualties": 71,
+            "meanCasualties": 17.75,
+            "meanSurvivors": 4,
+            "meanHP": 128.5,
+            "meanLordHP": 42.25,
+            "commands": 984
+          },
+          "rival": {
+            "casualties": 67,
+            "meanCasualties": 16.75,
+            "meanSurvivors": 5.25,
+            "meanHP": 193.5,
+            "meanLordHP": 32,
+            "commands": 920
+          }
+        }
+      },
+      "byEnemyRace": {
+        "0": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 65,
+          "meanRounds": 16.25,
+          "elapsedMs": 92248,
+          "meanMs": 23062,
+          "player": {
+            "casualties": 77,
+            "meanCasualties": 19.25,
+            "meanSurvivors": 6,
+            "meanHP": 189.5,
+            "meanLordHP": 38.25,
+            "commands": 1232
+          },
+          "rival": {
+            "casualties": 96,
+            "meanCasualties": 24,
+            "meanSurvivors": 2.5,
+            "meanHP": 83.5,
+            "meanLordHP": 12.25,
+            "commands": 1025
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 38,
+          "meanRounds": 9.5,
+          "elapsedMs": 7450,
+          "meanMs": 1862.5,
+          "player": {
+            "casualties": 16,
+            "meanCasualties": 4,
+            "meanSurvivors": 5.75,
+            "meanHP": 194.75,
+            "meanLordHP": 42,
+            "commands": 697
+          },
+          "rival": {
+            "casualties": 33,
+            "meanCasualties": 8.25,
+            "meanSurvivors": 3.25,
+            "meanHP": 103.5,
+            "meanLordHP": 11.5,
+            "commands": 519
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 44,
+          "meanRounds": 11,
+          "elapsedMs": 12546,
+          "meanMs": 3136.5,
+          "player": {
+            "casualties": 22,
+            "meanCasualties": 5.5,
+            "meanSurvivors": 7,
+            "meanHP": 204.25,
+            "meanLordHP": 39.5,
+            "commands": 687
+          },
+          "rival": {
+            "casualties": 45,
+            "meanCasualties": 11.25,
+            "meanSurvivors": 2,
+            "meanHP": 67,
+            "meanLordHP": 12,
+            "commands": 505
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 67,
+          "meanRounds": 16.75,
+          "elapsedMs": 31685,
+          "meanMs": 7921.25,
+          "player": {
+            "casualties": 60,
+            "meanCasualties": 15,
+            "meanSurvivors": 5.75,
+            "meanHP": 155,
+            "meanLordHP": 39.75,
+            "commands": 994
+          },
+          "rival": {
+            "casualties": 61,
+            "meanCasualties": 15.25,
+            "meanSurvivors": 6,
+            "meanHP": 228,
+            "meanLordHP": 25.5,
+            "commands": 911
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 35,
+          "meanRounds": 8.75,
+          "elapsedMs": 4764,
+          "meanMs": 1191,
+          "player": {
+            "casualties": 9,
+            "meanCasualties": 2.25,
+            "meanSurvivors": 6.75,
+            "meanHP": 227.25,
+            "meanLordHP": 56,
+            "commands": 631
+          },
+          "rival": {
+            "casualties": 25,
+            "meanCasualties": 6.25,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 466
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 51,
+          "meanRounds": 12.75,
+          "elapsedMs": 8458,
+          "meanMs": 2114.5,
+          "player": {
+            "casualties": 31,
+            "meanCasualties": 7.75,
+            "meanSurvivors": 10,
+            "meanHP": 297.5,
+            "meanLordHP": 42,
+            "commands": 820
+          },
+          "rival": {
+            "casualties": 58,
+            "meanCasualties": 14.5,
+            "meanSurvivors": 1.75,
+            "meanHP": 66,
+            "meanLordHP": 12,
+            "commands": 493
+          }
+        }
+      }
+    },
+    "v11-vs-v10": {
+      "overall": {
+        "n": 24,
+        "wins": 11,
+        "draws": 4,
+        "losses": 9,
+        "timeouts": 4,
+        "winPct": 45.83333,
+        "scorePct": 54.16667,
+        "losslessWins": 0,
+        "rounds": 477,
+        "meanRounds": 19.875,
+        "elapsedMs": 480431,
+        "meanMs": 20017.95833,
+        "player": {
+          "casualties": 482,
+          "meanCasualties": 20.08333,
+          "meanSurvivors": 5.58333,
+          "meanHP": 217.375,
+          "meanLordHP": 43.20833,
+          "commands": 11207
+        },
+        "rival": {
+          "casualties": 483,
+          "meanCasualties": 20.125,
+          "meanSurvivors": 5.08333,
+          "meanHP": 210.08333,
+          "meanLordHP": 38.16667,
+          "commands": 11348
+        }
+      },
+      "paired": {
+        "maps": 12,
+        "ahead": 1,
+        "tied": 11,
+        "behind": 0,
+        "swept": 1,
+        "sweptByRival": 0,
+        "nonTiedSignTestP": 1
+      },
+      "first12": {
+        "n": 24,
+        "wins": 11,
+        "draws": 4,
+        "losses": 9,
+        "timeouts": 4,
+        "winPct": 45.83333,
+        "scorePct": 54.16667,
+        "losslessWins": 0,
+        "rounds": 477,
+        "meanRounds": 19.875,
+        "elapsedMs": 480431,
+        "meanMs": 20017.95833,
+        "player": {
+          "casualties": 482,
+          "meanCasualties": 20.08333,
+          "meanSurvivors": 5.58333,
+          "meanHP": 217.375,
+          "meanLordHP": 43.20833,
+          "commands": 11207
+        },
+        "rival": {
+          "casualties": 483,
+          "meanCasualties": 20.125,
+          "meanSurvivors": 5.08333,
+          "meanHP": 210.08333,
+          "meanLordHP": 38.16667,
+          "commands": 11348
+        }
+      },
+      "bySeat": {
+        "blue": {
+          "n": 12,
+          "wins": 5,
+          "draws": 2,
+          "losses": 5,
+          "timeouts": 2,
+          "winPct": 41.66667,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 234,
+          "meanRounds": 19.5,
+          "elapsedMs": 251383,
+          "meanMs": 20948.58333,
+          "player": {
+            "casualties": 243,
+            "meanCasualties": 20.25,
+            "meanSurvivors": 4.91667,
+            "meanHP": 196.58333,
+            "meanLordHP": 39.33333,
+            "commands": 5462
+          },
+          "rival": {
+            "casualties": 229,
+            "meanCasualties": 19.08333,
+            "meanSurvivors": 5.5,
+            "meanHP": 220.83333,
+            "meanLordHP": 42.5,
+            "commands": 5360
+          }
+        },
+        "red": {
+          "n": 12,
+          "wins": 6,
+          "draws": 2,
+          "losses": 4,
+          "timeouts": 2,
+          "winPct": 50,
+          "scorePct": 58.33333,
+          "losslessWins": 0,
+          "rounds": 243,
+          "meanRounds": 20.25,
+          "elapsedMs": 229048,
+          "meanMs": 19087.33333,
+          "player": {
+            "casualties": 239,
+            "meanCasualties": 19.91667,
+            "meanSurvivors": 6.25,
+            "meanHP": 238.16667,
+            "meanLordHP": 47.08333,
+            "commands": 5745
+          },
+          "rival": {
+            "casualties": 254,
+            "meanCasualties": 21.16667,
+            "meanSurvivors": 4.66667,
+            "meanHP": 199.33333,
+            "meanLordHP": 33.83333,
+            "commands": 5988
+          }
+        }
+      },
+      "byFog": {
+        "off": {
+          "n": 8,
+          "wins": 3,
+          "draws": 2,
+          "losses": 3,
+          "timeouts": 2,
+          "winPct": 37.5,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 188,
+          "meanRounds": 23.5,
+          "elapsedMs": 357102,
+          "meanMs": 44637.75,
+          "player": {
+            "casualties": 224,
+            "meanCasualties": 28,
+            "meanSurvivors": 5.5,
+            "meanHP": 236.375,
+            "meanLordHP": 47.375,
+            "commands": 4564
+          },
+          "rival": {
+            "casualties": 220,
+            "meanCasualties": 27.5,
+            "meanSurvivors": 5.75,
+            "meanHP": 240,
+            "meanLordHP": 46.125,
+            "commands": 4621
+          }
+        },
+        "partial": {
+          "n": 8,
+          "wins": 3,
+          "draws": 2,
+          "losses": 3,
+          "timeouts": 2,
+          "winPct": 37.5,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 160,
+          "meanRounds": 20,
+          "elapsedMs": 70621,
+          "meanMs": 8827.625,
+          "player": {
+            "casualties": 167,
+            "meanCasualties": 20.875,
+            "meanSurvivors": 4.875,
+            "meanHP": 187.25,
+            "meanLordHP": 40.375,
+            "commands": 3484
+          },
+          "rival": {
+            "casualties": 167,
+            "meanCasualties": 20.875,
+            "meanSurvivors": 4.875,
+            "meanHP": 202.875,
+            "meanLordHP": 40.375,
+            "commands": 3545
+          }
+        },
+        "all": {
+          "n": 8,
+          "wins": 5,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 62.5,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 129,
+          "meanRounds": 16.125,
+          "elapsedMs": 52708,
+          "meanMs": 6588.5,
+          "player": {
+            "casualties": 91,
+            "meanCasualties": 11.375,
+            "meanSurvivors": 6.375,
+            "meanHP": 228.5,
+            "meanLordHP": 41.875,
+            "commands": 3159
+          },
+          "rival": {
+            "casualties": 96,
+            "meanCasualties": 12,
+            "meanSurvivors": 4.625,
+            "meanHP": 187.375,
+            "meanLordHP": 28,
+            "commands": 3182
+          }
+        }
+      },
+      "byBudget": {
+        "open": {
+          "n": 16,
+          "wins": 9,
+          "draws": 0,
+          "losses": 7,
+          "timeouts": 0,
+          "winPct": 56.25,
+          "scorePct": 56.25,
+          "losslessWins": 0,
+          "rounds": 256,
+          "meanRounds": 16,
+          "elapsedMs": 169694,
+          "meanMs": 10605.875,
+          "player": {
+            "casualties": 150,
+            "meanCasualties": 9.375,
+            "meanSurvivors": 5.25,
+            "meanHP": 205.875,
+            "meanLordHP": 32.6875,
+            "commands": 7399
+          },
+          "rival": {
+            "casualties": 157,
+            "meanCasualties": 9.8125,
+            "meanSurvivors": 4.3125,
+            "meanHP": 191.875,
+            "meanLordHP": 25.75,
+            "commands": 7505
+          }
+        },
+        "limited": {
+          "n": 8,
+          "wins": 2,
+          "draws": 4,
+          "losses": 2,
+          "timeouts": 4,
+          "winPct": 25,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 221,
+          "meanRounds": 27.625,
+          "elapsedMs": 310737,
+          "meanMs": 38842.125,
+          "player": {
+            "casualties": 332,
+            "meanCasualties": 41.5,
+            "meanSurvivors": 6.25,
+            "meanHP": 240.375,
+            "meanLordHP": 64.25,
+            "commands": 3808
+          },
+          "rival": {
+            "casualties": 326,
+            "meanCasualties": 40.75,
+            "meanSurvivors": 6.625,
+            "meanHP": 246.5,
+            "meanLordHP": 63,
+            "commands": 3843
+          }
+        }
+      },
+      "byLimits": {
+        "open": {
+          "n": 16,
+          "wins": 9,
+          "draws": 0,
+          "losses": 7,
+          "timeouts": 0,
+          "winPct": 56.25,
+          "scorePct": 56.25,
+          "losslessWins": 0,
+          "rounds": 256,
+          "meanRounds": 16,
+          "elapsedMs": 169694,
+          "meanMs": 10605.875,
+          "player": {
+            "casualties": 150,
+            "meanCasualties": 9.375,
+            "meanSurvivors": 5.25,
+            "meanHP": 205.875,
+            "meanLordHP": 32.6875,
+            "commands": 7399
+          },
+          "rival": {
+            "casualties": 157,
+            "meanCasualties": 9.8125,
+            "meanSurvivors": 4.3125,
+            "meanHP": 191.875,
+            "meanLordHP": 25.75,
+            "commands": 7505
+          }
+        },
+        "1+1": {
+          "n": 4,
+          "wins": 1,
+          "draws": 2,
+          "losses": 1,
+          "timeouts": 2,
+          "winPct": 25,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 112,
+          "meanRounds": 28,
+          "elapsedMs": 57117,
+          "meanMs": 14279.25,
+          "player": {
+            "casualties": 142,
+            "meanCasualties": 35.5,
+            "meanSurvivors": 6.5,
+            "meanHP": 259.5,
+            "meanLordHP": 60.5,
+            "commands": 1730
+          },
+          "rival": {
+            "casualties": 142,
+            "meanCasualties": 35.5,
+            "meanSurvivors": 6.75,
+            "meanHP": 268.25,
+            "meanLordHP": 60.5,
+            "commands": 1733
+          }
+        },
+        "3+2": {
+          "n": 2,
+          "wins": 1,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 29,
+          "meanRounds": 14.5,
+          "elapsedMs": 10608,
+          "meanMs": 5304,
+          "player": {
+            "casualties": 42,
+            "meanCasualties": 21,
+            "meanSurvivors": 7,
+            "meanHP": 225,
+            "meanLordHP": 44.5,
+            "commands": 464
+          },
+          "rival": {
+            "casualties": 40,
+            "meanCasualties": 20,
+            "meanSurvivors": 7.5,
+            "meanHP": 250,
+            "meanLordHP": 44.5,
+            "commands": 471
+          }
+        },
+        "2+1": {
+          "n": 2,
+          "wins": 0,
+          "draws": 2,
+          "losses": 0,
+          "timeouts": 2,
+          "winPct": 0,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 80,
+          "meanRounds": 40,
+          "elapsedMs": 243012,
+          "meanMs": 121506,
+          "player": {
+            "casualties": 148,
+            "meanCasualties": 74,
+            "meanSurvivors": 5,
+            "meanHP": 217.5,
+            "meanLordHP": 91.5,
+            "commands": 1614
+          },
+          "rival": {
+            "casualties": 144,
+            "meanCasualties": 72,
+            "meanSurvivors": 5.5,
+            "meanHP": 199.5,
+            "meanLordHP": 86.5,
+            "commands": 1639
+          }
+        }
+      },
+      "bySize": {
+        "3": {
+          "n": 12,
+          "wins": 6,
+          "draws": 0,
+          "losses": 6,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 169,
+          "meanRounds": 14.08333,
+          "elapsedMs": 81051,
+          "meanMs": 6754.25,
+          "player": {
+            "casualties": 124,
+            "meanCasualties": 10.33333,
+            "meanSurvivors": 5.58333,
+            "meanHP": 216.08333,
+            "meanLordHP": 32.75,
+            "commands": 3769
+          },
+          "rival": {
+            "casualties": 122,
+            "meanCasualties": 10.16667,
+            "meanSurvivors": 6,
+            "meanHP": 237.16667,
+            "meanLordHP": 32.75,
+            "commands": 3853
+          }
+        },
+        "4": {
+          "n": 12,
+          "wins": 5,
+          "draws": 4,
+          "losses": 3,
+          "timeouts": 4,
+          "winPct": 41.66667,
+          "scorePct": 58.33333,
+          "losslessWins": 0,
+          "rounds": 308,
+          "meanRounds": 25.66667,
+          "elapsedMs": 399380,
+          "meanMs": 33281.66667,
+          "player": {
+            "casualties": 358,
+            "meanCasualties": 29.83333,
+            "meanSurvivors": 5.58333,
+            "meanHP": 218.66667,
+            "meanLordHP": 53.66667,
+            "commands": 7438
+          },
+          "rival": {
+            "casualties": 361,
+            "meanCasualties": 30.08333,
+            "meanSurvivors": 4.16667,
+            "meanHP": 183,
+            "meanLordHP": 43.58333,
+            "commands": 7495
+          }
+        }
+      },
+      "byRichness": {
+        "1": {
+          "n": 8,
+          "wins": 4,
+          "draws": 0,
+          "losses": 4,
+          "timeouts": 0,
+          "winPct": 50,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 150,
+          "meanRounds": 18.75,
+          "elapsedMs": 123741,
+          "meanMs": 15467.625,
+          "player": {
+            "casualties": 95,
+            "meanCasualties": 11.875,
+            "meanSurvivors": 5.625,
+            "meanHP": 231,
+            "meanLordHP": 35.375,
+            "commands": 4095
+          },
+          "rival": {
+            "casualties": 95,
+            "meanCasualties": 11.875,
+            "meanSurvivors": 6.125,
+            "meanHP": 270.75,
+            "meanLordHP": 35.375,
+            "commands": 4149
+          }
+        },
+        "2": {
+          "n": 8,
+          "wins": 5,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 62.5,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 107,
+          "meanRounds": 13.375,
+          "elapsedMs": 46397,
+          "meanMs": 5799.625,
+          "player": {
+            "casualties": 78,
+            "meanCasualties": 9.75,
+            "meanSurvivors": 6,
+            "meanHP": 204,
+            "meanLordHP": 37,
+            "commands": 2429
+          },
+          "rival": {
+            "casualties": 83,
+            "meanCasualties": 10.375,
+            "meanSurvivors": 3.875,
+            "meanHP": 144.375,
+            "meanLordHP": 23.125,
+            "commands": 2474
+          }
+        },
+        "3": {
+          "n": 8,
+          "wins": 2,
+          "draws": 4,
+          "losses": 2,
+          "timeouts": 4,
+          "winPct": 25,
+          "scorePct": 50,
+          "losslessWins": 0,
+          "rounds": 220,
+          "meanRounds": 27.5,
+          "elapsedMs": 310293,
+          "meanMs": 38786.625,
+          "player": {
+            "casualties": 309,
+            "meanCasualties": 38.625,
+            "meanSurvivors": 5.125,
+            "meanHP": 217.125,
+            "meanLordHP": 57.25,
+            "commands": 4683
+          },
+          "rival": {
+            "casualties": 305,
+            "meanCasualties": 38.125,
+            "meanSurvivors": 5.25,
+            "meanHP": 215.125,
+            "meanLordHP": 56,
+            "commands": 4725
+          }
+        }
+      },
+      "byRace": {
+        "0": {
+          "n": 4,
+          "wins": 3,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 81,
+          "meanRounds": 20.25,
+          "elapsedMs": 157801,
+          "meanMs": 39450.25,
+          "player": {
+            "casualties": 104,
+            "meanCasualties": 26,
+            "meanSurvivors": 8.25,
+            "meanHP": 287,
+            "meanLordHP": 71.5,
+            "commands": 1767
+          },
+          "rival": {
+            "casualties": 104,
+            "meanCasualties": 26,
+            "meanSurvivors": 2,
+            "meanHP": 65,
+            "meanLordHP": 22.5,
+            "commands": 1649
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 1,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 25,
+          "scorePct": 25,
+          "losslessWins": 0,
+          "rounds": 69,
+          "meanRounds": 17.25,
+          "elapsedMs": 62969,
+          "meanMs": 15742.25,
+          "player": {
+            "casualties": 51,
+            "meanCasualties": 12.75,
+            "meanSurvivors": 3.25,
+            "meanHP": 115.75,
+            "meanLordHP": 13.75,
+            "commands": 2088
+          },
+          "rival": {
+            "casualties": 41,
+            "meanCasualties": 10.25,
+            "meanSurvivors": 7,
+            "meanHP": 316.5,
+            "meanLordHP": 43,
+            "commands": 2335
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 2,
+          "draws": 1,
+          "losses": 1,
+          "timeouts": 1,
+          "winPct": 50,
+          "scorePct": 62.5,
+          "losslessWins": 0,
+          "rounds": 77,
+          "meanRounds": 19.25,
+          "elapsedMs": 122069,
+          "meanMs": 30517.25,
+          "player": {
+            "casualties": 90,
+            "meanCasualties": 22.5,
+            "meanSurvivors": 5.5,
+            "meanHP": 198.25,
+            "meanLordHP": 46.5,
+            "commands": 1429
+          },
+          "rival": {
+            "casualties": 98,
+            "meanCasualties": 24.5,
+            "meanSurvivors": 4.5,
+            "meanHP": 175.5,
+            "meanLordHP": 38.75,
+            "commands": 1554
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 3,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 99,
+          "meanRounds": 24.75,
+          "elapsedMs": 72484,
+          "meanMs": 18121,
+          "player": {
+            "casualties": 61,
+            "meanCasualties": 15.25,
+            "meanSurvivors": 12.25,
+            "meanHP": 521.75,
+            "meanLordHP": 79.5,
+            "commands": 2411
+          },
+          "rival": {
+            "casualties": 136,
+            "meanCasualties": 34,
+            "meanSurvivors": 0.25,
+            "meanHP": 19.75,
+            "meanLordHP": 19.75,
+            "commands": 2139
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 1,
+          "draws": 0,
+          "losses": 3,
+          "timeouts": 0,
+          "winPct": 25,
+          "scorePct": 25,
+          "losslessWins": 0,
+          "rounds": 64,
+          "meanRounds": 16,
+          "elapsedMs": 28449,
+          "meanMs": 7112.25,
+          "player": {
+            "casualties": 40,
+            "meanCasualties": 10,
+            "meanSurvivors": 2.75,
+            "meanHP": 114.5,
+            "meanLordHP": 14.25,
+            "commands": 1813
+          },
+          "rival": {
+            "casualties": 32,
+            "meanCasualties": 8,
+            "meanSurvivors": 7.5,
+            "meanHP": 336.5,
+            "meanLordHP": 45.75,
+            "commands": 1743
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 1,
+          "draws": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "winPct": 25,
+          "scorePct": 37.5,
+          "losslessWins": 0,
+          "rounds": 87,
+          "meanRounds": 21.75,
+          "elapsedMs": 36659,
+          "meanMs": 9164.75,
+          "player": {
+            "casualties": 136,
+            "meanCasualties": 34,
+            "meanSurvivors": 1.5,
+            "meanHP": 67,
+            "meanLordHP": 33.75,
+            "commands": 1699
+          },
+          "rival": {
+            "casualties": 72,
+            "meanCasualties": 18,
+            "meanSurvivors": 9.25,
+            "meanHP": 347.25,
+            "meanLordHP": 59.25,
+            "commands": 1928
+          }
+        }
+      },
+      "byEnemyRace": {
+        "0": {
+          "n": 4,
+          "wins": 0,
+          "draws": 1,
+          "losses": 3,
+          "timeouts": 1,
+          "winPct": 0,
+          "scorePct": 12.5,
+          "losslessWins": 0,
+          "rounds": 82,
+          "meanRounds": 20.5,
+          "elapsedMs": 118707,
+          "meanMs": 29676.75,
+          "player": {
+            "casualties": 113,
+            "meanCasualties": 28.25,
+            "meanSurvivors": 1.5,
+            "meanHP": 65.75,
+            "meanLordHP": 22.5,
+            "commands": 1672
+          },
+          "rival": {
+            "casualties": 107,
+            "meanCasualties": 26.75,
+            "meanSurvivors": 8.25,
+            "meanHP": 332.25,
+            "meanLordHP": 69,
+            "commands": 1854
+          }
+        },
+        "1": {
+          "n": 4,
+          "wins": 4,
+          "draws": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "winPct": 100,
+          "scorePct": 100,
+          "losslessWins": 0,
+          "rounds": 59,
+          "meanRounds": 14.75,
+          "elapsedMs": 52920,
+          "meanMs": 13230,
+          "player": {
+            "casualties": 27,
+            "meanCasualties": 6.75,
+            "meanSurvivors": 8.25,
+            "meanHP": 351.5,
+            "meanLordHP": 57,
+            "commands": 1822
+          },
+          "rival": {
+            "casualties": 44,
+            "meanCasualties": 11,
+            "meanSurvivors": 0,
+            "meanHP": 0,
+            "meanLordHP": 0,
+            "commands": 1614
+          }
+        },
+        "2": {
+          "n": 4,
+          "wins": 1,
+          "draws": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "winPct": 25,
+          "scorePct": 37.5,
+          "losslessWins": 0,
+          "rounds": 77,
+          "meanRounds": 19.25,
+          "elapsedMs": 159005,
+          "meanMs": 39751.25,
+          "player": {
+            "casualties": 97,
+            "meanCasualties": 24.25,
+            "meanSurvivors": 4.5,
+            "meanHP": 175,
+            "meanLordHP": 41.25,
+            "commands": 1524
+          },
+          "rival": {
+            "casualties": 85,
+            "meanCasualties": 21.25,
+            "meanSurvivors": 6,
+            "meanHP": 228.75,
+            "meanLordHP": 46.5,
+            "commands": 1488
+          }
+        },
+        "3": {
+          "n": 4,
+          "wins": 0,
+          "draws": 1,
+          "losses": 3,
+          "timeouts": 1,
+          "winPct": 0,
+          "scorePct": 12.5,
+          "losslessWins": 0,
+          "rounds": 99,
+          "meanRounds": 24.75,
+          "elapsedMs": 74020,
+          "meanMs": 18505,
+          "player": {
+            "casualties": 136,
+            "meanCasualties": 34,
+            "meanSurvivors": 0.25,
+            "meanHP": 19.75,
+            "meanLordHP": 19.75,
+            "commands": 2139
+          },
+          "rival": {
+            "casualties": 61,
+            "meanCasualties": 15.25,
+            "meanSurvivors": 13.25,
+            "meanHP": 565.25,
+            "meanLordHP": 79.5,
+            "commands": 2450
+          }
+        },
+        "4": {
+          "n": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "timeouts": 0,
+          "winPct": 75,
+          "scorePct": 75,
+          "losslessWins": 0,
+          "rounds": 64,
+          "meanRounds": 16,
+          "elapsedMs": 25356,
+          "meanMs": 6339,
+          "player": {
+            "casualties": 32,
+            "meanCasualties": 8,
+            "meanSurvivors": 6.75,
+            "meanHP": 241.75,
+            "meanLordHP": 45.75,
+            "commands": 1676
+          },
+          "rival": {
+            "casualties": 40,
+            "meanCasualties": 10,
+            "meanSurvivors": 2.75,
+            "meanHP": 114.5,
+            "meanLordHP": 14.25,
+            "commands": 1813
+          }
+        },
+        "5": {
+          "n": 4,
+          "wins": 3,
+          "draws": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "winPct": 75,
+          "scorePct": 87.5,
+          "losslessWins": 0,
+          "rounds": 96,
+          "meanRounds": 24,
+          "elapsedMs": 50423,
+          "meanMs": 12605.75,
+          "player": {
+            "casualties": 77,
+            "meanCasualties": 19.25,
+            "meanSurvivors": 12.25,
+            "meanHP": 450.5,
+            "meanLordHP": 73,
+            "commands": 2374
+          },
+          "rival": {
+            "casualties": 146,
+            "meanCasualties": 36.5,
+            "meanSurvivors": 0.25,
+            "meanHP": 19.75,
+            "meanLordHP": 19.75,
+            "commands": 2129
+          }
+        }
+      }
+    }
+  }
+}

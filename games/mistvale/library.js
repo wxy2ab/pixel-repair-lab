@@ -1,9 +1,73 @@
-// Built-in copies for file:// play. The two importable JSON files in examples/
+// Built-in copies for file:// play. The importable JSON files in examples/
 // are checked for exact equality in tests/mistvale-library.test.mjs.
 ;(() => {
   'use strict'
   const M = globalThis.MV ||= {}
   M.storySamples = {
+    "neutral": {
+      "seed": 7330,
+      "title": {
+        "zh": "谁在偷铃",
+        "en": "The Bell Thief"
+      },
+      "summary": {
+        "zh": "送一枚银铃过河。雾爪族只追带铃的人。派谁去拿，谁来掩护，还是先去谈一笔交易？",
+        "en": "Carry a silver bell across the river. The Mistclaws hunt its bearer. Choose an escort, send cover, or strike a bargain before you take the bell."
+      },
+      "chapters": [
+        {
+          "title": {
+            "zh": "谁在偷铃",
+            "en": "The Bell Thief"
+          },
+          "opening": {
+            "zh": "捎信的姑娘阿禾已经过河三次了。她空手来去，林子里连一根树枝也不响。一带上银铃，紫火就紧跟着她。去西岸旧驿取铃，送到东岸的摇篮屋。让同伴贴身护送，或者先与雾爪族营地交涉。",
+            "en": "Ahe has crossed the river three times. Empty-handed, she never heard a twig snap. The moment she took up the silver bell, violet flames followed her. Pick it up at the West Post and deliver it to the Cradle House in the east. Keep a companion beside the bearer or visit the Mistclaw camp first."
+          },
+          "turning": {
+            "zh": "银铃内壁有两排磨得发亮的小牙印。阿禾指着林边的界石说，每次紫火都在那里停下，离营地正好四格。赶在守军堵死桥头前，把铃送到摇篮屋。",
+            "en": "Two rows of tooth marks gleam inside the bell. Ahe recognizes the violet flame. It stops at the same boundary stone every time, four hexes from camp. Reach the Cradle House before the garrison cuts you off."
+          },
+          "ending": {
+            "zh": "摇篮里探出一只毛茸茸的小爪。小家伙把铃抢过去，咬住那两排旧牙印，睡着了。阿禾在驿站的失物簿上划掉了“银铃”，又把“拾得狐狸一只”改成了“送错了家”。",
+            "en": "A furry paw reaches out of the cradle. The cub bites down on the worn grooves, then falls asleep. In the post ledger, Ahe crosses out “missing bell.” She changes “one fox found” to “delivered to the wrong house.”"
+          },
+          "mode": "war",
+          "size": 1,
+          "difficulty": 1,
+          "race": 2,
+          "sides": 2,
+          "biome": "wood",
+          "start": "sw",
+          "crossing": "twins",
+          "guarding": "varied",
+          "neutral": "mist",
+          "hunt": "carrier",
+          "quest": {
+            "kind": "escort",
+            "sites": [
+              {
+                "z": 0,
+                "zone": "w",
+                "name": {
+                  "zh": "西岸旧驿",
+                  "en": "West Post"
+                }
+              },
+              {
+                "z": 0,
+                "zone": "e",
+                "name": {
+                  "zh": "摇篮屋",
+                  "en": "Cradle House"
+                }
+              }
+            ]
+          },
+          "choices": []
+        }
+      ]
+    },
     "map": {
       "seed": 130013,
       "title": {

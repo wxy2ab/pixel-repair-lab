@@ -78,10 +78,10 @@
     if (u.acted || u.hero?.bondRound === s.round || reserved(s, u)) return
     const nearby = enemies.filter(v => M.inReach(s, u, v, 6))
     if (!nearby.length) return
-    // A guaranteed finishing spell does not justify spending the single
+    // A reliable finishing spell does not justify spending the single
     // change of formation for this turn.
     if ((M.abilities?.(u) ?? u.learned)?.some(id => M.skills?.[id]?.kind === 'attack' &&
-      nearby.some(v => M.skillPreview?.(s,u.id,id,v.id)?.damage === v.hp))) return
+      nearby.some(v => v.gear!=='phoenix' && M.skillPreview?.(s,u.id,id,v.id)?.killChance >= .9))) return
     const rows = M.heroBonds(s, u)
     function value(row) {
       let best = 0
@@ -89,7 +89,7 @@
         if (M.distance(u, v) > a.reach) continue
         // A flank can cancel a first strike. Forecast the entire exchange
         // rather than counting blows a defeated combatant cannot land.
-        const odds = M.exchangeOdds(u, v, M.forecast(s, u, v, a))
+        const odds = M.exchangeOdds(u, v, M.forecast(s, row.candidate, v, a))
         const target = v.type === 'leader' ? 14 : v.side === focus ? 5 : 0
         const weight = u.type === 'leader' || u.hp < 20 ? 1.4 : .65
         const score = odds.dealt + odds.kill * 13 + odds.enemyRevive * 5 + target -
@@ -115,6 +115,11 @@
   // Use the same priorities for goods brought in from a previous chapter
   // and for new orders. Never remove a player's existing equipment.
   const gear = [
+    ['jetstream', ['bow','spell','wing','rider']],
+    ['daystar', ['rider','blade','bow','wing','lord']],
+    ['nightbloom', ['mend','spell','lord']],
+    ['deepheart', ['armor','line','lord']],
+    ['riftbrand', ['bow','rider','blade']], ['wardglass', ['mend','spell']],
     ['lionheart', ['armor','line','lord','blade','bow']],
     ['starveil', ['mend','spell']],
     ['sunlance', ['rider','wing','bow','blade','lord']],
@@ -183,6 +188,41 @@
       case 'spell': return ['eclipse','skybolt','impact','cinderfall','ashbind']
       default: return ['swiftshot','impact','feint','shieldcrack','mirage','battlecry','sidestep']
     }
+  }
+  // Keep the first lesson useful without a partner. Spend a second slot on
+  // the current opposition or the team's strongest weapons, including bonds.
+  function counters(s, u, army, foes, style) {
+    if (!M.combatProfile || !u.learned?.length) return []
+    const local = foes.filter(v => v.z === u.z)
+    if (!local.length) return []
+    const strongest = unit => M.stats(unit).attacks.reduce((a,b) =>
+      a.damage*a.strikes >= b.damage*b.strikes ? a : b)
+    const partners = army.filter(v => v !== u && v.z === u.z)
+    const profiles = local.map(v => M.combatProfile(s,v))
+    const answers = []
+    // At the armor cap an armor-piercing hit can beat a regular spell.
+    if (profiles.some(p => p.physicalDefense >= 40 && p.magicDefense >= 35))
+      answers.push(...(M.stats(u).reach > 1 ? ['soulshard','piercingtip'] : ['piercingtip','soulshard']))
+    if (profiles.some(p => p.crit >= 22 || p.magicCrit >= 22)) answers.push('dimlight')
+    if (partners.length) {
+      const magical = partners.filter(v => strongest(v).magic).length
+      const type = magical*2 > partners.length ? 'magic' : 'physical'
+      const armor = profiles.filter(p => p[type+'Defense'] >= 25).length
+      if (armor*3 >= local.length) answers.push(type === 'magic' ? 'runesplit' : 'leverage')
+      const incoming = local.filter(v => strongest(v).magic).length
+      if (style === 'warden' || healer(u)) {
+        if (incoming*3 >= local.length*2) answers.push('spellguard')
+        if (incoming*3 <= local.length) answers.push('ironlayers')
+      }
+      if (style === 'raider' || healer(u)) {
+        if (partners.some(v => M.combatProfile(s,v).critSpecialist)) answers.push('deadeye')
+        if (magical*3 >= partners.length*2) answers.push('manaflow')
+        else if (magical*3 <= partners.length) answers.push('whetstone')
+        else answers.push('farcall')
+      }
+    }
+    const known = new Set(M.abilities(u).map(id => M.skills[id].group))
+    return answers.filter(id => M.skills[id].kind === 'attack' || !known.has(M.skills[id].group))
   }
   // Estimate how often each specialty can matter. Build this picture once
   // per hiring decision, without spawning or pathfinding for every offer.
@@ -386,12 +426,20 @@
     }
     // First cover the squad's basics. Save later slots for advanced courses
     // unlocked by permanent traits, leaving room for manual specialization.
+    const advanced = M.economy.has(s, 0, 'sanctum', 0, 5)
     const available = canTrain ? heroes.filter(({u,h}) => !reserved(s,u) &&
-      (u.learned?.length ?? 0) < 2 + Number(h.level >= 25) + Number(h.level >= 45)) : []
+      (u.learned?.length ?? 0) < 2 + Number(h.level >= 25) + Number(h.level >= 45) + Number(advanced)) : []
     available.sort((a,b) => (a.u.learned?.length ?? 0) - (b.u.learned?.length ?? 0) || Number(a.u.type==='leader') - Number(b.u.type==='leader'))
     for (const {u,h} of available) {
       const choices = M.studyList(s, u).filter(k => !k.reason && surplus(k.cost,reserve))
-      const plan = (u.learned?.length ?? 0) < 2 ? lessons(u) : ['eclipse','earthshaker','mirage']
+      const plan = (u.learned?.length ?? 0) < 2 ?
+        [...counters(s,u,army,foes,style),...lessons(u)] : ['eclipse','earthshaker','mirage']
+      if (advanced) {
+        const spells = healer(u) ? ['tidalsanctuary','gravecurse','windwell','valorchant','cometfall'] :
+          ['gravecurse','cometfall','tidalsanctuary','valorchant','windwell']
+        const spell = spells.find(id => choices.some(k => k.id === id))
+        if (spell) return { kind:'learn', id:u.id, skill:spell }
+      }
       const skill = plan.find(id => choices.some(k => k.id === id))
       if (skill) return { kind:'learn', id:u.id, skill }
     }

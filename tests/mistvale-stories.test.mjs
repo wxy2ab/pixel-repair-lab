@@ -66,7 +66,7 @@ test('untrusted drafts reject markup, invalid maps, bad branches and partial nar
     b => b.chapters[0].choices[1].next = null,
     b => b.chapters[0].choices.pop(),
     b => b.chapters[2].sides = 9,
-    b => b.chapters[2].race = 1,
+    b => b.chapters[2].race = 6,
     b => b.chapters = Array(9).fill(b.chapters[0]),
     b => b.seed = -1,
   ]) {

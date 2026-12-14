@@ -155,7 +155,7 @@ offline('Mistvale opens from disk, recruits, undoes, captures, fights and resume
   // Reach the end of a real first chapter using the same legal commands as the UI.
   // Resume on the last enemy turn to exercise the transition and veteran choices.
   const { MV } = globalThis
-  const initial = MV.newGame(0, 2029), state = structuredClone(initial)
+  const initial = MV.newGame(0, 2027), state = structuredClone(initial)
   for (let n = 0; n < 200; n++) {
     const cmd = MV.ai(state)
     assert.ok(cmd, 'The campaign fixture must reach the final enemy turn with veterans')
@@ -167,6 +167,8 @@ offline('Mistvale opens from disk, recruits, undoes, captures, fights and resume
   await click(page, 'confirm')
   await click(page, 'resume')
   const selected = page.locator('#modal .chosen[data-do^="escort:"]')
+  await selected.first().waitFor()
+  assert.equal(await selected.count(), 2)
   await selected.first().click()
   assert.equal(await selected.count(), 1)
   const id = Number((await selected.first().getAttribute('data-do')).split(':')[1])
@@ -607,8 +609,14 @@ offline('the workshop unlocks armor for a bonded hero and enforces the chosen br
   for(let i=0;i<3;i++)await forge.click()
   await order('tab:craft')
   await order('jump:master')
-  assert.equal(await page.locator('.eco-recipe.master').count(),8)
+  assert.equal(await page.locator('.eco-recipe.master').count(),17)
+  for(const item of ['trueglass','keenlens','lamellar'])assert.equal(await town('craft:'+item).isEnabled(),true)
+  assert.match(await page.locator('[data-recipe="trueglass"]').innerText(),/锻坊 Ⅱ/)
+  for(const item of ['moonquartz','unityseal'])assert.equal(await town('craft:'+item).isDisabled(),true)
+  assert.equal(await town('craft:riftbrand').isDisabled(),true)
   assert.equal(await town('craft:starlamp').isDisabled(),true)
+  await order('craft:trueglass')
+  assert.equal(await page.evaluate(()=>MV.board.s.bag.trueglass),1)
   await order('craft:drakeplate')
   await click(page,'close')
   await click(page,'academy')
@@ -631,7 +639,8 @@ offline('the armory opens the hero catalog and the pack enforces hero-only gear 
   await button(page,'economy').tap()
   await town('tab:craft').tap()
   await town('jump:hero').tap()
-  assert.equal(await page.locator('.eco-recipe.heroic').count(),6)
+  assert.equal(await page.locator('.eco-recipe.heroic').count(),8)
+  assert.ok(await town('craft:nightbloom').isDisabled())
   assert.ok(await town('craft:mistorb').isDisabled())
   await town('require:city').tap()
   await town('build:armory').tap()
@@ -936,7 +945,7 @@ offline('Mistvale casts Inspire, shoots across three hexes and restores the buff
   const forecast = await page.locator('dialog.combat').innerText()
   assert.match(forecast, /相距 3 格/)
   assert.match(forecast, /距离 -24%/)
-  assert.match(forecast, /技能 \+20%/)
+  assert.match(forecast, /进攻 · 物理\s+增伤 \+20%\s+物防 5%/)
   assert.match(forecast, /无法反击/)
   assert.ok(await button(page, 'weapon:1').isDisabled())
   const before = (await saved(page)).state

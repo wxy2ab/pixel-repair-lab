@@ -1,0 +1,6863 @@
+{
+  "groups": [
+    {
+      "set": "campaign",
+      "difficulty": 1,
+      "seed": 682171,
+      "samples": 2,
+      "games": 144,
+      "scores": {
+        "ordinary": {
+          "wins": 104,
+          "winPct": 72.22
+        },
+        "frozen": {
+          "wins": 113,
+          "winPct": 78.47
+        },
+        "v2": {
+          "wins": 113,
+          "winPct": 78.47
+        }
+      },
+      "differences": {
+        "frozen-vs-ordinary": {
+          "gain": 23,
+          "loss": 14,
+          "unchanged": 107,
+          "net": 9
+        },
+        "v2-vs-ordinary": {
+          "gain": 23,
+          "loss": 14,
+          "unchanged": 107,
+          "net": 9
+        },
+        "v2-vs-frozen": {
+          "gain": 0,
+          "loss": 0,
+          "unchanged": 144,
+          "net": 0
+        }
+      }
+    },
+    {
+      "set": "campaign",
+      "difficulty": 2,
+      "seed": 817731,
+      "samples": 2,
+      "games": 144,
+      "scores": {
+        "ordinary": {
+          "wins": 69,
+          "winPct": 47.92
+        },
+        "frozen": {
+          "wins": 78,
+          "winPct": 54.17
+        },
+        "v2": {
+          "wins": 79,
+          "winPct": 54.86
+        }
+      },
+      "differences": {
+        "frozen-vs-ordinary": {
+          "gain": 26,
+          "loss": 17,
+          "unchanged": 101,
+          "net": 9
+        },
+        "v2-vs-ordinary": {
+          "gain": 27,
+          "loss": 17,
+          "unchanged": 100,
+          "net": 10
+        },
+        "v2-vs-frozen": {
+          "gain": 1,
+          "loss": 0,
+          "unchanged": 143,
+          "net": 1
+        }
+      }
+    },
+    {
+      "set": "random",
+      "difficulty": 1,
+      "seed": 73010,
+      "samples": 4,
+      "sides": 3,
+      "games": 12,
+      "scores": {
+        "ordinary": {
+          "wins": 10,
+          "winPct": 83.33
+        },
+        "frozen": {
+          "wins": 10,
+          "winPct": 83.33
+        },
+        "v2": {
+          "wins": 10,
+          "winPct": 83.33
+        }
+      },
+      "differences": {
+        "frozen-vs-ordinary": {
+          "gain": 1,
+          "loss": 1,
+          "unchanged": 10,
+          "net": 0
+        },
+        "v2-vs-ordinary": {
+          "gain": 1,
+          "loss": 1,
+          "unchanged": 10,
+          "net": 0
+        },
+        "v2-vs-frozen": {
+          "gain": 0,
+          "loss": 0,
+          "unchanged": 12,
+          "net": 0
+        }
+      }
+    },
+    {
+      "set": "random",
+      "difficulty": 2,
+      "seed": 73020,
+      "samples": 4,
+      "sides": 4,
+      "games": 12,
+      "scores": {
+        "ordinary": {
+          "wins": 10,
+          "winPct": 83.33
+        },
+        "frozen": {
+          "wins": 11,
+          "winPct": 91.67
+        },
+        "v2": {
+          "wins": 11,
+          "winPct": 91.67
+        }
+      },
+      "differences": {
+        "frozen-vs-ordinary": {
+          "gain": 2,
+          "loss": 1,
+          "unchanged": 9,
+          "net": 1
+        },
+        "v2-vs-ordinary": {
+          "gain": 2,
+          "loss": 1,
+          "unchanged": 9,
+          "net": 1
+        },
+        "v2-vs-frozen": {
+          "gain": 0,
+          "loss": 0,
+          "unchanged": 12,
+          "net": 0
+        }
+      }
+    }
+  ],
+  "difficulty": [
+    {
+      "level": 1,
+      "games": 156,
+      "scores": {
+        "ordinary": {
+          "wins": 114,
+          "winPct": 73.08
+        },
+        "frozen": {
+          "wins": 123,
+          "winPct": 78.85
+        },
+        "v2": {
+          "wins": 123,
+          "winPct": 78.85
+        }
+      },
+      "differences": {
+        "frozen-vs-ordinary": {
+          "gain": 24,
+          "loss": 15,
+          "unchanged": 117,
+          "net": 9
+        },
+        "v2-vs-ordinary": {
+          "gain": 24,
+          "loss": 15,
+          "unchanged": 117,
+          "net": 9
+        },
+        "v2-vs-frozen": {
+          "gain": 0,
+          "loss": 0,
+          "unchanged": 156,
+          "net": 0
+        }
+      }
+    },
+    {
+      "level": 2,
+      "games": 156,
+      "scores": {
+        "ordinary": {
+          "wins": 79,
+          "winPct": 50.64
+        },
+        "frozen": {
+          "wins": 89,
+          "winPct": 57.05
+        },
+        "v2": {
+          "wins": 90,
+          "winPct": 57.69
+        }
+      },
+      "differences": {
+        "frozen-vs-ordinary": {
+          "gain": 28,
+          "loss": 18,
+          "unchanged": 110,
+          "net": 10
+        },
+        "v2-vs-ordinary": {
+          "gain": 29,
+          "loss": 18,
+          "unchanged": 109,
+          "net": 11
+        },
+        "v2-vs-frozen": {
+          "gain": 1,
+          "loss": 0,
+          "unchanged": 155,
+          "net": 1
+        }
+      }
+    }
+  ],
+  "overall": {
+    "games": 312,
+    "scores": {
+      "ordinary": {
+        "wins": 193,
+        "winPct": 61.86
+      },
+      "frozen": {
+        "wins": 212,
+        "winPct": 67.95
+      },
+      "v2": {
+        "wins": 213,
+        "winPct": 68.27
+      }
+    },
+    "differences": {
+      "frozen-vs-ordinary": {
+        "gain": 52,
+        "loss": 33,
+        "unchanged": 227,
+        "net": 19
+      },
+      "v2-vs-ordinary": {
+        "gain": 53,
+        "loss": 33,
+        "unchanged": 226,
+        "net": 20
+      },
+      "v2-vs-frozen": {
+        "gain": 1,
+        "loss": 0,
+        "unchanged": 311,
+        "net": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "villages"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 2,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "hold"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "hold"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "commander"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "commander"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "courier"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "courier"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "courier"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "beacons"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "beacons"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "beacons"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "foundry"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "foundry"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "foundry"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "cipher"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "cipher"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "cipher"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chord"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chord"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chord"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "villages"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "commander"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "commander"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "hold"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "signals"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "signals"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "classic",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 27,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 27,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 27,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "dusk",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 16,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 16,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 16,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 16,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 16,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "grove",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "fort"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "fort"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "forge",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "fleet"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "fleet"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 17,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "drowned"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "fort"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "fort"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "tide",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 24,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 24,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682171,
+      "suite": "sky",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 2,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "hold"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "hold"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "commander"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "commander"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "courier"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "beacons"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "beacons"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "beacons"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "foundry"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "foundry"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "foundry"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "cipher"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "cipher"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chord"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chord"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chord"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "villages"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "commander"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "commander"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "commander"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "hold"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "hold"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "hold"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "classic",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 27,
+        "reason": "eclipse"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 22,
+        "reason": "eclipse"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 22,
+        "reason": "eclipse"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "dusk",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "grove",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "quest"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "forge",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "drowned"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "tide",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 682172,
+      "suite": "sky",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 2,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "frozen"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "frozen"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "foundry"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "cipher"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chord"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chord"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "villages"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "commander"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "commander"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "classic",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "eclipse"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "eclipse"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 2,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 2,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "dusk",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 17,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 17,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 17,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 17,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "grove",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "forge",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 22,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 22,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "fort"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "fort"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "drowned"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "tide",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 17,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817731,
+      "suite": "sky",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 2,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "hold"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "hold"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 11,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "foundry"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "foundry"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "cipher"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "blockade"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "villages"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "villages"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "hold"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "classic",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "quest"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "dusk",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "grove",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "quest"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 3,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "forge",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fort"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 8,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 9,
+        "reason": "fleet"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fleet"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "fleet"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "tide"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 13,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 15,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 7,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "tide"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "tide",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 10,
+        "reason": "fort"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "fort"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 14,
+        "reason": "fort"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 1,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 2,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 3,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 4,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 5,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 6,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 12,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 6,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 7,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 8,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 9,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "quest"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 4,
+        "reason": "quest"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 10,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 2,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 11,
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 3,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 817732,
+      "suite": "sky",
+      "chapter": 12,
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 4,
+        "reason": "chronicle"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73010,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73010,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73010,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 11,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73011,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 15,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 17,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 17,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73011,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73011,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 36,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73012,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73012,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 5,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73012,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 36,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 36,
+        "reason": "timeout"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 36,
+        "reason": "timeout"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73013,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 9,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73013,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 1,
+      "seed": 73013,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 5,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73020,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 34,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73020,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 16,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73020,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 40,
+        "reason": "leader"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 18,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 18,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73021,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 6,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73021,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 7,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73021,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 19,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 12,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73022,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 8,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73022,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "lost",
+        "rounds": 37,
+        "reason": "timeout"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 24,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 24,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73022,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 18,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 18,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73023,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "war",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 13,
+        "reason": "expedition"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73023,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "city",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 14,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "lost",
+        "rounds": 24,
+        "reason": "leader"
+      },
+      "v2": {
+        "outcome": "lost",
+        "rounds": 24,
+        "reason": "leader"
+      }
+    },
+    {
+      "difficulty": 2,
+      "seed": 73023,
+      "suite": "random",
+      "chapter": 1,
+      "mode": "mixed",
+      "ordinary": {
+        "outcome": "won",
+        "rounds": 35,
+        "reason": "expedition"
+      },
+      "frozen": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "expedition"
+      },
+      "v2": {
+        "outcome": "won",
+        "rounds": 10,
+        "reason": "expedition"
+      }
+    }
+  ]
+}

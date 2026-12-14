@@ -43,6 +43,20 @@
   // A second-tier market improves liquidation, but costs the very materials
   // that could have serviced the debt or fortified a house.
   const interest=s=>5*(3-count(s))
+  // The wood and stone are also the firing positions for the two ports.
+  // Secure them before the column breaks ranks to storm the east bank.
+  function staffBanks(s){
+    if(s.round===1){
+      const archers=army(s).filter(u=>active(u)&&u.type==='archer'&&u.mp===M.stats(u).mp)
+      for(const p of M.mapOf(s).economy.sources){
+        if(!['wood','stone'].includes(p.type)||cell(s,p)||
+          !marks(s).slice(0,2).some(port=>M.distance(port,p)===1))continue
+        const u=archers.find(a=>M.moves(s,a.id,true).some(dest=>!M.distance(dest,p)))
+        if(u)return move(u,p)
+      }
+    }
+    return occupy(s)
+  }
   const debtAI=(s,quote)=>{
     const stock=M.ecoStock(s,0),has=t=>M.economy.has(s,0,t)
     if(!has('market')){
@@ -84,14 +98,14 @@
       'Keep the castle and clear 48 gold of debt by round 20. The first 14 gold earned by selling resources each round is set aside. After the enemy turn add 5 interest per port outside your control, then pay. Owing 65 or more ends the game.'),
     tip:text('城建里卖出物资才能还款。二级集市让木石卖价翻倍。留一笔钱应付招募，先守两岸，强攻第三处会拉长战线。',
       'Sell supplies in Town to repay the bond. A level-two market doubles timber and stone prices. Save cash for recruits. A third port cuts interest but stretches your lines.'),
-    routes:text('第一轮夺下南北两处能截断税吏的援军。北林有木材，南堤通石场。穿上中央浅滩的靴子绕到背后，可抢下东岸第三张借据。',
-      'Take the north and south ports in round one to block the collectors’ reinforcements. There is timber to the north and stone past the south levee. Boots on the central shoal can help a scout reach the third bond on the east bank.'),
+    routes:text('让幽影射手先占北林木场和南丘石场。戟卫守南村，紧邻石场射手可加强反击。别让弓骑隔桥策应，等它过桥再两边夹击。',
+      'Take the lumber camp and the quarry with archers first. A Sentinel beside the quarry archer can counter harder from the south village. Let the Range Rider cross and surround it before it can support the enemy line.'),
     fail:text('债主收走了整条河的明天。抢渡口可以停息，卖出物资才能还本。','The creditors took tomorrow from every household. Take ports to stop interest and sell goods to clear principal.'),
     outro:text('账房又长回了白胡子。原来他把孩子们的欠款全签在自己名下。他拿出一枚没有字的日钱，请烬灯听听里面的脚步。',
       'The clerk’s beard turned white again. He had signed for every child on the river. He handed Cinder a blank daymark and asked him to listen to the footsteps inside.'),
     home:[4,10],keep:[25,9],vets:[[3,7],[3,14]],recruits:[...host,'miner','dryad'],enemies:['archer','rider','mage','infantry'],
-    allies:[['rider',7,8],['archer',7,6],['mage',6,13],['rider',7,12],['priest',6,10],['infantry',8,13],['ironwall',8,6],['archer',8,10]],
-    enemy:[['rider',17,5],['infantry',16,12],['mage',18,14],['archer',17,7],['infantry',18,9],['groveblade',17,13]],
+    allies:[['rider',7,8],['archer',7,6],['mage',6,13],['rider',7,12],['priest',6,10],['gravepike',8,13],['ironwall',8,6],['archer',8,10]],
+    enemy:[['rider',17,5],['infantry',16,12],['mage',18,14],['outrider',17,7],['infantry',18,9],['groveblade',17,13]],
     guards:[['archer',22,9],['smith',19,8]],
     posts:[[11,4,0,'北堰','North weir'],[11,15,0,'南堤','South levee'],[20,9,0,'东滩','East bank']],
     villages:[[11,4],[11,15],[20,9],[8,9],[16,9],[22,15],[23,5]],
@@ -108,11 +122,11 @@
       road([4,10],[8,6],[11,4],[17,5],[23,5],[25,9])
       road([4,10],[8,13],[11,15],[18,14],[22,15],[25,9])
       road([8,9],[12,9],[16,9],[20,9],[25,9])
-      patch('f',0,[10,4],[21,6]);patch('h',0,[10,15],[12,7],[17,8],[17,12],[23,13])
+      patch('f',0,[10,4],[21,6],[10,9]);patch('h',0,[10,15],[12,7],[17,8],[17,12],[23,13],[11,14])
     }]
   },{
     init(s){s.quest={debt:48,escrow:0}},
-    done:held,front:marks,reserved:guardPort,ai:occupy,economy:debtAI,
+    done:held,front:marks,reserved:guardPort,ai:staffBanks,economy:debtAI,
     funded:s=>M.economy.has(s,0,'market')&&M.economy.has(s,0,'mill'),
     progress:s=>({current:Math.max(0,48-s.quest.debt),required:48}),
     summary(s,T){
@@ -155,7 +169,7 @@
       return M.duskRecall(s,u)
     }
     const troops=army(s).filter(u=>!u.acted)
-    const foes=s.units.filter(u=>u.side)
+    const foes=s.units.filter(u=>u.side&&(!s.fog||M.explored(s,u)))
     // Pick an actual hit opportunity before advancing. Avoid sending a rider
     // to a spot only a ranged unit can use, or losing the sole bridge hex.
     const fresh=p=>{const i=lands.indexOf(tile(s,p));return i>=0&&!etched(s,i)}
@@ -168,15 +182,20 @@
     let best=-Infinity,pick
     for(const u of troops){
       if(!active(u)||u.type==='leader'&&troops.length>1)continue
-      const reach=M.stats(u).reach
+      const {attacks,reach}=M.stats(u)
       for(const p of M.moves(s,u.id,true)){
         if(!fresh(p))continue
-        const dist=Math.min(...foes.map(v=>M.distance(p,v)))
-        if(dist>reach||!foes.some(v=>M.inReach(s,p,v,reach)))continue
-        const score=8*lands.indexOf(tile(s,p))+2*dist-p.cost
-        if(score>best){
-          pick=move(u,p)
-          best=score
+        for(const v of foes){
+          if(!M.inReach(s,p,v,reach))continue
+          const dist=M.distance(p,v)
+          // Take the exposed print first. If two candidates can reach
+          // the same bridge, save the bow for fliers and cast at armor.
+          const advantage=Math.max(...attacks.filter(a=>a.reach>=dist).map(a=>M.matchup(a,v)))
+          const score=8*lands.indexOf(tile(s,p))+2*dist-p.cost+advantage/10
+          if(score>best){
+            pick=move(u,p)
+            best=score
+          }
         }
       }
     }
@@ -203,14 +222,14 @@
       'By round 11 land a normal attack from woods, a hill and a bridge. Only the first hit from new ground each round inks a die. Keep that attacker alive through the enemy turn. Secure two different rubbings by the end of round 3.'),
     tip:text('看攻击者脚下，任一同类格都算。比如①②和③旁的桥。反击不算。每轮仅能取一种，出手后归影回到安全处也能留住拓印。',
       'Any matching hex counts. Try 1, 2 and the bridge beside 3. Counters do not count. Only one rubbing can dry each round. Recall the attacker to keep it safe.'),
-    routes:text('桥上缺少掩护，先占南桥近岸的一格。林后有披风，中央山脊的火晶石能帮助射手。没取印的路口会有追兵。',
-      'Stay on the near side of the exposed south bridge. There is a cloak behind the trees and a prism on the middle ridge. Pursuers arrive along routes whose marks you still lack.'),
+    routes:text('夜枭先飞到南桥西端，隔一格对铸铁盾卫施法，命中即归影留墨。射手留给翼狮。若黄昏才上桥，先看敌人是否落单，夜枭逐孤能多打 16% 伤害。',
+      'Fly the owl to the west end of the south bridge. Cast at the armored guard two hexes away and Recall to save the ink. Save the archers for the flying rider. At dusk an isolated foe takes 16% more damage from the owl.'),
     fail:text('钱背又磨平了。先在两种地形上命中，留一支远程部队守桥。','The reverse wore smooth. Score hits on two kinds of ground early and keep a ranged unit near the bridge.'),
     outro:text('三道纹拼出一张脸。账房指着那张脸说，这是我孙女，昨夜她进厂时刚好九岁。烬灯翻开钱袋。每一枚都有脸。',
       'The marks formed a face. “My granddaughter,” the clerk whispered. “She was nine when she went to the mint last night.” Cinder emptied his purse. Every coin bore a face.'),
     home:[4,8],keep:[17,7],vets:[[2,6],[3,11]],recruits:host,enemies:['infantry','archer','rider','mage'],
-    allies:[['archer',7,10],['mage',6,6],['infantry',6,5],['rider',6,11],['archer',7,7],['priest',5,10],['archer',5,7]],
-    enemy:[['infantry',10,4],['archer',11,6],['ironwall',11,11],['rider',13,9],['infantry',14,11]],
+    allies:[['archer',7,10],['mage',6,6],['infantry',6,5],['wispwing',6,11],['archer',7,7],['priest',5,10],['archer',5,7]],
+    enemy:[['lamplancer',10,4],['archer',11,6],['ironwall',11,11],['rider',13,9],['infantry',14,11]],
     guards:[['runist',14,10]],
     posts:[[8,4,0,'落叶林','Leafwood'],[9,7,0,'石坡','Stone ridge'],[8,11,0,'南桥西岸','West approach']],
     villages:[[5,5],[7,13],[14,3],[15,12]],
@@ -227,7 +246,7 @@
       road([4,8],[8,4],[12,4],[17,7])
       road([4,8],[9,7],[13,7],[17,7])
       road([4,8],[7,11],[13,11],[17,7])
-      patch('f',1,[8,4]);patch('h',1,[9,7]);patch('b',0,[9,11],[10,11])
+      patch('f',1,[8,4]);patch('h',1,[9,7]);patch('b',0,[9,11],[10,11]);patch('h',0,[8,10])
     }]
   },{
     init(s){s.quest={mask:0,bearer:0,ink:0}},
@@ -418,16 +437,16 @@
       'Defend the keep and cause five walkouts by round 19. Each tax office outside your control gives the rival 15 gold at round end. Your forge spends 2 metal to drain up to 24 rival gold. Cause a walkout if the rival now lacks 20 gold and you forged blanks this round. Five full paydays defeat you.'),
     tip:text('每次发薪会从敌方实际金库扣除至多 20 金。先建锻坊，留够 2 金属，再考虑扩建。敌人招募会花钱，贸然杀死领主反而可能让金库有结余。',
       'Payday removes up to 20 gold from the actual treasury. Build a forge and set aside 2 metal before expanding. Recruiting costs the rival gold. Killing the commander too soon may actually leave more in the treasury.'),
-    routes:text('敌营在正北。首轮向两翼拿下①②能拦截税吏的卫队，再让夜翼兽穿过中央夺③。西路有铁矿，东路的宝石可以卖出换铁。',
-      'The rival camp lies north. Spread out to 1 and 2 in round one to cut off the collectors’ guards, then try a Nightwing raid on 3. The west has iron and the east has gems to sell for metal.'),
+    routes:text('东西两税库先断援。西边戟卫守住铁矿，巫师坐镇东库。中央弓手上高地压制翼狮，让夜枭借桥头突袭内关铁卫，再归影撤回，别让弓手包围。',
+      'Cut the two outer levies first. Guard the western iron with a Sentinel and cast from the east office. Shoot at the flying rider from the ridge. Have the owl strike the armored customs guard from the bridge and Recall before archers close in.'),
     fail:text('第五响。最后一名铸工也忘了逃离的计划。先断两路税款，再让锻坊每轮都能送出一批假币。','The fifth bell erased the last worker’s escape plan. Cut two sources of tax and keep the forge supplying blanks each round.'),
     outro:text('厂门开了。一个小女孩跑到爷爷身边，把一张废票塞给烬灯。背面写着明日议程。白昼执政官将在日冕法庭投下永昼。进场凭票。',
       'The gates opened. A girl ran to her grandfather and slipped Cinder a cancelled ticket. Tomorrow’s agenda was printed on the back. The Day Regent would cast perpetual daylight at the Solar Court. Admission by ticket only.'),
     home:[16,17],keep:[17,3],vets:[[13,19],[19,19]],
-    allies:[['rider',12,15],['rider',20,15],['infantry',11,15],['infantry',21,15],['archer',12,14],['mage',20,14],
-      ['priest',16,14],['ironwall',15,13],['archer',17,13],['rider',16,12]],
+    allies:[['rider',12,15],['rider',20,15],['gravepike',11,15],['infantry',21,15],['archer',12,14],['mage',20,14],
+      ['priest',16,14],['ironwall',15,13],['archer',17,13],['wispwing',16,12]],
     recruits:[...host,'smith','thornbow'],enemies:['archer','rider','infantry','mage','smith'],
-    enemy:[['infantry',13,7],['archer',12,6],['rider',21,7],['mage',22,7],['infantry',16,8],['archer',18,8],['priest',17,6]],
+    enemy:[['lamplancer',13,7],['archer',12,6],['rider',21,7],['mage',22,7],['ironwall',16,8],['archer',18,8],['priest',17,6]],
     guards:[['ironwall',15,6],['runist',19,6]],
     posts:[[8,12,0,'西税库','West levy'],[24,12,0,'东税库','East levy'],[16,8,0,'内关','Customs']],
     villages:[[8,12],[24,12],[16,8],[12,17],[20,17],[6,8],[26,8]],
@@ -443,11 +462,17 @@
       road([16,17],[12,17],[8,12],[6,8],[13,7],[17,3])
       road([16,17],[20,17],[24,12],[26,8],[21,7],[17,3])
       road([13,10],[16,10]);road([16,17],[16,8],[17,3]);road([8,12],[16,12],[24,12])
-      patch('h',0,[10,14],[21,13],[15,12],[13,16],[17,8],[10,7],[24,7]);patch('f',0,[19,16])
+      patch('h',0,[10,14],[21,13],[15,12],[13,16],[17,8],[10,7],[24,7],[17,10]);patch('f',0,[19,16])
     }]
   },{
     init(s){s.quest={strikes:0,paid:0}},
-    done:held,front:marks,reserved:guardPort,ai:occupy,economy:mintAI,
+    done:held,front:marks,reserved:guardPort,economy:mintAI,
+    ai(s){
+      // Sneak a spell across the river, but leave a tax office staffed.
+      const raid=army(s).find(u=>u.type==='wispwing'&&u.acted&&
+        !guardPort(s,u)&&M.distance(u,marks(s)[2])<=2&&M.duskRecall(s,u))
+      return raid?M.duskRecall(s,raid):occupy(s)
+    },
     funded:s=>M.economy.has(s,0,'forge',1)&&mint(s),
     progress:s=>({current:s.quest.strikes,required:5}),
     summary(s,T){

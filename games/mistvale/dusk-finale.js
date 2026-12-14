@@ -23,7 +23,12 @@
   // solutions. Shift both the desk and the reference in its statement.
   const testimony=[[-1,3,-2,3],[-3,3,1,-2]]
   const clerks=[0,1,2,3]
+  // Only the four statements visible in the current objective panel travel
+  // to a planning copy. Never store a seed, a solution or the next page.
+  const displayed=new WeakMap()
   function statement(s,i){
+    const page=displayed.get(s)
+    if(page&&page.number===s.quest.copies.length)return page.claims[i]
     const n=Math.min(1,s.quest.copies.length),offset=(s.seed+n)%4
     const k=testimony[n][(i+4-offset)%4]
     return {seat:(Math.abs(k)-1+offset)%4,denies:k<0}
@@ -64,6 +69,10 @@
     }]
   },{
     init(s){s.quest={copies:[],errors:0}},
+    copyHints(s,view){
+      displayed.set(view,{number:s.quest.copies.length,claims:clerks.map(i=>statement(s,i))})
+      return true
+    },
     done(s,i){return s.quest.copies.includes(i)},
     progress(s){return {current:s.quest.copies.length,required:2}},
     valid(s){
@@ -133,6 +142,16 @@
   const covered=(s,i)=>beam(s,i).some(p=>at(s,p))
   const sealed=(s,i)=>s.quest.shade[i]===2
   const useful=(s,u)=>rayCells(s).some(p=>!sealed(s,p.well)&&!M.distance(p,u))
+  const watching=s=>s.pact&&s.wild[s.pact.den].phase==='waiting'&&M.pactGuard(s)
+  // The third hex of one central ray meets the opposite ray's path at
+  // another time of day. The prism can cast both shadows from that ridge.
+  function mirror(s){
+    const boar=watching(s),t=M.time(s)
+    if(!boar||s.pact.used||t%2)return -1
+    const p=beam(s,t===0?1:2)[2],u=at(s,p)
+    const opposite=t===0?2:1
+    return u&&!u.side&&u.gear==='prism'&&M.distance(p,boar)===1&&!sealed(s,opposite)&&!covered(s,opposite)?opposite:-1
+  }
   M.duskChapter({
     duskIndex:10,theme:'violet',title:text('太阳底下的盲文','Braille in the Sun'),speaker:'priest',
     motif:text('移动日影','Moving shadows'),w:27,h:17,limit:12,hardLimit:8,enemyLimit:7,fieldCap:12,gold:[32,13],
@@ -143,14 +162,14 @@
       'The ticket curled in the Valley of Mirrors. When Cinder shaded it, four lines of raised dots appeared. A blindfolded child read them by touch. “There’s writing in the glass wells too.”'),
     tip:text('金线每轮转向，黎明指向东北，正午正北，黄昏西北。沿线三格任选一格，不必紧挨井口。两次遮光可以间断。敌军行动后再结算。',
       'The gold rays point northeast at dawn, north at noon and northwest at dusk. Use any of three marked cells. Shade need not be consecutive. Check after the enemy acts.'),
-    routes:text('先利用井北的村庄和林地挡住白昼攻势。夜翼兽适合在两口井之间补空位。已封的井不再开裂，可以提前撤走。',
-      'Use the villages and woods to the north against the daylight advance. Nightwings can switch between wells. Once a well seals, move on.'),
+    routes:text('让巫师站在井北村庄，在戟卫两格内挡住白昼攻势。根语师擅长在林边缠斗，若它正在遮光，先别动它。等井封好，再让夜翼兽补别处的缺口。',
+      'Keep the mage in a village north of a well within two hexes of a Sentinel. A Rootspeaker can pin you at the forest edge, but spare it if it is casting shade. Send a Nightwing to the next gap once a well seals.'),
     outro:text('孩子摸出最后一行字。「白昼钟并不走动，走的是守钟人的脚。」远处，两名守钟人踏上各自的刻度。第三处，指针空着。',
       'The child read the last line. “The Daybell never moves. Its watchmen do.” In the distance two watchmen stepped onto the dial. The third mark was vacant.'),
     home:[13,14],keep:[13,2],vets:[[10,13],[16,13]],recruits:[...troops,'ironwall'],enemies:['infantry','archer','rider'],
-    allies:[['rider',6,11],['rider',20,11],['infantry',12,11],['infantry',17,11],['archer',11,10],
+    allies:[['rider',6,11],['rider',20,11],['gravepike',12,11],['infantry',17,11],['archer',11,10],
       ['archer',21,10],['mage',8,10],['priest',16,10],['ironwall',7,9]],
-    enemy:[['rider',5,4],['mage',10,4],['infantry',15,4],['archer',19,4],['rider',22,4]],
+    enemy:[['rider',5,4],['mage',10,4],['rootcaller',15,4],['archer',19,4],['rider',22,4]],
     guards:[['mage',11,3],['ironwall',15,3]],
     posts:[[4,9,0,'柳井','Willow'],[10,9,0,'铜井','Copper'],[16,9,0,'瓷井','China'],[22,9,0,'霜井','Frost']],
     ambush:[[3,[['mage',3,5],['rider',7,5]],null,0],[4,[['archer',23,6],['mage',18,6]],null,3],
@@ -184,7 +203,8 @@
     },
     hint(s,i,T){
       const n=s.quest.shade[i]
-      return n===2?T('封存','Sealed'):n+'/2 · '+(M.time(s)===3?T('待黎明','Await dawn'):covered(s,i)?T('已挡光','Shaded'):T('暴露','Exposed'))
+      return n===2?T('封存','Sealed'):n+'/2 · '+(M.time(s)===3?T('待黎明','Await dawn'):covered(s,i)?T('已挡光','Shaded'):
+        mirror(s)===i?T('折影','Reflected'):T('暴露','Exposed'))
     },
     turn(s,events){
       const q=s.quest
@@ -192,8 +212,15 @@
         q.read=q.shade.every(n=>n===2)
         return
       }
+      const reflected=mirror(s)
       for(const i of clerks)if(!sealed(s,i)){
-        if(covered(s,i))q.shade[i]++
+        if(i===reflected){
+          q.shade[i]++
+          s.pact.used=1
+          s.pact.progress=i+1
+          const name=posts(s)[i].name
+          M.pactReport(events,'熔甲折影，'+name.zh+'也得到了遮蔽。','The shell reflects a second shadow over '+name.en+'.')
+        }else if(covered(s,i))q.shade[i]++
         else if(++q.cracks===7)return ['lost','quest']
       }
       report(events,'遮光 '+q.shade.join(' / ')+' · 裂纹 '+q.cracks+'/7','Shade '+q.shade.join(' / ')+' · Cracks '+q.cracks+'/7')
@@ -235,6 +262,10 @@
   const sleeping=(s,i)=>i===1&&!s.quest.awake
   const down=s=>hands.filter(i=>!sleeping(s,i)&&!watch(s,i))
   const timeLeft=s=>4-M.time(s)
+  function mothBell(s){
+    const moth=watching(s),u=at(s,posts(s)[1])
+    return moth&&!s.pact.used&&u&&!u.side&&u.gear==='bell'&&M.distance(u,moth)===1
+  }
   function clockStrike(s,events){
     if(M.time(s)!==3)return
     const q=s.quest
@@ -243,6 +274,12 @@
       const base=posts(s)[i],name=base.name
       if(!sleeping(s,i)&&engraved(s,i)){
         report(events,name.zh+' 被披风蒙住了。',name.en+' hidden by a cloak.')
+        continue
+      }
+      if(i!==1&&mothBell(s)){
+        s.pact.used=1
+        s.pact.progress=i+1
+        M.pactReport(events,'琉光蛾跟着铃声飞走了，'+name.zh+'今夜不复活。','The moth follows the bell. '+name.en+' stays down tonight.')
         continue
       }
       const original=i===1?{type:'mage',side:1,branch:1,guard:true,z:0}:map(s).spawns.find(u=>u.guard&&!M.distance(u,base))
@@ -301,14 +338,14 @@
       'Two Hands saluted Cinder. Their third companion still slept in the belfry. He had buried all three in a single snowstorm. “General, how many laps are left?”'),
     tip:text('守钟人离开原位仍须击倒。遮住①③能让第五轮只剩②。没有披风也可以先留残血的守钟人活到分针苏醒，再集火。',
       'Follow a Hand if it leaves its mark. Veil 1 and 3 so only 2 stands in round 5. Without cloaks leave both wounded until the Minute Hand wakes, then strike together.'),
-    routes:text('北刻是铁盾卫，用巫师从山丘打。中刻的法师怕夜翼兽，南刻的狮鹫怕幽影射手。西岸两件披风分别在上下路，每名倒下的守钟人会截断对应的援军。',
-      'Take the northern armored Hand with hill mages, the middle caster with Nightwings and the southern gryphon with bows. Cloaks lie on both western lanes. A fallen Hand also cancels its next wave.'),
+    routes:text('北刻铁卫怕巫师，南刻狮鹫怕双弓。留一名戟卫守中桥西岸，别让提灯卫士摸到主堡。首夜用披风遮住一处刻度。分针苏醒时让夜翼兽咬住它。',
+      'Break the north armor with mages and the south gryphon with two bows. Hold the west end of the center bridge with a Sentinel to stop the Lamplighter. Veil a mark on the first night. Pounce on the waking caster with a Nightwing.'),
     outro:text('三只手终于落了下来。钟壳里没有齿轮，只有一枚银色的乳牙。烬灯记得那个女孩。她曾央求父亲，别再让她过第九个生日。',
       'Three hands fell still. Inside the bell lay a silver milk tooth. Cinder remembered the girl. She had begged her father not to make her turn nine again.'),
     home:[4,10],keep:[21,10],vets:[[3,8],[3,12]],recruits:[...troops,'dryad'],enemies:['infantry','rider','archer'],
-    allies:[['mage',8,5],['mage',7,4],['priest',6,6],['infantry',7,9],['rider',7,11],['rider',9,10],
+    allies:[['mage',8,5],['mage',7,4],['priest',6,6],['gravepike',7,9],['rider',7,11],['rider',9,10],
       ['archer',7,15],['archer',8,16],['infantry',7,17]],
-    enemy:[['archer',17,6],['infantry',18,10]],
+    enemy:[['archer',17,6],['lamplancer',18,10]],
     guards:[['ironwall',12,4],['gryphon',12,16],['archer',20,8]],
     posts:[[12,4,0,'时针','Hour'],[15,10,0,'分针','Minute'],[12,16,0,'秒针','Second']],
     villages:[[6,4],[6,16],[9,8],[10,12],[17,6],[17,14]],
@@ -324,7 +361,7 @@
       line('m',0,[13,7],[17,7],[19,5]);line('m',0,[13,13],[17,13],[19,15])
       road([4,10],[6,4],[12,4],[17,4],[21,10],[17,16],[12,16],[6,16],[4,10]);road([4,10],[21,10])
       road([9,4],[9,8],[9,12],[9,16]);road([13,4],[13,10],[13,16])
-      patch('h',0,[12,4],[12,16],[9,5],[9,15],[13,10]);patch('f',1,[8,15],[8,6])
+      patch('h',0,[12,4],[12,16],[9,5],[9,15],[13,10],[10,4],[10,16]);patch('f',1,[8,15],[8,6]);patch('f',0,[8,10])
     }]
   },{
     init(s){s.quest={rewinds:0,awake:false}},
@@ -343,6 +380,13 @@
     reserved(s,u){return !s.quest.awake||M.time(s)===3&&u.gear==='cloak'&&down(s).some(i=>!M.distance(u,posts(s)[i]))},
     ai(s){
       const targets=hands.map(i=>watch(s,i)).filter(Boolean)
+      // While the minute hand sleeps the two wings may already be clear.
+      // Guard the approach instead of spending three turns under fire.
+      if(!targets.length&&!s.quest.awake){
+        const raiders=s.units.filter(v=>v.side&&!v.guard&&v.type!=='leader'&&
+          v.x<=posts(s)[0].x&&(!s.fog||M.explored(s,v)))
+        if(raiders.length)return assault(s,raiders)
+      }
       if(!targets.length)return
       const hit=assault(s,targets)
       if(hit)return hit
@@ -392,14 +436,14 @@
       'The girl sat at the fork with a box of unused candles. “Break the bell and Father can rest, like you. Or give back nine days so he can apologize to everyone himself.”'),
     tip:text('碎钟时，亡灵也能从③④⑤归影补刻对应的印记。还日时，每次我方收兵，③④⑤各从一格内生命最高且超过 8 点的我方亡灵收 8 生命，换回一天。守到敌方行动结束结算。',
       'When shattering, recalling from 3, 4 or 5 also marks that terrain. When returning days, each of 3, 4 and 5 takes 8 HP from the healthiest friendly Duskborn within one hex at player turn end, earning a day if above 8 HP. Survive the enemy reply.'),
-    routes:text('碎钟每印削去执政官 25% 普攻减伤。还日请带祭司和回春铃。无论选哪条路，每处刻完或还足三天可截住该路援军。烬灯可在岔路归影回堡，选择依然有效。',
-      'Each mark strips 25% strike protection from the Regent. If returning days, take healers and a Verdant bell. Completing a lane stops its reinforcements in either ending. Recall Cinder from the fork to resume recruiting. The choice stands.'),
+    routes:text('碎钟每印削去执政官 25% 普攻减伤，南桥让夜枭隔水破甲后归影。还日用戟卫护住山上的献日者，术士带铃补血。两路都能靠完成各处任务截断援军。',
+      'Each mark strips 25% strike resistance. Cast across the south bridge with the owl, then Recall. To return days, protect donors on the hill with a Sentinel and bring a bell for healing. Both paths can cut off reinforcements at each homestead.'),
     outro:endings[0],
     home:[5,10],keep:[25,10],vets:[[3,8],[3,12]],recruits:[...troops,'dryad','ironwall'],enemies:['archer','infantry','mage','rider'],
-    allies:[['mage',9,5],['infantry',8,7],['archer',10,6],['priest',8,5],['rider',9,9],['infantry',10,11],
-      ['rider',8,13],['archer',9,15],['mage',10,14],['priest',8,16]],
+    allies:[['mage',9,5],['infantry',8,7],['archer',10,6],['priest',8,5],['rider',9,9],['gravepike',10,11],
+      ['wispwing',8,13],['archer',9,15],['mage',10,14],['priest',8,16]],
 
-    enemy:[['infantry',16,6],['rider',15,8],['archer',17,11],['mage',16,14],['ironwall',18,15],['mage',20,8],['infantry',20,12]],
+    enemy:[['infantry',16,6],['outrider',15,8],['archer',17,11],['mage',16,14],['ironwall',18,15],['cinderseer',20,8],['infantry',20,12]],
     guards:[['archer',21,6],['rider',21,14],['smith',23,9],['priest',23,11]],
     posts:[[7,8,0,'碎钟誓','Shatter'],[7,12,0,'还日誓','Return'],[13,5,0,'林中旧宅','Woods'],[13,10,0,'山上旧宅','Hill'],[13,15,0,'桥上旧宅','Bridge']],
     villages:[[6,5],[6,15],[11,8],[11,12],[19,5],[19,15],[22,10]],
@@ -407,7 +451,7 @@
       [5,[['infantry',7,14],['mage',6,13]],null,4],[8,[['mage',8,4],['rider',7,7]],null,2],
       [10,[['archer',8,12],['ironwall',6,11]],null,3],[12,[['rider',7,15],['infantry',6,12]],null,4]],
     fragments:[[10,4],[11,16],[15,10]],goods:[['bell',11,5],['prism',12,10],['cloak',11,14],['elixir',14,9],['potion',11,6],['boots',12,15],['potion',11,15]],
-    vault:['aurora',16,10],wards:[ward('fragment',[15,10],'glowmoth',{fragments:2,hp:85,attack:22})],
+    vault:['aurora',16,10],wards:[ward('fragment',[15,10],'lanternbee',{fragments:2,hp:85,attack:22})],
     plan:[({line,patch,road})=>{
       patch('m',4,[0,0],[0,20],[30,0],[30,20]);patch('m',2,[18,8],[18,12])
       patch('f',3,[13,5],[23,13],[8,15]);patch('h',2,[13,10],[22,7])
@@ -415,7 +459,7 @@
       road([5,10],[7,8],[10,5],[13,5],[19,5],[25,10],[19,15],[13,15],[10,15],[7,12],[5,10])
       road([5,10],[25,10]);road([11,5],[11,15]);road([20,5],[20,15])
       patch('f',1,[13,5]);patch('h',1,[13,10]);patch('b',0,[12,15],[13,15],[14,15])
-      patch('f',1,[7,8],[7,12]);patch('h',1,[8,6],[8,14])
+      patch('f',1,[7,8],[7,12]);patch('h',1,[8,6],[8,14]);patch('f',0,[12,14],[11,15])
     }]
   },{
     init(s){s.quest={path:0,runes:[0,0,0],safe:false}},
@@ -541,4 +585,26 @@
     }
   })
 
+  Object.assign(M.pactPlans??={}, {
+    dusk10:{
+      type:'slagboar',stationary:true,title:text('一束光，两道影','Two shadows'),
+      valid:(s,p)=>p.used===0?p.progress===0:p.used===1&&[2,3].includes(p.progress)&&s.quest?.shade?.[p.progress-1]>0,
+      task:text('仅限熔甲豚平静驻守时。黎明或黄昏，带火晶石守住它正北相邻的山丘，直到敌军行动结束。',
+        'Only while the boar guards peacefully. At dawn or dusk, hold the hill immediately north of it with a Fire prism through the enemy turn.'),
+      reward:text('这道光影还能替另一口中井遮光一次。黎明补③，黄昏补②。已有遮蔽或已封存时保留机会。','Also shade the other central well once, 3 at dawn or 2 at dusk. Save the effect if it is shaded or sealed.'),
+      status:(s,p)=>p.used?text('已替第 '+p.progress+' 井遮光。','Second shadow cast on well '+p.progress+'.'):
+        !watching(s)?text('熔甲不再反光。','The shell no longer reflects.'):mirror(s)>=0?text('已对准，守到轮末。','Aligned. Hold until round end.'):
+        M.time(s)%2?text('等待黎明或黄昏。','Wait for dawn or dusk.'):text('检查火晶石和中井。','Check the prism and central wells.')
+    },
+    dusk11:{
+      type:'glowmoth',stationary:true,title:text('借一声晚钟','A borrowed chime'),
+      valid:(s,p)=>p.used===0?p.progress===0:p.used===1&&[1,3].includes(p.progress)&&s.round>=4,
+      task:text('仅限琉光蛾平静驻守时。夜末让携回春铃的友军守住②分针刻度，并击倒①或③守钟人。',
+        'Only while the moth guards peacefully. At night’s end hold Minute mark 2 with a Verdant bell wearer and defeat Hand 1 or 3.'),
+      reward:text('拦下一次外圈复活，优先①，跳过已被披风遮住的刻度。②仍会醒来或复活。','Prevent a single outer revival. Try 1 before 3 and skip cloaked marks. Hand 2 still wakes or revives.'),
+      status:(s,p)=>p.used?text('已阻止第 '+p.progress+' 针复活一次。','Prevented one revival of Hand '+p.progress+'.'):
+        !watching(s)?text('琉光蛾已离开钟楼。','The moth has left the clock.'):mothBell(s)?text('铃已就位，守到夜末。','Bell ready. Hold until night ends.'):
+        text('带回春铃到②。','Take the bell to 2.')
+    }
+  })
 })()

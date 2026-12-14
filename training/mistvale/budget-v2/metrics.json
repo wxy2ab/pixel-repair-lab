@@ -1,0 +1,475 @@
+{
+  "version": 2,
+  "sha256": "ffe39ef3d7942a69ee7663c21a0d7b5b1ac3e4a924ff491f6e05dbe8a412b242",
+  "scenarios": 6600,
+  "start": 60,
+  "features": 86,
+  "pairs": 5553,
+  "skipped": 1047,
+  "fit": {
+    "clip": 0.4,
+    "lambda": 0.08,
+    "threshold": 0.6,
+    "margin": 0.01216304,
+    "quality": -0.001160385
+  },
+  "splits": {
+    "train": {
+      "count": 3324,
+      "mobilize": 685,
+      "different": 2575,
+      "terminals": 1336,
+      "returns": {
+        "field": -0.03737741,
+        "development": -0.03532685,
+        "legacy": -0.03283223,
+        "policy": -0.02759894
+      },
+      "versusField": {
+        "gain": 0.00977847,
+        "se": 0.00264482,
+        "interval95": [
+          0.00459463,
+          0.01496231
+        ]
+      },
+      "versusDevelopment": {
+        "gain": 0.00772791,
+        "se": 0.00154946,
+        "interval95": [
+          0.00469098,
+          0.01076485
+        ]
+      },
+      "versusLegacy": {
+        "gain": 0.00523329,
+        "se": 0.00176652,
+        "interval95": [
+          0.0017709,
+          0.00869567
+        ]
+      },
+      "stage": [
+        {
+          "stage": 0,
+          "scenarios": 1169,
+          "count": 990,
+          "mobilize": 276,
+          "different": 678,
+          "terminals": 575,
+          "returns": {
+            "field": -0.20662597,
+            "development": -0.21824789,
+            "legacy": -0.2143637,
+            "policy": -0.20849392
+          },
+          "versusField": {
+            "gain": -0.00186795,
+            "se": 0.00555319,
+            "interval95": [
+              -0.0127522,
+              0.0090163
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00975397,
+            "se": 0.0038545,
+            "interval95": [
+              0.00219915,
+              0.01730878
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.00586978,
+            "se": 0.00369492,
+            "interval95": [
+              -0.00137227,
+              0.01311183
+            ]
+          }
+        },
+        {
+          "stage": 1,
+          "scenarios": 1195,
+          "count": 1095,
+          "mobilize": 118,
+          "different": 828,
+          "terminals": 500,
+          "returns": {
+            "field": -0.19007547,
+            "development": -0.17622387,
+            "legacy": -0.17808748,
+            "policy": -0.171785
+          },
+          "versusField": {
+            "gain": 0.01829047,
+            "se": 0.00531216,
+            "interval95": [
+              0.00787864,
+              0.0287023
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00443887,
+            "se": 0.00271153,
+            "interval95": [
+              -0.00087574,
+              0.00975348
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.00630247,
+            "se": 0.00354229,
+            "interval95": [
+              -0.00064041,
+              0.01324536
+            ]
+          }
+        },
+        {
+          "stage": 2,
+          "scenarios": 1558,
+          "count": 1239,
+          "mobilize": 291,
+          "different": 1069,
+          "terminals": 261,
+          "returns": {
+            "field": 0.23280859,
+            "development": 0.23535439,
+            "legacy": 0.24059042,
+            "policy": 0.2443702
+          },
+          "versusField": {
+            "gain": 0.01156161,
+            "se": 0.00291674,
+            "interval95": [
+              0.0058448,
+              0.01727843
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00901581,
+            "se": 0.00143217,
+            "interval95": [
+              0.00620876,
+              0.01182286
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.00377978,
+            "se": 0.00198867,
+            "interval95": [
+              -0.000118,
+              0.00767757
+            ]
+          }
+        }
+      ]
+    },
+    "validation": {
+      "count": 850,
+      "mobilize": 177,
+      "different": 674,
+      "terminals": 325,
+      "returns": {
+        "field": -0.05231283,
+        "development": -0.04510126,
+        "legacy": -0.04700954,
+        "policy": -0.04462338
+      },
+      "versusField": {
+        "gain": 0.00768946,
+        "se": 0.00587951,
+        "interval95": [
+          -0.00383438,
+          0.01921329
+        ]
+      },
+      "versusDevelopment": {
+        "gain": 0.00047788,
+        "se": 0.00327653,
+        "interval95": [
+          -0.00594412,
+          0.00689989
+        ]
+      },
+      "versusLegacy": {
+        "gain": 0.00238617,
+        "se": 0.00408327,
+        "interval95": [
+          -0.00561705,
+          0.01038938
+        ]
+      },
+      "stage": [
+        {
+          "stage": 0,
+          "scenarios": 324,
+          "count": 266,
+          "mobilize": 75,
+          "different": 190,
+          "terminals": 133,
+          "returns": {
+            "field": -0.22194683,
+            "development": -0.21838352,
+            "legacy": -0.21808694,
+            "policy": -0.21790235
+          },
+          "versusField": {
+            "gain": 0.00404447,
+            "se": 0.01074145,
+            "interval95": [
+              -0.01700876,
+              0.0250977
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00048116,
+            "se": 0.00911623,
+            "interval95": [
+              -0.01738666,
+              0.01834898
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.00018458,
+            "se": 0.00914444,
+            "interval95": [
+              -0.01773852,
+              0.01810769
+            ]
+          }
+        },
+        {
+          "stage": 1,
+          "scenarios": 266,
+          "count": 248,
+          "mobilize": 24,
+          "different": 196,
+          "terminals": 109,
+          "returns": {
+            "field": -0.20649582,
+            "development": -0.17956795,
+            "legacy": -0.18856759,
+            "policy": -0.18442219
+          },
+          "versusField": {
+            "gain": 0.02207363,
+            "se": 0.01226875,
+            "interval95": [
+              -0.00197313,
+              0.04612038
+            ]
+          },
+          "versusDevelopment": {
+            "gain": -0.00485425,
+            "se": 0.00476357,
+            "interval95": [
+              -0.01419084,
+              0.00448235
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.0041454,
+            "se": 0.00793637,
+            "interval95": [
+              -0.01140989,
+              0.01970069
+            ]
+          }
+        },
+        {
+          "stage": 2,
+          "scenarios": 421,
+          "count": 336,
+          "mobilize": 78,
+          "different": 288,
+          "terminals": 83,
+          "returns": {
+            "field": 0.19578247,
+            "development": 0.19132974,
+            "legacy": 0.19291005,
+            "policy": 0.19574065
+          },
+          "versusField": {
+            "gain": -0.00004182,
+            "se": 0.00817262,
+            "interval95": [
+              -0.01606016,
+              0.01597652
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00441091,
+            "se": 0.00208011,
+            "interval95": [
+              0.0003339,
+              0.00848792
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.0028306,
+            "se": 0.00449803,
+            "interval95": [
+              -0.00598553,
+              0.01164674
+            ]
+          }
+        }
+      ]
+    },
+    "holdout": {
+      "count": 1379,
+      "mobilize": 273,
+      "different": 1063,
+      "terminals": 575,
+      "returns": {
+        "field": -0.03778397,
+        "development": -0.04105383,
+        "legacy": -0.0405398,
+        "policy": -0.03908823
+      },
+      "versusField": {
+        "gain": -0.00130426,
+        "se": 0.00434203,
+        "interval95": [
+          -0.00981464,
+          0.00720612
+        ]
+      },
+      "versusDevelopment": {
+        "gain": 0.0019656,
+        "se": 0.00158493,
+        "interval95": [
+          -0.00114086,
+          0.00507206
+        ]
+      },
+      "versusLegacy": {
+        "gain": 0.00145157,
+        "se": 0.00221168,
+        "interval95": [
+          -0.00288332,
+          0.00578647
+        ]
+      },
+      "stage": [
+        {
+          "stage": 0,
+          "scenarios": 487,
+          "count": 401,
+          "mobilize": 122,
+          "different": 268,
+          "terminals": 238,
+          "returns": {
+            "field": -0.16365066,
+            "development": -0.16745882,
+            "legacy": -0.16716645,
+            "policy": -0.1704506
+          },
+          "versusField": {
+            "gain": -0.00679994,
+            "se": 0.00964117,
+            "interval95": [
+              -0.02569662,
+              0.01209675
+            ]
+          },
+          "versusDevelopment": {
+            "gain": -0.00299178,
+            "se": 0.00361676,
+            "interval95": [
+              -0.01008062,
+              0.00409707
+            ]
+          },
+          "versusLegacy": {
+            "gain": -0.00328415,
+            "se": 0.00472833,
+            "interval95": [
+              -0.01255167,
+              0.00598338
+            ]
+          }
+        },
+        {
+          "stage": 1,
+          "scenarios": 519,
+          "count": 464,
+          "mobilize": 48,
+          "different": 350,
+          "terminals": 221,
+          "returns": {
+            "field": -0.2218893,
+            "development": -0.22425794,
+            "legacy": -0.22588264,
+            "policy": -0.22315458
+          },
+          "versusField": {
+            "gain": -0.00126528,
+            "se": 0.00740742,
+            "interval95": [
+              -0.01578382,
+              0.01325326
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00110336,
+            "se": 0.00235947,
+            "interval95": [
+              -0.0035212,
+              0.00572792
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.00272806,
+            "se": 0.00334548,
+            "interval95": [
+              -0.00382907,
+              0.0092852
+            ]
+          }
+        },
+        {
+          "stage": 2,
+          "scenarios": 661,
+          "count": 514,
+          "mobilize": 103,
+          "different": 445,
+          "terminals": 116,
+          "returns": {
+            "field": 0.22660789,
+            "development": 0.22294444,
+            "legacy": 0.22556207,
+            "policy": 0.22955593
+          },
+          "versusField": {
+            "gain": 0.00294804,
+            "se": 0.005877,
+            "interval95": [
+              -0.00857087,
+              0.01446695
+            ]
+          },
+          "versusDevelopment": {
+            "gain": 0.00661149,
+            "se": 0.00235147,
+            "interval95": [
+              0.00200261,
+              0.01122036
+            ]
+          },
+          "versusLegacy": {
+            "gain": 0.00399386,
+            "se": 0.00353316,
+            "interval95": [
+              -0.00293113,
+              0.01091884
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "deployed": false
+}

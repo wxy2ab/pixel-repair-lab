@@ -6,12 +6,25 @@
 .domain-list [data-domain=spring]{--accent:#8dd4eb}
 .domain-list .btn{height:auto;min-height:42px;justify-content:start;white-space:normal;text-align:left;line-height:1.42;padding:7px 10px;font-size:14px;gap:4px}
 .domain-list .btn.domain-locate{color:var(--accent);border:none;box-shadow:none;background:transparent;padding:0;gap:9px}
-.domain-list .domain-locate .ic{color:inherit}
+.domain-list .domain-art{width:64px;height:auto;flex:none;image-rendering:pixelated;filter:drop-shadow(0 2px 3px #06101999)}
+.domain-list .domain-locate b{display:block;font-size:16px}
+.domain-list .domain-locate .ic{color:inherit;margin-left:auto;flex:none}
 .domain-list small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-.domain-list summary{cursor:pointer;padding:8px 0 3px;color:var(--accent)}
-.domain-list details p{border-left:2px solid #456072;padding-left:9px}
+.domain-list summary{cursor:pointer;padding:12px 0;min-height:44px;color:var(--accent);-webkit-tap-highlight-color:transparent}
+.domain-list summary:active{color:var(--gold)}
+.domain-list details p{display:flex;align-items:center;gap:8px;border-left:2px solid #456072;padding-left:6px;text-wrap:pretty}
+.domain-list details .domain-art{width:44px}
 .domain-list details b{color:var(--gold)}
-.domain-list .btn.domain-upgrade{align-items:stretch;flex-direction:column;margin-top:7px}
-.domain-list .domain-upgrade span{font-size:13px;font-weight:400;color:#d8e8eb}
+.domain-list .btn.domain-upgrade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 9px;margin-top:7px}
+.domain-list .domain-upgrade .domain-art{grid-row:1/4;width:56px}
+.domain-list .domain-upgrade>span{font-size:13px;font-weight:400;color:#d8e8eb}
+.domain-list .domain-next{display:inline-block;font-size:13px;font-weight:500;color:#e1d3b4}
 .domain-list .domain-upgrade:disabled{opacity:.74}
 .domain-list .domain-upgrade:disabled small{color:#fdb7a2}
+@media(max-width:440px){
+  .domain-list article{padding:8px}
+  .domain-list .domain-locate .domain-art{width:54px}
+  .domain-list .domain-upgrade .domain-art{grid-row:auto;width:48px}
+  .domain-list .domain-upgrade>:is(span,small){grid-column:1/-1}
+  .domain-list .domain-next{display:block}
+}

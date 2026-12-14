@@ -1,0 +1,38 @@
+{
+  "material": {
+    "n": 1962,
+    "correct": 1438,
+    "accuracy": 0.7329,
+    "pairs": 710,
+    "ordered": 459,
+    "pairAccuracy": 0.6465,
+    "brier": 0.1803
+  },
+  "equal": {
+    "n": 1962,
+    "correct": 1453,
+    "accuracy": 0.7406,
+    "pairs": 710,
+    "ordered": 475,
+    "pairAccuracy": 0.669,
+    "brier": 0.1785
+  },
+  "learned": {
+    "n": 1962,
+    "correct": 1508,
+    "accuracy": 0.7686,
+    "pairs": 710,
+    "ordered": 494,
+    "pairAccuracy": 0.6958,
+    "brier": 0.1595
+  },
+  "coverage": {
+    "positions": 2600,
+    "twoRounds": 434,
+    "openings": 15600,
+    "terminals": 10800,
+    "commands": 846025,
+    "turns": 103002,
+    "cuts": 11129
+  }
+}

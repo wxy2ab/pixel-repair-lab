@@ -1,0 +1,2523 @@
+{
+  "winner": "refined",
+  "fixed": "siege",
+  "actions": [
+    "ordinary",
+    "volley",
+    "swift",
+    "line",
+    "siege",
+    "counter"
+  ],
+  "select": {
+    "jobs": [
+      {
+        "part": "select",
+        "base": 55000,
+        "count": 4,
+        "file": "select-000.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55004,
+        "count": 4,
+        "file": "select-001.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55008,
+        "count": 4,
+        "file": "select-002.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55012,
+        "count": 4,
+        "file": "select-003.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55016,
+        "count": 4,
+        "file": "select-004.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55020,
+        "count": 4,
+        "file": "select-005.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55024,
+        "count": 4,
+        "file": "select-006.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55028,
+        "count": 4,
+        "file": "select-007.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55032,
+        "count": 4,
+        "file": "select-008.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55036,
+        "count": 4,
+        "file": "select-009.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55040,
+        "count": 4,
+        "file": "select-010.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55044,
+        "count": 4,
+        "file": "select-011.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55048,
+        "count": 4,
+        "file": "select-012.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55052,
+        "count": 4,
+        "file": "select-013.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55056,
+        "count": 4,
+        "file": "select-014.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55060,
+        "count": 4,
+        "file": "select-015.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55064,
+        "count": 4,
+        "file": "select-016.json.gz"
+      },
+      {
+        "part": "select",
+        "base": 55068,
+        "count": 4,
+        "file": "select-017.json.gz"
+      }
+    ],
+    "n": 72,
+    "scores": {
+      "refined": {
+        "wins": 70,
+        "losses": 2,
+        "winPct": 97.222222,
+        "decisive": 15,
+        "timeouts": 2,
+        "meanScore": 0.7206808333333333,
+        "meanTurns": 7.027778,
+        "meanWinTurns": 6.228571,
+        "meanCasualties": 6.055556,
+        "meanWinCasualties": 3.985714
+      },
+      "initial": {
+        "wins": 70,
+        "losses": 2,
+        "winPct": 97.222222,
+        "decisive": 13,
+        "timeouts": 2,
+        "meanScore": 0.7128059583333334,
+        "meanTurns": 7.319444,
+        "meanWinTurns": 6.385714,
+        "meanCasualties": 6.111111,
+        "meanWinCasualties": 4.114286
+      },
+      "siege": {
+        "wins": 68,
+        "losses": 4,
+        "winPct": 94.444444,
+        "decisive": 17,
+        "timeouts": 4,
+        "meanScore": 0.6858807916666667,
+        "meanTurns": 7.597222,
+        "meanWinTurns": 6.132353,
+        "meanCasualties": 7.75,
+        "meanWinCasualties": 3.647059
+      },
+      "swift": {
+        "wins": 66,
+        "losses": 6,
+        "winPct": 91.666667,
+        "decisive": 15,
+        "timeouts": 4,
+        "meanScore": 0.6287295972222222,
+        "meanTurns": 8.263889,
+        "meanWinTurns": 6.257576,
+        "meanCasualties": 10.138889,
+        "meanWinCasualties": 4.848485
+      },
+      "ordinary": {
+        "wins": 59,
+        "losses": 13,
+        "winPct": 81.944444,
+        "decisive": 20,
+        "timeouts": 10,
+        "meanScore": 0.48874905555555553,
+        "meanTurns": 11.013889,
+        "meanWinTurns": 7.525424,
+        "meanCasualties": 11.861111,
+        "meanWinCasualties": 4.59322
+      }
+    },
+    "pairs": {
+      "refined-vs-initial": {
+        "gain": 2,
+        "loss": 2,
+        "unchanged": 68,
+        "net": 0,
+        "netPct": 0
+      },
+      "refined-vs-siege": {
+        "gain": 3,
+        "loss": 1,
+        "unchanged": 68,
+        "net": 2,
+        "netPct": 2.777778
+      },
+      "refined-vs-swift": {
+        "gain": 6,
+        "loss": 2,
+        "unchanged": 64,
+        "net": 4,
+        "netPct": 5.555556
+      },
+      "refined-vs-ordinary": {
+        "gain": 12,
+        "loss": 1,
+        "unchanged": 59,
+        "net": 11,
+        "netPct": 15.277778
+      },
+      "initial-vs-siege": {
+        "gain": 4,
+        "loss": 2,
+        "unchanged": 66,
+        "net": 2,
+        "netPct": 2.777778
+      },
+      "initial-vs-swift": {
+        "gain": 5,
+        "loss": 1,
+        "unchanged": 66,
+        "net": 4,
+        "netPct": 5.555556
+      },
+      "initial-vs-ordinary": {
+        "gain": 13,
+        "loss": 2,
+        "unchanged": 57,
+        "net": 11,
+        "netPct": 15.277778
+      },
+      "siege-vs-swift": {
+        "gain": 6,
+        "loss": 4,
+        "unchanged": 62,
+        "net": 2,
+        "netPct": 2.777778
+      },
+      "siege-vs-ordinary": {
+        "gain": 9,
+        "loss": 0,
+        "unchanged": 63,
+        "net": 9,
+        "netPct": 12.5
+      },
+      "swift-vs-ordinary": {
+        "gain": 12,
+        "loss": 5,
+        "unchanged": 55,
+        "net": 7,
+        "netPct": 9.722222
+      }
+    }
+  },
+  "test": {
+    "jobs": [
+      {
+        "part": "test",
+        "base": 77000,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-000.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77004,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-001.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77008,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-002.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77012,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-003.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77016,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-004.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77020,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-005.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77024,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-006.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77028,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-007.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77032,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-008.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77036,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-009.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77040,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-010.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77044,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-011.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77048,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-012.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77052,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-013.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77056,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-014.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77060,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-015.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77064,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-016.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77068,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-017.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77072,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-018.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77076,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-019.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77080,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-020.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77084,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-021.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77088,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-022.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77092,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-023.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77096,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-024.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77100,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-025.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77104,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-026.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77108,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-027.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77112,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-028.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77116,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-029.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77120,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-030.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77124,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-031.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77128,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-032.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77132,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-033.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77136,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-034.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77140,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-035.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77144,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-036.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77148,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-037.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77152,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-038.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77156,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-039.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77160,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-040.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77164,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-041.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77168,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-042.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77172,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-043.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77176,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-044.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77180,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-045.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77184,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-046.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77188,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-047.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77192,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-048.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77196,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-049.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77200,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-050.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77204,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-051.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77208,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-052.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77212,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-053.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77216,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-054.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77220,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-055.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77224,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-056.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77228,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-057.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77232,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-058.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77236,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-059.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77240,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-060.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77244,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-061.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77248,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-062.json.gz"
+      },
+      {
+        "part": "test",
+        "base": 77252,
+        "count": 4,
+        "fixed": "siege",
+        "file": "test-063.json.gz"
+      }
+    ],
+    "n": 256,
+    "scores": {
+      "model": {
+        "wins": 243,
+        "losses": 13,
+        "winPct": 94.921875,
+        "decisive": 43,
+        "timeouts": 8,
+        "meanScore": 0.6670152890625,
+        "meanTurns": 7.925781,
+        "meanWinTurns": 7.226337,
+        "meanCasualties": 7.128906,
+        "meanWinCasualties": 5.395062
+      },
+      "ordinary": {
+        "wins": 207,
+        "losses": 49,
+        "winPct": 80.859375,
+        "decisive": 25,
+        "timeouts": 25,
+        "meanScore": 0.407987125,
+        "meanTurns": 11.460938,
+        "meanWinTurns": 9.444444,
+        "meanCasualties": 12.203125,
+        "meanWinCasualties": 7.429952
+      },
+      "fixed": {
+        "wins": 238,
+        "losses": 18,
+        "winPct": 92.96875,
+        "decisive": 45,
+        "timeouts": 10,
+        "meanScore": 0.63708286328125,
+        "meanTurns": 8.285156,
+        "meanWinTurns": 7.205882,
+        "meanCasualties": 7.949219,
+        "meanWinCasualties": 5.201681
+      }
+    },
+    "pairs": {
+      "model-vs-ordinary": {
+        "gain": 42,
+        "loss": 6,
+        "unchanged": 208,
+        "net": 36,
+        "netPct": 14.0625
+      },
+      "model-vs-fixed": {
+        "gain": 11,
+        "loss": 6,
+        "unchanged": 239,
+        "net": 5,
+        "netPct": 1.953125
+      },
+      "ordinary-vs-fixed": {
+        "gain": 8,
+        "loss": 39,
+        "unchanged": 209,
+        "net": -31,
+        "netPct": -12.109375
+      }
+    },
+    "groups": {
+      "mode": {
+        "war": {
+          "n": 130,
+          "scores": {
+            "model": {
+              "wins": 123,
+              "losses": 7,
+              "winPct": 94.615385,
+              "decisive": 20,
+              "timeouts": 4,
+              "meanScore": 0.6577939307692308,
+              "meanTurns": 7.446154,
+              "meanWinTurns": 6.829268,
+              "meanCasualties": 5.746154,
+              "meanWinCasualties": 4.390244
+            },
+            "ordinary": {
+              "wins": 103,
+              "losses": 27,
+              "winPct": 79.230769,
+              "decisive": 12,
+              "timeouts": 18,
+              "meanScore": 0.37680612307692307,
+              "meanTurns": 11.561538,
+              "meanWinTurns": 8.825243,
+              "meanCasualties": 12.484615,
+              "meanWinCasualties": 6.485437
+            },
+            "fixed": {
+              "wins": 124,
+              "losses": 6,
+              "winPct": 95.384615,
+              "decisive": 24,
+              "timeouts": 2,
+              "meanScore": 0.6757929769230769,
+              "meanTurns": 7.423077,
+              "meanWinTurns": 7.08871,
+              "meanCasualties": 5.784615,
+              "meanWinCasualties": 4.887097
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 23,
+              "loss": 3,
+              "unchanged": 104,
+              "net": 20,
+              "netPct": 15.384615
+            },
+            "model-vs-fixed": {
+              "gain": 3,
+              "loss": 4,
+              "unchanged": 123,
+              "net": -1,
+              "netPct": -0.769231
+            },
+            "ordinary-vs-fixed": {
+              "gain": 1,
+              "loss": 22,
+              "unchanged": 107,
+              "net": -21,
+              "netPct": -16.153846
+            }
+          }
+        },
+        "city": {
+          "n": 126,
+          "scores": {
+            "model": {
+              "wins": 120,
+              "losses": 6,
+              "winPct": 95.238095,
+              "decisive": 23,
+              "timeouts": 4,
+              "meanScore": 0.6765293888888889,
+              "meanTurns": 8.420635,
+              "meanWinTurns": 7.633333,
+              "meanCasualties": 8.555556,
+              "meanWinCasualties": 6.425
+            },
+            "ordinary": {
+              "wins": 104,
+              "losses": 22,
+              "winPct": 82.539683,
+              "decisive": 13,
+              "timeouts": 7,
+              "meanScore": 0.440158,
+              "meanTurns": 11.357143,
+              "meanWinTurns": 10.057692,
+              "meanCasualties": 11.912698,
+              "meanWinCasualties": 8.365385
+            },
+            "fixed": {
+              "wins": 114,
+              "losses": 12,
+              "winPct": 90.47619,
+              "decisive": 21,
+              "timeouts": 8,
+              "meanScore": 0.5971438571428572,
+              "meanTurns": 9.174603,
+              "meanWinTurns": 7.333333,
+              "meanCasualties": 10.18254,
+              "meanWinCasualties": 5.54386
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 19,
+              "loss": 3,
+              "unchanged": 104,
+              "net": 16,
+              "netPct": 12.698413
+            },
+            "model-vs-fixed": {
+              "gain": 8,
+              "loss": 2,
+              "unchanged": 116,
+              "net": 6,
+              "netPct": 4.761905
+            },
+            "ordinary-vs-fixed": {
+              "gain": 7,
+              "loss": 17,
+              "unchanged": 102,
+              "net": -10,
+              "netPct": -7.936508
+            }
+          }
+        }
+      },
+      "size": {
+        "1": {
+          "n": 125,
+          "scores": {
+            "model": {
+              "wins": 121,
+              "losses": 4,
+              "winPct": 96.8,
+              "decisive": 22,
+              "timeouts": 2,
+              "meanScore": 0.7000149360000001,
+              "meanTurns": 6.896,
+              "meanWinTurns": 6.603306,
+              "meanCasualties": 5.32,
+              "meanWinCasualties": 4.743802
+            },
+            "ordinary": {
+              "wins": 103,
+              "losses": 22,
+              "winPct": 82.4,
+              "decisive": 12,
+              "timeouts": 8,
+              "meanScore": 0.42948166400000004,
+              "meanTurns": 10.168,
+              "meanWinTurns": 9.106796,
+              "meanCasualties": 10.592,
+              "meanWinCasualties": 7.407767
+            },
+            "fixed": {
+              "wins": 119,
+              "losses": 6,
+              "winPct": 95.2,
+              "decisive": 24,
+              "timeouts": 2,
+              "meanScore": 0.675233728,
+              "meanTurns": 7.144,
+              "meanWinTurns": 6.798319,
+              "meanCasualties": 5.744,
+              "meanWinCasualties": 4.781513
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 19,
+              "loss": 1,
+              "unchanged": 105,
+              "net": 18,
+              "netPct": 14.4
+            },
+            "model-vs-fixed": {
+              "gain": 4,
+              "loss": 2,
+              "unchanged": 119,
+              "net": 2,
+              "netPct": 1.6
+            },
+            "ordinary-vs-fixed": {
+              "gain": 2,
+              "loss": 18,
+              "unchanged": 105,
+              "net": -16,
+              "netPct": -12.8
+            }
+          }
+        },
+        "2": {
+          "n": 131,
+          "scores": {
+            "model": {
+              "wins": 122,
+              "losses": 9,
+              "winPct": 93.129771,
+              "decisive": 21,
+              "timeouts": 6,
+              "meanScore": 0.6355270763358779,
+              "meanTurns": 8.908397,
+              "meanWinTurns": 7.844262,
+              "meanCasualties": 8.854962,
+              "meanWinCasualties": 6.040984
+            },
+            "ordinary": {
+              "wins": 104,
+              "losses": 27,
+              "winPct": 79.389313,
+              "decisive": 13,
+              "timeouts": 17,
+              "meanScore": 0.38747706870229004,
+              "meanTurns": 12.694656,
+              "meanWinTurns": 9.778846,
+              "meanCasualties": 13.740458,
+              "meanWinCasualties": 7.451923
+            },
+            "fixed": {
+              "wins": 119,
+              "losses": 12,
+              "winPct": 90.839695,
+              "decisive": 21,
+              "timeouts": 8,
+              "meanScore": 0.6006793664122138,
+              "meanTurns": 9.374046,
+              "meanWinTurns": 7.613445,
+              "meanCasualties": 10.053435,
+              "meanWinCasualties": 5.621849
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 23,
+              "loss": 5,
+              "unchanged": 103,
+              "net": 18,
+              "netPct": 13.740458
+            },
+            "model-vs-fixed": {
+              "gain": 7,
+              "loss": 4,
+              "unchanged": 120,
+              "net": 3,
+              "netPct": 2.290076
+            },
+            "ordinary-vs-fixed": {
+              "gain": 6,
+              "loss": 21,
+              "unchanged": 104,
+              "net": -15,
+              "netPct": -11.450382
+            }
+          }
+        }
+      },
+      "difficulty": {
+        "1": {
+          "n": 134,
+          "scores": {
+            "model": {
+              "wins": 128,
+              "losses": 6,
+              "winPct": 95.522388,
+              "decisive": 28,
+              "timeouts": 3,
+              "meanScore": 0.6891542686567164,
+              "meanTurns": 7.61194,
+              "meanWinTurns": 7.070313,
+              "meanCasualties": 6.649254,
+              "meanWinCasualties": 5.117188
+            },
+            "ordinary": {
+              "wins": 120,
+              "losses": 14,
+              "winPct": 89.552239,
+              "decisive": 12,
+              "timeouts": 8,
+              "meanScore": 0.545996,
+              "meanTurns": 10.880597,
+              "meanWinTurns": 9.666667,
+              "meanCasualties": 10.962687,
+              "meanWinCasualties": 7.808333
+            },
+            "fixed": {
+              "wins": 127,
+              "losses": 7,
+              "winPct": 94.776119,
+              "decisive": 35,
+              "timeouts": 5,
+              "meanScore": 0.6924460373134328,
+              "meanTurns": 7.977612,
+              "meanWinTurns": 6.913386,
+              "meanCasualties": 7.335821,
+              "meanWinCasualties": 4.755906
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 11,
+              "loss": 3,
+              "unchanged": 120,
+              "net": 8,
+              "netPct": 5.970149
+            },
+            "model-vs-fixed": {
+              "gain": 3,
+              "loss": 2,
+              "unchanged": 129,
+              "net": 1,
+              "netPct": 0.746269
+            },
+            "ordinary-vs-fixed": {
+              "gain": 4,
+              "loss": 11,
+              "unchanged": 119,
+              "net": -7,
+              "netPct": -5.223881
+            }
+          }
+        },
+        "2": {
+          "n": 122,
+          "scores": {
+            "model": {
+              "wins": 115,
+              "losses": 7,
+              "winPct": 94.262295,
+              "decisive": 15,
+              "timeouts": 5,
+              "meanScore": 0.6426987049180328,
+              "meanTurns": 8.270492,
+              "meanWinTurns": 7.4,
+              "meanCasualties": 7.655738,
+              "meanWinCasualties": 5.704348
+            },
+            "ordinary": {
+              "wins": 87,
+              "losses": 35,
+              "winPct": 71.311475,
+              "decisive": 13,
+              "timeouts": 17,
+              "meanScore": 0.25640360655737704,
+              "meanTurns": 12.098361,
+              "meanWinTurns": 9.137931,
+              "meanCasualties": 13.565574,
+              "meanWinCasualties": 6.908046
+            },
+            "fixed": {
+              "wins": 111,
+              "losses": 11,
+              "winPct": 90.983607,
+              "decisive": 10,
+              "timeouts": 5,
+              "meanScore": 0.5762741311475409,
+              "meanTurns": 8.622951,
+              "meanWinTurns": 7.540541,
+              "meanCasualties": 8.622951,
+              "meanWinCasualties": 5.711712
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 31,
+              "loss": 3,
+              "unchanged": 88,
+              "net": 28,
+              "netPct": 22.95082
+            },
+            "model-vs-fixed": {
+              "gain": 8,
+              "loss": 4,
+              "unchanged": 110,
+              "net": 4,
+              "netPct": 3.278689
+            },
+            "ordinary-vs-fixed": {
+              "gain": 4,
+              "loss": 28,
+              "unchanged": 90,
+              "net": -24,
+              "netPct": -19.672131
+            }
+          }
+        }
+      },
+      "race": {
+        "0": {
+          "n": 49,
+          "scores": {
+            "model": {
+              "wins": 47,
+              "losses": 2,
+              "winPct": 95.918367,
+              "decisive": 6,
+              "timeouts": 1,
+              "meanScore": 0.6847641020408163,
+              "meanTurns": 6.387755,
+              "meanWinTurns": 5.893617,
+              "meanCasualties": 4.673469,
+              "meanWinCasualties": 3.148936
+            },
+            "ordinary": {
+              "wins": 36,
+              "losses": 13,
+              "winPct": 73.469388,
+              "decisive": 4,
+              "timeouts": 7,
+              "meanScore": 0.28486102040816325,
+              "meanTurns": 12.081633,
+              "meanWinTurns": 9.166667,
+              "meanCasualties": 13.367347,
+              "meanWinCasualties": 7.027778
+            },
+            "fixed": {
+              "wins": 48,
+              "losses": 1,
+              "winPct": 97.959184,
+              "decisive": 7,
+              "timeouts": 1,
+              "meanScore": 0.7200326734693878,
+              "meanTurns": 6.489796,
+              "meanWinTurns": 5.979167,
+              "meanCasualties": 4.959184,
+              "meanWinCasualties": 3.520833
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 12,
+              "loss": 1,
+              "unchanged": 36,
+              "net": 11,
+              "netPct": 22.44898
+            },
+            "model-vs-fixed": {
+              "gain": 0,
+              "loss": 1,
+              "unchanged": 48,
+              "net": -1,
+              "netPct": -2.040816
+            },
+            "ordinary-vs-fixed": {
+              "gain": 1,
+              "loss": 13,
+              "unchanged": 35,
+              "net": -12,
+              "netPct": -24.489796
+            }
+          }
+        },
+        "1": {
+          "n": 48,
+          "scores": {
+            "model": {
+              "wins": 46,
+              "losses": 2,
+              "winPct": 95.833333,
+              "decisive": 1,
+              "timeouts": 1,
+              "meanScore": 0.6343862708333333,
+              "meanTurns": 8.625,
+              "meanWinTurns": 8.195652,
+              "meanCasualties": 10.270833,
+              "meanWinCasualties": 8.956522
+            },
+            "ordinary": {
+              "wins": 32,
+              "losses": 16,
+              "winPct": 66.666667,
+              "decisive": 0,
+              "timeouts": 5,
+              "meanScore": 0.14158464583333333,
+              "meanTurns": 12.083333,
+              "meanWinTurns": 10.59375,
+              "meanCasualties": 14.5625,
+              "meanWinCasualties": 9.90625
+            },
+            "fixed": {
+              "wins": 43,
+              "losses": 5,
+              "winPct": 89.583333,
+              "decisive": 2,
+              "timeouts": 1,
+              "meanScore": 0.5378133333333334,
+              "meanTurns": 8.458333,
+              "meanWinTurns": 7.906977,
+              "meanCasualties": 9.979167,
+              "meanWinCasualties": 7.674419
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 15,
+              "loss": 1,
+              "unchanged": 32,
+              "net": 14,
+              "netPct": 29.166667
+            },
+            "model-vs-fixed": {
+              "gain": 4,
+              "loss": 1,
+              "unchanged": 43,
+              "net": 3,
+              "netPct": 6.25
+            },
+            "ordinary-vs-fixed": {
+              "gain": 1,
+              "loss": 12,
+              "unchanged": 35,
+              "net": -11,
+              "netPct": -22.916667
+            }
+          }
+        },
+        "2": {
+          "n": 47,
+          "scores": {
+            "model": {
+              "wins": 45,
+              "losses": 2,
+              "winPct": 95.744681,
+              "decisive": 8,
+              "timeouts": 1,
+              "meanScore": 0.6837091489361702,
+              "meanTurns": 7.340426,
+              "meanWinTurns": 6.911111,
+              "meanCasualties": 6.170213,
+              "meanWinCasualties": 4.733333
+            },
+            "ordinary": {
+              "wins": 41,
+              "losses": 6,
+              "winPct": 87.234043,
+              "decisive": 6,
+              "timeouts": 3,
+              "meanScore": 0.5215173617021277,
+              "meanTurns": 11.106383,
+              "meanWinTurns": 9.560976,
+              "meanCasualties": 12.404255,
+              "meanWinCasualties": 8.292683
+            },
+            "fixed": {
+              "wins": 43,
+              "losses": 4,
+              "winPct": 91.489362,
+              "decisive": 10,
+              "timeouts": 3,
+              "meanScore": 0.6239651914893617,
+              "meanTurns": 8.702128,
+              "meanWinTurns": 7.27907,
+              "meanCasualties": 10.12766,
+              "meanWinCasualties": 6.139535
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 4,
+              "loss": 0,
+              "unchanged": 43,
+              "net": 4,
+              "netPct": 8.510638
+            },
+            "model-vs-fixed": {
+              "gain": 2,
+              "loss": 0,
+              "unchanged": 45,
+              "net": 2,
+              "netPct": 4.255319
+            },
+            "ordinary-vs-fixed": {
+              "gain": 1,
+              "loss": 3,
+              "unchanged": 43,
+              "net": -2,
+              "netPct": -4.255319
+            }
+          }
+        },
+        "3": {
+          "n": 38,
+          "scores": {
+            "model": {
+              "wins": 35,
+              "losses": 3,
+              "winPct": 92.105263,
+              "decisive": 5,
+              "timeouts": 2,
+              "meanScore": 0.6014243684210526,
+              "meanTurns": 9.710526,
+              "meanWinTurns": 8.828571,
+              "meanCasualties": 7.105263,
+              "meanWinCasualties": 5.2
+            },
+            "ordinary": {
+              "wins": 32,
+              "losses": 6,
+              "winPct": 84.210526,
+              "decisive": 4,
+              "timeouts": 4,
+              "meanScore": 0.4585108421052631,
+              "meanTurns": 12.947368,
+              "meanWinTurns": 10.9375,
+              "meanCasualties": 11.526316,
+              "meanWinCasualties": 7.125
+            },
+            "fixed": {
+              "wins": 37,
+              "losses": 1,
+              "winPct": 97.368421,
+              "decisive": 10,
+              "timeouts": 1,
+              "meanScore": 0.7275336315789473,
+              "meanTurns": 9.210526,
+              "meanWinTurns": 8.594595,
+              "meanCasualties": 4.789474,
+              "meanWinCasualties": 3.918919
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 5,
+              "loss": 2,
+              "unchanged": 31,
+              "net": 3,
+              "netPct": 7.894737
+            },
+            "model-vs-fixed": {
+              "gain": 0,
+              "loss": 2,
+              "unchanged": 36,
+              "net": -2,
+              "netPct": -5.263158
+            },
+            "ordinary-vs-fixed": {
+              "gain": 0,
+              "loss": 5,
+              "unchanged": 33,
+              "net": -5,
+              "netPct": -13.157895
+            }
+          }
+        },
+        "4": {
+          "n": 38,
+          "scores": {
+            "model": {
+              "wins": 34,
+              "losses": 4,
+              "winPct": 89.473684,
+              "decisive": 6,
+              "timeouts": 3,
+              "meanScore": 0.569960552631579,
+              "meanTurns": 10.552632,
+              "meanWinTurns": 8.676471,
+              "meanCasualties": 11.157895,
+              "meanWinCasualties": 6.970588
+            },
+            "ordinary": {
+              "wins": 32,
+              "losses": 6,
+              "winPct": 84.210526,
+              "decisive": 2,
+              "timeouts": 4,
+              "meanScore": 0.4504442368421053,
+              "meanTurns": 12.868421,
+              "meanWinTurns": 10.8125,
+              "meanCasualties": 13.342105,
+              "meanWinCasualties": 8.6875
+            },
+            "fixed": {
+              "wins": 32,
+              "losses": 6,
+              "winPct": 84.210526,
+              "decisive": 4,
+              "timeouts": 4,
+              "meanScore": 0.46713542105263156,
+              "meanTurns": 11.5,
+              "meanWinTurns": 8.53125,
+              "meanCasualties": 13.763158,
+              "meanWinCasualties": 7.0625
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 4,
+              "loss": 2,
+              "unchanged": 32,
+              "net": 2,
+              "netPct": 5.263158
+            },
+            "model-vs-fixed": {
+              "gain": 4,
+              "loss": 2,
+              "unchanged": 32,
+              "net": 2,
+              "netPct": 5.263158
+            },
+            "ordinary-vs-fixed": {
+              "gain": 4,
+              "loss": 4,
+              "unchanged": 30,
+              "net": 0,
+              "netPct": 0
+            }
+          }
+        },
+        "5": {
+          "n": 36,
+          "scores": {
+            "model": {
+              "wins": 36,
+              "losses": 0,
+              "winPct": 100,
+              "decisive": 17,
+              "timeouts": 0,
+              "meanScore": 0.8362493055555555,
+              "meanTurns": 5.194444,
+              "meanWinTurns": 5.194444,
+              "meanCasualties": 3.305556,
+              "meanWinCasualties": 3.305556
+            },
+            "ordinary": {
+              "wins": 34,
+              "losses": 2,
+              "winPct": 94.444444,
+              "decisive": 9,
+              "timeouts": 2,
+              "meanScore": 0.6844122777777778,
+              "meanTurns": 7.194444,
+              "meanWinTurns": 5.823529,
+              "meanCasualties": 6.722222,
+              "meanWinCasualties": 3.588235
+            },
+            "fixed": {
+              "wins": 35,
+              "losses": 1,
+              "winPct": 97.222222,
+              "decisive": 12,
+              "timeouts": 0,
+              "meanScore": 0.7575773333333333,
+              "meanTurns": 5.583333,
+              "meanWinTurns": 5.257143,
+              "meanCasualties": 3.666667,
+              "meanWinCasualties": 2.971429
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 2,
+              "loss": 0,
+              "unchanged": 34,
+              "net": 2,
+              "netPct": 5.555556
+            },
+            "model-vs-fixed": {
+              "gain": 1,
+              "loss": 0,
+              "unchanged": 35,
+              "net": 1,
+              "netPct": 2.777778
+            },
+            "ordinary-vs-fixed": {
+              "gain": 1,
+              "loss": 2,
+              "unchanged": 33,
+              "net": -1,
+              "netPct": -2.777778
+            }
+          }
+        }
+      },
+      "sides": {
+        "2": {
+          "n": 186,
+          "scores": {
+            "model": {
+              "wins": 175,
+              "losses": 11,
+              "winPct": 94.086022,
+              "decisive": 39,
+              "timeouts": 6,
+              "meanScore": 0.6659248978494624,
+              "meanTurns": 7.397849,
+              "meanWinTurns": 6.68,
+              "meanCasualties": 6.483871,
+              "meanWinCasualties": 4.72
+            },
+            "ordinary": {
+              "wins": 145,
+              "losses": 41,
+              "winPct": 77.956989,
+              "decisive": 24,
+              "timeouts": 18,
+              "meanScore": 0.3707927849462365,
+              "meanTurns": 10.446237,
+              "meanWinTurns": 8.496552,
+              "meanCasualties": 10.795699,
+              "meanWinCasualties": 6.172414
+            },
+            "fixed": {
+              "wins": 168,
+              "losses": 18,
+              "winPct": 90.322581,
+              "decisive": 39,
+              "timeouts": 10,
+              "meanScore": 0.6051481129032258,
+              "meanTurns": 8.306452,
+              "meanWinTurns": 6.779762,
+              "meanCasualties": 8.596774,
+              "meanWinCasualties": 4.77381
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 35,
+              "loss": 5,
+              "unchanged": 146,
+              "net": 30,
+              "netPct": 16.129032
+            },
+            "model-vs-fixed": {
+              "gain": 11,
+              "loss": 4,
+              "unchanged": 171,
+              "net": 7,
+              "netPct": 3.763441
+            },
+            "ordinary-vs-fixed": {
+              "gain": 8,
+              "loss": 31,
+              "unchanged": 147,
+              "net": -23,
+              "netPct": -12.365591
+            }
+          }
+        },
+        "3": {
+          "n": 70,
+          "scores": {
+            "model": {
+              "wins": 68,
+              "losses": 2,
+              "winPct": 97.142857,
+              "decisive": 4,
+              "timeouts": 2,
+              "meanScore": 0.6699126142857144,
+              "meanTurns": 9.328571,
+              "meanWinTurns": 8.632353,
+              "meanCasualties": 8.842857,
+              "meanWinCasualties": 7.132353
+            },
+            "ordinary": {
+              "wins": 62,
+              "losses": 8,
+              "winPct": 88.571429,
+              "decisive": 1,
+              "timeouts": 7,
+              "meanScore": 0.5068178,
+              "meanTurns": 14.157143,
+              "meanWinTurns": 11.66129,
+              "meanCasualties": 15.942857,
+              "meanWinCasualties": 10.370968
+            },
+            "fixed": {
+              "wins": 70,
+              "losses": 0,
+              "winPct": 100,
+              "decisive": 6,
+              "timeouts": 0,
+              "meanScore": 0.7219380571428571,
+              "meanTurns": 8.228571,
+              "meanWinTurns": 8.228571,
+              "meanCasualties": 6.228571,
+              "meanWinCasualties": 6.228571
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 7,
+              "loss": 1,
+              "unchanged": 62,
+              "net": 6,
+              "netPct": 8.571429
+            },
+            "model-vs-fixed": {
+              "gain": 0,
+              "loss": 2,
+              "unchanged": 68,
+              "net": -2,
+              "netPct": -2.857143
+            },
+            "ordinary-vs-fixed": {
+              "gain": 0,
+              "loss": 8,
+              "unchanged": 62,
+              "net": -8,
+              "netPct": -11.428571
+            }
+          }
+        }
+      },
+      "victory": {
+        "eliminate": {
+          "n": 121,
+          "scores": {
+            "model": {
+              "wins": 117,
+              "losses": 4,
+              "winPct": 96.694215,
+              "decisive": 19,
+              "timeouts": 2,
+              "meanScore": 0.6926756776859504,
+              "meanTurns": 7.942149,
+              "meanWinTurns": 7.512821,
+              "meanCasualties": 6.892562,
+              "meanWinCasualties": 5.752137
+            },
+            "ordinary": {
+              "wins": 100,
+              "losses": 21,
+              "winPct": 82.644628,
+              "decisive": 10,
+              "timeouts": 11,
+              "meanScore": 0.43100203305785123,
+              "meanTurns": 11.983471,
+              "meanWinTurns": 9.88,
+              "meanCasualties": 12.578512,
+              "meanWinCasualties": 8
+            },
+            "fixed": {
+              "wins": 114,
+              "losses": 7,
+              "winPct": 94.214876,
+              "decisive": 21,
+              "timeouts": 5,
+              "meanScore": 0.6568155123966942,
+              "meanTurns": 8.743802,
+              "meanWinTurns": 7.570175,
+              "meanCasualties": 8.694215,
+              "meanWinCasualties": 5.929825
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 19,
+              "loss": 2,
+              "unchanged": 100,
+              "net": 17,
+              "netPct": 14.049587
+            },
+            "model-vs-fixed": {
+              "gain": 5,
+              "loss": 2,
+              "unchanged": 114,
+              "net": 3,
+              "netPct": 2.479339
+            },
+            "ordinary-vs-fixed": {
+              "gain": 4,
+              "loss": 18,
+              "unchanged": 99,
+              "net": -14,
+              "netPct": -11.570248
+            }
+          }
+        },
+        "leaders": {
+          "n": 135,
+          "scores": {
+            "model": {
+              "wins": 126,
+              "losses": 9,
+              "winPct": 93.333333,
+              "decisive": 24,
+              "timeouts": 6,
+              "meanScore": 0.6440159777777777,
+              "meanTurns": 7.911111,
+              "meanWinTurns": 6.960317,
+              "meanCasualties": 7.340741,
+              "meanWinCasualties": 5.063492
+            },
+            "ordinary": {
+              "wins": 107,
+              "losses": 28,
+              "winPct": 79.259259,
+              "decisive": 15,
+              "timeouts": 14,
+              "meanScore": 0.38735894814814814,
+              "meanTurns": 10.992593,
+              "meanWinTurns": 9.037383,
+              "meanCasualties": 11.866667,
+              "meanWinCasualties": 6.897196
+            },
+            "fixed": {
+              "wins": 124,
+              "losses": 11,
+              "winPct": 91.851852,
+              "decisive": 24,
+              "timeouts": 5,
+              "meanScore": 0.619396562962963,
+              "meanTurns": 7.874074,
+              "meanWinTurns": 6.870968,
+              "meanCasualties": 7.281481,
+              "meanWinCasualties": 4.532258
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 23,
+              "loss": 4,
+              "unchanged": 108,
+              "net": 19,
+              "netPct": 14.074074
+            },
+            "model-vs-fixed": {
+              "gain": 6,
+              "loss": 4,
+              "unchanged": 125,
+              "net": 2,
+              "netPct": 1.481481
+            },
+            "ordinary-vs-fixed": {
+              "gain": 4,
+              "loss": 21,
+              "unchanged": 110,
+              "net": -17,
+              "netPct": -12.592593
+            }
+          }
+        }
+      },
+      "richness": {
+        "1": {
+          "n": 68,
+          "scores": {
+            "model": {
+              "wins": 61,
+              "losses": 7,
+              "winPct": 89.705882,
+              "decisive": 15,
+              "timeouts": 4,
+              "meanScore": 0.6004989558823529,
+              "meanTurns": 8.073529,
+              "meanWinTurns": 6.672131,
+              "meanCasualties": 7.176471,
+              "meanWinCasualties": 3.704918
+            },
+            "ordinary": {
+              "wins": 58,
+              "losses": 10,
+              "winPct": 85.294118,
+              "decisive": 8,
+              "timeouts": 5,
+              "meanScore": 0.48091026470588233,
+              "meanTurns": 12.382353,
+              "meanWinTurns": 10.706897,
+              "meanCasualties": 12.941176,
+              "meanWinCasualties": 9.37931
+            },
+            "fixed": {
+              "wins": 61,
+              "losses": 7,
+              "winPct": 89.705882,
+              "decisive": 13,
+              "timeouts": 4,
+              "meanScore": 0.5913626617647059,
+              "meanTurns": 8.75,
+              "meanWinTurns": 7.147541,
+              "meanCasualties": 8.573529,
+              "meanWinCasualties": 4.47541
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 8,
+              "loss": 5,
+              "unchanged": 55,
+              "net": 3,
+              "netPct": 4.411765
+            },
+            "model-vs-fixed": {
+              "gain": 4,
+              "loss": 4,
+              "unchanged": 60,
+              "net": 0,
+              "netPct": 0
+            },
+            "ordinary-vs-fixed": {
+              "gain": 3,
+              "loss": 6,
+              "unchanged": 59,
+              "net": -3,
+              "netPct": -4.411765
+            }
+          }
+        },
+        "2": {
+          "n": 92,
+          "scores": {
+            "model": {
+              "wins": 89,
+              "losses": 3,
+              "winPct": 96.73913,
+              "decisive": 8,
+              "timeouts": 1,
+              "meanScore": 0.6697876304347826,
+              "meanTurns": 7.815217,
+              "meanWinTurns": 7.685393,
+              "meanCasualties": 6.576087,
+              "meanWinCasualties": 6.314607
+            },
+            "ordinary": {
+              "wins": 69,
+              "losses": 23,
+              "winPct": 75,
+              "decisive": 6,
+              "timeouts": 15,
+              "meanScore": 0.3056783913043478,
+              "meanTurns": 12.543478,
+              "meanWinTurns": 9.289855,
+              "meanCasualties": 15.108696,
+              "meanWinCasualties": 7.028986
+            },
+            "fixed": {
+              "wins": 86,
+              "losses": 6,
+              "winPct": 93.478261,
+              "decisive": 10,
+              "timeouts": 2,
+              "meanScore": 0.6227266956521739,
+              "meanTurns": 8.217391,
+              "meanWinTurns": 7.569767,
+              "meanCasualties": 7.73913,
+              "meanWinCasualties": 6.151163
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 20,
+              "loss": 0,
+              "unchanged": 72,
+              "net": 20,
+              "netPct": 21.73913
+            },
+            "model-vs-fixed": {
+              "gain": 4,
+              "loss": 1,
+              "unchanged": 87,
+              "net": 3,
+              "netPct": 3.26087
+            },
+            "ordinary-vs-fixed": {
+              "gain": 3,
+              "loss": 20,
+              "unchanged": 69,
+              "net": -17,
+              "netPct": -18.478261
+            }
+          }
+        },
+        "3": {
+          "n": 96,
+          "scores": {
+            "model": {
+              "wins": 93,
+              "losses": 3,
+              "winPct": 96.875,
+              "decisive": 20,
+              "timeouts": 3,
+              "meanScore": 0.7114741979166667,
+              "meanTurns": 7.927083,
+              "meanWinTurns": 7.150538,
+              "meanCasualties": 7.625,
+              "meanWinCasualties": 5.623656
+            },
+            "ordinary": {
+              "wins": 80,
+              "losses": 16,
+              "winPct": 83.333333,
+              "decisive": 11,
+              "timeouts": 5,
+              "meanScore": 0.45437910416666666,
+              "meanTurns": 9.770833,
+              "meanWinTurns": 8.6625,
+              "meanCasualties": 8.895833,
+              "meanWinCasualties": 6.3625
+            },
+            "fixed": {
+              "wins": 91,
+              "losses": 5,
+              "winPct": 94.791667,
+              "decisive": 22,
+              "timeouts": 4,
+              "meanScore": 0.683226,
+              "meanTurns": 8.020833,
+              "meanWinTurns": 6.901099,
+              "meanCasualties": 7.708333,
+              "meanWinCasualties": 4.791209
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 14,
+              "loss": 1,
+              "unchanged": 81,
+              "net": 13,
+              "netPct": 13.541667
+            },
+            "model-vs-fixed": {
+              "gain": 3,
+              "loss": 1,
+              "unchanged": 92,
+              "net": 2,
+              "netPct": 2.083333
+            },
+            "ordinary-vs-fixed": {
+              "gain": 2,
+              "loss": 13,
+              "unchanged": 81,
+              "net": -11,
+              "netPct": -11.458333
+            }
+          }
+        }
+      },
+      "project": {
+        "off": {
+          "n": 213,
+          "scores": {
+            "model": {
+              "wins": 201,
+              "losses": 12,
+              "winPct": 94.366197,
+              "decisive": 35,
+              "timeouts": 7,
+              "meanScore": 0.6580083333333333,
+              "meanTurns": 7.530516,
+              "meanWinTurns": 6.825871,
+              "meanCasualties": 6.375587,
+              "meanWinCasualties": 4.636816
+            },
+            "ordinary": {
+              "wins": 171,
+              "losses": 42,
+              "winPct": 80.28169,
+              "decisive": 23,
+              "timeouts": 23,
+              "meanScore": 0.40110100938967136,
+              "meanTurns": 11.258216,
+              "meanWinTurns": 9,
+              "meanCasualties": 11.802817,
+              "meanWinCasualties": 6.608187
+            },
+            "fixed": {
+              "wins": 198,
+              "losses": 15,
+              "winPct": 92.957746,
+              "decisive": 38,
+              "timeouts": 7,
+              "meanScore": 0.637286497652582,
+              "meanTurns": 7.877934,
+              "meanWinTurns": 7.020202,
+              "meanCasualties": 7.126761,
+              "meanWinCasualties": 4.848485
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 35,
+              "loss": 5,
+              "unchanged": 173,
+              "net": 30,
+              "netPct": 14.084507
+            },
+            "model-vs-fixed": {
+              "gain": 9,
+              "loss": 6,
+              "unchanged": 198,
+              "net": 3,
+              "netPct": 1.408451
+            },
+            "ordinary-vs-fixed": {
+              "gain": 6,
+              "loss": 33,
+              "unchanged": 174,
+              "net": -27,
+              "netPct": -12.676056
+            }
+          }
+        },
+        "trade": {
+          "n": 10,
+          "scores": {
+            "model": {
+              "wins": 9,
+              "losses": 1,
+              "winPct": 90,
+              "decisive": 1,
+              "timeouts": 1,
+              "meanScore": 0.5666325,
+              "meanTurns": 13.2,
+              "meanWinTurns": 10.111111,
+              "meanCasualties": 18.2,
+              "meanWinCasualties": 10.444444
+            },
+            "ordinary": {
+              "wins": 8,
+              "losses": 2,
+              "winPct": 80,
+              "decisive": 0,
+              "timeouts": 1,
+              "meanScore": 0.3757905,
+              "meanTurns": 13.6,
+              "meanWinTurns": 11.5,
+              "meanCasualties": 15.9,
+              "meanWinCasualties": 10.75
+            },
+            "fixed": {
+              "wins": 8,
+              "losses": 2,
+              "winPct": 80,
+              "decisive": 0,
+              "timeouts": 2,
+              "meanScore": 0.3929003,
+              "meanTurns": 14.9,
+              "meanWinTurns": 8.25,
+              "meanCasualties": 22.2,
+              "meanWinCasualties": 7
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 2,
+              "loss": 1,
+              "unchanged": 7,
+              "net": 1,
+              "netPct": 10
+            },
+            "model-vs-fixed": {
+              "gain": 1,
+              "loss": 0,
+              "unchanged": 9,
+              "net": 1,
+              "netPct": 10
+            },
+            "ordinary-vs-fixed": {
+              "gain": 2,
+              "loss": 2,
+              "unchanged": 6,
+              "net": 0,
+              "netPct": 0
+            }
+          }
+        },
+        "either": {
+          "n": 21,
+          "scores": {
+            "model": {
+              "wins": 21,
+              "losses": 0,
+              "winPct": 100,
+              "decisive": 3,
+              "timeouts": 0,
+              "meanScore": 0.7400349047619047,
+              "meanTurns": 8.761905,
+              "meanWinTurns": 8.761905,
+              "meanCasualties": 8.333333,
+              "meanWinCasualties": 8.333333
+            },
+            "ordinary": {
+              "wins": 18,
+              "losses": 3,
+              "winPct": 85.714286,
+              "decisive": 1,
+              "timeouts": 1,
+              "meanScore": 0.46746552380952383,
+              "meanTurns": 13.952381,
+              "meanWinTurns": 13.222222,
+              "meanCasualties": 17.904762,
+              "meanWinCasualties": 15.166667
+            },
+            "fixed": {
+              "wins": 21,
+              "losses": 0,
+              "winPct": 100,
+              "decisive": 3,
+              "timeouts": 0,
+              "meanScore": 0.7380574761904762,
+              "meanTurns": 8.238095,
+              "meanWinTurns": 8.238095,
+              "meanCasualties": 7.52381,
+              "meanWinCasualties": 7.52381
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 3,
+              "loss": 0,
+              "unchanged": 18,
+              "net": 3,
+              "netPct": 14.285714
+            },
+            "model-vs-fixed": {
+              "gain": 0,
+              "loss": 0,
+              "unchanged": 21,
+              "net": 0,
+              "netPct": 0
+            },
+            "ordinary-vs-fixed": {
+              "gain": 0,
+              "loss": 3,
+              "unchanged": 18,
+              "net": -3,
+              "netPct": -14.285714
+            }
+          }
+        },
+        "beacon": {
+          "n": 12,
+          "scores": {
+            "model": {
+              "wins": 12,
+              "losses": 0,
+              "winPct": 100,
+              "decisive": 4,
+              "timeouts": 0,
+              "meanScore": 0.78275675,
+              "meanTurns": 9.083333,
+              "meanWinTurns": 9.083333,
+              "meanCasualties": 9.166667,
+              "meanWinCasualties": 9.166667
+            },
+            "ordinary": {
+              "wins": 10,
+              "losses": 2,
+              "winPct": 83.333333,
+              "decisive": 1,
+              "timeouts": 0,
+              "meanScore": 0.45295899999999995,
+              "meanTurns": 8.916667,
+              "meanWinTurns": 8.6,
+              "meanCasualties": 6.25,
+              "meanWinCasualties": 4.9
+            },
+            "fixed": {
+              "wins": 11,
+              "losses": 1,
+              "winPct": 91.666667,
+              "decisive": 4,
+              "timeouts": 1,
+              "meanScore": 0.66024825,
+              "meanTurns": 10.083333,
+              "meanWinTurns": 7.818182,
+              "meanCasualties": 11.416667,
+              "meanWinCasualties": 5.818182
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 2,
+              "loss": 0,
+              "unchanged": 10,
+              "net": 2,
+              "netPct": 16.666667
+            },
+            "model-vs-fixed": {
+              "gain": 1,
+              "loss": 0,
+              "unchanged": 11,
+              "net": 1,
+              "netPct": 8.333333
+            },
+            "ordinary-vs-fixed": {
+              "gain": 0,
+              "loss": 1,
+              "unchanged": 11,
+              "net": -1,
+              "netPct": -8.333333
+            }
+          }
+        }
+      },
+      "frontier": {
+        "off": {
+          "n": 193,
+          "scores": {
+            "model": {
+              "wins": 183,
+              "losses": 10,
+              "winPct": 94.818653,
+              "decisive": 27,
+              "timeouts": 5,
+              "meanScore": 0.6572746735751295,
+              "meanTurns": 7.746114,
+              "meanWinTurns": 7.262295,
+              "meanCasualties": 6.720207,
+              "meanWinCasualties": 5.491803
+            },
+            "ordinary": {
+              "wins": 156,
+              "losses": 37,
+              "winPct": 80.829016,
+              "decisive": 19,
+              "timeouts": 18,
+              "meanScore": 0.40808303626943004,
+              "meanTurns": 10.917098,
+              "meanWinTurns": 9.044872,
+              "meanCasualties": 11.569948,
+              "meanWinCasualties": 6.935897
+            },
+            "fixed": {
+              "wins": 179,
+              "losses": 14,
+              "winPct": 92.746114,
+              "decisive": 33,
+              "timeouts": 8,
+              "meanScore": 0.6324294196891193,
+              "meanTurns": 8.259067,
+              "meanWinTurns": 7.178771,
+              "meanCasualties": 7.953368,
+              "meanWinCasualties": 5.195531
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 31,
+              "loss": 4,
+              "unchanged": 158,
+              "net": 27,
+              "netPct": 13.989637
+            },
+            "model-vs-fixed": {
+              "gain": 8,
+              "loss": 4,
+              "unchanged": 181,
+              "net": 4,
+              "netPct": 2.072539
+            },
+            "ordinary-vs-fixed": {
+              "gain": 5,
+              "loss": 28,
+              "unchanged": 160,
+              "net": -23,
+              "netPct": -11.917098
+            }
+          }
+        },
+        "sanctums": {
+          "n": 63,
+          "scores": {
+            "model": {
+              "wins": 60,
+              "losses": 3,
+              "winPct": 95.238095,
+              "decisive": 16,
+              "timeouts": 3,
+              "meanScore": 0.6968555873015873,
+              "meanTurns": 8.47619,
+              "meanWinTurns": 7.116667,
+              "meanCasualties": 8.380952,
+              "meanWinCasualties": 5.1
+            },
+            "ordinary": {
+              "wins": 51,
+              "losses": 12,
+              "winPct": 80.952381,
+              "decisive": 6,
+              "timeouts": 7,
+              "meanScore": 0.4076933015873016,
+              "meanTurns": 13.126984,
+              "meanWinTurns": 10.666667,
+              "meanCasualties": 14.142857,
+              "meanWinCasualties": 8.941176
+            },
+            "fixed": {
+              "wins": 59,
+              "losses": 4,
+              "winPct": 93.650794,
+              "decisive": 12,
+              "timeouts": 2,
+              "meanScore": 0.6513386507936507,
+              "meanTurns": 8.365079,
+              "meanWinTurns": 7.288136,
+              "meanCasualties": 7.936508,
+              "meanWinCasualties": 5.220339
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 11,
+              "loss": 2,
+              "unchanged": 50,
+              "net": 9,
+              "netPct": 14.285714
+            },
+            "model-vs-fixed": {
+              "gain": 3,
+              "loss": 2,
+              "unchanged": 58,
+              "net": 1,
+              "netPct": 1.587302
+            },
+            "ordinary-vs-fixed": {
+              "gain": 3,
+              "loss": 11,
+              "unchanged": 49,
+              "net": -8,
+              "netPct": -12.698413
+            }
+          }
+        }
+      },
+      "capped": {
+        "true": {
+          "n": 87,
+          "scores": {
+            "model": {
+              "wins": 82,
+              "losses": 5,
+              "winPct": 94.252874,
+              "decisive": 9,
+              "timeouts": 2,
+              "meanScore": 0.6422556206896551,
+              "meanTurns": 7.137931,
+              "meanWinTurns": 6.682927,
+              "meanCasualties": 5.287356,
+              "meanWinCasualties": 4.256098
+            },
+            "ordinary": {
+              "wins": 71,
+              "losses": 16,
+              "winPct": 81.609195,
+              "decisive": 7,
+              "timeouts": 3,
+              "meanScore": 0.4155933333333333,
+              "meanTurns": 9.701149,
+              "meanWinTurns": 8.774648,
+              "meanCasualties": 7.54023,
+              "meanWinCasualties": 5.957746
+            },
+            "fixed": {
+              "wins": 83,
+              "losses": 4,
+              "winPct": 95.402299,
+              "decisive": 9,
+              "timeouts": 3,
+              "meanScore": 0.6610165632183908,
+              "meanTurns": 7.655172,
+              "meanWinTurns": 6.819277,
+              "meanCasualties": 6.137931,
+              "meanWinCasualties": 4.614458
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 13,
+              "loss": 2,
+              "unchanged": 72,
+              "net": 11,
+              "netPct": 12.643678
+            },
+            "model-vs-fixed": {
+              "gain": 2,
+              "loss": 3,
+              "unchanged": 82,
+              "net": -1,
+              "netPct": -1.149425
+            },
+            "ordinary-vs-fixed": {
+              "gain": 0,
+              "loss": 12,
+              "unchanged": 75,
+              "net": -12,
+              "netPct": -13.793103
+            }
+          }
+        },
+        "false": {
+          "n": 169,
+          "scores": {
+            "model": {
+              "wins": 161,
+              "losses": 8,
+              "winPct": 95.266272,
+              "decisive": 34,
+              "timeouts": 6,
+              "meanScore": 0.6797613905325444,
+              "meanTurns": 8.331361,
+              "meanWinTurns": 7.503106,
+              "meanCasualties": 8.076923,
+              "meanWinCasualties": 5.975155
+            },
+            "ordinary": {
+              "wins": 136,
+              "losses": 33,
+              "winPct": 80.473373,
+              "decisive": 18,
+              "timeouts": 22,
+              "meanScore": 0.40407150295857985,
+              "meanTurns": 12.366864,
+              "meanWinTurns": 9.794118,
+              "meanCasualties": 14.60355,
+              "meanWinCasualties": 8.198529
+            },
+            "fixed": {
+              "wins": 155,
+              "losses": 14,
+              "winPct": 91.715976,
+              "decisive": 36,
+              "timeouts": 7,
+              "meanScore": 0.6247619644970415,
+              "meanTurns": 8.609467,
+              "meanWinTurns": 7.412903,
+              "meanCasualties": 8.881657,
+              "meanWinCasualties": 5.516129
+            }
+          },
+          "pairs": {
+            "model-vs-ordinary": {
+              "gain": 29,
+              "loss": 4,
+              "unchanged": 136,
+              "net": 25,
+              "netPct": 14.792899
+            },
+            "model-vs-fixed": {
+              "gain": 9,
+              "loss": 3,
+              "unchanged": 157,
+              "net": 6,
+              "netPct": 3.550296
+            },
+            "ordinary-vs-fixed": {
+              "gain": 8,
+              "loss": 27,
+              "unchanged": 134,
+              "net": -19,
+              "netPct": -11.242604
+            }
+          }
+        }
+      }
+    }
+  }
+}

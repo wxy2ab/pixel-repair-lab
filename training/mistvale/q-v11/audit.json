@@ -1,0 +1,3842 @@
+{
+  "maps": 604,
+  "files": {
+    "regression.json": "d9d386b029e2b20b1231ebd67ad2749e87018253756acb31f74f44f77e05e7c4",
+    "fresh.json": "d792654b3ca7b37ecee78f3f65045533dc2620a1c538bbdd545999f59e7e3fca"
+  },
+  "regression": {
+    "n": 532,
+    "models": {
+      "v10": "2100d9df5dd953c7a19931d786c2e802b560c1c45ca9a55ce2a2570463314e86",
+      "v11": "343e31fde3d4cfd44b54c40a3b0831b489fbc2f421d938116b014bff939e5257"
+    },
+    "hashes": {
+      "v10": "e1f75c5d3800e20bfcde61075dfb511308040146061640fd4a44ea78fb46ae62",
+      "v11": "8955c06acab1997099c1cd9b70b13c3461d09a5c87ef9c97c3915a49a2fff505"
+    },
+    "scores": {
+      "v10": {
+        "wins": 529,
+        "losses": 3,
+        "decisive": 112,
+        "winPct": 99.43609,
+        "decisivePct": 21.052632,
+        "timeouts": 1,
+        "casualties": 4903,
+        "meanRounds": 17.883459,
+        "commands": 452011,
+        "samples": 26078,
+        "probes": 714799
+      },
+      "v11": {
+        "wins": 532,
+        "losses": 0,
+        "decisive": 113,
+        "winPct": 100,
+        "decisivePct": 21.240602,
+        "timeouts": 0,
+        "casualties": 4869,
+        "meanRounds": 17.834586,
+        "commands": 449738,
+        "samples": 25962,
+        "probes": 712119
+      }
+    },
+    "pairs": {
+      "v11-vs-v10": {
+        "gained": [
+          15122,
+          15129,
+          15133
+        ],
+        "dropped": [],
+        "gainedDecisive": [
+          7014
+        ],
+        "droppedDecisive": []
+      }
+    },
+    "groups": {
+      "size": {
+        "33x25": {
+          "n": 265,
+          "scores": {
+            "v10": {
+              "wins": 264,
+              "losses": 1,
+              "decisive": 45,
+              "winPct": 99.622642,
+              "decisivePct": 16.981132,
+              "timeouts": 1,
+              "casualties": 2404,
+              "meanRounds": 17.022642,
+              "commands": 214178,
+              "samples": 13141,
+              "probes": 382454
+            },
+            "v11": {
+              "wins": 265,
+              "losses": 0,
+              "decisive": 46,
+              "winPct": 100,
+              "decisivePct": 17.358491,
+              "timeouts": 0,
+              "casualties": 2352,
+              "meanRounds": 16.883019,
+              "commands": 212055,
+              "samples": 13017,
+              "probes": 380908
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122
+              ],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "41x31": {
+          "n": 267,
+          "scores": {
+            "v10": {
+              "wins": 265,
+              "losses": 2,
+              "decisive": 67,
+              "winPct": 99.250936,
+              "decisivePct": 25.093633,
+              "timeouts": 0,
+              "casualties": 2499,
+              "meanRounds": 18.737828,
+              "commands": 237833,
+              "samples": 12937,
+              "probes": 332345
+            },
+            "v11": {
+              "wins": 267,
+              "losses": 0,
+              "decisive": 67,
+              "winPct": 100,
+              "decisivePct": 25.093633,
+              "timeouts": 0,
+              "casualties": 2517,
+              "meanRounds": 18.779026,
+              "commands": 237683,
+              "samples": 12945,
+              "probes": 331211
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15129,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "sides": {
+        "2": {
+          "n": 89,
+          "scores": {
+            "v10": {
+              "wins": 89,
+              "losses": 0,
+              "decisive": 27,
+              "winPct": 100,
+              "decisivePct": 30.337079,
+              "timeouts": 0,
+              "casualties": 557,
+              "meanRounds": 15.898876,
+              "commands": 56527,
+              "samples": 4538,
+              "probes": 146024
+            },
+            "v11": {
+              "wins": 89,
+              "losses": 0,
+              "decisive": 28,
+              "winPct": 100,
+              "decisivePct": 31.460674,
+              "timeouts": 0,
+              "casualties": 553,
+              "meanRounds": 15.707865,
+              "commands": 55214,
+              "samples": 4471,
+              "probes": 143094
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3": {
+          "n": 91,
+          "scores": {
+            "v10": {
+              "wins": 91,
+              "losses": 0,
+              "decisive": 48,
+              "winPct": 100,
+              "decisivePct": 52.747253,
+              "timeouts": 0,
+              "casualties": 369,
+              "meanRounds": 14.087912,
+              "commands": 55386,
+              "samples": 3021,
+              "probes": 105058
+            },
+            "v11": {
+              "wins": 91,
+              "losses": 0,
+              "decisive": 48,
+              "winPct": 100,
+              "decisivePct": 52.747253,
+              "timeouts": 0,
+              "casualties": 369,
+              "meanRounds": 14.087912,
+              "commands": 55386,
+              "samples": 3021,
+              "probes": 105058
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "4": {
+          "n": 352,
+          "scores": {
+            "v10": {
+              "wins": 349,
+              "losses": 3,
+              "decisive": 37,
+              "winPct": 99.147727,
+              "decisivePct": 10.511364,
+              "timeouts": 1,
+              "casualties": 3977,
+              "meanRounds": 19.366477,
+              "commands": 340098,
+              "samples": 18519,
+              "probes": 463717
+            },
+            "v11": {
+              "wins": 352,
+              "losses": 0,
+              "decisive": 37,
+              "winPct": 100,
+              "decisivePct": 10.511364,
+              "timeouts": 0,
+              "casualties": 3947,
+              "meanRounds": 19.340909,
+              "commands": 339138,
+              "samples": 18470,
+              "probes": 463967
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15129,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "mode": {
+        "war": {
+          "n": 267,
+          "scores": {
+            "v10": {
+              "wins": 265,
+              "losses": 2,
+              "decisive": 69,
+              "winPct": 99.250936,
+              "decisivePct": 25.842697,
+              "timeouts": 1,
+              "casualties": 2518,
+              "meanRounds": 17.865169,
+              "commands": 223419,
+              "samples": 13220,
+              "probes": 342686
+            },
+            "v11": {
+              "wins": 267,
+              "losses": 0,
+              "decisive": 70,
+              "winPct": 100,
+              "decisivePct": 26.217228,
+              "timeouts": 0,
+              "casualties": 2457,
+              "meanRounds": 17.696629,
+              "commands": 220462,
+              "samples": 13063,
+              "probes": 340324
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "city": {
+          "n": 265,
+          "scores": {
+            "v10": {
+              "wins": 264,
+              "losses": 1,
+              "decisive": 43,
+              "winPct": 99.622642,
+              "decisivePct": 16.226415,
+              "timeouts": 0,
+              "casualties": 2385,
+              "meanRounds": 17.901887,
+              "commands": 228592,
+              "samples": 12858,
+              "probes": 372113
+            },
+            "v11": {
+              "wins": 265,
+              "losses": 0,
+              "decisive": 43,
+              "winPct": 100,
+              "decisivePct": 16.226415,
+              "timeouts": 0,
+              "casualties": 2412,
+              "meanRounds": 17.973585,
+              "commands": 229276,
+              "samples": 12899,
+              "probes": 371795
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15129
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "fog": {
+        "off": {
+          "n": 144,
+          "scores": {
+            "v10": {
+              "wins": 144,
+              "losses": 0,
+              "decisive": 68,
+              "winPct": 100,
+              "decisivePct": 47.222222,
+              "timeouts": 0,
+              "casualties": 538,
+              "meanRounds": 14.701389,
+              "commands": 92840,
+              "samples": 6305,
+              "probes": 294243
+            },
+            "v11": {
+              "wins": 144,
+              "losses": 0,
+              "decisive": 68,
+              "winPct": 100,
+              "decisivePct": 47.222222,
+              "timeouts": 0,
+              "casualties": 537,
+              "meanRounds": 14.645833,
+              "commands": 92269,
+              "samples": 6277,
+              "probes": 293160
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial": {
+          "n": 67,
+          "scores": {
+            "v10": {
+              "wins": 67,
+              "losses": 0,
+              "decisive": 15,
+              "winPct": 100,
+              "decisivePct": 22.38806,
+              "timeouts": 0,
+              "casualties": 583,
+              "meanRounds": 16.985075,
+              "commands": 52997,
+              "samples": 3444,
+              "probes": 100934
+            },
+            "v11": {
+              "wins": 67,
+              "losses": 0,
+              "decisive": 16,
+              "winPct": 100,
+              "decisivePct": 23.880597,
+              "timeouts": 0,
+              "casualties": 573,
+              "meanRounds": 16.820896,
+              "commands": 52168,
+              "samples": 3395,
+              "probes": 98738
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all": {
+          "n": 321,
+          "scores": {
+            "v10": {
+              "wins": 318,
+              "losses": 3,
+              "decisive": 29,
+              "winPct": 99.065421,
+              "decisivePct": 9.034268,
+              "timeouts": 1,
+              "casualties": 3782,
+              "meanRounds": 19.498442,
+              "commands": 306174,
+              "samples": 16329,
+              "probes": 319622
+            },
+            "v11": {
+              "wins": 321,
+              "losses": 0,
+              "decisive": 29,
+              "winPct": 100,
+              "decisivePct": 9.034268,
+              "timeouts": 0,
+              "casualties": 3759,
+              "meanRounds": 19.476636,
+              "commands": 305301,
+              "samples": 16290,
+              "probes": 320221
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15129,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "victory": {
+        "leaders": {
+          "n": 331,
+          "scores": {
+            "v10": {
+              "wins": 329,
+              "losses": 2,
+              "decisive": 88,
+              "winPct": 99.39577,
+              "decisivePct": 26.586103,
+              "timeouts": 1,
+              "casualties": 2531,
+              "meanRounds": 16.329305,
+              "commands": 250036,
+              "samples": 13790,
+              "probes": 330022
+            },
+            "v11": {
+              "wins": 331,
+              "losses": 0,
+              "decisive": 89,
+              "winPct": 100,
+              "decisivePct": 26.888218,
+              "timeouts": 0,
+              "casualties": 2504,
+              "meanRounds": 16.250755,
+              "commands": 247874,
+              "samples": 13676,
+              "probes": 326720
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15129
+              ],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "eliminate": {
+          "n": 201,
+          "scores": {
+            "v10": {
+              "wins": 200,
+              "losses": 1,
+              "decisive": 24,
+              "winPct": 99.502488,
+              "decisivePct": 11.940299,
+              "timeouts": 0,
+              "casualties": 2372,
+              "meanRounds": 20.442786,
+              "commands": 201975,
+              "samples": 12288,
+              "probes": 384777
+            },
+            "v11": {
+              "wins": 201,
+              "losses": 0,
+              "decisive": 24,
+              "winPct": 100,
+              "decisivePct": 11.940299,
+              "timeouts": 0,
+              "casualties": 2365,
+              "meanRounds": 20.442786,
+              "commands": 201864,
+              "samples": 12286,
+              "probes": 385399
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "race": {
+        "0": {
+          "n": 81,
+          "scores": {
+            "v10": {
+              "wins": 81,
+              "losses": 0,
+              "decisive": 19,
+              "winPct": 100,
+              "decisivePct": 23.45679,
+              "timeouts": 0,
+              "casualties": 456,
+              "meanRounds": 15.271605,
+              "commands": 58946,
+              "samples": 3360,
+              "probes": 87217
+            },
+            "v11": {
+              "wins": 81,
+              "losses": 0,
+              "decisive": 19,
+              "winPct": 100,
+              "decisivePct": 23.45679,
+              "timeouts": 0,
+              "casualties": 456,
+              "meanRounds": 15.222222,
+              "commands": 58661,
+              "samples": 3344,
+              "probes": 86492
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "1": {
+          "n": 82,
+          "scores": {
+            "v10": {
+              "wins": 82,
+              "losses": 0,
+              "decisive": 22,
+              "winPct": 100,
+              "decisivePct": 26.829268,
+              "timeouts": 0,
+              "casualties": 543,
+              "meanRounds": 15.817073,
+              "commands": 58232,
+              "samples": 3329,
+              "probes": 91816
+            },
+            "v11": {
+              "wins": 82,
+              "losses": 0,
+              "decisive": 22,
+              "winPct": 100,
+              "decisivePct": 26.829268,
+              "timeouts": 0,
+              "casualties": 543,
+              "meanRounds": 15.792683,
+              "commands": 58149,
+              "samples": 3323,
+              "probes": 91638
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "2": {
+          "n": 84,
+          "scores": {
+            "v10": {
+              "wins": 84,
+              "losses": 0,
+              "decisive": 18,
+              "winPct": 100,
+              "decisivePct": 21.428571,
+              "timeouts": 0,
+              "casualties": 622,
+              "meanRounds": 16.095238,
+              "commands": 63350,
+              "samples": 3479,
+              "probes": 101013
+            },
+            "v11": {
+              "wins": 84,
+              "losses": 0,
+              "decisive": 18,
+              "winPct": 100,
+              "decisivePct": 21.428571,
+              "timeouts": 0,
+              "casualties": 622,
+              "meanRounds": 16.095238,
+              "commands": 63350,
+              "samples": 3479,
+              "probes": 101013
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3": {
+          "n": 84,
+          "scores": {
+            "v10": {
+              "wins": 84,
+              "losses": 0,
+              "decisive": 13,
+              "winPct": 100,
+              "decisivePct": 15.47619,
+              "timeouts": 0,
+              "casualties": 705,
+              "meanRounds": 20.404762,
+              "commands": 86496,
+              "samples": 4964,
+              "probes": 151201
+            },
+            "v11": {
+              "wins": 84,
+              "losses": 0,
+              "decisive": 14,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 705,
+              "meanRounds": 20.369048,
+              "commands": 86217,
+              "samples": 4950,
+              "probes": 150724
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "4": {
+          "n": 83,
+          "scores": {
+            "v10": {
+              "wins": 81,
+              "losses": 2,
+              "decisive": 16,
+              "winPct": 97.590361,
+              "decisivePct": 19.277108,
+              "timeouts": 1,
+              "casualties": 1072,
+              "meanRounds": 21.156627,
+              "commands": 87178,
+              "samples": 5097,
+              "probes": 139491
+            },
+            "v11": {
+              "wins": 83,
+              "losses": 0,
+              "decisive": 16,
+              "winPct": 100,
+              "decisivePct": 19.277108,
+              "timeouts": 0,
+              "casualties": 1045,
+              "meanRounds": 20.951807,
+              "commands": 85663,
+              "samples": 5019,
+              "probes": 137569
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15129
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "5": {
+          "n": 118,
+          "scores": {
+            "v10": {
+              "wins": 117,
+              "losses": 1,
+              "decisive": 24,
+              "winPct": 99.152542,
+              "decisivePct": 20.338983,
+              "timeouts": 0,
+              "casualties": 1505,
+              "meanRounds": 18.288136,
+              "commands": 97809,
+              "samples": 5849,
+              "probes": 144061
+            },
+            "v11": {
+              "wins": 118,
+              "losses": 0,
+              "decisive": 24,
+              "winPct": 100,
+              "decisivePct": 20.338983,
+              "timeouts": 0,
+              "casualties": 1498,
+              "meanRounds": 18.288136,
+              "commands": 97698,
+              "samples": 5847,
+              "probes": 144683
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "fogSides": {
+        "off-2": {
+          "n": 45,
+          "scores": {
+            "v10": {
+              "wins": 45,
+              "losses": 0,
+              "decisive": 19,
+              "winPct": 100,
+              "decisivePct": 42.222222,
+              "timeouts": 0,
+              "casualties": 100,
+              "meanRounds": 13.777778,
+              "commands": 23683,
+              "samples": 2036,
+              "probes": 86370
+            },
+            "v11": {
+              "wins": 45,
+              "losses": 0,
+              "decisive": 19,
+              "winPct": 100,
+              "decisivePct": 42.222222,
+              "timeouts": 0,
+              "casualties": 99,
+              "meanRounds": 13.6,
+              "commands": 23112,
+              "samples": 2008,
+              "probes": 85287
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "off-3": {
+          "n": 46,
+          "scores": {
+            "v10": {
+              "wins": 46,
+              "losses": 0,
+              "decisive": 33,
+              "winPct": 100,
+              "decisivePct": 71.73913,
+              "timeouts": 0,
+              "casualties": 112,
+              "meanRounds": 13.021739,
+              "commands": 25250,
+              "samples": 1438,
+              "probes": 62624
+            },
+            "v11": {
+              "wins": 46,
+              "losses": 0,
+              "decisive": 33,
+              "winPct": 100,
+              "decisivePct": 71.73913,
+              "timeouts": 0,
+              "casualties": 112,
+              "meanRounds": 13.021739,
+              "commands": 25250,
+              "samples": 1438,
+              "probes": 62624
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "off-4": {
+          "n": 53,
+          "scores": {
+            "v10": {
+              "wins": 53,
+              "losses": 0,
+              "decisive": 16,
+              "winPct": 100,
+              "decisivePct": 30.188679,
+              "timeouts": 0,
+              "casualties": 326,
+              "meanRounds": 16.943396,
+              "commands": 43907,
+              "samples": 2831,
+              "probes": 145249
+            },
+            "v11": {
+              "wins": 53,
+              "losses": 0,
+              "decisive": 16,
+              "winPct": 100,
+              "decisivePct": 30.188679,
+              "timeouts": 0,
+              "casualties": 326,
+              "meanRounds": 16.943396,
+              "commands": 43907,
+              "samples": 2831,
+              "probes": 145249
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial-2": {
+          "n": 22,
+          "scores": {
+            "v10": {
+              "wins": 22,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 18.181818,
+              "timeouts": 0,
+              "casualties": 219,
+              "meanRounds": 17.5,
+              "commands": 16364,
+              "samples": 1287,
+              "probes": 39244
+            },
+            "v11": {
+              "wins": 22,
+              "losses": 0,
+              "decisive": 5,
+              "winPct": 100,
+              "decisivePct": 22.727273,
+              "timeouts": 0,
+              "casualties": 209,
+              "meanRounds": 17,
+              "commands": 15535,
+              "samples": 1238,
+              "probes": 37048
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial-3": {
+          "n": 22,
+          "scores": {
+            "v10": {
+              "wins": 22,
+              "losses": 0,
+              "decisive": 8,
+              "winPct": 100,
+              "decisivePct": 36.363636,
+              "timeouts": 0,
+              "casualties": 140,
+              "meanRounds": 15.272727,
+              "commands": 14852,
+              "samples": 810,
+              "probes": 23720
+            },
+            "v11": {
+              "wins": 22,
+              "losses": 0,
+              "decisive": 8,
+              "winPct": 100,
+              "decisivePct": 36.363636,
+              "timeouts": 0,
+              "casualties": 140,
+              "meanRounds": 15.272727,
+              "commands": 14852,
+              "samples": 810,
+              "probes": 23720
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial-4": {
+          "n": 23,
+          "scores": {
+            "v10": {
+              "wins": 23,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 13.043478,
+              "timeouts": 0,
+              "casualties": 224,
+              "meanRounds": 18.130435,
+              "commands": 21781,
+              "samples": 1347,
+              "probes": 37970
+            },
+            "v11": {
+              "wins": 23,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 13.043478,
+              "timeouts": 0,
+              "casualties": 224,
+              "meanRounds": 18.130435,
+              "commands": 21781,
+              "samples": 1347,
+              "probes": 37970
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all-2": {
+          "n": 22,
+          "scores": {
+            "v10": {
+              "wins": 22,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 18.181818,
+              "timeouts": 0,
+              "casualties": 238,
+              "meanRounds": 18.636364,
+              "commands": 16480,
+              "samples": 1215,
+              "probes": 20410
+            },
+            "v11": {
+              "wins": 22,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 18.181818,
+              "timeouts": 0,
+              "casualties": 245,
+              "meanRounds": 18.727273,
+              "commands": 16567,
+              "samples": 1225,
+              "probes": 20759
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all-3": {
+          "n": 23,
+          "scores": {
+            "v10": {
+              "wins": 23,
+              "losses": 0,
+              "decisive": 7,
+              "winPct": 100,
+              "decisivePct": 30.434783,
+              "timeouts": 0,
+              "casualties": 117,
+              "meanRounds": 15.086957,
+              "commands": 15284,
+              "samples": 773,
+              "probes": 18714
+            },
+            "v11": {
+              "wins": 23,
+              "losses": 0,
+              "decisive": 7,
+              "winPct": 100,
+              "decisivePct": 30.434783,
+              "timeouts": 0,
+              "casualties": 117,
+              "meanRounds": 15.086957,
+              "commands": 15284,
+              "samples": 773,
+              "probes": 18714
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all-4": {
+          "n": 276,
+          "scores": {
+            "v10": {
+              "wins": 273,
+              "losses": 3,
+              "decisive": 18,
+              "winPct": 98.913043,
+              "decisivePct": 6.521739,
+              "timeouts": 1,
+              "casualties": 3427,
+              "meanRounds": 19.934783,
+              "commands": 274410,
+              "samples": 14341,
+              "probes": 280498
+            },
+            "v11": {
+              "wins": 276,
+              "losses": 0,
+              "decisive": 18,
+              "winPct": 100,
+              "decisivePct": 6.521739,
+              "timeouts": 0,
+              "casualties": 3397,
+              "meanRounds": 19.902174,
+              "commands": 273450,
+              "samples": 14292,
+              "probes": 280748
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15129,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "budget": {
+        "open": {
+          "n": 346,
+          "scores": {
+            "v10": {
+              "wins": 346,
+              "losses": 0,
+              "decisive": 111,
+              "winPct": 100,
+              "decisivePct": 32.080925,
+              "timeouts": 0,
+              "casualties": 1537,
+              "meanRounds": 16.078035,
+              "commands": 300447,
+              "samples": 16317,
+              "probes": 530389
+            },
+            "v11": {
+              "wins": 346,
+              "losses": 0,
+              "decisive": 112,
+              "winPct": 100,
+              "decisivePct": 32.369942,
+              "timeouts": 0,
+              "casualties": 1533,
+              "meanRounds": 16.028902,
+              "commands": 299155,
+              "samples": 16250,
+              "probes": 527459
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "limited": {
+          "n": 186,
+          "scores": {
+            "v10": {
+              "wins": 183,
+              "losses": 3,
+              "decisive": 1,
+              "winPct": 98.387097,
+              "decisivePct": 0.537634,
+              "timeouts": 1,
+              "casualties": 3366,
+              "meanRounds": 21.241935,
+              "commands": 151564,
+              "samples": 9761,
+              "probes": 184410
+            },
+            "v11": {
+              "wins": 186,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 0.537634,
+              "timeouts": 0,
+              "casualties": 3336,
+              "meanRounds": 21.193548,
+              "commands": 150583,
+              "samples": 9712,
+              "probes": 184660
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122,
+                15129,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "limits": {
+        "open": {
+          "n": 346,
+          "scores": {
+            "v10": {
+              "wins": 346,
+              "losses": 0,
+              "decisive": 111,
+              "winPct": 100,
+              "decisivePct": 32.080925,
+              "timeouts": 0,
+              "casualties": 1537,
+              "meanRounds": 16.078035,
+              "commands": 300447,
+              "samples": 16317,
+              "probes": 530389
+            },
+            "v11": {
+              "wins": 346,
+              "losses": 0,
+              "decisive": 112,
+              "winPct": 100,
+              "decisivePct": 32.369942,
+              "timeouts": 0,
+              "casualties": 1533,
+              "meanRounds": 16.028902,
+              "commands": 299155,
+              "samples": 16250,
+              "probes": 527459
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                7014
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "2-1": {
+          "n": 41,
+          "scores": {
+            "v10": {
+              "wins": 41,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 705,
+              "meanRounds": 21.463415,
+              "commands": 31407,
+              "samples": 2098,
+              "probes": 41462
+            },
+            "v11": {
+              "wins": 41,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 705,
+              "meanRounds": 21.463415,
+              "commands": 31407,
+              "samples": 2098,
+              "probes": 41462
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3-2": {
+          "n": 35,
+          "scores": {
+            "v10": {
+              "wins": 35,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 2.857143,
+              "timeouts": 0,
+              "casualties": 613,
+              "meanRounds": 21.257143,
+              "commands": 29782,
+              "samples": 1783,
+              "probes": 30433
+            },
+            "v11": {
+              "wins": 35,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 2.857143,
+              "timeouts": 0,
+              "casualties": 604,
+              "meanRounds": 21.085714,
+              "commands": 29438,
+              "samples": 1771,
+              "probes": 30477
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "2-2": {
+          "n": 56,
+          "scores": {
+            "v10": {
+              "wins": 54,
+              "losses": 2,
+              "decisive": 0,
+              "winPct": 96.428571,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 1092,
+              "meanRounds": 21.553571,
+              "commands": 45130,
+              "samples": 2984,
+              "probes": 51694
+            },
+            "v11": {
+              "wins": 56,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 1112,
+              "meanRounds": 21.892857,
+              "commands": 45697,
+              "samples": 3023,
+              "probes": 51998
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15129,
+                15133
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3-1": {
+          "n": 54,
+          "scores": {
+            "v10": {
+              "wins": 53,
+              "losses": 1,
+              "decisive": 0,
+              "winPct": 98.148148,
+              "decisivePct": 0,
+              "timeouts": 1,
+              "casualties": 956,
+              "meanRounds": 20.740741,
+              "commands": 45245,
+              "samples": 2896,
+              "probes": 60821
+            },
+            "v11": {
+              "wins": 54,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 915,
+              "meanRounds": 20.333333,
+              "commands": 44041,
+              "samples": 2820,
+              "probes": 60723
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [
+                15122
+              ],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "fresh": {
+    "n": 72,
+    "models": {
+      "v10": "2100d9df5dd953c7a19931d786c2e802b560c1c45ca9a55ce2a2570463314e86",
+      "v11": "343e31fde3d4cfd44b54c40a3b0831b489fbc2f421d938116b014bff939e5257",
+      "v12": "405370ae023c5bfc56c5523f073c140222cffe62b67733550c29e1c7a8cf6ff3"
+    },
+    "hashes": {
+      "v10": "e1f75c5d3800e20bfcde61075dfb511308040146061640fd4a44ea78fb46ae62",
+      "v11": "8955c06acab1997099c1cd9b70b13c3461d09a5c87ef9c97c3915a49a2fff505",
+      "v12": "4f6d22b91aae5727f4141f28a0932df4b4da9f200cf03c200301637d0e1a4a8e"
+    },
+    "scores": {
+      "v10": {
+        "wins": 71,
+        "losses": 1,
+        "decisive": 16,
+        "winPct": 98.611111,
+        "decisivePct": 22.222222,
+        "timeouts": 1,
+        "casualties": 619,
+        "meanRounds": 16.347222,
+        "commands": 49398,
+        "samples": 3253,
+        "probes": 95952
+      },
+      "v11": {
+        "wins": 71,
+        "losses": 1,
+        "decisive": 16,
+        "winPct": 98.611111,
+        "decisivePct": 22.222222,
+        "timeouts": 1,
+        "casualties": 619,
+        "meanRounds": 16.347222,
+        "commands": 49319,
+        "samples": 3253,
+        "probes": 95855
+      },
+      "v12": {
+        "wins": 71,
+        "losses": 1,
+        "decisive": 18,
+        "winPct": 98.611111,
+        "decisivePct": 25,
+        "timeouts": 1,
+        "casualties": 614,
+        "meanRounds": 16.097222,
+        "commands": 48223,
+        "samples": 3063,
+        "probes": 91752
+      }
+    },
+    "pairs": {
+      "v11-vs-v10": {
+        "gained": [],
+        "dropped": [],
+        "gainedDecisive": [
+          811110008
+        ],
+        "droppedDecisive": [
+          811110021
+        ]
+      },
+      "v12-vs-v10": {
+        "gained": [],
+        "dropped": [],
+        "gainedDecisive": [
+          811110004,
+          811110008
+        ],
+        "droppedDecisive": []
+      },
+      "v12-vs-v11": {
+        "gained": [],
+        "dropped": [],
+        "gainedDecisive": [
+          811110004,
+          811110021
+        ],
+        "droppedDecisive": []
+      }
+    },
+    "groups": {
+      "size": {
+        "33x25": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 7,
+              "winPct": 97.222222,
+              "decisivePct": 19.444444,
+              "timeouts": 1,
+              "casualties": 436,
+              "meanRounds": 17.361111,
+              "commands": 27088,
+              "samples": 1949,
+              "probes": 57411
+            },
+            "v11": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 8,
+              "winPct": 97.222222,
+              "decisivePct": 22.222222,
+              "timeouts": 1,
+              "casualties": 435,
+              "meanRounds": 17.333333,
+              "commands": 27007,
+              "samples": 1944,
+              "probes": 57192
+            },
+            "v12": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 9,
+              "winPct": 97.222222,
+              "decisivePct": 25,
+              "timeouts": 1,
+              "casualties": 430,
+              "meanRounds": 17.055556,
+              "commands": 26358,
+              "samples": 1833,
+              "probes": 54474
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "41x31": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 183,
+              "meanRounds": 15.333333,
+              "commands": 22310,
+              "samples": 1304,
+              "probes": 38541
+            },
+            "v11": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 8,
+              "winPct": 100,
+              "decisivePct": 22.222222,
+              "timeouts": 0,
+              "casualties": 184,
+              "meanRounds": 15.361111,
+              "commands": 22312,
+              "samples": 1309,
+              "probes": 38663
+            },
+            "v12": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 184,
+              "meanRounds": 15.138889,
+              "commands": 21865,
+              "samples": 1230,
+              "probes": 37278
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "sides": {
+        "2": {
+          "n": 24,
+          "scores": {
+            "v10": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 5,
+              "winPct": 100,
+              "decisivePct": 20.833333,
+              "timeouts": 0,
+              "casualties": 145,
+              "meanRounds": 14.291667,
+              "commands": 11488,
+              "samples": 1023,
+              "probes": 25380
+            },
+            "v11": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 5,
+              "winPct": 100,
+              "decisivePct": 20.833333,
+              "timeouts": 0,
+              "casualties": 145,
+              "meanRounds": 14.291667,
+              "commands": 11409,
+              "samples": 1023,
+              "probes": 25283
+            },
+            "v12": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 7,
+              "winPct": 100,
+              "decisivePct": 29.166667,
+              "timeouts": 0,
+              "casualties": 140,
+              "meanRounds": 13.541667,
+              "commands": 10313,
+              "samples": 833,
+              "probes": 21180
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3": {
+          "n": 24,
+          "scores": {
+            "v10": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 136,
+              "meanRounds": 14.083333,
+              "commands": 12797,
+              "samples": 748,
+              "probes": 21408
+            },
+            "v11": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 136,
+              "meanRounds": 14.083333,
+              "commands": 12797,
+              "samples": 748,
+              "probes": 21408
+            },
+            "v12": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 136,
+              "meanRounds": 14.083333,
+              "commands": 12797,
+              "samples": 748,
+              "probes": 21408
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "4": {
+          "n": 24,
+          "scores": {
+            "v10": {
+              "wins": 23,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 95.833333,
+              "decisivePct": 8.333333,
+              "timeouts": 1,
+              "casualties": 338,
+              "meanRounds": 20.666667,
+              "commands": 25113,
+              "samples": 1482,
+              "probes": 49164
+            },
+            "v11": {
+              "wins": 23,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 95.833333,
+              "decisivePct": 8.333333,
+              "timeouts": 1,
+              "casualties": 338,
+              "meanRounds": 20.666667,
+              "commands": 25113,
+              "samples": 1482,
+              "probes": 49164
+            },
+            "v12": {
+              "wins": 23,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 95.833333,
+              "decisivePct": 8.333333,
+              "timeouts": 1,
+              "casualties": 338,
+              "meanRounds": 20.666667,
+              "commands": 25113,
+              "samples": 1482,
+              "probes": 49164
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "mode": {
+        "war": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 10,
+              "winPct": 97.222222,
+              "decisivePct": 27.777778,
+              "timeouts": 1,
+              "casualties": 308,
+              "meanRounds": 15.583333,
+              "commands": 21768,
+              "samples": 1583,
+              "probes": 41670
+            },
+            "v11": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 10,
+              "winPct": 97.222222,
+              "decisivePct": 27.777778,
+              "timeouts": 1,
+              "casualties": 308,
+              "meanRounds": 15.583333,
+              "commands": 21689,
+              "samples": 1583,
+              "probes": 41573
+            },
+            "v12": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 12,
+              "winPct": 97.222222,
+              "decisivePct": 33.333333,
+              "timeouts": 1,
+              "casualties": 303,
+              "meanRounds": 15.083333,
+              "commands": 20593,
+              "samples": 1393,
+              "probes": 37470
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "city": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 6,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 311,
+              "meanRounds": 17.111111,
+              "commands": 27630,
+              "samples": 1670,
+              "probes": 54282
+            },
+            "v11": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 6,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 311,
+              "meanRounds": 17.111111,
+              "commands": 27630,
+              "samples": 1670,
+              "probes": 54282
+            },
+            "v12": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 6,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 311,
+              "meanRounds": 17.111111,
+              "commands": 27630,
+              "samples": 1670,
+              "probes": 54282
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "fog": {
+        "off": {
+          "n": 24,
+          "scores": {
+            "v10": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 8,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 114,
+              "meanRounds": 15.25,
+              "commands": 14907,
+              "samples": 1014,
+              "probes": 44512
+            },
+            "v11": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 7,
+              "winPct": 100,
+              "decisivePct": 29.166667,
+              "timeouts": 0,
+              "casualties": 115,
+              "meanRounds": 15.291667,
+              "commands": 14927,
+              "samples": 1019,
+              "probes": 44634
+            },
+            "v12": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 8,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 113,
+              "meanRounds": 15.083333,
+              "commands": 14653,
+              "samples": 953,
+              "probes": 42105
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial": {
+          "n": 24,
+          "scores": {
+            "v10": {
+              "wins": 23,
+              "losses": 1,
+              "decisive": 5,
+              "winPct": 95.833333,
+              "decisivePct": 20.833333,
+              "timeouts": 1,
+              "casualties": 280,
+              "meanRounds": 16.875,
+              "commands": 16172,
+              "samples": 1170,
+              "probes": 26986
+            },
+            "v11": {
+              "wins": 23,
+              "losses": 1,
+              "decisive": 5,
+              "winPct": 95.833333,
+              "decisivePct": 20.833333,
+              "timeouts": 1,
+              "casualties": 280,
+              "meanRounds": 16.875,
+              "commands": 16145,
+              "samples": 1170,
+              "probes": 26986
+            },
+            "v12": {
+              "wins": 23,
+              "losses": 1,
+              "decisive": 6,
+              "winPct": 95.833333,
+              "decisivePct": 25,
+              "timeouts": 1,
+              "casualties": 276,
+              "meanRounds": 16.583333,
+              "commands": 15667,
+              "samples": 1116,
+              "probes": 25601
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all": {
+          "n": 24,
+          "scores": {
+            "v10": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 12.5,
+              "timeouts": 0,
+              "casualties": 225,
+              "meanRounds": 16.916667,
+              "commands": 18319,
+              "samples": 1069,
+              "probes": 24454
+            },
+            "v11": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 224,
+              "meanRounds": 16.875,
+              "commands": 18247,
+              "samples": 1064,
+              "probes": 24235
+            },
+            "v12": {
+              "wins": 24,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 225,
+              "meanRounds": 16.625,
+              "commands": 17903,
+              "samples": 994,
+              "probes": 24046
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "victory": {
+        "leaders": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 192,
+              "meanRounds": 13.861111,
+              "commands": 19916,
+              "samples": 1176,
+              "probes": 32669
+            },
+            "v11": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 9,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 192,
+              "meanRounds": 13.861111,
+              "commands": 19837,
+              "samples": 1176,
+              "probes": 32572
+            },
+            "v12": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 11,
+              "winPct": 100,
+              "decisivePct": 30.555556,
+              "timeouts": 0,
+              "casualties": 187,
+              "meanRounds": 13.361111,
+              "commands": 18741,
+              "samples": 986,
+              "probes": 28469
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "eliminate": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 7,
+              "winPct": 97.222222,
+              "decisivePct": 19.444444,
+              "timeouts": 1,
+              "casualties": 427,
+              "meanRounds": 18.833333,
+              "commands": 29482,
+              "samples": 2077,
+              "probes": 63283
+            },
+            "v11": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 7,
+              "winPct": 97.222222,
+              "decisivePct": 19.444444,
+              "timeouts": 1,
+              "casualties": 427,
+              "meanRounds": 18.833333,
+              "commands": 29482,
+              "samples": 2077,
+              "probes": 63283
+            },
+            "v12": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 7,
+              "winPct": 97.222222,
+              "decisivePct": 19.444444,
+              "timeouts": 1,
+              "casualties": 427,
+              "meanRounds": 18.833333,
+              "commands": 29482,
+              "samples": 2077,
+              "probes": 63283
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "race": {
+        "0": {
+          "n": 12,
+          "scores": {
+            "v10": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 14.666667,
+              "commands": 7046,
+              "samples": 531,
+              "probes": 13867
+            },
+            "v11": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 14.666667,
+              "commands": 7034,
+              "samples": 531,
+              "probes": 13867
+            },
+            "v12": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 16.666667,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 14.5,
+              "commands": 6932,
+              "samples": 495,
+              "probes": 12464
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "1": {
+          "n": 12,
+          "scores": {
+            "v10": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 103,
+              "meanRounds": 15.583333,
+              "commands": 7584,
+              "samples": 527,
+              "probes": 16703
+            },
+            "v11": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 103,
+              "meanRounds": 15.583333,
+              "commands": 7579,
+              "samples": 527,
+              "probes": 16703
+            },
+            "v12": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 5,
+              "winPct": 100,
+              "decisivePct": 41.666667,
+              "timeouts": 0,
+              "casualties": 99,
+              "meanRounds": 15.25,
+              "commands": 7260,
+              "samples": 495,
+              "probes": 15550
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "2": {
+          "n": 12,
+          "scores": {
+            "v10": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 48,
+              "meanRounds": 13.75,
+              "commands": 6343,
+              "samples": 384,
+              "probes": 9756
+            },
+            "v11": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 47,
+              "meanRounds": 13.666667,
+              "commands": 6279,
+              "samples": 379,
+              "probes": 9537
+            },
+            "v12": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 46,
+              "meanRounds": 13.333333,
+              "commands": 6051,
+              "samples": 336,
+              "probes": 9375
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3": {
+          "n": 12,
+          "scores": {
+            "v10": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 90,
+              "meanRounds": 17.916667,
+              "commands": 9092,
+              "samples": 564,
+              "probes": 15923
+            },
+            "v11": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 90,
+              "meanRounds": 17.916667,
+              "commands": 9070,
+              "samples": 564,
+              "probes": 15923
+            },
+            "v12": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 4,
+              "winPct": 100,
+              "decisivePct": 33.333333,
+              "timeouts": 0,
+              "casualties": 90,
+              "meanRounds": 17.666667,
+              "commands": 8911,
+              "samples": 542,
+              "probes": 15691
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "4": {
+          "n": 12,
+          "scores": {
+            "v10": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 105,
+              "meanRounds": 18,
+              "commands": 10444,
+              "samples": 590,
+              "probes": 19606
+            },
+            "v11": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 105,
+              "meanRounds": 18,
+              "commands": 10436,
+              "samples": 590,
+              "probes": 19606
+            },
+            "v12": {
+              "wins": 12,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 107,
+              "meanRounds": 17.833333,
+              "commands": 10320,
+              "samples": 563,
+              "probes": 19579
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "5": {
+          "n": 12,
+          "scores": {
+            "v10": {
+              "wins": 11,
+              "losses": 1,
+              "decisive": 3,
+              "winPct": 91.666667,
+              "decisivePct": 25,
+              "timeouts": 1,
+              "casualties": 195,
+              "meanRounds": 18.166667,
+              "commands": 8889,
+              "samples": 657,
+              "probes": 20097
+            },
+            "v11": {
+              "wins": 11,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 91.666667,
+              "decisivePct": 16.666667,
+              "timeouts": 1,
+              "casualties": 196,
+              "meanRounds": 18.25,
+              "commands": 8921,
+              "samples": 662,
+              "probes": 20219
+            },
+            "v12": {
+              "wins": 11,
+              "losses": 1,
+              "decisive": 3,
+              "winPct": 91.666667,
+              "decisivePct": 25,
+              "timeouts": 1,
+              "casualties": 194,
+              "meanRounds": 18,
+              "commands": 8749,
+              "samples": 632,
+              "probes": 19093
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "fogSides": {
+        "off-2": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 29,
+              "meanRounds": 13,
+              "commands": 3311,
+              "samples": 307,
+              "probes": 10910
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 30,
+              "meanRounds": 13.125,
+              "commands": 3331,
+              "samples": 312,
+              "probes": 11032
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 28,
+              "meanRounds": 12.5,
+              "commands": 3057,
+              "samples": 246,
+              "probes": 8503
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial-2": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 38,
+              "meanRounds": 13.625,
+              "commands": 3667,
+              "samples": 317,
+              "probes": 7130
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 38,
+              "meanRounds": 13.625,
+              "commands": 3640,
+              "samples": 317,
+              "probes": 7130
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 34,
+              "meanRounds": 12.75,
+              "commands": 3162,
+              "samples": 263,
+              "probes": 5745
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all-2": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 16.25,
+              "commands": 4510,
+              "samples": 399,
+              "probes": 7340
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 12.5,
+              "timeouts": 0,
+              "casualties": 77,
+              "meanRounds": 16.125,
+              "commands": 4438,
+              "samples": 394,
+              "probes": 7121
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 12.5,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 15.375,
+              "commands": 4094,
+              "samples": 324,
+              "probes": 6932
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial-3": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 55,
+              "meanRounds": 14.375,
+              "commands": 4384,
+              "samples": 262,
+              "probes": 6862
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 55,
+              "meanRounds": 14.375,
+              "commands": 4384,
+              "samples": 262,
+              "probes": 6862
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 55,
+              "meanRounds": 14.375,
+              "commands": 4384,
+              "samples": 262,
+              "probes": 6862
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all-3": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 46,
+              "meanRounds": 14.25,
+              "commands": 4371,
+              "samples": 234,
+              "probes": 4943
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 46,
+              "meanRounds": 14.25,
+              "commands": 4371,
+              "samples": 234,
+              "probes": 4943
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 46,
+              "meanRounds": 14.25,
+              "commands": 4371,
+              "samples": 234,
+              "probes": 4943
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "off-3": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 35,
+              "meanRounds": 13.625,
+              "commands": 4042,
+              "samples": 252,
+              "probes": 9603
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 35,
+              "meanRounds": 13.625,
+              "commands": 4042,
+              "samples": 252,
+              "probes": 9603
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 3,
+              "winPct": 100,
+              "decisivePct": 37.5,
+              "timeouts": 0,
+              "casualties": 35,
+              "meanRounds": 13.625,
+              "commands": 4042,
+              "samples": 252,
+              "probes": 9603
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "all-4": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 101,
+              "meanRounds": 20.25,
+              "commands": 9438,
+              "samples": 436,
+              "probes": 12171
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 101,
+              "meanRounds": 20.25,
+              "commands": 9438,
+              "samples": 436,
+              "probes": 12171
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 101,
+              "meanRounds": 20.25,
+              "commands": 9438,
+              "samples": 436,
+              "probes": 12171
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "off-4": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 50,
+              "meanRounds": 19.125,
+              "commands": 7554,
+              "samples": 455,
+              "probes": 23999
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 50,
+              "meanRounds": 19.125,
+              "commands": 7554,
+              "samples": 455,
+              "probes": 23999
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 0,
+              "decisive": 2,
+              "winPct": 100,
+              "decisivePct": 25,
+              "timeouts": 0,
+              "casualties": 50,
+              "meanRounds": 19.125,
+              "commands": 7554,
+              "samples": 455,
+              "probes": 23999
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "partial-4": {
+          "n": 8,
+          "scores": {
+            "v10": {
+              "wins": 7,
+              "losses": 1,
+              "decisive": 0,
+              "winPct": 87.5,
+              "decisivePct": 0,
+              "timeouts": 1,
+              "casualties": 187,
+              "meanRounds": 22.625,
+              "commands": 8121,
+              "samples": 591,
+              "probes": 12994
+            },
+            "v11": {
+              "wins": 7,
+              "losses": 1,
+              "decisive": 0,
+              "winPct": 87.5,
+              "decisivePct": 0,
+              "timeouts": 1,
+              "casualties": 187,
+              "meanRounds": 22.625,
+              "commands": 8121,
+              "samples": 591,
+              "probes": 12994
+            },
+            "v12": {
+              "wins": 7,
+              "losses": 1,
+              "decisive": 0,
+              "winPct": 87.5,
+              "decisivePct": 0,
+              "timeouts": 1,
+              "casualties": 187,
+              "meanRounds": 22.625,
+              "commands": 8121,
+              "samples": 591,
+              "probes": 12994
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "budget": {
+        "open": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 14,
+              "winPct": 100,
+              "decisivePct": 38.888889,
+              "timeouts": 0,
+              "casualties": 164,
+              "meanRounds": 15.916667,
+              "commands": 29199,
+              "samples": 1657,
+              "probes": 59882
+            },
+            "v11": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 14,
+              "winPct": 100,
+              "decisivePct": 38.888889,
+              "timeouts": 0,
+              "casualties": 164,
+              "meanRounds": 15.916667,
+              "commands": 29120,
+              "samples": 1657,
+              "probes": 59785
+            },
+            "v12": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 16,
+              "winPct": 100,
+              "decisivePct": 44.444444,
+              "timeouts": 0,
+              "casualties": 159,
+              "meanRounds": 15.416667,
+              "commands": 28024,
+              "samples": 1467,
+              "probes": 55682
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "limited": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 97.222222,
+              "decisivePct": 5.555556,
+              "timeouts": 1,
+              "casualties": 455,
+              "meanRounds": 16.777778,
+              "commands": 20199,
+              "samples": 1596,
+              "probes": 36070
+            },
+            "v11": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 97.222222,
+              "decisivePct": 5.555556,
+              "timeouts": 1,
+              "casualties": 455,
+              "meanRounds": 16.777778,
+              "commands": 20199,
+              "samples": 1596,
+              "probes": 36070
+            },
+            "v12": {
+              "wins": 35,
+              "losses": 1,
+              "decisive": 2,
+              "winPct": 97.222222,
+              "decisivePct": 5.555556,
+              "timeouts": 1,
+              "casualties": 455,
+              "meanRounds": 16.777778,
+              "commands": 20199,
+              "samples": 1596,
+              "probes": 36070
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      },
+      "limits": {
+        "open": {
+          "n": 36,
+          "scores": {
+            "v10": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 14,
+              "winPct": 100,
+              "decisivePct": 38.888889,
+              "timeouts": 0,
+              "casualties": 164,
+              "meanRounds": 15.916667,
+              "commands": 29199,
+              "samples": 1657,
+              "probes": 59882
+            },
+            "v11": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 14,
+              "winPct": 100,
+              "decisivePct": 38.888889,
+              "timeouts": 0,
+              "casualties": 164,
+              "meanRounds": 15.916667,
+              "commands": 29120,
+              "samples": 1657,
+              "probes": 59785
+            },
+            "v12": {
+              "wins": 36,
+              "losses": 0,
+              "decisive": 16,
+              "winPct": 100,
+              "decisivePct": 44.444444,
+              "timeouts": 0,
+              "casualties": 159,
+              "meanRounds": 15.416667,
+              "commands": 28024,
+              "samples": 1467,
+              "probes": 55682
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110008
+              ],
+              "droppedDecisive": [
+                811110021
+              ]
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110008
+              ],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [
+                811110004,
+                811110021
+              ],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "2-2": {
+          "n": 9,
+          "scores": {
+            "v10": {
+              "wins": 8,
+              "losses": 1,
+              "decisive": 1,
+              "winPct": 88.888889,
+              "decisivePct": 11.111111,
+              "timeouts": 1,
+              "casualties": 180,
+              "meanRounds": 20.444444,
+              "commands": 6014,
+              "samples": 545,
+              "probes": 12112
+            },
+            "v11": {
+              "wins": 8,
+              "losses": 1,
+              "decisive": 1,
+              "winPct": 88.888889,
+              "decisivePct": 11.111111,
+              "timeouts": 1,
+              "casualties": 180,
+              "meanRounds": 20.444444,
+              "commands": 6014,
+              "samples": 545,
+              "probes": 12112
+            },
+            "v12": {
+              "wins": 8,
+              "losses": 1,
+              "decisive": 1,
+              "winPct": 88.888889,
+              "decisivePct": 11.111111,
+              "timeouts": 1,
+              "casualties": 180,
+              "meanRounds": 20.444444,
+              "commands": 6014,
+              "samples": 545,
+              "probes": 12112
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "2-1": {
+          "n": 9,
+          "scores": {
+            "v10": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 11.111111,
+              "timeouts": 0,
+              "casualties": 73,
+              "meanRounds": 14.777778,
+              "commands": 4129,
+              "samples": 313,
+              "probes": 6823
+            },
+            "v11": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 11.111111,
+              "timeouts": 0,
+              "casualties": 73,
+              "meanRounds": 14.777778,
+              "commands": 4129,
+              "samples": 313,
+              "probes": 6823
+            },
+            "v12": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 1,
+              "winPct": 100,
+              "decisivePct": 11.111111,
+              "timeouts": 0,
+              "casualties": 73,
+              "meanRounds": 14.777778,
+              "commands": 4129,
+              "samples": 313,
+              "probes": 6823
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3-1": {
+          "n": 9,
+          "scores": {
+            "v10": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 15.111111,
+              "commands": 4732,
+              "samples": 355,
+              "probes": 7880
+            },
+            "v11": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 15.111111,
+              "commands": 4732,
+              "samples": 355,
+              "probes": 7880
+            },
+            "v12": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 78,
+              "meanRounds": 15.111111,
+              "commands": 4732,
+              "samples": 355,
+              "probes": 7880
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        },
+        "3-2": {
+          "n": 9,
+          "scores": {
+            "v10": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 124,
+              "meanRounds": 16.777778,
+              "commands": 5324,
+              "samples": 383,
+              "probes": 9255
+            },
+            "v11": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 124,
+              "meanRounds": 16.777778,
+              "commands": 5324,
+              "samples": 383,
+              "probes": 9255
+            },
+            "v12": {
+              "wins": 9,
+              "losses": 0,
+              "decisive": 0,
+              "winPct": 100,
+              "decisivePct": 0,
+              "timeouts": 0,
+              "casualties": 124,
+              "meanRounds": 16.777778,
+              "commands": 5324,
+              "samples": 383,
+              "probes": 9255
+            }
+          },
+          "pairs": {
+            "v11-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v10": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            },
+            "v12-vs-v11": {
+              "gained": [],
+              "dropped": [],
+              "gainedDecisive": [],
+              "droppedDecisive": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "sha256": "3e9110463d743efeca53cf589d3301b02732033372303a5f109cd5ca36e1b90d",
+  "actions": [
+    "ordinary",
+    "volley",
+    "swift",
+    "line",
+    "siege",
+    "counter"
+  ],
+  "train": {
+    "maps": 405,
+    "attempts": 2008,
+    "turns": 22526,
+    "commands": 659339,
+    "firstWin": 371,
+    "solved": 405,
+    "improved": 226,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "ordinary",
+        "attempts": 280,
+        "wins": 190
+      },
+      {
+        "name": "volley",
+        "attempts": 367,
+        "wins": 323
+      },
+      {
+        "name": "swift",
+        "attempts": 357,
+        "wins": 313
+      },
+      {
+        "name": "line",
+        "attempts": 293,
+        "wins": 219
+      },
+      {
+        "name": "siege",
+        "attempts": 339,
+        "wins": 297
+      },
+      {
+        "name": "counter",
+        "attempts": 372,
+        "wins": 327
+      }
+    ]
+  },
+  "dev": {
+    "maps": 40,
+    "attempts": 194,
+    "turns": 1851,
+    "commands": 52644,
+    "firstWin": 39,
+    "solved": 40,
+    "improved": 20,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "ordinary",
+        "attempts": 21,
+        "wins": 16
+      },
+      {
+        "name": "volley",
+        "attempts": 42,
+        "wins": 40
+      },
+      {
+        "name": "swift",
+        "attempts": 35,
+        "wins": 35
+      },
+      {
+        "name": "line",
+        "attempts": 25,
+        "wins": 19
+      },
+      {
+        "name": "siege",
+        "attempts": 35,
+        "wins": 34
+      },
+      {
+        "name": "counter",
+        "attempts": 36,
+        "wins": 34
+      }
+    ]
+  },
+  "gamma": 0.99,
+  "lambda": 0.75,
+  "members": [
+    {
+      "seed": 8831,
+      "epoch": 10,
+      "history": [
+        {
+          "rmse": 0.490693,
+          "comparisons": 163,
+          "accuracy": 0.699387
+        },
+        {
+          "rmse": 0.476305,
+          "comparisons": 163,
+          "accuracy": 0.736196
+        },
+        {
+          "rmse": 0.483623,
+          "comparisons": 163,
+          "accuracy": 0.723926
+        },
+        {
+          "rmse": 0.472348,
+          "comparisons": 163,
+          "accuracy": 0.717791
+        },
+        {
+          "rmse": 0.478685,
+          "comparisons": 163,
+          "accuracy": 0.662577
+        },
+        {
+          "rmse": 0.464695,
+          "comparisons": 163,
+          "accuracy": 0.674847
+        },
+        {
+          "rmse": 0.469128,
+          "comparisons": 163,
+          "accuracy": 0.687117
+        },
+        {
+          "rmse": 0.455341,
+          "comparisons": 163,
+          "accuracy": 0.693252
+        },
+        {
+          "rmse": 0.446067,
+          "comparisons": 163,
+          "accuracy": 0.693252
+        },
+        {
+          "rmse": 0.445802,
+          "comparisons": 163,
+          "accuracy": 0.699387
+        },
+        {
+          "rmse": 0.44879,
+          "comparisons": 163,
+          "accuracy": 0.674847
+        },
+        {
+          "rmse": 0.446061,
+          "comparisons": 163,
+          "accuracy": 0.680982
+        }
+      ]
+    },
+    {
+      "seed": 9099,
+      "epoch": 10,
+      "history": [
+        {
+          "rmse": 0.550258,
+          "comparisons": 163,
+          "accuracy": 0.748466
+        },
+        {
+          "rmse": 0.550926,
+          "comparisons": 163,
+          "accuracy": 0.742331
+        },
+        {
+          "rmse": 0.518054,
+          "comparisons": 163,
+          "accuracy": 0.736196
+        },
+        {
+          "rmse": 0.498759,
+          "comparisons": 163,
+          "accuracy": 0.736196
+        },
+        {
+          "rmse": 0.499928,
+          "comparisons": 163,
+          "accuracy": 0.730061
+        },
+        {
+          "rmse": 0.506285,
+          "comparisons": 163,
+          "accuracy": 0.736196
+        },
+        {
+          "rmse": 0.49909,
+          "comparisons": 163,
+          "accuracy": 0.742331
+        },
+        {
+          "rmse": 0.491488,
+          "comparisons": 163,
+          "accuracy": 0.705521
+        },
+        {
+          "rmse": 0.475328,
+          "comparisons": 163,
+          "accuracy": 0.717791
+        },
+        {
+          "rmse": 0.464192,
+          "comparisons": 163,
+          "accuracy": 0.699387
+        },
+        {
+          "rmse": 0.470442,
+          "comparisons": 163,
+          "accuracy": 0.705521
+        },
+        {
+          "rmse": 0.48009,
+          "comparisons": 163,
+          "accuracy": 0.711656
+        }
+      ]
+    },
+    {
+      "seed": 10467,
+      "epoch": 10,
+      "history": [
+        {
+          "rmse": 0.508527,
+          "comparisons": 163,
+          "accuracy": 0.717791
+        },
+        {
+          "rmse": 0.500791,
+          "comparisons": 163,
+          "accuracy": 0.711656
+        },
+        {
+          "rmse": 0.48793,
+          "comparisons": 163,
+          "accuracy": 0.687117
+        },
+        {
+          "rmse": 0.496445,
+          "comparisons": 163,
+          "accuracy": 0.711656
+        },
+        {
+          "rmse": 0.484297,
+          "comparisons": 163,
+          "accuracy": 0.736196
+        },
+        {
+          "rmse": 0.487241,
+          "comparisons": 163,
+          "accuracy": 0.736196
+        },
+        {
+          "rmse": 0.485556,
+          "comparisons": 163,
+          "accuracy": 0.711656
+        },
+        {
+          "rmse": 0.482285,
+          "comparisons": 163,
+          "accuracy": 0.705521
+        },
+        {
+          "rmse": 0.483039,
+          "comparisons": 163,
+          "accuracy": 0.662577
+        },
+        {
+          "rmse": 0.467205,
+          "comparisons": 163,
+          "accuracy": 0.705521
+        },
+        {
+          "rmse": 0.484001,
+          "comparisons": 163,
+          "accuracy": 0.705521
+        },
+        {
+          "rmse": 0.473549,
+          "comparisons": 163,
+          "accuracy": 0.687117
+        }
+      ]
+    }
+  ]
+}

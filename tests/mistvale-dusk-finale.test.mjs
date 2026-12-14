@@ -164,6 +164,13 @@ for(const d of [1,2])test('Duskborn veteran replay through the four final chapte
   for(let i=9;i<=12;i++){
     const s=start(i,d,2026,party,bag)
     assert.deepEqual(s.bag,bag)
+    // Focus the armoured Hand with two mages. Use the prism from the north
+    // instead of letting a veteran's cloak take the first mage's gear slot.
+    if(i===11)for(const order of [
+      {kind:'move',id:2,x:9,y:5},{kind:'equip',id:2,item:'prism'},
+      {kind:'move',id:2,x:11,y:4},{kind:'attack',id:2,target:14,attack:0},
+      {kind:'move',id:3,x:10,y:4},{kind:'attack',id:3,target:14,attack:0}
+    ])play(s,order)
     const result=replay(s)
     assert.equal(result.phase,'won','chapter '+i)
     if(i===11)assert.ok(result.round>=5&&result.quest.awake&&result.quest.rewinds>0)

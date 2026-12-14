@@ -49,6 +49,7 @@
     box('world',T('战场地标','Field guide'),`<nav class="world-tabs">${tabs.map(([key,symbol,title])=>
       btn('world:'+key,icon(symbol)+title,key===active?'chosen':'')).join('')}</nav>${hidden?'<p class="fog-note">'+T('部分地点仍在雾中，探索后显示位置。','Explore the mist to locate undiscovered sites.')+'</p>':''}${
       active==='events'?events():active==='travel'?M.transportPanel(ui):M.domainPanel(ui)}`)
+    if(active==='land')M.paintDomains?.(dialog)
     dialog.scrollTop=0
   }
   function worldStrip({s,T},u){
@@ -70,7 +71,8 @@
     c.fillStyle='#0b1426cc';c.beginPath();c.ellipse(0,15,25,9,0,0,Math.PI*2);c.fill()
     c.strokeStyle=color;c.lineWidth=2.5;c.stroke()
     c.imageSmoothingEnabled=false
-    c.drawImage(M.stamp(p.kind),-27,-32,54,54)
+    if(p.tab==='land'&&M.buildingArt)c.drawImage(M.buildingArt(p.kind,p.level,p.branch),-32,-42,64,64)
+    else c.drawImage(M.stamp(p.kind),-27,-32,54,54)
     if(p.kind==='house'){
       const mark=p.done?'✓':'!'
       c.font='bold 24px Georgia';c.textAlign='center';c.lineJoin='round'

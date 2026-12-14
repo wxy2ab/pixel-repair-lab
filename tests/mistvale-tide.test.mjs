@@ -129,7 +129,35 @@ test('I — a village escort takes a survivor from a neighboring boat without bl
   assert.deepEqual(s.tide.boats,[-1,0])
 })
 
-test('V — capturing a surface gate changes a miners’ forecast only on the linked ridge',()=>{
+test('IV, VII and XI — a Reef Archer can take a legal opening shot from water across three distinct approaches',()=>{
+  for(const [night,id,x,y,target] of [[4,7,11,16,16],[7,6,7,9,12],[11,8,20,8,18]]){
+    const s=M.startTide(night-1,1,2026)
+    play(s,move(id,x,y))
+    const shot=M.preview(s,id,target,0).attacker
+    assert.ok(shot.tactics.some(t=>t.label.en==='Tideline'&&t.percent===8))
+    play(s,{kind:'attack',id,target,attack:0})
+  }
+})
+
+test('IV — two sea volleys let a Surf Rider take the southern yard and stop the round four sortie',()=>{
+  for(const south of [false,true]){
+    const s=M.startTide(3,1,2026)
+    play(s,move(2,8,5))
+    if(south)play(s,move(7,11,16))
+    for(let round=1;round<=3;round++){
+      if(south&&round<=2)play(s,{kind:'attack',id:7,target:16,attack:0})
+      if(south&&round===2)play(s,move(3,14,15))
+      play(s,end)
+      play(s,end)
+    }
+    assert.equal(s.round,4)
+    assert.equal(s.villages['14,15'],south?0:1)
+    assert.equal(s.units.some(u=>u.type==='outrider'&&u.x===10&&u.y===15),!south)
+    assert.equal(s.units.some(u=>u.type==='groveblade'&&u.x===12&&u.y===15),!south)
+  }
+})
+
+test('V — capturing a surface gate changes a Kiln Cantor’s forecast only on the linked ridge',()=>{
   const s=M.startTide(4,1,2026)
   place(s,12,{x:15,y:5,z:1})
   const forecast=()=>M.preview(s,12,15,0).attacker
@@ -173,6 +201,14 @@ test('X — both unshielded mirrors scorch the central crossing, forest and a cl
   assert.equal(M.tideGlare(s,s.units[4],{x:9,y:8,z:0}),20,'Leaving the lens exposes the destination again')
   play(s,end)
   assert.equal(turtle.hp,before)
+})
+
+test('IX — a Surf Rider can trade the southern purse for a beachhead attack on the northern cavalry',()=>{
+  const s=M.startTide(8,1,2026)
+  play(s,move(9,14,6))
+  const hit=M.preview(s,9,11,0).attacker
+  assert.ok(hit.tactics.some(t=>t.label.en==='Beachhead'&&t.percent===18))
+  play(s,{kind:'attack',id:9,target:11,attack:0})
 })
 
 test('IX — contracts consume exact cargo, pause on shortage or recapture, then stop charging at three',()=>{

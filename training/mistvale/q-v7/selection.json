@@ -1,0 +1,8669 @@
+{
+  "modelSHA256": "a237369bc92b63d1b246b7bdd61aded1be1af636ae6afa9944e24d49dce94468",
+  "policySHA256": "f77ec38c46932ca93cd3ea290e95cd9f2acdc223673676498f4ec77da04b3961",
+  "difficulty": 2,
+  "policies": [
+    "ordinary",
+    "v5",
+    "v7",
+    "model"
+  ],
+  "orders": {
+    "style": "balanced",
+    "focus": 0,
+    "heroMode": "assist"
+  },
+  "v5Fallback": {
+    "style": "balanced",
+    "focus": 0,
+    "heroMode": "assist",
+    "super": true
+  },
+  "n": 16,
+  "scores": {
+    "ordinary": {
+      "wins": 9,
+      "losses": 7,
+      "winPct": 56.25,
+      "decisive": 0,
+      "timeouts": 6,
+      "casualties": 617,
+      "meanRounds": 30.375,
+      "turns": 486,
+      "commands": 19668,
+      "samples": 0,
+      "probes": 0,
+      "probesPerTurn": 0
+    },
+    "v5": {
+      "wins": 11,
+      "losses": 5,
+      "winPct": 68.75,
+      "decisive": 0,
+      "timeouts": 4,
+      "casualties": 517,
+      "meanRounds": 27.4375,
+      "turns": 439,
+      "commands": 16366,
+      "samples": 0,
+      "probes": 0,
+      "probesPerTurn": 0
+    },
+    "v7": {
+      "wins": 16,
+      "losses": 0,
+      "winPct": 100,
+      "decisive": 2,
+      "timeouts": 0,
+      "casualties": 291,
+      "meanRounds": 18.625,
+      "turns": 298,
+      "commands": 12915,
+      "samples": 214,
+      "probes": 4987,
+      "probesPerTurn": 16.734899
+    },
+    "model": {
+      "wins": 12,
+      "losses": 4,
+      "winPct": 75,
+      "decisive": 1,
+      "timeouts": 4,
+      "casualties": 511,
+      "meanRounds": 25.875,
+      "turns": 414,
+      "commands": 16350,
+      "samples": 0,
+      "probes": 0,
+      "probesPerTurn": 0
+    }
+  },
+  "pairs": {
+    "v7-vs-ordinary": {
+      "gain": 7,
+      "loss": 0,
+      "bothWon": 9,
+      "bothLost": 0,
+      "net": 7,
+      "netPct": 43.75
+    },
+    "v7-vs-v5": {
+      "gain": 5,
+      "loss": 0,
+      "bothWon": 11,
+      "bothLost": 0,
+      "net": 5,
+      "netPct": 31.25
+    },
+    "v7-vs-model": {
+      "gain": 4,
+      "loss": 0,
+      "bothWon": 12,
+      "bothLost": 0,
+      "net": 4,
+      "netPct": 25
+    }
+  },
+  "groups": {
+    "size": {
+      "33x25": {
+        "n": 8,
+        "scores": {
+          "ordinary": {
+            "wins": 6,
+            "losses": 2,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 251,
+            "meanRounds": 25.375,
+            "turns": 203,
+            "commands": 8110,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 6,
+            "losses": 2,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 229,
+            "meanRounds": 23.875,
+            "turns": 191,
+            "commands": 6897,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 8,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 106,
+            "meanRounds": 15.125,
+            "turns": 121,
+            "commands": 4539,
+            "samples": 85,
+            "probes": 2046,
+            "probesPerTurn": 16.909091
+          },
+          "model": {
+            "wins": 7,
+            "losses": 1,
+            "winPct": 87.5,
+            "decisive": 1,
+            "timeouts": 1,
+            "casualties": 170,
+            "meanRounds": 18.875,
+            "turns": 151,
+            "commands": 5676,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 25
+          },
+          "v7-vs-v5": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 25
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 7,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 12.5
+          }
+        }
+      },
+      "41x31": {
+        "n": 8,
+        "scores": {
+          "ordinary": {
+            "wins": 3,
+            "losses": 5,
+            "winPct": 37.5,
+            "decisive": 0,
+            "timeouts": 4,
+            "casualties": 366,
+            "meanRounds": 35.375,
+            "turns": 283,
+            "commands": 11558,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 5,
+            "losses": 3,
+            "winPct": 62.5,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 288,
+            "meanRounds": 31,
+            "turns": 248,
+            "commands": 9469,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 8,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 185,
+            "meanRounds": 22.125,
+            "turns": 177,
+            "commands": 8376,
+            "samples": 129,
+            "probes": 2941,
+            "probesPerTurn": 16.615819
+          },
+          "model": {
+            "wins": 5,
+            "losses": 3,
+            "winPct": 62.5,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 341,
+            "meanRounds": 32.875,
+            "turns": 263,
+            "commands": 10674,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 5,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 5,
+            "netPct": 62.5
+          },
+          "v7-vs-v5": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 5,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 37.5
+          },
+          "v7-vs-model": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 5,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 37.5
+          }
+        }
+      }
+    },
+    "sides": {
+      "2": {
+        "n": 5,
+        "scores": {
+          "ordinary": {
+            "wins": 3,
+            "losses": 2,
+            "winPct": 60,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 160,
+            "meanRounds": 26.8,
+            "turns": 134,
+            "commands": 4521,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 4,
+            "losses": 1,
+            "winPct": 80,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 113,
+            "meanRounds": 23.2,
+            "turns": 116,
+            "commands": 3765,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 5,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 113,
+            "meanRounds": 20.8,
+            "turns": 104,
+            "commands": 3835,
+            "samples": 78,
+            "probes": 1680,
+            "probesPerTurn": 16.153846
+          },
+          "model": {
+            "wins": 4,
+            "losses": 1,
+            "winPct": 80,
+            "decisive": 1,
+            "timeouts": 1,
+            "casualties": 134,
+            "meanRounds": 23.6,
+            "turns": 118,
+            "commands": 4025,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 40
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 20
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 20
+          }
+        }
+      },
+      "3": {
+        "n": 6,
+        "scores": {
+          "ordinary": {
+            "wins": 3,
+            "losses": 3,
+            "winPct": 50,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 257,
+            "meanRounds": 32.666667,
+            "turns": 196,
+            "commands": 7501,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 3,
+            "losses": 3,
+            "winPct": 50,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 282,
+            "meanRounds": 34.333333,
+            "turns": 206,
+            "commands": 7344,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 6,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 59,
+            "meanRounds": 14,
+            "turns": 84,
+            "commands": 3024,
+            "samples": 51,
+            "probes": 1049,
+            "probesPerTurn": 12.488095
+          },
+          "model": {
+            "wins": 4,
+            "losses": 2,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 188,
+            "meanRounds": 25.166667,
+            "turns": 151,
+            "commands": 5506,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 50
+          },
+          "v7-vs-v5": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 50
+          },
+          "v7-vs-model": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 33.333333
+          }
+        }
+      },
+      "4": {
+        "n": 5,
+        "scores": {
+          "ordinary": {
+            "wins": 3,
+            "losses": 2,
+            "winPct": 60,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 200,
+            "meanRounds": 31.2,
+            "turns": 156,
+            "commands": 7646,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 4,
+            "losses": 1,
+            "winPct": 80,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 122,
+            "meanRounds": 23.4,
+            "turns": 117,
+            "commands": 5257,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 5,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 119,
+            "meanRounds": 22,
+            "turns": 110,
+            "commands": 6056,
+            "samples": 85,
+            "probes": 2258,
+            "probesPerTurn": 20.527273
+          },
+          "model": {
+            "wins": 4,
+            "losses": 1,
+            "winPct": 80,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 189,
+            "meanRounds": 29,
+            "turns": 145,
+            "commands": 6819,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 40
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 20
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 20
+          }
+        }
+      }
+    },
+    "mode": {
+      "war": {
+        "n": 8,
+        "scores": {
+          "ordinary": {
+            "wins": 5,
+            "losses": 3,
+            "winPct": 62.5,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 302,
+            "meanRounds": 31.5,
+            "turns": 252,
+            "commands": 9583,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 6,
+            "losses": 2,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 227,
+            "meanRounds": 28.25,
+            "turns": 226,
+            "commands": 7893,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 8,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 2,
+            "timeouts": 0,
+            "casualties": 82,
+            "meanRounds": 14.75,
+            "turns": 118,
+            "commands": 4551,
+            "samples": 77,
+            "probes": 1922,
+            "probesPerTurn": 16.288136
+          },
+          "model": {
+            "wins": 7,
+            "losses": 1,
+            "winPct": 87.5,
+            "decisive": 1,
+            "timeouts": 1,
+            "casualties": 190,
+            "meanRounds": 23,
+            "turns": 184,
+            "commands": 6848,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 5,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 37.5
+          },
+          "v7-vs-v5": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 25
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 7,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 12.5
+          }
+        }
+      },
+      "city": {
+        "n": 8,
+        "scores": {
+          "ordinary": {
+            "wins": 4,
+            "losses": 4,
+            "winPct": 50,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 315,
+            "meanRounds": 29.25,
+            "turns": 234,
+            "commands": 10085,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 5,
+            "losses": 3,
+            "winPct": 62.5,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 290,
+            "meanRounds": 26.625,
+            "turns": 213,
+            "commands": 8473,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 8,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 209,
+            "meanRounds": 22.5,
+            "turns": 180,
+            "commands": 8364,
+            "samples": 137,
+            "probes": 3065,
+            "probesPerTurn": 17.027778
+          },
+          "model": {
+            "wins": 5,
+            "losses": 3,
+            "winPct": 62.5,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 321,
+            "meanRounds": 28.75,
+            "turns": 230,
+            "commands": 9502,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 50
+          },
+          "v7-vs-v5": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 5,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 37.5
+          },
+          "v7-vs-model": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 5,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 37.5
+          }
+        }
+      }
+    },
+    "fog": {
+      "off": {
+        "n": 7,
+        "scores": {
+          "ordinary": {
+            "wins": 6,
+            "losses": 1,
+            "winPct": 85.714286,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 225,
+            "meanRounds": 27.428571,
+            "turns": 192,
+            "commands": 7386,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 6,
+            "losses": 1,
+            "winPct": 85.714286,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 182,
+            "meanRounds": 25.714286,
+            "turns": 180,
+            "commands": 6421,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 7,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 2,
+            "timeouts": 0,
+            "casualties": 52,
+            "meanRounds": 12.714286,
+            "turns": 89,
+            "commands": 3312,
+            "samples": 51,
+            "probes": 1896,
+            "probesPerTurn": 21.303371
+          },
+          "model": {
+            "wins": 6,
+            "losses": 1,
+            "winPct": 85.714286,
+            "decisive": 1,
+            "timeouts": 1,
+            "casualties": 152,
+            "meanRounds": 21.142857,
+            "turns": 148,
+            "commands": 5394,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 14.285714
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 14.285714
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 14.285714
+          }
+        }
+      },
+      "partial": {
+        "n": 6,
+        "scores": {
+          "ordinary": {
+            "wins": 2,
+            "losses": 4,
+            "winPct": 33.333333,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 246,
+            "meanRounds": 31.666667,
+            "turns": 190,
+            "commands": 7837,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 2,
+            "losses": 4,
+            "winPct": 33.333333,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 242,
+            "meanRounds": 29.5,
+            "turns": 177,
+            "commands": 6693,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 6,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 134,
+            "meanRounds": 22.333333,
+            "turns": 134,
+            "commands": 5404,
+            "samples": 101,
+            "probes": 1922,
+            "probesPerTurn": 14.343284
+          },
+          "model": {
+            "wins": 4,
+            "losses": 2,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 212,
+            "meanRounds": 28.5,
+            "turns": 171,
+            "commands": 6815,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 66.666667
+          },
+          "v7-vs-v5": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 66.666667
+          },
+          "v7-vs-model": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 33.333333
+          }
+        }
+      },
+      "all": {
+        "n": 3,
+        "scores": {
+          "ordinary": {
+            "wins": 1,
+            "losses": 2,
+            "winPct": 33.333333,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 146,
+            "meanRounds": 34.666667,
+            "turns": 104,
+            "commands": 4445,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 93,
+            "meanRounds": 27.333333,
+            "turns": 82,
+            "commands": 3252,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 105,
+            "meanRounds": 25,
+            "turns": 75,
+            "commands": 4199,
+            "samples": 62,
+            "probes": 1169,
+            "probesPerTurn": 15.586667
+          },
+          "model": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 147,
+            "meanRounds": 31.666667,
+            "turns": 95,
+            "commands": 4141,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 1,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 66.666667
+          },
+          "v7-vs-v5": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          }
+        }
+      }
+    },
+    "victory": {
+      "leaders": {
+        "n": 12,
+        "scores": {
+          "ordinary": {
+            "wins": 6,
+            "losses": 6,
+            "winPct": 50,
+            "decisive": 0,
+            "timeouts": 5,
+            "casualties": 495,
+            "meanRounds": 31.166667,
+            "turns": 374,
+            "commands": 15844,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 8,
+            "losses": 4,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 432,
+            "meanRounds": 28.25,
+            "turns": 339,
+            "commands": 13038,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 12,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 2,
+            "timeouts": 0,
+            "casualties": 243,
+            "meanRounds": 19.75,
+            "turns": 237,
+            "commands": 10757,
+            "samples": 171,
+            "probes": 3966,
+            "probesPerTurn": 16.734177
+          },
+          "model": {
+            "wins": 8,
+            "losses": 4,
+            "winPct": 66.666667,
+            "decisive": 1,
+            "timeouts": 4,
+            "casualties": 410,
+            "meanRounds": 27,
+            "turns": 324,
+            "commands": 13033,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 6,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 6,
+            "netPct": 50
+          },
+          "v7-vs-v5": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 33.333333
+          },
+          "v7-vs-model": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 33.333333
+          }
+        }
+      },
+      "eliminate": {
+        "n": 4,
+        "scores": {
+          "ordinary": {
+            "wins": 3,
+            "losses": 1,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 122,
+            "meanRounds": 28,
+            "turns": 112,
+            "commands": 3824,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 3,
+            "losses": 1,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 85,
+            "meanRounds": 25,
+            "turns": 100,
+            "commands": 3328,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 4,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 48,
+            "meanRounds": 15.25,
+            "turns": 61,
+            "commands": 2158,
+            "samples": 43,
+            "probes": 1021,
+            "probesPerTurn": 16.737705
+          },
+          "model": {
+            "wins": 4,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 101,
+            "meanRounds": 22.5,
+            "turns": 90,
+            "commands": 3317,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 25
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 25
+          },
+          "v7-vs-model": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 4,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      }
+    },
+    "race": {
+      "0": {
+        "n": 2,
+        "scores": {
+          "ordinary": {
+            "wins": 1,
+            "losses": 1,
+            "winPct": 50,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 86,
+            "meanRounds": 30,
+            "turns": 60,
+            "commands": 2770,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 2,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 63,
+            "meanRounds": 27.5,
+            "turns": 55,
+            "commands": 2112,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 2,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 84,
+            "meanRounds": 28,
+            "turns": 56,
+            "commands": 3442,
+            "samples": 55,
+            "probes": 1235,
+            "probesPerTurn": 22.053571
+          },
+          "model": {
+            "wins": 1,
+            "losses": 1,
+            "winPct": 50,
+            "decisive": 1,
+            "timeouts": 1,
+            "casualties": 101,
+            "meanRounds": 30.5,
+            "turns": 61,
+            "commands": 2936,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 1,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 50
+          },
+          "v7-vs-v5": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 1,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 50
+          }
+        }
+      },
+      "1": {
+        "n": 3,
+        "scores": {
+          "ordinary": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 162,
+            "meanRounds": 37.666667,
+            "turns": 113,
+            "commands": 4325,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 167,
+            "meanRounds": 35.333333,
+            "turns": 106,
+            "commands": 3687,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 50,
+            "meanRounds": 16.333333,
+            "turns": 49,
+            "commands": 1717,
+            "samples": 37,
+            "probes": 769,
+            "probesPerTurn": 15.693878
+          },
+          "model": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 118,
+            "meanRounds": 27.666667,
+            "turns": 83,
+            "commands": 3064,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          }
+        }
+      },
+      "2": {
+        "n": 3,
+        "scores": {
+          "ordinary": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 48,
+            "meanRounds": 16.666667,
+            "turns": 50,
+            "commands": 2282,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 39,
+            "meanRounds": 15,
+            "turns": 45,
+            "commands": 2090,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 24,
+            "meanRounds": 14,
+            "turns": 42,
+            "commands": 1684,
+            "samples": 21,
+            "probes": 659,
+            "probesPerTurn": 15.690476
+          },
+          "model": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 42,
+            "meanRounds": 17,
+            "turns": 51,
+            "commands": 1984,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          },
+          "v7-vs-model": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "3": {
+        "n": 3,
+        "scores": {
+          "ordinary": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 113,
+            "meanRounds": 31.666667,
+            "turns": 95,
+            "commands": 3987,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 83,
+            "meanRounds": 26.333333,
+            "turns": 79,
+            "commands": 2846,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 89,
+            "meanRounds": 28,
+            "turns": 84,
+            "commands": 3621,
+            "samples": 61,
+            "probes": 1696,
+            "probesPerTurn": 20.190476
+          },
+          "model": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 88,
+            "meanRounds": 27,
+            "turns": 81,
+            "commands": 3399,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          },
+          "v7-vs-v5": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          }
+        }
+      },
+      "4": {
+        "n": 3,
+        "scores": {
+          "ordinary": {
+            "wins": 0,
+            "losses": 3,
+            "winPct": 0,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 172,
+            "meanRounds": 43.333333,
+            "turns": 130,
+            "commands": 4611,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 1,
+            "losses": 2,
+            "winPct": 33.333333,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 125,
+            "meanRounds": 38.333333,
+            "turns": 115,
+            "commands": 4083,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 3,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 29,
+            "meanRounds": 14,
+            "turns": 42,
+            "commands": 1442,
+            "samples": 25,
+            "probes": 341,
+            "probesPerTurn": 8.119048
+          },
+          "model": {
+            "wins": 2,
+            "losses": 1,
+            "winPct": 66.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 108,
+            "meanRounds": 31,
+            "turns": 93,
+            "commands": 3093,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 0,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 100
+          },
+          "v7-vs-v5": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 1,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 66.666667
+          },
+          "v7-vs-model": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 33.333333
+          }
+        }
+      },
+      "5": {
+        "n": 2,
+        "scores": {
+          "ordinary": {
+            "wins": 2,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 36,
+            "meanRounds": 19,
+            "turns": 38,
+            "commands": 1693,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v5": {
+            "wins": 2,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 40,
+            "meanRounds": 19.5,
+            "turns": 39,
+            "commands": 1548,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          },
+          "v7": {
+            "wins": 2,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 15,
+            "meanRounds": 12.5,
+            "turns": 25,
+            "commands": 1009,
+            "samples": 15,
+            "probes": 287,
+            "probesPerTurn": 11.48
+          },
+          "model": {
+            "wins": 2,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 54,
+            "meanRounds": 22.5,
+            "turns": 45,
+            "commands": 1874,
+            "samples": 0,
+            "probes": 0,
+            "probesPerTurn": 0
+          }
+        },
+        "pairs": {
+          "v7-vs-ordinary": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          },
+          "v7-vs-v5": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          },
+          "v7-vs-model": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 2,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "index": 2000,
+      "seed": 581002000,
+      "battleSeed": 581002000,
+      "meta": {
+        "seed": 581002000,
+        "length": 1,
+        "size": 3,
+        "sides": 2,
+        "difficulty": 2,
+        "race": 0,
+        "mode": "war",
+        "victory": "leaders",
+        "buildings": 6,
+        "richness": 1,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        },
+        "w": 33,
+        "h": 25,
+        "limit": 34
+      },
+      "openingSHA256": "40683311fe92f6e38c802292fe180d8fa87756393ee589ee6909ab8d9f0cc098",
+      "mapSHA256": "66d512d23ab78dd5257685deecba185058105c917763cb2970a7f8c4167a54ac",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 6,
+        "turns": 6,
+        "casualties": 2,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 132,
+        "bySide": [
+          79,
+          53
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 14,
+        "turns": 14,
+        "casualties": 9,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 331,
+        "bySide": [
+          197,
+          134
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": true,
+        "reason": "expedition",
+        "rounds": 7,
+        "turns": 7,
+        "casualties": 1,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 167,
+        "bySide": [
+          105,
+          62
+        ],
+        "samples": 5,
+        "probes": 123,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            2,
+            42
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            3,
+            81
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": true,
+        "reason": "expedition",
+        "rounds": 7,
+        "turns": 7,
+        "casualties": 1,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 167,
+        "bySide": [
+          105,
+          62
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      }
+    },
+    {
+      "index": 2001,
+      "seed": 581002001,
+      "battleSeed": 581002001,
+      "meta": {
+        "seed": 581002001,
+        "length": 1,
+        "size": 4,
+        "sides": 3,
+        "difficulty": 2,
+        "race": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "buildings": 5,
+        "richness": 1,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        },
+        "w": 41,
+        "h": 31,
+        "limit": 45
+      },
+      "openingSHA256": "eaeb9bf11c904e74bd55d1bce53a19fd631dfd9d0f9cf8249108a7a55368799b",
+      "mapSHA256": "375fe536ed7d586ddbee5a0845e8a1df334ff2690d4114928b1fabff3efe1867",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 42,
+        "turns": 42,
+        "casualties": 50,
+        "hp": 55,
+        "maxHP": 55,
+        "lordHP": 1,
+        "commands": 1413,
+        "bySide": [
+          700,
+          456,
+          257
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 44,
+        "turns": 44,
+        "casualties": 58,
+        "hp": 57,
+        "maxHP": 57,
+        "lordHP": 1,
+        "commands": 1440,
+        "bySide": [
+          827,
+          51,
+          562
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 15,
+        "turns": 15,
+        "casualties": 8,
+        "hp": 46,
+        "maxHP": 46,
+        "lordHP": 1,
+        "commands": 528,
+        "bySide": [
+          298,
+          94,
+          136
+        ],
+        "samples": 8,
+        "probes": 300,
+        "decisions": [
+          [
+            1,
+            4,
+            "reserve",
+            2,
+            56
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            4,
+            "reserve",
+            3,
+            145
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            3,
+            99
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 15,
+        "hp": 54,
+        "maxHP": 54,
+        "lordHP": 1,
+        "commands": 611,
+        "bySide": [
+          307,
+          106,
+          198
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            7,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            15,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            4,
+            "reserve",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      }
+    },
+    {
+      "index": 2002,
+      "seed": 581002002,
+      "battleSeed": 581002002,
+      "meta": {
+        "seed": 581002002,
+        "length": 1,
+        "size": 3,
+        "sides": 4,
+        "difficulty": 2,
+        "race": 2,
+        "mode": "city",
+        "victory": "leaders",
+        "buildings": 5,
+        "richness": 2,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "project": "trade",
+        "w": 33,
+        "h": 25,
+        "limit": 54
+      },
+      "openingSHA256": "9232f264b5e8e0844ca8b0cd6f9f4a66a097d41a0d7694fba01185b14507dd3e",
+      "mapSHA256": "3ed4c5b1cfa7a939c997d433005d17b7a9225fab86241c95c622af9215717d40",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 25,
+        "turns": 25,
+        "casualties": 27,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1294,
+        "bySide": [
+          580,
+          278,
+          384,
+          52
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 11,
+          "required": 11
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 24,
+        "turns": 24,
+        "casualties": 28,
+        "hp": 59,
+        "maxHP": 59,
+        "lordHP": 1,
+        "commands": 1285,
+        "bySide": [
+          522,
+          288,
+          419,
+          56
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 11,
+          "required": 11
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 11,
+        "turns": 11,
+        "casualties": 6,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 453,
+        "bySide": [
+          236,
+          97,
+          82,
+          38
+        ],
+        "samples": 6,
+        "probes": 280,
+        "decisions": [
+          [
+            1,
+            0,
+            "artillery",
+            2,
+            81
+          ],
+          [
+            2,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            2,
+            132
+          ],
+          [
+            5,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            2,
+            67
+          ],
+          [
+            9,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            11,
+            0,
+            "artillery",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 11,
+          "required": 11
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 17,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 713,
+        "bySide": [
+          415,
+          178,
+          84,
+          36
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            14,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            15,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            18,
+            4,
+            "reserve",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 11,
+          "required": 11
+        }
+      }
+    },
+    {
+      "index": 2003,
+      "seed": 581002003,
+      "battleSeed": 581002003,
+      "meta": {
+        "seed": 581002003,
+        "length": 1,
+        "size": 4,
+        "sides": 2,
+        "difficulty": 2,
+        "race": 3,
+        "mode": "city",
+        "victory": "leaders",
+        "buildings": 4,
+        "richness": 3,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "partial",
+        "project": "beacon",
+        "w": 41,
+        "h": 31,
+        "limit": 49
+      },
+      "openingSHA256": "c42c51954a17479bb7eddcfd75ba5b6a7ef82ef7da97e15c05ec63f3f0531db2",
+      "mapSHA256": "01f4d74c94a586bde369c0d13b1ac01ecafc018443046630101a82f15d188198",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 49,
+        "turns": 49,
+        "casualties": 64,
+        "hp": 79,
+        "maxHP": 79,
+        "lordHP": 1,
+        "commands": 1930,
+        "bySide": [
+          1003,
+          927
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 7,
+          "required": 8
+        }
+      },
+      "v5": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 49,
+        "turns": 49,
+        "casualties": 68,
+        "hp": 49,
+        "maxHP": 49,
+        "lordHP": 1,
+        "commands": 1811,
+        "bySide": [
+          895,
+          916
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 7,
+          "required": 8
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 44,
+        "turns": 44,
+        "casualties": 53,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1849,
+        "bySide": [
+          1038,
+          811
+        ],
+        "samples": 33,
+        "probes": 776,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            2,
+            27
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            2,
+            37
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            3,
+            63
+          ],
+          [
+            9,
+            5,
+            "columns",
+            3,
+            73
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            2,
+            51
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            5,
+            "columns",
+            2,
+            46
+          ],
+          [
+            17,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            19,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            20,
+            5,
+            "columns",
+            3,
+            88
+          ],
+          [
+            21,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            22,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            23,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            24,
+            5,
+            "columns",
+            3,
+            81
+          ],
+          [
+            25,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            26,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            27,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            "artillery",
+            2,
+            53
+          ],
+          [
+            29,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            30,
+            5,
+            "columns",
+            3,
+            68
+          ],
+          [
+            31,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            32,
+            5,
+            "columns",
+            2,
+            53
+          ],
+          [
+            33,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            34,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            35,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            36,
+            0,
+            "artillery",
+            2,
+            55
+          ],
+          [
+            37,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            38,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            39,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            40,
+            5,
+            "columns",
+            2,
+            50
+          ],
+          [
+            41,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            42,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            43,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            44,
+            5,
+            "columns",
+            2,
+            31
+          ]
+        ],
+        "progress": {
+          "current": 8,
+          "required": 8
+        }
+      },
+      "model": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 49,
+        "turns": 49,
+        "casualties": 65,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1954,
+        "bySide": [
+          973,
+          981
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            17,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            19,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            21,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            22,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            23,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            25,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            26,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            27,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            29,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            30,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            31,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            32,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            33,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            34,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            35,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            36,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            37,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            38,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            39,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            40,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            41,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            42,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            43,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            44,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            45,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            46,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            47,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            48,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            49,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 7,
+          "required": 8
+        }
+      }
+    },
+    {
+      "index": 2004,
+      "seed": 581002004,
+      "battleSeed": 581002004,
+      "meta": {
+        "seed": 581002004,
+        "length": 1,
+        "size": 3,
+        "sides": 3,
+        "difficulty": 2,
+        "race": 4,
+        "mode": "war",
+        "victory": "eliminate",
+        "buildings": 6,
+        "richness": 2,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "partial",
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        },
+        "w": 33,
+        "h": 25,
+        "limit": 45
+      },
+      "openingSHA256": "3e0610e2394f9f36b0708ba4a5b16eef543bc65b480a5af14a7ee7dd80891754",
+      "mapSHA256": "6964f5b7e4b6b22ffcba030ca991bb02304455d58b480aaf885ccc2121ff268a",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 45,
+        "turns": 45,
+        "casualties": 54,
+        "hp": 78,
+        "maxHP": 78,
+        "lordHP": 1,
+        "commands": 1392,
+        "bySide": [
+          635,
+          383,
+          374
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 0,
+          "required": 2
+        }
+      },
+      "v5": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 45,
+        "turns": 45,
+        "casualties": 48,
+        "hp": 49,
+        "maxHP": 49,
+        "lordHP": 1,
+        "commands": 1455,
+        "bySide": [
+          792,
+          385,
+          278
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 2
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 14,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 591,
+        "bySide": [
+          329,
+          140,
+          122
+        ],
+        "samples": 13,
+        "probes": 205,
+        "decisions": [
+          [
+            1,
+            4,
+            "reserve",
+            2,
+            20
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            3,
+            49
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            "artillery",
+            3,
+            66
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            3,
+            49
+          ],
+          [
+            16,
+            5,
+            "columns",
+            2,
+            21
+          ],
+          [
+            17,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 15,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 556,
+        "bySide": [
+          301,
+          124,
+          131
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            9,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            10,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            11,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            14,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            15,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      }
+    },
+    {
+      "index": 2005,
+      "seed": 581002005,
+      "battleSeed": 581002005,
+      "meta": {
+        "seed": 581002005,
+        "length": 1,
+        "size": 4,
+        "sides": 4,
+        "difficulty": 2,
+        "race": 5,
+        "mode": "war",
+        "victory": "eliminate",
+        "buildings": 5,
+        "richness": 1,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "partial",
+        "w": 41,
+        "h": 31,
+        "limit": 57
+      },
+      "openingSHA256": "190555990bf10513f3bc040749cbd79ee1d80b69dc5d76886bb2ea613b3e15c6",
+      "mapSHA256": "58e8c95e695135dac37855bf4fd710ab937946a90022ee6e5be42c2b1f5730ec",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 28,
+        "turns": 28,
+        "casualties": 29,
+        "hp": 64,
+        "maxHP": 64,
+        "lordHP": 1,
+        "commands": 1370,
+        "bySide": [
+          556,
+          371,
+          381,
+          62
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 23,
+        "turns": 23,
+        "casualties": 20,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 1004,
+        "bySide": [
+          454,
+          436,
+          59,
+          55
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 14,
+        "turns": 14,
+        "casualties": 8,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 642,
+        "bySide": [
+          303,
+          200,
+          92,
+          47
+        ],
+        "samples": 11,
+        "probes": 238,
+        "decisions": [
+          [
+            1,
+            0,
+            "artillery",
+            2,
+            25
+          ],
+          [
+            2,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            2,
+            31
+          ],
+          [
+            5,
+            2,
+            "industry",
+            3,
+            72
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            2,
+            40
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            "artillery",
+            2,
+            70
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 34,
+        "turns": 34,
+        "casualties": 43,
+        "hp": 67,
+        "maxHP": 67,
+        "lordHP": 1,
+        "commands": 1532,
+        "bySide": [
+          683,
+          328,
+          474,
+          47
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            6,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            15,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            19,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            21,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            22,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            23,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            24,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            25,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            26,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            27,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            28,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            29,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            30,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            31,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            32,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            33,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            34,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      }
+    },
+    {
+      "index": 2006,
+      "seed": 581002006,
+      "battleSeed": 581002006,
+      "meta": {
+        "seed": 581002006,
+        "length": 1,
+        "size": 3,
+        "sides": 2,
+        "difficulty": 2,
+        "race": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "buildings": 6,
+        "richness": 2,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "project": "either",
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        },
+        "w": 33,
+        "h": 25,
+        "limit": 51
+      },
+      "openingSHA256": "eb98532475b3e70940fb5177be10a2782811928cf8747689aabac4a61270ca33",
+      "mapSHA256": "d0de0bf5368d4ba3cbed82f643f39304af34f4b21613686d5c62424841bd9919",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 28,
+        "turns": 28,
+        "casualties": 34,
+        "hp": 54,
+        "maxHP": 54,
+        "lordHP": 1,
+        "commands": 668,
+        "bySide": [
+          438,
+          230
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 10,
+          "required": 10
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 19,
+        "turns": 19,
+        "casualties": 14,
+        "hp": 47,
+        "maxHP": 47,
+        "lordHP": 1,
+        "commands": 456,
+        "bySide": [
+          289,
+          167
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 10,
+          "required": 10
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 16,
+        "turns": 16,
+        "casualties": 19,
+        "hp": 54,
+        "maxHP": 54,
+        "lordHP": 1,
+        "commands": 435,
+        "bySide": [
+          290,
+          145
+        ],
+        "samples": 13,
+        "probes": 340,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            2,
+            44
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            3,
+            72
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            3,
+            85
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            "artillery",
+            2,
+            48
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            "artillery",
+            3,
+            91
+          ]
+        ],
+        "progress": {
+          "current": 10,
+          "required": 10
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 22,
+        "turns": 22,
+        "casualties": 28,
+        "hp": 46,
+        "maxHP": 46,
+        "lordHP": 1,
+        "commands": 596,
+        "bySide": [
+          370,
+          226
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            19,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            21,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            22,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 10,
+          "required": 10
+        }
+      }
+    },
+    {
+      "index": 2007,
+      "seed": 581002007,
+      "battleSeed": 581002007,
+      "meta": {
+        "seed": 581002007,
+        "length": 1,
+        "size": 4,
+        "sides": 3,
+        "difficulty": 2,
+        "race": 2,
+        "mode": "city",
+        "victory": "eliminate",
+        "buildings": 4,
+        "richness": 1,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "project": "either",
+        "w": 41,
+        "h": 31,
+        "limit": 61
+      },
+      "openingSHA256": "d5f8ebebf2188e257ef76cfd99b714fb3612a13bc813ce8f913ef998d8d07670",
+      "mapSHA256": "ab2c3d37298ae8c27b6b40694155c5c096a8399e9dfc7ba8f005146939425cc2",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 11,
+        "turns": 11,
+        "casualties": 5,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 394,
+        "bySide": [
+          196,
+          75,
+          123
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 9,
+          "required": 9
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 13,
+        "turns": 13,
+        "casualties": 3,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 413,
+        "bySide": [
+          220,
+          90,
+          103
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 9,
+          "required": 9
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 13,
+        "turns": 13,
+        "casualties": 7,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 490,
+        "bySide": [
+          265,
+          76,
+          149
+        ],
+        "samples": 6,
+        "probes": 238,
+        "decisions": [
+          [
+            1,
+            4,
+            "reserve",
+            2,
+            57
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            2,
+            106
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            2,
+            75
+          ],
+          [
+            13,
+            0,
+            "artillery",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 9,
+          "required": 9
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 16,
+        "turns": 16,
+        "casualties": 15,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 633,
+        "bySide": [
+          293,
+          117,
+          223
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            15,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            "artillery",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 9,
+          "required": 9
+        }
+      }
+    },
+    {
+      "index": 2008,
+      "seed": 581002008,
+      "battleSeed": 581002008,
+      "meta": {
+        "seed": 581002008,
+        "length": 1,
+        "size": 3,
+        "sides": 4,
+        "difficulty": 2,
+        "race": 3,
+        "mode": "war",
+        "victory": "leaders",
+        "buildings": 5,
+        "richness": 2,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "w": 33,
+        "h": 25,
+        "limit": 44
+      },
+      "openingSHA256": "7ea3302a9d3ff631ac015a18a9bc2ae72df7812faee7792deaacf0efc3579bb7",
+      "mapSHA256": "fff115185b2e33acdecf0871d8e9b73827334c3d5fb262e44e89cde3553f6e81",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 35,
+        "turns": 35,
+        "casualties": 44,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1750,
+        "bySide": [
+          776,
+          631,
+          275,
+          68
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 21,
+        "turns": 21,
+        "casualties": 12,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 795,
+        "bySide": [
+          383,
+          140,
+          50,
+          222
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 11,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 945,
+        "bySide": [
+          451,
+          131,
+          296,
+          67
+        ],
+        "samples": 9,
+        "probes": 487,
+        "decisions": [
+          [
+            1,
+            0,
+            "artillery",
+            2,
+            84
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            2,
+            107
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            "mobile",
+            3,
+            186
+          ],
+          [
+            9,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            15,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            2,
+            110
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            4,
+            "reserve",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 22,
+        "turns": 22,
+        "casualties": 19,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1167,
+        "bySide": [
+          458,
+          377,
+          263,
+          69
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            7,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            9,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            15,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            19,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            21,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            22,
+            2,
+            "industry",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 3,
+          "required": 3
+        }
+      }
+    },
+    {
+      "index": 2009,
+      "seed": 581002009,
+      "battleSeed": 581002009,
+      "meta": {
+        "seed": 581002009,
+        "length": 1,
+        "size": 4,
+        "sides": 2,
+        "difficulty": 2,
+        "race": 4,
+        "mode": "war",
+        "victory": "leaders",
+        "buildings": 5,
+        "richness": 3,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "all",
+        "w": 41,
+        "h": 31,
+        "limit": 40
+      },
+      "openingSHA256": "2b9d5b20f783cb9ff1c532d6295b65cdc9d0797e3d8510581e76008d44f729a9",
+      "mapSHA256": "11b694bc2ea83f79b1aa08d4a09df4ad3ea68eb7238fc149eac868814ff1da0e",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 40,
+        "turns": 40,
+        "casualties": 55,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1484,
+        "bySide": [
+          809,
+          675
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 0,
+          "required": 1
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 25,
+        "turns": 25,
+        "casualties": 19,
+        "hp": 59,
+        "maxHP": 59,
+        "lordHP": 1,
+        "commands": 927,
+        "bySide": [
+          520,
+          407
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 15,
+        "turns": 15,
+        "casualties": 15,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 557,
+        "bySide": [
+          320,
+          237
+        ],
+        "samples": 8,
+        "probes": 8,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            3,
+            3
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            3,
+            3
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            2,
+            2
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 30,
+        "turns": 30,
+        "casualties": 36,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1030,
+        "bySide": [
+          566,
+          464
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            19,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            21,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            22,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            23,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            24,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            25,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            26,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            27,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            28,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            29,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            30,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      }
+    },
+    {
+      "index": 2010,
+      "seed": 581002010,
+      "battleSeed": 581002010,
+      "meta": {
+        "seed": 581002010,
+        "length": 1,
+        "size": 3,
+        "sides": 3,
+        "difficulty": 2,
+        "race": 5,
+        "mode": "city",
+        "victory": "leaders",
+        "buildings": 5,
+        "richness": 2,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "all",
+        "project": "off",
+        "w": 33,
+        "h": 25,
+        "limit": 44
+      },
+      "openingSHA256": "71cafba77f995baf052d03475bbc38ad94a159108657e73ceaae13a62ad98907",
+      "mapSHA256": "0be7b4d2dca2151ed76090ccfdabd0695f3c4989f4a36d4ff23b0246cbf1ddf1",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 10,
+        "turns": 10,
+        "casualties": 7,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 323,
+        "bySide": [
+          174,
+          85,
+          64
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 7,
+          "required": 7
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 16,
+        "turns": 16,
+        "casualties": 20,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 544,
+        "bySide": [
+          286,
+          207,
+          51
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 7,
+          "required": 7
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 11,
+        "turns": 11,
+        "casualties": 7,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 367,
+        "bySide": [
+          203,
+          110,
+          54
+        ],
+        "samples": 4,
+        "probes": 49,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            2,
+            6
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            2,
+            43
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 7,
+          "required": 7
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 11,
+        "turns": 11,
+        "casualties": 11,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 342,
+        "bySide": [
+          184,
+          104,
+          54
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 7,
+          "required": 7
+        }
+      }
+    },
+    {
+      "index": 2011,
+      "seed": 581002011,
+      "battleSeed": 581002011,
+      "meta": {
+        "seed": 581002011,
+        "length": 1,
+        "size": 4,
+        "sides": 4,
+        "difficulty": 2,
+        "race": 0,
+        "mode": "city",
+        "victory": "leaders",
+        "buildings": 4,
+        "richness": 3,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "all",
+        "project": "off",
+        "w": 41,
+        "h": 31,
+        "limit": 54
+      },
+      "openingSHA256": "cff93b1f673f698dd946b6e316bf6e5392b42884c868851a7fc01938573981da",
+      "mapSHA256": "6e9d5239799acbdb6be13442120bd617b9e505b6924f9f6e7c78a635c8683e7c",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 54,
+        "turns": 54,
+        "casualties": 84,
+        "hp": 57,
+        "maxHP": 57,
+        "lordHP": 1,
+        "commands": 2638,
+        "bySide": [
+          1300,
+          74,
+          1179,
+          85
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 6,
+          "required": 7
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 41,
+        "turns": 41,
+        "casualties": 54,
+        "hp": 72,
+        "maxHP": 72,
+        "lordHP": 1,
+        "commands": 1781,
+        "bySide": [
+          812,
+          75,
+          809,
+          85
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 7,
+          "required": 7
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 49,
+        "turns": 49,
+        "casualties": 83,
+        "hp": 64,
+        "maxHP": 64,
+        "lordHP": 1,
+        "commands": 3275,
+        "bySide": [
+          1557,
+          955,
+          166,
+          597
+        ],
+        "samples": 50,
+        "probes": 1112,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            2,
+            2
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            2,
+            2
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            "artillery",
+            2,
+            2
+          ],
+          [
+            13,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            "artillery",
+            2,
+            61
+          ],
+          [
+            17,
+            0,
+            "artillery",
+            3,
+            105
+          ],
+          [
+            18,
+            0,
+            "artillery",
+            3,
+            111
+          ],
+          [
+            19,
+            0,
+            "artillery",
+            3,
+            91
+          ],
+          [
+            20,
+            5,
+            "columns",
+            3,
+            102
+          ],
+          [
+            21,
+            0,
+            "artillery",
+            3,
+            73
+          ],
+          [
+            22,
+            0,
+            "artillery",
+            3,
+            109
+          ],
+          [
+            23,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            "artillery",
+            2,
+            66
+          ],
+          [
+            25,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            26,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            27,
+            0,
+            "artillery",
+            3,
+            95
+          ],
+          [
+            28,
+            0,
+            "artillery",
+            2,
+            62
+          ],
+          [
+            29,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            31,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            32,
+            0,
+            "artillery",
+            2,
+            66
+          ],
+          [
+            33,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            34,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            35,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            36,
+            0,
+            "artillery",
+            2,
+            84
+          ],
+          [
+            37,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            38,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            39,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            40,
+            5,
+            "columns",
+            3,
+            71
+          ],
+          [
+            41,
+            5,
+            "columns",
+            3,
+            3
+          ],
+          [
+            42,
+            0,
+            "artillery",
+            3,
+            3
+          ],
+          [
+            43,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            44,
+            0,
+            "artillery",
+            2,
+            2
+          ],
+          [
+            45,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            46,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            47,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            48,
+            0,
+            "artillery",
+            2,
+            2
+          ],
+          [
+            49,
+            0,
+            "artillery",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 7,
+          "required": 7
+        }
+      },
+      "model": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 54,
+        "turns": 54,
+        "casualties": 100,
+        "hp": 64,
+        "maxHP": 64,
+        "lordHP": 1,
+        "commands": 2769,
+        "bySide": [
+          1092,
+          1131,
+          114,
+          432
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            14,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            15,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            18,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            21,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            22,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            23,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            25,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            26,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            27,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            29,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            31,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            32,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            33,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            34,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            35,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            36,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            37,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            38,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            39,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            40,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            41,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            42,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            43,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            44,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            45,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            46,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            47,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            48,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            49,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            50,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            51,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            52,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            53,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            54,
+            0,
+            "artillery",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 5,
+          "required": 7
+        }
+      }
+    },
+    {
+      "index": 2012,
+      "seed": 581002012,
+      "battleSeed": 581002012,
+      "meta": {
+        "seed": 581002012,
+        "length": 1,
+        "size": 3,
+        "sides": 3,
+        "difficulty": 2,
+        "race": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "buildings": 4,
+        "richness": 1,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "partial",
+        "project": "off",
+        "w": 33,
+        "h": 25,
+        "limit": 43
+      },
+      "openingSHA256": "6256d7cf8a641988cd8e4f5ca627c0ec22ea9ff8fdbbcb98e50ad6fa5a9f625b",
+      "mapSHA256": "2a06a1cef4e20bed1786a32295f63798476417975b468fdc384b0a63cbb72063",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 43,
+        "turns": 43,
+        "casualties": 78,
+        "hp": 54,
+        "maxHP": 54,
+        "lordHP": 1,
+        "commands": 2244,
+        "bySide": [
+          967,
+          387,
+          890
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 5,
+          "required": 6
+        }
+      },
+      "v5": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 43,
+        "turns": 43,
+        "casualties": 95,
+        "hp": 73,
+        "maxHP": 73,
+        "lordHP": 1,
+        "commands": 1791,
+        "bySide": [
+          821,
+          59,
+          911
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 5,
+          "required": 6
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 23,
+        "hp": 54,
+        "maxHP": 54,
+        "lordHP": 1,
+        "commands": 754,
+        "bySide": [
+          435,
+          91,
+          228
+        ],
+        "samples": 16,
+        "probes": 129,
+        "decisions": [
+          [
+            1,
+            4,
+            "reserve",
+            2,
+            22
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            3,
+            96
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            3,
+            3
+          ],
+          [
+            12,
+            5,
+            "columns",
+            3,
+            3
+          ],
+          [
+            13,
+            5,
+            "columns",
+            3,
+            3
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            5,
+            "columns",
+            2,
+            2
+          ],
+          [
+            17,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 6,
+          "required": 6
+        }
+      },
+      "model": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 43,
+        "turns": 43,
+        "casualties": 75,
+        "hp": 62,
+        "maxHP": 62,
+        "lordHP": 1,
+        "commands": 1857,
+        "bySide": [
+          838,
+          656,
+          363
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            5,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            6,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            1,
+            "mobile",
+            0,
+            0
+          ],
+          [
+            11,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            14,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            15,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            19,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            21,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            22,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            23,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            24,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            25,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            26,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            27,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            28,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            29,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            30,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            31,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            32,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            33,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            34,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            35,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            36,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            37,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            38,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            39,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            40,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            41,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            42,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            43,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 5,
+          "required": 6
+        }
+      }
+    },
+    {
+      "index": 2013,
+      "seed": 581002013,
+      "battleSeed": 581002013,
+      "meta": {
+        "seed": 581002013,
+        "length": 1,
+        "size": 4,
+        "sides": 4,
+        "difficulty": 2,
+        "race": 2,
+        "mode": "city",
+        "victory": "leaders",
+        "buildings": 6,
+        "richness": 1,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "partial",
+        "project": "off",
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        },
+        "w": 41,
+        "h": 31,
+        "limit": 56
+      },
+      "openingSHA256": "82acef9deb4af2008b1a9497a3647057170259ecf23cb2e17a9784a1491f2087",
+      "mapSHA256": "fd5f70994b7981b47eb5f51c36c817e4dbb02c2ad473b2d7464e078556690293",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "leader",
+        "rounds": 14,
+        "turns": 14,
+        "casualties": 16,
+        "hp": 0,
+        "maxHP": 0,
+        "lordHP": 0,
+        "commands": 594,
+        "bySide": [
+          140,
+          163,
+          162,
+          129
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 6,
+          "required": 9
+        }
+      },
+      "v5": {
+        "won": false,
+        "decisive": false,
+        "reason": "leader",
+        "rounds": 8,
+        "turns": 8,
+        "casualties": 8,
+        "hp": 0,
+        "maxHP": 0,
+        "lordHP": 0,
+        "commands": 392,
+        "bySide": [
+          118,
+          95,
+          94,
+          85
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 6,
+          "required": 9
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 18,
+        "turns": 18,
+        "casualties": 11,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 741,
+        "bySide": [
+          333,
+          187,
+          172,
+          49
+        ],
+        "samples": 9,
+        "probes": 141,
+        "decisions": [
+          [
+            1,
+            0,
+            "artillery",
+            2,
+            25
+          ],
+          [
+            2,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            3,
+            44
+          ],
+          [
+            5,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            2,
+            30
+          ],
+          [
+            9,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            10,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            "artillery",
+            2,
+            42
+          ],
+          [
+            13,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 9,
+          "required": 9
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 17,
+        "turns": 17,
+        "casualties": 10,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 638,
+        "bySide": [
+          271,
+          172,
+          154,
+          41
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            "artillery",
+            0,
+            0
+          ],
+          [
+            7,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            8,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            9,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            10,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            11,
+            4,
+            "reserve",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            13,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            14,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            15,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            16,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            17,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 9,
+          "required": 9
+        }
+      }
+    },
+    {
+      "index": 2014,
+      "seed": 581002014,
+      "battleSeed": 581002014,
+      "meta": {
+        "seed": 581002014,
+        "length": 1,
+        "size": 3,
+        "sides": 2,
+        "difficulty": 2,
+        "race": 3,
+        "mode": "war",
+        "victory": "leaders",
+        "buildings": 6,
+        "richness": 3,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "partial",
+        "w": 33,
+        "h": 25,
+        "limit": 34
+      },
+      "openingSHA256": "43cf7479cf9885a6caf4fb765cbee68f45dc4475bc60314cfbb6547f39254701",
+      "mapSHA256": "d5c306e3d950fe89a0f254d82a8ecc2748bd94fb874d4bad0990dc79e9ee5bed",
+      "ordinary": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 11,
+        "turns": 11,
+        "casualties": 5,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 307,
+        "bySide": [
+          196,
+          111
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "v5": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 9,
+        "turns": 9,
+        "casualties": 3,
+        "hp": 48,
+        "maxHP": 48,
+        "lordHP": 1,
+        "commands": 240,
+        "bySide": [
+          148,
+          92
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 22,
+        "turns": 22,
+        "casualties": 25,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 827,
+        "bySide": [
+          491,
+          336
+        ],
+        "samples": 19,
+        "probes": 433,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            2,
+            26
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            "artillery",
+            3,
+            56
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            "artillery",
+            3,
+            50
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            11,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            12,
+            5,
+            "columns",
+            3,
+            73
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            15,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            "artillery",
+            3,
+            66
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            "columns",
+            3,
+            88
+          ],
+          [
+            19,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            2,
+            74
+          ],
+          [
+            21,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            22,
+            2,
+            "industry",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      },
+      "model": {
+        "won": true,
+        "decisive": false,
+        "reason": "expedition",
+        "rounds": 10,
+        "turns": 10,
+        "casualties": 4,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 278,
+        "bySide": [
+          172,
+          106
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            4,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            6,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            7,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            8,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            9,
+            5,
+            "columns",
+            0,
+            0
+          ],
+          [
+            10,
+            5,
+            "columns",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 1
+        }
+      }
+    },
+    {
+      "index": 2015,
+      "seed": 581002015,
+      "battleSeed": 581002015,
+      "meta": {
+        "seed": 581002015,
+        "length": 1,
+        "size": 4,
+        "sides": 3,
+        "difficulty": 2,
+        "race": 4,
+        "mode": "war",
+        "victory": "leaders",
+        "buildings": 5,
+        "richness": 2,
+        "neutral": "off",
+        "frontier": "off",
+        "fog": "off",
+        "w": 41,
+        "h": 31,
+        "limit": 45
+      },
+      "openingSHA256": "f54d45719a8629786bc4fc6564c7436d2e194bdc89044ec7c1cf4a602f568e00",
+      "mapSHA256": "14ab09bc28b00f7d10be2dbb9bf31cd3cc14fe52b080b31a9e8f3c5d12d2528c",
+      "ordinary": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 45,
+        "turns": 45,
+        "casualties": 63,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1735,
+        "bySide": [
+          885,
+          106,
+          744
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 2
+        }
+      },
+      "v5": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 45,
+        "turns": 45,
+        "casualties": 58,
+        "hp": 73,
+        "maxHP": 73,
+        "lordHP": 1,
+        "commands": 1701,
+        "bySide": [
+          891,
+          615,
+          195
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [],
+        "progress": {
+          "current": 1,
+          "required": 2
+        }
+      },
+      "v7": {
+        "won": true,
+        "decisive": true,
+        "reason": "expedition",
+        "rounds": 9,
+        "turns": 9,
+        "casualties": 0,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 294,
+        "bySide": [
+          149,
+          89,
+          56
+        ],
+        "samples": 4,
+        "probes": 128,
+        "decisions": [
+          [
+            1,
+            4,
+            "reserve",
+            2,
+            60
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            2,
+            68
+          ],
+          [
+            9,
+            0,
+            "artillery",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 2,
+          "required": 2
+        }
+      },
+      "model": {
+        "won": false,
+        "decisive": false,
+        "reason": "timeout",
+        "rounds": 45,
+        "turns": 45,
+        "casualties": 57,
+        "hp": 56,
+        "maxHP": 56,
+        "lordHP": 1,
+        "commands": 1507,
+        "bySide": [
+          820,
+          590,
+          97
+        ],
+        "samples": 0,
+        "probes": 0,
+        "decisions": [
+          [
+            1,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            6,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            8,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            9,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            10,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            11,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            13,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            14,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            15,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            16,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            17,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            18,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            19,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            20,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            21,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            22,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            23,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            24,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            25,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            26,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            27,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            28,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            29,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            30,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            31,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            32,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            33,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            34,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            35,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            36,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            37,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            38,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            39,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            40,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            41,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            42,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            43,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            44,
+            2,
+            "industry",
+            0,
+            0
+          ],
+          [
+            45,
+            2,
+            "industry",
+            0,
+            0
+          ]
+        ],
+        "progress": {
+          "current": 1,
+          "required": 2
+        }
+      }
+    }
+  ]
+}

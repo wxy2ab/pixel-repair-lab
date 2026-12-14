@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "source": "search-v1",
+  "fitter": "scripts/mistvale-search-fit.mjs",
+  "shardSize": 250,
+  "trainStart": 14100000,
+  "validationStart": 25200000,
+  "validationCount": 8,
+  "validation": 2000,
+  "validationSha256": "0cdfa50bf85740da51f392465589086fb876616a4387e649a5a083e2a77e16b1",
+  "groupDefinition": "beam-response excluding duel tasks",
+  "hitRateDefinition": "fraction matching the best teacher score including ties",
+  "curve": [
+    {
+      "shards": 14,
+      "train": 3500,
+      "used": 3500,
+      "pairs": 3478,
+      "sha256": "995418fc0db943d9d19dc56a8dce589eda6ccd9a14d095e71c760645254c0c52",
+      "width": 56,
+      "hidden": 16,
+      "epoch": 9,
+      "scale": 8,
+      "overall": {
+        "n": 2000,
+        "greedy": {
+          "correct": 1055,
+          "hitRate": 0.5275,
+          "meanRegret": 30.036512
+        },
+        "student": {
+          "correct": 1373,
+          "hitRate": 0.6865,
+          "meanRegret": 6.365822
+        },
+        "combined": {
+          "correct": 1089,
+          "hitRate": 0.5445,
+          "meanRegret": 27.008453
+        }
+      },
+      "byMethod": {
+        "exact-finish": {
+          "n": 521,
+          "greedy": {
+            "correct": 451,
+            "hitRate": 0.865643,
+            "meanRegret": 0.215345
+          },
+          "student": {
+            "correct": 452,
+            "hitRate": 0.867562,
+            "meanRegret": 0.040966
+          },
+          "combined": {
+            "correct": 454,
+            "hitRate": 0.871401,
+            "meanRegret": 0.164708
+          }
+        },
+        "beam-response": {
+          "n": 1479,
+          "greedy": {
+            "correct": 604,
+            "hitRate": 0.408384,
+            "meanRegret": 40.541467
+          },
+          "student": {
+            "correct": 921,
+            "hitRate": 0.622718,
+            "meanRegret": 8.593848
+          },
+          "combined": {
+            "correct": 635,
+            "hitRate": 0.429344,
+            "meanRegret": 36.464566
+          }
+        }
+      },
+      "group": {
+        "n": 1243,
+        "greedy": {
+          "correct": 468,
+          "hitRate": 0.376508,
+          "meanRegret": 47.225779
+        },
+        "student": {
+          "correct": 769,
+          "hitRate": 0.618665,
+          "meanRegret": 9.504783
+        },
+        "combined": {
+          "correct": 496,
+          "hitRate": 0.399035,
+          "meanRegret": 42.494224
+        }
+      },
+      "duel": {
+        "n": 236,
+        "greedy": {
+          "correct": 136,
+          "hitRate": 0.576271,
+          "meanRegret": 5.335534
+        },
+        "student": {
+          "correct": 152,
+          "hitRate": 0.644068,
+          "meanRegret": 3.796
+        },
+        "combined": {
+          "correct": 139,
+          "hitRate": 0.588983,
+          "meanRegret": 4.706665
+        }
+      }
+    },
+    {
+      "shards": 28,
+      "train": 7000,
+      "used": 7000,
+      "pairs": 6938,
+      "sha256": "cabb75dd3baf9f6d9b546cf34033c34c36ee4bd580a2525dda2a661cec93858b",
+      "width": 56,
+      "hidden": 16,
+      "epoch": 9,
+      "scale": 8,
+      "overall": {
+        "n": 2000,
+        "greedy": {
+          "correct": 1055,
+          "hitRate": 0.5275,
+          "meanRegret": 30.036512
+        },
+        "student": {
+          "correct": 1342,
+          "hitRate": 0.671,
+          "meanRegret": 6.123444
+        },
+        "combined": {
+          "correct": 1116,
+          "hitRate": 0.558,
+          "meanRegret": 24.233453
+        }
+      },
+      "byMethod": {
+        "exact-finish": {
+          "n": 521,
+          "greedy": {
+            "correct": 451,
+            "hitRate": 0.865643,
+            "meanRegret": 0.215345
+          },
+          "student": {
+            "correct": 422,
+            "hitRate": 0.809981,
+            "meanRegret": 0.058886
+          },
+          "combined": {
+            "correct": 453,
+            "hitRate": 0.869482,
+            "meanRegret": 0.147564
+          }
+        },
+        "beam-response": {
+          "n": 1479,
+          "greedy": {
+            "correct": 604,
+            "hitRate": 0.408384,
+            "meanRegret": 40.541467
+          },
+          "student": {
+            "correct": 920,
+            "hitRate": 0.622042,
+            "meanRegret": 8.259776
+          },
+          "combined": {
+            "correct": 663,
+            "hitRate": 0.448276,
+            "meanRegret": 32.71807
+          }
+        }
+      },
+      "group": {
+        "n": 1243,
+        "greedy": {
+          "correct": 468,
+          "hitRate": 0.376508,
+          "meanRegret": 47.225779
+        },
+        "student": {
+          "correct": 768,
+          "hitRate": 0.61786,
+          "meanRegret": 9.114692
+        },
+        "combined": {
+          "correct": 523,
+          "hitRate": 0.420756,
+          "meanRegret": 37.945449
+        }
+      },
+      "duel": {
+        "n": 236,
+        "greedy": {
+          "correct": 136,
+          "hitRate": 0.576271,
+          "meanRegret": 5.335534
+        },
+        "student": {
+          "correct": 152,
+          "hitRate": 0.644068,
+          "meanRegret": 3.756982
+        },
+        "combined": {
+          "correct": 140,
+          "hitRate": 0.59322,
+          "meanRegret": 5.185732
+        }
+      }
+    },
+    {
+      "shards": 56,
+      "train": 14000,
+      "used": 14000,
+      "pairs": 13885,
+      "sha256": "b9b1eda538d0efe31c5b5bd497023683cdb316c0e3f6d0fa91dc9b4771808db1",
+      "width": 56,
+      "hidden": 16,
+      "epoch": 7,
+      "scale": 8,
+      "overall": {
+        "n": 2000,
+        "greedy": {
+          "correct": 1055,
+          "hitRate": 0.5275,
+          "meanRegret": 30.036512
+        },
+        "student": {
+          "correct": 1343,
+          "hitRate": 0.6715,
+          "meanRegret": 5.984292
+        },
+        "combined": {
+          "correct": 1069,
+          "hitRate": 0.5345,
+          "meanRegret": 29.014656
+        }
+      },
+      "byMethod": {
+        "exact-finish": {
+          "n": 521,
+          "greedy": {
+            "correct": 451,
+            "hitRate": 0.865643,
+            "meanRegret": 0.215345
+          },
+          "student": {
+            "correct": 413,
+            "hitRate": 0.792706,
+            "meanRegret": 0.059844
+          },
+          "combined": {
+            "correct": 455,
+            "hitRate": 0.873321,
+            "meanRegret": 0.102418
+          }
+        },
+        "beam-response": {
+          "n": 1479,
+          "greedy": {
+            "correct": 604,
+            "hitRate": 0.408384,
+            "meanRegret": 40.541467
+          },
+          "student": {
+            "correct": 930,
+            "hitRate": 0.628803,
+            "meanRegret": 8.071268
+          },
+          "combined": {
+            "correct": 614,
+            "hitRate": 0.415145,
+            "meanRegret": 39.199426
+          }
+        }
+      },
+      "group": {
+        "n": 1243,
+        "greedy": {
+          "correct": 468,
+          "hitRate": 0.376508,
+          "meanRegret": 47.225779
+        },
+        "student": {
+          "correct": 778,
+          "hitRate": 0.625905,
+          "meanRegret": 8.97559
+        },
+        "combined": {
+          "correct": 475,
+          "hitRate": 0.38214,
+          "meanRegret": 45.753156
+        }
+      },
+      "duel": {
+        "n": 236,
+        "greedy": {
+          "correct": 136,
+          "hitRate": 0.576271,
+          "meanRegret": 5.335534
+        },
+        "student": {
+          "correct": 152,
+          "hitRate": 0.644068,
+          "meanRegret": 3.308249
+        },
+        "combined": {
+          "correct": 139,
+          "hitRate": 0.588983,
+          "meanRegret": 4.681263
+        }
+      }
+    }
+  ]
+}

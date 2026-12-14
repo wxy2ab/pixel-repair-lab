@@ -15,7 +15,7 @@ const equip = (id,item) => ({kind:'equip',id,item})
 const build = type => ({kind:'economy',op:'build',type})
 const strike = (id,target) => ({kind:'attack',id,target,attack:0})
 const plans = [
-  [move(2,5,3),equip(2,'cloak'),move(3,3,9),equip(3,'bell')],
+  [move(2,5,3),equip(2,'cloak'),move(3,3,9),equip(3,'bell'),move(3,7,9),move(5,6,3)],
   [move(2,9,9),equip(2,'bell'),move(2,9,8),move(3,5,9),equip(3,'cloak'),
     move(4,13,9),equip(4,'prism'),move(4,14,6)],
   [move(4,5,7),equip(6,'boots'),move(4,6,8),equip(2,'cloak'),move(2,6,7)],
@@ -40,8 +40,8 @@ function restore(s) {
 }
 
 const campaigns=[
-  {name:'Standard',difficulty:1,seeds:[2026,2026,2026,2026,2026,2026,2026,2026,2026,2026,2028,2026]},
-  {name:'Hard',difficulty:2,seeds:[2026,2026,2026,2026,2028,2027,2029,2027,2027,2026,2026,2027]},
+  {name:'Standard',difficulty:1,seeds:[2027,2026,2026,2026,2026,2026,2026,2026,2026,2026,2028,2026]},
+  {name:'Hard',difficulty:2,seeds:[2029,2026,2026,2026,2028,2027,2029,2027,2027,2026,2026,2027]},
 ]
 for(const {name,difficulty,seeds} of campaigns)test(name+' — twelve continuous nights with real saves and returning veterans', t => {
   assert.equal(M.tideChapters.length,12)

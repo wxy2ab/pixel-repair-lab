@@ -1113,7 +1113,7 @@
     rect(x-4,y-2,9,3,'#35215a')
     rect(x-3,y-2,7,1,'#8493d7')
   }
-  function landmarks(pen, cells, spawns, rand, flags, z, glints, rings, theme) {
+  function landmarks(pen, cells, spawns, rand, flags, z, glints, rings, theme, keeps) {
     const objects = []
     const name=theme?.name
     const scatter=random(cells.length*821+z)
@@ -1290,12 +1290,22 @@
         flags.push({ x: x + 12, y: y - 3, cell:{x:col,y:row,z}, key: MV.villageKey?.({ x: col, y: row, z }) ?? col + ',' + row })
       } else if ('kc'.includes(tile)) {
         const here = { x: col, y: row, z }
-        const side = spawns.filter(s => s.type === 'leader')
-          .sort((a, b) => MV.distance(a, here) - MV.distance(b, here))[0]?.side ?? 1
+        const nearest = spawns.filter(s => s.type === 'leader')
+          .sort((a, b) => MV.distance(a, here) - MV.distance(b, here))[0]
+        const side = nearest?.side ?? 1
         objects.push({ y: y + 6, draw: () => {
-          if(z!==2)return castle(pen, rand, x, y, side, tile === 'k')
-          temple(pen,x,y+5,tile==='c')
-          if(name==='zephyr'&&tile==='k')harp(pen,x,y-18)
+          // Draw the original capital on its own layer, at the same point in
+          // the terrain RNG sequence. Upgrades can replace it without repainting
+          // the realm, or changing the walls, trees and roofs around it.
+          let target=pen, a=x, b=y
+          if(keeps&&tile==='k'&&nearest&&!MV.distance(nearest,here)){
+            const sprite=surface(48,64)
+            keeps[side]=sprite
+            target=brush(sprite.getContext('2d'));a=24;b=48
+          }
+          if(z!==2)return castle(target, rand, a, b, side, tile === 'k')
+          temple(target,a,b+5,tile==='c')
+          if(name==='zephyr'&&tile==='k')harp(target,a,b-18)
         }})
         if (tile === 'k') flags.push({ x: x + 15, y: y - 23, cell:here, side })
       } else if (tile === 'b'&&!cell.joined) {
@@ -1314,9 +1324,9 @@
     objects.sort((a, b) => a.y - b.y)
     for (const obj of objects) obj.draw()
   }
-  MV.terrain = chapter => {
+  MV.terrain = (chapter, separateKeeps = false) => {
     const cached=scenes.get(chapter)
-    if(cached&&cached.theme===chapter.theme)return cached.surface
+    if(cached&&cached.theme===chapter.theme&&!!cached.keeps===separateKeeps)return cached.surface
     if(cached)scenes.delete(chapter)
     const { w, h, tiles, spawns = [], z = 0 } = chapter
     const rand = random(w * 4889 + h)
@@ -1336,16 +1346,18 @@
     const image=ctx.createImageData(width,height)
     const pen=brush(ctx,theme?image:null)
     ground(ctx, fields(width, height, tiles, cells, z), rand, glints, z, theme, image, pen)
-    landmarks(pen, cells, spawns, rand, flags, z, glints, rings,theme)
+    const keeps=separateKeeps?[]:null
+    landmarks(pen, cells, spawns, rand, flags, z, glints, rings,theme,keeps)
     if(theme)ctx.putImageData(image,0,0)
     const full = surface(2 * width, 2 * height)
     const paint = full.getContext('2d')
     paint.imageSmoothingEnabled = false
     paint.drawImage(canvas, 0, 0, full.width, full.height)
     if (scenes.size >= 3) scenes.delete(scenes.keys().next().value)
-    scenes.set(chapter, { surface: full, flags, glints, rings, theme:chapter.theme })
+    scenes.set(chapter, { surface: full, flags, glints, rings, keeps, theme:chapter.theme })
     return full
   }
+  MV.keepArt = (chapter, side) => scenes.get(chapter)?.keeps?.[side]
   MV.flags = (ctx, chapter, state, ms = 0) => {
     const scene = scenes.get(chapter)
     if (!scene) return

@@ -51,13 +51,13 @@
     fail:text('雨水抹去了蹄印。派鹿骑抢先上崖，另留一支小队在松林接应。','Rain erased the prints. Ride up the cliff and leave another company in the pines.'),
     tip:text('石头记下的正序是井、桥、松、崖。调查要反过来。可以让不同队在下一处附近等候，穿过标记不停下来不会调查。',
       'Read the stone backwards. Its forward order was well, bridge, pine, cliff. Stage a fresh team near the next stop. Passing through a marked hex does not search it.'),
-    routes:text('查明崖顶和孤松的蹄印后，友军从山丘和树林反制敌人时，克制普攻额外 +35%。让弓手取火晶石压制桥头骑兵，或让鹿骑穿林切弓手。',
-      'Once the cliff and pine prints are known, favorable matchups in woods or hills add 35% to your strikes. Arm a bow with the Prism against riders, or send stag riders through the trees to hunt archers.'),
+    routes:text('查明崖顶和孤松后，我军从山丘或森林发动克制普攻，额外 +35%。让鹿背弓手沿孤松向东穿林，射击林外的骑兵。避开旱井铁卫，留给剑客绕后夺井。',
+      'After the cliff and pine prints, favorable matchups from woods or hills add 35% strike damage. Send the Stag Archer east from the pine to shoot riders from the tree line. Slip a swordsman past the armored well guard.'),
     outro:text('井底是一双木鹿蹄，还有三块烙了税官印的木楔。原来有人想让我们一路追出森林。',
       'In the well lay a pair of wooden hooves and three wedges bearing the tax collector’s brand. Someone wanted our scouts out of the forest.'),
     home:[3,10],keep:[16,3],vets:[[2,8],[5,12]],
-    allies:[['stag',6,7],['thornbow',5,8],['groveblade',6,11],['dryad',4,7],['thornbow',4,9]],
-    enemy:[['rider',11,8],['archer',13,6],['infantry',15,10],['groveblade',8,2]],
+    allies:[['stag',6,7],['thornbow',5,8],['groveblade',6,11],['dryad',4,7],['briarbow',4,9]],
+    enemy:[['rider',11,8],['outrider',13,6],['infantry',15,10],['groveblade',8,2]],
     guards:[['archer',10,4],['ironwall',15,11]],
     ambush:[[5,[['stag',16,12],['archer',17,10]],null,0],[8,[['falcon',11,7]]]],
     villages:[[4,4],[7,9],[12,4],[17,9]],
@@ -68,7 +68,7 @@
       line('w',0,[10,0],[11,7],[10,14]);line('w',0,[11,8],[18,8],[19,9])
       line('f',1,[2,9],[5,5],[7,3]);line('f',1,[4,12],[9,10])
       road([3,10],[7,9],[11,7],[16,3]);road([7,9],[8,4],[12,4],[16,3])
-      road([3,10],[8,12],[14,11],[17,9],[16,3]);patch('h',1,[8,4],[11,7]);patch('f',0,[7,10],[5,7],[6,5],[9,11])
+      road([3,10],[8,12],[14,11],[17,9],[16,3]);patch('h',1,[8,4],[11,7]);patch('f',0,[7,10],[5,7],[6,5],[9,11],[8,9],[9,9],[10,9])
     }]
   })
 
@@ -82,8 +82,8 @@
       'Pull both wedges by round 11. End an enemy turn with allies on two opposite neighbors of a wedge. Any of the three axes works. The two sites can be cleared separately.'),
     tip:text('站在楔上不算。最容易看清的是同列正上和正下两格。两边拉绳的人都要活到敌军行动结束。',
       'The center hex does not count. Try the two neighbors directly above and below in the same column. Both must survive the reply.'),
-    routes:text('西楔上下都是密林，东楔朝敌一侧有断崖，优先用上下两格或西北和东南。早拔西楔能截断第三回合的西路来援。',
-      'The west wedge has cover above and below. Cliffs narrow the eastern approach. Try north and south or northwest and southeast. Pull the west wedge early to stop a turn-three raid.'),
+    routes:text('西楔上下都是密林，弓手可在南侧林中紧跟鹿骑，掩护两人拔楔，截断第三回合的西路来援。东楔朝敌一侧有断崖，优先用上下两格或西北和东南。',
+      'Cover the west wedge from both forest hexes, with an archer in the trees just behind the stag. Pull it early to stop the turn-three raid. Cliffs narrow the eastern approach. Try north and south or northwest and southeast.'),
     outro:text('楔子里冒出了蜂蜜味。细细的铜管绕过树根，穿进南边的果园。收税人按桶在数一片林子的声音。',
       'The wedges smelled of honey. Fine copper pipes curled south into the orchards. The collector was counting the forest’s voices by the barrel.'),
     home:[9,14],keep:[9,2],vets:[[6,13],[12,14]],
@@ -115,26 +115,26 @@
       'Protect the keep and gather 30 barrels with two mature orchards by round 17. Each held orchard yields 1, then 2, then 3 per round after the enemy acts. A change of owner restarts growth.'),
     tip:text('城防反击可以拦下残兵，护住蜂箱。守牢两片成熟的果园每轮就有六桶。村旗易手的一刻，蜂群就会飞散。',
       'A palisade can repel a wounded intruder. Two mature orchards give six barrels per round. Losing a flag scatters that swarm immediately.'),
-    routes:text('西园靠近主堡，北园有山脊射界，东园产地多但暴露。第 4 回合南林有伏兵。守住林场和石场就能加固果园。',
-      'The west orchard is safe, the north offers a ridge and the exposed east has rich mines. Watch the south woods on turn 4. Timber and stone pay for orchard defenses.'),
+    routes:text('果园开始出蜜后，从该园两格内的森林向桥面普攻 +25%。北坡隔水掩护，根语师留在南林，第 4 回合贴身攻击无法近战反击的砦弩卫。抢东园时提防珊瑚弩手。',
+      'After an orchard produces honey, strikes from woods within two hexes of it onto bridges gain 25%. Cover the river from the north ridge. On turn four, close in from the south woods with a Rootspeaker to deny the arbalist a counter. Watch for the Reef Archer at the east orchard.'),
     outro:text('第三十桶蜜底沉着一枚黑色种子。青翎把它掰开，里面响起矿工的咳嗽声。河的源头就在他们脚下。',
       'A black seed lay at the bottom of barrel thirty. Aelin split it open and heard a miner cough. The source of the river was under their feet.'),
     home:[4,8],keep:[24,12],vets:[[4,5],[4,11]],recruits:[...grove,'ironwall','archer','smith'],
-    allies:[['groveblade',7,8],['thornbow',6,5],['dryad',6,9],['stag',8,6],['groveblade',8,12],['miner',6,11],['thornbow',7,10]],
-    enemy:[['rider',14,5],['infantry',16,9],['archer',18,7],['siren',19,10],['falcon',16,13],['rider',16,3]],
+    allies:[['groveblade',7,8],['thornbow',6,5],['dryad',6,9],['stag',8,6],['rootcaller',8,12],['miner',6,11],['thornbow',7,10]],
+    enemy:[['rider',14,5],['infantry',16,9],['reefbow',18,7],['siren',19,10],['falcon',16,13],['rider',16,3]],
     guards:[['mage',21,10],['archer',18,4]],
-    ambush:[[4,[['stag',5,14],['infantry',7,14]]],[7,[['rider',13,2],['archer',16,4]]],[10,[['falcon',10,12],['stag',10,9]]]],
+    ambush:[[4,[['stag',5,14],['boltguard',7,14]]],[7,[['rider',13,2],['archer',16,4]]],[10,[['falcon',10,12],['stag',10,9]]]],
     villages:[[9,7],[14,5],[19,10],[10,13],[23,4],[21,14]],
     posts:[[9,7,0,'西梨园','Pear orchard'],[14,5,0,'北桃园','Peach orchard'],[19,10,0,'东杏园','Apricot orchard']],
     fragments:[[10,5],[12,12],[18,10]],goods:[['cloak',8,7],['prism',9,4],['bell',8,11],['purse',7,12],['boots',10,8]],vault:['crown',16,10],
     deposits:[['wood',6,6],['stone',8,10],['metal',12,6],['gem',16,8],['crystal',18,12],['stone',21,11],['wood',21,7]],
-    wards:[ward('node',[18,12],'glowmoth',{villages:3,hp:90,gold:24})],
+    wards:[ward('node',[18,12],'lanternbee',{villages:3,hp:90,gold:24})],
     plan:[({patch,line,road})=>{
       patch('m',2,[0,0],[27,17],[27,0]);patch('h',3,[14,4],[20,13]);patch('f',3,[8,8],[7,14],[21,7])
       line('w',1,[12,0],[12,8],[15,11],[14,17]);line('w',0,[15,11],[19,8],[25,8],[27,6])
       road([4,8],[9,7],[14,5],[23,4],[24,12]);road([4,8],[10,13],[18,12],[19,10],[24,12])
       road([9,7],[12,8],[16,8],[19,10]);road([14,5],[16,8],[16,13],[21,14])
-      patch('f',1,[9,7],[19,10]);patch('h',0,[10,5],[12,12],[12,6],[18,12],[16,8],[21,11])
+      patch('f',1,[9,7],[19,10]);patch('f',0,[10,6],[11,9],[14,6]);patch('h',0,[10,5],[12,12],[12,6],[18,12],[16,8],[21,11])
     }]
   })
 
@@ -219,14 +219,14 @@
       'By round 15 have three different teams each pick up one household at ① and escort it to ② or ③. Each village has two beds. A lost family returns to the ferry.'),
     tip:text('一队只能领一次人。渡口和村口都要及时让开。第二户进同一村庄前，记得先把上一支护送队移到旁边。',
       'Each team may escort once. Clear the ferry and both doors promptly. Move a previous escort aside before dispatching a second family.'),
-    routes:text('北线快，南线穿林。护送队在森林里、穿披风或邻接英雄时，受远程普攻 −40%。尚未接走任何人时，敌军打击东岸我军的普攻 +45%。先让鹿骑接人，再派弓手上北坡拦飞隼。',
-      'Use the fast north route or the wooded south. Escorts in woods, wearing a Cloak or next to a hero take 40% less ranged strike damage. Until the first pickup the enemy deals +45% strikes against your east-bank troops. Collect a family before sending bows uphill against the falcon.'),
+    routes:text('先从柳渡接人，空手登东岸会遭 +45% 伏击。北线在山坡射击悬停的飞弓，南线让鹿背弓手借林掩护。护送队在林中、穿披风或紧邻英雄，受远程普攻 −40%。',
+      'Collect a family first or take 45% more strike damage on the east bank. Shoot the Sailbow from the north ridge or escort families through the south woods with a Stag Archer. Escorts in woods, cloaked or beside a hero take 40% less ranged strike damage.'),
     outro:text('安顿好最后一户，母亲悄悄塞给青翎一把小小的镰刀。刀背刻着她失去的名字，还有卖出这个名字的集市。',
       'The last mother pressed a small sickle into Aelin’s hand. Its spine bore the name she had lost and the market where it had been sold.'),
     home:[3,8],keep:[21,8],vets:[[3,5],[3,11]],
-    allies:[['stag',6,7],['groveblade',6,9],['thornbow',8,6],['dryad',7,10],['thornbow',9,11],['stag',5,8]],
-    enemy:[['rider',15,4],['infantry',15,12],['archer',13,6],['mage',16,10],['falcon',14,8]],
-    guards:[['archer',17,5],['ironwall',18,12]],
+    allies:[['stag',6,7],['groveblade',6,9],['thornbow',8,6],['dryad',7,10],['briarbow',9,11],['stag',5,8]],
+    enemy:[['rider',15,4],['infantry',15,12],['archer',13,6],['mage',16,10],['skybow',14,8]],
+    guards:[['reefbow',17,5],['ironwall',18,12]],
     ambush:[[5,[['rider',5,11],['archer',6,13]]],[8,[['siren',13,10],['falcon',13,5]]]],
     posts:[[7,8,0,'柳渡','Willow ferry'],[16,4,0,'北棚村','North shelter'],[16,12,0,'南棚村','South shelter']],
     villages:[[16,4],[16,12],[8,4],[7,12],[18,8]],
@@ -236,7 +236,7 @@
       line('w',1,[12,0],[11,7],[13,13],[12,16]);line('w',0,[13,8],[18,7],[24,4])
       road([3,8],[7,8],[9,5],[16,4],[21,8]);road([7,8],[9,11],[16,12],[21,8])
       line('f',0,[9,12],[10,11],[11,12]);patch('h',0,[10,5],[13,6],[13,5],[9,6],[15,8],[12,12])
-      patch('f',0,[7,8],[7,7],[6,8],[16,11],[13,10])
+      patch('f',0,[7,8],[7,7],[6,8],[16,11],[13,10],[14,11],[15,11])
     }]
   })
 
@@ -249,29 +249,29 @@
       'The clerks scattered six cases of nameplates between three exchanges. They would honor contracts but not blades. Aelin sheathed her sword and bowed to a merchant for the first time.'),
     goal:text('21 回合内保住主堡，建市场，赎回六匣。三所各至少一匣。每轮敌军行动后，每处我方交易所自动兑一匣，①收 5 木、②收 5 石、③收 2 宝石。',
       'Keep the castle, build a market and redeem six cases by round 21. Use all three exchanges at least once. Each held exchange trades once per round after the reply for 5 wood at ①, 5 stone at ② or 2 gems at ③.'),
-    tip:text('三家都得去，但不必长期分兵。任何一家最多兑四匣。市场一倒交易暂停，已赎回的匣子不丢。哪家更容易守，就让哪家多兑几回。',
-      'Each shop has up to four cases. Protect the market to keep trading. Redeemed cases are safe. Visit all three shops but do most of the trading at your best defended one.'),
-    routes:text('林场和石场比东边的宝石矿更好守。抢在第三回合前做成木材买卖，第八回合前做成宝石买卖，各能截断一路强盗。',
-      'Timber and stone are safer than the eastern gems. Trade timber before turn 3 and gems before turn 8 to cut off two waves of bandits.'),
+    tip:text('三家都要兑过，但不必长期分兵。任何一家最多兑四匣。市场一倒交易暂停，已赎回的匣子不丢。哪家更容易守，就让哪家多兑几回。',
+      'Each shop has up to four cases. Protect the market to keep trading. Redeemed cases are safe. Trade with all three shops but do most of the trading at your best defended one.'),
+    routes:text('首轮建市场后买木材，留足 5 木守住①，兑匣可断西路伏兵。第八回合前再兑宝石匣，能断东路。根语师沿南林接近，用近战魔法对付盾卫，再让鹿骑进市。',
+      'Build the market, buy timber and hold ① with 5 wood on turn one to stop the western raid. Trade gems before round 8 to stop the eastern one. Send the Rootspeaker through the south woods to strike the Iron Guard with melee magic before moving a stag in.'),
     outro:text('铜牌上六个不同的姓氏，都押着同一个手印。押印的人叫阿维德。青翎听过这个名字，母亲从前有位叫阿维德的学生。',
       'Six family names, one thumbprint. Arved. Aelin knew that name. Her mother had once taught a boy called Arved.'),
     home:[5,14],keep:[26,5],vets:[[5,11],[7,16]],recruits:[...grove,'miner','runist','smith','archer'],
-    allies:[['stag',10,12],['groveblade',9,13],['dryad',7,12],['thornbow',8,10],['miner',9,16],['groveblade',8,14],['thornbow',11,15],['stag',6,10]],
-    enemy:[['archer',18,6],['rider',15,7],['ironwall',23,11],['mage',20,9],['rider',21,14],['stag',11,5],['archer',16,12]],
+    allies:[['stag',10,12],['groveblade',9,13],['dryad',7,12],['thornbow',8,10],['miner',9,16],['rootcaller',8,14],['thornbow',11,15],['stag',6,10]],
+    enemy:[['archer',18,6],['rider',15,7],['ironwall',23,11],['mage',20,9],['rider',21,14],['stag',11,5],['outrider',16,12]],
     guards:[['infantry',22,10],['runist',24,12]],siege:[23,11,'market'],
-    ambush:[[3,[['ironwall',6,9],['archer',7,8]],null,0],[4,[['rider',6,6],['infantry',9,6]]],[8,[['stag',19,15],['archer',21,13]],null,2],[12,[['mage',14,5],['rider',12,7]]],[16,[['ironwall',17,17],['falcon',18,16]]]],
+    ambush:[[2,[['ironwall',6,9],['boltguard',7,8]],null,0],[4,[['rider',6,6],['infantry',9,6]]],[8,[['stag',19,15],['archer',21,13]],null,2],[12,[['mage',14,5],['rider',12,7]]],[16,[['ironwall',17,17],['falcon',18,16]]]],
     posts:[[10,9,0,'木券市','Timber exchange'],[15,15,0,'石券市','Stone exchange'],[23,11,0,'宝石市','Gem exchange']],
     villages:[[10,9],[15,15],[23,11],[7,5],[13,4],[18,8],[23,17],[26,14]],
     fragments:[[13,9],[16,13],[22,12]],goods:[['purse',8,12],['prism',11,10],['cloak',12,14],['boots',8,15],['bell',14,14]],vault:['crown',19,12],
     deposits:[['wood',8,11],['stone',11,16],['gem',18,11],['metal',13,7],['crystal',22,15],['wood',23,6],['stone',25,10]],
-    wards:[ward('node',[22,15],'mistlynx',{villages:3,capital:2,gold:20})],
+    wards:[ward('node',[22,15],'shadefox',{villages:3,capital:2,gold:20})],
     plan:[({patch,line,road})=>{
       patch('f',4,[9,9],[25,14]);patch('h',4,[15,16],[24,6]);patch('m',2,[0,20],[31,0],[0,0],[30,20])
       line('m',1,[13,2],[17,4],[21,6]);line('w',1,[0,16],[10,18],[15,11],[19,10],[24,15],[31,16])
       road([5,14],[10,9],[13,4],[18,8],[26,5]);road([5,14],[15,15],[23,11],[26,5])
       road([10,9],[15,15],[18,8],[23,11]);road([15,15],[23,17],[26,14],[26,5])
       patch('f',1,[8,11],[11,10],[23,6]);patch('h',0,[11,16],[18,11],[13,7],[22,15],[25,10],[21,13])
-      patch('.',0,[16,13],[19,12],[22,12],[14,14],[13,9],[19,15],[18,16])
+      patch('f',0,[20,13],[21,12],[22,11]);patch('.',0,[16,13],[19,12],[22,12],[14,14],[13,9],[19,15],[18,16])
     }]
   })
 
@@ -286,14 +286,14 @@
       'By round 16 defeat the original tower guards, then occupy each seal. Luring the guard away is not sufficient. Each seal taken cancels that tower’s ambush.'),
     tip:text('先对付西边两塔，抢在第三、五回合敌军出发前封印。可以把守卫引离印台，等它倒下后再踏进去。',
       'The first two towers dispatch raiders on turns 3 and 5. Draw each guard into a fight and then occupy its seal when it falls.'),
-    routes:text('上塔的飞隼怕弓，下塔的重甲怕法术。东塔有铭文师，派肉盾吸收第一轮攻击，再从两边夹击。',
-      'Use bows on the flying guard in the north and magic on armor in the south. Screen your scouts from the eastern runecaster and approach on both sides.'),
+    routes:text('让鹿背弓手在火晶石旁的林缘射下磷火夜枭。南塔由根语师贴林缠住盾卫，铭文师从后方施法。两队汇合后再夹击东塔。',
+      'Shoot the Wisp Owl with a Stag Archer from the trees by the Prism. Have the Rootspeaker entangle the southern Iron Guard beside the woods while a Runecaster fires from behind. Rejoin for a pincer on the eastern tower.'),
     outro:text('三枚印合在一起，是一只向上飞的鸟。鸟腹藏着一张薄纸，上面只有一句话。“老师，你还记得去年下的雨吗？”',
       'The three seals printed a soaring bird. A strip of paper hid in its belly. “Teacher, do you still remember last year’s rain?”'),
     home:[4,9],keep:[20,8],vets:[[3,6],[3,12]],recruits:[...grove,'runist','ironwall','mage'],
-    allies:[['thornbow',7,5],['groveblade',6,7],['stag',7,11],['dryad',6,10],['runist',7,12],['ironwall',7,9],['thornbow',6,6]],
+    allies:[['briarbow',7,5],['rootcaller',6,7],['stag',7,11],['dryad',6,10],['runist',7,12],['ironwall',7,9],['thornbow',6,6]],
     enemy:[['archer',13,6],['rider',14,10],['rider',13,12],['infantry',15,5],['archer',16,12]],
-    guards:[['falcon',10,4],['ironwall',10,13],['runist',17,9],['mage',18,7],['thornbow',16,10],['rider',12,13]],
+    guards:[['wispwing',10,4],['ironwall',10,13],['runist',17,9],['mage',18,7],['thornbow',16,10],['rider',12,13]],
     ambush:[[3,[['falcon',8,2],['archer',11,3]],null,0],[5,[['ironwall',8,14],['miner',10,15]],null,1],[8,[['runist',15,9],['stag',14,8]],null,2]],
     posts:[[10,4,0,'晨印','Dawn seal'],[10,13,0,'暮印','Dusk seal'],[17,9,0,'夜印','Night seal']],
     villages:[[8,8],[13,4],[13,14],[19,12]],
@@ -302,7 +302,7 @@
       patch('m',2,[0,17],[0,0],[23,17],[23,0]);patch('h',3,[10,4],[10,13],[17,9]);patch('f',3,[7,6],[7,12],[14,9])
       line('m',0,[11,6],[12,9],[11,11]);road([4,9],[10,4],[13,4],[17,9],[20,8])
       road([4,9],[10,13],[13,14],[17,9]);road([4,9],[12,9],[17,9])
-      patch('f',1,[8,5],[8,11]);patch('h',0,[10,4],[10,13],[17,9],[15,8])
+      patch('f',1,[8,5],[8,11]);patch('f',0,[9,12],[9,13]);patch('h',0,[10,4],[10,13],[17,9],[15,8])
     }]
   })
 
@@ -355,15 +355,15 @@
     fail:text('第九轮结束时还有三处火头，风把火带进了城。','Three fires were still burning after round 9. The wind carried them into town.'),
     tip:text('别站在火头上。找相邻两处火头之间的森林，站一次就能帮两边。先处理中央三处，再派队去两翼。',
       'Never stand on a fire. A forest between two fires helps both. Tackle the three in the middle before spreading to the wings.'),
-    routes:text('②③④靠得很近，两个交界处可以各站一人。东翼第三回合有伏兵，西翼第五回合有骑兵。能先保住四队协同的林地比争夺空地更重要。',
-      'A shared sentry can cover each gap between ②③④. Raiders come from the east on turn 3 and riders from the west on turn 5. Preserve the four woodland crews.'),
+    routes:text('②③④两两共用林地。第二轮末若②还在燃烧，敌军就会借烟摸到主堡后方。让鹿背弓手从②南林掩护，携铃铁匠驻守③以南的村庄。东翼第三轮有伏兵，西翼第五轮有弓骑。',
+      'The center fires share forest neighbors. If ② is still burning after round 2, raiders use the smoke to slip behind your keep. Cover ② from the south woods with a Stag Archer and station a smith with the Bell in the village south of ③. Expect eastern raiders on turn 3 and a Range Rider in the west on turn 5.'),
     outro:text('余火熄灭。斗篷下，青翎找到刻在石头上的一行字。“如果你还记得我，到老树下喊一声。”',
       'The embers died. Beneath the cloak a sentence was carved in stone. “If you remember me, call my name beneath the old tree.”'),
     home:[17,15],keep:[17,3],vets:[[14,16],[20,16]],recruits:[...grove,'archer','ironwall','smith'],
-    allies:[['groveblade',13,12],['thornbow',14,12],['dryad',16,12],['stag',10,12],['stag',24,12],['groveblade',21,12],['thornbow',19,12],['smith',17,12],['groveblade',18,13]],
-    enemy:[['rider',9,5],['rider',22,5],['mage',15,6],['archer',19,6],['falcon',12,6],['infantry',24,7],['rider',16,6]],
+    allies:[['groveblade',13,12],['briarbow',14,12],['dryad',16,12],['stag',10,12],['stag',24,12],['groveblade',21,12],['thornbow',19,12],['smith',17,12],['groveblade',18,13]],
+    enemy:[['rider',9,5],['rider',22,5],['mage',15,6],['archer',19,6],['wispwing',12,6],['infantry',24,7],['rider',16,6]],
     guards:[['archer',6,6],['runist',27,6]],
-    ambush:[[3,[['groveblade',28,9],['archer',27,10]],null,4],[5,[['rider',5,9],['stag',7,11]],null,0],[7,[['ironwall',17,7],['archer',16,7]],null,2],[10,[['gryphon',20,13],['mage',22,13]]]],
+    ambush:[[3,[['ironwall',16,17],['archer',18,17]],null,1],[3,[['groveblade',28,9],['archer',27,10]],null,4],[5,[['outrider',5,9],['stag',7,11]],null,0],[10,[['gryphon',20,13],['mage',22,13]]]],
     villages:[[8,12],[25,12],[14,5],[21,5],[17,11]],
     posts:[[7,8,0,'西岗','West'],[15,9,0,'低枝','Bough'],[17,9,0,'树冠','Crown'],[19,9,0,'倒木','Snag'],[26,8,0,'东崖','East']],
     fragments:[[9,10],[22,9],[18,7]],goods:[['boots',11,11],['prism',15,12],['cloak',20,11],['bell',17,13],['purse',18,12]],vault:['aurora',16,11],
@@ -372,7 +372,7 @@
       line('w',0,[0,12],[8,13],[17,13],[23,12],[33,12]);line('f',2,[5,9],[16,9],[28,9])
       road([17,15],[8,12],[7,8],[17,3],[26,8],[25,12],[17,15]);road([17,15],[17,3])
       patch('f',1,[7,8],[15,9],[17,9],[19,9],[26,8]);patch('h',0,[7,8],[15,9],[17,9],[19,9],[26,8])
-      patch('f',0,[18,12],[20,11],[11,11])
+      patch('f',0,[18,12],[20,11],[11,11],[14,10],[20,10])
     }]
   })
 
@@ -387,13 +387,13 @@
       'Defend home by round 24. Pull wedges ①② with opposite neighbors. Then hold ③ and two unused forest hexes beside it through the enemy turn. One verse per round. Sing two to wake Arved, or all three to mourn him if he falls.'),
     tip:text('歌手可换位再唱。环林从正北起顺时针取前两处新站位。英雄或佩回春铃者在树心时，相邻歌队受普攻 −40%。若在环林领护，树心也能获得保护。两楔各能截断一路增援。',
       'Singers can move between verses. The first two new positions clockwise from north count. A hero or Bell bearer in the center shields ring singers against strikes (−40%). On the ring they shield the center. Each wedge cuts off one flank of reinforcements.'),
-    routes:text('北桥的铁卫怕法术。南路穿林，让鹿骑带靴。若走挽歌路线，古树正南的宝箱守卫能替你唱最后一节的一个声部。若已收服或击败它，就要自己补位。',
-      'Use magic on the northern guards and boots in the southern woods. In mourning, the guardian just south of the tree can supply one voice in the final verse. If tamed or defeated, fill its place yourself.'),
+    routes:text('根语师贴着北楔东林对付铁卫，南路用穿靴鹿骑绕过飞弓。若走挽歌路线，古树正南的宝箱守卫能替你唱最后一节的一个声部。若已收服或击败它，就要自己补位。',
+      'Engage the Iron Guard from the woods east of the north wedge with a Rootspeaker and send a booted rider past the southern Sailbow. On the elegy route the treasure guardian just south of the tree can sing a final part, unless already recruited or defeated.'),
     outro:text('青翎喊出了那个孩子的名字。母亲的声音从西枝传来，阿维德在东枝应和。新年轮里有哭声，有咳嗽，有一阵笑。这一回，没有哪一句少了一半。',
       'Aelin called the child’s name. Mother sang from the west branch. Arved answered from the east. The new ring held tears, coughing and a burst of laughter. This time every voice finished its song.'),
     home:[4,12],keep:[30,10],vets:[[3,9],[4,15]],recruits:[...grove,'runist','ironwall','smith','mage','archer'],
-    allies:[['groveblade',9,8],['thornbow',8,9],['dryad',7,10],['runist',8,7],['stag',9,16],['groveblade',8,15],['thornbow',9,14],['dryad',7,14],['ironwall',10,11]],
-    enemy:[['ironwall',14,6],['archer',16,5],['falcon',15,14],['mage',16,15],['rider',20,9],['rider',22,15],['infantry',18,12],['archer',20,11]],
+    allies:[['rootcaller',9,8],['thornbow',8,9],['dryad',7,10],['runist',8,7],['stag',9,16],['groveblade',8,15],['thornbow',9,14],['dryad',7,14],['ironwall',10,11]],
+    enemy:[['ironwall',14,6],['archer',16,5],['skybow',15,14],['mage',16,15],['rider',20,9],['rider',22,15],['infantry',18,12],['archer',20,11]],
     guards:[['ironwall',28,10],['mage',28,11],['archer',30,13],['runist',26,8]],
     ambush:[[4,[['ironwall',12,5],['archer',14,7]],null,0],[5,[['rider',15,19],['stag',13,18]],null,1],
       [7,[['falcon',9,10],['mage',10,13]]],[9,[['mage',14,5],['archer',16,6]],null,0],
@@ -409,7 +409,7 @@
       road([4,12],[8,6],[12,6],[22,6],[30,10]);road([4,12],[10,17],[14,17],[23,15],[30,10])
       road([4,12],[16,10],[19,11],[30,10]);road([12,6],[19,11],[14,17])
       patch('f',1,[12,6],[14,17],[19,11]);patch('h',0,[12,6],[14,17],[13,8],[16,17],[22,12],[27,8])
-      patch('f',0,[7,9],[10,15],[25,12],[16,11],[21,11],[19,12])
+      patch('f',0,[13,6],[13,7],[7,9],[10,15],[25,12],[16,11],[21,11],[19,12])
     }]
   })
 
@@ -827,6 +827,10 @@
       case 0:
         if(u.side&&!t.mask&&'.r'.includes(to))add(text('林外追兵','Exposed pursuit'),45)
         break
+      case 3:
+        if(!u.side&&from==='f'&&to==='b'&&posts(s).some((p,i)=>t.growth[i]&&M.distance(p,u)<=2))
+          add(text('果林封桥','Orchard barrage'),25)
+        break
       case 1:
         if(!u.side&&t.trail>=2&&'fh'.includes(from)&&M.matchup(attack,v)>0)add(text('识破鹿迹','Trail advantage'),35)
         break
@@ -848,5 +852,110 @@
           add(text('保护家眷','Shelter the families'),-40)
     }
   }
+  // A wild helper has to stay at its post. Taking its treasure, wounding
+  // it, or recruiting it trades away that particular route.
+  function quiet(s){
+    const guard=M.pactGuard(s)
+    if(guard&&s.wild[s.pact.den].phase==='waiting'&&guard.hp===M.stats(guard).hp)return guard
+  }
+  const beside=(s,u,g)=>u&&!u.side&&g&&M.distance(u,g)===1&&ground(s,u)==='f'
+  const bellRinger=s=>s.units.find(u=>u.gear==='bell'&&beside(s,u,quiet(s)))
+  const courier=(s,p)=>s.units.find(u=>!u.side&&u.id===p.progress)
+  const broker=s=>s.units.find(u=>u.gear==='cloak'&&beside(s,u,quiet(s)))
+  const marshSpring={x:8,y:12,z:0}
+  Object.assign(M.pactPlans??={},{
+    grove1:{
+      type:'briarhart',stationary:true,title:text('鹿角上的回声','An antler’s echo'),
+      task:text('让满血的荆冠鹿平静守宝。一队驻①，另一队佩回春铃，守在鹿旁的森林直到敌军行动结束。',
+        'Leave the wild Briarhart calm and unharmed. Hold ① and station a second ally with the Verdant bell in woods beside the hart through the enemy turn.'),
+      reward:text('鹿角传来第二声，①不必再派邻队。②仍需两队合唱。',
+        'The echo replaces the second singer at ①. The southern tree still needs a local duet.'),
+      valid:(s,p)=>!p.progress&&p.used<=1&&(!p.used||has(s.quest?.mask,0)),
+      status:s=>done(s,0)?text('① 已唱完','① Complete'):bellRinger(s)?text('铃声已到，守住①','Bell ready · hold ①'):text('等待林间铃声','Awaiting the bell'),
+      onRound(s,p,events){
+        const tree=posts(s)[0]
+        if(done(s,0)||!ally(s,tree)||paired(s,tree)||!bellRinger(s))return
+        p.used=1
+        s.quest.mask|=1
+        M.pactReport(events,'荆冠鹿传回铃音，①和鸣成功。','The hart echoes the bell. Duet ① complete.')
+      }
+    },
+    grove4:{
+      type:'lanternbee',stationary:true,title:text('逆风送粉','Against the wind'),
+      task:text('让霓彩蜂满血、平静守岗。派一队在①停步采粉，再到蜂旁林中守至轮末。此时须保有①，且③尚未归我方。',
+        'Leave the wild bee calm and unharmed. Stop at ① to gather pollen, then hold woods beside the bee through the enemy turn. Own ① but not ③ at delivery.'),
+      reward:text('额外得 3 桶蜜，仅一次。新到①的队伍会接替送粉。仍须两园满产。',
+        'Gain 3 extra honey once. The last ally to stop at ① takes over delivery. Two full orchards are still required.'),
+      valid:(s,p)=>p.progress<s.nextId&&!s.units.some(u=>u.id===p.progress&&u.side)&&
+        p.used<=1&&(!p.used||p.progress>0&&s.quest?.honey>=3),
+      status(s,p){
+        if(p.used)return text('花粉已送到','Pollen delivered')
+        const u=courier(s,p)
+        if(!u)return text('到①采粉','Gather pollen at ①')
+        const name=M.stats(u).name,pos=' · '+(u.x+1)+','+(u.y+1)
+        return text('携粉 '+name.zh+pos,'Courier · '+name.en+pos)
+      },
+      after(s,p,a,events){
+        if(p.used||s.side||a.kind!=='move'||p.progress===a.id||at(s,posts(s)[0])?.id!==a.id||!quiet(s))return
+        p.progress=a.id
+        M.pactReport(events,'已采花粉，送往霓彩蜂旁的森林。','Pollen gathered. Carry it to the woods beside the Lantern Bee.')
+      },
+      onRound(s,p,events){
+        const sites=posts(s)
+        if(p.used||!own(s,sites[0])||own(s,sites[2])||!beside(s,courier(s,p),quiet(s)))return
+        p.used=1
+        s.quest.honey+=3
+        M.pactReport(events,'霓彩蜂循香回巢，蜂蜜 +3。','The bee follows the scent home. Honey +3.')
+      }
+    },
+    grove8:{
+      type:'shadefox',stationary:true,title:text('林间的第四张柜台','The fourth counter'),
+      task:text('紫影狐须满血、平静守岗。建市场并在①②各兑过一匣后，让身披影叶披风的友军守在狐旁林中，轮末备好 4 宝石。③须在我方控制之外。',
+        'Keep the wild fox calm and unharmed. Build a market and trade at ① and ②. While ③ is outside your control, end the round with a Veil cloak wearer in woods beside the fox and 4 gems in stock.'),
+      reward:text('自动支付 4 宝石，代赎③的第一匣。亲自夺下③只需 2 宝石一匣。',
+        'Automatically pay 4 gems for the first case from ③. Capturing ③ costs only 2 gems per case.'),
+      valid:(s,p)=>!p.progress&&p.used<=1&&(!p.used||[0,1,2].every(i=>s.quest?.cases?.[i]>0)),
+      status(s){
+        if(done(s,2))return text('③ 已兑过','③ Redeemed')
+        const settled=[0,1].filter(i=>done(s,i)).length,gems=M.ecoStock(s,0).gem
+        return text('已兑 '+settled+'/2 · 宝石 '+gems+'/4','Exchanges '+settled+'/2 · Gems '+gems+'/4')
+      },
+      onRound(s,p,events){
+        if(p.used||done(s,2)||!done(s,0)||!done(s,1)||own(s,posts(s)[2])||!M.economy.has(s,0,'market')||!broker(s))return
+        const stock=M.ecoStock(s,0)
+        if(stock.gem<4)return
+        stock.gem-=4
+        s.quest.cases[2]++
+        p.used=1
+        M.pactReport(events,'紫影狐带来③的一匣铜牌，宝石 −4。','The fox brings a case from ③. Gems −4.')
+      }
+    },
+    grove11:{
+      type:'sporeling',camp:{x:5,y:10,z:0,terms:{gold:16,wood:5,hp:100}},title:text('一囊湿雾','A pocket of mist'),
+      task:text('先收服青孢精，让它停在①南边的村庄吸水，再独自守在①或⑤旁的森林直到敌军行动结束。',
+        'Recruit the Sporeling and stop it in the village south of ① to gather water. Have it hold woods beside ① or ⑤ alone through the enemy turn.'),
+      reward:text('湿孢雾可单独扑灭一处边火，仅一次。中间三处仍需双人，九轮限期不变。',
+        'Douse one outer fire solo, once. The middle fires still need pairs. The round 9 deadline stands.'),
+      valid:(s,p)=>p.progress<=Number(!!p.ally)&&(!p.used||p.progress===1&&[1,5].includes(p.used)&&has(s.quest?.mask,p.used-1)),
+      status:(_,p)=>p.used?text('已扑灭 '+number(p.used-1),'Doused '+number(p.used-1)):p.progress?text('已吸水 · 去①或⑤','Water ready · ① or ⑤'):text('须先到村中吸水','Gather water in the village'),
+      after(s,p,a,events){
+        if(p.progress||!p.ally||a.id!==p.ally||a.kind!=='move'||at(s,marshSpring)?.id!==p.ally)return
+        p.progress=1
+        M.pactReport(events,'孢子吸足了水，可独自扑灭①或⑤。','The spores are soaked. Douse ① or ⑤ alone.')
+      },
+      onRound(s,p,events){
+        if(!p.ally||p.used||!p.progress)return
+        for(const i of [0,4]){
+          if(done(s,i))continue
+          const line=woods(s,posts(s)[i]).filter(h=>ally(s,h))
+          if(line.length!==1||at(s,line[0]).id!==p.ally)continue
+          p.used=i+1
+          s.quest.mask|=1<<i
+          M.pactReport(events,'湿孢雾扑灭了火头'+number(i)+'。','Spore mist put out fire '+number(i)+'.')
+          break
+        }
+      }
+    }
+  })
   Object.assign(M.books.grove,{init,done,progress,turn,after,valid,front,reserved,ai,summary,hint,economy,funded,shock,carriers,tactics,outro})
 })()

@@ -54,6 +54,8 @@
 .atlas-entry button span+span b{font:700 16px/1.22 var(--type);color:#ffefcc;overflow-wrap:anywhere}
 .atlas-entry small{display:block;margin-top:3px;line-height:1.25;font-size:12px;color:#c1cfd3}
 .atlas-entry [aria-pressed=true] small{color:#ffdb9c}
+.atlas-entry small.atlas-pact-label{color:#a4e6dd;overflow-wrap:anywhere}
+.atlas-pact-label .ic{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
 .atlas-entry .atlas-direct{flex-shrink:0;width:38px;border-left:1px solid #ffe6b41e;color:#e7bf7b;justify-content:center}
 .atlas-direct .ic{width:17px;fill:currentColor}
 .atlas-preview{padding-right:5px;display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -140,6 +142,11 @@
 .atlas-raster .ally{background:#104e8f}
 .atlas-raster .foe{background:#851f27}
 .atlas-pin.position,.atlas-key b{color:#302511;background:#ffda80;border-color:#462e1a}
+.atlas-raster .atlas-pin.pact-post{display:none;pointer-events:none}
+.atlas-layer[data-view=goals] .atlas-raster .atlas-pin.pact-post.shown{
+  display:flex;background:#17453e;color:#beffdd;border-color:#bffbde;
+  box-shadow:0 0 0 2px #12383d,0 0 0 4px #88e8c6,0 0 9px 5px #102d35aa;z-index:1
+}
 .atlas-pin.passage,.atlas-legend .passage{color:#e3baff}
 .atlas-legend,.atlas-key{flex-wrap:wrap;gap:4px 13px;font-size:12px;color:#f6d492}
 .atlas-legend span,.atlas-key span{display:inline-flex;align-items:center;gap:4px}

@@ -16,9 +16,9 @@
   function element(skill) {
     if(skill.kind!=='attack')return skill.kind
     if(['skybolt','art_kolan'].includes(skill.id))return 'storm'
-    if(['swiftshot','art_corven'].includes(skill.id))return 'shot'
+    if(['swiftshot','piercingtip','art_corven'].includes(skill.id))return 'shot'
     if(['impact','earthshaker','art_tamu'].includes(skill.id))return 'stone'
-    if(['eclipse','art_sethi'].includes(skill.id))return 'eclipse'
+    if(['eclipse','soulshard','art_sethi'].includes(skill.id))return 'eclipse'
     return 'fire'
   }
   const glyphs={
@@ -117,7 +117,8 @@
   }
   function flourish(c,t,k,skill,base,light){
     const down=k==='debuff',direction=down?-1:1
-    const seal=glyphs[k]??(skill.stat==='guard'&&!down?glyphs.guard:glyphs.arrow)
+    const seal=glyphs[k]??(skill.stat==='crit'?glyphs.star:
+      ['guard','physicalDefense','magicDefense'].includes(skill.stat)&&!down?glyphs.guard:glyphs.arrow)
     c.save();c.scale(1,.44);c.translate(0,65)
     ring(c,27+ease(t)*16,light,3)
     ring(c,20+ease(t)*18,base,2)
@@ -237,6 +238,7 @@
     const en=document.documentElement.lang.startsWith('en')
     const values=[],details=[]
     if(skill)details.push(skill.name[en?'en':'zh'])
+    if(ev.miss)values.push(en?'Miss':'未命中')
     if(ev.impact==='precision')values.push(en?'Perfect strike':'会心一击')
     if(ev.impact==='crit')values.push(en?'Critical':'暴击')
     if(ev.damage)values.push('−'+ev.damage)
@@ -245,8 +247,10 @@
     if(ev.move)values.push((en?'Move +':'移动 +')+ev.move)
     if(skill?.kind==='buff'||skill?.kind==='debuff'){
       const n=M.skillInfo(u,ev.skill,undefined,s).power
-      const name={damage:['伤害','Damage'],guard:['减伤','Guard'],accuracy:['命中','Accuracy'],evade:['闪避','Evasion']}[skill.stat]
-      values.push(name[+en]+(n>0?' +':' −')+Math.abs(n)+(['damage','guard'].includes(skill.stat)?'%':''))
+      const name={damage:['伤害','Damage'],guard:['减伤','Guard'],accuracy:['命中','Accuracy'],evade:['闪避','Evasion'],
+        crit:['暴击','Crit'],physicalDefense:['物防','Phys def'],magicDefense:['魔防','Magic def'],
+        physicalDamage:['物伤','Phys dmg'],magicDamage:['魔伤','Magic dmg']}[skill.stat]
+      if(name)values.push(name[+en]+(n>0?' +':' −')+Math.abs(n)+(['accuracy','evade'].includes(skill.stat)?'':'%'))
     }
     if(ev.dispels)details.push((en?'Dispel ×':'驱散 ×')+ev.dispels)
     if(ev.cleanses)details.push((en?'Cleanse ×':'净化 ×')+ev.cleanses)
@@ -279,6 +283,7 @@
     if(skill)v.hp+=(ev.amount??0)-(ev.damage??0)
     else v.hp=ev.hp
     if(impact)M.sound(impact)
+    if(ev.miss)M.sound('miss')
     // The newest hit at a hex replaces a previous caption at high playback speed.
     board.effects=board.effects.filter(f=>f.z!==b.z||f.x!==b.x||f.y!==b.y)
     board.effects.push({...b,...feedback(board.s,u,ev,skill),impact,theme:impact??kind,still,

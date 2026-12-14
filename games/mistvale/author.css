@@ -17,6 +17,8 @@
 #modal:is(.author,.book-preview) .heading h2{display:flex;align-items:center;gap:10px}
 .desk,.proof{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:23px}
 .author-form,.bookshelf,.chapter-proof,.atlas-proof{min-width:0}
+.story-camp label,.story-camp select{max-width:100%}
+.story-camp small{color:#9be1cd;flex-basis:100%}
 .bookshelf{padding-left:22px;border-left:1px solid #796745;display:flex;flex-direction:column;gap:13px}
 .bookshelf h3,.chapter-proof h3,.chapter-proof h4,.memories h4,.author-form label{color:var(--gold);margin:0}
 .bookshelf h3{font:700 20px var(--type)}

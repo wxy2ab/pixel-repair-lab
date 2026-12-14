@@ -171,7 +171,9 @@
   // actions or identify hidden reinforcements through the event log.
   function fogVisible(s,event,before=s){
     if(!s.fog||event.kind==='terrain'||event.kind==='rout'||event.kind==='turn')return true
-    const find=id=>s.units.find(u=>u.id===id)??before.units.find(u=>u.id===id)
+    const find=id=>id<0
+      ?s.wild[-id-1]?.at??M.wildUnits(s).find(u=>u.id===id)??M.wildUnits(before).find(u=>u.id===id)
+      :s.units.find(u=>u.id===id)??before.units.find(u=>u.id===id)
     if(event.op==='domain')return explored(s,mapFor(s).sanctums[event.index])
     const unit=find(event.id)
     if((event.kind==='skill'||event.kind==='strike')&&!explored(s,find(event.target)))return false

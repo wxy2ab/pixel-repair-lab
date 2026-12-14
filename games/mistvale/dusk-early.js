@@ -121,15 +121,15 @@
       'Hear all three booths and defend home by round 10. End your turn exactly two hexes from a booth. Each round only the unit hearing the most new booths records. Overlap can give two. Any ally in red cancels all listening. Two alarm rounds lose the map.'),
     tip:text('红圈包括亭本身和邻格，已听过的亭也会报警。经过安全。若误入，收兵前可以用归影撤走。只记录你结束回合时的站位。',
       'Red covers each booth and its neighbors even after listening. Passing through is safe. Recall an exposed scout before ending your turn. Only your final positions count.'),
-    routes:text('青圈只标还没听到的亭。东南滩上的孤树也在窃听距离内。主路直接穿过中亭，沿路交手后要给自己留退路。',
-      'Teal shows unheard booths. The southeast grove is within earshot. The main road crosses the middle alarm, so plan your retreat before fighting there.'),
+    routes:text('让幽影射手在北亭与桥亭之间取影叶披风。南亭西南的孤树也在青圈里，磷火夜枭可以飞渡去听，别落进砦弩卫的射界。',
+      'Let a Gloom Archer take the cloak between the north and bridge booths. Fly the Wisp Owl to the lone tree southwest of the south booth. Watch the arbalist’s reach.'),
     fail:text('守亭人听见了两次脚步声，封死了传声管。收兵前让所有人离开红圈。','Two alarms sealed the tubes. Leave every red hex before ending your turn.'),
     outro:text('三段话拼在一起，竟是一张两个人共用的死亡证明。纸尾的签名还没干。两位签字人都在白砾峡服役。',
       'The three voices read one death certificate made out to two people. Both signers still served at Chalk Pass. The ink was wet.'),
     home:[3,7],keep:[17,7],vets:[[2,5],[2,9]],recruits:legion,enemies:['infantry','rider','mage'],
-    allies:[['archer',5,4],['infantry',6,6],['priest',5,8],['rider',4,10],['mage',4,6]],
-    enemy:[['rider',13,4],['infantry',13,8],['archer',13,11],['mage',16,9],['rider',15,6]],
-    guards:[['infantry',15,3],['archer',15,12]],
+    allies:[['archer',5,4],['infantry',6,6],['priest',5,8],['wispwing',4,10],['mage',4,6]],
+    enemy:[['rider',14,3],['infantry',13,8],['archer',13,11],['mage',16,9],['rider',15,6]],
+    guards:[['infantry',15,3],['boltguard',15,12]],
     posts:[[9,3,0,'北亭','North booth'],[10,7,0,'桥亭','Bridge booth'],[13,10,0,'南亭','South booth']],
     villages:[[6,4],[6,11],[16,4],[16,11]],fragments:[[6,7],[9,10],[12,5]],vault:['aurora',11,9],
     goods:[['boots',6,9],['bell',7,6],['cloak',8,5],['prism',11,11],['elixir',8,11]],
@@ -205,13 +205,13 @@
       'Defend home and cancel three debts by round 13. Stop on a tablet with at least 17 HP to pay 16 HP and sign. Heal the signer to full to cancel its debt. One debt per unit at a time. A dead signer frees its contract.'),
     tip:text('归影能把伤员撤回祭司身旁，不能抹掉伤口。晋升、药水、村庄和治疗都有效。点任务栏可定位欠债者。',
       'Recall a signer to your healer. The wound travels too. Promotions, tonics, villages and healing all count. Track signers in the objective panel.'),
-    routes:text('两岸可驻村疗伤。西南有药，山脊有回春铃。敌堡前的破晓圣油和守护者把守的极光圣杯都能治疗全军。可以派夜翼兽去冒险，也可让术士守在归影起点。',
-      'Find villages on both banks, a tonic southwest and a bell on the ridge. The Dawn oil below the enemy keep and the guarded chalice both heal the army. Risk a Nightwing or station your healers at Recall points.'),
+    routes:text('西岸用药水清账。东岸弓骑守契碑，先让戟卫在村边护住术士，再派人代签后归影。中央山脊有回春铃，取圣油或圣杯可一次救回多名伤员。',
+      'Clear a western debt with the potion. A Range Rider covers the east stone. Guard your healer by the village with a Sentinel before sending a signer to Recall. A bell lies on the ridge. Oil or the Chalice heals several signers at once.'),
     outro:text('伤口愈合时，三块碑背面浮出同一道铸痕。守桥人用拇指在上头一抹，指尖沾满了金粉。峡谷尽头，停工十年的铸坊又在冒烟。',
       'As the wounds closed, a mint mark rose on each tablet. The keeper rubbed one and his thumb came away gold. A mint abandoned ten years ago was smoking again.'),
     home:[11,13],keep:[11,2],vets:[[9,14],[13,14]],recruits:[...legion,'ironwall'],enemies:['rider','infantry','archer','mage'],
-    allies:[['rider',7,11],['priest',8,11],['infantry',10,10],['mage',12,10],['archer',13,11],['infantry',15,10],['priest',15,11],['rider',8,12]],
-    enemy:[['archer',5,5],['mage',8,3],['archer',15,5],['infantry',18,6],['infantry',11,5]],
+    allies:[['rider',7,11],['priest',8,11],['infantry',10,10],['mage',12,10],['archer',13,11],['gravepike',15,10],['priest',15,11],['rider',8,12]],
+    enemy:[['archer',5,5],['mage',8,3],['archer',15,5],['outrider',18,6],['infantry',11,5]],
     guards:[['infantry',6,4],['archer',16,4]],
     posts:[[4,7,0,'兄长之契','Brother'],[11,6,0,'代笔之契','Witness'],[18,7,0,'渡资之契','Toll']],
     villages:[[7,10],[16,10],[9,4],[15,4]],fragments:[[9,10],[11,9],[14,10]],vault:['aurora',13,9],
@@ -222,7 +222,7 @@
       line('w',0,[7,0],[8,5],[7,8],[9,12],[6,15]);line('w',0,[15,0],[14,5],[15,8],[14,13],[17,15])
       road([11,13],[7,10],[5,8],[5,5],[11,2]);road([11,13],[16,10],[17,8],[17,5],[11,2])
       road([5,8],[11,8],[17,8]);road([11,13],[11,8],[11,2]);road([6,11],[10,10],[14,10],[16,10])
-      patch('f',0,[4,7],[18,7],[10,10]);patch('h',0,[11,8],[13,10],[12,7])
+      patch('f',0,[4,7],[18,7],[10,10],[17,9],[16,11]);patch('h',0,[11,8],[13,10],[12,7])
     }]
   },{
     init(s){s.quest={debt:[0,0,0]}},
@@ -302,21 +302,21 @@
   }
   const shift=([a,b],dir)=>dir===4?start.slice():[slide(a,dir),slide(b,(dir+2)%4)]
   const equal=(a,b)=>a[0]===b[0]&&a[1]===b[1]
-  function nextStroke(pair){
-    const queue=[{pair}],seen=new Set()
-    for(const {pair,first} of queue){
-      if(equal(pair,target))return first
+  function nextStroke(pair,count=false){
+    const queue=[{pair,steps:0}],seen=new Set()
+    for(const {pair,first,steps} of queue){
+      if(equal(pair,target))return count?steps:first
       const k=pair[0]*35+pair[1]
       if(seen.has(k))continue
       seen.add(k)
-      for(let d=0;d<=4;d++)queue.push({pair:shift(pair,d),first:first??d})
+      for(let d=0;d<=4;d++)queue.push({pair:shift(pair,d),first:first??d,steps:steps+1})
     }
   }
   function canDial(s,d){
     return map(s).duskIndex===4&&n(d,4)&&s.phase==='playing'&&!s.side&&
       (d===4||s.quest.steam>0)&&!equal(s.quest.pair,shift(s.quest.pair,d))
   }
-  M.duskMold={plate,target,canDial}
+  M.duskMold={plate,target,canDial,distance:pair=>nextStroke(pair,true)}
   const staff=(s,i)=>pos(s,posts(s)[i])?.side===0
   M.duskChapter({
     duskIndex:4,theme:'dusk',title:text('一枚钱的两面','Two Sides of a Coin'),
@@ -328,13 +328,13 @@
       'Keep home safe and align both dies with their matching sockets by round 15. Each occupied furnace gives one steam after the enemy turn. Open the objective panel to move the dies for one steam per stroke.'),
     tip:text('方向键移动金色日模，紫色月模反向走。撞墙的那一枚停在原地。让一枚靠住模壁，就可以单独调另一枚。复位免费，已用的蒸汽不会返还。',
       'Arrows move the gold sun. The violet moon goes the opposite way. A wall stops only the die that hits it. Pin one against an edge to adjust the other. Reset is free but spent steam is gone.'),
-    routes:text('西炉在树林后，能保住最基本的压力。东炉能截断守军退路，也最容易被弓手瞄准。中炉当轮有人驻守，可切断河口增援。',
-      'The western woods shelter a steady steam supply. The eastern furnace cuts the escape route but lies under archers. Staff the middle furnace to stop river reinforcements.'),
+    routes:text('西炉藏在林下。中炉放戟卫拒冲，巫师从后村施法，守住可断河口增援。东炉要与鹿背弓手争，先压住林缘，别让它从林中向外射。',
+      'Hold the west furnace under cover. Brace a Sentinel at the middle furnace to cut the estuary raid and cast from the village behind. Deny the Stag Archer a shot out of the eastern wood.'),
     outro:text('铜片印出了日钱的背文。每铸一枚，便从活人的明天扣去一日，送入王廷的白昼钟。学徒翻过纸，名字下面还有一行小字。欠期三十一年。烬灯带她沿河去找账房。',
       'The blank coin bore a receipt. Each daymark took one day of a living future to feed the royal Day Bell. Below the apprentice’s name was her balance. Thirty-one years overdue. Cinder set out downriver with her to find the clerk.'),
     home:[12,14],keep:[12,2],vets:[[9,14],[15,14]],recruits:[...legion,'ironwall'],enemies:['mage','infantry','archer','rider'],
-    allies:[['infantry',7,11],['archer',8,11],['priest',11,11],['infantry',13,11],['rider',16,12],['mage',15,11],['archer',17,10],['ironwall',18,11],['mage',9,11]],
-    enemy:[['infantry',6,5],['archer',10,3],['infantry',12,5],['mage',14,4],['archer',19,4]],
+    allies:[['infantry',7,11],['archer',8,11],['priest',11,11],['gravepike',13,11],['rider',16,12],['mage',15,11],['archer',17,10],['ironwall',18,11],['mage',9,11]],
+    enemy:[['infantry',6,5],['archer',10,3],['infantry',12,5],['mage',14,4],['briarbow',19,4]],
     guards:[['ironwall',8,4],['archer',16,3]],
     posts:[[5,10,0,'西炉','West furnace'],[12,8,0,'中炉','Middle furnace'],[19,8,0,'东炉','East furnace']],
     ambush:[[3,[['archer',10,9],['rider',11,7]],null,1],[4,[['archer',5,9],['rider',4,11]],null,0],
@@ -346,7 +346,7 @@
       line('w',1,[0,6],[7,6],[10,7],[14,9],[18,10],[24,12]);line('w',0,[19,0],[16,5],[16,11])
       road([12,14],[5,10],[6,4],[12,2]);road([12,14],[12,8],[12,2])
       road([12,14],[19,8],[17,5],[12,2]);road([5,10],[7,9],[12,8],[19,8])
-      road([7,11],[11,10],[16,9],[18,10]);patch('h',0,[12,8],[19,8],[14,10]);patch('f',0,[5,10],[11,8],[11,9])
+      road([7,11],[11,10],[16,9],[18,10]);patch('h',0,[12,8],[19,8],[14,10]);patch('f',0,[5,10],[11,8],[11,9],[19,6],[20,6],[20,7])
     }]
   },{
     init(s){s.quest={steam:0,pair:start.slice()}},
@@ -370,20 +370,83 @@
     },
     summary:(s,T)=>T('蒸汽 ','Steam ')+s.quest.steam+T(' · 点此压印',' · Operate press'),
     hint:(s,i,T)=>staff(s,i)?T('正在供汽','Pressurized'):T('驻军供汽','Staff for steam'),
-    reserved:(s,u)=>posts(s).some(p=>!M.distance(u,p)),
+    reserved:(s,u)=>posts(s).some(p=>!M.distance(u,p))||
+      u.type==='mage'&&map(s).tiles[u.y][u.x]==='v'&&M.distance(u,posts(s)[1])<=4,
     ai(s){
       if(s.quest.steam)return {kind:'dial',dir:nextStroke(s.quest.pair)}
       const army=free(s).filter(u=>u.type!=='leader'&&!posts(s).some(p=>!M.distance(p,u)))
       for(const i of [1,0,2]){
         const p=posts(s)[i]
         if(pos(s,p))continue
-        const u=army.filter(u=>can(s,u,p)).sort((a,b)=>b.hp-a.hp)[0]
+        // Holding the crossing keeps the two support hexes under its aura.
+        // A fast veteran is more useful on the wing than pinned in the pass.
+        const rating=u=>u.hp+(i===1&&u.type==='gravepike'?12:0)
+        const u=army.filter(u=>can(s,u,p)).sort((a,b)=>rating(b)-rating(a))[0]
         if(u)return move(u,p)
+      }
+      // Cover the nearest village first with the closest mage. Sending
+      // the eastern mage across the pass would leave its wing unguarded.
+      if(staff(s,1)){
+        const middle=posts(s)[1]
+        const watch=army.filter(u=>u.type==='mage'&&u.mp===M.stats(u).mp)
+          .flatMap(u=>M.moves(s,u.id,true)
+            .filter(p=>M.distance(p,middle)<=4&&map(s).tiles[p.y][p.x]==='v')
+            .map(p=>({u,p})))
+          .sort((a,b)=>M.distance(a.p,middle)-M.distance(b.p,middle)||M.distance(a.u,a.p)-M.distance(b.u,b.p))[0]
+        if(watch)return move(watch.u,watch.p)
       }
       const goal=posts(s).find(p=>!pos(s,p))
       if(goal){
         const u=army.filter(u=>u.mp===M.stats(u).mp).sort((a,b)=>M.distance(a,goal)-M.distance(b,goal))[0]
         if(u)return M.pursue(s,u,goal)
+      }
+    }
+  })
+
+  // Recall moves first. The lynx hears the departure, while the Tide Wyrm
+  // answers at the return hex, before debts are checked for full health.
+  const silent=s=>s.wild[s.pact.den].phase==='waiting'&&M.pactGuard(s)
+  const tide=s=>s.wild[s.pact.den].phase!=='angry'&&M.pactUnit(s)
+  const bellKeepers=(s,wyrm)=>s.units.filter(u=>!u.side&&u.id!==wyrm.id&&u.gear==='bell'&&M.distance(u,wyrm)===1)
+  Object.assign(M.pactPlans??={}, {
+    dusk2:{
+      type:'mistlynx',stationary:true,title:text('披风里的耳语','Whispers in the veil'),
+      valid:(s,p)=>p.progress===0&&(p.used===0||p.used===1&&[5,6,7].includes(s.quest?.mask)),
+      task:text('仅限猞猁平静驻守时。已听过北亭或桥亭后，穿影叶披风进入猞猁邻格、南亭红圈内的森林，从那里归影。',
+        'Only while the lynx guards peacefully. Hear the north or bridge booth first. Wear a Veil cloak in the woods adjacent to the lynx inside the south alarm ring, then Recall.'),
+      reward:text('归影时直接带回南亭密语。收兵仍可录一队，别让同伴留在红圈。','Bring back the southern phrase on Recall. You can still listen at turn end. Keep everyone out of the red rings.'),
+      status:(s,p)=>p.used?text('南亭密语已带回。','Southern phrase delivered.'):lit(s,2)?text('南亭已听清。','South already heard.'):
+        !silent(s)?text('猞猁不在原地听风。','The lynx has stopped listening.'):s.quest.mask&3?text('披风潜入，再归影。','Enter cloaked, then Recall.'):text('先听①或②。','Hear 1 or 2 first.'),
+      after(s,p,a,events){
+        if(a.kind!=='recall'||p.used||!(s.quest.mask&3)||lit(s,2))return
+        const lynx=silent(s),from=events.find(e=>e.portal==='recall')?.from
+        if(!lynx||!from||M.distance(lynx,from)!==1||M.distance(from,posts(s)[2])>1||
+           map(s).tiles[from.y][from.x]!=='f'||!s.units.some(u=>u.id===a.id&&u.gear==='cloak'))return
+        s.quest.mask|=4
+        p.used=1
+        M.pactReport(events,'猞猁替归影藏住脚步，听清③南亭。','The lynx masks the retreat. South booth 3 heard.')
+      }
+    },
+    dusk3:{
+      type:'tidewyrm',title:text('回潮的铃声','The returning tide'),
+      valid:(s,p)=>p.used===0?p.progress===0:p.used===1&&p.progress>=1&&p.progress<=10,
+      task:text('澜鳞蛟平静驻守或已入队。让代签者归影。另一支携回春铃的友军须同时紧邻蛟和代签者的归影落点。',
+        'With the wyrm calm or recruited, Recall a signer. A separate ally wearing the Verdant bell must stand next to both the wyrm and the return hex.'),
+      reward:text('归影后立刻回复至多 10 生命，全章一次。补满生命才算清账。','Restore up to 10 HP on return, once per chapter. The debt still needs a full heal.'),
+      status:(s,p)=>p.used?text('回潮已治疗 '+p.progress+' 生命。','The tide restored '+p.progress+' HP.'):
+        !tide(s)?text('蛟已离去或被激怒。','The wyrm is gone or angry.'):
+        bellKeepers(s,tide(s)).length?text('铃已就位，检查归影落点。','Bell ready. Check the return hex.'):text('把铃带到蛟身边。','Bring the bell next to the wyrm.'),
+      after(s,p,a,events){
+        if(a.kind!=='recall'||p.used||!debtors(s).includes(a.id))return
+        const wyrm=tide(s),u=s.units.find(u=>u.id===a.id)
+        if(!wyrm||!u||!bellKeepers(s,wyrm).some(v=>M.distance(u,v)===1))return
+        const amount=Math.min(10,M.stats(u).hp-u.hp)
+        if(amount<=0)return
+        u.hp+=amount
+        p.used=1
+        p.progress=amount
+        events.push({kind:'heal',id:u.id,hp:u.hp,amount})
+        M.pactReport(events,'回春铃引来潮水，代签者恢复 '+amount+' 生命。','The bell calls the tide. The signer regains '+amount+' HP.')
       }
     }
   })

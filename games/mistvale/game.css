@@ -31,7 +31,18 @@ background:linear-gradient(180deg,#263c4a 0%,#182936 15%,#101e2a 84%,#0d1a22 92%
 .resource .ic{width:27px;height:27px;color:#dfbc7e;filter:drop-shadow(0 2px 2px #03090d)}
 .resource .ic.home{color:#e5c6a1}
 .resource .ic.gold{color:#ffce51;fill:#a46a21}
-.resource[data-do=gold]{text-align:left;min-height:38px;white-space:nowrap}
+.resource[data-do=gold],.resource[data-do=villages]{text-align:left;min-height:38px;white-space:nowrap}
+.resource[data-do=daylight]{text-align:left}
+.resource[data-do=daylight] strong{border-bottom:1px dotted #d2ae73}
+.day-cycle,.ground-rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.day-cycle>div{display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 2px;background:#0c1c29;border:1px solid #3a4b54;border-radius:5px;font-size:14px}
+.day-cycle>div.current{border-color:var(--gold);background:#40372a;color:var(--pale)}
+.day-cycle .ic{width:23px;height:23px;color:var(--gold)}
+.day-cycle span{color:#bdd3d6;font-size:13px}
+.ground-rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ground-rates>div{display:flex;justify-content:space-between;gap:5px;align-items:center;background:#0c1c29;padding:6px 9px;font-size:14px}
+.ground-rates b,.daylight .ability-box b{color:var(--gold)}
+@media(max-width:380px){.day-cycle,.ground-rates{gap:3px}.day-cycle>div,.ground-rates>div{font-size:13px}.ground-rates>div{padding:6px}}
 .resource .ic.sun,.resource .ic.dawn{color:#ffd785;fill:#b27939}
 .resource .ic.moon{color:#aedaf8}
 .resource small{display:block;color:#bec4c4;font:13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
@@ -39,6 +50,9 @@ background:linear-gradient(180deg,#263c4a 0%,#182936 15%,#101e2a 84%,#0d1a22 92%
 .resource:nth-child(2) strong{font:600 17px/1.4 var(--type)}
 .resource span{color:#b3bbb8}
 .resource em{font:600 14px "Segoe UI",sans-serif;color:#98ce97}
+#commandbar .super-pilot,#commandbar .super-pilot .ic{color:#a9f2dc}
+#commandbar .super-pilot{background:#173c3e;box-shadow:inset 0 -2px #7bcbb5;white-space:nowrap}
+#modal.autoplay .pilot-reason{overflow-wrap:anywhere}
 #tools,.row{gap:9px}
 #tools{margin-bottom:3px}
 .glyph,.btn{
@@ -144,6 +158,12 @@ background-position:center 47%;background-size:cover;text-shadow:0 1px 3px #040e
 .routes small{display:block;white-space:normal}
 :lang(en) .routes small{font-size:12px}
 dialog{color:#f6e8c6;background:var(--panel);border:1px solid #d4b577;box-shadow:0 0 0 4px #0d1922,0 0 0 5px #77654a,0 20px 70px #000b;padding:0;border-radius:6px;width:min(470px,92vw);max-width:92vw;max-height:88dvh;scrollbar-width:thin;scrollbar-color:#89714f transparent}
+#modal.legion[open]{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden;background:#0b1721}
+#modal.legion .heading{padding:1px 10px 1px 16px}
+#modal.legion .heading h2{font-size:16px}
+#modal.legion .heading .glyph{width:42px;height:40px}
+#modal.legion .content{min-width:0;min-height:0;overflow:hidden;padding:0}
+#modal.legion iframe{display:block;width:100%;height:100%;border:none}
 dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
 .heading{display:flex;align-items:center;justify-content:space-between;padding:11px 17px 11px 22px;background:linear-gradient(#253b4b,#101e29);border-bottom:1px solid #ac915e;position:sticky;top:0;z-index:1}
 .heading h2{margin:0;font:700 23px var(--type);color:var(--gold)}
@@ -600,6 +620,8 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
 .tide-vista,.tide-entry{display:flex;color:#aaffed;align-items:center;line-height:1.3}
 .tide-vista{align-items:flex-start;flex-direction:column;padding:16px 18px 14px;margin:0 -18px 13px;border-bottom:1px solid #438589;gap:8px}
 .tide-vista>span,.tide-entry>b,.tide-vista>div{display:flex;align-items:center;gap:6px}
+.tide-vista>div{width:100%;flex-wrap:wrap}
+.tide-vista>div .portrait{max-width:calc((100% - 36px)/7)}
 .tide-vista>span{font-weight:600;font-size:13px;color:#9af3e6}
 .tide-vista>b,.tide-entry strong{font:700 21px/1.35 var(--type);color:#fff1c7;text-shadow:0 2px 3px #020d16}
 .tide-vista .portrait{width:45px;border-color:#9cc6bd}

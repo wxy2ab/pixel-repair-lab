@@ -1,9 +1,12 @@
-// Neutral guardians defend a single site and never count towards army goals.
+// Guards hold a site. Independent camps can venture out on a limited patrol.
+// Neither counts towards army goals. Only a pact makes a neutral a soldier.
 // Derive positions and species from the chapter without drawing the battle RNG.
 ;(() => {
   'use strict'
   const M=globalThis.MV
+  // Preserve the original treasure sequence: older saves store only HP here.
   const species=['briarhart','mistlynx','tidewyrm','slagboar','glowmoth','stormrook']
+  const roster=()=>M.neutralClans?.flatMap(c=>c.types)??species
   const active=p=>p.phase==='waiting'||p.phase==='angry'
   const layouts=new WeakMap()
   function sites(s){
@@ -77,12 +80,70 @@
         put('cache',p,text('散落'+label.zh,'Loose '+label.en.toLowerCase()),{resource:p.type,amount:p.amount})
       }
     }
-    const result={points,villages,seed:s.seed,fieldSites,economy:!!s.eco,originalDrops:s.eco?.originalDrops}
+    const result={points,villages,blocked,seed:s.seed,fieldSites,economy:!!s.eco,originalDrops:s.eco?.originalDrops}
     targets.set(m,result)
     return result
   }
-  function guardTargets(s){
-    return [...catalog(s).points.values()].map(p=>({...p,title:{...p.title}}))
+  // Camp sites do not replace a reward, an entrance or an objective. Derive
+  // them from the original terrain so an earthquake cannot invalidate a save.
+  function campSites(s){
+    const data=catalog(s)
+    if(data.camps)return data.camps
+    const map=M.mapOf(s)
+    const unavailable=new Set([...data.blocked,...data.points.keys(),...[
+      ...map.loot,...map.landmarks??[],...map.economy?.plots??[],...map.docks??[],...map.sanctums??[],
+      ...(map.terrainEvents??[]).flatMap(e=>[e.enter,...e.changes].filter(Boolean))
+    ].map(key)])
+    const camps=new Map(),paths=new Set()
+    for(const z of M.realms(map)){
+      const {tiles}=map.layers[z]
+      tiles.forEach((row,y)=>{
+        for(let x=0;x<row.length;x++){
+          const p={x,y,z}
+          if(unavailable.has(key(p)))continue
+          if('.frhbwc'.includes(row[x]))paths.add(key(p))
+          if(!'.frh'.includes(row[x]))continue
+          camps.set(key(p),{kind:'camp',...p,title:text('中立营地','Neutral camp')})
+        }
+      })
+    }
+    data.paths=paths
+    return data.camps=camps
+  }
+  function campChoices(s){
+    const map=M.mapOf(s),all=campSites(s),selected=new Map()
+    const add=p=>{if(all.has(key(p)))selected.set(key(p),all.get(key(p)))}
+    for(const p of s.wards??[])if(p.kind==='camp')add(p)
+    for(const z of M.realms(map)){
+      const {w,h}=map.layers[z]
+      const candidates=[...all.values()].filter(p=>p.z===z)
+      for(const [a,b] of [[.5,.5],[.25,.25],[.75,.75],[.25,.75],[.75,.25]]){
+        if([...selected.values()].filter(p=>p.z===z).length>=5)break
+        const anchor={x:Math.floor(w*a),y:Math.floor(h*b),z}
+        const p=candidates.filter(q=>!selected.has(key(q))).sort((p,q)=>M.distance(p,anchor)-M.distance(q,anchor))[0]
+        if(p)add(p)
+      }
+    }
+    return [...selected.values()]
+  }
+  function guardTargets(s,includeCamps=false){
+    const points=[...catalog(s).points.values()]
+    if(includeCamps)points.push(...campChoices(s))
+    return points.map(p=>({...p,title:{...p.title}}))
+  }
+  function wardTriggers(s){
+    return {
+      round:{label:text('回合达到','From round'),max:99},
+      fragments:{label:text('我方碎片达到','Our map pieces'),max:3},
+      villages:{label:text('我方村庄达到','Our villages'),max:catalog(s).villages},
+      near:{label:text('目标距驻地不超过','Target within hexes of post'),max:8},
+    }
+  }
+  function validOrder(s,o){
+    if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).length!==3)return false
+    const {target,trigger,value}=o,limits=wardTriggers(s)
+    return (Number.isInteger(target)&&target>0&&target<s.nextId||target==='carrier'&&!!s.mission&&M.mapOf(s).quest?.kind==='escort')&&
+      typeof trigger==='string'&&Object.hasOwn(limits,trigger)&&Number.isInteger(value)&&value>0&&value<=limits[trigger].max
   }
   function wardLimits(s,p){
     const limits={gold:999,hp:100,attack:99,promoted:1,equipped:1,
@@ -95,45 +156,86 @@
     }
     return limits
   }
-  const record=(p,type,terms)=>({kind:p.kind,x:p.x,y:p.y,z:p.z,type,terms:{...terms}})
+  const record=(p,type,terms)=>({kind:p.kind,x:p.x,y:p.y,z:p.z,type,terms:{...terms},
+    ...(p.order?{order:{...p.order}}:{})})
   function defaultWard(s,p,style='varied'){
     const {kind,x,y,z}=p
-    const type=species[(x+3*y+z+s.chapter)%species.length]
+    const list=s.atlas===2||s.vintage?species:roster()
+    const type=list[(x+3*y+z+s.chapter)%list.length]
     let terms
     if(!s.eco)terms={gold:36,hp:100}
     else if(style==='tribute')terms={gold:24,wood:7,gem:3,hp:90}
     else if(style==='valor')terms={promoted:1,attack:26,hp:90}
     else if(style==='civic')terms={capital:3,buildings:3,hp:85}
+    else if(kind==='camp')terms={gold:22,attack:24,hp:90}
     else if(kind==='village')terms={capital:2,buildings:2,hp:95}
     else if(kind==='node')terms={gold:18,stone:6,wood:6,hp:90}
     else if(kind==='cache')terms={attack:24,hp:100,gold:12}
     else terms={promoted:1,equipped:1,hp:90}
     return record(p,type,terms)
   }
+  // Match the chosen race to one mobile company and, if enabled, its local
+  // counterpart guarding a resource. Slot IDs stay fixed across promotions.
+  function addExpeditionCamp(s,result,neutral,hunt,style){
+    const clans=M.neutralClans
+    const slot=(s.seed+5*s.chapter)>>>0
+    const clan=neutral==='random'?clans[slot%clans.length]:clans.find(c=>c.id===neutral)
+    const map=M.mapOf(s)
+    const escort=hunt==='carrier'&&map.quest?.kind==='escort'
+    const rival=hunt==='rival'&&s.units.find(u=>u.side&&u.type==='leader')
+    const lord=s.units.find(u=>!u.side&&u.type==='leader')
+    const target=escort?'carrier':rival?.id??lord.id
+    const anchor=escort?map.sites[0]:rival||lord
+    const layer=map.layers[anchor.z??0]
+    const center={x:layer.w>>1,y:layer.h>>1,z:anchor.z??0}
+    const patrol=rival||hunt==='lord'||escort||hunt==='pieces'
+    const distance=escort?3:4
+    const score=p=>patrol?3*Math.abs(M.distance(p,anchor)-distance)+M.distance(p,center):M.distance(p,center)
+    const candidates=[...campSites(s).values()].filter(p=>p.z===center.z)
+    candidates.sort((a,b)=>score(a)-score(b))
+    if(!candidates.length)return
+    const camp=defaultWard(s,candidates[0],style)
+    const branch=(slot>>>1)%2
+    camp.type=clan.types[branch]
+    if(result.length)result[0].type=clan.types[1-branch]
+    if(patrol)camp.order={target,trigger:hunt==='pieces'?'fragments':escort||rival?'round':'near',value:escort?1:hunt==='pieces'?2:rival?3:4}
+    result.push(camp)
+  }
   function initialWards(s){
     if(s.vintage)return []
     const map=M.mapOf(s)
-    if(!s.config)return (map.wards??[]).map(w=>record(w,w.type,w.terms))
-    const style=M.stageConfig(s.config,s.chapter).guarding
-    if(!style||style==='treasure')return []
+    if(!s.config){
+      const wards=(map.wards??[]).map(w=>record(w,w.type,w.terms))
+      if(pactPlan(s)?.camp){
+        const post=pactPost(s)
+        if(post)wards.push(post)
+      }
+      return wards
+    }
+    const {guarding:style,neutral,hunt}=M.stageConfig(s.config,s.chapter)
+    if((!style||style==='treasure')&&(!neutral||neutral==='off'))return []
     const list=guardTargets(s),result=[]
-    for(const kind of ['village','node','fragment','cache']){
+    if(style&&style!=='treasure')for(const kind of ['village','node','fragment','cache']){
       const pool=list.filter(p=>p.kind===kind)
       if(!pool.length)continue
       const p=pool[(s.seed+result.length*7+s.chapter)%pool.length]
       result.push(defaultWard(s,p,style))
     }
+    if(neutral&&neutral!=='off')addExpeditionCamp(s,result,neutral,hunt,style)
     return result
   }
   function validWards(s,wards){
     if(!Array.isArray(wards))return false
     if(!wards.length)return true
     const {points}=catalog(s)
-    if(wards.length>points.size)return false
+    if(wards.length>points.size+15)return false
     const seen=new Set()
+    let camps=0
     for(const w of wards){
-      if(!w||!species.includes(w.type)||![w.x,w.y,w.z].every(Number.isInteger)||Object.keys(w).length!==6)return false
-      const p=points.get(key(w))
+      if(!w||!roster().includes(w.type)||![w.x,w.y,w.z].every(Number.isInteger))return false
+      if(Object.keys(w).length!==(w.order?7:6)||w.order!==undefined&&!validOrder(s,w.order))return false
+      if(w.kind==='camp'&&++camps>15)return false
+      const p=(w.kind==='camp'?campSites(s):points).get(key(w))
       if(!p||p.kind!==w.kind||seen.has(key(w)))return false
       seen.add(key(w))
       if(!w.terms||typeof w.terms!=='object'||Array.isArray(w.terms)||!Object.keys(w.terms).length)return false
@@ -147,16 +249,85 @@
   const wardAt=(s,i)=>s.wards?.[i-sites(s).length]
   function wildSite(s,i){
     const w=wardAt(s,i)
-    return w&&catalog(s).points.get(key(w))
+    return w&&(w.kind==='camp'?campSites(s):catalog(s).points).get(key(w))
   }
   const waiting=p=>({phase:'waiting',hp:M.stats(p).hp})
+  // Story contracts are attached to a specific post, never to an arbitrary
+  // recruit of the same species. Only the small progress record is saved.
+  function pactPlan(s){
+    if(s.config||s.vintage||s.atlas===2||!M.pactPlans)return
+    const chapter=s.campaign==='dusk'?M.mapOf(s).duskIndex:s.chapter+1
+    return M.pactPlans[(s.campaign||'dawn')+chapter]
+  }
+  function pactPost(s){
+    const plan=pactPlan(s)
+    if(!plan)return
+    const {type,camp}=plan
+    if(camp){
+      // A seeded supply drop may already occupy the proposed resting place.
+      // Only a live board knows the final location of the camp.
+      if(!s.wild)return
+      const excluded=M.mapOf(s).wards??[]
+      const post=[...campSites(s).values()].filter(p=>p.z===(camp.z??0)&&!excluded.some(w=>key(w)===key(p)))
+        .sort((a,b)=>M.distance(a,camp)-M.distance(b,camp))[0]
+      return post&&record({...post,order:camp.order},type,camp.terms)
+    }
+    return M.mapOf(s).wards?.find(w=>w.type===type)??sites(s).find(w=>w.type===type)
+  }
+  function bindPact(s){
+    const post=pactPost(s)
+    if(!post)return
+    const den=sites(s).concat(s.wards).findIndex(w=>w.type===post.type&&key(w)===key(post)&&w.kind===post.kind)
+    if(den>=0)s.pact={den,ally:0,progress:0,used:0}
+  }
+  function validPact(s){
+    const p=s.pact,post=pactPost(s)
+    if(!post||!p||Object.keys(p).length!==4)return false
+    const {den,ally,progress,used}=p,w=sites(s)[den]??wardAt(s,den),g=s.wild[den]
+    if(![den,ally,progress,used].every(n=>Number.isInteger(n)&&n>=0)||progress>9999||used>9999||
+       !w||!g||w.type!==post.type||key(w)!==key(post)||w.kind!==post.kind)return false
+    if(pactPlan(s).valid?.(s,p)===false)return false
+    if(g.phase!=='bound')return ally===0
+    const u=s.units.find(v=>v.id===ally)
+    return ally>0&&ally<s.nextId&&(!u||!u.side&&u.type===post.type)
+  }
+  function pactGuard(s){
+    if(s.pact&&active(s.wild[s.pact.den]))return guardian(s,s.pact.den)
+  }
+  function pactUnit(s){
+    if(s.pact)return pactGuard(s)??s.units.find(u=>u.id===s.pact.ally&&!u.side&&u.hp>0)
+  }
+  function pactInfo(s){
+    if(!s.pact)return
+    const {den}=s.pact,unit=pactUnit(s),plan=pactPlan(s)
+    const {type,title,task,reward}=plan
+    const phase=s.wild[den].phase
+    const status=plan.stationary&&!s.pact.used&&phase!=='waiting'?
+      (phase==='angry'?text('守卫被激怒，协助暂停','Angry guard · help suspended'):text('守卫已离岗，无法借力','Post vacated · help unavailable')):
+      plan.status(s,s.pact)
+    return {den,type,title,task,reward,status,phase,unit,
+      visible:!!unit&&(!s.fog||M.explored(s,unit))}
+  }
+  function pactReport(events,zh,en){
+    events.push({kind:'objective',op:'pact',side:0,message:text(zh,en)})
+  }
+  function pactStep(s,hook,...args){
+    if(s.pact&&s.phase==='playing')pactPlan(s)?.[hook]?.(s,s.pact,...args)
+  }
   function setWards(s,wards){
     if(s.round!==1||s.side||s.phase!=='playing'||!validWards(s,wards))return false
+    if(wards.some(w=>w.order&&w.order.target!=='carrier'&&!s.units.some(u=>u.id===w.order.target)))return false
     const proposed={...s,wards:wards.map(w=>record(w,w.type,w.terms)),
       wild:s.wild.slice(0,sites(s).length).concat(wards.map(waiting))}
+    if(s.pact&&s.pact.den>=sites(s).length){
+      delete proposed.pact
+      bindPact(proposed)
+    }
     if(!validWild(proposed))return false
     s.wards=proposed.wards
     s.wild=proposed.wild
+    if(proposed.pact)s.pact=proposed.pact
+    else delete s.pact
     return true
   }
   function initWild(s,legacy=false){
@@ -167,6 +338,7 @@
     if(!legacy){
       s.wards=initialWards(s)
       s.wild.push(...s.wards.map(waiting))
+      if(s.atlas===3)bindPact(s)
     }
   }
   function upgradeTravel(s){
@@ -190,14 +362,15 @@
     }
   }
   function guardian(s,i){
-    const {x,y,z,type}=sites(s)[i]??wardAt(s,i)
+    const post=sites(s)[i]??wardAt(s,i),{type}=post
+    const {x,y,z}=s.wild[i].at??post
     return {x,y,z,type,id:-i-1,wild:i,side:4,hp:s.wild[i].hp,mp:0,xp:0,branch:0,acted:false}
   }
   const wildUnits=s=>s.wild?.flatMap((p,i)=>active(p)?[guardian(s,i)]:[])??[]
   function wildAt(s,p){
     if(!s.wild)return
     const treasure=sites(s)
-    const i=s.wild.findIndex((v,j)=>active(v)&&!M.distance(treasure[j]??s.wards[j-treasure.length],p))
+    const i=s.wild.findIndex((v,j)=>active(v)&&!M.distance(v.at??treasure[j]??s.wards[j-treasure.length],p))
     if(i>=0)return guardian(s,i)
   }
   function terms(s,i,u){
@@ -250,27 +423,62 @@
     }
     return checks
   }
+  function orderedTarget(s,i){
+    const post=wardAt(s,i),order=post?.order
+    if(!order&&s.pact?.den===i&&s.wild[i].phase==='waiting')return pactPlan(s)?.target?.(s,s.pact)
+    if(!order||!active(s.wild[i]))return
+    const id=order.target==='carrier'?s.mission?.carrier:order.target
+    const target=s.units.find(u=>u.id===id&&u.hp>0)
+    if(!target)return
+    const {trigger,value}=order
+    if(trigger==='round'&&s.round>=value||
+       trigger==='fragments'&&M.fragments(s)>=value||
+       trigger==='villages'&&Object.values(s.villages).filter(side=>!side).length>=value||
+       trigger==='near'&&M.distance(post,target)<=value)return target
+  }
+  function aggressors(s,i){
+    return (s.wild[i].aggressors??[]).filter(id=>s.units.some(u=>u.id===id&&u.hp>0))
+  }
+  function clearWildTargets(s){
+    s.wild?.forEach((g,i)=>{
+      if(!g.aggressors?.length)return
+      g.aggressors=aggressors(s,i)
+      if(!g.aggressors.length)g.phase='waiting'
+    })
+  }
+  function wildAlert(s,i){
+    const marked=orderedTarget(s,i)
+    return !!marked&&(!marked.side||!s.fog||M.explored(s,marked))||
+      aggressors(s,i).some(id=>!s.fog||M.explored(s,s.units.find(u=>u.id===id)))
+  }
   function wildInfo(s,i,id){
     if(!Number.isInteger(i)||!s.wild?.[i])return null
     const unit=guardian(s,i),site=wildSite(s,i),{phase}=s.wild[i]
-    const u=s.units.find(x=>x.id===id&&!x.side)
+    const u=s.units.find(x=>x.id===id&&x.side===s.side)
     const checks=terms(s,i,u)
     const qualified=checks.every(c=>c.value>=c.required)
     const adjacent=!!u&&M.distance(u,unit)===1
-    const ready=!!u&&!u.acted&&!s.side&&s.phase==='playing'&&active(s.wild[i])&&(!s.fog||M.explored(s,unit))
+    const ready=!!u&&!u.acted&&s.phase==='playing'&&active(s.wild[i])&&(!!s.side||!s.fog||M.explored(s,unit))
     const previews=ready?M.stats(u).attacks.map(a=>M.inReach(s,u,unit,a.reach)?M.forecast(s,u,unit,a):null):[]
     const item=site?.kind==='fragment'?'fragment':sites(s)[i]?.item
-    return {unit,phase,checks,qualified,adjacent,ready,item,site,sealed:!i&&M.fragments(s)<3,
-      tamed:ready&&adjacent&&qualified,previews}
+    const abandoned=!!s.wild[i].byEnemy&&(site?.kind==='cache'?s.eco.caches.some(p=>key(p)===key(unit)):!!M.lootAt(s,unit))
+    const marked=orderedTarget(s,i)
+    return {unit,phase,checks,qualified,adjacent,ready,item,site,sealed:!i&&M.fragments(s)<3,abandoned,
+      order:wardAt(s,i)?.order??(marked?{target:marked.id,trigger:'pact'}:undefined),ordered:!!marked,aggressors:aggressors(s,i),
+      tamed:!s.side&&ready&&adjacent&&qualified,previews}
   }
   function resolve(s,u,unit,phase,events){
     const {wild:i,type,x,y,z}=unit
-    s.wild[i]={phase,hp:0}
+    const defeatedByFoe=!!u.side&&phase==='fallen'
+    const extra=defeatedByFoe?{byEnemy:true}:{}
+    s.wild[i]={phase,hp:0,...extra,...(s.wild[i].at?{at:s.wild[i].at}:{})}
     const keeper=M.expeditionHero?.(s,'tess')
     const reserve=!keeper||(keeper.z??0)!==(z??0)
     const ally=phase==='bound'?M.spawn(s,{x,y,z,type,side:0},reserve):null
-    events.push({kind:phase,id:u.id,ally:ally?.id,type,den:i,x,y,z})
+    if(ally&&s.pact?.den===i)s.pact.ally=ally.id
+    events.push({kind:phase,id:u.id,ally:ally?.id,type,den:i,x,y,z,...extra})
     const site=wildSite(s,i)
+    if(defeatedByFoe||site?.kind==='camp')return
     if(site?.kind==='village'){
       if(ally)events.push({kind:'capture',id:ally.id,side:0,x,y,z})
     }else if(site?.kind==='node'){
@@ -278,9 +486,14 @@
     }else if(site?.kind==='cache')M.ecoArrive(s,{...u,x,y,z},events)
     else M.pickup(s,{...u,x,y,z},events)
   }
-  function aftermath(s,u,unit,events){
-    if(!unit.hp)resolve(s,u,unit,'fallen',events)
-    else s.wild[unit.wild]={phase:'angry',hp:unit.hp}
+  function aftermath(s,u,unit,events,provoked=false){
+    if(!unit.hp)return resolve(s,u,unit,'fallen',events)
+    const g=s.wild[unit.wild],ids=aggressors(s,unit.wild)
+    // A counter against a mission attack never creates a permanent grudge.
+    if(provoked&&u.hp&&!ids.includes(u.id))ids.push(u.id)
+    g.hp=unit.hp
+    g.aggressors=ids
+    g.phase=ids.length?'angry':'waiting'
   }
   function wildAct(s,{id,den,attack=0,decline=false},events){
     const info=wildInfo(s,den,id)
@@ -298,16 +511,68 @@
     }else{
       if(!Number.isInteger(attack)||!previews[attack])return false
       M.fight(s,u,unit,previews[attack],events)
-      aftermath(s,u,unit,events)
+      aftermath(s,u,unit,events,true)
     }
     return true
   }
+  const radius=4
+  const position=({x,y,z})=>({x,y,z})
+  // As for ordinary moves, transit does not claim an asset. Keep objectives,
+  // portals, future reinforcements and supplies free of resting patrols.
+  function patrol(s,unit,home,targets,events){
+    const rank=M.stats(unit),g=s.wild[unit.wild]
+    const nearby=targets.filter(u=>M.distance(home,u)<=radius+rank.reach)
+    if(!nearby.length&&!g.at||nearby.some(u=>M.inReach(s,unit,u,rank.reach)))return
+    const blocked=new Set([...M.wildUnits(s),...s.eco?.caches??[]].map(key))
+    campSites(s)
+    const cells=catalog(s).paths
+    const allowed=p=>M.distance(home,p)<=radius
+    const canStop=p=>cells.has(key(p))&&!blocked.has(key(p))&&M.canStand(s,p,unit)
+    // Look past a one-turn detour around a screen or a river. Only commit
+    // the part of the path that fits this unit's actual movement allowance.
+    const steps=M.routes(s,{...unit,mp:radius*6},null,false,allowed)
+    // Move the shortest distance needed for a strike. Otherwise close on
+    // the nearest marked unit, or walk home when all contracts have lapsed.
+    function score(p){
+      if(!nearby.length)return 100*M.distance(p,home)+p.cost
+      let best=Infinity
+      for(const u of nearby){
+        const d=M.distance(p,u)
+        best=Math.min(best,(M.inReach(s,{...unit,...position(p)},u,rank.reach)?0:100*d)+p.cost)
+      }
+      return best
+    }
+    let dest=steps.get(key(unit)),best=score(dest)
+    for(const p of steps.values()){
+      if(!canStop(p))continue
+      const value=score(p)
+      if(value<best){dest=p;best=value}
+    }
+    while(dest.prev&&(dest.cost>rank.mp||!canStop(dest)))dest=dest.prev
+    if(!dest.cost)return
+    const path=[]
+    for(let step=dest;step.prev;step=step.prev)path.push(position(step))
+    events.push({kind:'move',id:unit.id,from:position(unit),path:path.reverse()})
+    Object.assign(unit,position(dest))
+    if(key(unit)===key(home))delete g.at
+    else g.at=position(unit)
+  }
   function wildTurn(s,events){
     for(const unit of wildUnits(s)){
-      if(s.phase!=='playing'||s.wild[unit.wild].phase!=='angry')continue
+      if(s.phase!=='playing')break
+      const i=unit.wild,g=s.wild[i],post=wardAt(s,i),marked=orderedTarget(s,i)
+      if(g.phase!=='angry'&&!marked&&!g.at)continue
+      // Old saves had no way to identify the provocateur. Never substitute
+      // another member of that army when a target is dead or unknown.
+      const ids=aggressors(s,i)
+      if(g.phase==='angry'){
+        g.aggressors=ids
+        if(!ids.length)g.phase='waiting'
+      }
+      const targets=s.units.filter(u=>u===marked||ids.includes(u.id))
+      if(post?.kind==='camp')patrol(s,unit,post,targets,events)
       let choice
-      for(const u of s.units){
-        if(u.side)continue
+      for(const u of targets){
         for(const a of M.stats(unit).attacks){
           if(!M.inReach(s,unit,u,a.reach))continue
           const odds=M.forecast(s,unit,u,a)
@@ -316,6 +581,7 @@
         }
       }
       if(!choice)continue
+      if(!choice.u.side&&s.fog)M.revealFog(s,null,events,unit)
       M.fight(s,unit,choice.u,choice.odds,events)
       aftermath(s,choice.u,unit,events)
     }
@@ -342,14 +608,18 @@
     return needed
   }
   function wildAI(s){
-    if(s.side||!s.wild)return
+    if(!s.wild)return
+    if(s.side&&!s.wards?.some(w=>w.order)&&!s.wild.some(g=>g.aggressors?.length))return
     const needed=requiredGuards(s)
     let best=0,choice
     for(const v of wildUnits(s)){
       const required=needed.has(key(v))
+      const marked=orderedTarget(s,v.wild)
+      const threatened=marked?.side===s.side||aggressors(s,v.wild).some(id=>s.units.some(u=>u.id===id&&u.side===s.side))
+      if(s.side&&!threatened)continue
       for(const u of s.units){
-        if(u.side||u.acted||!M.inReach(s,u,v))continue
-        if(!required&&s.wild[v.wild].phase==='waiting'&&M.distance(u,v)>1)continue
+        if(u.side!==s.side||u.acted||!M.inReach(s,u,v))continue
+        if(!required&&!threatened&&M.distance(u,v)>1)continue
         const info=wildInfo(s,v.wild,u.id)
         const action={kind:'encounter',id:u.id,den:v.wild}
         if(info.tamed){
@@ -357,7 +627,7 @@
           if(!required)continue
           action.decline=true
         }
-        if(!required&&info.phase!=='angry')continue
+        if(!required&&!threatened)continue
         info.previews.forEach((p,attack)=>{
           if(!p)return
           const risk=M.expected(p.defender)
@@ -371,11 +641,23 @@
   function validWild(s){
     if(s.wards!==undefined&&!validWards(s,s.wards))return false
     if(!Array.isArray(s.wild)||s.wild.length!==sites(s).length+(s.wards?.length??0))return false
+    if(s.pact!==undefined&&!validPact(s))return false
+    const occupied=new Set(s.units.map(key))
     return s.wild.every((g,i)=>{
       const p=sites(s)[i]??wardAt(s,i),site=wildSite(s,i)
       if(!g||!Number.isInteger(g.hp))return false
+      if(g.at!==undefined){
+        if(site?.kind!=='camp'||!g.at||Object.keys(g.at).length!==3||
+           ![g.at.x,g.at.y,g.at.z].every(Number.isInteger)||M.distance(g.at,p)>radius||
+           !catalog(s).paths.has(key(g.at))||!M.canStand(s,g.at,p))return false
+      }
+      if(g.byEnemy!==undefined&&(g.byEnemy!==true||g.phase!=='fallen'))return false
+      if(g.aggressors!==undefined&&(!active(g)||!Array.isArray(g.aggressors)||
+          g.aggressors.some(id=>!Number.isInteger(id)||id<=0||id>=s.nextId)||
+          new Set(g.aggressors).size!==g.aggressors.length||!!g.aggressors.length!==(g.phase==='angry')))return false
       if(!active(g)){
         if(!['bound','fallen'].includes(g.phase)||g.hp)return false
+        if(g.byEnemy)return true
         if(!site)return collected(s,p)||(!i&&g.phase==='fallen')
         if(site.kind==='fragment')return !M.lootAt(s,p)
         if(site.kind==='cache'&&s.eco.refreshed===1)return !s.eco.caches.some(q=>key(q)===key(p))
@@ -386,10 +668,13 @@
       if(site?.kind==='fragment'&&!M.lootAt(s,p))return false
       if(site?.kind==='cache'&&!s.eco.caches.some(q=>key(q)===key(p)&&q.type===site.resource&&q.amount===site.amount))return false
       const max=M.stats(p).hp
-      return (site||!collected(s,p))&&g.hp>0&&g.hp<=max&&(g.phase!=='waiting'||g.hp===max)&&
-        s.units.every(u=>M.distance(p,u)>0)
+      const cell=key(g.at??p)
+      if(occupied.has(cell)||site?.kind==='camp'&&s.eco?.caches.some(c=>key(c)===cell))return false
+      occupied.add(cell)
+      return (site||!collected(s,p))&&g.hp>0&&g.hp<=max&&(g.phase!=='waiting'||g.hp===max||!!g.aggressors)
     })
   }
-  Object.assign(M,{initWild,upgradeTravel,wildUnits,wildAt,wildInfo,wildAct,wildTurn,wildAI,validWild,
-    guardTargets,wardLimits,wardLabels,defaultWard,setWards,wildSite,requiredGuards})
+  Object.assign(M,{pactPlan,pactPost,pactUnit,pactGuard,pactInfo,pactStep,pactReport,
+    initWild,upgradeTravel,wildUnits,wildAt,wildInfo,wildAct,wildTurn,wildAI,validWild,
+    guardTargets,wardLimits,wardLabels,defaultWard,setWards,wildSite,requiredGuards,wardTriggers,orderedTarget,clearWildTargets,wildAlert})
 })()

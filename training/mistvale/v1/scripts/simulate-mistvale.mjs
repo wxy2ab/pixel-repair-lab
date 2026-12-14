@@ -1,0 +1,336 @@
+// Run the browser's own AI and legal commands, one game at a time. No renderer,
+// network calls, parallel workers, artificial movement or combat RNG overrides.
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+
+const string = { type: 'string' }, flag = { type: 'boolean' }
+const { values: args } = parseArgs({ options: {
+  source: string, suite: string, seed: string, samples: string, chapters: string,
+  mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
+  victory: string, project: string, buildings: string, richness: string, frontier: string, fog: string,
+  story: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string, super: flag,
+} })
+if (args.help) {
+  console.log(`node scripts/simulate-mistvale.mjs [options]
+  --suite classic,random,story   Default sets. Add tour for the four-stage examples/tour.json
+                                 Add campaign for a connected twelve-chapter main campaign
+                                 tide for independent Tidekin maps, tide-route for their connected story
+                                 grove, forge, sky and dusk for faction maps, append -route for a full campaign
+  --batch                        3 samples, all 12 classic chapters (default 1 sample, chapters 1–3)
+  --seed 2026                    First uint32 seed (default 2026, authored seed for stories)
+  --samples 3                    Consecutive seeds per case, 1–24
+  --chapters 1,3,6               Classic chapters, each starting with its base army
+  --mode war,city,mixed,puzzle   Random single-map modes
+  --size 1 --sides 3             Random map settings (0–2 and 2–4)
+  --frontier all                 Random sites (off, all, passages, sanctums, events)
+  --fog partial                  Random exploration fog (off, partial, all)
+  --difficulty 1                 Set easy (0), standard (1) or hard (2) for all chapters
+  --heroes assist                Hero management (manual, assist or full)
+  --victory leaders              Random victory rule (leaders or eliminate)
+  --project off --buildings 3 --richness 2   Random city goals and resources
+                                 (off, trade, beacon or either, 2–6 and 1–3)
+  --story file.json              Test a local AI story in place of both bundled books
+  --choices 01                   Story decisions, one digit per transition, default 0
+  --style balanced               Player AI (balanced, raider, warden, settler, explore)
+  --super                        Use enhanced planning for the player only
+  --charge 0                     First N player turns march at the enemy keep before normal AI
+  --source path                  Trusted game source directory, e.g. a frozen baseline
+  --verify                       Validate saves after every command (slower)
+  --json                         Print machine-readable summaries and per-game records
+
+Story and tour failures end that run. Victories carry the two highest-ranked veterans and gear.
+Rates use actual strike events including counterattacks. Distances count opening attacks.
+Times measure simulation work per round, excluding the browser, animation and map generation.`)
+  process.exit(0)
+}
+function number(value, min, max, key) {
+  if (!/^\d+$/.test(value) || Number(value) < min || Number(value) > max) throw Error('Invalid ' + key)
+  return Number(value)
+}
+function select(value, allowed) {
+  const choices = value?.split(',') ?? allowed
+  if (!choices.every(item => allowed.includes(item))) throw Error('Expected one or more of ' + allowed.join(', '))
+  return [...new Set(choices)]
+}
+const source = resolve(args.source ?? fileURLToPath(new URL('../games/mistvale/', import.meta.url)))
+const bookIds=['grove','forge','sky','dusk']
+const suites = select(args.suite ?? 'classic,random,story', ['classic', 'random', 'story', 'tour','campaign','tide','tide-route',
+  ...bookIds.flatMap(id=>[id,id+'-route'])])
+const samples = number(args.samples ?? (args.batch ? 3 : 1), 1, 24, 'samples')
+const seed = args.seed === undefined ? undefined : number(args.seed, 0, 0xffffffff, 'seed')
+const modes = select(args.mode, ['war', 'city', 'mixed', 'puzzle'])
+const choices = args.choices ?? '0'
+const style = args.style ?? 'balanced'
+const heroMode = args.heroes ?? 'assist'
+const charge = number(args.charge??0,0,99,'charge')
+if(charge&&suites.some(name=>!['classic','tide',...bookIds].includes(name)))throw Error('Use --charge with standalone classic, tide, grove, forge, sky or dusk')
+if (!['manual','assist','full'].includes(heroMode)) throw Error('Unknown hero management mode')
+if (!/^[01]{1,7}$/.test(choices)) throw Error('Use 1–7 binary story choices')
+if (!['balanced', 'raider', 'warden', 'settler', 'explore'].includes(style)) throw Error('Unknown AI style')
+const options = {
+  size: number(args.size ?? 1, 0, 2, 'size'),
+  difficulty: number(args.difficulty ?? 1, 0, 2, 'difficulty'),
+  sides: number(args.sides ?? 3, 2, 4, 'sides'),
+  buildings: number(args.buildings ?? 3, 2, 6, 'buildings'),
+  richness: number(args.richness ?? 2, 1, 3, 'richness'),
+  project: args.project ?? 'off', victory: args.victory ?? 'leaders',
+  ...(args.frontier!==undefined?{frontier:args.frontier}:{}),
+  ...(args.fog!==undefined?{fog:args.fog}:{}),
+}
+const tideScripts = suites.some(name=>name.startsWith('tide')) ?
+  ['tide-early','tide-middle','tide-finale','tide','tide-ai'] : []
+const books=bookIds.filter(id=>suites.includes(id)||suites.includes(id+'-route'))
+const bookFiles=books.flatMap(id=>id==='dusk'?['dusk','dusk-early','dusk-middle','dusk-finale']:[id])
+for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'gear-advisor', 'pack-gear', 'scenarios', 'expeditions',
+  'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library', 'transport', 'domains', 'world', 'fog-chapters', 'fog', ...(args.super?['super-items','super-economy','super-invest','super-growth','budget-weights','super-budget','duel-weights','super-duel','super-ai']:[])]) {
+  const file = resolve(source, script + '.js')
+  if (['gear-advisor','pack-gear','creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations', 'transport', 'domains', 'world', 'fog-chapters', 'fog'].includes(script) && !existsSync(file)) continue // Earlier baselines
+  await import(pathToFileURL(file).href)
+}
+const M = globalThis.MV
+M.scenario(options)
+const chapters = select(args.chapters ?? (args.batch ? undefined : '1,2,3'),
+  M.chapters.map((_, i) => String(i + 1))).map(Number)
+const stories = args.story ? { custom: JSON.parse(readFileSync(args.story, 'utf8')) } : M.storySamples
+const tourFile = resolve(source, 'examples/tour.json')
+const tour = suites.includes('tour') && (existsSync(tourFile) ? JSON.parse(readFileSync(tourFile, 'utf8')) : M.tour(2026))
+const games = [], routes = []
+const add = (obj, key, n = 1) => { obj[key] = (obj[key] ?? 0) + n }
+const team = side => side ? 'rivals' : 'player'
+const round = n => Math.round(n * 100) / 100
+const rate = (num, den) => den ? round(100 * num / den) : null
+const average = values => round(values.reduce((sum, n) => sum + n, 0) / values.length)
+
+// Read odds and distance before the fight, since either unit may die.
+// Count attempted counters, including misses, separately from available ones.
+function attackInfo(s, a) {
+  const unit = s.units.find(u => u.id === a.id), foe = s.units.find(u => u.id === a.target)
+  const preview = M.preview(s, a.id, a.target, a.attack)
+  if (!preview) throw Error('Missing combat preview for ' + JSON.stringify(a))
+  const aura = [unit, foe].some(u => M.skillEffects?.(s, u).list.some(v => v.kind === 'aura'))
+  return { ...preview, distance: M.distance(unit, foe), side: unit.side, rival: foe.side, aura }
+}
+function recordBattle(metrics, a, info, events) {
+  const blows = events.filter(e => e.kind === 'strike')
+  const returned = blows.some(e => e.id === a.target)
+  const missedAll = !blows.some(e => e.id === a.id && e.damage > 0)
+  const ranged = info.attacker.range === 'ranged'
+  for (const key of ['all', 'distance' + info.distance, ranged ? 'ranged' : 'melee']) {
+    const row = metrics.combat[key] ??= {}
+    add(row, 'attacks')
+    add(row, 'ranged', Number(ranged))
+    add(row, 'counterAvailable', Number(!!info.defender))
+    add(row, 'countered', Number(returned))
+    add(row, 'missedAll', Number(missedAll))
+    add(row, 'withAura', Number(info.aura))
+  }
+  const missed = new Set()
+  for (const e of blows) {
+    const counter = e.id === a.target
+    const attack = counter ? info.defender : info.attacker
+    const side = team(counter ? info.rival : info.side)
+    const hit = e.hit ?? e.damage > 0
+    const groups = ['all', counter ? 'counter' : 'opening', side, 'distance' + info.distance]
+    if (missed.has(e.id)) groups.push('afterMiss')
+    if (hit) missed.delete(e.id)
+    else missed.add(e.id)
+    for (const key of groups) {
+      const row = metrics.strikes[key] ??= {}
+      add(row, 'attempts')
+      add(row, 'hits', Number(hit))
+      add(row, 'crit', Number(e.impact === 'crit'))
+      add(row, 'precision', Number(e.impact === 'precision'))
+      add(row, 'damage', e.damage)
+      // A follow-up can have different odds from the initial forecast.
+      add(row, 'chanceSum', e.chance ?? attack.chance)
+      add(row, 'baseSum', attack.chance)
+    }
+  }
+}
+function recordEvents(metrics, events, side) {
+  for (const e of events) {
+    if (e.kind === 'skill') {
+      const row = metrics.skills[team(side)]
+      add(row, e.skill)
+      add(metrics.skills.byKind, M.skills[e.skill].kind)
+      add(metrics.skills, 'healing', e.amount ?? 0)
+      if (e.damage) {
+        add(metrics.skills, 'damagingHits')
+        if (e.impact) add(metrics.skills, e.impact)
+      }
+    } else if (e.kind === 'economy') {
+      const row = metrics.economy[team(e.side ?? side)]
+      add(row, e.op)
+      if (e.op === 'build') add(row, 'build.' + e.type)
+      if (e.op === 'capital' || e.op === 'upgrade') add(row, e.op + '.level' + (e.level ?? 2))
+    }
+  }
+}
+
+// A reproducible comparison opening. Keep the lord home to recruit and
+// move each existing company once towards the closest enemy keep. Do not
+// touch any RNG or change the opposition, roster or resources in either run.
+function directOrder(s,marched) {
+  const destination=M.mapOf(s).spawns.find(u=>u.side&&u.type==='leader')
+  for(const u of s.units){
+    if(u.side||u.type==='leader'||u.acted||marched.has(u.id))continue
+    marched.add(u.id)
+    const move=M.pursue(s,u,destination)
+    if(move)return move
+  }
+}
+function simulate(s, suite, mode) {
+  const map = M.mapOf(s)
+  const id = { suite, mode, chapter: s.chapter + 1, seed: s.config?.seed ?? s.seed, lineage: s.lineage }
+  const metrics = {
+    combat: {}, strikes: {}, skills: { player: {}, rivals: {}, byKind: {} },
+    economy: { player: {}, rivals: {} }, commands: {},
+  }
+  const roundsMs = []
+  let elapsed = 0, steps = 0, commands = 0
+  const marched = new Set()
+  const fail = (message, action) => {
+    throw Error(message + ' ' + JSON.stringify({ ...id, round: s.round, side: s.side, action }))
+  }
+  if (!M.valid(s)) fail('Invalid start')
+  while (s.phase === 'playing') {
+    const { side, round: turn } = s
+    const started = performance.now()
+    const push=!side&&turn<=charge?directOrder(s,marched):null
+    const action = push??M.ai(s, side ? undefined : { style, focus: 0, heroMode, super:!!args.super })
+    if (!action || ++steps > 6 * s.units.length + 150) fail('AI stalled', action)
+    const info = action.kind === 'attack' && attackInfo(s, action)
+    const events = M.act(s, action)
+    elapsed += performance.now() - started
+    if (!events) fail('Illegal command', action)
+    if (args.verify && !M.valid(s)) fail('Invalid save', action)
+    if (info) recordBattle(metrics, action, info, events)
+    recordEvents(metrics, events, side)
+    add(metrics.commands, action.kind)
+    commands++
+    if (turn !== s.round || side !== s.side) {steps = 0;marched.clear()}
+    if (turn !== s.round || s.phase !== 'playing') {
+      roundsMs.push(round(elapsed))
+      elapsed = 0
+    }
+  }
+  if (!M.valid(s)) fail('Invalid result')
+  if (s.eco) {
+    const row = metrics.economy.player
+    row.controlledAtEnd = M.ecoCount(s, 0)
+    row.projectAtEnd = M.projectLevel(s, 0)
+    add(row, 'finalCapital.level' + (M.capitalLevel?.(s, 0) ?? 1))
+  }
+  games.push({ ...id, difficulty: M.difficultyOf?.(s) ?? map.rules?.difficulty ?? 1,
+    heroes: s.units.filter(u=>M.heroInfo?.(u)).map(u=>({id:M.heroInfo(u).id,level:M.heroInfo(u).level,skills:u.learned??[]})),
+    title: map.title.en, outcome: s.phase, reason: s.reason, rounds: s.round,
+    limit: map.limit, roundsMs, commands, progress: M.progress(s), goals: s.config && M.objectives(s), metrics })
+}
+const veterans = s => s.units.filter(u => !u.side && u.type !== 'leader')
+  .sort((a,b)=>(b.hero?.level??0)-(a.hero?.level??0)||b.branch-a.branch||b.xp-a.xp).slice(0,2).map(u=>u.id)
+const main = (i,seed,party,gear)=>M.startClassic ? M.startClassic(i,options.difficulty,seed,party,gear) : M.newGame(i,seed,party,gear)
+const tide = (i,seed,party,gear)=>M.startTide(i,options.difficulty,seed,party,gear)
+function mainRoute(seed, start=main, name='campaign', length=M.chapters.length) {
+  let s=start(0,seed)
+  for (;;) {
+    simulate(s,name,M.mapOf(s).mission)
+    if (s.phase!=='won'||s.chapter+1>=length)break
+    s=start(s.chapter+1,seed,M.veterans(s,veterans(s)),M.carryItems(s))
+  }
+  routes.push({name,seed,won:s.phase==='won',cleared:s.chapter+Number(s.phase==='won'),length})
+}
+function playRoute(config, name) {
+  if (args.difficulty!==undefined) {
+    if(config.book)config=M.storyConfig({...config.book,chapters:config.book.chapters.map(c=>({...c,difficulty:options.difficulty}))})
+    else config=M.scenario({...config,difficulty:options.difficulty,stages:config.stages.map(c=>c&&({...c,difficulty:options.difficulty}))})
+  }
+  let s = M.createExpedition(config)
+  for (;;) {
+    simulate(s, name ? 'story' : 'tour', name ?? M.stageConfig(config, s.chapter).mode)
+    if (s.phase !== 'won' || s.chapter + 1 >= config.length) break
+    const party = veterans(s)
+    s = M.nextChapter(s, party, Number(choices[s.chapter] ?? 0))
+  }
+  routes.push({ name: name ?? 'tour', seed: config.seed, lineage: s.lineage,
+    won: s.phase === 'won', cleared: s.chapter + Number(s.phase === 'won'), length: config.length })
+}
+for (let i = 0; i < samples; i++) {
+  const next = ((seed ?? 2026) + i) >>> 0
+  if (suites.includes('classic')) {
+    for (const n of chapters) simulate(main(n - 1, next), 'classic', M.chapters[n - 1].mission)
+  }
+  if (suites.includes('campaign')) mainRoute(next)
+  if (suites.includes('tide')) for (const n of chapters) simulate(tide(n-1,next),'tide',M.tideChapters[n-1].theme)
+  if (suites.includes('tide-route')) mainRoute(next,tide,'tide-route',M.tideChapters.length)
+  for(const id of books){
+    const start=(i,seed,party,gear)=>M.startBook(id,i,options.difficulty,seed,party,gear)
+    const maps=M.books[id].chapters
+    if(suites.includes(id))for(const n of chapters)simulate(start(n-1,next),id,maps[n-1].motif.en)
+    if(suites.includes(id+'-route'))mainRoute(next,start,id+'-route',maps.length)
+  }
+  if (suites.includes('random')) {
+    for (const mode of modes) simulate(M.createExpedition({ ...options, length: 1, mode, seed: next }), 'random', mode)
+  }
+  if (suites.includes('story')) {
+    for (const [name, story] of Object.entries(stories)) {
+      playRoute(M.storyConfig({ ...story, seed: ((seed ?? story.seed) + i) >>> 0 }), name)
+    }
+  }
+  if (tour) playRoute({ ...tour, seed: ((seed ?? tour.seed) + i) >>> 0 })
+}
+
+function combine(target, data) {
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === 'number') add(target, key, value)
+    else combine(target[key] ??= {}, value)
+  }
+  return target
+}
+function summary(rows) {
+  const wins = rows.filter(g => g.outcome === 'won').length
+  const losses = {}
+  for (const g of rows) if (g.outcome !== 'won') add(losses, g.reason)
+  const times = rows.flatMap(g => g.roundsMs).sort((a, b) => a - b)
+  const metrics = rows.reduce((total, g) => combine(total, g.metrics), {})
+  for (const row of Object.values(metrics.combat)) {
+    row.counterPct = rate(row.countered, row.attacks)
+  }
+  for (const row of Object.values(metrics.strikes)) {
+    row.hitPct = rate(row.hits, row.attempts)
+    row.critPct = rate(row.crit, row.hits)
+    row.precisionPct = rate(row.precision, row.hits)
+    row.basePct = round(row.baseSum / row.attempts)
+    row.effectivePct = round(row.chanceSum / row.attempts)
+  }
+  return {
+    games: rows.length, wins, winPct: rate(wins, rows.length), losses,
+    meanRounds: average(rows.map(g => g.rounds)), meanCommands: average(rows.map(g => g.commands)),
+    commandsPerRound: round(rows.reduce((sum, g) => sum + g.commands, 0) / times.length),
+    meanRoundMs: average(times), p95RoundMs: times[Math.ceil(.95 * times.length) - 1], ...metrics,
+  }
+}
+const groups = Object.groupBy(games, g => g.suite)
+const bySuite = Object.fromEntries(Object.entries(groups).map(([key, rows]) => [key, summary(rows)]))
+const total = summary(games)
+if (args.json) {
+  console.log(JSON.stringify({ source, samples, seed, choices, style, heroMode, ...(args.super?{super:true}:{}), ...(charge?{charge}:{}), options, total, bySuite, routes, games }, null, 2))
+} else {
+  for (const g of games) {
+    console.log(g.suite, g.seed, g.chapter, g.mode, g.title, g.outcome, g.reason, g.rounds + '/' + g.limit, 'rounds')
+  }
+  if (routes.length) console.log('Campaigns completed', routes.filter(row => row.won).length + '/' + routes.length)
+  console.table(Object.entries({ ...bySuite, total }).map(([suite, g]) => ({
+    suite, games: g.games, wins: g.wins, 'win %': g.winPct, rounds: g.meanRounds, actions: g.meanCommands,
+    'ms/round': g.meanRoundMs, 'p95 ms': g.p95RoundMs, 'hit %': g.strikes.all?.hitPct,
+    'counter %': g.combat.all?.counterPct, skills: g.commands.skill ?? 0,
+    built: g.economy.player.build ?? 0, upgrades: g.economy.player.upgrade ?? 0, capital: g.economy.player.capital ?? 0,
+  })))
+  if (total.combat.all) {
+    console.table(total.combat)
+    console.table(total.strikes)
+  }
+  console.log('Skills', total.skills)
+  console.log('Economy', total.economy)
+}

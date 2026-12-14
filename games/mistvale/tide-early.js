@@ -16,14 +16,14 @@
       'The flood bell rang and the sea drew back a mile. Two shellbacks swam home with broken harnesses. Lansi, a lantern on the north reef! Another to the south!'),
     tip:text('救援队倒下，生还者退回原礁。让澜汐、卫队、重甲、祭司或佩戴回春铃者守③，载人队到邻格就能交人。山丘上的敌军隔格射击伤害 +45%，穿披风或紧邻上述护卫则变为 −20%。',
       'A fallen party loses its passenger. Station Lansi, a line, armor, healer or bell bearer on ③ to take passengers from adjacent teams. Enemy hill shots at range 2+ deal +45% damage. A cloak or an adjacent escort of these types turns that into −20%.'),
-    routes:text('东岸山头的铭文师和弓手能夹击潭心。巨甲龟守北栈桥，卫士取披风后绕桥。南礁西侧的疾风露可助接应队折返。第 4 回合南岸来敌。',
-      'The eastern ridge covers the lagoon with bows and spells. Leave a shellback at the pier and send a cloaked guard around it. Use wind dew west of the south reef to turn back before the pursuit on turn 4.'),
+    routes:text('东岸山头能夹击潭心。巨甲龟守北栈桥，卫士取披风绕桥。南岸弓骑擅射被缠住的人，接应队可在林间等候，取南礁西侧疾风露折返。第 4 回合南岸来敌。',
+      'The east ridge covers the lagoon. Hold the north pier with a shellback and skirt it with a cloaked guard. The southern Range Rider targets engaged units. Wait in the trees and use wind dew west of the reef to return before the round 4 raid.'),
     outro:text('捞上来的是两个守钟人。一人说自己敲了退潮，另一人赌咒听见的是涨潮。两枚钥匙都还挂在他们颈上。上游的双闸却已开了。',
       'Both survivors kept the bell. One swore he rang for ebb. The other heard flood. Both keys still hung around their necks, yet the twin gates upriver stood open.'),
     recruits:[...tide,'archer'],enemies:['infantry','archer','rider'],
     home:[2,7],keep:[13,3],vets:[],
     allies:[['tidelance',4,4],['coral',3,8],['siren',4,8],['turtle',4,5]],
-    enemy:[['rider',10,3],['infantry',12,8],['archer',11,5]],
+    enemy:[['rider',10,3],['outrider',12,8],['archer',11,5]],
     guards:[['infantry',8,2],['archer',11,4],['runist',10,4],['infantry',11,6]],
     ambush:[[4,[['rider',13,10],['archer',12,10]]]],
     gates:[],fragments:[[4,3],[6,8],[5,5]],goods:[['elixir',7,9],['cloak',5,3],['bell',3,9]],
@@ -38,7 +38,7 @@
       patch('.',0,[5,5],[5,7],[6,8],[7,9],[8,2],[10,9],[11,9])
       road([2,7],[4,6],[4,4],[5,3],[7,2],[10,2],[13,3])
       road([13,3],[12,6],[12,8],[10,9],[11,10]);road([2,7],[3,9],[5,9],[7,9])
-      patch('h',0,[7,2],[10,9],[11,5],[11,4],[10,4],[11,6]);patch('f',0,[5,3],[3,8],[2,4])
+      patch('h',0,[7,2],[10,9],[11,5],[11,4],[10,4],[11,6]);patch('f',0,[5,3],[3,8],[2,4],[6,9],[11,9])
     }]
   })
 
@@ -64,7 +64,7 @@
     enemy:[['groveblade',4,4],['stag',6,4],['ironwall',12,4],['archer',15,4]],guards:[],
     ambush:[[3,[['groveblade',2,9],['archer',2,8]]],[5,[['thornbow',16,7],['infantry',15,8]]]],
     gates:[],fragments:[[4,7],[10,9],[14,8]],goods:[['cloak',5,9],['prism',13,9],['bell',9,9],['potion',6,6]],
-    vault:['aurora',10,7],wards:[ward('node',[16,10],'glowmoth',{gold:25,gem:3,hp:95})],
+    vault:['aurora',10,7],wards:[ward('node',[16,10],'sporeling',{gold:25,gem:3,hp:95})],
     villages:[[4,6],[14,6],[9,8],[9,4]],
     posts:[[4,6,0,'西闸','West sluice'],[14,6,0,'东闸','East sluice'],[9,8,0,'守潮岗亭','Watch post']],
     deposits:[['wood',5,10],['stone',12,11],['metal',7,8],['gem',11,8],['crystal',16,10]],
@@ -135,16 +135,17 @@
       'The first rams have reached the lower gates. The shipwright can pull the locking pins from their keels, but he needs a slipway. A second yard could finish the work before the next fleet arrives.'),
     tip:text('敌人开局控制南、东两厂。先夺空着的西厂，抢木石加固，再切断南厂补给。两厂在手时，守成也能赢。',
       'The enemy starts with the south and east yards. Claim the free western yard, fortify it with timber and stone, then take the southern yard. You can win by holding two.'),
-    routes:text('南线旅风靴给巨甲龟，北线海妖取火晶石。第 5 回合敌人登陆西厂北侧，第 8 回合会突袭南湾。若能越过中岛夺下东厂，可让船队提前停工。',
-      'Give the southern boots to a shellback. Take the northern prism for a siren. Watch for a landing north of the west yard on turn 5 and a raid in the southern bay on turn 8. Cross the central island to close the east yard early.'),
+    routes:text('南线巨甲龟穿靴赶路，珊瑚弩手可从外海射守厂戟卫。北线海妖用火晶石破重甲。第 4 回合前占住南厂可截断林道伏兵。第 5 回合西厂北侧登陆，第 8 回合南湾告急。',
+      'Boot the shellback and fire a Reef Archer from the sea at the southern sentinel. Use the prism on a Siren against northern armor. Hold the south yard before turn 4 to stop a woodland raid. Expect landings north of the west yard on turn 5 and in the south bay on turn 8.'),
     outro:text('最后一根龙骨沉下去时，木头里竟传来一声钟响。船匠撬开夹层，掉出一撮白盐和一枚空心钟舌。印泥还没干。仿造潮钟的作坊就在地下盐井。',
       'The last keel rang as it sank. From a hidden cavity the shipwright shook out salt and a hollow clapper. The seal was still wet. Someone was casting false tide bells in the salt mine below.'),
     recruits:[...tide,'archer','ironwall','smith','thornbow'],enemies:['rider','infantry','mage','archer','ironwall'],
     home:[3,11],keep:[24,4],vets:[[2,9],[2,13]],
-    allies:[['tidelance',6,9],['tidelance',7,12],['turtle',6,13],['siren',5,9],['coral',5,12],['siren',5,13],['turtle',5,8]],
-    enemy:[['rider',13,4],['archer',16,6],['mage',18,9],['ironwall',15,10],['stag',19,13],['miner',20,11]],
-    guards:[['infantry',14,15],['archer',16,14],['ironwall',23,9],['runist',24,8]],
-    ambush:[[5,[['groveblade',6,2],['rider',7,2],['archer',8,2]]],
+    allies:[['tidelance',6,9],['foamrider',7,12],['turtle',6,13],['siren',5,9],['coral',5,12],['reefbow',5,13],['turtle',5,8]],
+    enemy:[['ironwall',12,4],['archer',16,6],['mage',18,9],['ironwall',15,10],['stag',19,13],['miner',20,11]],
+    guards:[['gravepike',14,15],['outrider',16,14],['ironwall',23,9],['runist',24,8]],
+    ambush:[[4,[['outrider',10,15],['groveblade',12,15]],null,1],
+      [5,[['groveblade',6,2],['rider',7,2],['archer',8,2]]],
       [8,[['gryphon',18,16],['tempest',17,16]]],[11,[['siren',20,7],['tidelance',21,7],['turtle',21,8]]]],
     gates:[],fragments:[[8,7],[11,12],[16,9]],goods:[['prism',6,7],['boots',7,13],['purse',8,11],['bell',11,14],['elixir',19,10]],
     vault:['crown',13,10],wards:[ward('fragment',[16,9],'slagboar',{equipped:1,buildings:3,hp:95}),
@@ -162,7 +163,7 @@
       line('w',0,[11,6],[9,9],[13,13]);line('w',0,[17,12],[20,11],[23,11])
       road([3,11],[8,5],[13,4],[21,4],[24,4]);road([3,11],[5,15],[14,15],[24,14],[23,9],[24,4])
       road([8,5],[13,8],[14,15]);road([13,8],[16,9],[23,9]);road([5,15],[7,13],[13,10])
-      patch('f',0,[6,8],[11,15],[23,5],[6,2]);patch('h',0,[7,10],[9,5],[16,14],[19,5],[23,12])
+      patch('f',0,[6,8],[11,15],[23,5],[6,2],[8,2],[12,15],[13,15]);patch('h',0,[7,10],[9,5],[16,14],[19,5],[23,12])
       patch('.',0,[17,6],[6,7],[8,7],[8,11],[10,13],[11,12],[11,14],[12,14],[13,7],[13,10],[19,10],[18,16],[17,16],[18,9])
     }]
   })

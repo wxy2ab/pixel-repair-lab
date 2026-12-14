@@ -13,12 +13,14 @@ const control={style:'balanced',focus:0,heroMode:'full'}
 const move=(id,x,y)=>({kind:'move',id,x,y})
 const equip=(id,item)=>({kind:'equip',id,item})
 const build=type=>({kind:'economy',op:'build',type})
+const orchardDefense=[move(2,8,7),equip(2,'cloak'),move(2,9,7),move(3,9,4),equip(3,'prism'),move(6,7,12),move(4,8,11),equip(4,'bell'),move(7,8,10)]
 const plans={
   1:[move(2,5,3),equip(2,'cloak'),move(3,5,7),equip(4,'bell'),move(5,7,8),move(4,6,8)],
   2:[move(2,8,4),move(3,6,5),equip(3,'prism'),move(5,5,7),equip(2,'boots'),move(4,9,11),equip(4,'cloak')],
   // Cover the east wedge from the second forest row while the pair secures the west.
   3:[move(7,7,11),equip(2,'cloak'),move(2,5,5),move(3,5,7),move(4,8,11),equip(4,'bell'),move(5,10,10),equip(6,'prism'),move(6,12,7)],
-  4:[move(2,8,7),equip(2,'cloak'),move(2,9,7),move(3,9,4),equip(3,'prism'),move(6,7,12),move(4,8,11),equip(4,'bell'),move(7,8,10)],
+  // Send the stag to the boots on the west bank before the enemy crosses.
+  4:[...orchardDefense,move(5,10,8),equip(5,'boots')],
   5:[move(11,7,5),move(12,12,6),equip(12,'prism'),move(13,6,9),equip(13,'cloak'),move(3,7,7),equip(3,'bell'),move(4,8,5),move(5,11,6)],
   6:[move(5,6,10),move(3,11,8),move(4,7,9),equip(3,'cloak'),move(6,10,5),equip(6,'prism')],
   7:[move(3,6,8),equip(7,'boots'),move(2,7,7),equip(2,'cloak'),move(4,9,6),equip(4,'prism'),move(7,7,8)],
@@ -27,6 +29,16 @@ const plans={
   10:[move(2,10,10),equip(2,'cloak'),move(2,11,9),move(3,12,11),equip(3,'bell'),move(12,8,8),equip(12,'prism'),move(12,6,6),move(14,17,5)],
   11:[move(3,15,12),equip(3,'prism'),move(9,17,13),equip(9,'bell'),move(10,18,12),move(2,14,9),move(4,16,9),move(8,18,9),move(7,20,9)],
   12:[move(5,9,7),equip(3,'prism'),move(9,8,13),equip(9,'bell'),move(7,9,15),equip(6,'boots'),move(10,11,11),equip(10,'cloak'),move(4,6,12)]
+}
+// Without campaign veterans, give the wedge pair a rear archer and
+// support the fire crews from the forest edge and the central village.
+const fieldPlans={
+  3:[...plans[3],move(7,5,8)],
+  // Cover the crossing from the east woods while a second rider loads.
+  7:[...plans[7],move(6,13,10),move(7,10,11),move(2,7,8)],
+  // Protect the road from the quarry to the stone exchange with a cloaked rootcaller.
+  8:[...plans[8],move(7,12,14),equip(7,'cloak')],
+  11:[...plans[11],move(3,15,10),move(9,17,11)]
 }
 function direct(i) {
  const s=M.startBook('grove',i-1,1,2026), orders=[]
@@ -81,7 +93,7 @@ for(const [i,m] of grove.chapters.entries())test(m.title.en+' — a directed ope
     if(i===11)assert.ok(r.mask===3&&r.song&&r.chorus.toString(2).split('1').length-1===(s.units.some(u=>u.type==='leader'&&u.side)?4:6))
     return true
   }).length
-  const rush=winners(direct(i+1)),plan=winners(plans[i+1])
+  const rush=winners(direct(i+1)),plan=winners(fieldPlans[i+1]??plans[i+1])
   t.diagnostic('Five matched starts. Direct '+rush+', prepared '+plan)
   assert.ok(plan>=3&&plan>rush)
 })
@@ -96,7 +108,11 @@ for(const difficulty of [1,2])test('Aelin can complete all twelve chapters with 
     assert.deepEqual(start.bag,bag)
     const escortIds=start.units.slice(m.spawns.length).map(u=>u.id)
     if(party.length)assert.deepEqual(M.veterans(start,escortIds),party)
-    const s=resolve(start,i===4&&difficulty===1?[]:plans[i+1],true)
+    // On standard the returning party keeps the stag in reserve for the
+    // orchard and lets the AI assign escorts at the wells and ferry.
+    const convoy={4:orchardDefense,5:[],7:[]}
+    const opening=difficulty===1&&convoy[i+1]||plans[i+1]
+    const s=resolve(start,opening,true)
     assert.equal(s.phase,'won',m.title.en+' '+s.reason)
     const escort=s.units.filter(u=>!u.side&&u.type!=='leader')
       .sort((a,b)=>(b.hero?.level??0)-(a.hero?.level??0)||b.branch-a.branch||b.xp-a.xp).slice(0,2)
@@ -156,6 +172,66 @@ test('Reading the first two prints lets a bow exploit the ridge against cavalry'
   assert.ok(shot().tactics.some(t=>t.label.en==='Trail advantage'&&t.percent===35))
   s.units[7].type='ironwall'
   assert.ok(!shot().tactics.some(t=>t.label.en==='Trail advantage'))
+})
+
+test('II — the mounted archer can reach the pine edge and counter the rider from cover',()=>{
+  const s=M.startBook('grove',1,1,2026)
+  assert.equal(s.units[5].type,'briarbow')
+  play(s,move(6,9,9))
+  play(s,move(2,8,4))
+  play(s,{kind:'end'})
+  play(s,{kind:'end'})
+  assert.equal(M.atLayer(s,0).tiles[9][9],'f')
+  const shot=()=>M.preview(s,6,8).attacker
+  const before=shot()
+  assert.ok(before.tactics.some(t=>t.label.en==='Woodline'&&t.percent===9))
+  play(s,move(4,7,10))
+  assert.equal(s.quest.trail,2)
+  assert.ok(shot().damage>before.damage)
+  assert.ok(shot().tactics.some(t=>t.label.en==='Trail advantage'&&t.percent===35))
+})
+
+test('IV — a productive orchard covers its nearby bridge, not the whole river',()=>{
+  const s=M.startBook('grove',3,1,2026)
+  Object.assign(s.units[2],{x:10,y:7})
+  Object.assign(s.units[9],{x:12,y:8})
+  const shot=()=>M.preview(s,3,10).attacker
+  const before=shot()
+  s.quest.growth[1]=1
+  assert.deepEqual(shot(),before)
+  s.quest.growth[0]=1
+  assert.ok(shot().tactics.some(t=>t.label.en==='Orchard barrage'&&t.percent===25))
+  assert.ok(shot().damage>before.damage)
+  s.quest.growth[0]=0
+  assert.deepEqual(shot(),before)
+})
+
+test('VIII and XI — early trade or a shared firebreak blocks the corresponding rear raid',()=>{
+  const open=(i,actions,turns)=>{
+    const s=M.startBook('grove',i-1,1,2026)
+    for(const action of actions)play(s,action)
+    for(let n=0;n<turns*2;n++)play(s,{kind:'end'})
+    return s
+  }
+  const shop=[build('market'),move(2,10,9)]
+  const short=open(8,shop,1)
+  assert.equal(short.quest.cases[0],0)
+  assert.ok(short.units.some(u=>u.side&&u.type==='boltguard'))
+  const traded=open(8,[...shop,{kind:'economy',op:'buy',type:'wood'}],1)
+  assert.equal(traded.quest.cases[0],1)
+  assert.ok(!traded.units.some(u=>u.side&&u.type==='boltguard'))
+  const clear=open(11,fieldPlans[11],2)
+  assert.equal(clear.quest.mask,14)
+  assert.ok(!clear.units.some(u=>u.side&&u.type==='ironwall'))
+  assert.ok(open(11,[],2).units.some(u=>u.side&&u.type==='ironwall'))
+})
+
+test('VII — a dryad behind the forest picket can also bring the two-rider opening home',()=>{
+  const s=M.startBook('grove',6,1,2026)
+  for(const action of [...plans[7],move(6,13,10),move(5,11,11),move(7,10,11),move(2,7,8)])play(s,action)
+  assert.deepEqual(grove.carriers(s).sort(),[2,7])
+  assert.equal(M.atLayer(s,0).tiles[10][13],'f')
+  assert.equal(resolve(s,[],true).phase,'won')
 })
 
 test('The ferry releases lost households, and forged handoffs cannot create multiple escorts',()=>{

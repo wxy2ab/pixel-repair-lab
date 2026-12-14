@@ -69,8 +69,8 @@
       }).join('')
     }
     function attacks(lines) {
-      return `<div class="ac-attacks">${lines.map(a => `<span>${icon(a.range === 'melee' ? 'blade' : a.magic ? 'star' : 'bow')}
-        ${L(a.name)} <b>${a.damage}×${a.strikes}</b> · ${reach(a.reach ?? 1)}</span>`).join('')}</div>`
+      return `<div class="ac-attacks">${lines.map(a => `<span>${icon(a.magic ? 'star' : a.range === 'melee' ? 'blade' : 'bow')}
+        ${L(a.name)} <b>${a.damage}×${a.strikes}</b> · ${M.damageName(T,a)} · ${reach(a.reach ?? 1)}</span>`).join('')}</div>`
     }
     function picker() {
       if (roster.length < 2) return ''
@@ -96,6 +96,7 @@
             </div></div></div>
         <div class="ac-values">${power.map(([symbol, label, value]) =>
           `<span>${icon(symbol)}${label}<b>${value}</b></span>`).join('')}</div>
+        <div class="ac-base-combat"><small>${T('自身属性 · 含装备','Base stats with gear')}</small>${M.combatLine(ui,rank)}</div>
         ${tab === 'growth' ? birthTraits(ui,hero) : ''}
         ${tab !== 'study' ? tacticLine(ui,hero) : ''}
         ${tab === 'study' ? '' : attacks(rank.attacks)}
@@ -178,6 +179,7 @@
             <div class="ac-vitals"><span>${icon('blade')}${T('力量','Might')} ${o.traits.might}</span>
               <span>${icon('move')}${T('敏捷','Agility')} ${o.traits.agility}</span>
               <span>${icon('star')}${T('精神','Spirit')} ${o.traits.spirit}</span></div>
+            ${M.combatLine(ui,r)}
             ${birthTraits(ui,o)}
             ${tacticLine(ui,o)}
             <details class="ac-origin"><summary>${L(M.baseRank(u).name)} · ${T('招式与专属天赋','Attacks & talents')}</summary>
@@ -194,6 +196,8 @@
       const next = M.heroUpgrade(s, unit)
       if (next.level > 60) return `<div class="ac-section ac-positive">${icon('crown')} ${T('已达最高等级', 'Maximum level reached')} · Lv. 60</div>`
       const progress = Math.min(100, 100 * hero.xp / next.xp)
+      const growth = [[5,T('物防与魔防','Both defenses')],[10,T('物暴','Physical crit')],[20,T('法暴','Magic crit')]]
+        .map(([every,name]) => `<span>Lv.${Math.ceil(next.level/every)*every} · ${name} +1%</span>`).join('')
       const xp = `<span class="ac-xp">${next.xp} XP</span>`
       const offers = next.methods.map(method => {
         const price = (method.id === 'resources' ? '' : xp) + (method.id === 'xp' ? '' : materials(next.cost))
@@ -206,6 +210,7 @@
         <div class="ac-line"><b>${T('下一级', 'Next level')} · Lv. ${next.level}</b><b class="ac-xp">${hero.xp}/${next.xp} XP</b></div>
         <div class="ac-progress"><i style="width:${progress}%"></i></div>
         <p>${L(next.bonus)}</p>
+        <div class="combat-growth"><b>${T('下一次属性成长','Next stat increases')}</b>${growth}</div>
         <div class="ac-methods">${offers}</div>
         <small>${T('参战、击杀、施法和夺点可获英雄经验，和晋升经验分开累计。从 25 级起，升级需要经验和资源。',
           'Combat, kills, casting and captures earn hero XP separately from promotion XP. From level 25, upgrades cost both XP and resources.')}</small>
@@ -243,46 +248,57 @@
       const list = M.heroBonds(s, unit)
       const cards = list.map(b => {
         const base = !b.type
-        const preview = base ? unit : M.twilightUnit(s,{ type: b.type, branch: b.branch, side: 0 })
+        const preview = base ? unit : { ...b.candidate.hero.bond, side: 0 }
+        const style = M.stats(b.candidate)
         const label = b.active ? icon('check') + T('使用中', 'Active') : base ? T('解除组合', 'Unbind') : T('组合', 'Bond')
         return `<article class="ac-card ac-template ${b.active ? 'ac-owned' : ''}">
           <div class="ac-line ac-candidate">${portrait(preview)}<div>
             <small>${base ? L(hero.title) : b.active ? T('当前组合', 'Current bond') : T('在场兵种', 'Deployed type')}</small>
             <strong>${L(b.name)}</strong></div></div>${attacks(b.attacks)}
+          ${M.combatLine(ui,style)}
           <div class="ac-line ac-footer">${b.active ? '' : warning(b.reason)}
             ${command('bond:' + (b.type || 'base') + ':' + b.branch,
               { kind: 'bond', id: unit.id, type: b.type, branch: b.branch }, label, b.active || b.reason, b.active ? '' : 'gold')}
           </div></article>`
       }).join('')
-      return note(T('每回合在英雄行动前可更换一次。组合替换英雄的默认攻击，不消耗士兵或材料，也不复制装备。选原生攻击可解除。',
-        'Change once per turn before the hero acts. Copy a fielded unit’s attacks without its gear. Keep the unit and all materials. Choose native attacks to unbind.')) +
+      return note(T('每回合在英雄行动前可更换一次。组合借用兵种招式和基础暴击率，保留英雄的双防、装备与成长。不消耗士兵或材料。选原生攻击可解除。',
+        'Change once per turn before acting. Borrow attacks and base crit chances. Keep the hero’s defenses, gear and growth. No troops or materials are spent. Choose native attacks to unbind.')) +
         `<div class="ac-grid">${cards}</div>`
     }
     function study() {
-      const catalog = M.studyList(s, unit)
+      const catalog = M.studyList(s, unit, { includeLocked: true })
       const learned = catalog.filter(a => a.learned)
+      const advanced = catalog.filter(a => a.sanctum)
+      const unlocked = advanced.filter(a => a.unlocked).length
       const slots = M.studySlots(unit)
       const attrs = M.affinities(unit)
       const categories = {
         all: T('全部', 'All'), ready: T('可研习', 'Ready'),
-        'magic-buff': T('增益魔法', 'Magic buff'), 'magic-debuff': T('减益魔法', 'Magic debuff'),
+        'magic-buff': T('辅助魔法', 'Support magic'), 'magic-debuff': T('减益魔法', 'Magic debuff'),
         'magic-attack': T('攻击魔法', 'Magic attack'), 'skill-buff': T('增益技能', 'Skill buff'),
         'skill-debuff': T('减益技能', 'Skill debuff'), 'skill-attack': T('攻击技能', 'Skill attack'),
       }
-      const key = a => a.school + '-' + a.kind
+      const key = a => a.school + '-' + (['restore','heal'].includes(a.kind) ? 'buff' : a.kind)
       const eligible = a => !a.learned && !a.reason
-      const matches = a => filter === 'all' || (filter === 'ready' ? eligible(a) : filter === key(a))
+      const matches = a => filter === 'all' || (filter === 'ready' ? eligible(a) : filter === 'sanctum' ? a.sanctum : filter === key(a))
       const filters = Object.entries(categories).map(([k, title]) =>
-        button('filter:' + k, title + (k === 'ready' ? ' ' + catalog.filter(eligible).length : ''), '', false, filter === k)).join('')
+        button('filter:' + k, title + (k === 'ready' ? ' ' + catalog.filter(eligible).length : ''), '', false, filter === k)).join('') +
+        button('filter:sanctum', T('圣堂高阶魔法 · 已解锁 ', 'Sanctum spells · Unlocked ') + unlocked + '/' + advanced.length,
+          'ac-sanctum', false, filter === 'sanctum')
       const cards = catalog.filter(matches).map(a => {
         const enough = Object.entries(a.need ?? {}).every(([k, n]) => attrs[k] >= n)
-        const symbol = { buff: 'sun', debuff: 'moon', attack: a.school === 'magic' ? 'star' : 'blade' }[a.kind]
+        const symbol = { heal: 'heal', restore: 'star', buff: 'sun', debuff: 'moon', attack: a.school === 'magic' ? 'star' : 'blade' }[a.kind]
+        const category = a.kind === 'heal' ? T('治疗魔法', 'Healing magic') :
+          a.kind === 'restore' ? T('回能魔法', 'SP recovery') : categories[key(a)]
         const action = a.learned ? icon('check') + T('已学会', 'Learned') : T('研习', 'Learn')
         return `<article class="ac-card ac-study ${a.learned ? 'ac-owned' : ''}" data-effect="${a.kind}">
           <div class="ac-line ac-study-title"><span>${icon(symbol)}<b>${L(a.name)}</b></span>
-            <small>${categories[key(a)]} · ${reach(a.reach)} · ${a.spCost} SP</small></div>
+            <small>${category} · ${reach(a.reach)} · ${a.spCost} SP</small></div>
+          ${a.damageType?`<span class="study-damage" data-damage="${a.damageType}">${M.damageName(T,a)}${T('伤害',' damage')}</span>`:''}
           <p>${L(a.description)}</p>
           <div class="ac-footer">
+            ${a.building && a.unlocked ? `<small class="ac-positive">${icon('check')} ${a.learned ?
+              T('随行保留，无需重建圣堂', 'Kept by veterans without rebuilding') : L(a.building)}</small>` : ''}
             <small class="${enough ? 'ac-positive' : 'ac-reason'}">${enough ? icon('check') : icon('info')} ${L(a.requirement)}</small>
             ${a.learned ? '' : warning(a.reason)}
             <div class="ac-line"><span class="ac-cost">${a.learned ? '' : materials(a.cost)}</span>
@@ -294,6 +310,8 @@
           hero ? T('英雄初始有 4 个槽位，每 10 级增加 1 个。冥想天赋也能增加槽位。', 'Heroes start with 4 slots. Gain one every 10 levels or invest in Meditation.') :
           T('先选部队，再核对属性和费用。每项研习占用一个槽位。', 'Choose a unit and check its stats and costs. Each learned ability fills one slot.')}</p>
         <div class="ac-filters">${filters}</div>
+        ${filter === 'sanctum' ? note(T('圣堂只限制研习。携带已学法术进入下一章，未重建圣堂也能施放。',
+          'You only need the Sanctum to learn. Returning veterans can cast these spells before you rebuild.')) : ''}
         <div class="ac-grid">${cards || note(T('没有符合条件的项目。选择「全部」查看要求。', 'No matches. Choose All to inspect the requirements.'))}</div>`
     }
 

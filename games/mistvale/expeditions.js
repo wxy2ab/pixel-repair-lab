@@ -241,7 +241,7 @@
   }
 
   // Use integer-cost buckets so roads can bend to find a narrower crossing
-  // or share part of an older road. The graph is tiny (at most 475 hexes).
+  // or share part of an older road.
   function road(f, a, b) {
     const dist = new Float64Array(f.cells.length).fill(Infinity)
     const prev = []
@@ -500,6 +500,31 @@
       map.tip.zh += '第 ' + round + ' 回合有援敌，提前占住感叹号格可拦截。'
       map.tip.en += ' Block the marked hexes before round ' + round + ' to stop reinforcements.'
     }
+    if (!peaceful && config.size > 2) {
+      // Opposing patrols start outside the walls. Reinforcements arrive
+      // on a different flank and can be intercepted at the marked hexes.
+      const depth = config.size - 2, round = 6 + depth + rng.int(3)
+      map.enemyLimit += depth + Number(bases.length === 2)
+      const spawns = []
+      for (let side = 1; side < bases.length; side++) {
+        const base = bases[side], army = map.armies[side]
+        const flank = south => surface.at(map.w >> 1, Math.floor((map.h - 1) * (south ? .75 : .25)))
+        const near = base.y >= map.h / 2
+        for (let i = 0; i < (bases.length === 2 ? depth : 1); i++) {
+          const target = flank(i ? !near : near)
+          const post = surface.choose(q => openGround(q)
+            ? -40 * Math.abs(dist(base,q) - (5 + depth)) - 10 * dist(q,target) + rng.int(19) : -Infinity)
+          map.spawns.push(troop(side, rng.pick(army), post))
+        }
+        const target = flank(!near)
+        const p = surface.choose(q => openGround(q)
+          ? -16 * Math.abs(dist(base,q) - 8) - 10 * dist(q,target) + rng.int(25) : -Infinity)
+        spawns.push(troop(side, rng.pick(army), p))
+      }
+      ;(map.waves ??= []).push({ round, spawns })
+      map.tip.zh += '第 ' + round + ' 回合，敌军会沿侧翼增援，提前占位可拦截。'
+      map.tip.en += ' Occupy the marked flank positions to block reinforcements on round ' + round + '.'
+    }
   }
   function supplies(map, fields, bases, config, rng) {
     const stack = rng.shuffle(['potion', 'boots', 'elixir', 'purse', 'medal', 'cloak', 'bell', 'prism'])
@@ -554,7 +579,8 @@
     }
     rules.project=rules.city ? config.project??'off' : 'off'
     if(config.townLimits)rules.townLimits={...config.townLimits}
-    const w = 17 + 4 * size, h = 13 + 3 * size
+    const depth = Math.max(0, size - 2), scale = size + depth
+    const w = 17 + 4 * scale, h = 13 + 3 * scale
     const grace = sides === 4 && difficulty === 0 ? 3 : 0
     const limit = mode === 'puzzle' ? 15 + 3 * puzzles + 3 * size
       : 20 + 4 * size + 3 * (sides - 2) + (rules.city ? buildings : 0) + (rules.puzzle ? puzzles * 2 : 0) + grace + (rules.project==='off'?0:5)
@@ -562,18 +588,18 @@
     // board costs actions, not turns, so its travel budget is independent.
     const travel = generator >= 2 && mode !== 'puzzle'
       ? 2 * (sides - 2) + (victory === 'eliminate' ? 3 + size : 0) : 0
-    const map = { w, h, rules, limit: limit + travel + (chapter ? 8 + size * 3 : 0), mission: 'expedition' }
+    const map = { w, h, rules, limit: limit + travel + depth * (rules.puzzle ? 4 : 2) + (chapter ? 8 + size * 3 : 0), mission: 'expedition' }
     if (generator >= 3) map.realms = itinerary(config, index, rules, chapter)
     describe(map, config, index, places, arc)
     const fields = (map.realms ?? [0, 1, 2]).map(z => field(w, h, z, rng))
     const surface = fields[0]
     const bases = reserveSites(surface, mode === 'puzzle' ? 1 : sides, rng, chapter?.start, generator)
-    countryside(surface, chapter?.biome ?? places[index][2], rng, chapter?.crossing)
+    countryside(surface, chapter?.biome ?? places[index][2], rng, chapter?.crossing ?? (depth ? 'twins' : undefined))
     passages(map, fields, bases, rng)
     if (chapter) landmarks(map, fields, chapter)
     for (const base of bases) settlement(surface, base, rng)
     for (const f of fields) {
-      const extra = 1 + Number(rules.city) + Number(size === 2 || (!f.z && bases.length === 1))
+      const extra = 1 + Number(rules.city) + Number(size >= 2 || (!f.z && bases.length === 1)) + depth * (f.z ? 1 : 2)
       for (let i = 0; i < extra; i++) settlement(f, null, rng)
       buildNetwork(f, rng)
     }
@@ -588,6 +614,20 @@
           ? cells.slice(y * w, (y + 1) * w).map(p => p.tile).join('') : 'm'.repeat(w)) }
     })
     map.tiles = map.layers[0].tiles
+    // Keep seeded auxiliaries in the opening army and reinforcement waves.
+    // Only recruitment uses the home roster, after all random draws. Update
+    // in place because map.recruits and map.enemies refer to these arrays.
+    if(generator>=3 && mode!=='puzzle' && M.rosterFor){
+      for(const [side,types] of map.armies.entries()){
+        const race=side?M.clanOf({side,type:types[0]}):config.race
+        types.splice(0,types.length,...M.rosterFor(race))
+      }
+    }
+    if(config.race===1){
+      for(const u of [...map.spawns,...(map.waves??[]).flatMap(w=>w.spawns)]){
+        if(M.twilightType(u.type))u.twilight=true
+      }
+    }
     return map
   }
   M.generate = generate

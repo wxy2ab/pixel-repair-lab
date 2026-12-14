@@ -54,7 +54,7 @@ test('every healer can actively treat allies at all ranks, including gear-grante
   }
   assert.equal(factions.size, 6)
   assert.deepEqual(abilities, new Set(Object.keys(M.skills)))
-  assert.deepEqual(auras, new Set(['damage', 'guard', 'accuracy', 'evade']))
+  assert.deepEqual(auras, new Set(['damage', 'guard', 'accuracy', 'evade', 'physicalDefense', 'magicDefense']))
 })
 
 test('healing consumes the action, clips at max HP and honors the city bonus without touching combat RNG', t => {

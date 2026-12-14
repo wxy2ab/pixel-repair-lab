@@ -1,0 +1,91 @@
+{
+  "prior": 0,
+  "scale": 10,
+  "samples": 8313,
+  "results": [
+    {
+      "prior": 0,
+      "scale": 10,
+      "flips": 534,
+      "wins": 54,
+      "gain": 108.803035
+    },
+    {
+      "prior": 0,
+      "scale": 20,
+      "flips": 509,
+      "wins": 52,
+      "gain": 109.870407
+    },
+    {
+      "prior": 0.0125,
+      "scale": 5,
+      "flips": 585,
+      "wins": 45,
+      "gain": 85.817043
+    },
+    {
+      "prior": 0,
+      "scale": 5,
+      "flips": 491,
+      "wins": 43,
+      "gain": 89.346255
+    },
+    {
+      "prior": 0.0125,
+      "scale": 20,
+      "flips": 690,
+      "wins": 42,
+      "gain": 73.508509
+    },
+    {
+      "prior": 0.0125,
+      "scale": 10,
+      "flips": 658,
+      "wins": 39,
+      "gain": 73.572531
+    },
+    {
+      "prior": 0,
+      "scale": 2.5,
+      "flips": 431,
+      "wins": 32,
+      "gain": 66.609947
+    },
+    {
+      "prior": 0.0125,
+      "scale": 2.5,
+      "flips": 489,
+      "wins": 33,
+      "gain": 60.635323
+    },
+    {
+      "prior": 0.025,
+      "scale": 5,
+      "flips": 523,
+      "wins": 24,
+      "gain": 40.2616
+    },
+    {
+      "prior": 0.025,
+      "scale": 2.5,
+      "flips": 477,
+      "wins": 22,
+      "gain": 37.533062
+    },
+    {
+      "prior": 0.025,
+      "scale": 10,
+      "flips": 568,
+      "wins": 22,
+      "gain": 35.730804
+    },
+    {
+      "prior": 0.025,
+      "scale": 20,
+      "flips": 615,
+      "wins": 18,
+      "gain": 28.717618
+    }
+  ]
+}

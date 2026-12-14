@@ -116,11 +116,16 @@ test('rescue tracking and a played victory preserve the lord, chosen veterans an
   if (!page) return
   const river = await saved(page)
   const run = await page.evaluate(() => {
-    const initial = MV.startTide(0, 1, 2026), state = structuredClone(initial)
+    const initial = MV.startTide(0, 1, 2027), state = structuredClone(initial)
     const save = () => JSON.stringify({ version: 1, atlas: 3, landRules: 2, initial, state, log: [] })
+    // The southern Range Rider punishes a lone rescuer. Equip both
+    // carriers and stage the turtle north and the siren south before AI.
+    const move = (id,x,y) => ({kind:'move',id,x,y})
+    const opening = [move(2,5,3),{kind:'equip',id:2,item:'cloak'},
+      move(3,3,9),{kind:'equip',id:3,item:'bell'},move(3,7,9),move(5,6,3),move(4,6,8)]
     let rescue, id
     for (let j = 0; j < 300 && state.phase === 'playing'; j++) {
-      const a = MV.ai(state, { style: 'balanced', heroMode: 'full', focus: 0 })
+      const a = opening[j] ?? MV.ai(state, { style: 'balanced', heroMode: 'full', focus: 0 })
       if (!MV.act(state, a)) throw Error('Illegal action ' + JSON.stringify(a))
       if (!rescue && !state.side && state.tide.boats.some(v => v > 0)) {
         rescue = save()

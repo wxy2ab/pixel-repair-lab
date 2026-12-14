@@ -149,7 +149,9 @@ test('crowns do not stack, revive stops all strikes and death returns worn gear'
     for (const u of [byType(s, 'leader'), byType(s, 'archer')]) {
       equip(s, u, 'crown')
       const actual = M.preview(s, guard.id, foe.id)
-      assert.equal(actual.attacker.damage, base.attacker.damage + 2)
+      assert.equal(actual.attacker.base, base.attacker.base + 2)
+      assert.equal(actual.attacker.multiplier, base.attacker.multiplier)
+      assert.equal(actual.attacker.damage, Math.round((base.attacker.base + 2) * base.attacker.multiplier / 100))
       assert.equal(actual.defender.damage, base.defender.damage)
     }
     guard.hp = 1

@@ -107,13 +107,14 @@ test('an attack art costs the action, cannot hit allies or another layer and awa
   reject(s,action)
   move(foe,5,6)
   assert.deepEqual(M.skillTargets(s,2,'impact'),[6])
-  assert.equal(M.skillPreview(s,2,'impact',6).damage,20)
-  assert.deepEqual(play(s,action),[{...action,amount:0,damage:20}])
-  assert.deepEqual([foe.hp,foot.hp,foot.mp,foot.acted,foot.xp],[10,34,0,true,4])
+  const strike=M.skillPreview(s,2,'impact',6)
+  assert.deepEqual([strike.damageType,strike.resistance,strike.damage],['physical',5,19])
+  assert.deepEqual(play(s,action),[{...action,amount:0,damage:19,chance:strike.chance}])
+  assert.deepEqual([foe.hp,foot.hp,foot.mp,foot.acted,foot.xp],[11,34,0,true,4])
   reject(s,action)
 })
 
-test('direct magic uses the normal death path and the AI recognizes guaranteed lethal damage', () => {
+test('direct magic uses the normal death path and the AI recognizes a high-probability finishing blow', () => {
   const s = game(), [lord,,,,,foe] = s.units
   play(s,learn(1,'cinderfall'))
   move(foe,4,5)
@@ -122,7 +123,7 @@ test('direct magic uses the normal death path and the AI recognizes guaranteed l
   assert.deepEqual(M.skillAI(s),action)
   assert.equal(M.skillPreview(s,1,'cinderfall',6).damage,9)
   const events = play(s,action)
-  assert.deepEqual(events[0],{...action,damage:9,amount:0})
+  assert.deepEqual(events[0],{...action,damage:9,amount:0,chance:86})
   assert.equal(events[1].kind,'death')
   assert.equal(s.units.includes(foe),false)
   assert.equal(lord.xp,12)
@@ -139,7 +140,8 @@ test('advanced studies unlock at seven points with distinct costs and hero power
   for (const id of ['eclipse','earthshaker','mirage']) play(s,learn(1,id))
   assert.equal(s.gold[0],945)
   move(foe,2,7)
-  assert.equal(M.skillPreview(s,1,'earthshaker',6).damage,30)
+  assert.equal(M.skillInfo(lord,'earthshaker').power,30)
+  assert.equal(M.skillPreview(s,1,'earthshaker',6).damage,29)
   move(foe,5,6)
   assert.equal(M.skillPreview(s,1,'eclipse',6).damage,25)
   play(s,cast(1,'mirage',6))

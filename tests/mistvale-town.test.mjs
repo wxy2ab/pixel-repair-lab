@@ -85,6 +85,7 @@ test('default and zero caps allow a fully funded city to develop and complete it
     denied(s, 'upgrade', 'forge', { ...forge, branch: 2 })
     paid(s, 'upgrade', 'forge', forge)
     paid(s, 'upgrade', 'forge', forge)
+    paid(s, 'upgrade', 'forge', { ...forge, level: 5 })
     denied(s, 'upgrade', 'forge', forge)
     paid(s, 'upgrade', 'academy', { index: M.economy.plotIndex(s, 'academy'), branch: 1 })
     paid(s, 'train', 'vigor', { id })
@@ -110,7 +111,7 @@ test('default and zero caps allow a fully funded city to develop and complete it
     denied(s, 'project', 'trade')
     assert.equal(M.projectLevel(s), 3)
     assert.equal(s.round, 1)
-    assert.deepEqual(M.townCounts(s), { actions: 52, build: 15, train: 4, craft: 6, trade: 24, project: 3 })
+    assert.deepEqual(M.townCounts(s), { actions: 53, build: 16, train: 4, craft: 6, trade: 24, project: 3 })
     nextRound(s)
   }
 })

@@ -115,7 +115,10 @@ test('the lord starts as a hero, every recruit has a distinct signature and a re
   accept(base,buildHall)
   const offers=M.heroOffers(base)
   const signatures=new Set()
-  const troopTypes=M.unitTypes.filter(type=>type!=='leader'&&!M.creatures[type])
+  // Specialist formations are bond partners. The original hero templates
+  // continue to represent all the founding professions.
+  const troopTypes=M.unitTypes.filter(type=>type!=='leader'&&!M.creatures[type]&&!M.specialistUnits.includes(type))
+  assert.equal(troopTypes.length,21)
   assert.deepEqual(new Set(offers.map(o=>o.type)),new Set(troopTypes))
   assert.equal(new Set(offers.map(o=>o.id)).size,50)
   assert.equal(M.heroCount,50)

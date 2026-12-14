@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101a22">
+  <title>雾河战记 · 指挥试炼</title>
+  <link rel="icon" href="art/crest.svg">
+  <link rel="stylesheet" href="arena.css">
+</head>
+<body>
+  <header><div class="wrap">
+    <img src="art/crest.svg" width="42" height="47" alt="">
+    <div class="wordmark"><strong id="brand"></strong><span id="label"></span></div>
+    <nav>
+      <button id="rules"></button>
+      <button id="records"></button>
+      <button id="language"></button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="headline">
+      <div><div id="sequence"></div><h1 id="name"></h1></div>
+      <div class="clock"><b id="round"></b><div id="phase"></div></div>
+    </div>
+    <div class="layout">
+      <section id="field">
+        <div id="board">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <div id="cells"></div>
+          <div class="filigree"></div>
+        </div>
+        <div id="key"></div>
+      </section>
+      <aside>
+        <div id="objective"></div>
+        <div id="team"></div>
+        <div id="detail"></div>
+        <div id="pick"></div>
+        <div class="finish">
+          <button id="log"></button>
+          <button id="end"></button>
+        </div>
+        <p id="notice" role="status" aria-live="polite"></p>
+      </aside>
+    </div>
+    <footer><span id="method"></span><span id="storage"></span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="heading"></dialog>
+  <noscript>请开启 JavaScript。Enable JavaScript to play.</noscript>
+  <script src="units.js"></script>
+  <script src="abilities.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="economy.js"></script>
+  <script src="tactics.js"></script>
+  <script src="engine.js"></script>
+  <script src="domains.js"></script>
+  <script src="super-economy.js"></script>
+  <script src="super-invest.js"></script>
+  <script src="budget-weights.js"></script>
+  <script src="super-budget.js"></script>
+  <script src="duel-weights.js"></script>
+  <script src="super-duel.js"></script>
+  <script src="search-weights.js"></script>
+  <script src="super-search.js"></script>
+  <script src="super-ai.js"></script>
+  <script src="arena-core.js"></script>
+  <script src="terrain.js"></script>
+  <script src="arena.js"></script>
+</body>
+</html>

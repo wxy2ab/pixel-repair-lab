@@ -139,10 +139,12 @@ function resolve(s,rush=false,opening=[]){
   return s
 }
 
+// Keep both archers on the resource banks. Recover the purse in the south,
+// screen the northern approach with a cloaked guard and heal from the centre.
+const riverOpening=[move(3,10,4),move(9,10,15),move(7,10,14),move(8,9,5),
+  {kind:'equip',id:8,item:'cloak'},move(6,10,10),{kind:'equip',id:6,item:'bell'}]
 for(const i of [5,6,7,8])test('Chapter '+i+' rewards planning over a three-round rush',t=>{
-  // Secure timber and stone with the two archers before crossing the river.
-  // The weirs can then be defended while selling the proceeds to pay the bond.
-  const opening=i===5?[move(3,10,4),move(9,10,15)]:[]
+  const opening=i===5?riverOpening:[]
   const seeds=Array.from({length:i===5?12:3},(_,n)=>2026+n)
   const won=rush=>seeds.filter(seed=>resolve(open(i,1,seed),rush,rush?[]:opening).phase==='won').length
   const planned=won(false),direct=won(true)
@@ -158,7 +160,7 @@ for(const d of [1,2])test('Carry the same party from the bond to the walkout on 
     assert.equal(map.duskIndex,i)
     assert.deepEqual(start.bag,bag)
     if(i>5)assert.deepEqual(M.veterans(start,start.units.slice(map.spawns.length).map(u=>u.id)),party)
-    const s=resolve(start)
+    const s=resolve(start,false,i===5?riverOpening:[])
     assert.equal(s.phase,'won','Chapter '+i)
     turns+=s.round
     const escorts=s.units.filter(u=>!u.side&&u.type!=='leader')

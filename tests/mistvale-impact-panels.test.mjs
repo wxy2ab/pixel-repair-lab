@@ -2,6 +2,27 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { click, offline, saved } from './mistvale-browser.mjs'
 
+test('the time control exposes phase advantage and base evasion on a narrow phone', async t => {
+  const page = await offline(t, true)
+  if (!page) return
+  await page.setViewportSize({width:320,height:650})
+  for (const lang of ['zh','en']) {
+    await page.evaluate(lang => localStorage.setItem('mistvale:prefs',JSON.stringify({lang})),lang)
+    await page.reload()
+    await page.waitForFunction(() => window.MV?.board?.s && MV.board.scale > 0)
+    const state = await saved(page)
+    await click(page,'daylight')
+    const panel = page.locator('dialog[open]')
+    assert.equal(await panel.locator('.day-cycle .current').count(),1)
+    assert.deepEqual(await panel.locator('.day-cycle span').allTextContents(),
+      lang==='zh' ? ['平势','我方','平势','敌方'] : ['Even','Allies','Even','Foes'])
+    assert.deepEqual(await panel.locator('.ground-rates b').allTextContents(),['15%','13%','20%','22%','24%','8%'])
+    assert.match(await panel.innerText(),lang==='zh'?/择时伏击/:/Timed ambush/)
+    assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth))
+    assert.deepEqual(await saved(page),state)
+  }
+})
+
 test('mobile planning and combat agree on the chance and damage for every attack and counter', async t => {
   const page = await offline(t, true)
   if (!page) return

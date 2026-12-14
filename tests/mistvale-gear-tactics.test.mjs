@@ -34,6 +34,8 @@ test('personal gear requires the right ground, allies, matchup or direction of c
     ['boots',12,{flank:true},{supports:[foot]}],
     ['cloak',-14,{...shot,to:'f'},{...shot,to:'v'}],
     ['prism',12,{counter:10},{counter:-20}],
+    ['trueglass',8,{to:'f'},{to:'f',...riposte}],
+    ['trueglass',8,{to:'h'},{to:'r'}],
     ['emberseal',15,{to:'c'},{from:'c'}],
     ['drakeplate',-16,{supports:[foot]},{supports:[foot],attack:arrow}],
     ['cloudstep',16,{ground:15},{ground:15,allies:[foot]}],
@@ -42,6 +44,10 @@ test('personal gear requires the right ground, allies, matchup or direction of c
     ['sunlance',18,{...shot,screen:true},shot],
     ['sunlance',18,{flank:true},{supports:[foot]}],
     ['lionheart',16,riposte,{...riposte,allies:[foot]}],
+    ['daystar',22,{target:{...foot,hp:M.stats(foot).hp}},{target:foot}],
+    ['deepheart',25,{...riposte,from:'h'},{...riposte,from:'.'}],
+    ['riftbrand',23,{target:armor},{target:{type:'mage'}}],
+    ['jetstream',24,{...shot,distance:3},shot],
   ]) {
     const wearer = {[percent>0?'unit':'target']:{...foot,gear:id}}
     assert.deepEqual(rules({...wearer,...on}),[line(id,percent)],id)
@@ -50,6 +56,10 @@ test('personal gear requires the right ground, allies, matchup or direction of c
 })
 
 test('the strongest eligible gear aura wins and a second copy cannot stack', () => {
+  const guards = [{gear:'wardglass'},{gear:'nightbloom'}]
+  assert.deepEqual(rules({protectors:guards,to:'b'}),[line('wardglass',-20)])
+  assert.deepEqual(rules({protectors:guards,to:'b',supports:[foot]}),[line('nightbloom',-22)])
+  assert.deepEqual(rules({protectors:guards,...shot,supports:[foot]}),[])
   const bell={gear:'bell'}, lantern={gear:'starlamp'}, shield={gear:'moonaegis'}
   const protectors=[bell,shield,lantern,lantern]
   for(const group of [protectors,[...protectors].reverse()]) {
@@ -116,7 +126,7 @@ test('support gear follows the wearer, affects only a real neighboring ally and 
 test('forge and bag explain every craftable tactic in both languages without duplicating the stats', () => {
   const s=game()
   const craftable=Object.keys(M.economy.recipes).filter(id=>M.items[id].kind==='equip')
-  assert.equal(craftable.length,14)
+  assert.equal(craftable.length,25)
   for (const lang of ['zh','en']) {
     let html
     M.showEconomy({
@@ -128,7 +138,8 @@ test('forge and bag explain every craftable tactic in both languages without dup
       const text=M.gearTacticText(id)[lang]
       assert.match(text,/[+−]\d+%/)
       assert.ok(M.items[id].desc[lang].includes(text))
-      assert.equal(html.split(text).length,2,id)
+      const exclusive = M.economy.recipes[id].race
+      assert.equal(html.split(text).length,exclusive == null || exclusive === M.townRace(s) ? 2 : 1,id)
       assert.ok(html.includes(M.economy.gearEffects[id][lang]))
     }
     for (const id of ['potion','crown','phoenix',undefined]) assert.equal(M.gearTacticText(id),null)

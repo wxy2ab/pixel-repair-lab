@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "splits": {
+    "train": 8000,
+    "validation": 1000,
+    "test": 1000
+  },
+  "trainingAndValidation": {
+    "boards": 9000,
+    "nodes": 346118,
+    "commands": 2393133,
+    "pairs": 45000,
+    "terminal": 40000,
+    "distinct": 8337,
+    "switches": 2819,
+    "tasks": {
+      "commander": 2242,
+      "villages": 2318,
+      "hold": 2195,
+      "beacons": 2245
+    },
+    "terrain": {
+      "forest": 1478,
+      "river": 1528,
+      "pass": 1550,
+      "delta": 1563,
+      "ridge": 1408,
+      "ruins": 1473
+    },
+    "races": {
+      "0": 1504,
+      "1": 1575,
+      "2": 1525,
+      "3": 1435,
+      "4": 1448,
+      "5": 1513
+    },
+    "rounds": {
+      "1": 4199,
+      "2": 2894,
+      "3": 1463,
+      "4": 444
+    },
+    "openings": {
+      "screen": 2234,
+      "rally": 1305,
+      "spear": 1603,
+      "wings": 1227,
+      "line": 1968
+    },
+    "sha256": "c0809b537f65c05114cce822e93422eb8d44d52ae9341ee15be886704f445f19"
+  },
+  "testStats": {
+    "boards": 1000,
+    "nodes": 38333,
+    "commands": 266625,
+    "pairs": 5000,
+    "terminal": 0,
+    "distinct": 930,
+    "switches": 288,
+    "tasks": {
+      "commander": 246,
+      "hold": 240,
+      "villages": 262,
+      "beacons": 252
+    },
+    "terrain": {
+      "forest": 167,
+      "river": 188,
+      "delta": 170,
+      "pass": 168,
+      "ruins": 159,
+      "ridge": 148
+    },
+    "races": {
+      "0": 180,
+      "1": 166,
+      "2": 174,
+      "3": 165,
+      "4": 161,
+      "5": 154
+    },
+    "rounds": {
+      "1": 466,
+      "2": 312,
+      "3": 174,
+      "4": 48
+    },
+    "openings": {
+      "spear": 171,
+      "screen": 246,
+      "wings": 153,
+      "line": 225,
+      "rally": 135
+    },
+    "sha256": "22b8b9bc33bfc8d65d95ce59ca36566e84b94b94389a3b5d26f61d4436e10bb1"
+  },
+  "epoch": 7,
+  "curve": [
+    [
+      1,
+      419,
+      15.6988842
+    ],
+    [
+      2,
+      423,
+      15.4544004
+    ],
+    [
+      3,
+      424,
+      15.5620127
+    ],
+    [
+      4,
+      436,
+      15.2896603
+    ],
+    [
+      5,
+      429,
+      15.5073092
+    ],
+    [
+      6,
+      423,
+      15.3259071
+    ],
+    [
+      7,
+      432,
+      14.6102089
+    ],
+    [
+      8,
+      438,
+      14.6692683
+    ],
+    [
+      9,
+      412,
+      15.6487379
+    ],
+    [
+      10,
+      435,
+      15.0945992
+    ],
+    [
+      11,
+      437,
+      14.7701034
+    ],
+    [
+      12,
+      427,
+      14.8050092
+    ],
+    [
+      13,
+      420,
+      14.9160286
+    ],
+    [
+      14,
+      417,
+      15.2489554
+    ],
+    [
+      15,
+      429,
+      15.0614742
+    ],
+    [
+      16,
+      423,
+      15.0496311
+    ],
+    [
+      17,
+      425,
+      15.1644585
+    ],
+    [
+      18,
+      421,
+      15.6507183
+    ]
+  ],
+  "selection": {
+    "totals": [
+      194,
+      204,
+      203
+    ],
+    "mixes": [
+      0,
+      0.5,
+      1
+    ],
+    "mix": 0.5
+  },
+  "validation": {
+    "n": 1000,
+    "hit": 432,
+    "distinct": 928,
+    "hits": 360,
+    "openings": {
+      "rally": 267,
+      "spear": 183,
+      "line": 170,
+      "screen": 343,
+      "wings": 37
+    },
+    "meanGap": 14.7313489,
+    "lineGap": 22.8594702,
+    "missionGap": 25.3290864
+  },
+  "holdout": {
+    "n": 1000,
+    "hit": 428,
+    "distinct": 930,
+    "hits": 358,
+    "openings": {
+      "screen": 350,
+      "line": 181,
+      "spear": 167,
+      "rally": 254,
+      "wings": 48
+    },
+    "meanGap": 15.8466241,
+    "lineGap": 22.3509075,
+    "missionGap": 27.2833426
+  },
+  "searchOnly": {
+    "n": 1000,
+    "hit": 428,
+    "distinct": 930,
+    "hits": 358,
+    "openings": {
+      "screen": 354,
+      "line": 195,
+      "wings": 62,
+      "spear": 123,
+      "rally": 266
+    },
+    "meanGap": 15.2974288,
+    "lineGap": 22.3509075,
+    "missionGap": 27.2833426
+  },
+  "terminalOnly": {
+    "n": 1000,
+    "hit": 407,
+    "distinct": 930,
+    "hits": 337,
+    "openings": {
+      "screen": 334,
+      "spear": 260,
+      "line": 142,
+      "wings": 36,
+      "rally": 228
+    },
+    "meanGap": 16.9387139,
+    "lineGap": 22.3509075,
+    "missionGap": 27.2833426
+  },
+  "byTask": {
+    "commander": {
+      "n": 246,
+      "hit": 104,
+      "distinct": 234,
+      "hits": 92,
+      "openings": {
+        "screen": 113,
+        "line": 30,
+        "rally": 54,
+        "wings": 14,
+        "spear": 35
+      },
+      "meanGap": 21.6716264,
+      "lineGap": 32.7135923,
+      "missionGap": 49.0041423
+    },
+    "hold": {
+      "n": 240,
+      "hit": 112,
+      "distinct": 222,
+      "hits": 94,
+      "openings": {
+        "line": 36,
+        "spear": 40,
+        "screen": 86,
+        "rally": 64,
+        "wings": 14
+      },
+      "meanGap": 10.4036512,
+      "lineGap": 15.6496496,
+      "missionGap": 14.6608929
+    },
+    "beacons": {
+      "n": 252,
+      "hit": 96,
+      "distinct": 231,
+      "hits": 75,
+      "openings": {
+        "spear": 48,
+        "line": 49,
+        "wings": 11,
+        "screen": 79,
+        "rally": 65
+      },
+      "meanGap": 13.7394496,
+      "lineGap": 17.6939972,
+      "missionGap": 20.3424508
+    },
+    "villages": {
+      "n": 262,
+      "hit": 116,
+      "distinct": 243,
+      "hits": 97,
+      "openings": {
+        "spear": 44,
+        "line": 66,
+        "rally": 71,
+        "screen": 72,
+        "wings": 9
+      },
+      "meanGap": 17.3900244,
+      "lineGap": 23.2387809,
+      "missionGap": 25.1275256
+    }
+  }
+}

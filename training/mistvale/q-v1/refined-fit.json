@@ -1,0 +1,146 @@
+{
+  "hashes": {
+    "train": "727b935753390b0c4436ca685efdb36525d6020cd5b4d8817095560cb3fa6a60",
+    "refine": "5a551934dce2e2eefc7f34e96244c59589032c3e5c069d58fe2563004eefa484",
+    "dev": "1ccdbeaf0c5749a14592aa53d8d8a34f7eaab95382e5ca20d3d5ddf20c6a900a"
+  },
+  "seed": 3774,
+  "gamma": 0.985,
+  "actions": [
+    "balance",
+    "muster",
+    "assault",
+    "guard",
+    "claim",
+    "supply",
+    "invest",
+    "train"
+  ],
+  "n": 81,
+  "h": 32,
+  "parameters": 2921,
+  "batch": 96,
+  "epochs": 10,
+  "epoch": 3,
+  "train": {
+    "episodes": 2800,
+    "wins": 1164,
+    "states": 20237,
+    "transitions": 40474,
+    "counts": [
+      7995,
+      1366,
+      4966,
+      6584,
+      4783,
+      4901,
+      5063,
+      4816
+    ]
+  },
+  "dev": {
+    "episodes": 320,
+    "wins": 100,
+    "states": 2142,
+    "transitions": 4284,
+    "counts": [
+      893,
+      137,
+      536,
+      563,
+      522,
+      568,
+      553,
+      512
+    ]
+  },
+  "selected": {
+    "tdRMSE": 0.30411,
+    "mcRMSE": 0.71577,
+    "mcMAE": 0.60385,
+    "pairs": 1297,
+    "pairAgreement": 0.66384
+  },
+  "history": [
+    {
+      "ep": 1,
+      "tdRMSE": 0.305809,
+      "mcRMSE": 0.716774,
+      "mcMAE": 0.606104,
+      "pairs": 1302,
+      "pairAgreement": 0.682028
+    },
+    {
+      "ep": 2,
+      "tdRMSE": 0.304478,
+      "mcRMSE": 0.713711,
+      "mcMAE": 0.601865,
+      "pairs": 1291,
+      "pairAgreement": 0.681642
+    },
+    {
+      "ep": 3,
+      "tdRMSE": 0.30411,
+      "mcRMSE": 0.715769,
+      "mcMAE": 0.603849,
+      "pairs": 1297,
+      "pairAgreement": 0.66384
+    },
+    {
+      "ep": 4,
+      "tdRMSE": 0.30494,
+      "mcRMSE": 0.718052,
+      "mcMAE": 0.606454,
+      "pairs": 1289,
+      "pairAgreement": 0.678045
+    },
+    {
+      "ep": 5,
+      "tdRMSE": 0.312031,
+      "mcRMSE": 0.731709,
+      "mcMAE": 0.61763,
+      "pairs": 1292,
+      "pairAgreement": 0.680341
+    },
+    {
+      "ep": 6,
+      "tdRMSE": 0.311347,
+      "mcRMSE": 0.731996,
+      "mcMAE": 0.61644,
+      "pairs": 1312,
+      "pairAgreement": 0.681402
+    },
+    {
+      "ep": 7,
+      "tdRMSE": 0.310359,
+      "mcRMSE": 0.734148,
+      "mcMAE": 0.618135,
+      "pairs": 1294,
+      "pairAgreement": 0.680062
+    },
+    {
+      "ep": 8,
+      "tdRMSE": 0.308696,
+      "mcRMSE": 0.740915,
+      "mcMAE": 0.623982,
+      "pairs": 1310,
+      "pairAgreement": 0.677863
+    },
+    {
+      "ep": 9,
+      "tdRMSE": 0.310832,
+      "mcRMSE": 0.741548,
+      "mcMAE": 0.623791,
+      "pairs": 1309,
+      "pairAgreement": 0.68602
+    },
+    {
+      "ep": 10,
+      "tdRMSE": 0.313734,
+      "mcRMSE": 0.747839,
+      "mcMAE": 0.628909,
+      "pairs": 1304,
+      "pairAgreement": 0.677914
+    }
+  ]
+}

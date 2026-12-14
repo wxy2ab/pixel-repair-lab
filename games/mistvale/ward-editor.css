@@ -13,11 +13,11 @@
 .ward-intro button+button{color:#f7bda7}
 .ward-workspace{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:20px}
 .ward-location,.ward-detail{min-width:0}
-.ward-kinds,.ward-realms,.ward-choices,.ward-checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ward-kinds,.ward-realms,.ward-checks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .ward-kinds button,.ward-navigation button,.ward-realms button,.ward-choices button{
   border:1px solid #47606e;border-radius:4px;color:#c5d8df;background:linear-gradient(145deg,#203747,#142330);line-height:1.25
 }
-.ward-kinds button{display:grid;grid-template-columns:auto auto;gap:4px;place-content:center;align-items:center;min-height:58px}
+.ward-kinds button{display:flex;flex-direction:column;gap:3px;justify-content:center;align-items:center;min-height:64px;font-size:12px;overflow-wrap:anywhere}
 .ward-kinds button b{grid-column:1/-1;color:#91e3d5;font:700 16px Georgia,serif}
 .ward-kinds button[aria-pressed=true],.ward-realms button[aria-pressed=true]{
   background:linear-gradient(145deg,#305e60,#1c3c43);color:#d0fff3;border-color:#88d6bd;box-shadow:inset 0 0 0 2px #112932
@@ -25,13 +25,12 @@
 .ward-navigation{margin-top:9px}
 .ward-navigation button{height:39px;width:36px;flex:none}
 .ward-navigation button:first-child .ic{transform:rotate(180deg)}
-.ward-navigation select{
+.ward-navigation select,.ward-orders select,.ward-orders input{
   flex:1;min-width:0;height:39px;padding:0 6px;background:#0d1d29;border:1px solid #92784b;border-radius:3px;
   color:var(--pale);font:inherit;cursor:pointer;text-overflow:ellipsis
 }
 .ward-chart summary{cursor:pointer;color:#efd59b;padding:12px 0 9px}
 .ward-chart summary b{float:right;color:#c6d7d9;font-weight:500}
-.ward-realms,.ward-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ward-realms{grid-template-columns:none;grid-auto-columns:1fr;grid-auto-flow:column}
 .ward-realms:empty{display:none}
 .ward-realms button{justify-content:center;min-height:33px}
@@ -46,11 +45,20 @@
 .ward-legend span:first-child{color:#f6cc80}
 .ward-legend span:last-child{color:#97f9e5}
 .ward-site{justify-content:space-between;border-bottom:1px solid #776143;padding-bottom:8px;margin-bottom:9px}
-.ward-site strong{font:700 20px/1.2 var(--type);color:var(--pale)}
+.ward-site strong{font:700 20px/1.2 var(--type);color:var(--pale);overflow-wrap:anywhere}
 .ward-site small{display:block;color:#b9ced5;font-size:12px}
 .ward-site .btn{flex-shrink:0;color:#a5f1df;border-color:#5f978f}
 .ward-site .btn[aria-pressed=true]{color:#ffccb4;border-color:#9c7666}
 .ward-site .btn .ic{color:currentColor}
+.ward-selection{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--gold)}
+.ward-selection span,.ward-trait b{color:#a5e6d4}
+.ward-choices{
+  position:relative;overflow:auto;max-height:clamp(180px,29dvh,265px);margin:5px 0;
+  border:1px solid #506874;border-radius:4px;background:#0c1e2b;scrollbar-color:#678593 #0a1823
+}
+.ward-family{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px 6px 6px}
+.ward-family+.ward-family{border-top:1px solid #425765}
+.ward-family>b{grid-column:1/-1;color:#a6cdd9;font-size:12px;line-height:1.3}
 .ward-choices button{gap:6px;text-align:left;min-height:48px;padding:4px;overflow-wrap:anywhere;font-size:12px}
 .ward-choices button[aria-pressed=true]{background:linear-gradient(100deg,#765633,#3d3222);border-color:#ffdd91;color:#fff2bf}
 .ward-choices .portrait{width:36px;height:36px;flex:none;box-shadow:none;border:1px solid #a48e69;border-radius:3px}
@@ -60,6 +68,13 @@
 .ward-detail fieldset:disabled{opacity:.57}
 .ward-detail legend{font-weight:bold;color:#f2cb85;margin:0 0 5px;padding:0}
 .ward-detail fieldset+fieldset legend{color:#9ddad1}
+.ward-trait,.ward-orders small{display:block;font-size:12px;color:#c8d7db;line-height:1.45}
+.ward-orders .ward-victim-preview{color:#f3d09c;margin-bottom:4px;overflow-wrap:anywhere}
+.ward-detail .ward-orders{padding:5px 9px 8px;border:1px solid #76674c;border-radius:4px;background:#322d1f33}
+.ward-order-row,.ward-orders label{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.ward-orders select{height:35px;max-width:100%;width:0}
+.ward-orders input{flex:none;width:60px;font-size:16px;height:35px;user-select:text;-webkit-user-select:text}
+.ward-orders input:invalid{border-color:#de8974;color:#ffbba7}
 .ward-checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
 .ward-term{gap:0;min-height:33px;color:#c4d1d7;border:1px solid #354a59;border-radius:4px;background:#13232f}
 .ward-term:has(:checked){border-color:#9c8353;color:#ffe3a7;background:#3c3529}
@@ -81,7 +96,7 @@
 .ward-footer .gold{height:42px;padding:0 17px}
 @media(max-width:880px){
   .ward-workspace{gap:12px;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
-  .ward-kinds button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:66px;font-size:12px}
+  .ward-kinds button{gap:2px;font-size:11px}
   .ward-choices .portrait{width:31px;height:31px}
   .ward-choices button{font-size:11px;gap:4px}
   .ward-choices small{font-size:10px}
@@ -100,8 +115,8 @@
   .ward-chart[open]{padding-bottom:9px}
   .ward-site strong{font-size:17px}
   .ward-site .btn{font-size:13px}
-  .ward-choices button{flex-direction:column;text-align:center;justify-content:flex-start;padding:5px 1px}
-  .ward-choices .portrait{width:37px;height:37px}
+  .ward-choices button{font-size:12px;padding:4px}
+  .ward-choices .portrait{width:34px;height:34px}
   .ward-choices small{margin-top:1px}
   .ward-term{min-height:38px}
   .ward-term input[type=number]{font-size:16px;width:51px;padding:0 2px 0 4px}
@@ -113,6 +128,12 @@
   .ward-footer .gold{max-width:48%}
 }
 @media(max-width:360px){
+  .ward-kinds{gap:3px}
+  .ward-kinds button{font-size:10px}
+  .ward-choices button{font-size:11px}
+  .ward-family{padding:5px}
+  .ward-orders label{display:block}
+  .ward-orders label select{display:block;width:100%;margin-top:3px}
   .ward-footer .btn{padding:0 5px}
   .ward-footer .gold{max-width:44%;flex:1}
   .ward-footer .ic.play{display:none}

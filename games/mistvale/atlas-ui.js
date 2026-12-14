@@ -287,7 +287,7 @@
       }
     }
   }
-  function survey(ui, map, index, state = M.fogPreview?.(map)) {
+  function survey(ui, map, index, state = M.fogPreview?.(map), post) {
     const { T, L, icon } = ui
     const known = p => !state?.fog || M.explored?.(state,p) !== false
     const start = home(map)
@@ -328,6 +328,9 @@
         portals.push(`<label class="atlas-pin passage" for="${layerId(q.z)}" style="${location(p)}" title="${hint}" aria-label="${hint}">${icon('portal')}</label>`)
       }
       const keys = [], markers = []
+      if (post && here(post) && known(post)) {
+        markers.push(`<span class="atlas-pin pact-post" style="${location(post)}" title="${L(M.creatures[post.type].name)}">${icon('shield')}</span>`)
+      }
       for (const [i, p] of points.entries()) {
         if (!here(p)) continue
         const detail = `${L(p.name)} · ${place(p)}`
@@ -409,17 +412,26 @@
     let active = index ?? (s.config || campaign!==s.campaign ? 0 : s.chapter)
     difficulty??=M.difficultyOf(s)
     const number = i => String(i + 1).padStart(2, '0')
+    function pactLabel(chapter){
+      const plan=M.pactPlan?.({chapter,campaign,atlas:3})
+      if(!plan)return ''
+      return `<small class="atlas-pact-label">${icon('star')}${T('支线','Pact')} · ${L(M.neutralClan(plan).name)}</small>`
+    }
     const tab = (ch, i) => `<div class="atlas-entry">
       <button data-atlas-preview="${i}" aria-pressed="${active === i}" title="${T('查看地图', 'Preview map')}">
         <span class="atlas-thumb"><b>${number(i)}</b></span>
-        <span><b>${L(ch.title)}</b><small>${tag(ui, ch)}</small></span>
+        <span><b>${L(ch.title)}</b><small>${tag(ui, ch)}</small>${pactLabel(i)}</span>
       </button>
       <button class="atlas-direct" data-do="${play}:${i}" aria-label="${T('开始自由局', 'Play')} · ${L(ch.title)}" title="${T('开始自由局', 'Play')}">${icon('play')}</button>
     </div>`
     const resume = !main ? btn('campaign', icon('book') + T('返回雾河主线', 'River campaign')) :
       trial ? btn(play, icon('load') + T('继续上次自由局', 'Resume free play')) : ''
     const preview = () => {
-      const ch = M.mapOf({chapter:active,difficulty,campaign})
+      const setup = { chapter: active, difficulty, campaign, atlas: 3 }
+      const ch = M.mapOf(setup)
+      const plan = M.pactPlan?.(setup), post = plan && M.pactPost(setup)
+      const view = M.fogPreview?.(ch)
+      const pact = plan && { ...plan, unit: post, visible: !!post && M.explored(view, post) }
       return `<div class="atlas-cover"><div>
           <small>${T('第 ', 'Chapter ')}${number(active)}${T(' 章', '')} · ${tag(ui, ch)}</small>
           <strong>${L(ch.title)}</strong><span>${scale(ui, ch)}</span>
@@ -434,7 +446,8 @@
         <div class="atlas-goal">${icon('flag')}<b>${L(ch.goal)}</b></div>
         ${sea?tideGuide(ui):''}
         ${book?M.bookGuide(ui,book):''}
-        ${survey(ui, ch, active)}
+        ${survey(ui, ch, active, view, post)}
+        ${M.pactPanel(ui, 'preview', pact)}
         ${approach(ui, ch)}`
     }
     const notice = T('点章节看地图，点三角开始自由局。自由局单独存档，保留主线进度。',
@@ -461,6 +474,21 @@
     }
     highlight()
     ui.bind(e => {
+      const locate = e.target.closest('[data-atlas-pact]')
+      if (locate) {
+        e.stopPropagation()
+        const z = Number(locate.dataset.atlasPact)
+        const layer = pane.querySelector('.atlas-layer.plane-' + z)
+        const marker = layer?.querySelector('.pact-post')
+        if (!marker) return
+        const radio = pane.querySelector('.atlas-radio.level-' + z)
+        if (radio) radio.checked = true
+        const goals = layer.querySelector('[data-survey="goals"]')
+        if (goals) surveyClick(goals)
+        marker.classList.add('shown')
+        layer.querySelector('.atlas-raster').scrollIntoView({ block: 'center' })
+        return
+      }
       const pick=e.target.closest('[data-atlas-difficulty]')
       if(pick){
         e.stopPropagation()

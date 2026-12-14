@@ -57,7 +57,8 @@ test('all 50 hero templates can be hired, trained, promoted, bonded and carried 
   const offers = M.heroOffers, roster = offers(game())
   assert.equal(roster.length,50)
   assert.equal(new Set(roster.map(o => o.id)).size,50)
-  const troops = M.unitTypes.filter(type => type !== 'leader' && !M.creatures[type])
+  const troops = M.unitTypes.filter(type => type !== 'leader' && !M.creatures[type] && !M.specialistUnits.includes(type))
+  assert.equal(troops.length,21)
   assert.deepEqual(new Set(roster.map(o => o.type)),new Set(troops))
   for (const type of troops) assert.ok(roster.filter(o => o.type === type).length >= 2,type)
   // Make each candidate the last one available, then execute the real orders.
@@ -200,7 +201,7 @@ test('same-troop hiring weighs formations, skill partners, route objectives and 
   choose(ready(2),'groveblade','ivny')
 })
 
-test('a guaranteed finishing art conserves the formation switch even with no learned spell', () => {
+test('a reliable finishing art conserves the formation switch after increasing aim', () => {
   const s = rich()
   play(s,build('hall'))
   const [hero] = play(s,{kind:'hireHero',hero:'sethi'})
@@ -210,6 +211,11 @@ test('a guaranteed finishing art conserves the formation switch even with no lea
   const target = s.units[5]
   Object.assign(target,{x:5,y:5,hp:8})
   assert.equal(M.preview(s,hero.id,target.id),null)
+  assert.ok(M.skillPreview(s,hero.id,'art_sethi',target.id).killChance<.9)
+  assert.equal(suggest(s).kind,'bond')
+  s.bag.trueglass=1
+  play(s,{kind:'equip',id:hero.id,item:'trueglass'})
+  assert.ok(M.skillPreview(s,hero.id,'art_sethi',target.id).killChance>=.9)
   assert.equal(suggest(s),null)
   const cast = M.skillAI(s)
   assert.deepEqual(cast,{kind:'skill',skill:'art_sethi',id:hero.id,target:target.id})

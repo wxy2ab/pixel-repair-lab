@@ -140,7 +140,7 @@
       <p>${L(m.tip)}</p></section>`
   }
   function routeEvent(s,e,T,L){
-    if(e.op==='tide'||e.op==='book'||e.op==='front')return L(e.message)
+    if(e.op==='tide'||e.op==='book'||e.op==='front'||e.op==='pact')return L(e.message)
     if(e.op==='intercept')return L(M.mapOf(s).landmarks[e.index].name)+T(' · 截断敌援',' · Reinforcements cut off')
     if(e.op==='defect')return L(M.mapOf(s).landmarks[e.index].name)+(e.count?T(' · 倒戈加入我军 ',' · Defectors ')+e.count:T(' · 增援格被占',' · No space for defectors'))
     if(e.op==='firing')return e.rounds?T('连续铸造 ','Casting streak ')+e.rounds+'/3':T('矿村或工坊失守，铸造中断','Casting interrupted. Mine or workshop lost.')

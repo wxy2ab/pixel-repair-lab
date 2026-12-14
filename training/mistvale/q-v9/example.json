@@ -1,0 +1,823 @@
+{
+  "modelSHA256": "7363e10974d178255c498bb3a63458e8440cda6ffd36123818fde904a8a4bef6",
+  "source": "games/mistvale/examples/large-command.json",
+  "routes": [
+    {
+      "name": "tour",
+      "seed": 912401,
+      "won": true,
+      "cleared": 3,
+      "length": 3
+    }
+  ],
+  "games": [
+    {
+      "suite": "tour",
+      "mode": "war",
+      "chapter": 1,
+      "seed": 912401,
+      "width": 33,
+      "height": 25,
+      "difficulty": 2,
+      "heroes": [
+        {
+          "id": "regent",
+          "level": 1,
+          "skills": []
+        }
+      ],
+      "title": "Starfall Ridge",
+      "outcome": "won",
+      "reason": "expedition",
+      "rounds": 11,
+      "limit": 34,
+      "commands": 366,
+      "progress": {
+        "current": 1,
+        "required": 1
+      },
+      "goals": [
+        {
+          "kind": "leaders",
+          "current": 1,
+          "required": 1
+        }
+      ],
+      "metrics": {
+        "combat": {
+          "all": {
+            "attacks": 30,
+            "ranged": 26,
+            "counterAvailable": 12,
+            "countered": 10,
+            "missedAll": 0,
+            "withAura": 18
+          },
+          "distance2": {
+            "attacks": 11,
+            "ranged": 11,
+            "counterAvailable": 8,
+            "countered": 7,
+            "missedAll": 0,
+            "withAura": 4
+          },
+          "ranged": {
+            "attacks": 26,
+            "ranged": 26,
+            "counterAvailable": 10,
+            "countered": 8,
+            "missedAll": 0,
+            "withAura": 15
+          },
+          "distance1": {
+            "attacks": 5,
+            "ranged": 1,
+            "counterAvailable": 3,
+            "countered": 3,
+            "missedAll": 0,
+            "withAura": 4
+          },
+          "melee": {
+            "attacks": 4,
+            "ranged": 0,
+            "counterAvailable": 2,
+            "countered": 2,
+            "missedAll": 0,
+            "withAura": 3
+          },
+          "distance3": {
+            "attacks": 4,
+            "ranged": 4,
+            "counterAvailable": 1,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 3
+          },
+          "distance4": {
+            "attacks": 10,
+            "ranged": 10,
+            "counterAvailable": 0,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 7
+          }
+        },
+        "strikes": {
+          "all": {
+            "attempts": 91,
+            "hits": 77,
+            "crit": 7,
+            "precision": 2,
+            "damage": 815,
+            "chanceSum": 7677,
+            "baseSum": 7525
+          },
+          "opening": {
+            "attempts": 70,
+            "hits": 59,
+            "crit": 7,
+            "precision": 2,
+            "damage": 631,
+            "chanceSum": 5961,
+            "baseSum": 5849
+          },
+          "player": {
+            "attempts": 70,
+            "hits": 57,
+            "crit": 7,
+            "precision": 2,
+            "damage": 592,
+            "chanceSum": 5850,
+            "baseSum": 5698
+          },
+          "distance2": {
+            "attempts": 42,
+            "hits": 35,
+            "crit": 2,
+            "precision": 0,
+            "damage": 328,
+            "chanceSum": 3427,
+            "baseSum": 3367
+          },
+          "afterMiss": {
+            "attempts": 9,
+            "hits": 9,
+            "crit": 0,
+            "precision": 0,
+            "damage": 114,
+            "chanceSum": 885,
+            "baseSum": 733
+          },
+          "distance1": {
+            "attempts": 15,
+            "hits": 12,
+            "crit": 0,
+            "precision": 0,
+            "damage": 160,
+            "chanceSum": 1300,
+            "baseSum": 1260
+          },
+          "counter": {
+            "attempts": 21,
+            "hits": 18,
+            "crit": 0,
+            "precision": 0,
+            "damage": 184,
+            "chanceSum": 1716,
+            "baseSum": 1676
+          },
+          "rivals": {
+            "attempts": 21,
+            "hits": 20,
+            "crit": 0,
+            "precision": 0,
+            "damage": 223,
+            "chanceSum": 1827,
+            "baseSum": 1827
+          },
+          "distance3": {
+            "attempts": 9,
+            "hits": 9,
+            "crit": 0,
+            "precision": 2,
+            "damage": 65,
+            "chanceSum": 758,
+            "baseSum": 758
+          },
+          "distance4": {
+            "attempts": 25,
+            "hits": 21,
+            "crit": 5,
+            "precision": 0,
+            "damage": 262,
+            "chanceSum": 2192,
+            "baseSum": 2140
+          }
+        },
+        "skills": {
+          "player": {},
+          "rivals": {
+            "aim": 1,
+            "ray": 1
+          },
+          "byKind": {
+            "buff": 1,
+            "heal": 1
+          },
+          "healing": 12
+        },
+        "economy": {
+          "player": {
+            "build": 6,
+            "build.mill": 1,
+            "build.quarry": 1,
+            "build.market": 1,
+            "buy": 57,
+            "upgrade": 12,
+            "upgrade.level2": 6,
+            "sell": 41,
+            "capital": 2,
+            "capital.level2": 1,
+            "occupy": 3,
+            "upgrade.level3": 3,
+            "build.forge": 1,
+            "build.academy": 1,
+            "train": 11,
+            "craft": 14,
+            "build.sanctum": 1,
+            "capital.level3": 1,
+            "upgrade.level4": 3,
+            "controlledAtEnd": 6,
+            "projectAtEnd": 0,
+            "finalCapital.level3": 1
+          },
+          "rivals": {
+            "build": 6,
+            "build.mill": 1,
+            "build.quarry": 1,
+            "build.academy": 1,
+            "build.market": 1,
+            "train": 6,
+            "occupy": 5,
+            "build.forge": 1,
+            "build.sanctum": 1,
+            "upgrade": 7,
+            "upgrade.level2": 5,
+            "sell": 15,
+            "fortify": 2,
+            "capital": 1,
+            "capital.level2": 1,
+            "heritage": 1,
+            "upgrade.level3": 2
+          }
+        },
+        "commands": {
+          "economy": 181,
+          "move": 84,
+          "end": 20,
+          "recruit": 19,
+          "order": 8,
+          "skill": 2,
+          "equip": 5,
+          "attack": 30,
+          "promote": 7,
+          "use": 10
+        },
+        "qPlans": {
+          "dash": 3,
+          "steel": 6,
+          "reserves": 2
+        },
+        "qControllers": {
+          "v9": 11
+        }
+      }
+    },
+    {
+      "suite": "tour",
+      "mode": "city",
+      "chapter": 2,
+      "seed": 912401,
+      "width": 41,
+      "height": 31,
+      "difficulty": 2,
+      "heroes": [
+        {
+          "id": "regent",
+          "level": 3,
+          "skills": []
+        }
+      ],
+      "title": "Mirror Bay",
+      "outcome": "won",
+      "reason": "expedition",
+      "rounds": 10,
+      "limit": 55,
+      "commands": 434,
+      "progress": {
+        "current": 10,
+        "required": 10
+      },
+      "goals": [
+        {
+          "kind": "leaders",
+          "current": 2,
+          "required": 2
+        },
+        {
+          "kind": "city",
+          "current": 6,
+          "required": 5
+        },
+        {
+          "kind": "project",
+          "current": 3,
+          "required": 3
+        }
+      ],
+      "metrics": {
+        "combat": {
+          "all": {
+            "attacks": 23,
+            "ranged": 16,
+            "counterAvailable": 5,
+            "countered": 5,
+            "missedAll": 0,
+            "withAura": 10
+          },
+          "distance1": {
+            "attacks": 13,
+            "ranged": 6,
+            "counterAvailable": 5,
+            "countered": 5,
+            "missedAll": 0,
+            "withAura": 3
+          },
+          "ranged": {
+            "attacks": 16,
+            "ranged": 16,
+            "counterAvailable": 3,
+            "countered": 3,
+            "missedAll": 0,
+            "withAura": 8
+          },
+          "melee": {
+            "attacks": 7,
+            "ranged": 0,
+            "counterAvailable": 2,
+            "countered": 2,
+            "missedAll": 0,
+            "withAura": 2
+          },
+          "distance2": {
+            "attacks": 1,
+            "ranged": 1,
+            "counterAvailable": 0,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 0
+          },
+          "distance4": {
+            "attacks": 7,
+            "ranged": 7,
+            "counterAvailable": 0,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 5
+          },
+          "distance3": {
+            "attacks": 2,
+            "ranged": 2,
+            "counterAvailable": 0,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 2
+          }
+        },
+        "strikes": {
+          "all": {
+            "attempts": 79,
+            "hits": 74,
+            "crit": 7,
+            "precision": 0,
+            "damage": 742,
+            "chanceSum": 6478,
+            "baseSum": 6403
+          },
+          "opening": {
+            "attempts": 67,
+            "hits": 63,
+            "crit": 6,
+            "precision": 0,
+            "damage": 625,
+            "chanceSum": 5542,
+            "baseSum": 5487
+          },
+          "rivals": {
+            "attempts": 42,
+            "hits": 42,
+            "crit": 3,
+            "precision": 0,
+            "damage": 477,
+            "chanceSum": 3472,
+            "baseSum": 3472
+          },
+          "distance1": {
+            "attempts": 47,
+            "hits": 44,
+            "crit": 4,
+            "precision": 0,
+            "damage": 496,
+            "chanceSum": 3784,
+            "baseSum": 3744
+          },
+          "counter": {
+            "attempts": 12,
+            "hits": 11,
+            "crit": 1,
+            "precision": 0,
+            "damage": 117,
+            "chanceSum": 936,
+            "baseSum": 916
+          },
+          "distance2": {
+            "attempts": 5,
+            "hits": 5,
+            "crit": 0,
+            "precision": 0,
+            "damage": 54,
+            "chanceSum": 440,
+            "baseSum": 440
+          },
+          "player": {
+            "attempts": 37,
+            "hits": 32,
+            "crit": 4,
+            "precision": 0,
+            "damage": 265,
+            "chanceSum": 3006,
+            "baseSum": 2931
+          },
+          "distance4": {
+            "attempts": 20,
+            "hits": 18,
+            "crit": 3,
+            "precision": 0,
+            "damage": 144,
+            "chanceSum": 1659,
+            "baseSum": 1624
+          },
+          "distance3": {
+            "attempts": 7,
+            "hits": 7,
+            "crit": 0,
+            "precision": 0,
+            "damage": 48,
+            "chanceSum": 595,
+            "baseSum": 595
+          },
+          "afterMiss": {
+            "attempts": 4,
+            "hits": 4,
+            "crit": 0,
+            "precision": 0,
+            "damage": 44,
+            "chanceSum": 372,
+            "baseSum": 297
+          }
+        },
+        "skills": {
+          "player": {},
+          "rivals": {
+            "ward": 2,
+            "mend": 1
+          },
+          "byKind": {
+            "buff": 2,
+            "heal": 1
+          },
+          "healing": 21
+        },
+        "economy": {
+          "player": {
+            "build": 6,
+            "build.mill": 1,
+            "build.quarry": 1,
+            "build.market": 1,
+            "buy": 76,
+            "upgrade": 17,
+            "upgrade.level2": 6,
+            "sell": 34,
+            "capital": 2,
+            "capital.level2": 1,
+            "occupy": 6,
+            "upgrade.level3": 6,
+            "build.forge": 1,
+            "build.academy": 1,
+            "capital.level3": 1,
+            "build.sanctum": 1,
+            "upgrade.level4": 5,
+            "train": 15,
+            "craft": 23,
+            "project": 3,
+            "controlledAtEnd": 6,
+            "projectAtEnd": 3,
+            "finalCapital.level3": 1
+          },
+          "rivals": {
+            "build": 11,
+            "build.mill": 2,
+            "build.quarry": 2,
+            "project": 6,
+            "occupy": 6,
+            "build.academy": 2,
+            "build.market": 2,
+            "buy": 6,
+            "build.sanctum": 1,
+            "build.forge": 2,
+            "upgrade": 8,
+            "upgrade.level2": 6,
+            "train": 7,
+            "capital": 3,
+            "capital.level2": 1,
+            "capital.level3": 1,
+            "fortify": 3,
+            "upgrade.level3": 2,
+            "capital.level4": 1
+          }
+        },
+        "commands": {
+          "levelHero": 2,
+          "talent": 1,
+          "economy": 220,
+          "move": 109,
+          "end": 23,
+          "recruit": 10,
+          "order": 11,
+          "attack": 23,
+          "skill": 3,
+          "equip": 5,
+          "use": 23,
+          "promote": 4
+        },
+        "qPlans": {
+          "dash": 5,
+          "steel": 4,
+          "rangers": 1
+        },
+        "qControllers": {
+          "v9": 10
+        }
+      }
+    },
+    {
+      "suite": "tour",
+      "mode": "war",
+      "chapter": 3,
+      "seed": 912401,
+      "width": 41,
+      "height": 31,
+      "difficulty": 2,
+      "heroes": [
+        {
+          "id": "regent",
+          "level": 6,
+          "skills": []
+        }
+      ],
+      "title": "Bellflower Downs",
+      "outcome": "won",
+      "reason": "expedition",
+      "rounds": 13,
+      "limit": 57,
+      "commands": 696,
+      "progress": {
+        "current": 3,
+        "required": 3
+      },
+      "goals": [
+        {
+          "kind": "eliminate",
+          "current": 3,
+          "required": 3
+        }
+      ],
+      "metrics": {
+        "combat": {
+          "all": {
+            "attacks": 70,
+            "ranged": 41,
+            "counterAvailable": 21,
+            "countered": 21,
+            "missedAll": 1,
+            "withAura": 24
+          },
+          "distance1": {
+            "attacks": 36,
+            "ranged": 7,
+            "counterAvailable": 18,
+            "countered": 18,
+            "missedAll": 1,
+            "withAura": 11
+          },
+          "melee": {
+            "attacks": 29,
+            "ranged": 0,
+            "counterAvailable": 14,
+            "countered": 14,
+            "missedAll": 1,
+            "withAura": 7
+          },
+          "ranged": {
+            "attacks": 41,
+            "ranged": 41,
+            "counterAvailable": 7,
+            "countered": 7,
+            "missedAll": 0,
+            "withAura": 17
+          },
+          "distance2": {
+            "attacks": 9,
+            "ranged": 9,
+            "counterAvailable": 3,
+            "countered": 3,
+            "missedAll": 0,
+            "withAura": 3
+          },
+          "distance4": {
+            "attacks": 17,
+            "ranged": 17,
+            "counterAvailable": 0,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 9
+          },
+          "distance3": {
+            "attacks": 8,
+            "ranged": 8,
+            "counterAvailable": 0,
+            "countered": 0,
+            "missedAll": 0,
+            "withAura": 1
+          }
+        },
+        "strikes": {
+          "all": {
+            "attempts": 256,
+            "hits": 201,
+            "crit": 23,
+            "precision": 5,
+            "damage": 2096,
+            "chanceSum": 20995,
+            "baseSum": 20218
+          },
+          "opening": {
+            "attempts": 207,
+            "hits": 163,
+            "crit": 21,
+            "precision": 5,
+            "damage": 1762,
+            "chanceSum": 17121,
+            "baseSum": 16482
+          },
+          "rivals": {
+            "attempts": 145,
+            "hits": 114,
+            "crit": 7,
+            "precision": 2,
+            "damage": 1194,
+            "chanceSum": 11625,
+            "baseSum": 11238
+          },
+          "distance1": {
+            "attempts": 150,
+            "hits": 117,
+            "crit": 10,
+            "precision": 3,
+            "damage": 1242,
+            "chanceSum": 12000,
+            "baseSum": 11578
+          },
+          "counter": {
+            "attempts": 49,
+            "hits": 38,
+            "crit": 2,
+            "precision": 0,
+            "damage": 334,
+            "chanceSum": 3874,
+            "baseSum": 3736
+          },
+          "afterMiss": {
+            "attempts": 42,
+            "hits": 42,
+            "crit": 3,
+            "precision": 1,
+            "damage": 419,
+            "chanceSum": 4001,
+            "baseSum": 3224
+          },
+          "player": {
+            "attempts": 111,
+            "hits": 87,
+            "crit": 16,
+            "precision": 3,
+            "damage": 902,
+            "chanceSum": 9370,
+            "baseSum": 8980
+          },
+          "distance2": {
+            "attempts": 27,
+            "hits": 21,
+            "crit": 3,
+            "precision": 0,
+            "damage": 226,
+            "chanceSum": 2234,
+            "baseSum": 2139
+          },
+          "distance4": {
+            "attempts": 52,
+            "hits": 42,
+            "crit": 8,
+            "precision": 2,
+            "damage": 416,
+            "chanceSum": 4456,
+            "baseSum": 4281
+          },
+          "distance3": {
+            "attempts": 27,
+            "hits": 21,
+            "crit": 2,
+            "precision": 0,
+            "damage": 212,
+            "chanceSum": 2305,
+            "baseSum": 2220
+          }
+        },
+        "skills": {
+          "player": {},
+          "rivals": {
+            "ward": 4,
+            "ray": 1,
+            "mend": 2
+          },
+          "byKind": {
+            "buff": 4,
+            "heal": 3
+          },
+          "healing": 43
+        },
+        "economy": {
+          "player": {
+            "build": 6,
+            "build.mill": 1,
+            "build.quarry": 1,
+            "build.market": 1,
+            "buy": 89,
+            "upgrade": 18,
+            "upgrade.level2": 6,
+            "capital": 3,
+            "capital.level2": 1,
+            "sell": 50,
+            "upgrade.level3": 6,
+            "build.forge": 1,
+            "occupy": 2,
+            "build.academy": 1,
+            "capital.level3": 1,
+            "build.sanctum": 1,
+            "train": 16,
+            "craft": 36,
+            "upgrade.level4": 6,
+            "capital.level4": 1,
+            "controlledAtEnd": 6,
+            "projectAtEnd": 0,
+            "finalCapital.level4": 1
+          },
+          "rivals": {
+            "build": 18,
+            "build.mill": 3,
+            "build.quarry": 3,
+            "build.academy": 3,
+            "train": 25,
+            "occupy": 5,
+            "collect": 1,
+            "upgrade": 24,
+            "upgrade.level2": 14,
+            "build.market": 3,
+            "build.forge": 3,
+            "capital": 6,
+            "capital.level2": 3,
+            "build.sanctum": 3,
+            "fortify": 12,
+            "upgrade.level3": 9,
+            "heritage": 4,
+            "capital.level3": 2,
+            "sell": 4,
+            "capital.level4": 1,
+            "upgrade.level4": 1
+          }
+        },
+        "commands": {
+          "levelHero": 3,
+          "economy": 311,
+          "move": 169,
+          "end": 40,
+          "recruit": 21,
+          "transport": 1,
+          "order": 22,
+          "attack": 70,
+          "promote": 12,
+          "use": 36,
+          "equip": 4,
+          "skill": 7
+        },
+        "qPlans": {
+          "dash": 6,
+          "rangers": 7
+        },
+        "qControllers": {
+          "v9": 13
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "train": 42000,
+  "start": 3000001,
+  "batch": 1000,
+  "pairs": 87718,
+  "lessons": [
+    {
+      "id": "plain",
+      "start": 3000001,
+      "games": 4000,
+      "wins": 2535,
+      "pairs": 8629
+    },
+    {
+      "id": "cover",
+      "start": 3004001,
+      "games": 6500,
+      "wins": 3905,
+      "pairs": 12933
+    },
+    {
+      "id": "crossfire",
+      "start": 3010501,
+      "games": 9500,
+      "wins": 5139,
+      "pairs": 19332
+    },
+    {
+      "id": "uneven",
+      "start": 3020001,
+      "games": 10000,
+      "wins": 5780,
+      "pairs": 18462
+    },
+    {
+      "id": "crossing",
+      "start": 3030001,
+      "games": 6500,
+      "wins": 3956,
+      "pairs": 15508
+    },
+    {
+      "id": "relief",
+      "start": 3036501,
+      "games": 5500,
+      "wins": 3352,
+      "pairs": 12854
+    }
+  ]
+}

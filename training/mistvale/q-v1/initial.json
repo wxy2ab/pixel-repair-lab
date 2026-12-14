@@ -1,0 +1,363 @@
+{
+  "gamma": 0.985,
+  "actions": [
+    "balance",
+    "muster",
+    "assault",
+    "guard",
+    "claim",
+    "supply",
+    "invest",
+    "train"
+  ],
+  "jobs": [
+    {
+      "part": "train",
+      "base": 0,
+      "count": 40,
+      "file": "train-000.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 40,
+      "count": 40,
+      "file": "train-001.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 80,
+      "count": 40,
+      "file": "train-002.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 120,
+      "count": 40,
+      "file": "train-003.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 160,
+      "count": 40,
+      "file": "train-004.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 200,
+      "count": 40,
+      "file": "train-005.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 240,
+      "count": 40,
+      "file": "train-006.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 280,
+      "count": 40,
+      "file": "train-007.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 320,
+      "count": 40,
+      "file": "train-008.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 360,
+      "count": 40,
+      "file": "train-009.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 400,
+      "count": 40,
+      "file": "train-010.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 440,
+      "count": 40,
+      "file": "train-011.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 480,
+      "count": 40,
+      "file": "train-012.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 520,
+      "count": 40,
+      "file": "train-013.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 560,
+      "count": 40,
+      "file": "train-014.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 600,
+      "count": 40,
+      "file": "train-015.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 640,
+      "count": 40,
+      "file": "train-016.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 680,
+      "count": 40,
+      "file": "train-017.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 720,
+      "count": 40,
+      "file": "train-018.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 760,
+      "count": 40,
+      "file": "train-019.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 800,
+      "count": 40,
+      "file": "train-020.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 840,
+      "count": 40,
+      "file": "train-021.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 880,
+      "count": 40,
+      "file": "train-022.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 920,
+      "count": 40,
+      "file": "train-023.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 960,
+      "count": 40,
+      "file": "train-024.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1000,
+      "count": 40,
+      "file": "train-025.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1040,
+      "count": 40,
+      "file": "train-026.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1080,
+      "count": 40,
+      "file": "train-027.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1120,
+      "count": 40,
+      "file": "train-028.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1160,
+      "count": 40,
+      "file": "train-029.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1200,
+      "count": 40,
+      "file": "train-030.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1240,
+      "count": 40,
+      "file": "train-031.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1280,
+      "count": 40,
+      "file": "train-032.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1320,
+      "count": 40,
+      "file": "train-033.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1360,
+      "count": 40,
+      "file": "train-034.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1400,
+      "count": 40,
+      "file": "train-035.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1440,
+      "count": 40,
+      "file": "train-036.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1480,
+      "count": 40,
+      "file": "train-037.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1520,
+      "count": 40,
+      "file": "train-038.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1560,
+      "count": 40,
+      "file": "train-039.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1600,
+      "count": 40,
+      "file": "train-040.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1640,
+      "count": 40,
+      "file": "train-041.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1680,
+      "count": 40,
+      "file": "train-042.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1720,
+      "count": 40,
+      "file": "train-043.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1760,
+      "count": 40,
+      "file": "train-044.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1800,
+      "count": 40,
+      "file": "train-045.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1840,
+      "count": 40,
+      "file": "train-046.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1880,
+      "count": 40,
+      "file": "train-047.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1920,
+      "count": 40,
+      "file": "train-048.jsonl.gz"
+    },
+    {
+      "part": "train",
+      "base": 1960,
+      "count": 40,
+      "file": "train-049.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20000,
+      "count": 40,
+      "file": "dev-000.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20040,
+      "count": 40,
+      "file": "dev-001.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20080,
+      "count": 40,
+      "file": "dev-002.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20120,
+      "count": 40,
+      "file": "dev-003.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20160,
+      "count": 40,
+      "file": "dev-004.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20200,
+      "count": 40,
+      "file": "dev-005.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20240,
+      "count": 40,
+      "file": "dev-006.jsonl.gz"
+    },
+    {
+      "part": "dev",
+      "base": 20280,
+      "count": 40,
+      "file": "dev-007.jsonl.gz"
+    }
+  ]
+}

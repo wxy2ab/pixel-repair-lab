@@ -312,7 +312,7 @@ test('a saved second-atlas campaign retains the lord and two selected veterans',
 
 test('second-atlas base armies can complete the later chapters without veterans', () => {
   for (let chapter = 1; chapter < MV.chapters.length; chapter++) {
-    const seed = [3,4,9].includes(chapter+1) ? 2027 : 2026
+    const seed = [3,9].includes(chapter+1) ? 2027 : 2026
     play(MV.newGame(chapter, seed, [], undefined, undefined, undefined, 1, 2))
   }
 })

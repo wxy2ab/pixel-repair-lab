@@ -1,0 +1,135 @@
+{
+  "gamma": 0.985,
+  "actions": [
+    "balance",
+    "muster",
+    "assault",
+    "guard",
+    "claim",
+    "supply",
+    "invest",
+    "train"
+  ],
+  "jobs": [
+    {
+      "part": "refine",
+      "base": 30000,
+      "count": 40,
+      "file": "refine-000.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30040,
+      "count": 40,
+      "file": "refine-001.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30080,
+      "count": 40,
+      "file": "refine-002.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30120,
+      "count": 40,
+      "file": "refine-003.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30160,
+      "count": 40,
+      "file": "refine-004.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30200,
+      "count": 40,
+      "file": "refine-005.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30240,
+      "count": 40,
+      "file": "refine-006.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30280,
+      "count": 40,
+      "file": "refine-007.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30320,
+      "count": 40,
+      "file": "refine-008.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30360,
+      "count": 40,
+      "file": "refine-009.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30400,
+      "count": 40,
+      "file": "refine-010.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30440,
+      "count": 40,
+      "file": "refine-011.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30480,
+      "count": 40,
+      "file": "refine-012.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30520,
+      "count": 40,
+      "file": "refine-013.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30560,
+      "count": 40,
+      "file": "refine-014.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30600,
+      "count": 40,
+      "file": "refine-015.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30640,
+      "count": 40,
+      "file": "refine-016.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30680,
+      "count": 40,
+      "file": "refine-017.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30720,
+      "count": 40,
+      "file": "refine-018.jsonl.gz"
+    },
+    {
+      "part": "refine",
+      "base": 30760,
+      "count": 40,
+      "file": "refine-019.jsonl.gz"
+    }
+  ]
+}

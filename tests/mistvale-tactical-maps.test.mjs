@@ -55,6 +55,36 @@ function finish(s,idle=false) {
   return s.phase==='won'
 }
 
+test('Moonshade separates the lamp guard on the bridge from the time bonus on the ridge',()=>{
+  const s=begin(2,2026,plannedOrders[2])
+  const guard=s.units.find(u=>u.id===3),bow=s.units.find(u=>u.id===6)
+  assert.equal(guard.type,'lamplancer')
+  assert.equal(M.distance(guard,bow),1)
+  const dawn=M.preview(s,bow.id,11,0).attacker
+  s.round=2
+  assert.equal(M.watchBonus(s,guard),0)
+  assert.equal(M.watchBonus(s,bow),2)
+  const day=M.preview(s,bow.id,11,0).attacker
+  assert.equal(day.crit,dawn.crit+2)
+  assert.ok(day.damage>dawn.damage)
+})
+
+test('Redglass forces a choice between assaulting an air screen and flanking it with a caster',()=>{
+  const s=begin(3,2026,plannedOrders[3])
+  const guard=s.units.find(u=>u.type==='boltguard'&&u.side)
+  const wall=s.units.find(u=>u.type==='ironwall'&&u.x===10)
+  const mage=s.units.find(u=>u.type==='runist'&&!u.side)
+  assert.equal(M.distance(guard,wall),2)
+  assert.equal(mage.gear,'prism')
+  const wing=M.spawn(s,{x:9,y:7,z:0,side:0,type:'rider'})
+  const forecast=(a,b)=>M.forecast(s,a,b,M.stats(a).attacks[0]).attacker
+  const cover=p=>p.tactics.find(r=>r.label.en==='Sky cover')?.percent
+  assert.equal(cover(forecast(wing,wall)),-20)
+  assert.equal(cover(forecast(mage,guard)),undefined)
+  assert.equal(M.preview(s,mage.id,guard.id,0).attacker.damageType,'magic')
+  assert.equal(M.mapOf(s).tiles[guard.y][guard.x],'h')
+})
+
 test('Moonshade has two bridge choke points with uphill bow positions covering both riders', () => {
   const s = begin(2,2026,openings[0].planned)
   for (const [line,archer,rider] of [[2,4,8],[3,6,11]]) {

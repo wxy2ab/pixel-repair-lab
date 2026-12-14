@@ -1,0 +1,38 @@
+{
+  "seed": 912401,
+  "length": 3,
+  "difficulty": 2,
+  "race": 2,
+  "mode": "war",
+  "size": 3,
+  "sides": 2,
+  "richness": 2,
+  "victory": "leaders",
+  "fog": "off",
+  "frontier": "off",
+  "neutral": "off",
+  "stages": [
+    null,
+    {
+      "size": 4,
+      "sides": 3,
+      "mode": "city",
+      "buildings": 5,
+      "project": "either",
+      "fog": "partial",
+      "frontier": "events",
+      "guarding": "varied",
+      "neutral": "random"
+    },
+    {
+      "size": 4,
+      "sides": 4,
+      "victory": "eliminate",
+      "richness": 3,
+      "fog": "all",
+      "frontier": "all",
+      "guarding": "varied",
+      "neutral": "random"
+    }
+  ]
+}

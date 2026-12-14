@@ -7,8 +7,10 @@ for (const name of ['campaign','legacy','units','creatures','abilities','heroes'
 const M = globalThis.MV
 const bonuses = {
   oathblade: { damage: 2, hp: 5 }, mistorb: { heal: 6, evade: 5 },
-  sunlance: { damage: 3, mp: 1, hp: 6 }, moonaegis: { heal: 9, hp: 12, evade: 5 },
+  sunlance: { damage: 3, mp: 1, hp: 6 }, moonaegis: { heal: 9, hp: 12, evade: 5, physicalDefense: 5, magicDefense: 5 },
   lionheart: { damage: 5, hp: 22, evade: 5 }, starveil: { heal: 15, evade: 15, mp: 2 },
+  daystar: { damage: 5, mp: 2, hp: 10 }, nightbloom: { heal: 18, hp: 16, evade: 8 },
+  jetstream: { damage: 4, mp: 3, evade: 12 },
 }
 const gear = Object.fromEntries(Object.keys(bonuses).map(id => [id, 1]))
 function start(extra = {}) {
@@ -46,7 +48,7 @@ test('hero gear distinguishes a named hero from the same troop type and the play
   }
 })
 
-test('all six pieces apply only their listed stats to the lord and a veteran hero', () => {
+test('all nine pieces apply only their listed stats to the lord and a veteran hero', () => {
   const { s, lord, odan } = start()
   for (const u of [lord, odan]) {
     const base = M.stats(u)

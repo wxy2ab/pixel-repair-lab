@@ -15,17 +15,17 @@
       'The salt cutter drew Lansi aside. Both charts had the same ink stain, but their tide lines were a fathom apart. Each opening of a sluice left a white scar inside its shaft. The salt ledgers would tell which chart had been altered.'),
     tip:text('地上地下可以互相解围。控制③，东半矿井的我军从山丘出手伤害 +35%，控制④则强化西半矿井。第 4 轮前拿到①可截断北井偷营队，第 5 轮前拿到②可截断南井偷营队。盐契不必带回地面。',
       'Control ③ to gain +35% strike damage from hills in the eastern shaft, ④ for the west. Take ① before round 4 and ② before round 5 to cut off raids through the north and south wells. Leave the ledgers below.'),
-    routes:text('北井通东矿轨，南井通西矿轨。井底熔岩连海族也过不去。旅风靴可直接交给井下的矿工，回春铃留给地表守闸的队伍。第 4 回合井下有追兵。',
-      'The north well reaches the east rail, the south well the west rail. Even Tidekin cannot swim in lava. Equip the miner below with boots from the surface and keep the bell for a sluice crew. Pursuers enter the shafts on turn 4.'),
+    routes:text('北井通东轨，南井通西轨，熔岩无法泅渡。让炉心祭师穿旅风靴，沿轨道取药，从盐契南侧山丘用魔法破甲。地面守闸队留回春铃。第 4 回合井下有追兵。',
+      'North leads east, south leads west. Lava blocks swimmers. Send a booted Kiln Cantor up the rail for the potion, then cast from the hill south of the ledger against armor. Keep the bell at a surface sluice. Pursuers enter below on turn 4.'),
     outro:text('两张图都被改过。一张把堤标往海里挪，一张把钟声写早了半刻。盐契的背面还有半枚铸印，正好嵌进井底那口假潮钟。乌铎把真钟运去了哪里？',
       'Both charts were false. One shifted a dike out to sea, the other sounded the tide early. The half seal on the ledger fitted the counterfeit bell at the bottom of the shaft. Where had Udor sent the real one?'),
     recruits:[...tide,'miner','archer','smith'],enemies:['infantry','archer','miner','stag'],
     home:[3,8],keep:[19,7],vets:[[2,6],[3,10]],
     allies:[['tidelance',6,5],['turtle',6,10],['siren',5,9],['coral',5,7],['archer',4,5],
-      ['miner',15,12,1],['smith',7,3,1]],
+      ['cinderseer',16,11,1],['smith',7,3,1]],
     enemy:[['stag',15,4],['infantry',16,11],['archer',14,10],['miner',10,9,1]],
     guards:[['archer',11,4],['ironwall',16,5,1],['miner',6,11,1]],
-    ambush:[[4,[['runist',12,6,1],['miner',11,10,1]]],
+    ambush:[[4,[['runist',12,6,1],['lamplancer',11,10,1]]],
       [4,[['groveblade',6,5],['archer',5,5]],null,0],[5,[['miner',6,10],['rider',5,10]],null,1],
       [6,[['stag',17,13],['archer',17,12]]],[10,[['rider',13,2],['infantry',14,3]]]],
     gates:[['cave',[6,4],[16,12]],['cave',[7,11],[6,3]]],
@@ -54,7 +54,7 @@
         line('w',0,[5,8],[9,7]);line('w',0,[13,8],[17,7])
         road([6,3],[7,7],[6,11],[11,8],[16,5],[16,8],[16,12])
         road([6,3],[8,5],[11,6],[12,6],[16,5]);road([6,11],[11,10],[16,12])
-        patch('h',0,[16,5],[15,5],[7,10],[6,11],[8,5],[13,8]);patch('.',0,[11,6],[7,7],[16,8])
+        patch('h',0,[16,5],[15,5],[7,10],[6,11],[8,5],[13,8],[6,10],[16,6]);patch('.',0,[11,6],[7,7],[16,8])
       }
     ]
   })
@@ -122,16 +122,16 @@
       'The first and third lamps were lit. A young boatman surfaced among the reeds. “Four lights or we dare not dock,” he whispered, then vanished. Archers on both banks watched for his boat.'),
     tip:text('亮灯不会再熄灭。距亮灯两格内的森林里，友军远程伤害 +25%。东岸弓手守着④，可以用刀兵克制命中，隔岸借火。船台要等灯齐后再登。',
       'Lit lamps stay lit. Ranged strikes from woods within two hexes of a lit lamp gain 25% damage. A blade can exploit the bow guard at ④ to light it from across the water. Enter the jetty only after lighting every lamp.'),
-    routes:text('西侧树林有披风，东侧水道有火晶石。首轮补亮②可吓退偷营骑兵。第 4 回合前点亮④会引开西翼飞兵。让海妖的魔法击破船台重甲。',
-      'Find a cloak by the west reeds and a prism by the east channel. Light ② in round one to stop a raid on the camp. Light ④ before round four to divert the western fliers. Break the jetty armor with a siren.'),
+    routes:text('卫士取西林披风，海妖持火晶石破船台重甲。珊瑚弩手可从水上射岸，也可藏进西林避开鹿背弓手的出林箭。首轮补亮②可吓退偷营骑兵，第 4 回合前点亮④能引开西翼飞兵。',
+      'Give the western cloak to a guard and use the prism on a Siren against the jetty armor. Fire a Reef Archer from water or shelter in the west trees to deny the Stag Archer its bonus. Light ② on turn 1 to stop a raid and ④ before turn 4 to divert fliers.'),
     outro:text('小船靠岸，船工抖开一张湿帆。墨画的风梯直上云端，顶上系着那口真钟。他把缆绳塞给澜汐。「你们去解钟，我守船。」',
       'The boatman unfolded a wet sail. A wind lift drawn in ink rose to a bell tethered in the clouds. He handed Lansi the line. “You free the bell. I’ll mind the boat.”'),
     recruits:[...tide,'archer','groveblade','falcon'],enemies:['groveblade','thornbow','infantry','rider'],
     home:[8,12],keep:[10,2],vets:[[6,12],[10,12]],
-    allies:[['tidelance',6,10],['siren',10,10],['turtle',8,10],['coral',9,11],['archer',7,11]],
-    enemy:[['groveblade',4,6],['thornbow',13,6],['siren',11,5],['rider',7,4]],
+    allies:[['tidelance',6,10],['siren',10,10],['turtle',8,10],['coral',9,11],['reefbow',7,11]],
+    enemy:[['briarbow',4,6],['thornbow',13,6],['siren',11,5],['rider',7,4]],
     guards:[['ironwall',9,7],['archer',8,5],['thornbow',11,7],['infantry',5,4],['archer',13,4]],
-    ambush:[[2,[['stag',5,11],['rider',12,11]],null,1],
+    ambush:[[2,[['stag',5,11],['outrider',12,11]],null,1],
       [4,[['falcon',2,7],['gryphon',3,5]],null,3],[7,[['stag',16,9],['siren',15,7]]]],
     gates:[],posts:[[4,10,0,'鹭灯','Heron'],[14,10,0,'螺灯','Conch'],[5,4,0,'苇灯','Reed'],
       [13,4,0,'月灯','Moon'],[9,7,0,'归舟台','Jetty']],
@@ -146,8 +146,8 @@
       patch('h',1,[8,5],[11,7]);patch('f',1,[13,6],[14,10]);patch('.',1,[9,7])
       road([8,12],[4,10],[5,8],[5,4],[10,2],[13,4],[13,8],[14,10],[8,12])
       road([5,8],[9,7],[13,8]);road([8,12],[9,7],[10,2])
-      patch('h',0,[8,5],[11,7],[7,11]);patch('f',0,[5,10],[4,6],[13,6])
-      line('w',0,[3,8],[4,8]);line('w',0,[14,7],[14,8])
+      patch('h',0,[8,5],[11,7],[7,11]);patch('f',0,[5,10],[4,6],[13,6],[6,10],[12,9])
+      line('w',0,[3,8],[4,8]);line('w',0,[14,7],[14,8]);patch('.',0,[8,6])
     }]
   })
 
@@ -181,7 +181,7 @@
     fragments:[[8,9],[8,8,2],[14,7,2]],goods:[['boots',7,11],['prism',10,10],['bell',9,8,2],['elixir',8,6,2],['cloak',13,7,2]],
     vault:['aurora',11,8,2],
     wards:[ward('village',[18,12],'tidewyrm',{villages:2,attack:26,hp:90}),
-      ward('fragment',[14,7,2],'stormrook',{equipped:1,crystal:4,hp:90})],
+      ward('fragment',[14,7,2],'galeowl',{equipped:1,crystal:4,hp:90})],
     plan:[
       ({fill,line,patch,road})=>{
         fill('w')

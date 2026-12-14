@@ -123,7 +123,7 @@ test('rivals can fight each other and a routed army is skipped without skipping 
 test('invalid map overrides and forged commander effects are refused', () => {
   for(const change of [
     {length:1,stages:[]},{seed:-1},{sides:5},{mode:'demo'},
-    {length:1,stages:[{seed:123}]},{length:1,stages:[{size:4}]},
+    {length:1,stages:[{seed:123}]},{length:1,stages:[{size:5}]},
   ])assert.throws(()=>M.scenario(change))
   for(const mutate of [
     s=>s.config.stages[3]={race:93},s=>s.commands[0].points=99,

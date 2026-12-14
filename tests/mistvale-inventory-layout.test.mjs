@@ -111,7 +111,7 @@ for (const width of [320, 375]) {
 
       await open('[data-do="economy"]:visible', 'economy')
       await tap('[data-eco^="upgrade:armory:"]')
-      await page.locator('[data-plan="armory"] .eco-meter[aria-label="3/4"]').waitFor()
+      await page.locator('[data-plan="armory"] .eco-meter[aria-label="3/5"]').waitFor()
       await tab('capital')
       await tap('[data-eco="capital:citadel"]')
       await page.waitForFunction(() => MV.capitalLevel(MV.board.s) === 3)

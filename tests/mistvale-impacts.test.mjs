@@ -30,7 +30,7 @@ test('the same modifiers determine the forecast, its breakdown and the per-hit e
     const {attacker:p}=M.preview(s,a.id,b.id,0)
     for(const field of ['crit','precision']){
       assert.equal(p.impactReasons.reduce((n,r)=>n+r[field],0),p[field])
-      assert.ok(p[field]>=0&&p[field]<=(field==='crit'?24:12))
+      assert.ok(p[field]>=0&&p[field]<=(field==='crit'?45:12))
     }
     assert.deepEqual(s,before)
     assert.equal(p.critDamage,Math.round(p.damage*1.5))
@@ -116,7 +116,7 @@ test('critical and perfect strikes share no damage, cannot turn a miss into a hi
   assert.equal(seen.size,6)
 })
 
-test('chain lightning rolls per recipient, keeps guaranteed damage and spends SP only once',()=>{
+test('chain lightning rolls per recipient, can miss independently and spends SP only once',()=>{
   const s=arena(),hero={id:'kolan',origin:1,level:1,xp:0,talents:{}}
   const caster=M.spawn(s,{...cell(4,4),side:0,type:'tempest',hero})
   s.hired=['kolan']
@@ -124,8 +124,8 @@ test('chain lightning rolls per recipient, keeps guaranteed damage and spends SP
   const action={kind:'skill',id:caster.id,target:target.id,skill:'art_kolan'}
   const p=M.skillPreview(s,caster.id,action.skill,target.id)
   assert.equal(p.extra[0].id,second.id)
-  const seen=new Set()
-  for(let seed=0;seed<512;seed++){
+  const seen=new Set(),outcomes=new Set()
+  for(let seed=0;seed<4096;seed++){
     const state=structuredClone(s)
     state.rng=state.seed=seed
     const copy=structuredClone(state)
@@ -135,16 +135,78 @@ test('chain lightning rolls per recipient, keeps guaranteed damage and spends SP
     assert.equal(M.skillPoints(state.units[2]),M.skillCap(caster)-p.spCost)
     const hits=events.filter(e=>e.kind==='skill')
     assert.equal(hits.length,2)
+    outcomes.add(hits.map(e=>Number(!!e.miss)).join(''))
     for(const [i,e] of hits.entries()){
       const effect=i?p.extra[0]:p
-      assert.equal(e.damage,e.impact?effect[e.impact+'Damage']:effect.damage)
+      assert.equal(e.chance,effect.chance)
+      if(e.miss)assert.equal(e.impact,undefined)
+      assert.equal(e.damage,e.miss?0:e.impact?effect[e.impact+'Damage']:effect.damage)
       assert.equal(state.units.find(u=>u.id===e.target).hp,M.stats(target).hp-e.damage)
       if(e.impact&&!hits[1-i].impact)seen.add(i+e.impact)
     }
   }
   assert.equal(seen.size,4)
+  assert.equal(outcomes.size,4)
   target.hp=1
   const final=M.skillPreview(s,caster.id,action.skill,target.id)
   assert.equal(final.damage,1)
   assert.equal(final.crit,undefined)
+})
+
+test('the four watches reward exposed targets, both on attack and on retaliation',()=>{
+  const s=arena('h','r')
+  const a=troop(s,0,'archer',4,4),b=troop(s,1,'archer',4,6)
+  const duel=(round,u,v)=>{
+    s.round=round
+    return M.forecast(s,u,v,M.stats(u).attacks[0])
+  }
+  const [dawn,day,dusk,night]=[1,2,3,4].map(i=>duel(i,a,b))
+  assert.equal(day.attacker.phase,Math.round(M.stats(a).attacks[0].damage/4))
+  assert.equal(day.attacker.crit,dawn.attacker.crit+2)
+  assert.equal(day.attacker.precision,dawn.attacker.precision)
+  assert.equal(day.defender.evade,day.attacker.evade+9)
+  assert.equal(day.defender.coverTime,2)
+  assert.equal(day.defender.chance,dawn.defender.chance-2)
+  assert.equal(day.defender.phase,0)
+  assert.equal(night.attacker.phase,0)
+  assert.ok(night.defender.phase>0)
+  assert.equal(night.defender.crit,dawn.defender.crit)
+  assert.deepEqual(dusk,dawn)
+  const counter=duel(2,b,a)
+  assert.equal(counter.defender.crit,day.attacker.crit)
+  assert.equal(counter.attacker.evade,22)
+  assert.equal(counter.defender.impactReasons.find(r=>r.label.en==='High ground').crit,3)
+  assert.equal(counter.defender.impactReasons.find(r=>r.label.en==='Timed ambush').crit,2)
+  for(const [round,allies] of [[1,false],[2,false],[3,false],[4,true]]){
+    const duskborn={...s,campaign:'dusk',round}
+    assert.equal(M.favoredTime(duskborn,a),allies)
+    assert.equal(M.favoredTime(duskborn,b),round===2)
+    assert.equal(M.watchBonus(duskborn,a,'h'),allies?2:0)
+    assert.equal(M.watchBonus(duskborn,{...a,transport:{airborne:true}},'h'),0)
+    assert.equal(M.watchBonus({...duskborn,atlas:2},a,'h'),0)
+  }
+})
+
+test('terrain evasion, crit cover and the miss recovery ceiling use distinct scales',()=>{
+  assert.deepEqual([...'.rbfhwckv'].map(M.groundEvasion),[15,13,13,22,20,8,20,24,22])
+  const shot=land=>{
+    const s=arena('f',land)
+    const a=troop(s,0,'archer',4,4),b=troop(s,1,'archer',4,6)
+    s.round=2
+    assert.equal(M.evasion(s,a),34)
+    return M.forecast(s,a,b,M.stats(a).attacks[0]).attacker
+  }
+  const road=shot('r'),woods=shot('f'),wall=shot('c')
+  assert.ok(woods.chance<road.chance&&woods.crit<road.crit)
+  assert.equal(woods.impactReasons.find(r=>r.label.en==='Woodland cover').crit,-6)
+  assert.equal(wall.impactReasons.find(r=>r.label.en==='Fortifications').crit,-6)
+  assert.ok(!woods.impactReasons.some(r=>r.label.en==='Timed ambush'))
+  assert.equal(M.followup(woods.chance),woods.chance+20)
+  assert.equal(M.followup(road.chance),100)
+  const s=arena('w','w')
+  const hover=troop(s,0,'skybow',4,4),swim=troop(s,1,'reefbow',4,6)
+  assert.equal(M.evasion(s,hover),15)
+  assert.equal(M.evasion(s,swim),18)
+  s.vintage=true
+  assert.equal(M.evasion(s,hover),28)
 })
