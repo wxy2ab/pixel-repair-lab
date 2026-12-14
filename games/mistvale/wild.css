@@ -86,7 +86,7 @@ dialog.wild{width:min(615px,94vw);max-width:94vw;max-height:94dvh;font-variant-n
   .wild-attacks{margin-top:8px}
   .wild .wild-terms{grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:5px}
   .wild-check{padding:6px;font-size:12px}
-  .wild-check .wild-head:last-child{flex-wrap:wrap}
+  .wild-check .wild-head{flex-wrap:wrap}
   .wild-list .wild-record{padding:7px 9px;gap:5px 8px;font-size:14px}
   .wild-prize{gap:5px;padding-top:5px}
   .wild-prize b{font-size:13px}
@@ -97,6 +97,7 @@ dialog.wild{width:min(615px,94vw);max-width:94vw;max-height:94dvh;font-variant-n
   .wild-loot{padding:6px;gap:2px}
   .wild-loot .token{width:34px;height:34px}
   .wild-action{padding:8px}
+  .wild-actor{padding:0 4px 4px}
   .wild-profile p,.wild-action p{font-size:12px}
   .wild .wild-find{height:31px;font-size:12px}
 }

@@ -1,0 +1,40 @@
+{
+  "seed": 317,
+  "length": 3,
+  "mode": "war",
+  "size": 2,
+  "race": 0,
+  "sides": 2,
+  "richness": 3,
+  "frontier": "all",
+  "stages": [
+    {
+      "fog": {
+        "mode": "areas",
+        "sight": 3,
+        "areas": [
+          { "x": 10, "y": 10, "radius": 5 },
+          { "x": 5, "y": 5, "radius": 4 }
+        ],
+        "clear": [
+          { "x": 12, "y": 9, "radius": 1 },
+          { "x": 3, "y": 5, "radius": 1 }
+        ]
+      }
+    },
+    {
+      "mode": "puzzle",
+      "puzzles": 3,
+      "size": 1,
+      "frontier": "events",
+      "fog": "partial"
+    },
+    {
+      "mode": "mixed",
+      "buildings": 3,
+      "puzzles": 2,
+      "size": 1,
+      "fog": "all"
+    }
+  ]
+}

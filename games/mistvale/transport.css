@@ -1,0 +1,16 @@
+.dock-panel,.dock-offer{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;overflow-wrap:anywhere}
+.dock-panel{margin-top:14px}
+.dock-panel h3{margin:0;color:var(--gold);font-size:16px}
+.dock-panel small{color:#c1ced3;line-height:1.55;font-size:13px}
+.dock-panel .btn{white-space:normal;height:auto;min-height:38px;padding:6px 9px;line-height:1.35}
+.dock-offer{--dock-color:#8eebdf;background:linear-gradient(120deg,#183945,#10212e);border:1px solid #4f8585;border-radius:5px;padding:11px}
+.dock-offer.air{--dock-color:#cec2ff;background:linear-gradient(120deg,#2b3254,#122331);border-color:#6b6794}
+.dock-name,.dock-name b,.dock-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px}
+.dock-name{justify-content:space-between}
+.dock-name b,.dock-offer>b,.dock-line{color:var(--dock-color)}
+.dock-locations{display:flex;flex-wrap:wrap;gap:5px}
+.dock-locations .btn,.dock-name .btn{width:auto;max-width:100%;min-height:34px;font-size:13px}
+.dock-locations .btn{padding-inline:6px;font-size:12px;gap:3px}
+.dock-line{font-size:13px}
+.dock-line b{color:#f6e8c6}
+.dock-line .short{color:#ffb097}

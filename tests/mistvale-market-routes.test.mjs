@@ -26,7 +26,7 @@ function replay(chapter, seed, opening) {
   return { start, end:s }
 }
 function pairs(t, chapter, direct, planned) {
-  const games = [2027,2029].map(seed => {
+  const games = [2026,2027,2029].map(seed => {
     const a = replay(chapter,seed,direct), b = replay(chapter,seed,planned)
     const outcome = s => s.phase + ' (' + s.reason + ', round ' + s.round + ')'
     t.diagnostic('Seed ' + seed + ', direct ' + outcome(a.end) + ', planned ' + outcome(b.end))

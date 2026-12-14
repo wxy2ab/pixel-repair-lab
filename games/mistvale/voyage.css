@@ -19,6 +19,7 @@
 #commandbar [data-do=academy],.hero-link{color:#ffdc8c}
 .hero-link{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;font-size:12px}
 .hero-link .ic{width:14px;height:14px}
+.hero-link em{display:inline-flex;align-items:center;gap:3px;font-style:normal;white-space:nowrap}
 .hero-link:hover{text-decoration:underline}
 .hero-badge{position:absolute;left:0;bottom:0;background:#362618;color:#ffdd91;border:1px solid #c6924d;border-radius:3px;min-width:14px;font:bold 11px/13px Georgia}
 #tools [data-do=random]{color:#ffdf83}
@@ -162,6 +163,10 @@
   #modal.menu .btn{font-size:13px}
 }
 @media(max-width:370px){
+  :lang(en) .generator .kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :lang(en) .generator .kinds button{height:55px}
+  :lang(en) .generator .kinds b{font-size:16px;padding:6px}
+  :lang(en) .settings label:has([name=race],[name=project]){grid-column:1/-1}
   #tools [data-do=random]{display:none}
   #commandbar button{padding:0 5px}
   #commandbar .ic{width:14px}
@@ -169,6 +174,8 @@
   #modal.menu .btn{font-size:12px}
 }
 @media(max-width:430px){
+  :lang(en) .settings label:has([name=mixedCity]){grid-column:1/-1}
+  :lang(en) .kinds b{padding-inline:3px;font-size:clamp(13px,3.9vw,16px)}
   :lang(en) #commandbar:has([data-do=orders]) .ic{display:none}
   :lang(en) #commandbar:has([data-do=orders]) button{padding:0 4px}
   :lang(en) #objective .goal-list{gap:0 4px;font-size:10px}
@@ -202,10 +209,6 @@
   @container (max-width:320px){
     #layers .ic,#layers[hidden]~#commandbar span{display:none}
   }
-}
-@media (orientation:landscape) and (any-pointer:coarse) and (min-height:561px){
-  #mission{height:auto;min-height:clamp(88px,13vh,165px)}
-  :lang(en) #mission small{letter-spacing:0}
 }
 @media (orientation:landscape) and (max-height:560px){
   #tools button{width:36px;height:36px}

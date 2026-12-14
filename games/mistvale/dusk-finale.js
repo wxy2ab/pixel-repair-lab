@@ -335,6 +335,7 @@
     hint(s,i,T){
       const u=watch(s,i)
       if(sleeping(s,i))return T('首夜后苏醒','Wakes after first night')
+      if(u&&M.explored?.(s,u)===false)return T('尚未探明','Unexplored')
       if(u)return M.stats(u).name[T('zh','en')]+' '+u.hp+' HP'
       return engraved(s,i)?T('遮蔽中','Covered'):T('倒下 · 夜末复活','Fallen · returns at night’s end')
     },

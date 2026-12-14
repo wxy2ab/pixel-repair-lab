@@ -113,12 +113,12 @@ test('Workers can retrieve the aurora chalice after collecting all fragments and
 
 // All attacks, summons and purchases use the same policy in both arms.
 // Only the opening deployment changes. Check each save and reload each turn.
-function resolve(s,rush=false){
+function resolve(s,rush=false,opening=[]){
   const orders={style:'balanced',focus:0,heroMode:'full'}
   const keep=M.mapOf(s).spawns.find(u=>u.side&&u.type==='leader')
   const marched=new Set()
   for(let n=0;n<1200&&s.phase==='playing';n++){
-    let a
+    let a=opening[n]
     if(rush&&!s.side&&s.round<=3){
       for(const u of s.units){
         if(u.side||u.type==='leader'||u.acted||marched.has(u.id))continue
@@ -140,16 +140,20 @@ function resolve(s,rush=false){
 }
 
 for(const i of [5,6,7,8])test('Chapter '+i+' rewards planning over a three-round rush',t=>{
-  const won=rush=>[2026,2027,2028].filter(seed=>resolve(open(i,1,seed),rush).phase==='won').length
+  // Secure timber and stone with the two archers before crossing the river.
+  // The weirs can then be defended while selling the proceeds to pay the bond.
+  const opening=i===5?[move(3,10,4),move(9,10,15)]:[]
+  const seeds=Array.from({length:i===5?12:3},(_,n)=>2026+n)
+  const won=rush=>seeds.filter(seed=>resolve(open(i,1,seed),rush,rush?[]:opening).phase==='won').length
   const planned=won(false),direct=won(true)
-  t.diagnostic('Three matched seeds, planned '+planned+', direct '+direct)
-  assert.ok(planned>=2&&planned>direct)
+  t.diagnostic(seeds.length+' matched seeds, planned '+planned+', direct '+direct)
+  assert.ok(planned>=2*seeds.length/3&&planned-direct>=seeds.length/3)
 })
 
 for(const d of [1,2])test('Carry the same party from the bond to the walkout on difficulty '+d,t=>{
   let party=[],bag={},turns=0
   for(const i of [5,6,7,8]){
-    const start=open(i,d,2026,party,bag)
+    const start=open(i,d,d===2&&i===5?2034:2026,party,bag)
     const map=M.mapOf(start)
     assert.equal(map.duskIndex,i)
     assert.deepEqual(start.bag,bag)

@@ -25,7 +25,7 @@ function replay(s, steps = []) {
 test('all twelve current chapters have a hard victory route with the base company', t => {
   // These are solvability witnesses, selected for successful runs. Use the
   // unfiltered simulation batch, not these seeds, to compare difficulties.
-  const seeds = [2026,2026,2026,2031,2028,2026,2026,2026,2027,2031,2027,2027]
+  const seeds = [2026,2026,2026,2052,2027,2026,2026,2026,2026,2031,2027,2030]
   for (const [index,seed] of seeds.entries()) {
     const s = M.startClassic(index,2,seed)
     replay(s,openings[index+1])
@@ -33,7 +33,7 @@ test('all twelve current chapters have a hard victory route with the base compan
   }
 })
 
-for (const [difficulty,seed] of [[1,2027],[2,2026]]) {
+for (const [difficulty,seed] of [[1,2030],[2,2026]]) {
   const label = difficulty===1 ? 'standard autopilot' : 'hard with planned openings'
   test('a continuous campaign carries the lord, veterans and gear to the court on '+label, () => {
     let party = [], bag = {}

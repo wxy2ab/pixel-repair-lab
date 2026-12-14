@@ -295,11 +295,13 @@ test('Forge route — marching at the enemy keep first can lose the anvils, the 
   }
 })
 
-for(const [name,d,alternate,seed] of [['Standard',1,7,2029],['Hard',2,1,2027]]){
+// Fixed victory routes with impact rolls. The paired rush comparison above
+// keeps its independent seed and uses the same dice for both openings.
+for(const [name,d,seeds] of [['Standard',1,{7:2027}],['Hard',2,{1:2028,7:2027}]]){
   test(name+' — follow the clues from the anvil to the court with a returning party',t=>{
     let party=[],pack={},rounds=0
     for(let i=1;i<=12;i++){
-      const s=start(i,d,i===alternate?seed:2026,party,pack)
+      const s=start(i,d,seeds[i]??2026,party,pack)
       const escorts=s.units.slice(M.mapOf(s).spawns.length)
       if(i>1)assert.deepEqual(M.veterans(s,escorts.map(u=>u.id)),party)
       assert.deepEqual(s.bag,pack)

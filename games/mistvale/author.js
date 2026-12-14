@@ -224,6 +224,8 @@
       const lineage=Array(i).fill(0)
       if(i)lineage[i-1]=route
       const map=M.mapOf({config,chapter:i,lineage})
+      const previewState=M.fogPreview(map)
+      const fogOptions=T(['无迷雾','局部迷雾','全图迷雾'],['Clear','Partial fog','Full fog'])
       const planes=M.realms(map)
       if(!planes.includes(z))z=planes[0]
       const routes=M.storyRoutes(config,i)
@@ -245,13 +247,17 @@
             <label>${T('本章难度','Difficulty')}<select id="chapter-difficulty">${M.difficultyNames(T).map((v,j)=>option(j,v,ch.difficulty)).join('')}</select></label>
             ${config.length>1?button('allDifficulty',T('应用到全战役','Apply to all')):''}
           </div>
+          <div class="story-challenge"><label>${T('本章迷雾','Chapter fog')}<select id="chapter-fog">
+            ${typeof ch.fog==='object'?'<option disabled selected>'+T('自定义区域','Custom areas')+'</option>':''}
+            ${M.scenarioOptions.fog.map((v,j)=>option(v,fogOptions[j],ch.fog??'off')).join('')}
+          </select></label></div>
           <div class="challenge-facts">${M.difficultySummary(ui,map,ch.difficulty)}</div>
           <h3>${L(ch.title)}</h3>
           <p>${L(ch.opening)}</p>
           <h4>${icon('flag')} ${L(M.missionKind[ch.quest.kind])}　·　${L(M.bridges[ch.crossing])}</h4>
           <div class="post-links">${map.sites.map((p,j)=>planes.length>1?
             button('layer:'+p.z,(j+1)+' · '+L(p.name)+' / '+types[p.z]):
-            `<small>${j+1} · ${L(p.name)} (${p.x+1}, ${p.y+1})</small>`).join('')}</div>
+            `<small>${j+1} · ${L(p.name)} (${M.explored(previewState,p)?[p.x+1,p.y+1].join(', '):M.surveyDirection(map,p,T)})</small>`).join('')}</div>
           <p>${L(M.missionHelp[ch.quest.kind])} ${L(map.goal)}</p>
           <details class="memories"><summary>${T('展开剧情、结局与传承（含剧透）','Reveal plot, ending and choices')}</summary>
             <p>${L(ch.turning)}</p><p>${L(ch.ending)}</p>
@@ -266,15 +272,16 @@
       const tab=dialog.querySelector('.chapter-rail [aria-pressed=true]')
       if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-30
       M.sketch(el('story-map'),map,z)
-      function retune(difficulty,all=false){
-        const chapters=book.chapters.map((c,j)=>all||i===j?{...c,difficulty}:c)
+      function retune(fields,all=false){
+        const chapters=book.chapters.map((c,j)=>all||i===j?{...c,...fields}:c)
         const updated=M.storyConfig({...book,chapters})
         draft=updated
         preview(updated,i,z,route)
       }
-      el('chapter-difficulty').onchange=e=>retune(Number(e.target.value))
+      el('chapter-difficulty').onchange=e=>retune({difficulty:Number(e.target.value)})
+      el('chapter-fog').onchange=e=>retune({fog:e.target.value})
       actions((op,n)=>{
-        if(op==='allDifficulty')retune(ch.difficulty,true)
+        if(op==='allDifficulty')retune({difficulty:ch.difficulty},true)
         if(op==='chapter')preview(config,n,0)
         if(op==='layer')preview(config,i,n,route)
         if(op==='route')preview(config,i,z,n)

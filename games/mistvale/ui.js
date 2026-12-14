@@ -132,11 +132,23 @@
     won:[293,370,440,587,740,880], lost:[293,261,220,164],
     turn:[330,494,660], recruit:[440,554,660], capture:[392,523,784],
     promote:[494,622,740,988], heal:[587,880], select:[520],
+    restore:[523,784,1046], buff:[440,554,659], debuff:[415,329,246],
+    treasure:[659,988,1319], bond:[392,494,587,784], fragment:[523,659],
+    assembled:[523,659,784,1046,1319], outpost:[330,494,659], city:[262,392,523,659,784],
+    contested:[392,330,262],
   }
   M.sound = k => {
     if (!ctx || !M.soundOn || document.hidden) return
     if (k==='move') tone(120,.11,.06,'triangle',0,45)
     if (k==='strike') {tone(160,.2,.15,'triangle',0,38);tone(1400,.18,.038,'sawtooth',0,370)}
+    if (k==='crit'||k==='precision') {
+      tone(205,.27,.19,'triangle',0,38)
+      tone(1720,.18,.042,'sawtooth',0,290)
+      if(k==='precision'){tone(880,.33,.063,'sine',.035);tone(1320,.46,.042,'sine',.11)}
+    }
+    if (k==='fire'||k==='stone'||k==='shot')tone(305,.31,.095,'triangle',0,54)
+    if (k==='storm')tone(1230,.32,.031,'sawtooth',0,130)
+    if (k==='eclipse')tone(98,.38,.091,'triangle',0,395)
     if (k==='miss') tone(390,.2,.04,'triangle',0,125)
     if (melodies[k]) melodies[k].forEach((f,i)=>tone(f,k==='select'?.14:.65,.062,'sine',i*.095))
   }

@@ -12,6 +12,9 @@
     hall:['#223857','#336ab1','#a2eaff'],armory:['#742f22','#d24f20','#ffce4e'],
     lights:['#693e15','#ffaf29','#fff3a2'],pipes:['#074e60','#03bcc3','#bdffff'],
     runes:['#674291','#bd8cff','#ffe6ff'],orbits:['#98452f','#fc8b42','#fff49e'],
+    ship:['#8f5535','#e7b46a','#fff8d3'],air:['#615198','#9fcaff','#f4fcff'],
+    house:['#853032','#ec5e32','#ffb552'],harvest:['#25503a','#4a9639','#bee764'],
+    bastion:['#424268','#8496af','#dceaff'],spring:['#204981','#22c8e4','#cdffff'],
   }
   function stamp(type){
     if(sprites.has(type))return sprites.get(type)
@@ -88,6 +91,78 @@
       b(2,20,20,2,'#55566b');b(4,15,15,2,'#6f84a0');r(4,15,15,1,'#deffff')
       r(6,17,11,1,ink);b(9,17,6,3,'#475575');r(8,17,8,1,'#8296ae')
       r(8,19,8,1,'#8296ae');r(7,20,10,1,'#b7d4e6')
+    }else if(type==='ship'){
+      b(11,2,1,15,dark);b(12,2,6,2,'#d73534');r(12,2,4,1,'#ff9252')
+      for(let i=0;i<9;i++){
+        const x=9-i,w=1+Math.floor(i*.875)
+        r(x-1,6+i,12-x,2,ink);r(x,6+i,11-x,1,hi);r(9,6+i,2,1,mid)
+        r(12,6+i,w+2,2,ink);r(13,6+i,w,1,hi);r(13,6+i,1,1,mid)
+      }
+      r(10,7,1,7,'#ffdb94');r(4,13,5,1,'#f6da9d')
+      b(2,16,20,1,mid);b(4,18,16,2,dark);r(4,17,16,1,dark)
+      for(const x of [6,11,16])r(x,18,2,1,hi)
+      for(const x of [2,10,18]){b(x,21,4,1,'#31b9d8');r(x+3,20,3,1,'#c8ffff')}
+    }else if(type==='air'){
+      // Mirror the three feather tips around the mount's breast jewel.
+      for(const flip of [false,true]){
+        c.save()
+        if(flip){c.translate(24,0);c.scale(-1,1)}
+        r(0,3,4,1,ink)
+        for(const [x,y,w] of [[1,4,3],[2,5,5],[2,6,7],[3,7,7],[4,8,7],[2,10,7],[4,11,6],[5,12,5],[4,14,5],[6,15,4],[8,16,2]]){
+          r(x-1,y,w+2,2,ink);r(x,y,w,1,hi);r(x+w-2,y,2,1,mid)
+          r(x+1,y+1,w,1,dark)
+        }
+        r(3,8,4,1,mid);r(2,9,5,1,dark);r(3,13,5,1,dark)
+        c.restore()
+      }
+      b(10,9,4,10,'#d28337');b(9,11,6,6,'#ffdb6e')
+      r(10,12,4,4,'#4061aa');r(11,11,2,6,'#22c4e5');r(11,12,2,2,hi)
+    }else if(type==='house'){
+      b(4,11,16,10,'#8b4a30');r(5,13,14,7,'#f1cc87')
+      b(16,4,3,7,'#91615a');b(15,3,5,1,'#eab373')
+      for(let i=0;i<10;i++){
+        r(10-i,3+i,4+2*i,2,ink);r(11-i,3+i,2+2*i,1,mid)
+        r(12,3+i,i+1,1,dark);r(11-i,3+i,2,1,hi)
+      }
+      b(10,14,4,7,'#783d33');r(10,14,1,7,hi);r(13,17,1,1,'#fffabe')
+      for(const x of [6,16]){b(x,15,2,3,'#ffa728');r(x,15,2,2,'#ffffbf')}
+      b(11,6,2,4,'#fff277');r(11,11,2,1,'#fff277')
+    }else if(type==='harvest'){
+      b(5,21,14,1,dark);b(10,11,4,10,'#804420');r(10,15,2,6,'#da9148')
+      for(const [x,y,w,h] of [[3,8,8,8],[13,8,8,8],[6,4,12,10],[9,2,6,8],[2,10,20,4],[6,11,12,6]]){
+        b(x,y,w,h,dark);r(x,y,w-1,h-2,mid);r(x,y,w-3,2,hi)
+      }
+      r(5,8,14,5,mid);r(8,5,8,4,mid);r(8,12,7,3,mid)
+      r(7,6,2,2,hi);r(14,4,3,1,hi);r(17,7,2,1,mid);r(4,9,3,1,hi)
+      for(const [x,y] of [[5,10],[10,6],[16,9],[11,12]]){
+        r(x,y,3,3,'#98222a');r(x+1,y+3,1,1,'#98222a')
+        r(x,y,3,2,'#ff5732');r(x,y,1,1,'#fff0a1');r(x+1,y-1,1,1,dark)
+      }
+      r(6,20,3,1,hi);r(15,20,3,1,mid)
+    }else if(type==='bastion'){
+      b(11,2,1,9,'#e6b453');b(12,2,6,3,'#b32031');r(12,2,5,1,'#ff7751')
+      b(4,10,16,11,mid);r(7,10,10,1,hi)
+      for(const x of [2,16]){
+        b(x+1,8,4,13,dark);r(x+1,9,2,11,mid);r(x+1,9,1,9,hi)
+        b(x,6,2,4,mid);b(x+4,6,2,4,mid);r(x+1,8,4,2,mid)
+        r(x,6,2,1,hi);r(x+4,6,2,1,hi);r(x+2,12,2,3,ink)
+        b(x,20,6,2,dark);r(x,20,6,1,mid)
+      }
+      b(9,15,6,7,ink);r(10,13,4,3,ink)
+      for(const x of [9,11,13])r(x,15,1,4,'#c68c47')
+      r(9,16,6,1,'#ffdf95')
+    }else if(type==='spring'){
+      b(4,18,16,4,'#625a78');b(2,16,20,3,'#9997b9')
+      r(2,16,20,1,'#ffe7c5');r(5,15,14,2,dark);r(7,15,10,1,mid)
+      for(const x of [4,14]){
+        b(x,8,6,2,mid)
+        b(x===4?3:19,10,2,3,mid);r(x===4?4:19,10,1,2,hi)
+        b(x===4?8:14,10,2,5,dark);r(x===4?8:15,10,1,4,mid)
+        r(x,9,6,1,mid);r(x+1,8,4,1,hi);r(x+2,7,2,1,mid)
+      }
+      b(11,5,2,10,mid);r(11,5,1,10,hi);r(10,3,4,2,mid);r(11,2,2,2,hi)
+      for(const x of [6,15]){r(x,4,3,1,mid);r(x+1,3,1,3,hi)}
+      r(10,15,4,6,mid);r(11,15,1,6,hi);r(7,21,10,1,mid)
     }else if(['lights','runes','pipes','orbits'].includes(type)){
       b(2,18,20,3,'#776059');r(3,18,18,1,'#ffdb88')
       b(4,6,16,12,dark);b(6,4,12,14,'#233244')

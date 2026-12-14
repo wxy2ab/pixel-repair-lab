@@ -75,7 +75,7 @@ test('both Duskborn outcomes survive a save and display the chosen ending',async
   if(!page)return
   for(const fork of [0,1]){
     const expected=await page.evaluate(([key,fork])=>{
-      const initial=MV.startBook('dusk',11,1,2026),s=structuredClone(initial)
+      const initial=MV.startBook('dusk',11,1,2027),s=structuredClone(initial)
       const p=MV.mapOf(s).landmarks[fork]
       for(const cmd of [{kind:'move',id:1,x:p.x,y:p.y},{kind:'recall',id:1}]){
         if(!MV.act(s,cmd))throw Error('Illegal choice')

@@ -905,6 +905,15 @@ offline('touch planning compares positions without spending an action and predic
 
 offline('Mistvale casts Inspire, shoots across three hexes and restores the buff and report', false, async (page, tile) => {
   const ui = name => click(page, name)
+  // The opening seed normally follows the clock. Replay two critical arrows,
+  // including a lethal last hit whose reported damage is capped to 5 HP.
+  const fixture = await page.evaluate(() => {
+    const initial = MV.newGame(0, 4)
+    return { version: 1, landRules: 2, atlas: initial.atlas, initial, state: initial, log: [] }
+  })
+  await ui('menu')
+  await upload(page, fixture)
+  await ui('confirm')
   await ui('profile')
   const spell = page.locator('#modal .ability-box.buff')
   assert.match(await spell.innerText(), /振奋/)
@@ -935,15 +944,18 @@ offline('Mistvale casts Inspire, shoots across three hexes and restores the buff
   await page.waitForFunction(() => !MV.board.effect && MV.board.s.units.find(u => u.id === 3).acted)
   const checkpoint = await saved(page)
   const target = state => state.units.find(u => u.id === 6)
-  const damage = target(before).hp - target(checkpoint.state).hp
-  assert.ok(damage > 0)
+  const damage = target(before).hp
+  assert.equal(damage, 30)
+  assert.equal(target(checkpoint.state), undefined)
   assert.notEqual(checkpoint.state.rng, before.rng)
   assert.deepEqual(checkpoint.state.units.find(u => u.id === 3).effects, [{ skill: 'rally', source: 1, until: 3 }])
+  await page.locator('dialog.upgrade[open]').waitFor()
+  await ui('close')
   await ui('report')
   const journal = page.locator('dialog.report .journal')
   const entries = await journal.allInnerTexts()
   assert.ok(entries.some(line => /银辉领主.*振奋.*森林游侠/s.test(line)))
-  assert.ok(entries.some(line => line.includes(`森林游侠 → 骸骨守卫 · 3 格 · 伤害 ${damage} · 反击 0`)))
+  assert.ok(entries.some(line => line.includes(`森林游侠 → 骸骨守卫 · 3 格 · 伤害 ${damage} · 反击 0 · 进攻暴击 ×2`)))
   await page.reload()
   await page.waitForFunction(() => window.MV?.board?.s?.units.find(u => u.id === 3)?.acted)
   assert.deepEqual(await page.evaluate(() => MV.board.s), checkpoint.state)

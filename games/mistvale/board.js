@@ -33,6 +33,85 @@
   const diamond = new Path2D('M0 -8 L7 0 0 8 -7 0Z')
   const star = new Path2D('M0 -10 L3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z')
   const gateColors={cave:'#ffb174',wind:'#79f4ff',rift:'#eea3ff'}
+  const known=(s,p)=>!s.fog||M.explored(s,p)
+  // Tileable, low-contrast banks of mist. Nothing in this texture depends on
+  // the hidden terrain, the turn clock or the simulation's random stream.
+  const clouds=[]
+  function cloudTile(z){
+    if(clouds[z])return clouds[z]
+    const tile=document.createElement('canvas'),size=256
+    tile.width=tile.height=size
+    const c=tile.getContext('2d'),image=c.createImageData(size,size)
+    const base=[[16,29,46],[24,21,46],[28,45,70]][z]
+    let seed=641+z
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216
+    const noise=Float32Array.from({length:size*size},random)
+    const value=(x,y)=>noise[(x&255)+256*(y&255)]
+    function octave(x,y,n){
+      const a=Math.floor(x),b=Math.floor(y),mask=n-1
+      const row=j=>mix(value(a&mask,j&mask),value((a+1)&mask,j&mask),x-a)
+      return mix(row(b),row(b+1),y-b)
+    }
+    for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++){
+      const v=y/32+.9*octave(x/64,y/64,4)
+      const t=.46*octave(x/64,v,4)+.28*octave(x/32,v*2,8)+
+        .16*octave(x/16,v*4,16)+.10*value(x,y)
+      const light=Math.round(t*14)/14
+      image.data[i++]=base[0]+light*35
+      image.data[i++]=base[1]+light*50
+      image.data[i++]=base[2]+light*56
+      image.data[i++]=255
+    }
+    c.putImageData(image,0,0)
+    return clouds[z]=tile
+  }
+  // One half-resolution overlay serves all three views. Cut explored cells
+  // out in a single fill to avoid thin seams between neighboring hexes.
+  const corners=[[-24,-42],[24,-42],[48,0],[24,42],[-24,42],[-48,0]]
+  function fogSheet(map,bg,z,mask){
+    if(!mask?.includes(1))return null
+    const sheet=document.createElement('canvas')
+    sheet.width=bg.width/2;sheet.height=bg.height/2
+    const c=sheet.getContext('2d'),open=new Path2D(),rim=new Path2D(),bank=new Path2D()
+    const pattern=c.createPattern(cloudTile(z),'repeat')
+    c.fillStyle=pattern
+    c.fillRect(0,0,sheet.width,sheet.height)
+    c.save();c.scale(2.65,2.25);c.globalAlpha=.39
+    c.fillRect(0,0,sheet.width,sheet.height);c.restore()
+    c.scale(.5,.5)
+    for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){
+      if(mask[x+y*map.w])continue
+      const p=M.center(x,y)
+      open.addPath(hex,new DOMMatrix().translateSelf(p.x,p.y))
+      M.neighbors(x,y).forEach((q,i)=>{
+        if(q.x>=0&&q.y>=0&&q.x<map.w&&q.y<map.h&&!mask[q.x+map.w*q.y])return
+        const [ax,ay]=corners[i],[bx,by]=corners[(i+1)%6]
+        rim.moveTo(p.x+ax,p.y+ay);rim.lineTo(p.x+bx,p.y+by)
+        if(i===3&&q.y<map.h){
+          bank.moveTo(p.x+10,p.y+ay);bank.lineTo(p.x-10,p.y+by)
+        }
+      })
+    }
+    c.lineCap='round'
+    for(const [width,color] of [[40,'#88bcd022'],[24,'#a1d0e023'],[10,'#adcfe937']]){
+      c.strokeStyle=color;c.lineWidth=width;c.stroke(rim)
+    }
+    c.globalCompositeOperation='destination-out'
+    c.fillStyle='#000';c.fill(open)
+    c.globalCompositeOperation='source-over'
+    for(const [width,color] of [[26,'#101a365e'],[12,'#09192f66'],[3,'#a4d2e3bb']]){
+      c.strokeStyle=color;c.lineWidth=width;c.stroke(rim)
+    }
+    // Tall roofs and peaks in the prepainted terrain can extend above the
+    // northern edge of a hidden hex. Feather that lip irrespective of terrain.
+    c.globalCompositeOperation='destination-over'
+    pattern.setTransform(new DOMMatrix().scaleSelf(2))
+    c.strokeStyle=pattern
+    for(const [width,alpha] of [[60,1],[66,.8],[72,.45],[78,.2]]){
+      c.globalAlpha=alpha;c.lineWidth=width;c.stroke(bank)
+    }
+    return sheet
+  }
   // The rim identifies the holder. Gold bars give the defense rank, distinct
   // from building tiers on pennants and numbered flags on mission sites.
   function fortShield(c,p){
@@ -102,6 +181,42 @@
     badges.set(key,image)
     return image
   }
+  // Translate committed events into map feedback. A guardian's envoy can be
+  // several cells away, and the final fragment can open a chest on another layer.
+  function rewardInfo(s,ev,count,en){
+    const T=(zh,english)=>en?english:zh
+    const L=name=>en?name.en:name.zh
+    const side=ev.side??0
+    const claimed=side?T('敌军占领','Rival claim'):T('已占领','Claimed')
+    if(ev.kind==='bound'){
+      const ally=s.units.find(u=>u.id===ev.ally)
+      if(!ally)return
+      return {reward:'bond',at:ally,label:L(M.creatures[ev.type].name),
+        detail:ally.acted?T('收服成功 · 下回合行动','Recruited · Ready next turn'):T('收服成功 · 可立即行动','Recruited · Ready now')}
+    }
+    if(ev.kind==='loot'){
+      const item=M.items[ev.item]
+      if(ev.item==='fragment')return {reward:'fragment',at:ev,count,
+        label:L(item.name)+'  '+count+'/3',detail:count===3?T('藏宝图已拼合','Map complete'):T('收集进度','Collected')}
+      return {reward:'treasure',at:ev,item:ev.item,label:L(item.name)+(ev.item==='purse'?T('  +12 金币','  +12 gold'):''),
+        detail:item.rare?T('获得秘宝','Relic found'):T('获得宝物','Treasure found')}
+    }
+    if(ev.kind==='economy'&&ev.op==='collect')return {reward:'treasure',at:ev,resource:ev.type,
+      label:L(M.ecoResourceNames[ev.type])+' +'+ev.amount,detail:side?T('敌军拾取','Rival supplies'):T('拾取物资','Supplies')}
+    if(ev.kind==='capture')return {reward:'outpost',at:ev,label:T('村庄','Village'),
+      detail:claimed+' · +'+M.villageIncome(s,ev)+T(' 金币/回合',' gold/round')}
+    if(ev.kind==='economy'&&ev.op==='occupy'){
+      const site=M.ecoInspect(s,ev)
+      const change=site.kind==='node'?' · '+L(M.ecoResourceNames[ev.type])+' +'+site.amount+T('/回合','/round'):ev.reset?T(' · 退回一级',' · Reset to tier I'):''
+      return {reward:'outpost',at:ev,label:L(site.title),detail:claimed+change}
+    }
+    if(ev.kind==='objective'&&ev.op==='domain'&&ev.level===1){
+      const site=M.domainMarkers(s)[ev.index]
+      return {reward:'outpost',at:site,label:L(site.name),detail:claimed+T(' · 范围 ',' · Radius ')+site.radius}
+    }
+    if(ev.kind==='city')return {reward:'city',at:ev,label:side?T('敌军占城','Rival occupation'):T('占据主城','Keep occupied'),
+      detail:ev.home===0?T('我方主城失守','Our keep has fallen'):T('驻军期间控制','Held while garrisoned')}
+  }
   class Board {
     constructor(onTap,onHover) {
       this.el=document.querySelector('#board')
@@ -132,12 +247,13 @@
       this.chapter=M.mapOf(s)
       this.s=s
       this.views=[]
+      this.effects=[]
       this.map=null
       this.select(s,null)
       this.setLayer(layer(s.units.find(u=>!u.side && u.type==='leader')||{}))
     }
     setLayer(z) {
-      if(!M.realms(this.chapter).includes(z) || (this.z===z && this.map)) return
+      if(!M.realms(this.chapter).includes(z) || (this.z===z && this.map===M.atLayer(this.s,z))) return
       const map=M.atLayer?.(this.s,z) ?? this.chapter.layers?.[z] ?? (z===0 ? this.chapter : null)
       if(!map) return
       if(this.map && this.w) this.views[this.z]={
@@ -146,6 +262,7 @@
       }
       this.z=z
       this.map=map
+      this.fogMask=this.mist=null
       this.large=map.w>=22 || map.h>=17
       this.bg=M.terrain(this.map)
       this.deep=[]
@@ -159,7 +276,7 @@
           this.keeps.push({...p,side:lords.find(u=>same(u,p))?.side})
         }
       }
-      // The full-resolution terrain is static. Downsample it only once per map.
+      // Terrain variants get a matching thumbnail without losing the camera.
       this.mini.height=cap(154,Math.round(this.mini.width*this.bg.height/this.bg.width),300)
       this.thumbnail=document.createElement('canvas')
       this.thumbnail.width=this.mini.width
@@ -174,7 +291,8 @@
       this.loot=[...(this.chapter.loot||[]),this.chapter.treasure].filter(p=>p && here(p))
       this.markerState=null
       this.focus=this.s.units.find(u=>!u.side && u.type==='leader' && here(u)) ||
-        this.s.units.find(u=>!u.side && here(u)) || this.portals[0] || this.landmarks[0] ||
+        this.s.units.find(u=>!u.side && here(u)) || this.portals.find(p=>known(this.s,p)) ||
+        this.landmarks.find(p=>known(this.s,p)) ||
         {x:(map.w-1)/2,y:(map.h-1)/2}
       if(this.hover) this.onHover(null)
       this.hover=null
@@ -280,7 +398,7 @@
       this.camera(x+(this.x-x)*z/this.scale,y+(this.y-y)*z/this.scale,z,true)
     }
     reveal(unit,center=false) {
-      if(!unit) return
+      if(!unit||!known(this.s,unit))return
       if(layer(unit)!==this.z) this.setLayer(layer(unit))
       if(layer(unit)!==this.z)return
       const {x,y}=pos(unit)
@@ -293,8 +411,13 @@
     }
     select(s,unit,cells=[],cast='') {
       this.s=s
+      if(this.map&&this.chapter!==M.mapOf(s)){
+        this.chapter=M.mapOf(s)
+        this.setLayer(this.z)
+      }
+      if(unit&&!known(s,unit))unit=null
       this.selected=unit
-      this.recruits=cells
+      this.recruits=s.fog?cells.filter(p=>known(s,p)):cells
       this.guardians=M.wildUnits(s)
       this.guardianBadges=[]
       for(const u of this.guardians){
@@ -306,14 +429,21 @@
       const ready=unit&&!unit.side&&!s.side&&!cells.length&&!cast
       this.moves=ready?M.moves(s,unit.id):[]
       for(const p of this.moves){
+        if(!known(s,p))continue
         if(s.fieldwork)p.terrainPlay=M.terrainPlay(s,unit,p)
         if(s.campaign==='tide'&&s.chapter===9)p.burn=Math.min(unit.hp-1,M.tideGlare(s,unit,p))
       }
       this.targets=ready?M.targets(s,unit.id):[]
+      if(s.fog&&(this.targets.length||this.skillTargets.length)){
+        const ids=new Set(s.units.filter(p=>known(s,p)).map(u=>u.id))
+        this.targets=this.targets.filter(id=>ids.has(id))
+        this.skillTargets=this.skillTargets.filter(id=>ids.has(id))
+      }
       this.pincers=[]
       if(this.moves.length&&M.stats(unit).attacks.some(a=>a.range==='melee')){
-        const foes=s.units.filter(v=>v.side!==unit.side&&M.distance(v,unit)<=unit.mp+1)
+        const foes=s.units.filter(v=>v.side!==unit.side&&known(s,v)&&M.distance(v,unit)<=unit.mp+1)
         for(const p of this.moves){
+          if(!known(s,p))continue
           const ghost={...p,side:unit.side,id:unit.id}
           const foe=foes.find(v=>M.pincerPartner(ghost,v,s.units))
           if(foe&&!M.defensePreview?.(s,unit,p)?.failed)this.pincers.push({p,foe})
@@ -330,6 +460,7 @@
       const el=this.el, active=new Map()
       const xy=e=>{ const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top} }
       const flagAt=point=>this.landmarks.find(p=>{
+        if(!known(this.s,p))return false
         const {x,y,size}=this.flagPosition(p,this.scale)
         return Math.abs(point.x-this.x-x)<=11*size && Math.abs(point.y-this.y-y+2*size)<=9*size
       })
@@ -404,7 +535,7 @@
       this.mini.onpointermove=e=>{if(this.mini.hasPointerCapture(e.pointerId))pan(e)}
     }
     mark(p,color,fill,width=2,size=1) {
-      if(layer(p)!==this.z) return
+      if(layer(p)!==this.z||!known(this.s,p)) return
       const c=this.ctx,{x,y}=pos(p)
       c.save(); c.translate(x,y); c.scale(size,size)
       if(fill){c.fillStyle=fill;c.fill(hex)}
@@ -413,8 +544,9 @@
     markers() {
       // The game commits an action by replacing the state. Tokens are stable
       // between commits, including while panning a large, densely built map.
-      if(this.markerState===this.s&&this.markerWards===this.s.wards)return
+      if(this.markerState===this.s&&this.markerWards===this.s.wards&&this.markerFog===this.s.fog)return
       this.markerState=this.s
+      this.markerFog=this.s.fog
       this.markerWards=this.s.wards
       this.rays=this.s.echo?M.books.dusk.rayCells(this.s):[]
       this.listen=this.s.echo?M.books.dusk.listening(this.s):[]
@@ -433,6 +565,13 @@
         for(const p of wave.spawns)if(layer(p)===this.z)this.arrivals.push({p,friendly:p.side===0||!!turned})
       }
       this.tokens=this.portals.map(p=>({p,kind:p.kind}))
+      this.sites=M.worldMarkers(this.s).filter(p=>layer(p)===this.z&&known(this.s,p))
+      for(const p of this.sites)this.tokens.push({p,kind:p.kind,color:p.color,field:true})
+      this.unstable=[]
+      if(this.s.shifts)this.chapter.terrainEvents.forEach((e,i)=>{
+        for(const p of e.changes)if(layer(p)===this.z&&
+          (!this.s.shifts.fired.includes(i)||this.s.shifts.waiting.includes(M.villageKey(p))))this.unstable.push(p)
+      })
       for(const p of this.chapter.beacons||[]) if(layer(p)===this.z)this.tokens.push({p,kind:'beacon'})
       for(const p of this.loot){
         if(this.guardians.some(u=>same(u,p)))continue
@@ -444,6 +583,32 @@
         const color=M.colors[p.side]??(p.kind==='mission'?(p.done?'#7cffae':'#ff912a'):p.kind==='puzzle'?'#affffc':'#e6cf75')
         this.tokens.push({p,kind:p.kind,color,site:true})
       }
+      if(this.s.fog){
+        const seen=p=>known(this.s,p)
+        this.tokens=this.tokens.filter(({p})=>seen(p))
+        this.arrivals=this.arrivals.filter(({p})=>seen(p))
+        this.unstable=this.unstable.filter(seen)
+        this.forts=this.forts.filter(seen)
+      }
+    }
+    updateFog() {
+      const mask=this.s.fog?M.fogMap(this.s,this.z):null
+      const old=this.fogMask
+      if(mask===old)return
+      this.fogMask=mask
+      // Cloning a save may produce an identical mask for every enemy command.
+      if(mask&&old&&mask.length===old.length&&mask.every((v,i)=>v===old[i]))return
+      this.mist=fogSheet(this.map,this.bg,this.z,mask)
+      this.miniReady=false
+    }
+    scoutDot(p) {
+      const hover=same(p,this.hover)
+      if(!hover&&!M.neighbors(p.x,p.y,this.z).some(q=>
+        q.x>=0&&q.y>=0&&q.x<this.map.w&&q.y<this.map.h&&known(this.s,q)))return
+      const c=this.ctx,{x,y}=pos(p)
+      c.beginPath();c.arc(x,y,hover?8:5,0,Math.PI*2)
+      c.strokeStyle=hover?'#ffedb0':'#a0d6dfad';c.lineWidth=2;c.stroke()
+      c.fillStyle=hover?'#ffe5a674':'#82cde33a';c.fill()
     }
     draw(ms) {
       const {ctx:c,dpr,scale:z,map,bg,s,selected}=this
@@ -458,9 +623,12 @@
       c.fillRect(0,0,bg.width,bg.height)
       const x0=Math.max(0,Math.floor((-this.x/z-128)/72)),x1=Math.min(map.w,Math.ceil((this.w-this.x)/z/72)+1)
       const y0=Math.max(0,Math.floor((-this.y/z-192)/84)),y1=Math.min(map.h,Math.ceil((this.h-this.y)/z/84)+1)
-      const visible=p=>p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1
+      const onScreen=p=>p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1
+      const visible=p=>onScreen(p)&&known(s,p)
+      this.updateFog()
       this.markers()
-      const units=[...s.units,...this.guardians].filter(u=>layer(u)===this.z)
+      const units=[...s.units,...this.guardians].filter(u=>layer(u)===this.z&&known(s,u))
+      if(this.mist)c.drawImage(this.mist,0,0,bg.width,bg.height)
       if(this.overviewing){
         c.scale(1/z,1/z)
         this.pins(c,z,z,units,false)
@@ -471,13 +639,26 @@
       if(this.grid && z>=.36) {
         c.save();c.strokeStyle=this.z===1?'#c7e2ff40':'rgba(29,40,34,.24)';c.lineWidth=.85/z
         for(let i=x0;i<x1;i++) for(let j=y0;j<y1;j++){
+          if(this.fogMask?.[i+j*map.w])continue
           const {x,y}=M.center(i,j)
           c.translate(x,y);c.stroke(hex);c.translate(-x,-y)
         }
         c.restore()
       }
       for(const p of this.deep)if(visible(p))this.mark(p,'#1a496246','#0b28545e',1,.99)
-      for(const p of this.moves)if(visible(p)){
+      if(this.unstable.length){
+        c.save();c.setLineDash([8,5])
+        for(const p of this.unstable)if(visible(p))this.mark(p,'#ffad64','#ee742017',2.7,.82)
+        c.restore()
+      }
+      const area=this.sites.find(p=>p.radius&&(same(p,this.hover)||!this.hover&&same(p,selected)))
+      if(area)for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++){
+        const p={x,y,z:this.z}
+        const d=M.distance(p,area)
+        if(d<=area.radius)this.mark(p,d===area.radius?area.color:'transparent',area.color+'28',1.8,.98)
+      }
+      for(const p of this.moves)if(onScreen(p)&&layer(p)===this.z){
+        if(!known(s,p)){this.scoutDot(p);continue}
         if(p.burn)this.mark(p,'#ff9b63','#ee521d4f',2.2,.91)
         else if(p.terrainPlay)this.mark(p,'#ffe07b','#edb53442',2.5,.9)
         else this.mark(p,'#acfbf496','#50c4dc39',1.35,.98)
@@ -524,9 +705,10 @@
         for(const u of nearby)if(!u.side&&u.hp>1&&M.tideGlare(s,u))this.mark(u,'#ff8e65','#f44e3433',4,.98)
       }
       const occupied=new Set(nearby.map(M.villageKey))
-      for(const {p,kind,site} of this.tokens){
+      for(const {p,kind,site,field} of this.tokens){
         if(!visible(p))continue
         const taken=occupied.has(M.villageKey(p))
+        if(field){M.worldToken(c,pos(p),p,taken);continue}
         if(site){M.drawSite(c,pos(p),p,taken,ms);continue}
         if(kind!=='beacon'){M.drawToken(c,pos(p),kind,ms,taken,same(p,this.hover));continue}
         const {x,y}=pos(p)
@@ -558,7 +740,7 @@
           c.lineCap='round';c.setLineDash([1,10]);c.lineWidth=5;c.strokeStyle='#fffbcc'
           c.beginPath()
           for(const p of [selected,...step.path]) {
-            if(!p||layer(p)!==this.z) continue
+            if(!p||layer(p)!==this.z||!known(s,p))break
             const {x,y}=pos(p);c.lineTo(x,y)
           }
           c.stroke();c.restore()
@@ -670,6 +852,8 @@
         c.strokeText(sign,-24,y);c.fillText(sign,-24,y)
       }
       if(tired) c.globalAlpha*=.73
+      const mount=M.travelMode(this.s,u)
+      if(mount==='air'){bob-=7;M.drawMount(c,mount)}
       const custom=M.frameFor?.(u)
       const frame=custom?.rect || frames[M.index(u)]
       const sheet=custom?.image || sprites
@@ -679,6 +863,7 @@
         c.drawImage(sheet,...frame,-Math.floor(w/2),20-w+bob,w,w)
       }
       c.globalAlpha=alpha
+      if(mount==='ship')M.drawMount(c,mount)
       if(own&&(this.s.tide||this.s.quest))this.campaignBadge(c,u,bob)
       if(u.wild!==undefined||u.effects?.length){
         const angry=u.wild!==undefined&&this.s.wild[u.wild].phase==='angry'
@@ -724,6 +909,7 @@
       return {x:Math.max(10*size,px),y:Math.max(12*size,py),size}
     }
     flag(c,p,z) {
+      if(!known(this.s,p))return
       const {x,y,size}=this.flagPosition(p,z)
       const complete=M.landmarkDone?.(this.s,p.number-1)
       const quiet=this.chapter.mission==='cipher'&&!complete
@@ -746,6 +932,7 @@
     pins(g,kx,ky,units,mini) {
       const sz=mini?1:cap(.72,kx*3,1.25)
       const pin=(p,fn)=>{
+        if(!known(this.s,p))return
         const {x,y}=pos(p)
         g.save();g.translate(x*kx,y*ky);g.scale(sz,sz);fn();g.restore()
       }
@@ -784,7 +971,7 @@
         }
       })
       for(const p of this.keeps)pin(p,()=>{
-        g.fillStyle=M.colors[p.side]??'#d9d6cd'
+        g.fillStyle=M.colors[M.keepSide(this.s,p,p.side)]??'#d9d6cd'
         g.stroke(watchtower);g.fill(watchtower)
         g.fillStyle='#182438';g.fillRect(-2,2,4,6)
         g.fillStyle='#fff4cd';g.fillRect(-7,-2,14,2)
@@ -822,6 +1009,7 @@
       const {width:w,height:h}=this.mini,kx=w/bg.width,ky=h/bg.height
       g.resetTransform()
       g.drawImage(this.thumbnail,0,0)
+      if(this.mist)g.drawImage(this.mist,0,0,w,h)
       g.fillStyle='#0e213449';g.fillRect(0,0,w,h)
       this.pins(g,kx,ky,units,true)
       // Clip the frame to the actual map, including the padded edges.
@@ -855,10 +1043,15 @@
         c.scale(radius,radius);c.strokeStyle='#fff4bc';c.lineWidth=2/radius;c.stroke(hex)
         c.restore()
       }
+      if(e?.action&&e.z===this.z)M.battleFX.draw(c,e)
+      if(e?.reward&&e.z===this.z)M.rewardFX.draw(c,e)
       this.effects=this.effects.filter(f=>ms-f.time<f.duration)
-      for(const f of this.effects){
+      const occupied=[]
+      for(let i=this.effects.length-1;i>=0;i--){
+        const f=this.effects[i]
         if(layer(f)!==this.z)continue
         const t=Math.max(0,(ms-f.time)/f.duration)
+        if(f.theme){M.battleFX.caption(this,c,f,t,occupied);continue}
         c.save()
         c.translate(f.x,f.y-38-t*38);c.globalAlpha=Math.min(1,(1-t)*3)
         c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#17212a';c.lineWidth=5
@@ -880,6 +1073,10 @@
     // Work on a throwaway visual copy. Save data always contains a complete action.
     async animate(before,after,events,fast,miss) {
       const s=structuredClone(before)
+      // Include discoveries made by this command, including a ranged attacker
+      // revealed on contact. Unveil a player's walk one step at a time.
+      const scouting=s.fog&&!s.side&&events.some(e=>e.kind==='move')
+      if(after.fog&&!scouting)s.fog=after.fog
       this.select(s,null)
       const find=id=>s.units.find(u=>u.id===id)??this.guardians.find(u=>u.id===id)
       const tween=(duration,frame)=>new Promise(resolve=>{
@@ -893,27 +1090,72 @@
         requestAnimationFrame(step)
       })
       const label=(u,word,color)=>this.effects.push({...pos(u),z:layer(u),label:word,color,time:performance.now(),duration:fast?360:690})
+      let spellOrigin,fragments
+      const en=document.documentElement.lang.startsWith('en')
+      const still=matchMedia('(prefers-reduced-motion: reduce)').matches
       for(const ev of events) {
         const u=find(ev.id)
+        if(s.fog&&ev.kind!=='move'&&ev.kind!=='travel'){
+          const source=u??after.units.find(v=>v.id===ev.id)
+          if(source&&!known(s,source)||ev.x!==undefined&&!known(s,ev)||
+            ev.target!==undefined&&!known(s,find(ev.target)))continue
+        }
         const fx=this.effect={id:ev.id,z:layer(u||ev),t:0}
-        if(ev.kind==='move'){
+        if(ev.kind==='loot'&&ev.item==='fragment')fragments=(fragments??M.fragments(before))+1
+        const prize=rewardInfo(after,ev,fragments,en)
+        if(prize){
+          const {at,reward,label,detail,item,count,resource}=prize
+          if(!known(after,at)){this.effect=null;continue}
+          const side=ev.side??0,point=pos(at),z=layer(at)
+          if(ev.kind==='bound'){
+            this.guardians=this.guardians.filter(v=>v.wild!==ev.den)
+            s.units.push(structuredClone(at))
+          }
+          // Refresh only the markers affected by this step on the visual copy.
+          // Combatants, remaining moves and future reinforcements still animate in order.
+          if(ev.kind==='loot'){s.taken=after.taken;s.opened=after.opened}
+          if(ev.kind==='capture')s.villages[M.villageKey(at)]=side
+          if(ev.kind==='economy'||ev.kind==='capture')s.eco=after.eco
+          if(ev.op==='domain')s.domains=after.domains
+          this.markerState=null
+          this.reveal(at,this.overviewing||this.scale<.5)
+          Object.assign(fx,{reward,point,z,side,item,count,resource,en,still})
+          const theme=side?'contested':reward
+          const milestone=reward==='city'||count===3||M.items[item]?.rare
+          const duration=still?330:side?450:milestone?1040:reward==='outpost'||resource?680:830
+          M.sound(count===3?'assembled':theme)
+          this.effects.push({...point,z,label,detail,theme,reward,still,time:performance.now(),duration:fast?440:duration+150})
+          await tween(duration,t=>{fx.t=t})
+        }else if(ev.kind==='move'){
           for(const step of ev.path) {
+            if(scouting)M.revealFog(s,u,[{...ev,path:[step]}])
+            if(!known(s,step)){Object.assign(u,step);continue}
             this.reveal(step)
+            if(!known(s,u)){
+              Object.assign(u,step)
+              await tween(132,t=>{fx.fade=t})
+              continue
+            }
             const a=pos(u),b=pos(step)
             M.sound('move')
             await tween(132,t=>{fx.dx=(b.x-a.x)*t;fx.dy=(b.y-a.y)*t-9*Math.sin(t*Math.PI)})
             Object.assign(u,step); fx.dx=fx.dy=0
           }
+          if(scouting)s.fog=after.fog
         }else if(ev.kind==='travel'){
-          this.reveal(ev.from)
-          M.sound('promote')
-          fx.spark=pos(ev.from)
           fx.color=ev.portal==='recall'?'#e1bbff':M.tokenColor(ev.portal)
-          await tween(240,t=>{fx.t=t;fx.fade=1-t;fx.dy=-18*t})
+          if(known(s,ev.from)){
+            this.reveal(ev.from)
+            M.sound('promote')
+            fx.spark=pos(ev.from)
+            await tween(240,t=>{fx.t=t;fx.fade=1-t;fx.dy=-18*t})
+          }
           Object.assign(u,ev.to)
-          fx.z=layer(ev.to);fx.spark=pos(ev.to)
-          this.reveal(ev.to,true)
-          await tween(260,t=>{fx.t=t;fx.fade=t;fx.dy=-18*(1-t)})
+          if(known(s,ev.to)){
+            fx.z=layer(ev.to);fx.spark=pos(ev.to)
+            this.reveal(ev.to,true)
+            await tween(260,t=>{fx.t=t;fx.fade=t;fx.dy=-18*(1-t)})
+          }
         }else if(ev.kind==='defense'){
           this.reveal(ev,this.overviewing||this.scale<.5)
           const p=pos(ev)
@@ -929,27 +1171,15 @@
           await tween(ev.failed?370:280,t=>{
             fx.t=t;fx.shake=Math.sin(t*18)*(6+ev.level)*(1-t)
           })
-        }else if(ev.kind==='skill'){
-          const v=find(ev.target),a=pos(u),b=pos(v),k=M.skills[ev.skill]
-          this.reveal(v)
-          M.sound(k.enemy?'strike':'heal')
-          await tween(240,t=>{fx.orb={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)-15-24*Math.sin(t*Math.PI)}})
-          fx.orb=null;fx.spark=b;fx.color=k.enemy?'#ff87ae':k.kind==='heal'?'#86ffc1':'#ffe080'
-          v.hp+=ev.amount-(ev.damage??0)
-          label(v,ev.damage?'−'+ev.damage:ev.amount?'+'+ev.amount:k.name[document.documentElement.lang.startsWith('en')?'en':'zh'],fx.color)
-          await tween(360,t=>{fx.t=t})
-        }else if(ev.kind==='bound'){
-          this.guardians=this.guardians.filter(v=>v.wild!==ev.den)
-          const v=after.units.find(x=>x.id===ev.ally)
-          s.units.push(v)
-          this.reveal(v)
-          M.sound('promote');fx.spark=pos(v);fx.color='#ffe393'
-          await tween(460,t=>{fx.t=t})
+        }else if(ev.kind==='skill'||(ev.kind==='strike'&&ev.impact)){
+          const v=find(ev.target)
+          await M.battleFX.play(this,ev,u,v,spellOrigin??u,tween,fast,still)
+          if(ev.kind==='skill')spellOrigin??=v
         }else if(ev.kind==='strike'){
           this.reveal(ev)
           const a=pos(u),b=pos(ev),v=find(ev.target)
           const ranged=ev.range==='ranged'
-          await tween(132,t=>{
+          if(!still)await tween(132,t=>{
             fx.dx=(b.x-a.x)*t*(ranged?.12:.45)
             fx.dy=(b.y-a.y)*t*(ranged?.12:.45)-4*Math.sin(t*Math.PI)
             if(ranged) fx.orb={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)-15-18*Math.sin(t*Math.PI)}
@@ -958,11 +1188,11 @@
           v.hp=ev.hp
           M.sound(ev.damage?'strike':'miss')
           label(v,ev.damage?'−'+ev.damage:miss,ev.damage?'#ffd297':'#eff6ff')
-          const {dx,dy}=fx
-          if(ev.damage) {fx.spark={x:b.x,y:b.y-8};fx.color='#ffe08b'}
+          const {dx=0,dy=0}=fx
+          if(!still&&ev.damage) {fx.spark={x:b.x,y:b.y-8};fx.color='#ffe08b'}
           await tween(214,t=>{
             fx.dx=dx*(1-t);fx.dy=dy*(1-t);fx.t=t
-            fx.shake=(ev.damage?Math.sin(t*18)*7:15*Math.sin(t*Math.PI))*(1-t)
+            if(!still)fx.shake=(ev.damage?Math.sin(t*18)*7:15*Math.sin(t*Math.PI))*(1-t)
           })
         }else if(ev.kind==='death'&&u){
           await tween(280,t=>{fx.fade=1-t;fx.dy=t*14})
@@ -970,7 +1200,7 @@
           else s.units.splice(s.units.indexOf(u),1)
         }else if(ev.kind==='heal'){
           u.hp=ev.hp;label(u,'+'+ev.amount,'#99ff9b')
-        }else if(ev.kind==='loot'||ev.kind==='item'||ev.kind==='revive'){
+        }else if(ev.kind==='item'||ev.kind==='revive'){
           if(ev.kind==='revive') u.hp=ev.hp
           this.reveal(u)
           M.sound('capture')
@@ -983,12 +1213,17 @@
           fx.z=layer(created)
           this.reveal(created);fx.spark=pos(created);fx.color='#fff1a1'
           await tween(390,t=>{fx.t=t;fx.fade=t})
-        }else if(ev.kind==='capture') M.sound('capture')
-        else if(ev.kind==='turn' && !ev.side) M.sound('turn')
+        }else if(ev.kind==='terrain'&&ev.x!==undefined){
+          this.select(after,null)
+          this.reveal(ev)
+          M.sound('strike');fx.spark=pos(ev);fx.color='#ffc777'
+          await tween(390,t=>{fx.t=t})
+        }else if(ev.kind==='turn' && !ev.side) M.sound('turn')
         this.effect=null
       }
       this.s=after
       this.guardians=M.wildUnits(after)
+      this.dirty=true
     }
   }
   M.Board=Board

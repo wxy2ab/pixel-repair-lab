@@ -12,7 +12,7 @@
   function diagram(ui,u,cells,rows,current,target){
     const {s,T,L,layerName}=ui
     const map=M.atLayer(s,u.z)
-    const pieces=new Map([...s.units,...M.wildUnits(s)].filter(v=>v.z===u.z).map(v=>[key(v),v]))
+    const pieces=new Map([...s.units,...M.wildUnits(s)].filter(v=>v.z===u.z&&M.explored?.(s,v)!==false).map(v=>[key(v),v]))
     const active=new Map(rows.map((r,i)=>[key(r.cell),i]))
     const area=target?[...rows.map(r=>r.cell),u,target]:cells
     const bound=(fn,k)=>fn(...area.map(c=>c[k]))
@@ -21,8 +21,12 @@
     const view=[36*x1-26,41.57*y1-23,(x2-x1)*36+52,(y2-y1+.5)*41.57+46]
     const grid=[]
     for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++){
-      const p={x,y,z:u.z},code=map.tiles[y][x],i=active.get(key(p)),row=rows[i],v=pieces.get(key(p))
-      const [cx,cy]=point(p),enemy=v&&v.side!==u.side
+      const p={x,y,z:u.z},[cx,cy]=point(p)
+      if(M.explored?.(s,p)===false){
+        grid.push(`<path transform="translate(${cx} ${cy})" d="${hex}" fill="#172734" stroke="#0d1e2a"/>`)
+        continue
+      }
+      const code=map.tiles[y][x],i=active.get(key(p)),row=rows[i],v=pieces.get(key(p)),enemy=v&&v.side!==u.side
       const border=v===target&&v?'#ff876e':row===current?'#ffe397':v===u?'#79e9ff':row?'#b0dad3':'#0d1e2a'
       const value=row?(target?Math.round(row.risk.dealt):row.cell.danger.length):null
       const fill=row?(target?'#1f615b':value>1?'#823d39':value?'#805632':'#275958'):colors[code]
@@ -78,8 +82,13 @@
       const p=row.cell
       const delta=n=> (n>0?'+':'')+Number(n.toFixed(1))
       const pinned=baseline&&baseline.cell===p&&baseline.index===row.index
+      const impactDelta=(stat,label)=>{
+        const n=row.odds.attacker[stat]-baseline.odds.attacker[stat]
+        return n?' · '+label+' '+delta(n)+T(' 点',' pp'):''
+      }
       const compare=baseline&&!pinned?`<div class="plan-delta">${T('对比 ','vs ')}${coords(baseline.cell)}
-        ${target?' · '+T('造成 ','Dealt ')+delta(row.risk.dealt-baseline.risk.dealt)+' · '+T('承受 ','Taken ')+delta(row.risk.taken-baseline.risk.taken):
+        ${target?' · '+T('造成 ','Dealt ')+delta(row.risk.dealt-baseline.risk.dealt)+' · '+T('承受 ','Taken ')+delta(row.risk.taken-baseline.risk.taken)+
+          impactDelta('crit',T('暴击率','Crit'))+impactDelta('precision',T('会心率','Perfect')):
           ' · '+T('闪避 ','Evade ')+delta(p.evade-baseline.cell.evade)+'%'}
         · ${T('威胁 ','Threats ')}${delta(p.danger.length-baseline.cell.danger.length)}</div>`:''
       const choices=rank.attacks.map((a,i)=>({i,a})).filter(({i})=>cells.some(c=>c.rows.some(r=>r.foe===target?.id&&r.index===i)))
@@ -105,13 +114,14 @@
         <div class="plan-controls"><div class="plan-actor">${portrait(u)}<div><b>${L(rank.name)}</b><small>${L(M.roles[M.formation(u)])} · HP ${u.hp} · ${icon('move')} ${u.mp}</small></div></div>
           <select data-plan="target" aria-label="${targetText}">${option(0,T('防守 · 威胁范围','Defense · Threats'),!target)}${targets.map(v=>option(v.id,name(v),v===target)).join('')}</select>
           ${choice}</div>
-        ${!targets.length?`<p class="plan-note">${T('移动后仍无可普攻的敌军。先看哪些落点会受到威胁。','No enemy in normal attack range after moving. Check exposure before advancing.')}</p>`:''}
+        ${s.fog?`<p class="plan-note">${T('仅推演已探索的路线和已发现的敌军。迷雾中可能还有伏兵。','Only explored routes and spotted enemies are shown. Unseen troops may ambush you.')}</p>`:
+          !targets.length?`<p class="plan-note">${T('移动后仍无可普攻的敌军。先看哪些落点会受到威胁。','No enemy in normal attack range after moving. Check exposure before advancing.')}</p>`:''}
         <div class="plan-layout"><div class="plan-chart">
           <div class="plan-caption">${target?T('选数字格比较预计伤害','Tap a number to compare estimated damage'):T('选数字格查看能攻到这里的敌军数','Tap a number to see how many enemies can reach that hex')}</div>
           ${diagram(ui,u,cells,rows,row,target)}${labels}
-          <div class="plan-switch"><button data-shift="-1" aria-label="${T('上一格','Previous hex')}">‹</button>
+          <div class="plan-switch"><button data-shift="-1" aria-label="${T('上一格','Previous hex')}">‹ <span>${T('上一格','Previous')}</span></button>
           <select data-plan="cell" aria-label="${focus}">${loc}</select>
-          <button data-shift="1" aria-label="${T('下一格','Next hex')}">›</button></div></div>
+          <button data-shift="1" aria-label="${T('下一格','Next hex')}"><span>${T('下一格','Next')}</span> ›</button></div></div>
           <div class="plan-results"><div class="plan-line"><b>${posName(p)}</b><span>${icon('move')} ${p.cost}　${icon('shield')} ${p.evade}%</span></div>
             ${p.hp!==u.hp?`<div class="first-strike">${T('到达后','On arrival')} HP ${u.hp} → ${p.hp}</div>`:''}
             ${details}

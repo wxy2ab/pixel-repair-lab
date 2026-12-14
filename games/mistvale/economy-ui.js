@@ -103,7 +103,8 @@
       `<canvas class="eco-glyph" data-glyph="${type}" width="24" height="24" aria-hidden="true"></canvas>`
     const place = p => T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])[p.z ?? 0] + ` · ${p.x + 1},${p.y + 1}`
     const locations = []
-    const locate = p => button('locate:' + (locations.push(p) - 1), icon('frame') + place(p), 'eco-locate')
+    const known = p => M.explored?.(s, p) !== false
+    const locate = p => known(p) ? button('locate:' + (locations.push(p) - 1), icon('frame') + place(p), 'eco-locate') : ''
     const resourceRow = (value, gain = false) => entries(value).map(([type, n]) =>
       `<span class="eco-price${gain ? ' gain' : stock[type] < n ? ' short' : ''}" title="${L(names[type])}" aria-label="${L(names[type])} ${n}">${glyph(type)}${gain ? '+' : ''}${n}</span>`).join('')
     const limits = M.townLimits?.(s) ?? {}, counts = M.townCounts?.(s) ?? {}
@@ -144,7 +145,8 @@
       `<strong>${icon(route === 'trade' ? 'gold' : 'star')}${M.projects[route] ? L(M.projects[route].name) : T('选择工程路线', 'Choose a project')}</strong>
        <span>${level}/3 ${level === 3 ? icon('check') : icon('next')}</span>`,
       'eco-overview', false, tab === 'project') : ''
-    const summary = () => `<div class="eco-stores">${stores}</div>
+    const largeStock = Object.values(stock).some(n => n >= 10000000)
+    const summary = () => `<div class="eco-stores"${largeStock ? ' data-large' : ''}>${stores}</div>
       <div class="eco-limit">${allowance}
       <b>${T('控制建筑', 'Buildings held')} ${M.ecoCount(s, 0)}${goal}</b></div>
       <div class="eco-shortcuts">${capitalLink}${progress}</div>
@@ -315,9 +317,10 @@
     }
     function sites() {
       const priority = p => same(p, position) ? 0 : p.side === 0 ? 1 : p.kind === 'cache' ? 4 : p.side == null ? 3 : 2
-      const markers = M.townSites(s).sort((a, b) => priority(a) - priority(b) || (a.z ?? 0) - (b.z ?? 0))
+      const markers = M.townSites(s).filter(known).sort((a, b) => priority(a) - priority(b) || (a.z ?? 0) - (b.z ?? 0))
       return info(T('己方村庄、产地和已建建筑可升级防御。夺取时先承受固定反击伤害，存活才能占领。易主后防御清零，建筑回到一级并清除分支。散落物资每三回合随机补充。',
         'Fortify your villages, resource sites and buildings. A unit must survive fixed counter damage to capture a site. Capture clears defenses and resets buildings to tier I with no branch. Loose supplies refill every three rounds.')) +
+        (s.fog ? info(T('只列出已探索的据点与物资。', 'Only discovered sites and supplies are listed.')) : '') +
         grid(markers.map(p => {
           const owner = p.kind === 'cache' ? T('拾取', 'Pickup') : p.side == null ? T('中立', 'Neutral') : ui.army(p.side)
           const gain = p.kind === 'building' ? rankOf(s.eco.sites[p.index]).output : { [p.type]: p.amount }
@@ -360,7 +363,11 @@
         'Choose one attribute, skill and refinement per unit. Your lord and returning veterans keep training. Refinement follows gear swaps.') :
         T('每支部队可选一种属性、一项技能和一次精炼。本章有效，精炼效果随换装改变。',
         'Each unit gets one attribute, one skill and one gear refinement this chapter. Refinement follows gear swaps.')) +
-        `<div class="eco-roster">${roster}</div><div class="eco-person"><strong>${L(rank.name)}</strong> HP ${unit.hp}/${rank.hp} · ${icon('move')} ${rank.mp} · ${icon('blade')} ${rank.attacks.map(a => a.damage + '×' + a.strikes).join(' / ')} ${locate(unit)}</div>` + grid(cards)
+        `<div class="eco-roster">${roster}</div>
+        <div class="eco-person"><strong>${L(rank.name)}</strong>${locate(unit)}
+          <div class="eco-stats"><span>HP ${unit.hp}/${rank.hp}</span><span>${icon('move')} ${rank.mp}</span>
+            <span>${icon('blade')} ${rank.attacks.map(a => a.damage + '×' + a.strikes).join(' / ')}</span></div>
+        </div>` + grid(cards)
     }
     function craft() {
       const card = ([type, spec]) => {

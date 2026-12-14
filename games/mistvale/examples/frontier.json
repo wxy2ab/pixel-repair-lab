@@ -1,0 +1,57 @@
+{
+  "seed": 317,
+  "length": 1,
+  "mode": "war",
+  "race": 0,
+  "size": 2,
+  "sides": 2,
+  "richness": 3,
+  "world": {
+    "docks": [
+      {
+        "kind": "ship", "x": 12, "y": 18,
+        "cost": { "gold": 6, "wood": 3, "metal": 1 },
+        "buffs": { "bow": { "damage": 18, "accuracy": -5 }, "armor": { "guard": 24 } }
+      },
+      {
+        "kind": "air", "x": 21, "y": 11,
+        "cost": { "gold": 28, "gem": 2, "crystal": 2 },
+        "buffs": { "archer": { "damage": 21, "accuracy": 12 }, "mend": { "power": 4 } }
+      },
+      { "kind": "ship", "x": 7, "y": 7 },
+      { "kind": "air", "x": 3, "y": 3 }
+    ],
+    "sanctums": [
+      { "kind": "harvest", "x": 21, "y": 9 },
+      { "kind": "bastion", "x": 12, "y": 9 },
+      { "kind": "spring", "x": 3, "y": 1 }
+    ],
+    "events": [
+      {
+        "enter": { "x": 21, "y": 10 },
+        "by": "lord",
+        "name": { "zh": "震钟小屋", "en": "Seismic bell house" },
+        "message": {
+          "zh": "领主敲响震钟，河底的石脊升出水面，通往烽塔的石桥重现。",
+          "en": "The lord rings the bell. A submerged stone bridge rises beside the watchfire."
+        },
+        "changes": [
+          { "x": 9, "y": 10, "tile": "b" },
+          { "x": 10, "y": 10, "tile": "b" }
+        ]
+      },
+      {
+        "round": 5,
+        "name": { "zh": "城墙坍塌", "en": "Rampart collapse" },
+        "message": {
+          "zh": "余震震落西堡外墙。两处缺口不再提供掩护和招募位。",
+          "en": "Aftershocks breach the western fort. Two walls lose their cover and muster hexes."
+        },
+        "changes": [
+          { "x": 4, "y": 5, "tile": "r" },
+          { "x": 3, "y": 4, "tile": "r" }
+        ]
+      }
+    ]
+  }
+}

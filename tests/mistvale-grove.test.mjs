@@ -16,7 +16,8 @@ const build=type=>({kind:'economy',op:'build',type})
 const plans={
   1:[move(2,5,3),equip(2,'cloak'),move(3,5,7),equip(4,'bell'),move(5,7,8),move(4,6,8)],
   2:[move(2,8,4),move(3,6,5),equip(3,'prism'),move(5,5,7),equip(2,'boots'),move(4,9,11),equip(4,'cloak')],
-  3:[move(7,7,11),equip(2,'cloak'),move(2,5,5),move(3,5,7),move(4,8,11),equip(4,'bell'),move(5,10,10),equip(6,'prism'),move(6,13,6)],
+  // Cover the east wedge from the second forest row while the pair secures the west.
+  3:[move(7,7,11),equip(2,'cloak'),move(2,5,5),move(3,5,7),move(4,8,11),equip(4,'bell'),move(5,10,10),equip(6,'prism'),move(6,12,7)],
   4:[move(2,8,7),equip(2,'cloak'),move(2,9,7),move(3,9,4),equip(3,'prism'),move(6,7,12),move(4,8,11),equip(4,'bell'),move(7,8,10)],
   5:[move(11,7,5),move(12,12,6),equip(12,'prism'),move(13,6,9),equip(13,'cloak'),move(3,7,7),equip(3,'bell'),move(4,8,5),move(5,11,6)],
   6:[move(5,6,10),move(3,11,8),move(4,7,9),equip(3,'cloak'),move(6,10,5),equip(6,'prism')],

@@ -1,6 +1,6 @@
 /* Field academy. The tabs and available stock remain legible on narrow screens. */
-dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;scroll-padding-top:110px}
-dialog.academy.hiring{scroll-padding-top:206px}
+dialog.academy{width:min(858px,95vw);max-width:95vw;max-height:94dvh;--ac-bar:111px;--ac-tools:98px;scroll-padding-top:calc(var(--ac-bar) + 6px)}
+dialog.academy.hiring{scroll-padding-top:calc(var(--ac-bar) + var(--ac-tools) + 6px)}
 @media(min-width:1130px){
   dialog.academy.hiring{width:min(1240px,95vw)}
   .ac-grid.ac-offers{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -29,11 +29,13 @@ dialog.academy.hiring{scroll-padding-top:206px}
 .ac-item canvas{width:22px;height:22px;image-rendering:pixelated}
 .ac-item .gold{color:#ffdc78;fill:#76501e}
 .ac-item canvas,.ac-item .gold{filter:drop-shadow(0 1px 2px #020911)}
+.academy .ac-swipe{display:none}
 .ac-roster{position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#816c49 #102131;margin:3px 0 9px;padding:4px 1px;gap:6px}
 .ac-choice{flex:none;text-align:left;padding:6px 10px 6px 7px;gap:10px}
 .ac-choice .portrait{width:36px;border-width:1px}
 .ac-choice b,.ac-choice small{display:block}
 .ac-choice small{font-size:12px;line-height:1.35}
+.ac-choice small span+span:before{content:" · "}
 .ac-profile{isolation:isolate;position:relative;border:1px solid #8e7d59;border-radius:5px;background:linear-gradient(105deg,#1b303d,#111e2c);padding:16px 18px 11px;display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,39%);gap:10px 20px;box-shadow:inset 3px 0 var(--accent)}
 .ac-profile:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#142334ea 5%,#112031b0 58%,#182332d9),url(art/valley.png) center 46%/cover;opacity:.65;border-radius:inherit}
 .ac-nameplate{gap:16px}
@@ -62,6 +64,7 @@ dialog.academy.hiring{scroll-padding-top:206px}
 .ac-note .ic{margin-top:1px;color:#94c6d2}
 .ac-section{margin:15px 0 4px;color:var(--gold);font-size:16px}
 .academy .ac-caption{font-size:13px;color:#c5d3d5;margin:4px 0 10px}
+.academy .ac-learned{display:inline-block;border-radius:3px;padding:1px 5px;margin:0 1px 4px 0;background:#74d7c416;color:#b8e7df}
 .ac-upgrade,.ac-card,.ac-node{min-width:0;border-radius:5px;border:1px solid #415966;background:linear-gradient(125deg,#203441,#0e1d2a)}
 .ac-upgrade{padding:13px 15px;margin-top:10px}
 .ac-upgrade>.ac-line{color:#ffdc8c;font-size:15px}
@@ -137,7 +140,7 @@ dialog.academy.hiring{scroll-padding-top:206px}
 .ac-origin p,.ac-odds p{font-size:13px;margin:2px 0 6px;color:#bfcfd8}
 .ac-odds>div{display:flex;gap:4px 18px;flex-wrap:wrap;padding:5px 0}
 .ac-odds span{color:var(--quality)}
-.ac-finder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:sticky;top:111px;z-index:1;padding:6px 0;background:#13232f}
+.ac-finder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:sticky;top:var(--ac-bar);z-index:1;padding:6px 0;background:#13232f}
 .ac-finder select{min-width:0;width:100%;color:#ffdf9f;background:#203647;border:1px solid #5b7584;border-radius:4px;padding:6px;min-height:36px;font:inherit;cursor:pointer}
 .ac-search{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
 .ac-search input{flex:1;min-width:0;background:#0a1823;color:#f3e8ce;padding:7px 10px;font:inherit;border:1px solid #496774;border-radius:4px}
@@ -146,7 +149,14 @@ dialog.academy.hiring{scroll-padding-top:206px}
 .ac-search .ac-reset{padding:6px 9px;color:#efcf92;font-size:13px}
 .ac-finder :focus-visible{outline:2px solid #e3c488}
 @media(min-width:761px){.ac-finder{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:760px){.ac-finder{grid-template-columns:repeat(6,minmax(0,1fr))}.ac-finder select{grid-column:span 2}.ac-finder select:nth-of-type(-n+2){grid-column:span 3}}
+@media(max-width:760px){
+  dialog.academy{--ac-tools:156px}
+  .academy .ac-finder{grid-template-columns:1fr .5fr .5fr 1fr}
+  .academy:lang(en) .ac-finder{grid-template-columns:1.21fr .29fr .48fr 1.02fr}
+  .academy .ac-finder select:is(:nth-of-type(-n+2),:nth-of-type(4)){grid-column:span 2}
+  .academy .ac-finder :is(input,button,select){min-height:44px;min-width:44px}
+  .academy .ac-search input{font-size:16px}
+}
 .ac-grid.ac-offers{margin-top:4px}
 .ac-offers>.ac-note{grid-column:1/-1}
 .troop-head+.ac-traits{margin:8px 0}
@@ -174,17 +184,18 @@ dialog.academy.hiring{scroll-padding-top:206px}
   .ac-signature .ac-node+.ac-node:after{top:calc(50% - 2px);left:-12px}
 }
 @media(max-width:730px){
+  dialog.academy{--ac-bar:105px}
   .academy .heading{height:47px;padding:6px 11px 6px 15px}
   .academy .heading h2{font-size:20px}
+  .academy .heading .glyph{width:44px;height:44px}
   .academy .content{padding:0 11px 12px;font-size:13px}
   .ac-tabs{top:47px;padding:7px 0}
-  .ac-finder{top:101px}
-  .ac-finder select{font-size:12px;padding:4px;min-height:38px}
+  .ac-finder select{font-size:12px;padding:4px}
   .ac-candidate{gap:8px}
   .ac-grade{font-size:12px;padding:2px 5px}
   .ac-traits{font-size:12px;padding:6px 8px}
   .ac-tactic{font-size:12px;padding:5px 8px}
-  .ac-tabs button{gap:4px;font-size:14px}
+  .ac-tabs button{gap:4px;font-size:14px;min-height:44px}
   .ac-profile{padding:11px 12px 9px;grid-template-columns:minmax(0,1fr) minmax(190px,36%);gap:8px}
   .ac-nameplate{gap:11px}
   .ac-nameplate .portrait{width:64px}
@@ -212,15 +223,24 @@ dialog.academy.hiring{scroll-padding-top:206px}
   .ac-node+.ac-node{margin-top:7px}
   .ac-path .ac-node:before{content:"";position:absolute;width:8px;height:8px;left:-19px;top:15px;background:var(--accent);transform:rotate(45deg)}
   .ac-node+.ac-node:after{display:none}
-  .ac-node .ac-run,.academy .ac-run{min-height:39px}
-  .ac-filters button{min-height:40px}
+  .academy :is(.ac-run,.ac-locate,.ac-filters button,.ac-origin summary,.ac-odds summary){min-height:44px}
+  .academy .ac-filters button{line-height:1.45}
+  .academy :is(.ac-origin,.ac-odds) summary{padding-block:11px}
+  /* Snap to whole cards, keeping both the rank and the location readable. */
+  .academy .ac-swipe{display:block;text-align:right;margin:6px 0 -5px;font-size:12px}
+  .academy .ac-roster{align-items:stretch;scroll-snap-type:x mandatory}
+  .academy .ac-choice{flex:0 0 calc((100% - 6px)/2);min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;gap:4px 7px;padding:6px;scroll-snap-align:start}
+  .academy .ac-choice>span{display:contents}
+  .academy .ac-choice b{overflow-wrap:anywhere;line-height:1.4}
+  .academy .ac-choice small{grid-column:1/-1;display:grid}
+  .academy .ac-choice small span+span:before{content:none}
 }
 @media(max-width:440px){
+  dialog.academy{--ac-tools:152px}
   .ac-finder{gap:4px}
   .ac-search{gap:5px;font-size:13px}
   .ac-search .ac-reset{padding:6px}
-  html[lang=en] .ac-finder select{font-size:11px}
-  .ac-origin summary,.ac-odds summary{padding:8px 0}
+  .academy .ac-finder select{padding-inline:2px}
   .ac-tabs button{font-size:13px}
   .ac-item canvas{width:19px;height:19px}
   .ac-stock{gap:2px 8px;font-size:13px}
@@ -238,9 +258,13 @@ dialog.academy.hiring{scroll-padding-top:206px}
   .ac-nameplate .portrait{width:46px}
   .ac-nameplate{gap:9px}
   .ac-identity strong{font-size:18px}
-  .ac-filters button{font-size:11px}
+}
+@media(max-height:600px){
+  dialog.academy{--ac-tools:0px}
+  .academy .ac-finder{position:static}
 }
 @media(max-height:460px){
-  .ac-tabs,.ac-finder{position:static}
+  dialog.academy{--ac-bar:42px}
+  .ac-tabs{position:static}
   .academy .heading{height:42px}
 }

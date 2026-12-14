@@ -5,6 +5,28 @@
   const M = globalThis.MV ??= {}
   const label = (zh, en) => ({ zh, en })
   const skills = {}
+  // Unspent units (including old saves and returning veterans) start full.
+  // Movement, promotion and actions restored by a relic never refill SP.
+  const skillCap = u => u.hero || u.type === 'leader' ? 8 : 6
+  const skillPoints = u => u.sp ?? skillCap(u)
+  const skillCost = id => skills[id].spCost
+  const channeler = u => ['priest', 'coral', 'dryad'].includes(u.type)
+  function restoreSP(u, amount) {
+    const actual = Math.min(amount, skillCap(u) - skillPoints(u))
+    if (actual > 0) u.sp = skillPoints(u) + actual
+    return actual
+  }
+  function skillRegen(s, u, round = s.round) {
+    const insight = round % 2 === 0 && (u.hero?.talents?.insight ||
+      s.units.some(v => v.side === u.side && v.hp > 0 && channeler(v) && M.distance(v, u) === 1))
+    const turn = round === s.round ? s : { ...s, round }
+    return 1 + Number(!!insight) + (M.domainBuff?.(turn, u)?.recovery ?? 0)
+  }
+  function fieldPower(s, u) {
+    if (!s || u?.id == null) return 0
+    const power = (M.domainBuff?.(s,u)?.power ?? 0) + (M.travelBuff?.(s,u)?.power ?? 0)
+    return Math.max(-10, Math.min(10, power))
+  }
   const character = {
     damage: label('伤害', 'damage'), guard: label('减伤', 'damage reduction'),
     accuracy: label('命中', 'accuracy'), evade: label('闪避', 'evasion'),
@@ -16,8 +38,10 @@
     return label(text.zh + ' ' + n + (percent ? '%' : ' 个百分点'), n + (percent ? '% ' : ' points of ') + text.en)
   }
   function describe({kind, stat, cleanse, enemy}, power) {
-    if (kind === 'attack') return label('直接对一名敌人造成 ' + power + ' 点伤害，必中且不会被反击。',
-      'Deal ' + power + ' damage to one foe. Cannot miss or trigger a counterattack.')
+    if (kind === 'restore') return label('为一支友军补充最多 ' + power + ' SP，不消耗对方的行动。',
+      'Restore up to ' + power + ' SP to one ally without using their action.')
+    if (kind === 'attack') return label('对一名敌人造成 ' + power + ' 点常规伤害，可暴击或会心。必中且不会被反击。',
+      'Deal ' + power + ' normal damage to one foe. Can score a critical or perfect strike. Cannot miss or trigger a counterattack.')
     if (kind === 'heal') return label(
       '为一支友军恢复 ' + power + ' 点生命，另加施法者的治疗值' + (cleanse ? '，清除全部减益。' : '。'),
       'Restore ' + power + ' HP plus the caster’s healing to one ally.' + (cleanse ? ' Clear all debuffs.' : ''))
@@ -27,20 +51,24 @@
       : label('令一支友军' + text.zh + '，持续本回合和下个己方回合。', 'Give one ally ' + text.en + ' for this turn and your next turn.')
   }
   function registerSkill(skill) {
+    skill.spCost ??= skill.kind === 'attack' ? 3 : 2
     skill.description = describe(skill, skill.power)
     skills[skill.id] = skill
   }
   // Active statuses use the boost earned at cast time. A later level-up or
   // the caster's death cannot change a bonus the other player has seen.
-  function skillInfo(u, id, boost = M.heroPower?.(u) ?? 0) {
+  function skillInfo(u, id, boost = M.heroPower?.(u) ?? 0, s) {
     const skill = skills[id]
-    if (!boost || !skill) return skill
+    if (!skill || skill.kind === 'restore') return skill
+    // A penalty may weaken a debuff, but it cannot reverse its sign.
+    boost = Math.max(1 - Math.abs(skill.power), boost + fieldPower(s, u))
+    if (!boost) return skill
     const power = skill.power + Math.sign(skill.power) * boost
     if (skill.art) {
       const base = skill.description
-      const gain = skill.stat ? change(skill.stat, power - skill.power)
-        : skill.enemy ? label('伤害 +' + boost, '+' + boost + ' damage') : label('治疗 +' + boost, '+' + boost + ' healing')
-      return { ...skill, power, description: label(base.zh + ' 主效果额外' + gain.zh + '。', base.en + ' Primary effect gains ' + gain.en + '.') }
+      const total = skill.stat ? change(skill.stat, power)
+        : skill.enemy ? label('伤害 ' + power, power + ' damage') : label('治疗 ' + power, power + ' healing')
+      return { ...skill, power, description: label(base.zh + ' 当前主效果为' + total.zh + '。', base.en + ' Current primary effect is ' + total.en + '.') }
     }
     return { ...skill, power, description: describe(skill, power) }
   }
@@ -68,6 +96,8 @@
   status('fracture', '破甲', 'Sunder', 2, 'guard', -20)
   status('haze', '惑雾', 'Daze', 2, 'accuracy', -15)
   status('mark', '显形', 'Reveal', 2, 'evade', -12)
+  registerSkill({ id: 'channel', name: label('引泉', 'Wellspring'), kind: 'restore', group: 'restore',
+    power: 4, spCost: 3, reach: 2, enemy: false, duration: 0 })
 
   function aura(zh, en, reach, stat, power) {
     const text = change(stat, power)
@@ -148,7 +178,7 @@
     function art(hero, type, kind, reach, power, stat) {
       const { name, description } = M.heroTactic(hero)
       const id = 'art_' + hero, enemy = kind === 'attack' || kind === 'debuff'
-      skills[id] = { id, art: hero, type, name, description, kind, reach, power, stat, enemy,
+      skills[id] = { id, art: hero, type, name, description, kind, reach, power, stat, enemy, spCost: 3,
         group: stat ? kind + '-' + stat : kind, duration: stat ? (enemy ? 1 : 2) : 0 }
     }
     art('sethi', 'mage', 'attack', 3, 8)
@@ -181,6 +211,7 @@
     if (Array.isArray(u.learned)) for (const id of u.learned) {
       if (Object.hasOwn(skills, id) && skills[id].school && !result.includes(id)) result.push(id)
     }
+    if (channeler(u)) result.push('channel')
     return result
   }
 
@@ -209,7 +240,11 @@
     if (!target || target.hp <= 0 || target.id === caster.id || skill.enemy !== (target.side !== caster.side) ||
         !M.inReach(s, caster, target, skill.reach)) return null
     const current = activeEffects(s, target)
-    const p = { amount: 0, cleanses: 0, duration: skill.duration }
+    const p = { amount: 0, cleanses: 0, duration: skill.duration, spCost: skill.spCost }
+    if (skill.kind === 'restore') {
+      p.sp = Math.min(skill.power, skillCap(target) - skillPoints(target))
+      return p.sp > 0 ? p : null
+    }
     if (['nalia', 'loven', 'kolan'].includes(skill.art)) p.extra = splash(s, caster, skill, target)
     if (skill.kind === 'attack') {
       if (skill.art === 'sethi') {
@@ -217,8 +252,10 @@
         if (p.dispels) p.bonus = 6
       }
       if (skill.art === 'tamu' && current.some(e => skills[e.skill].kind === 'debuff')) p.bonus = 10
-      if (skill.art === 'corven' && M.stats(target).mobility.fly) p.bonus = 10
-      p.damage = Math.min(target.hp, skillInfo(caster, skill.id).power + (p.bonus ?? 0))
+      if (skill.art === 'corven' && (target.transport?.airborne || M.stats(target).mobility.fly)) p.bonus = 10
+      p.damage = Math.min(target.hp, skillInfo(caster, skill.id, undefined, s).power + (p.bonus ?? 0))
+      Object.assign(p,M.skillImpact(s,caster,target,p.damage))
+      for(const e of p.extra??[])Object.assign(e,M.skillImpact(s,caster,byId(s,e.id),e.damage))
       return p
     }
     if (skill.cleanse || skill.art === 'reesha') p.cleanses = current.filter(e => skills[e.skill].enemy).length
@@ -236,18 +273,18 @@
       p.move = Math.min(3, M.stats(target).mp - target.mp)
       if (target.acted || p.move <= 0) return null
     }
-    const healing = skillInfo(caster, skill.id).power + M.stats(caster).heal + (M.cityBonus?.(s, caster.side)?.healing ?? 0)
+    const healing = skillInfo(caster, skill.id, undefined, s).power + M.stats(caster).heal + (M.cityBonus?.(s, caster.side)?.healing ?? 0)
     p.amount = healAmount(target, healing)
     return p.amount || p.cleanses || p.move || p.extra?.length ? p : null
   }
   function skillTargets(s, id, skill) {
     const u = byId(s, id)
-    if (!canAct(s, u) || !abilities(u).includes(skill)) return []
+    if (!canAct(s, u) || !abilities(u).includes(skill) || skillPoints(u) < skillCost(skill)) return []
     return s.units.filter(v => previewFor(s, u, skills[skill], v)).map(v => v.id)
   }
   function skillPreview(s, id, skill, target) {
     const u = byId(s, id)
-    if (!canAct(s, u) || !abilities(u).includes(skill)) return null
+    if (!canAct(s, u) || !abilities(u).includes(skill) || skillPoints(u) < skillCost(skill)) return null
     const p = previewFor(s, u, skills[skill], byId(s, target))
     if (!p || !skills[skill].art) return p
     const parts = []
@@ -256,13 +293,25 @@
     if (p.dispels) parts.push(label('驱散增益 ×' + p.dispels, 'Dispel ×' + p.dispels))
     if (p.bonus) parts.push(label('触发伤害加成 +' + p.bonus, 'Bonus triggered +' + p.bonus + ' damage'))
     for (const e of p.extra ?? []) {
-      const v = byId(s, e.id), cell = '(' + (v.x + 1) + ', ' + (v.y + 1) + ') '
-      const hp = e.amount ? 'HP +' + e.amount : 'HP −' + e.damage
-      const effect = e.until ? change(skills[skill].stat, skillInfo(u, skill).power) : label(hp, hp)
+      const v = byId(s, e.id)
+      // Keep splash resolution intact without advertising an unseen second target.
+      if (!u.side && v.side && M.explored?.(s, v) === false) continue
+      const cell = '(' + (v.x + 1) + ', ' + (v.y + 1) + ') '
+      const hp = e.amount ? 'HP +' + e.amount : 'HP −' + e.damage + (e.damage && M.maxHit(e)>e.damage ? '…−'+M.maxHit(e) : '')
+      const effect = e.until ? change(skills[skill].stat, skillInfo(u, skill, undefined, s).power) : label(hp, hp)
       parts.push(label(cell + effect.zh, cell + effect.en))
     }
     if (parts.length) p.detail = label(parts.map(p => p.zh).join(' · '), parts.map(p => p.en).join(' · '))
     return p
+  }
+  // Skills are guaranteed hits. Use a separate, reproducible roll per
+  // recipient so a chain spell cannot shift later weapon rolls. Previewing,
+  // saving and reopening a cast never generate a fresh draw.
+  function skillRoll(s,caster,receiver,skill){
+    let n=s.seed^Math.imul(s.round,0x9e3779b1)^Math.imul(caster,0x85ebca6b)^
+      Math.imul(receiver,0xc2b2ae35)^Math.imul(s.skillCasts,0x27d4eb2d)
+    for(let i=0;i<skill.length;i++)n=Math.imul(n^skill.charCodeAt(i),0x01000193)
+    return n
   }
   function skillCast(s, action, events) {
     if (action?.kind !== 'skill') return false
@@ -270,6 +319,8 @@
     const preview = skillPreview(s, id, skill, target)
     if (!preview) return false
     const caster = byId(s, id)
+    const field = preview.until && fieldPower(s, caster)
+    caster.sp = skillPoints(caster) - preview.spCost
     caster.mp = 0
     caster.acted = true
     if (preview.selfCost) caster.hp -= preview.selfCost
@@ -288,12 +339,19 @@
         const status = { skill, source: id, until: effect.until }
         const boost = M.heroPower?.(caster) ?? 0
         if (boost) status.boost = boost
+        if (field) status.fieldPower = field
         receiver.effects.push(status)
       }
       if (effect.move) receiver.mp += effect.move
-      receiver.hp += effect.amount - (effect.damage ?? 0)
       const event = { kind: 'skill', id, skill, target, amount: effect.amount }
-      if (effect.damage) event.damage = effect.damage
+      if (effect.sp) event.sp = restoreSP(receiver, effect.sp)
+      for(const key of ['cleanses','dispels','move','selfCost'])if(effect[key])event[key]=effect[key]
+      if (effect.damage) {
+        const impact=M.impactAt(s,effect,skillRoll(s,id,target,skill))
+        if(impact)event.impact=impact
+        event.damage=impact?effect[impact+'Damage']:effect.damage
+      }
+      receiver.hp += effect.amount - (event.damage ?? 0)
       events.push(event)
       if (!receiver.hp) fallen.push(receiver)
     }
@@ -305,6 +363,7 @@
   function skillTurn(s) {
     delete s.skillCasts
     for (const u of s.units) {
+      if (u.side === s.side && skillPoints(u) < skillCap(u)) restoreSP(u, skillRegen(s, u))
       if (!u.effects) continue
       u.effects = u.effects.filter(e => live(s, u, e))
       if (!u.effects.length) delete u.effects
@@ -330,7 +389,8 @@
     }
     for (const e of u.effects ?? []) {
       if (!live(s, u, e)) continue
-      const skill = e.boost ? skillInfo(null, e.skill, e.boost) : skills[e.skill]
+      const power = (e.boost ?? 0) + (e.fieldPower ?? 0)
+      const skill = power ? skillInfo(null, e.skill, power) : skills[e.skill]
       result[skill.stat] += skill.power
       result.list.push({ ...skill, until: e.until, source: e.source })
     }
@@ -339,6 +399,7 @@
   function validSkills(s) {
     if (s.skillCasts !== undefined && (!Number.isInteger(s.skillCasts) || s.skillCasts < 1 || s.skillCasts > 10000)) return false
     for (const u of s.units) {
+      if (u.sp !== undefined && (!Number.isInteger(u.sp) || u.sp < 0 || u.sp > skillCap(u))) return false
       if (u.effects === undefined) continue
       if (!Array.isArray(u.effects) || !u.effects.length || u.effects.length > 8) return false
       const seen = new Set()
@@ -347,8 +408,9 @@
             !Number.isInteger(e.source) || e.source < 1 || e.source === u.id || e.source >= s.nextId ||
             !Number.isInteger(e.until) || !live(s, u, e)) return false
         const skill = skills[e.skill], caster = byId(s, e.source)
-        const boosted = Object.hasOwn(e, 'boost')
-        if (Object.keys(e).length !== (boosted ? 4 : 3) ||
+        const boosted = Object.hasOwn(e, 'boost'), field = Object.hasOwn(e, 'fieldPower')
+        if (Object.keys(e).length !== 3 + Number(boosted) + Number(field) ||
+            (field && (!Number.isInteger(e.fieldPower) || !e.fieldPower || Math.abs(e.fieldPower) > 10)) ||
             (boosted && (!Number.isInteger(e.boost) || e.boost < 1 || e.boost > (M.maxHeroPower ?? 6))) ||
             !['buff','debuff'].includes(skill.kind) || seen.has(skill.group) || e.until < 1 + skill.duration ||
             e.until > s.round + skill.duration + Number(skill.enemy && s.side > u.side)) return false
@@ -392,20 +454,44 @@
     if (s.phase !== 'playing') return null
     const allies = s.units.filter(u => u.side === s.side && u.hp > 0)
     if (s.skillCasts && !allies.some(u => !u.acted && (u.learned?.length || u.hero || M.stats(u).heal))) return null
-    const foes = s.units.filter(u => u.side !== s.side && u.hp > 0)
+    const foes = s.units.filter(u => u.side !== s.side && u.hp > 0 && (s.side || !s.fog || M.explored(s,u)))
     if (!foes.length) return null
     const free = u => !u.acted && !u.guard && s.mission?.carrier !== u.id &&
       s.dispatch?.carrier !== u.id && !M.missionReserved?.(s, u)
     const ready = allies.filter(free)
     const pressure = u => foes.some(v => M.inReach(s, v, u))
+    // Refuel only if the recipient can immediately finish a foe or rescue
+    // our commander. Prefer a channeler to spending a scarce tonic.
+    function refillScore(u, gain) {
+      if (!free(u)) return 0
+      const sp = skillPoints(u)
+      let score = 0
+      for (const id of abilities(u)) {
+        const spell = skills[id]
+        if (spell.spCost <= sp || spell.spCost > sp + gain) continue
+        if (spell.kind === 'attack' && foes.some(v => previewFor(s, u, spell, v)?.damage === v.hp))
+          score = Math.max(score, 22)
+        if (!u.side && spell.kind === 'heal' && allies.some(v => v.type === 'leader' &&
+          v.hp * 2 <= M.stats(v).hp && previewFor(s, u, spell, v)?.amount)) score = 26
+      }
+      return score
+    }
     const goal = !s.side && (s.mission?.done?.includes(false) || (s.puzzles && !M.puzzleSolved?.(s, 3)))
     let best = 0, command = null
     for (const caster of ready) {
+      if (!s.side && s.bag?.potion && skillPoints(caster) < 4 && M.usable?.(s, caster, 'potion')) {
+        const score = refillScore(caster, 3) - 1
+        if (score > best) {
+          best = score
+          command = { kind: 'use', id: caster.id, item: 'potion' }
+        }
+      }
       const close = foes.some(v => M.distance(v, caster) === 1)
       const canStrike = close || foes.some(v => M.inReach(s, caster, v))
       const commander = caster.type === 'leader' && !!M.heroInfo?.(caster)
       for (const id of abilities(caster)) {
         const skill = skills[id]
+        if (skillPoints(caster) < skill.spCost) continue
         const attack = skill.kind === 'attack'
         if (s.skillCasts && !attack && skill.kind !== 'heal' && !skill.art) continue
         if (!attack && skill.kind !== 'heal' && (goal || (!skill.school && !skill.art && (close || (caster.type === 'leader' && !commander))))) continue
@@ -413,12 +499,16 @@
           const preview = previewFor(s, caster, skill, target)
           if (!preview) continue
           let score = 0
-          if (attack) {
+          if (skill.kind === 'restore') {
+            score = refillScore(target, preview.sp)
+          } else if (attack) {
             const arc = preview.extra?.[0], second = arc && byId(s, arc.id)
-            const finish = second && second.hp <= arc.damage
+            const visible=second&&(s.side||!s.fog||M.explored(s,second))
+            const finish = visible && second.hp <= arc.damage
             if (goal && target.hp > preview.damage && !canStrike && !finish) continue
-            const extra = (preview.dispels ?? 0) * 4 + (arc?.damage ?? 0) +
-              (finish ? 30 : 0) + (second?.type === 'leader' ? 15 : 0)
+            const extra = (preview.dispels ?? 0) * 4 + (visible ? M.expectedHit(arc) : 0) +
+              (finish ? 30 : 0) + (visible&&second.type === 'leader' ? 15 : 0) +
+              M.expectedHit(preview)-preview.damage
             score = attackScore(s, caster, target, preview.damage, extra)
           } else if (skill.kind === 'heal') {
             const critical = target.hp * 2 <= M.stats(target).hp
@@ -450,7 +540,7 @@
             if (!defense && (target.acted || (commander && !foes.some(v => M.inReach(s, target, v))))) continue
             score = 10 + rescue + (target.type === 'leader' ? 3 : target.hero ? 2 : 0) + (defense && target.hp <= 20 ? 2 : 0)
           }
-          if (score && skill.school && !attack) score += Math.abs(skillInfo(caster,id).power) / 10
+          if (score && skill.school && !attack) score += Math.abs(skillInfo(caster,id,undefined,s).power) / 10
           if (score > best) {
             best = score
             command = { kind: 'skill', id: caster.id, skill: id, target: target.id }
@@ -461,5 +551,6 @@
     return command
   }
 
-  Object.assign(M, { skills, registerSkill, skillInfo, abilities, skillTargets, skillPreview, skillCast, skillTurn, skillEffects, auraOf, skillAI, validSkills })
+  Object.assign(M, { skills, registerSkill, skillInfo, abilities, skillTargets, skillPreview, skillCast, skillTurn, skillEffects, auraOf, skillAI, validSkills,
+    skillPoints, skillCap, skillRegen, skillCost, restoreSP, fieldPower })
 })()

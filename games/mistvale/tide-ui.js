@@ -33,7 +33,8 @@
     return `<span class="objective-stack"><strong>${labels[n]} <b>${current}/${required}</b></strong><small>${detail}</small></span>`
   }
   function tideHint(s,i,T,L){
-    const t=s.tide,held=s.villages[M.villageKey(M.mapOf(s).landmarks[i])]===0
+    const t=s.tide,post=M.mapOf(s).landmarks[i],held=s.villages[M.villageKey(post)]===0
+    const fort=()=>M.explored?.(s,post)===false?'?':M.fortLevel(s,post)
     const flag=held?T('我方','Ours'):T('未控制','Not held')
     switch(s.chapter){
       case 0:return i===2?(s.units.some(u=>!u.side&&M.tideCover(u)&&!M.distance(u,M.mapOf(s).landmarks[2]))?
@@ -42,7 +43,7 @@
       case 2:return i===t.letter?T('下一站','Next'):''
       case 3:return flag
       case 4:return i<2?'→ '+['③','④'][i]:flag+' · '+T('对应','Link ')+['①','②'][i-2]
-      case 5:return flag+' · '+T('守备 ','Defense ')+M.fortLevel(s,M.mapOf(s).landmarks[i])+'/2'
+      case 5:return flag+' · '+T('守备 ','Defense ')+fort()+'/2'
       case 6:return i===4?T('全亮后进入','Enter when lit'):M.tideDone(s,i)?T('已亮 · 林间伏击','Lit · Reed watch'):T('借火或合力点灯','Strike or light in pairs')
       case 7:return i===0?flag:i===1?T('停格取钟','Take bell'):T('携钟抵达','Bring bell')
       case 8:{
@@ -51,7 +52,7 @@
       }
       case 9:return i<2?T('退潮 → ','Low → ')+['③','④'][i]:T('涨潮接收 ','High tide ← ')+['①','②'][i-2]
       case 10:return flag+' · '+['4/8/12','4/6/8/10/12','6/10'][i]
-      case 11:return i===2?T('叛军首领','Rebel lord'):flag+' · '+(i?T('涨潮','High'):T('退潮','Low'))+' · '+T('守备 ','Defense ')+M.fortLevel(s,M.mapOf(s).landmarks[i])
+      case 11:return i===2?T('叛军首领','Rebel lord'):flag+' · '+(i?T('涨潮','High'):T('退潮','Low'))+' · '+T('守备 ','Defense ')+fort()
     }
   }
   function tideTrack({s,T,L,btn,icon}){

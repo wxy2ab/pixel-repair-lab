@@ -9,7 +9,7 @@ const string = { type: 'string' }, flag = { type: 'boolean' }
 const { values: args } = parseArgs({ options: {
   source: string, suite: string, seed: string, samples: string, chapters: string,
   mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
-  victory: string, project: string, buildings: string, richness: string,
+  victory: string, project: string, buildings: string, richness: string, frontier: string, fog: string,
   story: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string,
 } })
 if (args.help) {
@@ -24,6 +24,8 @@ if (args.help) {
   --chapters 1,3,6               Classic chapters, each starting with its base army
   --mode war,city,mixed,puzzle   Random single-map modes
   --size 1 --sides 3             Random map settings (0–2 and 2–4)
+  --frontier all                 Random sites (off, all, passages, sanctums, events)
+  --fog partial                  Random exploration fog (off, partial, all)
   --difficulty 1                 Set easy (0), standard (1) or hard (2) for all chapters
   --heroes assist                Hero management (manual, assist or full)
   --victory leaders              Random victory rule (leaders or eliminate)
@@ -73,15 +75,17 @@ const options = {
   buildings: number(args.buildings ?? 3, 2, 6, 'buildings'),
   richness: number(args.richness ?? 2, 1, 3, 'richness'),
   project: args.project ?? 'off', victory: args.victory ?? 'leaders',
+  ...(args.frontier!==undefined?{frontier:args.frontier}:{}),
+  ...(args.fog!==undefined?{fog:args.fog}:{}),
 }
 const tideScripts = suites.some(name=>name.startsWith('tide')) ?
   ['tide-early','tide-middle','tide-finale','tide','tide-ai'] : []
 const books=bookIds.filter(id=>suites.includes(id)||suites.includes(id+'-route'))
 const bookFiles=books.flatMap(id=>id==='dusk'?['dusk','dusk-early','dusk-middle','dusk-finale']:[id])
 for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'scenarios', 'expeditions',
-  'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library']) {
+  'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library', 'transport', 'domains', 'world', 'fog-chapters', 'fog']) {
   const file = resolve(source, script + '.js')
-  if (['creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations'].includes(script) && !existsSync(file)) continue // Earlier baselines
+  if (['creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations', 'transport', 'domains', 'world', 'fog-chapters', 'fog'].includes(script) && !existsSync(file)) continue // Earlier baselines
   await import(pathToFileURL(file).href)
 }
 const M = globalThis.MV
@@ -135,6 +139,8 @@ function recordBattle(metrics, a, info, events) {
       const row = metrics.strikes[key] ??= {}
       add(row, 'attempts')
       add(row, 'hits', Number(hit))
+      add(row, 'crit', Number(e.impact === 'crit'))
+      add(row, 'precision', Number(e.impact === 'precision'))
       add(row, 'damage', e.damage)
       // A follow-up can have different odds from the initial forecast.
       add(row, 'chanceSum', e.chance ?? attack.chance)
@@ -149,6 +155,10 @@ function recordEvents(metrics, events, side) {
       add(row, e.skill)
       add(metrics.skills.byKind, M.skills[e.skill].kind)
       add(metrics.skills, 'healing', e.amount ?? 0)
+      if (e.damage) {
+        add(metrics.skills, 'damagingHits')
+        if (e.impact) add(metrics.skills, e.impact)
+      }
     } else if (e.kind === 'economy') {
       const row = metrics.economy[team(e.side ?? side)]
       add(row, e.op)
@@ -288,6 +298,8 @@ function summary(rows) {
   }
   for (const row of Object.values(metrics.strikes)) {
     row.hitPct = rate(row.hits, row.attempts)
+    row.critPct = rate(row.crit, row.hits)
+    row.precisionPct = rate(row.precision, row.hits)
     row.basePct = round(row.baseSum / row.attempts)
     row.effectivePct = round(row.chanceSum / row.attempts)
   }

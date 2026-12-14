@@ -1,0 +1,34 @@
+#modal.world{width:min(570px,94vw)}
+.world .content{padding:0 16px 17px}
+.world-tabs{display:flex;gap:7px;position:sticky;top:54px;background:#162734;z-index:1;padding:12px 0}
+.world-tabs .btn{height:39px;font-size:14px}
+.world .heading{z-index:2}
+.world .content p,.world .content small{line-height:1.55}
+.seismic{border:1px solid #836845;border-radius:6px;padding:13px;margin:9px 0;background:#10212f}
+.seismic b{display:block;color:#ffdc9d;font-size:16px}
+.seismic strong{font-size:13px;color:#ffb688}
+.seismic.past strong{color:#8bdfbb}
+.seismic p{color:#cfdddf;font-size:14px;margin:6px 0 12px}
+.seismic>div{display:flex;flex-wrap:wrap;gap:7px}
+.seismic .btn{width:auto;min-height:35px;height:auto;padding:6px 10px;font-size:13px}
+.world-status{grid-column:1/-1;text-align:left;color:#94e9df;border-left:2px solid #74b6c7;background:#0e212b;font-size:12px;padding:4px 8px;line-height:1.55}
+.stat.sp i{background:linear-gradient(#d9b2ff,#9872d7)}
+#commandbar [data-do=world]{color:#a7e5e3}
+#commandbar [data-do=world] .ic{color:#88e0d7}
+@container(max-width:1230px){#commandbar:has([data-do=world]) small{display:none}}
+@container(max-width:940px){#commandbar:has([data-do=world]) button{padding-inline:5px}}
+@container(max-width:600px){
+  #commandbar:has([data-do=world]) button span{display:none}
+  #commandbar:has([data-do=world]) button .ic{display:block}
+  #commandbar:has([data-do=world]){max-width:calc(100% - 14px);overflow-x:auto;scrollbar-width:none}
+  #commandbar:has([data-do=world]) button{flex:none;min-width:30px}
+  #commandbar:has([data-do=world]) [data-do=world] span{display:inline}
+}
+@media(max-width:760px),(max-height:560px){
+  .world-tabs{position:static;gap:4px}
+  .world-tabs .btn{padding:4px;font-size:13px;white-space:normal;line-height:1.22}
+  .world .content{padding:0 11px 12px}
+  .world-tabs .ic{display:none}
+  .world .content p{font-size:13px}
+  .world-status{margin-top:3px}
+}
