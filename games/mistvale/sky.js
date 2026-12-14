@@ -736,11 +736,12 @@
       case 3:return held+' · +'+paid(s,i)
       case 4:return staff
       case 5:return i===q.flame?T('下一站','Next'):''
-      case 6:return held+' · '+T('守备 ','Fort ')+M.fortLevel(s,marks(s)[i])+' · '+q.charge[i]+'/5'
+      case 6:return held+' · '+T('守备 ','Fort ')+(M.explored?.(s,marks(s)[i])===false?'?':M.fortLevel(s,marks(s)[i]))+' · '+q.charge[i]+'/5'
       case 7:{
         if(!i)return staff+' · '+T('配合③或⑤','Pair with 3 or 5')
         const wing=Number(i>2),u=hunter(s,wing)
         const info=!u?T('猎手已败','Hunter down'):decoy(s,wing)?T('已引开','Distracted'):
+          M.explored?.(s,u)===false?T('猎手行踪不明','Hunter location unknown'):
           T('猎手 ','Hunter ')+(u.x+1)+', '+(u.y+1)
         return staff+' · '+info
       }

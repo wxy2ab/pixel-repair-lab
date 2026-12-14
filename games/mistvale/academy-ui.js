@@ -31,7 +31,8 @@
   }
   function tacticLine({ L }, hero) {
     const tactic = M.heroTactic(hero?.id)
-    return tactic ? `<div class="ac-tactic" data-kind="${tactic.kind}"><b>${L(specialties[tactic.kind])} · ${L(tactic.name)}</b><span>${L(tactic.description)}</span></div>` : ''
+    const cost = tactic?.kind === 'active' ? ' · ' + M.skillCost('art_' + hero.id) + ' SP' : ''
+    return tactic ? `<div class="ac-tactic" data-kind="${tactic.kind}"><b>${L(specialties[tactic.kind])} · ${L(tactic.name)}${cost}</b><span>${L(tactic.description)}</span></div>` : ''
   }
   function showAcademy(ui, tab = 'growth', id = ui.selected?.id, filter = 'all', hireView = {}) {
     const { s, T, L, icon, portrait, dialog } = ui
@@ -73,10 +74,12 @@
     }
     function picker() {
       if (roster.length < 2) return ''
-      return `<div class="ac-roster">${roster.map(u => {
+      const hint = roster.length > 2 ? `<small class="ac-swipe">${T('左右滑动切换', 'Swipe to browse')} · ${roster.indexOf(unit)+1}/${roster.length}</small>` : ''
+      return hint + `<div class="ac-roster">${roster.map(u => {
         const h = M.heroInfo(u)
         const name = L(h?.name ?? M.stats(u).name)
-        return button('unit:' + u.id, portrait(u) + `<span><b>${name}</b><small>${h?.quality != null ? L(M.heroQualities[h.quality].name) + ' · ' : ''}${h ? 'Lv. ' + h.level + ' · ' : ''}${place(u)}</small></span>`,
+        const level = h ? `<span>${h.quality != null ? L(M.heroQualities[h.quality].name) + ' · ' : ''}Lv. ${h.level}</span>` : ''
+        return button('unit:' + u.id, portrait(u) + `<span><b>${name}</b><small>${level}<span>${place(u)}</span></small></span>`,
           'ac-choice', false, unit === u)
       }).join('')}</div>`
     }
@@ -88,7 +91,7 @@
         <div class="ac-nameplate">${portrait(unit)}
           <div><div class="ac-line"><small>${hero ? icon('crown') : ''}${title}</small>${where(unit)}</div>
             <div class="ac-identity"><strong>${L(hero?.name ?? rank.name)}</strong>${grade(ui,hero)}${hero ? `<b>Lv. ${hero.level}</b>` : ''}</div>
-            <div class="ac-vitals"><span>HP ${unit.hp}/${rank.hp}</span><span>${icon('move')} ${rank.mp}</span>
+            <div class="ac-vitals"><span>HP ${unit.hp}/${rank.hp}</span><span>SP ${M.skillPoints(unit)}/${M.skillCap(unit)}</span><span>${icon('move')} ${rank.mp}</span>
               ${hero ? `<span>${icon('book')} ${T('研习', 'Study')} ${unit.learned?.length ?? 0}/${hero.slots}</span>` : ''}
             </div></div></div>
         <div class="ac-values">${power.map(([symbol, label, value]) =>
@@ -107,7 +110,7 @@
         : `<div class="ac-line ac-note"><span>${icon('town')} ${T('招募需要英雄会馆', 'Hiring requires a Heroes’ hall')}</span>${button('town:hall', T('前往建设', 'Open town') + icon('next'), 'btn gold')}</div>`
       const { quality = 'all', role = 'all', order = 'quality', kind = 'all', troop = 'all' } = hireView
       const groups = {
-        all: T('全部定位','All roles'), front: T('前排','Front line'), ranged: T('远攻','Ranged'),
+        all: T('全部定位','All roles'), front: T('前排','Front'), ranged: T('远攻','Ranged'),
         spell: T('法术','Magic'), heal: T('治疗','Healing'), mobile: T('机动','Mobile'),
       }
       const matches = o => {
@@ -124,8 +127,8 @@
         return true
       }
       const available = offers.filter(o => !o.reason).length
-      const sorts = { quality: T('品质优先','Quality first'), cost: T('低价优先','Lowest price'),
-        ready: T(`可招募 ${available}`, `Available ${available}`) }
+      const sorts = { quality: T('品质优先','Quality first'), cost: T('低价优先','Lowest cost'),
+        ready: T(`可招募 ${available}`, `Ready ${available}`) }
       const byQuality = (a,b) => (b.quality ?? -1) - (a.quality ?? -1)
       const byPrice = (a,b) => a.cost.gold - b.cost.gold
       const list = offers.filter(matches).sort((a,b) => Number(a.hired) - Number(b.hired) ||
@@ -144,9 +147,9 @@
       for (const [key,name] of Object.entries(specialties)) {
         kinds[key]=L(name)+' · '+offers.filter(o=>M.heroTactic(o.id).kind===key).length
       }
-      const placeholder=T('搜英雄、特质或效果','Find a hero, trait or effect')
+      const placeholder=T('英雄、特质或效果','Hero, trait or effect')
       const tools = `<div class="ac-finder">
-        <div class="ac-search"><input type="search" maxlength="64" placeholder="${placeholder}" aria-label="${placeholder}" data-hero-query>
+        <div class="ac-search"><input type="search" maxlength="64" placeholder="${placeholder}" aria-label="${T('搜英雄、特质或效果','Find a hero, trait or effect')}" data-hero-query>
           <output aria-live="polite"></output>${button('reset',T('重置','Reset'),'ac-reset')}</div>
         ${selector('kind',T('筛选专长','Specialty'),kinds,kind)}
         ${selector('troop',T('筛选兵种','Troop type'),types,troop)}
@@ -158,8 +161,8 @@
         <div>${M.heroQualities.map((q,i)=>`<span data-quality="${i}">${L(q.name)} <b>${q.chance}%</b></span>`).join('')}</div>
         <p>${T('每章每个模板生成一位候选，独立决定品质。普通英雄的属性有增有减。稀有及以上只增加属性，每升一档多一个对应品质的特质。重试或读档不会重抽，随行英雄保留原品质与特质。',
           'Each template rolls once per chapter. Common heroes trade stats. Higher tiers gain stats and one trait from each tier up to their own. Reloading or retrying keeps the same rolls. Returning veterans retain their original traits.')}</p>
-        <p>${T('每位英雄都有一项固定专长。阵地战术在普攻和反击时各取最强的一项。绝技无需研习，主动施放消耗行动。远征专长随站位或任务生效。展开卡片可比较 25 级与 45 级的专属天赋。',
-          'Each hero has one specialty. Strikes and counters each use the strongest field tactic. Signature arts cost an action and need no study. Expedition effects depend on position or mission. Expand cards to compare unique talents at levels 25 and 45.')}</p>
+        <p>${T('每位英雄都有一项固定专长。阵地战术在普攻和反击时各取最强的一项。绝技无需研习，每次施放消耗 3 SP 和一次行动。远征专长随站位或任务生效。展开卡片可比较 25 级与 45 级的专属天赋。',
+          'Each hero has one specialty. Strikes and counters each use the strongest field tactic. Signature arts cost 3 SP and an action and need no study. Expedition effects depend on position or mission. Expand cards to compare unique talents at levels 25 and 45.')}</p>
         <p>${T('领主须驻守主堡，旁边留一格空城墙。每人每章限招一次，新英雄下回合行动。','Keep your lord on a keep and leave a rampart open. Heroes join once per chapter and act next turn.')}</p></details>`
       return hall + odds + tools + `<div class="ac-grid ac-offers">${list.map(o => {
           const u = M.twilightUnit(s,{ type: o.type, branch: 0, side: 0 })
@@ -221,7 +224,7 @@
           const title = full ? icon('check') + T('已满', 'Max') : icon('plus') + T('投入 1 点', '1 point')
           return `<article class="ac-node ${n.rank ? 'active' : ''} ${n.reason ? 'locked' : ''}">
             <small>Lv. ${n.level}</small><strong>${L(n.name)}</strong>
-            <p>${L(n.description)}</p>
+            <p>${L(n.description)}${n.id==='insight'?T(' 首级起，偶数轮开始时多回 1 点技能点，与静心不叠加。',' From rank 1, gain 1 extra SP at the start of even rounds. Does not stack with an adjacent channeler.'):''}</p>
             <div class="ac-footer">${full ? '' : warning(n.reason)}
               <div class="ac-line"><span class="ac-ranks">${marks(n.rank, n.max)}${n.rank}/${n.max}</span>
               ${command('talent:' + n.id, { kind: 'talent', id: unit.id, talent: n.id }, title, full || n.reason)}</div>
@@ -277,7 +280,7 @@
         const action = a.learned ? icon('check') + T('已学会', 'Learned') : T('研习', 'Learn')
         return `<article class="ac-card ac-study ${a.learned ? 'ac-owned' : ''}" data-effect="${a.kind}">
           <div class="ac-line ac-study-title"><span>${icon(symbol)}<b>${L(a.name)}</b></span>
-            <small>${categories[key(a)]} · ${reach(a.reach)}</small></div>
+            <small>${categories[key(a)]} · ${reach(a.reach)} · ${a.spCost} SP</small></div>
           <p>${L(a.description)}</p>
           <div class="ac-footer">
             <small class="${enough ? 'ac-positive' : 'ac-reason'}">${enough ? icon('check') : icon('info')} ${L(a.requirement)}</small>
@@ -287,7 +290,7 @@
           </div></article>`
       }).join('')
       return `<div class="ac-section"><b>${T('已研习', 'Learned')} · ${learned.length}/${slots}</b>${marks(learned.length, slots)}</div>
-        <p class="ac-caption">${learned.length ? learned.map(a => L(a.name)).join(' · ') :
+        <p class="ac-caption">${learned.length ? learned.map(a => `<span class="ac-learned">${L(a.name)}</span>`).join(' ') :
           hero ? T('英雄初始有 4 个槽位，每 10 级增加 1 个。冥想天赋也能增加槽位。', 'Heroes start with 4 slots. Gain one every 10 levels or invest in Meditation.') :
           T('先选部队，再核对属性和费用。每项研习占用一个槽位。', 'Choose a unit and check its stats and costs. Each learned ability fills one slot.')}</p>
         <div class="ac-filters">${filters}</div>

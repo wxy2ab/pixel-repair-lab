@@ -2,6 +2,35 @@
 
 双击单文件版 `Mistvale.html` 即可离线游玩。使用源码包时，先完整解压，保留脚本和 `art` 文件夹，再打开 [index.html](index.html)。首次进入就是「晨雾渡口」。点左上角标题或章节图重看任务。
 
+## 探索迷雾
+
+「随机战役 → 探索迷雾」可选无迷雾、局部迷雾或全图迷雾。新建随机战役默认局部迷雾。「AI 编剧」也能在预览中调整「本章迷雾」。原有存档保留当时的视野。想先试一局，可以「读配置」导入[三章远征](examples/fog.json)，或在自由选关进入人族第九章「珊瑚群港」、精灵第九章「不眠的印官」。[72 关复查记录](FOG-REVIEW.md)含关卡提示。
+
+点选部队，沿雾边亮点前进。经过的每一步都会揭开周围的地形，本章内一直可见。点眼睛查看各层探索进度。基础视野 3 格，高地、城堡和城墙加 1 格，飞行加 2 格，取最高加成。视野半径至少等于普通攻击射程，险峰会挡住视线。友军可以为远距离施法探路，敌人从雾中攻击我军会暴露位置。集齐三个藏宝图碎片会标明宝箱，沿途仍需侦察。
+
+地图配置可在顶层或单章 `stages` 中填写 `"fog": "partial"`、`"fog": "all"` 或 `"fog": "off"`。旧配置省略时保持全景。需要精确控制区域时，用以下字段替代字符串。
+
+```json
+{
+  "fog": {
+    "mode": "areas",
+    "sight": 3,
+    "areas": [{ "x": 10, "y": 10, "z": 0, "radius": 5 }],
+    "clear": [{ "x": 12, "y": 9, "z": 0, "radius": 1 }]
+  }
+}
+```
+
+`areas` 以六角距离划定雾区，`clear` 最后挖出已知区，适合保留任务点和入口。全域起雾时用 `"mode": "all"` 并省略 `areas`。两组区域各不超过 48 个，中心坐标从零开始且必须落在有效地图层。`z` 依次为地表 0、地下 1、天空 2，默认地表。`radius` 默认 0，只影响中心格。`sight` 可以设为 2 到 6。开局自动点亮己方视野。
+
+## 战场地标与技能点
+
+点「随机战役 → 读配置」，打开[铜钟山](examples/frontier.json)。第一回合可以让领主到起点正北的小屋升起石桥，也可以让弓手在飞行坞旁购买风翼兽。开桥会让对手也能渡河。想抢占桥头，先看「地标 → 领地」里守望烽塔的范围。第 5 回合西堡会失去两处招募位。
+
+自由选关里，人族第三章「赤砂断崖」可以触发地震，第九章「珊瑚群港」可以造船、买飞骑和争夺三种中立建筑。点「地标」查看触发条件、造价、兵种加成和进化分支。详见[地标与地图配置](WORLD.md)。
+
+主动技能每次耗 2–4 SP。普通兵上限 6，英雄和领主上限 8。每次己方回合开始恢复 1 点。偶数回合，邻格的圣光祭司、花灵或珊瑚祭司通过「静心」额外回复 1 点。英雄天赋「冥想」有同样效果，二者取一。己方星泉的回复可与其叠加。急需施法时，可用红莓药水恢复 18 生命和 3 SP，或让引泉者花 3 SP 为两格内一队友军补充最多 4 SP。普通攻击、反击和被动光环不消耗 SP。
+
 ## 种族战役 · Campaigns
 
 [六族 72 关的战术选择与对照回放](BALANCE.md)含解谜提示。想先试新版关卡，可用「自由选关」进入人族第八章或海族第十夜。选中部队后，金边标出能发挥特殊战术的位置，橙边提示收兵时的镜灼风险。
@@ -108,6 +137,12 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 4. 每回合基础收入 3 金，每座村庄另加 3 金。己方回合开始时，驻村恢复 8 点生命，驻主堡恢复 5 点，与相邻友军的治疗取最高值。白昼我军基础伤害提高约 25%，夜晚敌军获得相同加成。
 
 **领主阵亡即失败。** 兵种晋升经验满后点「选择晋升」，选一条路线并回满生命。英雄还有独立的等级和天赋。
+
+## 战场上的收获
+
+金光开箱会显示实际获得的宝物或物资。每张碎片都填入藏宝图，第三片会标出藏宝地。收服中立守卫时，两枚圆环相扣，提示新伙伴何时可以行动。随后在守卫所在格显示得到的奖励。击败村庄或产地的守卫后，仍需派人进驻才能升旗。
+
+村庄、产地、建筑和领域据点易主时升起占领方的旗帜。守备击退进攻者时旗帜不变。进入敌方主城会看到城门开启，部队一旦撤出，主城旗帜就恢复原样。使用快进会缩短播放时间，开启系统的减弱动态效果后会显示静态徽记与文字。
 
 ## 英雄与研习
 
@@ -262,12 +297,29 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 ### 交战结算
 
-每次普攻和反击分别计算，百分比加减后，最终伤害倍率限制在 35% 到 200%，每击至少 1 点。预测考虑双方交替出手、落空后补偿、致命一击中止交战以及不死鸟之羽。预计伤害按实际可扣生命计算，不扣除击杀后的回血。装备羽毛时显示耗羽概率。主动技能按自身说明结算。
+每次普攻和反击分别计算，常规伤害倍率限制在 35% 到 200%，每击至少 1 点。交战预测考虑双方交替出手、暴击、会心、落空后补偿、致命一击中止交战以及不死鸟之羽。预计伤害按实际可扣生命计算，不扣除击杀后的回血。装备羽毛时显示耗羽概率。
+
+**点开「命中后」可以查看每一项概率的来源。** 每击命中后，基础暴击率为 6%，会心一击率为 1%。暴击造成常规伤害的 1.5 倍，四舍五入。会心一击造成 2 倍伤害。同一击只取一种结果。例如常规伤害为 7，暴击为 11，会心为 14。若命中率为 80%，面板显示会心率为 5%，则这一次出手有 4% 的机会打出会心。
+
+| 战场条件 | 暴击率变化（百分点） | 会心率变化（百分点） |
+| --- | ---: | ---: |
+| 兵种克制对方 | +4 | +1 |
+| 主动近战形成两面夹击 | +6 | +6 |
+| 从高地攻击两格外的非高地目标 | +3 | +2 |
+| 命中修正达到 +5 点，不含魔法自带命中与落空补偿 | +3 | +2 |
+| 目标减伤或闪避修正低于 0，合计一次 | +4 | +3 |
+| 兵种受克或命中修正低至 −5 点，每项 | −3 | −1 |
+| 守方在森林且未被夹击 | −6 | −1 |
+| 守方在城墙或主堡 | −6 | −2 |
+| 前排掩护 | −4 | −2 |
+| 守方技能、光环和特质提供的减伤合计至少 10% | −5 | −3 |
+
+先加后减，每次变化限制在暴击 0–24%、会心 0–12%。伤害技能必中，不触发反击，也可利用高地、命中增益和破甲。连锁技能按目标分别判定，若常规伤害已足以击倒该目标，直接结算。治疗、增益、减益、据点反击和任务环境伤害不参与。金橙色斩痕表示暴击，青紫色交叉闪光表示会心一击。战报保留实际伤害与双方触发次数。
 
 - **射程与反击**　近战只能打邻格。远程包括魔法，通常能打 2–3 格，翠林神射手最远 4 格。反击必须同为近战或同为远程，且够得着对手。险峰挡住视线，攻击和主动技能都不能跨层。
 - **每击伤害**　距离每多一格，伤害修正减 12 个百分点。擅长的地形加 15%，不利地形减 15%，主堡给守军 20% 防护。游侠在林地或山丘开弓有额外伤害，弓箭对飞行兵再加 30%，对重甲则减 25%。动手前比较预测里的双方数字。
 - **命中**　预测显示每击伤害、次数和初始命中率。每击分别判定，魔法额外增加 8 个百分点，初始命中率限于 60%–98%。落空后，该单位在本次交战中的下一击命中率提高 20 个百分点，最高 100%。
-- **主动技能**　技能名旁的数字是可选目标数。点技能，再点高亮目标确认。不能对自己施放，确认后必定生效，施法者结束行动。圣光祭司的「圣光祈祷」能隔两格治疗并清除减益。友军增益持续本回合和下个己方回合，敌军减益覆盖其下次行动回合。同一属性不能重复施加同类状态。
+- **主动技能**　技能名旁标出消耗的 SP。点技能，再点高亮目标确认。不能对自己施放，确认后才扣除 SP 并结束行动。圣光祭司的「圣光祈祷」能隔两格治疗并清除减益。友军增益持续本回合和下个己方回合，敌军减益覆盖其下次行动回合。同一属性不能重复施加同类状态。
 - **被动光环**　自动影响同层范围内的其他友军，同一属性取最强光环。先把有「盾阵」的友军移到前排身旁，再看交战预测。
 
 **过河前先看通行方式。** 桥梁只耗 1 点。水格周围至少有四格水域时，该格属于深水。双箭头表示只能穿过。「循桥」不能下水。「涉浅」只能穿过浅水，必须用一次移动走到岸上。「两栖」和「悬停」能停在深浅水域。「飞渡」须在陆地落脚。地下熔岩只允许飞行部队穿越，谁都不能停在上面。
@@ -399,6 +451,8 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | `race` | 0 晨辉人族，2 苔林精灵，3 熔炉矮人，4 潮汐海族，5 云翼族 |
 | `sides`、`victory` | 2–4 个阵营，`leaders` 击败领主，`eliminate` 全歼部队 |
 | `richness` | 1 稀缺，2 丰饶，3 富足 |
+| `frontier` | `off`、`all`、`passages`、`sanctums`、`events`，对应关闭、全部、船坞和飞行坞、中立建筑、地貌事件。新建随机战役预选全部，旧配置省略此项时不增加随机地标 |
+| `world` | 可选。按章自定位置、造价、乘载效果和地貌变化。参考[铜钟山](examples/frontier.json) |
 | `guarding` | `treasure` 仅守宝物、`varied` 混合条件、`tribute` 资源赎买、`valor` 勇武考验、`civic` 城建要求。新建随机战役预选混合条件，旧配置省略此项时仅守宝物 |
 | `puzzles`、`buildings` | 前置机关 1–3 处，建筑目标 2–6 座 |
 | `project` | 经营或含建设的混合局可选 `off` 无工程、`either` 局内二选一、`trade` 万里商路、`beacon` 星辉灯塔 |
@@ -562,6 +616,16 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 ## English quick start
 
+### Exploration
+
+In Random Expedition choose Clear, Partial fog (the new default) or Full fog. Load [the three-chapter example](examples/fog.json) to try all three scouting layouts. Follow the lights at the edge of the mist and tap the eye to see each realm's progress. Every step reveals terrain permanently for this chapter. Sight starts at 3, with +1 on hills and fortifications or +2 in flight. Only the highest bonus applies. Normal attack range sets a minimum radius. Peaks block sight. Attacking your troops reveals a hidden enemy. Completing the treasure map reveals the cache.
+
+Set `fog` on the expedition or individual stages to `off`, `partial`, `all` or the object in [the example above](#探索迷雾). Old saves and configurations without fog retain their original visibility. Use `mode` set to `areas` for custom fog or `all` without `areas` for full coverage. `clear` marks known sites in either mode. Each list allows up to 48 hex circles. Coordinates start at zero. Layer `z` is 0 for surface, 1 for depths or 2 for sky. Both `z` and `radius` default to 0. Base `sight` accepts 2–6.
+
+Open **Random expedition → Import** and load [Bellpeak](examples/frontier.json). Send the lord north to the bell house to raise a crossing, or buy a windsteed beside the archer. Both armies can use the new bridge. The western fort loses two muster positions on round 5. See the [field guide](WORLD.md#field-guide) for transport, domains and custom events.
+
+Active skills cost 2–4 SP. Regular units hold 6 and heroes and lords hold 8. Recover 1 at the start of your turn. On even rounds, Meditation or an adjacent Sun Priest, Dryad or Reef Tender grants another point. This stacks with a friendly spring. A Berry tonic restores up to 18 HP and 3 SP. Wellspring spends 3 SP to restore up to 4 to one ally within two hexes. Basic attacks, counters and auras are free.
+
 Open **AI Writer** via the quill. Try [The Thirteenth Chime](examples/story-map.json) or [Letters Against the Current](examples/story-campaign.json) offline. To generate a new story, describe a single map or a 2–8 chapter campaign. Follow the [model setup guide](AI.md) for a direct connection or local bridge. You can also copy the prompt to a chat model and paste its JSON. Revision sends the full script with your changes. Preview every realm and previous choice, edit the JSON, or export your draft before reloading. Validation checks supported rules and builds each route. Test the result for narrative consistency and balance.
 
 Open **Quest** to locate the numbered flags and read discoveries. Visit both in order for a relay, use the same unit for an escort or occupy both together for twin posts. Losing an escort requires a fresh pickup. Also meet the map’s other goals. The next chapter grants Wind dew, a Valor medal or a Berry tonic respectively. Choose a perk and up to two veterans after winning. Choices can change the next bridge and quest. Army bonuses persist, including for recruits, and stack up to three times each. The lord and returning veterans keep training in story campaigns. **Export JSON** shares a starting script. **Export** in the campaign menu preserves progress.
@@ -597,6 +661,18 @@ Open **Treasure** with `T` and inspect **Wild guardians**. These neutral creatur
 Drag to pan and pinch or scroll to zoom. Tap or drag the minimap to reposition the view. Press `G` for an overview of the current layer. On large maps you can also choose **Overview** or zoom all the way out. Dots mark units, towers mark keeps, rings mark passages and numbered flags mark landmarks. Tap an area to zoom in, then give orders. Each layer remembers its own view. **Reset view** restores the starting camera.
 
 Use `1/2/3` to view Surface, Depths or Sky, `N` for next unit, `R` to recruit, `U` to undo a move or passage before the next action, `B` for Bag, `T` for Treasure, `A` for Autoplay, `E` for Town, `P` for Shrines and Space to end the turn.
+
+### Rewards and control
+
+Each fragment fills in part of the map. The third reveals the treasure. Linked rings confirm that a guardian has joined and show when it can act. A chest then displays the actual prize. Defeating a village or deposit guardian still requires moving in to claim the site.
+
+A rising flag marks a change of ownership at a village, deposit, building or sanctuary. A repelled attacker cannot claim it. The gates open when a unit occupies a rival keep. The original flag returns when the garrison leaves. Fast mode shortens these effects. Reduced motion replaces them with static emblems and captions.
+
+### Critical and perfect strikes
+
+Expand **On hit** in the forecast for each side’s odds and damage. After a hit, a critical strike deals 1.5× normal damage rounded to the nearest integer, while a perfect strike deals 2×. They are mutually exclusive. Their base rates are 6% and 1%, capped at 24% and 12%. A pincer adds six points to each. Favorable matchups, shooting downhill, improved aim and exposed targets help. Woods, screens, fortified terrain and protection reduce the odds. Miss compensation affects only accuracy.
+
+Counters and damaging skills can trigger both outcomes. Chain damage rolls separately for each recipient. A spell already dealing lethal damage skips the extra roll. Healing, status effects, site defenses and environmental damage are unchanged. Look for amber critical slashes and violet perfect strikes, or review the field report for counts and actual damage.
 
 ### Heroes and study
 

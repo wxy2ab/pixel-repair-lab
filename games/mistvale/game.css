@@ -112,7 +112,6 @@ background-position:center 47%;background-size:cover;text-shadow:0 1px 3px #040e
 .skills .bonus:before{content:'↑ ';font-weight:400}
 .skills small{font-size:12px}
 .skills .ic,.values .ic{width:18px}
-.promote{margin-top:6px;height:37px}
 #roster{margin:0 16px 12px}
 .portraits{display:flex;gap:11px;overflow-x:auto;padding:6px 4px;position:relative;scrollbar-color:#957a50 #0a1521;scrollbar-width:thin}
 .portraits button{position:relative;flex:none}
@@ -261,7 +260,6 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
  .skills .ic,.values .ic{width:14px}
  .skills small{display:none}
  .skills b{font-size:12px}
- .promote{grid-column:span 2;height:32px}
  .realm-guide .section,.realm-guide p,.routes small,.routes .ic:last-child{display:none}
  .realm-guide .btn{font-size:12px;height:30px;padding:0 3px;justify-content:center}
  .routes{margin-top:4px;grid-template-columns:1fr 1fr;gap:4px}
@@ -313,7 +311,6 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
  .skills{grid-column:span 2;display:flex;gap:10px;flex-wrap:wrap}
  .skills small{display:none}
  .skills>div{min-height:20px;gap:5px}
- .promote{grid-column:span 2}
  #mission{height:120px}
  #mission strong{font-size:20px}
  #objective{padding:9px 10px;font-size:13px}
@@ -346,7 +343,8 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
  #actions .row .btn{white-space:normal;line-height:1.1}
  #mission{height:auto;min-height:34px;align-items:center}
  #mission .ic{margin:0}
- #objective{line-height:1.35;padding:4px 8px;min-height:32px;max-height:22vh;overflow-y:auto}
+ #objective{line-height:1.35;padding:4px 8px;min-height:32px;max-height:26vh;overflow-y:auto}
+ #objective>.ic{display:none}
  #map-tools button{width:32px;height:32px}
  #modal{max-height:calc(100dvh - 20px);scroll-padding-block:45px 54px}
  #modal .heading{padding:4px 10px}
@@ -371,7 +369,7 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
 #mission.landscape{min-height:calc(var(--side) / 4)}
 #objective b{color:var(--gold);white-space:nowrap}
 .team{text-decoration:underline dotted #a2c9d766;text-underline-offset:3px}
-.worn{width:auto;margin-top:6px;font-size:13px;height:29px}
+.worn{font-size:13px}
 #layers,#expedition,#transport{display:flex;position:absolute;z-index:1}
 #layers,#expedition{top:15px;gap:2px;padding:3px;background:#0a1824ed;border-radius:5px;border:1px solid #c5a670;box-shadow:0 2px 6px #03090cb3}
 #layers{left:16px}
@@ -410,6 +408,12 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
 .recipients{display:flex;gap:12px;flex-wrap:wrap;margin:4px 3px 16px}
 .recipients .portrait{width:48px;box-shadow:0 0 0 1px black;border-color:#536577}
 .recipients [aria-pressed=true] .portrait{border-color:#ffe39d;box-shadow:0 0 0 2px #ab8253,0 0 9px #ffcc5780}
+.bag .pack-owner{flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
+.pack-owner span:first-child{margin-right:auto}
+.pack-owner span+span{white-space:nowrap;font-size:14px;color:#d4e5e6}
+.bag .entry.equipped{border-color:#649e91;background:linear-gradient(110deg,#204345,#142633)}
+.bag .entry .stock{display:inline-block;max-width:100%;font-size:13px;color:#f6d68e;overflow-wrap:anywhere}
+.bag .equipped .stock{color:#a1e6c9}
 .entry,.link{margin:10px 0}
 .entry .btn,.link .btn{width:auto;min-width:65px;font-size:14px;height:36px}
 .entry .btn,.link div{margin-left:auto}
@@ -429,12 +433,68 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
  #actions [data-do="recruit"]:has(.army-cap) .ic{display:none}
 }
 #details .unit b{line-height:1.35}
+#details .unit>div,#details .bars,#details .battle-strip,#details .skills{min-width:0;overflow-wrap:anywhere}
+#details .stat,#details .skills b,#details .battle-strip b{white-space:nowrap}
+#details .values{flex-wrap:wrap;gap:2px 5px}
+#details .skills>div{max-width:100%}
+#details .unit-actions{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:6px;margin-top:5px}
+#details .unit-actions .btn{flex:1 1 auto;white-space:normal;height:auto;min-height:36px;width:auto;max-width:100%;margin:0;line-height:1.25;padding:4px 7px}
+#details .routes .btn{height:auto;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:6px;gap:5px}
+#details .routes span{min-width:0}
+#actions{min-width:0;grid-template-columns:minmax(0,1fr)}
+#actions .row,#actions .btn,#actions .waiting{min-width:0;white-space:normal;line-height:1.2}
+#actions .army-cap{white-space:nowrap}
+#actions .row .btn{padding-inline:4px;gap:4px}
+#actions [data-do=recruit]:has(.army-cap) .ic{display:none}
+#objective>*{min-width:0}
+#objective .goal-list span{white-space:normal}
+#mission small{display:block;line-height:1.25;overflow-wrap:anywhere}
+#resources .resource{flex-shrink:0;white-space:nowrap}
+@media(max-width:650px){
+ #resources.long-gold{flex-wrap:wrap;gap:0 5px}
+ #resources.long-gold .resource:has(.tide-phase) div{display:block}
+ #resources.long-gold .resource[data-do=gold]{order:1;flex-basis:100%;min-height:23px;justify-content:center}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #mission,#objective{height:auto;min-height:59px}
+ #mission{align-items:center}
+ #mission small{letter-spacing:0}
+}
+@media(max-width:660px) and (orientation:landscape){
+ #brand span{display:none}
+}
+@media(max-height:560px) and (orientation:landscape),(max-width:760px) and (orientation:landscape){
+ #mission{height:auto;min-height:34px}
+ #mission small{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #details .stat{flex-wrap:wrap;justify-content:space-between;row-gap:2px}
+ #details .stat>div{order:1;flex-basis:100%;height:7px}
+}
 @media(max-width:1080px){
  #layers button,#expedition button{font-size:13px;padding:0 7px;gap:4px}
  #expedition span{display:none}
  #transport{bottom:121px}
 }
 @media(max-width:760px),(max-height:560px){
+ #resources{container-type:inline-size;gap:4px;min-width:0}
+ #resources .resource{gap:2px}
+ #resources.long-gold .resource:first-child .ic{display:none}
+ @container (max-width:255px){
+  #resources .resource:nth-child(-n+2) .ic,#resources .resource:nth-child(4) span{display:none}
+  #resources .resource strong,#resources .resource span{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px}
+ }
+ @container (max-width:200px){
+  #resources:not(.long-gold) .resource:first-child div{display:grid;text-align:center}
+  #resources .resource .ic{width:14px}
+ }
+ #details .unit{gap:6px}
+ #details .hero-link{font-size:11px;line-height:1.3;gap:2px 4px}
+ #details .hero-link .ic{display:none}
+ #details .stat small{font-size:11px}
+ #actions .btn,#actions .waiting{overflow-wrap:anywhere;height:auto;min-height:clamp(36px,11vh,42px);padding-block:3px}
+ #actions .row{align-items:stretch}
+ #actions>.row .btn,#actions>.btn.gold{height:auto}
  #layers,#expedition{top:7px;padding:2px}
  #layers{left:7px}
  #expedition{right:7px}
@@ -456,9 +516,27 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
  .token{width:37px;height:37px}
  .tabs .btn{font-size:12px;white-space:normal;line-height:1.12}
  .chart .row .btn{font-size:12px;gap:3px}
- .worn{margin:0;grid-column:span 2;height:27px;font-size:12px}
+ .worn{font-size:12px}
  .worn .ic{width:14px}
- .recipients .portrait{width:39px}
+ .bag .recipients{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin:0 0 8px}
+ .bag .recipients button{display:grid;place-items:center;min-height:49px}
+ .bag .recipients .portrait{width:39px}
+ .bag .pack-owner{margin:6px 0}
+ .bag .pack-owner span:first-child{width:100%}
+ .bag .content>p{font-size:13px;line-height:1.5;margin-bottom:10px}
+ /* Give long item effects their own row below the name and action. */
+ :is(.bag,.collection,.chart) .entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;padding:8px}
+ :is(.bag,.collection,.chart) .entry>div{display:contents}
+ :is(.bag,.collection,.chart) .entry b{line-height:1.35;overflow-wrap:anywhere}
+ :is(.bag,.collection,.chart) .entry small{grid-column:1/-1;grid-row:2;font-size:13px;margin:0;color:#ced9dc}
+ :is(.bag,.chart) .entry .btn{grid-column:3;grid-row:1;min-width:64px;height:38px}
+}
+@media(max-width:520px){
+ /* Repeated portal types include coordinates on both destination buttons. */
+ .chart .link{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px}
+ .chart .link>div{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+ .chart .link small{margin:0}
+ .chart .link .btn{width:100%;white-space:normal;line-height:1.25;height:auto;min-height:39px;padding:5px}
 }
 @media(max-height:560px) and (orientation:landscape),(max-width:760px) and (orientation:portrait) and (max-height:700px){
  #transport{bottom:54px}
@@ -467,14 +545,18 @@ dialog::backdrop{background:#07121e99;backdrop-filter:blur(3px)}
  #notice{top:49px}
 }
 @media(max-width:390px){
+ #brand img{height:32px}
+ #actions .row .btn{gap:2px;padding-inline:2px}
  #layers button,#expedition button{padding:0 5px;gap:2px}
  #layers .ic{display:none}
  .unit b{font-size:13px}
  .team{letter-spacing:0}
 }
+@media(max-width:370px){
+ #actions [data-do=end] .ic{display:none}
+}
 @media(min-width:761px) and (max-aspect-ratio:4/5){
  #mission.landscape{min-height:110px}
- .worn{grid-column:span 2}
 }
 
 /* An independent Tidekin campaign and its tide clock. */

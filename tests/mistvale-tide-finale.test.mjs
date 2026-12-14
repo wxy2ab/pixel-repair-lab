@@ -32,7 +32,10 @@ const plans = [
   ]],
   ['XII — avoid the exposed bridge, control crystal production and reinforce the west mine', [
     move(6,10,6),move(2,7,10),equip(3,'prism'),move(5,10,15),move(7,8,17),equip(7,'boots'),
-    move(7,7,16),{kind:'travel',id:7},move(21,9,14),equip(21,'bell'),move(4,7,12),move(9,6,14)
+    move(7,7,16),{kind:'travel',id:7},move(21,9,14),equip(21,'bell'),
+    // Keep the coral healer beside the lancer, within striking distance of the
+    // rider after its charge. This leaves a choice between healing and a counter.
+    move(4,7,11),move(9,6,14)
   ]]
 ]
 

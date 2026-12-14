@@ -142,7 +142,7 @@ function swear(s,index){
 test('XII — both outcomes are playable, and the choice survives recall and a save round trip',()=>{
   const endings=[]
   for(const i of [0,1]){
-    const s=replay(JSON.parse(JSON.stringify(swear(start(12),i))))
+    const s=replay(JSON.parse(JSON.stringify(swear(start(12,1,2027),i))))
     assert.equal(s.phase,'won')
     assert.equal(s.quest.path,i+1)
     assert.deepEqual(s.quest.runes,Array(3).fill(i===0?1:3))

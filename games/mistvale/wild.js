@@ -50,7 +50,8 @@
   // a cache stays the same in a guardian record after the next supply drop.
   function catalog(s){
     const m=M.mapOf(s),known=targets.get(m)
-    if(known?.seed===s.seed&&known.economy===!!s.eco&&known.originalDrops===s.eco?.originalDrops)return known
+    const fieldSites=!!(s.domains||s.shifts)
+    if(known?.seed===s.seed&&known.fieldSites===fieldSites&&known.economy===!!s.eco&&known.originalDrops===s.eco?.originalDrops)return known
     const points=new Map()
     const blocked=new Set([...m.spawns,...m.veterans,...m.portals.flatMap(g=>[g.a,g.b]),
       ...(m.waves??[]).flatMap(w=>w.spawns),...m.puzzles??[],...m.sites??[],...sites(s)].map(key))
@@ -76,7 +77,7 @@
         put('cache',p,text('散落'+label.zh,'Loose '+label.en.toLowerCase()),{resource:p.type,amount:p.amount})
       }
     }
-    const result={points,villages,seed:s.seed,economy:!!s.eco,originalDrops:s.eco?.originalDrops}
+    const result={points,villages,seed:s.seed,fieldSites,economy:!!s.eco,originalDrops:s.eco?.originalDrops}
     targets.set(m,result)
     return result
   }
@@ -256,7 +257,7 @@
     const checks=terms(s,i,u)
     const qualified=checks.every(c=>c.value>=c.required)
     const adjacent=!!u&&M.distance(u,unit)===1
-    const ready=!!u&&!u.acted&&!s.side&&s.phase==='playing'&&active(s.wild[i])
+    const ready=!!u&&!u.acted&&!s.side&&s.phase==='playing'&&active(s.wild[i])&&(!s.fog||M.explored(s,unit))
     const previews=ready?M.stats(u).attacks.map(a=>M.inReach(s,u,unit,a.reach)?M.forecast(s,u,unit,a):null):[]
     const item=site?.kind==='fragment'?'fragment':sites(s)[i]?.item
     return {unit,phase,checks,qualified,adjacent,ready,item,site,sealed:!i&&M.fragments(s)<3,

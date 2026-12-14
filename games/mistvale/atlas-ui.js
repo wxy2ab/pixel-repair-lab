@@ -65,8 +65,9 @@
   const gx = (layer, x) => 19 + x * (width - 38) / (layer.w - 1)
   const gy = (layer, x, y) => 18 + (y + (x & 1) / 2) * (height - 36) / (layer.h - .5)
   const pin = (layer, p) => `left:${gx(layer, p.x) / width * 100}%;top:${gy(layer, p.x, p.y) / height * 100}%`
-  function miniature(map, i, layer) {
-    if (cache.has(layer)) return cache.get(layer)
+  function miniature(map, i, layer, fog) {
+    // A partial survey must never read or populate the editor's full-map cache.
+    if (!fog && cache.has(layer)) return cache.get(layer)
     const { tiles, z = 0, h, w } = layer
     const canvas = document.createElement('canvas')
     canvas.width = width
@@ -113,8 +114,9 @@
       c.stroke()
     }
     const cells = []
-    rect(0, 0, width, height, z ? rock : land)
+    rect(0, 0, width, height, fog ? '#1b2b3c' : z ? rock : land)
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (fog?.[y*w+x]) continue
       const tile = tiles[y][x], a = gx(layer, x), b = gy(layer, x, y)
       const color = 'wb'.includes(tile) ? water : tile === 'm' && z ? rock : tile === 'c' ? '#989087' : land
       const u = dx / 3 + 1, v = dy / 2 + 1
@@ -135,7 +137,7 @@
       if (!'rb'.includes(tile)) continue
       for (const [u, v] of [[x, y - 1], [x, y + 1], [x - 1, y - 1 + (x & 1)], [x - 1, y + (x & 1)],
         [x + 1, y - 1 + (x & 1)], [x + 1, y + (x & 1)]]) {
-        if (!'rbcvk'.includes(tiles[v]?.[u])) continue
+        if (fog?.[v*w+u] || !'rbcvk'.includes(tiles[v]?.[u])) continue
         line(road, a, b, gx(layer, u), gy(layer, u, v), .24 * r)
       }
     }
@@ -186,15 +188,16 @@
     c.fillStyle = shade
     c.fillRect(0, 0, width, height)
     const image = canvas.toDataURL('image/png')
+    if (fog) return image
     if (cache.size >= 9) cache.delete(cache.keys().next().value)
     cache.set(layer, image)
     return image
   }
   // These two overlays describe the opening position. Switching them changes
   // only the preview, without starting a game, spawning enemies or rolling loot.
-  function overlays(ui, map, layer) {
+  function overlays(ui, map, layer, known) {
     const { T, L } = ui
-    const here = p => (p.z ?? 0) === layer.z
+    const here = p => (p.z ?? 0) === layer.z && known(p)
     const force = (ui.openingArmy ?? map.spawns).filter(here)
     const own = force.filter(u => !u.side).map(M.stats)
     const counterHint = enemy => {
@@ -284,8 +287,9 @@
       }
     }
   }
-  function survey(ui, map, index) {
+  function survey(ui, map, index, state = M.fogPreview?.(map)) {
     const { T, L, icon } = ui
+    const known = p => !state?.fog || M.explored?.(state,p) !== false
     const start = home(map)
     const realm = T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])
     const place = p => `${p.x + 1}, ${p.y + 1}`
@@ -303,18 +307,24 @@
       <label class="atlas-tab" for="${layerId(z)}">${icon(['surface', 'cave', 'sky'][z])}${realm[z]}</label>`)
     const layers = planes.map(z => {
       const layer = map.layers[z]
-      const notes = overlays(ui, map, layer)
+      const mask = state?.fog && M.fogMap?.(state,z)
+      const fog = mask?.includes(1) ? mask : null
+      const notes = overlays(ui, map, layer, known)
       const here = p => (p.z ?? 0) === z
       const location = p => pin(layer, p)
-      const leaders = map.spawns.filter(u => here(u) && u.type === 'leader')
+      const leaders = map.spawns.filter(u => here(u) && u.type === 'leader' && known(u))
       const bases = leaders.map(u =>
         `<span class="atlas-pin ${u.side ? 'foe' : 'ally'}" style="${location(u)}" title="${u.side ? T('敌方主堡', 'Enemy keep') : T('我方主堡', 'Home keep')} · ${place(u)}">${icon('flag')}</span>`)
-      const portals = [], occupied = leaders.slice()
+      const portals = [], routes = new Set(), occupied = leaders.slice()
       for (const { a, b, kind } of map.portals) {
         if (!here(a) && !here(b)) continue
         const [p, q] = here(a) ? [a, b] : [b, a]
+        if (!known(p)) {
+          routes.add(`<label class="atlas-pin passage" for="${layerId(q.z)}">${icon('portal')}${gates[kind]} → ${realm[q.z]}</label>`)
+          continue
+        }
         occupied.push(p)
-        const hint = `${gates[kind]} · ${place(p)} → ${realm[q.z]} · ${place(q)}`
+        const hint = `${gates[kind]} · ${place(p)} → ${realm[q.z]}` + (known(q) ? ' · ' + place(q) : '')
         portals.push(`<label class="atlas-pin passage" for="${layerId(q.z)}" style="${location(p)}" title="${hint}" aria-label="${hint}">${icon('portal')}</label>`)
       }
       const keys = [], markers = []
@@ -328,13 +338,15 @@
       const legend = [
         leaders.some(u => !u.side) && `<span class="ally">${icon('flag')}${T('我方主堡', 'Home')}</span>`,
         leaders.some(u => u.side) && `<span class="foe">${icon('flag')}${T('敌方主堡', 'Enemy')}</span>`,
-        layer.tiles.some(row => row.includes('v')) && `<span class="village">${icon('home')}${T('村庄', 'Village')}</span>`,
+        layer.tiles.some((row,y) => [...row].some((tile,x) => tile === 'v' && !fog?.[y*layer.w+x])) && `<span class="village">${icon('home')}${T('村庄', 'Village')}</span>`,
         portals.length && `<span class="passage">${icon('portal')}${T('点通道切层', 'Tap gates to switch')}</span>`,
+        ...routes,
+        fog && `<span>${T('暗处尚未探索', 'Dark areas are unexplored')}</span>`,
       ].filter(Boolean).join('')
       return `<div class="atlas-layer plane-${z}" data-view="goals">
         ${notes.tabs}
         <div class="atlas-raster">
-          <img src="${miniature(map, index, layer)}" alt="${L(map.title)} · ${realm[z]} · ${layer.w} × ${layer.h}">
+          <img src="${miniature(map, index, layer, fog)}" alt="${L(map.title)} · ${realm[z]} · ${layer.w} × ${layer.h}">
           ${bases.join('')}${portals.join('')}${markers.join('')}${notes.pins}
         </div>
         <div class="atlas-legend">${legend}</div>
@@ -347,19 +359,22 @@
 
   const scale = (ui, ch) => `${ch.w} × ${ch.h} · ${ch.limit} ${ui.T('回合', 'rounds')}`
   function difficultySummary({T},map,difficulty) {
-    const elite=map.spawns.filter(u=>u.side&&u.branch).length
+    const fog=M.fogRules?.(map)
+    const elite=!fog&&map.spawns.filter(u=>u.side&&u.branch).length
     const detail=map.rules?
-      (M.battle(map)?T('敌方开局 ','Rivals start with ')+map.spawns.filter(u=>u.side&&!u.guard).length+T(' 队',' units'):''):
+      (M.battle(map)&&!fog?T('敌方开局 ','Rivals start with ')+map.spawns.filter(u=>u.side&&!u.guard).length+T(' 队',' units'):''):
       T('敌军招募上限 ','Enemy army cap ')+(map.enemyLimit??4)
     return [map.limit+T(' 回合',' rounds'),M.battle(map)?T('起始 ','Start ')+map.gold[0]+T(' 金',' gold'):'',
       map.fieldCap ? T('我军招募上限 ','Our army cap ') + map.fieldCap : '',
-      detail,elite?T('精锐 ','Elite ')+elite:'',map.rules?.puzzle?T(['基础机关','进阶机关','复杂机关'],['Simple puzzles','Intermediate puzzles','Advanced puzzles'])[difficulty]:''].filter(Boolean).join(' · ')
+      detail,elite?T('精锐 ','Elite ')+elite:'',fog?T('探索迷雾','Fog of war'):'',map.rules?.puzzle?T(['基础机关','进阶机关','复杂机关'],['Simple puzzles','Intermediate puzzles','Advanced puzzles'])[difficulty]:''].filter(Boolean).join(' · ')
   }
-  function approach(ui, ch) {
+  function approach(ui, ch, briefing) {
     const { T, L, icon } = ui
     const strategic = ['watch','foundry','trade'].includes(ch.front)
     const headline = strategic ? T('经营与守备', 'Supply and defense') : T('地形与布阵', 'Terrain and tactics')
-    return ch.routes ? `<div class="atlas-route"><b>${icon(strategic?'town':'move')}${headline}</b><p>${L(ch.routes)}</p></div>` : ''
+    const hint=(!briefing || ui.s?.fog) && M.chapterFog?.(ch)?.hint
+    return ch.routes ? `<div class="atlas-route"><b>${icon(strategic?'town':'move')}${headline}</b><p>${L(ch.routes)}</p>
+      ${hint?`<b>${icon('map')}${T('侦察建议','Scouting')}</b><p>${L(hint)}</p>`:''}</div>` : ''
   }
   function tideGuide({ T }, round=0) {
     return `<div class="tide-guide">
@@ -372,15 +387,15 @@
     const index = ui.s?.chapter??M.chapters.indexOf(map)
     const start = home(map)
     return `<div class="atlas-brief">
-      ${survey(ui, map, index)}
+      ${survey(ui, map, index, ui.s)}
       <div class="atlas-order">
         <b>${icon('flag')}${tag(ui, map)}</b>
         <small>${scale(ui, map)}</small>
         ${M.realms(map).length > 1 ? `<small>${T('出发地', 'Start')} · ${T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])[start]}</small>` : ''}
         ${map.fieldCap ? `<small class="atlas-limit">${T('我军开局编制 ', 'Starting army ')}${(ui.openingArmy??map.spawns).filter(u=>!u.side).length}/${map.fieldCap} · ${T('领主和老兵占编制，收服可超编。','The lord and veterans count. Bound guardians may exceed the cap.')}</small>` : ''}
-        ${map.mission==='tide'?tideGuide(ui,ui.s.round):''}
+        ${map.mission==='tide'?tideGuide(ui,ui.s?.round):''}
         ${map.bookId?M.bookGuide(ui,M.books[map.bookId]):''}
-        ${approach(ui, map)}
+        ${approach(ui, map, true)}
       </div>
     </div>`
   }

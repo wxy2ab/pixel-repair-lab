@@ -8,6 +8,7 @@
   const chapterMap=(config,chapter)=>M.mapOf({config,chapter})
   function sketch(canvas,map,z,wards=[]){
     const c=canvas.getContext('2d'), grid=map.layers[z]
+    const fog=M.fogMap?.(M.fogPreview?.(map),z)
     const {w,h}=grid, r=Math.min(canvas.width/(w*1.5+.5),canvas.height/((h+.5)*1.732))
     const ox=(canvas.width-(w-1)*1.5*r)/2, oy=(canvas.height-(h-.5)*1.732*r)/2
     c.setTransform(r,0,0,r,ox,oy)
@@ -20,14 +21,14 @@
     for(let i=0;i<w;i++)for(let j=0;j<h;j++){
       const [x,y]=pos({x:i,y:j})
       const tile=grid.tiles[j][i]
-      c.fillStyle=tile==='v'?'#fbeebe':palette['.fhmwbrck'.indexOf(tile)]??palette[5]
+      c.fillStyle=fog?.[i+j*w]?'#233847':tile==='v'?'#fbeebe':palette['.fhmwbrck'.indexOf(tile)]??palette[5]
       c.beginPath()
       for(let n=0;n<6;n++)c.lineTo(x+1.027*Math.cos(Math.PI*n/3),y+1.027*Math.sin(Math.PI*n/3))
       c.closePath();c.fill()
     }
     c.lineWidth=.2;c.strokeStyle='#101e28'
     function symbol(p,color,size,kind='circle'){
-      if((p.z??0)!==z)return
+      if((p.z??0)!==z||fog?.[p.x+p.y*w])return
       const [x,y]=pos(p)
       c.fillStyle=color
       c.beginPath()
@@ -39,10 +40,13 @@
     for(const p of map.economy?.sources??[])symbol(p,'#ffc17e',.42,'square')
     for(const {a,b} of map.portals){symbol(a,'#fffbee',.57,'square');symbol(b,'#fffbee',.57,'square')}
     for(const p of map.puzzles??[])symbol(p,'#f8a2ff',.95,'diamond')
+    for(const p of map.docks??[])symbol(p,p.kind==='ship'?'#83eeff':'#ffdc70',.77,'square')
+    for(const p of map.sanctums??[])symbol(p,'#8cef91',.9,'diamond')
+    for(const e of map.terrainEvents??[])if(e.enter)symbol(e.enter,'#ff8c4c',.87,'diamond')
     for(const p of map.spawns)symbol(p,M.colors[p.side],p.type==='leader'?.95:.42)
     for(const p of wards)symbol(p,'#ffdb46',.84,'diamond')
     map.sites?.forEach((p,i)=>{
-      if((p.z??0)!==z)return
+      if((p.z??0)!==z||fog?.[p.x+p.y*w])return
       symbol(p,'#ffc55c',1.1)
       const [x,y]=pos(p)
       c.font='bold 1.7px Georgia';c.textAlign='center';c.fillStyle='#4d201c';c.fillText(i+1,x,y+.55)
@@ -50,7 +54,7 @@
   }
   function setup(ui,launch,config,chapter=0,z=0,error=''){
     const {box,bind,dialog,T,L,icon,btn}=ui
-    let draft=config??M.scenario({seed:randomSeed(),guarding:'varied'})
+    let draft=config??M.scenario({seed:randomSeed(),guarding:'varied',frontier:'all',fog:'partial'})
     const c=M.stageConfig(draft,chapter)
     const custom=!!draft.stages?.[chapter]
     const caps={
@@ -68,6 +72,9 @@
     const wards=c.guarding&&c.guarding!=='treasure'?M.createExpedition(draft,chapter).wards:[]
     const values={
       difficulty:M.difficultyNames(T),
+      fog:T(['无迷雾','局部迷雾','全图迷雾'],['Clear','Partial fog','Full fog']),
+      frontier:T([c.world?'仅用自定义':'关闭','全部开启','船坞与飞行坞','中立建筑','地貌事件'],
+        [c.world?'Custom only':'Off','All sites','Docks','Domains','Terrain events']),
       size:T(['紧凑','标准','辽阔'],['Small','Medium','Large']),
       richness:T(['稀缺','丰饶','富足'],['Scarce','Normal','Rich']),
       guarding:T(['仅守宝物','混合条件','资源赎买','勇武考验','城建要求'],['Treasure only','Mixed pacts','Tribute','Valor','City rank']),
@@ -75,7 +82,8 @@
       mixedCity:T(['含建设目标','仅战斗与解谜'],['Include building goal','War + puzzles only']),
       project:T(['不要求','商路或灯塔','万里商路','星辉灯塔'],['None','Choose in play','Trade route','Beacon']),
     }
-    const choose=(key,name)=>`<label>${name}<select name="${key}">${M.scenarioOptions[key].map((v,i)=>
+    const choose=(key,name)=>`<label>${name}<select name="${key}">${key==='fog'&&typeof c.fog==='object'?
+      '<option value="-1" selected disabled>'+T('自定义区域','Custom areas')+'</option>':''}${M.scenarioOptions[key].map((v,i)=>
       `<option value="${i}" ${c[key]===v?'selected':''}>${key==='race'?L(M.clans[v].name):values[key]?.[i]??v}</option>`).join('')}</select></label>`
     const ruleText={
       war:T('各方独立行动。保护我方领主，击败所有对手。','Protect your lord and defeat every rival. All armies fight independently.'),
@@ -83,7 +91,18 @@
       city:T('夺取产地，经营城镇。守住所需数量的建筑并击败对手。','Claim resources and develop your town. Hold enough buildings and defeat all rivals.'),
       mixed:T('派出斥候寻找机关，主力保护领主。所有目标都要完成。','Send scouts to the shrines while your army guards the lord. Complete every objective.'),
     }
-    const again=(next=draft,i=chapter,layer=z,msg='')=>setup(ui,launch,next,Math.min(next.length-1,i),layer,msg)
+    function fits(next){
+      if(!next.world&&typeof next.fog!=='object'&&!next.stages?.some(stage=>stage?.world||typeof stage?.fog==='object'))return true
+      try{
+        for(let i=0;i<next.length;i++)chapterMap(next,i)
+        return true
+      }catch{
+        setup(ui,launch,draft,chapter,z,T('自定义地标或迷雾与地图不符。请检查种子、模式、坐标及事件回合。',
+          'Custom sites or fog do not fit this map. Check the seed, mode, coordinates and event rounds.'))
+        return false
+      }
+    }
+    const again=(next=draft,i=chapter,layer=z,msg='')=>fits(next)&&setup(ui,launch,next,Math.min(next.length-1,i),layer,msg)
     function edit(field,value){
       const next={...draft,seed:seedInput.valueAsNumber}
       if(field==='length'){
@@ -109,6 +128,8 @@
           ${choose('length',T('章节数','Chapters'))}${choose('size',T('地图大小','Map size'))}
           ${choose('difficulty',T('难度','Difficulty'))}${choose('race',T('起始盟族','Starting allies'))}
           ${choose('guarding',T('中立守护','Guardians'))}
+          ${choose('frontier',c.world?T('补充随机地标','Extra sites'):T('战场地标','Field sites'))}
+          ${choose('fog',T('探索迷雾','Exploration'))}
           ${war?choose('sides',T('阵营数','Armies'))+choose('victory',T('战斗目标','Combat goal')):''}
           ${war?choose('richness',T('资源丰度','Resources')):''}
           ${rules.city?choose('buildings',T('建筑目标','Buildings')):''}
@@ -126,6 +147,9 @@
         <div class="map-preview">
           <div class="preview-meta"><b>${chapter+1} · ${L(map.title)}</b><small>${map.w} × ${map.h}</small></div>
           <canvas id="draftmap" width="576" height="348"></canvas>
+          ${map.fog?`<small class="field-legend">${T('深蓝区域待探索 · 走过后永久点亮','Dark blue areas stay revealed after exploration')}</small>`:''}
+          ${map.docks?.length||map.sanctums?.length||map.terrainEvents?.length?
+            `<small class="field-legend">${T('■ 双坞 ','■ Docks ')}${map.docks.length} · ${T('◆ 中立建筑 ','◆ Landmarks ')}${map.sanctums.length} · ${T('地貌事件 ','Events ')}${map.terrainEvents.length}</small>`:''}
           ${planes.length>1?`<div class="layerpick">${planes.map(i=>`<button data-realm="${i}" aria-pressed="${z===i}">${labels[i]}</button>`).join('')}</div>`:''}
           <small>${T('● 部队　','● Units　')}${map.portals.length?T('□ 通道　','□ Gates　'):''}${rules.puzzle?T('◆ 机关　','◆ Shrines　'):''}${war?T('▪ 产地','▪ Deposits'):''}</small>
           ${wards.length?`<small style="display:block;color:#ffda80">${T('◆ 额外守护 ','◆ Extra guards ')}${wards.length}${war?T(' · 村庄、碎片与物资',' · Village, fragment and supplies'):T(' · 仅需金币和满生命',' · Gold and full HP')}</small>`:''}
@@ -207,6 +231,7 @@
       if(d.gen==='tour')return again(M.tour(current.seed),0,0)
       if(d.preview!==undefined)return again(current,+d.preview)
       if(d.realm!==undefined)return again(current,chapter,+d.realm)
+      if(current.seed!==draft.seed&&!fits(current))return
       if(d.do==='embark')return launch(current)
       if(d.gen==='write'){
         M.downloadJSON('Mistvale-'+current.mode+'-'+current.seed+'.json',JSON.stringify(current,null,2))

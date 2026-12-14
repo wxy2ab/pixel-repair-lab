@@ -1287,7 +1287,7 @@
         }
       } else if (tile === 'v') {
         add(x, y + 5, 15, 5, () => village(pen, rand, x, y))
-        flags.push({ x: x + 12, y: y - 3, key: MV.villageKey?.({ x: col, y: row, z }) ?? col + ',' + row })
+        flags.push({ x: x + 12, y: y - 3, cell:{x:col,y:row,z}, key: MV.villageKey?.({ x: col, y: row, z }) ?? col + ',' + row })
       } else if ('kc'.includes(tile)) {
         const here = { x: col, y: row, z }
         const side = spawns.filter(s => s.type === 'leader')
@@ -1297,7 +1297,7 @@
           temple(pen,x,y+5,tile==='c')
           if(name==='zephyr'&&tile==='k')harp(pen,x,y-18)
         }})
-        if (tile === 'k') flags.push({ x: x + 15, y: y - 23, side })
+        if (tile === 'k') flags.push({ x: x + 15, y: y - 23, cell:here, side })
       } else if (tile === 'b'&&!cell.joined) {
         bridge(pen, rand, cell)
       }
@@ -1368,8 +1368,9 @@
       rect(xx - r, y, 2 * r + 1, 1, '#edffffdf')
       if (r === 2) rect(xx, y - 1, 1, 3, '#e3ffffc9')
     }
-    for (const { x, y, side, key } of scene.flags) {
-      const owner=side ?? state.villages[key]
+    for (const { x, y, side, key, cell } of scene.flags) {
+      if(state.fog&&!MV.explored(state,cell))continue
+      const owner=key ? state.villages[key] : MV.keepSide(state,cell,side)
       const pal = banners[owner && MV.defeated?.(state,owner) ? 4 : owner] || banners[4]
       const height = key ? 21 : 14
       const top = y - height

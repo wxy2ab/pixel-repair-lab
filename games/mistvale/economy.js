@@ -257,6 +257,9 @@
     const portals = (map.portals ?? []).flatMap(edge => [edge.a, edge.b])
     const reserved = new Set([...(map.sites ?? []), ...(map.loot ?? []), ...map.spawns, ...(map.puzzles ?? []), ...(map.beacons ?? []), ...(map.landmarks ?? []), map.treasure,
       ...(map.veterans ?? []), ...portals, ...(map.waves ?? []).flatMap(w => w.spawns)].filter(Boolean).map(key))
+    if(map.rules)for(const site of [...(map.docks??[]),...(map.sanctums??[]),...(map.terrainEvents??[]).flatMap(e=>[e.enter,...e.changes])]){
+      if(site)reserved.add(key(site))
+    }
     const candidates = []
     for (const { tiles, z = 0 } of layers) {
       const queue = [...homes, ...portals].filter(p => (p.z ?? 0) === z).map(point)
@@ -329,6 +332,14 @@
     const map = mapOf(s), eco = s.eco
     const pool = original ? map.economy.originalClearings : map.economy.clearings
     const occupied = new Set([...s.units, ...eco.caches].map(key))
+    // Authored campaigns keep their historic plot and resource indices. Move
+    // only drops that hit a new site, keeping pre-site saves reproducible.
+    const blocked=new Set()
+    if(!map.rules&&(s.shifts||s.domains)){
+      for(const p of [...(map.docks??[]),...(map.sanctums??[]),...(map.terrainEvents??[]).map(e=>e.enter)]){
+        if(p)blocked.add(key(p))
+      }
+    }
     const count = cacheLimit(s, map)
     const draw = n => {
       eco.rng = (Math.imul(eco.rng, 1664525) + 1013904223) >>> 0
@@ -339,7 +350,12 @@
       const free = pool.filter(p => p.z === z && !occupied.has(key(p)))
       const needed = count - eco.caches.filter(p => p.z === z).length
       for (let i = 0; i < needed && free.length; i++) {
-        const [p] = free.splice(draw(free.length), 1)
+        let slot=draw(free.length)
+        if(blocked.size&&blocked.has(key(free[slot]))){
+          slot=free.findIndex(p=>!blocked.has(key(p)))
+          if(slot<0)break
+        }
+        const [p] = free.splice(slot, 1)
         const type = materials[draw(materials.length)]
         eco.caches.push({ ...p, type, amount: nodeYield[type] + 1 + draw(2) })
       }
@@ -428,6 +444,7 @@
         for (const [type, n] of entries(stage.output)) result[type] += n
       }
     }
+    if(s.domains)M.domainProduction(s,side,result)
     return result
   }
   const ecoIncome = (s, side = s.side) => production(s, side).gold

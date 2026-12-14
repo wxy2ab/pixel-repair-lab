@@ -2,7 +2,14 @@
 #tools [data-do=author]{color:#afe8ed;border-color:#648483}
 #tools [data-do=author] span{display:none}
 #mission>div{min-width:0}
-#mission strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#mission strong{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:355px){
+  :lang(en) #mission strong{font-size:14px}
+}
+@media(min-width:761px) and (min-height:561px){
+  #mission{height:auto;min-height:clamp(88px,13vh,165px)}
+  :lang(en) #mission small{letter-spacing:0}
+}
 #modal:is(.author,.book-preview){width:min(878px,94vw)}
 #modal.journal{width:min(580px,94vw)}
 #modal:is(.author,.book-preview,.journal,.result,.report) :is(p,h2,h3,b,small,div){overflow-wrap:anywhere}
@@ -37,7 +44,8 @@
 .format,.connection-options,.wire-pair,.design-opts,.theme-head,.post-links,.chapter-rail,.proof-controls,.posts,.legacies{display:flex;gap:9px}
 .theme-head{justify-content:space-between;align-items:center}
 .author .format select{width:25%;min-width:74px}
-.author .format .btn{height:41px}
+:lang(en) .author .format select{min-width:8.5em}
+.author .format .btn{height:auto;min-height:41px;line-height:1.25;white-space:normal}
 .inline-action{color:#a6e5e7;font-size:13px}
 .inline-action .ic{margin-right:4px}
 .author-form label{font-weight:600}
@@ -136,6 +144,8 @@
   #commandbar:has([data-do=story]) .ic{display:block}
 }
 @media(max-width:420px){
+  :lang(en) .author .format{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  :lang(en) .author .format select{width:100%;grid-column:1/-1}
   .resource:nth-child(4) span{display:none}
   :lang(en) .resource:nth-child(2) .ic{display:none}
   #tools{gap:2px}
@@ -148,6 +158,5 @@
 @media(max-width:370px){
   .resource:nth-child(1) .ic{display:none}
   .resource strong,.resource:nth-child(2) strong{font-size:12px}
-  .format .btn{white-space:normal}
   .posts .btn{font-size:12px;gap:5px}
 }

@@ -249,6 +249,14 @@
   // either side let the player trade reinforcements for a flanking position.
   draw({
     theme:'ochre',title:text('赤砂断崖','Redglass Canyon'),speaker:'runist',
+    terrainEvents:[
+      {enter:{x:4,y:5,z:0},by:'lord',name:text('矿师小屋 · 北崖地震','Miner’s hut · North ridge quake'),
+        message:text('矿师敲碎地脉，北崖裂开两道山口。抢上新高地可以俯射中路。','The ridge split. Take the new heights to cover the central road.'),
+        changes:[{x:6,y:6,z:0,tile:'h'},{x:7,y:6,z:0,tile:'r'},{x:11,y:4,z:0,tile:'r'}]},
+      {round:5,name:text('赤砂堡 · 外墙坍塌','Redglass · Outer wall collapse'),
+        message:text('东堡西墙坍塌，守军失去两处招募位。山口已能通行。','Two western ramparts fell. The eastern keep loses two muster hexes.'),
+        changes:[{x:17,y:6,z:0,tile:'r'},{x:17,y:7,z:0,tile:'r'},{x:15,y:6,z:0,tile:'h'}]},
+    ],
     w:22,h:15,realms:[0],mission:'commander',limit:14,enemyLimit:8,fieldCap:8,gold:[23,13],
     motif:text('高地破阵','Siege from the rim'),
     goal:text('14 回合内击败东部城台的暗影统领。','Defeat the commander on the eastern plateau by round 14.'),
@@ -256,8 +264,8 @@
       'My brother wrote that letter. The water order is locked in Redglass Fort. Shields choke the canyon road, but the old rails are beyond bowshot. Follow them north to look down behind the guards.'),
     tip:text('重甲挡箭，符文学徒在山丘上用法术克制重甲。中路一旦走进两侧弓手的射程，就很难全身而退。',
       'Armor stops arrows. Cast from hills with your rune apprentice to break it. The central road sits in the crossfire of two archers.'),
-    routes:text('北崖的火晶石能强化多段远攻。南村有药水，适合分兵诱敌。第 7 回合赤砂堡会派出解围队。',
-      'The northern prism improves multi-strike ranged attacks. A tonic near the southern village helps a diversion. A relief column leaves the fort on turn 7.'),
+      routes:text('领主进入矿师小屋可震开北崖，派弓手抢占新高地和火晶石。南村有药水，可分兵诱敌。第 5 回合东堡外墙坍塌，第 7 回合守军出援。',
+        'Send your lord to the miner’s hut to open the ridge. Rush an archer to the new heights and prism. Use the southern tonic for a diversion. The east ramparts fall on round 5. Relief arrives on round 7.'),
     outro:text('水令背面写着三个驿站的名字。红印还没干，运河的闸门就要落下。','Three posthouses were listed on the back of the order. The ink was still wet. The locks would close soon.'),
     recruits:['infantry','archer','mage','priest','rider',...forge,'stag'],enemies:['infantry','archer','miner','mage'],
     home:[2,7],keep:[18,7],vets:[[3,5],[3,9]],
@@ -488,12 +496,15 @@
   // open-water shortcuts between the central anchorage and either coast.
   draw({
     theme:'tide',title:text('珊瑚群港','The Coral Ports'),speaker:'tidelance',realms:[0],
+    docks:[{x:28,y:2,z:0,kind:'ship'},{x:31,y:6,z:0,kind:'air'},{x:8,y:18,z:0,kind:'ship'}],
+    sanctums:[{x:23,y:6,z:0,kind:'harvest'},{x:18,y:10,z:0,kind:'bastion'},{x:10,y:13,z:0,kind:'spring'}],
     w:35,h:23,mission:'villages',front:'trade',required:5,tradeGoal:[48,60],limit:23,enemyLimit:10,gold:[44,15],
     motif:text('七港商战','Race for the sea lanes'),
     goal:text('23 回合内控制七港中的五座，累计 48 点贸易额。若敌军先达 60 点，航路即被封锁。','Hold five of seven ports and earn 48 trade by round 23. If the enemy reaches 60 first, the blockade closes.'),
     story:text('暮影商船已占海心港和潮汐港，连集市都开张了。港主们要看货单才肯交出海图。运够四十八船，再请五位港主同时盖印。','Duskborn merchants already hold Heartwater and Tidemouth, and their market is open. The harbor masters will release the chart after forty-eight shipments and five seals on a single manifest.'),
     tip:text('每轮敌军行动后，每港送出一船，有港再有集市可多送一船。抢占敌港能同时打击对方收入。让海族从水上袭击栈桥，弓手上岸防空。','After each enemy turn, each port ships one cargo. A market ships one more if you hold a port. Take enemy ports to cut their income. Attack bridges from water and use archers to cover the sky.'),
-    routes:text('北线从①沿栈桥争②③，西来的援军第 6 回合抵达。南线经⑦和⑥包抄④，提防第 10 回合白沙港背后的登陆队。⑤有驻防。','Contest ①②③ along the northern piers before reinforcements arrive on round 6. Sail via ⑦ and ⑥ to flank ④. Watch the landing behind Whitesand on round 10. Port ⑤ is fortified.'),
+      routes:text('弓手可在飞行坞起飞争夺中路烽塔，也可省钱造舟、建集市。北线从①争②③，西援第 6 回合抵达。南线经⑦⑥包抄④。⑤有驻防，第 10 回合提防白沙港背后登陆。',
+        'Fly the archer to the watchfire or save gold for skiffs and a market. Contest ①②③ before western relief arrives on round 6. Sail via ⑦⑥ to flank ④. Port ⑤ is fortified. Watch the Whitesand landing on round 10.'),
     outro:text('五位港主交出海图。海图底部有一座倒画的山，山顶的入口在水下。','Five seals bought us a chart. It showed an upside-down mountain whose peak lay under the sea.'),
     recruits:['archer','priest','rider',...tide,...cloud],enemies:['tidelance','siren','archer','rider','coral','turtle'],
     home:[30,4],keep:[4,18],vets:[[32,5],[30,6]],siege:[9,15,'market'],

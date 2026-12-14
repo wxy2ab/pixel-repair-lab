@@ -68,7 +68,8 @@ test('preview and illegal commands leave the board and RNG untouched; resumed st
   const strikes = action(s, attack(a, b))
   assert.deepEqual(strikes.map(e => e.id), [a.id, b.id, a.id, b.id, a.id, b.id])
   // The attacking infantry is on a bridge, so its return damage is reduced.
-  assert.deepEqual(strikes.map(e => e.damage), [7, 5, 7, 5, 7, 5])
+  assert.deepEqual(strikes.map(e => e.damage), [7, 5, 7, 5, 11, 5])
+  assert.deepEqual(strikes.filter(e => e.impact).map(e => [e.id,e.impact]), [[a.id,'crit']])
   assert.deepEqual(action(saved, attack(a, b)), strikes)
   assert.deepEqual(saved, s)
   assert.equal(M.act(s, attack(a, b)), null)

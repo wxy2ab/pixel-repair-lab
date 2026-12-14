@@ -10,6 +10,8 @@
     mixedCity:[true,false], size:[0,1,2], difficulty:[0,1,2], sides:[2,3,4],
     project:['off','either','trade','beacon'],
     guarding:['treasure','varied','tribute','valor','civic'],
+    frontier:['off','all','passages','sanctums','events'],
+    fog:['off','partial','all'],
     richness:[1,2,3], puzzles:[1,2,3], buildings:[2,3,4,5,6], length:[1,2,3,4,5,6,7,8],
   }
   const townFields=['actions','build','train','craft','trade','project']
@@ -29,6 +31,8 @@
     const config={...defaults}
     for(const [name,value] of Object.entries(values)){
       if(name==='stages')continue
+      if(name==='fog'&&typeof value!=='string'){config.fog=M.readFog(value);continue}
+      if(name==='world'){config.world=M.readWorld(value);continue}
       if(name==='townLimits'){
         config.townLimits=readTownLimits(value)
         continue
@@ -44,6 +48,8 @@
         if(!stage||typeof stage!=='object'||Array.isArray(stage))throw Error('Invalid override')
         const local={...stage}
         for(const [key,v] of Object.entries(stage)){
+          if(key==='fog'&&typeof v!=='string'){local.fog=M.readFog(v);continue}
+          if(key==='world'){local.world=M.readWorld(v);continue}
           if(key==='townLimits'){
             local.townLimits=readTownLimits(v)
             continue
@@ -106,6 +112,8 @@
       map.outro=ch.ending
     }
     if(map.rules.puzzle)M.setupPuzzles(map,config,s.chapter,generator)
+    if(config.world||config.frontier&&config.frontier!=='off')M.setupWorld(map,config)
+    if(config.fog&&config.fog!=='off')M.setupFog(map,config.fog)
     if(map.rules.city||map.rules.war)M.setupEconomy?.(map,config,s.chapter)
     if(cache.size>=12)cache.delete(cache.keys().next().value)
     cache.set(key,map)

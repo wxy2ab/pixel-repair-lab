@@ -21,6 +21,7 @@
     return `<h3>${icon('flag')} ${L(M.missionKind[map.quest.kind])} · ${M.missionProgress(s).current}/2</h3>
       <p>${L(M.missionHelp[map.quest.kind])}</p>
       <div class="posts">${map.sites.map((p,i)=>{
+        if(s.fog&&!M.explored(s,p))return btn('layer:'+p.z,`<em>${i+1}</em><div>${L(p.name)}<small>${realms(T)[p.z]} · ${M.surveyDirection(map,p,T)} · ${T('待探索','Unexplored')}</small></div>${icon('map')}`)
         const checked=M.siteDone(s,i)
         return btn('post:'+i,`<em>${checked?'✓':i+1}</em><div>${L(p.name)}<small>${realms(T)[p.z]} · ${p.x+1}, ${p.y+1}</small></div>${icon('target')}`,checked?'reached':'')
       }).join('')}</div>

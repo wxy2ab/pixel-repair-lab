@@ -2,13 +2,14 @@
 ;(() => {
   'use strict'
   const M=globalThis.MV
-  const skillIcon=k=>({heal:'heal',buff:'star',debuff:'moon',aura:'sun',attack:'blade'})[k]
+  const skillIcon=k=>({heal:'heal',buff:'star',debuff:'moon',aura:'sun',attack:'blade',restore:'star'})[k]
   const sign=n=>(n>0?'+':'')+n
   const span=(T,n)=>n+T(' 格',n===1?' hex':' hexes')
   const badge=(icon,kind)=>icon(skillIcon(kind))
-  const actionName=(T,k)=>T({heal:'治疗',buff:'增益',debuff:'减益',aura:'光环',attack:'攻击'},{heal:'Heal',buff:'Buff',debuff:'Debuff',aura:'Aura',attack:'Attack'})[k]
+  const actionName=(T,k)=>T({heal:'治疗',buff:'增益',debuff:'减益',aura:'光环',attack:'攻击',restore:'回能'},{heal:'Heal',buff:'Buff',debuff:'Debuff',aura:'Aura',attack:'Attack',restore:'Recharge'})[k]
   const skillName=(T,k)=>(k.school==='magic'?T('魔法 · ','Magic · '):k.school==='skill'?T('战技 · ','Art · '):'')+actionName(T,k.kind)
-  const info=(u,id)=>M.skillInfo?.(u,id)??M.skills[id]
+  const info=(s,u,id)=>M.skillInfo(u,id,undefined,s)
+  const spHint=(T,u,k)=>T('技能点不足，还差 '+(k.spCost-M.skillPoints(u))+' 点。','Need '+(k.spCost-M.skillPoints(u))+' more SP.')
   const active=(s,u)=>!s.side&&!u.side&&s.phase==='playing'&&!u.acted
   const tiles=T=>T({'.':'草地',r:'道路',f:'森林',h:'山丘',w:'水域',b:'桥梁',k:'主堡',c:'城墙',v:'村庄'},
     {'.':'Meadow',r:'Road',f:'Woods',h:'Hills',w:'Water',b:'Bridge',k:'Keep',c:'Rampart',v:'Village'})
@@ -29,26 +30,32 @@
   }
 
   function battleStrip({s,T,L,icon},u,cast){
+    if(u.side&&M.explored?.(s,u)===false)return ''
     const a=M.auraOf(u),live=M.skillEffects(s,u).list
     const ids=M.abilities(u), crowded=ids.length>2
     const activeSkills=ids.map(id=>{
-      const k=info(u,id), targets=M.skillTargets(s,u.id,id)
-      const label=L(k.name)+' · '+span(T,k.reach)+' · '+L(k.description)
+      const k=info(s,u,id), targets=M.skillTargets(s,u.id,id), low=M.skillPoints(u)<k.spCost
+      const label=L(k.name)+' · '+k.spCost+' SP · '+span(T,k.reach)+' · '+(low?spHint(T,u,k):T('目标 ','Targets ')+targets.length)+' · '+L(k.description)
       return `<button data-do="ability:${id}" class="${k.kind} ${targets.length?'usable':''}" aria-pressed="${id===cast}" title="${label}">
-        ${badge(icon,k.kind)}${L(k.name)}<b>${targets.length||'–'}</b></button>`
+        ${badge(icon,k.kind)}${L(k.name)}<b class="${low?'debuff':''}">${k.spCost} SP</b></button>`
     }).join('')
-    const ground=M.groundPower(u,M.atLayer(s,u.z).tiles[u.y][u.x])
+    const ground=M.travelBuff?.(s,u)?.damage??M.groundPower(u,M.atLayer(s,u.z).tiles[u.y][u.x])
     return `<div class="battle-strip${crowded?' many':''}">
       <button data-do="profile" title="${T('兵种、技能、地形与相克','Unit, skills, terrain and counters')}">${icon('info')}${crowded?T('全部技能 ','All skills ')+ids.length:L(M.roles[M.formation(u)])}
       ${a?icon('sun'):''}${ground?`<em class="${ground>0?'buff':'debuff'}">${sign(ground)}%</em>`:''}</button>
       ${active(s,u)&&!cast?`<button class="plan-open" data-do="formation" title="${T('比较站位、交战和威胁范围','Compare positions, attacks and threats')}">${icon('target')}${T('布阵','Plan')}</button>`:''}
-      ${crowded?`<div class="ability-rail" role="group" aria-label="${T('滑动选择技能','Scroll to select a skill')}">${activeSkills}</div>`:activeSkills}
+      ${crowded?`<div class="ability-pages">
+        <button data-do="skills:prev" aria-label="${T('上一组技能','Previous skills')}">${icon('end')}</button>
+        <div class="ability-rail" role="group" aria-label="${T('滑动选择技能','Scroll to select a skill')}">${activeSkills}</div>
+        <button data-do="skills:next" aria-label="${T('下一组技能','Next skills')}">${icon('end')}</button>
+      </div>`:activeSkills}
       ${live.length?`<button data-do="profile" class="effects">${live.map(k=>`<span class="${k.kind}" title="${L(k.description)}">${badge(icon,k.kind)}${L(k.name)}</span>`).join('')}</button>`:''}
     </div>`
   }
-  function trainingNotes({T,L,icon},u){
+  function trainingNotes({s,T,L,icon},u){
     const rank=M.stats(u), aura=M.auraOf(u)
     const travel=rank.mobility
+    const mode=M.travelMode?.(s,u), bonus=mode&&M.travelBuff(s,u)
     const codes=tiles(T)
     const attacks=rank.attacks.map(a=>{
       const match=Object.entries(M.counters[a.school])
@@ -65,29 +72,35 @@
     }).join('')
     return `<h3>${icon('blade')} ${T('相克 · 每击伤害修正','Matchups · damage per strike')}</h3>${attacks}
       <h3>${icon('surface')} ${T('地形 · 移动消耗 · 攻击','Terrain · move cost · attack')}</h3>
+      ${bonus?`<div class="active-note">${mode==='air'?T('浮空','Aloft'):T('舟上','On deck')} · ${T('普攻 ','Strikes ')}${sign(bonus.damage)}% · ${T('减伤 ','Guard ')}${sign(bonus.guard)}%
+        <br>${T('当前每格耗 1 点移动。下表为未乘载时的基础属性，地形攻防已由载具替代。','Moving costs 1 MP per hex. Transport replaces the base terrain modifiers shown below.')}</div>`:''}
       <div class="ground-table">${grounds}</div><p>${waterHelp(T,travel)}
       ${T('桥梁耗 1 点。四面及以上临水的格子是深水。险峰阻挡通行和远攻。','Bridges cost 1. Water touching four or more water hexes is deep. Peaks block movement and shots.')}</p>
       ${aura?`<h3>${icon('sun')} ${L(aura.name)} · ${T('被动光环','Passive aura')}</h3><p>${L(aura.description)}</p>`:''}
+      ${M.abilities(u).includes('channel')?`<h3>${icon('sun')} ${T('静心 · 被动光环','Stillness · Passive aura')}</h3><p>${T('偶数轮己方回合开始时，邻格友军额外恢复 1 SP。与冥想或其他静心光环不叠加。','At the start of your turn on even rounds, adjacent allies gain 1 extra SP. Does not stack with Meditation or another Stillness aura.')}</p>`:''}
       ${rank.heal?`<p>${T('邻格疗愈','Adjacent healing')} +${rank.heal} · ${T('己方回合开始时自动生效','Automatic at the start of your turn')}</p>`:''}`
   }
   function showProfile(ui,u,focus){
-    const {s,T,L,icon,portrait,box,btn}=ui, r=M.stats(u)
+    const {s,T,L,icon,portrait,box,btn}=ui
     const field=u.id!==undefined
+    if(field&&u.side&&M.explored?.(s,u)===false)return
+    const r=M.stats(u)
     const hero=field&&M.heroInfo?.(u)
     const tactic=hero&&M.heroTactic(hero.id)
     const updates=field?M.skillEffects(s,u).list:[]
     const ready=field&&active(s,u)
     const ids=M.abilities(u).sort((a,b)=>Number(b===focus)-Number(a===focus))
     const skills=ids.map(id=>{
-      const k=info(u,id)
+      const k=info(s,u,id)
       const targets=ready?M.skillTargets(s,u.id,id):[]
-      const hint=ready?T('暂无有效目标','No eligible targets'):T('本次无法使用','Unavailable this turn')
+      const hint=M.skillPoints(u)<k.spCost?spHint(T,u,k):ready?T('暂无有效目标','No eligible targets'):T('本次无法使用','Unavailable this turn')
       const targetList=targets.map(t=>{
         const v=s.units.find(x=>x.id===t),verdict=M.skillPreview(s,u.id,id,t)
         return btn('castOn:'+id+':'+t,portrait(v)+`<span>${L(M.stats(v).name)}
-        <small>${v.x+1}, ${v.y+1}　HP ${v.hp}${verdict.damage?' −'+verdict.damage:verdict.amount?' +'+verdict.amount:''}</small></span>`)
+        <small>${v.x+1}, ${v.y+1}　${verdict.sp?'SP '+M.skillPoints(v)+' +'+verdict.sp:'HP '+v.hp+(verdict.damage?' −'+skillDamage(verdict):verdict.amount?' +'+verdict.amount:'')}</small></span>`)
       }).join('')
-      const title=`<b>${badge(icon,k.kind)} ${L(k.name)}</b> · ${skillName(T,k)} · ${span(T,k.reach)}`
+      const title=`<b>${badge(icon,k.kind)} ${L(k.name)}</b>
+        <span class="ability-facts"><span>${k.spCost} SP</span><span>${skillName(T,k)}</span><span>${span(T,k.reach)}</span></span>`
       const body=`<p>${L(k.description)}</p>
         ${field?targets.length?`<div class="ability-targets">${targetList}</div>${btn('ability:'+id,icon('target')+T('在地图选择','Pick on map'))}`:`<small>${hint}</small>`:''}`
       if(ids.length<=2)return `<section class="ability-box ${k.kind}"><div>${title}</div>${body}</section>`
@@ -96,32 +109,52 @@
         <summary>${count}${title}</summary>${body}</details>`
     }).join('')
     const den=ui.returnTo?.startsWith('wild:')
+    const next=field?s.round+Number(u.side<=s.side):0
+    const power=field?M.fieldPower(s,u):0
     const back=ui.returnTo?btn(ui.returnTo,den?T('返回守护者','Back to guardian'):ui.returnTo==='promote'?T('返回晋升选择','Back to promotions'):T('返回招募','Back to recruitment')):''
     const prefix=den?'wildProfile:'+ui.returnTo.split(':')[1]+':':'codex:'+u.type+':'+u.side
     const tabs=field?'':back+(back&&!den?'':`<div class="row">${[0,1,2].map(branch=>btn(prefix+branch,T(['基础','晋升一','晋升二'],['Base','Path I','Path II'])[branch],u.branch===branch?'chosen':'')).join('')}</div>`)
     box('profile',L(r.name),`
       <div class="troop-head">${portrait(u)}<div><b>${L(M.roles[r.role])} · ${L(M.travelTypes[r.mobility.water])}</b> ${M.heroBadge?.(ui,hero)??''}
-      <small>HP ${field?u.hp+'/':''}${r.hp}　${icon('move')} ${r.mp}　${icon('bow')} ${span(T,r.reach)}</small></div></div>
+      <small><span>HP ${field?u.hp+'/':''}${r.hp}</span><span>${icon('move')} ${r.mp}</span><span>${icon('bow')} ${span(T,r.reach)}</span></small></div></div>
       ${M.birthTraits?.(ui,hero)??''}
       ${tactic?M.tacticLine(ui,hero):''}
       ${M.gearTacticText?.(u.gear)?`<div class="ac-tactic"><b>${L(M.items[u.gear].name)}</b>${L(M.gearTacticText(u.gear))}</div>`:''}
       ${tabs}
       ${updates.map(k=>`<div class="active-note ${k.kind}">${badge(icon,k.kind)} <b>${L(k.name)}</b> · ${L(k.description)}
        ${k.until?T('第 '+k.until+' 轮该方行动前失效。',' Expires before this side acts in round '+k.until+'.'):''}</div>`).join('')}
-      ${skills?`<h3>${T('主动技能','Active skills')}</h3>${skills}
+      ${skills?`<h3>${T('主动技能','Active skills')} · SP ${M.skillPoints(u)}/${M.skillCap(u)}</h3>
+      ${field?`<p>${T('保持站位，下一己方回合恢复 ','At this position, next turn restores ')}${M.skillRegen(s,u,next)} SP${power?' · '+T('战场威力 ','Field power ')+sign(power):''}</p>`:''}
+      ${skills}
+      <p>${T('己方回合开始时恢复 1 技能点（SP）。偶数轮若已掌握冥想，或与祭司、花灵、珊瑚祭司相邻，额外恢复 1 SP，不叠加。红莓药水和引泉也能补充。','Recover 1 skill point (SP) at the start of your turn. On even rounds, Meditation or standing next to a Priest, Dryad or Reef Tender gives 1 extra SP. These do not stack. Berry tonic and Wellspring can also restore SP.')}</p>
       <p>${T('不能对自己使用。发动后结束行动。相同属性的同类状态不能重复施加。','Target another unit. Casting ends your action. Like effects on the same stat cannot be reapplied.')}</p>`:''}
       ${trainingNotes(ui,u)}
       ${tacticsGuide(ui)}
       ${back||(field?btn('close',T('返回战场','Return')):btn('clan:'+(M.creatures[u.type]?M.clans.length:M.clanOf(u)),T('返回种族图鉴','Back to peoples')))}`)
     ui.dialog.scrollTop=0
   }
+  // The spell list gives a range. Confirmation separates the normal result
+  // from the independent rolls on the main target and a visible chain target.
+  function skillDamage(p){
+    const high=M.maxHit(p)
+    return high>p.damage?p.damage+'…−'+high:p.damage
+  }
   function confirmSkill({s,T,L,portrait,icon,box,btn},u,id,v){
-    const k=info(u,id),p=M.skillPreview(s,u.id,id,v.id)
+    const k=info(s,u,id),p=M.skillPreview(s,u.id,id,v.id)
     if(!p)return
+    const rolls=[[T('主目标','Primary'),p]]
+    for(const e of p.extra??[]){
+      const secondary=s.units.find(unit=>unit.id===e.id)
+      if(secondary&&M.explored?.(s,secondary)!==false)rolls.push([T('连锁','Chain'),e])
+    }
     const target=r=>`<div>${portrait(r)}<b>${L(M.stats(r).name)}</b><small>HP ${r.hp} / ${M.stats(r).hp}</small></div>`
     box('cast',L(k.name),`<div class="casting ${k.kind}">${target(u)}${icon('end')}${target(v)}</div>
-      <div class="cast-summary ${k.kind}">${badge(icon,k.kind)} ${skillName(T,k)} · ${span(T,M.distance(u,v))}　${p.amount||p.damage?`HP ${v.hp} → ${v.hp+p.amount-(p.damage??0)}`:''}
-       ${p.cleanses?T('净化 ','Cleanse ')+p.cleanses:''}</div>
+      <div class="cast-summary ${k.kind}"><div><span>${badge(icon,k.kind)} ${skillName(T,k)}</span><span>${span(T,M.distance(u,v))}</span>
+       ${p.amount||p.damage?`<span>${p.crit||p.precision?T('常规 ','Normal '):''}HP ${v.hp} → ${v.hp+p.amount-(p.damage??0)}</span>`:''}
+       ${p.cleanses?`<span>${T('净化 ','Cleanse ')}${p.cleanses}</span>`:''}</div>
+       <div><span>${T('施法者','Caster')} SP ${M.skillPoints(u)} → ${M.skillPoints(u)-p.spCost}</span>
+       ${p.sp?`<span>${T('目标','Target')} SP ${M.skillPoints(v)} → ${M.skillPoints(v)+p.sp}</span>`:''}</div></div>
+      ${impactTable(T,L,rolls)}
       ${p.detail?`<div class="ac-tactic" data-kind="active">${L(p.detail)}</div>`:''}
       <p>${L(k.description)}</p><p>${T('施放必定生效，施法者本回合行动结束。','Guaranteed effect. This ends the caster’s action.')}</p>
       <div class="row">${btn('close',T('取消','Cancel'))}${btn('cast:'+id+':'+v.id,L(k.name),'gold')}</div>`)
@@ -139,11 +172,33 @@
       ${row('命中','Accuracy',a.accuracy-(a.aim??0),'')}${row('闪避','Evasion',-a.evade,'')}</div>`
   }
   const probability=n=>n>0&&n<.005?'&lt;1%':n>.995&&n<1?'&gt;99%':Math.round(100*n)+'%'
+  // These are per-hit chances. The exchange estimate also accounts for
+  // misses and either combatant falling before all strikes are made.
+  function impactTable(T,L,rolls){
+    const rows=rolls.filter(([,a])=>a?.crit!=null||a?.precision!=null)
+    if(!rows.length)return ''
+    const hit=(chance,damage)=>chance?`<b>${chance}%</b> · ${damage}${T(' 点',' dmg')}`:'0%'
+    const points=n=>n?sign(n):'—'
+    const crit=T('暴击','Critical'),perfect=T('会心一击','Perfect')
+    return `<details class="impact-table">
+      <summary title="${T('查看概率来源','View chance breakdown')}">
+        <span class="impact-line impact-head"><span>${T('命中后','On hit')}</span><span>${crit} ×1.5</span><span>${perfect} ×2</span></span>
+        ${rows.map(([name,a])=>`<span class="impact-line impact-roll"><span>${name}</span>
+          <span>${hit(a.crit,a.critDamage)}</span><span>${hit(a.precision,a.precisionDamage)}</span></span>`).join('')}
+      </summary>
+      <div class="impact-breakdown">
+        ${T('每次命中独立判定，暴击和会心一击不叠加。下表列出概率变化，单位为百分点。','Each hit rolls separately. A critical and a perfect strike cannot occur together. Chance changes are in percentage points.')}
+        ${rows.map(([name,a])=>`<div class="impact-line impact-head"><span>${name}</span><span>${crit}</span><span>${perfect}</span></div>
+          ${a.impactReasons.map(r=>`<div class="impact-line"><span>${L(r.label)}</span><span>${points(r.crit)}</span><span>${points(r.precision)}</span></div>`).join('')}`).join('')}
+      </div>
+    </details>`
+  }
   function exchangeSummary({T,L},u,v,odds,risk=M.exchangeOdds(u,v,odds)){
     const result=(n,hp,label,p)=>`<div><span>${n} <b>${hp.toFixed(1)}</b></span><span>${label} <b>${probability(p)}</b></span></div>`
     const feather=T('耗羽','Revive')
     return `<div class="exchange-risk">${result(T('预计造成','Est. dealt'),risk.dealt,v.gear==='phoenix'?feather:T('击杀','Kill'),risk.kill+risk.enemyRevive)}
       ${result(T('预计承受','Est. taken'),risk.taken,u.gear==='phoenix'?feather:T('阵亡','Loss'),risk.loss+risk.revive)}</div>
+      ${impactTable(T,L,[[T('进攻','Attack'),odds.attacker],[T('反击','Counter'),odds.defender]])}
       ${odds.first?`<div class="first-strike">${L(odds.first)} · ${T('守方先出手，近战夹击可破','Defender strikes first. Break with a pincer.')}</div>`:''}`
   }
   function tacticsGuide({T,L}){
@@ -156,6 +211,7 @@
     return `<details class="battle-guide"><summary>${T('布阵要领与兵种相克表','Positioning and matchup table')}</summary>
       <p>${T('纵向看招式，横向看守方阵型，格内为伤害修正百分比。换招会改变攻击类别，防守仍用本身阵型。','Rows show the attack school, columns the defending formation. Values change damage by percentage points. Bonds change attacks only.')}</p>
       <div class="match-scroll"><table><thead><tr><th>↓ / →</th>${roles.map(head).join('')}</tr></thead><tbody>${roles.map(row).join('')}</tbody></table></div>
+      <p><b>${T('暴击与会心一击','Critical and perfect strikes')}</b>　${T('每次命中后，暴击造成 1.5 倍伤害，会心一击造成 2 倍伤害，两者不叠加。试试克制兵种、夹击或高地远攻。点开预测里的「命中后」查看概率来源。','A critical hit deals 1.5× damage and a perfect strike deals 2×. Only one can occur per hit. Try a favorable matchup, a pincer or shooting downhill. Expand On hit to see the odds for this position.')}</p>
       <p><b>${T('抢先反击','First strike')}</b>　${T('卫队迎击骑乘或飞行近战，游击守森林，卫队和重甲守桥梁或城墙时，若能反击则守方先出手。桥梁、城墙上的卫队或重甲还减免 20% 近战伤害。','A line facing mounted or flying melee, a skirmisher in woods, or a line or armored unit on a bridge or rampart can counter first. The last two formations also take 20% less melee damage on those crossings and walls.')}</p>
       <p><b>${T('两面夹击','Pincer')}</b>　${T('把有近战招式的友军放到目标正对面，再从另一侧近战。攻击 +30%，敌方反击 −20%，并破掉上述先手和隘口减伤。友军行动过也能配合。','Place a melee-capable ally directly opposite across the target. Melee attacks gain 30%, counters lose 20%, and first strike and chokepoint protection are canceled. A spent ally still helps.')}</p>
       <p><b>${T('前排掩护','Screen')}</b>　${T('卫队或重甲紧贴后排，且距射手比后排近一格，两格及以外的非魔法射击伤害 −25%。从侧面绕过或用魔法破解。多名护卫不叠加。','An adjacent line or armored guard one hex closer to the shooter reduces nonmagic fire from 2+ hexes by 25%. Use another angle or magic. Extra guards do not stack.')}</p>

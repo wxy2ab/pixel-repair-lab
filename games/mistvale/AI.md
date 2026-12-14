@@ -13,6 +13,10 @@
 | 双击 `Mistvale.html` 或 `index.html`，模型允许浏览器跨域请求 | 浏览器直连 |
 | 模型需要保密的 API 密钥，或直连被浏览器拦截 | 本机服务，需要含 `author-server.mjs` 的完整游戏目录 |
 
+**战场地标**　可在创作要求中写「第二章让领主去小屋升桥，第三章开放船坞和飞行坞」。每章可分别指定 `frontier`。模型可选预设，由引擎安放地标。想让地震精确影响某段城墙，可在本地按[配置说明](WORLD.md)填写 `world`，并核对每条剧情分支的地图。
+
+**设计侦察路线**　可以要求编剧「第一章全景介绍渡口，第二章让对岸有雾，第三章从营地探索全图。每章在故事里说明目标方向」。在预览的「本章迷雾」中可分别调整，导出剧本会保留各章设置。剧本每章的 `fog` 可分别填 `off`、`partial` 或 `all`。需要提前标出地标时，可按[探索迷雾](README.md#探索迷雾)配置 `clear`。藏在雾中的任务地标先给出方位，探索后才可定位。
+
 ## 浏览器直连
 
 打开「AI 编剧」并展开「模型连接」。如果已经检测到本机服务，可切换到「浏览器直连」。填写服务商提供的 API 根地址和模型 ID，按需填写密钥。确认目标地址后再点「生成剧本」或「AI 改稿」。
@@ -81,6 +85,10 @@ Both the single HTML file and the source edition support offline play. Autoplay 
 **Difficulty**　After generating or importing a story, select **Difficulty** in the chapter preview. Choose **Apply to all** to set a baseline, then set the opening chapter to Easy and the finale to Hard. Preview shows only the layers required by the chapter. Place a story site in the Depths or Sky or add a multi-layer puzzle to take the party there. You can export your settings offline.
 
 **Setting the pace of a town**　Town actions are unlimited by default. Ask the writer to “allow only one purchase or sale per turn in chapter 2” or add `"townLimits":{"trade":1}` to the second chapter in your story JSON. Building, training, crafting and project work can continue while resources and prerequisites allow. See [Town action limits](README.md#town-action-limits).
+
+**Field sites**　Ask the writer for a bridge-raising bell house in chapter 2 and docks in chapter 3. Each chapter can specify a `frontier` preset. For exact coordinates, edit `world` locally as described in the [field guide](WORLD.md#field-guide) and check both story branches.
+
+**Scouting routes**　Ask the writer to introduce a clear ferry crossing, conceal the opposite shore in chapter two, and explore from camp in chapter three. Adjust Chapter fog in the preview before exporting. Each chapter accepts a `fog` setting of `off`, `partial` or `all`. The journal gives a direction until a site is discovered. To leave specific landmarks visible, use [custom clearings](README.md#exploration).
 
 ## Direct connection
 

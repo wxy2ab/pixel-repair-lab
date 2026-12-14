@@ -12,7 +12,10 @@
   const location = (T, u) => `${realm(T, u)} · ${u.x + 1},${u.y + 1}`
   const meter = (value, max) => `<span class="wild-bar"><i style="width:${Math.min(100, Math.max(0, 100 * value / (max || 1)))}%"></i></span>`
   const readyCount = info => info.checks.filter(check => check.value >= check.required).length
-  const inspect = (ui, i) => ui.s.wild?.[i] && M.wildInfo?.(ui.s, i, ui.selected?.id)
+  function inspect({s, selected}, i) {
+    const info = s.wild?.[i] && M.wildInfo?.(s, i, selected?.id)
+    return info && M.explored?.(s, info.unit) !== false ? info : null
+  }
   const payment = (L, checks) => checks.filter(c => c.spend).map(c => L(c.label) + ' × ' + c.required).join(' · ')
   function costLine(T, cost) {
     const label = cost ? T('收服费用', 'Recruitment cost') + ' · ' + cost :
@@ -87,7 +90,7 @@
     }).join('')
     if (!cards) return ''
     const number = records.filter(info => info && done(info)).length
-    return `<section class="wild-list"><h3>${T('秘境守护者', 'Wild guardians')} <small>${number}/${records.length}</small></h3>
+    return `<section class="wild-list"><h3>${T('秘境守护者', 'Wild guardians')} <small>${number}/${records.filter(Boolean).length}</small></h3>
       <p>${T('点下方卡片查看守护地点与条件。让未行动的友军停在守护者身旁，即可尝试收服。',
         'Select a guardian for its location and terms. Move an ally with an action left beside it to recruit it.')}</p>${cards}</section>`
   }

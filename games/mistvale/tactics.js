@@ -88,7 +88,7 @@
         support+=Math.min(rank.heal,M.stats(friend).hp-friend.hp)/3
     }
     for(const foe of s.units){
-      if(foe.side===u.side||M.distance(u,foe)===Infinity)continue
+      if(foe.side===u.side||M.distance(u,foe)===Infinity||s.fog&&!u.side&&!M.explored(s,foe))continue
       const rival=M.stats(foe)
       for(const friend of nearby){
         const d=M.distance(friend,foe)
@@ -253,7 +253,9 @@
   // bypasses prices, restores spent actions or advances the combat RNG.
   function ordersAI(s,prefs={},combatScore){
     const side=s.side, map=M.mapOf(s)
-    const allies=s.units.filter(u=>u.side===side), foes=s.units.filter(u=>u.side!==side)
+    const allies=s.units.filter(u=>u.side===side), rivals=s.units.filter(u=>u.side!==side)
+    const scouting=!side&&!!s.fog
+    const foes=scouting?rivals.filter(f=>M.explored(s,f)):rivals
     const style=side?map.tactics?.[side]??'raider':prefs.style??'balanced'
     if(!side){
       const supply=supplies(s,allies)
@@ -268,7 +270,7 @@
     const puzzle=map.rules.puzzle&&!side&&!M.puzzleSolved(s,3)
     const staff=M.recruitCells(s)
     const cap=side?[5,7,10][map.rules.difficulty]:13
-    if(foes.length&&staff.length&&allies.filter(u=>!u.guard).length<cap){
+    if(rivals.length&&staff.length&&allies.filter(u=>!u.guard).length<cap){
       const picks=M.recruitTypes(s).map(type=>({type,...M.stats(M.twilightUnit(s,{side,type}))})).filter(v=>v.cost<=s.gold[side])
       const healing=allies.some(u=>M.stats(u).heal>0)
       const value=u=>(!healing&&u.heal?14:0)+(style==='warden'?u.hp/4:style==='raider'||style==='settler'?u.mp*1.7:
@@ -291,11 +293,11 @@
     if(skill)return skill
     const clue=puzzle?M.puzzleAI(s):null
     if(clue && (clue.kind==='puzzle'||!foes.length||style==='explore'||!emergency&&s.round%2===1))return clue
-    if(!foes.length && !map.rules.city)return {kind:'end'}
+    if(!rivals.length && !map.rules.city)return {kind:'end'}
     // A defeated army can still hold outlying property. A sole survivor
     // must be able to leave the keep to retake it, even on another layer.
-    const missing=!foes.length&&missingProjectSite(s,map.rules)
-    if(!foes.length && (missing||M.ecoCount(s,side)<map.rules.buildings)){
+    const missing=!rivals.length&&missingProjectSite(s,map.rules)
+    if(!rivals.length && (missing||M.ecoCount(s,side)<map.rules.buildings)){
       const capture=reclaimBuilding(s,allies,missing)
       if(capture)return capture
     }
@@ -308,7 +310,8 @@
     const priority=side?[]:foes.filter(f=>f.side===prefs.focus)
     const objectives=threats.length?threats:priority.length?priority:foes
     const main=objectives.filter(u=>u.type==='leader')
-    const hunt=(main.length&&map.rules.victory==='leaders')?main:objectives
+    const hunt=scouting&&rivals.length&&!foes.length?M.scoutGoals(s,prefs.focus):
+      (main.length&&map.rules.victory==='leaders')?main:objectives
     const fields=new Map()
     const phase=style==='settler'||map.rules.city
     let best=-Infinity,choice
@@ -321,13 +324,13 @@
       const local=foes.filter(v=>v.z===u.z&&(!u.guard||M.distance(u.guard,v)<=3))
       if(u.guard&&!local.length)continue
       const link=M.portalAt(s,u)
-      const march=(u!==chief||allies.length===1)&&u.mp>0&&(u.mp===rank.mp||link?.can)
+      const march=(u!==chief||allies.length===1)&&u.mp>0&&(u.mp===rank.mp||link?.can||M.travelReady?.(s,u,rank))
       const places=march?M.moves(s,id,true):[]
       const screen=screenValue(s,u,local)
       const held=screen?.(u)??0
       const guard=side?style==='warden'&&home&&id%3===1&&allies.length>=4&&!threats.length:watch.includes(u)
       const aims=u.guard?[]:guard?[post]:hunt
-      const code=u.type+':'+u.branch+':'+rank.mp+':'+guard
+      const code=u.type+':'+u.branch+':'+rank.mp+':'+guard+':'+M.travelRoute?.(u)
       if(places.length&&aims.length&&!fields.has(code))fields.set(code,M.routes(s,u,aims))
       const field=fields.get(code)
       const cost=p=>field?.get(M.villageKey(p))?.cost??10000
@@ -338,9 +341,10 @@
         const move={kind:'move',id,x:p.x,y:p.y,z:p.z}
         const cover=M.terrainInfo(s,p.x,p.y,u,p.z,rank).defense
         const shield=screen?.(p)??0
-        const village=M.atLayer(s,p.z).tiles[p.y][p.x]==='v'&&s.villages[M.villageKey(p)]!==side
-        const resource=goals.find(g=>same(g,p))
-        const loot=side?null:M.lootAt(s,p)
+        const known=!scouting||M.explored(s,p)
+        const village=known&&M.atLayer(s,p.z).tiles[p.y][p.x]==='v'&&s.villages[M.villageKey(p)]!==side
+        const resource=known&&goals.find(g=>same(g,p))
+        const loot=side||!known?null:M.lootAt(s,p)
         const bonus=(village?(phase?28:17):0)+(resource?Math.min(24,resource.weight??10)*(phase?1.1:.65):0)
           +(loot?(loot.item==='fragment'?14:8):0)-(M.defensePreview?.(s,u,p)?.damage??0)
         const near=local.filter(f=>M.inReach(s,p,f,rank.reach))

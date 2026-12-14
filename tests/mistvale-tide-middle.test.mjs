@@ -48,7 +48,7 @@ test('V · split the surface and mine crews and send the boots into the east sha
   const games = trials(t,5,
     [move(2,9,3),move(3,8,10),move(4,8,7),move(5,7,6)],
     [move(5,5,8),equip(12,'boots'),move(4,8,10),equip(4,'prism'),move(2,9,3),
-      move(3,7,11),move(12,16,8),move(13,8,5)])
+      move(3,7,11),move(12,16,8),move(13,8,5),move(6,7,4)])
   for (const [,b] of games) {
     assert.equal(byId(b.opening,12).z,1)
     assert.equal(byId(b.opening,12).gear,'boots')
@@ -89,7 +89,7 @@ test('VI · split the crews between wood, stone and iron before investing in the
 test('VII · a prism protects the east flank while a march to the jetty leaves the rear open',t=>{
   const games = trials(t,7,
     [move(2,9,6),move(3,9,4),move(4,9,8),move(5,10,7),move(6,8,6)],
-    [move(2,5,10),equip(2,'cloak'),move(3,12,10),equip(3,'prism'),move(3,14,10)])
+    [move(2,5,10),equip(2,'cloak'),move(3,12,10),equip(3,'prism'),move(3,14,10),move(6,5,9)])
   for (const [a,b] of games) {
     assert.equal(a.opening.tide.lights,5)
     assert.equal(M.lampPlan(a.opening.tide.lights).length,2)

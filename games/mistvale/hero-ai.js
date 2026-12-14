@@ -415,7 +415,7 @@
       const action = growth(s,u,h)
       if (action) return action
     }
-    const foes = s.units.filter(u => u.side && u.hp > 0)
+    const foes = s.units.filter(u => u.side && u.hp > 0 && (!s.fog || M.explored(s,u)))
     if (orders.heroMode === 'full') {
       const action = equipment(s,heroes) || investment(s,army,heroes,foes,orders.style)
       if (action) return action

@@ -15,7 +15,8 @@ const openings = [
   {
     chapter:2, name:'hold both bridges under covering fire instead of charging the banks',
     direct:[move(2,2,6),move(3,12,6),move(4,3,6),move(6,11,6)],
-    planned:plannedOrders[2],
+    // Reserve a line unit on the northern wall to protect the lord.
+    planned:[...plannedOrders[2],{kind:'recruit',type:'infantry',x:7,y:5,z:0}],
   },
   {
     chapter:3, name:'send the rune apprentice with the prism around the canyon crossfire',

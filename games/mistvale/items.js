@@ -12,7 +12,7 @@
   const items = {
     fragment:define('map','藏宝图碎片','Map fragment','集齐本章三张碎片，藏宝图会标出秘宝。','Collect all three fragments in this chapter to reveal the treasure.'),
     purse:define('instant','旅商钱袋','Merchant purse','拾取立即获得 12 金币。','Gain 12 gold immediately.'),
-    potion:define('use','红莓药水','Berry tonic','为一支部队恢复 18 点生命。','Restore up to 18 HP to one unit.'),
+    potion:define('use','红莓药水','Berry tonic','为一支部队恢复 18 点生命和 3 点技能点。满血时也能补充技能点。','Restore up to 18 HP and 3 SP to one unit. Can restore SP even at full health.'),
     elixir:define('use','疾风露','Wind dew','未结束行动的部队恢复全部移动点。','Restore full movement to a unit that has not finished acting.'),
     medal:define('use','勇气勋章','Valor medal','未晋升的部队获得 8 点晋升经验。','Give 8 promotion XP to an unpromoted unit.'),
     boots:define('equip','旅风靴','Wayfarer boots','移动上限 +2，下回合回满。','Gain 2 maximum movement. Refill next turn.'),
@@ -188,7 +188,7 @@
     if(!u || u.side || s.side || s.phase!=='playing'||!held(item)||!s.bag[item])return false
     if(items[item].kind==='equip')return !gearLocked(u) && u.gear!==item && canWear(u,item)
     switch(item){
-      case 'potion':
+      case 'potion':return wounded(u) || !!M.skillPoints && M.skillPoints(u) < M.skillCap(u)
       case 'aurora':return recipients(s,u,item).some(wounded)
       case 'elixir':
       case 'tailwind':return recipients(s,u,item).some(canRefill)
@@ -221,6 +221,7 @@
         if(item==='skyhorn'){u.mp=0;u.acted=false}
         const healing={potion:18,aurora:24,skyhorn:12,daybreak:20}[item]
         for(const a of recipients(s,u,item)){
+          if(item==='potion')M.restoreSP?.(a,3)
           if(item==='daybreak'&&a.effects?.some(debuff)){
             a.effects=a.effects.filter(e=>!debuff(e))
             if(!a.effects.length)delete a.effects

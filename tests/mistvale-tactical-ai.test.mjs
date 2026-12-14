@@ -43,6 +43,10 @@ test('a short detour completes a pincer instead of trading blows from the starti
   assert.ok(M.expected(after.attacker)>M.expected(before.attacker))
   assert.ok(M.expected(after.defender)<M.expected(before.defender))
   assert.equal(play(s,'attack').target,foe.id)
+  // The pincer gives the last strike a chance to finish the target. Here
+  // it lands a perfect strike, earning enough XP for an immediate promotion.
+  assert.ok(!s.units.includes(foe))
+  assert.equal(play(s,'promote').id,fighter.id)
   play(s,'end')
 })
 

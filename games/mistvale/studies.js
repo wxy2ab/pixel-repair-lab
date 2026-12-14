@@ -31,6 +31,7 @@
     const skill = { id, name: text(zh,en), school, kind, enemy: kind !== 'buff', reach,
       stat, power, need, cost, requirement: text(list('zh'),list('en')),
       duration: kind === 'buff' ? 2 : kind === 'debuff' ? 1 : 0, group: kind + '-' + stat }
+    if (Object.values(need).some(n => n >= 7)) skill.spCost = 4
     M.registerSkill(skill)
     catalog.set(id, skill)
   }
@@ -58,7 +59,7 @@
     const blocked = s.eco && M.townBlocked?.(s, 'train')
     const ready = s.phase === 'playing' && s.side === u.side && u.hp > 0 && s.units.includes(u)
     return Array.from(catalog.keys(), id => {
-      const skill = M.skillInfo(u, id), learned = known.includes(id)
+      const skill = M.skillInfo(u, id, undefined, s), learned = known.includes(id)
       let reason = null
       if (learned) reason = text('已学会','Learned')
       else if (!ready) reason = text('须在本方回合学习','Learn on your turn')

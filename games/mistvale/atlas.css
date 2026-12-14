@@ -143,11 +143,12 @@
 .atlas-pin.passage,.atlas-legend .passage{color:#e3baff}
 .atlas-legend,.atlas-key{flex-wrap:wrap;gap:4px 13px;font-size:12px;color:#f6d492}
 .atlas-legend span,.atlas-key span{display:inline-flex;align-items:center;gap:4px}
+.atlas-legend .atlas-pin{position:static;transform:none;display:inline-flex;align-items:center;gap:4px;padding:5px 0;cursor:pointer}
 .atlas-legend .ic{height:15px;width:15px}
 .atlas-legend .flag,.atlas-raster .flag{fill:currentColor}
 .atlas-key{margin-top:5px;color:#d8e1df}
 .atlas-key small{color:#b0c7cc;font-size:12px}
-.atlas-key b{width:17px;height:17px;font-size:11px}
+.atlas-key b{width:17px;height:17px;font-size:11px;line-height:1;flex:none}
 #modal.story:has(.atlas-brief){width:min(760px,94vw);max-width:94vw}
 .atlas-brief{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding:0 0 15px;border-bottom:1px solid #786248;margin-bottom:15px}
 .atlas-order{align-self:center}

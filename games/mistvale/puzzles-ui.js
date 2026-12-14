@@ -36,6 +36,10 @@
     orbits:T('点一个刻盘，它和右边的刻盘都前进一格。天空带动地表，越过最大读数回到 0。让三盘符合下方的记录。',
       'Tap a dial to advance it and the next dial. Sky drives Surface. After the largest number comes 0. Match the three readings below.'),
   })[kind]
+  // The journal can guide a search without pinpointing a shrine in the mist.
+  function direction({s,T},p){
+    return M.surveyDirection(M.mapOf(s),p,T)
+  }
   function shrines(ui) {
     const {s,T,L}=ui, map=M.mapOf(s)
     const solved=map.puzzles.slice(0,3).filter(p=>M.puzzleSolved(s,p.id)).length
@@ -49,10 +53,11 @@
         const hint=done?T('已解开','Solved'):!a.active?T('待探索','Unvisited'):
           M.puzzleUnlocked(s,p.id)?T('可解谜','Ready'):T('石印','Seals')+' '+solved+'/'+goal
         const read=done&&p.id<3?' · '+worlds(T)[p.id]+T('刻盘读数 ',' dial ')+map.puzzles[3].target[p.id]:''
-        const name=worlds(T)[p.z]+' · '+hint+read
+        const hidden=M.explored?.(s,p)===false
+        const name=worlds(T)[p.z]+(hidden?' · '+direction(ui,p):'')+' · '+hint+read
         return '<div class="pz-row pz-'+p.kind+(done?' solved':'')+'">'+
           btn('open:'+p.id,emblem(glyphs[p.kind])+'<span><b>'+L(p.title)+'</b><small>'+name+'</small></span>','pz-entry')+
-          btn('locate:'+p.id,ui.icon('target')+T('定位','Locate'),'btn pz-locate')+'</div>'
+          (hidden?'':btn('locate:'+p.id,ui.icon('target')+T('定位','Locate'),'btn pz-locate'))+'</div>'
       }).join('')+'</div>'
   }
   function runes(T,def,board,pick,solved) {
@@ -145,9 +150,11 @@
   function body(ui,p,pick) {
     const {s,T,icon}=ui
     const a=s.puzzles[p.id], done=M.puzzleSolved(s,p.id), ready=M.puzzleUnlocked(s,p.id)
-    const location=worlds(T)[p.z]+' · '+(p.x+1)+', '+(p.y+1)
+    const hidden=M.explored?.(s,p)===false
+    const location=worlds(T)[p.z]+' · '+(hidden?direction(ui,p):(p.x+1)+', '+(p.y+1))
     const heading='<div class="pz-meta">'+btn('journal','‹ '+T('解谜手册','Journal'))+
-      '<span>'+location+'</span>'+btn('locate:'+p.id,icon('target')+T('定位','Locate'))+'</div>'
+      '<span>'+location+'</span>'+(hidden?'':btn('locate:'+p.id,icon('target')+T('定位','Locate')))+'</div>'
+    if(hidden)return heading+'<p>'+T('向这个方向探索，发现机关后即可定位。','Scout this area to reveal the shrine’s exact location.')+'</p>'
     if(!a.active||!ready){
       return heading+'<div class="pz-closed pz-'+p.kind+'">'+emblem(glyphs[p.kind])+'</div><p>'+
         (!a.active?T('派一支部队停在这座机关上，就能记录它的布局。','Stop a troop on this shrine to record its layout.'):'')+
@@ -182,7 +189,11 @@
       e.stopPropagation()
       const value=control.dataset.puzzle
       const [op,arg]=value.split(':'), cell=Number(arg)
-      if(op==='locate')return ui.locate(M.mapOf(s).puzzles[cell])
+      if(op==='locate'){
+        const p=M.mapOf(s).puzzles[cell]
+        if(p&&M.explored?.(s,p)!==false)ui.locate(p)
+        return
+      }
       if(op==='journal')return show(ui)
       if(op==='open')return show(ui,cell)
       if(op==='tile' && def.kind==='runes' && (pick<0||cell===pick)){
