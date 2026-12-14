@@ -1,0 +1,747 @@
+{
+  "version": 1,
+  "splits": [
+    {
+      "split": "train",
+      "name": "train-00.jsonl.gz",
+      "start": 14100000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-01.jsonl.gz",
+      "start": 14100250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-02.jsonl.gz",
+      "start": 14100500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-03.jsonl.gz",
+      "start": 14100750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-04.jsonl.gz",
+      "start": 14101000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-05.jsonl.gz",
+      "start": 14101250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-06.jsonl.gz",
+      "start": 14101500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-07.jsonl.gz",
+      "start": 14101750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-08.jsonl.gz",
+      "start": 14102000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-09.jsonl.gz",
+      "start": 14102250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-10.jsonl.gz",
+      "start": 14102500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-11.jsonl.gz",
+      "start": 14102750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-12.jsonl.gz",
+      "start": 14103000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-13.jsonl.gz",
+      "start": 14103250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-14.jsonl.gz",
+      "start": 14103500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-15.jsonl.gz",
+      "start": 14103750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-16.jsonl.gz",
+      "start": 14104000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-17.jsonl.gz",
+      "start": 14104250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-18.jsonl.gz",
+      "start": 14104500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-19.jsonl.gz",
+      "start": 14104750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-20.jsonl.gz",
+      "start": 14105000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-21.jsonl.gz",
+      "start": 14105250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-22.jsonl.gz",
+      "start": 14105500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-23.jsonl.gz",
+      "start": 14105750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-24.jsonl.gz",
+      "start": 14106000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-25.jsonl.gz",
+      "start": 14106250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-26.jsonl.gz",
+      "start": 14106500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-27.jsonl.gz",
+      "start": 14106750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-28.jsonl.gz",
+      "start": 14107000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-29.jsonl.gz",
+      "start": 14107250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-30.jsonl.gz",
+      "start": 14107500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-31.jsonl.gz",
+      "start": 14107750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-32.jsonl.gz",
+      "start": 14108000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-33.jsonl.gz",
+      "start": 14108250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-34.jsonl.gz",
+      "start": 14108500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-35.jsonl.gz",
+      "start": 14108750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-36.jsonl.gz",
+      "start": 14109000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-37.jsonl.gz",
+      "start": 14109250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-38.jsonl.gz",
+      "start": 14109500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-39.jsonl.gz",
+      "start": 14109750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-40.jsonl.gz",
+      "start": 14110000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-41.jsonl.gz",
+      "start": 14110250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-42.jsonl.gz",
+      "start": 14110500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-43.jsonl.gz",
+      "start": 14110750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-44.jsonl.gz",
+      "start": 14111000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-45.jsonl.gz",
+      "start": 14111250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-46.jsonl.gz",
+      "start": 14111500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-47.jsonl.gz",
+      "start": 14111750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-48.jsonl.gz",
+      "start": 14112000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-49.jsonl.gz",
+      "start": 14112250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-50.jsonl.gz",
+      "start": 14112500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-51.jsonl.gz",
+      "start": 14112750,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-52.jsonl.gz",
+      "start": 14113000,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-53.jsonl.gz",
+      "start": 14113250,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-54.jsonl.gz",
+      "start": 14113500,
+      "count": 250
+    },
+    {
+      "split": "train",
+      "name": "train-55.jsonl.gz",
+      "start": 14113750,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-00.jsonl.gz",
+      "start": 25200000,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-01.jsonl.gz",
+      "start": 25200250,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-02.jsonl.gz",
+      "start": 25200500,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-03.jsonl.gz",
+      "start": 25200750,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-04.jsonl.gz",
+      "start": 25201000,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-05.jsonl.gz",
+      "start": 25201250,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-06.jsonl.gz",
+      "start": 25201500,
+      "count": 250
+    },
+    {
+      "split": "validation",
+      "name": "validation-07.jsonl.gz",
+      "start": 25201750,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-00.jsonl.gz",
+      "start": 36300000,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-01.jsonl.gz",
+      "start": 36300250,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-02.jsonl.gz",
+      "start": 36300500,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-03.jsonl.gz",
+      "start": 36300750,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-04.jsonl.gz",
+      "start": 36301000,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-05.jsonl.gz",
+      "start": 36301250,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-06.jsonl.gz",
+      "start": 36301500,
+      "count": 250
+    },
+    {
+      "split": "test",
+      "name": "test-07.jsonl.gz",
+      "start": 36301750,
+      "count": 250
+    }
+  ],
+  "sha256": "b0445a11286e6c6d08f7cf648f50ec9e471d0184f4ef16ab13322ccfc708421e",
+  "meta": {
+    "races": {
+      "0": 3036,
+      "1": 2925,
+      "2": 2945,
+      "3": 3051,
+      "4": 2992,
+      "5": 3051
+    },
+    "enemies": {
+      "0": 2998,
+      "1": 3005,
+      "2": 2967,
+      "3": 3066,
+      "4": 3042,
+      "5": 2922
+    },
+    "tasks": {
+      "screen": 2268,
+      "bridge": 2211,
+      "duel": 2303,
+      "heights": 2286,
+      "relief": 2116,
+      "finish": 4582,
+      "focus": 2234
+    },
+    "terrain": {
+      "pass": 2673,
+      "woods": 2712,
+      "river": 2211,
+      "ridge": 5038,
+      "ruins": 2672,
+      "plain": 2694
+    },
+    "methods": {
+      "beam-response": 13418,
+      "exact-finish": 4582
+    },
+    "candidates": 988827,
+    "nodes": 3409101
+  },
+  "used": {
+    "train": 14000,
+    "validation": 2000,
+    "test": 2000
+  },
+  "validation": {
+    "epoch": 7,
+    "pairs": 13885,
+    "n": 2000,
+    "greedy": {
+      "correct": 1055,
+      "meanRegret": 30.036512
+    },
+    "student": {
+      "correct": 1343,
+      "meanRegret": 5.984292
+    },
+    "combined": {
+      "correct": 1069,
+      "meanRegret": 29.014656
+    }
+  },
+  "holdout": {
+    "n": 2000,
+    "greedy": {
+      "correct": 1048,
+      "meanRegret": 28.319771
+    },
+    "student": {
+      "correct": 1274,
+      "meanRegret": 6.4602
+    },
+    "combined": {
+      "correct": 1068,
+      "meanRegret": 26.904404
+    }
+  },
+  "byMethod": {
+    "beam-response": {
+      "n": 1517,
+      "greedy": {
+        "correct": 641,
+        "meanRegret": 37.269397
+      },
+      "student": {
+        "correct": 907,
+        "meanRegret": 8.488531
+      },
+      "combined": {
+        "correct": 655,
+        "meanRegret": 35.445369
+      }
+    },
+    "exact-finish": {
+      "n": 483,
+      "greedy": {
+        "correct": 407,
+        "meanRegret": 0.210907
+      },
+      "student": {
+        "correct": 367,
+        "meanRegret": 0.089646
+      },
+      "combined": {
+        "correct": 413,
+        "meanRegret": 0.079056
+      }
+    }
+  },
+  "byTask": {
+    "bridge": {
+      "n": 274,
+      "greedy": {
+        "correct": 81,
+        "meanRegret": 50.92753
+      },
+      "student": {
+        "correct": 144,
+        "meanRegret": 12.767085
+      },
+      "combined": {
+        "correct": 85,
+        "meanRegret": 47.261946
+      }
+    },
+    "duel": {
+      "n": 261,
+      "greedy": {
+        "correct": 162,
+        "meanRegret": 4.023027
+      },
+      "student": {
+        "correct": 152,
+        "meanRegret": 3.652199
+      },
+      "combined": {
+        "correct": 165,
+        "meanRegret": 3.705
+      }
+    },
+    "finish": {
+      "n": 483,
+      "greedy": {
+        "correct": 407,
+        "meanRegret": 0.210907
+      },
+      "student": {
+        "correct": 367,
+        "meanRegret": 0.089646
+      },
+      "combined": {
+        "correct": 413,
+        "meanRegret": 0.079056
+      }
+    },
+    "focus": {
+      "n": 250,
+      "greedy": {
+        "correct": 193,
+        "meanRegret": 7.026829
+      },
+      "student": {
+        "correct": 222,
+        "meanRegret": 0.197256
+      },
+      "combined": {
+        "correct": 195,
+        "meanRegret": 5.773893
+      }
+    },
+    "heights": {
+      "n": 245,
+      "greedy": {
+        "correct": 97,
+        "meanRegret": 38.365622
+      },
+      "student": {
+        "correct": 153,
+        "meanRegret": 6.568833
+      },
+      "combined": {
+        "correct": 97,
+        "meanRegret": 37.583574
+      }
+    },
+    "relief": {
+      "n": 238,
+      "greedy": {
+        "correct": 61,
+        "meanRegret": 60.514313
+      },
+      "student": {
+        "correct": 124,
+        "meanRegret": 11.033902
+      },
+      "combined": {
+        "correct": 63,
+        "meanRegret": 58.702413
+      }
+    },
+    "screen": {
+      "n": 249,
+      "greedy": {
+        "correct": 47,
+        "meanRegret": 64.155945
+      },
+      "student": {
+        "correct": 112,
+        "meanRegret": 16.63032
+      },
+      "combined": {
+        "correct": 50,
+        "meanRegret": 61.169569
+      }
+    }
+  },
+  "byRace": {
+    "0": {
+      "n": 340,
+      "greedy": {
+        "correct": 177,
+        "meanRegret": 32.296059
+      },
+      "student": {
+        "correct": 226,
+        "meanRegret": 6.372287
+      },
+      "combined": {
+        "correct": 180,
+        "meanRegret": 31.230062
+      }
+    },
+    "1": {
+      "n": 323,
+      "greedy": {
+        "correct": 153,
+        "meanRegret": 25.589038
+      },
+      "student": {
+        "correct": 174,
+        "meanRegret": 4.838693
+      },
+      "combined": {
+        "correct": 153,
+        "meanRegret": 24.087286
+      }
+    },
+    "2": {
+      "n": 311,
+      "greedy": {
+        "correct": 141,
+        "meanRegret": 25.772743
+      },
+      "student": {
+        "correct": 195,
+        "meanRegret": 7.168905
+      },
+      "combined": {
+        "correct": 147,
+        "meanRegret": 24.592546
+      }
+    },
+    "3": {
+      "n": 340,
+      "greedy": {
+        "correct": 210,
+        "meanRegret": 25.586454
+      },
+      "student": {
+        "correct": 235,
+        "meanRegret": 5.696741
+      },
+      "combined": {
+        "correct": 215,
+        "meanRegret": 23.937558
+      }
+    },
+    "4": {
+      "n": 331,
+      "greedy": {
+        "correct": 165,
+        "meanRegret": 26.750019
+      },
+      "student": {
+        "correct": 202,
+        "meanRegret": 9.241565
+      },
+      "combined": {
+        "correct": 170,
+        "meanRegret": 26.394455
+      }
+    },
+    "5": {
+      "n": 355,
+      "greedy": {
+        "correct": 202,
+        "meanRegret": 33.308871
+      },
+      "student": {
+        "correct": 242,
+        "meanRegret": 5.536749
+      },
+      "combined": {
+        "correct": 203,
+        "meanRegret": 30.666978
+      }
+    }
+  }
+}

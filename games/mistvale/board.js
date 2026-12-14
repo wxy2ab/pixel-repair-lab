@@ -143,6 +143,29 @@
     }
     c.restore()
   }
+  // A garrison changes the banner, not the city's construction path. Keep
+  // the unit, HP bar and original flying banner clear when the keep is held.
+  function capital(c,s,p,overview){
+    const {x,y}=pos(p),level=M.capitalLevel(s,p.side)
+    c.save()
+    c.imageSmoothingEnabled=false
+    if(overview||level<=1)c.drawImage(p.art,x-48,y-96,96,128)
+    else{
+      const image=M.buildingArt('capital',level,s.eco.capitals[p.side].type)
+      const occupied=s.units.some(u=>same(u,p))
+      // The original pennant was anchored to a tall tower. Continue its
+      // pole behind the new roof, which varies in height between branches.
+      c.fillStyle='#50382a';c.fillRect(x+28,y-46,4,occupied?22:45)
+      c.fillStyle='#fbdb82';c.fillRect(x+28,y-46,2,occupied?22:45)
+      if(occupied)c.drawImage(image,x+11,y-54,42,42)
+      else c.drawImage(image,x-44,y-64,88,88)
+    }
+    // A capital can house one faction building. Keep the lord and pennant
+    // visible, and leave overview thumbnails independent of live ownership.
+    const local=s.eco?.heritage?.[p.side]
+    if(!overview&&local)c.drawImage(M.buildingArt(local.type,local.level),x-48,y-49,35,35)
+    c.restore()
+  }
   // A guardian covers the tile's own marker. Keep the replacement visible
   // at its feet, separate from the numbered flag, temper and health bar.
   const badges=new Map()
@@ -153,14 +176,22 @@
     image.width=image.height=64
     const c=image.getContext('2d')
     c.imageSmoothingEnabled=false
-    const ink='#111d28',rim={village:'#ffce7d',node:'#84f0cc',fragment:'#ffe287',cache:'#afe1ff'}[kind]
+    const ink='#111d28',rim={village:'#ffce7d',node:'#84f0cc',fragment:'#ffe287',cache:'#afe1ff',camp:'#ffbd85'}[kind]
     const box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
     c.beginPath();c.arc(32,32,27,0,Math.PI*2)
     c.fillStyle=ink;c.fill()
     c.lineWidth=10;c.strokeStyle=ink;c.stroke()
     c.lineWidth=4;c.strokeStyle=rim;c.stroke()
     if(kind==='fragment')M.drawLoot(c,'fragment',32,33)
-    else if(kind==='village'){
+    else if(kind==='camp'){
+      for(let i=0;i<9;i++){
+        box(30-2*i,14+4*i,4+4*i,4,'#cc7347')
+        box(30-2*i,14+4*i,4+2*i,4,'#ffd588')
+        if(i>4)box(31-i,14+4*i,2*i-5,4,ink)
+      }
+      box(10,49,44,3,'#f3cc85')
+      box(26,10,4,7,'#fff4c7');box(34,10,4,7,'#fff4c7')
+    }else if(kind==='village'){
       box(16,30,32,18,'#df9848');box(16,32,26,16,'#fff2bf')
       box(26,36,9,12,'#522d25');box(37,35,6,6,'#825643')
       for(let i=0;i<5;i++){
@@ -264,7 +295,7 @@
       this.map=map
       this.fogMask=this.mist=null
       this.large=map.w>=22 || map.h>=17
-      this.bg=M.terrain(this.map)
+      this.bg=M.terrain(this.map,!!this.s.eco)
       this.deep=[]
       this.keeps=[]
       const here=p=>layer(p)===z
@@ -273,7 +304,8 @@
         if(map.tiles[y][x]==='w'&&M.waterKind(this.s,x,y,z)==='deep')this.deep.push({x,y,z})
         if(map.tiles[y][x]==='k'){
           const p={x,y,z}
-          this.keeps.push({...p,side:lords.find(u=>same(u,p))?.side})
+          const side=lords.find(u=>same(u,p))?.side
+          this.keeps.push({...p,side,art:M.keepArt(this.map,side)})
         }
       }
       // Terrain variants get a matching thumbnail without losing the camera.
@@ -284,6 +316,8 @@
       const thumb=this.thumbnail.getContext('2d')
       thumb.imageSmoothingQuality='high'
       thumb.drawImage(this.bg,0,0,this.mini.width,this.mini.height)
+      thumb.scale(this.mini.width/this.bg.width,this.mini.height/this.bg.height)
+      for(const p of this.keeps)if(p.art)capital(thumb,this.s,p,true)
       this.portals=(this.chapter.portals||[]).flatMap(({a,b,kind})=>[a,b].filter(here).map(p=>({...p,kind})))
       this.landmarks=(this.chapter.landmarks||[]).map((p,i)=>({
         ...p,number:i+1,beacon:this.chapter.beacons?.some(q=>same(p,q)),
@@ -617,6 +651,7 @@
       c.translate(this.x,this.y);c.scale(z,z)
       c.imageSmoothingEnabled=z<.5
       c.drawImage(bg,0,0)
+      for(const p of this.keeps)if(p.art&&known(s,p))capital(c,s,p,this.overviewing)
       M.flags(c,map,s,ms)
       c.fillStyle=(this.z===1 ? ['#7134a410','#63b4fa0e','#5a195d19','#19073730'] :
         ['#ffc17412','#ffde6407','#ab3e3036','#17205576'])[M.time(s)]
@@ -759,7 +794,7 @@
         }else if(this.aura&&!this.cast&&u!==selected&&u.side===selected.side&&M.distance(selected,u)<=this.aura.reach){
           this.mark(u,'#ffed9fbb',null,2,.82)
         }
-        if(u.wild!==undefined)this.mark(u,s.wild[u.wild].phase==='angry'?'#ff6f52':'#ffe189','#da8e1926',2,.91)
+        if(u.wild!==undefined)this.mark(u,M.wildAlert(s,u.wild)?'#ff6f52':'#ffe189','#da8e1926',2,.91)
       }
       for(const u of nearby)this.paintUnit(u,ms)
       c.save();c.scale(1/z,1/z)
@@ -866,7 +901,7 @@
       if(mount==='ship')M.drawMount(c,mount)
       if(own&&(this.s.tide||this.s.quest))this.campaignBadge(c,u,bob)
       if(u.wild!==undefined||u.effects?.length){
-        const angry=u.wild!==undefined&&this.s.wild[u.wild].phase==='angry'
+        const angry=u.wild!==undefined&&M.wildAlert(this.s,u.wild)
         const bad=u.effects?.some(e=>M.skills[e.skill].enemy)
         const sign=u.wild!==undefined?(angry?'!':'◆'):(bad?'−':'+')
         c.strokeStyle='#162034';c.lineWidth=4;c.fillStyle=angry||bad?'#ff887a':u.wild!==undefined?color:'#93ffca'
@@ -1075,7 +1110,7 @@
       const s=structuredClone(before)
       // Include discoveries made by this command, including a ranged attacker
       // revealed on contact. Unveil a player's walk one step at a time.
-      const scouting=s.fog&&!s.side&&events.some(e=>e.kind==='move')
+      const scouting=s.fog&&!s.side&&events.some(e=>e.kind==='move'&&e.id>0)
       if(after.fog&&!scouting)s.fog=after.fog
       this.select(s,null)
       const find=id=>s.units.find(u=>u.id===id)??this.guardians.find(u=>u.id===id)

@@ -10,7 +10,7 @@ const { values: args } = parseArgs({ options: {
   source: string, suite: string, seed: string, samples: string, chapters: string,
   mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
   victory: string, project: string, buildings: string, richness: string, frontier: string, fog: string,
-  story: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string,
+  story: string, tour: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string, super: flag, experimental: flag, strategy: flag, ehp: flag, six: flag, q: flag, company: flag, v4: flag, v5: flag, v6: flag, v7: flag, v8: flag, v9: flag, v10: flag, v11: flag, v12: flag,
 } })
 if (args.help) {
   console.log(`node scripts/simulate-mistvale.mjs [options]
@@ -23,7 +23,7 @@ if (args.help) {
   --samples 3                    Consecutive seeds per case, 1–24
   --chapters 1,3,6               Classic chapters, each starting with its base army
   --mode war,city,mixed,puzzle   Random single-map modes
-  --size 1 --sides 3             Random map settings (0–2 and 2–4)
+  --size 1 --sides 3             Random map settings (0–4 and 2–4). Sizes 3 and 4 are 33×25 and 41×31.
   --frontier all                 Random sites (off, all, passages, sanctums, events)
   --fog partial                  Random exploration fog (off, partial, all)
   --difficulty 1                 Set easy (0), standard (1) or hard (2) for all chapters
@@ -31,9 +31,32 @@ if (args.help) {
   --victory leaders              Random victory rule (leaders or eliminate)
   --project off --buildings 3 --richness 2   Random city goals and resources
                                  (off, trade, beacon or either, 2–6 and 1–3)
+  --tour file.json               With --suite tour, load a local expedition configuration
   --story file.json              Test a local AI story in place of both bundled books
   --choices 01                   Story decisions, one digit per transition, default 0
   --style balanced               Player AI (balanced, raider, warden, settler, explore)
+  --super                        Use enhanced planning for the player only
+  --v12                          With --super, try V12.1 on large two- to four-army war and city maps, then V11 and its fallbacks
+                                 Example: --suite random --mode city --victory eliminate --size 3 --sides 4 --fog all --difficulty 2 --super --v12
+  --v11                          With --super, try V11 on large war/city expeditions, then V10 and its fallbacks
+                                 Example: --suite random --mode city --size 4 --sides 4 --fog all --difficulty 2 --super --v11
+  --v10                          With --super, try V10 on large war/city expeditions, then V9, V8, V7, V5, V3 and super
+                                 Example: --suite random --mode war --size 4 --sides 4 --fog all --difficulty 2 --super --v10
+  --v9                           With --super, try V9 on large war/city expeditions, then V8, V7, V5, V3 and super
+                                 Example: --suite random --mode war --size 3 --difficulty 2 --super --v9
+  --v8                           With --super, try V8 on large war/city expeditions, then V7, V5, V3 and super
+                                 Example: --suite random --mode city --size 4 --difficulty 2 --super --v8
+  --v7                           With --super, try V7 on large war/city expeditions, then V5, V3 and super
+                                 Example: --suite random --mode war --size 3 --difficulty 2 --super --v7
+  --v6                           With --super, try V6 on campaigns and fall back to V3 on eligible expeditions
+  --v5                           With --super, try V5 on campaigns and fall back to V3 on eligible expeditions
+  --v4                           With --super, try V4 on campaigns and fall back to V3 on eligible expeditions
+  --company                      With --super, try the V3 recruitment and formation ensemble
+  --q                            With --super, test the trained Q controller on open expeditions
+  --six                          With --super, try search using just HP and actual/potential threat
+  --ehp                          With --super, try effective HP search on eligible open expeditions
+  --strategy                     With --super, try the private strategy policy on eligible open expeditions
+  --experimental                 With --super, replay the unpromoted search and budget candidate
   --charge 0                     First N player turns march at the enemy keep before normal AI
   --source path                  Trusted game source directory, e.g. a frozen baseline
   --verify                       Validate saves after every command (slower)
@@ -69,7 +92,7 @@ if (!['manual','assist','full'].includes(heroMode)) throw Error('Unknown hero ma
 if (!/^[01]{1,7}$/.test(choices)) throw Error('Use 1–7 binary story choices')
 if (!['balanced', 'raider', 'warden', 'settler', 'explore'].includes(style)) throw Error('Unknown AI style')
 const options = {
-  size: number(args.size ?? 1, 0, 2, 'size'),
+  size: number(args.size ?? 1, 0, 4, 'size'),
   difficulty: number(args.difficulty ?? 1, 0, 2, 'difficulty'),
   sides: number(args.sides ?? 3, 2, 4, 'sides'),
   buildings: number(args.buildings ?? 3, 2, 6, 'buildings'),
@@ -82,10 +105,41 @@ const tideScripts = suites.some(name=>name.startsWith('tide')) ?
   ['tide-early','tide-middle','tide-finale','tide','tide-ai'] : []
 const books=bookIds.filter(id=>suites.includes(id)||suites.includes(id+'-route'))
 const bookFiles=books.flatMap(id=>id==='dusk'?['dusk','dusk-early','dusk-middle','dusk-finale']:[id])
-for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'scenarios', 'expeditions',
-  'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library', 'transport', 'domains', 'world', 'fog-chapters', 'fog']) {
+if(args.strategy&&!args.super)throw Error('Use --strategy together with --super')
+if(args.six)args.ehp=true
+if(args.ehp&&(!args.super||args.strategy))throw Error('Use --ehp with --super and without --strategy')
+const largeMapControllers=[12,11,10,9,8,7,5]
+const versions=[4,6,...largeMapControllers].filter(v=>args['v'+v])
+const trial=versions[0]??(args.company?3:args.q)
+const expeditionControllers=trial>=7?largeMapControllers.filter(v=>v<=trial).map(v=>'v'+v).concat('company'):null
+if(versions.length){
+  if(versions.length>1||args.company||args.q)throw Error('Choose one of --v4, --v5, --v6, --v7, --v8, --v9, --v10, --v11, --v12, --company or --q')
+  args.company=true
+}
+if(args.company){
+  if(args.q)throw Error('Choose --q or --company')
+  args.q=true
+}
+if(args.q&&(!args.super||args.ehp||args.strategy||args.experimental||style!=='balanced'||heroMode!=='assist'))
+  throw Error('Use '+(versions.length?'--v'+trial:args.company?'--company':'--q')+' with --super alone, balanced style and assist heroes')
+const strategyScripts=args.strategy||args.ehp||args.q?['front-tactics','strategy-field','strategy-economy','strategy-supply','strategy-value',
+  'strategy-calibration','strategy-orders','strategy-search','strategy-model','strategy-weights','strategy-pilot',...(args.ehp||args.q?['ehp-armor','ehp-threat','ehp-value','ehp-model','ehp-weights','ehp-network','ehp-investment','ehp-potential','ehp-actions','ehp-six']:[]),
+  ...(args.q?['q-orders','q-state','q-policy','q-weights','q-full-weights','q-driver']:[]),
+  ...(args.company?['q-company','q-company-state','q-company-model','q-company-weights']:[]),
+  ...(trial>=4?['v4-command','v4-policy','v4-weights','v4-fog-weights']:[]),
+  ...(trial>=5?['v5-command','v5-policy','v5-weights']:[]),
+  ...(trial>=7?['v7-command','v7-policy','v7-weights']:[]),
+  ...(trial>=8?['v8-command','v8-policy','v8-weights']:[]),
+  ...(trial>=9?['v9-command','v9-policy','v9-weights']:[]),
+  ...(trial>=10?['v10-command','v10-weights','v10-policy']:[]),
+  ...(trial>=11?['v11-command','v11-weights','v11-policy']:[]),
+  ...(trial>=12?['v12-command','v12-weights','v12-policy','v12-wide','v12-wide-weights',
+    'v12-budget','v12-budget-weights','v12x-policy']:[]),
+  ...(args.v6?['v6-ice','v6-policy']:[])]:[]
+for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'gear-advisor', 'pack-gear', 'scenarios', 'expeditions',
+  'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library', 'transport', 'domains', 'world', 'fog-chapters', 'fog', ...(args.super?['super-items','super-economy','super-invest','super-growth','budget-weights','super-budget','duel-weights','super-duel','campaign-policy','search-weights','super-search','super-ai']:[]), ...strategyScripts]) {
   const file = resolve(source, script + '.js')
-  if (['creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations', 'transport', 'domains', 'world', 'fog-chapters', 'fog'].includes(script) && !existsSync(file)) continue // Earlier baselines
+  if (['campaign-policy','search-weights','super-search','gear-advisor','pack-gear','creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'wild', 'operations', 'transport', 'domains', 'world', 'fog-chapters', 'fog'].includes(script) && !existsSync(file)) continue // Earlier baselines
   await import(pathToFileURL(file).href)
 }
 const M = globalThis.MV
@@ -93,8 +147,9 @@ M.scenario(options)
 const chapters = select(args.chapters ?? (args.batch ? undefined : '1,2,3'),
   M.chapters.map((_, i) => String(i + 1))).map(Number)
 const stories = args.story ? { custom: JSON.parse(readFileSync(args.story, 'utf8')) } : M.storySamples
-const tourFile = resolve(source, 'examples/tour.json')
-const tour = suites.includes('tour') && (existsSync(tourFile) ? JSON.parse(readFileSync(tourFile, 'utf8')) : M.tour(2026))
+if(args.tour!==undefined&&!suites.includes('tour'))throw Error('Use --tour with --suite tour')
+const tourFile = args.tour===undefined?resolve(source, 'examples/tour.json'):resolve(args.tour)
+const tour = suites.includes('tour') && (args.tour!==undefined||existsSync(tourFile) ? M.scenario(JSON.parse(readFileSync(tourFile,'utf8').replace(/^\uFEFF/,''))) : M.tour(2026))
 const games = [], routes = []
 const add = (obj, key, n = 1) => { obj[key] = (obj[key] ?? 0) + n }
 const team = side => side ? 'rivals' : 'player'
@@ -188,7 +243,9 @@ function simulate(s, suite, mode) {
     economy: { player: {}, rivals: {} }, commands: {},
   }
   const roundsMs = []
-  let elapsed = 0, steps = 0, commands = 0
+  let elapsed = 0, steps = 0, commands = 0, qTurn = null
+  if(args.q)metrics.qPlans={}
+  if(expeditionControllers)metrics.qControllers={}
   const marched = new Set()
   const fail = (message, action) => {
     throw Error(message + ' ' + JSON.stringify({ ...id, round: s.round, side: s.side, action }))
@@ -198,7 +255,21 @@ function simulate(s, suite, mode) {
     const { side, round: turn } = s
     const started = performance.now()
     const push=!side&&turn<=charge?directOrder(s,marched):null
-    const action = push??M.ai(s, side ? undefined : { style, focus: 0, heroMode })
+    if(!steps&&args.q&&!side&&turn>charge){
+      if(expeditionControllers){
+        let controller='super'
+        for(const name of expeditionControllers){
+          qTurn=name==='v12'?M.v12xTurn(s):M[name+'Turn'](s)
+          if(qTurn){controller=name;break}
+        }
+        add(metrics.qControllers,controller)
+      }else if(versions.length){
+        const campaignTurn=args.v6?M.v6Turn:args.v5?M.v5Turn:M.v4Turn
+        qTurn=campaignTurn(s)??M.companyTurn(s)
+      }else qTurn=args.company?M.companyTurn(s):M.qTurn(s)
+      if(qTurn)add(metrics.qPlans,qTurn.plan?.name??'v'+trial)
+    }
+    const action = push??qTurn?.next(s)??M.ai(s, side ? undefined : { style, focus: 0, heroMode, super:!!args.super, experimental:!!args.experimental, strategyTrial:!!args.strategy, ehpTrial:!!args.ehp, sixTrial:!!args.six })
     if (!action || ++steps > 6 * s.units.length + 150) fail('AI stalled', action)
     const info = action.kind === 'attack' && attackInfo(s, action)
     const events = M.act(s, action)
@@ -209,7 +280,7 @@ function simulate(s, suite, mode) {
     recordEvents(metrics, events, side)
     add(metrics.commands, action.kind)
     commands++
-    if (turn !== s.round || side !== s.side) {steps = 0;marched.clear()}
+    if (turn !== s.round || side !== s.side) {steps = 0;marched.clear();qTurn=null}
     if (turn !== s.round || s.phase !== 'playing') {
       roundsMs.push(round(elapsed))
       elapsed = 0
@@ -222,7 +293,7 @@ function simulate(s, suite, mode) {
     row.projectAtEnd = M.projectLevel(s, 0)
     add(row, 'finalCapital.level' + (M.capitalLevel?.(s, 0) ?? 1))
   }
-  games.push({ ...id, difficulty: M.difficultyOf?.(s) ?? map.rules?.difficulty ?? 1,
+  games.push({ ...id, ...(expeditionControllers?{width:map.w,height:map.h}:{}), difficulty: M.difficultyOf?.(s) ?? map.rules?.difficulty ?? 1,
     heroes: s.units.filter(u=>M.heroInfo?.(u)).map(u=>({id:M.heroInfo(u).id,level:M.heroInfo(u).level,skills:u.learned??[]})),
     title: map.title.en, outcome: s.phase, reason: s.reason, rounds: s.round,
     limit: map.limit, roundsMs, commands, progress: M.progress(s), goals: s.config && M.objectives(s), metrics })
@@ -243,7 +314,11 @@ function mainRoute(seed, start=main, name='campaign', length=M.chapters.length) 
 function playRoute(config, name) {
   if (args.difficulty!==undefined) {
     if(config.book)config=M.storyConfig({...config.book,chapters:config.book.chapters.map(c=>({...c,difficulty:options.difficulty}))})
-    else config=M.scenario({...config,difficulty:options.difficulty,stages:config.stages.map(c=>c&&({...c,difficulty:options.difficulty}))})
+    else {
+      const {difficulty}=options
+      const stages=config.stages?.map(c=>c&&({...c,difficulty}))
+      config=M.scenario(stages?{...config,difficulty,stages}:{...config,difficulty})
+    }
   }
   let s = M.createExpedition(config)
   for (;;) {
@@ -314,7 +389,7 @@ const groups = Object.groupBy(games, g => g.suite)
 const bySuite = Object.fromEntries(Object.entries(groups).map(([key, rows]) => [key, summary(rows)]))
 const total = summary(games)
 if (args.json) {
-  console.log(JSON.stringify({ source, samples, seed, choices, style, heroMode, ...(charge?{charge}:{}), options, total, bySuite, routes, games }, null, 2))
+  console.log(JSON.stringify({ source, samples, seed, choices, style, heroMode, ...(args.super?{super:true}:{}), ...(args.strategy?{strategyTrial:true}:{}), ...(args.q?{qTrial:trial}:{}), ...(args.ehp?{ehpTrial:true,sixTrial:!!args.six}:{}), ...(charge?{charge}:{}), options, total, bySuite, routes, games }, null, 2))
 } else {
   for (const g of games) {
     console.log(g.suite, g.seed, g.chapter, g.mode, g.title, g.outcome, g.reason, g.rounds + '/' + g.limit, 'rounds')

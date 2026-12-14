@@ -1,3 +1,53 @@
+/* Separate field recruits from the six peoples who govern a capital. */
+.people-group h3{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:15px;margin:0 0 6px}
+.people-group h3 small{font:700 13px system-ui;color:#9dd6cb}
+#modal.atlas .people-group .tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:11px}
+#modal.atlas .people-group .tabs button{
+  grid-column:auto;min-width:0;height:auto;min-height:36px;padding:5px;line-height:1.2;overflow-wrap:anywhere
+}
+.people-group+.people-group h3,.people-group+.people-group .btn:not(.chosen){color:#a4dfcf}
+.people-trait,.wild-ancestry{
+  margin:9px 0;padding:7px 10px;border-left:3px solid #649d95;border-radius:3px;
+  background:#0e1c28aa;color:#d4e6e4;font-size:14px;line-height:1.5
+}
+.people-trait b,.wild-ancestry b,.wild-label .wild-clan{color:#9fe1ce}
+.people-trait+p{font-size:13px;line-height:1.45;margin:6px 0}
+.atlas .lookup>div{min-width:0;overflow-wrap:anywhere}
+.profile .wild-ancestry .wild-find{margin-top:6px;height:auto;min-height:34px;white-space:normal;font-size:13px}
+@media(max-width:420px){
+  #modal.atlas:lang(en) .people-group .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #modal.atlas:lang(en) .people-group .tabs button:last-child:nth-child(odd){grid-column:1/-1}
+  .people-group h3{font-size:13px}
+  .people-trait,.wild-ancestry{font-size:13px}
+}
+/* The optional pact follows the main route in the briefing and field report. */
+.pact-panel{
+  margin:10px 0;padding:10px 12px;display:grid;gap:5px;grid-template-columns:minmax(0,1fr);
+  border:1px solid #537978;border-radius:5px;background:linear-gradient(115deg,#1d393d,#102530 82%);
+  color:#d7e5e6;overflow-wrap:anywhere;font-size:14px;line-height:1.45
+}
+.pact-head,.pact-reward,.pact-links,.pact-links span{display:flex;align-items:center;gap:8px}
+.pact-head .portrait{width:44px;height:44px;flex:none;border:1px solid #9cbfb3;box-shadow:none}
+.pact-head small,.pact-head strong{display:block}
+.pact-head small{font-size:12px;color:#a2e2d2}
+.pact-head strong{font:700 17px/1.4 var(--type);color:var(--pale)}
+.pact-reward{align-items:flex-start;gap:5px;color:#f1d391}
+.pact-panel .ic{height:16px;width:16px;flex:none;color:inherit}
+.pact-reward .ic{margin-top:2px}
+.pact-status{padding-top:5px;border-top:1px solid #91c8c732;color:#a4e6dd}
+.pact-links{flex-wrap:wrap;gap:4px 8px;font-size:13px;color:#b7cfd5}
+.pact-links .btn{flex:1 1 auto;width:auto;height:auto;min-height:36px;margin:0;padding:4px 7px;white-space:normal;line-height:1.35;font-size:13px}
+.pact-links .pact-locate{border-color:#74aba8;color:#bcf4dc;background:#244746}
+.atlas-preview .pact-panel,.wild .pact-panel{margin:3px 0;padding:8px 10px;font-size:13px}
+.wild .pact-panel{margin-top:8px}
+.wild-record .wild-pact{grid-column:1/-1;background:#2544417a;border-left:2px solid #689c94;padding:4px 8px;overflow-wrap:anywhere}
+.wild-pact b{color:#a6e7d3}
+.wild-footer .pact-cost{grid-column:1/-1;color:#ffc093;line-height:1.4;font-size:13px}
+.wild-footer .pact-cost .ic{width:14px;height:14px;margin-right:4px}
+@media(max-width:520px){
+  .pact-panel{font-size:13px;padding:8px 9px}
+  .pact-head strong{font-size:16px}
+}
 /* Guardian records also appear in the treasure map. */
 .wild-list{margin:15px 0}
 .wild-list h3,.wild-head,.wild-links,.wild-health,.wild-loot,.wild-card,.wild-actor{display:flex;align-items:center;gap:9px}
@@ -8,7 +58,12 @@
 .wild-list .wild-record{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;height:auto;align-items:center;padding:9px 12px;gap:7px 12px;margin:8px 0;white-space:normal;text-align:left}
 .wild-record .portrait{width:49px;border-width:1px}
 .wild-record small,.wild-record b,.wild-loot small,.wild-actor small,.wild-weapons small{display:block;line-height:1.4}
-.wild-label,.wild-summary,.wild-loot div,.wild-body{min-width:0}
+.wild-label,.wild-summary,.wild-loot div,.wild-body,.wild-prize>span{min-width:0;overflow-wrap:anywhere}
+.wild-orders{grid-column:1/-1;display:grid;gap:5px}
+.wild-orders .wild-order{display:flex;align-items:flex-start;gap:6px;text-align:left;color:#bedaef;overflow-wrap:anywhere;line-height:1.4}
+.wild-orders .wild-order b{display:inline;font-size:inherit}
+.wild-orders .wild-order.active{color:#ffb398}
+.wild-orders .wild-order .ic{width:15px;height:15px;margin:2px 0 0;flex:none;color:inherit}
 .wild-summary{margin-left:auto;text-align:right;flex-shrink:0}
 .wild-summary b,.wild-state{font-size:13px;color:#f0ca82}
 .wild-record small{font-weight:400}
@@ -30,6 +85,8 @@ dialog.wild{width:min(615px,94vw);max-width:94vw;max-height:94dvh;font-variant-n
 .wild-card strong{font:700 21px/1.3 var(--type);color:#fff0c7}
 .wild-body{flex:1}
 .wild-head{line-height:1.35}
+.wild-profile .wild-head{flex-wrap:wrap;gap:4px}
+.wild-profile .wild-ancestry{margin:9px 0 6px;padding:5px 8px;font-size:13px}
 .wild-state{padding:3px 8px;border-radius:3px;background:#03111f99;font-weight:600}
 .wild-health{color:#fff1d6;font-size:13px;margin:4px 0}
 .wild-bar{flex:1;min-width:20px;display:block;background:#08131b;border-radius:3px;overflow:hidden;height:6px;box-shadow:0 1px #ffffff17}

@@ -3,6 +3,131 @@
 ;(() => {
   'use strict'
   const M=globalThis.MV
+  const text=(zh,en)=>({zh,en})
+  const usedOnce=(s,p)=>!p.progress&&p.used<=1
+  const positionFlag=(s,p)=>!p.used&&p.progress<=1
+  const friendlyPost=s=>s.wild[s.pact.den].phase==='waiting'&&M.pactGuard(s)
+  function lookout(s){
+    const post=friendlyPost(s)
+    return post&&s.units.some(u=>!u.side&&M.distance(u,post)===1&&tile(s,u)==='h')
+  }
+  function roadPrey(s){
+    const post=friendlyPost(s)
+    if(!post||!s.units.some(u=>!u.side&&M.distance(u,post)<=2&&tile(s,u)==='h'&&
+      (M.formation(u)==='armor'||u.type==='miner')&&M.neighbors(u.x,u.y,u.z).some(p=>tile(s,p)==='r')))return
+    return s.units.filter(u=>u.side&&tile(s,u)==='r'&&M.inReach(s,post,u)&&(!s.fog||M.explored(s,u)))
+      .sort((a,b)=>M.distance(a,post)-M.distance(b,post)||a.id-b.id)[0]
+  }
+  function shorted(s){
+    const post=friendlyPost(s)
+    return post&&M.mapOf(s).landmarks.slice(0,2).some(v=>held(s,v))&&
+      s.units.some(u=>!u.side&&M.distance(u,post)===1&&M.stats(u).attacks.some(a=>a.magic))
+  }
+  function relay(s){
+    const post=friendlyPost(s)
+    return post&&s.units.some(u=>!u.side&&M.distance(u,post)===1&&tile(s,u)==='f')
+  }
+  Object.assign(M.pactPlans??={},{
+    dawn2:{
+      valid:positionFlag,
+      type:'capwarden',stationary:true,title:text('菌丝听桥','Listening roots'),
+      task:text('让红伞菇人友善驻村，派一人站在紧邻村子的高地听桥。','Leave the warden friendly at its village. Post a spotter on the adjoining hill.'),
+      reward:text('哨兵在位时，我军从林地或高地远射桥上敌人，伤害 +40%，命中 +12。','While watched, ranged shots from forest or hills against enemies on bridges gain 40% damage and 12 accuracy.'),
+      status:s=>lookout(s)?text('两桥已标定','Both bridges marked'):text('等待山岗哨兵','Awaiting a lookout'),
+      after(s,p,action,events){
+        const active=Number(!!lookout(s))
+        if(active&&!p.progress)M.pactReport(events,'菌丝传回蹄声，林地与高地射手可压制两桥。','Hoofbeats in the roots. Forest and hill archers cover both bridges.')
+        p.progress=active
+      },
+      tactics({s,unit,target,distance,from,to},add){
+        if(!unit.side&&target.side===1&&distance>=2&&['f','h'].includes(from)&&to==='b'&&lookout(s)){
+          const label=text('菌丝听桥','Listening roots')
+          add(label,40)
+          add(label,12,'accuracy')
+        }
+      }
+    },
+    dawn3:{
+      valid:(s,p)=>!p.used&&!p.progress,
+      type:'emberlizard',stationary:true,title:text('石上诱饵','Bait on the ridge'),
+      task:text('留赤焰蜥友善驻守。让重甲单位或矿道探路者站上距它两格内、紧挨道路的高地，诱敌走南路。','Leave the skink friendly. Put an armored unit or miner on a roadside hill within two hexes of it. Lure foes onto the southern road.'),
+      reward:text('我方收兵时，赤焰蜥攻击射程内最近的可见道路敌军。小心敌人反击伤到它。','At the end of your moves the skink attacks the nearest visible enemy in reach on a road. It can take counterattacks.'),
+      target:roadPrey,
+      status:s=>{
+        const foe=roadPrey(s)
+        return foe?text('已锁定 '+M.stats(foe).name.zh,'Marked · '+M.stats(foe).name.en):text('等待敌军入伏','No road target yet')
+      },
+      onEnd(s,p,events){
+        if(roadPrey(s))M.pactReport(events,'山脊上的诱饵奏效，赤焰蜥伏击道路。','The ridge decoy drew a road ambush.')
+      }
+    },
+    dawn6:{
+      valid:(s,p)=>usedOnce(s,p)&&(!p.used||!!p.ally),
+      type:'slagboar',title:text('旧坑回炉','Reclaim the slag'),
+      task:text('收服熔甲豚，让它驻守任一矿村。铸炉仍须满足主城、建筑和双矿要求。','Recruit the slag boar and station it in a mine village. Keep the capital, buildings and two mines ready.'),
+      reward:text('轮末缺料时，它能从矿渣补足当轮所缺的金属和石料，保住炉火。只救急一次。','Once, at settlement, it recovers exactly the missing metal and stone from slag to keep the furnace lit.'),
+      status:(s,p)=>p.used?text('矿渣已耗尽','Slag spent'):!M.pactUnit(s)?text('熔甲豚已阵亡','Boar lost'):!p.ally?text('需先收服','Recruit first'):
+        boarOnSite(s)?text('可应急一次','Reserve ready'):text('等待进驻矿村','Garrison a mine'),
+      onRound(s,p,events){
+        if(p.used||!boarOnSite(s)||!foundryReady(s))return
+        const stock=M.ecoStock(s,0)
+        if(stock.metal>=2&&stock.stone>=3)return
+        stock.metal=Math.max(2,stock.metal)
+        stock.stone=Math.max(3,stock.stone)
+        p.used=1
+        M.pactReport(events,'熔甲豚回收矿渣，本轮供料补足。','The boar recovered the shortfall from the slag.')
+      }
+    },
+    dawn7:{
+      valid:usedOnce,
+      type:'duneserpent',stationary:true,title:text('隔苇吹铃','A note through reeds'),
+      task:text('让金蛇友善驻守。集齐至少一片藏宝图后，让携带火晶石的队伍停在金蛇相邻的道路上。','Leave the cobra friendly. With at least one map piece, move a fire prism bearer onto a road beside it.'),
+      reward:text('若最短解仍须敲③，金蛇替你敲一次，翻转②③④。可绕过泥铃的重甲守军。','If a shortest solution calls for bell 3, the cobra rings it once, flipping 2, 3 and 4. Bypass the armored sentry.'),
+      status:(s,p)=>p.used?text('已代敲泥铃','Mud bell rung'):!ringPlan(s.bells).includes(2)?text('当前无需敲③','No need for bell 3'):
+        M.fragments(s)?text('等待火晶石','Bring the prism'):text('尚缺一片藏宝图','Find a map piece'),
+      after(s,p,a,events){
+        if(s.side||p.used||a.kind!=='move'||!M.fragments(s)||!ringPlan(s.bells).includes(2))return
+        const post=friendlyPost(s),u=s.units.find(u=>u.id===a.id)
+        if(!post||u?.gear!=='prism'||M.distance(post,u)!==1||tile(s,u)!=='r')return
+        s.bells^=toggles[2]
+        p.used=1
+        u.mp=0
+        M.pactReport(events,'金蛇隔苇代敲③，②③④同步翻转。','The cobra rang bell 3. Bells 2, 3 and 4 flipped.')
+      }
+    },
+    dawn10:{
+      valid:positionFlag,
+      type:'prismguard',stationary:true,title:text('晶脉短路','Short the vein'),
+      task:text('夺下一座地表绞盘村，让有魔法普攻的友军紧邻友善驻守的地下晶岩巨像。','Take one surface winch. Keep a unit with a magical basic attack beside the friendly crystal guardian below.'),
+      reward:text('在位期间，第二座绞盘无法向统领输送护甲。敌军仍会从那边增援。','While linked, the other winch no longer supplies armor. Enemy reinforcements still arrive.'),
+      status:s=>shorted(s)?text('护甲通路已断','Armor supply cut'):text('需绞盘与地下施法者','Needs winch and caster'),
+      after(s,p,a,events){
+        const linked=Number(!!shorted(s))
+        if(linked&&!p.progress)M.pactReport(events,'晶脉短路，统领失去绞盘护甲。','The crystal vein shorted. Winch armor is offline.')
+        p.progress=linked
+      }
+    },
+    dawn11:{
+      valid:usedOnce,
+      type:'briarhart',stationary:true,title:text('鹿径运柴','Hartwood trail'),
+      task:text('前三轮派人走入荆冠鹿相邻的林地，让它友善驻守。另派一队夺下西哨。','In the first three rounds occupy a forest beside the friendly hart. Send another team to take the west tower.'),
+      reward:text('轮末两处都在位，鹿群可一次补运两捆柴到西哨。失旗仍会清空柴堆。','Once, at round end, deliver two extra bundles to the west tower if both positions hold. Losing the flag clears the pile.'),
+      status:(s,p)=>p.used?text('已送柴','Delivered'):s.round>=4?text('西哨已结算','West deadline passed'):
+        relay(s)?text('鹿径已通','Trail open'):text('等待林中向导','Awaiting a forest guide'),
+      onRound(s,p,events){
+        if(p.used||s.round>=4||!s.fieldwork||!relay(s))return
+        const west=M.mapOf(s).landmarks[0]
+        if(!held(s,west)||s.fieldwork.fuel[0]+stackRate(s,west)>=3)return
+        s.fieldwork.fuel[0]=Math.min(3,s.fieldwork.fuel[0]+2)
+        p.used=1
+        M.pactReport(events,'荆冠鹿穿林送柴，西哨赶上了点火时间。','The herd delivered firewood in time for the west signal.')
+      }
+    }
+  })
+  function boarOnSite(s){
+    const u=s.pact.ally&&M.pactUnit(s)
+    return u&&M.mapOf(s).landmarks.some(p=>!M.distance(p,u))
+  }
   const player=u=>u.side===0
   const present=(s,p)=>s.units.find(u=>player(u)&&!M.distance(p,u))
   const held=(s,p)=>s.villages[M.villageKey(p)]===0
@@ -42,6 +167,7 @@
     if(s.campaign==='tide')return M.tideArmor(s)
     const map=M.mapOf(s)
     if(!map.winches&&!map.sealSupply)return 0
+    if(map.winches&&s.pact&&shorted(s))return 0
     return 20*(2-Number(landmarkDone(s,0))-Number(landmarkDone(s,1)))
   }
   function operationProgress(s){
@@ -326,6 +452,25 @@
     const ready=u=>!u.side&&u.mp&&!u.acted&&u.type!=='leader'
     const move=(u,p)=>({kind:'move',id:u.id,x:p.x,y:p.y,z:p.z})
     const reachable=(u,p)=>M.distance(u,p)<=u.mp&&M.moves(s,u.id,true).some(v=>!M.distance(v,p))
+    if(m.front==='foundry'&&s.round===1&&s.eco){
+      // The east pit has a garrison. Secure the near mines and the stone
+      // that pays for each casting before the two patrols start fighting.
+      const [north,south]=m.landmarks
+      const miner=s.units.find(u=>ready(u)&&u.type==='miner')
+      if(!held(s,north)&&miner&&reachable(miner,north)){
+        const purse=m.loot.find(p=>p.item==='purse')
+        if(purse&&M.lootAt?.(s,purse)&&M.distance(miner,purse)+M.distance(purse,north)<=miner.mp&&reachable(miner,purse))
+          return move(miner,purse)
+        return move(miner,north)
+      }
+      const smith=s.units.find(u=>ready(u)&&u.type==='smith')
+      if(smith){
+        const stone=M.ecoMarkers(s).find(p=>p.kind==='node'&&p.type==='stone'&&p.side!==0&&reachable(smith,p))
+        if(stone)return move(smith,stone)
+      }
+      const rider=s.units.find(u=>ready(u)&&u.type==='rider'&&reachable(u,south))
+      if(rider&&!held(s,south))return move(rider,south)
+    }
     if(s.fieldwork?.kind==='ice'){
       if(s.round===1){
         const prism=m.loot.find(p=>p.item==='prism')
@@ -358,13 +503,23 @@
         if(u)return move(u,p)
       }
     }
+    if(m.mission==='courier'&&s.round===1&&s.dispatch.step===1){
+      // With a slow veteran column covering the rear, put a mounted archer
+      // ahead of the courier at the village below Hill Post.
+      if(s.units.some(v=>!v.side&&v.type!=='leader'&&M.stats(v).mp<=4)){
+        const scout=s.units.find(u=>ready(u)&&u.type==='briarbow'&&u.id!==s.dispatch.carrier)
+        const post=scout&&M.moves(s,scout.id,true).find(p=>m.tiles[p.y][p.x]==='v'&&!held(s,p)&&
+          M.distance(p,m.landmarks[1])<=M.distance(p,m.landmarks[0]))
+        if(post)return move(scout,post)
+      }
+    }
     if(m.mission==='courier'&&!s.dispatch.step&&s.round===1){
       const cloak=m.loot.find(v=>v.item==='cloak')
       const runner=s.units.find(u=>ready(u)&&u.type==='stag'&&reachable(u,m.landmarks[0]))
       if(runner?.gear==='cloak')return move(runner,m.landmarks[0])
       if(runner&&!runner.gear&&s.bag.cloak)return {kind:'equip',item:'cloak',id:runner.id}
       if(runner&&!runner.gear&&cloak&&M.lootAt?.(s,cloak)){
-        const escort=s.units.find(u=>ready(u)&&u!==runner&&u.type==='thornbow'&&reachable(u,cloak))
+        const escort=s.units.find(u=>ready(u)&&u!==runner&&['thornbow','briarbow'].includes(u.type)&&reachable(u,cloak))
         if(escort)return move(escort,cloak)
       }
     }

@@ -168,11 +168,24 @@ test('both workshop languages list every recipe and the exact advanced specializ
       icon: () => '', token: () => '', bind: () => {}, box: (_, title, body) => { html = body },
     }
     M.showEconomy(ui, 'craft')
-    assert.equal(html.match(/data-eco="craft:/g).length, Object.keys(recipes).length)
+    const expected = Object.keys(recipes).filter(id =>
+      recipes[id].race == null || recipes[id].race === M.townRace(s))
+    const offered = Array.from(html.matchAll(/data-eco="craft:([^"]+)"/g), match => match[1])
+    assert.deepEqual(offered.sort(), expected.sort())
+    assert.ok(offered.includes('trueglass'))
     assert.doesNotMatch(html, /NaN|undefined/)
     for (const [key, spec] of Object.entries(recipes)) {
+      if (spec.race != null && spec.race !== M.townRace(s)) {
+        assert.ok(!html.includes(M.items[key].name[lang]))
+        continue
+      }
       assert.ok(html.includes(M.items[key].name[lang]))
-      if (spec.level) assert.ok(html.includes(M.economy.rankOf({ ...spec, type: spec.need }).name[lang]))
+      if (spec.level) {
+        // Shared tiers require a level of the base workshop, independent of its path.
+        const rank = spec.branch ? M.economy.rankOf({ ...spec, type: spec.need }) : M.ecoBuildings[spec.need]
+        const card = html.split('data-recipe="' + key + '"')[1].split('</article>')[0]
+        assert.ok(card.includes(rank.name[lang] + ' ' + ['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ'][spec.level]), key)
+      }
     }
   }
 })

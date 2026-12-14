@@ -24,7 +24,7 @@
   const rank = (zh, en, cost, output) => ({ name: name(zh, en), cost, output })
   // The second tier locks the branch. Later ranks replace its yield, but
   // workshops keep all recipes and courses unlocked by that specialization.
-  const path = (second, third, fourth) => ({ ...second, upgrades: [third, fourth] })
+  const path = (second, ...upgrades) => ({ ...second, upgrades })
   const buildings = {
     mill: {
       ...rank('伐木工坊', 'Sawmill', { wood: 3, stone: 2 }, { wood: 3 }),
@@ -64,10 +64,14 @@
       choices: [
         path(rank('熔火铸台', 'Ember forge', { stone: 3, metal: 3 }, { metal: 2 }),
           rank('地火熔炉', 'Magma furnace', { stone: 5, metal: 4 }, { metal: 4 }),
-          rank('龙息铸坊', 'Dragon foundry', { stone: 8, metal: 6, crystal: 2 }, { metal: 6 })),
+          rank('龙息铸坊', 'Dragon foundry', { stone: 8, metal: 6, crystal: 2 }, { metal: 6 }),
+          rank('裂隙熔池', 'Rift crucible', { stone: 10, metal: 8, crystal: 5 }, { metal: 8, stone: 2 }),
+          rank('地心砧座', 'Deepheart anvil', { gold: 14, stone: 14, metal: 10, gem: 5 }, { metal: 10, stone: 4 })),
         path(rank('铭文工坊', 'Rune workshop', { wood: 3, crystal: 1 }, { metal: 1, gem: 1 }),
           rank('镶嵌工坊', 'Inlay workshop', { wood: 5, crystal: 2 }, { metal: 2, gem: 2 }),
-          rank('星纹铸院', 'Star foundry', { wood: 8, crystal: 3, metal: 3 }, { metal: 3, gem: 3 })),
+          rank('星纹铸院', 'Star foundry', { wood: 8, crystal: 3, metal: 3 }, { metal: 3, gem: 3 }),
+          rank('棱镜工场', 'Prism works', { wood: 10, gem: 5, crystal: 5, metal: 4 }, { metal: 5, gem: 4 }),
+          rank('地心晶窑', 'Deepheart kiln', { gold: 14, stone: 9, gem: 8, crystal: 8 }, { metal: 6, gem: 6 })),
       ],
     },
     academy: {
@@ -75,10 +79,16 @@
       choices: [
         path(rank('迅击学派', 'School of haste', { metal: 2, gem: 3 }, { gem: 2 }),
           rank('迅击讲堂', 'Hall of haste', { metal: 3, gem: 4 }, { gem: 3 }),
-          rank('疾雷学院', 'Thunder college', { metal: 5, gem: 6, wood: 5 }, { gem: 5 })),
+          rank('疾雷学院', 'Thunder college', { metal: 5, gem: 6, wood: 5 }, { gem: 5 }),
+          rank('飞驰演武场', 'Maneuver grounds', { wood: 8, metal: 6, gem: 8 }, { gem: 6, wood: 2 }),
+          rank('先锋军校', 'Vanguard academy', { gold: 10, metal: 8, gem: 10, stone: 6 }, { gem: 7, wood: 4 }),
+          rank('远征统帅院', 'Expedition command', { gold: 18, wood: 12, gem: 12, metal: 8 }, { gem: 9, wood: 5 })),
         path(rank('凝神学派', 'School of focus', { gem: 2, crystal: 2 }, { gem: 1, crystal: 1 }),
           rank('凝神书阁', 'Focus library', { gem: 3, crystal: 3 }, { gem: 2, crystal: 2 }),
-          rank('明镜学院', 'Mirror college', { gem: 5, crystal: 4, stone: 5 }, { gem: 3, crystal: 3 })),
+          rank('明镜学院', 'Mirror college', { gem: 5, crystal: 4, stone: 5 }, { gem: 3, crystal: 3 }),
+          rank('守势讲武堂', 'Defensive school', { stone: 9, gem: 6, crystal: 5 }, { gem: 4, crystal: 4 }),
+          rank('战术研究院', 'War college', { gold: 10, stone: 12, gem: 8, crystal: 6 }, { gem: 6, crystal: 4 }),
+          rank('万策殿', 'Hall of stratagems', { gold: 18, stone: 14, gem: 10, crystal: 9 }, { gem: 7, crystal: 6 })),
       ],
     },
     sanctum: {
@@ -86,10 +96,16 @@
       choices: [
         path(rank('风之庭院', 'Wind cloister', { wood: 4, crystal: 2 }, { crystal: 2 }),
           rank('风铃回廊', 'Chime gallery', { wood: 6, crystal: 3 }, { crystal: 3 }),
-          rank('云海圣殿', 'Cloud temple', { wood: 8, crystal: 5, gem: 2 }, { crystal: 5 })),
+          rank('云海圣殿', 'Cloud temple', { wood: 8, crystal: 5, gem: 2 }, { crystal: 5 }),
+          rank('风脉灵台', 'Wind altar', { wood: 10, gem: 5, crystal: 7 }, { crystal: 6, gem: 1 }),
+          rank('彗星穹顶', 'Comet dome', { gold: 10, metal: 6, gem: 7, crystal: 9 }, { crystal: 7, gem: 2 }),
+          rank('天渊神座', 'Astral throne', { gold: 18, wood: 12, gem: 8, crystal: 12 }, { crystal: 9, gem: 3 })),
         path(rank('英灵殿', 'Hall of valor', { metal: 2, gem: 1 }, { crystal: 1, gold: 3 }),
           rank('先贤祠', 'Founders’ shrine', { metal: 3, gem: 2 }, { crystal: 2, gold: 5 }),
-          rank('长明圣殿', 'Dawn temple', { metal: 5, gem: 3, stone: 5 }, { crystal: 3, gold: 8 })),
+          rank('长明圣殿', 'Dawn temple', { metal: 5, gem: 3, stone: 5 }, { crystal: 3, gold: 8 }),
+          rank('英魂颂堂', 'Choir of valor', { metal: 6, gem: 5, stone: 9 }, { crystal: 4, gold: 10 }),
+          rank('陨星神坛', 'Starfall altar', { gold: 10, stone: 12, metal: 8, crystal: 6 }, { crystal: 5, gold: 12 }),
+          rank('永恒万灵殿', 'Eternal shrine', { gold: 18, stone: 14, gem: 9, crystal: 10 }, { crystal: 7, gold: 15 })),
       ],
     },
     hall: {
@@ -108,14 +124,94 @@
       choices: [
         path(rank('烈日砧台', 'Sun anvil', { stone: 3, metal: 2 }, { metal: 2 }),
           rank('辉日重炉', 'Solar furnace', { stone: 5, metal: 4, gem: 1 }, { metal: 3, gem: 1 }),
-          rank('狮心铸殿', 'Lionheart smithy', { stone: 8, metal: 6, gem: 3 }, { metal: 4, gem: 2 })),
+          rank('狮心铸殿', 'Lionheart smithy', { stone: 8, metal: 6, gem: 3 }, { metal: 4, gem: 2 }),
+          rank('烈阳冠坊', 'Daystar forge', { stone: 10, metal: 8, gem: 5 }, { metal: 6, gem: 3 }),
+          rank('铸翼天炉', 'Skyfire foundry', { gold: 15, metal: 11, gem: 6, crystal: 6 }, { metal: 8, gem: 4 })),
         path(rank('皓月织台', 'Moon loom', { wood: 3, crystal: 2 }, { crystal: 1 }),
           rank('月华织院', 'Moonweave atelier', { wood: 5, gem: 2, crystal: 2 }, { crystal: 2, gem: 1 }),
-          rank('星幕织殿', 'Starveil atelier', { wood: 8, gem: 3, crystal: 4 }, { crystal: 3, gem: 2 })),
+          rank('星幕织殿', 'Starveil atelier', { wood: 8, gem: 3, crystal: 4 }, { crystal: 3, gem: 2 }),
+          rank('月华杖坊', 'Moonbloom studio', { wood: 10, gem: 5, crystal: 6 }, { crystal: 4, gem: 4 }),
+          rank('织翼云庭', 'Skyweave terrace', { gold: 15, wood: 12, gem: 8, crystal: 8 }, { crystal: 6, gem: 5 })),
       ],
     },
   }
   const plans = Object.keys(buildings)
+  const standardCaps = { academy: 6, sanctum: 6, forge: 5, armory: 5 }
+  // The six national buildings are part of the capital, not extra map plots.
+  // Their production and tactical effects replace the prior stage.
+  const heritage = (type, zh, en, specialty, stages) => ({ type, name: name(zh, en), specialty, stages })
+  const tier = (need, zh, en, cost, output, amount, cn, english) => ({
+    ...rank(zh, en, cost, output), need, amount, effect: name(cn, english),
+  })
+  const traditions = [
+    heritage('dawnBastion', '誓旗堡', 'Oathkeep', 'academy', [
+      tier(1, '誓旗营', 'Banner camp', { wood: 5, stone: 4 }, { gold: 4 }, 5, '紧邻友军时，普攻伤害 +5%', 'Strike damage +5% beside an ally'),
+      tier(2, '誓旗堡', 'Oathkeep', { metal: 4, stone: 6, gem: 2 }, { gold: 7, gem: 1 }, 9, '紧邻友军时，普攻伤害 +9%', 'Strike damage +9% beside an ally'),
+      tier(3, '王誓要塞', 'Royal oathhold', { gold: 10, metal: 6, stone: 9, gem: 4 }, { gold: 10, gem: 2 }, 13, '紧邻友军时，普攻伤害 +13%', 'Strike damage +13% beside an ally'),
+    ]),
+    heritage('duskCrypt', '幽魂陵', 'Spirit crypt', 'sanctum', [
+      tier(1, '引魂冢', 'Wisp tomb', { stone: 5, crystal: 2 }, { crystal: 1 }, 7, '黄昏和夜晚普攻伤害 +7%', 'Strike damage +7% at dusk and night'),
+      tier(2, '幽魂陵', 'Spirit crypt', { stone: 7, gem: 2, crystal: 3 }, { crystal: 2, stone: 1 }, 12, '黄昏和夜晚普攻伤害 +12%', 'Strike damage +12% at dusk and night'),
+      tier(3, '永夜王陵', 'Eternal barrow', { gold: 10, stone: 10, gem: 5, crystal: 5 }, { crystal: 3, stone: 3 }, 18, '黄昏和夜晚普攻伤害 +18%', 'Strike damage +18% at dusk and night'),
+    ]),
+    heritage('groveOak', '长青圣树', 'Evergreen oak', 'academy', [
+      tier(1, '守林幼树', 'Sentinel sapling', { wood: 5, gem: 2 }, { wood: 2 }, 6, '在森林中受普攻伤害 −6%', 'Take 6% less strike damage in woods'),
+      tier(2, '长青圣树', 'Evergreen oak', { wood: 8, gem: 3, crystal: 2 }, { wood: 4, gem: 1 }, 12, '在森林中受普攻伤害 −12%', 'Take 12% less strike damage in woods'),
+      tier(3, '万枝祖树', 'Ancestral oak', { gold: 10, wood: 12, gem: 6, crystal: 4 }, { wood: 6, gem: 2 }, 18, '在森林中受普攻伤害 −18%', 'Take 18% less strike damage in woods'),
+    ]),
+    heritage('forgeVault', '地脉熔炉', 'Earthforge', 'forge', [
+      tier(1, '地火窑', 'Cinder kiln', { stone: 5, metal: 2 }, { metal: 1 }, 5, '在山丘、城墙或主堡受普攻伤害 −5%', 'Take 5% less strike damage on hills, ramparts or keeps'),
+      tier(2, '地脉熔炉', 'Earthforge', { stone: 7, metal: 4, wood: 3 }, { metal: 2, stone: 2 }, 10, '在山丘、城墙或主堡受普攻伤害 −10%', 'Take 10% less strike damage on hills, ramparts or keeps'),
+      tier(3, '山心巨炉', 'Mountain crucible', { gold: 10, stone: 10, metal: 6, crystal: 4 }, { metal: 3, stone: 4 }, 15, '在山丘、城墙或主堡受普攻伤害 −15%', 'Take 15% less strike damage on hills, ramparts or keeps'),
+    ]),
+    heritage('tideReef', '珊瑚宫', 'Coral palace', 'sanctum', [
+      tier(1, '潮音礁', 'Singing reef', { wood: 4, crystal: 2 }, { crystal: 1 }, 4, '水上或桥上普攻命中 +4', 'Strike accuracy +4 on water or bridges'),
+      tier(2, '珊瑚宫', 'Coral palace', { wood: 6, crystal: 4, stone: 3 }, { crystal: 2, gold: 2 }, 8, '水上或桥上普攻命中 +8', 'Strike accuracy +8 on water or bridges'),
+      tier(3, '深涛王宫', 'Abyssal court', { gold: 10, wood: 9, crystal: 6, gem: 5 }, { crystal: 3, gold: 6 }, 12, '水上或桥上普攻命中 +12', 'Strike accuracy +12 on water or bridges'),
+    ]),
+    heritage('skySpire', '风眼高塔', 'Eye of the gale', 'armory', [
+      tier(1, '测风台', 'Wind station', { wood: 5, metal: 2 }, { gem: 1 }, 5, '相距至少两格时，普攻伤害 +5%', 'Strike damage +5% at range 2 or more'),
+      tier(2, '风眼高塔', 'Eye of the gale', { wood: 8, metal: 3, gem: 3 }, { gem: 2, metal: 1 }, 9, '相距至少两格时，普攻伤害 +9%', 'Strike damage +9% at range 2 or more'),
+      tier(3, '凌霄天塔', 'Celestial spire', { gold: 10, wood: 10, gem: 5, crystal: 5 }, { gem: 3, metal: 2 }, 14, '相距至少两格时，普攻伤害 +14%', 'Strike damage +14% at range 2 or more'),
+    ]),
+  ]
+  // A building supplements a trained unit's discipline. Its original
+  // positional strike bonus still applies to the whole faction in townTactics.
+  const schoolBonus = {
+    dawnBastion: { physicalDefense: 1, magicDefense: 1 },
+    // The lower-output Dusk roster also fields blades and archers. Include
+    // both attack families while leaving true damage outside the crypt.
+    duskCrypt: { physicalDamage: 2, magicDamage: 2 }, groveOak: { crit: 2 },
+    forgeVault: { physicalDefense: 1 }, tideReef: { magicDefense: 2 },
+    skySpire: { physicalDamage: 1 },
+  }
+  const combatLabels = {
+    physicalDefense: name('物防', 'Physical defense'), magicDefense: name('魔防', 'Magic defense'),
+    crit: name('暴击率', 'Critical chance'), magicDamage: name('魔法伤害', 'Magic damage'),
+    physicalDamage: name('物理伤害', 'Physical damage'),
+  }
+  for (const plan of traditions) plan.stages.forEach((stage, i) => {
+    const boosts = Object.entries(schoolBonus[plan.type]).map(([stat, n]) => [stat, n * (i + 1)])
+    stage.combat = Object.fromEntries(boosts)
+    const label = lang => boosts.map(([stat, n]) => combatLabels[stat][lang] + ' +' + n +
+      (stat.endsWith('Damage') ? '%' : lang === 'zh' ? ' 个百分点' : ' points')).join(lang === 'zh' ? '，' : ', ')
+    stage.discipline = name('完成专修的部队额外获得' + label('zh'), 'Units with a discipline gain ' + label('en'))
+  })
+  // Use the original faction, never the current mix of veterans or recruits.
+  const campaignRace = { dusk: 1, grove: 2, forge: 3, tide: 4, sky: 5 }
+  function townRace(s, side = 0) {
+    if (!side) return campaignRace[s.campaign] ?? (s.config ? M.stageConfig(s.config, s.chapter).race : 0)
+    const type = mapOf(s).armies?.[side]?.[0]
+    return type ? M.clanOf({ type, side }) : s.campaign === 'dusk' ? 0 : 1
+  }
+  const heritagePlan = (s, side = 0) => traditions[townRace(s, side)]
+  const heritageLevel = (s, side = 0) => s.eco?.heritage?.[side]?.level ?? 0
+  const buildingCap = (s, type, side = 0) =>
+    (standardCaps[type] ?? 4) + Number(heritagePlan(s, side).specialty === type)
+  const buildingGate = (s, type, level, side = 0) => ({
+    capital: Math.max(1, Math.min(4, level - 1)),
+    heritage: level === buildingCap(s, type, side) && heritagePlan(s, side).specialty === type ? 3 : 0,
+  })
   const hallDiscount = b => b?.branch ? (siteLevel(b) - 1) * (b.branch === 1 ? 2 : 1) : 0
   const town = (zh, en, need, cost, output, effects) => ({
     ...rank(zh, en, cost, output), need, bonus: { damage: 0, guard: 0, healing: 0, ...effects },
@@ -189,22 +285,36 @@
     prism: { need: 'forge', branch: 1, cost: { metal: 3, crystal: 1 } },
     bell: { need: 'forge', branch: 2, cost: { metal: 2, gem: 2 } },
     potion: { need: 'sanctum', cost: { wood: 2, crystal: 1 } },
+    hawkbrew: { need: 'sanctum', cost: { wood: 1, gem: 1, crystal: 1 } },
+    oakbalm: { need: 'sanctum', branch: 2, level: 2, cost: { wood: 1, stone: 2, gem: 1 } },
+    veilmist: { need: 'sanctum', branch: 1, level: 2, cost: { wood: 1, crystal: 2 } },
     elixir: { need: 'sanctum', branch: 1, cost: { gem: 1, crystal: 2 } },
     medal: { need: 'sanctum', branch: 2, cost: { metal: 1, gem: 2 } },
     emberseal: { need: 'forge', branch: 1, level: 3, cost: { metal: 5, gem: 2, crystal: 2 } },
     drakeplate: { need: 'forge', branch: 1, level: 4, cost: { metal: 8, stone: 6, gem: 3, crystal: 4 } },
     cloudstep: { need: 'forge', branch: 2, level: 3, cost: { wood: 5, metal: 3, gem: 4 } },
+    keenlens: { need: 'forge', branch: 1, level: 3, cost: { wood: 3, metal: 4, gem: 3 } },
+    moonquartz: { need: 'forge', branch: 2, level: 3, cost: { stone: 3, gem: 2, crystal: 4 } },
+    lamellar: { need: 'forge', branch: 1, level: 4, cost: { metal: 7, stone: 6, crystal: 3 } },
+    unityseal: { need: 'forge', branch: 2, level: 4, cost: { metal: 3, gem: 5, crystal: 4 } },
     starlamp: { need: 'forge', branch: 2, level: 4, cost: { metal: 5, gem: 6, crystal: 5 } },
     tailwind: { need: 'sanctum', branch: 1, level: 3, cost: { wood: 4, gem: 2, crystal: 3 } },
-    skyhorn: { need: 'sanctum', branch: 1, level: 4, cost: { gold: 15, metal: 4, crystal: 6 } },
+    skyhorn: { need: 'sanctum', branch: 1, level: 4, cost: { gold: 21, metal: 4, crystal: 6 } },
     laurel: { need: 'sanctum', branch: 2, level: 3, cost: { wood: 4, metal: 2, gem: 4 } },
-    daybreak: { need: 'sanctum', branch: 2, level: 4, cost: { gold: 12, gem: 5, crystal: 4 } },
+    daybreak: { need: 'sanctum', branch: 2, level: 4, cost: { gold: 16, gem: 5, crystal: 6 } },
     oathblade: { need: 'armory', cost: { metal: 2, wood: 1 } },
     mistorb: { need: 'armory', cost: { gem: 1, crystal: 1 } },
     sunlance: { need: 'armory', branch: 1, level: 2, cost: { metal: 4, wood: 3, gem: 2 } },
     moonaegis: { need: 'armory', branch: 2, level: 2, cost: { metal: 2, gem: 2, crystal: 3 } },
     lionheart: { need: 'armory', branch: 1, level: 4, cost: { gold: 10, metal: 9, gem: 4, crystal: 3 } },
     starveil: { need: 'armory', branch: 2, level: 4, cost: { gold: 10, wood: 6, gem: 6, crystal: 6 } },
+    riftbrand: { need: 'forge', branch: 1, level: 5, cost: { gold: 8, metal: 9, stone: 5, crystal: 5 } },
+    wardglass: { need: 'forge', branch: 2, level: 5, cost: { gold: 8, wood: 7, gem: 7, crystal: 5 } },
+    deepheart: { need: 'forge', race: 3, level: 6, cost: { gold: 15, metal: 12, stone: 9, gem: 6 } },
+    daystar: { need: 'armory', branch: 1, level: 5, cost: { gold: 14, metal: 10, gem: 6, crystal: 5 } },
+    nightbloom: { need: 'armory', branch: 2, level: 5, cost: { gold: 14, wood: 9, gem: 7, crystal: 7 } },
+    jetstream: { need: 'armory', race: 5, level: 6, cost: { gold: 19, metal: 8, gem: 9, crystal: 9 } },
+    trueglass: { need: 'forge', level: 2, cost: { wood: 2, metal: 2, gem: 2 } },
   }
   const courses = {
     vigor: { name: name('强健', 'Vigor'), slot: 'attribute', need: 'academy',
@@ -214,13 +324,38 @@
     flurry: { name: name('连击', 'Flurry'), slot: 'skill', need: 'academy', branch: 1,
       cost: { metal: 2, gem: 2 }, effect: name('第一项攻击多击一次', 'One more strike on the first attack') },
     focus: { name: name('凝神', 'Focus'), slot: 'skill', need: 'academy', branch: 2,
-      cost: { gem: 2, crystal: 2 }, effect: name('全部攻击每击伤害 +2', '+2 damage on every strike') },
+      cost: { gem: 2, crystal: 2 }, effect: name('普攻与反击每击伤害 +2，不影响技能', '+2 per basic strike and counter. No effect on skills') },
+    aimcraft: { name: name('觅隙', 'Find openings'), slot: 'discipline', need: 'academy', level: 3,
+      cost: { metal: 3, gem: 3 }, combat: { crit: 8 }, effect: name('暴击率 +8 个百分点', 'Critical chance +8 points') },
+    ironhide: { name: name('锻体', 'Iron skin'), slot: 'discipline', need: 'academy', level: 3,
+      cost: { stone: 6, metal: 4 }, combat: { physicalDefense: 10 }, effect: name('物防 +10 个百分点', 'Physical defense +10 points') },
+    warding: { name: name('抗法', 'Spell ward'), slot: 'discipline', need: 'academy', level: 3,
+      cost: { wood: 3, crystal: 4 }, combat: { magicDefense: 12 }, effect: name('魔防 +12 个百分点', 'Magic defense +12 points') },
     temper: { name: name('精炼', 'Tempering'), slot: 'temper', need: 'forge',
       cost: { metal: 2, crystal: 1 }, effect: name('强化穿戴中的道具，换装后仍生效', 'Enhances worn gear, even after swaps') },
+    pursuit: { name: name('追猎', 'Pursuit'), slot: 'mastery', need: 'academy', level: 5, branch: 1,
+      cost: { wood: 6, metal: 4, gem: 5 }, effect: name('移动上限 +1，对身边没有友军的敌人普攻伤害 +16%', '+1 max movement. Strike isolated targets for +16% damage') },
+    bulwark: { name: name('列阵坚守', 'Hold fast'), slot: 'mastery', need: 'academy', level: 5, branch: 2,
+      cost: { stone: 6, metal: 4, crystal: 5 }, effect: name('生命上限和当前生命 +6，紧邻友军时受普攻伤害 −12%', '+6 max and current HP. Take 12% less strike damage beside allies') },
+    exploit: { name: name('洞察弱点', 'Exploit weakness'), slot: 'drill', need: 'academy', level: 6,
+      cost: { gold: 9, gem: 6, crystal: 4 }, effect: name('兵种克制目标时，命中 +8、普攻伤害 +12%', 'Favorable matchups grant +8 accuracy and +12% strike damage') },
+    standard: { name: name('王旗协击', 'Banner drill'), slot: 'legacy', need: 'academy', level: 7, race: 0,
+      cost: { gold: 12, metal: 7, gem: 8 }, effect: name('与友军夹击或身边有两名友军时，普攻伤害 +22%', 'Strike damage +22% when flanking or beside two allies') },
+    thornwatch: { name: name('林间伏击', 'Thorn ambush'), slot: 'legacy', need: 'academy', level: 7, race: 2,
+      cost: { gold: 12, wood: 10, gem: 8 }, effect: name('从森林出击时，命中 +10、普攻伤害 +18%', 'Striking from woods grants +10 accuracy and +18% damage') },
+    sight: { name: name('校准', 'Sight training'), slot: 'attribute', need: 'academy', level: 2,
+      cost: { wood: 2, metal: 1, gem: 1 }, effect: name('普攻、反击和攻击技能命中率 +6 个百分点', 'Add 6 hit chance points to basic attacks, counters and offensive skills') },
+    footwork: { name: name('步法', 'Footwork'), slot: 'attribute', need: 'academy', level: 2,
+      cost: { stone: 2, wood: 2, crystal: 1 }, effect: name('所有地形闪避率 +5 个百分点', 'Add 5 evasion points on all terrain') },
   }
   const gearEffects = {
+    trueglass: name('命中率再 +3 个百分点', 'Another 3 hit chance points'),
     boots: name('移动上限再 +1', 'Another +1 max movement'),
     cloak: name('闪避再 +5%', 'Another +5% evasion'),
+    keenlens: name('暴击率再 +3 个百分点', 'Another 3 points of critical chance'),
+    moonquartz: name('魔法伤害再 +5%', 'Another +5% magic damage'),
+    lamellar: name('魔防再 +6 个百分点', 'Another 6 points of magic defense'),
+    unityseal: name('所有伤害再 +3%', 'Another +3% to all damage'),
     prism: name('每击伤害再 +1', 'Another +1 damage per strike'),
     bell: name('邻格治疗再 +4', 'Another +4 adjacent healing'),
     emberseal: name('每击伤害再 +1', 'Another +1 damage per strike'),
@@ -233,6 +368,12 @@
     moonaegis: name('闪避再提高 5 个百分点', 'Another +5 points of evasion'),
     lionheart: name('每击伤害再 +1', 'Another +1 damage per strike'),
     starveil: name('邻格和主动治疗量再 +5', 'Another +5 adjacent and active healing'),
+    riftbrand: name('每击伤害再 +1', 'Another +1 damage per strike'),
+    wardglass: name('邻格和主动治疗量再 +5', 'Another +5 adjacent and active healing'),
+    deepheart: name('闪避再提高 8 个百分点', 'Another +8 evasion'),
+    daystar: name('移动上限再 +1', 'Another +1 max movement'),
+    nightbloom: name('闪避再提高 8 个百分点', 'Another +8 evasion'),
+    jetstream: name('每击伤害再 +1', 'Another +1 damage per strike'),
     crown: name('佩戴者每击伤害再 +1', 'Bearer deals another +1 per strike'),
     phoenix: name('羽毛仍在时闪避 +5%', '+5% evasion while the plume lasts'),
   }
@@ -332,6 +473,12 @@
     const map = mapOf(s), eco = s.eco
     const pool = original ? map.economy.originalClearings : map.economy.clearings
     const occupied = new Set([...s.units, ...eco.caches].map(key))
+    // Reserve both the home and current cell of a mobile neutral. Opening
+    // caches are reconstructed without wards and must stay seed-stable.
+    if(eco.refreshed&&s.wards?.some(w=>w.kind==='camp')){
+      for(const w of s.wards)if(w.kind==='camp')occupied.add(key(w))
+      for(const g of s.wild)if(g.at)occupied.add(key(g.at))
+    }
     // Authored campaigns keep their historic plot and resource indices. Move
     // only drops that hit a new site, keeping pre-site saves reproducible.
     const blocked=new Set()
@@ -432,6 +579,8 @@
     if (capitalLevel(s, side) > 1) {
       for (const [type, n] of entries(capitalRank(s, side).output)) result[type] += n
     }
+    const local = heritageLevel(s, side)
+    if (local) for (const [type, n] of entries(heritagePlan(s, side).stages[local - 1].output)) result[type] += n
     for (const [index, node] of mapOf(s).economy.sources.entries()) {
       if (s.eco.owners[index] === side) result[node.type] += depositYield(s,node,side)
     }
@@ -509,7 +658,7 @@
     for (const [index, b] of s.eco.sites.entries()) {
       if (!b) continue
       const p = layout.plots[index]
-      markers.push({ ...p, kind: 'building', type: b.type, side: b.side, index, level: siteLevel(b), title: rankOf(b).name })
+      markers.push({ ...p, kind: 'building', type: b.type, side: b.side, index, level: siteLevel(b), branch: b.branch ?? 0, title: rankOf(b).name })
     }
     return markers
   }
@@ -543,12 +692,15 @@
       .map(p => ({ ...point(p), weight: p.kind === 'building' ? 20 : p.kind === 'node' ? 10 : 5 }))
   }
   const tempered = {
+    trueglass: { accuracy: 3 },
     oathblade: { damage: 1 }, mistorb: { heal: 4 }, sunlance: { mp: 1 },
     moonaegis: { evade: 5 }, lionheart: { damage: 1 }, starveil: { heal: 5 },
     prism: { damage: 1 }, crown: { damage: 1 }, emberseal: { damage: 1 },
     boots: { mp: 1 }, cloudstep: { mp: 2 },
     cloak: { evade: 5 }, phoenix: { evade: 5 }, drakeplate: { evade: 10 },
     bell: { heal: 4 }, starlamp: { heal: 5 },
+    riftbrand: { damage: 1 }, wardglass: { heal: 5 }, deepheart: { evade: 8 },
+    daystar: { mp: 1 }, nightbloom: { evade: 8 }, jetstream: { damage: 1 },
   }
   function ecoStats(unit, rank) {
     const t = unit.training
@@ -556,13 +708,57 @@
     const bonus = t.temper ? tempered[unit.gear] : null
     const damage = (t.skill === 'focus' ? 2 : 0) + (bonus?.damage ?? 0)
     return {
-      ...rank, hp: rank.hp + (t.attribute === 'vigor' ? 8 : 0),
-      mp: rank.mp + (t.attribute === 'march' ? 1 : 0) + (bonus?.mp ?? 0),
-      evade: (rank.evade ?? 0) + (bonus?.evade ?? 0),
+      ...rank, hp: rank.hp + (t.attribute === 'vigor' ? 8 : 0) + (t.mastery === 'bulwark' ? 6 : 0),
+      mp: rank.mp + (t.attribute === 'march' ? 1 : 0) + (bonus?.mp ?? 0) + Number(t.mastery === 'pursuit'),
+      ...(t.attribute === 'sight' || bonus?.accuracy ? {
+        accuracy: (rank.accuracy ?? 0) + (t.attribute === 'sight' ? 6 : 0) + (bonus?.accuracy ?? 0),
+      } : {}),
+      evade: (rank.evade ?? 0) + (bonus?.evade ?? 0) + (t.attribute === 'footwork' ? 5 : 0),
       heal: rank.heal + (bonus?.heal ?? 0),
       attacks: rank.attacks.map((a, i) => ({
         ...a, damage: a.damage + damage, strikes: a.strikes + (t.skill === 'flurry' && !i ? 1 : 0),
       })),
+    }
+  }
+  function townCombat(s, unit) {
+    const course = courses[unit.training?.discipline]
+    if (!course?.combat) return {}
+    const stats = { ...course.combat }
+    const level = s && heritageLevel(s, unit.side)
+    if (level) {
+      const bonus = heritagePlan(s, unit.side).stages[level - 1].combat
+      for (const [stat, n] of entries(bonus)) stats[stat] = (stats[stat] ?? 0) + n
+    }
+    return stats
+  }
+  // Called in each direction of an exchange, also for previews and AI.
+  function townTactics(ctx, add) {
+    const { s, unit, target, allies, protectors, counter, from, to, distance, flank } = ctx
+    const attack = unit.training, defense = target.training
+    if (attack?.mastery === 'pursuit' && !protectors.length) add(courses.pursuit.name, 16)
+    if (defense?.mastery === 'bulwark' && protectors.length) add(courses.bulwark.name, -12)
+    if (attack?.drill === 'exploit' && counter > 0) {
+      add(courses.exploit.name, 8, 'accuracy')
+      add(courses.exploit.name, 12)
+    }
+    if (attack?.legacy === 'standard' && (flank || allies.length >= 2)) add(courses.standard.name, 22)
+    if (attack?.legacy === 'thornwatch' && from === 'f') {
+      add(courses.thornwatch.name, 10, 'accuracy')
+      add(courses.thornwatch.name, 18)
+    }
+    if (!s.eco?.heritage) return
+    const offense = s.eco.heritage[unit.side], cover = s.eco.heritage[target.side]
+    if (offense) {
+      const stage = heritagePlan(s, unit.side).stages[offense.level - 1]
+      if ((offense.type === 'dawnBastion' && allies.length) ||
+          (offense.type === 'duskCrypt' && M.time(s) >= 2) ||
+          (offense.type === 'skySpire' && distance >= 2)) add(stage.name, stage.amount)
+      if (offense.type === 'tideReef' && 'wb'.includes(from)) add(stage.name, stage.amount, 'accuracy')
+    }
+    if (cover && ((cover.type === 'groveOak' && to === 'f') ||
+        (cover.type === 'forgeVault' && 'hck'.includes(to)))) {
+      const stage = heritagePlan(s, target.side).stages[cover.level - 1]
+      add(stage.name, -stage.amount)
     }
   }
   const prices = (s, type, side = s.side) => ({
@@ -575,7 +771,7 @@
   const invaded = (s, p) => s.units.some(u => u.side !== s.side && key(u) === key(p))
   const keep = (s, side) => mapOf(s).spawns.find(p => p.type === 'leader' && p.side === side)
   const emptyCounts = () => ({ build: 0, train: 0, craft: 0, trade: 0, project: 0 })
-  const townGroup = op => op === 'upgrade' || op === 'capital' || op === 'fortify' ? 'build'
+  const townGroup = op => op === 'upgrade' || op === 'capital' || op === 'fortify' || op === 'heritage' ? 'build'
     : op === 'buy' || op === 'sell' ? 'trade' : op
   function townLimits(s) {
     const map = mapOf(s)
@@ -626,6 +822,13 @@
       const { cost } = fortRanks[level]
       return canPay(s, cost) ? { cost, p, fort: { side, level } } : null
     }
+    if (op === 'heritage') {
+      const plan = heritagePlan(s, side), level = heritageLevel(s, side) + 1
+      const stage = plan.stages[level - 1], home = keep(s, side)
+      if (type !== plan.type || !stage || (action.level !== undefined && action.level !== level) ||
+          !home || invaded(s, home) || capitalLevel(s, side) < stage.need || !canPay(s, stage.cost)) return null
+      return { cost: stage.cost, heritage: { type, level, round: s.round } }
+    }
     if (op === 'capital') {
       const current = eco.capitals?.[side], level = capitalLevel(s, side) + 1
       if (!Object.hasOwn(capitalPaths, type) || level > 4 || (current && current.type !== type) ||
@@ -656,10 +859,12 @@
       if (!integer(i, 0, eco.sites.length - 1)) return null
       const current = eco.sites[i]
       const level = siteLevel(current) + 1
-      if (level > 4 || (action.level !== undefined && action.level !== level)) return null
+      if (level > buildingCap(s, type, side) || (action.level !== undefined && action.level !== level)) return null
+      const gate = buildingGate(s, type, level, side)
       const chosen = branch === undefined ? current?.branch : branch
       if (op === 'upgrade' && (!current || current.side !== side || current.type !== type || ![1, 2].includes(chosen) ||
-          (current.branch && chosen !== current.branch) || capitalLevel(s, side) < level - 1)) return null
+          (current.branch && chosen !== current.branch) || capitalLevel(s, side) < gate.capital ||
+          heritageLevel(s, side) < gate.heritage)) return null
       const p = mapOf(s).economy.plots[i]
       if ((op === 'build' && (current || (branch !== undefined && branch !== 0))) || invaded(s, p) || uncollected(s, p)) return null
       const site = { side, type, branch: op === 'upgrade' ? chosen : 0, level }
@@ -669,7 +874,8 @@
     if (op !== 'train' && op !== 'craft') return null
     const catalog = op === 'train' ? courses : recipes
     if (!Object.hasOwn(catalog, type)) return null
-    const { need, cost, slot, branch: specialization, level } = catalog[type]
+    const { need, cost, slot, branch: specialization, level, race } = catalog[type]
+    if (race !== undefined && race !== townRace(s, side)) return null
     if (!has(s, side, need, specialization, level) || !canPay(s, cost)) return null
     if (op === 'craft') return !side && s.bag && (s.bag[type] ?? 0) < Number.MAX_SAFE_INTEGER ? { cost } : null
     const unit = s.units.find(u => u.side === side && u.id === id)
@@ -692,6 +898,10 @@
       eco.forts ??= {}
       eco.forts[key(request.p)] = request.fort
       Object.assign(event, point(request.p), { level: request.fort.level })
+    } else if (request.heritage) {
+      eco.heritage ??= s.gold.map(() => null)
+      eco.heritage[side] = request.heritage
+      event.level = request.heritage.level
     } else if (request.capital) {
       eco.capitals ??= s.gold.map(() => null)
       eco.capitals[side] = request.capital
@@ -706,6 +916,7 @@
       unit.training ??= {}
       unit.training[slot] = slot === 'temper' ? true : type
       if (type === 'vigor') unit.hp += 8
+      if (type === 'bulwark') unit.hp += 6
       event.id = unit.id
     } else if (op === 'craft') s.bag[type] = (s.bag[type] ?? 0) + 1
     else {
@@ -740,9 +951,28 @@
       }
     }
     if (firstOnly) return null
-    for (const [index, b] of eco.sites.entries()) {
-      if (!b || b.side !== side || (!b.branch && s.config) || siteLevel(b) >= 4) continue
-      const expand = tryAction('upgrade', b.type, { index, branch: b.branch || 1 })
+    // National works use surplus materials only, after the scenario's gates.
+    const plan = heritagePlan(s, side), local = heritageLevel(s, side)
+    const next = plan.stages[local]
+    // Short campaign fights usually support just a mill and quarry. Wait
+    // for a developed town or a player-started landmark before diverting stock.
+    const developed = s.config || level >= 3 || local
+    if (developed && level >= 2 && next && canPay(s, next.cost, { gold: reserve, wood: 2, stone: 2 })) {
+      const national = tryAction('heritage', plan.type, { level: local + 1 })
+      if (national) return national
+    }
+    if (level === 4 && !has(s, side, plan.specialty)) {
+      const base = tryAction('build', plan.specialty)
+      if (base) return base
+    }
+    const sites = [...eco.sites.entries()].filter(([, b]) => b?.side === side)
+    if (level === 4) sites.sort(([, a], [, b]) => Number(b.type === plan.specialty) - Number(a.type === plan.specialty))
+    for (const [index, b] of sites) {
+      if ((!b.branch && s.config && level < 4) || siteLevel(b) >= buildingCap(s, b.type, side)) continue
+      const branch = b.branch || (b.type === 'academy' && side % 2 ? 2 : 1)
+      const target = siteLevel(b) + 1
+      if (target > 4 && !canPay(s, rankOf({ type:b.type, branch, level:target }).cost, { gold:reserve })) continue
+      const expand = tryAction('upgrade', b.type, { index, branch })
       if (expand) return expand
     }
     return null
@@ -769,7 +999,42 @@
     }
     return null
   }
-  function ecoAI(s) {
+  function advancedOrders(s, tryAction, orders) {
+    const side = s.side
+    if (capitalLevel(s, side) < 4) return
+    const troops = s.units.filter(u => u.side === side && !u.guard &&
+      (side || orders?.heroMode === 'full' || (!u.hero && u.type !== 'leader')) &&
+      !M.operationReserved?.(s,u) && !M.missionReserved?.(s,u))
+    const counts = townCounts(s)
+    if (counts.train < 2 && has(s, side, 'academy', 0, 5)) {
+      for (const type of ['standard','thornwatch','exploit','pursuit','bulwark']) {
+        if (!canPay(s, courses[type].cost, { gold:14 })) continue
+        for (const u of troops) {
+          const train = tryAction('train', type, { id:u.id })
+          if (train) return train
+        }
+      }
+      for (const u of troops) {
+        if (u.training?.discipline) continue
+        const rank = M.stats(u)
+        const type = rank.attacks[0].range === 'ranged' || rank.critSpecialist ? 'aimcraft'
+          : rank.physicalDefense >= rank.magicDefense + 8 ? 'warding' : 'ironhide'
+        if (!canPay(s, courses[type].cost, { gold:14 })) continue
+        const train = tryAction('train', type, { id:u.id })
+        if (train) return train
+      }
+    }
+    if (!side && (orders || s.config) && !counts.craft && has(s, 0, 'forge', 0, 5) && troops.some(u => !u.gear)) {
+      for (const type of ['deepheart','riftbrand','wardglass','keenlens','moonquartz','lamellar','unityseal']) {
+        if (s.bag[type] || !canPay(s, recipes[type].cost, { gold:14 })) continue
+        if (['keenlens','moonquartz','lamellar','unityseal'].includes(type) &&
+            !troops.some(u => !u.gear && M.gearAdvisor?.(s,u,type).score >= 25)) continue
+        const craft = tryAction('craft', type)
+        if (craft) return craft
+      }
+    }
+  }
+  function ecoAI(s, orders) {
     if (!s.eco || s.phase !== 'playing' || !active(s, s.side) || townBlocked(s, 'actions')) return null
     const { side, eco } = s
     // Story mode leaves early deployments, recruitment and combat untouched.
@@ -838,7 +1103,7 @@
         if (build) return build
       }
     }
-    if (!s.config) return invest(s, tryAction) || reinforce(s, tryAction)
+    if (!s.config) return invest(s, tryAction) || reinforce(s, tryAction) || advancedOrders(s, tryAction, orders) || null
     // Reserve scarce materials for the city objective. A controller taking over
     // after manual spending can buy missing inputs even if all mines are lost.
     let reserved
@@ -872,7 +1137,7 @@
       // Keep the next milestone funded and train only from the surplus.
       reserved = cost
     }
-    const expansion = !reserved && (reinforce(s, tryAction) || invest(s, tryAction))
+    const expansion = !reserved && (reinforce(s, tryAction) || invest(s, tryAction) || advancedOrders(s, tryAction, orders))
     if (expansion) return expansion
     if (has(s, side, 'academy') && !townBlocked(s, 'train')) {
       const lesson = (type, id) => {
@@ -940,6 +1205,10 @@
     if (eco.capitals !== undefined && (!shape(eco.capitals, s.gold.length) || !eco.capitals.every((city, side) =>
       city === null || (city && typeof city.type === 'string' && Object.hasOwn(capitalPaths, city.type) &&
         integer(city.level, 2, 4) && validProgress(side, city.round, city.level - 1, 'build'))))) return false
+    if (eco.heritage !== undefined && (!shape(eco.heritage, s.gold.length) || !eco.heritage.every((b, side) =>
+      b === null || (b && b.type === heritagePlan(s, side).type && integer(b.level, 1, 3) &&
+        capitalLevel(s, side) >= heritagePlan(s, side).stages[b.level - 1].need &&
+        validProgress(side, b.round, b.level, 'build'))))) return false
     const mode = projectMode(map)
     if (mode === 'off') {
       if (eco.projects !== undefined) return false
@@ -954,7 +1223,9 @@
     if (!eco.owners.every(side => integer(side, -1, s.gold.length - 1))) return false
     if (!eco.sites.every((b, i) => b === null || (b && b.type === plots[i].type &&
           integer(b.side, 0, s.gold.length - 1) && integer(b.branch, 0, 2) &&
-          (b.level === undefined || (b.branch ? integer(b.level, 2, 4) : b.level === 1))))) return false
+          (b.level === undefined || (b.branch ? integer(b.level, 2, buildingCap(s, b.type, b.side)) : b.level === 1)) &&
+          (siteLevel(b) < 5 || (capitalLevel(s, b.side) === 4 &&
+            heritageLevel(s, b.side) >= buildingGate(s, b.type, b.level, b.side).heritage))))) return false
     if (eco.forts !== undefined) {
       if (!eco.forts || typeof eco.forts !== 'object' || Array.isArray(eco.forts)) return false
       if (Object.keys(eco.forts).length) {
@@ -983,6 +1254,7 @@
         typeof value === 'string' && Object.hasOwn(courses, value) && courses[value].slot === slot)))
   }
   Object.assign(M, {
+    townRace, heritagePlan, heritageLevel, buildingCap, buildingGate, townTactics, townCombat,
     townLimits, townCounts, townBlocked, recordTown,
     townSites, fortAt, fortLevel, fortRanks, clearFort, defensePreview,
     setupEconomy, initEconomy, upgradeTown, openingCaches, ecoTurn, ecoArrive, ecoAct, ecoAI, validEconomy, ecoStats, ecoIncome, ecoCount,

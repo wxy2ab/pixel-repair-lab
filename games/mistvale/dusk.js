@@ -47,6 +47,7 @@
   const forward=(key,fallback)=>(s,...args)=>rules(s)[key]?.(s,...args)??fallback
   Object.assign(book,{init,valid,
     progress:forward('progress'),done:forward('done',false),summary:forward('summary',''),hint:forward('hint',''),
+    copyHints:forward('copyHints',false),
     after:forward('after'),turn:forward('turn'),shock:forward('shock'),armor:forward('armor',0),ai:forward('ai'),
     economy:forward('economy'),front:forward('front',[]),reserved:forward('reserved',false),
     rayCells:forward('rayCells',[]),listening:forward('listening',[]),dial:forward('dial',false),

@@ -1,0 +1,1276 @@
+{
+  "jobs": [
+    {
+      "index": 11000,
+      "part": "champion",
+      "file": "champion-11000.json.gz",
+      "source": "train-11000.json.gz"
+    },
+    {
+      "index": 11001,
+      "part": "champion",
+      "file": "champion-11001.json.gz",
+      "source": "train-11001.json.gz"
+    },
+    {
+      "index": 11002,
+      "part": "champion",
+      "file": "champion-11002.json.gz",
+      "source": "train-11002.json.gz"
+    },
+    {
+      "index": 11003,
+      "part": "champion",
+      "file": "champion-11003.json.gz",
+      "source": "train-11003.json.gz"
+    },
+    {
+      "index": 11004,
+      "part": "champion",
+      "file": "champion-11004.json.gz",
+      "source": "train-11004.json.gz"
+    },
+    {
+      "index": 11005,
+      "part": "champion",
+      "file": "champion-11005.json.gz",
+      "source": "train-11005.json.gz"
+    },
+    {
+      "index": 11006,
+      "part": "champion",
+      "file": "champion-11006.json.gz",
+      "source": "train-11006.json.gz"
+    },
+    {
+      "index": 11007,
+      "part": "champion",
+      "file": "champion-11007.json.gz",
+      "source": "train-11007.json.gz"
+    },
+    {
+      "index": 11008,
+      "part": "champion",
+      "file": "champion-11008.json.gz",
+      "source": "train-11008.json.gz"
+    },
+    {
+      "index": 11009,
+      "part": "champion",
+      "file": "champion-11009.json.gz",
+      "source": "train-11009.json.gz"
+    },
+    {
+      "index": 11010,
+      "part": "champion",
+      "file": "champion-11010.json.gz",
+      "source": "train-11010.json.gz"
+    },
+    {
+      "index": 11011,
+      "part": "champion",
+      "file": "champion-11011.json.gz",
+      "source": "train-11011.json.gz"
+    },
+    {
+      "index": 11012,
+      "part": "champion",
+      "file": "champion-11012.json.gz",
+      "source": "train-11012.json.gz"
+    },
+    {
+      "index": 11013,
+      "part": "champion",
+      "file": "champion-11013.json.gz",
+      "source": "train-11013.json.gz"
+    },
+    {
+      "index": 11014,
+      "part": "champion",
+      "file": "champion-11014.json.gz",
+      "source": "train-11014.json.gz"
+    },
+    {
+      "index": 11015,
+      "part": "champion",
+      "file": "champion-11015.json.gz",
+      "source": "train-11015.json.gz"
+    },
+    {
+      "index": 11016,
+      "part": "champion",
+      "file": "champion-11016.json.gz",
+      "source": "train-11016.json.gz"
+    },
+    {
+      "index": 11017,
+      "part": "champion",
+      "file": "champion-11017.json.gz",
+      "source": "train-11017.json.gz"
+    },
+    {
+      "index": 11018,
+      "part": "champion",
+      "file": "champion-11018.json.gz",
+      "source": "train-11018.json.gz"
+    },
+    {
+      "index": 11019,
+      "part": "champion",
+      "file": "champion-11019.json.gz",
+      "source": "train-11019.json.gz"
+    },
+    {
+      "index": 11020,
+      "part": "champion",
+      "file": "champion-11020.json.gz",
+      "source": "train-11020.json.gz"
+    },
+    {
+      "index": 11021,
+      "part": "champion",
+      "file": "champion-11021.json.gz",
+      "source": "train-11021.json.gz"
+    },
+    {
+      "index": 11022,
+      "part": "champion",
+      "file": "champion-11022.json.gz",
+      "source": "train-11022.json.gz"
+    },
+    {
+      "index": 11023,
+      "part": "champion",
+      "file": "champion-11023.json.gz",
+      "source": "train-11023.json.gz"
+    },
+    {
+      "index": 11024,
+      "part": "champion",
+      "file": "champion-11024.json.gz",
+      "source": "train-11024.json.gz"
+    },
+    {
+      "index": 11025,
+      "part": "champion",
+      "file": "champion-11025.json.gz",
+      "source": "train-11025.json.gz"
+    },
+    {
+      "index": 11026,
+      "part": "champion",
+      "file": "champion-11026.json.gz",
+      "source": "train-11026.json.gz"
+    },
+    {
+      "index": 11027,
+      "part": "champion",
+      "file": "champion-11027.json.gz",
+      "source": "train-11027.json.gz"
+    },
+    {
+      "index": 11028,
+      "part": "champion",
+      "file": "champion-11028.json.gz",
+      "source": "train-11028.json.gz"
+    },
+    {
+      "index": 11029,
+      "part": "champion",
+      "file": "champion-11029.json.gz",
+      "source": "train-11029.json.gz"
+    },
+    {
+      "index": 11030,
+      "part": "champion",
+      "file": "champion-11030.json.gz",
+      "source": "train-11030.json.gz"
+    },
+    {
+      "index": 11031,
+      "part": "champion",
+      "file": "champion-11031.json.gz",
+      "source": "train-11031.json.gz"
+    },
+    {
+      "index": 11032,
+      "part": "champion",
+      "file": "champion-11032.json.gz",
+      "source": "train-11032.json.gz"
+    },
+    {
+      "index": 11033,
+      "part": "champion",
+      "file": "champion-11033.json.gz",
+      "source": "train-11033.json.gz"
+    },
+    {
+      "index": 11034,
+      "part": "champion",
+      "file": "champion-11034.json.gz",
+      "source": "train-11034.json.gz"
+    },
+    {
+      "index": 11035,
+      "part": "champion",
+      "file": "champion-11035.json.gz",
+      "source": "train-11035.json.gz"
+    },
+    {
+      "index": 11036,
+      "part": "champion",
+      "file": "champion-11036.json.gz",
+      "source": "train-11036.json.gz"
+    },
+    {
+      "index": 11037,
+      "part": "champion",
+      "file": "champion-11037.json.gz",
+      "source": "train-11037.json.gz"
+    },
+    {
+      "index": 11038,
+      "part": "champion",
+      "file": "champion-11038.json.gz",
+      "source": "train-11038.json.gz"
+    },
+    {
+      "index": 11039,
+      "part": "champion",
+      "file": "champion-11039.json.gz",
+      "source": "train-11039.json.gz"
+    },
+    {
+      "index": 11040,
+      "part": "champion",
+      "file": "champion-11040.json.gz",
+      "source": "train-11040.json.gz"
+    },
+    {
+      "index": 11041,
+      "part": "champion",
+      "file": "champion-11041.json.gz",
+      "source": "train-11041.json.gz"
+    },
+    {
+      "index": 11042,
+      "part": "champion",
+      "file": "champion-11042.json.gz",
+      "source": "train-11042.json.gz"
+    },
+    {
+      "index": 11043,
+      "part": "champion",
+      "file": "champion-11043.json.gz",
+      "source": "train-11043.json.gz"
+    },
+    {
+      "index": 11044,
+      "part": "champion",
+      "file": "champion-11044.json.gz",
+      "source": "train-11044.json.gz"
+    },
+    {
+      "index": 11045,
+      "part": "champion",
+      "file": "champion-11045.json.gz",
+      "source": "train-11045.json.gz"
+    },
+    {
+      "index": 11046,
+      "part": "champion",
+      "file": "champion-11046.json.gz",
+      "source": "train-11046.json.gz"
+    },
+    {
+      "index": 11047,
+      "part": "champion",
+      "file": "champion-11047.json.gz",
+      "source": "train-11047.json.gz"
+    },
+    {
+      "index": 11048,
+      "part": "champion",
+      "file": "champion-11048.json.gz",
+      "source": "train-11048.json.gz"
+    },
+    {
+      "index": 11049,
+      "part": "champion",
+      "file": "champion-11049.json.gz",
+      "source": "train-11049.json.gz"
+    },
+    {
+      "index": 11050,
+      "part": "champion",
+      "file": "champion-11050.json.gz",
+      "source": "train-11050.json.gz"
+    },
+    {
+      "index": 11051,
+      "part": "champion",
+      "file": "champion-11051.json.gz",
+      "source": "train-11051.json.gz"
+    },
+    {
+      "index": 11052,
+      "part": "champion",
+      "file": "champion-11052.json.gz",
+      "source": "train-11052.json.gz"
+    },
+    {
+      "index": 11053,
+      "part": "champion",
+      "file": "champion-11053.json.gz",
+      "source": "train-11053.json.gz"
+    },
+    {
+      "index": 11054,
+      "part": "champion",
+      "file": "champion-11054.json.gz",
+      "source": "train-11054.json.gz"
+    },
+    {
+      "index": 11055,
+      "part": "champion",
+      "file": "champion-11055.json.gz",
+      "source": "train-11055.json.gz"
+    },
+    {
+      "index": 11056,
+      "part": "champion",
+      "file": "champion-11056.json.gz",
+      "source": "train-11056.json.gz"
+    },
+    {
+      "index": 11057,
+      "part": "champion",
+      "file": "champion-11057.json.gz",
+      "source": "train-11057.json.gz"
+    },
+    {
+      "index": 11058,
+      "part": "champion",
+      "file": "champion-11058.json.gz",
+      "source": "train-11058.json.gz"
+    },
+    {
+      "index": 11059,
+      "part": "champion",
+      "file": "champion-11059.json.gz",
+      "source": "train-11059.json.gz"
+    },
+    {
+      "index": 11060,
+      "part": "champion",
+      "file": "champion-11060.json.gz",
+      "source": "train-11060.json.gz"
+    },
+    {
+      "index": 11061,
+      "part": "champion",
+      "file": "champion-11061.json.gz",
+      "source": "train-11061.json.gz"
+    },
+    {
+      "index": 11062,
+      "part": "champion",
+      "file": "champion-11062.json.gz",
+      "source": "train-11062.json.gz"
+    },
+    {
+      "index": 11063,
+      "part": "champion",
+      "file": "champion-11063.json.gz",
+      "source": "train-11063.json.gz"
+    },
+    {
+      "index": 11064,
+      "part": "champion",
+      "file": "champion-11064.json.gz",
+      "source": "train-11064.json.gz"
+    },
+    {
+      "index": 11065,
+      "part": "champion",
+      "file": "champion-11065.json.gz",
+      "source": "train-11065.json.gz"
+    },
+    {
+      "index": 11066,
+      "part": "champion",
+      "file": "champion-11066.json.gz",
+      "source": "train-11066.json.gz"
+    },
+    {
+      "index": 11067,
+      "part": "champion",
+      "file": "champion-11067.json.gz",
+      "source": "train-11067.json.gz"
+    },
+    {
+      "index": 11068,
+      "part": "champion",
+      "file": "champion-11068.json.gz",
+      "source": "train-11068.json.gz"
+    },
+    {
+      "index": 11069,
+      "part": "champion",
+      "file": "champion-11069.json.gz",
+      "source": "train-11069.json.gz"
+    },
+    {
+      "index": 11070,
+      "part": "champion",
+      "file": "champion-11070.json.gz",
+      "source": "train-11070.json.gz"
+    },
+    {
+      "index": 11071,
+      "part": "champion",
+      "file": "champion-11071.json.gz",
+      "source": "train-11071.json.gz"
+    },
+    {
+      "index": 11072,
+      "part": "champion",
+      "file": "champion-11072.json.gz",
+      "source": "train-11072.json.gz"
+    },
+    {
+      "index": 11073,
+      "part": "champion",
+      "file": "champion-11073.json.gz",
+      "source": "train-11073.json.gz"
+    },
+    {
+      "index": 11074,
+      "part": "champion",
+      "file": "champion-11074.json.gz",
+      "source": "train-11074.json.gz"
+    },
+    {
+      "index": 11075,
+      "part": "champion",
+      "file": "champion-11075.json.gz",
+      "source": "train-11075.json.gz"
+    },
+    {
+      "index": 11076,
+      "part": "champion",
+      "file": "champion-11076.json.gz",
+      "source": "train-11076.json.gz"
+    },
+    {
+      "index": 11077,
+      "part": "champion",
+      "file": "champion-11077.json.gz",
+      "source": "train-11077.json.gz"
+    },
+    {
+      "index": 11078,
+      "part": "champion",
+      "file": "champion-11078.json.gz",
+      "source": "train-11078.json.gz"
+    },
+    {
+      "index": 11079,
+      "part": "champion",
+      "file": "champion-11079.json.gz",
+      "source": "train-11079.json.gz"
+    },
+    {
+      "index": 11080,
+      "part": "champion",
+      "file": "champion-11080.json.gz",
+      "source": "train-11080.json.gz"
+    },
+    {
+      "index": 11081,
+      "part": "champion",
+      "file": "champion-11081.json.gz",
+      "source": "train-11081.json.gz"
+    },
+    {
+      "index": 11082,
+      "part": "champion",
+      "file": "champion-11082.json.gz",
+      "source": "train-11082.json.gz"
+    },
+    {
+      "index": 11083,
+      "part": "champion",
+      "file": "champion-11083.json.gz",
+      "source": "train-11083.json.gz"
+    },
+    {
+      "index": 11084,
+      "part": "champion",
+      "file": "champion-11084.json.gz",
+      "source": "train-11084.json.gz"
+    },
+    {
+      "index": 11085,
+      "part": "champion",
+      "file": "champion-11085.json.gz",
+      "source": "train-11085.json.gz"
+    },
+    {
+      "index": 11086,
+      "part": "champion",
+      "file": "champion-11086.json.gz",
+      "source": "train-11086.json.gz"
+    },
+    {
+      "index": 11087,
+      "part": "champion",
+      "file": "champion-11087.json.gz",
+      "source": "train-11087.json.gz"
+    },
+    {
+      "index": 11088,
+      "part": "champion",
+      "file": "champion-11088.json.gz",
+      "source": "train-11088.json.gz"
+    },
+    {
+      "index": 11089,
+      "part": "champion",
+      "file": "champion-11089.json.gz",
+      "source": "train-11089.json.gz"
+    },
+    {
+      "index": 11090,
+      "part": "champion",
+      "file": "champion-11090.json.gz",
+      "source": "train-11090.json.gz"
+    },
+    {
+      "index": 11091,
+      "part": "champion",
+      "file": "champion-11091.json.gz",
+      "source": "train-11091.json.gz"
+    },
+    {
+      "index": 11092,
+      "part": "champion",
+      "file": "champion-11092.json.gz",
+      "source": "train-11092.json.gz"
+    },
+    {
+      "index": 11094,
+      "part": "champion",
+      "file": "champion-11094.json.gz",
+      "source": "train-11094.json.gz"
+    },
+    {
+      "index": 11095,
+      "part": "champion",
+      "file": "champion-11095.json.gz",
+      "source": "train-11095.json.gz"
+    },
+    {
+      "index": 11096,
+      "part": "champion",
+      "file": "champion-11096.json.gz",
+      "source": "train-11096.json.gz"
+    },
+    {
+      "index": 11097,
+      "part": "champion",
+      "file": "champion-11097.json.gz",
+      "source": "train-11097.json.gz"
+    },
+    {
+      "index": 11098,
+      "part": "champion",
+      "file": "champion-11098.json.gz",
+      "source": "train-11098.json.gz"
+    },
+    {
+      "index": 11099,
+      "part": "champion",
+      "file": "champion-11099.json.gz",
+      "source": "train-11099.json.gz"
+    },
+    {
+      "index": 11100,
+      "part": "champion",
+      "file": "champion-11100.json.gz",
+      "source": "train-11100.json.gz"
+    },
+    {
+      "index": 11101,
+      "part": "champion",
+      "file": "champion-11101.json.gz",
+      "source": "train-11101.json.gz"
+    },
+    {
+      "index": 11102,
+      "part": "champion",
+      "file": "champion-11102.json.gz",
+      "source": "train-11102.json.gz"
+    },
+    {
+      "index": 11103,
+      "part": "champion",
+      "file": "champion-11103.json.gz",
+      "source": "train-11103.json.gz"
+    },
+    {
+      "index": 11104,
+      "part": "champion",
+      "file": "champion-11104.json.gz",
+      "source": "train-11104.json.gz"
+    },
+    {
+      "index": 11105,
+      "part": "champion",
+      "file": "champion-11105.json.gz",
+      "source": "train-11105.json.gz"
+    },
+    {
+      "index": 11106,
+      "part": "champion",
+      "file": "champion-11106.json.gz",
+      "source": "train-11106.json.gz"
+    },
+    {
+      "index": 11107,
+      "part": "champion",
+      "file": "champion-11107.json.gz",
+      "source": "train-11107.json.gz"
+    },
+    {
+      "index": 11108,
+      "part": "champion",
+      "file": "champion-11108.json.gz",
+      "source": "train-11108.json.gz"
+    },
+    {
+      "index": 11109,
+      "part": "champion",
+      "file": "champion-11109.json.gz",
+      "source": "train-11109.json.gz"
+    },
+    {
+      "index": 11110,
+      "part": "champion",
+      "file": "champion-11110.json.gz",
+      "source": "train-11110.json.gz"
+    },
+    {
+      "index": 11111,
+      "part": "champion",
+      "file": "champion-11111.json.gz",
+      "source": "train-11111.json.gz"
+    },
+    {
+      "index": 11112,
+      "part": "champion",
+      "file": "champion-11112.json.gz",
+      "source": "train-11112.json.gz"
+    },
+    {
+      "index": 11113,
+      "part": "champion",
+      "file": "champion-11113.json.gz",
+      "source": "train-11113.json.gz"
+    },
+    {
+      "index": 11114,
+      "part": "champion",
+      "file": "champion-11114.json.gz",
+      "source": "train-11114.json.gz"
+    },
+    {
+      "index": 11115,
+      "part": "champion",
+      "file": "champion-11115.json.gz",
+      "source": "train-11115.json.gz"
+    },
+    {
+      "index": 11116,
+      "part": "champion",
+      "file": "champion-11116.json.gz",
+      "source": "train-11116.json.gz"
+    },
+    {
+      "index": 11117,
+      "part": "champion",
+      "file": "champion-11117.json.gz",
+      "source": "train-11117.json.gz"
+    },
+    {
+      "index": 11118,
+      "part": "champion",
+      "file": "champion-11118.json.gz",
+      "source": "train-11118.json.gz"
+    },
+    {
+      "index": 11119,
+      "part": "champion",
+      "file": "champion-11119.json.gz",
+      "source": "train-11119.json.gz"
+    },
+    {
+      "index": 4001,
+      "part": "champion",
+      "file": "champion-4001.json.gz",
+      "source": "hard-4001.json.gz"
+    },
+    {
+      "index": 4004,
+      "part": "champion",
+      "file": "champion-4004.json.gz",
+      "source": "hard-4004.json.gz"
+    },
+    {
+      "index": 4007,
+      "part": "champion",
+      "file": "champion-4007.json.gz",
+      "source": "hard-4007.json.gz"
+    },
+    {
+      "index": 4010,
+      "part": "champion",
+      "file": "champion-4010.json.gz",
+      "source": "hard-4010.json.gz"
+    },
+    {
+      "index": 4011,
+      "part": "champion",
+      "file": "champion-4011.json.gz",
+      "source": "hard-4011.json.gz"
+    },
+    {
+      "index": 4015,
+      "part": "champion",
+      "file": "champion-4015.json.gz",
+      "source": "hard-4015.json.gz"
+    },
+    {
+      "index": 4017,
+      "part": "champion",
+      "file": "champion-4017.json.gz",
+      "source": "hard-4017.json.gz"
+    },
+    {
+      "index": 4021,
+      "part": "champion",
+      "file": "champion-4021.json.gz",
+      "source": "hard-4021.json.gz"
+    },
+    {
+      "index": 4023,
+      "part": "champion",
+      "file": "champion-4023.json.gz",
+      "source": "hard-4023.json.gz"
+    },
+    {
+      "index": 4027,
+      "part": "champion",
+      "file": "champion-4027.json.gz",
+      "source": "hard-4027.json.gz"
+    },
+    {
+      "index": 4040,
+      "part": "champion",
+      "file": "champion-4040.json.gz",
+      "source": "hard-4040.json.gz"
+    },
+    {
+      "index": 4042,
+      "part": "champion",
+      "file": "champion-4042.json.gz",
+      "source": "hard-4042.json.gz"
+    },
+    {
+      "index": 4057,
+      "part": "champion",
+      "file": "champion-4057.json.gz",
+      "source": "hard-4057.json.gz"
+    },
+    {
+      "index": 4060,
+      "part": "champion",
+      "file": "champion-4060.json.gz",
+      "source": "hard-4060.json.gz"
+    },
+    {
+      "index": 4074,
+      "part": "champion",
+      "file": "champion-4074.json.gz",
+      "source": "hard-4074.json.gz"
+    },
+    {
+      "index": 4080,
+      "part": "champion",
+      "file": "champion-4080.json.gz",
+      "source": "hard-4080.json.gz"
+    },
+    {
+      "index": 4085,
+      "part": "champion",
+      "file": "champion-4085.json.gz",
+      "source": "hard-4085.json.gz"
+    },
+    {
+      "index": 4096,
+      "part": "champion",
+      "file": "champion-4096.json.gz",
+      "source": "hard-4096.json.gz"
+    },
+    {
+      "index": 4110,
+      "part": "champion",
+      "file": "champion-4110.json.gz",
+      "source": "hard-4110.json.gz"
+    },
+    {
+      "index": 4113,
+      "part": "champion",
+      "file": "champion-4113.json.gz",
+      "source": "hard-4113.json.gz"
+    },
+    {
+      "index": 4115,
+      "part": "champion",
+      "file": "champion-4115.json.gz",
+      "source": "hard-4115.json.gz"
+    },
+    {
+      "index": 4119,
+      "part": "champion",
+      "file": "champion-4119.json.gz",
+      "source": "hard-4119.json.gz"
+    },
+    {
+      "index": 4130,
+      "part": "champion",
+      "file": "champion-4130.json.gz",
+      "source": "hard-4130.json.gz"
+    },
+    {
+      "index": 4141,
+      "part": "champion",
+      "file": "champion-4141.json.gz",
+      "source": "hard-4141.json.gz"
+    },
+    {
+      "index": 4143,
+      "part": "champion",
+      "file": "champion-4143.json.gz",
+      "source": "hard-4143.json.gz"
+    },
+    {
+      "index": 4145,
+      "part": "champion",
+      "file": "champion-4145.json.gz",
+      "source": "hard-4145.json.gz"
+    },
+    {
+      "index": 4148,
+      "part": "champion",
+      "file": "champion-4148.json.gz",
+      "source": "hard-4148.json.gz"
+    },
+    {
+      "index": 4152,
+      "part": "champion",
+      "file": "champion-4152.json.gz",
+      "source": "hard-4152.json.gz"
+    },
+    {
+      "index": 4161,
+      "part": "champion",
+      "file": "champion-4161.json.gz",
+      "source": "hard-4161.json.gz"
+    },
+    {
+      "index": 4171,
+      "part": "champion",
+      "file": "champion-4171.json.gz",
+      "source": "hard-4171.json.gz"
+    },
+    {
+      "index": 4175,
+      "part": "champion",
+      "file": "champion-4175.json.gz",
+      "source": "hard-4175.json.gz"
+    },
+    {
+      "index": 4181,
+      "part": "champion",
+      "file": "champion-4181.json.gz",
+      "source": "hard-4181.json.gz"
+    },
+    {
+      "index": 4182,
+      "part": "champion",
+      "file": "champion-4182.json.gz",
+      "source": "hard-4182.json.gz"
+    },
+    {
+      "index": 4183,
+      "part": "champion",
+      "file": "champion-4183.json.gz",
+      "source": "hard-4183.json.gz"
+    },
+    {
+      "index": 4186,
+      "part": "champion",
+      "file": "champion-4186.json.gz",
+      "source": "hard-4186.json.gz"
+    },
+    {
+      "index": 4204,
+      "part": "champion",
+      "file": "champion-4204.json.gz",
+      "source": "hard-4204.json.gz"
+    },
+    {
+      "index": 4214,
+      "part": "champion",
+      "file": "champion-4214.json.gz",
+      "source": "hard-4214.json.gz"
+    },
+    {
+      "index": 4220,
+      "part": "champion",
+      "file": "champion-4220.json.gz",
+      "source": "hard-4220.json.gz"
+    },
+    {
+      "index": 4222,
+      "part": "champion",
+      "file": "champion-4222.json.gz",
+      "source": "hard-4222.json.gz"
+    },
+    {
+      "index": 4233,
+      "part": "champion",
+      "file": "champion-4233.json.gz",
+      "source": "hard-4233.json.gz"
+    },
+    {
+      "index": 4238,
+      "part": "champion",
+      "file": "champion-4238.json.gz",
+      "source": "hard-4238.json.gz"
+    },
+    {
+      "index": 4239,
+      "part": "champion",
+      "file": "champion-4239.json.gz",
+      "source": "hard-4239.json.gz"
+    },
+    {
+      "index": 4243,
+      "part": "champion",
+      "file": "champion-4243.json.gz",
+      "source": "hard-4243.json.gz"
+    },
+    {
+      "index": 4253,
+      "part": "champion",
+      "file": "champion-4253.json.gz",
+      "source": "hard-4253.json.gz"
+    },
+    {
+      "index": 4257,
+      "part": "champion",
+      "file": "champion-4257.json.gz",
+      "source": "hard-4257.json.gz"
+    },
+    {
+      "index": 4258,
+      "part": "champion",
+      "file": "champion-4258.json.gz",
+      "source": "hard-4258.json.gz"
+    },
+    {
+      "index": 4261,
+      "part": "champion",
+      "file": "champion-4261.json.gz",
+      "source": "hard-4261.json.gz"
+    },
+    {
+      "index": 4262,
+      "part": "champion",
+      "file": "champion-4262.json.gz",
+      "source": "hard-4262.json.gz"
+    },
+    {
+      "index": 4264,
+      "part": "champion",
+      "file": "champion-4264.json.gz",
+      "source": "hard-4264.json.gz"
+    },
+    {
+      "index": 4265,
+      "part": "champion",
+      "file": "champion-4265.json.gz",
+      "source": "hard-4265.json.gz"
+    },
+    {
+      "index": 4269,
+      "part": "champion",
+      "file": "champion-4269.json.gz",
+      "source": "hard-4269.json.gz"
+    },
+    {
+      "index": 4282,
+      "part": "champion",
+      "file": "champion-4282.json.gz",
+      "source": "hard-4282.json.gz"
+    },
+    {
+      "index": 4289,
+      "part": "champion",
+      "file": "champion-4289.json.gz",
+      "source": "hard-4289.json.gz"
+    },
+    {
+      "index": 4290,
+      "part": "champion",
+      "file": "champion-4290.json.gz",
+      "source": "hard-4290.json.gz"
+    },
+    {
+      "index": 4296,
+      "part": "champion",
+      "file": "champion-4296.json.gz",
+      "source": "hard-4296.json.gz"
+    },
+    {
+      "index": 4306,
+      "part": "champion",
+      "file": "champion-4306.json.gz",
+      "source": "hard-4306.json.gz"
+    },
+    {
+      "index": 4313,
+      "part": "champion",
+      "file": "champion-4313.json.gz",
+      "source": "hard-4313.json.gz"
+    },
+    {
+      "index": 4338,
+      "part": "champion",
+      "file": "champion-4338.json.gz",
+      "source": "hard-4338.json.gz"
+    },
+    {
+      "index": 4344,
+      "part": "champion",
+      "file": "champion-4344.json.gz",
+      "source": "hard-4344.json.gz"
+    },
+    {
+      "index": 4351,
+      "part": "champion",
+      "file": "champion-4351.json.gz",
+      "source": "hard-4351.json.gz"
+    },
+    {
+      "index": 4361,
+      "part": "champion",
+      "file": "champion-4361.json.gz",
+      "source": "hard-4361.json.gz"
+    },
+    {
+      "index": 4364,
+      "part": "champion",
+      "file": "champion-4364.json.gz",
+      "source": "hard-4364.json.gz"
+    },
+    {
+      "index": 4367,
+      "part": "champion",
+      "file": "champion-4367.json.gz",
+      "source": "hard-4367.json.gz"
+    },
+    {
+      "index": 4371,
+      "part": "champion",
+      "file": "champion-4371.json.gz",
+      "source": "hard-4371.json.gz"
+    },
+    {
+      "index": 4387,
+      "part": "champion",
+      "file": "champion-4387.json.gz",
+      "source": "hard-4387.json.gz"
+    },
+    {
+      "index": 4399,
+      "part": "champion",
+      "file": "champion-4399.json.gz",
+      "source": "hard-4399.json.gz"
+    },
+    {
+      "index": 4404,
+      "part": "champion",
+      "file": "champion-4404.json.gz",
+      "source": "hard-4404.json.gz"
+    },
+    {
+      "index": 4406,
+      "part": "champion",
+      "file": "champion-4406.json.gz",
+      "source": "hard-4406.json.gz"
+    },
+    {
+      "index": 4407,
+      "part": "champion",
+      "file": "champion-4407.json.gz",
+      "source": "hard-4407.json.gz"
+    },
+    {
+      "index": 4412,
+      "part": "champion",
+      "file": "champion-4412.json.gz",
+      "source": "hard-4412.json.gz"
+    },
+    {
+      "index": 4413,
+      "part": "champion",
+      "file": "champion-4413.json.gz",
+      "source": "hard-4413.json.gz"
+    },
+    {
+      "index": 4417,
+      "part": "champion",
+      "file": "champion-4417.json.gz",
+      "source": "hard-4417.json.gz"
+    },
+    {
+      "index": 4434,
+      "part": "champion",
+      "file": "champion-4434.json.gz",
+      "source": "hard-4434.json.gz"
+    },
+    {
+      "index": 4437,
+      "part": "champion",
+      "file": "champion-4437.json.gz",
+      "source": "hard-4437.json.gz"
+    },
+    {
+      "index": 4444,
+      "part": "champion",
+      "file": "champion-4444.json.gz",
+      "source": "hard-4444.json.gz"
+    },
+    {
+      "index": 4445,
+      "part": "champion",
+      "file": "champion-4445.json.gz",
+      "source": "hard-4445.json.gz"
+    },
+    {
+      "index": 4465,
+      "part": "champion",
+      "file": "champion-4465.json.gz",
+      "source": "hard-4465.json.gz"
+    },
+    {
+      "index": 4469,
+      "part": "champion",
+      "file": "champion-4469.json.gz",
+      "source": "hard-4469.json.gz"
+    },
+    {
+      "index": 4470,
+      "part": "champion",
+      "file": "champion-4470.json.gz",
+      "source": "hard-4470.json.gz"
+    },
+    {
+      "index": 4473,
+      "part": "champion",
+      "file": "champion-4473.json.gz",
+      "source": "hard-4473.json.gz"
+    },
+    {
+      "index": 4475,
+      "part": "champion",
+      "file": "champion-4475.json.gz",
+      "source": "hard-4475.json.gz"
+    },
+    {
+      "index": 4476,
+      "part": "champion",
+      "file": "champion-4476.json.gz",
+      "source": "hard-4476.json.gz"
+    },
+    {
+      "index": 4488,
+      "part": "champion",
+      "file": "champion-4488.json.gz",
+      "source": "hard-4488.json.gz"
+    },
+    {
+      "index": 4494,
+      "part": "champion",
+      "file": "champion-4494.json.gz",
+      "source": "hard-4494.json.gz"
+    },
+    {
+      "index": 4496,
+      "part": "champion",
+      "file": "champion-4496.json.gz",
+      "source": "hard-4496.json.gz"
+    },
+    {
+      "index": 4497,
+      "part": "champion",
+      "file": "champion-4497.json.gz",
+      "source": "hard-4497.json.gz"
+    },
+    {
+      "index": 4509,
+      "part": "champion",
+      "file": "champion-4509.json.gz",
+      "source": "hard-4509.json.gz"
+    },
+    {
+      "index": 4510,
+      "part": "champion",
+      "file": "champion-4510.json.gz",
+      "source": "hard-4510.json.gz"
+    },
+    {
+      "index": 4519,
+      "part": "champion",
+      "file": "champion-4519.json.gz",
+      "source": "hard-4519.json.gz"
+    },
+    {
+      "index": 4526,
+      "part": "champion",
+      "file": "champion-4526.json.gz",
+      "source": "hard-4526.json.gz"
+    },
+    {
+      "index": 4528,
+      "part": "champion",
+      "file": "champion-4528.json.gz",
+      "source": "hard-4528.json.gz"
+    },
+    {
+      "index": 4532,
+      "part": "champion",
+      "file": "champion-4532.json.gz",
+      "source": "hard-4532.json.gz"
+    },
+    {
+      "index": 4534,
+      "part": "champion",
+      "file": "champion-4534.json.gz",
+      "source": "hard-4534.json.gz"
+    }
+  ]
+}

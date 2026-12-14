@@ -6,10 +6,12 @@
   const defaults={seed:2026, mode:'mixed', length:3, sides:3, size:1, difficulty:1,
     victory:'leaders', race:2, richness:2, puzzles:2, buildings:3, mixedCity:true,project:'off'}
   const options={
-    mode:['war','puzzle','city','mixed'], race:[0,2,3,4,5], victory:['leaders','eliminate'],
-    mixedCity:[true,false], size:[0,1,2], difficulty:[0,1,2], sides:[2,3,4],
+    mode:['war','puzzle','city','mixed'], race:[0,2,3,4,5,1], victory:['leaders','eliminate'],
+    mixedCity:[true,false], size:[0,1,2,3,4], difficulty:[0,1,2], sides:[2,3,4],
     project:['off','either','trade','beacon'],
     guarding:['treasure','varied','tribute','valor','civic'],
+    neutral:['off','random','antler','mist','reef','cinder','glow','thunder','prism','spore','sand'],
+    hunt:['watch','lord','rival','pieces','carrier'],
     frontier:['off','all','passages','sanctums','events'],
     fog:['off','partial','all'],
     richness:[1,2,3], puzzles:[1,2,3], buildings:[2,3,4,5,6], length:[1,2,3,4,5,6,7,8],
@@ -65,6 +67,9 @@
     const {stages,...common}=config
     return {...common,...stages?.[index]}
   }
+  // The expedition may change its starting allies between chapters. Reuse
+  // the twilight roster without granting Cinder's story-only Recall action.
+  M.duskExpedition=(s,index=s.chapter)=>(s.config?.stages?.[index]?.race??s.config?.race)===1
   const tour=seed=>scenario({seed,length:4,mode:'mixed',stages:[
     {mode:'puzzle',size:0,puzzles:1,race:5,difficulty:0},
     {mode:'city',sides:2,buildings:4,race:3,richness:3,project:'either'},
@@ -114,10 +119,34 @@
     if(map.rules.puzzle)M.setupPuzzles(map,config,s.chapter,generator)
     if(config.world||config.frontier&&config.frontier!=='off')M.setupWorld(map,config)
     if(config.fog&&config.fog!=='off')M.setupFog(map,config.fog)
-    if(map.rules.city||map.rules.war)M.setupEconomy?.(map,config,s.chapter)
+    if(map.rules.city||map.rules.war){
+      M.setupEconomy?.(map,config,s.chapter)
+      if(config.size>2&&map.economy)frontierMines(map,config.size)
+    }
     if(cache.size>=12)cache.delete(cache.keys().next().value)
     cache.set(key,map)
     return remember(map)
+  }
+  // Fixed deposits along the two crossing routes supplement the central
+  // mines. Choose from free ground after shrines, events and town plots.
+  function frontierMines(map,size){
+    const e=map.economy,mid=map.w>>1,north=(map.h-1)>>2
+    for(const [i,y] of [north,map.h-1-north].entries()){
+      const types=i?['crystal','metal','gem']:['gem','metal','crystal']
+      for(let k=0;k<size-1;k++){
+        const goal={x:mid+[3,-3,0][k]*(i?1:-1),y:y+(k===2?(i?4:-4):0),z:0}
+        let best,cost=Infinity
+        for(const p of e.clearings){
+          if(p.z)continue
+          const d=M.distance(p,goal)
+          if(d<cost&&e.sources.every(q=>M.distance(p,q)>=3)){best=p;cost=d}
+        }
+        if(!best)continue
+        e.sources.push({...best,type:types[k]})
+        e.clearings=e.clearings.filter(p=>p!==best)
+        e.originalClearings=e.originalClearings.filter(p=>p!==best)
+      }
+    }
   }
   const battle=map=>!map.rules||map.rules.war||map.rules.city
   function defeated(s,side){

@@ -1,0 +1,432 @@
+{
+  "dataSHA256": "e60f7fb0e40c3f0a82f8e2a4b9fcb72965393cd8e8c49d46132b24a41b34737b",
+  "train": {
+    "maps": 192,
+    "attempts": 1756,
+    "turns": 11074,
+    "commands": 170860,
+    "firstWin": 102,
+    "solved": 168,
+    "improved": 159,
+    "unsolved": [
+      2,
+      5,
+      10,
+      13,
+      27,
+      31,
+      33,
+      58,
+      77,
+      81,
+      85,
+      99,
+      131,
+      133,
+      134,
+      137,
+      140,
+      143,
+      146,
+      154,
+      157,
+      170,
+      178,
+      181
+    ],
+    "options": [
+      {
+        "name": "formation",
+        "attempts": 328,
+        "wins": 163,
+        "decisive": 13
+      },
+      {
+        "name": "withdraw",
+        "attempts": 285,
+        "wins": 148,
+        "decisive": 5
+      },
+      {
+        "name": "garrison",
+        "attempts": 314,
+        "wins": 189,
+        "decisive": 14
+      },
+      {
+        "name": "reinforce",
+        "attempts": 265,
+        "wins": 169,
+        "decisive": 11
+      },
+      {
+        "name": "relief",
+        "attempts": 323,
+        "wins": 202,
+        "decisive": 9
+      },
+      {
+        "name": "intercept",
+        "attempts": 241,
+        "wins": 149,
+        "decisive": 15
+      }
+    ],
+    "firstDecisive": 7,
+    "bestDecisive": 24,
+    "improvedWin": 81,
+    "betterSuffix": 63
+  },
+  "dev": {
+    "maps": 32,
+    "attempts": 288,
+    "turns": 1710,
+    "commands": 25526,
+    "firstWin": 16,
+    "solved": 28,
+    "improved": 24,
+    "unsolved": [
+      1001,
+      1004,
+      1018,
+      1028
+    ],
+    "options": [
+      {
+        "name": "formation",
+        "attempts": 65,
+        "wins": 32,
+        "decisive": 1
+      },
+      {
+        "name": "withdraw",
+        "attempts": 35,
+        "wins": 18,
+        "decisive": 0
+      },
+      {
+        "name": "garrison",
+        "attempts": 52,
+        "wins": 37,
+        "decisive": 5
+      },
+      {
+        "name": "reinforce",
+        "attempts": 45,
+        "wins": 28,
+        "decisive": 4
+      },
+      {
+        "name": "relief",
+        "attempts": 50,
+        "wins": 33,
+        "decisive": 4
+      },
+      {
+        "name": "intercept",
+        "attempts": 41,
+        "wins": 28,
+        "decisive": 3
+      }
+    ],
+    "firstDecisive": 1,
+    "bestDecisive": 4,
+    "improvedWin": 11,
+    "betterSuffix": 5
+  },
+  "modelSHA256": "3a9cb1fd7a6a54bf4dbf0c4eb395c04d9c308b64ad5fe9e587fbef534522b45e",
+  "report": {
+    "gamma": 0.99,
+    "lambda": 0.75,
+    "members": [
+      {
+        "seed": 831,
+        "epoch": 17,
+        "history": [
+          {
+            "rmse": 0.73772,
+            "comparisons": 509,
+            "accuracy": 0.605108
+          },
+          {
+            "rmse": 0.724419,
+            "comparisons": 509,
+            "accuracy": 0.611002
+          },
+          {
+            "rmse": 0.692565,
+            "comparisons": 509,
+            "accuracy": 0.609037
+          },
+          {
+            "rmse": 0.659258,
+            "comparisons": 509,
+            "accuracy": 0.612967
+          },
+          {
+            "rmse": 0.6483,
+            "comparisons": 509,
+            "accuracy": 0.589391
+          },
+          {
+            "rmse": 0.623761,
+            "comparisons": 509,
+            "accuracy": 0.634578
+          },
+          {
+            "rmse": 0.626615,
+            "comparisons": 509,
+            "accuracy": 0.589391
+          },
+          {
+            "rmse": 0.615099,
+            "comparisons": 509,
+            "accuracy": 0.609037
+          },
+          {
+            "rmse": 0.619252,
+            "comparisons": 509,
+            "accuracy": 0.605108
+          },
+          {
+            "rmse": 0.619223,
+            "comparisons": 509,
+            "accuracy": 0.62279
+          },
+          {
+            "rmse": 0.635293,
+            "comparisons": 509,
+            "accuracy": 0.628684
+          },
+          {
+            "rmse": 0.62167,
+            "comparisons": 509,
+            "accuracy": 0.620825
+          },
+          {
+            "rmse": 0.600275,
+            "comparisons": 509,
+            "accuracy": 0.611002
+          },
+          {
+            "rmse": 0.603811,
+            "comparisons": 509,
+            "accuracy": 0.64833
+          },
+          {
+            "rmse": 0.604835,
+            "comparisons": 509,
+            "accuracy": 0.632613
+          },
+          {
+            "rmse": 0.602847,
+            "comparisons": 509,
+            "accuracy": 0.628684
+          },
+          {
+            "rmse": 0.601049,
+            "comparisons": 509,
+            "accuracy": 0.634578
+          },
+          {
+            "rmse": 0.601922,
+            "comparisons": 509,
+            "accuracy": 0.59725
+          }
+        ]
+      },
+      {
+        "seed": 1099,
+        "epoch": 17,
+        "history": [
+          {
+            "rmse": 0.733299,
+            "comparisons": 509,
+            "accuracy": 0.618861
+          },
+          {
+            "rmse": 0.71297,
+            "comparisons": 509,
+            "accuracy": 0.611002
+          },
+          {
+            "rmse": 0.694056,
+            "comparisons": 509,
+            "accuracy": 0.557957
+          },
+          {
+            "rmse": 0.670411,
+            "comparisons": 509,
+            "accuracy": 0.614931
+          },
+          {
+            "rmse": 0.659866,
+            "comparisons": 509,
+            "accuracy": 0.54224
+          },
+          {
+            "rmse": 0.657242,
+            "comparisons": 509,
+            "accuracy": 0.557957
+          },
+          {
+            "rmse": 0.630922,
+            "comparisons": 509,
+            "accuracy": 0.609037
+          },
+          {
+            "rmse": 0.626145,
+            "comparisons": 509,
+            "accuracy": 0.612967
+          },
+          {
+            "rmse": 0.620276,
+            "comparisons": 509,
+            "accuracy": 0.628684
+          },
+          {
+            "rmse": 0.615526,
+            "comparisons": 509,
+            "accuracy": 0.624754
+          },
+          {
+            "rmse": 0.613341,
+            "comparisons": 509,
+            "accuracy": 0.611002
+          },
+          {
+            "rmse": 0.617214,
+            "comparisons": 509,
+            "accuracy": 0.634578
+          },
+          {
+            "rmse": 0.615954,
+            "comparisons": 509,
+            "accuracy": 0.632613
+          },
+          {
+            "rmse": 0.615575,
+            "comparisons": 509,
+            "accuracy": 0.591356
+          },
+          {
+            "rmse": 0.616076,
+            "comparisons": 509,
+            "accuracy": 0.636542
+          },
+          {
+            "rmse": 0.61215,
+            "comparisons": 509,
+            "accuracy": 0.607073
+          },
+          {
+            "rmse": 0.613301,
+            "comparisons": 509,
+            "accuracy": 0.62279
+          },
+          {
+            "rmse": 0.618265,
+            "comparisons": 509,
+            "accuracy": 0.599214
+          }
+        ]
+      },
+      {
+        "seed": 2467,
+        "epoch": 11,
+        "history": [
+          {
+            "rmse": 0.738685,
+            "comparisons": 509,
+            "accuracy": 0.628684
+          },
+          {
+            "rmse": 0.700782,
+            "comparisons": 509,
+            "accuracy": 0.638507
+          },
+          {
+            "rmse": 0.68291,
+            "comparisons": 509,
+            "accuracy": 0.595285
+          },
+          {
+            "rmse": 0.650667,
+            "comparisons": 509,
+            "accuracy": 0.642436
+          },
+          {
+            "rmse": 0.630895,
+            "comparisons": 509,
+            "accuracy": 0.591356
+          },
+          {
+            "rmse": 0.612522,
+            "comparisons": 509,
+            "accuracy": 0.634578
+          },
+          {
+            "rmse": 0.606779,
+            "comparisons": 509,
+            "accuracy": 0.636542
+          },
+          {
+            "rmse": 0.601024,
+            "comparisons": 509,
+            "accuracy": 0.614931
+          },
+          {
+            "rmse": 0.610502,
+            "comparisons": 509,
+            "accuracy": 0.652259
+          },
+          {
+            "rmse": 0.609124,
+            "comparisons": 509,
+            "accuracy": 0.612967
+          },
+          {
+            "rmse": 0.585329,
+            "comparisons": 509,
+            "accuracy": 0.662083
+          },
+          {
+            "rmse": 0.587965,
+            "comparisons": 509,
+            "accuracy": 0.669941
+          },
+          {
+            "rmse": 0.589692,
+            "comparisons": 509,
+            "accuracy": 0.616896
+          },
+          {
+            "rmse": 0.585875,
+            "comparisons": 509,
+            "accuracy": 0.626719
+          },
+          {
+            "rmse": 0.585562,
+            "comparisons": 509,
+            "accuracy": 0.583497
+          },
+          {
+            "rmse": 0.584666,
+            "comparisons": 509,
+            "accuracy": 0.650295
+          },
+          {
+            "rmse": 0.583827,
+            "comparisons": 509,
+            "accuracy": 0.614931
+          },
+          {
+            "rmse": 0.590099,
+            "comparisons": 509,
+            "accuracy": 0.607073
+          }
+        ]
+      }
+    ]
+  }
+}

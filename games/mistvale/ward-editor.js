@@ -3,7 +3,7 @@
 ;(() => {
   'use strict'
   const M = globalThis.MV
-  const kinds = { village: 'home', node: 'town', fragment: 'scroll', cache: 'bag' }
+  const kinds = { village: 'home', node: 'town', fragment: 'scroll', cache: 'bag', camp: 'shield' }
   const payment = ['gold', 'wood', 'stone', 'gem', 'metal', 'crystal']
   const same = (a, b) => a.kind === b.kind && a.x === b.x && a.y === b.y && (a.z ?? 0) === (b.z ?? 0)
   const coords = p => `${p.x + 1},${p.y + 1}`
@@ -15,9 +15,10 @@
     const chapter = M.mapOf(state)
     const planes = M.realms(chapter)
     const realms = T(['地表', '地下', '天空'], ['Surface', 'Depths', 'Sky'])
-    const names = T({ village: '村庄', node: '固定产地', fragment: '碎片', cache: '散落物资' },
-      { village: 'Villages', node: 'Sites', fragment: 'Fragments', cache: 'Caches' })
-    const targets = M.guardTargets(state).map((p, id) => ({
+    const names = T({ village: '村庄', node: '固定产地', fragment: '碎片', cache: '散落物资', camp: '营地' },
+      { village: 'Villages', node: 'Sites', fragment: 'Fragments', cache: 'Caches', camp: 'Camps' })
+    const triggers = M.wardTriggers(state)
+    const targets = M.guardTargets(state, true).map((p, id) => ({
       id, p, limits: M.wardLimits(state, p), preset: M.defaultWard(state, p)
     }))
     // A reset must reproduce the chapter's original encounter order as well
@@ -26,15 +27,18 @@
     const encounterOrder = [...original, ...targets.filter(t => !original.includes(t))]
     const title = p => L(p.title) + (p.amount ? ' ×' + p.amount : '')
     const address = p => realms[p.z ?? 0] + ' · ' + coords(p)
-    const full = t => title(t.p) + ' · ' + address(t.p) + (t.enabled ? ' · ' + L(M.creatures[t.draft.type].name) : '')
-    const valid = t => !t.enabled || (Object.keys(t.draft.terms).length > 0 &&
+    const full = t => title(t.p) + ' · ' + address(t.p) + (t.enabled ? ' · ' + L(M.creatures[t.draft.type].name) +
+      (t.draft.order ? T(' · 有任务', ' · Orders') : '') : '')
+    const validOrder = o => !o || (Number.isInteger(o.value) && o.value >= 1 && o.value <= triggers[o.trigger].max &&
+      (o.target === 'carrier' || state.units.some(u => u.id === o.target)))
+    const valid = t => !t.enabled || (validOrder(t.draft.order) && Object.keys(t.draft.terms).length > 0 &&
       Object.entries(t.draft.terms).every(([k, n]) => Number.isInteger(n) && n >= 1 && n <= t.limits[k]))
     function restore(records) {
       for (const t of targets) {
         const record = records.find(r => same(t.p, r))
         const source = record ?? t.preset
         t.enabled = !!record
-        t.draft = { ...source, terms: { ...source.terms } }
+        t.draft = structuredClone(source)
       }
     }
     restore(state.wards)
@@ -114,7 +118,9 @@
       if (!bad) return
       const entries = Object.entries(bad.draft.terms)
       const wrong = entries.find(([key, n]) => !Number.isInteger(n) || n < 1 || n > bad.limits[key])
-      const reason = wrong ? L(M.wardLabels[wrong[0]]) + T(' 须为整数 ', ' must be an integer ') + '1–' + bad.limits[wrong[0]] :
+      const order = bad.draft.order
+      const reason = !validOrder(order) ? T('任务条件须为整数 ', 'Order threshold must be an integer ') + '1–' + triggers[order.trigger].max :
+        wrong ? L(M.wardLabels[wrong[0]]) + T(' 须为整数 ', ' must be an integer ') + '1–' + bad.limits[wrong[0]] :
         T('至少选择一项收服条件', 'Choose at least one recruitment term')
       warning.innerHTML = icon('target') + address(bad.p) + ' · ' + reason
     }
@@ -136,21 +142,71 @@
         }).join('')}</div></fieldset>`
     }
 
-    function draw() {
+    function targetLabel(unit) {
+      const team = !unit.side ? T('我方', 'Ally') : T('敌方', 'Enemy') + (state.gold.length > 2 ? ' ' + unit.side : '')
+      return `${team} #${unit.id} · ${L(M.stats(unit).name)}`
+    }
+    function targetPreview() {
+      const order = active.draft.order
+      if (!order) return
+      const u = state.units.find(u => u.id === order.target)
+      const label = u ? targetLabel(u) + (!u.side || M.explored(state, u) ? ' · ' + address(u) : '') :
+        T('当前护送者', 'Current escort')
+      q('.ward-victim-preview').textContent = T('触发后也会攻击', 'Also attacks when triggered · ') + label
+    }
+    function orders() {
+      const { enabled, draft, p } = active
+      const o = draft.order
+      const options = Object.entries(triggers).filter(([, t]) => t.max > 0).map(([key, t]) =>
+        `<option value="${key}" ${o?.trigger === key ? 'selected' : ''}>${key === 'near' ? T('驻地警戒半径（格）', 'Post radius (hexes)') : L(t.label)}</option>`).join('')
+      const target = u => `<option value="${u.id}" ${u.id === o.target ? 'selected' : ''}>${targetLabel(u)}</option>`
+      const mode = p.kind === 'camp'
+        ? T('营地守军可离营最多 4 格，失去目标后返回。营地没有战利品。', 'Camp guards may venture up to 4 hexes and return when safe. Camps have no loot.')
+        : T('驻点守军不离岗，只攻击射程内的目标。', 'Site guards hold their position and only attack within reach.')
+      return `<fieldset class="ward-orders" ${enabled ? '' : 'disabled'}>
+        <legend>${T('守护任务', 'Guardian orders')}</legend>
+        <div class="ward-order-row">
+          <select data-ward-trigger aria-label="${T('任务触发条件', 'Order trigger')}">
+            <option value="">${T('保持中立 · 只还击袭击者', 'Neutral · Retaliate only')}</option>${options}
+          </select>
+          ${o ? `<input data-ward-threshold type="number" min="1" max="${triggers[o.trigger].max}" step="1"
+            aria-label="${L(triggers[o.trigger].label)}" inputmode="numeric" value="${o.value}" required>` : ''}
+        </div>
+        ${o ? `<label>${T('攻击目标', 'Attack target')}
+          <select data-ward-victim>${o.target === 'carrier' ? `<option value="carrier">${T('当前护送者', 'Current escort')}</option>` : ''}
+            ${state.units.map(target).join('')}</select></label>
+          <small class="ward-victim-preview" aria-live="polite"></small>` : ''}
+        <small>${mode}</small>
+      </fieldset>`
+    }
+
+    function draw(keepPosition = false) {
+      const offset = keepPosition ? q('.ward-choices')?.scrollTop : null
       locate()
       const { p, enabled, draft } = active
-      const beasts = Object.entries(M.creatures).map(([type, species]) => {
+      const option = type => {
+        const species = M.creatures[type]
         const rank = M.stats({ type, branch: 0 })
         return `<button data-ward-type="${type}" aria-pressed="${enabled && type === draft.type}" title="${L(species.lore)}">
           ${portrait({ type })}<span><b>${L(rank.name)}</b><small>HP ${rank.hp} · ${T('射程', 'Reach ')}${rank.reach}</small></span></button>`
-      }).join('')
+      }
+      const beasts = M.neutralClans.map(group =>
+        `<section class="ward-family"><b>${L(group.name)}</b>${group.types.map(option).join('')}</section>`).join('')
+      const clan = M.neutralClan(draft)
       detail.innerHTML = `<div class="ward-site"><div><strong>${title(p)}</strong><small>${address(p)}</small></div>
           <button class="btn" data-ward-toggle aria-pressed="${enabled}">
             ${enabled ? icon('minus') + T('移除守护', 'Remove') : icon('plus') + T('添加守护', 'Add guardian')}</button></div>
-        <div class="ward-choices">${beasts}</div>
+        <div class="ward-selection"><b>${T('中立种族', 'Neutral clans')} · ${M.neutralClans.length}</b>
+          <span>${enabled ? L(M.creatures[draft.type].name) : T('尚未设置', 'Unassigned')}</span></div>
+        <div class="ward-choices" tabindex="0" aria-label="${T('选择守护者', 'Choose a guardian')}">${beasts}</div>
+        ${enabled ? `<div class="ward-trait"><b>${L(clan.name)}</b> · ${L(clan.trait)}</div>` : ''}
+        ${orders()}
         <p>${enabled ? T('勾选或输入数值组合条件，至少保留一项。', 'Check a term or type its value. Keep at least one.') :
           T('点头像添加守护者，再调整下方的预设条件。', 'Choose a portrait to add a guard, then edit its terms.')}</p>
         ${terms(true)}${terms(false)}`
+      const roster = q('.ward-choices'), family = q('.ward-choices [aria-pressed=true]')?.parentElement
+      roster.scrollTop = offset ?? family?.offsetTop ?? 0
+      targetPreview()
       showWarning()
     }
     select.onchange = () => {
@@ -161,6 +217,10 @@
     // empty values in the draft so navigating away cannot erase an error.
     detail.oninput = e => {
       const el = e.target
+      if (el.hasAttribute('data-ward-threshold')) {
+        active.draft.order.value = el.value === '' ? '' : el.valueAsNumber
+        return showWarning()
+      }
       const key = el.dataset.wardTerm || el.dataset.wardValue
       if (!key || !active.enabled) return
       const check = q('[data-ward-term="' + key + '"]')
@@ -175,6 +235,21 @@
       }
       if (field) field.required = check.checked
       showWarning()
+    }
+    detail.onchange = e => {
+      if (!active.enabled) return
+      const field = e.target
+      if (field.hasAttribute('data-ward-trigger')) {
+        const trigger = field.value, old = active.draft.order
+        if (!trigger) delete active.draft.order
+        else active.draft.order = { trigger, value: 1, target: old?.target ?? state.units[0].id }
+        draw(true)
+        q('[data-ward-trigger]').focus({ preventScroll: true })
+      } else if (field.hasAttribute('data-ward-victim')) {
+        active.draft.order.target = field.value === 'carrier' ? field.value : Number(field.value)
+        targetPreview()
+        showWarning()
+      }
     }
     ui.bind(e => {
       const btn = e.target.closest('button')
@@ -212,7 +287,7 @@
         active = bad
       }
       else return
-      draw()
+      draw('wardType' in d || 'wardToggle' in d)
       if ('wardInvalid' in d) {
         const field = detail.querySelector('input:invalid') ?? detail.querySelector('input:enabled')
         field.focus({ preventScroll: true })

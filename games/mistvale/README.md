@@ -2,6 +2,20 @@
 
 双击单文件版 `Mistvale.html` 即可离线游玩。使用源码包时，先完整解压，保留脚本和 `art` 文件夹，再打开 [index.html](index.html)。首次进入就是「晨雾渡口」。点左上角标题或章节图重看任务。
 
+随机战役可选「巨型 33×25」和「超巨型 41×31」。在「读配置」导入[大地图指挥三章示例](examples/large-command.json)，依次挑战困难双人战、局部迷雾下的三方经营战、全图迷雾下的四方歼灭战。每一章都可以手动指挥，也可以试用[大地图超级托管](SUPER-AI.md)。
+
+For a three-chapter expedition, load [Large map command](examples/large-command.json) in the random campaign editor. It starts with a hard duel, continues with a three-way city race and ends with four armies in full fog. See [Super Autoplay](SUPER-AI.md) for the optional local commander.
+
+在菜单选「军团试炼 · 中图 AI 对战」或打开 [独立试炼](front.html)。任选地图种子，手动指挥或观察超级 AI 逐回合变阵。试炼进度独立保存。[操作和示例战场](FRONT.md)
+
+六族现在有 **38 种本族招募兵**，每族新增两种，各有两条晋升路线。想先试飞行施法、骑射或水上悬射，可开「随机战役 → 战略」，选择暮影亡灵、晨辉人族或云翼族。种族图鉴里能对照站位条件和弱点。[招募与小队配合](FORMATIONS.md) · [物理与魔法实战对照](CHANNELS.md)
+
+## 超级 AI 托管
+
+己方回合在顶部连续点 12 次村庄计数，再点 2 次金币，即可切换托管模式。默认关闭。打开托管面板看建议，再决定是否执行。重复手势或选「恢复普通AI托管」可切回。[训练场、模型和实战记录](SUPER-AI.md) · [指挥试炼](arena.html) · [同图对照规则](ARENA.md) · [搜索演练室](lab.html)
+
+During your turn, tap the village counter 12 times and gold twice to switch modes. Open Autoplay to review or execute an order. [Training and controls](SUPER-AI.md) · [Command trials](arena.html) · [Search lab](lab.html)
+
 ## 探索迷雾
 
 「随机战役 → 探索迷雾」可选无迷雾、局部迷雾或全图迷雾。新建随机战役默认局部迷雾。「AI 编剧」也能在预览中调整「本章迷雾」。原有存档保留当时的视野。想先试一局，可以「读配置」导入[三章远征](examples/fog.json)，或在自由选关进入人族第九章「珊瑚群港」、精灵第九章「不眠的印官」。[72 关复查记录](FOG-REVIEW.md)含关卡提示。
@@ -32,6 +46,12 @@
 主动技能每次耗 2–4 SP。普通兵上限 6，英雄和领主上限 8。每次己方回合开始恢复 1 点。偶数回合，邻格的圣光祭司、花灵或珊瑚祭司通过「静心」额外回复 1 点。英雄天赋「冥想」有同样效果，二者取一。己方星泉的回复可与其叠加。急需施法时，可用红莓药水恢复 18 生命和 3 SP，或让引泉者花 3 SP 为两格内一队友军补充最多 4 SP。普通攻击、反击和被动光环不消耗 SP。
 
 ## 种族战役 · Campaigns
+
+**想练以少胜多**，可以先玩人族「月影森林」或暮影「钱背的三道纹」。顶栏点「时段」看优势方、地形闪避与暴击条件。新兵已加入 46 关的初始阵容和援军。查看[全部 72 关对照](ATLAS-REVIEW.md)、[暮影的夜枭与戟卫](NIGHTWATCH.md)、[精灵与矮人](WOODWATCH.md)或[海族与云翼](COASTWATCH.md)。
+
+Tap **Time** for the day cycle and terrain cover. Try Moonshade Forest for a bridge defense or Duskborn VI for a Wisp Owl attack and Recall. The [campaign review](ATLAS-REVIEW.md) lists starting forces, reinforcements and paired replays for every chapter.
+
+六条战役中有 **27 关**提供可选中立支线。在「自由选关」找带星标的中立种族，点章节预览条件与回报。战斗中点任务栏，可定位已发现的伙伴并查看交涉条件。收服前请留意提示，有的守卫一离岗就无法再帮忙。新开章节启用支线，已有战局沿用原规则。[九族支线与逐关取舍](PACTS.md)含具体走法。
 
 [六族 72 关的战术选择与对照回放](BALANCE.md)含解谜提示。想先试新版关卡，可用「自由选关」进入人族第八章或海族第十夜。选中部队后，金边标出能发挥特殊战术的位置，橙边提示收兵时的镜灼风险。
 
@@ -100,7 +120,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 ## AI 编剧
 
-点顶栏羽毛笔或从战役菜单打开「AI 编剧」。直接点[第十三响](examples/story-map.json)可试玩无需交战的矿井谜案。选[逆流邮路](examples/story-campaign.json)可体验三章连续故事。两份剧本随游戏提供，无需联网或密钥。
+点顶栏羽毛笔或从战役菜单打开「AI 编剧」。直接点[第十三响](examples/story-map.json)可试玩无需交战的矿井谜案。选[逆流邮路](examples/story-campaign.json)可体验三章连续故事。[谁在偷铃](examples/story-neutral.json)让你带着银铃穿越雾爪族的领地。三份剧本随游戏提供，无需联网或密钥。
 
 1. 选「单张地图」或 2–8 章的「连续战役」。写下主角、地点、冲突和希望玩家做的事，也可点「换个灵感」。玩法与难度可以每章交给模型决定，也可以锁定。种子控制地图生成，重新请模型创作可能得到不同剧本。
 2. 展开「模型连接」。可直连兼容 Chat Completions 的服务，或在仓库根目录执行 `node games/mistvale/author-server.mjs`，打开 [本机版](http://127.0.0.1:8787/)。完整源码包解压后在游戏目录执行 `node author-server.mjs`。详见[模型接入与隐私说明](AI.md)。也可复制提示词交给其他 AI，再粘贴 JSON。
@@ -134,7 +154,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 1. 点蓝色底圈的森林游侠，再点北面的村庄。占领新村会升旗，耗尽移动点，仍可攻击或施放技能。部队离开后仍能收税，也可以在「城建 → 据点」加固村庄。
 2. 选银辉领主，点「振奋」，再点高亮的王国步兵并确认。重新选中获得加成的步兵，沿亮格走到南桥。点红色目标查看「交战预测」，选攻击方式，再点「发起攻击」。
 3. 领主留在主堡时，点「招募」，选兵种，再点金色的空城墙格。新兵下回合行动。安排好队伍后，点「结束回合」。
-4. 每回合基础收入 3 金，每座村庄另加 3 金。己方回合开始时，驻村恢复 8 点生命，驻主堡恢复 5 点，与相邻友军的治疗取最高值。白昼我军基础伤害提高约 25%，夜晚敌军获得相同加成。
+4. 每回合基础收入 3 金，每座村庄另加 3 金。己方回合开始时，驻村恢复 8 点生命，驻主堡恢复 5 点，与相邻友军的治疗取最高值。通常我方在白昼、敌方在夜晚提高 25% 普攻与反击基础伤害，逐击四舍五入。暮影战役和暮影远征的昼夜优势相反。优势方在森林、山丘额外闪避 +2 点，从这里打向平地、道路或桥，命中后暴击率再加 2 个百分点。
 
 **领主阵亡即失败。** 兵种晋升经验满后点「选择晋升」，选一条路线并回满生命。英雄还有独立的等级和天赋。
 
@@ -156,7 +176,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 #### 品质、天资和特质
 
-会馆有 **50 种可招募模板**，另有一位领主。21 个常规兵种各有 2 至 3 位英雄。每章每个空缺的模板生成一位候选，表里的概率按**单个新候选**计算。同一模板各品质的费用相同。
+会馆有 **50 种可招募模板**，另有一位领主。原有 21 种基础职业各有 2 至 3 位英雄。英雄可以和新兵种组合，借用招式和暴击风格。坐骑、移动方式、阵型、光环和兵种战术仍由本体决定。每章每个空缺的模板生成一位候选，表里的概率按**单个新候选**计算。同一模板各品质的费用相同。
 
 先按兵种筛选，再比较不同英雄的徽章、专长、费用和两项专属天赋。可按专长、品质或定位缩小范围，用中英文搜索名字、效果或天赋。例如搜索“浅水”找船师，搜“驱散”找碎镜师。每个模板有独立的徽章，战斗中沿用兵种头像。
 
@@ -221,7 +241,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 | 英雄与兵种 | 原价 | 固定专长 | 专属天赋（25 → 45 级） | 初始加成与建议 |
 | --- | --- | --- | --- | --- |
-| 赛缇 · 星火法师 | 24 金、2 宝石、1 水晶 | **碎镜术** 3 格内造成 8 点伤害。驱散目标全部限时增益，成功时伤害再加 6。 | 镜砂 → 万象裂痕 | 闪避 +3 个百分点。抢在主力集火前击碎敌军的护印。 |
+| 赛缇 · 星火法师 | 24 金、2 宝石、1 水晶 | **碎镜术** 3 格内造成 8 点真实伤害。驱散目标全部限时增益，成功时伤害再加 6。 | 镜砂 → 万象裂痕 | 闪避 +3 个百分点。抢在主力集火前击碎敌军的护印。 |
 | 伊诺 · 圣光祭司 | 21 金、2 石料、2 水晶 | **燃心代祷** 消耗自身 6 点生命，为 3 格内一名友军恢复 16 点生命，另加治疗值。自身生命须高于 6。 | 深息 → 长明烛 | 生命 +6。留在前线后方，用自己的生命救回孤军。 |
 | 楠叶 · 花灵 | 23 金、4 木材、1 宝石 | **药雾** 为 2 格内一名友军恢复 6 点生命，另加治疗值。其相邻友军各恢复 5 点，施法者除外。 | 露珠 → 春回密林 | 治疗 +2。让伤员围住同一名同伴，分享药雾。 |
 | 洛纹 · 雾歌海妖 | 24 金、2 宝石、1 金属 | **沉潮挽歌** 令 2 格内一名敌人及其相邻同伴中生命最高的两名可削弱者，普攻伤害 −14%，持续至其下回合结束。 | 低回 → 无声之海 | 生命 +4。等敌方突击队聚在一起，再压低整队的火力。 |
@@ -255,6 +275,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 - **英雄经验**单独累计。进攻或施法得 8 点，击败敌人时改得 18 点。防守得 4 点，反击击败敌人时改得 14 点。夺点或收服守护者得 6 点。胜利时每名幸存英雄再得 24 点。
 - **1–24 级**可选消耗经验或资源，选资源时保留全部经验。**25 升 26 起**每级同时消耗经验和资源，**60 级满级**。每级经验费用为 8 加上当前等级的一半向下取整。升级不会刷新行动。
 - 每级生命上限 +1。每到整十级，每击伤害和研习槽各 +1。每 15 级技能威力 +1。20、40 级时力量、敏捷、精神各提升 1 点，单项英雄加成最多 +5。
+- 每 5 级物防和魔防各 +1 个百分点，每 10 级物暴 +1 个百分点，每 20 级法暴 +1 个百分点。组合继承兵种的基础暴击率与专精，双防仍随英雄本体成长。
 - 3 级获得首个天赋点，此后每 5 级获得 1 点，最多 12 点。武勇强化生命和连击，身法提高闪避、移动和远程射程，秘法扩充研习槽并提高技能威力和治疗。25、45 级开放各自的两项专属天赋，须先学前一项。
 - 过关后领主自动随行，另选最多两名幸存英雄或老兵。随行者保留等级、两种经验、天赋、组合、已学技能和晋升路线。装备回到背包。旧存档中的领主从英雄 1 级开始，原有晋升进度保留。
 
@@ -264,11 +285,12 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 | 类型 | 魔法 | 战技 |
 | --- | --- | --- |
-| 友军增益 | 日晕护幕、星轨 | 破阵战歌、踏风步 |
-| 敌军减益 | 灰烬缚印、月雾显影 | 破阵压制、虚晃、流影迷踪 |
+| 友军增益 | 日晕护幕、星轨、镜甲、法力潮 | 破阵战歌、踏风步、弱点瞄准、叠甲、磨刃、远阵号 |
+| 敌军减益 | 灰烬缚印、月雾显影、藏锋咒、裂印 | 破阵压制、虚晃、流影迷踪、拆甲钩 |
 | 直接攻击 | 流火、云霆、蚀日 | 崩岩击、疾影、裂地 |
+| 真实伤害 | 灵魂碎片 | 穿隙刺 |
 
-例如，领主开局三项资质均为 4，能学精神 4 的「流火」。3 级投入一点「强韧」后，力量达到 5，解锁「崩岩击」。研习消耗金币和材料，学成后可反复使用。攻击型技能必中且不会被反击。每次施放消耗本次行动，仍须满足同层、视线和距离要求。托管会使用已学技能。纯解谜关没有城建物资，不能招募英雄、付费升级或学习新技能。
+例如，领主开局三项资质均为 4，能学精神 4 的「流火」。3 级投入一点「强韧」后，力量达到 5，解锁「崩岩击」。研习消耗金币和材料，学成后可反复使用。攻击型技能可被闪避，不触发反击。每次施放消耗本次行动，仍须满足同层、视线和距离要求。托管会使用已学技能。纯解谜关没有城建物资，不能招募英雄、付费升级或学习新技能。
 
 ## 交战、技能与行军
 
@@ -297,9 +319,11 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 ### 交战结算
 
+**先看招式的伤害类型，再选对手。** 物理伤害扣物防，魔法伤害扣魔防，防御可在 −30% 至 55% 间变化。穿隙刺、灵魂碎片、碎镜术造成真实伤害，只受通用增伤或通用降伤影响。详见[双防与暴击实测](DEFENSE.md)、[技能课程](DEFENSE-SKILLS.md)和[专精装备、药剂与六族建筑](DEFENSE-ITEMS.md)。
+
 每次普攻和反击分别计算，常规伤害倍率限制在 35% 到 200%，每击至少 1 点。交战预测考虑双方交替出手、暴击、会心、落空后补偿、致命一击中止交战以及不死鸟之羽。预计伤害按实际可扣生命计算，不扣除击杀后的回血。装备羽毛时显示耗羽概率。
 
-**点开「命中后」可以查看每一项概率的来源。** 每击命中后，基础暴击率为 6%，会心一击率为 1%。暴击造成常规伤害的 1.5 倍，四舍五入。会心一击造成 2 倍伤害。同一击只取一种结果。例如常规伤害为 7，暴击为 11，会心为 14。若命中率为 80%，面板显示会心率为 5%，则这一次出手有 4% 的机会打出会心。
+**点开「命中后」可以查看每一项概率的来源。** 各兵种和晋升路线分别设置物理暴击率（4%–24%）和魔法暴击率（1%–6%）。会心一击基础率为 1%。暴击造成常规伤害的 1.5 倍，四舍五入。会心一击造成 2 倍伤害。同一击只取一种结果。例如常规伤害为 7，暴击为 11，会心为 14。若命中率为 80%，面板显示会心率为 5%，则这一次出手有 4% 的机会打出会心。
 
 | 战场条件 | 暴击率变化（百分点） | 会心率变化（百分点） |
 | --- | ---: | ---: |
@@ -308,13 +332,14 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | 从高地攻击两格外的非高地目标 | +3 | +2 |
 | 命中修正达到 +5 点，不含魔法自带命中与落空补偿 | +3 | +2 |
 | 目标减伤或闪避修正低于 0，合计一次 | +4 | +3 |
+| 暴击专精以物理招式夹击、攻击物防削弱或显形的目标，合计一次 | +5 | 0 |
 | 兵种受克或命中修正低至 −5 点，每项 | −3 | −1 |
 | 守方在森林且未被夹击 | −6 | −1 |
 | 守方在城墙或主堡 | −6 | −2 |
 | 前排掩护 | −4 | −2 |
 | 守方技能、光环和特质提供的减伤合计至少 10% | −5 | −3 |
 
-先加后减，每次变化限制在暴击 0–24%、会心 0–12%。伤害技能必中，不触发反击，也可利用高地、命中增益和破甲。连锁技能按目标分别判定，若常规伤害已足以击倒该目标，直接结算。治疗、增益、减益、据点反击和任务环境伤害不参与。金橙色斩痕表示暴击，青紫色交叉闪光表示会心一击。战报保留实际伤害与双方触发次数。
+每次变化限制在暴击 0–45%、会心 0–12%。伤害技能逐目标判定命中，不触发反击。物理和魔法技能也可利用高地、命中增益和破甲。连锁技能按目标分别判定，若命中时常规伤害已足以击倒该目标，跳过暴击与会心判定。真实伤害、治疗、增益、减益、据点反击和任务环境伤害不参与暴击与会心判定。金橙色斩痕表示暴击，青紫色交叉闪光表示会心一击。战报保留实际伤害与双方触发次数。
 
 - **射程与反击**　近战只能打邻格。远程包括魔法，通常能打 2–3 格，翠林神射手最远 4 格。反击必须同为近战或同为远程，且够得着对手。险峰挡住视线，攻击和主动技能都不能跨层。
 - **每击伤害**　距离每多一格，伤害修正减 12 个百分点。擅长的地形加 15%，不利地形减 15%，主堡给守军 20% 防护。游侠在林地或山丘开弓有额外伤害，弓箭对飞行兵再加 30%，对重甲则减 25%。动手前比较预测里的双方数字。
@@ -347,6 +372,34 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | 逆流沙漏 | 消耗一次，让已行动的单位重新移动和攻击。 |
 | 极光圣杯 | 消耗一次，让三层所有友军各恢复 24 点生命。 |
 
+### 九个中立种族
+
+中立种族各有两个兵种、每个兵种有两条晋升路线。它们没有主城，收服后沿用种族优势，还能穿戴装备、研习和作为老兵随行。打开「战役菜单 → 种族图鉴」查看所有形态。
+
+| 种族与配置 ID | 基础兵种 | 作战优势 |
+| --- | --- | --- |
+| 荆角族 `antler` | 荆冠鹿、苔角公羊 | 在森林中受到的近战伤害 −10%。 |
+| 雾爪族 `mist` | 雾爪猞猁、紫影狐 | 攻击身边没有友军的敌人时，命中 +6 个百分点。 |
+| 澜鳞族 `reef` | 澜鳞蛟、青礁巨龟 | 在水域或桥上受到的远程普攻伤害 −10%。 |
+| 熔甲族 `cinder` | 熔甲豚、赤焰蜥 | 在高地或城墙上反击时，伤害 +12%。 |
+| 琉光族 `glow` | 琉光蛾、霓彩蜂 | 夜晚普攻和反击命中 +7 个百分点。 |
+| 雷羽族 `thunder` | 雷羽鸦、风鸮 | 普攻和反击对水面或飞行目标伤害 +10%。 |
+| 辉晶族 `prism` | 晶岩巨像、晶簇精灵 | 受到魔法普攻或反击时减伤 18%，主动技能除外。 |
+| 菌灵族 `spore` | 红伞菇人、青孢精 | 在森林或村庄反击时，命中 +14 个百分点。 |
+| 沙鳞族 `sand` | 金沙眼镜蛇、太阳圣甲虫 | 从平地或道路主动发起普攻时，伤害 +14%。 |
+
+**安排独立营地**　在「自由选关 → 守护设置」选营地和兵种。默认只对袭击者还击。设置守护任务后，可以点选我方或敌方某个角色，以回合、我方当前村庄数、已收集碎片数、目标到驻地的距离为触发条件。守卫仅在条件满足期间攻击该角色。目标阵亡就终止该任务。营地守卫最多离开驻地 4 格，失去目标后会设法返回。村庄、产地、宝物和碎片守军留守原格。
+
+**编写战役**　「随机战役」和「AI 编剧」的每章预览可以单独选中立营地与任务。章节字段 `neutral` 填表中 ID、`random` 或 `off`。字段 `hunt` 默认为 `watch`，只还击实际攻击者。选 `lord` 后，我方领主进入营地 4 格内就会被追击。选 `rival` 后，从第 3 回合起追击首个敌方领主。选 `pieces` 后，我方拿到至少两片藏宝图时追击我方领主。选 `carrier` 后，仅追击从接应到交接之间的护送者。没有适用目标时保持中立。
+
+**直接配置地图**　可在关卡的 `wards` 中添加下列记录。坐标从零起算，驻地应是空闲的平地、道路、森林或高地，不能覆盖地标、物资、事件地块或出生点。此例取自晨雾渡口。目标 5 是敌方领主，第 3 回合起守卫开始追击，在目标靠近营地时才能交战。
+
+```json
+{"kind":"camp","x":6,"y":5,"z":0,"type":"shadefox","terms":{"gold":22,"hp":90},"order":{"trigger":"round","value":3,"target":5}}
+```
+
+省略 `order` 即无任务。`target` 使用开局角色的数字 ID，护送剧本也可用 `"carrier"`。触发方式依次为 `round`、`villages`、`fragments`、`near`。后者按同层六角格距离判定。
+
 ### 秘境守护者
 
 在「战役菜单 → 自由选关」选一章，打开「守护设置」。分层地图可点选地点，也可按村庄、固定产地、碎片、散落物资筛选。点异兽头像添加或更换守护者，勾选条件并填入数值，最后点「按设置开始自由局」。每处可选一种异兽，至少设一项条件，所有条件要同时达到。只能设置没有开局驻军、增援和传送通道的地点。
@@ -365,7 +418,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 金色菱形标出中立守护者。点地图上的异兽，或按 `T` 打开「藏宝图」，在「秘境守护者」中查看位置、战利品和收服条件。查看和路过不会激怒它们，全歼目标也不计入它们。
 
 1. **想收服**，先选还能行动的友军，检查它的生命、晋升和装备是否达标。部分守护者还看重村庄、主城等级或物资。达标后走到邻格，看到「确认收服」再点。只有标着「收服扣除」的项目会消耗。交涉者结束行动，异兽在原地入队，下回合可用。若苔丝在同层，异兽可以立即行动。
-2. **想交战**，进入射程后查看预测。条件不足或相隔超过一格时，按「确认交战」会直接攻击。幸存的守护者保留伤势并变为红色叹号。此后每次我方回合结束，它会攻击射程内的一名友军，直到被击败或收服。
+2. **想交战**，进入射程后查看预测。条件不足或相隔超过一格时，按「确认交战」会直接攻击。幸存的守护者保留伤势并变为红色叹号。每次我方回合结束，它只会从实际攻击者和当前任务目标中择一交战。无关队友可以安全经过。若敌军击败守卫，物品留在原地。
 
 普通战利品在收服或击败时立即获得。想带走宝箱旁的异兽，在有城建的章节可提前培养一名老兵。让他晋升、穿上装备，保持至少 85% 生命，并让一项攻击的基础伤害乘以次数达到 26。集齐三片藏宝图后再去交涉。纯解谜章节按面板要求准备金币和村庄。
 
@@ -446,9 +499,9 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | --- | --- |
 | `seed`、`length` | 种子为 0–4294967295 的整数，长度 1–8 章 |
 | `mode`、`mixedCity` | `war`、`puzzle`、`city`、`mixed`。混合模式用 `true` 或 `false` 开关建设目标 |
-| `size` | 0 紧凑 17×13，1 标准 21×16，2 辽阔 25×19 |
+| `size` | 0 紧凑 17×13，1 标准 21×16，2 辽阔 25×19，3 巨型 33×25，4 超巨型 41×31 |
 | `difficulty` | 0 轻松，1 标准，2 困难。难度影响开局兵力、金币、机关位置与谜题复杂度 |
-| `race` | 0 晨辉人族，2 苔林精灵，3 熔炉矮人，4 潮汐海族，5 云翼族 |
+| `race` | 0 晨辉人族，1 暮影亡灵，2 苔林精灵，3 熔炉矮人，4 潮汐海族，5 云翼族 |
 | `sides`、`victory` | 2–4 个阵营，`leaders` 击败领主，`eliminate` 全歼部队 |
 | `richness` | 1 稀缺，2 丰饶，3 富足 |
 | `frontier` | `off`、`all`、`passages`、`sanctums`、`events`，对应关闭、全部、船坞和飞行坞、中立建筑、地貌事件。新建随机战役预选全部，旧配置省略此项时不增加随机地标 |
@@ -506,18 +559,20 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | 铸坊等级 | 烈日分支 | 皓月分支 |
 | --- | --- | --- |
 | 一级，尚未分支 | 誓约长剑，每击伤害 +2、生命上限 +5 | 雾光宝珠，治疗 +6、闪避 +5 个百分点 |
-| 二级，选定分支 | 烈日长枪，每击伤害 +3、移动 +1、生命上限 +6 | 皓月圣盾，治疗 +9、生命上限 +12、闪避 +5 个百分点 |
+| 二级，选定分支 | 烈日长枪，每击伤害 +3、移动 +1、生命上限 +6 | 皓月圣盾，治疗 +9、生命上限 +12、闪避、物防和魔防各 +5 个百分点 |
 | 三级，每回合产出 | 3 金属、1 宝石 | 2 水晶、1 宝石 |
 | 四级，解锁最终配方 | 狮心战甲，每击伤害 +5、生命上限 +22、闪避 +5 个百分点 | 星幕法袍，治疗 +15、闪避 +15 个百分点、移动 +2 |
 
 学院提供属性和技能特训，每队各选一项。想让游侠的第一项攻击多打一击，选迅击学派的「连击」。想让全部攻击每击伤害加 2，选凝神学派的「凝神」。锻坊可制作装备并为已穿装备的队伍精炼一次，换装后仍有效。圣堂可配制消耗品。
 
-在「城建 → 工坊」查看锻坊和圣堂的高阶配方。二级时选分支，三级和四级各解锁一种新配方。
+在「城建 → 工坊」查看锻坊和圣堂的高阶配方。二级时选分支，三级和四级继续解锁新配方。圣堂一级可配锐眼药剂，二级可按分支配银雾药剂或铁树脂膏。学院三级可选觅隙、锻体或抗法专修。专修部队还会获得本族特色建筑的额外加成。
 
 | 建筑与分支 | 三级 | 四级 |
 | --- | --- | --- |
 | 锻坊 · 熔火铸台 | 赤焰徽印，每击伤害 +3，移动上限 +1 | 龙心重铠，每击伤害 +4，生命上限 +16，穿戴时不回血 |
 | 锻坊 · 铭文工坊 | 飞云履，移动上限 +3，闪避 +12 个百分点 | 星泉灯，治疗 +12，闪避 +15 个百分点，可主动治疗 |
+| 熔火铸台专精 | 鹰眼瞄镜，物理伤害 +14%、暴击 +10 个百分点 | 鳞纹护甲，物防 +15、魔防 +6 个百分点 |
+| 铭文工坊专精 | 月蚀棱晶，魔法伤害 +19%、魔防 +8 个百分点 | 同辉印，通用增伤 +13%、暴击 +4 个百分点 |
 | 圣堂 · 风之庭院 | 风行香，同层未行动完的友军回满移动点 | 云海号角，已行动的一队恢复 12 生命并能原地再行动一次 |
 | 圣堂 · 英灵殿 | 荣光花环，自身和邻格友军中的未晋升者各得 8 点晋升经验 | 破晓圣油，同层全军恢复 20 生命并清除技能减益 |
 
@@ -598,7 +653,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 
 移动游戏文件、切换浏览器或清理数据前，先从菜单分别导出要保留的存档。导入 JSON 时，检查确认框中的目标存档名称，确认后才会替换。若浏览器限制存储，请在离开前手动导出。
 
-六族角色、头像与场景插画使用内置图像工具原创制作，详见[美术提示词](art/PROMPTS.md)。六种异兽及各自两种晋升形态的战场像素图和头像由 [Canvas 脚本](beasts.js) 绘制。
+六族角色、头像与场景插画使用内置图像工具原创制作，详见[美术提示词](art/PROMPTS.md)。九族 18 个中立兵种及各自两种晋升形态的战场像素图和头像由 [Canvas 脚本](beasts.js) 绘制。
 
 ## 本地复测
 
@@ -626,7 +681,7 @@ Open **Random expedition → Import** and load [Bellpeak](examples/frontier.json
 
 Active skills cost 2–4 SP. Regular units hold 6 and heroes and lords hold 8. Recover 1 at the start of your turn. On even rounds, Meditation or an adjacent Sun Priest, Dryad or Reef Tender grants another point. This stacks with a friendly spring. A Berry tonic restores up to 18 HP and 3 SP. Wellspring spends 3 SP to restore up to 4 to one ally within two hexes. Basic attacks, counters and auras are free.
 
-Open **AI Writer** via the quill. Try [The Thirteenth Chime](examples/story-map.json) or [Letters Against the Current](examples/story-campaign.json) offline. To generate a new story, describe a single map or a 2–8 chapter campaign. Follow the [model setup guide](AI.md) for a direct connection or local bridge. You can also copy the prompt to a chat model and paste its JSON. Revision sends the full script with your changes. Preview every realm and previous choice, edit the JSON, or export your draft before reloading. Validation checks supported rules and builds each route. Test the result for narrative consistency and balance.
+Open **AI Writer** via the quill. Try [The Thirteenth Chime](examples/story-map.json), [Letters Against the Current](examples/story-campaign.json) or [The Bell Thief](examples/story-neutral.json) offline. To generate a new story, describe a single map or a 2–8 chapter campaign. Follow the [model setup guide](AI.md) for a direct connection or local bridge. You can also copy the prompt to a chat model and paste its JSON. Revision sends the full script with your changes. Preview every realm and previous choice, edit the JSON, or export your draft before reloading. Validation checks supported rules and builds each route. Test the result for narrative consistency and balance.
 
 Open **Quest** to locate the numbered flags and read discoveries. Visit both in order for a relay, use the same unit for an escort or occupy both together for twin posts. Losing an escort requires a fresh pickup. Also meet the map’s other goals. The next chapter grants Wind dew, a Valor medal or a Berry tonic respectively. Choose a perk and up to two veterans after winning. Choices can change the next bridge and quest. Army bonuses persist, including for recruits, and stack up to three times each. The lord and returning veterans keep training in story campaigns. **Export JSON** shares a starting script. **Export** in the campaign menu preserves progress.
 
@@ -656,7 +711,9 @@ In **Chapters**, choose **Guardians** to set up a free game. Select an available
 
 Recruiting a village or deposit guardian immediately claims that site. After defeating one, move a unit in to claim it. Both outcomes grant protected fragments and loose supplies immediately. Only the opening batch of loose supplies can have guards.
 
-Open **Treasure** with `T` and inspect **Wild guardians**. These neutral creatures ignore passersby and never count towards elimination. Select an ally with an action left, meet the terms and move adjacent. Check that the button reads **Confirm recruitment**. Only entries marked **Pay** are spent. Your envoy ends its action. The beast acts next turn, or immediately with Tess on its layer. It can wear gear, promote and travel as a veteran. **Confirm attack** starts combat even when you qualify from a distance. An angry guardian keeps its wounds and attacks one ally in reach at the end of each of your turns until defeated or recruited.
+Open **Treasure** with `T` and inspect **Wild guardians**. These neutral creatures ignore passersby and never count towards elimination. Select an ally with an action left, meet the terms and move adjacent. Check that the button reads **Confirm recruitment**. Only entries marked **Pay** are spent. Your envoy ends its action. The beast acts next turn, or immediately with Tess on its layer. It can wear gear, promote and travel as a veteran. **Confirm attack** starts combat even when you qualify from a distance. A guardian keeps its wounds. It only strikes actual attackers or its assigned target at the end of your turn. Site guards hold their ground. Camp guards can move up to four hexes from home and return when the threat passes.
+
+**Neutral clans** appear in the field, with two units and four promotions per clan. In Choose chapter → Guard settings, give a guard a target and a trigger based on the round, villages, map pieces or distance from its post. In expeditions and AI Writer, pick a neutral camp and orders per chapter. Set `neutral` to a clan ID, `random` or `off`. Set `hunt` to `watch` for self-defense, `lord` for your lord within four hexes, `rival` for the first rival lord from round three, `pieces` for your lord after two map pieces, or `carrier` for the escort between pickup and delivery.
 
 Drag to pan and pinch or scroll to zoom. Tap or drag the minimap to reposition the view. Press `G` for an overview of the current layer. On large maps you can also choose **Overview** or zoom all the way out. Dots mark units, towers mark keeps, rings mark passages and numbered flags mark landmarks. Tap an area to zoom in, then give orders. Each layer remembers its own view. **Reset view** restores the starting camera.
 
@@ -670,11 +727,15 @@ A rising flag marks a change of ownership at a village, deposit, building or san
 
 ### Critical and perfect strikes
 
-Expand **On hit** in the forecast for each side’s odds and damage. After a hit, a critical strike deals 1.5× normal damage rounded to the nearest integer, while a perfect strike deals 2×. They are mutually exclusive. Their base rates are 6% and 1%, capped at 24% and 12%. A pincer adds six points to each. Favorable matchups, shooting downhill, improved aim and exposed targets help. Woods, screens, fortified terrain and protection reduce the odds. Miss compensation affects only accuracy.
+Expand **On hit** in the forecast for each side’s odds and damage. Critical strikes deal 1.5× normal damage rounded to the nearest integer. Perfect strikes deal 2×. They are mutually exclusive. Each rank has separate physical (4–24%) and magic (1–6%) critical rates, capped at 45% with bonuses. Perfect strikes start at 1% and cap at 12%. A pincer adds six points to each. Physical crit specialists gain another five points against an exposed or flanked target, once per strike. Woods, screens, fortified terrain and protection reduce the odds. Miss compensation affects only accuracy.
 
-Counters and damaging skills can trigger both outcomes. Chain damage rolls separately for each recipient. A spell already dealing lethal damage skips the extra roll. Healing, status effects, site defenses and environmental damage are unchanged. Look for amber critical slashes and violet perfect strikes, or review the field report for counts and actual damage.
+Physical and magic attacks, counters and skills use the corresponding defense (−30% to 55%). Chain damage rolls separately for each recipient. Lethal skills skip the extra roll. True damage from Gap strike, Soul shard and Sethi’s signature ignores defenses and type bonuses. Only universal damage modifiers apply. True damage, healing, status effects, site defenses and environmental damage cannot crit or strike perfectly. Look for amber critical slashes and violet perfect strikes, or review the field report for counts and actual damage.
 
 ### Heroes and study
+
+Every fifth level adds one point to each defense. Physical crit increases by one point every ten levels and magic crit every twenty. Bonding adopts the troop’s critical profile and specialty while retaining the hero’s own defenses. A tier III academy offers one exclusive discipline for crit, physical defense or magic defense. A national building adds its faction bonus to trained units.
+
+Use Deadeye to raise critical chance, Dull edge to suppress it, Layered armor against physical damage and Mirror ward against spells. Armor hook and Rune split weaken the corresponding defense. Hone blades and Mana tide improve their own damage types. Far call and the Concord seal also improve true damage. Keeneye, Silvermist and Ironbark tonics last through the end of the following round. Only one combat tonic can be active at a time.
 
 Build a **Heroes’ hall** in **Town → Build** for 2 wood and 2 stone. Keep your lord on a keep with a vacant adjacent rampart, then press `H` and choose **Hire**. Each hero can join once per chapter and acts next turn. Losing your last hall suspends new hires until you reclaim one. Troops and returning veterans are unaffected. A Mercenary lodge saves 2/4/6 gold per hire at tiers II/III/IV. A Sages’ inn saves 1/2/3 gold and produces gems. Only the highest discount applies.
 
@@ -698,7 +759,7 @@ Your lord starts at hero level 1, including in earlier saves. Use **Bond** once 
 
 Hero XP is separate from promotion XP. Attacks and casts earn 8 XP, or 18 for a kill. Defense earns 4 XP, or 14 for a kill. Capturing a site or recruiting a guardian earns 6 XP. Every surviving hero gets 24 XP on victory. Spend XP or supplies to reach level 25. From 25 to 26 onward, each level costs both. The cap is 60. Gain one talent point at level 3 and every five levels thereafter. Choose Valor, Finesse or Mysticism talents, plus two hero-specific talents at levels 25 and 45.
 
-Open **Study** for 15 spells and techniques that support allies, weaken enemies or deal direct damage. Permanent Might, Agility and Spirit determine eligibility. Attack skills always hit without a counter. Troops have two slots. Heroes start with four and gain one every ten levels, plus up to two from Meditation. Learning and resource-based leveling use town supplies and training actions. Your lord and up to two selected veterans carry levels, both XP pools, promotions, talents, bonds and learned abilities into the next chapter.
+Open **Study** for 15 spells and techniques that support allies, weaken enemies or deal direct damage. Permanent Might, Agility and Spirit determine eligibility. Attack skills can miss and never trigger a counter. Troops have two slots. Heroes start with four and gain one every ten levels, plus up to two from Meditation. Learning and resource-based leveling use town supplies and training actions. Your lord and up to two selected veterans carry levels, both XP pools, promotions, talents, bonds and learned abilities into the next chapter.
 
 #### Recruit templates
 
@@ -751,7 +812,7 @@ Arts cost an action, require no study slots and survive promotion and bonding. C
 
 | Hero and troop | Base cost | Specialty | Talents (25 → 45) | Starting bonus and advice |
 | --- | --- | --- | --- | --- |
-| Sethi · Spark Mage | 24 gold, 2 gems, 1 crystal | **Shatter glass** Deal 8 damage within 3 hexes. Dispel all timed buffs on the target and deal 6 extra damage if any were removed. | Mirror dust → Prismatic rift | +3 evasion points. Strip enemy wards before the main assault. |
+| Sethi · Spark Mage | 24 gold, 2 gems, 1 crystal | **Shatter glass** Deal 8 true damage within 3 hexes. Dispel all timed buffs on the target and deal 6 extra damage if any were removed. | Mirror dust → Prismatic rift | +3 evasion points. Strip enemy wards before the main assault. |
 | Enno · Sun Priest | 21 gold, 2 stone, 2 crystals | **Heartfire** Spend 6 HP to restore 16 HP plus healing to one ally within 3 hexes. Requires more than 6 HP. | Deep breath → Everlasting flame | +6 HP. Stay behind the lines and trade your health to save a stranded ally. |
 | Nalia · Dryad | 23 gold, 4 wood, 1 gem | **Herbal mist** Heal an ally within 2 hexes for 6 HP plus healing. Other allies adjacent to the target recover 5 HP each, excluding the caster. | Dewdrops → Forest renewal | +2 healing. Gather the wounded around one ally to share the mist. |
 | Loven · Siren | 24 gold, 2 gems, 1 metal | **Undertow dirge** Reduce strike damage by 14% through the next enemy turn for one foe within 2 hexes and up to two eligible adjacent allies of that foe with the most HP. | Low refrain → Silent sea | +4 HP. Wait for the assault party to bunch up and soften their blows. |
@@ -837,13 +898,15 @@ For example, a 34 HP unit takes a tier III site with 8 HP left. A unit with 26 H
 
 ### Random expeditions
 
+The six factions now field 38 native troop lines. Each has two new specialists with two promotion paths apiece. Choose a combat expedition to recruit them immediately. In eligible campaign chapters build your faction's first landmark tier. See [troop combinations](FORMATIONS.md) and the [combat study](CHANNELS.md).
+
 Enter seed `2026` and choose **Four-chapter tour** to play the [guided route](examples/tour.json) from a peaceful puzzle through a building project, an elimination battle and a mixed finale. Select a chapter and use **Customize chapter** to give it separate rules. A `stages` array has one entry per chapter, either `null` for shared settings or overrides excluding `seed`, `length` and `stages`.
 
 City objectives can require a three-stage `project`. Choose `off`, `trade` for the trade route, `beacon` for the healing beacon, or `either` to decide in play. The first investment locks your route. Meet the listed prerequisites or hold 2, 3 and 4 buildings respectively. Each stage takes one action. You can fund several stages in a turn and their benefits stack from your next turn. Materials, construction and training last for the chapter. Gear, supplies, experience and promotions travel with the party.
 
 Tap the dice or choose **New expedition** from the menu. Preview any chapter and realm, then choose **Embark**. For a repeatable start try seed 2026 and three chapters. Use **Import** in the generator to open [War](examples/war.json), [Puzzles](examples/puzzle.json), [City](examples/city.json) or [Mixed](examples/mixed.json). Export settings to share a starting map, or export a save from the game menu to keep your progress.
 
-- **Settings.** JSON requires `seed` (0–4294967295) and `mode` (`war`, `puzzle`, `city`, `mixed`). Choose `length` 1–8, `size` 0–2 from Small to Large, `difficulty` 0–2 for Easy, Standard or Hard, and `race` 0 Dawnfolk, 2 Moss Elves, 3 Forge Dwarves, 4 Tidekin or 5 Skywings.
+- **Settings.** JSON requires `seed` (0–4294967295) and `mode` (`war`, `puzzle`, `city`, `mixed`). Choose `length` 1–8, `size` 0–4 from Small to Giant (3 is 33×25 and 4 is 41×31), `difficulty` 0–2 for Easy, Standard or Hard, and `race` 0 Dawnfolk, 1 Duskborn, 2 Moss Elves, 3 Forge Dwarves, 4 Tidekin or 5 Skywings.
 - **War.** Choose `sides` 2–4 including your army. Each computer fights independently. Set `victory` to `leaders` to rout each army by defeating its lord or `eliminate` to hunt every last unit. Protect your own lord in either case.
 - **Puzzles.** Explore without rival armies. Stop at a glowing shrine to record it in the journal. Swap runes, light the lanterns or connect the channels. Complete any `puzzles` 1–3 seals, then use the readings and sums to solve the astral lock. Turning one dial advances the next as well.
 - **City.** Defeat all rivals and hold `buildings` 2–6 structures. Choose `richness` 1–3. Occupy production sites or collect resource caches. Start with a sawmill and quarry. Trade for missing materials. Captured structures count towards the goal.

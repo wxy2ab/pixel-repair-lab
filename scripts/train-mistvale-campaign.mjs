@@ -1,0 +1,108 @@
+// Monte Carlo policy selection for authored maps. Hold the lower-level
+// modules fixed across the three arms, including the RNG at map creation.
+import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads'
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {gzipSync,gunzipSync} from 'node:zlib'
+import {parseArgs} from 'node:util'
+const {values:args}=parseArgs({options:{
+  workers:{type:'string',default:'4'},refit:{type:'boolean'},verify:{type:'boolean'},write:{type:'boolean'},
+}})
+const books=['classic','tide','forge','dusk','grove','sky']
+const arms=['field','march','guard']
+const games=books.flatMap(book=>Array.from({length:12},(_,i)=>i).flatMap(chapter=>
+  [1,2].flatMap(difficulty=>Array.from({length:4},(_,j)=>({
+    book,chapter,difficulty,seed:(difficulty===1?387211:392511)+j
+  })))))
+const dir=new URL('../training/mistvale/campaign-v2/',import.meta.url)
+const file=new URL('paired.json.gz',dir)
+const runtime=['campaign','tide-early','tide-middle','tide-finale','grove','forge','sky','dusk',
+  'dusk-early','dusk-middle','dusk-finale','atlas-v2','legacy','units','creatures','abilities','heroes',
+  'studies','hero-ai','items','gear-advisor','pack-gear','scenarios','expeditions','puzzles','economy',
+  'tactics','engine','operations','chronicles','tide','tide-ai','wild','missions','stories','library',
+  'transport','domains','world','fog-chapters','fog','super-items','super-economy','super-invest','super-growth','budget-weights','super-budget','duel-weights','super-duel']
+async function run(batch){
+  for(const f of runtime)await import('../training/mistvale/v1/games/mistvale/'+f+'.js')
+  await import('../games/mistvale/super-ai.js')
+  const M=globalThis.MV
+  const orders={style:'balanced',heroMode:'assist',focus:0,super:true}
+  function replay({book,chapter,difficulty,seed},arm){
+    M.campaignPolicy={[book]:{[chapter]:arm}}
+    const s=book==='classic'?M.startClassic(chapter,difficulty,seed):
+      book==='tide'?M.startTide(chapter,difficulty,seed):M.startBook(book,chapter,difficulty,seed)
+    const actions=[]
+    while(s.phase==='playing'){
+      const action=M.ai(s,s.side?undefined:orders)
+      if(!action||!M.act(s,action)||actions.length>8000)throw Error(JSON.stringify({book,chapter,difficulty,seed,arm,action}))
+      actions.push(action)
+    }
+    if(!M.valid(s))throw Error('Bad end state')
+    return {win:s.phase==='won',reason:s.reason,round:s.round,actions}
+  }
+  return batch.map((index,i)=>{
+    const job=games[index]
+    const result={...job,arms:Object.fromEntries(arms.map(k=>[k,replay(job,k)]))}
+    if(i%10===9)parentPort.postMessage(10)
+    return result
+  })
+}
+async function train(){
+  const n=Number(args.workers)
+  if(!Number.isInteger(n)||n<1||n>16)throw Error('Use 1 to 16 workers')
+  let count=0
+  const batches=await Promise.all(Array.from({length:n},(_,b)=>new Promise((done,fail)=>{
+    const worker=new Worker(new URL(import.meta.url),{workerData:games.map((_,i)=>i).filter(i=>i%n===b)})
+    worker.on('message',data=>{
+      if(Array.isArray(data))done(data)
+      else if((count+=data)%50===0)console.log(count*arms.length,'games complete')
+    })
+    worker.on('error',fail)
+    worker.on('exit',code=>{if(code)fail(Error('worker exited '+code))})
+  })))
+  const rows=batches.flat().sort((a,b)=>books.indexOf(a.book)-books.indexOf(b.book)||a.chapter-b.chapter||a.seed-b.seed)
+  mkdirSync(dir,{recursive:true})
+  writeFileSync(file,gzipSync(JSON.stringify(rows),{level:9}))
+  return rows
+}
+if(!isMainThread)parentPort.postMessage(await run(workerData))
+else {
+  const rows=args.refit||args.verify?JSON.parse(gunzipSync(readFileSync(file))):await train()
+  if(rows.length!==games.length)throw Error('Incomplete pairs')
+  const weights={},results=[]
+  for(const book of books){
+    weights[book]=[]
+    for(let chapter=0;chapter<12;chapter++){
+      const group=rows.filter(r=>r.book===book&&r.chapter===chapter)
+      const wins=arms.map(k=>[1,2].map(d=>group.filter(r=>r.difficulty===d&&r.arms[k].win).length))
+      if(group.length!==8)throw Error('Incomplete chapter')
+      // Two net wins and no regression on either difficulty. Stay with
+      // the regular field planner on ties or conflicting evidence.
+      let best=0,bestGain=1
+      for(let i=1;i<arms.length;i++){
+        const gap=wins[i].map((n,j)=>n-wins[0][j])
+        if(Math.min(...gap)<0||gap[0]+gap[1]<=bestGain)continue
+        best=i
+        bestGain=gap[0]+gap[1]
+      }
+      weights[book].push(arms[best])
+      results.push({book,chapter:chapter+1,wins,selected:arms[best]})
+    }
+  }
+  // The small-board model did not clear the full-map evaluation.
+  // Preserve the incumbent models on larger maps and for city spending.
+  const stored=name=>JSON.parse(readFileSync(new URL('../'+name+'-v2/legacy.json',dir),'utf8'))
+  const {bias,weights:coefficients}=stored('duel')
+  const field={budget:stored('budget'),duel:{bias,weights:coefficients,version:1}}
+  const code='// Generated by scripts/train-mistvale-campaign.mjs --refit --write\n;(globalThis.MV??={}).campaignPolicy='+JSON.stringify(weights,null,2)+'\n'
+    +';globalThis.MV.fieldModels='+JSON.stringify(field)+'\n'
+  const policy=new URL('../games/mistvale/campaign-policy.js',import.meta.url)
+  const report=new URL('results.json',dir)
+  const json=JSON.stringify({arms,games:rows.length*arms.length,results},null,2)+'\n'
+  if(args.verify){
+    for(const [path,text] of [[policy,code],[report,json]])if(readFileSync(path,'utf8').replaceAll('\r\n','\n')!==text)throw Error('Campaign policy mismatch')
+  }else if(args.write){
+    writeFileSync(policy,code)
+    writeFileSync(report,json)
+  }
+  console.log('Training only',arms.map(k=>[k,rows.filter(r=>r.arms[k].win).length]),'selected',rows.filter(r=>r.arms[weights[r.book][r.chapter]].win).length)
+  for(const [book,a] of Object.entries(weights))console.log(book,a.join(' '))
+}

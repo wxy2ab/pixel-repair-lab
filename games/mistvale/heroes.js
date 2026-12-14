@@ -130,8 +130,8 @@
     desc:['闪避 +3 个百分点。抢在主力集火前击碎敌军的护印。','+3 evasion points. Strip enemy wards before the main assault.'],
     stats:[0,1,2],cost:{gold:24,gem:2,crystal:1},bonus:{evade:3},
     talents:[['镜砂','Mirror dust',{evade:5,might:1}],['万象裂痕','Prismatic rift',{power:2,damage:1,slots:1}]],
-    kind:'active',tactic:['碎镜术','Shatter glass','3 格内造成 8 点伤害。驱散目标全部限时增益，成功时伤害再加 6。',
-      'Deal 8 damage within 3 hexes. Dispel all timed buffs on the target and deal 6 extra damage if any were removed.']})
+    kind:'active',tactic:['碎镜术','Shatter glass','驱散 3 格内目标全部限时增益。基础真实伤害 8，驱散成功改为 14。无视防御，不暴击或会心，只受通用伤害修正。',
+      'Dispel all timed buffs from a foe within 3 hexes. Deal 8 base true damage, or 14 on a dispel. Ignores defense. No critical or perfect strikes. Only universal damage modifiers apply.']})
   specialist({id:'enno',type:'priest',name:['伊诺','Enno'],title:['燃心司祭','Ember priest'],
     desc:['生命 +6。留在前线后方，用自己的生命救回孤军。','+6 HP. Stay behind the lines and trade your health to save a stranded ally.'],
     stats:[1,0,2],cost:{gold:21,stone:2,crystal:2},bonus:{hp:6},
@@ -148,8 +148,8 @@
     desc:['生命 +4。等敌方突击队聚在一起，再压低整队的火力。','+4 HP. Wait for the assault party to bunch up and soften their blows.'],
     stats:[0,2,1],cost:{gold:24,gem:2,metal:1},bonus:{hp:4},
     talents:[['低回','Low refrain',{evade:4,spirit:1}],['无声之海','Silent sea',{power:2,hp:10,agility:1}]],
-    kind:'active',tactic:['沉潮挽歌','Undertow dirge','令 2 格内一名敌人及其相邻同伴中生命最高的两名可削弱者，普攻伤害 −14%，持续至其下回合结束。',
-      'Reduce strike damage by 14% through the next enemy turn for one foe within 2 hexes and up to two eligible adjacent allies of that foe with the most HP.']})
+    kind:'active',tactic:['沉潮挽歌','Undertow dirge','令 2 格内一名敌人及其相邻同伴中生命最高的两名可削弱者，通用伤害 −14%，持续至其下回合结束。',
+      'Reduce all damage dealt by 14% through the next enemy turn for one foe within 2 hexes and up to two eligible adjacent allies of that foe with the most HP.']})
   specialist({id:'fiora',type:'sunwing',name:['绯音','Fiora'],title:['引航翼使','Wind guide'],
     desc:['移动上限 +1。跟住刚刚赶路的先锋，助其抵达侧翼。','+1 movement. Follow a moving vanguard and give it the last push to flank.'],
     stats:[0,2,1],cost:{gold:24,wood:2,crystal:2},bonus:{mp:1},
@@ -160,14 +160,14 @@
     desc:['生命 +4。让同伴先施加减益，再用符印追击。','+4 HP. Have an ally land a debuff before detonating a rune.'],
     stats:[1,0,2],cost:{gold:24,metal:2,crystal:2},bonus:{hp:4},
     talents:[['刻痕','Etching',{power:1,might:1}],['震石铭','Quake script',{power:1,damage:2,mp:1}]],
-    kind:'active',tactic:['追咒印','Hex echo','对 2 格内一名敌人造成 8 点伤害。若其身上有减益，伤害再加 10。',
-      'Deal 8 damage to one foe within 2 hexes, plus 10 if the foe is under a debuff.']})
+    kind:'active',tactic:['追咒印','Hex echo','对 2 格内一名敌人造成 8 点基础魔法伤害。若其身上有减益，基础伤害再加 10。',
+      'Deal 8 base magic damage to one foe within 2 hexes, plus 10 if the foe is under a debuff.']})
   specialist({id:'herro',type:'smith',name:['赫沃','Herro'],title:['随军甲匠','Field armorer'],
     desc:['生命 +5。贴住前排，在包扎时一并补好护甲。','+5 HP. Stand beside the front line to patch wounds and armor together.'],
     stats:[2,0,1],cost:{gold:22,metal:3,stone:2},bonus:{hp:5},
     talents:[['随身砧','Traveling anvil',{hp:12,might:1}],['精钢铆钉','Steel rivets',{power:2,hp:12}]],
-    kind:'active',tactic:['战地铆甲','Field plating','为相邻友军恢复 6 点生命，令其所受普攻伤害降低 16%，持续本回合和下个己方回合。',
-      'Restore 6 HP to an adjacent ally and reduce incoming strike damage by 16% this turn and your next turn.']})
+    kind:'active',tactic:['战地铆甲','Field plating','为相邻友军恢复 6 点生命，物防和魔防各提高 16 个百分点，持续本回合和下个己方回合。',
+      'Restore 6 HP to an adjacent ally and grant 16 points of physical and magic defense this turn and your next turn.']})
   specialist({id:'reesha',type:'coral',name:['芮珊','Reesha'],title:['净湾守望','Cove watcher'],
     desc:['闪避 +4 个百分点。帮遭到标记的同伴摆脱追兵。','+4 evasion points. Get a marked ally out of pursuit.'],
     stats:[0,1,2],cost:{gold:21,gem:2,wood:2},bonus:{evade:4},
@@ -178,14 +178,14 @@
     desc:['闪避 +3 个百分点。瞄准前排，让闪电跳到其身后的伤兵。','+3 evasion points. Aim at a frontliner to arc lightning onto the wounded behind.'],
     stats:[0,1,2],cost:{gold:25,crystal:3,metal:1},bonus:{evade:3},
     talents:[['雷行','Thunderstep',{mp:1,evade:4}],['积云放电','Cloudburst',{power:2,reach:1}]],
-    kind:'active',tactic:['跳雷','Arc lightning','对 3 格内一名敌人造成 10 点伤害，另对其相邻同伴中生命最低者造成 6 点伤害。',
-      'Deal 10 damage to one foe within 3 hexes and 6 to the adjacent ally of that foe with the least HP.']})
+    kind:'active',tactic:['跳雷','Arc lightning','对 3 格内一名敌人造成 10 点基础魔法伤害，另对其相邻同伴中生命最低者造成 6 点基础魔法伤害。分别结算防御和暴击。',
+      'Deal 10 base magic damage to a foe within 3 hexes and 6 to its adjacent ally with the least HP. Each resolves defense and critical hits independently.']})
   specialist({id:'corven',type:'archer',name:['墨羽','Corven'],title:['望空哨兵','Sky sentry'],
     desc:['生命 +3。预判敌方飞行路线，远距离掩护后排。','+3 HP. Anticipate enemy flight paths and cover the rear from afar.'],
     stats:[1,2,0],cost:{gold:22,wood:4,metal:1},bonus:{hp:3},
     talents:[['鹰隼视野','Hawk vision',{reach:1,might:1}],['穿云翎','Cloud piercer',{damage:2,power:2}]],
-    kind:'active',tactic:['坠羽矢','Skyfall arrow','对 4 格内一名敌人造成 9 点伤害。目标能飞行时，伤害再加 10。',
-      'Deal 9 damage to one foe within 4 hexes, plus 10 if the target can fly.']})
+    kind:'active',tactic:['坠羽矢','Skyfall arrow','对 4 格内一名敌人造成 9 点基础物理伤害。目标能飞行时，基础伤害再加 10。',
+      'Deal 9 base physical damage to one foe within 4 hexes, plus 10 if the target can fly.']})
 
   // Field specialists
   specialist({
@@ -577,7 +577,9 @@
     }
     const {quality,variation,perks}=variantOf(h)
     const book=M.books?.[u.bookLord]
-    const identity=book?{name:book.name,title:book.role,description:book.rule}:u.tideLord?{name:text('澜汐','Lansi'),title:text('潮汐领主','Tidekeeper'),
+    const identity=book?{name:book.name,title:book.role,description:book.rule}:u.twilight&&u.type==='leader'?
+      {name:M.baseRank(u).name,title:text('暮影领主','Duskborn lord'),description:text('夜晚全军普攻基础伤害 +25%。领主阵亡则战败。','Your forces gain 25% base strike damage at night. Keep the lord alive.')}:
+      u.tideLord?{name:text('澜汐','Lansi'),title:text('潮汐领主','Tidekeeper'),
       description:text('可停驻深水。涨潮时从水域或桥上进攻更强。澜汐阵亡则战败。','Can hold deep water. Strikes from water and bridges gain power at high tide. Keep Lansi alive.')} : p
     return {id:h.id,name:identity.name,title:identity.title,description:identity.description,level:h.level,xp:h.xp,stats,quality,variation,perks,
       nextXP:h.level<rankCap?levelXP(h.level):null,
@@ -683,10 +685,11 @@
         h.bondRound===s.round?text('本回合已切换','Already switched this turn'):null
       // The bond remembers the borrowed roster even if this hero is from
       // another clan or the source troop does not travel to the next map.
-      const bond=type?M.twilightUnit(s,{type,branch}):null
-      const preview=M.stats({...u,hero:{...h,bond}})
+      const bond=active?h.bond:type?M.twilightUnit(s,{type,branch}):null
+      const candidate={...u,hero:{...h,bond}}
+      const preview=M.stats(candidate)
       const name=type?M.baseRank(bond).name:text('原生招式','Original attacks')
-      rows.push({type,branch,name,active,reason,attacks:preview.attacks})
+      rows.push({type,branch,name,active,reason,attacks:preview.attacks,candidate})
     }
     add(null,0)
     if(h.bond)add(h.bond.type,h.bond.branch)
@@ -772,8 +775,16 @@
       if(h.bond!==undefined){
         const bond=h.bond
         if(!bond||!M.unitTypes.includes(bond.type)||bond.type==='leader'||![0,1,2].includes(bond.branch))return false
-        const twilight=s.campaign==='dusk'&&M.twilightType(bond.type)
-        if(bond.twilight!==(twilight?true:undefined)||Object.keys(bond).length!==(twilight?3:2))return false
+        if(bond.twilight!==undefined&&bond.twilight!==true)return false
+        if(Object.keys(bond).length!==(bond.twilight?3:2))return false
+        // A learned style keeps its donor even if the next map changes
+        // allies. Its roster must exist in this chapter or an earlier one.
+        const dual=M.twilightType(bond.type)
+        if(s.config&&dual){
+          let source=false
+          for(let i=0;i<=s.chapter;i++)if(M.duskExpedition(s,i)===!!bond.twilight){source=true;break}
+          if(!source)return false
+        }else if(!!bond.twilight!==(s.campaign==='dusk'&&dual))return false
       }
       let spent=0
       for(const [id,rank] of Object.entries(h.talents)){

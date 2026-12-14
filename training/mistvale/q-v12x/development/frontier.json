@@ -1,0 +1,2575 @@
+{
+  "identity": "ae01460c60768ba8b856829fa8ed23f4f5b9c36bda535918180a7bb3a51dd8a1",
+  "overall": {
+    "v11": {
+      "played": 48,
+      "wins": 39,
+      "decisive": 1,
+      "casualties": 959,
+      "rounds": 1204
+    },
+    "v12x": {
+      "played": 48,
+      "wins": 44,
+      "decisive": 1,
+      "casualties": 904,
+      "rounds": 1081
+    }
+  },
+  "groups": {
+    "sides": {
+      "3": {
+        "v11": {
+          "played": 24,
+          "wins": 24,
+          "decisive": 0,
+          "casualties": 395,
+          "rounds": 504
+        },
+        "v12x": {
+          "played": 24,
+          "wins": 23,
+          "decisive": 0,
+          "casualties": 380,
+          "rounds": 490
+        }
+      },
+      "4": {
+        "v11": {
+          "played": 24,
+          "wins": 15,
+          "decisive": 1,
+          "casualties": 564,
+          "rounds": 700
+        },
+        "v12x": {
+          "played": 24,
+          "wins": 21,
+          "decisive": 1,
+          "casualties": 524,
+          "rounds": 591
+        }
+      }
+    },
+    "mode": {
+      "war": {
+        "v11": {
+          "played": 24,
+          "wins": 20,
+          "decisive": 1,
+          "casualties": 334,
+          "rounds": 480
+        },
+        "v12x": {
+          "played": 24,
+          "wins": 21,
+          "decisive": 1,
+          "casualties": 420,
+          "rounds": 490
+        }
+      },
+      "city": {
+        "v11": {
+          "played": 24,
+          "wins": 19,
+          "decisive": 0,
+          "casualties": 625,
+          "rounds": 724
+        },
+        "v12x": {
+          "played": 24,
+          "wins": 23,
+          "decisive": 0,
+          "casualties": 484,
+          "rounds": 591
+        }
+      }
+    },
+    "victory": {
+      "leaders": {
+        "v11": {
+          "played": 24,
+          "wins": 20,
+          "decisive": 1,
+          "casualties": 391,
+          "rounds": 545
+        },
+        "v12x": {
+          "played": 24,
+          "wins": 22,
+          "decisive": 1,
+          "casualties": 331,
+          "rounds": 460
+        }
+      },
+      "eliminate": {
+        "v11": {
+          "played": 24,
+          "wins": 19,
+          "decisive": 0,
+          "casualties": 568,
+          "rounds": 659
+        },
+        "v12x": {
+          "played": 24,
+          "wins": 22,
+          "decisive": 0,
+          "casualties": 573,
+          "rounds": 621
+        }
+      }
+    },
+    "richness": {
+      "1": {
+        "v11": {
+          "played": 16,
+          "wins": 13,
+          "decisive": 1,
+          "casualties": 232,
+          "rounds": 352
+        },
+        "v12x": {
+          "played": 16,
+          "wins": 15,
+          "decisive": 1,
+          "casualties": 198,
+          "rounds": 306
+        }
+      },
+      "2": {
+        "v11": {
+          "played": 16,
+          "wins": 12,
+          "decisive": 0,
+          "casualties": 443,
+          "rounds": 481
+        },
+        "v12x": {
+          "played": 16,
+          "wins": 16,
+          "decisive": 0,
+          "casualties": 256,
+          "rounds": 348
+        }
+      },
+      "3": {
+        "v11": {
+          "played": 16,
+          "wins": 14,
+          "decisive": 0,
+          "casualties": 284,
+          "rounds": 371
+        },
+        "v12x": {
+          "played": 16,
+          "wins": 13,
+          "decisive": 0,
+          "casualties": 450,
+          "rounds": 427
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "config": {
+        "seed": 97000000,
+        "size": 3,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "615bce5f2281a186dada56cca95c457523c01fd3a7206022ee6ca7ca7c9da6d6",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 4,
+        "commands": 324,
+        "trace": "d55952097dadf4149125e787d100af97ee760ffa1018c0a3070cab7ae7c34d33",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 39,
+        "final": "699060bf99aed86bac074ff7093c499f44a9da3b6da67a943dd647f71e6edff5"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 4,
+        "commands": 324,
+        "trace": "d55952097dadf4149125e787d100af97ee760ffa1018c0a3070cab7ae7c34d33",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 39,
+        "final": "699060bf99aed86bac074ff7093c499f44a9da3b6da67a943dd647f71e6edff5"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000001,
+        "size": 4,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "9e3fde43c4a6ba60a02f9d54bf99913bb181860849193a1df48d37a4f70f27e5",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "expedition",
+        "casualties": 18,
+        "commands": 561,
+        "trace": "87935ebdb184143fa189f9187d9f67247ffddeff56e78165b5d8c16736710eaa",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 45,
+        "final": "ab9d994bb7b9512647c9ef1d82c9f5699a78a94d86cf65e5d251312e9c7ac2e7"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 25,
+        "rounds": 25,
+        "reason": "expedition",
+        "casualties": 20,
+        "commands": 703,
+        "trace": "57de7ed830c37f2df92bc62c736d708bd9419e6f264a3d5e900a3aa6b8e1b116",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 45,
+        "final": "328ccf0c89203005460405cf9f7667c2c77410de2e23dc34a686a63a5addc9de"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000002,
+        "size": 3,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "9cad9442a38b57e1df01dd10f9f5723d54cf2f004f736ec0ef6b047dc360a2a0",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 289,
+        "trace": "713fd5eec60230265f3799a348fad3a53098ff6b82d1d08205e77d37405d4c6b",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 39,
+        "final": "08c19ba887d525df2a4ac1925bc8481954c4f0084f85283f11bd1d9afd3e6d27"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 289,
+        "trace": "713fd5eec60230265f3799a348fad3a53098ff6b82d1d08205e77d37405d4c6b",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 39,
+        "final": "08c19ba887d525df2a4ac1925bc8481954c4f0084f85283f11bd1d9afd3e6d27"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000003,
+        "size": 4,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "eaa422226064fda6ae284931aebde755aff761ebe5bc40bcd5c5889c48c6f57d",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 3,
+        "commands": 335,
+        "trace": "3792effe7ec35615a230607b23f0f9bb1c358410c3e0709952cd859eb2a08a30",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "4a6f83c9166c314664580dc9a3ca4cc5acc21e65eea3e180de90d88ccc56000a"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 3,
+        "commands": 332,
+        "trace": "2f3ca49eaee8c9b495c46b9ed63f7076b8fafae2e2a124bb680bb64764035b2a",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "3d04c3ed9982f572dae0f2d627f78ee9137d600a4f1f9cf963daf0e5a26184e3"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000004,
+        "size": 3,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "1893afbeb96362875229b20ef95bb190ba137e67f0e0926eaebc7c5e6ca4ad7e",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 28,
+        "rounds": 28,
+        "reason": "expedition",
+        "casualties": 31,
+        "commands": 685,
+        "trace": "4be222521caee9da383563f30f7d457a03ef268ce8d196c8568ad8e28f8aedc8",
+        "hp": 89,
+        "maxHP": 89,
+        "limit": 39,
+        "final": "78c9aeb928e55423303bc344f8524d2fbdcae26ed9fad8e6f177489a3602c1c5"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 28,
+        "rounds": 28,
+        "reason": "expedition",
+        "casualties": 31,
+        "commands": 685,
+        "trace": "4be222521caee9da383563f30f7d457a03ef268ce8d196c8568ad8e28f8aedc8",
+        "hp": 89,
+        "maxHP": 89,
+        "limit": 39,
+        "final": "78c9aeb928e55423303bc344f8524d2fbdcae26ed9fad8e6f177489a3602c1c5"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000005,
+        "size": 4,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "e44b9c0e17e4130458be944b3b93075460797eaa48241487da59c05e9779510c",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 6,
+        "commands": 305,
+        "trace": "05851245459bb0347794bb69026104fb240ef2e2721d0809949d0369ddcf04e2",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "8a758b587fb336d5fbc4604654190f57517b7bbd3381eb6ad588ab1928ba6fa6"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 12,
+        "rounds": 12,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 287,
+        "trace": "2fb25b663a184a4da96c10c51ef3043e77ad69c152d72c5cddd0fa2b6f06dfc4",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "84a44c3bfe06789d00b458c54d24830112900b9ecb72c12b34e411a529f8ef05"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000006,
+        "size": 4,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "7093e0e7b942431ec4a2b97ad98fe24524ec716a5bea59364361b2de885c4a9e",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 750,
+        "trace": "7be679b24ea1e83967caad960a0148b0f95d34a81120731f080e4ddaa1eb168b",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "7840e7ae0e054140396b67855bb5de9da0a0250beb5a7ae6727f69a154a5eedc"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 22,
+        "rounds": 22,
+        "reason": "expedition",
+        "casualties": 12,
+        "commands": 787,
+        "trace": "300d39083313596fcd770dcc6263807f658224068391bce945d48fb91c825417",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "34afd97a87ad6ff2dbf05107e7ad694a68d7511e592d18bd3295c26ac23f76a0"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000007,
+        "size": 3,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "93276a4df2295c3d1c610b35fb5120610a38a8e35dfc56dfd7e2981bbfa9e675",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 22,
+        "rounds": 22,
+        "reason": "expedition",
+        "casualties": 16,
+        "commands": 760,
+        "trace": "f3132d820f861100598f1666955c124373e34f205085f5b9ff08b2dad887ab2c",
+        "hp": 54,
+        "maxHP": 54,
+        "limit": 44,
+        "final": "afc440a4e9ec222747361fd4f09c5ddda50c6876199f084cf3cff5451326816c"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 18,
+        "rounds": 18,
+        "reason": "expedition",
+        "casualties": 18,
+        "commands": 653,
+        "trace": "3a6092248852d717525f282314a1a91d2f8f48780e418e38c843d31ff22f437a",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 44,
+        "final": "e51fa159d703c8f8019a742a456257ddc72e54f5017bdb2bc3cb423667b9d313"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000008,
+        "size": 4,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "68c2d6cdd6775f0b33201a9c5e5599862739cd599f6b0b0f1239e6bb229db6b1",
+      "v11": {
+        "won": true,
+        "decisive": true,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 1,
+        "commands": 441,
+        "trace": "81e88a4142bee6d64754adee40c001712f6c31892bb954e53ee73da2a90a9ae4",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "74a981a362d4054fdde808bc456910652c7504d5f40510b873a3b161d9535425"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": true,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 1,
+        "commands": 444,
+        "trace": "37bfa76f278f0d1c0e507bd0ea7ba984cd060ac6e67e01f2a0badf325189f84a",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "95491ce4802aa225c03f0bd2c1a082e8eca97db3ecff88b15905443a971a3bc5"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000009,
+        "size": 3,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "5a1ec975a381b5f594e70dfa1d2bbd3d6ec4bde9001fc67e417073643d069b6e",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 22,
+        "rounds": 22,
+        "reason": "expedition",
+        "casualties": 10,
+        "commands": 710,
+        "trace": "e4bea277187bf0553ff5fd389490251d231035e0f8f81adfec68ca8bca438df1",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 44,
+        "final": "30fa5992ba6d0c081ed831b637167587279fcd390cad7ad276c34ce39233e1ef"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 464,
+        "trace": "7485ce43213ed4c683ac857eaed458edd4800d9961014901284dea87b449928d",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 44,
+        "final": "852acd3f12380bf8b889fac0cb24a08e0b7d291c4b3cf99d90f0c95cceb86cf4"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000010,
+        "size": 4,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "06098d8c691e67eb7c3e8e7c25c9daa3e8075b79d6b2222fef004fbf9481372f",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 5,
+        "rounds": 5,
+        "reason": "leader",
+        "casualties": 4,
+        "commands": 187,
+        "trace": "1997e96cd11a16a4c6f1db24c9b8de14f27825ba89dc544eecb68a4f6fad20dc",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 50,
+        "final": "672b15491aa864d37728f75729b9c5544436bf5f1b60c832fa74ad333de496dc"
+      },
+      "v12x": {
+        "won": false,
+        "decisive": false,
+        "turns": 5,
+        "rounds": 5,
+        "reason": "leader",
+        "casualties": 4,
+        "commands": 187,
+        "trace": "1997e96cd11a16a4c6f1db24c9b8de14f27825ba89dc544eecb68a4f6fad20dc",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 50,
+        "final": "672b15491aa864d37728f75729b9c5544436bf5f1b60c832fa74ad333de496dc"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000011,
+        "size": 3,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "502baeec17095a02ac90fe36a1956ea2819d812c573317ea7108a0886f5c8c0f",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 16,
+        "rounds": 16,
+        "reason": "leader",
+        "casualties": 18,
+        "commands": 470,
+        "trace": "ac6965711b9261a219aecd52a62c34eb2e21f0b87f39f7b338f618f0d4ae879c",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 44,
+        "final": "7dbb1d0dec6d5bf15db47950a9709f6bdcae0cd8c975cd564cc3d6dc6ab7e155"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 11,
+        "rounds": 11,
+        "reason": "expedition",
+        "casualties": 3,
+        "commands": 337,
+        "trace": "bae71bbc2103dc5ce693b0976daccb79d7b4775b01359dd1201f18b4f9c864bc",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 44,
+        "final": "9f4754a12d01f84f6590c4cfc6093aebbbef6caf31f64a22f784fb3b19621198"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000012,
+        "size": 3,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 5,
+        "project": "either"
+      },
+      "opening": "85586c244d9978c6be12752e29bd71475016a192613ed6ef47e4f0f0b8c916d9",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 2,
+        "commands": 307,
+        "trace": "c74e185fca1b9e4c97c7290a18c0fc06bc65ad3c045301e3e7e78be6aaa77c47",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 49,
+        "final": "b39eefed7c0419c09ebc29d9ab4b791fb643a20467f3fe67dd4c75bc4c004b12"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 10,
+        "rounds": 10,
+        "reason": "expedition",
+        "casualties": 2,
+        "commands": 259,
+        "trace": "e7e1a5d995ed3be93e6fe841c6a46d60cc4a58de60bab06393e6e2ab058d7895",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 49,
+        "final": "02a51fada038266b9e2160ddfefbd8018994b2ac978acb5fb711fdfd5aa8c6bf"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000013,
+        "size": 4,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 6,
+        "project": "beacon"
+      },
+      "opening": "0eea0902e111e230ecac33d2c7aa432acac0653bbdf653e602ab159458b417d0",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 18,
+        "rounds": 18,
+        "reason": "expedition",
+        "casualties": 10,
+        "commands": 457,
+        "trace": "b16b99abd7eef7cb6716b3bec29ecd4535bcca04e1a5d70cdc82082059c5116b",
+        "hp": 54,
+        "maxHP": 54,
+        "limit": 56,
+        "final": "b926db4a436cdb9db2e7cd9276aad84b456865f11e26742ea4a971705bd0e91c"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 27,
+        "rounds": 27,
+        "reason": "expedition",
+        "casualties": 23,
+        "commands": 697,
+        "trace": "e12f531c03adda19c408a75b7bc25baae3959a239a0b4c112d7e98e88f23e818",
+        "hp": 55,
+        "maxHP": 55,
+        "limit": 56,
+        "final": "bc4c63dab95f54951f3680769150e593306e71a9cd4319c15cd6e5515fd0752d"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000014,
+        "size": 3,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 5,
+        "project": "trade"
+      },
+      "opening": "3b80bf1c59c49cb9160fcb3932dd4d462b9451c4e450e7f8480c6eee2a2c915e",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 23,
+        "rounds": 23,
+        "reason": "expedition",
+        "casualties": 25,
+        "commands": 701,
+        "trace": "6b9227202aaf6507023810e63c743304cbba4f75fe6cf047837ab98c1bbb5970",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 49,
+        "final": "1d9d72a64a7630f0f0e79223a2c94b7105584c33a910ec41a873231ffaf90da0"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 18,
+        "rounds": 18,
+        "reason": "expedition",
+        "casualties": 17,
+        "commands": 524,
+        "trace": "9cc0cbf82ae518fecf7550e044bac5a1c97991999f9cbbac7c8d14aa9dbf855f",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 49,
+        "final": "838e7560f5e35b0c4246508375ba266d81ab73c3bd708cb8d2c42c9c0f20910f"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000015,
+        "size": 4,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 6,
+        "project": "either"
+      },
+      "opening": "c2455efb624279f282cbe9a57fadb7135721ae9e31923c2afe56f56d6064b338",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 54,
+        "rounds": 54,
+        "reason": "expedition",
+        "casualties": 72,
+        "commands": 1819,
+        "trace": "0a124dd4dc0009c770067178ff774c7f134890bc03f5bc7666c9b8b34a0eaaf9",
+        "hp": 81,
+        "maxHP": 81,
+        "limit": 56,
+        "final": "8209678c6444e01d44e35db1bf1b7ba4428c406c37753c061bfb0e69527c5589"
+      },
+      "v12x": {
+        "won": false,
+        "decisive": false,
+        "turns": 56,
+        "rounds": 56,
+        "reason": "timeout",
+        "casualties": 71,
+        "commands": 1888,
+        "trace": "46e825d66add80271494d5cd8c862398d3484f7cc70ab2627423094588421752",
+        "hp": 79,
+        "maxHP": 79,
+        "limit": 56,
+        "final": "8fb9c50cff56e73416bd57294134b723473923c22b05cac9faa0f20567713cee"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000016,
+        "size": 3,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 5,
+        "project": "beacon"
+      },
+      "opening": "3790f306cee72f1589dbcc6ab014cbc57ef77dde968834b37891bfc8bd07780e",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 3,
+        "commands": 340,
+        "trace": "86f76485884808b09359a4a37e102852b87a1750666bccbae414d4827c0e9eec",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 49,
+        "final": "4cc968c4726ead9cada383a6ec8820846db97813b63d9c225e349c796f29406a"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 11,
+        "rounds": 11,
+        "reason": "expedition",
+        "casualties": 3,
+        "commands": 276,
+        "trace": "ed0b3d5d635bd755628f505f3ff871ab20c61c1cb4b1e1b9764de0b056e5048c",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 49,
+        "final": "df53bf6343e12a97dcb9f144db83c5a552df1c9f72334ab623c014e8f15b8f0b"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000017,
+        "size": 4,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 6,
+        "project": "trade"
+      },
+      "opening": "57bb177d28eef40cd2e1b024a5aadc7d528bad36b5661a4b0e06dea9ad0b24eb",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 19,
+        "rounds": 19,
+        "reason": "expedition",
+        "casualties": 13,
+        "commands": 515,
+        "trace": "db8545e4a9197ea5bcf9a202a8293abfb554de0ce9b4f4397e9a3eb6ef161925",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 56,
+        "final": "5c4b28aa30ed4e9f7e220b31a3f248c828fd5e86b24ea876730ee5149affbf52"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 14,
+        "rounds": 14,
+        "reason": "expedition",
+        "casualties": 5,
+        "commands": 383,
+        "trace": "d6ecaebe3d0c70cbf6938c78021782110280e02686431cf3e6ece92ccc10027f",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 56,
+        "final": "89dd8f1415510f8a3976180c02aad2780e3dff3b219bb7aa4d35ac2bcfb66390"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000018,
+        "size": 4,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 6,
+        "project": "beacon"
+      },
+      "opening": "db45328f4b11e7eb169e8b4b43c39c1bf9cdb546979bcca3c441cee3044d3eea",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 31,
+        "rounds": 31,
+        "reason": "expedition",
+        "casualties": 17,
+        "commands": 991,
+        "trace": "d467c06ae396c54f67c9418f626e9baba265f85d4c23309e28b02821f4d16890",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "579cf37d3aff348ae99f42d84e2d60c20d5bc011e1597ccbd0601f1c889e4d4d"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 23,
+        "rounds": 23,
+        "reason": "expedition",
+        "casualties": 11,
+        "commands": 690,
+        "trace": "3b8149638f444c49266e7e147e75d3b8d8dc4a61566f9cb0a4a3403b6998a779",
+        "hp": 56,
+        "maxHP": 56,
+        "limit": 61,
+        "final": "d816c67526fd340c70e7c41b9f27270c7f5675679777d2d066d1cf2caab410d1"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000019,
+        "size": 3,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 5,
+        "project": "trade"
+      },
+      "opening": "df2f6fc05f9e004b80264f44e80ec560b64fc1b6ebeaa8218755f1e7ccffddf5",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 11,
+        "rounds": 11,
+        "reason": "leader",
+        "casualties": 6,
+        "commands": 339,
+        "trace": "19464a7350727dc5827a82e4d2647a19ad07df189ed0287877486a833e8a3805",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 54,
+        "final": "f4e472d4b8067a47d14921fb1be2ff77c2e1e22cbae20f0154adf53147d06380"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 18,
+        "rounds": 18,
+        "reason": "expedition",
+        "casualties": 14,
+        "commands": 536,
+        "trace": "1b9295230e852f42cf9f3a968eb00f352c2c9e92e4f8f846d9ae2b1766574820",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 54,
+        "final": "76b97a268d11676348b897aaa5122c8e5f7ed1be05486098263c2b62f63d3c68"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000020,
+        "size": 4,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 6,
+        "project": "either"
+      },
+      "opening": "580c3cad9f63cd2fe1584d75fd71fbb95d08c92a591c7d517278f88532f6a593",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 30,
+        "rounds": 30,
+        "reason": "expedition",
+        "casualties": 11,
+        "commands": 652,
+        "trace": "437c37e4079a3f0fc026ca520fe60f63f363bf35e6e99348a3b24ac7e3df9bb8",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "d6e30e21a65056b813c2da49d019634382474dede8e8dffa10c5347ce0c151e4"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 18,
+        "rounds": 18,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 565,
+        "trace": "5cd035aaff4798ce4ef5f874c83cd9ea00dd6ffcbf1390706b5d63191bde4281",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "d0c096d02492d32ec279e5264b973accdbe56f24ea2140c48ac2e53b7ee4f672"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000021,
+        "size": 3,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 5,
+        "project": "beacon"
+      },
+      "opening": "e92f0819ca72cfc4727ae0d438056d4dcad104f79ae12e87bc5d335499aa4247",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 34,
+        "rounds": 34,
+        "reason": "expedition",
+        "casualties": 11,
+        "commands": 751,
+        "trace": "8cc8dcf767c4fc81fcc9924aa00626eab9cbf5fbba0ad147599e4ca8dc346431",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 54,
+        "final": "8a685746b65efa91e3d0c5f62b69cfce4e211509f5c2df473ebe3aeb2deda28a"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 615,
+        "trace": "c54767a34d23e4e10d674ab6a4315b359cd10f1d504b99859ffdadd071a53fb2",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 54,
+        "final": "d6f33b1a60395e134111468584bd232780415414295e63f2f4ae9397b84a59fd"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000022,
+        "size": 4,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 6,
+        "project": "trade"
+      },
+      "opening": "9d7655e05f06a6d2e47b51b818afa4abf22edc1029d054be2f7f8353aadb0ee4",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 61,
+        "rounds": 61,
+        "reason": "timeout",
+        "casualties": 75,
+        "commands": 2382,
+        "trace": "1fd73d305a7b30edae4e9540d634715f012cc8fb7e5533190b6596ffe64eee7a",
+        "hp": 73,
+        "maxHP": 89,
+        "limit": 61,
+        "final": "5c50fdca5fb387a1b8ebf2c5047362b5ace4b847c897405825fabd4c783ae8aa"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 24,
+        "rounds": 24,
+        "reason": "expedition",
+        "casualties": 15,
+        "commands": 878,
+        "trace": "486bf5f31c308b669d53e2e26bbd467b221aca44282db550622fcd67818987aa",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "b36ea184eefbc921b57107e5c9142acf8dd9c0f1680e016c2fd0e3c33669aaae"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000023,
+        "size": 3,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "city",
+        "victory": "leaders",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 5,
+        "project": "either"
+      },
+      "opening": "93517a1b669cd7a7a956f7c4e7fd1597d8929bd8987fbd62c0df6cd1ec085758",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 32,
+        "rounds": 32,
+        "reason": "expedition",
+        "casualties": 21,
+        "commands": 781,
+        "trace": "9b7d7bfcd4e50ec78d0bf53b159f1d6fd5c55844b581821deaef7f4dfbc789e4",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 54,
+        "final": "0c508dc4e88cb5bdb0cec7aa1d238813267cedaf26f774352af3eef2fba63eae"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 30,
+        "rounds": 30,
+        "reason": "expedition",
+        "casualties": 36,
+        "commands": 1004,
+        "trace": "a43c6dbd66dcae5c493fc38c6841efd872d9c3b458bed8575341ba894be97a31",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 54,
+        "final": "26e5725ae2ca119b671913d045f9799dd26db46b8a645c6ca130a467aff0eeb0"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000024,
+        "size": 4,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "02f16a40de1eda59ee9d78b9d166c47fd2d429eac024346948baba4730a98b7e",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 16,
+        "rounds": 16,
+        "reason": "expedition",
+        "casualties": 6,
+        "commands": 430,
+        "trace": "3899d009a3798d1806f81d589361565beeb3adf6604d9a3a28498b80f5f7f274",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 52,
+        "final": "a9644284962e6861580949d05bc8a1d3c330bb969eb345836580c2daea523638"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 16,
+        "rounds": 16,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 432,
+        "trace": "18d3d66f3b0d4e1bc711b9b5846841c82770444c9bc2673c412407ca0d5ae704",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 52,
+        "final": "cd0d821547be074e534f0a9418af7b6db32588c89fe4a012d0de13ac4e2bb955"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000025,
+        "size": 3,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "bcfa35b29689aeaff2554e447a7a64b07ac6d7e4a255a5d9e2a2802e84734d7d",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 10,
+        "rounds": 10,
+        "reason": "expedition",
+        "casualties": 3,
+        "commands": 271,
+        "trace": "0c681a304d02ed0c8ca471015e00da10e400cd7b3c6d568e7fa498fc71df1c88",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 45,
+        "final": "ea43d98406776cd75a5ac6092b52b5723415731d3f702feecf8ca47d938ad052"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 12,
+        "rounds": 12,
+        "reason": "expedition",
+        "casualties": 10,
+        "commands": 294,
+        "trace": "87e29ec5fcf20abc521803bd37c824ec520c471440ab2282dc465eb557dbd425",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 45,
+        "final": "953db3e98427efb97a70cb7b49eb0794e86762b4f74345b6f4403e7494bc8e26"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000026,
+        "size": 4,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "2b3c1725d34c1416b84ed2eae373b68f76b37c3027e8df798bd258827ed47ce7",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "expedition",
+        "casualties": 17,
+        "commands": 542,
+        "trace": "f76b4186695ea5b743f4545382a3604c80c907886b69f4654eef8504d1d85a85",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 52,
+        "final": "045dfaeb889422d114505a9255e8bd9ff10f6341dc74699f661e9878e1ecd039"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 35,
+        "rounds": 35,
+        "reason": "expedition",
+        "casualties": 44,
+        "commands": 1004,
+        "trace": "ce793390b5b4d6bc89804b1ba496ca6788e74d33e71358decdd955e304665393",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 52,
+        "final": "08d0a2591d79b42d9961a1f2468708475572830876899e5d4d52f269d3b53d30"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000027,
+        "size": 3,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "630e2fce69f0a1e5875ac1d32877cef8597d0b21ad28d38876219b62b6851ca8",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 16,
+        "rounds": 16,
+        "reason": "expedition",
+        "casualties": 4,
+        "commands": 411,
+        "trace": "0f8c1f10dbf68ec1e1bad5c1a7ede5a8268e1891014d34263b9ebed83ffb7aef",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "bacbc1c3b17940f3045bed53294b883bf922e0e70242c213d8a0a8235b46f24d"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 6,
+        "commands": 408,
+        "trace": "20fdee7cba4dd3ffb8532199e597a769b972858d85a09050a4e49a97ce940753",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "cb2714a6f680aae20578921ff931d2840c2a8cb76ee2d85bb9c5502d905dc83e"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000028,
+        "size": 4,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "776bf2a74eb7db27f2f7eefcbb20dcac7b67b8fc3609b34e9b007ed12ec2e8b8",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 30,
+        "rounds": 30,
+        "reason": "expedition",
+        "casualties": 27,
+        "commands": 966,
+        "trace": "c766ce8c328c445fd64469dd11384f65f114c7947e7099787a3ba491c0220d4f",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 52,
+        "final": "6dda38cbaa95b069efc71a1df8d45b5fe20ef329c695236a372b6806889656dd"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 32,
+        "rounds": 32,
+        "reason": "expedition",
+        "casualties": 27,
+        "commands": 1001,
+        "trace": "c40845cc8bd7ff6083c89f818ce2e4e27155e63b07d50ffbaf8b8e2b4a12a387",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 52,
+        "final": "ccbb67b86861908bfcbab947366b496da46c68b113584c270c23f32c132fc6a2"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000029,
+        "size": 3,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "9aa9916ac45b50606204d5ed134b666f12a639e5ceaf2cf3779a3a41cd054863",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 27,
+        "rounds": 27,
+        "reason": "expedition",
+        "casualties": 19,
+        "commands": 635,
+        "trace": "57a382cbf0c9906e469f1c47b4dd2ed92bee291ec0404d8575ab9cba8d1dbb11",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "b4c0bf394e78cb606bfe170c1c4f0c2c802eec90315a7aa5db7744a42579680a"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 13,
+        "rounds": 13,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 285,
+        "trace": "8603719d53dace95198cebf9f24f2b8645efade7e254f6a2a3da2fc929340ec4",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 45,
+        "final": "83c83224fe23db1f581b3046273802b10f4168106c5452d48b535cabdefe90aa"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000030,
+        "size": 3,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "2cd3ef51109581cf178bd67d7cd0f28afd7fa4b9bc40868caf0178c45766163b",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 17,
+        "rounds": 17,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 574,
+        "trace": "9b575ff978c41ded8a232427706b54a3e124bcb77713b9bd9261094d58541dbc",
+        "hp": 49,
+        "maxHP": 49,
+        "limit": 50,
+        "final": "5d2bc3aeccff559814924bc33fc782ab742cae7496cab9017dcabee884992287"
+      },
+      "v12x": {
+        "won": false,
+        "decisive": false,
+        "turns": 50,
+        "rounds": 50,
+        "reason": "timeout",
+        "casualties": 75,
+        "commands": 1594,
+        "trace": "c0212a9d8a2f35aa62254c60617912f4c5fd833b8891b48ae7594037b3f13ec9",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "d8f1b0cb382fd718adf03d3dadd26226d23b9b043fe10ebc22c7926f0d322f8b"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000031,
+        "size": 4,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "0e48e6205008c6f4dc283cdd879c9929fa892fa79f0cc6fd6493fda002bd270f",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "leader",
+        "casualties": 25,
+        "commands": 761,
+        "trace": "b739b78d13c385e615edb782578f3462f58002ce9bce2073ee0ff19fd3cec12f",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 57,
+        "final": "f771775498d21e400648b9aca4b76f45026c127d7347f6a69e0ba61142265797"
+      },
+      "v12x": {
+        "won": false,
+        "decisive": false,
+        "turns": 28,
+        "rounds": 28,
+        "reason": "leader",
+        "casualties": 41,
+        "commands": 1064,
+        "trace": "d1b4c0aae3a0d5f2e20540430e3676b41d1549718b8138210b04bb02bb20f580",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 57,
+        "final": "4be55760c8fd6c708c36ce64543005fa4fc6361d8a71935571d4ac7d5d07ca15"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000032,
+        "size": 3,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "c7db750e5a4f4f504da40acec0fb06e3ab277905fe498f4849896f57934cab13",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 17,
+        "rounds": 17,
+        "reason": "expedition",
+        "casualties": 15,
+        "commands": 526,
+        "trace": "e120ef82d4aa2ea31ac9f2f1a1489cc84b19399fe08612e78adebdd39a130188",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "26161a03127888ddbbf2349c4eae5a627bd2fb5405f2551fa043e2c3f28db1f6"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 20,
+        "rounds": 20,
+        "reason": "expedition",
+        "casualties": 16,
+        "commands": 608,
+        "trace": "d4d265fd159df002eb37156b69be5eb7042e5f7bb7938c65a3ce381d46cb65c6",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "fb024be6ad43ec69d04aa1f30ebb5f353b595566f2e4556030f6925b381daeaa"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000033,
+        "size": 4,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3
+      },
+      "opening": "d8cd36485ad08ae6cd6c7ab03d1f80372696c530ba4bc6643f6de08662446ee7",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 26,
+        "rounds": 26,
+        "reason": "expedition",
+        "casualties": 10,
+        "commands": 861,
+        "trace": "f093ec8ce915ca735127e037bb46945751a687c2aa233a9da948f490abd2d6fc",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 57,
+        "final": "d4d72d9ece06364dfd54f098fe0b30eee72fd48556a6b56b6d8b70298dccf0fa"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 32,
+        "rounds": 32,
+        "reason": "expedition",
+        "casualties": 28,
+        "commands": 1092,
+        "trace": "bab0c9b2bc4030f6a2216f50ebef6b89712c6ae40ae2fd5657df7bb308d615c9",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 57,
+        "final": "7ab214711213f69caca0ac48ac564c0caeb85f3b9ad1068a907a4bed1876b97a"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000034,
+        "size": 3,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1
+      },
+      "opening": "325995b070a33ea81a53131e268671bc442826a04fe4006f3c79c20b0046d147",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 20,
+        "rounds": 20,
+        "reason": "expedition",
+        "casualties": 13,
+        "commands": 596,
+        "trace": "daf878c40b989ebceb30310cc42122ac41572029974c9f3387db85945b8dd23a",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "e4ead187c81de510ce41abb8cf915604d192475f4b4ac7869dba37fb168651f8"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 15,
+        "rounds": 15,
+        "reason": "expedition",
+        "casualties": 5,
+        "commands": 479,
+        "trace": "0c3554c8c9c66058d6cc5fd2621843c67ea97ea0b98cccce503edc7d624247ea",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 50,
+        "final": "d2413cdc41d3eae2e1a07fd0374453856b7cc0887a5e2c3043deec514d34f722"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000035,
+        "size": 4,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "war",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2
+      },
+      "opening": "536423aab29bafcb1f64bb57f6505698bcff26edd840a6dc5792894a056a6ae9",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 57,
+        "rounds": 57,
+        "reason": "timeout",
+        "casualties": 62,
+        "commands": 1726,
+        "trace": "78a634964c94f08231e009a5aaf205967487427a0b414c94cbe1b41f9c997f6a",
+        "hp": 64,
+        "maxHP": 64,
+        "limit": 57,
+        "final": "4435f60acafcf34ce76b182d6aec7e821d601597dce40f2edf36cc4e3128979c"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 32,
+        "rounds": 32,
+        "reason": "expedition",
+        "casualties": 35,
+        "commands": 1033,
+        "trace": "2b0cc01c9bc9c986c1c253512449bcc38d1cb059fd5cf9bf6f396626f5535e30",
+        "hp": 56,
+        "maxHP": 56,
+        "limit": 57,
+        "final": "a72f38bce605ffafa4a93d39425b970ae0b984272deee7fd4d8ed77440b832d5"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000036,
+        "size": 4,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 5,
+        "project": "beacon"
+      },
+      "opening": "a98468ff814f25b05a2034f7a8c300afdb1f692ab9ffd7d662afbceca1ef212b",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 24,
+        "rounds": 24,
+        "reason": "expedition",
+        "casualties": 19,
+        "commands": 742,
+        "trace": "e438d22a7e3290fcf0e44cde2a2836f26ed87213dea384290f1b9aed14bde28b",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 62,
+        "final": "93902feba13cb911c48a1c4eff9a730071ea2f84f8272bd5111967d023f3b4bb"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "expedition",
+        "casualties": 10,
+        "commands": 602,
+        "trace": "0049f024ac3b561d0aefdc1b2257df6f0eed0cf1ec114e757d2499a2b909339b",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 62,
+        "final": "9a3e91aaae79f3a65194e6a6076ec4e07a6ed7e3a9a8803f01394c886657d5eb"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000037,
+        "size": 3,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 6,
+        "project": "trade"
+      },
+      "opening": "169666ffdd2e6d3452dd8fc8404c46e73c8e809ad87437ebc55ec781e3bfbf3b",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 16,
+        "rounds": 16,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 405,
+        "trace": "ab79c94082518f7ecdb725849f2359b1879a2832c905fd898cb84f2ea52ad948",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 56,
+        "final": "73132da3218309b849cb4072ae7938ea388428da3e7f5eacfa86867319d9bab0"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 14,
+        "rounds": 14,
+        "reason": "expedition",
+        "casualties": 6,
+        "commands": 387,
+        "trace": "7f9c2146c8dc1435d1afd64f988d53fb807b1edf4de206890715f9213089f87b",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 56,
+        "final": "232826e531756cfcd8a405e94eb05d3b4d568107d310e339695de778b1f188a8"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000038,
+        "size": 4,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 5,
+        "project": "either"
+      },
+      "opening": "ea3f7de1742764de949eafbbcd9b75c37ac06a26fcf78b4278acca8fe6d3340d",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 18,
+        "rounds": 18,
+        "reason": "expedition",
+        "casualties": 15,
+        "commands": 500,
+        "trace": "8fef8f5ba414996b5148f993971e8620598fcd087c0af9b0343cbe6bfa55d5d6",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 62,
+        "final": "d55e95bca964901901472deda1771995d3cffe15e277ab9714a684a9ba5fdd34"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 14,
+        "rounds": 14,
+        "reason": "expedition",
+        "casualties": 4,
+        "commands": 402,
+        "trace": "d90d0ec6c6af209dbf9ef5a5e6cb482ae0d64932c1f0bac5b314e6b9cc063a4c",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 62,
+        "final": "965883045ba2428a7f83853930d8e2d399bea2d50802e70ce9bf87197aca8354"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000039,
+        "size": 3,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 6,
+        "project": "beacon"
+      },
+      "opening": "5a61e48fd24296663d90020052d0b71e6a6639b9e3ef9a135d67f20cc631fba3",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 23,
+        "rounds": 23,
+        "reason": "expedition",
+        "casualties": 17,
+        "commands": 645,
+        "trace": "e5350ce8d91031ae8540b330c11d6aa4d33ddeb3494fe91d2722bc67b4bd77f3",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 56,
+        "final": "841dce93b25452c79a552596381b0e5487c617cb9033d6c0fc61ac5d82dae19f"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 23,
+        "rounds": 23,
+        "reason": "expedition",
+        "casualties": 14,
+        "commands": 611,
+        "trace": "b06adad1585fdc54c2464939102f79bd90ce7f653590df04ede68df3f4ec96cf",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 56,
+        "final": "9e59108d92f37ab2b788a4923d0a5a11c977806c75a7b4ae537c72f5bd14cc85"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000040,
+        "size": 4,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 5,
+        "project": "trade"
+      },
+      "opening": "4f6b4c6133cd835af01b55b7a9e642b3feb2f4749017e299a0e300b1614bab8d",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 40,
+        "rounds": 40,
+        "reason": "expedition",
+        "casualties": 59,
+        "commands": 1381,
+        "trace": "141e44c0b848c888ecbfb46496b9a7b12cf6909bc2617d944ed086550310d1d8",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 62,
+        "final": "87ba92578922bfe894990491178d2ddd0dcce4f4a8147f8d5814834d64ee568e"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 30,
+        "rounds": 30,
+        "reason": "expedition",
+        "casualties": 28,
+        "commands": 1014,
+        "trace": "f9a82da451266680c9fe15b69ad9b8d6ebe1a1babdff149d5adfc8471af2d1f6",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 62,
+        "final": "b554277c25bfb24ec2f0db4d662b16cf3b23a71b0ece08762fa0ed502cb5f6bb"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000041,
+        "size": 3,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 3,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 6,
+        "project": "either"
+      },
+      "opening": "b365f4f6931857a13a1a2266f4846102c149b9472e12633bfdd883ca30fc0d98",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 16,
+        "rounds": 16,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 364,
+        "trace": "07f6df9b1adc1e327d37c066359e54808b18774e053b024cbb37285e87b44370",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 56,
+        "final": "384baf509c92db4504e933b44b17401d87c8a23a6112a721238cfa85d28fca51"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 23,
+        "rounds": 23,
+        "reason": "expedition",
+        "casualties": 23,
+        "commands": 568,
+        "trace": "71f44a3d8edb50192b1c92023b0fb2d9902725513284d9c8206b7d5bb404c45f",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 56,
+        "final": "0e4e6ea026735e9eac92d25459038a4c520ad3c252978bcfb58f6c2a1ecf5431"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000042,
+        "size": 3,
+        "difficulty": 2,
+        "race": 0,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 6,
+        "project": "trade"
+      },
+      "opening": "41e1182e1d044c5d4034ac9a0bfc935cd6891a8c23cf24a086db4e8599ac667d",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 46,
+        "rounds": 46,
+        "reason": "expedition",
+        "casualties": 35,
+        "commands": 1456,
+        "trace": "f231ded3d667796b3329ac37d663639387faa23569c050c8183efd483447da83",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "d56b5400a12139a21a0da10a2db2649ae51364c7a1fb7466269f6dc2ac51b3a6"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 21,
+        "rounds": 21,
+        "reason": "expedition",
+        "casualties": 17,
+        "commands": 720,
+        "trace": "83df7161ea933d15261de0246d0bdf34517245c3919998eae1b15818aa39b581",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "d49b363ff088be0cf1627fb0ecbb5b699ce836a51b6bed7eab567b2ecbcdc358"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000043,
+        "size": 4,
+        "difficulty": 2,
+        "race": 1,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 5,
+        "project": "either"
+      },
+      "opening": "649974eff1550b09bb6c6af5888c8bd2981213c0839e15ff09af6ac308c47410",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 58,
+        "rounds": 58,
+        "reason": "expedition",
+        "casualties": 65,
+        "commands": 1895,
+        "trace": "e1b152c21d70c554183139d1085448c416edb268ff205eb33f75faaf574d63fd",
+        "hp": 47,
+        "maxHP": 47,
+        "limit": 67,
+        "final": "3068e2a612d529b8e74fb0854c4fe69a0cadd4e04553652186daa9df9bf936b5"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 53,
+        "rounds": 53,
+        "reason": "expedition",
+        "casualties": 68,
+        "commands": 2178,
+        "trace": "978713c5d9d9b023e8d8cc9251abaed15cdf7a5787f49165bf9f0f619fcadd28",
+        "hp": 46,
+        "maxHP": 46,
+        "limit": 67,
+        "final": "d7ebf31b9e2dcf60bcb430439922e84fcee7695cfe05c547b273daae36c4f78a"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000044,
+        "size": 3,
+        "difficulty": 2,
+        "race": 2,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 6,
+        "project": "beacon"
+      },
+      "opening": "68b0936a704a0e9d24ec77584d4a9dc21b68e3f0152b68dcea9a62f9d5b93761",
+      "v11": {
+        "won": true,
+        "decisive": false,
+        "turns": 27,
+        "rounds": 27,
+        "reason": "expedition",
+        "casualties": 8,
+        "commands": 606,
+        "trace": "87494cdc9abadda4da431a1422c80ef87e437a509c2269476195fc1307e7752b",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "2ef1cd0182eaa83003fb6b41d1566a58b686c5d318d0496da7da5dee45525a8b"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 20,
+        "rounds": 20,
+        "reason": "expedition",
+        "casualties": 13,
+        "commands": 630,
+        "trace": "b138c6c971f9f651bb9d77d36724b0adbcc13271e1fb9972d58ae6fd5875fcf4",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 61,
+        "final": "f40780684a4237d888160dfb0941857e55bf7c2e8a27ab922fd0c8ca3debef14"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000045,
+        "size": 4,
+        "difficulty": 2,
+        "race": 3,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 2,
+        "buildings": 5,
+        "project": "trade"
+      },
+      "opening": "1d08f3c831230016c101d5dfed9fe6ba7cc26889f9dcef354e114c0d40519656",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 67,
+        "rounds": 67,
+        "reason": "timeout",
+        "casualties": 69,
+        "commands": 2384,
+        "trace": "852f0be3e52be07ac91f0d546c7ff8db9ebbc934edf7a4f94506e48ac0e17038",
+        "hp": 56,
+        "maxHP": 56,
+        "limit": 67,
+        "final": "89e7a28a2bb307a071a84deaa763dea59b828194ccfd329441ac2beb51d72fb1"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 36,
+        "rounds": 36,
+        "reason": "expedition",
+        "casualties": 19,
+        "commands": 1188,
+        "trace": "5983fd1b3b90e110ca468de7de48a348e902b6557bc8acf5e81101a73ee03069",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 67,
+        "final": "b1c32ed93a1c78e5b19d41c42f0804fa478ea3627fe65bc40dd281807327578c"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000046,
+        "size": 3,
+        "difficulty": 2,
+        "race": 4,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 3,
+        "buildings": 6,
+        "project": "either"
+      },
+      "opening": "d07a8879d40606870ec7133df3f91f60bd3dfc8158580119b0fe2db936e2ae4f",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 12,
+        "rounds": 12,
+        "reason": "leader",
+        "casualties": 10,
+        "commands": 405,
+        "trace": "6d94bc1fe1a1097db6cea12e02ed8d183736afbf5d75b4aabd5c1e0f63815d0d",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 61,
+        "final": "472dd4c558d78c514a63be3be22c31d2601e498629bb12dde09733940fb51b4b"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 49,
+        "rounds": 49,
+        "reason": "expedition",
+        "casualties": 62,
+        "commands": 1645,
+        "trace": "d8c490ba8341d220916ddb6ff9d04aa110a56d99078f2925e96e320bfe6d7dd5",
+        "hp": 81,
+        "maxHP": 81,
+        "limit": 61,
+        "final": "6bf741f575e53bd065018e7f4db1e4b34b8fb629e4c31c3bfa2a42a2eb28aa8c"
+      }
+    },
+    {
+      "config": {
+        "seed": 97000047,
+        "size": 4,
+        "difficulty": 2,
+        "race": 5,
+        "length": 1,
+        "mode": "city",
+        "victory": "eliminate",
+        "sides": 4,
+        "fog": "all",
+        "frontier": "all",
+        "neutral": "random",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        },
+        "richness": 1,
+        "buildings": 5,
+        "project": "beacon"
+      },
+      "opening": "8b681ea2a83dfc96a91de9b2fe001df7af6b966b89b9ddc08c2916c268857839",
+      "v11": {
+        "won": false,
+        "decisive": false,
+        "turns": 34,
+        "rounds": 34,
+        "reason": "leader",
+        "casualties": 47,
+        "commands": 1065,
+        "trace": "f4e57a60edc50a6d9aa7bb065356125d4f8bc5916e4b219447733285af876cbc",
+        "hp": 0,
+        "maxHP": 0,
+        "limit": 67,
+        "final": "1d5af5d61a3d54dc6d5512f1001fc93cd8553e600a3a4c70a71f3c456aa8a676"
+      },
+      "v12x": {
+        "won": true,
+        "decisive": false,
+        "turns": 17,
+        "rounds": 17,
+        "reason": "expedition",
+        "casualties": 7,
+        "commands": 553,
+        "trace": "6ccdadefab517b48d1972f4d4b86daebb41422ae0ba6b74db9a5120bdbd5b450",
+        "hp": 48,
+        "maxHP": 48,
+        "limit": 67,
+        "final": "e2ae92bf4e4730948590845afefbadebc842a7494f27c81b30ab544f8329dce2"
+      }
+    }
+  ]
+}

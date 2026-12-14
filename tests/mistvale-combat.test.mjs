@@ -64,7 +64,8 @@ test('promotion expands marksman range to four and falloff applies to both sides
     for (const strike of [forecast.attacker, forecast.defender]) {
       assert.equal(strike.reach, 4)
       assert.equal(strike.falloff, (distance - 1) * 12)
-      assert.equal(strike.damage, Math.round(strike.base * (100 - strike.falloff) / 100))
+      assert.equal(strike.resistance, strike===forecast.attacker ? 2 : 1)
+      assert.equal(strike.damage, Math.round(strike.base * (100 - strike.falloff - strike.resistance) / 100))
     }
   }
 })

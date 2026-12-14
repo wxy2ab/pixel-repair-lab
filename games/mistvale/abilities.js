@@ -28,20 +28,27 @@
     return Math.max(-10, Math.min(10, power))
   }
   const character = {
-    damage: label('伤害', 'damage'), guard: label('减伤', 'damage reduction'),
+    damage: label('通用伤害', 'all damage'), guard: label('物防和魔防', 'physical and magic defense'),
     accuracy: label('命中', 'accuracy'), evade: label('闪避', 'evasion'),
+    crit: label('暴击率', 'critical chance'),
+    physicalDefense: label('物防', 'physical defense'), magicDefense: label('魔防', 'magic defense'),
+    physicalDamage: label('物理伤害', 'physical damage'), magicDamage: label('魔法伤害', 'magic damage'),
   }
   function change(stat, power) {
     const text = character[stat]
     const n = (power > 0 ? '+' : '−') + Math.abs(power)
-    const percent = stat === 'damage' || stat === 'guard'
+    const percent = !['accuracy','evade','crit'].includes(stat)
     return label(text.zh + ' ' + n + (percent ? '%' : ' 个百分点'), n + (percent ? '% ' : ' points of ') + text.en)
   }
-  function describe({kind, stat, cleanse, enemy}, power) {
+  function describe({kind, stat, cleanse, enemy, damageType}, power) {
     if (kind === 'restore') return label('为一支友军补充最多 ' + power + ' SP，不消耗对方的行动。',
       'Restore up to ' + power + ' SP to one ally without using their action.')
-    if (kind === 'attack') return label('对一名敌人造成 ' + power + ' 点常规伤害，可暴击或会心。必中且不会被反击。',
-      'Deal ' + power + ' normal damage to one foe. Can score a critical or perfect strike. Cannot miss or trigger a counterattack.')
+    if (kind === 'attack') {
+      if (damageType === 'true') return label('命中造成 ' + power + ' 点真实伤害，只受通用伤害修正。无视防御，可闪避，无反击、暴击和会心。',
+        'Deal ' + power + ' true damage on hit. Only universal damage modifiers apply. Ignores defense. Can miss. No counter, critical or perfect strike.')
+      return label('基础' + (damageType === 'magic' ? '魔法' : '物理') + '伤害 ' + power + '。可闪避，无反击，可暴击或会心。',
+        'Deal ' + power + ' base ' + damageType + ' damage. Can miss, crit or strike perfectly. No counter.')
+    }
     if (kind === 'heal') return label(
       '为一支友军恢复 ' + power + ' 点生命，另加施法者的治疗值' + (cleanse ? '，清除全部减益。' : '。'),
       'Restore ' + power + ' HP plus the caster’s healing to one ally.' + (cleanse ? ' Clear all debuffs.' : ''))
@@ -50,8 +57,16 @@
       ? label('令一名敌人' + text.zh + '，覆盖其下次行动回合。', 'One foe gets ' + text.en + ' through its next turn.')
       : label('令一支友军' + text.zh + '，持续本回合和下个己方回合。', 'Give one ally ' + text.en + ' for this turn and your next turn.')
   }
+  // A specialised status occupies the same timed slot as a universal one.
+  // Opposite signs have separate slots. Passive auras keep their own rules.
+  const family = { physicalDefense:'guard', magicDefense:'guard', physicalDamage:'damage', magicDamage:'damage' }
+  const statusGroups = new Set()
   function registerSkill(skill) {
     skill.spCost ??= skill.kind === 'attack' ? 3 : 2
+    if (skill.kind === 'buff' || skill.kind === 'debuff') {
+      skill.group = skill.kind + '-' + (family[skill.stat] ?? skill.stat)
+      statusGroups.add(skill.group)
+    }
     skill.description = describe(skill, skill.power)
     skills[skill.id] = skill
   }
@@ -59,7 +74,7 @@
   // the caster's death cannot change a bonus the other player has seen.
   function skillInfo(u, id, boost = M.heroPower?.(u) ?? 0, s) {
     const skill = skills[id]
-    if (!skill || skill.kind === 'restore') return skill
+    if (!skill || skill.kind === 'restore' || skill.damageType === 'true') return skill
     // A penalty may weaken a debuff, but it cannot reverse its sign.
     boost = Math.max(1 - Math.abs(skill.power), boost + fieldPower(s, u))
     if (!boost) return skill
@@ -116,6 +131,9 @@
   const lookout = aura('远望', 'Far sight', 2, 'accuracy', 9)
   const shade = aura('林荫', 'Canopy', 1, 'evade', 6)
   const wind = aura('流云', 'Cloud cover', 2, 'evade', 8)
+  const shelter = aura('灯下结界','Lamplight',1,'magicDefense',10)
+  const windbreak = aura('折风','Windbreak',1,'physicalDefense',9)
+  const vigil = aura('墓园守望','Gravewatch',2,'guard',10)
 
   // Each row is base rank, first promotion, second promotion. Active healing
   // also checks final stats so a new promotion or equipped bell works instantly.
@@ -127,6 +145,12 @@
     miner: [null, null, valor], tidelance: [null, guard], coral: [null, null, bulwark],
     turtle: [guard, bulwark, valor], falcon: [sight, lookout, sight],
     sunwing: [null, sight, valor], gryphon: [valor, glory, wind],
+    outrider: [null,null,sight], lamplancer: [shelter,shelter,shelter],
+    wispwing: [null,null,shade], gravepike: [vigil,bulwark,vigil],
+    briarbow: [null,null,shade], rootcaller: [null,guard],
+    boltguard: [null,null,guard], cinderseer: [shelter,shelter,shelter],
+    reefbow: [null,sight], foamrider: [null,null,valor],
+    skybow: [null,null,lookout], windward: [windbreak,windbreak,windbreak],
   }
   const actions = {
     leader: ['rally', 'rally', 'ward'], infantry: [null, null, 'fracture'], archer: ['mark', 'mark', 'aim'],
@@ -137,6 +161,12 @@
     tidelance: [null, null, 'aim'], coral: [null, null, 'ward'], siren: ['haze', 'weaken', 'haze'],
     turtle: [null, null, 'fracture'], falcon: [null, 'mark'], tempest: ['weaken', 'haze', 'aim'],
     sunwing: ['aim', null, 'aim'], gryphon: [null, null, 'veil'],
+    outrider: ['mark','mark','aim'], lamplancer: ['ward','ward','rally'],
+    wispwing: ['haze','weaken','haze'], gravepike: ['weaken','ward','fracture'],
+    briarbow: ['veil','mark','haze'], rootcaller: ['haze','weaken','fracture'],
+    boltguard: ['aim','mark','ward'], cinderseer: ['ward','fracture','ward'],
+    reefbow: ['mark','mark','haze'], foamrider: ['weaken','fracture','aim'],
+    skybow: ['mark','aim','mark'], windward: ['ward','ward','rally'],
   }
   const dusk = { leader: ['weaken', 'weaken', 'ward'], mage: ['weaken', 'fracture', 'haze'], priest: [null, null, 'haze'] }
   const cures = {
@@ -153,20 +183,46 @@
     status('wake', '银色尾波', 'Silver wake', 3, 'evade', -10)
     status('dazzle', '幻光鳞粉', 'Prism dust', 3, 'accuracy', -12)
     status('thunder', '雷鸣助阵', 'Thunder call', 3, 'damage', 15)
+    status('bracehorn', '角阵护卫', 'Horn shelter', 1, 'guard', 25)
+    status('foxlight', '狐火引路', 'Foxlight', 3, 'evade', 9)
+    status('sear', '灼蚀', 'Caustic burn', 3, 'guard', -14)
+    healing('nectar', '流光蜜', 'Luminous nectar', 2, 7, true)
+    status('refraction', '棱镜指引', 'Refraction', 3, 'accuracy', 12)
+    status('sporecloud', '麻痹孢雾', 'Numbing spores', 3, 'damage', -15)
+    status('venom', '蚀甲毒', 'Corrosive venom', 1, 'guard', -25)
+    status('discflash', '耀日闪', 'Sun flash', 1, 'accuracy', -19)
     const shell = aura('熔岩背甲', 'Cinder plates', 1, 'guard', 12)
+    const reef = aura('龟背礁', 'Living reef', 1, 'guard', 13)
+    const watch = aura('听风', 'Wind sense', 2, 'accuracy', 6)
+    const facets = aura('晶壁', 'Crystal wall', 2, 'guard', 8)
+    const cap = aura('伞下藏身', 'Cap cover', 1, 'evade', 8)
     Object.assign(auras, {
       briarhart: [shade, shade, wind], slagboar: [shell, bulwark, valor],
       mistlynx: [null, wind, valor], tidewyrm: [null, guard],
       glowmoth: [null, guard, shade], stormrook: [sight, sight, lookout],
+      mossbuck: [null, guard, valor], shadefox: [null, shade],
+      shellback: [reef, bulwark, sight], emberlizard: [null, null, shell],
+      lanternbee: [null, wind], galeowl: [watch, lookout, wind],
+      prismguard: [facets, bulwark, valor], shardling: [null, sight, facets],
+      capwarden: [cap, cap, shade], sporeling: [null, null, shade],
+      duneserpent: [null, valor], sunscarab: [null, sight, guard],
     })
     Object.assign(actions, {
       slagboar: [null, null, 'fracture'], mistlynx: ['unlace', 'veil', 'unlace'],
       tidewyrm: ['wake', 'wake', 'wake'], glowmoth: ['dazzle', null, 'dazzle'],
       stormrook: [null, 'thunder', 'aim'],
+      mossbuck: ['bracehorn', 'bracehorn', 'rally'], shadefox: ['foxlight', 'unlace', 'dazzle'],
+      shellback: [null, 'ward', 'wake'], emberlizard: ['sear', 'sear', 'fracture'],
+      lanternbee: [null, null, 'weaken'], galeowl: [null, 'mark', 'veil'],
+      prismguard: [null, 'ward', 'fracture'], shardling: ['refraction', 'refraction'],
+      capwarden: [null, 'ward'], sporeling: ['sporecloud', 'sporecloud'],
+      duneserpent: ['venom', 'venom', 'sear'], sunscarab: ['discflash', 'dazzle', 'discflash'],
     })
     Object.assign(cures, {
       briarhart: ['dewdrop', 'spring', 'dewdrop'], tidewyrm: [null, null, 'tide'],
       glowmoth: ['ray', 'spring', 'ray'],
+      lanternbee: ['nectar', 'spring'], shardling: [null, null, 'ray'],
+      capwarden: [null, null, 'bloom'], sporeling: ['aid', null, 'spring'],
     })
   }
   M.registerCreatureSkills = registerCreatureSkills
@@ -175,22 +231,24 @@
   // promotion and study slots. Either module may be loaded first.
   function registerHeroArts() {
     if (!M.heroTactic || skills.art_sethi) return
-    function art(hero, type, kind, reach, power, stat) {
+    function art(hero, type, kind, reach, power, effect) {
       const { name, description } = M.heroTactic(hero)
       const id = 'art_' + hero, enemy = kind === 'attack' || kind === 'debuff'
+      const stat = kind === 'attack' ? undefined : effect
       skills[id] = { id, art: hero, type, name, description, kind, reach, power, stat, enemy, spCost: 3,
-        group: stat ? kind + '-' + stat : kind, duration: stat ? (enemy ? 1 : 2) : 0 }
+        group: stat ? kind + '-' + stat : kind, duration: stat ? (enemy ? 1 : 2) : 0,
+        ...(kind === 'attack' ? { damageType:effect } : {}) }
     }
-    art('sethi', 'mage', 'attack', 3, 8)
+    art('sethi', 'mage', 'attack', 3, 8, 'true')
     art('enno', 'priest', 'heal', 3, 16)
     art('nalia', 'dryad', 'heal', 2, 6)
     art('loven', 'siren', 'debuff', 2, -14, 'damage')
     art('fiora', 'sunwing', 'heal', 2, 4)
-    art('tamu', 'runist', 'attack', 2, 8)
+    art('tamu', 'runist', 'attack', 2, 8, 'magic')
     art('herro', 'smith', 'buff', 1, 16, 'guard')
     art('reesha', 'coral', 'buff', 2, 10, 'evade')
-    art('kolan', 'tempest', 'attack', 3, 10)
-    art('corven', 'archer', 'attack', 4, 9)
+    art('kolan', 'tempest', 'attack', 3, 10, 'magic')
+    art('corven', 'archer', 'attack', 4, 9, 'physical')
   }
   M.registerHeroArts = registerHeroArts
   registerHeroArts()
@@ -234,7 +292,7 @@
       .sort((a, b) => b.hp - a.hp || a.id - b.id).slice(0, 2)
       .map(u => ({ id: u.id, amount: 0, until: expiry(s, u, skill) }))
     return near.sort((a, b) => a.hp - b.hp || a.id - b.id).slice(0, 1)
-      .map(u => ({ id: u.id, amount: 0, damage: Math.min(6, u.hp) }))
+      .map(u => ({ id: u.id, amount: 0, damage: 6 }))
   }
   function previewFor(s, caster, skill, target) {
     if (!target || target.hp <= 0 || target.id === caster.id || skill.enemy !== (target.side !== caster.side) ||
@@ -253,9 +311,11 @@
       }
       if (skill.art === 'tamu' && current.some(e => skills[e.skill].kind === 'debuff')) p.bonus = 10
       if (skill.art === 'corven' && (target.transport?.airborne || M.stats(target).mobility.fly)) p.bonus = 10
-      p.damage = Math.min(target.hp, skillInfo(caster, skill.id, undefined, s).power + (p.bonus ?? 0))
-      Object.assign(p,M.skillImpact(s,caster,target,p.damage))
-      for(const e of p.extra??[])Object.assign(e,M.skillImpact(s,caster,byId(s,e.id),e.damage))
+      // Resolve each defender separately. Clipping the raw power to remaining
+      // health here would incorrectly let a wounded, armored unit survive.
+      const power = skillInfo(caster, skill.id, undefined, s).power + (p.bonus ?? 0)
+      Object.assign(p, M.skillImpact(s, caster, target, power, skill))
+      for (const e of p.extra ?? []) Object.assign(e, M.skillImpact(s, caster, byId(s, e.id), e.damage, skill))
       return p
     }
     if (skill.cleanse || skill.art === 'reesha') p.cleanses = current.filter(e => skills[e.skill].enemy).length
@@ -304,7 +364,7 @@
     if (parts.length) p.detail = label(parts.map(p => p.zh).join(' · '), parts.map(p => p.en).join(' · '))
     return p
   }
-  // Skills are guaranteed hits. Use a separate, reproducible roll per
+  // Independent hit and impact draws per
   // recipient so a chain spell cannot shift later weapon rolls. Previewing,
   // saving and reopening a cast never generate a fresh draw.
   function skillRoll(s,caster,receiver,skill){
@@ -312,6 +372,14 @@
       Math.imul(receiver,0xc2b2ae35)^Math.imul(s.skillCasts,0x27d4eb2d)
     for(let i=0;i<skill.length;i++)n=Math.imul(n^skill.charCodeAt(i),0x01000193)
     return n
+  }
+  function skillMiss(word,chance) {
+    // Finalize a salted copy. The original word still drives the existing
+    // impact roll. Adjacent seeds must not share their high bits.
+    let n=word^0x61c88647
+    n=Math.imul(n^(n>>>16),0x7feb352d)
+    n=Math.imul(n^(n>>>15),0x846ca68b)
+    return ((n^(n>>>16))>>>0)/4294967296*100>=chance
   }
   function skillCast(s, action, events) {
     if (action?.kind !== 'skill') return false
@@ -329,6 +397,11 @@
     const fallen = []
     function apply(target, effect) {
       const receiver = byId(s, target)
+      const word=effect.damage?skillRoll(s,id,target,skill):0
+      if(effect.damage&&skillMiss(word,effect.chance)){
+        events.push({kind:'skill',id,skill,target,amount:0,damage:0,chance:effect.chance,miss:true})
+        return
+      }
       if (effect.cleanses || effect.dispels) {
         const remove = effect.cleanses ? 'debuff' : 'buff'
         receiver.effects = receiver.effects.filter(e => skills[e.skill].kind !== remove)
@@ -347,7 +420,8 @@
       if (effect.sp) event.sp = restoreSP(receiver, effect.sp)
       for(const key of ['cleanses','dispels','move','selfCost'])if(effect[key])event[key]=effect[key]
       if (effect.damage) {
-        const impact=M.impactAt(s,effect,skillRoll(s,id,target,skill))
+        event.chance=effect.chance
+        const impact=M.impactAt(s,effect,word)
         if(impact)event.impact=impact
         event.damage=impact?effect[impact+'Damage']:effect.damage
       }
@@ -370,7 +444,8 @@
     }
   }
   function skillEffects(s, u) {
-    const result = { damage: 0, guard: 0, accuracy: 0, evade: 0, list: [] }
+    const result = { damage: 0, guard: 0, accuracy: 0, evade: 0, crit: 0,
+      physicalDefense: 0, magicDefense: 0, physicalDamage: 0, magicDamage: 0, list: [] }
     if (!u || u.hp <= 0) return result
     // Inborn traits remain in force alongside timed effects and nearby auras.
     const traits = M.heroPassive?.(u)
@@ -401,7 +476,7 @@
     for (const u of s.units) {
       if (u.sp !== undefined && (!Number.isInteger(u.sp) || u.sp < 0 || u.sp > skillCap(u))) return false
       if (u.effects === undefined) continue
-      if (!Array.isArray(u.effects) || !u.effects.length || u.effects.length > 8) return false
+      if (!Array.isArray(u.effects) || !u.effects.length || u.effects.length > statusGroups.size) return false
       const seen = new Set()
       for (const e of u.effects) {
         if (!e || typeof e.skill !== 'string' || !Object.hasOwn(skills, e.skill) ||
@@ -432,21 +507,54 @@
     return true
   }
 
-  // Compare sure damage against every available attack on the same target.
-  // Finishing blows and risk-free casts from beyond normal reach take priority.
-  function attackScore(s, caster, target, damage, extra) {
-    const lethal = damage === target.hp
-    if (!lethal) {
-      const attacks = M.stats(caster).attacks
-      const risk = caster.type === 'leader' ? 1.5 : caster.hero ? 1 : .5
-      for (let i = 0; i < attacks.length; i++) {
-        const duel = M.preview(s, caster.id, target.id, i)
-        if (!duel) continue
-        const retaliation = M.expected(duel.defender)
-        if (retaliation < caster.hp && M.expected(duel.attacker) - retaliation * risk >= damage + extra) return 0
+  // Compare expected exchange outcomes, including a failed finishing blow.
+  function attackScore(s, caster, target, cast, extra) {
+    const score=cast.expected+extra+(target.gear==='phoenix'?0:30*cast.killChance)
+    const attacks=M.stats(caster).attacks
+    const risk=caster.type==='leader'?1.5:caster.hero?1:.5
+    for (let i=0;i<attacks.length;i++) {
+      const duel=M.preview(s,caster.id,target.id,i)
+      if(!duel)continue
+      const odds=M.exchangeOdds(caster,target,duel)
+      if(odds.dealt+30*odds.kill-risk*(odds.taken+30*odds.loss)>=score)return 0
+    }
+    return score+(target.type==='leader'?15*cast.chance/100:0)
+  }
+  // Estimate the benefit of a specialist status from attacks that actually
+  // reach a recipient now. A true-damage cast can never justify a typed buff.
+  function specialistScore(s, caster, target, skill, ready, allies, foes) {
+    const defense = family[skill.stat] === 'guard'
+    const others = !skill.enemy ? foes : defense ? ready.filter(v => v !== caster) : allies
+    if (!defense && !skill.enemy && !ready.includes(target)) return 0
+    const stats = M.combatProfile(s, target)
+    const power = Math.abs(skillInfo(caster, skill.id, undefined, s).power)
+    const critical = skill.stat === 'crit'
+    function benefit(type) {
+      if (type === 'true') return 0
+      if (critical) {
+        const current = type === 'magic' ? stats.magicCrit : stats.crit
+        return Math.min(power, skill.enemy ? current : 45 - current) / 2
+      }
+      if (!skill.stat.startsWith(type)) return 0
+      const value = stats[skill.stat]
+      const room = defense ? (skill.enemy ? value + 30 : 55 - value) : 60 - value - stats.allDamage
+      return Math.min(power, room)
+    }
+    let best = 0
+    for (const other of others) {
+      const source = defense ? other : target, victim = defense ? target : other
+      for (const a of M.stats(source).attacks) {
+        if (M.inReach(s,source,victim,a.reach))
+          best = Math.max(best, a.damage * a.strikes * benefit(a.magic ? 'magic' : 'physical') / 100)
+      }
+      for (const id of abilities(source)) {
+        const a = skills[id]
+        if (a.kind === 'attack' && skillPoints(source) >= a.spCost && M.inReach(s,source,victim,a.reach))
+          best = Math.max(best, a.power * benefit(a.damageType) / 100)
       }
     }
-    return damage + extra + (lethal ? 30 : 0) + (target.type === 'leader' ? 15 : 0)
+    if (best <= 0) return 0
+    return 7 + best + (target.type === 'leader' ? 3 : 0) + (defense && !skill.enemy && target.hp <= 20 ? 3 : 0)
   }
   // A support order should not prevent another hero from saving the lord
   // or following up with a finishing blow. Each caster spends its own action.
@@ -469,8 +577,8 @@
       for (const id of abilities(u)) {
         const spell = skills[id]
         if (spell.spCost <= sp || spell.spCost > sp + gain) continue
-        if (spell.kind === 'attack' && foes.some(v => previewFor(s, u, spell, v)?.damage === v.hp))
-          score = Math.max(score, 22)
+        if (spell.kind === 'attack') for(const v of foes)
+          score = Math.max(score, 22*(previewFor(s,u,spell,v)?.killChance??0))
         if (!u.side && spell.kind === 'heal' && allies.some(v => v.type === 'leader' &&
           v.hp * 2 <= M.stats(v).hp && previewFor(s, u, spell, v)?.amount)) score = 26
       }
@@ -504,12 +612,10 @@
           } else if (attack) {
             const arc = preview.extra?.[0], second = arc && byId(s, arc.id)
             const visible=second&&(s.side||!s.fog||M.explored(s,second))
-            const finish = visible && second.hp <= arc.damage
-            if (goal && target.hp > preview.damage && !canStrike && !finish) continue
-            const extra = (preview.dispels ?? 0) * 4 + (visible ? M.expectedHit(arc) : 0) +
-              (finish ? 30 : 0) + (visible&&second.type === 'leader' ? 15 : 0) +
-              M.expectedHit(preview)-preview.damage
-            score = attackScore(s, caster, target, preview.damage, extra)
+            if (goal && preview.killChance < .5 && !canStrike && !(visible && arc.killChance >= .5)) continue
+            const extra = (preview.dispels ?? 0) * 4 * preview.chance/100 +
+              (visible ? arc.expected + 30*arc.killChance + (second.type==='leader'?15*arc.chance/100:0) : 0)
+            score = attackScore(s,caster,target,preview,extra)
           } else if (skill.kind === 'heal') {
             const critical = target.hp * 2 <= M.stats(target).hp
             const lord = target.type === 'leader', hero = lord || !!target.hero
@@ -528,6 +634,9 @@
             const threats = group.filter(v => allies.some(u => M.inReach(s, v, u)))
             if (!threats.length || (canStrike && threats.length < 2)) continue
             score = 4 + threats.length * 6
+          } else if (skill.stat === 'crit' || Object.hasOwn(family, skill.stat)) {
+            score = specialistScore(s,caster,target,skill,ready,allies,foes)
+            if (canStrike) score -= 5
           } else if (skill.enemy) {
             // Set up a hit only if another ally can exploit it immediately.
             const attackers = ready.filter(u => u !== caster && M.inReach(s, u, target)).length
@@ -540,7 +649,7 @@
             if (!defense && (target.acted || (commander && !foes.some(v => M.inReach(s, target, v))))) continue
             score = 10 + rescue + (target.type === 'leader' ? 3 : target.hero ? 2 : 0) + (defense && target.hp <= 20 ? 2 : 0)
           }
-          if (score && skill.school && !attack) score += Math.abs(skillInfo(caster,id,undefined,s).power) / 10
+          if (score > 0 && skill.school && !attack) score += Math.abs(skillInfo(caster,id,undefined,s).power) / 10
           if (score > best) {
             best = score
             command = { kind: 'skill', id: caster.id, skill: id, target: target.id }

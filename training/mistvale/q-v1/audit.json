@@ -1,0 +1,305 @@
+{
+  "full": false,
+  "winner": "initial",
+  "turns": 4108,
+  "opening": {
+    "balance": 0,
+    "muster": 1,
+    "assault": 0,
+    "guard": 479,
+    "claim": 0,
+    "supply": 0,
+    "invest": 0,
+    "train": 0
+  },
+  "all": {
+    "balance": 613,
+    "muster": 182,
+    "assault": 171,
+    "guard": 2461,
+    "claim": 1,
+    "supply": 140,
+    "invest": 418,
+    "train": 122
+  },
+  "switched": 443,
+  "outOfBounds": 686,
+  "openingQ": [
+    {
+      "n": 120,
+      "q": -0.404558,
+      "realized": -0.529773,
+      "winPct": 20.833333
+    },
+    {
+      "n": 120,
+      "q": -0.076421,
+      "realized": 0.249202,
+      "winPct": 64.166667
+    },
+    {
+      "n": 120,
+      "q": 0.195693,
+      "realized": 0.651213,
+      "winPct": 86.666667
+    },
+    {
+      "n": 120,
+      "q": 0.577918,
+      "realized": 0.739015,
+      "winPct": 91.666667
+    }
+  ],
+  "results": {
+    "overall": {
+      "n": 480,
+      "totals": {
+        "model": {
+          "wins": 316,
+          "timeouts": 88,
+          "pct": 65.833333
+        },
+        "guard": {
+          "wins": 225,
+          "timeouts": 231,
+          "pct": 46.875,
+          "modelMinusPolicyPct": {
+            "mean": 18.958333,
+            "low": 14.794845,
+            "high": 23.121822
+          }
+        },
+        "balance": {
+          "wins": 212,
+          "timeouts": 29,
+          "pct": 44.166667,
+          "modelMinusPolicyPct": {
+            "mean": 21.666667,
+            "low": 16.069996,
+            "high": 27.263337
+          }
+        },
+        "random": {
+          "wins": 170,
+          "timeouts": 77,
+          "pct": 35.416667,
+          "modelMinusPolicyPct": {
+            "mean": 30.416667,
+            "low": 25.518514,
+            "high": 35.314819
+          }
+        },
+        "ordinary": {
+          "wins": 462,
+          "timeouts": 0,
+          "pct": 96.25,
+          "modelMinusPolicyPct": {
+            "mean": -30.416667,
+            "low": -34.84924,
+            "high": -25.984093
+          }
+        }
+      }
+    },
+    "war": {
+      "n": 255,
+      "totals": {
+        "model": {
+          "wins": 225,
+          "timeouts": 6,
+          "pct": 88.235294
+        },
+        "guard": {
+          "wins": 225,
+          "timeouts": 17,
+          "pct": 88.235294,
+          "modelMinusPolicyPct": {
+            "mean": 0,
+            "low": -4.218225,
+            "high": 4.218225
+          }
+        },
+        "balance": {
+          "wins": 128,
+          "timeouts": 2,
+          "pct": 50.196078,
+          "modelMinusPolicyPct": {
+            "mean": 38.039216,
+            "low": 31.060976,
+            "high": 45.017455
+          }
+        },
+        "random": {
+          "wins": 126,
+          "timeouts": 0,
+          "pct": 49.411765,
+          "modelMinusPolicyPct": {
+            "mean": 38.823529,
+            "low": 31.997269,
+            "high": 45.64979
+          }
+        },
+        "ordinary": {
+          "wins": 247,
+          "timeouts": 0,
+          "pct": 96.862745,
+          "modelMinusPolicyPct": {
+            "mean": -8.627451,
+            "low": -12.710057,
+            "high": -4.544845
+          }
+        }
+      }
+    },
+    "city": {
+      "n": 225,
+      "totals": {
+        "model": {
+          "wins": 91,
+          "timeouts": 82,
+          "pct": 40.444444
+        },
+        "guard": {
+          "wins": 0,
+          "timeouts": 214,
+          "pct": 0,
+          "modelMinusPolicyPct": {
+            "mean": 40.444444,
+            "low": 34.017232,
+            "high": 46.871657
+          }
+        },
+        "balance": {
+          "wins": 84,
+          "timeouts": 27,
+          "pct": 37.333333,
+          "modelMinusPolicyPct": {
+            "mean": 3.111111,
+            "low": -5.207316,
+            "high": 11.429538
+          }
+        },
+        "random": {
+          "wins": 44,
+          "timeouts": 77,
+          "pct": 19.555556,
+          "modelMinusPolicyPct": {
+            "mean": 20.888889,
+            "low": 14.059947,
+            "high": 27.717831
+          }
+        },
+        "ordinary": {
+          "wins": 215,
+          "timeouts": 0,
+          "pct": 95.555556,
+          "modelMinusPolicyPct": {
+            "mean": -55.111111,
+            "low": -62.077083,
+            "high": -48.145139
+          }
+        }
+      }
+    },
+    "project": {
+      "n": 55,
+      "totals": {
+        "model": {
+          "wins": 0,
+          "timeouts": 46,
+          "pct": 0
+        },
+        "guard": {
+          "wins": 0,
+          "timeouts": 55,
+          "pct": 0,
+          "modelMinusPolicyPct": {
+            "mean": 0,
+            "low": 0,
+            "high": 0
+          }
+        },
+        "balance": {
+          "wins": 9,
+          "timeouts": 16,
+          "pct": 16.363636,
+          "modelMinusPolicyPct": {
+            "mean": -16.363636,
+            "low": -26.230899,
+            "high": -6.496374
+          }
+        },
+        "random": {
+          "wins": 1,
+          "timeouts": 28,
+          "pct": 1.818182,
+          "modelMinusPolicyPct": {
+            "mean": -1.818182,
+            "low": -5.381818,
+            "high": 1.745455
+          }
+        },
+        "ordinary": {
+          "wins": 54,
+          "timeouts": 0,
+          "pct": 98.181818,
+          "modelMinusPolicyPct": {
+            "mean": -98.181818,
+            "low": -101.745455,
+            "high": -94.618182
+          }
+        }
+      }
+    },
+    "threeSide": {
+      "n": 124,
+      "totals": {
+        "model": {
+          "wins": 89,
+          "timeouts": 19,
+          "pct": 71.774194
+        },
+        "guard": {
+          "wins": 58,
+          "timeouts": 58,
+          "pct": 46.774194,
+          "modelMinusPolicyPct": {
+            "mean": 25,
+            "low": 16.128079,
+            "high": 33.871921
+          }
+        },
+        "balance": {
+          "wins": 58,
+          "timeouts": 4,
+          "pct": 46.774194,
+          "modelMinusPolicyPct": {
+            "mean": 25,
+            "low": 14.324162,
+            "high": 35.675838
+          }
+        },
+        "random": {
+          "wins": 62,
+          "timeouts": 18,
+          "pct": 50,
+          "modelMinusPolicyPct": {
+            "mean": 21.774194,
+            "low": 12.640547,
+            "high": 30.90784
+          }
+        },
+        "ordinary": {
+          "wins": 123,
+          "timeouts": 0,
+          "pct": 99.193548,
+          "modelMinusPolicyPct": {
+            "mean": -27.419355,
+            "low": -35.616537,
+            "high": -19.222173
+          }
+        }
+      }
+    }
+  }
+}

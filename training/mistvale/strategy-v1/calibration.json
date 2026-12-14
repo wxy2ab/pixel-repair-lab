@@ -1,0 +1,58 @@
+{
+  "boards": 1500,
+  "games": 6000,
+  "trainingBoards": 1200,
+  "validationBoards": 300,
+  "models": {
+    "material": {
+      "w": [
+        0.470376,
+        0,
+        0,
+        0,
+        0
+      ],
+      "states": 831,
+      "accuracy": 0.706378,
+      "brier": 0.200649,
+      "pairs": 188,
+      "pairAccuracy": 0.611702
+    },
+    "equal": {
+      "w": [
+        0.428853,
+        0.428853,
+        0.428853,
+        0.428853,
+        0.428853
+      ],
+      "states": 831,
+      "accuracy": 0.708785,
+      "brier": 0.193789,
+      "pairs": 188,
+      "pairAccuracy": 0.654255
+    },
+    "learned": {
+      "w": [
+        0.428829,
+        0.731999,
+        1.260093,
+        0.112922,
+        0.331327
+      ],
+      "states": 831,
+      "accuracy": 0.732852,
+      "brier": 0.179937,
+      "pairs": 188,
+      "pairAccuracy": 0.691489
+    }
+  },
+  "selected": "learned",
+  "conversion": [
+    1,
+    1.706972,
+    2.938451,
+    0.263326,
+    0.772632
+  ]
+}

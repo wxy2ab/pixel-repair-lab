@@ -109,7 +109,7 @@
     return (attack+defense)/3+Math.min(5,support)
   }
   // Use only available equipment and supplies. Avoid swapping gear repeatedly.
-  function supplies(s,own){
+  function supplies(s,own,foes){
     const chief=own.find(u=>u.type==='leader')
     const injured=own.filter(u=>u.hp<M.stats(u).hp)
       .sort((a,b)=>(a===chief?0:a.hp/M.stats(a).hp)-(b===chief?0:b.hp/M.stats(b).hp))
@@ -121,7 +121,8 @@
       const trainee=own.find(u=>M.usable(s,u,'medal')&&u.xp>=4)
       if(trainee)return use(trainee,'medal')
     }
-    for(const item of ['crown','phoenix','prism','boots','cloak','bell']){
+    const specialized=['deepheart','riftbrand','wardglass','keenlens','moonquartz','lamellar','unityseal']
+    for(const item of ['crown','phoenix',...specialized,'prism','boots','cloak','bell']){
       if(!s.bag[item]||(item==='crown'&&own.some(u=>u.gear==='crown')))continue
       let best=-Infinity,wearer
       for(const u of own){
@@ -129,12 +130,36 @@
         const r=M.stats(u)
         // Relics belong with the lord. A prism scales with strike count,
         // while boots need a mobile scout to exploit a flanking route.
-        const value=item==='crown'||item==='phoenix'?(u===chief?10:0):gearFit(s,u,item)+
+        const value=specialized.includes(item)&&M.gearAdvisor?
+          M.gearAdvisor(s,u,item).score:item==='crown'||item==='phoenix'?(u===chief?10:0):gearFit(s,u,item)+
           (item==='prism'?Math.max(...r.attacks.map(a=>a.strikes)):
            item==='boots'?r.mp/3:item==='cloak'&&M.atLayer(s,u.z).tiles[u.y][u.x]==='f'?2:0)
         if(value>best){best=value;wearer=u}
       }
       if(wearer)return {kind:'equip',id:wearer.id,item}
+    }
+    // Save tonics for a visible engagement. Prefer protection under immediate
+    // threat. Don't spend a dose on a sure finish or an unreachable target.
+    if(!s.bag.hawkbrew&&!s.bag.oakbalm&&!s.bag.veilmist)return
+    for(const u of own){
+      if(u.tonic)continue
+      const profile=M.combatProfile(s,u)
+      for(const foe of foes){
+        for(const attack of M.stats(foe).attacks){
+          const item=attack.magic?'veilmist':'oakbalm'
+          if(!s.bag[item]||!M.inReach(s,foe,u,attack.reach))continue
+          if((attack.magic?profile.magicDefense:profile.physicalDefense)>=50)continue
+          const hit=M.forecast(s,foe,u,attack).attacker
+          if(hit.multiplier>35&&M.expected(hit)>=Math.max(9,u.hp*.65)&&M.usable(s,u,item))return use(u,item)
+        }
+      }
+      if(u.acted||!s.bag.hawkbrew||!M.usable(s,u,'hawkbrew'))continue
+      for(const foe of foes)for(const attack of M.stats(u).attacks){
+        if(!M.inReach(s,u,foe,attack.reach))continue
+        const hit=M.forecast(s,u,foe,attack).attacker
+        if(hit.crit<37&&hit.damage<foe.hp&&hit.damage*hit.strikes>=foe.hp*.65&&M.expected(hit)<foe.hp)
+          return use(u,'hawkbrew')
+      }
     }
   }
   // The delivery hex or a gate may be occupied when control changes hands.
@@ -251,14 +276,76 @@
   }
   // Each AI move returns one public command. A handover never teleports units,
   // bypasses prices, restores spent actions or advances the combat RNG.
-  function ordersAI(s,prefs={},combatScore){
+  // A reverse route to a fixed objective is independent of moving troops
+  // on a static surface. Share its costs across orders and equivalent
+  // movement profiles. Paths for actual orders still come from M.moves.
+  const fieldsByMap=new WeakMap()
+  function distanceTo(s,u,goals){
+    const map=M.mapOf(s)
+    if(map.w<33||!s.config||u.guard||s.shifts||s.domains||u.transport||map.portals.length||
+       u.z||goals.some(p=>p.z)||!u.side&&s.units.some(v=>!v.side&&['nemi','sira'].includes(v.hero?.id))){
+      const field=M.routes(s,u,goals)
+      return p=>field.get(M.villageKey(p))?.cost??10000
+    }
+    const {w,h}=map,n=w*h,id=p=>p.x+w*p.y
+    let cache=fieldsByMap.get(map)
+    if(!cache){
+      const edges=Array.from({length:n},(_,i)=>M.neighbors(i%w,Math.floor(i/w))
+        .filter(p=>p.x>=0&&p.x<w&&p.y>=0&&p.y<h).map(id))
+      fieldsByMap.set(map,cache={edges,profiles:new Map(),fields:new Map()})
+    }
+    const r=M.stats(u),profile=JSON.stringify(r.mobility)
+    const dens=M.wildUnits?.(s)?.map(id)??[]
+    const stamp=profile+'/'+r.mp+'/'+dens.join(',')+'/'+goals.map(id).join(',')
+    if(cache.fields.has(stamp))return cache.fields.get(stamp)
+    let grid=cache.profiles.get(profile)
+    if(!grid){
+      const cost=new Uint8Array(n),pass=new Uint8Array(n)
+      for(let i=0;i<n;i++){
+        const a=M.terrainInfo(s,i%w,Math.floor(i/w),u,0,r)
+        cost[i]=Number.isFinite(a.cost)?a.cost:0
+        pass[i]=Number(a.transit??false)
+      }
+      cache.profiles.set(profile,grid={cost,pass})
+    }
+    const {cost}=grid,pass=grid.pass.slice()
+    for(const i of dens)pass[i]=1
+    const dist=new Uint16Array(n).fill(10000),cross=new Uint16Array(n).fill(65535)
+    const buckets=[goals.map(id)]
+    // A later path is useful only when its unbroken crossing is shorter.
+    // Encode that crossing in the quotient and the cell in the remainder.
+    for(let t=0;t<buckets.length;t++){
+      const layer=buckets[t]
+      if(!layer)continue
+      for(const entry of layer){
+        const i=entry%n,water=Math.floor(entry/n)
+        if(cross[i]<=water)continue
+        cross[i]=water
+        if(t<dist[i])dist[i]=t
+        const step=cost[i]||1
+        const bucket=buckets[t+step]??=[]
+        for(const j of cache.edges[i]){
+          if(!cost[j])continue
+          const k=pass[j]?water+step:0
+          if(k>=cross[j]||k&&k+cost[j]>r.mp)continue
+          bucket.push(j+n*k)
+        }
+      }
+    }
+    const result=p=>dist[id(p)]??10000
+    if(cache.fields.size>=128)cache.fields.delete(cache.fields.keys().next().value)
+    cache.fields.set(stamp,result)
+    return result
+  }
+  M.distanceTo=distanceTo
+  function ordersAI(s,prefs={},combatScore,intent){
     const side=s.side, map=M.mapOf(s)
     const allies=s.units.filter(u=>u.side===side), rivals=s.units.filter(u=>u.side!==side)
     const scouting=!side&&!!s.fog
     const foes=scouting?rivals.filter(f=>M.explored(s,f)):rivals
     const style=side?map.tactics?.[side]??'raider':prefs.style??'balanced'
     if(!side){
-      const supply=supplies(s,allies)
+      const supply=supplies(s,allies,foes)
       if(supply)return supply
     }
     // Original campaign AI has dedicated scripts for holds and beacon missions.
@@ -270,36 +357,51 @@
     const puzzle=map.rules.puzzle&&!side&&!M.puzzleSolved(s,3)
     const staff=M.recruitCells(s)
     const cap=side?[5,7,10][map.rules.difficulty]:13
-    if(rivals.length&&staff.length&&allies.filter(u=>!u.guard).length<cap){
+    if(!intent?.save&&rivals.length&&staff.length&&allies.filter(u=>!u.guard).length<cap){
       const picks=M.recruitTypes(s).map(type=>({type,...M.stats(M.twilightUnit(s,{side,type}))})).filter(v=>v.cost<=s.gold[side])
       const healing=allies.some(u=>M.stats(u).heal>0)
-      const value=u=>(!healing&&u.heal?14:0)+(style==='warden'?u.hp/4:style==='raider'||style==='settler'?u.mp*1.7:
+      // On maps with specialist companies, compare the actual damage types
+      // against scouted defenses. Keep the old rosters' deployment policies.
+      const threats=M.specialistAccess(s,side)?.available?
+        foes.map(v=>({v,armor:M.combatProfile(s,v),air:v.transport?.airborne||M.stats(v).mobility.fly})):[]
+      const nearest=p=>Math.min(...foes.map(u=>M.distance(u,p)))
+      staff.sort((a,b)=>nearest(a)-nearest(b))
+      const fare=threats.length&&M.skiffReserve?.(s,staff[0],nearest)
+      const stranded=u=>fare&&u.cost+fare>s.gold[side]&&!u.mobility.fly&&u.mobility.water!=='aquatic'
+      const fit=u=>threats.length?threats.reduce((sum,{v,armor,air})=>{
+        const matchup=Math.max(...u.attacks.map(a=>M.matchup(a,v)-
+          (a.magic?armor.magicDefense:armor.physicalDefense)+
+          (air&&a.school==='bow'?(u.type==='boltguard'?16:6):0)))
+        return sum+matchup
+      },0)*.15/threats.length:0
+      const value=u=>fit(u)-(stranded(u)?6:0)+(!healing&&u.heal?14:0)+(style==='warden'?u.hp/4:style==='raider'||style==='settler'?u.mp*1.7:
         style==='mystic'&&u.attacks.some(a=>a.magic)?14:0)+u.attacks[0].damage*u.attacks[0].strikes/3+
         ((s.round+u.mp+u.cost*3)%5)-allies.filter(v=>v.type===u.type).length*3
       const pick=picks.sort((a,b)=>value(b)-value(a))[0]
-      if(pick){
-        const nearest=p=>Math.min(...foes.map(u=>M.distance(u,p)))
-        staff.sort((a,b)=>nearest(a)-nearest(b))
-        return {kind:'recruit',type:pick.type,...staff[0]}
-      }
+      if(pick)return {kind:'recruit',type:pick.type,...staff[0]}
     }
     // A threatened commander takes priority over an unfinished expedition.
     const emergency=chief&&foes.some(u=>M.distance(u,chief)<=2)
     if(!side&&s.mission){
       const step=M.missionAI(s)
-      if(step)return step
+      if(step&&!intent?.exclude?.(step)){if(intent)intent.source='mission';return step}
     }
     const skill=foes.length&&M.skillAI?.(s)
     if(skill)return skill
-    const clue=puzzle?M.puzzleAI(s):null
-    if(clue && (clue.kind==='puzzle'||!foes.length||style==='explore'||!emergency&&s.round%2===1))return clue
+    const hint=puzzle?M.puzzleAI(s):null
+    const clue=hint&&!intent?.exclude?.(hint)?hint:null
+    if(clue && (clue.kind==='puzzle'||!foes.length||style==='explore'||!emergency&&s.round%2===1)){if(intent)intent.source='mission';return clue}
+    if(!side&&intent?.maneuver){
+      const a=intent.maneuver()
+      if(a)return a
+    }
     if(!rivals.length && !map.rules.city)return {kind:'end'}
     // A defeated army can still hold outlying property. A sole survivor
     // must be able to leave the keep to retake it, even on another layer.
     const missing=!rivals.length&&missingProjectSite(s,map.rules)
     if(!rivals.length && (missing||M.ecoCount(s,side)<map.rules.buildings)){
       const capture=reclaimBuilding(s,allies,missing)
-      if(capture)return capture
+      if(capture&&!intent?.exclude?.(capture))return capture
     }
     const home=map.spawns.find(p=>p.side===side&&p.type==='leader')
     const goals=(s.eco?M.ecoGoals(s,side):[])
@@ -319,7 +421,7 @@
       if(score>best){best=score;choice=action}
     }
     for(const u of allies){
-      if(u.acted||!side&&M.missionReserved?.(s,u))continue
+      if(u.acted||intent?.hold===u.id||!side&&M.missionReserved?.(s,u))continue
       const id=u.id,rank=M.stats(u)
       const local=foes.filter(v=>v.z===u.z&&(!u.guard||M.distance(u.guard,v)<=3))
       if(u.guard&&!local.length)continue
@@ -331,14 +433,15 @@
       const guard=side?style==='warden'&&home&&id%3===1&&allies.length>=4&&!threats.length:watch.includes(u)
       const aims=u.guard?[]:guard?[post]:hunt
       const code=u.type+':'+u.branch+':'+rank.mp+':'+guard+':'+M.travelRoute?.(u)
-      if(places.length&&aims.length&&!fields.has(code))fields.set(code,M.routes(s,u,aims))
+      if(places.length&&aims.length&&!fields.has(code))fields.set(code,distanceTo(s,u,aims))
       const field=fields.get(code)
-      const cost=p=>field?.get(M.villageKey(p))?.cost??10000
+      const cost=field??(()=>10000)
       if(march&&link?.can&&cost(link.to)<cost(u)&&!M.defensePreview?.(s,u,link.to)?.failed)consider(28,{kind:'travel',id})
       for(const p of [u,...places]){
         const moving=p!==u
         if(moving&&!side&&guard&&M.distance(p,post)>2)continue
         const move={kind:'move',id,x:p.x,y:p.y,z:p.z}
+        if(moving&&intent?.exclude?.(move))continue
         const cover=M.terrainInfo(s,p.x,p.y,u,p.z,rank).defense
         const shield=screen?.(p)??0
         const known=!scouting||M.explored(s,p)
@@ -353,7 +456,8 @@
           if(gain>0 || bonus>0 || shield>held){
             const danger=near.length*(style==='warden'?4:1)
             const score=(style==='raider'?3:2)*Math.max(-8,gain)+cover/15+bonus-danger+shield-held
-            if(score>0)consider(score,move)
+            const value=score+(intent?.exposure?.(u,p,cover,false)??0)
+            if(value>0)consider(value,move)
           }
         }
         for(const f of near)for(const [attack,a] of rank.attacks.entries()){
@@ -362,12 +466,13 @@
           if(est<0&&u===chief&&u.hp<rank.hp*.5)continue
           const focus=priority.includes(f)?12:0
           const objective=threats.includes(f)?22:0
-          consider(43+est+focus+objective+cover/12+bonus*.35+shield+(moving?0:3),
+          consider(43+est+focus+objective+cover/12+bonus*.35+shield+(moving?0:3)+
+            (intent?.exposure?.(u,p,cover,true)??0),
             moving?move:{kind:'attack',id,target:f.id,attack})
         }
       }
     }
-    if(clue&&best<44)return clue
+    if(clue&&best<44){if(intent)intent.source='mission';return clue}
     return choice??{kind:'end'}
   }
   Object.assign(M,{commandTypes:types,initOrders,validOrders,commandTurn,recipients,command,ordersAI,objectiveStep,objectiveReinforcement,reclaimBuilding,gearFit,screenValue})

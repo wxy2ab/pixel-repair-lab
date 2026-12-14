@@ -62,6 +62,7 @@
   const clans = new Image()
   clans.src = 'art/clans.png'
   M.frameFor = u => {
+    if(M.specialistUnits?.includes(u.type))return {image:M.specialistArt(u,false),rect:[0,0,80,80]}
     if(M.creatures?.[u.type])return {image:M.beastSprite(u),rect:[0,0,80,80]}
     const i=M.clanUnits.indexOf(u.tideLord?'siren':M.books[u.bookLord]?.art??u.type)
     if(i<0||!clans.naturalWidth)return null
@@ -84,6 +85,7 @@
     insignia.set(hero,`<span class="personal-seal ${color}" aria-hidden="true">${M.icon(symbol)}</span>`)
   }
   M.portrait = (u,template=u.hero?.id) => {
+    if(M.specialistUnits?.includes(u.type))return M.specialistArt(u,true)
     if(M.creatures?.[u.type])return M.beastPortrait(u)
     const extra=M.clanUnits.indexOf(u.tideLord?'siren':M.books[u.bookLord]?.art??u.type)
     const seal=insignia.get(u.tideLord||u.bookLord?'regent':template)??''

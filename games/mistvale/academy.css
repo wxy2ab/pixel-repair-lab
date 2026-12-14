@@ -169,6 +169,9 @@ dialog.academy.hiring{scroll-padding-top:calc(var(--ac-bar) + var(--ac-tools) + 
 .ac-template .ac-attacks{padding:4px 0 7px}
 .ac-template .ac-candidate .portrait{width:43px}
 .ac-filters button{font-size:13px;line-height:1.25;min-height:36px;padding:4px 2px}
+.academy .ac-filters .ac-sanctum{grid-column:1/-1;color:#f9db95}
+.academy .ac-study[data-effect=restore]{--accent:#99e1ff}
+.academy .ac-study[data-effect=heal]{--accent:#9ce9bf}
 .ac-study[data-effect=buff]{--accent:#92ebbf}
 .ac-study[data-effect=debuff]{--accent:#daa3ff}
 .ac-study[data-effect=attack]{--accent:#ffac8c}

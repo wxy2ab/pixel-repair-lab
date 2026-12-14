@@ -24,15 +24,18 @@ const plans={
 1:[m(2,12,8),e(4,'prism'),m(3,4,8),e(3,'cloak'),m(2,12,6),m(3,4,6)],
 2:[m(3,7,8),e(3,'cloak'),m(5,6,10),e(5,'bell'),m(6,8,7),e(4,'prism')],
 3:[m(4,6,9),m(3,13,10),e(3,'prism'),m(2,11,10),e(2,'cloak'),m(5,9,10),m(3,13,8)],
-4:[m(2,22,6),e(5,'cloak'),m(2,20,5),m(3,22,12),e(3,'boots'),m(4,21,8),e(4,'bell'),m(8,19,11),e(8,'prism'),m(3,20,13)],
+4:[m(2,22,6),e(5,'cloak'),m(2,20,5),m(3,22,12),e(3,'boots'),m(4,21,8),e(4,'bell'),m(8,19,11),e(8,'prism'),m(3,20,13),m(6,17,10),{kind:'attack',id:6,target:12,attack:0}],
 // Take the west basket first. The eastern Sunwing skips Wind dew to engage the guard beside its basket.
 5:[m(4,12,10),e(4,'prism'),m(3,7,10),e(3,'bell'),m(2,11,8),m(12,6,10),e(12,'cloak'),m(12,6,6),m(13,15,5)],
-6:[m(2,5,9),e(2,'boots'),m(2,6,10),m(4,7,6),e(4,'prism'),m(5,7,11),e(3,'cloak')],
+6:[m(2,5,9),e(2,'boots'),m(2,6,10),m(4,7,6),e(4,'prism'),m(5,7,11),e(3,'cloak'),m(6,9,6),{kind:'attack',id:6,target:15,attack:0}],
 7:[m(6,9,5),m(8,9,15),m(5,15,15),m(4,11,6),e(4,'bell'),m(2,13,5),m(3,12,12),e(3,'prism'),m(9,13,14)],
-8:[m(3,7,10),e(4,'cloak'),m(6,11,10),e(6,'bell'),m(5,13,9),e(5,'prism'),m(4,4,5),m(3,6,9)],
+// Distract the western hunter with a cloaked Sunwing. Escort the east flier with a Wind Guard.
+8:[m(3,7,10),e(6,'cloak'),m(6,7,6),m(4,4,5),m(5,13,9),e(5,'prism'),m(5,14,8),m(7,14,9)],
 9:[m(2,10,9),m(3,15,10)],
 10:[m(4,8,7),e(15,'cloak'),m(5,6,11),e(14,'boots'),m(6,10,9),e(6,'prism'),m(2,13,8)],
-11:[m(7,9,7),m(4,25,10),m(9,23,8),m(2,8,10),m(5,14,6),m(3,21,8),e(3,'prism')],
+// The western courier needs concealment. Protect the eastern post by
+// closing on the mage with the grove blade under the Stormcaller's cover.
+11:[m(7,9,7),m(4,25,10),m(9,23,8),m(2,12,7),e(2,'cloak'),m(2,8,10),m(5,14,6),m(3,21,8),e(3,'prism'),m(3,22,10),m(9,24,11)],
 12:[m(2,12,13),e(19,'cloak'),m(3,11,12),e(3,'prism'),m(4,9,13),e(4,'bell'),m(20,15,13),e(19,'boots')]
 }
 
@@ -90,6 +93,57 @@ const tactic=(s,a,b,name)=>{
   const u=s.units.find(v=>v.id===a),v=s.units.find(v=>v.id===b)
   return M.forecast(s,u,v,M.stats(u).attacks[0]).attacker.tactics.filter(t=>t.label.en===name).map(t=>t.percent)
 }
+
+test('A Sailbow can combine crosswind with tailwind while avoiding the coal shed or supporting the east post',()=>{
+  for(const [chapter,id,x,y,target] of [[6,6,9,6,15],[11,8,22,11,13]]){
+    const s=open(chapter)
+    play(s,m(id,x,y))
+    assert.deepEqual(tactic(s,id,target,'Crosswind'),[15])
+    assert.deepEqual(tactic(s,id,target,'Tailwind'),[20])
+    if(chapter===6){
+      const guard=s.units.find(u=>u.type==='boltguard')
+      assert.equal(M.inReach(s,guard,s.units.find(u=>u.id===id)),false)
+    }
+    play(s,{kind:'attack',id,target,attack:0})
+  }
+})
+
+test('The southern wood denies Woodline and an adjacent Wind Guard can shield the exposed falcon',()=>{
+  const bare=open(7)
+  play(bare,m(5,15,15))
+  assert.deepEqual(tactic(bare,13,5,'Woodline'),[9])
+  const s=open(7)
+  play(s,m(5,14,14))
+  assert.deepEqual(tactic(s,13,5,'Woodline'),[])
+  assert.deepEqual(tactic(s,13,5,'Wind wall'),[])
+  play(s,m(7,14,13))
+  assert.deepEqual(tactic(s,13,5,'Wind wall'),[-12])
+  assert.deepEqual(tactic(s,13,5,'Canopy cover'),[-15])
+})
+
+test('The final Arbalist offsets a downwind attack on the line from two hexes away',()=>{
+  const s=open(12)
+  play(s,m(6,13,11))
+  assert.deepEqual(tactic(s,6,9,'Sky cover'),[-20])
+  assert.deepEqual(tactic(s,6,9,'Tailwind'),[20])
+  play(s,{kind:'attack',id:6,target:9,attack:0})
+})
+
+test('A charged well deters the first raid. A rear guard blocks its own road only',()=>{
+  for(const route of ['empty','occupied','lit']){
+    const s=open(7)
+    play(s,m(2,13,5))
+    if(route==='lit')play(s,{kind:'economy',op:'fortify',type:'village',x:13,y:5})
+    if(route==='occupied')play(s,m(4,7,8))
+    const raiders=()=>s.units.filter(u=>u.side&&u.x<=7).map(u=>u.type)
+    enemyReply(s)
+    assert.equal(s.quest.charge[0],Number(route==='lit'))
+    const expected=route==='lit'?[]:route==='occupied'?['rider','mage','falcon']:['rider','thornbow','mage','falcon']
+    assert.deepEqual(raiders(),expected)
+    enemyReply(s)
+    assert.deepEqual(raiders(),expected)
+  }
+})
 
 test('A windbreak needs a hill or village on the correct side. Lyren and the cloak can read solo',()=>{
   for(const method of ['none','wrong','cover','lord','cloak']){
@@ -246,6 +300,9 @@ for(const [difficulty,seed] of [[1,2027],[2,2027]])test('Lyren can finish all tw
     assert.deepEqual(start.bag,bag)
     const ids=start.units.slice(map.spawns.length).map(u=>u.id)
     if(party.length)assert.deepEqual(M.veterans(start,ids),party)
+    // Read both flags, split the pulley crew, lure the hunters and take the eastern sail.
+    // The other chapters trust the party’s inherited gear and full command AI.
+    if([0,4,7,8].includes(i))for(const action of plans[i+1])play(start,action)
     const s=resolve(start,true)
     assert.equal(s.phase,'won',map.title.en+' '+s.reason)
     const escort=s.units.filter(u=>!u.side&&u.type!=='leader')

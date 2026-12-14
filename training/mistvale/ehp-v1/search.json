@@ -1,0 +1,18 @@
+{
+  "start": 140000,
+  "n": 500,
+  "depth": 2,
+  "samples": 2,
+  "replies": 2,
+  "old": 298,
+  "ehp": 289,
+  "changed": 118,
+  "gained": 8,
+  "lost": 17,
+  "six": {
+    "wins": 292,
+    "changed": 116,
+    "gained": 7,
+    "lost": 13
+  }
+}

@@ -1,0 +1,508 @@
+{
+  "modelSHA256": "fb945e5ef26941045ef820e0b28ba6fb5da00156611b63f66fc3088336f917f4",
+  "v7ModelSHA256": "a237369bc92b63d1b246b7bdd61aded1be1af636ae6afa9944e24d49dce94468",
+  "v7PolicySHA256": "f77ec38c46932ca93cd3ea290e95cd9f2acdc223673676498f4ec77da04b3961",
+  "policySHA256": "d9669af77449ded62e3048cf7ce4563608379882a2db4b2b0f10b9a96f88aff4",
+  "archiveSHA256": "17d7225fd6a9d8e13a460716487b090f5d6e1bf58cb864f75ad83ceb597ef3cf",
+  "files": {
+    "selection.json": "308b34ce0cfc39d54d05e764cc8b6818ce647981accdb416bca6d643f95526e3",
+    "regression.json": "717910f12ef3dbe7d482f6e077da507114b66798adeb9c6832ae9402300bab6d",
+    "benchmark.json": "5c13b73610953d0818f8d5c28aba2d77943e60a79331f921d7927b0c9cf81437",
+    "ablation.json": "be2489e631aa07be4e8b16c36c3a3c4a5a3123375b751bd83bc13683bc33925e",
+    "timeouts.json": "0286df3d92ed4aace4e01355ccd39b37d1a7055b8d915345012f9d1fdd28a649",
+    "recovery.json": "a8693cc34159e919f12e7518e0d8bb2754ce949ea860d5859e27ea5fa1d904c5"
+  },
+  "maps": 112,
+  "selection": {
+    "n": 16,
+    "scores": {
+      "v7": {
+        "wins": 11,
+        "losses": 5,
+        "winPct": 68.75,
+        "decisive": 1,
+        "timeouts": 5,
+        "casualties": 639,
+        "meanRounds": 27.0625,
+        "turns": 433,
+        "commands": 20144,
+        "samples": 409,
+        "probes": 11803,
+        "probesPerTurn": 27.258661
+      },
+      "v8": {
+        "wins": 16,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 0,
+        "timeouts": 0,
+        "casualties": 163,
+        "meanRounds": 15.8125,
+        "turns": 253,
+        "commands": 13428,
+        "samples": 674,
+        "probes": 28969,
+        "probesPerTurn": 114.501976
+      }
+    },
+    "pairs": {
+      "v8-vs-v7": {
+        "gain": 5,
+        "loss": 0,
+        "bothWon": 11,
+        "bothLost": 0,
+        "net": 5,
+        "netPct": 31.25
+      }
+    },
+    "size": {
+      "33x25": {
+        "n": 8,
+        "scores": {
+          "v7": {
+            "wins": 6,
+            "losses": 2,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 246,
+            "meanRounds": 22.375,
+            "turns": 179,
+            "commands": 6775,
+            "samples": 203,
+            "probes": 5577,
+            "probesPerTurn": 31.156425
+          },
+          "v8": {
+            "wins": 8,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 55,
+            "meanRounds": 13.75,
+            "turns": 110,
+            "commands": 4794,
+            "samples": 298,
+            "probes": 12708,
+            "probesPerTurn": 115.527273
+          }
+        },
+        "pairs": {
+          "v8-vs-v7": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 6,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 25
+          }
+        }
+      },
+      "41x31": {
+        "n": 8,
+        "scores": {
+          "v7": {
+            "wins": 5,
+            "losses": 3,
+            "winPct": 62.5,
+            "decisive": 1,
+            "timeouts": 3,
+            "casualties": 393,
+            "meanRounds": 31.75,
+            "turns": 254,
+            "commands": 13369,
+            "samples": 206,
+            "probes": 6226,
+            "probesPerTurn": 24.511811
+          },
+          "v8": {
+            "wins": 8,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 108,
+            "meanRounds": 17.875,
+            "turns": 143,
+            "commands": 8634,
+            "samples": 376,
+            "probes": 16261,
+            "probesPerTurn": 113.713287
+          }
+        },
+        "pairs": {
+          "v8-vs-v7": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 5,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 37.5
+          }
+        }
+      }
+    }
+  },
+  "regression": {
+    "n": 48,
+    "scores": {
+      "v7": {
+        "wins": 35,
+        "losses": 13,
+        "winPct": 72.916667,
+        "decisive": 0,
+        "timeouts": 13,
+        "casualties": 2010,
+        "meanRounds": 28.041667,
+        "turns": 1346,
+        "commands": 65356,
+        "samples": 1123,
+        "probes": 35877,
+        "probesPerTurn": 26.654532
+      },
+      "v8": {
+        "wins": 48,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 5,
+        "timeouts": 0,
+        "casualties": 515,
+        "meanRounds": 15.9375,
+        "turns": 765,
+        "commands": 39054,
+        "samples": 2257,
+        "probes": 92619,
+        "probesPerTurn": 121.070588
+      }
+    },
+    "pairs": {
+      "v8-vs-v7": {
+        "gain": 13,
+        "loss": 0,
+        "bothWon": 35,
+        "bothLost": 0,
+        "net": 13,
+        "netPct": 27.083333
+      }
+    },
+    "size": {
+      "33x25": {
+        "n": 24,
+        "scores": {
+          "v7": {
+            "wins": 18,
+            "losses": 6,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 6,
+            "casualties": 895,
+            "meanRounds": 25.125,
+            "turns": 603,
+            "commands": 28118,
+            "samples": 551,
+            "probes": 19250,
+            "probesPerTurn": 31.923715
+          },
+          "v8": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 2,
+            "timeouts": 0,
+            "casualties": 222,
+            "meanRounds": 13.833333,
+            "turns": 332,
+            "commands": 16764,
+            "samples": 1014,
+            "probes": 42740,
+            "probesPerTurn": 128.73494
+          }
+        },
+        "pairs": {
+          "v8-vs-v7": {
+            "gain": 6,
+            "loss": 0,
+            "bothWon": 18,
+            "bothLost": 0,
+            "net": 6,
+            "netPct": 25
+          }
+        }
+      },
+      "41x31": {
+        "n": 24,
+        "scores": {
+          "v7": {
+            "wins": 17,
+            "losses": 7,
+            "winPct": 70.833333,
+            "decisive": 0,
+            "timeouts": 7,
+            "casualties": 1115,
+            "meanRounds": 30.958333,
+            "turns": 743,
+            "commands": 37238,
+            "samples": 572,
+            "probes": 16627,
+            "probesPerTurn": 22.378197
+          },
+          "v8": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 293,
+            "meanRounds": 18.041667,
+            "turns": 433,
+            "commands": 22290,
+            "samples": 1243,
+            "probes": 49879,
+            "probesPerTurn": 115.193995
+          }
+        },
+        "pairs": {
+          "v8-vs-v7": {
+            "gain": 7,
+            "loss": 0,
+            "bothWon": 17,
+            "bothLost": 0,
+            "net": 7,
+            "netPct": 29.166667
+          }
+        }
+      }
+    },
+    "recovery": {
+      "originalLosses": [
+        3005,
+        3008,
+        3009,
+        3012,
+        3015,
+        3019,
+        3020,
+        3026,
+        3027,
+        3029,
+        3036,
+        3042,
+        3043
+      ],
+      "rescued": [
+        3005,
+        3008,
+        3009,
+        3012,
+        3015,
+        3019,
+        3020,
+        3026,
+        3027,
+        3029,
+        3036,
+        3042,
+        3043
+      ],
+      "stillLost": [],
+      "regressions": []
+    }
+  },
+  "benchmark": {
+    "n": 48,
+    "scores": {
+      "v7": {
+        "wins": 41,
+        "losses": 7,
+        "winPct": 85.416667,
+        "decisive": 0,
+        "timeouts": 7,
+        "casualties": 1512,
+        "meanRounds": 24.145833,
+        "turns": 1159,
+        "commands": 52244,
+        "samples": 832,
+        "probes": 26228,
+        "probesPerTurn": 22.629853
+      },
+      "v8": {
+        "wins": 48,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 5,
+        "timeouts": 0,
+        "casualties": 472,
+        "meanRounds": 15.458333,
+        "turns": 742,
+        "commands": 38048,
+        "samples": 2182,
+        "probes": 91557,
+        "probesPerTurn": 123.392183
+      }
+    },
+    "pairs": {
+      "v8-vs-v7": {
+        "gain": 7,
+        "loss": 0,
+        "bothWon": 41,
+        "bothLost": 0,
+        "net": 7,
+        "netPct": 14.583333
+      }
+    },
+    "size": {
+      "33x25": {
+        "n": 24,
+        "scores": {
+          "v7": {
+            "wins": 21,
+            "losses": 3,
+            "winPct": 87.5,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 584,
+            "meanRounds": 19.583333,
+            "turns": 470,
+            "commands": 20729,
+            "samples": 397,
+            "probes": 12629,
+            "probesPerTurn": 26.870213
+          },
+          "v8": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 2,
+            "timeouts": 0,
+            "casualties": 227,
+            "meanRounds": 13.375,
+            "turns": 321,
+            "commands": 16548,
+            "samples": 1023,
+            "probes": 42454,
+            "probesPerTurn": 132.255452
+          }
+        },
+        "pairs": {
+          "v8-vs-v7": {
+            "gain": 3,
+            "loss": 0,
+            "bothWon": 21,
+            "bothLost": 0,
+            "net": 3,
+            "netPct": 12.5
+          }
+        }
+      },
+      "41x31": {
+        "n": 24,
+        "scores": {
+          "v7": {
+            "wins": 20,
+            "losses": 4,
+            "winPct": 83.333333,
+            "decisive": 0,
+            "timeouts": 4,
+            "casualties": 928,
+            "meanRounds": 28.708333,
+            "turns": 689,
+            "commands": 31515,
+            "samples": 435,
+            "probes": 13599,
+            "probesPerTurn": 19.7373
+          },
+          "v8": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 245,
+            "meanRounds": 17.541667,
+            "turns": 421,
+            "commands": 21500,
+            "samples": 1159,
+            "probes": 49103,
+            "probesPerTurn": 116.634204
+          }
+        },
+        "pairs": {
+          "v8-vs-v7": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 20,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 16.666667
+          }
+        }
+      }
+    }
+  },
+  "ablation": {
+    "n": 48,
+    "scores": {
+      "wind": {
+        "wins": 45,
+        "losses": 3,
+        "winPct": 93.75,
+        "decisive": 6,
+        "timeouts": 1,
+        "casualties": 419,
+        "meanRounds": 15.104167,
+        "turns": 725,
+        "commands": 34443,
+        "samples": 0,
+        "probes": 0,
+        "probesPerTurn": 0
+      },
+      "direct": {
+        "wins": 47,
+        "losses": 1,
+        "winPct": 97.916667,
+        "decisive": 4,
+        "timeouts": 0,
+        "casualties": 368,
+        "meanRounds": 13.875,
+        "turns": 666,
+        "commands": 31617,
+        "samples": 0,
+        "probes": 0,
+        "probesPerTurn": 0
+      },
+      "v8": {
+        "wins": 48,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 5,
+        "timeouts": 0,
+        "casualties": 472,
+        "meanRounds": 15.458333,
+        "turns": 742,
+        "commands": 38048,
+        "samples": 2182,
+        "probes": 91557,
+        "probesPerTurn": 123.392183
+      }
+    },
+    "pairs": {
+      "v8-vs-wind": {
+        "gain": 3,
+        "loss": 0,
+        "bothWon": 45,
+        "bothLost": 0,
+        "net": 3,
+        "netPct": 6.25
+      },
+      "v8-vs-direct": {
+        "gain": 1,
+        "loss": 0,
+        "bothWon": 47,
+        "bothLost": 0,
+        "net": 1,
+        "netPct": 2.083333
+      }
+    }
+  }
+}

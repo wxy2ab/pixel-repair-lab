@@ -1,0 +1,433 @@
+{
+  "training": "71e508d853d4663e6c449cdd95846279a50b60e8a8cca5b3b963f6235b27a48a",
+  "trainer": "520ba87723d13138f6803510dd671bb46ea8814f232d333e7dcc92f7de0c3b64",
+  "model": "e8d34a9f25f006130e460c6770ccc56e787c388c49f99da01082245592f1ecbb",
+  "fitted": {
+    "n": 144,
+    "options": [
+      53,
+      59,
+      32
+    ],
+    "wins": 140,
+    "decisive": 23,
+    "losses": 1543,
+    "rounds": 2508,
+    "mean": 1.9038453
+  },
+  "bySides": [
+    {
+      "n": 48,
+      "options": [
+        22,
+        25,
+        1
+      ],
+      "wins": 47,
+      "decisive": 8,
+      "losses": 477,
+      "rounds": 765,
+      "mean": 1.94149
+    },
+    {
+      "n": 48,
+      "options": [
+        24,
+        17,
+        7
+      ],
+      "wins": 48,
+      "decisive": 12,
+      "losses": 312,
+      "rounds": 723,
+      "mean": 2.1098791
+    },
+    {
+      "n": 48,
+      "options": [
+        7,
+        17,
+        24
+      ],
+      "wins": 45,
+      "decisive": 3,
+      "losses": 754,
+      "rounds": 1020,
+      "mean": 1.6601668
+    }
+  ],
+  "byFog": [
+    {
+      "n": 36,
+      "options": [
+        21,
+        3,
+        12
+      ],
+      "wins": 35,
+      "decisive": 8,
+      "losses": 262,
+      "rounds": 585,
+      "mean": 1.9804321
+    },
+    {
+      "n": 36,
+      "options": [
+        21,
+        9,
+        6
+      ],
+      "wins": 35,
+      "decisive": 5,
+      "losses": 309,
+      "rounds": 590,
+      "mean": 1.8997144
+    },
+    {
+      "n": 72,
+      "options": [
+        11,
+        47,
+        14
+      ],
+      "wins": 70,
+      "decisive": 10,
+      "losses": 972,
+      "rounds": 1333,
+      "mean": 1.8676174
+    }
+  ],
+  "byBudget": [
+    {
+      "n": 72,
+      "options": [
+        37,
+        19,
+        16
+      ],
+      "wins": 72,
+      "decisive": 22,
+      "losses": 380,
+      "rounds": 1092,
+      "mean": 2.162915
+    },
+    {
+      "n": 72,
+      "options": [
+        16,
+        40,
+        16
+      ],
+      "wins": 68,
+      "decisive": 1,
+      "losses": 1163,
+      "rounds": 1416,
+      "mean": 1.6447756
+    }
+  ],
+  "best": {
+    "axes": [
+      6,
+      3,
+      1,
+      0,
+      2,
+      4,
+      5,
+      9
+    ],
+    "shrink": 24,
+    "n": 144,
+    "options": [
+      51,
+      55,
+      38
+    ],
+    "wins": 140,
+    "decisive": 22,
+    "losses": 1555,
+    "rounds": 2509,
+    "mean": 1.9032551
+  },
+  "candidates": [
+    {
+      "axes": [
+        6,
+        3,
+        1,
+        0,
+        2,
+        4,
+        5,
+        9
+      ],
+      "shrink": 24,
+      "n": 144,
+      "options": [
+        51,
+        55,
+        38
+      ],
+      "wins": 140,
+      "decisive": 22,
+      "losses": 1555,
+      "rounds": 2509,
+      "mean": 1.9032551
+    },
+    {
+      "axes": [
+        3,
+        1,
+        0,
+        2,
+        5,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "shrink": 10,
+      "n": 144,
+      "options": [
+        54,
+        40,
+        50
+      ],
+      "wins": 140,
+      "decisive": 21,
+      "losses": 1557,
+      "rounds": 2521,
+      "mean": 1.898321
+    },
+    {
+      "axes": [
+        3,
+        1,
+        0,
+        2,
+        5,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "shrink": 3,
+      "n": 144,
+      "options": [
+        57,
+        44,
+        43
+      ],
+      "wins": 140,
+      "decisive": 21,
+      "losses": 1550,
+      "rounds": 2527,
+      "mean": 1.8969912
+    },
+    {
+      "axes": [
+        6,
+        3,
+        1,
+        0,
+        2,
+        4,
+        5,
+        9
+      ],
+      "shrink": 3,
+      "n": 144,
+      "options": [
+        60,
+        47,
+        37
+      ],
+      "wins": 139,
+      "decisive": 22,
+      "losses": 1540,
+      "rounds": 2518,
+      "mean": 1.8772356
+    },
+    {
+      "axes": [
+        6,
+        3,
+        1,
+        0,
+        2,
+        4,
+        5,
+        9
+      ],
+      "shrink": 10,
+      "n": 144,
+      "options": [
+        57,
+        51,
+        36
+      ],
+      "wins": 139,
+      "decisive": 22,
+      "losses": 1520,
+      "rounds": 2514,
+      "mean": 1.8769322
+    },
+    {
+      "axes": [
+        3,
+        0,
+        2,
+        1,
+        5
+      ],
+      "shrink": 10,
+      "n": 144,
+      "options": [
+        45,
+        56,
+        43
+      ],
+      "wins": 139,
+      "decisive": 22,
+      "losses": 1479,
+      "rounds": 2498,
+      "mean": 1.8769319
+    },
+    {
+      "axes": [
+        3,
+        0,
+        2,
+        1,
+        5
+      ],
+      "shrink": 3,
+      "n": 144,
+      "options": [
+        50,
+        60,
+        34
+      ],
+      "wins": 139,
+      "decisive": 22,
+      "losses": 1528,
+      "rounds": 2525,
+      "mean": 1.8763716
+    },
+    {
+      "axes": [
+        3,
+        1,
+        0,
+        2,
+        5,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "shrink": 24,
+      "n": 144,
+      "options": [
+        50,
+        43,
+        51
+      ],
+      "wins": 139,
+      "decisive": 21,
+      "losses": 1562,
+      "rounds": 2525,
+      "mean": 1.8728885
+    },
+    {
+      "axes": [
+        3,
+        0,
+        2,
+        1,
+        5
+      ],
+      "shrink": 24,
+      "n": 144,
+      "options": [
+        39,
+        56,
+        49
+      ],
+      "wins": 138,
+      "decisive": 21,
+      "losses": 1480,
+      "rounds": 2495,
+      "mean": 1.8478201
+    },
+    {
+      "axes": [
+        3,
+        1,
+        0
+      ],
+      "shrink": 24,
+      "n": 144,
+      "options": [
+        38,
+        50,
+        56
+      ],
+      "wins": 137,
+      "decisive": 19,
+      "losses": 1623,
+      "rounds": 2525,
+      "mean": 1.811446
+    },
+    {
+      "axes": [
+        3,
+        1,
+        0
+      ],
+      "shrink": 3,
+      "n": 144,
+      "options": [
+        44,
+        44,
+        56
+      ],
+      "wins": 137,
+      "decisive": 17,
+      "losses": 1591,
+      "rounds": 2513,
+      "mean": 1.804053
+    },
+    {
+      "axes": [
+        3,
+        1,
+        0
+      ],
+      "shrink": 10,
+      "n": 144,
+      "options": [
+        42,
+        44,
+        58
+      ],
+      "wins": 137,
+      "decisive": 17,
+      "losses": 1599,
+      "rounds": 2518,
+      "mean": 1.8025197
+    }
+  ]
+}

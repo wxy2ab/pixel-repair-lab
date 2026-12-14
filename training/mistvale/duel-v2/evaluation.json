@@ -1,0 +1,88 @@
+{
+  "testStart": 5000001,
+  "test": 5600,
+  "stages": [
+    {
+      "id": "plain",
+      "start": 5000001,
+      "games": 800,
+      "baseline": 488,
+      "legacy": 519,
+      "learned": 517
+    },
+    {
+      "id": "cover",
+      "start": 5000801,
+      "games": 800,
+      "baseline": 445,
+      "legacy": 456,
+      "learned": 458
+    },
+    {
+      "id": "crossfire",
+      "start": 5001601,
+      "games": 800,
+      "baseline": 430,
+      "legacy": 434,
+      "learned": 437
+    },
+    {
+      "id": "uneven",
+      "start": 5002401,
+      "games": 800,
+      "baseline": 467,
+      "legacy": 471,
+      "learned": 474
+    },
+    {
+      "id": "crossing",
+      "start": 5003201,
+      "games": 800,
+      "baseline": 501,
+      "legacy": 501,
+      "learned": 507
+    },
+    {
+      "id": "relief",
+      "start": 5004001,
+      "games": 800,
+      "baseline": 476,
+      "legacy": 480,
+      "learned": 481
+    },
+    {
+      "id": "atlas",
+      "start": 5004801,
+      "games": 800,
+      "baseline": 435,
+      "legacy": 440,
+      "learned": 442
+    }
+  ],
+  "baseline": {
+    "wins": 3242,
+    "meanSwing": 6.377679,
+    "meanReturn": 0.176814
+  },
+  "legacy": {
+    "wins": 3301,
+    "meanSwing": 6.568036,
+    "meanReturn": 0.197128
+  },
+  "learned": {
+    "wins": 3316,
+    "meanSwing": 6.629107,
+    "meanReturn": 0.202385
+  },
+  "gains": [
+    123,
+    64
+  ],
+  "losses": [
+    49,
+    49
+  ],
+  "publish": true,
+  "legacyHash": "3a8f942d1575a451ece0c1eefc7957bf8d921fe66a89ac3e7b7466594f8bf73f",
+  "candidateHash": "b28f4666b715677f11078e8e02cf5a18db2b716951473fc7cac5b10ac41006f1"
+}

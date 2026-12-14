@@ -1,0 +1,5013 @@
+{
+  "modelSHA256": "2100d9df5dd953c7a19931d786c2e802b560c1c45ca9a55ce2a2570463314e86",
+  "v9ModelSHA256": "7363e10974d178255c498bb3a63458e8440cda6ffd36123818fde904a8a4bef6",
+  "v9PolicySHA256": "828bd9a900a3c578b33ab745ca6591474825f014fdbc61ff2557f7d64b09e170",
+  "policySHA256": "e1f75c5d3800e20bfcde61075dfb511308040146061640fd4a44ea78fb46ae62",
+  "files": {
+    "regression.json": "6900b2f8271c04f57ca3520e48c16f8a6640ff3fa4cd884112c62c6eb6c0ad2d",
+    "special.json": "ec5d8a928cb268e227a2c284c24daf24fd27555e856d7aa13702c8be18468809",
+    "benchmark.json": "2c7032fcb30864fdcf1834573ab8ba2509ffe443b57eb47508696ad4d6eb845f",
+    "first/benchmark.json": "5aeba38e2435f6fe5c437ea4606c4c62dfacef73d412cbade3681e5d1453a008",
+    "fresh.json": "0d407b617a924379ae9b3d0d4412fb8497004cbe2c6fadfc2c8e55de4321092b"
+  },
+  "maps": 532,
+  "sharedIndices": [
+    9509
+  ],
+  "regression": {
+    "n": 352,
+    "scores": {
+      "v9": {
+        "wins": 352,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 104,
+        "timeouts": 0,
+        "casualties": 2270,
+        "meanRounds": 16.451705,
+        "turns": 5791,
+        "commands": 275754,
+        "samples": 16522,
+        "probes": 518455,
+        "probesPerTurn": 89.527715,
+        "survival": {
+          "initial": 2112,
+          "initialSurvivors": 1388,
+          "initialLosses": 724,
+          "initialHP": 71697,
+          "retainedHP": 48655,
+          "survivors": 3778,
+          "reinforcements": 3936,
+          "reinforcementLosses": 1546,
+          "initialSurvivalPct": 65.719697,
+          "retainedHPPct": 67.861975
+        },
+        "economy": {
+          "potions": 5042,
+          "potionHealing": 79175,
+          "consumables": 9440,
+          "potionsCrafted": 4934,
+          "potionsLeft": 0,
+          "gearCrafted": 1783,
+          "equips": 2889,
+          "wearers": 1772,
+          "gearLeft": 403,
+          "training": 7695,
+          "learned": 0,
+          "builds": 2134,
+          "upgrades": 5280,
+          "buys": 27675,
+          "purchased": 40207,
+          "buyGold": 161054,
+          "sales": 18581
+        },
+        "idle": {
+          "gold": 11897,
+          "wood": 6837,
+          "stone": 4180,
+          "metal": 7818,
+          "gem": 2313,
+          "crystal": 2237
+        }
+      },
+      "v10": {
+        "wins": 352,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 106,
+        "timeouts": 0,
+        "casualties": 2263,
+        "meanRounds": 16.400568,
+        "turns": 5773,
+        "commands": 275800,
+        "samples": 16440,
+        "probes": 518956,
+        "probesPerTurn": 89.893643,
+        "survival": {
+          "initial": 2112,
+          "initialSurvivors": 1389,
+          "initialLosses": 723,
+          "initialHP": 71697,
+          "retainedHP": 48649,
+          "survivors": 3749,
+          "reinforcements": 3900,
+          "reinforcementLosses": 1540,
+          "initialSurvivalPct": 65.767045,
+          "retainedHPPct": 67.853606
+        },
+        "economy": {
+          "potions": 4965,
+          "potionHealing": 77711,
+          "consumables": 9494,
+          "potionsCrafted": 4859,
+          "potionsLeft": 0,
+          "gearCrafted": 1749,
+          "equips": 2844,
+          "wearers": 1737,
+          "gearLeft": 405,
+          "training": 7602,
+          "learned": 0,
+          "builds": 2136,
+          "upgrades": 5289,
+          "buys": 27906,
+          "purchased": 40564,
+          "buyGold": 162562,
+          "sales": 18746
+        },
+        "idle": {
+          "gold": 9636,
+          "wood": 6711,
+          "stone": 4824,
+          "metal": 7273,
+          "gem": 2204,
+          "crystal": 1819
+        }
+      }
+    },
+    "pairs": {
+      "v10-vs-v9": {
+        "gain": 0,
+        "loss": 0,
+        "bothWon": 352,
+        "bothLost": 0,
+        "net": 0,
+        "netPct": 0
+      }
+    },
+    "cohort": {
+      "regression": {
+        "n": 112,
+        "scores": {
+          "v9": {
+            "wins": 112,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 41,
+            "timeouts": 0,
+            "casualties": 550,
+            "meanRounds": 15.857143,
+            "turns": 1776,
+            "commands": 83149,
+            "samples": 5221,
+            "probes": 193065,
+            "probesPerTurn": 108.70777,
+            "survival": {
+              "initial": 672,
+              "initialSurvivors": 489,
+              "initialLosses": 183,
+              "initialHP": 22741,
+              "retainedHP": 16943,
+              "survivors": 1173,
+              "reinforcements": 1051,
+              "reinforcementLosses": 367,
+              "initialSurvivalPct": 72.767857,
+              "retainedHPPct": 74.504199
+            },
+            "economy": {
+              "potions": 1539,
+              "potionHealing": 24124,
+              "consumables": 2894,
+              "potionsCrafted": 1508,
+              "potionsLeft": 0,
+              "gearCrafted": 577,
+              "equips": 915,
+              "wearers": 577,
+              "gearLeft": 136,
+              "training": 2502,
+              "learned": 0,
+              "builds": 677,
+              "upgrades": 1706,
+              "buys": 9052,
+              "purchased": 13230,
+              "buyGold": 52740,
+              "sales": 6108
+            },
+            "idle": {
+              "gold": 3194,
+              "wood": 1933,
+              "stone": 1006,
+              "metal": 1791,
+              "gem": 584,
+              "crystal": 534
+            }
+          },
+          "v10": {
+            "wins": 112,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 43,
+            "timeouts": 0,
+            "casualties": 545,
+            "meanRounds": 15.785714,
+            "turns": 1768,
+            "commands": 82799,
+            "samples": 5198,
+            "probes": 192411,
+            "probesPerTurn": 108.829751,
+            "survival": {
+              "initial": 672,
+              "initialSurvivors": 489,
+              "initialLosses": 183,
+              "initialHP": 22741,
+              "retainedHP": 16925,
+              "survivors": 1171,
+              "reinforcements": 1044,
+              "reinforcementLosses": 362,
+              "initialSurvivalPct": 72.767857,
+              "retainedHPPct": 74.425047
+            },
+            "economy": {
+              "potions": 1538,
+              "potionHealing": 24126,
+              "consumables": 2894,
+              "potionsCrafted": 1507,
+              "potionsLeft": 0,
+              "gearCrafted": 572,
+              "equips": 906,
+              "wearers": 572,
+              "gearLeft": 136,
+              "training": 2471,
+              "learned": 0,
+              "builds": 677,
+              "upgrades": 1705,
+              "buys": 9040,
+              "purchased": 13222,
+              "buyGold": 52699,
+              "sales": 6085
+            },
+            "idle": {
+              "gold": 2857,
+              "wood": 1877,
+              "stone": 1015,
+              "metal": 1746,
+              "gem": 594,
+              "crystal": 478
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 112,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "selection": {
+        "n": 24,
+        "scores": {
+          "v9": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 8,
+            "timeouts": 0,
+            "casualties": 172,
+            "meanRounds": 15.916667,
+            "turns": 382,
+            "commands": 16245,
+            "samples": 930,
+            "probes": 19697,
+            "probesPerTurn": 51.562827,
+            "survival": {
+              "initial": 144,
+              "initialSurvivors": 84,
+              "initialLosses": 60,
+              "initialHP": 4939,
+              "retainedHP": 3013,
+              "survivors": 280,
+              "reinforcements": 308,
+              "reinforcementLosses": 112,
+              "initialSurvivalPct": 58.333333,
+              "retainedHPPct": 61.004252
+            },
+            "economy": {
+              "potions": 211,
+              "potionHealing": 3342,
+              "consumables": 358,
+              "potionsCrafted": 201,
+              "potionsLeft": 0,
+              "gearCrafted": 99,
+              "equips": 158,
+              "wearers": 107,
+              "gearLeft": 15,
+              "training": 337,
+              "learned": 0,
+              "builds": 147,
+              "upgrades": 317,
+              "buys": 1068,
+              "purchased": 1580,
+              "buyGold": 5959,
+              "sales": 658
+            },
+            "idle": {
+              "gold": 1844,
+              "wood": 781,
+              "stone": 426,
+              "metal": 982,
+              "gem": 330,
+              "crystal": 289
+            }
+          },
+          "v10": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 8,
+            "timeouts": 0,
+            "casualties": 182,
+            "meanRounds": 16.25,
+            "turns": 390,
+            "commands": 16746,
+            "samples": 953,
+            "probes": 20845,
+            "probesPerTurn": 53.448718,
+            "survival": {
+              "initial": 144,
+              "initialSurvivors": 85,
+              "initialLosses": 59,
+              "initialHP": 4939,
+              "retainedHP": 3033,
+              "survivors": 276,
+              "reinforcements": 314,
+              "reinforcementLosses": 123,
+              "initialSurvivalPct": 59.027778,
+              "retainedHPPct": 61.409192
+            },
+            "economy": {
+              "potions": 223,
+              "potionHealing": 3495,
+              "consumables": 397,
+              "potionsCrafted": 214,
+              "potionsLeft": 0,
+              "gearCrafted": 92,
+              "equips": 161,
+              "wearers": 97,
+              "gearLeft": 18,
+              "training": 334,
+              "learned": 0,
+              "builds": 148,
+              "upgrades": 318,
+              "buys": 1119,
+              "purchased": 1647,
+              "buyGold": 6289,
+              "sales": 715
+            },
+            "idle": {
+              "gold": 1454,
+              "wood": 844,
+              "stone": 594,
+              "metal": 959,
+              "gem": 300,
+              "crystal": 219
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 24,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "benchmark": {
+        "n": 72,
+        "scores": {
+          "v9": {
+            "wins": 72,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 23,
+            "timeouts": 0,
+            "casualties": 557,
+            "meanRounds": 16.916667,
+            "turns": 1218,
+            "commands": 57603,
+            "samples": 3448,
+            "probes": 96182,
+            "probesPerTurn": 78.967159,
+            "survival": {
+              "initial": 432,
+              "initialSurvivors": 273,
+              "initialLosses": 159,
+              "initialHP": 14693,
+              "retainedHP": 9544,
+              "survivors": 779,
+              "reinforcements": 904,
+              "reinforcementLosses": 398,
+              "initialSurvivalPct": 63.194444,
+              "retainedHPPct": 64.956102
+            },
+            "economy": {
+              "potions": 969,
+              "potionHealing": 15319,
+              "consumables": 1766,
+              "potionsCrafted": 944,
+              "potionsLeft": 0,
+              "gearCrafted": 364,
+              "equips": 604,
+              "wearers": 355,
+              "gearLeft": 90,
+              "training": 1523,
+              "learned": 0,
+              "builds": 435,
+              "upgrades": 1050,
+              "buys": 5332,
+              "purchased": 7736,
+              "buyGold": 30685,
+              "sales": 3550
+            },
+            "idle": {
+              "gold": 2535,
+              "wood": 1629,
+              "stone": 1214,
+              "metal": 2080,
+              "gem": 547,
+              "crystal": 528
+            }
+          },
+          "v10": {
+            "wins": 72,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 23,
+            "timeouts": 0,
+            "casualties": 512,
+            "meanRounds": 16.444444,
+            "turns": 1184,
+            "commands": 56198,
+            "samples": 3318,
+            "probes": 94262,
+            "probesPerTurn": 79.613176,
+            "survival": {
+              "initial": 432,
+              "initialSurvivors": 273,
+              "initialLosses": 159,
+              "initialHP": 14693,
+              "retainedHP": 9568,
+              "survivors": 755,
+              "reinforcements": 835,
+              "reinforcementLosses": 353,
+              "initialSurvivalPct": 63.194444,
+              "retainedHPPct": 65.119445
+            },
+            "economy": {
+              "potions": 929,
+              "potionHealing": 14529,
+              "consumables": 1741,
+              "potionsCrafted": 904,
+              "potionsLeft": 0,
+              "gearCrafted": 339,
+              "equips": 540,
+              "wearers": 331,
+              "gearLeft": 89,
+              "training": 1386,
+              "learned": 0,
+              "builds": 435,
+              "upgrades": 1063,
+              "buys": 5284,
+              "purchased": 7710,
+              "buyGold": 30499,
+              "sales": 3487
+            },
+            "idle": {
+              "gold": 1994,
+              "wood": 1584,
+              "stone": 1284,
+              "metal": 1841,
+              "gem": 503,
+              "crystal": 413
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 72,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "fresh": {
+        "n": 72,
+        "scores": {
+          "v9": {
+            "wins": 72,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 18,
+            "timeouts": 0,
+            "casualties": 458,
+            "meanRounds": 16.5,
+            "turns": 1188,
+            "commands": 59564,
+            "samples": 3463,
+            "probes": 105273,
+            "probesPerTurn": 88.613636,
+            "survival": {
+              "initial": 432,
+              "initialSurvivors": 267,
+              "initialLosses": 165,
+              "initialHP": 14676,
+              "retainedHP": 9525,
+              "survivors": 751,
+              "reinforcements": 777,
+              "reinforcementLosses": 293,
+              "initialSurvivalPct": 61.805556,
+              "retainedHPPct": 64.901881
+            },
+            "economy": {
+              "potions": 1144,
+              "potionHealing": 17938,
+              "consumables": 2228,
+              "potionsCrafted": 1121,
+              "potionsLeft": 0,
+              "gearCrafted": 410,
+              "equips": 655,
+              "wearers": 399,
+              "gearLeft": 81,
+              "training": 1810,
+              "learned": 0,
+              "builds": 436,
+              "upgrades": 1126,
+              "buys": 6687,
+              "purchased": 9477,
+              "buyGold": 38385,
+              "sales": 4449
+            },
+            "idle": {
+              "gold": 1306,
+              "wood": 1123,
+              "stone": 661,
+              "metal": 1198,
+              "gem": 317,
+              "crystal": 338
+            }
+          },
+          "v10": {
+            "wins": 72,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 18,
+            "timeouts": 0,
+            "casualties": 483,
+            "meanRounds": 16.625,
+            "turns": 1197,
+            "commands": 60488,
+            "samples": 3511,
+            "probes": 107826,
+            "probesPerTurn": 90.080201,
+            "survival": {
+              "initial": 432,
+              "initialSurvivors": 267,
+              "initialLosses": 165,
+              "initialHP": 14676,
+              "retainedHP": 9520,
+              "survivors": 758,
+              "reinforcements": 809,
+              "reinforcementLosses": 318,
+              "initialSurvivalPct": 61.805556,
+              "retainedHPPct": 64.867811
+            },
+            "economy": {
+              "potions": 1119,
+              "potionHealing": 17536,
+              "consumables": 2249,
+              "potionsCrafted": 1096,
+              "potionsLeft": 0,
+              "gearCrafted": 412,
+              "equips": 671,
+              "wearers": 400,
+              "gearLeft": 83,
+              "training": 1888,
+              "learned": 0,
+              "builds": 437,
+              "upgrades": 1124,
+              "buys": 6860,
+              "purchased": 9716,
+              "buyGold": 39424,
+              "sales": 4593
+            },
+            "idle": {
+              "gold": 1032,
+              "wood": 1046,
+              "stone": 835,
+              "metal": 1142,
+              "gem": 270,
+              "crystal": 311
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 72,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "holdout": {
+        "n": 72,
+        "scores": {
+          "v9": {
+            "wins": 72,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 14,
+            "timeouts": 0,
+            "casualties": 533,
+            "meanRounds": 17.041667,
+            "turns": 1227,
+            "commands": 59193,
+            "samples": 3460,
+            "probes": 104238,
+            "probesPerTurn": 84.953545,
+            "survival": {
+              "initial": 432,
+              "initialSurvivors": 275,
+              "initialLosses": 157,
+              "initialHP": 14648,
+              "retainedHP": 9630,
+              "survivors": 795,
+              "reinforcements": 896,
+              "reinforcementLosses": 376,
+              "initialSurvivalPct": 63.657407,
+              "retainedHPPct": 65.742764
+            },
+            "economy": {
+              "potions": 1179,
+              "potionHealing": 18452,
+              "consumables": 2194,
+              "potionsCrafted": 1160,
+              "potionsLeft": 0,
+              "gearCrafted": 333,
+              "equips": 557,
+              "wearers": 334,
+              "gearLeft": 81,
+              "training": 1523,
+              "learned": 0,
+              "builds": 439,
+              "upgrades": 1081,
+              "buys": 5536,
+              "purchased": 8184,
+              "buyGold": 33285,
+              "sales": 3816
+            },
+            "idle": {
+              "gold": 3018,
+              "wood": 1371,
+              "stone": 873,
+              "metal": 1767,
+              "gem": 535,
+              "crystal": 548
+            }
+          },
+          "v10": {
+            "wins": 72,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 14,
+            "timeouts": 0,
+            "casualties": 541,
+            "meanRounds": 17.138889,
+            "turns": 1234,
+            "commands": 59569,
+            "samples": 3460,
+            "probes": 103612,
+            "probesPerTurn": 83.964344,
+            "survival": {
+              "initial": 432,
+              "initialSurvivors": 275,
+              "initialLosses": 157,
+              "initialHP": 14648,
+              "retainedHP": 9603,
+              "survivors": 789,
+              "reinforcements": 898,
+              "reinforcementLosses": 384,
+              "initialSurvivalPct": 63.657407,
+              "retainedHPPct": 65.558438
+            },
+            "economy": {
+              "potions": 1156,
+              "potionHealing": 18025,
+              "consumables": 2213,
+              "potionsCrafted": 1138,
+              "potionsLeft": 0,
+              "gearCrafted": 334,
+              "equips": 566,
+              "wearers": 337,
+              "gearLeft": 79,
+              "training": 1523,
+              "learned": 0,
+              "builds": 439,
+              "upgrades": 1079,
+              "buys": 5603,
+              "purchased": 8269,
+              "buyGold": 33651,
+              "sales": 3866
+            },
+            "idle": {
+              "gold": 2299,
+              "wood": 1360,
+              "stone": 1096,
+              "metal": 1585,
+              "gem": 537,
+              "crystal": 398
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 72,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      }
+    },
+    "fullFogFour": {
+      "n": 106,
+      "scores": {
+        "v9": {
+          "wins": 106,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 10,
+          "timeouts": 0,
+          "casualties": 903,
+          "meanRounds": 18.264151,
+          "turns": 1936,
+          "commands": 103915,
+          "samples": 5243,
+          "probes": 100177,
+          "probesPerTurn": 51.744318,
+          "survival": {
+            "initial": 636,
+            "initialSurvivors": 327,
+            "initialLosses": 309,
+            "initialHP": 21625,
+            "retainedHP": 11921,
+            "survivors": 1134,
+            "reinforcements": 1401,
+            "reinforcementLosses": 594,
+            "initialSurvivalPct": 51.415094,
+            "retainedHPPct": 55.126012
+          },
+          "economy": {
+            "potions": 1862,
+            "potionHealing": 29332,
+            "consumables": 3518,
+            "potionsCrafted": 1823,
+            "potionsLeft": 0,
+            "gearCrafted": 586,
+            "equips": 960,
+            "wearers": 573,
+            "gearLeft": 128,
+            "training": 2518,
+            "learned": 0,
+            "builds": 645,
+            "upgrades": 1604,
+            "buys": 9049,
+            "purchased": 13053,
+            "buyGold": 53328,
+            "sales": 6177
+          },
+          "idle": {
+            "gold": 4819,
+            "wood": 2480,
+            "stone": 1848,
+            "metal": 2792,
+            "gem": 771,
+            "crystal": 797
+          }
+        },
+        "v10": {
+          "wins": 106,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 12,
+          "timeouts": 0,
+          "casualties": 896,
+          "meanRounds": 18.09434,
+          "turns": 1918,
+          "commands": 103961,
+          "samples": 5161,
+          "probes": 100678,
+          "probesPerTurn": 52.491137,
+          "survival": {
+            "initial": 636,
+            "initialSurvivors": 328,
+            "initialLosses": 308,
+            "initialHP": 21625,
+            "retainedHP": 11915,
+            "survivors": 1105,
+            "reinforcements": 1365,
+            "reinforcementLosses": 588,
+            "initialSurvivalPct": 51.572327,
+            "retainedHPPct": 55.098266
+          },
+          "economy": {
+            "potions": 1785,
+            "potionHealing": 27868,
+            "consumables": 3572,
+            "potionsCrafted": 1748,
+            "potionsLeft": 0,
+            "gearCrafted": 552,
+            "equips": 915,
+            "wearers": 538,
+            "gearLeft": 130,
+            "training": 2425,
+            "learned": 0,
+            "builds": 647,
+            "upgrades": 1613,
+            "buys": 9280,
+            "purchased": 13410,
+            "buyGold": 54836,
+            "sales": 6342
+          },
+          "idle": {
+            "gold": 2558,
+            "wood": 2354,
+            "stone": 2492,
+            "metal": 2247,
+            "gem": 662,
+            "crystal": 379
+          }
+        }
+      },
+      "pairs": {
+        "v10-vs-v9": {
+          "gain": 0,
+          "loss": 0,
+          "bothWon": 106,
+          "bothLost": 0,
+          "net": 0,
+          "netPct": 0
+        }
+      }
+    },
+    "budget": {
+      "open": {
+        "n": 274,
+        "scores": {
+          "v9": {
+            "wins": 274,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 103,
+            "timeouts": 0,
+            "casualties": 1106,
+            "meanRounds": 15.536496,
+            "turns": 4257,
+            "commands": 219980,
+            "samples": 12538,
+            "probes": 432359,
+            "probesPerTurn": 101.564247,
+            "survival": {
+              "initial": 1644,
+              "initialSurvivors": 1235,
+              "initialLosses": 409,
+              "initialHP": 55725,
+              "retainedHP": 42896,
+              "survivors": 2583,
+              "reinforcements": 2045,
+              "reinforcementLosses": 697,
+              "initialSurvivalPct": 75.121655,
+              "retainedHPPct": 76.978017
+            },
+            "economy": {
+              "potions": 4681,
+              "potionHealing": 72819,
+              "consumables": 9064,
+              "potionsCrafted": 4594,
+              "potionsLeft": 0,
+              "gearCrafted": 1483,
+              "equips": 2299,
+              "wearers": 1447,
+              "gearLeft": 351,
+              "training": 6666,
+              "learned": 0,
+              "builds": 1654,
+              "upgrades": 4459,
+              "buys": 27336,
+              "purchased": 39636,
+              "buyGold": 159241,
+              "sales": 18264
+            },
+            "idle": {
+              "gold": 1655,
+              "wood": 2667,
+              "stone": 1650,
+              "metal": 1546,
+              "gem": 500,
+              "crystal": 210
+            }
+          },
+          "v10": {
+            "wins": 274,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 105,
+            "timeouts": 0,
+            "casualties": 1120,
+            "meanRounds": 15.558394,
+            "turns": 4263,
+            "commands": 220809,
+            "samples": 12575,
+            "probes": 435952,
+            "probesPerTurn": 102.264133,
+            "survival": {
+              "initial": 1644,
+              "initialSurvivors": 1233,
+              "initialLosses": 411,
+              "initialHP": 55725,
+              "retainedHP": 42822,
+              "survivors": 2581,
+              "reinforcements": 2057,
+              "reinforcementLosses": 709,
+              "initialSurvivalPct": 75,
+              "retainedHPPct": 76.845222
+            },
+            "economy": {
+              "potions": 4669,
+              "potionHealing": 72492,
+              "consumables": 9092,
+              "potionsCrafted": 4582,
+              "potionsLeft": 0,
+              "gearCrafted": 1490,
+              "equips": 2336,
+              "wearers": 1454,
+              "gearLeft": 352,
+              "training": 6731,
+              "learned": 0,
+              "builds": 1654,
+              "upgrades": 4476,
+              "buys": 27577,
+              "purchased": 39999,
+              "buyGold": 160735,
+              "sales": 18381
+            },
+            "idle": {
+              "gold": 1670,
+              "wood": 2679,
+              "stone": 1579,
+              "metal": 1449,
+              "gem": 487,
+              "crystal": 214
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 274,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "limited": {
+        "n": 78,
+        "scores": {
+          "v9": {
+            "wins": 78,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 1164,
+            "meanRounds": 19.666667,
+            "turns": 1534,
+            "commands": 55774,
+            "samples": 3984,
+            "probes": 86096,
+            "probesPerTurn": 56.125163,
+            "survival": {
+              "initial": 468,
+              "initialSurvivors": 153,
+              "initialLosses": 315,
+              "initialHP": 15972,
+              "retainedHP": 5759,
+              "survivors": 1195,
+              "reinforcements": 1891,
+              "reinforcementLosses": 849,
+              "initialSurvivalPct": 32.692308,
+              "retainedHPPct": 36.056849
+            },
+            "economy": {
+              "potions": 361,
+              "potionHealing": 6356,
+              "consumables": 376,
+              "potionsCrafted": 340,
+              "potionsLeft": 0,
+              "gearCrafted": 300,
+              "equips": 590,
+              "wearers": 325,
+              "gearLeft": 52,
+              "training": 1029,
+              "learned": 0,
+              "builds": 480,
+              "upgrades": 821,
+              "buys": 339,
+              "purchased": 571,
+              "buyGold": 1813,
+              "sales": 317
+            },
+            "idle": {
+              "gold": 10242,
+              "wood": 4170,
+              "stone": 2530,
+              "metal": 6272,
+              "gem": 1813,
+              "crystal": 2027
+            }
+          },
+          "v10": {
+            "wins": 78,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 1143,
+            "meanRounds": 19.358974,
+            "turns": 1510,
+            "commands": 54991,
+            "samples": 3865,
+            "probes": 83004,
+            "probesPerTurn": 54.969536,
+            "survival": {
+              "initial": 468,
+              "initialSurvivors": 156,
+              "initialLosses": 312,
+              "initialHP": 15972,
+              "retainedHP": 5827,
+              "survivors": 1168,
+              "reinforcements": 1843,
+              "reinforcementLosses": 831,
+              "initialSurvivalPct": 33.333333,
+              "retainedHPPct": 36.482595
+            },
+            "economy": {
+              "potions": 296,
+              "potionHealing": 5219,
+              "consumables": 402,
+              "potionsCrafted": 277,
+              "potionsLeft": 0,
+              "gearCrafted": 259,
+              "equips": 508,
+              "wearers": 283,
+              "gearLeft": 53,
+              "training": 871,
+              "learned": 0,
+              "builds": 482,
+              "upgrades": 813,
+              "buys": 329,
+              "purchased": 565,
+              "buyGold": 1827,
+              "sales": 365
+            },
+            "idle": {
+              "gold": 7966,
+              "wood": 4032,
+              "stone": 3245,
+              "metal": 5824,
+              "gem": 1717,
+              "crystal": 1605
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 78,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      }
+    },
+    "limits": {
+      "open": {
+        "n": 274,
+        "scores": {
+          "v9": {
+            "wins": 274,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 103,
+            "timeouts": 0,
+            "casualties": 1106,
+            "meanRounds": 15.536496,
+            "turns": 4257,
+            "commands": 219980,
+            "samples": 12538,
+            "probes": 432359,
+            "probesPerTurn": 101.564247,
+            "survival": {
+              "initial": 1644,
+              "initialSurvivors": 1235,
+              "initialLosses": 409,
+              "initialHP": 55725,
+              "retainedHP": 42896,
+              "survivors": 2583,
+              "reinforcements": 2045,
+              "reinforcementLosses": 697,
+              "initialSurvivalPct": 75.121655,
+              "retainedHPPct": 76.978017
+            },
+            "economy": {
+              "potions": 4681,
+              "potionHealing": 72819,
+              "consumables": 9064,
+              "potionsCrafted": 4594,
+              "potionsLeft": 0,
+              "gearCrafted": 1483,
+              "equips": 2299,
+              "wearers": 1447,
+              "gearLeft": 351,
+              "training": 6666,
+              "learned": 0,
+              "builds": 1654,
+              "upgrades": 4459,
+              "buys": 27336,
+              "purchased": 39636,
+              "buyGold": 159241,
+              "sales": 18264
+            },
+            "idle": {
+              "gold": 1655,
+              "wood": 2667,
+              "stone": 1650,
+              "metal": 1546,
+              "gem": 500,
+              "crystal": 210
+            }
+          },
+          "v10": {
+            "wins": 274,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 105,
+            "timeouts": 0,
+            "casualties": 1120,
+            "meanRounds": 15.558394,
+            "turns": 4263,
+            "commands": 220809,
+            "samples": 12575,
+            "probes": 435952,
+            "probesPerTurn": 102.264133,
+            "survival": {
+              "initial": 1644,
+              "initialSurvivors": 1233,
+              "initialLosses": 411,
+              "initialHP": 55725,
+              "retainedHP": 42822,
+              "survivors": 2581,
+              "reinforcements": 2057,
+              "reinforcementLosses": 709,
+              "initialSurvivalPct": 75,
+              "retainedHPPct": 76.845222
+            },
+            "economy": {
+              "potions": 4669,
+              "potionHealing": 72492,
+              "consumables": 9092,
+              "potionsCrafted": 4582,
+              "potionsLeft": 0,
+              "gearCrafted": 1490,
+              "equips": 2336,
+              "wearers": 1454,
+              "gearLeft": 352,
+              "training": 6731,
+              "learned": 0,
+              "builds": 1654,
+              "upgrades": 4476,
+              "buys": 27577,
+              "purchased": 39999,
+              "buyGold": 160735,
+              "sales": 18381
+            },
+            "idle": {
+              "gold": 1670,
+              "wood": 2679,
+              "stone": 1579,
+              "metal": 1449,
+              "gem": 487,
+              "crystal": 214
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 274,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "2-1": {
+        "n": 19,
+        "scores": {
+          "v9": {
+            "wins": 19,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 276,
+            "meanRounds": 20.526316,
+            "turns": 390,
+            "commands": 13430,
+            "samples": 949,
+            "probes": 19290,
+            "probesPerTurn": 49.461538,
+            "survival": {
+              "initial": 114,
+              "initialSurvivors": 32,
+              "initialLosses": 82,
+              "initialHP": 3875,
+              "retainedHP": 1242,
+              "survivors": 295,
+              "reinforcements": 457,
+              "reinforcementLosses": 194,
+              "initialSurvivalPct": 28.070175,
+              "retainedHPPct": 32.051613
+            },
+            "economy": {
+              "potions": 74,
+              "potionHealing": 1289,
+              "consumables": 75,
+              "potionsCrafted": 69,
+              "potionsLeft": 0,
+              "gearCrafted": 68,
+              "equips": 110,
+              "wearers": 74,
+              "gearLeft": 12,
+              "training": 154,
+              "learned": 0,
+              "builds": 114,
+              "upgrades": 205,
+              "buys": 37,
+              "purchased": 49,
+              "buyGold": 167,
+              "sales": 59
+            },
+            "idle": {
+              "gold": 2986,
+              "wood": 1056,
+              "stone": 878,
+              "metal": 1724,
+              "gem": 506,
+              "crystal": 529
+            }
+          },
+          "v10": {
+            "wins": 19,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 265,
+            "meanRounds": 19.736842,
+            "turns": 375,
+            "commands": 12944,
+            "samples": 922,
+            "probes": 18326,
+            "probesPerTurn": 48.869333,
+            "survival": {
+              "initial": 114,
+              "initialSurvivors": 33,
+              "initialLosses": 81,
+              "initialHP": 3875,
+              "retainedHP": 1268,
+              "survivors": 285,
+              "reinforcements": 436,
+              "reinforcementLosses": 184,
+              "initialSurvivalPct": 28.947368,
+              "retainedHPPct": 32.722581
+            },
+            "economy": {
+              "potions": 45,
+              "potionHealing": 787,
+              "consumables": 85,
+              "potionsCrafted": 40,
+              "potionsLeft": 0,
+              "gearCrafted": 50,
+              "equips": 84,
+              "wearers": 56,
+              "gearLeft": 12,
+              "training": 126,
+              "learned": 0,
+              "builds": 114,
+              "upgrades": 201,
+              "buys": 32,
+              "purchased": 42,
+              "buyGold": 141,
+              "sales": 64
+            },
+            "idle": {
+              "gold": 2336,
+              "wood": 914,
+              "stone": 1023,
+              "metal": 1570,
+              "gem": 479,
+              "crystal": 419
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 19,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "3-2": {
+        "n": 17,
+        "scores": {
+          "v9": {
+            "wins": 17,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 289,
+            "meanRounds": 21.352941,
+            "turns": 363,
+            "commands": 13391,
+            "samples": 970,
+            "probes": 18405,
+            "probesPerTurn": 50.702479,
+            "survival": {
+              "initial": 102,
+              "initialSurvivors": 35,
+              "initialLosses": 67,
+              "initialHP": 3564,
+              "retainedHP": 1270,
+              "survivors": 261,
+              "reinforcements": 448,
+              "reinforcementLosses": 222,
+              "initialSurvivalPct": 34.313725,
+              "retainedHPPct": 35.634119
+            },
+            "economy": {
+              "potions": 108,
+              "potionHealing": 1925,
+              "consumables": 112,
+              "potionsCrafted": 102,
+              "potionsLeft": 0,
+              "gearCrafted": 73,
+              "equips": 162,
+              "wearers": 81,
+              "gearLeft": 5,
+              "training": 318,
+              "learned": 0,
+              "builds": 107,
+              "upgrades": 180,
+              "buys": 144,
+              "purchased": 262,
+              "buyGold": 751,
+              "sales": 81
+            },
+            "idle": {
+              "gold": 2689,
+              "wood": 857,
+              "stone": 382,
+              "metal": 1535,
+              "gem": 423,
+              "crystal": 566
+            }
+          },
+          "v10": {
+            "wins": 17,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 1,
+            "timeouts": 0,
+            "casualties": 284,
+            "meanRounds": 21,
+            "turns": 357,
+            "commands": 13180,
+            "samples": 941,
+            "probes": 17604,
+            "probesPerTurn": 49.310924,
+            "survival": {
+              "initial": 102,
+              "initialSurvivors": 39,
+              "initialLosses": 63,
+              "initialHP": 3564,
+              "retainedHP": 1385,
+              "survivors": 259,
+              "reinforcements": 441,
+              "reinforcementLosses": 221,
+              "initialSurvivalPct": 38.235294,
+              "retainedHPPct": 38.860831
+            },
+            "economy": {
+              "potions": 101,
+              "potionHealing": 1799,
+              "consumables": 127,
+              "potionsCrafted": 96,
+              "potionsLeft": 0,
+              "gearCrafted": 66,
+              "equips": 151,
+              "wearers": 74,
+              "gearLeft": 5,
+              "training": 269,
+              "learned": 0,
+              "builds": 107,
+              "upgrades": 176,
+              "buys": 135,
+              "purchased": 249,
+              "buyGold": 730,
+              "sales": 97
+            },
+            "idle": {
+              "gold": 1896,
+              "wood": 938,
+              "stone": 552,
+              "metal": 1404,
+              "gem": 375,
+              "crystal": 425
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 17,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "2-2": {
+        "n": 14,
+        "scores": {
+          "v9": {
+            "wins": 14,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 165,
+            "meanRounds": 17.642857,
+            "turns": 247,
+            "commands": 8777,
+            "samples": 571,
+            "probes": 11822,
+            "probesPerTurn": 47.862348,
+            "survival": {
+              "initial": 84,
+              "initialSurvivors": 27,
+              "initialLosses": 57,
+              "initialHP": 2871,
+              "retainedHP": 1038,
+              "survivors": 213,
+              "reinforcements": 294,
+              "reinforcementLosses": 108,
+              "initialSurvivalPct": 32.142857,
+              "retainedHPPct": 36.15465
+            },
+            "economy": {
+              "potions": 57,
+              "potionHealing": 1005,
+              "consumables": 60,
+              "potionsCrafted": 54,
+              "potionsLeft": 0,
+              "gearCrafted": 37,
+              "equips": 59,
+              "wearers": 43,
+              "gearLeft": 14,
+              "training": 84,
+              "learned": 0,
+              "builds": 84,
+              "upgrades": 142,
+              "buys": 18,
+              "purchased": 20,
+              "buyGold": 82,
+              "sales": 39
+            },
+            "idle": {
+              "gold": 1398,
+              "wood": 667,
+              "stone": 450,
+              "metal": 953,
+              "gem": 313,
+              "crystal": 274
+            }
+          },
+          "v10": {
+            "wins": 14,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 187,
+            "meanRounds": 18.214286,
+            "turns": 255,
+            "commands": 9011,
+            "samples": 574,
+            "probes": 10858,
+            "probesPerTurn": 42.580392,
+            "survival": {
+              "initial": 84,
+              "initialSurvivors": 26,
+              "initialLosses": 58,
+              "initialHP": 2871,
+              "retainedHP": 1004,
+              "survivors": 198,
+              "reinforcements": 301,
+              "reinforcementLosses": 129,
+              "initialSurvivalPct": 30.952381,
+              "retainedHPPct": 34.970394
+            },
+            "economy": {
+              "potions": 45,
+              "potionHealing": 793,
+              "consumables": 65,
+              "potionsCrafted": 42,
+              "potionsLeft": 0,
+              "gearCrafted": 28,
+              "equips": 48,
+              "wearers": 33,
+              "gearLeft": 15,
+              "training": 58,
+              "learned": 0,
+              "builds": 85,
+              "upgrades": 140,
+              "buys": 20,
+              "purchased": 22,
+              "buyGold": 92,
+              "sales": 66
+            },
+            "idle": {
+              "gold": 998,
+              "wood": 708,
+              "stone": 650,
+              "metal": 890,
+              "gem": 280,
+              "crystal": 223
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 14,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "3-1": {
+        "n": 28,
+        "scores": {
+          "v9": {
+            "wins": 28,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 434,
+            "meanRounds": 19.071429,
+            "turns": 534,
+            "commands": 20176,
+            "samples": 1494,
+            "probes": 36579,
+            "probesPerTurn": 68.5,
+            "survival": {
+              "initial": 168,
+              "initialSurvivors": 59,
+              "initialLosses": 109,
+              "initialHP": 5662,
+              "retainedHP": 2209,
+              "survivors": 426,
+              "reinforcements": 692,
+              "reinforcementLosses": 325,
+              "initialSurvivalPct": 35.119048,
+              "retainedHPPct": 39.014483
+            },
+            "economy": {
+              "potions": 122,
+              "potionHealing": 2137,
+              "consumables": 129,
+              "potionsCrafted": 115,
+              "potionsLeft": 0,
+              "gearCrafted": 122,
+              "equips": 259,
+              "wearers": 127,
+              "gearLeft": 21,
+              "training": 473,
+              "learned": 0,
+              "builds": 175,
+              "upgrades": 294,
+              "buys": 140,
+              "purchased": 240,
+              "buyGold": 813,
+              "sales": 138
+            },
+            "idle": {
+              "gold": 3169,
+              "wood": 1590,
+              "stone": 820,
+              "metal": 2060,
+              "gem": 571,
+              "crystal": 658
+            }
+          },
+          "v10": {
+            "wins": 28,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 407,
+            "meanRounds": 18.678571,
+            "turns": 523,
+            "commands": 19856,
+            "samples": 1428,
+            "probes": 36216,
+            "probesPerTurn": 69.246654,
+            "survival": {
+              "initial": 168,
+              "initialSurvivors": 58,
+              "initialLosses": 110,
+              "initialHP": 5662,
+              "retainedHP": 2170,
+              "survivors": 426,
+              "reinforcements": 665,
+              "reinforcementLosses": 297,
+              "initialSurvivalPct": 34.52381,
+              "retainedHPPct": 38.32568
+            },
+            "economy": {
+              "potions": 105,
+              "potionHealing": 1840,
+              "consumables": 125,
+              "potionsCrafted": 99,
+              "potionsLeft": 0,
+              "gearCrafted": 115,
+              "equips": 225,
+              "wearers": 120,
+              "gearLeft": 21,
+              "training": 418,
+              "learned": 0,
+              "builds": 176,
+              "upgrades": 296,
+              "buys": 142,
+              "purchased": 252,
+              "buyGold": 864,
+              "sales": 138
+            },
+            "idle": {
+              "gold": 2736,
+              "wood": 1472,
+              "stone": 1020,
+              "metal": 1960,
+              "gem": 583,
+              "crystal": 538
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 28,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      }
+    }
+  },
+  "special": {
+    "n": 37,
+    "scores": {
+      "v9": {
+        "wins": 31,
+        "losses": 6,
+        "winPct": 83.783784,
+        "decisive": 0,
+        "timeouts": 6,
+        "casualties": 1355,
+        "meanRounds": 27.351351
+      },
+      "v10": {
+        "wins": 37,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 0,
+        "timeouts": 0,
+        "casualties": 772,
+        "meanRounds": 21.756757,
+        "turns": 805,
+        "commands": 31040,
+        "samples": 2072,
+        "probes": 40474,
+        "probesPerTurn": 50.278261,
+        "survival": {
+          "initial": 222,
+          "initialSurvivors": 67,
+          "initialLosses": 155,
+          "initialHP": 7196,
+          "retainedHP": 2540,
+          "survivors": 506,
+          "reinforcements": 1056,
+          "reinforcementLosses": 617,
+          "initialSurvivalPct": 30.18018,
+          "retainedHPPct": 35.297387
+        },
+        "economy": {
+          "potions": 42,
+          "potionHealing": 711,
+          "consumables": 205,
+          "potionsCrafted": 32,
+          "potionsLeft": 0,
+          "gearCrafted": 82,
+          "equips": 224,
+          "wearers": 99,
+          "gearLeft": 28,
+          "training": 199,
+          "learned": 0,
+          "builds": 222,
+          "upgrades": 420,
+          "buys": 123,
+          "purchased": 215,
+          "buyGold": 661,
+          "sales": 329
+        },
+        "idle": {
+          "gold": 2029,
+          "wood": 2208,
+          "stone": 2566,
+          "metal": 3754,
+          "gem": 988,
+          "crystal": 675
+        }
+      }
+    },
+    "pairs": {
+      "v10-vs-v9": {
+        "gain": 6,
+        "loss": 0,
+        "bothWon": 31,
+        "bothLost": 0,
+        "net": 6,
+        "netPct": 16.216216
+      }
+    },
+    "cohort": {
+      "wing": {
+        "n": 15,
+        "scores": {
+          "v9": {
+            "wins": 14,
+            "losses": 1,
+            "winPct": 93.333333,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 448,
+            "meanRounds": 25.333333
+          },
+          "v10": {
+            "wins": 15,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 253,
+            "meanRounds": 19.866667,
+            "turns": 298,
+            "commands": 11693,
+            "samples": 680,
+            "probes": 14672,
+            "probesPerTurn": 49.234899,
+            "survival": {
+              "initial": 90,
+              "initialSurvivors": 23,
+              "initialLosses": 67,
+              "initialHP": 2928,
+              "retainedHP": 931,
+              "survivors": 213,
+              "reinforcements": 376,
+              "reinforcementLosses": 186,
+              "initialSurvivalPct": 25.555556,
+              "retainedHPPct": 31.796448
+            },
+            "economy": {
+              "potions": 27,
+              "potionHealing": 465,
+              "consumables": 74,
+              "potionsCrafted": 25,
+              "potionsLeft": 0,
+              "gearCrafted": 45,
+              "equips": 105,
+              "wearers": 52,
+              "gearLeft": 12,
+              "training": 118,
+              "learned": 0,
+              "builds": 90,
+              "upgrades": 183,
+              "buys": 72,
+              "purchased": 148,
+              "buyGold": 419,
+              "sales": 90
+            },
+            "idle": {
+              "gold": 1080,
+              "wood": 1010,
+              "stone": 750,
+              "metal": 1318,
+              "gem": 330,
+              "crystal": 365
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 14,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 6.666667
+          }
+        }
+      },
+      "trades": {
+        "n": 22,
+        "scores": {
+          "v9": {
+            "wins": 17,
+            "losses": 5,
+            "winPct": 77.272727,
+            "decisive": 0,
+            "timeouts": 5,
+            "casualties": 907,
+            "meanRounds": 28.727273
+          },
+          "v10": {
+            "wins": 22,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 519,
+            "meanRounds": 23.045455,
+            "turns": 507,
+            "commands": 19347,
+            "samples": 1392,
+            "probes": 25802,
+            "probesPerTurn": 50.891519,
+            "survival": {
+              "initial": 132,
+              "initialSurvivors": 44,
+              "initialLosses": 88,
+              "initialHP": 4268,
+              "retainedHP": 1609,
+              "survivors": 293,
+              "reinforcements": 680,
+              "reinforcementLosses": 431,
+              "initialSurvivalPct": 33.333333,
+              "retainedHPPct": 37.699157
+            },
+            "economy": {
+              "potions": 15,
+              "potionHealing": 246,
+              "consumables": 131,
+              "potionsCrafted": 7,
+              "potionsLeft": 0,
+              "gearCrafted": 37,
+              "equips": 119,
+              "wearers": 47,
+              "gearLeft": 16,
+              "training": 81,
+              "learned": 0,
+              "builds": 132,
+              "upgrades": 237,
+              "buys": 51,
+              "purchased": 67,
+              "buyGold": 242,
+              "sales": 239
+            },
+            "idle": {
+              "gold": 949,
+              "wood": 1198,
+              "stone": 1816,
+              "metal": 2436,
+              "gem": 658,
+              "crystal": 310
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 5,
+            "loss": 0,
+            "bothWon": 17,
+            "bothLost": 0,
+            "net": 5,
+            "netPct": 22.727273
+          }
+        }
+      }
+    },
+    "fullFogFour": {
+      "n": 27,
+      "scores": {
+        "v9": {
+          "wins": 21,
+          "losses": 6,
+          "winPct": 77.777778,
+          "decisive": 0,
+          "timeouts": 6,
+          "casualties": 1246,
+          "meanRounds": 31.666667
+        },
+        "v10": {
+          "wins": 27,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 0,
+          "timeouts": 0,
+          "casualties": 663,
+          "meanRounds": 24,
+          "turns": 648,
+          "commands": 25278,
+          "samples": 1614,
+          "probes": 24451,
+          "probesPerTurn": 37.733025,
+          "survival": {
+            "initial": 162,
+            "initialSurvivors": 40,
+            "initialLosses": 122,
+            "initialHP": 5261,
+            "retainedHP": 1633,
+            "survivors": 357,
+            "reinforcements": 858,
+            "reinforcementLosses": 541,
+            "initialSurvivalPct": 24.691358,
+            "retainedHPPct": 31.039726
+          },
+          "economy": {
+            "potions": 28,
+            "potionHealing": 476,
+            "consumables": 189,
+            "potionsCrafted": 21,
+            "potionsLeft": 0,
+            "gearCrafted": 61,
+            "equips": 178,
+            "wearers": 75,
+            "gearLeft": 22,
+            "training": 141,
+            "learned": 0,
+            "builds": 162,
+            "upgrades": 308,
+            "buys": 90,
+            "purchased": 136,
+            "buyGold": 461,
+            "sales": 307
+          },
+          "idle": {
+            "gold": 1251,
+            "wood": 1906,
+            "stone": 2242,
+            "metal": 2969,
+            "gem": 788,
+            "crystal": 423
+          }
+        }
+      },
+      "pairs": {
+        "v10-vs-v9": {
+          "gain": 6,
+          "loss": 0,
+          "bothWon": 21,
+          "bothLost": 0,
+          "net": 6,
+          "netPct": 22.222222
+        }
+      }
+    },
+    "budget": {
+      "limited": {
+        "n": 37,
+        "scores": {
+          "v9": {
+            "wins": 31,
+            "losses": 6,
+            "winPct": 83.783784,
+            "decisive": 0,
+            "timeouts": 6,
+            "casualties": 1355,
+            "meanRounds": 27.351351
+          },
+          "v10": {
+            "wins": 37,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 772,
+            "meanRounds": 21.756757,
+            "turns": 805,
+            "commands": 31040,
+            "samples": 2072,
+            "probes": 40474,
+            "probesPerTurn": 50.278261,
+            "survival": {
+              "initial": 222,
+              "initialSurvivors": 67,
+              "initialLosses": 155,
+              "initialHP": 7196,
+              "retainedHP": 2540,
+              "survivors": 506,
+              "reinforcements": 1056,
+              "reinforcementLosses": 617,
+              "initialSurvivalPct": 30.18018,
+              "retainedHPPct": 35.297387
+            },
+            "economy": {
+              "potions": 42,
+              "potionHealing": 711,
+              "consumables": 205,
+              "potionsCrafted": 32,
+              "potionsLeft": 0,
+              "gearCrafted": 82,
+              "equips": 224,
+              "wearers": 99,
+              "gearLeft": 28,
+              "training": 199,
+              "learned": 0,
+              "builds": 222,
+              "upgrades": 420,
+              "buys": 123,
+              "purchased": 215,
+              "buyGold": 661,
+              "sales": 329
+            },
+            "idle": {
+              "gold": 2029,
+              "wood": 2208,
+              "stone": 2566,
+              "metal": 3754,
+              "gem": 988,
+              "crystal": 675
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 6,
+            "loss": 0,
+            "bothWon": 31,
+            "bothLost": 0,
+            "net": 6,
+            "netPct": 16.216216
+          }
+        }
+      }
+    },
+    "limits": {
+      "2-2": {
+        "n": 24,
+        "scores": {
+          "v9": {
+            "wins": 19,
+            "losses": 5,
+            "winPct": 79.166667,
+            "decisive": 0,
+            "timeouts": 5,
+            "casualties": 941,
+            "meanRounds": 28
+          },
+          "v10": {
+            "wins": 24,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 567,
+            "meanRounds": 23.125,
+            "turns": 555,
+            "commands": 21136,
+            "samples": 1518,
+            "probes": 27968,
+            "probesPerTurn": 50.392793,
+            "survival": {
+              "initial": 144,
+              "initialSurvivors": 46,
+              "initialLosses": 98,
+              "initialHP": 4653,
+              "retainedHP": 1705,
+              "survivors": 323,
+              "reinforcements": 746,
+              "reinforcementLosses": 469,
+              "initialSurvivalPct": 31.944444,
+              "retainedHPPct": 36.643026
+            },
+            "economy": {
+              "potions": 15,
+              "potionHealing": 246,
+              "consumables": 136,
+              "potionsCrafted": 7,
+              "potionsLeft": 0,
+              "gearCrafted": 47,
+              "equips": 135,
+              "wearers": 58,
+              "gearLeft": 19,
+              "training": 97,
+              "learned": 0,
+              "builds": 144,
+              "upgrades": 259,
+              "buys": 56,
+              "purchased": 72,
+              "buyGold": 261,
+              "sales": 260
+            },
+            "idle": {
+              "gold": 985,
+              "wood": 1359,
+              "stone": 1861,
+              "metal": 2678,
+              "gem": 691,
+              "crystal": 411
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 5,
+            "loss": 0,
+            "bothWon": 19,
+            "bothLost": 0,
+            "net": 5,
+            "netPct": 20.833333
+          }
+        }
+      },
+      "3-1": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 222,
+            "meanRounds": 23.222222
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 157,
+            "meanRounds": 19.777778,
+            "turns": 178,
+            "commands": 7388,
+            "samples": 409,
+            "probes": 9126,
+            "probesPerTurn": 51.269663,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 14,
+              "initialLosses": 40,
+              "initialHP": 1763,
+              "retainedHP": 566,
+              "survivors": 130,
+              "reinforcements": 233,
+              "reinforcementLosses": 117,
+              "initialSurvivalPct": 25.925926,
+              "retainedHPPct": 32.104368
+            },
+            "economy": {
+              "potions": 20,
+              "potionHealing": 342,
+              "consumables": 46,
+              "potionsCrafted": 19,
+              "potionsLeft": 0,
+              "gearCrafted": 33,
+              "equips": 81,
+              "wearers": 37,
+              "gearLeft": 5,
+              "training": 97,
+              "learned": 0,
+              "builds": 54,
+              "upgrades": 123,
+              "buys": 59,
+              "purchased": 121,
+              "buyGold": 347,
+              "sales": 58
+            },
+            "idle": {
+              "gold": 735,
+              "wood": 786,
+              "stone": 388,
+              "metal": 773,
+              "gem": 158,
+              "crystal": 198
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 9,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "2-1": {
+        "n": 4,
+        "scores": {
+          "v9": {
+            "wins": 3,
+            "losses": 1,
+            "winPct": 75,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 192,
+            "meanRounds": 32.75
+          },
+          "v10": {
+            "wins": 4,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 48,
+            "meanRounds": 18,
+            "turns": 72,
+            "commands": 2516,
+            "samples": 145,
+            "probes": 3380,
+            "probesPerTurn": 46.944444,
+            "survival": {
+              "initial": 24,
+              "initialSurvivors": 7,
+              "initialLosses": 17,
+              "initialHP": 780,
+              "retainedHP": 269,
+              "survivors": 53,
+              "reinforcements": 77,
+              "reinforcementLosses": 31,
+              "initialSurvivalPct": 29.166667,
+              "retainedHPPct": 34.487179
+            },
+            "economy": {
+              "potions": 7,
+              "potionHealing": 123,
+              "consumables": 23,
+              "potionsCrafted": 6,
+              "potionsLeft": 0,
+              "gearCrafted": 2,
+              "equips": 8,
+              "wearers": 4,
+              "gearLeft": 4,
+              "training": 5,
+              "learned": 0,
+              "builds": 24,
+              "upgrades": 38,
+              "buys": 8,
+              "purchased": 22,
+              "buyGold": 53,
+              "sales": 11
+            },
+            "idle": {
+              "gold": 309,
+              "wood": 63,
+              "stone": 317,
+              "metal": 303,
+              "gem": 139,
+              "crystal": 66
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 3,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 25
+          }
+        }
+      }
+    }
+  },
+  "benchmark": {
+    "n": 72,
+    "scores": {
+      "v9": {
+        "wins": 68,
+        "losses": 4,
+        "winPct": 94.444444,
+        "decisive": 3,
+        "timeouts": 3,
+        "casualties": 1254,
+        "meanRounds": 22.222222,
+        "turns": 1600,
+        "commands": 79491,
+        "samples": 4386,
+        "probes": 89018,
+        "probesPerTurn": 55.63625,
+        "survival": {
+          "initial": 432,
+          "initialSurvivors": 185,
+          "initialLosses": 247,
+          "initialHP": 14641,
+          "retainedHP": 6897,
+          "survivors": 853,
+          "reinforcements": 1675,
+          "reinforcementLosses": 1007,
+          "initialSurvivalPct": 42.824074,
+          "retainedHPPct": 47.107438
+        },
+        "economy": {
+          "potions": 1103,
+          "potionHealing": 17628,
+          "consumables": 1922,
+          "potionsCrafted": 1081,
+          "potionsLeft": 0,
+          "gearCrafted": 408,
+          "equips": 817,
+          "wearers": 417,
+          "gearLeft": 82,
+          "training": 1866,
+          "learned": 0,
+          "builds": 443,
+          "upgrades": 993,
+          "buys": 4433,
+          "purchased": 6429,
+          "buyGold": 26416,
+          "sales": 3222
+        },
+        "idle": {
+          "gold": 7352,
+          "wood": 3290,
+          "stone": 1656,
+          "metal": 4359,
+          "gem": 1171,
+          "crystal": 1721
+        }
+      },
+      "v10": {
+        "wins": 72,
+        "losses": 0,
+        "winPct": 100,
+        "decisive": 3,
+        "timeouts": 0,
+        "casualties": 890,
+        "meanRounds": 19.944444,
+        "turns": 1436,
+        "commands": 71827,
+        "samples": 3629,
+        "probes": 76366,
+        "probesPerTurn": 53.179666,
+        "survival": {
+          "initial": 432,
+          "initialSurvivors": 192,
+          "initialLosses": 240,
+          "initialHP": 14641,
+          "retainedHP": 7090,
+          "survivors": 881,
+          "reinforcements": 1339,
+          "reinforcementLosses": 650,
+          "initialSurvivalPct": 44.444444,
+          "retainedHPPct": 48.425654
+        },
+        "economy": {
+          "potions": 960,
+          "potionHealing": 15068,
+          "consumables": 2011,
+          "potionsCrafted": 939,
+          "potionsLeft": 0,
+          "gearCrafted": 343,
+          "equips": 604,
+          "wearers": 355,
+          "gearLeft": 81,
+          "training": 1270,
+          "learned": 0,
+          "builds": 442,
+          "upgrades": 997,
+          "buys": 4477,
+          "purchased": 6507,
+          "buyGold": 26818,
+          "sales": 3259
+        },
+        "idle": {
+          "gold": 2694,
+          "wood": 2537,
+          "stone": 3083,
+          "metal": 2461,
+          "gem": 995,
+          "crystal": 679
+        }
+      }
+    },
+    "pairs": {
+      "v10-vs-v9": {
+        "gain": 4,
+        "loss": 0,
+        "bothWon": 68,
+        "bothLost": 0,
+        "net": 4,
+        "netPct": 5.555556
+      }
+    },
+    "cohort": {
+      "open": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 208,
+            "meanRounds": 17.833333,
+            "turns": 642,
+            "commands": 39448,
+            "samples": 1811,
+            "probes": 46341,
+            "probesPerTurn": 72.182243,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 135,
+              "initialLosses": 81,
+              "initialHP": 7335,
+              "retainedHP": 4818,
+              "survivors": 347,
+              "reinforcements": 339,
+              "reinforcementLosses": 127,
+              "initialSurvivalPct": 62.5,
+              "retainedHPPct": 65.685072
+            },
+            "economy": {
+              "potions": 872,
+              "potionHealing": 13581,
+              "consumables": 1680,
+              "potionsCrafted": 863,
+              "potionsLeft": 0,
+              "gearCrafted": 236,
+              "equips": 368,
+              "wearers": 237,
+              "gearLeft": 40,
+              "training": 1061,
+              "learned": 0,
+              "builds": 216,
+              "upgrades": 614,
+              "buys": 4251,
+              "purchased": 6149,
+              "buyGold": 25452,
+              "sales": 2971
+            },
+            "idle": {
+              "gold": 219,
+              "wood": 348,
+              "stone": 251,
+              "metal": 190,
+              "gem": 57,
+              "crystal": 45
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 199,
+            "meanRounds": 17.722222,
+            "turns": 638,
+            "commands": 39778,
+            "samples": 1824,
+            "probes": 47637,
+            "probesPerTurn": 74.666144,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 135,
+              "initialLosses": 81,
+              "initialHP": 7335,
+              "retainedHP": 4821,
+              "survivors": 339,
+              "reinforcements": 322,
+              "reinforcementLosses": 118,
+              "initialSurvivalPct": 62.5,
+              "retainedHPPct": 65.725971
+            },
+            "economy": {
+              "potions": 869,
+              "potionHealing": 13481,
+              "consumables": 1715,
+              "potionsCrafted": 860,
+              "potionsLeft": 0,
+              "gearCrafted": 226,
+              "equips": 352,
+              "wearers": 220,
+              "gearLeft": 47,
+              "training": 995,
+              "learned": 0,
+              "builds": 216,
+              "upgrades": 614,
+              "buys": 4325,
+              "purchased": 6233,
+              "buyGold": 25926,
+              "sales": 2985
+            },
+            "idle": {
+              "gold": 267,
+              "wood": 352,
+              "stone": 238,
+              "metal": 214,
+              "gem": 65,
+              "crystal": 50
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 36,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "limited": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 32,
+            "losses": 4,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 1046,
+            "meanRounds": 26.611111,
+            "turns": 958,
+            "commands": 40043,
+            "samples": 2575,
+            "probes": 42677,
+            "probesPerTurn": 44.548017,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 50,
+              "initialLosses": 166,
+              "initialHP": 7306,
+              "retainedHP": 2079,
+              "survivors": 506,
+              "reinforcements": 1336,
+              "reinforcementLosses": 880,
+              "initialSurvivalPct": 23.148148,
+              "retainedHPPct": 28.456064
+            },
+            "economy": {
+              "potions": 231,
+              "potionHealing": 4047,
+              "consumables": 242,
+              "potionsCrafted": 218,
+              "potionsLeft": 0,
+              "gearCrafted": 172,
+              "equips": 449,
+              "wearers": 180,
+              "gearLeft": 42,
+              "training": 805,
+              "learned": 0,
+              "builds": 227,
+              "upgrades": 379,
+              "buys": 182,
+              "purchased": 280,
+              "buyGold": 964,
+              "sales": 251
+            },
+            "idle": {
+              "gold": 7133,
+              "wood": 2942,
+              "stone": 1405,
+              "metal": 4169,
+              "gem": 1114,
+              "crystal": 1676
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 691,
+            "meanRounds": 22.166667,
+            "turns": 798,
+            "commands": 32049,
+            "samples": 1805,
+            "probes": 28729,
+            "probesPerTurn": 36.001253,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 57,
+              "initialLosses": 159,
+              "initialHP": 7306,
+              "retainedHP": 2269,
+              "survivors": 542,
+              "reinforcements": 1017,
+              "reinforcementLosses": 532,
+              "initialSurvivalPct": 26.388889,
+              "retainedHPPct": 31.056666
+            },
+            "economy": {
+              "potions": 91,
+              "potionHealing": 1587,
+              "consumables": 296,
+              "potionsCrafted": 79,
+              "potionsLeft": 0,
+              "gearCrafted": 117,
+              "equips": 252,
+              "wearers": 135,
+              "gearLeft": 34,
+              "training": 275,
+              "learned": 0,
+              "builds": 226,
+              "upgrades": 383,
+              "buys": 152,
+              "purchased": 274,
+              "buyGold": 892,
+              "sales": 274
+            },
+            "idle": {
+              "gold": 2427,
+              "wood": 2185,
+              "stone": 2845,
+              "metal": 2247,
+              "gem": 930,
+              "crystal": 629
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 32,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 11.111111
+          }
+        }
+      }
+    },
+    "fullFogFour": {
+      "n": 72,
+      "scores": {
+        "v9": {
+          "wins": 68,
+          "losses": 4,
+          "winPct": 94.444444,
+          "decisive": 3,
+          "timeouts": 3,
+          "casualties": 1254,
+          "meanRounds": 22.222222,
+          "turns": 1600,
+          "commands": 79491,
+          "samples": 4386,
+          "probes": 89018,
+          "probesPerTurn": 55.63625,
+          "survival": {
+            "initial": 432,
+            "initialSurvivors": 185,
+            "initialLosses": 247,
+            "initialHP": 14641,
+            "retainedHP": 6897,
+            "survivors": 853,
+            "reinforcements": 1675,
+            "reinforcementLosses": 1007,
+            "initialSurvivalPct": 42.824074,
+            "retainedHPPct": 47.107438
+          },
+          "economy": {
+            "potions": 1103,
+            "potionHealing": 17628,
+            "consumables": 1922,
+            "potionsCrafted": 1081,
+            "potionsLeft": 0,
+            "gearCrafted": 408,
+            "equips": 817,
+            "wearers": 417,
+            "gearLeft": 82,
+            "training": 1866,
+            "learned": 0,
+            "builds": 443,
+            "upgrades": 993,
+            "buys": 4433,
+            "purchased": 6429,
+            "buyGold": 26416,
+            "sales": 3222
+          },
+          "idle": {
+            "gold": 7352,
+            "wood": 3290,
+            "stone": 1656,
+            "metal": 4359,
+            "gem": 1171,
+            "crystal": 1721
+          }
+        },
+        "v10": {
+          "wins": 72,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 3,
+          "timeouts": 0,
+          "casualties": 890,
+          "meanRounds": 19.944444,
+          "turns": 1436,
+          "commands": 71827,
+          "samples": 3629,
+          "probes": 76366,
+          "probesPerTurn": 53.179666,
+          "survival": {
+            "initial": 432,
+            "initialSurvivors": 192,
+            "initialLosses": 240,
+            "initialHP": 14641,
+            "retainedHP": 7090,
+            "survivors": 881,
+            "reinforcements": 1339,
+            "reinforcementLosses": 650,
+            "initialSurvivalPct": 44.444444,
+            "retainedHPPct": 48.425654
+          },
+          "economy": {
+            "potions": 960,
+            "potionHealing": 15068,
+            "consumables": 2011,
+            "potionsCrafted": 939,
+            "potionsLeft": 0,
+            "gearCrafted": 343,
+            "equips": 604,
+            "wearers": 355,
+            "gearLeft": 81,
+            "training": 1270,
+            "learned": 0,
+            "builds": 442,
+            "upgrades": 997,
+            "buys": 4477,
+            "purchased": 6507,
+            "buyGold": 26818,
+            "sales": 3259
+          },
+          "idle": {
+            "gold": 2694,
+            "wood": 2537,
+            "stone": 3083,
+            "metal": 2461,
+            "gem": 995,
+            "crystal": 679
+          }
+        }
+      },
+      "pairs": {
+        "v10-vs-v9": {
+          "gain": 4,
+          "loss": 0,
+          "bothWon": 68,
+          "bothLost": 0,
+          "net": 4,
+          "netPct": 5.555556
+        }
+      }
+    },
+    "budget": {
+      "open": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 208,
+            "meanRounds": 17.833333,
+            "turns": 642,
+            "commands": 39448,
+            "samples": 1811,
+            "probes": 46341,
+            "probesPerTurn": 72.182243,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 135,
+              "initialLosses": 81,
+              "initialHP": 7335,
+              "retainedHP": 4818,
+              "survivors": 347,
+              "reinforcements": 339,
+              "reinforcementLosses": 127,
+              "initialSurvivalPct": 62.5,
+              "retainedHPPct": 65.685072
+            },
+            "economy": {
+              "potions": 872,
+              "potionHealing": 13581,
+              "consumables": 1680,
+              "potionsCrafted": 863,
+              "potionsLeft": 0,
+              "gearCrafted": 236,
+              "equips": 368,
+              "wearers": 237,
+              "gearLeft": 40,
+              "training": 1061,
+              "learned": 0,
+              "builds": 216,
+              "upgrades": 614,
+              "buys": 4251,
+              "purchased": 6149,
+              "buyGold": 25452,
+              "sales": 2971
+            },
+            "idle": {
+              "gold": 219,
+              "wood": 348,
+              "stone": 251,
+              "metal": 190,
+              "gem": 57,
+              "crystal": 45
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 199,
+            "meanRounds": 17.722222,
+            "turns": 638,
+            "commands": 39778,
+            "samples": 1824,
+            "probes": 47637,
+            "probesPerTurn": 74.666144,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 135,
+              "initialLosses": 81,
+              "initialHP": 7335,
+              "retainedHP": 4821,
+              "survivors": 339,
+              "reinforcements": 322,
+              "reinforcementLosses": 118,
+              "initialSurvivalPct": 62.5,
+              "retainedHPPct": 65.725971
+            },
+            "economy": {
+              "potions": 869,
+              "potionHealing": 13481,
+              "consumables": 1715,
+              "potionsCrafted": 860,
+              "potionsLeft": 0,
+              "gearCrafted": 226,
+              "equips": 352,
+              "wearers": 220,
+              "gearLeft": 47,
+              "training": 995,
+              "learned": 0,
+              "builds": 216,
+              "upgrades": 614,
+              "buys": 4325,
+              "purchased": 6233,
+              "buyGold": 25926,
+              "sales": 2985
+            },
+            "idle": {
+              "gold": 267,
+              "wood": 352,
+              "stone": 238,
+              "metal": 214,
+              "gem": 65,
+              "crystal": 50
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 36,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "limited": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 32,
+            "losses": 4,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 3,
+            "casualties": 1046,
+            "meanRounds": 26.611111,
+            "turns": 958,
+            "commands": 40043,
+            "samples": 2575,
+            "probes": 42677,
+            "probesPerTurn": 44.548017,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 50,
+              "initialLosses": 166,
+              "initialHP": 7306,
+              "retainedHP": 2079,
+              "survivors": 506,
+              "reinforcements": 1336,
+              "reinforcementLosses": 880,
+              "initialSurvivalPct": 23.148148,
+              "retainedHPPct": 28.456064
+            },
+            "economy": {
+              "potions": 231,
+              "potionHealing": 4047,
+              "consumables": 242,
+              "potionsCrafted": 218,
+              "potionsLeft": 0,
+              "gearCrafted": 172,
+              "equips": 449,
+              "wearers": 180,
+              "gearLeft": 42,
+              "training": 805,
+              "learned": 0,
+              "builds": 227,
+              "upgrades": 379,
+              "buys": 182,
+              "purchased": 280,
+              "buyGold": 964,
+              "sales": 251
+            },
+            "idle": {
+              "gold": 7133,
+              "wood": 2942,
+              "stone": 1405,
+              "metal": 4169,
+              "gem": 1114,
+              "crystal": 1676
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 691,
+            "meanRounds": 22.166667,
+            "turns": 798,
+            "commands": 32049,
+            "samples": 1805,
+            "probes": 28729,
+            "probesPerTurn": 36.001253,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 57,
+              "initialLosses": 159,
+              "initialHP": 7306,
+              "retainedHP": 2269,
+              "survivors": 542,
+              "reinforcements": 1017,
+              "reinforcementLosses": 532,
+              "initialSurvivalPct": 26.388889,
+              "retainedHPPct": 31.056666
+            },
+            "economy": {
+              "potions": 91,
+              "potionHealing": 1587,
+              "consumables": 296,
+              "potionsCrafted": 79,
+              "potionsLeft": 0,
+              "gearCrafted": 117,
+              "equips": 252,
+              "wearers": 135,
+              "gearLeft": 34,
+              "training": 275,
+              "learned": 0,
+              "builds": 226,
+              "upgrades": 383,
+              "buys": 152,
+              "purchased": 274,
+              "buyGold": 892,
+              "sales": 274
+            },
+            "idle": {
+              "gold": 2427,
+              "wood": 2185,
+              "stone": 2845,
+              "metal": 2247,
+              "gem": 930,
+              "crystal": 629
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 4,
+            "loss": 0,
+            "bothWon": 32,
+            "bothLost": 0,
+            "net": 4,
+            "netPct": 11.111111
+          }
+        }
+      }
+    },
+    "limits": {
+      "open": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 208,
+            "meanRounds": 17.833333,
+            "turns": 642,
+            "commands": 39448,
+            "samples": 1811,
+            "probes": 46341,
+            "probesPerTurn": 72.182243,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 135,
+              "initialLosses": 81,
+              "initialHP": 7335,
+              "retainedHP": 4818,
+              "survivors": 347,
+              "reinforcements": 339,
+              "reinforcementLosses": 127,
+              "initialSurvivalPct": 62.5,
+              "retainedHPPct": 65.685072
+            },
+            "economy": {
+              "potions": 872,
+              "potionHealing": 13581,
+              "consumables": 1680,
+              "potionsCrafted": 863,
+              "potionsLeft": 0,
+              "gearCrafted": 236,
+              "equips": 368,
+              "wearers": 237,
+              "gearLeft": 40,
+              "training": 1061,
+              "learned": 0,
+              "builds": 216,
+              "upgrades": 614,
+              "buys": 4251,
+              "purchased": 6149,
+              "buyGold": 25452,
+              "sales": 2971
+            },
+            "idle": {
+              "gold": 219,
+              "wood": 348,
+              "stone": 251,
+              "metal": 190,
+              "gem": 57,
+              "crystal": 45
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 199,
+            "meanRounds": 17.722222,
+            "turns": 638,
+            "commands": 39778,
+            "samples": 1824,
+            "probes": 47637,
+            "probesPerTurn": 74.666144,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 135,
+              "initialLosses": 81,
+              "initialHP": 7335,
+              "retainedHP": 4821,
+              "survivors": 339,
+              "reinforcements": 322,
+              "reinforcementLosses": 118,
+              "initialSurvivalPct": 62.5,
+              "retainedHPPct": 65.725971
+            },
+            "economy": {
+              "potions": 869,
+              "potionHealing": 13481,
+              "consumables": 1715,
+              "potionsCrafted": 860,
+              "potionsLeft": 0,
+              "gearCrafted": 226,
+              "equips": 352,
+              "wearers": 220,
+              "gearLeft": 47,
+              "training": 995,
+              "learned": 0,
+              "builds": 216,
+              "upgrades": 614,
+              "buys": 4325,
+              "purchased": 6233,
+              "buyGold": 25926,
+              "sales": 2985
+            },
+            "idle": {
+              "gold": 267,
+              "wood": 352,
+              "stone": 238,
+              "metal": 214,
+              "gem": 65,
+              "crystal": 50
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 36,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "2-1": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 275,
+            "meanRounds": 26.888889,
+            "turns": 242,
+            "commands": 9889,
+            "samples": 638,
+            "probes": 10847,
+            "probesPerTurn": 44.822314,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 13,
+              "initialLosses": 41,
+              "initialHP": 1838,
+              "retainedHP": 546,
+              "survivors": 122,
+              "reinforcements": 343,
+              "reinforcementLosses": 234,
+              "initialSurvivalPct": 24.074074,
+              "retainedHPPct": 29.706202
+            },
+            "economy": {
+              "potions": 56,
+              "potionHealing": 970,
+              "consumables": 58,
+              "potionsCrafted": 53,
+              "potionsLeft": 0,
+              "gearCrafted": 34,
+              "equips": 90,
+              "wearers": 33,
+              "gearLeft": 12,
+              "training": 133,
+              "learned": 0,
+              "builds": 57,
+              "upgrades": 96,
+              "buys": 18,
+              "purchased": 26,
+              "buyGold": 88,
+              "sales": 57
+            },
+            "idle": {
+              "gold": 1822,
+              "wood": 712,
+              "stone": 442,
+              "metal": 1257,
+              "gem": 376,
+              "crystal": 447
+            }
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 167,
+            "meanRounds": 22,
+            "turns": 198,
+            "commands": 7478,
+            "samples": 450,
+            "probes": 6635,
+            "probesPerTurn": 33.510101,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 15,
+              "initialLosses": 39,
+              "initialHP": 1838,
+              "retainedHP": 605,
+              "survivors": 134,
+              "reinforcements": 247,
+              "reinforcementLosses": 128,
+              "initialSurvivalPct": 27.777778,
+              "retainedHPPct": 32.916213
+            },
+            "economy": {
+              "potions": 32,
+              "potionHealing": 565,
+              "consumables": 71,
+              "potionsCrafted": 29,
+              "potionsLeft": 0,
+              "gearCrafted": 22,
+              "equips": 50,
+              "wearers": 25,
+              "gearLeft": 9,
+              "training": 39,
+              "learned": 0,
+              "builds": 56,
+              "upgrades": 94,
+              "buys": 11,
+              "purchased": 13,
+              "buyGold": 53,
+              "sales": 38
+            },
+            "idle": {
+              "gold": 657,
+              "wood": 628,
+              "stone": 684,
+              "metal": 611,
+              "gem": 464,
+              "crystal": 187
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 11.111111
+          }
+        }
+      },
+      "3-1": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 208,
+            "meanRounds": 24.444444,
+            "turns": 220,
+            "commands": 9142,
+            "samples": 574,
+            "probes": 7796,
+            "probesPerTurn": 35.436364,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 12,
+              "initialLosses": 42,
+              "initialHP": 1797,
+              "retainedHP": 483,
+              "survivors": 136,
+              "reinforcements": 290,
+              "reinforcementLosses": 166,
+              "initialSurvivalPct": 22.222222,
+              "retainedHPPct": 26.87813
+            },
+            "economy": {
+              "potions": 54,
+              "potionHealing": 948,
+              "consumables": 58,
+              "potionsCrafted": 51,
+              "potionsLeft": 0,
+              "gearCrafted": 54,
+              "equips": 136,
+              "wearers": 56,
+              "gearLeft": 8,
+              "training": 215,
+              "learned": 0,
+              "builds": 57,
+              "upgrades": 100,
+              "buys": 76,
+              "purchased": 130,
+              "buyGold": 433,
+              "sales": 44
+            },
+            "idle": {
+              "gold": 1910,
+              "wood": 556,
+              "stone": 210,
+              "metal": 980,
+              "gem": 363,
+              "crystal": 312
+            }
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 194,
+            "meanRounds": 24.111111,
+            "turns": 217,
+            "commands": 9034,
+            "samples": 546,
+            "probes": 8955,
+            "probesPerTurn": 41.267281,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 12,
+              "initialLosses": 42,
+              "initialHP": 1797,
+              "retainedHP": 500,
+              "survivors": 132,
+              "reinforcements": 272,
+              "reinforcementLosses": 152,
+              "initialSurvivalPct": 22.222222,
+              "retainedHPPct": 27.824151
+            },
+            "economy": {
+              "potions": 28,
+              "potionHealing": 486,
+              "consumables": 90,
+              "potionsCrafted": 25,
+              "potionsLeft": 0,
+              "gearCrafted": 41,
+              "equips": 90,
+              "wearers": 45,
+              "gearLeft": 7,
+              "training": 115,
+              "learned": 0,
+              "builds": 58,
+              "upgrades": 103,
+              "buys": 59,
+              "purchased": 119,
+              "buyGold": 377,
+              "sales": 90
+            },
+            "idle": {
+              "gold": 656,
+              "wood": 469,
+              "stone": 786,
+              "metal": 550,
+              "gem": 180,
+              "crystal": 194
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 11.111111
+          }
+        }
+      },
+      "3-2": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 309,
+            "meanRounds": 29.666667,
+            "turns": 267,
+            "commands": 12084,
+            "samples": 798,
+            "probes": 15906,
+            "probesPerTurn": 59.573034,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 11,
+              "initialLosses": 43,
+              "initialHP": 1852,
+              "retainedHP": 481,
+              "survivors": 118,
+              "reinforcements": 373,
+              "reinforcementLosses": 266,
+              "initialSurvivalPct": 20.37037,
+              "retainedHPPct": 25.971922
+            },
+            "economy": {
+              "potions": 77,
+              "potionHealing": 1359,
+              "consumables": 78,
+              "potionsCrafted": 72,
+              "potionsLeft": 0,
+              "gearCrafted": 54,
+              "equips": 149,
+              "wearers": 56,
+              "gearLeft": 10,
+              "training": 333,
+              "learned": 0,
+              "builds": 58,
+              "upgrades": 99,
+              "buys": 68,
+              "purchased": 100,
+              "buyGold": 359,
+              "sales": 73
+            },
+            "idle": {
+              "gold": 2245,
+              "wood": 1035,
+              "stone": 389,
+              "metal": 1064,
+              "gem": 183,
+              "crystal": 449
+            }
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 178,
+            "meanRounds": 21,
+            "turns": 189,
+            "commands": 8370,
+            "samples": 431,
+            "probes": 8316,
+            "probesPerTurn": 44,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 14,
+              "initialLosses": 40,
+              "initialHP": 1852,
+              "retainedHP": 539,
+              "survivors": 144,
+              "reinforcements": 268,
+              "reinforcementLosses": 138,
+              "initialSurvivalPct": 25.925926,
+              "retainedHPPct": 29.103672
+            },
+            "economy": {
+              "potions": 15,
+              "potionHealing": 260,
+              "consumables": 80,
+              "potionsCrafted": 11,
+              "potionsLeft": 0,
+              "gearCrafted": 35,
+              "equips": 67,
+              "wearers": 40,
+              "gearLeft": 8,
+              "training": 79,
+              "learned": 0,
+              "builds": 56,
+              "upgrades": 99,
+              "buys": 73,
+              "purchased": 129,
+              "buyGold": 422,
+              "sales": 68
+            },
+            "idle": {
+              "gold": 585,
+              "wood": 438,
+              "stone": 612,
+              "metal": 567,
+              "gem": 124,
+              "crystal": 48
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 11.111111
+          }
+        }
+      },
+      "2-2": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 254,
+            "meanRounds": 25.444444,
+            "turns": 229,
+            "commands": 8928,
+            "samples": 565,
+            "probes": 8128,
+            "probesPerTurn": 35.49345,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 14,
+              "initialLosses": 40,
+              "initialHP": 1819,
+              "retainedHP": 569,
+              "survivors": 130,
+              "reinforcements": 330,
+              "reinforcementLosses": 214,
+              "initialSurvivalPct": 25.925926,
+              "retainedHPPct": 31.280924
+            },
+            "economy": {
+              "potions": 44,
+              "potionHealing": 770,
+              "consumables": 48,
+              "potionsCrafted": 42,
+              "potionsLeft": 0,
+              "gearCrafted": 30,
+              "equips": 74,
+              "wearers": 35,
+              "gearLeft": 12,
+              "training": 124,
+              "learned": 0,
+              "builds": 55,
+              "upgrades": 84,
+              "buys": 20,
+              "purchased": 24,
+              "buyGold": 84,
+              "sales": 77
+            },
+            "idle": {
+              "gold": 1156,
+              "wood": 639,
+              "stone": 364,
+              "metal": 868,
+              "gem": 192,
+              "crystal": 468
+            }
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 152,
+            "meanRounds": 21.555556,
+            "turns": 194,
+            "commands": 7167,
+            "samples": 378,
+            "probes": 4823,
+            "probesPerTurn": 24.860825,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 16,
+              "initialLosses": 38,
+              "initialHP": 1819,
+              "retainedHP": 625,
+              "survivors": 132,
+              "reinforcements": 230,
+              "reinforcementLosses": 114,
+              "initialSurvivalPct": 29.62963,
+              "retainedHPPct": 34.359538
+            },
+            "economy": {
+              "potions": 16,
+              "potionHealing": 276,
+              "consumables": 55,
+              "potionsCrafted": 14,
+              "potionsLeft": 0,
+              "gearCrafted": 19,
+              "equips": 45,
+              "wearers": 25,
+              "gearLeft": 10,
+              "training": 42,
+              "learned": 0,
+              "builds": 56,
+              "upgrades": 87,
+              "buys": 9,
+              "purchased": 13,
+              "buyGold": 40,
+              "sales": 78
+            },
+            "idle": {
+              "gold": 529,
+              "wood": 650,
+              "stone": 763,
+              "metal": 519,
+              "gem": 162,
+              "crystal": 200
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 11.111111
+          }
+        }
+      }
+    }
+  },
+  "fresh": {
+    "n": 72,
+    "scores": {
+      "v9": {
+        "wins": 68,
+        "losses": 4,
+        "winPct": 94.444444,
+        "decisive": 3,
+        "timeouts": 2,
+        "casualties": 1231,
+        "meanRounds": 22.111111,
+        "turns": 1592,
+        "commands": 78177,
+        "samples": 4441,
+        "probes": 93509,
+        "probesPerTurn": 58.736809,
+        "survival": {
+          "initial": 432,
+          "initialSurvivors": 194,
+          "initialLosses": 238,
+          "initialHP": 14652,
+          "retainedHP": 7122,
+          "survivors": 881,
+          "reinforcements": 1680,
+          "reinforcementLosses": 993,
+          "initialSurvivalPct": 44.907407,
+          "retainedHPPct": 48.607699
+        },
+        "economy": {
+          "potions": 1154,
+          "potionHealing": 18523,
+          "consumables": 2066,
+          "potionsCrafted": 1133,
+          "potionsLeft": 0,
+          "gearCrafted": 401,
+          "equips": 927,
+          "wearers": 392,
+          "gearLeft": 89,
+          "training": 1868,
+          "learned": 0,
+          "builds": 439,
+          "upgrades": 1014,
+          "buys": 4803,
+          "purchased": 7057,
+          "buyGold": 29334,
+          "sales": 3530
+        },
+        "idle": {
+          "gold": 6167,
+          "wood": 3855,
+          "stone": 2442,
+          "metal": 4593,
+          "gem": 1231,
+          "crystal": 1745
+        }
+      },
+      "v10": {
+        "wins": 69,
+        "losses": 3,
+        "winPct": 95.833333,
+        "decisive": 3,
+        "timeouts": 1,
+        "casualties": 988,
+        "meanRounds": 21.041667,
+        "turns": 1515,
+        "commands": 74004,
+        "samples": 3963,
+        "probes": 79494,
+        "probesPerTurn": 52.471287,
+        "survival": {
+          "initial": 432,
+          "initialSurvivors": 206,
+          "initialLosses": 226,
+          "initialHP": 14652,
+          "retainedHP": 7400,
+          "survivors": 853,
+          "reinforcements": 1409,
+          "reinforcementLosses": 762,
+          "initialSurvivalPct": 47.685185,
+          "retainedHPPct": 50.505051
+        },
+        "economy": {
+          "potions": 960,
+          "potionHealing": 15182,
+          "consumables": 1981,
+          "potionsCrafted": 938,
+          "potionsLeft": 0,
+          "gearCrafted": 338,
+          "equips": 674,
+          "wearers": 340,
+          "gearLeft": 83,
+          "training": 1452,
+          "learned": 0,
+          "builds": 439,
+          "upgrades": 1018,
+          "buys": 4603,
+          "purchased": 6803,
+          "buyGold": 28154,
+          "sales": 3494
+        },
+        "idle": {
+          "gold": 3194,
+          "wood": 3675,
+          "stone": 3895,
+          "metal": 2788,
+          "gem": 1206,
+          "crystal": 597
+        }
+      }
+    },
+    "pairs": {
+      "v10-vs-v9": {
+        "gain": 3,
+        "loss": 2,
+        "bothWon": 66,
+        "bothLost": 1,
+        "net": 1,
+        "netPct": 1.388889
+      }
+    },
+    "cohort": {
+      "open": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 236,
+            "meanRounds": 18.944444,
+            "turns": 682,
+            "commands": 41598,
+            "samples": 1993,
+            "probes": 51639,
+            "probesPerTurn": 75.717009,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 143,
+              "initialLosses": 73,
+              "initialHP": 7334,
+              "retainedHP": 5055,
+              "survivors": 359,
+              "reinforcements": 379,
+              "reinforcementLosses": 163,
+              "initialSurvivalPct": 66.203704,
+              "retainedHPPct": 68.925552
+            },
+            "economy": {
+              "potions": 904,
+              "potionHealing": 14163,
+              "consumables": 1800,
+              "potionsCrafted": 892,
+              "potionsLeft": 0,
+              "gearCrafted": 246,
+              "equips": 425,
+              "wearers": 234,
+              "gearLeft": 50,
+              "training": 1182,
+              "learned": 0,
+              "builds": 217,
+              "upgrades": 625,
+              "buys": 4629,
+              "purchased": 6777,
+              "buyGold": 28412,
+              "sales": 3295
+            },
+            "idle": {
+              "gold": 195,
+              "wood": 305,
+              "stone": 247,
+              "metal": 133,
+              "gem": 50,
+              "crystal": 22
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 218,
+            "meanRounds": 18.388889,
+            "turns": 662,
+            "commands": 39860,
+            "samples": 1918,
+            "probes": 46800,
+            "probesPerTurn": 70.694864,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 145,
+              "initialLosses": 71,
+              "initialHP": 7334,
+              "retainedHP": 5135,
+              "survivors": 345,
+              "reinforcements": 347,
+              "reinforcementLosses": 147,
+              "initialSurvivalPct": 67.12963,
+              "retainedHPPct": 70.016362
+            },
+            "economy": {
+              "potions": 860,
+              "potionHealing": 13461,
+              "consumables": 1728,
+              "potionsCrafted": 848,
+              "potionsLeft": 0,
+              "gearCrafted": 228,
+              "equips": 381,
+              "wearers": 214,
+              "gearLeft": 51,
+              "training": 1076,
+              "learned": 0,
+              "builds": 217,
+              "upgrades": 623,
+              "buys": 4453,
+              "purchased": 6551,
+              "buyGold": 27311,
+              "sales": 3203
+            },
+            "idle": {
+              "gold": 194,
+              "wood": 294,
+              "stone": 188,
+              "metal": 146,
+              "gem": 52,
+              "crystal": 29
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 36,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "limited": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 32,
+            "losses": 4,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 995,
+            "meanRounds": 25.277778,
+            "turns": 910,
+            "commands": 36579,
+            "samples": 2448,
+            "probes": 41870,
+            "probesPerTurn": 46.010989,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 51,
+              "initialLosses": 165,
+              "initialHP": 7318,
+              "retainedHP": 2067,
+              "survivors": 522,
+              "reinforcements": 1301,
+              "reinforcementLosses": 830,
+              "initialSurvivalPct": 23.611111,
+              "retainedHPPct": 28.245422
+            },
+            "economy": {
+              "potions": 250,
+              "potionHealing": 4360,
+              "consumables": 266,
+              "potionsCrafted": 241,
+              "potionsLeft": 0,
+              "gearCrafted": 155,
+              "equips": 502,
+              "wearers": 158,
+              "gearLeft": 39,
+              "training": 686,
+              "learned": 0,
+              "builds": 222,
+              "upgrades": 389,
+              "buys": 174,
+              "purchased": 280,
+              "buyGold": 922,
+              "sales": 235
+            },
+            "idle": {
+              "gold": 5972,
+              "wood": 3550,
+              "stone": 2195,
+              "metal": 4460,
+              "gem": 1181,
+              "crystal": 1723
+            }
+          },
+          "v10": {
+            "wins": 33,
+            "losses": 3,
+            "winPct": 91.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 770,
+            "meanRounds": 23.694444,
+            "turns": 853,
+            "commands": 34144,
+            "samples": 2045,
+            "probes": 32694,
+            "probesPerTurn": 38.328253,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 61,
+              "initialLosses": 155,
+              "initialHP": 7318,
+              "retainedHP": 2265,
+              "survivors": 508,
+              "reinforcements": 1062,
+              "reinforcementLosses": 615,
+              "initialSurvivalPct": 28.240741,
+              "retainedHPPct": 30.95108
+            },
+            "economy": {
+              "potions": 100,
+              "potionHealing": 1721,
+              "consumables": 253,
+              "potionsCrafted": 90,
+              "potionsLeft": 0,
+              "gearCrafted": 110,
+              "equips": 293,
+              "wearers": 126,
+              "gearLeft": 32,
+              "training": 376,
+              "learned": 0,
+              "builds": 222,
+              "upgrades": 395,
+              "buys": 150,
+              "purchased": 252,
+              "buyGold": 843,
+              "sales": 291
+            },
+            "idle": {
+              "gold": 3000,
+              "wood": 3381,
+              "stone": 3707,
+              "metal": 2642,
+              "gem": 1154,
+              "crystal": 568
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 3,
+            "loss": 2,
+            "bothWon": 30,
+            "bothLost": 1,
+            "net": 1,
+            "netPct": 2.777778
+          }
+        }
+      }
+    },
+    "fullFogFour": {
+      "n": 72,
+      "scores": {
+        "v9": {
+          "wins": 68,
+          "losses": 4,
+          "winPct": 94.444444,
+          "decisive": 3,
+          "timeouts": 2,
+          "casualties": 1231,
+          "meanRounds": 22.111111,
+          "turns": 1592,
+          "commands": 78177,
+          "samples": 4441,
+          "probes": 93509,
+          "probesPerTurn": 58.736809,
+          "survival": {
+            "initial": 432,
+            "initialSurvivors": 194,
+            "initialLosses": 238,
+            "initialHP": 14652,
+            "retainedHP": 7122,
+            "survivors": 881,
+            "reinforcements": 1680,
+            "reinforcementLosses": 993,
+            "initialSurvivalPct": 44.907407,
+            "retainedHPPct": 48.607699
+          },
+          "economy": {
+            "potions": 1154,
+            "potionHealing": 18523,
+            "consumables": 2066,
+            "potionsCrafted": 1133,
+            "potionsLeft": 0,
+            "gearCrafted": 401,
+            "equips": 927,
+            "wearers": 392,
+            "gearLeft": 89,
+            "training": 1868,
+            "learned": 0,
+            "builds": 439,
+            "upgrades": 1014,
+            "buys": 4803,
+            "purchased": 7057,
+            "buyGold": 29334,
+            "sales": 3530
+          },
+          "idle": {
+            "gold": 6167,
+            "wood": 3855,
+            "stone": 2442,
+            "metal": 4593,
+            "gem": 1231,
+            "crystal": 1745
+          }
+        },
+        "v10": {
+          "wins": 69,
+          "losses": 3,
+          "winPct": 95.833333,
+          "decisive": 3,
+          "timeouts": 1,
+          "casualties": 988,
+          "meanRounds": 21.041667,
+          "turns": 1515,
+          "commands": 74004,
+          "samples": 3963,
+          "probes": 79494,
+          "probesPerTurn": 52.471287,
+          "survival": {
+            "initial": 432,
+            "initialSurvivors": 206,
+            "initialLosses": 226,
+            "initialHP": 14652,
+            "retainedHP": 7400,
+            "survivors": 853,
+            "reinforcements": 1409,
+            "reinforcementLosses": 762,
+            "initialSurvivalPct": 47.685185,
+            "retainedHPPct": 50.505051
+          },
+          "economy": {
+            "potions": 960,
+            "potionHealing": 15182,
+            "consumables": 1981,
+            "potionsCrafted": 938,
+            "potionsLeft": 0,
+            "gearCrafted": 338,
+            "equips": 674,
+            "wearers": 340,
+            "gearLeft": 83,
+            "training": 1452,
+            "learned": 0,
+            "builds": 439,
+            "upgrades": 1018,
+            "buys": 4603,
+            "purchased": 6803,
+            "buyGold": 28154,
+            "sales": 3494
+          },
+          "idle": {
+            "gold": 3194,
+            "wood": 3675,
+            "stone": 3895,
+            "metal": 2788,
+            "gem": 1206,
+            "crystal": 597
+          }
+        }
+      },
+      "pairs": {
+        "v10-vs-v9": {
+          "gain": 3,
+          "loss": 2,
+          "bothWon": 66,
+          "bothLost": 1,
+          "net": 1,
+          "netPct": 1.388889
+        }
+      }
+    },
+    "budget": {
+      "open": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 236,
+            "meanRounds": 18.944444,
+            "turns": 682,
+            "commands": 41598,
+            "samples": 1993,
+            "probes": 51639,
+            "probesPerTurn": 75.717009,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 143,
+              "initialLosses": 73,
+              "initialHP": 7334,
+              "retainedHP": 5055,
+              "survivors": 359,
+              "reinforcements": 379,
+              "reinforcementLosses": 163,
+              "initialSurvivalPct": 66.203704,
+              "retainedHPPct": 68.925552
+            },
+            "economy": {
+              "potions": 904,
+              "potionHealing": 14163,
+              "consumables": 1800,
+              "potionsCrafted": 892,
+              "potionsLeft": 0,
+              "gearCrafted": 246,
+              "equips": 425,
+              "wearers": 234,
+              "gearLeft": 50,
+              "training": 1182,
+              "learned": 0,
+              "builds": 217,
+              "upgrades": 625,
+              "buys": 4629,
+              "purchased": 6777,
+              "buyGold": 28412,
+              "sales": 3295
+            },
+            "idle": {
+              "gold": 195,
+              "wood": 305,
+              "stone": 247,
+              "metal": 133,
+              "gem": 50,
+              "crystal": 22
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 218,
+            "meanRounds": 18.388889,
+            "turns": 662,
+            "commands": 39860,
+            "samples": 1918,
+            "probes": 46800,
+            "probesPerTurn": 70.694864,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 145,
+              "initialLosses": 71,
+              "initialHP": 7334,
+              "retainedHP": 5135,
+              "survivors": 345,
+              "reinforcements": 347,
+              "reinforcementLosses": 147,
+              "initialSurvivalPct": 67.12963,
+              "retainedHPPct": 70.016362
+            },
+            "economy": {
+              "potions": 860,
+              "potionHealing": 13461,
+              "consumables": 1728,
+              "potionsCrafted": 848,
+              "potionsLeft": 0,
+              "gearCrafted": 228,
+              "equips": 381,
+              "wearers": 214,
+              "gearLeft": 51,
+              "training": 1076,
+              "learned": 0,
+              "builds": 217,
+              "upgrades": 623,
+              "buys": 4453,
+              "purchased": 6551,
+              "buyGold": 27311,
+              "sales": 3203
+            },
+            "idle": {
+              "gold": 194,
+              "wood": 294,
+              "stone": 188,
+              "metal": 146,
+              "gem": 52,
+              "crystal": 29
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 36,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "limited": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 32,
+            "losses": 4,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 2,
+            "casualties": 995,
+            "meanRounds": 25.277778,
+            "turns": 910,
+            "commands": 36579,
+            "samples": 2448,
+            "probes": 41870,
+            "probesPerTurn": 46.010989,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 51,
+              "initialLosses": 165,
+              "initialHP": 7318,
+              "retainedHP": 2067,
+              "survivors": 522,
+              "reinforcements": 1301,
+              "reinforcementLosses": 830,
+              "initialSurvivalPct": 23.611111,
+              "retainedHPPct": 28.245422
+            },
+            "economy": {
+              "potions": 250,
+              "potionHealing": 4360,
+              "consumables": 266,
+              "potionsCrafted": 241,
+              "potionsLeft": 0,
+              "gearCrafted": 155,
+              "equips": 502,
+              "wearers": 158,
+              "gearLeft": 39,
+              "training": 686,
+              "learned": 0,
+              "builds": 222,
+              "upgrades": 389,
+              "buys": 174,
+              "purchased": 280,
+              "buyGold": 922,
+              "sales": 235
+            },
+            "idle": {
+              "gold": 5972,
+              "wood": 3550,
+              "stone": 2195,
+              "metal": 4460,
+              "gem": 1181,
+              "crystal": 1723
+            }
+          },
+          "v10": {
+            "wins": 33,
+            "losses": 3,
+            "winPct": 91.666667,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 770,
+            "meanRounds": 23.694444,
+            "turns": 853,
+            "commands": 34144,
+            "samples": 2045,
+            "probes": 32694,
+            "probesPerTurn": 38.328253,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 61,
+              "initialLosses": 155,
+              "initialHP": 7318,
+              "retainedHP": 2265,
+              "survivors": 508,
+              "reinforcements": 1062,
+              "reinforcementLosses": 615,
+              "initialSurvivalPct": 28.240741,
+              "retainedHPPct": 30.95108
+            },
+            "economy": {
+              "potions": 100,
+              "potionHealing": 1721,
+              "consumables": 253,
+              "potionsCrafted": 90,
+              "potionsLeft": 0,
+              "gearCrafted": 110,
+              "equips": 293,
+              "wearers": 126,
+              "gearLeft": 32,
+              "training": 376,
+              "learned": 0,
+              "builds": 222,
+              "upgrades": 395,
+              "buys": 150,
+              "purchased": 252,
+              "buyGold": 843,
+              "sales": 291
+            },
+            "idle": {
+              "gold": 3000,
+              "wood": 3381,
+              "stone": 3707,
+              "metal": 2642,
+              "gem": 1154,
+              "crystal": 568
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 3,
+            "loss": 2,
+            "bothWon": 30,
+            "bothLost": 1,
+            "net": 1,
+            "netPct": 2.777778
+          }
+        }
+      }
+    },
+    "limits": {
+      "open": {
+        "n": 36,
+        "scores": {
+          "v9": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 236,
+            "meanRounds": 18.944444,
+            "turns": 682,
+            "commands": 41598,
+            "samples": 1993,
+            "probes": 51639,
+            "probesPerTurn": 75.717009,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 143,
+              "initialLosses": 73,
+              "initialHP": 7334,
+              "retainedHP": 5055,
+              "survivors": 359,
+              "reinforcements": 379,
+              "reinforcementLosses": 163,
+              "initialSurvivalPct": 66.203704,
+              "retainedHPPct": 68.925552
+            },
+            "economy": {
+              "potions": 904,
+              "potionHealing": 14163,
+              "consumables": 1800,
+              "potionsCrafted": 892,
+              "potionsLeft": 0,
+              "gearCrafted": 246,
+              "equips": 425,
+              "wearers": 234,
+              "gearLeft": 50,
+              "training": 1182,
+              "learned": 0,
+              "builds": 217,
+              "upgrades": 625,
+              "buys": 4629,
+              "purchased": 6777,
+              "buyGold": 28412,
+              "sales": 3295
+            },
+            "idle": {
+              "gold": 195,
+              "wood": 305,
+              "stone": 247,
+              "metal": 133,
+              "gem": 50,
+              "crystal": 22
+            }
+          },
+          "v10": {
+            "wins": 36,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 3,
+            "timeouts": 0,
+            "casualties": 218,
+            "meanRounds": 18.388889,
+            "turns": 662,
+            "commands": 39860,
+            "samples": 1918,
+            "probes": 46800,
+            "probesPerTurn": 70.694864,
+            "survival": {
+              "initial": 216,
+              "initialSurvivors": 145,
+              "initialLosses": 71,
+              "initialHP": 7334,
+              "retainedHP": 5135,
+              "survivors": 345,
+              "reinforcements": 347,
+              "reinforcementLosses": 147,
+              "initialSurvivalPct": 67.12963,
+              "retainedHPPct": 70.016362
+            },
+            "economy": {
+              "potions": 860,
+              "potionHealing": 13461,
+              "consumables": 1728,
+              "potionsCrafted": 848,
+              "potionsLeft": 0,
+              "gearCrafted": 228,
+              "equips": 381,
+              "wearers": 214,
+              "gearLeft": 51,
+              "training": 1076,
+              "learned": 0,
+              "builds": 217,
+              "upgrades": 623,
+              "buys": 4453,
+              "purchased": 6551,
+              "buyGold": 27311,
+              "sales": 3203
+            },
+            "idle": {
+              "gold": 194,
+              "wood": 294,
+              "stone": 188,
+              "metal": 146,
+              "gem": 52,
+              "crystal": 29
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 0,
+            "bothWon": 36,
+            "bothLost": 0,
+            "net": 0,
+            "netPct": 0
+          }
+        }
+      },
+      "3-2": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 7,
+            "losses": 2,
+            "winPct": 77.777778,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 279,
+            "meanRounds": 27.222222,
+            "turns": 245,
+            "commands": 10559,
+            "samples": 660,
+            "probes": 9344,
+            "probesPerTurn": 38.138776,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 11,
+              "initialLosses": 43,
+              "initialHP": 1820,
+              "retainedHP": 457,
+              "survivors": 130,
+              "reinforcements": 355,
+              "reinforcementLosses": 236,
+              "initialSurvivalPct": 20.37037,
+              "retainedHPPct": 25.10989
+            },
+            "economy": {
+              "potions": 76,
+              "potionHealing": 1313,
+              "consumables": 80,
+              "potionsCrafted": 73,
+              "potionsLeft": 0,
+              "gearCrafted": 44,
+              "equips": 157,
+              "wearers": 43,
+              "gearLeft": 10,
+              "training": 236,
+              "learned": 0,
+              "builds": 56,
+              "upgrades": 102,
+              "buys": 80,
+              "purchased": 140,
+              "buyGold": 436,
+              "sales": 100
+            },
+            "idle": {
+              "gold": 1461,
+              "wood": 679,
+              "stone": 430,
+              "metal": 1042,
+              "gem": 326,
+              "crystal": 439
+            }
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 151,
+            "meanRounds": 22,
+            "turns": 198,
+            "commands": 8232,
+            "samples": 411,
+            "probes": 4513,
+            "probesPerTurn": 22.792929,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 18,
+              "initialLosses": 36,
+              "initialHP": 1820,
+              "retainedHP": 620,
+              "survivors": 139,
+              "reinforcements": 236,
+              "reinforcementLosses": 115,
+              "initialSurvivalPct": 33.333333,
+              "retainedHPPct": 34.065934
+            },
+            "economy": {
+              "potions": 16,
+              "potionHealing": 279,
+              "consumables": 70,
+              "potionsCrafted": 13,
+              "potionsLeft": 0,
+              "gearCrafted": 28,
+              "equips": 37,
+              "wearers": 29,
+              "gearLeft": 10,
+              "training": 104,
+              "learned": 0,
+              "builds": 55,
+              "upgrades": 103,
+              "buys": 79,
+              "purchased": 143,
+              "buyGold": 469,
+              "sales": 94
+            },
+            "idle": {
+              "gold": 684,
+              "wood": 576,
+              "stone": 728,
+              "metal": 534,
+              "gem": 163,
+              "crystal": 87
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 2,
+            "loss": 0,
+            "bothWon": 7,
+            "bothLost": 0,
+            "net": 2,
+            "netPct": 22.222222
+          }
+        }
+      },
+      "2-2": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 161,
+            "meanRounds": 20.666667,
+            "turns": 186,
+            "commands": 7185,
+            "samples": 466,
+            "probes": 7329,
+            "probesPerTurn": 39.403226,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 13,
+              "initialLosses": 41,
+              "initialHP": 1839,
+              "retainedHP": 526,
+              "survivors": 125,
+              "reinforcements": 232,
+              "reinforcementLosses": 120,
+              "initialSurvivalPct": 24.074074,
+              "retainedHPPct": 28.602501
+            },
+            "economy": {
+              "potions": 31,
+              "potionHealing": 546,
+              "consumables": 33,
+              "potionsCrafted": 29,
+              "potionsLeft": 0,
+              "gearCrafted": 28,
+              "equips": 58,
+              "wearers": 30,
+              "gearLeft": 10,
+              "training": 80,
+              "learned": 0,
+              "builds": 53,
+              "upgrades": 88,
+              "buys": 15,
+              "purchased": 15,
+              "buyGold": 69,
+              "sales": 50
+            },
+            "idle": {
+              "gold": 1209,
+              "wood": 541,
+              "stone": 455,
+              "metal": 621,
+              "gem": 161,
+              "crystal": 190
+            }
+          },
+          "v10": {
+            "wins": 7,
+            "losses": 2,
+            "winPct": 77.777778,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 186,
+            "meanRounds": 22.555556,
+            "turns": 203,
+            "commands": 7816,
+            "samples": 514,
+            "probes": 8045,
+            "probesPerTurn": 39.630542,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 15,
+              "initialLosses": 39,
+              "initialHP": 1839,
+              "retainedHP": 568,
+              "survivors": 117,
+              "reinforcements": 249,
+              "reinforcementLosses": 147,
+              "initialSurvivalPct": 27.777778,
+              "retainedHPPct": 30.886351
+            },
+            "economy": {
+              "potions": 24,
+              "potionHealing": 426,
+              "consumables": 32,
+              "potionsCrafted": 22,
+              "potionsLeft": 0,
+              "gearCrafted": 15,
+              "equips": 45,
+              "wearers": 20,
+              "gearLeft": 9,
+              "training": 40,
+              "learned": 0,
+              "builds": 55,
+              "upgrades": 91,
+              "buys": 10,
+              "purchased": 14,
+              "buyGold": 48,
+              "sales": 85
+            },
+            "idle": {
+              "gold": 591,
+              "wood": 660,
+              "stone": 995,
+              "metal": 365,
+              "gem": 206,
+              "crystal": 146
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 1,
+            "bothWon": 7,
+            "bothLost": 1,
+            "net": -1,
+            "netPct": -11.111111
+          }
+        }
+      },
+      "2-1": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 344,
+            "meanRounds": 29.222222,
+            "turns": 263,
+            "commands": 9655,
+            "samples": 733,
+            "probes": 15823,
+            "probesPerTurn": 60.163498,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 15,
+              "initialLosses": 39,
+              "initialHP": 1810,
+              "retainedHP": 561,
+              "survivors": 126,
+              "reinforcements": 416,
+              "reinforcementLosses": 305,
+              "initialSurvivalPct": 27.777778,
+              "retainedHPPct": 30.994475
+            },
+            "economy": {
+              "potions": 66,
+              "potionHealing": 1157,
+              "consumables": 67,
+              "potionsCrafted": 64,
+              "potionsLeft": 0,
+              "gearCrafted": 28,
+              "equips": 171,
+              "wearers": 27,
+              "gearLeft": 10,
+              "training": 190,
+              "learned": 0,
+              "builds": 56,
+              "upgrades": 101,
+              "buys": 17,
+              "purchased": 19,
+              "buyGold": 77,
+              "sales": 39
+            },
+            "idle": {
+              "gold": 1592,
+              "wood": 1574,
+              "stone": 908,
+              "metal": 1845,
+              "gem": 446,
+              "crystal": 782
+            }
+          },
+          "v10": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 225,
+            "meanRounds": 26.111111,
+            "turns": 235,
+            "commands": 8469,
+            "samples": 581,
+            "probes": 13121,
+            "probesPerTurn": 55.834043,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 17,
+              "initialLosses": 37,
+              "initialHP": 1810,
+              "retainedHP": 591,
+              "survivors": 132,
+              "reinforcements": 303,
+              "reinforcementLosses": 188,
+              "initialSurvivalPct": 31.481481,
+              "retainedHPPct": 32.651934
+            },
+            "economy": {
+              "potions": 29,
+              "potionHealing": 482,
+              "consumables": 76,
+              "potionsCrafted": 27,
+              "potionsLeft": 0,
+              "gearCrafted": 28,
+              "equips": 111,
+              "wearers": 33,
+              "gearLeft": 7,
+              "training": 100,
+              "learned": 0,
+              "builds": 57,
+              "upgrades": 97,
+              "buys": 14,
+              "purchased": 18,
+              "buyGold": 68,
+              "sales": 30
+            },
+            "idle": {
+              "gold": 814,
+              "wood": 1217,
+              "stone": 1128,
+              "metal": 1047,
+              "gem": 484,
+              "crystal": 227
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 1,
+            "loss": 0,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": 1,
+            "netPct": 11.111111
+          }
+        }
+      },
+      "3-1": {
+        "n": 9,
+        "scores": {
+          "v9": {
+            "wins": 9,
+            "losses": 0,
+            "winPct": 100,
+            "decisive": 0,
+            "timeouts": 0,
+            "casualties": 211,
+            "meanRounds": 24,
+            "turns": 216,
+            "commands": 9180,
+            "samples": 589,
+            "probes": 9374,
+            "probesPerTurn": 43.398148,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 12,
+              "initialLosses": 42,
+              "initialHP": 1849,
+              "retainedHP": 523,
+              "survivors": 141,
+              "reinforcements": 298,
+              "reinforcementLosses": 169,
+              "initialSurvivalPct": 22.222222,
+              "retainedHPPct": 28.28556
+            },
+            "economy": {
+              "potions": 77,
+              "potionHealing": 1344,
+              "consumables": 86,
+              "potionsCrafted": 75,
+              "potionsLeft": 0,
+              "gearCrafted": 55,
+              "equips": 116,
+              "wearers": 58,
+              "gearLeft": 9,
+              "training": 180,
+              "learned": 0,
+              "builds": 57,
+              "upgrades": 98,
+              "buys": 62,
+              "purchased": 106,
+              "buyGold": 340,
+              "sales": 46
+            },
+            "idle": {
+              "gold": 1710,
+              "wood": 756,
+              "stone": 402,
+              "metal": 952,
+              "gem": 248,
+              "crystal": 312
+            }
+          },
+          "v10": {
+            "wins": 8,
+            "losses": 1,
+            "winPct": 88.888889,
+            "decisive": 0,
+            "timeouts": 1,
+            "casualties": 208,
+            "meanRounds": 24.111111,
+            "turns": 217,
+            "commands": 9627,
+            "samples": 539,
+            "probes": 7015,
+            "probesPerTurn": 32.327189,
+            "survival": {
+              "initial": 54,
+              "initialSurvivors": 11,
+              "initialLosses": 43,
+              "initialHP": 1849,
+              "retainedHP": 486,
+              "survivors": 120,
+              "reinforcements": 274,
+              "reinforcementLosses": 165,
+              "initialSurvivalPct": 20.37037,
+              "retainedHPPct": 26.284478
+            },
+            "economy": {
+              "potions": 31,
+              "potionHealing": 534,
+              "consumables": 75,
+              "potionsCrafted": 28,
+              "potionsLeft": 0,
+              "gearCrafted": 39,
+              "equips": 100,
+              "wearers": 44,
+              "gearLeft": 6,
+              "training": 132,
+              "learned": 0,
+              "builds": 55,
+              "upgrades": 104,
+              "buys": 47,
+              "purchased": 77,
+              "buyGold": 258,
+              "sales": 82
+            },
+            "idle": {
+              "gold": 911,
+              "wood": 928,
+              "stone": 856,
+              "metal": 696,
+              "gem": 301,
+              "crystal": 108
+            }
+          }
+        },
+        "pairs": {
+          "v10-vs-v9": {
+            "gain": 0,
+            "loss": 1,
+            "bothWon": 8,
+            "bothLost": 0,
+            "net": -1,
+            "netPct": -11.111111
+          }
+        }
+      }
+    }
+  }
+}

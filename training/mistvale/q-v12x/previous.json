@@ -1,0 +1,4123 @@
+{
+  "fingerprint": "816e4d3377d1e40a104599fd1d2b9cde5beeecab64df36f5da092addd77ca00c",
+  "overall": {
+    "v12": {
+      "wins": 40,
+      "draws": 16,
+      "losses": 40
+    },
+    "v12x": {
+      "wins": 69,
+      "draws": 3,
+      "losses": 24
+    }
+  },
+  "byCap": {
+    "1+1": {
+      "v12": {
+        "wins": 8,
+        "draws": 2,
+        "losses": 10
+      },
+      "v12x": {
+        "wins": 11,
+        "draws": 1,
+        "losses": 8
+      }
+    },
+    "3+2": {
+      "v12": {
+        "wins": 8,
+        "draws": 4,
+        "losses": 8
+      },
+      "v12x": {
+        "wins": 13,
+        "draws": 1,
+        "losses": 6
+      }
+    },
+    "2+1": {
+      "v12": {
+        "wins": 9,
+        "draws": 5,
+        "losses": 6
+      },
+      "v12x": {
+        "wins": 18,
+        "draws": 1,
+        "losses": 1
+      }
+    },
+    "2+2": {
+      "v12": {
+        "wins": 6,
+        "draws": 0,
+        "losses": 6
+      },
+      "v12x": {
+        "wins": 10,
+        "draws": 0,
+        "losses": 2
+      }
+    },
+    "3+1": {
+      "v12": {
+        "wins": 5,
+        "draws": 2,
+        "losses": 5
+      },
+      "v12x": {
+        "wins": 7,
+        "draws": 0,
+        "losses": 5
+      }
+    },
+    "0+1": {
+      "v12": {
+        "wins": 4,
+        "draws": 3,
+        "losses": 5
+      },
+      "v12x": {
+        "wins": 10,
+        "draws": 0,
+        "losses": 2
+      }
+    }
+  },
+  "games": [
+    {
+      "config": {
+        "seed": 93000001,
+        "size": 3,
+        "fog": "off",
+        "race": 2,
+        "opponent": 3,
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "424702f906f4784546b7b54489deaf36d2ae7a9ebfb91ec1fb45232abcffadb0",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 13,
+      "reason": "expedition",
+      "losses": [
+        6,
+        1
+      ],
+      "hp": [
+        0,
+        496
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        47,
+        151
+      ],
+      "commandsSHA256": "399fd55639f8f010531d3a1c34771d41224384ded5b142eaa4840c3342d612a8"
+    },
+    {
+      "config": {
+        "seed": 93000001,
+        "size": 3,
+        "fog": "off",
+        "race": 2,
+        "opponent": 3,
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "424702f906f4784546b7b54489deaf36d2ae7a9ebfb91ec1fb45232abcffadb0",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 20,
+      "reason": "expedition",
+      "losses": [
+        28,
+        3
+      ],
+      "hp": [
+        0,
+        570
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        64
+      ],
+      "commands": [
+        267,
+        328
+      ],
+      "commandsSHA256": "943272f4e9a09725fe363e4c1943eadfd39da7a1d6f4bfb20a85c5c63956545c"
+    },
+    {
+      "config": {
+        "seed": 93000005,
+        "size": 3,
+        "fog": "all",
+        "race": 5,
+        "opponent": 0,
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "87217d72d0fa0f18bedd0906fde25c7c62d76ecde2fc2e23f6471c5cea2e00dd",
+      "previous": 1,
+      "plan": "provisions",
+      "winner": 0,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        240,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        39,
+        0
+      ],
+      "commands": [
+        56,
+        81
+      ],
+      "commandsSHA256": "2ee611ccd9506b75f4f544af01bef50a6fa8e529f6a8872f6281ac13b7c6449f"
+    },
+    {
+      "config": {
+        "seed": 93000005,
+        "size": 3,
+        "fog": "all",
+        "race": 5,
+        "opponent": 0,
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "87217d72d0fa0f18bedd0906fde25c7c62d76ecde2fc2e23f6471c5cea2e00dd",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 13,
+      "reason": "expedition",
+      "losses": [
+        18,
+        9
+      ],
+      "hp": [
+        0,
+        495
+      ],
+      "survivors": [
+        0,
+        14
+      ],
+      "lordHP": [
+        0,
+        79
+      ],
+      "commands": [
+        186,
+        192
+      ],
+      "commandsSHA256": "8100c9eb7ba322e238a22a073fe45df7c202ab56c58f06614ab3809a25913195"
+    },
+    {
+      "config": {
+        "seed": 93000006,
+        "size": 4,
+        "fog": "off",
+        "race": 0,
+        "opponent": 2,
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "201e66112c8ad1469362a69c8718c1b6a9256489277a249a74bf213f0a7ba27e",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 12,
+      "reason": "expedition",
+      "losses": [
+        8,
+        11
+      ],
+      "hp": [
+        404,
+        0
+      ],
+      "survivors": [
+        12,
+        0
+      ],
+      "lordHP": [
+        63,
+        0
+      ],
+      "commands": [
+        191,
+        155
+      ],
+      "commandsSHA256": "c0933aa0c4efefeb7df10c431019c929a896d13d710b11f8d64c5f8177f96955"
+    },
+    {
+      "config": {
+        "seed": 93000006,
+        "size": 4,
+        "fog": "off",
+        "race": 0,
+        "opponent": 2,
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "201e66112c8ad1469362a69c8718c1b6a9256489277a249a74bf213f0a7ba27e",
+      "previous": null,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        3,
+        3
+      ],
+      "hp": [
+        0,
+        148
+      ],
+      "survivors": [
+        0,
+        5
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        124,
+        80
+      ],
+      "commandsSHA256": "cf5b185c685a4095ee7c4b3265502ff1ef0fb07587efe4702e2c28cb4f8476dc"
+    },
+    {
+      "config": {
+        "seed": 93000009,
+        "size": 4,
+        "fog": "partial",
+        "race": 3,
+        "opponent": 5,
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "4f41341c6c4783488592923473ebf1fbe6dcf147018c174b3fce2ab20744fc73",
+      "previous": null,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 14,
+      "reason": "expedition",
+      "losses": [
+        5,
+        12
+      ],
+      "hp": [
+        0,
+        226
+      ],
+      "survivors": [
+        0,
+        9
+      ],
+      "lordHP": [
+        0,
+        51
+      ],
+      "commands": [
+        131,
+        148
+      ],
+      "commandsSHA256": "c9baf92619993c53bcadf1df5dc3015b8cbceab67870237cbff515c24bf0958c"
+    },
+    {
+      "config": {
+        "seed": 93000009,
+        "size": 4,
+        "fog": "partial",
+        "race": 3,
+        "opponent": 5,
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "4f41341c6c4783488592923473ebf1fbe6dcf147018c174b3fce2ab20744fc73",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 14,
+      "reason": "expedition",
+      "losses": [
+        4,
+        2
+      ],
+      "hp": [
+        0,
+        223
+      ],
+      "survivors": [
+        0,
+        8
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        189,
+        99
+      ],
+      "commandsSHA256": "57d890a4553e37574ad0a66f23610993779f62da96b9e5aca0bc84776d830503"
+    },
+    {
+      "config": {
+        "seed": 93000014,
+        "size": 3,
+        "fog": "off",
+        "race": 4,
+        "opponent": 0,
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "49589570a5a9461f6fef6fe1103ae71d992878f207a79f8e817cb42f715945b7",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        287,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        86,
+        84
+      ],
+      "commandsSHA256": "964ee27f0d6995f68a0f57ebe7c322737bef272a9f9948b8c9d6a645a6d205d6"
+    },
+    {
+      "config": {
+        "seed": 93000014,
+        "size": 3,
+        "fog": "off",
+        "race": 4,
+        "opponent": 0,
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "49589570a5a9461f6fef6fe1103ae71d992878f207a79f8e817cb42f715945b7",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 7,
+      "reason": "expedition",
+      "losses": [
+        3,
+        1
+      ],
+      "hp": [
+        0,
+        296
+      ],
+      "survivors": [
+        0,
+        11
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        88,
+        83
+      ],
+      "commandsSHA256": "c6879cca6a65537b53489bd2e8f89b3361704cc6b250179961cc763baa497990"
+    },
+    {
+      "config": {
+        "seed": 93000016,
+        "size": 3,
+        "fog": "partial",
+        "race": 0,
+        "opponent": 4,
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "d1982cea9c88423b7bfbbdd67a03bc2501c4f3d4dede518ff75f41c7d88dd5b2",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 15,
+      "reason": "expedition",
+      "losses": [
+        11,
+        22
+      ],
+      "hp": [
+        481,
+        0
+      ],
+      "survivors": [
+        14,
+        0
+      ],
+      "lordHP": [
+        56,
+        0
+      ],
+      "commands": [
+        227,
+        177
+      ],
+      "commandsSHA256": "eb7e42c240a23f1f8b66aeba7ca3665d45da26c66c5bdc0748759472f70b41df"
+    },
+    {
+      "config": {
+        "seed": 93000016,
+        "size": 3,
+        "fog": "partial",
+        "race": 0,
+        "opponent": 4,
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "d1982cea9c88423b7bfbbdd67a03bc2501c4f3d4dede518ff75f41c7d88dd5b2",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        6,
+        3
+      ],
+      "hp": [
+        0,
+        193
+      ],
+      "survivors": [
+        0,
+        7
+      ],
+      "lordHP": [
+        0,
+        42
+      ],
+      "commands": [
+        98,
+        81
+      ],
+      "commandsSHA256": "71c694dea658ed724f01c98a4de57e869826af42ad862cf8db64383586ac4f1b"
+    },
+    {
+      "config": {
+        "seed": 93000018,
+        "size": 3,
+        "fog": "partial",
+        "race": 3,
+        "opponent": 1,
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "1f02ad3a128269d59fcf699ca2693546675a315743485421066d8990c7a5cbfe",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 15,
+      "reason": "expedition",
+      "losses": [
+        2,
+        25
+      ],
+      "hp": [
+        625,
+        0
+      ],
+      "survivors": [
+        15,
+        0
+      ],
+      "lordHP": [
+        82,
+        0
+      ],
+      "commands": [
+        284,
+        218
+      ],
+      "commandsSHA256": "2fafa7dea5e0209ddcc7b7bd04fb7fc17b38c7a18c0f45b764c3b9ec6af8709c"
+    },
+    {
+      "config": {
+        "seed": 93000018,
+        "size": 3,
+        "fog": "partial",
+        "race": 3,
+        "opponent": 1,
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "1f02ad3a128269d59fcf699ca2693546675a315743485421066d8990c7a5cbfe",
+      "previous": null,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        2,
+        2
+      ],
+      "hp": [
+        0,
+        159
+      ],
+      "survivors": [
+        0,
+        7
+      ],
+      "lordHP": [
+        0,
+        46
+      ],
+      "commands": [
+        107,
+        72
+      ],
+      "commandsSHA256": "5852340a5c98978f9406a9780f823ae4479e619164009a378e74e597d6818a33"
+    },
+    {
+      "config": {
+        "seed": 93000021,
+        "size": 3,
+        "fog": "all",
+        "race": 1,
+        "opponent": 5,
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "b2a50d5bc151e64c1d8bae5ab2a7bc4e3c6c6b8f7ca54b2e7df4b1a174e4ef70",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        5,
+        12
+      ],
+      "hp": [
+        281,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        46,
+        0
+      ],
+      "commands": [
+        125,
+        70
+      ],
+      "commandsSHA256": "504007e8211c3c926a25ef520d4cb62063bee624a1b4cb8d85558d7e7346829e"
+    },
+    {
+      "config": {
+        "seed": 93000021,
+        "size": 3,
+        "fog": "all",
+        "race": 1,
+        "opponent": 5,
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "b2a50d5bc151e64c1d8bae5ab2a7bc4e3c6c6b8f7ca54b2e7df4b1a174e4ef70",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        8,
+        5
+      ],
+      "hp": [
+        0,
+        144
+      ],
+      "survivors": [
+        0,
+        4
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        113,
+        67
+      ],
+      "commandsSHA256": "8ab1d055d1faf3b880b06f7267cb6fcd44f43cf12d5675fc929780e34307c923"
+    },
+    {
+      "config": {
+        "seed": 93000026,
+        "size": 4,
+        "fog": "off",
+        "race": 4,
+        "opponent": 1,
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "7588ad43fa4059271a1b594b0a155c5a06255d53585f3c727c0ed3008bba33d4",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        2,
+        1
+      ],
+      "hp": [
+        0,
+        355
+      ],
+      "survivors": [
+        0,
+        14
+      ],
+      "lordHP": [
+        0,
+        33
+      ],
+      "commands": [
+        106,
+        103
+      ],
+      "commandsSHA256": "4c80f955bc7ae464c87687633701dc3e3d4041a448a2e1c0659e8f2479161564"
+    },
+    {
+      "config": {
+        "seed": 93000026,
+        "size": 4,
+        "fog": "off",
+        "race": 4,
+        "opponent": 1,
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "7588ad43fa4059271a1b594b0a155c5a06255d53585f3c727c0ed3008bba33d4",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        1,
+        1
+      ],
+      "hp": [
+        0,
+        206
+      ],
+      "survivors": [
+        0,
+        8
+      ],
+      "lordHP": [
+        0,
+        46
+      ],
+      "commands": [
+        121,
+        101
+      ],
+      "commandsSHA256": "55a886d8d23c9241b5d251dcfce76aba319dc2f1e6acefb579a808fb6600fbff"
+    },
+    {
+      "config": {
+        "seed": 93000031,
+        "size": 4,
+        "fog": "partial",
+        "race": 5,
+        "opponent": 2,
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "2f6778b85bb4109b772cb3e712aecc3f90be0e510334567b7ff7e54cef59fe9c",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        0,
+        2
+      ],
+      "hp": [
+        162,
+        0
+      ],
+      "survivors": [
+        7,
+        0
+      ],
+      "lordHP": [
+        43,
+        0
+      ],
+      "commands": [
+        89,
+        104
+      ],
+      "commandsSHA256": "723848607ac9eca3feaafaee924840cdb61d2ee47a4c7d83967afc0c8ba85b91"
+    },
+    {
+      "config": {
+        "seed": 93000031,
+        "size": 4,
+        "fog": "partial",
+        "race": 5,
+        "opponent": 2,
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "2f6778b85bb4109b772cb3e712aecc3f90be0e510334567b7ff7e54cef59fe9c",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 11,
+      "reason": "expedition",
+      "losses": [
+        6,
+        1
+      ],
+      "hp": [
+        0,
+        235
+      ],
+      "survivors": [
+        0,
+        7
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        144,
+        80
+      ],
+      "commandsSHA256": "915c494a1f158617c1b75f0e44d87dcdf9d82a4838bd0742da016be66fe240a7"
+    },
+    {
+      "config": {
+        "seed": 93000033,
+        "size": 4,
+        "fog": "all",
+        "race": 1,
+        "opponent": 4,
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "0b3bebe0847db61dc5bd86929dbed40288f33d307eb5960282d72cd4ba68e6da",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 34,
+      "reason": "expedition",
+      "losses": [
+        40,
+        48
+      ],
+      "hp": [
+        486,
+        0
+      ],
+      "survivors": [
+        15,
+        0
+      ],
+      "lordHP": [
+        78,
+        0
+      ],
+      "commands": [
+        586,
+        446
+      ],
+      "commandsSHA256": "636ee30b9ad90c702ceaade0b1e17f22021d257e14c7eddd6f9a7664e483fe6a"
+    },
+    {
+      "config": {
+        "seed": 93000033,
+        "size": 4,
+        "fog": "all",
+        "race": 1,
+        "opponent": 4,
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "0b3bebe0847db61dc5bd86929dbed40288f33d307eb5960282d72cd4ba68e6da",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 14,
+      "reason": "expedition",
+      "losses": [
+        6,
+        10
+      ],
+      "hp": [
+        342,
+        0
+      ],
+      "survivors": [
+        14,
+        0
+      ],
+      "lordHP": [
+        46,
+        0
+      ],
+      "commands": [
+        169,
+        70
+      ],
+      "commandsSHA256": "430a0a0c14067087d68c9b93c58dc40a4527d0ba347c0967eadc72cf4b858601"
+    },
+    {
+      "config": {
+        "seed": 93000034,
+        "size": 4,
+        "fog": "all",
+        "race": 2,
+        "opponent": 3,
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "973e6fc9ea1c6a233a5295026ada0276110e2756ae445f37e43fd9f403a252b6",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        224,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        82,
+        83
+      ],
+      "commandsSHA256": "9762d855535c65eaaf3d6ef4ef1ff2ca68e71900623f75596252e4669200bcb7"
+    },
+    {
+      "config": {
+        "seed": 93000034,
+        "size": 4,
+        "fog": "all",
+        "race": 2,
+        "opponent": 3,
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "973e6fc9ea1c6a233a5295026ada0276110e2756ae445f37e43fd9f403a252b6",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 14,
+      "reason": "expedition",
+      "losses": [
+        16,
+        6
+      ],
+      "hp": [
+        0,
+        360
+      ],
+      "survivors": [
+        0,
+        11
+      ],
+      "lordHP": [
+        0,
+        80
+      ],
+      "commands": [
+        211,
+        203
+      ],
+      "commandsSHA256": "7c97c7a150ed977570a9e5d5e037e4a5e20a387101e76af39517868d43f08b83"
+    },
+    {
+      "config": {
+        "seed": 94000000,
+        "size": 3,
+        "race": 0,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "fa34f79c54493d1e4c26bf33931a488b03d47f1d8d786ef10f315921d8178df4",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 12,
+      "reason": "expedition",
+      "losses": [
+        2,
+        5
+      ],
+      "hp": [
+        304,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        107,
+        86
+      ],
+      "commandsSHA256": "d21536be425d6d8aca9f091de2d6bc6f3d2e903f4ab92f98be66ad6ac550075f"
+    },
+    {
+      "config": {
+        "seed": 94000000,
+        "size": 3,
+        "race": 0,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "fa34f79c54493d1e4c26bf33931a488b03d47f1d8d786ef10f315921d8178df4",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 12,
+      "reason": "expedition",
+      "losses": [
+        5,
+        12
+      ],
+      "hp": [
+        194,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        145,
+        109
+      ],
+      "commandsSHA256": "80fb402dd518462e1831096c64955c167a7e1e3b763b76af72e710e726aa3bf8"
+    },
+    {
+      "config": {
+        "seed": 94000001,
+        "size": 4,
+        "race": 1,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "e10c314caa794b9036c58f8e7efb0d7038e03cca1ae1948da98e5c541fe619e2",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 17,
+      "reason": "expedition",
+      "losses": [
+        13,
+        12
+      ],
+      "hp": [
+        452,
+        0
+      ],
+      "survivors": [
+        15,
+        0
+      ],
+      "lordHP": [
+        77,
+        0
+      ],
+      "commands": [
+        249,
+        175
+      ],
+      "commandsSHA256": "a1227d8702c2a3b8491864ff3bb1844f13a4d845a20c5a61420f26a075160bc9"
+    },
+    {
+      "config": {
+        "seed": 94000001,
+        "size": 4,
+        "race": 1,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "e10c314caa794b9036c58f8e7efb0d7038e03cca1ae1948da98e5c541fe619e2",
+      "previous": 1,
+      "plan": "provisions",
+      "winner": 1,
+      "rounds": 11,
+      "reason": "expedition",
+      "losses": [
+        8,
+        3
+      ],
+      "hp": [
+        0,
+        260
+      ],
+      "survivors": [
+        0,
+        8
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        142,
+        98
+      ],
+      "commandsSHA256": "22335ef0a23a7324948eabe961c19a7c643afb1ab10e2f42f0dffd870e397e70"
+    },
+    {
+      "config": {
+        "seed": 94000002,
+        "size": 3,
+        "race": 2,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "052e8c1e30ce829d52ba7cdc9e69c2039904b93d71a3763d7dbef6cba45b8f5d",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 13,
+      "reason": "expedition",
+      "losses": [
+        2,
+        2
+      ],
+      "hp": [
+        225,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        79,
+        150
+      ],
+      "commandsSHA256": "ad1d6b58f404bd40ca60a4711fd589f6a11ef86e2ddf6f11737904ccd8303def"
+    },
+    {
+      "config": {
+        "seed": 94000002,
+        "size": 3,
+        "race": 2,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "052e8c1e30ce829d52ba7cdc9e69c2039904b93d71a3763d7dbef6cba45b8f5d",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": null,
+      "rounds": 34,
+      "reason": "timeout",
+      "losses": [
+        52,
+        28
+      ],
+      "hp": [
+        10,
+        239
+      ],
+      "survivors": [
+        1,
+        7
+      ],
+      "lordHP": [
+        10,
+        90
+      ],
+      "commands": [
+        391,
+        548
+      ],
+      "commandsSHA256": "25ead1c839dc2899a339a9655a2eee1dece78854d54d0befd25268520951b60c"
+    },
+    {
+      "config": {
+        "seed": 94000003,
+        "size": 4,
+        "race": 3,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "f0089e5aee14c297747b79ddbde92a929fff0217206a985f9cf5d27f85b20f96",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 13,
+      "reason": "expedition",
+      "losses": [
+        2,
+        5
+      ],
+      "hp": [
+        432,
+        0
+      ],
+      "survivors": [
+        12,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        147,
+        144
+      ],
+      "commandsSHA256": "1ca837987b7f6f36949d83f3d119fe9fd016f9e1616e5bfa8720de32d892c30a"
+    },
+    {
+      "config": {
+        "seed": 94000003,
+        "size": 4,
+        "race": 3,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "f0089e5aee14c297747b79ddbde92a929fff0217206a985f9cf5d27f85b20f96",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 17,
+      "reason": "expedition",
+      "losses": [
+        6,
+        10
+      ],
+      "hp": [
+        530,
+        0
+      ],
+      "survivors": [
+        15,
+        0
+      ],
+      "lordHP": [
+        56,
+        0
+      ],
+      "commands": [
+        223,
+        123
+      ],
+      "commandsSHA256": "0602dde7b7212a412b2375839b3dcf08959147ea25e1284acf77beb6517d80dd"
+    },
+    {
+      "config": {
+        "seed": 94000004,
+        "size": 3,
+        "race": 4,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "6d3ade50378b674ba305d6d320469b02e8d118010f710bad419aa946fb40daa7",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 17,
+      "reason": "expedition",
+      "losses": [
+        9,
+        12
+      ],
+      "hp": [
+        0,
+        237
+      ],
+      "survivors": [
+        0,
+        10
+      ],
+      "lordHP": [
+        0,
+        30
+      ],
+      "commands": [
+        120,
+        183
+      ],
+      "commandsSHA256": "aca11ed84c5432db6408cfbc68263687871436739b17cfd71e65ca4d1af1dfc3"
+    },
+    {
+      "config": {
+        "seed": 94000004,
+        "size": 3,
+        "race": 4,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "6d3ade50378b674ba305d6d320469b02e8d118010f710bad419aa946fb40daa7",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        2,
+        4
+      ],
+      "hp": [
+        302,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        25,
+        0
+      ],
+      "commands": [
+        114,
+        72
+      ],
+      "commandsSHA256": "635163c9c482fe7e845701c3d4c6a5897a823b4dc97635db150359f459ecf685"
+    },
+    {
+      "config": {
+        "seed": 94000005,
+        "size": 4,
+        "race": 5,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "5200d3e0a69b318fb88b3c17575ae7cf9cd8eb089e3e63ec640b0caefa02abad",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 14,
+      "reason": "expedition",
+      "losses": [
+        9,
+        7
+      ],
+      "hp": [
+        0,
+        368
+      ],
+      "survivors": [
+        0,
+        14
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        63,
+        183
+      ],
+      "commandsSHA256": "0dc22c876eab62cd1a2d2030cec1d07ecce4802aedcbdf170db9054a71989717"
+    },
+    {
+      "config": {
+        "seed": 94000005,
+        "size": 4,
+        "race": 5,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "5200d3e0a69b318fb88b3c17575ae7cf9cd8eb089e3e63ec640b0caefa02abad",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 13,
+      "reason": "expedition",
+      "losses": [
+        13,
+        6
+      ],
+      "hp": [
+        0,
+        403
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        107,
+        169
+      ],
+      "commandsSHA256": "d1ab9437fe606df746155d19760d05aeec5e006cfbf85d1f87b41c7729fb0008"
+    },
+    {
+      "config": {
+        "seed": 94000006,
+        "size": 4,
+        "race": 0,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "3c27074a9483d64a4fa96d9b58a833e6042435bc04f215454700ee899333c0aa",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        5,
+        6
+      ],
+      "hp": [
+        335,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        117,
+        87
+      ],
+      "commandsSHA256": "eefcb4086419627edb1f0ba346033e97277f4e439a4029e6ee59f801813c16dc"
+    },
+    {
+      "config": {
+        "seed": 94000006,
+        "size": 4,
+        "race": 0,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "3c27074a9483d64a4fa96d9b58a833e6042435bc04f215454700ee899333c0aa",
+      "previous": null,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        4,
+        3
+      ],
+      "hp": [
+        348,
+        0
+      ],
+      "survivors": [
+        12,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        121,
+        49
+      ],
+      "commandsSHA256": "e907abe4f3ed3d3252e77d7cc0b446900fbf69de5e1a9ce40722f3950889a153"
+    },
+    {
+      "config": {
+        "seed": 94000007,
+        "size": 3,
+        "race": 1,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "ef8535591d84d210cb5a0f403a7f1324ac526b1d9d64d0426ad100b238f9ade1",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        242,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        46,
+        0
+      ],
+      "commands": [
+        83,
+        114
+      ],
+      "commandsSHA256": "cd8c9ac4e7022ed3888d6fb19f60edb32061451e720e2f76cae013c9faf223c2"
+    },
+    {
+      "config": {
+        "seed": 94000007,
+        "size": 3,
+        "race": 1,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "ef8535591d84d210cb5a0f403a7f1324ac526b1d9d64d0426ad100b238f9ade1",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": null,
+      "rounds": 34,
+      "reason": "timeout",
+      "losses": [
+        71,
+        30
+      ],
+      "hp": [
+        192,
+        251
+      ],
+      "survivors": [
+        4,
+        7
+      ],
+      "lordHP": [
+        86,
+        91
+      ],
+      "commands": [
+        618,
+        597
+      ],
+      "commandsSHA256": "33b6fc2d105e6c8b0438eacdac81ba74b9cc9f7d3536fa5352e7b364544723cb"
+    },
+    {
+      "config": {
+        "seed": 94000008,
+        "size": 4,
+        "race": 2,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "6d94a06816cba4ea5aa3f50084dd9d0df44016be7caaf5eec860ed98c770ed70",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        264,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        70,
+        84
+      ],
+      "commandsSHA256": "5b1768095d33c5069e82288566b21f5661837e8a52d4884f7216e4d10cbec406"
+    },
+    {
+      "config": {
+        "seed": 94000008,
+        "size": 4,
+        "race": 2,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "6d94a06816cba4ea5aa3f50084dd9d0df44016be7caaf5eec860ed98c770ed70",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        2,
+        0
+      ],
+      "hp": [
+        0,
+        263
+      ],
+      "survivors": [
+        0,
+        9
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        93,
+        110
+      ],
+      "commandsSHA256": "bf91db69651473b1ce69cb206cd543d4eba110204120e2159b4db0a752f80e28"
+    },
+    {
+      "config": {
+        "seed": 94000009,
+        "size": 3,
+        "race": 3,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "98b06a0b8a43b43d87f329d894c5ada2b0fcbf4fdc6edd5a111efbec63c1b4cd",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 32,
+      "reason": "expedition",
+      "losses": [
+        26,
+        72
+      ],
+      "hp": [
+        607,
+        0
+      ],
+      "survivors": [
+        14,
+        0
+      ],
+      "lordHP": [
+        88,
+        0
+      ],
+      "commands": [
+        573,
+        516
+      ],
+      "commandsSHA256": "e0ad0caf7b8ddae45c4742b4b15e3a48cee03e024f8ec91d7f82ca23597d90e0"
+    },
+    {
+      "config": {
+        "seed": 94000009,
+        "size": 3,
+        "race": 3,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "98b06a0b8a43b43d87f329d894c5ada2b0fcbf4fdc6edd5a111efbec63c1b4cd",
+      "previous": 0,
+      "plan": "provisions",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        1,
+        0
+      ],
+      "hp": [
+        0,
+        262
+      ],
+      "survivors": [
+        0,
+        10
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        88,
+        59
+      ],
+      "commandsSHA256": "1381f7c41629508b226ecd50de48609b99e6e704af47113da41df1f8534ff27c"
+    },
+    {
+      "config": {
+        "seed": 94000010,
+        "size": 4,
+        "race": 4,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "b500e4e9485884b753599ed106787c767def22ab2e5ccec0da88d4bc95f45a3f",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        214,
+        0
+      ],
+      "survivors": [
+        7,
+        0
+      ],
+      "lordHP": [
+        38,
+        0
+      ],
+      "commands": [
+        99,
+        112
+      ],
+      "commandsSHA256": "f9e087728f03c9ca65a94593d7689e80d8f3c6cf2a70dea38b1d2a7bd7864315"
+    },
+    {
+      "config": {
+        "seed": 94000010,
+        "size": 4,
+        "race": 4,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "b500e4e9485884b753599ed106787c767def22ab2e5ccec0da88d4bc95f45a3f",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 15,
+      "reason": "expedition",
+      "losses": [
+        20,
+        6
+      ],
+      "hp": [
+        0,
+        468
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        56
+      ],
+      "commands": [
+        193,
+        239
+      ],
+      "commandsSHA256": "764b793150fcbe82bd80db5573ae25b7b299c6f5d9f3a808359933cc6ab27a25"
+    },
+    {
+      "config": {
+        "seed": 94000011,
+        "size": 3,
+        "race": 5,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "d0f2e87944ebed1e0966a3751b9df7601ee1e60a2863f26417cfb7d354ec6baf",
+      "previous": 0,
+      "plan": "provisions",
+      "winner": 0,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        255,
+        0
+      ],
+      "survivors": [
+        10,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        67,
+        77
+      ],
+      "commandsSHA256": "ddbb44f1c3f08fb454f5fbe3e2cd727903233ff96ad564a5cfc598ba65cc84b5"
+    },
+    {
+      "config": {
+        "seed": 94000011,
+        "size": 3,
+        "race": 5,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "d0f2e87944ebed1e0966a3751b9df7601ee1e60a2863f26417cfb7d354ec6baf",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        1,
+        3
+      ],
+      "hp": [
+        0,
+        168
+      ],
+      "survivors": [
+        0,
+        7
+      ],
+      "lordHP": [
+        0,
+        46
+      ],
+      "commands": [
+        105,
+        86
+      ],
+      "commandsSHA256": "7ba4bf9ff72712ef79d1bc08f1452fe9899d98fd839e64e2003985bfb1baaadd"
+    },
+    {
+      "config": {
+        "seed": 94000012,
+        "size": 3,
+        "race": 0,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "203df45d1d39cbec824ca1d4a8a4a0513dd3df5472587cbe3bb70801757b4c37",
+      "previous": 0,
+      "plan": "provisions",
+      "winner": 0,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        0,
+        2
+      ],
+      "hp": [
+        310,
+        0
+      ],
+      "survivors": [
+        10,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        78,
+        78
+      ],
+      "commandsSHA256": "f8019062fdd64b5ea532dbf69677715880abe5331a4ecd9841c96b826d7b46de"
+    },
+    {
+      "config": {
+        "seed": 94000012,
+        "size": 3,
+        "race": 0,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "203df45d1d39cbec824ca1d4a8a4a0513dd3df5472587cbe3bb70801757b4c37",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 19,
+      "reason": "expedition",
+      "losses": [
+        30,
+        22
+      ],
+      "hp": [
+        473,
+        0
+      ],
+      "survivors": [
+        16,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        364,
+        257
+      ],
+      "commandsSHA256": "e21be11bf585171d78904a3e94dd45848f32b12f18c0e4e4a070aee9e927567d"
+    },
+    {
+      "config": {
+        "seed": 94000013,
+        "size": 4,
+        "race": 1,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "3cfc86c6c8ac97f03503a6997f4d41ce818e0a725e09e2960d76a2d94827046f",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        218,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        46,
+        0
+      ],
+      "commands": [
+        99,
+        95
+      ],
+      "commandsSHA256": "475c85b451d406e75fd9c7beda4d453849cfc6b8e4eb564706258c9cdb448884"
+    },
+    {
+      "config": {
+        "seed": 94000013,
+        "size": 4,
+        "race": 1,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "3cfc86c6c8ac97f03503a6997f4d41ce818e0a725e09e2960d76a2d94827046f",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        1,
+        4
+      ],
+      "hp": [
+        368,
+        0
+      ],
+      "survivors": [
+        16,
+        0
+      ],
+      "lordHP": [
+        24,
+        0
+      ],
+      "commands": [
+        143,
+        98
+      ],
+      "commandsSHA256": "1f337a2a86ab9e12bf2fdb764d90556806e53f40a7ddd9f23f20f35f25a1675a"
+    },
+    {
+      "config": {
+        "seed": 94000014,
+        "size": 3,
+        "race": 2,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "b2e65bba165debcdd4c2a680157bffcdc66f2b2e9b69740ed55109b1514c99cd",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        214,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        79,
+        90
+      ],
+      "commandsSHA256": "f2ee826faf6283b0d584aa3cdec1b22c8cc2fb78fbed41b491426966e9adc8bf"
+    },
+    {
+      "config": {
+        "seed": 94000014,
+        "size": 3,
+        "race": 2,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "b2e65bba165debcdd4c2a680157bffcdc66f2b2e9b69740ed55109b1514c99cd",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        7
+      ],
+      "hp": [
+        449,
+        0
+      ],
+      "survivors": [
+        15,
+        0
+      ],
+      "lordHP": [
+        47,
+        0
+      ],
+      "commands": [
+        133,
+        70
+      ],
+      "commandsSHA256": "9006205268cc025cbbf693d678fbf5438c8258271e656ad5d662af29503dae15"
+    },
+    {
+      "config": {
+        "seed": 94000015,
+        "size": 4,
+        "race": 3,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "9f0baa61af16a38fb13452755fca7f99e2f1abda41c182e7258c5a3fccee496d",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": null,
+      "rounds": 40,
+      "reason": "timeout",
+      "losses": [
+        55,
+        78
+      ],
+      "hp": [
+        180,
+        123
+      ],
+      "survivors": [
+        7,
+        4
+      ],
+      "lordHP": [
+        90,
+        56
+      ],
+      "commands": [
+        856,
+        891
+      ],
+      "commandsSHA256": "91dd0e25ad0af3e56e953b37ece76fc13cbecfd0d673f67e73e16c9134d3cd60"
+    },
+    {
+      "config": {
+        "seed": 94000015,
+        "size": 4,
+        "race": 3,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "9f0baa61af16a38fb13452755fca7f99e2f1abda41c182e7258c5a3fccee496d",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 33,
+      "reason": "expedition",
+      "losses": [
+        71,
+        36
+      ],
+      "hp": [
+        0,
+        481
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        56
+      ],
+      "commands": [
+        755,
+        700
+      ],
+      "commandsSHA256": "b8d632cebac4a3c4ce11dc2ebffe3a47c0b7333b75eb2d7957d128179cfda976"
+    },
+    {
+      "config": {
+        "seed": 94000016,
+        "size": 3,
+        "race": 4,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "f9d68eefb47a66cb9683e60cd44b29f36167b2489ea592cca24e4bd03191c09d",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        264,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        41,
+        0
+      ],
+      "commands": [
+        67,
+        87
+      ],
+      "commandsSHA256": "86040fa7b65c690c781c1093e2fd7a9cf0636c0183619b66ddae448ad196b28f"
+    },
+    {
+      "config": {
+        "seed": 94000016,
+        "size": 3,
+        "race": 4,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "f9d68eefb47a66cb9683e60cd44b29f36167b2489ea592cca24e4bd03191c09d",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        3,
+        3
+      ],
+      "hp": [
+        0,
+        129
+      ],
+      "survivors": [
+        0,
+        6
+      ],
+      "lordHP": [
+        0,
+        46
+      ],
+      "commands": [
+        104,
+        77
+      ],
+      "commandsSHA256": "60fbc6be97286a035bbb9c61dda6dba91db957fc39330657a6cbf42f4d5f4fe1"
+    },
+    {
+      "config": {
+        "seed": 94000017,
+        "size": 4,
+        "race": 5,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "9dd1ef810b7e712642e4623c5f69f61848958b34a2ab96ca744991117661a820",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        7,
+        0
+      ],
+      "hp": [
+        0,
+        474
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        82
+      ],
+      "commands": [
+        84,
+        129
+      ],
+      "commandsSHA256": "b74bc488e7a1f9c735b1079bd7b677d1a071a76ace06399d10350cdbe1afe32f"
+    },
+    {
+      "config": {
+        "seed": 94000017,
+        "size": 4,
+        "race": 5,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "9dd1ef810b7e712642e4623c5f69f61848958b34a2ab96ca744991117661a820",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        4,
+        4
+      ],
+      "hp": [
+        317,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        118,
+        53
+      ],
+      "commandsSHA256": "0985fe851b829765d55480210bee019be0adcedbba467e59eb77cf3adf20b490"
+    },
+    {
+      "config": {
+        "seed": 94000018,
+        "size": 4,
+        "race": 0,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "348c1fbdb664c92b5307439bc34b0aa3ef49cfee33c742c01acca21108334f75",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 18,
+      "reason": "expedition",
+      "losses": [
+        10,
+        20
+      ],
+      "hp": [
+        500,
+        0
+      ],
+      "survivors": [
+        15,
+        0
+      ],
+      "lordHP": [
+        64,
+        0
+      ],
+      "commands": [
+        291,
+        225
+      ],
+      "commandsSHA256": "a11a99a70aabb68034a2918534069a3cd7ac3c77f42f4d1a3c10482822f98991"
+    },
+    {
+      "config": {
+        "seed": 94000018,
+        "size": 4,
+        "race": 0,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "348c1fbdb664c92b5307439bc34b0aa3ef49cfee33c742c01acca21108334f75",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        380,
+        0
+      ],
+      "survivors": [
+        13,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        97,
+        33
+      ],
+      "commandsSHA256": "20af33faae7da53db53b61ceee08c35bd472980862451f0cae6324dc4bbd6dce"
+    },
+    {
+      "config": {
+        "seed": 94000019,
+        "size": 3,
+        "race": 1,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "d81a34741c8228dc893cfe2b374f807269f84fcfb7cbea29442c6008be6d4d93",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        5,
+        4
+      ],
+      "hp": [
+        131,
+        0
+      ],
+      "survivors": [
+        5,
+        0
+      ],
+      "lordHP": [
+        33,
+        0
+      ],
+      "commands": [
+        78,
+        87
+      ],
+      "commandsSHA256": "8dc8bc132c2d19197c9f750a0d1ac42cdbe0e88e59f42b98b23deb10f3d79071"
+    },
+    {
+      "config": {
+        "seed": 94000019,
+        "size": 3,
+        "race": 1,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "d81a34741c8228dc893cfe2b374f807269f84fcfb7cbea29442c6008be6d4d93",
+      "previous": 0,
+      "plan": "provisions",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        3,
+        4
+      ],
+      "hp": [
+        0,
+        129
+      ],
+      "survivors": [
+        0,
+        6
+      ],
+      "lordHP": [
+        0,
+        36
+      ],
+      "commands": [
+        110,
+        59
+      ],
+      "commandsSHA256": "b148903ecbfbd6a1cc9f7705cd93aae4d0c6449a51b4f0f2540347ae704e2a83"
+    },
+    {
+      "config": {
+        "seed": 94000020,
+        "size": 4,
+        "race": 2,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "a7483e7af40ba4a5be7d7dedaa450ba36863cce08d2ee76aea8a70c1f7ef6731",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        216,
+        0
+      ],
+      "survivors": [
+        7,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        65,
+        110
+      ],
+      "commandsSHA256": "94ed06a687ba5903d329041424c46c5614bcd7594677dd9c967102fa891179ef"
+    },
+    {
+      "config": {
+        "seed": 94000020,
+        "size": 4,
+        "race": 2,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "a7483e7af40ba4a5be7d7dedaa450ba36863cce08d2ee76aea8a70c1f7ef6731",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 19,
+      "reason": "expedition",
+      "losses": [
+        27,
+        10
+      ],
+      "hp": [
+        0,
+        511
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        277,
+        301
+      ],
+      "commandsSHA256": "f4f2f98dd3a23fdeee52db134cce414b290c75507e7a830842567c6bb45a1415"
+    },
+    {
+      "config": {
+        "seed": 94000021,
+        "size": 3,
+        "race": 3,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "e504a50f522bfd1cf706c597b7d343c015f2938b735e293a52ece98cf78cde90",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 17,
+      "reason": "expedition",
+      "losses": [
+        5,
+        23
+      ],
+      "hp": [
+        597,
+        0
+      ],
+      "survivors": [
+        14,
+        0
+      ],
+      "lordHP": [
+        96,
+        0
+      ],
+      "commands": [
+        298,
+        232
+      ],
+      "commandsSHA256": "9b0f438becad3c0bf9f4fc04b33e78ed3cdbda3a587a54c06166696301cb9222"
+    },
+    {
+      "config": {
+        "seed": 94000021,
+        "size": 3,
+        "race": 3,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 1,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "e504a50f522bfd1cf706c597b7d343c015f2938b735e293a52ece98cf78cde90",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 11,
+      "reason": "leader",
+      "losses": [
+        2,
+        10
+      ],
+      "hp": [
+        585,
+        10
+      ],
+      "survivors": [
+        18,
+        1
+      ],
+      "lordHP": [
+        34,
+        0
+      ],
+      "commands": [
+        177,
+        89
+      ],
+      "commandsSHA256": "e07d6dbd359323a6e351f7d2bd7b4a62ad77b1c6a54f6d88455cddf9d067edde"
+    },
+    {
+      "config": {
+        "seed": 94000022,
+        "size": 4,
+        "race": 4,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "d501c616b33bd7a41ac7f7941c6a155aead99561823a8a5bae8a747ec707134b",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        3,
+        3
+      ],
+      "hp": [
+        206,
+        0
+      ],
+      "survivors": [
+        6,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        87,
+        87
+      ],
+      "commandsSHA256": "1e1a4b0b4d5422272f9fd363a702632905b29c600f320524dc0b2c31d64f6775"
+    },
+    {
+      "config": {
+        "seed": 94000022,
+        "size": 4,
+        "race": 4,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 3,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "d501c616b33bd7a41ac7f7941c6a155aead99561823a8a5bae8a747ec707134b",
+      "previous": 1,
+      "plan": "provisions",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        1,
+        0
+      ],
+      "hp": [
+        0,
+        254
+      ],
+      "survivors": [
+        0,
+        9
+      ],
+      "lordHP": [
+        0,
+        42
+      ],
+      "commands": [
+        94,
+        80
+      ],
+      "commandsSHA256": "03a6eec999258a63f96a706674df5137cdc5badd28171442fde8698bb8f569f8"
+    },
+    {
+      "config": {
+        "seed": 94000023,
+        "size": 3,
+        "race": 5,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 0,
+      "map": "6c989800300c3b036be5f90c1bca37a7832809ad9fe4f6b4de91c7acd5636e76",
+      "previous": 1,
+      "plan": "provisions",
+      "winner": 0,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        220,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        69,
+        74
+      ],
+      "commandsSHA256": "601916e55a3dd5a6315a8faf46a0085d561341ccd67c2c2a2167d2177cd60096"
+    },
+    {
+      "config": {
+        "seed": 94000023,
+        "size": 3,
+        "race": 5,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 2,
+        "townLimits": {
+          "actions": 2,
+          "trade": 2
+        }
+      },
+      "side": 1,
+      "map": "6c989800300c3b036be5f90c1bca37a7832809ad9fe4f6b4de91c7acd5636e76",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 17,
+      "reason": "expedition",
+      "losses": [
+        29,
+        6
+      ],
+      "hp": [
+        0,
+        670
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        91
+      ],
+      "commands": [
+        220,
+        301
+      ],
+      "commandsSHA256": "546b4a7c9083aeb203b1b3efc669a3431e5cc50edf7798131257e4477a71ff48"
+    },
+    {
+      "config": {
+        "seed": 94000024,
+        "size": 3,
+        "race": 0,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "8b28d46f4c8fefc1d29c08bf1855198aef319a142f46d3709de1c1fd3abdc7b6",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 16,
+      "reason": "expedition",
+      "losses": [
+        17,
+        31
+      ],
+      "hp": [
+        432,
+        0
+      ],
+      "survivors": [
+        12,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        260,
+        258
+      ],
+      "commandsSHA256": "60df60d2d744c06876055157c55cf1875eb0ff1b98455404e9cc427f068e9b9c"
+    },
+    {
+      "config": {
+        "seed": 94000024,
+        "size": 3,
+        "race": 0,
+        "opponent": 5,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "8b28d46f4c8fefc1d29c08bf1855198aef319a142f46d3709de1c1fd3abdc7b6",
+      "previous": 0,
+      "plan": "provisions",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        3,
+        2
+      ],
+      "hp": [
+        0,
+        196
+      ],
+      "survivors": [
+        0,
+        8
+      ],
+      "lordHP": [
+        0,
+        40
+      ],
+      "commands": [
+        115,
+        77
+      ],
+      "commandsSHA256": "8b3c84ade321543087d67a9a283c29eba63eeed50b5f5368d42b45274a116ec5"
+    },
+    {
+      "config": {
+        "seed": 94000025,
+        "size": 4,
+        "race": 1,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "470226a85e0ee4b1009faa3502d3d0efb0e4c4c6b51928ca0fba9ded933b30fb",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 12,
+      "reason": "expedition",
+      "losses": [
+        6,
+        8
+      ],
+      "hp": [
+        162,
+        0
+      ],
+      "survivors": [
+        6,
+        0
+      ],
+      "lordHP": [
+        37,
+        0
+      ],
+      "commands": [
+        109,
+        154
+      ],
+      "commandsSHA256": "6d87b971cd1f43096300910c32c4df7ad2d550c3678c74cd3ebdc9e034202a76"
+    },
+    {
+      "config": {
+        "seed": 94000025,
+        "size": 4,
+        "race": 1,
+        "opponent": 0,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "470226a85e0ee4b1009faa3502d3d0efb0e4c4c6b51928ca0fba9ded933b30fb",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 14,
+      "reason": "expedition",
+      "losses": [
+        17,
+        9
+      ],
+      "hp": [
+        0,
+        325
+      ],
+      "survivors": [
+        0,
+        10
+      ],
+      "lordHP": [
+        0,
+        57
+      ],
+      "commands": [
+        204,
+        202
+      ],
+      "commandsSHA256": "08edd2432e048f386ceb7248c9ff60dbe5adb770f96f766a175ab62ab466f084"
+    },
+    {
+      "config": {
+        "seed": 94000026,
+        "size": 3,
+        "race": 2,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "d323736fd536158807d812faaef94458f63983bd28d543db120393e5291510c8",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 7,
+      "reason": "expedition",
+      "losses": [
+        1,
+        4
+      ],
+      "hp": [
+        0,
+        271
+      ],
+      "survivors": [
+        0,
+        10
+      ],
+      "lordHP": [
+        0,
+        45
+      ],
+      "commands": [
+        95,
+        74
+      ],
+      "commandsSHA256": "fb7a1baa39191cd3b022445eee926f8387736cf598943df41db3f01db34e8527"
+    },
+    {
+      "config": {
+        "seed": 94000026,
+        "size": 3,
+        "race": 2,
+        "opponent": 1,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "d323736fd536158807d812faaef94458f63983bd28d543db120393e5291510c8",
+      "previous": 0,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        0,
+        196
+      ],
+      "survivors": [
+        0,
+        8
+      ],
+      "lordHP": [
+        0,
+        43
+      ],
+      "commands": [
+        105,
+        77
+      ],
+      "commandsSHA256": "25e54db386de7f013cf8ad06a6a721d655d7f2cd9e62974233564789b8320770"
+    },
+    {
+      "config": {
+        "seed": 94000027,
+        "size": 4,
+        "race": 3,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "132bd1835191f62e50db4424d59668aac3632680098bde857ac35d348a0e8b7a",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 29,
+      "reason": "expedition",
+      "losses": [
+        20,
+        41
+      ],
+      "hp": [
+        0,
+        436
+      ],
+      "survivors": [
+        0,
+        14
+      ],
+      "lordHP": [
+        0,
+        79
+      ],
+      "commands": [
+        521,
+        515
+      ],
+      "commandsSHA256": "86f2607b56d2c445d620f3564917dd14c0121c422627aabb6e728ad5afa66db3"
+    },
+    {
+      "config": {
+        "seed": 94000027,
+        "size": 4,
+        "race": 3,
+        "opponent": 2,
+        "fog": "partial",
+        "richness": 2,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "132bd1835191f62e50db4424d59668aac3632680098bde857ac35d348a0e8b7a",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        0,
+        2
+      ],
+      "hp": [
+        530,
+        0
+      ],
+      "survivors": [
+        16,
+        0
+      ],
+      "lordHP": [
+        19,
+        0
+      ],
+      "commands": [
+        128,
+        88
+      ],
+      "commandsSHA256": "994f1348a0a36d2c678ba94669751e7c0c0c039e4861ba48adab79677bd4ac65"
+    },
+    {
+      "config": {
+        "seed": 94000028,
+        "size": 3,
+        "race": 4,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "1dc90d1958f28e2eca20a3991452ef16e2e7c2a0c09e8c9d1862ad600cc269c8",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 1,
+      "rounds": 11,
+      "reason": "expedition",
+      "losses": [
+        7,
+        1
+      ],
+      "hp": [
+        0,
+        554
+      ],
+      "survivors": [
+        0,
+        15
+      ],
+      "lordHP": [
+        0,
+        32
+      ],
+      "commands": [
+        124,
+        156
+      ],
+      "commandsSHA256": "02fd8fea000d818164bb5cdd82c02680592b335213595ea40f361cc215826682"
+    },
+    {
+      "config": {
+        "seed": 94000028,
+        "size": 3,
+        "race": 4,
+        "opponent": 3,
+        "fog": "all",
+        "richness": 1,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "1dc90d1958f28e2eca20a3991452ef16e2e7c2a0c09e8c9d1862ad600cc269c8",
+      "previous": 1,
+      "plan": "arsenal",
+      "winner": 1,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        10,
+        2
+      ],
+      "hp": [
+        0,
+        461
+      ],
+      "survivors": [
+        0,
+        11
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        147,
+        138
+      ],
+      "commandsSHA256": "438040d5957d4c488f8e684d77a1d1c4d1e94580686f1d99530601409bbd4405"
+    },
+    {
+      "config": {
+        "seed": 94000029,
+        "size": 4,
+        "race": 5,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "37f3e46bff5f209487166d21a94a810396c9fadf9100f34abb60beff6079b4f8",
+      "previous": null,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        201,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        84,
+        98
+      ],
+      "commandsSHA256": "8ada28e1cfa7d8eeba1d1f2921d87a097b1b390d01ee0d6eed37ee46b4ef7abf"
+    },
+    {
+      "config": {
+        "seed": 94000029,
+        "size": 4,
+        "race": 5,
+        "opponent": 4,
+        "fog": "off",
+        "richness": 3,
+        "townLimits": {
+          "actions": 3,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "37f3e46bff5f209487166d21a94a810396c9fadf9100f34abb60beff6079b4f8",
+      "previous": null,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        4,
+        1
+      ],
+      "hp": [
+        293,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        111,
+        46
+      ],
+      "commandsSHA256": "921c430eeeca278fea0bd1cec7d57e189b6c41b666c00210fe06f57ef0887e69"
+    },
+    {
+      "config": {
+        "seed": 94000030,
+        "size": 4,
+        "race": 0,
+        "opponent": 1,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "1a5b83a18879d70019e4d85738f3792e932afe9dd4d2e6653cf83cd896cac894",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        2
+      ],
+      "hp": [
+        223,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        40,
+        0
+      ],
+      "commands": [
+        94,
+        76
+      ],
+      "commandsSHA256": "9c128fd74c59ea57255bdd6a7c21c31e8307482c8d2d6d82fc996a1b05d31666"
+    },
+    {
+      "config": {
+        "seed": 94000030,
+        "size": 4,
+        "race": 0,
+        "opponent": 1,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "1a5b83a18879d70019e4d85738f3792e932afe9dd4d2e6653cf83cd896cac894",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        2,
+        0
+      ],
+      "hp": [
+        0,
+        213
+      ],
+      "survivors": [
+        0,
+        10
+      ],
+      "lordHP": [
+        0,
+        46
+      ],
+      "commands": [
+        99,
+        104
+      ],
+      "commandsSHA256": "68961214ea8e6c3aa815cf1971c269d3d56db8cc80f8efa8369b22904a67955f"
+    },
+    {
+      "config": {
+        "seed": 94000031,
+        "size": 3,
+        "race": 1,
+        "opponent": 2,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "5a2eff22ec39831d9cc77f51a342cab5803bbf8cc8d3aca6a24cc79e8a1cd130",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        1,
+        3
+      ],
+      "hp": [
+        226,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        46,
+        0
+      ],
+      "commands": [
+        83,
+        73
+      ],
+      "commandsSHA256": "355acbeac8778b44b70b91ae7b5a1c414d41a3e965b82f64202d29455a4f5878"
+    },
+    {
+      "config": {
+        "seed": 94000031,
+        "size": 3,
+        "race": 1,
+        "opponent": 2,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "5a2eff22ec39831d9cc77f51a342cab5803bbf8cc8d3aca6a24cc79e8a1cd130",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 8,
+      "reason": "expedition",
+      "losses": [
+        1,
+        1
+      ],
+      "hp": [
+        0,
+        182
+      ],
+      "survivors": [
+        0,
+        6
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        72,
+        53
+      ],
+      "commandsSHA256": "4a079fa9f44b44e349ba1c5f5e745d77625575656aa619f6c788c728a624ebce"
+    },
+    {
+      "config": {
+        "seed": 94000032,
+        "size": 4,
+        "race": 2,
+        "opponent": 3,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "e3341d4816f4b80477bcf72e425a467dff96474b55f34173c3175d28cc13d554",
+      "previous": null,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        0,
+        1
+      ],
+      "hp": [
+        201,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        79,
+        74
+      ],
+      "commandsSHA256": "efa8a5971ed003579c4568dccbdb7862445cc8ca98d55488affdf46fd675e8cf"
+    },
+    {
+      "config": {
+        "seed": 94000032,
+        "size": 4,
+        "race": 2,
+        "opponent": 3,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "e3341d4816f4b80477bcf72e425a467dff96474b55f34173c3175d28cc13d554",
+      "previous": null,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        2,
+        1
+      ],
+      "hp": [
+        221,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        81,
+        106
+      ],
+      "commandsSHA256": "52214e792d8629490fffd5f222297b6c60a932b99628e823cad421207472f223"
+    },
+    {
+      "config": {
+        "seed": 94000033,
+        "size": 3,
+        "race": 3,
+        "opponent": 4,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "16db74ff0cde658e8cf855cce69d56c7d6c6c8e316a1fce60e22fabd97519aa7",
+      "previous": 0,
+      "plan": "arsenal",
+      "winner": 0,
+      "rounds": 10,
+      "reason": "expedition",
+      "losses": [
+        2,
+        9
+      ],
+      "hp": [
+        412,
+        0
+      ],
+      "survivors": [
+        11,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        167,
+        110
+      ],
+      "commandsSHA256": "51ce40fe28df692c472209f0d5c4ebea92e7a35de5bc371fec97b943ebbac573"
+    },
+    {
+      "config": {
+        "seed": 94000033,
+        "size": 3,
+        "race": 3,
+        "opponent": 4,
+        "fog": "all",
+        "richness": 3,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "16db74ff0cde658e8cf855cce69d56c7d6c6c8e316a1fce60e22fabd97519aa7",
+      "previous": 0,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        0,
+        2
+      ],
+      "hp": [
+        344,
+        0
+      ],
+      "survivors": [
+        9,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        77,
+        38
+      ],
+      "commandsSHA256": "048e9214b980606cd2fdbb2e8d2ff29c54b4dc8701b6a4c808d219fe8770e394"
+    },
+    {
+      "config": {
+        "seed": 94000034,
+        "size": 4,
+        "race": 4,
+        "opponent": 5,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "8295d0bbca961cbff39a5c934384aa9ffc9333f44419b6de1c8f065aa3f78736",
+      "previous": null,
+      "plan": "escort",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        1,
+        2
+      ],
+      "hp": [
+        242,
+        0
+      ],
+      "survivors": [
+        8,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        93,
+        70
+      ],
+      "commandsSHA256": "b4b1fab4bb1d798b6ce0505d85e5fe8a4d1cfea2f65e0a90222025c4969deb65"
+    },
+    {
+      "config": {
+        "seed": 94000034,
+        "size": 4,
+        "race": 4,
+        "opponent": 5,
+        "fog": "off",
+        "richness": 2,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "8295d0bbca961cbff39a5c934384aa9ffc9333f44419b6de1c8f065aa3f78736",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        1,
+        3
+      ],
+      "hp": [
+        0,
+        180
+      ],
+      "survivors": [
+        0,
+        6
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        89,
+        74
+      ],
+      "commandsSHA256": "9e7cfa6b6ba9810ee466d1c9d6f49b04ecbdf685f15c20f49dffa3236682f597"
+    },
+    {
+      "config": {
+        "seed": 94000035,
+        "size": 3,
+        "race": 5,
+        "opponent": 0,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 0,
+      "map": "39c5a18cd6117f803a73c8ffa78280b827c31afc2eacb9e8b5ce1772fa303cc9",
+      "previous": 1,
+      "plan": "outflank",
+      "winner": 0,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        1,
+        1
+      ],
+      "hp": [
+        184,
+        0
+      ],
+      "survivors": [
+        6,
+        0
+      ],
+      "lordHP": [
+        48,
+        0
+      ],
+      "commands": [
+        64,
+        64
+      ],
+      "commandsSHA256": "97be50e6b1ac285b9aa2cfe7e6b40a4a6f2a2f0a1b0dd8c50d8c76e020c4319a"
+    },
+    {
+      "config": {
+        "seed": 94000035,
+        "size": 3,
+        "race": 5,
+        "opponent": 0,
+        "fog": "partial",
+        "richness": 1,
+        "townLimits": {
+          "actions": 0,
+          "trade": 1
+        }
+      },
+      "side": 1,
+      "map": "39c5a18cd6117f803a73c8ffa78280b827c31afc2eacb9e8b5ce1772fa303cc9",
+      "previous": 1,
+      "plan": "escort",
+      "winner": 1,
+      "rounds": 9,
+      "reason": "expedition",
+      "losses": [
+        2,
+        1
+      ],
+      "hp": [
+        0,
+        219
+      ],
+      "survivors": [
+        0,
+        7
+      ],
+      "lordHP": [
+        0,
+        48
+      ],
+      "commands": [
+        82,
+        79
+      ],
+      "commandsSHA256": "c0e022f9b229acee8ca6ca29d013f3768083ad3c1f40f094ee0580520ebbd55b"
+    }
+  ]
+}

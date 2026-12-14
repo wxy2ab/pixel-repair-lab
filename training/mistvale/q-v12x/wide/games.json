@@ -1,0 +1,28 @@
+{
+  "digest": "49f5133ed6032c40bda776d30a7f11fa34c786454ca1a62bf84d8efcc17877ea",
+  "sha256": "8c37f68c04f1f14c4c2fac70e495abb4b6614e01631e6ebde60a27afde14b705",
+  "maps": 168,
+  "stats": [
+    {
+      "k": 0,
+      "wins": 158,
+      "decisive": 22,
+      "losses": 1946,
+      "rounds": 3078
+    },
+    {
+      "k": 1,
+      "wins": 157,
+      "decisive": 22,
+      "losses": 1992,
+      "rounds": 3113
+    },
+    {
+      "k": 2,
+      "wins": 159,
+      "decisive": 22,
+      "losses": 1716,
+      "rounds": 3069
+    }
+  ]
+}

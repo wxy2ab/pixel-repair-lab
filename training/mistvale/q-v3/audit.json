@@ -1,0 +1,178 @@
+{
+  "initial": {
+    "maps": 216,
+    "attempts": 498,
+    "turns": 5946,
+    "commands": 178821,
+    "firstWin": 184,
+    "solved": 212,
+    "improved": 110,
+    "unsolved": [
+      11093,
+      4059,
+      4208,
+      4500
+    ],
+    "options": [
+      {
+        "name": "ordinary",
+        "attempts": 80,
+        "wins": 57
+      },
+      {
+        "name": "volley",
+        "attempts": 88,
+        "wins": 75
+      },
+      {
+        "name": "swift",
+        "attempts": 82,
+        "wins": 65
+      },
+      {
+        "name": "line",
+        "attempts": 79,
+        "wins": 57
+      },
+      {
+        "name": "siege",
+        "attempts": 90,
+        "wins": 77
+      },
+      {
+        "name": "counter",
+        "attempts": 79,
+        "wins": 69
+      }
+    ]
+  },
+  "refine": {
+    "maps": 405,
+    "attempts": 2008,
+    "turns": 22526,
+    "commands": 659339,
+    "firstWin": 371,
+    "solved": 405,
+    "improved": 226,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "ordinary",
+        "attempts": 280,
+        "wins": 190
+      },
+      {
+        "name": "volley",
+        "attempts": 367,
+        "wins": 323
+      },
+      {
+        "name": "swift",
+        "attempts": 357,
+        "wins": 313
+      },
+      {
+        "name": "line",
+        "attempts": 293,
+        "wins": 219
+      },
+      {
+        "name": "siege",
+        "attempts": 339,
+        "wins": 297
+      },
+      {
+        "name": "counter",
+        "attempts": 372,
+        "wins": 327
+      }
+    ],
+    "minAttempts": 4,
+    "maxAttempts": 39,
+    "firstDecisive": 53,
+    "bestDecisive": 92,
+    "wonThenDecisive": 39,
+    "wonThenBetter": 192,
+    "localGain": 45,
+    "comparisons": 900
+  },
+  "uniqueTrainingMaps": 405,
+  "winner": "refined",
+  "fixed": "siege",
+  "openings": [
+    1,
+    37,
+    88,
+    10,
+    50,
+    70
+  ],
+  "actions": [
+    499,
+    172,
+    524,
+    132,
+    111,
+    591
+  ],
+  "comparisons": {
+    "ordinary": {
+      "gains": 42,
+      "losses": 6,
+      "delta": 14.0625,
+      "approx95": [
+        9.035784,
+        19.089216
+      ],
+      "extraDecisive": 18
+    },
+    "fixed": {
+      "gains": 11,
+      "losses": 6,
+      "delta": 1.953125,
+      "approx95": [
+        -1.200714,
+        5.106964
+      ],
+      "extraDecisive": -2
+    }
+  },
+  "scores": {
+    "model": {
+      "wins": 243,
+      "losses": 13,
+      "winPct": 94.921875,
+      "decisive": 43,
+      "timeouts": 8,
+      "meanScore": 0.6670152890625,
+      "meanTurns": 7.925781,
+      "meanWinTurns": 7.226337,
+      "meanCasualties": 7.128906,
+      "meanWinCasualties": 5.395062
+    },
+    "ordinary": {
+      "wins": 207,
+      "losses": 49,
+      "winPct": 80.859375,
+      "decisive": 25,
+      "timeouts": 25,
+      "meanScore": 0.407987125,
+      "meanTurns": 11.460938,
+      "meanWinTurns": 9.444444,
+      "meanCasualties": 12.203125,
+      "meanWinCasualties": 7.429952
+    },
+    "fixed": {
+      "wins": 238,
+      "losses": 18,
+      "winPct": 92.96875,
+      "decisive": 45,
+      "timeouts": 10,
+      "meanScore": 0.63708286328125,
+      "meanTurns": 8.285156,
+      "meanWinTurns": 7.205882,
+      "meanCasualties": 7.949219,
+      "meanWinCasualties": 5.201681
+    }
+  }
+}

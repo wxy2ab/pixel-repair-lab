@@ -1,0 +1,4922 @@
+{
+  "seed": 16180339,
+  "difficulty": 1,
+  "modelSHA256": "3a9cb1fd7a6a54bf4dbf0c4eb395c04d9c308b64ad5fe9e587fbef534522b45e",
+  "policySHA256": "3588517a5e549006375264234eadec55b7de3a9f9f2ba2b9c9c0c0be9306eb2f",
+  "n": 61,
+  "scores": {
+    "v6": {
+      "wins": 60,
+      "losses": 1,
+      "winPct": 98.360656,
+      "decisive": 23,
+      "timeouts": 0,
+      "meanTurns": 4.967213,
+      "meanWinTurns": 4.966667,
+      "casualties": 160,
+      "meanCasualties": 2.622951,
+      "meanWinCasualties": 2.616667
+    }
+  },
+  "groups": {
+    "classic": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 3,
+          "timeouts": 0,
+          "meanTurns": 6.5,
+          "meanWinTurns": 6.5,
+          "casualties": 39,
+          "meanCasualties": 3.25,
+          "meanWinCasualties": 3.25
+        }
+      }
+    },
+    "tide": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 4,
+          "timeouts": 0,
+          "meanTurns": 5.916667,
+          "meanWinTurns": 5.916667,
+          "casualties": 33,
+          "meanCasualties": 2.75,
+          "meanWinCasualties": 2.75
+        }
+      }
+    },
+    "grove": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 4,
+          "timeouts": 0,
+          "meanTurns": 4.5,
+          "meanWinTurns": 4.5,
+          "casualties": 38,
+          "meanCasualties": 3.166667,
+          "meanWinCasualties": 3.166667
+        }
+      }
+    },
+    "forge": {
+      "n": 1,
+      "scores": {
+        "v6": {
+          "wins": 0,
+          "losses": 1,
+          "winPct": 0,
+          "decisive": 0,
+          "timeouts": 0,
+          "meanTurns": 5,
+          "meanWinTurns": null,
+          "casualties": 3,
+          "meanCasualties": 3,
+          "meanWinCasualties": null
+        }
+      }
+    },
+    "sky": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 6,
+          "timeouts": 0,
+          "meanTurns": 3.916667,
+          "meanWinTurns": 3.916667,
+          "casualties": 18,
+          "meanCasualties": 1.5,
+          "meanWinCasualties": 1.5
+        }
+      }
+    },
+    "dusk": {
+      "n": 12,
+      "scores": {
+        "v6": {
+          "wins": 12,
+          "losses": 0,
+          "winPct": 100,
+          "decisive": 6,
+          "timeouts": 0,
+          "meanTurns": 4,
+          "meanWinTurns": 4,
+          "casualties": 29,
+          "meanCasualties": 2.416667,
+          "meanWinCasualties": 2.416667
+        }
+      }
+    }
+  },
+  "completed": 5,
+  "cleared": 60,
+  "routes": [
+    {
+      "suite": "classic",
+      "won": true,
+      "cleared": 12,
+      "stoppedAt": null,
+      "games": [
+        {
+          "chapter": 1,
+          "title": {
+            "zh": "晨雾渡口",
+            "en": "Mistwake Crossing"
+          },
+          "mission": "villages",
+          "limit": 12,
+          "won": true,
+          "decisive": true,
+          "reason": "villages",
+          "rounds": 3,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 62,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              4,
+              13,
+              15,
+              240
+            ],
+            [
+              2,
+              13,
+              15,
+              270
+            ],
+            [
+              3,
+              10,
+              13,
+              171
+            ]
+          ],
+          "carry": {
+            "ids": [
+              4,
+              3
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 0,
+                "xp": 8
+              },
+              {
+                "type": "priest",
+                "branch": 1,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "boots": 1,
+              "prism": 1,
+              "cloak": 1
+            }
+          }
+        },
+        {
+          "chapter": 2,
+          "title": {
+            "zh": "月影森林",
+            "en": "Moonshade Forest"
+          },
+          "mission": "hold",
+          "limit": 8,
+          "won": true,
+          "decisive": false,
+          "reason": "hold",
+          "rounds": 8,
+          "casualties": 5,
+          "lordHP": 1,
+          "commands": 135,
+          "progress": {
+            "current": 8,
+            "required": 8
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              14,
+              502
+            ],
+            [
+              2,
+              0,
+              20,
+              397
+            ],
+            [
+              4,
+              10,
+              14,
+              331
+            ],
+            [
+              5,
+              12,
+              14,
+              342
+            ],
+            [
+              5,
+              13,
+              15,
+              252
+            ],
+            [
+              5,
+              10,
+              13,
+              196
+            ],
+            [
+              3,
+              10,
+              6,
+              12
+            ],
+            [
+              3,
+              10,
+              6,
+              24
+            ]
+          ],
+          "carry": {
+            "ids": [
+              15,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 0
+              }
+            ],
+            "bag": {
+              "potion": 1,
+              "prism": 1,
+              "cloak": 2,
+              "boots": 1,
+              "bell": 1
+            }
+          }
+        },
+        {
+          "chapter": 3,
+          "title": {
+            "zh": "赤砂断崖",
+            "en": "Redglass Canyon"
+          },
+          "mission": "commander",
+          "limit": 14,
+          "won": true,
+          "decisive": false,
+          "reason": "commander",
+          "rounds": 4,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 77,
+          "progress": {
+            "current": 1,
+            "required": 1
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              8,
+              248
+            ],
+            [
+              5,
+              10,
+              14,
+              249
+            ],
+            [
+              3,
+              11,
+              13,
+              270
+            ],
+            [
+              5,
+              10,
+              13,
+              80
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 2,
+              "prism": 2,
+              "boots": 1,
+              "bell": 1
+            }
+          }
+        },
+        {
+          "chapter": 4,
+          "title": {
+            "zh": "枫叶急递",
+            "en": "The Amber Dispatch"
+          },
+          "mission": "courier",
+          "limit": 11,
+          "won": true,
+          "decisive": true,
+          "reason": "courier",
+          "rounds": 4,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 73,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              14,
+              232
+            ],
+            [
+              2,
+              11,
+              15,
+              297
+            ],
+            [
+              2,
+              10,
+              14,
+              310
+            ],
+            [
+              2,
+              11,
+              14,
+              80
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              15
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "dryad",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 1,
+              "cloak": 2,
+              "boots": 1,
+              "prism": 2
+            }
+          }
+        },
+        {
+          "chapter": 5,
+          "title": {
+            "zh": "冻湖三灯",
+            "en": "The Glass Lake"
+          },
+          "mission": "beacons",
+          "limit": 15,
+          "won": true,
+          "decisive": false,
+          "reason": "beacons",
+          "rounds": 10,
+          "casualties": 8,
+          "lordHP": 1,
+          "commands": 205,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              0,
+              10,
+              357
+            ],
+            [
+              4,
+              0,
+              8,
+              183
+            ],
+            [
+              4,
+              0,
+              8,
+              240
+            ],
+            [
+              4,
+              0,
+              8,
+              166
+            ],
+            [
+              0,
+              0,
+              8,
+              156
+            ],
+            [
+              0,
+              0,
+              8,
+              121
+            ],
+            [
+              0,
+              0,
+              8,
+              141
+            ],
+            [
+              4,
+              0,
+              8,
+              162
+            ],
+            [
+              4,
+              0,
+              8,
+              119
+            ],
+            [
+              5,
+              0,
+              6,
+              12
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              5
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "ironwall",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 2,
+              "prism": 2,
+              "bell": 1,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 6,
+          "title": {
+            "zh": "余烬铸城",
+            "en": "Emberworks"
+          },
+          "mission": "foundry",
+          "limit": 18,
+          "won": true,
+          "decisive": false,
+          "reason": "foundry",
+          "rounds": 6,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 151,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              14,
+              465
+            ],
+            [
+              5,
+              11,
+              8,
+              227
+            ],
+            [
+              2,
+              10,
+              14,
+              343
+            ],
+            [
+              3,
+              11,
+              13,
+              316
+            ],
+            [
+              5,
+              10,
+              13,
+              332
+            ],
+            [
+              3,
+              10,
+              13,
+              233
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              5
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "smith",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "runist",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "prism": 2,
+              "cloak": 3,
+              "bell": 2,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 7,
+          "title": {
+            "zh": "五铃苇泽",
+            "en": "Five Bells Fen"
+          },
+          "mission": "cipher",
+          "limit": 10,
+          "won": true,
+          "decisive": false,
+          "reason": "cipher",
+          "rounds": 6,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 104,
+          "progress": {
+            "current": 5,
+            "required": 5
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              14,
+              379
+            ],
+            [
+              5,
+              11,
+              15,
+              247
+            ],
+            [
+              5,
+              10,
+              15,
+              297
+            ],
+            [
+              5,
+              11,
+              15,
+              336
+            ],
+            [
+              5,
+              11,
+              14,
+              279
+            ],
+            [
+              3,
+              10,
+              13,
+              47
+            ]
+          ],
+          "carry": {
+            "ids": [
+              14,
+              15
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "smith",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "runist",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 2,
+              "prism": 2,
+              "cloak": 3,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 8,
+          "title": {
+            "zh": "悬空琴庭",
+            "en": "Skyharp Court"
+          },
+          "mission": "chord",
+          "limit": 13,
+          "won": true,
+          "decisive": false,
+          "reason": "chord",
+          "rounds": 2,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 66,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              8,
+              319
+            ],
+            [
+              2,
+              10,
+              14,
+              285
+            ]
+          ],
+          "carry": {
+            "ids": [
+              7,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "sunwing",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "smith",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "prism": 2,
+              "cloak": 3,
+              "boots": 1,
+              "bell": 2
+            }
+          }
+        },
+        {
+          "chapter": 9,
+          "title": {
+            "zh": "珊瑚群港",
+            "en": "The Coral Ports"
+          },
+          "mission": "villages",
+          "limit": 23,
+          "won": true,
+          "decisive": false,
+          "reason": "villages",
+          "rounds": 9,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 231,
+          "progress": {
+            "current": 7,
+            "required": 5
+          },
+          "decisions": [
+            [
+              1,
+              10,
+              14,
+              419
+            ],
+            [
+              1,
+              10,
+              8,
+              244
+            ],
+            [
+              5,
+              10,
+              8,
+              268
+            ],
+            [
+              5,
+              11,
+              8,
+              253
+            ],
+            [
+              2,
+              10,
+              14,
+              309
+            ],
+            [
+              5,
+              10,
+              8,
+              194
+            ],
+            [
+              5,
+              11,
+              8,
+              207
+            ],
+            [
+              5,
+              10,
+              8,
+              136
+            ],
+            [
+              5,
+              10,
+              8,
+              138
+            ]
+          ],
+          "carry": {
+            "ids": [
+              7,
+              19
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "sunwing",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 2,
+              "prism": 3,
+              "cloak": 4,
+              "boots": 2
+            }
+          }
+        },
+        {
+          "chapter": 10,
+          "title": {
+            "zh": "倒悬晶城",
+            "en": "The Inverted City"
+          },
+          "mission": "commander",
+          "limit": 18,
+          "won": true,
+          "decisive": true,
+          "reason": "commander",
+          "rounds": 4,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 128,
+          "progress": {
+            "current": 1,
+            "required": 1
+          },
+          "decisions": [
+            [
+              2,
+              13,
+              9,
+              367
+            ],
+            [
+              2,
+              12,
+              8,
+              256
+            ],
+            [
+              3,
+              10,
+              8,
+              247
+            ],
+            [
+              2,
+              10,
+              8,
+              153
+            ]
+          ],
+          "carry": {
+            "ids": [
+              9,
+              23
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "ironwall",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "prism": 3,
+              "cloak": 5,
+              "boots": 2,
+              "bell": 3
+            }
+          }
+        },
+        {
+          "chapter": 11,
+          "title": {
+            "zh": "日落长墙",
+            "en": "The Sunset Wall"
+          },
+          "mission": "hold",
+          "limit": 12,
+          "won": true,
+          "decisive": false,
+          "reason": "hold",
+          "rounds": 12,
+          "casualties": 6,
+          "lordHP": 1,
+          "commands": 209,
+          "progress": {
+            "current": 12,
+            "required": 12
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              9,
+              414
+            ],
+            [
+              5,
+              13,
+              9,
+              261
+            ],
+            [
+              0,
+              10,
+              8,
+              217
+            ],
+            [
+              0,
+              10,
+              8,
+              275
+            ],
+            [
+              5,
+              10,
+              8,
+              90
+            ],
+            [
+              5,
+              10,
+              11,
+              42
+            ],
+            [
+              5,
+              10,
+              8,
+              96
+            ],
+            [
+              5,
+              10,
+              13,
+              77
+            ],
+            [
+              5,
+              10,
+              11,
+              45
+            ],
+            [
+              5,
+              10,
+              8,
+              129
+            ],
+            [
+              5,
+              10,
+              8,
+              24
+            ],
+            [
+              5,
+              10,
+              8,
+              24
+            ]
+          ],
+          "carry": {
+            "ids": [
+              19,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "ironwall",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 5,
+              "prism": 3,
+              "bell": 3,
+              "boots": 2
+            }
+          }
+        },
+        {
+          "chapter": 12,
+          "title": {
+            "zh": "黑日之心",
+            "en": "Heart of the Eclipse"
+          },
+          "mission": "eclipse",
+          "limit": 27,
+          "won": true,
+          "decisive": false,
+          "reason": "eclipse",
+          "rounds": 10,
+          "casualties": 5,
+          "lordHP": 1,
+          "commands": 214,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              9,
+              357
+            ],
+            [
+              5,
+              11,
+              8,
+              308
+            ],
+            [
+              5,
+              10,
+              8,
+              274
+            ],
+            [
+              5,
+              10,
+              8,
+              257
+            ],
+            [
+              5,
+              11,
+              8,
+              209
+            ],
+            [
+              5,
+              10,
+              8,
+              156
+            ],
+            [
+              5,
+              10,
+              8,
+              79
+            ],
+            [
+              5,
+              10,
+              8,
+              40
+            ],
+            [
+              5,
+              11,
+              8,
+              63
+            ],
+            [
+              5,
+              10,
+              8,
+              14
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "tide",
+      "won": true,
+      "cleared": 12,
+      "stoppedAt": null,
+      "games": [
+        {
+          "chapter": 1,
+          "title": {
+            "zh": "两只空甲",
+            "en": "Two Empty Shells"
+          },
+          "mission": "tide",
+          "limit": 9,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 8,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 102,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              17,
+              301
+            ],
+            [
+              0,
+              10,
+              14,
+              212
+            ],
+            [
+              5,
+              11,
+              14,
+              241
+            ],
+            [
+              5,
+              11,
+              14,
+              276
+            ],
+            [
+              5,
+              11,
+              14,
+              247
+            ],
+            [
+              5,
+              11,
+              14,
+              155
+            ],
+            [
+              5,
+              10,
+              7,
+              42
+            ],
+            [
+              5,
+              10,
+              7,
+              7
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              14
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 0
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 1,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 1,
+              "cloak": 1
+            }
+          }
+        },
+        {
+          "chapter": 2,
+          "title": {
+            "zh": "水线上的刻痕",
+            "en": "Notches at High Water"
+          },
+          "mission": "tide",
+          "limit": 10,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 6,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 77,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              14,
+              340
+            ],
+            [
+              5,
+              12,
+              14,
+              232
+            ],
+            [
+              5,
+              10,
+              14,
+              224
+            ],
+            [
+              1,
+              0,
+              17,
+              179
+            ],
+            [
+              5,
+              10,
+              14,
+              116
+            ],
+            [
+              3,
+              10,
+              7,
+              14
+            ]
+          ],
+          "carry": {
+            "ids": [
+              12,
+              5
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 0
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 2,
+              "cloak": 2,
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 3,
+          "title": {
+            "zh": "一封信，两行脚印",
+            "en": "Two Trails in the Salt"
+          },
+          "mission": "tide",
+          "limit": 11,
+          "won": true,
+          "decisive": true,
+          "reason": "tide",
+          "rounds": 4,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 70,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              4,
+              10,
+              12,
+              324
+            ],
+            [
+              5,
+              10,
+              14,
+              224
+            ],
+            [
+              3,
+              10,
+              13,
+              283
+            ],
+            [
+              5,
+              10,
+              12,
+              78
+            ]
+          ],
+          "carry": {
+            "ids": [
+              13,
+              14
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 3,
+              "bell": 2,
+              "prism": 1,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 4,
+          "title": {
+            "zh": "最后十二根龙骨",
+            "en": "The Last Twelve Keels"
+          },
+          "mission": "tide",
+          "limit": 18,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 7,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 197,
+          "progress": {
+            "current": 12,
+            "required": 12
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              8,
+              252
+            ],
+            [
+              2,
+              10,
+              8,
+              221
+            ],
+            [
+              5,
+              10,
+              8,
+              237
+            ],
+            [
+              2,
+              10,
+              8,
+              184
+            ],
+            [
+              2,
+              11,
+              8,
+              262
+            ],
+            [
+              5,
+              10,
+              8,
+              217
+            ],
+            [
+              4,
+              10,
+              14,
+              261
+            ]
+          ],
+          "carry": {
+            "ids": [
+              20,
+              21
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 3,
+              "prism": 2,
+              "bell": 2,
+              "boots": 2
+            }
+          }
+        },
+        {
+          "chapter": 5,
+          "title": {
+            "zh": "双井盐契",
+            "en": "The Two Salt Ledgers"
+          },
+          "mission": "tide",
+          "limit": 16,
+          "won": true,
+          "decisive": true,
+          "reason": "tide",
+          "rounds": 3,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 90,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              12,
+              8,
+              306
+            ],
+            [
+              5,
+              11,
+              8,
+              219
+            ],
+            [
+              3,
+              10,
+              13,
+              256
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 3,
+              "cloak": 3,
+              "boots": 3,
+              "prism": 3
+            }
+          }
+        },
+        {
+          "chapter": 6,
+          "title": {
+            "zh": "活堤三折",
+            "en": "The Living Dike"
+          },
+          "mission": "tide",
+          "limit": 20,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 6,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 159,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              8,
+              325
+            ],
+            [
+              5,
+              11,
+              8,
+              215
+            ],
+            [
+              5,
+              10,
+              14,
+              475
+            ],
+            [
+              2,
+              10,
+              14,
+              348
+            ],
+            [
+              5,
+              10,
+              14,
+              253
+            ],
+            [
+              5,
+              10,
+              13,
+              201
+            ]
+          ],
+          "carry": {
+            "ids": [
+              19,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 3,
+              "cloak": 3,
+              "boots": 3,
+              "prism": 3
+            }
+          }
+        },
+        {
+          "chapter": 7,
+          "title": {
+            "zh": "芦苇里的回信",
+            "en": "A Reply in the Reeds"
+          },
+          "mission": "tide",
+          "limit": 12,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 2,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 49,
+          "progress": {
+            "current": 5,
+            "required": 5
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              11,
+              345
+            ],
+            [
+              3,
+              10,
+              15,
+              276
+            ]
+          ],
+          "carry": {
+            "ids": [
+              17,
+              18
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "coral",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 3,
+              "prism": 3,
+              "cloak": 3,
+              "boots": 3
+            }
+          }
+        },
+        {
+          "chapter": 8,
+          "title": {
+            "zh": "借风还钟",
+            "en": "A Bell on Borrowed Wind"
+          },
+          "mission": "tide",
+          "limit": 17,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 5,
+          "casualties": 5,
+          "lordHP": 1,
+          "commands": 121,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              8,
+              317
+            ],
+            [
+              2,
+              10,
+              8,
+              232
+            ],
+            [
+              2,
+              12,
+              14,
+              345
+            ],
+            [
+              5,
+              10,
+              14,
+              297
+            ],
+            [
+              5,
+              10,
+              12,
+              57
+            ]
+          ],
+          "carry": {
+            "ids": [
+              11,
+              18
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "prism": 4,
+              "boots": 4,
+              "bell": 4,
+              "cloak": 3
+            }
+          }
+        },
+        {
+          "chapter": 9,
+          "title": {
+            "zh": "三港的欠条",
+            "en": "Debts of the Three Ports"
+          },
+          "mission": "tide",
+          "limit": 18,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 8,
+          "casualties": 5,
+          "lordHP": 1,
+          "commands": 186,
+          "progress": {
+            "current": 9,
+            "required": 9
+          },
+          "decisions": [
+            [
+              3,
+              0,
+              8,
+              389
+            ],
+            [
+              4,
+              0,
+              10,
+              246
+            ],
+            [
+              2,
+              0,
+              8,
+              196
+            ],
+            [
+              2,
+              0,
+              8,
+              171
+            ],
+            [
+              3,
+              0,
+              8,
+              226
+            ],
+            [
+              4,
+              0,
+              17,
+              425
+            ],
+            [
+              0,
+              0,
+              10,
+              83
+            ],
+            [
+              5,
+              0,
+              6,
+              18
+            ]
+          ],
+          "carry": {
+            "ids": [
+              21,
+              22
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 16
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 4,
+              "cloak": 3,
+              "prism": 4,
+              "boots": 4
+            }
+          }
+        },
+        {
+          "chapter": 10,
+          "title": {
+            "zh": "折光海峡",
+            "en": "The Crossing Beams"
+          },
+          "mission": "tide",
+          "limit": 14,
+          "won": true,
+          "decisive": true,
+          "reason": "tide",
+          "rounds": 4,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 84,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              8,
+              246
+            ],
+            [
+              5,
+              10,
+              14,
+              297
+            ],
+            [
+              3,
+              11,
+              14,
+              283
+            ],
+            [
+              3,
+              10,
+              14,
+              215
+            ]
+          ],
+          "carry": {
+            "ids": [
+              16,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 16
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 4,
+              "cloak": 4,
+              "boots": 4,
+              "prism": 4
+            }
+          }
+        },
+        {
+          "chapter": 11,
+          "title": {
+            "zh": "鼓手不等人",
+            "en": "The Ferryman’s Drum"
+          },
+          "mission": "tide",
+          "limit": 16,
+          "won": true,
+          "decisive": false,
+          "reason": "tide",
+          "rounds": 12,
+          "casualties": 10,
+          "lordHP": 1,
+          "commands": 250,
+          "progress": {
+            "current": 8,
+            "required": 8
+          },
+          "decisions": [
+            [
+              2,
+              0,
+              15,
+              774
+            ],
+            [
+              2,
+              1,
+              17,
+              385
+            ],
+            [
+              2,
+              0,
+              15,
+              345
+            ],
+            [
+              2,
+              0,
+              15,
+              288
+            ],
+            [
+              3,
+              0,
+              15,
+              305
+            ],
+            [
+              2,
+              0,
+              15,
+              258
+            ],
+            [
+              2,
+              0,
+              15,
+              298
+            ],
+            [
+              3,
+              0,
+              15,
+              324
+            ],
+            [
+              0,
+              0,
+              17,
+              502
+            ],
+            [
+              0,
+              0,
+              17,
+              321
+            ],
+            [
+              3,
+              0,
+              17,
+              223
+            ],
+            [
+              5,
+              0,
+              6,
+              12
+            ]
+          ],
+          "carry": {
+            "ids": [
+              20,
+              37
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 16
+              },
+              {
+                "type": "turtle",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 5,
+              "prism": 5,
+              "cloak": 4,
+              "boots": 4
+            }
+          }
+        },
+        {
+          "chapter": 12,
+          "title": {
+            "zh": "第十二夜",
+            "en": "The Twelfth Night"
+          },
+          "mission": "tide",
+          "limit": 26,
+          "won": true,
+          "decisive": true,
+          "reason": "tide",
+          "rounds": 6,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 182,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              8,
+              416
+            ],
+            [
+              5,
+              11,
+              8,
+              295
+            ],
+            [
+              5,
+              11,
+              8,
+              245
+            ],
+            [
+              5,
+              10,
+              8,
+              249
+            ],
+            [
+              3,
+              10,
+              8,
+              201
+            ],
+            [
+              0,
+              10,
+              8,
+              68
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "grove",
+      "won": true,
+      "cleared": 12,
+      "stoppedAt": null,
+      "games": [
+        {
+          "chapter": 1,
+          "title": {
+            "zh": "少了半句的歌",
+            "en": "Half a Song"
+          },
+          "mission": "chronicle",
+          "limit": 9,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 0,
+          "lordHP": 0.975,
+          "commands": 45,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              13,
+              15,
+              363
+            ],
+            [
+              0,
+              10,
+              13,
+              228
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              15
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 0
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 0
+              }
+            ],
+            "bag": {
+              "bell": 1,
+              "cloak": 1
+            }
+          }
+        },
+        {
+          "chapter": 2,
+          "title": {
+            "zh": "蹄印朝西",
+            "en": "Hooves Point West"
+          },
+          "mission": "chronicle",
+          "limit": 12,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 56,
+          "progress": {
+            "current": 4,
+            "required": 4
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              14,
+              371
+            ],
+            [
+              5,
+              10,
+              14,
+              168
+            ],
+            [
+              3,
+              10,
+              13,
+              176
+            ],
+            [
+              3,
+              10,
+              13,
+              117
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              14
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 1,
+              "cloak": 1,
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 3,
+          "title": {
+            "zh": "拔楔的人",
+            "en": "The Wedge Pullers"
+          },
+          "mission": "chronicle",
+          "limit": 11,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 43,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              3,
+              11,
+              8,
+              260
+            ],
+            [
+              3,
+              10,
+              13,
+              187
+            ]
+          ],
+          "carry": {
+            "ids": [
+              16,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 1,
+              "cloak": 1,
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 4,
+          "title": {
+            "zh": "一桶春天",
+            "en": "A Barrel of Spring"
+          },
+          "mission": "chronicle",
+          "limit": 17,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 6,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 136,
+          "progress": {
+            "current": 32,
+            "required": 32
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              9,
+              324
+            ],
+            [
+              5,
+              12,
+              9,
+              198
+            ],
+            [
+              5,
+              11,
+              14,
+              267
+            ],
+            [
+              5,
+              11,
+              8,
+              220
+            ],
+            [
+              2,
+              10,
+              13,
+              194
+            ],
+            [
+              3,
+              10,
+              13,
+              128
+            ]
+          ],
+          "carry": {
+            "ids": [
+              18,
+              19
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 2,
+              "cloak": 2,
+              "prism": 2,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 5,
+          "title": {
+            "zh": "没有倒影的泉",
+            "en": "A Spring Without Reflections"
+          },
+          "mission": "chronicle",
+          "limit": 16,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 3,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 82,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              8,
+              344
+            ],
+            [
+              5,
+              10,
+              8,
+              168
+            ],
+            [
+              5,
+              10,
+              13,
+              220
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              18
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "stag",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 3,
+              "bell": 2,
+              "boots": 1,
+              "prism": 2
+            }
+          }
+        },
+        {
+          "chapter": 6,
+          "title": {
+            "zh": "沉默的十一拍",
+            "en": "Eleven Silent Beats"
+          },
+          "mission": "chronicle",
+          "limit": 11,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 33,
+          "progress": {
+            "current": 12,
+            "required": 12
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              8,
+              239
+            ],
+            [
+              5,
+              10,
+              15,
+              104
+            ]
+          ],
+          "carry": {
+            "ids": [
+              16,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "stag",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "prism": 3,
+              "bell": 2,
+              "cloak": 3,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 7,
+          "title": {
+            "zh": "三家人的渡口",
+            "en": "Beds Across the River"
+          },
+          "mission": "chronicle",
+          "limit": 15,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 8,
+          "casualties": 9,
+          "lordHP": 1,
+          "commands": 176,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              14,
+              491
+            ],
+            [
+              2,
+              13,
+              15,
+              374
+            ],
+            [
+              2,
+              13,
+              15,
+              360
+            ],
+            [
+              2,
+              13,
+              15,
+              303
+            ],
+            [
+              2,
+              11,
+              15,
+              346
+            ],
+            [
+              2,
+              10,
+              15,
+              208
+            ],
+            [
+              5,
+              13,
+              15,
+              206
+            ],
+            [
+              5,
+              10,
+              14,
+              51
+            ]
+          ],
+          "carry": {
+            "ids": [
+              17,
+              21
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "bell": 2,
+              "cloak": 4,
+              "prism": 4,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 8,
+          "title": {
+            "zh": "名字的标价",
+            "en": "The Price of a Name"
+          },
+          "mission": "chronicle",
+          "limit": 21,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 4,
+          "lordHP": 1,
+          "commands": 138,
+          "progress": {
+            "current": 6,
+            "required": 6
+          },
+          "decisions": [
+            [
+              3,
+              0,
+              10,
+              518
+            ],
+            [
+              0,
+              0,
+              10,
+              289
+            ],
+            [
+              0,
+              0,
+              8,
+              229
+            ],
+            [
+              0,
+              0,
+              10,
+              302
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "boots": 1,
+              "cloak": 4,
+              "prism": 4,
+              "bell": 2
+            }
+          }
+        },
+        {
+          "chapter": 9,
+          "title": {
+            "zh": "不眠的印官",
+            "en": "The Sleepless Clerks"
+          },
+          "mission": "chronicle",
+          "limit": 16,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 109,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              14,
+              351
+            ],
+            [
+              5,
+              11,
+              15,
+              378
+            ],
+            [
+              2,
+              10,
+              14,
+              307
+            ],
+            [
+              2,
+              10,
+              14,
+              248
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              21
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "rootcaller",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "bell": 2,
+              "cloak": 4,
+              "prism": 4,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 10,
+          "title": {
+            "zh": "去年的雨",
+            "en": "Last Year’s Rain"
+          },
+          "mission": "chronicle",
+          "limit": 16,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 11,
+          "casualties": 10,
+          "lordHP": 1,
+          "commands": 204,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              8,
+              356
+            ],
+            [
+              5,
+              13,
+              9,
+              233
+            ],
+            [
+              2,
+              10,
+              14,
+              293
+            ],
+            [
+              5,
+              11,
+              14,
+              360
+            ],
+            [
+              5,
+              12,
+              13,
+              276
+            ],
+            [
+              3,
+              10,
+              14,
+              217
+            ],
+            [
+              2,
+              10,
+              14,
+              208
+            ],
+            [
+              3,
+              10,
+              14,
+              224
+            ],
+            [
+              3,
+              11,
+              13,
+              131
+            ],
+            [
+              3,
+              10,
+              7,
+              21
+            ],
+            [
+              3,
+              10,
+              7,
+              14
+            ]
+          ],
+          "carry": {
+            "ids": [
+              19,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "rootcaller",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "thornbow",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "bell": 3,
+              "cloak": 5,
+              "boots": 2,
+              "prism": 5
+            }
+          }
+        },
+        {
+          "chapter": 11,
+          "title": {
+            "zh": "火线上的空位",
+            "en": "A Gap in the Firebreak"
+          },
+          "mission": "chronicle",
+          "limit": 16,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 3,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 112,
+          "progress": {
+            "current": 5,
+            "required": 5
+          },
+          "decisions": [
+            [
+              5,
+              12,
+              9,
+              461
+            ],
+            [
+              0,
+              10,
+              9,
+              280
+            ],
+            [
+              0,
+              10,
+              8,
+              211
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              7
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "briarbow",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "groveblade",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "bell": 4,
+              "cloak": 6,
+              "boots": 3,
+              "prism": 6
+            }
+          }
+        },
+        {
+          "chapter": 12,
+          "title": {
+            "zh": "记住我的名字",
+            "en": "Remember My Name"
+          },
+          "mission": "chronicle",
+          "limit": 24,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 5,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 149,
+          "progress": {
+            "current": 4,
+            "required": 4
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              9,
+              465
+            ],
+            [
+              2,
+              10,
+              8,
+              246
+            ],
+            [
+              5,
+              10,
+              8,
+              193
+            ],
+            [
+              3,
+              10,
+              8,
+              164
+            ],
+            [
+              2,
+              10,
+              8,
+              191
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "forge",
+      "won": false,
+      "cleared": 0,
+      "stoppedAt": 1,
+      "games": [
+        {
+          "chapter": 1,
+          "title": {
+            "zh": "裂模上的手印",
+            "en": "The Broken Die"
+          },
+          "mission": "chronicle",
+          "limit": 10,
+          "won": false,
+          "decisive": false,
+          "reason": "leader",
+          "rounds": 5,
+          "casualties": 3,
+          "lordHP": 0,
+          "commands": 77,
+          "progress": {
+            "current": 0,
+            "required": 2
+          },
+          "decisions": [
+            [
+              4,
+              28,
+              42,
+              724
+            ],
+            [
+              2,
+              28,
+              36,
+              385
+            ],
+            [
+              4,
+              0,
+              20,
+              321
+            ],
+            [
+              4,
+              25,
+              29,
+              399
+            ],
+            [
+              4,
+              28,
+              41,
+              199
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "sky",
+      "won": true,
+      "cleared": 12,
+      "stoppedAt": null,
+      "games": [
+        {
+          "chapter": 1,
+          "title": {
+            "zh": "两面风旗",
+            "en": "Flags Facing Both Ways"
+          },
+          "mission": "chronicle",
+          "limit": 9,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 38,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              18,
+              329
+            ],
+            [
+              3,
+              0,
+              17,
+              279
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              4
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "tempest",
+                "branch": 1,
+                "xp": 12
+              },
+              {
+                "type": "sunwing",
+                "branch": 2,
+                "xp": 0
+              }
+            ],
+            "bag": {}
+          }
+        },
+        {
+          "chapter": 2,
+          "title": {
+            "zh": "气球上的针脚",
+            "en": "Running Stitches"
+          },
+          "mission": "chronicle",
+          "limit": 12,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 5,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 98,
+          "progress": {
+            "current": 4,
+            "required": 4
+          },
+          "decisions": [
+            [
+              2,
+              12,
+              14,
+              293
+            ],
+            [
+              2,
+              13,
+              15,
+              245
+            ],
+            [
+              2,
+              11,
+              14,
+              262
+            ],
+            [
+              5,
+              10,
+              14,
+              314
+            ],
+            [
+              2,
+              10,
+              13,
+              134
+            ]
+          ],
+          "carry": {
+            "ids": [
+              16,
+              3
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 8
+              },
+              {
+                "type": "sunwing",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "bell": 1,
+              "cloak": 1,
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 3,
+          "title": {
+            "zh": "峡谷里的双声道",
+            "en": "Two Grooves in the Sand"
+          },
+          "mission": "chronicle",
+          "limit": 12,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 36,
+          "progress": {
+            "current": 5,
+            "required": 5
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              15,
+              482
+            ],
+            [
+              5,
+              10,
+              15,
+              92
+            ]
+          ],
+          "carry": {
+            "ids": [
+              15,
+              16
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "sunwing",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "cloak": 1,
+              "prism": 2,
+              "bell": 1
+            }
+          }
+        },
+        {
+          "chapter": 4,
+          "title": {
+            "zh": "按里出售的秋天",
+            "en": "Autumn by the Mile"
+          },
+          "mission": "chronicle",
+          "limit": 18,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 99,
+          "progress": {
+            "current": 24,
+            "required": 24
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              9,
+              309
+            ],
+            [
+              0,
+              10,
+              8,
+              204
+            ],
+            [
+              0,
+              10,
+              8,
+              173
+            ],
+            [
+              5,
+              10,
+              8,
+              149
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              18
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "bell": 1,
+              "prism": 2,
+              "cloak": 1
+            }
+          }
+        },
+        {
+          "chapter": 5,
+          "title": {
+            "zh": "一根绳子的两端",
+            "en": "Both Ends of a Rope"
+          },
+          "mission": "chronicle",
+          "limit": 15,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 7,
+          "casualties": 4,
+          "lordHP": 1,
+          "commands": 127,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              4,
+              10,
+              9,
+              347
+            ],
+            [
+              5,
+              11,
+              14,
+              295
+            ],
+            [
+              3,
+              11,
+              13,
+              302
+            ],
+            [
+              5,
+              11,
+              14,
+              262
+            ],
+            [
+              5,
+              10,
+              13,
+              254
+            ],
+            [
+              3,
+              11,
+              13,
+              220
+            ],
+            [
+              3,
+              10,
+              13,
+              54
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "cloak": 1,
+              "bell": 1,
+              "prism": 3
+            }
+          }
+        },
+        {
+          "chapter": 6,
+          "title": {
+            "zh": "不能渡水的火",
+            "en": "A Flame Afraid of Water"
+          },
+          "mission": "chronicle",
+          "limit": 14,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 3,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 57,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              4,
+              10,
+              14,
+              390
+            ],
+            [
+              2,
+              11,
+              14,
+              237
+            ],
+            [
+              5,
+              10,
+              14,
+              91
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "prism": 3,
+              "bell": 2,
+              "cloak": 1
+            }
+          }
+        },
+        {
+          "chapter": 7,
+          "title": {
+            "zh": "芦荡引雷人",
+            "en": "The Reed Catchers"
+          },
+          "mission": "chronicle",
+          "limit": 19,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 5,
+          "casualties": 3,
+          "lordHP": 1,
+          "commands": 89,
+          "progress": {
+            "current": 10,
+            "required": 10
+          },
+          "decisions": [
+            [
+              3,
+              0,
+              10,
+              425
+            ],
+            [
+              2,
+              0,
+              8,
+              198
+            ],
+            [
+              0,
+              0,
+              10,
+              135
+            ],
+            [
+              1,
+              0,
+              6,
+              24
+            ],
+            [
+              3,
+              0,
+              6,
+              36
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 14
+              },
+              {
+                "type": "tempest",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "gryphon",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 2,
+              "cloak": 1,
+              "prism": 3
+            }
+          }
+        },
+        {
+          "chapter": 8,
+          "title": {
+            "zh": "雁阵的缺口",
+            "en": "A Gap in the V"
+          },
+          "mission": "chronicle",
+          "limit": 12,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 52,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              15,
+              474
+            ],
+            [
+              5,
+              10,
+              15,
+              349
+            ]
+          ],
+          "carry": {
+            "ids": [
+              7,
+              14
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "windward",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "tempest",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "prism": 3,
+              "cloak": 1,
+              "bell": 2
+            }
+          }
+        },
+        {
+          "chapter": 9,
+          "title": {
+            "zh": "不指北的罗盘",
+            "en": "A Compass Without North"
+          },
+          "mission": "chronicle",
+          "limit": 14,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 6,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 92,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              3,
+              0,
+              17,
+              561
+            ],
+            [
+              3,
+              0,
+              17,
+              275
+            ],
+            [
+              3,
+              0,
+              6,
+              48
+            ],
+            [
+              5,
+              0,
+              17,
+              401
+            ],
+            [
+              5,
+              0,
+              6,
+              24
+            ],
+            [
+              3,
+              0,
+              17,
+              186
+            ]
+          ],
+          "carry": {
+            "ids": [
+              7,
+              16
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "windward",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 2,
+              "prism": 4,
+              "cloak": 1,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 10,
+          "title": {
+            "zh": "最后三张座票",
+            "en": "Three Seats Left"
+          },
+          "mission": "chronicle",
+          "limit": 15,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 50,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              8,
+              289
+            ],
+            [
+              5,
+              10,
+              8,
+              132
+            ]
+          ],
+          "carry": {
+            "ids": [
+              20,
+              21
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "windward",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 2,
+              "boots": 1,
+              "cloak": 1,
+              "prism": 4
+            }
+          }
+        },
+        {
+          "chapter": 11,
+          "title": {
+            "zh": "八个没有名字的包裹",
+            "en": "Eight Unmarked Parcels"
+          },
+          "mission": "chronicle",
+          "limit": 21,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 6,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 142,
+          "progress": {
+            "current": 8,
+            "required": 8
+          },
+          "decisions": [
+            [
+              4,
+              0,
+              10,
+              467
+            ],
+            [
+              3,
+              0,
+              10,
+              344
+            ],
+            [
+              3,
+              0,
+              10,
+              304
+            ],
+            [
+              2,
+              0,
+              10,
+              247
+            ],
+            [
+              5,
+              0,
+              6,
+              66
+            ],
+            [
+              3,
+              0,
+              6,
+              12
+            ]
+          ],
+          "carry": {
+            "ids": [
+              19,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 1,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "windward",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 2,
+              "bell": 2,
+              "cloak": 1,
+              "boots": 2,
+              "prism": 4
+            }
+          }
+        },
+        {
+          "chapter": 12,
+          "title": {
+            "zh": "风暴以北",
+            "en": "North of the Storm"
+          },
+          "mission": "chronicle",
+          "limit": 25,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 3,
+          "casualties": 0,
+          "lordHP": 1,
+          "commands": 75,
+          "progress": {
+            "current": 8,
+            "required": 8
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              9,
+              414
+            ],
+            [
+              5,
+              11,
+              8,
+              177
+            ],
+            [
+              2,
+              10,
+              8,
+              42
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "dusk",
+      "won": true,
+      "cleared": 12,
+      "stoppedAt": null,
+      "games": [
+        {
+          "chapter": 1,
+          "title": {
+            "zh": "迟到一天的葬礼",
+            "en": "A Funeral One Day Late"
+          },
+          "mission": "chronicle",
+          "limit": 9,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 0.977273,
+          "commands": 18,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              11,
+              18,
+              319
+            ],
+            [
+              5,
+              10,
+              15,
+              129
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              4
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 0
+              },
+              {
+                "type": "priest",
+                "branch": 0,
+                "xp": 0
+              }
+            ],
+            "bag": {}
+          }
+        },
+        {
+          "chapter": 2,
+          "title": {
+            "zh": "隔墙有耳",
+            "en": "The Listening Wall"
+          },
+          "mission": "chronicle",
+          "limit": 10,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 22,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              1,
+              10,
+              14,
+              270
+            ],
+            [
+              5,
+              10,
+              18,
+              111
+            ]
+          ],
+          "carry": {
+            "ids": [
+              15,
+              5
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "wispwing",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 0
+              }
+            ],
+            "bag": {
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 3,
+          "title": {
+            "zh": "代签人",
+            "en": "The Cosigners"
+          },
+          "mission": "chronicle",
+          "limit": 13,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 5,
+          "lordHP": 1,
+          "commands": 95,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              2,
+              11,
+              14,
+              360
+            ],
+            [
+              5,
+              11,
+              12,
+              157
+            ],
+            [
+              2,
+              13,
+              15,
+              347
+            ],
+            [
+              5,
+              11,
+              15,
+              130
+            ]
+          ],
+          "carry": {
+            "ids": [
+              21,
+              7
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "gravepike",
+                "branch": 2,
+                "xp": 0
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 4
+              }
+            ],
+            "bag": {
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 4,
+          "title": {
+            "zh": "一枚钱的两面",
+            "en": "Two Sides of a Coin"
+          },
+          "mission": "chronicle",
+          "limit": 15,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 87,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              5,
+              10,
+              8,
+              268
+            ],
+            [
+              5,
+              11,
+              8,
+              220
+            ],
+            [
+              3,
+              11,
+              8,
+              193
+            ],
+            [
+              3,
+              10,
+              14,
+              111
+            ]
+          ],
+          "carry": {
+            "ids": [
+              20,
+              3
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 4
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 1,
+              "cloak": 1,
+              "prism": 1
+            }
+          }
+        },
+        {
+          "chapter": 5,
+          "title": {
+            "zh": "吃掉明天的利息",
+            "en": "Interest Due Tomorrow"
+          },
+          "mission": "chronicle",
+          "limit": 20,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 5,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 161,
+          "progress": {
+            "current": 48,
+            "required": 48
+          },
+          "decisions": [
+            [
+              0,
+              0,
+              8,
+              311
+            ],
+            [
+              5,
+              0,
+              10,
+              371
+            ],
+            [
+              0,
+              0,
+              17,
+              512
+            ],
+            [
+              4,
+              0,
+              8,
+              219
+            ],
+            [
+              0,
+              0,
+              8,
+              209
+            ]
+          ],
+          "carry": {
+            "ids": [
+              3,
+              19
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "boots": 1,
+              "bell": 2,
+              "prism": 2,
+              "cloak": 2
+            }
+          }
+        },
+        {
+          "chapter": 6,
+          "title": {
+            "zh": "钱背的三道纹",
+            "en": "Three Marks on the Reverse"
+          },
+          "mission": "chronicle",
+          "limit": 11,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 3,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 68,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              8,
+              271
+            ],
+            [
+              4,
+              10,
+              14,
+              316
+            ],
+            [
+              3,
+              10,
+              13,
+              188
+            ]
+          ],
+          "carry": {
+            "ids": [
+              16,
+              17
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 2,
+              "prism": 2,
+              "cloak": 3,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 7,
+          "title": {
+            "zh": "三副字模",
+            "en": "Cold Type"
+          },
+          "mission": "chronicle",
+          "limit": 13,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 5,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 84,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              14,
+              455
+            ],
+            [
+              5,
+              11,
+              14,
+              219
+            ],
+            [
+              5,
+              10,
+              14,
+              236
+            ],
+            [
+              3,
+              10,
+              14,
+              284
+            ],
+            [
+              3,
+              10,
+              14,
+              63
+            ]
+          ],
+          "carry": {
+            "ids": [
+              15,
+              16
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 4,
+              "boots": 1,
+              "prism": 2,
+              "bell": 2
+            }
+          }
+        },
+        {
+          "chapter": 8,
+          "title": {
+            "zh": "最后一次发薪",
+            "en": "The Last Payday"
+          },
+          "mission": "chronicle",
+          "limit": 19,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 6,
+          "casualties": 6,
+          "lordHP": 1,
+          "commands": 140,
+          "progress": {
+            "current": 5,
+            "required": 5
+          },
+          "decisions": [
+            [
+              3,
+              0,
+              8,
+              456
+            ],
+            [
+              2,
+              0,
+              10,
+              362
+            ],
+            [
+              4,
+              0,
+              10,
+              265
+            ],
+            [
+              4,
+              0,
+              8,
+              140
+            ],
+            [
+              0,
+              0,
+              8,
+              56
+            ],
+            [
+              5,
+              0,
+              6,
+              12
+            ]
+          ],
+          "carry": {
+            "ids": [
+              11,
+              22
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "wispwing",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 4,
+              "prism": 3,
+              "bell": 2,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 9,
+          "title": {
+            "zh": "死者也能作证",
+            "en": "A Dead Witness"
+          },
+          "mission": "chronicle",
+          "limit": 10,
+          "won": true,
+          "decisive": true,
+          "reason": "chronicle",
+          "rounds": 2,
+          "casualties": 1,
+          "lordHP": 1,
+          "commands": 33,
+          "progress": {
+            "current": 2,
+            "required": 2
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              14,
+              441
+            ],
+            [
+              3,
+              10,
+              14,
+              62
+            ]
+          ],
+          "carry": {
+            "ids": [
+              15,
+              16
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "wispwing",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "bell": 2,
+              "cloak": 4,
+              "boots": 1,
+              "prism": 3
+            }
+          }
+        },
+        {
+          "chapter": 10,
+          "title": {
+            "zh": "太阳底下的盲文",
+            "en": "Braille in the Sun"
+          },
+          "mission": "chronicle",
+          "limit": 12,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 4,
+          "casualties": 6,
+          "lordHP": 1,
+          "commands": 116,
+          "progress": {
+            "current": 9,
+            "required": 9
+          },
+          "decisions": [
+            [
+              3,
+              10,
+              8,
+              317
+            ],
+            [
+              0,
+              10,
+              9,
+              296
+            ],
+            [
+              5,
+              11,
+              14,
+              357
+            ],
+            [
+              3,
+              10,
+              13,
+              239
+            ]
+          ],
+          "carry": {
+            "ids": [
+              5,
+              20
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "infantry",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "cloak": 5,
+              "prism": 3,
+              "bell": 2,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 11,
+          "title": {
+            "zh": "守钟人死过几次",
+            "en": "The Watch That Never Ends"
+          },
+          "mission": "chronicle",
+          "limit": 16,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 6,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 97,
+          "progress": {
+            "current": 3,
+            "required": 3
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              14,
+              367
+            ],
+            [
+              2,
+              10,
+              8,
+              40
+            ],
+            [
+              5,
+              10,
+              12,
+              132
+            ],
+            [
+              2,
+              10,
+              8,
+              120
+            ],
+            [
+              2,
+              11,
+              8,
+              195
+            ],
+            [
+              5,
+              10,
+              14,
+              43
+            ]
+          ],
+          "carry": {
+            "ids": [
+              17,
+              18
+            ],
+            "party": [
+              {
+                "type": "leader",
+                "branch": 0,
+                "xp": 2
+              },
+              {
+                "type": "infantry",
+                "branch": 2,
+                "xp": 12
+              },
+              {
+                "type": "archer",
+                "branch": 2,
+                "xp": 12
+              }
+            ],
+            "bag": {
+              "elixir": 1,
+              "cloak": 6,
+              "prism": 4,
+              "bell": 2,
+              "boots": 1
+            }
+          }
+        },
+        {
+          "chapter": 12,
+          "title": {
+            "zh": "第十根蜡烛",
+            "en": "The Tenth Candle"
+          },
+          "mission": "chronicle",
+          "limit": 22,
+          "won": true,
+          "decisive": false,
+          "reason": "chronicle",
+          "rounds": 5,
+          "casualties": 2,
+          "lordHP": 1,
+          "commands": 151,
+          "progress": {
+            "current": 4,
+            "required": 4
+          },
+          "decisions": [
+            [
+              2,
+              10,
+              8,
+              356
+            ],
+            [
+              5,
+              11,
+              8,
+              241
+            ],
+            [
+              5,
+              12,
+              8,
+              259
+            ],
+            [
+              5,
+              11,
+              8,
+              256
+            ],
+            [
+              3,
+              10,
+              8,
+              103
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

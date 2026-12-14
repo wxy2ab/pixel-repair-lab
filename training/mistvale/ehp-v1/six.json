@@ -1,0 +1,260 @@
+{
+  "samePlans": [
+    {
+      "ply": -1,
+      "n": 1394,
+      "correct": 922,
+      "accuracy": 0.661406,
+      "brier": 0.213074,
+      "pairs": 183,
+      "sorted": 95,
+      "ties": 0,
+      "pairAccuracy": 0.519126
+    },
+    {
+      "ply": 0,
+      "n": 1394,
+      "correct": 1000,
+      "accuracy": 0.71736,
+      "brier": 0.186717,
+      "pairs": 183,
+      "sorted": 112,
+      "ties": 0,
+      "pairAccuracy": 0.612022
+    },
+    {
+      "ply": 1,
+      "n": 1394,
+      "correct": 1052,
+      "accuracy": 0.754663,
+      "brier": 0.180673,
+      "pairs": 183,
+      "sorted": 135,
+      "ties": 0,
+      "pairAccuracy": 0.737705
+    }
+  ],
+  "sha256": "e9ac71c6e344284ed9a034050e5a5f9c83f81cfbcfb7dcee00803bbd12eaa498",
+  "actions": {
+    "economy.build": {
+      "count": 2870,
+      "changed": 2858
+    },
+    "move": {
+      "count": 2740,
+      "changed": 2739
+    },
+    "economy.buy": {
+      "count": 254,
+      "changed": 253
+    },
+    "economy.train": {
+      "count": 294,
+      "changed": 294
+    },
+    "economy.sell": {
+      "count": 394,
+      "changed": 55
+    },
+    "economy.heritage": {
+      "count": 370,
+      "changed": 370
+    },
+    "economy.upgrade": {
+      "count": 337,
+      "changed": 337
+    },
+    "attack": {
+      "count": 259,
+      "changed": 259
+    },
+    "economy.capital": {
+      "count": 730,
+      "changed": 730
+    },
+    "recruit": {
+      "count": 390,
+      "changed": 390
+    },
+    "economy.fortify": {
+      "count": 226,
+      "changed": 226
+    },
+    "promote": {
+      "count": 28,
+      "changed": 28
+    },
+    "skill": {
+      "count": 91,
+      "changed": 91
+    },
+    "economy.craft": {
+      "count": 165,
+      "changed": 165
+    },
+    "equip": {
+      "count": 105,
+      "changed": 105
+    },
+    "use": {
+      "count": 47,
+      "changed": 47
+    }
+  },
+  "weights": [
+    0.996881,
+    1.251416,
+    0.293399,
+    0.466797
+  ],
+  "candidates": [
+    {
+      "ordered": true,
+      "pairWeight": 8,
+      "weights": [
+        0.996881,
+        1.251416,
+        0.293399,
+        0.466797
+      ],
+      "n": 1713,
+      "correct": 1215,
+      "accuracy": 0.709282,
+      "brier": 0.187959,
+      "pairs": 258,
+      "sorted": 137,
+      "ties": 0,
+      "pairAccuracy": 0.531008
+    },
+    {
+      "ordered": true,
+      "pairWeight": 4,
+      "weights": [
+        0.942411,
+        1.338684,
+        0.404705,
+        0.432011
+      ],
+      "n": 1713,
+      "correct": 1225,
+      "accuracy": 0.71512,
+      "brier": 0.187079,
+      "pairs": 258,
+      "sorted": 136,
+      "ties": 0,
+      "pairAccuracy": 0.527132
+    },
+    {
+      "ordered": true,
+      "pairWeight": 1,
+      "weights": [
+        0.896716,
+        1.419216,
+        0.509244,
+        0.401289
+      ],
+      "n": 1713,
+      "correct": 1238,
+      "accuracy": 0.722709,
+      "brier": 0.18647,
+      "pairs": 258,
+      "sorted": 135,
+      "ties": 0,
+      "pairAccuracy": 0.523256
+    },
+    {
+      "ordered": false,
+      "pairWeight": 8,
+      "weights": [
+        0.859632,
+        0.782617,
+        0.782617,
+        0.577353
+      ],
+      "n": 1713,
+      "correct": 1196,
+      "accuracy": 0.69819,
+      "brier": 0.198322,
+      "pairs": 258,
+      "sorted": 136,
+      "ties": 0,
+      "pairAccuracy": 0.527132
+    },
+    {
+      "ordered": false,
+      "pairWeight": 1,
+      "weights": [
+        0.755205,
+        0.987616,
+        0.987616,
+        0.518594
+      ],
+      "n": 1713,
+      "correct": 1201,
+      "accuracy": 0.701109,
+      "brier": 0.196368,
+      "pairs": 258,
+      "sorted": 135,
+      "ties": 0,
+      "pairAccuracy": 0.523256
+    },
+    {
+      "ordered": false,
+      "pairWeight": 4,
+      "weights": [
+        0.801973,
+        0.888722,
+        0.888722,
+        0.546288
+      ],
+      "n": 1713,
+      "correct": 1197,
+      "accuracy": 0.698774,
+      "brier": 0.197165,
+      "pairs": 258,
+      "sorted": 134,
+      "ties": 0,
+      "pairAccuracy": 0.51938
+    }
+  ],
+  "test": {
+    "n": 3095,
+    "correct": 2298,
+    "accuracy": 0.742488,
+    "brier": 0.179909,
+    "pairs": 400,
+    "sorted": 276,
+    "ties": 0,
+    "pairAccuracy": 0.69
+  },
+  "immediate": {
+    "n": 2100,
+    "correct": 1440,
+    "accuracy": 0.685714,
+    "brier": 0.212234,
+    "pairs": 252,
+    "sorted": 133,
+    "ties": 0,
+    "pairAccuracy": 0.527778
+  },
+  "currentOnly": {
+    "n": 3095,
+    "correct": 2133,
+    "accuracy": 0.689176,
+    "brier": 0.203701,
+    "pairs": 400,
+    "sorted": 277,
+    "ties": 32,
+    "pairAccuracy": 0.6925
+  },
+  "currentActual": {
+    "n": 3095,
+    "correct": 2200,
+    "accuracy": 0.710824,
+    "brier": 0.192897,
+    "pairs": 400,
+    "sorted": 281,
+    "ties": 30,
+    "pairAccuracy": 0.7025
+  }
+}

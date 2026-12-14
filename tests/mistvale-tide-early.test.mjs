@@ -16,7 +16,7 @@ const openings = [
   {
     title:'I — protect the north swimmer and heal the party instead of racing into the crossfire',
     direct:[move(2,9,2),move(4,10,5),move(5,7,3),move(3,8,6),move(1,8,5)],
-    plan:[move(2,5,3),equip(2,'cloak'),move(3,3,9),equip(3,'bell')],
+    plan:[move(2,5,3),equip(2,'cloak'),move(3,3,9),equip(3,'bell'),move(3,7,9),move(5,6,3)],
   },
   {
     title:'II — use the ebb for supplies and delay capturing the western sluice',

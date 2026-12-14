@@ -19,7 +19,7 @@ const M = globalThis.MV
 const example = type => JSON.parse(readFileSync(new URL('../games/mistvale/examples/story-' + type + '.json', import.meta.url), 'utf8'))
 
 test('the built-in story library and shareable bilingual JSON give players the same decisions', () => {
-  const samples = { map: example('map'), campaign: example('campaign') }
+  const samples = { map: example('map'), campaign: example('campaign'), neutral: example('neutral') }
   assert.deepEqual(M.storySamples, samples)
   assert.equal(samples.map.chapters.length, 1)
   assert.equal(samples.campaign.chapters.length, 3)

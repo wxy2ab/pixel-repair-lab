@@ -1,0 +1,318 @@
+{
+  "epoch": 9,
+  "curve": [
+    {
+      "pass": 1,
+      "gap": 0.058151,
+      "agree": 191
+    },
+    {
+      "pass": 2,
+      "gap": 0.063412,
+      "agree": 184
+    },
+    {
+      "pass": 3,
+      "gap": 0.054934,
+      "agree": 185
+    },
+    {
+      "pass": 4,
+      "gap": 0.054206,
+      "agree": 185
+    },
+    {
+      "pass": 5,
+      "gap": 0.049207,
+      "agree": 194
+    },
+    {
+      "pass": 6,
+      "gap": 0.055933,
+      "agree": 187
+    },
+    {
+      "pass": 7,
+      "gap": 0.059947,
+      "agree": 181
+    },
+    {
+      "pass": 8,
+      "gap": 0.052332,
+      "agree": 184
+    },
+    {
+      "pass": 9,
+      "gap": 0.042559,
+      "agree": 201
+    },
+    {
+      "pass": 10,
+      "gap": 0.048501,
+      "agree": 194
+    },
+    {
+      "pass": 11,
+      "gap": 0.044145,
+      "agree": 191
+    },
+    {
+      "pass": 12,
+      "gap": 0.0472,
+      "agree": 192
+    },
+    {
+      "pass": 13,
+      "gap": 0.046455,
+      "agree": 193
+    },
+    {
+      "pass": 14,
+      "gap": 0.051843,
+      "agree": 187
+    },
+    {
+      "pass": 15,
+      "gap": 0.043734,
+      "agree": 192
+    },
+    {
+      "pass": 16,
+      "gap": 0.048611,
+      "agree": 196
+    },
+    {
+      "pass": 17,
+      "gap": 0.046944,
+      "agree": 195
+    },
+    {
+      "pass": 18,
+      "gap": 0.047504,
+      "agree": 192
+    },
+    {
+      "pass": 19,
+      "gap": 0.053396,
+      "agree": 188
+    },
+    {
+      "pass": 20,
+      "gap": 0.048315,
+      "agree": 192
+    },
+    {
+      "pass": 21,
+      "gap": 0.053002,
+      "agree": 190
+    },
+    {
+      "pass": 22,
+      "gap": 0.050993,
+      "agree": 193
+    },
+    {
+      "pass": 23,
+      "gap": 0.051016,
+      "agree": 194
+    },
+    {
+      "pass": 24,
+      "gap": 0.048358,
+      "agree": 189
+    }
+  ],
+  "reports": {
+    "train": {
+      "boards": 1800,
+      "plans": 10800,
+      "commands": 588122,
+      "turns": 71627,
+      "leaves": 43164,
+      "cuts": 7673,
+      "outcomes": 0,
+      "rounds": {
+        "1": 316,
+        "2": 414,
+        "3": 425,
+        "4": 366,
+        "5": 187,
+        "6": 92
+      },
+      "sizes": {
+        "0": 1316,
+        "1": 484
+      },
+      "types": {
+        "build": 2084,
+        "recruit": 518,
+        "march": 1398,
+        "heritage": 565,
+        "sell": 618,
+        "buy": 316,
+        "cache": 572,
+        "mine": 687,
+        "village": 566,
+        "attack": 267,
+        "upgrade": 501,
+        "loot": 730,
+        "train": 371,
+        "equip": 119,
+        "fortify": 324,
+        "capital": 724,
+        "craft": 263,
+        "skill": 99,
+        "use": 50,
+        "promote": 28
+      },
+      "sha256": "5747fbaefba9e21171a466c4b6788f903d824e2c742d434a478d73c5e31a81b6"
+    },
+    "validation": {
+      "boards": 300,
+      "plans": 1800,
+      "commands": 95878,
+      "turns": 11839,
+      "leaves": 7147,
+      "cuts": 1243,
+      "outcomes": 1800,
+      "rounds": {
+        "1": 50,
+        "2": 62,
+        "3": 87,
+        "4": 50,
+        "5": 34,
+        "6": 17
+      },
+      "sizes": {
+        "0": 215,
+        "1": 85
+      },
+      "types": {
+        "build": 364,
+        "march": 231,
+        "loot": 129,
+        "upgrade": 87,
+        "capital": 117,
+        "mine": 117,
+        "village": 99,
+        "cache": 94,
+        "recruit": 78,
+        "fortify": 44,
+        "sell": 95,
+        "buy": 52,
+        "heritage": 99,
+        "attack": 48,
+        "equip": 22,
+        "skill": 14,
+        "train": 61,
+        "use": 8,
+        "craft": 37,
+        "promote": 4
+      },
+      "sha256": "085044eba5bf14fc272b1ef6db72b9685f9ea999bd0fa737b77f11e2b53e9777"
+    },
+    "test": {
+      "boards": 500,
+      "plans": 3000,
+      "commands": 162025,
+      "turns": 19536,
+      "leaves": 11761,
+      "cuts": 2213,
+      "outcomes": 3000,
+      "rounds": {
+        "1": 68,
+        "2": 135,
+        "3": 129,
+        "4": 89,
+        "5": 50,
+        "6": 29
+      },
+      "sizes": {
+        "0": 369,
+        "1": 131
+      },
+      "types": {
+        "build": 585,
+        "march": 383,
+        "buy": 89,
+        "mine": 190,
+        "cache": 145,
+        "loot": 183,
+        "recruit": 127,
+        "sell": 172,
+        "village": 180,
+        "upgrade": 136,
+        "attack": 85,
+        "capital": 192,
+        "heritage": 149,
+        "craft": 77,
+        "fortify": 109,
+        "use": 18,
+        "equip": 36,
+        "train": 114,
+        "skill": 24,
+        "promote": 6
+      },
+      "sha256": "8447001dc575cfb48d02d8d8a47ebc7d50e520cbb802e6669ed017b50da74803"
+    }
+  },
+  "validation": {
+    "n": 300,
+    "agree": 201,
+    "distinct": 241,
+    "hit": 142,
+    "gap": 0.042559,
+    "baseGap": 0.108088,
+    "wins": 168,
+    "baseWins": 163,
+    "teacherWins": 163,
+    "gained": 18,
+    "lost": 13,
+    "use": {
+      "march": 63,
+      "base": 107,
+      "recruit": 54,
+      "heritage": 7,
+      "upgrade": 4,
+      "loot": 9,
+      "capital": 14,
+      "supply": 2,
+      "buy": 10,
+      "mine": 9,
+      "village": 5,
+      "build": 12,
+      "train": 2,
+      "craft": 2
+    }
+  },
+  "test": {
+    "n": 500,
+    "agree": 332,
+    "distinct": 367,
+    "hit": 199,
+    "gap": 0.065311,
+    "baseGap": 0.118924,
+    "wins": 267,
+    "baseWins": 260,
+    "teacherWins": 269,
+    "gained": 23,
+    "lost": 16,
+    "use": {
+      "mine": 29,
+      "recruit": 96,
+      "base": 180,
+      "capital": 21,
+      "build": 22,
+      "march": 83,
+      "supply": 6,
+      "buy": 20,
+      "train": 8,
+      "upgrade": 7,
+      "heritage": 9,
+      "village": 9,
+      "craft": 3,
+      "loot": 5,
+      "cache": 2
+    }
+  }
+}

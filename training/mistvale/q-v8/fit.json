@@ -1,0 +1,402 @@
+{
+  "dataSHA256": "db1a5aebf480ea61fd3409a4ec7d585ba5b77574c9e81e362c9ae7da09ba8524",
+  "train": {
+    "maps": 120,
+    "attempts": 698,
+    "turns": 10424,
+    "commands": 482723,
+    "firstWin": 115,
+    "solved": 120,
+    "improved": 102,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "volley",
+        "attempts": 101,
+        "wins": 99,
+        "decisive": 3
+      },
+      {
+        "name": "outriders",
+        "attempts": 152,
+        "wins": 147,
+        "decisive": 12
+      },
+      {
+        "name": "muster",
+        "attempts": 115,
+        "wins": 112,
+        "decisive": 8
+      },
+      {
+        "name": "storm",
+        "attempts": 93,
+        "wins": 90,
+        "decisive": 2
+      },
+      {
+        "name": "wind",
+        "attempts": 126,
+        "wins": 125,
+        "decisive": 16
+      },
+      {
+        "name": "pincer",
+        "attempts": 111,
+        "wins": 110,
+        "decisive": 1
+      }
+    ],
+    "firstDecisive": 5,
+    "bestDecisive": 28,
+    "improvedWin": 97,
+    "betterSuffix": 36
+  },
+  "dev": {
+    "maps": 24,
+    "attempts": 138,
+    "turns": 2069,
+    "commands": 97314,
+    "firstWin": 24,
+    "solved": 24,
+    "improved": 21,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "volley",
+        "attempts": 21,
+        "wins": 21,
+        "decisive": 2
+      },
+      {
+        "name": "outriders",
+        "attempts": 30,
+        "wins": 28,
+        "decisive": 3
+      },
+      {
+        "name": "muster",
+        "attempts": 21,
+        "wins": 19,
+        "decisive": 1
+      },
+      {
+        "name": "storm",
+        "attempts": 15,
+        "wins": 14,
+        "decisive": 0
+      },
+      {
+        "name": "wind",
+        "attempts": 26,
+        "wins": 24,
+        "decisive": 3
+      },
+      {
+        "name": "pincer",
+        "attempts": 25,
+        "wins": 25,
+        "decisive": 0
+      }
+    ],
+    "firstDecisive": 2,
+    "bestDecisive": 7,
+    "improvedWin": 21,
+    "betterSuffix": 7
+  },
+  "modelSHA256": "fb945e5ef26941045ef820e0b28ba6fb5da00156611b63f66fc3088336f917f4",
+  "report": {
+    "gamma": 0.99,
+    "lambda": 0.75,
+    "members": [
+      {
+        "seed": 831,
+        "epoch": 17,
+        "history": [
+          {
+            "rmse": 0.379737,
+            "comparisons": 141,
+            "accuracy": 0.588652
+          },
+          {
+            "rmse": 0.364398,
+            "comparisons": 141,
+            "accuracy": 0.51773
+          },
+          {
+            "rmse": 0.368666,
+            "comparisons": 141,
+            "accuracy": 0.531915
+          },
+          {
+            "rmse": 0.374941,
+            "comparisons": 141,
+            "accuracy": 0.574468
+          },
+          {
+            "rmse": 0.379655,
+            "comparisons": 141,
+            "accuracy": 0.489362
+          },
+          {
+            "rmse": 0.375842,
+            "comparisons": 141,
+            "accuracy": 0.602837
+          },
+          {
+            "rmse": 0.378213,
+            "comparisons": 141,
+            "accuracy": 0.524823
+          },
+          {
+            "rmse": 0.380483,
+            "comparisons": 141,
+            "accuracy": 0.539007
+          },
+          {
+            "rmse": 0.375902,
+            "comparisons": 141,
+            "accuracy": 0.588652
+          },
+          {
+            "rmse": 0.377919,
+            "comparisons": 141,
+            "accuracy": 0.58156
+          },
+          {
+            "rmse": 0.376062,
+            "comparisons": 141,
+            "accuracy": 0.58156
+          },
+          {
+            "rmse": 0.373898,
+            "comparisons": 141,
+            "accuracy": 0.560284
+          },
+          {
+            "rmse": 0.37461,
+            "comparisons": 141,
+            "accuracy": 0.609929
+          },
+          {
+            "rmse": 0.379791,
+            "comparisons": 141,
+            "accuracy": 0.602837
+          },
+          {
+            "rmse": 0.378283,
+            "comparisons": 141,
+            "accuracy": 0.560284
+          },
+          {
+            "rmse": 0.377024,
+            "comparisons": 141,
+            "accuracy": 0.553191
+          },
+          {
+            "rmse": 0.377278,
+            "comparisons": 141,
+            "accuracy": 0.64539
+          },
+          {
+            "rmse": 0.375358,
+            "comparisons": 141,
+            "accuracy": 0.595745
+          }
+        ]
+      },
+      {
+        "seed": 1099,
+        "epoch": 6,
+        "history": [
+          {
+            "rmse": 0.372542,
+            "comparisons": 141,
+            "accuracy": 0.553191
+          },
+          {
+            "rmse": 0.367897,
+            "comparisons": 141,
+            "accuracy": 0.58156
+          },
+          {
+            "rmse": 0.375998,
+            "comparisons": 141,
+            "accuracy": 0.624113
+          },
+          {
+            "rmse": 0.379642,
+            "comparisons": 141,
+            "accuracy": 0.624113
+          },
+          {
+            "rmse": 0.385462,
+            "comparisons": 141,
+            "accuracy": 0.588652
+          },
+          {
+            "rmse": 0.384085,
+            "comparisons": 141,
+            "accuracy": 0.680851
+          },
+          {
+            "rmse": 0.383557,
+            "comparisons": 141,
+            "accuracy": 0.617021
+          },
+          {
+            "rmse": 0.384649,
+            "comparisons": 141,
+            "accuracy": 0.631206
+          },
+          {
+            "rmse": 0.381634,
+            "comparisons": 141,
+            "accuracy": 0.602837
+          },
+          {
+            "rmse": 0.380172,
+            "comparisons": 141,
+            "accuracy": 0.609929
+          },
+          {
+            "rmse": 0.376122,
+            "comparisons": 141,
+            "accuracy": 0.588652
+          },
+          {
+            "rmse": 0.379653,
+            "comparisons": 141,
+            "accuracy": 0.588652
+          },
+          {
+            "rmse": 0.379698,
+            "comparisons": 141,
+            "accuracy": 0.631206
+          },
+          {
+            "rmse": 0.378773,
+            "comparisons": 141,
+            "accuracy": 0.638298
+          },
+          {
+            "rmse": 0.381307,
+            "comparisons": 141,
+            "accuracy": 0.609929
+          },
+          {
+            "rmse": 0.381758,
+            "comparisons": 141,
+            "accuracy": 0.631206
+          },
+          {
+            "rmse": 0.381325,
+            "comparisons": 141,
+            "accuracy": 0.624113
+          },
+          {
+            "rmse": 0.380622,
+            "comparisons": 141,
+            "accuracy": 0.631206
+          }
+        ]
+      },
+      {
+        "seed": 2467,
+        "epoch": 5,
+        "history": [
+          {
+            "rmse": 0.381811,
+            "comparisons": 141,
+            "accuracy": 0.631206
+          },
+          {
+            "rmse": 0.368254,
+            "comparisons": 141,
+            "accuracy": 0.531915
+          },
+          {
+            "rmse": 0.369563,
+            "comparisons": 141,
+            "accuracy": 0.652482
+          },
+          {
+            "rmse": 0.373064,
+            "comparisons": 141,
+            "accuracy": 0.624113
+          },
+          {
+            "rmse": 0.377966,
+            "comparisons": 141,
+            "accuracy": 0.673759
+          },
+          {
+            "rmse": 0.379033,
+            "comparisons": 141,
+            "accuracy": 0.631206
+          },
+          {
+            "rmse": 0.38408,
+            "comparisons": 141,
+            "accuracy": 0.638298
+          },
+          {
+            "rmse": 0.386059,
+            "comparisons": 141,
+            "accuracy": 0.602837
+          },
+          {
+            "rmse": 0.382284,
+            "comparisons": 141,
+            "accuracy": 0.652482
+          },
+          {
+            "rmse": 0.383143,
+            "comparisons": 141,
+            "accuracy": 0.652482
+          },
+          {
+            "rmse": 0.38248,
+            "comparisons": 141,
+            "accuracy": 0.567376
+          },
+          {
+            "rmse": 0.382748,
+            "comparisons": 141,
+            "accuracy": 0.546099
+          },
+          {
+            "rmse": 0.381914,
+            "comparisons": 141,
+            "accuracy": 0.687943
+          },
+          {
+            "rmse": 0.382731,
+            "comparisons": 141,
+            "accuracy": 0.58156
+          },
+          {
+            "rmse": 0.382222,
+            "comparisons": 141,
+            "accuracy": 0.560284
+          },
+          {
+            "rmse": 0.381857,
+            "comparisons": 141,
+            "accuracy": 0.624113
+          },
+          {
+            "rmse": 0.382301,
+            "comparisons": 141,
+            "accuracy": 0.64539
+          },
+          {
+            "rmse": 0.381086,
+            "comparisons": 141,
+            "accuracy": 0.638298
+          }
+        ]
+      }
+    ]
+  }
+}

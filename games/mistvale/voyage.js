@@ -6,6 +6,9 @@
   const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
   const label=(T,mode)=>T(['战略','解谜','经营','混合'],['War','Puzzles','City','Mixed'])[modes.indexOf(mode)]
   const chapterMap=(config,chapter)=>M.mapOf({config,chapter})
+  const campNames=T=>[T('无营地','No camp'),T('随机族群','Random clan'),...M.neutralClans.map(c=>T(c.name.zh,c.name.en))]
+  const campOrders=T=>T(['仅反击','我方领主进入 4 格内','第 3 回合起追击敌方领主','集齐两片后袭击我方领主','护送途中袭击护送者'],
+    ['Retaliate only','Our lord within 4 hexes','Rival lord from turn 3','Our lord after 2 pieces','Escort carrier'])
   function sketch(canvas,map,z,wards=[]){
     const c=canvas.getContext('2d'), grid=map.layers[z]
     const fog=M.fogMap?.(M.fogPreview?.(map),z)
@@ -52,9 +55,21 @@
       c.font='bold 1.7px Georgia';c.textAlign='center';c.fillStyle='#4d201c';c.fillText(i+1,x,y+.55)
     })
   }
+  function previewRoster({L,T,portrait,icon},config,chapter){
+    const access=M.specialistAccess({config,chapter})
+    if(!access?.available)return ''
+    const specialists=access.types.map(type=>({type,side:0}))
+    const clan=M.clans[access.race]
+    return `<details class="draft-roster">
+      <summary>${T('特色兵种','Specialists')} · ${specialists.map(u=>L(M.stats(u).name)).join(T('、',', '))}</summary>
+      <p>${L(clan.trait)} ${L(clan.counter)}</p>
+      ${specialists.map(u=>`<div>${portrait(u)}<span><b>${L(M.stats(u).name)} · ${icon('gold')} ${M.stats(u).cost}</b>
+        ${L(M.unitTactic(u))}</span></div>`).join('')}
+    </details>`
+  }
   function setup(ui,launch,config,chapter=0,z=0,error=''){
     const {box,bind,dialog,T,L,icon,btn}=ui
-    let draft=config??M.scenario({seed:randomSeed(),guarding:'varied',frontier:'all',fog:'partial'})
+    let draft=config??M.scenario({seed:randomSeed(),guarding:'varied',neutral:'random',frontier:'all',fog:'partial'})
     const c=M.stageConfig(draft,chapter)
     const custom=!!draft.stages?.[chapter]
     const caps={
@@ -69,21 +84,25 @@
     const planes=M.realms(map)
     if(!planes.includes(z))z=planes[0]
     const labels=T(['地表','地下','天空'],['Surface','Depths','Sky'])
-    const wards=c.guarding&&c.guarding!=='treasure'?M.createExpedition(draft,chapter).wards:[]
+    const hasCamp=!!c.neutral&&c.neutral!=='off'
+    const wards=hasCamp||c.guarding&&c.guarding!=='treasure'?M.createExpedition(draft,chapter).wards:[]
+    const camp=wards.find(w=>w.kind==='camp')
     const values={
       difficulty:M.difficultyNames(T),
       fog:T(['无迷雾','局部迷雾','全图迷雾'],['Clear','Partial fog','Full fog']),
       frontier:T([c.world?'仅用自定义':'关闭','全部开启','船坞与飞行坞','中立建筑','地貌事件'],
         [c.world?'Custom only':'Off','All sites','Docks','Domains','Terrain events']),
-      size:T(['紧凑','标准','辽阔'],['Small','Medium','Large']),
+      size:T(['紧凑','标准','辽阔','巨型 33×25','超巨型 41×31'],['Small','Medium','Large','Huge 33×25','Giant 41×31']),
       richness:T(['稀缺','丰饶','富足'],['Scarce','Normal','Rich']),
       guarding:T(['仅守宝物','混合条件','资源赎买','勇武考验','城建要求'],['Treasure only','Mixed pacts','Tribute','Valor','City rank']),
+      neutral:campNames(T),hunt:campOrders(T),
       victory:T(['击败领主','全歼部队'],['Defeat lords','Eliminate all']),
       mixedCity:T(['含建设目标','仅战斗与解谜'],['Include building goal','War + puzzles only']),
       project:T(['不要求','商路或灯塔','万里商路','星辉灯塔'],['None','Choose in play','Trade route','Beacon']),
     }
     const choose=(key,name)=>`<label>${name}<select name="${key}">${key==='fog'&&typeof c.fog==='object'?
       '<option value="-1" selected disabled>'+T('自定义区域','Custom areas')+'</option>':''}${M.scenarioOptions[key].map((v,i)=>
+      key==='hunt'&&(v==='carrier'||!war&&v==='rival')?'':
       `<option value="${i}" ${c[key]===v?'selected':''}>${key==='race'?L(M.clans[v].name):values[key]?.[i]??v}</option>`).join('')}</select></label>`
     const ruleText={
       war:T('各方独立行动。保护我方领主，击败所有对手。','Protect your lord and defeat every rival. All armies fight independently.'),
@@ -127,7 +146,10 @@
           <button class="btn" data-gen="dice" title="${T('换个种子','Reroll seed')}">${icon('dice')}${T('换一张','Reroll')}</button></div>
           ${choose('length',T('章节数','Chapters'))}${choose('size',T('地图大小','Map size'))}
           ${choose('difficulty',T('难度','Difficulty'))}${choose('race',T('起始盟族','Starting allies'))}
+          ${war?previewRoster(ui,draft,chapter):''}
           ${choose('guarding',T('中立守护','Guardians'))}
+          ${choose('neutral',T('中立营地','Neutral camp'))}
+          ${hasCamp?choose('hunt',T('营地任务','Camp orders')):''}
           ${choose('frontier',c.world?T('补充随机地标','Extra sites'):T('战场地标','Field sites'))}
           ${choose('fog',T('探索迷雾','Exploration'))}
           ${war?choose('sides',T('阵营数','Armies'))+choose('victory',T('战斗目标','Combat goal')):''}
@@ -146,13 +168,14 @@
         </div>
         <div class="map-preview">
           <div class="preview-meta"><b>${chapter+1} · ${L(map.title)}</b><small>${map.w} × ${map.h}</small></div>
-          <canvas id="draftmap" width="576" height="348"></canvas>
+          <canvas id="draftmap" width="576" height="${c.size>=3?Math.ceil(576*(map.h+.5)*1.732/(map.w*1.5+.5)):348}"></canvas>
           ${map.fog?`<small class="field-legend">${T('深蓝区域待探索 · 走过后永久点亮','Dark blue areas stay revealed after exploration')}</small>`:''}
           ${map.docks?.length||map.sanctums?.length||map.terrainEvents?.length?
             `<small class="field-legend">${T('■ 双坞 ','■ Docks ')}${map.docks.length} · ${T('◆ 中立建筑 ','◆ Landmarks ')}${map.sanctums.length} · ${T('地貌事件 ','Events ')}${map.terrainEvents.length}</small>`:''}
           ${planes.length>1?`<div class="layerpick">${planes.map(i=>`<button data-realm="${i}" aria-pressed="${z===i}">${labels[i]}</button>`).join('')}</div>`:''}
           <small>${T('● 部队　','● Units　')}${map.portals.length?T('□ 通道　','□ Gates　'):''}${rules.puzzle?T('◆ 机关　','◆ Shrines　'):''}${war?T('▪ 产地','▪ Deposits'):''}</small>
-          ${wards.length?`<small style="display:block;color:#ffda80">${T('◆ 额外守护 ','◆ Extra guards ')}${wards.length}${war?T(' · 村庄、碎片与物资',' · Village, fragment and supplies'):T(' · 仅需金币和满生命',' · Gold and full HP')}</small>`:''}
+          ${wards.some(w=>w!==camp)?`<small style="display:block;color:#ffda80">${T('◆ 额外守护 ','◆ Extra guards ')}${wards.length-Number(!!camp)}${war?T(' · 村庄、碎片与物资',' · Village, fragment and supplies'):T(' · 仅需金币和满生命',' · Gold and full HP')}</small>`:''}
+          ${camp?`<small class="field-legend">${L(M.neutralClan(camp).name)} · ${L(M.creatures[camp.type].name)} · ${camp.order?T('只追击指定目标或袭击者，离营最多 4 格','Targets and attackers only, within 4 hexes of camp'):T('保持中立，仅追击袭击者','Peaceful unless attacked')}</small>`:''}
           <div class="challenge-facts">${M.difficultySummary(ui,map,c.difficulty)}</div>
           <p>${L(map.goal)}</p>
         </div>
@@ -238,6 +261,7 @@
       }
     })
   }
+  Object.assign(M,{campNames,campOrders})
   M.showGenerator=setup
   M.sketch=sketch
   M.modeLabel=label

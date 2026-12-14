@@ -1,0 +1,391 @@
+{
+  "modelSHA256": "3a9cb1fd7a6a54bf4dbf0c4eb395c04d9c308b64ad5fe9e587fbef534522b45e",
+  "policySHA256": "59c88484f3aa4fa0511bcd3d6e5a03e3f25df5f380a95729f3a1161320e6e234",
+  "dataSHA256": "e60f7fb0e40c3f0a82f8e2a4b9fcb72965393cd8e8c49d46132b24a41b34737b",
+  "files": {
+    "fit.json": "78b0c66595eaa25a50c4be4fc4f3d0b3ac68dcb5fe86c8e724581c2f3cda9ab1",
+    "selection.json": "17864ce9b47ec4185d3dfbdfed83232aa31fec8fe045da18a89a0a2d02c63c8b",
+    "benchmark.json": "3c9aad7d215a1e8667be4a1262c933d8084b20890b6a2be3d22f1caa871a7f51",
+    "routes.json": "dc15d8d804e51f77637c20ba8a3f308f797bfc2f0d1614c9ac2a4323fc76bc22",
+    "legacy.json": "baaa517a991c8d8fe01df244f7814b211dfe1fd5b8ca4fcbd21cb1ff4fbc008b",
+    "legacy-routes.json": "fb723e21109831d3d78f29a7686bf9bfb04ffd2831c6a1e570bb6c73a9ae5c19",
+    "paired.json": "b73772b48203626733930903c1cc4278fd247f340144ef0d563d719e50f83043"
+  },
+  "totalGenerated": 256,
+  "training": {
+    "maps": 192,
+    "attempts": 1756,
+    "turns": 11074,
+    "commands": 170860,
+    "firstWin": 102,
+    "solved": 168,
+    "improved": 159,
+    "unsolved": [
+      2,
+      5,
+      10,
+      13,
+      27,
+      31,
+      33,
+      58,
+      77,
+      81,
+      85,
+      99,
+      131,
+      133,
+      134,
+      137,
+      140,
+      143,
+      146,
+      154,
+      157,
+      170,
+      178,
+      181
+    ],
+    "options": [
+      {
+        "name": "formation",
+        "attempts": 328,
+        "wins": 163,
+        "decisive": 13
+      },
+      {
+        "name": "withdraw",
+        "attempts": 285,
+        "wins": 148,
+        "decisive": 5
+      },
+      {
+        "name": "garrison",
+        "attempts": 314,
+        "wins": 189,
+        "decisive": 14
+      },
+      {
+        "name": "reinforce",
+        "attempts": 265,
+        "wins": 169,
+        "decisive": 11
+      },
+      {
+        "name": "relief",
+        "attempts": 323,
+        "wins": 202,
+        "decisive": 9
+      },
+      {
+        "name": "intercept",
+        "attempts": 241,
+        "wins": 149,
+        "decisive": 15
+      }
+    ],
+    "firstDecisive": 7,
+    "bestDecisive": 24,
+    "improvedWin": 81,
+    "betterSuffix": 63
+  },
+  "development": {
+    "maps": 32,
+    "attempts": 288,
+    "turns": 1710,
+    "commands": 25526,
+    "firstWin": 16,
+    "solved": 28,
+    "improved": 24,
+    "unsolved": [
+      1001,
+      1004,
+      1018,
+      1028
+    ],
+    "options": [
+      {
+        "name": "formation",
+        "attempts": 65,
+        "wins": 32,
+        "decisive": 1
+      },
+      {
+        "name": "withdraw",
+        "attempts": 35,
+        "wins": 18,
+        "decisive": 0
+      },
+      {
+        "name": "garrison",
+        "attempts": 52,
+        "wins": 37,
+        "decisive": 5
+      },
+      {
+        "name": "reinforce",
+        "attempts": 45,
+        "wins": 28,
+        "decisive": 4
+      },
+      {
+        "name": "relief",
+        "attempts": 50,
+        "wins": 33,
+        "decisive": 4
+      },
+      {
+        "name": "intercept",
+        "attempts": 41,
+        "wins": 28,
+        "decisive": 3
+      }
+    ],
+    "firstDecisive": 1,
+    "bestDecisive": 4,
+    "improvedWin": 11,
+    "betterSuffix": 5
+  },
+  "selection": {
+    "base": {
+      "wins": 25,
+      "decisive": 3,
+      "casualties": 130,
+      "samples": 2499,
+      "probes": 37357
+    },
+    "model": {
+      "wins": 22,
+      "decisive": 4,
+      "casualties": 136,
+      "samples": 0,
+      "probes": 0
+    },
+    "search": {
+      "wins": 26,
+      "decisive": 5,
+      "casualties": 123,
+      "samples": 2248,
+      "probes": 35574
+    }
+  },
+  "campaigns": {
+    "benchmark": {
+      "seed": 7540319,
+      "n": 72,
+      "wins": 70,
+      "losses": 2,
+      "winPct": 97.222222,
+      "decisive": 17,
+      "timeouts": 0,
+      "meanTurns": 5.694444,
+      "meanWinTurns": 5.685714,
+      "casualties": 259,
+      "meanCasualties": 3.597222,
+      "meanWinCasualties": 3.414286,
+      "decisions": 409,
+      "simulations": 5000,
+      "simulatedCommands": 102763,
+      "groups": {
+        "classic": {
+          "wins": 12,
+          "decisive": 1
+        },
+        "tide": {
+          "wins": 11,
+          "decisive": 1
+        },
+        "grove": {
+          "wins": 11,
+          "decisive": 2
+        },
+        "forge": {
+          "wins": 12,
+          "decisive": 6
+        },
+        "sky": {
+          "wins": 12,
+          "decisive": 4
+        },
+        "dusk": {
+          "wins": 12,
+          "decisive": 3
+        }
+      }
+    },
+    "routes": {
+      "seed": 7540319,
+      "n": 72,
+      "wins": 72,
+      "losses": 0,
+      "winPct": 100,
+      "decisive": 25,
+      "timeouts": 0,
+      "meanTurns": 4.819444,
+      "meanWinTurns": 4.819444,
+      "casualties": 161,
+      "meanCasualties": 2.236111,
+      "meanWinCasualties": 2.236111,
+      "completed": 6,
+      "decisions": 346,
+      "simulations": 3831,
+      "simulatedCommands": 83365,
+      "groups": {
+        "classic": {
+          "wins": 12,
+          "decisive": 6
+        },
+        "tide": {
+          "wins": 12,
+          "decisive": 2
+        },
+        "grove": {
+          "wins": 12,
+          "decisive": 5
+        },
+        "forge": {
+          "wins": 12,
+          "decisive": 4
+        },
+        "sky": {
+          "wins": 12,
+          "decisive": 4
+        },
+        "dusk": {
+          "wins": 12,
+          "decisive": 4
+        }
+      }
+    },
+    "legacy": {
+      "seed": 9142026,
+      "n": 72,
+      "wins": 72,
+      "losses": 0,
+      "winPct": 100,
+      "decisive": 15,
+      "timeouts": 0,
+      "meanTurns": 5.458333,
+      "meanWinTurns": 5.458333,
+      "casualties": 249,
+      "meanCasualties": 3.458333,
+      "meanWinCasualties": 3.458333,
+      "decisions": 393,
+      "simulations": 4685,
+      "simulatedCommands": 97180,
+      "groups": {
+        "classic": {
+          "wins": 12,
+          "decisive": 2
+        },
+        "tide": {
+          "wins": 12,
+          "decisive": 1
+        },
+        "grove": {
+          "wins": 12,
+          "decisive": 1
+        },
+        "forge": {
+          "wins": 12,
+          "decisive": 5
+        },
+        "sky": {
+          "wins": 12,
+          "decisive": 3
+        },
+        "dusk": {
+          "wins": 12,
+          "decisive": 3
+        }
+      }
+    },
+    "legacy-routes": {
+      "seed": 9142026,
+      "n": 65,
+      "wins": 64,
+      "losses": 1,
+      "winPct": 98.461538,
+      "decisive": 24,
+      "timeouts": 0,
+      "meanTurns": 4.369231,
+      "meanWinTurns": 4.34375,
+      "casualties": 157,
+      "meanCasualties": 2.415385,
+      "meanWinCasualties": 2.390625,
+      "completed": 5,
+      "decisions": 284,
+      "simulations": 3225,
+      "simulatedCommands": 72243,
+      "groups": {
+        "classic": {
+          "wins": 4,
+          "decisive": 1
+        },
+        "tide": {
+          "wins": 12,
+          "decisive": 3
+        },
+        "grove": {
+          "wins": 12,
+          "decisive": 3
+        },
+        "forge": {
+          "wins": 12,
+          "decisive": 5
+        },
+        "sky": {
+          "wins": 12,
+          "decisive": 8
+        },
+        "dusk": {
+          "wins": 12,
+          "decisive": 4
+        }
+      }
+    },
+    "paired": {
+      "seed": 16180339,
+      "n": 72,
+      "wins": 68,
+      "losses": 4,
+      "winPct": 94.444444,
+      "decisive": 17,
+      "timeouts": 1,
+      "meanTurns": 5.611111,
+      "meanWinTurns": 5.514706,
+      "casualties": 280,
+      "meanCasualties": 3.888889,
+      "meanWinCasualties": 3.764706,
+      "decisions": 404,
+      "simulations": 4807,
+      "simulatedCommands": 100245,
+      "groups": {
+        "classic": {
+          "wins": 12,
+          "decisive": 2
+        },
+        "tide": {
+          "wins": 11,
+          "decisive": 1
+        },
+        "grove": {
+          "wins": 11,
+          "decisive": 3
+        },
+        "forge": {
+          "wins": 12,
+          "decisive": 4
+        },
+        "sky": {
+          "wins": 10,
+          "decisive": 3
+        },
+        "dusk": {
+          "wins": 12,
+          "decisive": 4
+        }
+      }
+    }
+  }
+}

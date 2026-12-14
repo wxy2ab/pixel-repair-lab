@@ -106,6 +106,24 @@ test('III and IV — gear order changes the result and a rope halves brake wear'
   assert.equal(s.quest.missed,5)
 })
 
+test('IV — staffing the incline cuts the flank raid and moves the ballista bonus down the track',()=>{
+  const s=start(4),empty=start(4)
+  place(s,7,{x:17,y:8})
+  place(s,12,marks(s)[1])
+  const shot=()=>M.preview(s,7,12).attacker
+  const before=shot()
+  assert.equal(s.units[6].type,'boltguard')
+  assert.equal(s.units[11].type,'skybow')
+  place(s,2,marks(s)[0])
+  for(const r of [s,empty])for(let n=0;n<4;n++)step(r,pass)
+  assert.equal(s.quest.station,1)
+  assert.equal(empty.quest.station,0)
+  assert.equal(s.units.length+2,empty.units.length)
+  assert.deepEqual(empty.units.slice(-2).map(u=>u.type),['wispwing','outrider'])
+  assert.ok(shot().tactics.some(t=>t.label.en==='Track ballista'&&t.percent===35))
+  assert.ok(shot().damage>before.damage)
+})
+
 test('V and VI — surface power gates the pumps, bridge casting needs both fortification and a tier II forge',()=>{
   const s=start(5)
   place(s,2,marks(s)[1]);place(s,3,marks(s)[2])
@@ -181,6 +199,29 @@ test('VII and VIII — only alternating neighbors unlock a pin, a hot key can be
   M.fallen(t,u,[])
   book.after(t,{kind:'attack'},[])
   assert.deepEqual(t.quest,{carrier:0,cold:0,opened:0})
+})
+
+test('VII — paired hills only reinforce the same triangle until its pin is pulled',()=>{
+  const s=start(7),{x,y,z}=marks(s)[0],cells=M.neighbors(x,y,z)
+  place(s,2,cells[0])
+  s.side=1
+  const brace=()=>M.preview(s,9,2).attacker.tactics.find(t=>t.label.en==='Triangular brace')
+  place(s,4,cells[1])
+  assert.equal(brace(),undefined)
+  place(s,4,cells[2])
+  assert.equal(brace().percent,-30)
+  s.quest.pins=1
+  assert.equal(brace(),undefined)
+})
+
+test('VII — the lintel crew switches triangles when the treasure guardian blocks a vertex',()=>{
+  const s=start(7),{x,y,z}=marks(s)[2],cells=M.neighbors(x,y,z)
+  s.quest.pins=3
+  place(s,2,cells[0]);place(s,3,cells[2])
+  assert.ok(M.wildUnits(s).some(u=>!M.distance(u,cells[4])))
+  assert.equal(book.reserved(s,s.units[1]),false)
+  place(s,2,cells[5])
+  assert.equal(book.reserved(s,s.units[1]),true)
 })
 
 test('IX and X — guild votes survive recapture and light may use a route without suggested corners',()=>{
@@ -286,6 +327,50 @@ function replay(s,charge=0){
   return s
 }
 
+test('II — swapping the two miners across the ridge beats marching at the keep',t=>{
+  let prepared=0,rushed=0
+  for(let seed=2026;seed<=2030;seed++){
+    const s=start(2,1,seed)
+    const exchange=orders=>{
+      for(const order of orders)step(s,order)
+      // Keep the scales at exactly seven pounds. The remaining pair
+      // engage the infantry and mounted archer without leaving their posts.
+      for(const [id,target] of [[4,12],[5,9]]){
+        if(M.targets(s,id).includes(target))step(s,{kind:'attack',id,target,attack:0})
+      }
+      step(s,pass)
+      while(s.side&&s.phase==='playing')step(s,M.ai(s))
+    }
+    exchange([
+      move(2,5,10),{kind:'equip',id:2,item:'boots'},move(2,5,9),
+      move(3,13,10),{kind:'equip',id:3,item:'cloak'},move(3,12,6),
+      move(4,9,9),{kind:'equip',id:6,item:'bell'},move(5,8,6),move(6,12,7),move(4,9,8)
+    ])
+    assert.equal(s.quest.weights,1)
+    exchange([move(2,13,9),move(3,6,6),move(6,13,8)])
+    if(replay(s).phase==='won')prepared++
+    if(replay(start(2,1,seed),2).phase==='won')rushed++
+  }
+  t.diagnostic('Five matched starts. Direct '+rushed+', prepared '+prepared)
+  assert.ok(prepared>=4&&prepared>rushed)
+})
+
+test('VII — covering both pins with guards, miners and casters beats marching for the keep',t=>{
+  let prepared=0,rushed=0
+  for(let seed=2026;seed<=2030;seed++){
+    const s=start(7,1,seed)
+    for(const order of [
+      move(3,5,8),move(5,13,8),move(2,4,10),move(4,14,10),
+      move(6,8,10),{kind:'equip',id:6,item:'prism'},move(6,6,10),move(7,12,10),
+      {kind:'equip',id:3,item:'bell'},{kind:'equip',id:5,item:'cloak'}
+    ])step(s,order)
+    if(replay(s).phase==='won')prepared++
+    if(replay(start(7,1,seed),3).phase==='won')rushed++
+  }
+  t.diagnostic('Five matched starts. Direct '+rushed+', prepared '+prepared)
+  assert.ok(prepared>=4&&prepared>rushed)
+})
+
 test('Forge route — marching at the enemy keep first can lose the anvils, the puzzle, or the bridge',()=>{
   for(const i of [1,3,6]){
     const planned=replay(start(i)),rushed=replay(start(i),3)
@@ -305,6 +390,20 @@ for(const [name,d,seeds] of [['Standard',1,{7:2027}],['Hard',2,{1:2028,7:2027}]]
       const escorts=s.units.slice(M.mapOf(s).spawns.length)
       if(i>1)assert.deepEqual(M.veterans(s,escorts.map(u=>u.id)),party)
       assert.deepEqual(s.bag,pack)
+      // The runist can cover the west pin from the prism ridge while the
+      // two returning escorts fill the gaps behind the iron guards.
+      if(i===7&&d===1){
+        step(s,move(6,8,10))
+        step(s,{kind:'equip',id:6,item:'prism'})
+      }
+      if(i===11&&d===1){
+        // Above ground the arbalist screens the winch. The mine crew
+        // equips separately so the two teams do not race for the same item.
+        for(const [id,x,y,z,item] of [[6,11,10,0,'prism'],[14,13,11,1,'cloak'],[16,12,11,1,'bell']]){
+          step(s,{...move(id,x,y),z})
+          step(s,{kind:'equip',id,item})
+        }
+      }
       const result=replay(s)
       assert.equal(result.phase,'won','Chapter '+i+' on round '+result.round+' '+result.reason)
       assert.equal(result.reason,'chronicle')

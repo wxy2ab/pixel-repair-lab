@@ -2,12 +2,77 @@
 ;(() => {
   'use strict'
   const M=globalThis.MV
+  function codexClanIndex(u){
+    const clan=M.neutralClan(u)
+    return clan?M.clans.length+M.neutralClans.indexOf(clan):M.clanOf(u)
+  }
   const skillIcon=k=>({heal:'heal',buff:'star',debuff:'moon',aura:'sun',attack:'blade',restore:'star'})[k]
   const sign=n=>(n>0?'+':'')+n
   const span=(T,n)=>n+T(' 格',n===1?' hex':' hexes')
   const badge=(icon,kind)=>icon(skillIcon(kind))
+  const damageName=(T,a)=>T({physical:'物理',magic:'魔法',true:'真实'},{physical:'Physical',magic:'Magic',true:'True'})[a.damageType??(a.magic?'magic':'physical')]
+  const specialist=T=>`<span class="crit-specialty">${T('暴击专精','Crit specialist')}</span>`
+  const specialtyHelp=T=>`<div class="crit-passive">${specialist(T)} ${T('追击破绽 · 夹击，或目标受到物防削弱、显形时，物理暴击率额外提高 5 个百分点。多项满足只生效一次。',
+    'Exploit opening · Gain 5 extra physical crit points when flanking or facing a foe with reduced physical defense or evasion. Applies once per hit.')}</div>`
+  const tonicActive=(s,u)=>u.tonic&&s.round<=u.tonic.until
+  const coreLabels=T=>({
+    crit:T('物暴','P crit'),magicCrit:T('法暴','M crit'),
+    physicalDefense:T('物防','P def'),magicDefense:T('魔防','M def')
+  })
+  // Use the same four cells on the field, in the guide and before promotion.
+  // Card deltas compare the two ranks while retaining the same hero and gear.
+  function combatLine({T},r,base){
+    const stats=Object.entries(coreLabels(T)).map(([key,label])=>{
+      const delta=base&&r[key]-base[key]
+      return `<span data-attribute="${key}">${label} <b>${r[key]}%</b>${delta?`<i class="${delta<0?'down':''}">${sign(delta)}</i>`:''}</span>`
+    })
+    return `<span class="combat-line">${r.critSpecialist?specialist(T):''}${stats.join('')}</span>`
+  }
+  function combatSheet({s,T,L},u,r,field){
+    const p=M.combatProfile(field?s:null,u)
+    const labels={...coreLabels(T),crit:T('暴击','Crit'),physicalDamage:T('物伤','P dmg'),magicDamage:T('魔伤','M dmg'),allDamage:T('通用增伤','All dmg')}
+    const sources=[]
+    const add=(name,values)=>{
+      const bonuses=Object.entries(labels).filter(([k])=>values[k]).map(([k,label])=>label+' '+sign(values[k])+'%')
+      if(bonuses.length)sources.push(`<li><b>${name}</b> · ${bonuses.join(' · ')}</li>`)
+    }
+    if(u.gear)add(L(M.items[u.gear].name),M.gearCombat(u))
+    if(field){
+      add(T('城建与训练','Town & training'),M.townCombat(s,u))
+      const guard=M.cityBonus(s,u.side)?.guard
+      if(guard)add(T('主城','Capital'),{physicalDefense:guard,magicDefense:guard})
+      if(tonicActive(s,u))add(L(M.items[u.tonic.item].name)+T(' · 至第 '+u.tonic.until+' 轮结束',' · Through round '+u.tonic.until),M.tonicCombat(s,u))
+    }
+    const row=(title,a,b,format=n=>n)=>`<div><span>${title}</span><b data-attribute="${a}">${format(p[a]??0)}%</b><b data-attribute="${b}">${format(p[b]??0)}%</b></div>`
+    return `<section class="combat-sheet">
+      <div><b>${field?T('战场属性','In battle'):T('兵种属性','Unit stats')}</b><b>${T('物理','Physical')}</b><b>${T('魔法','Magic')}</b></div>
+      ${row(T('基础暴击','Base crit'),'crit','magicCrit')}
+      ${row(T('防御减伤','Defense'),'physicalDefense','magicDefense')}
+      ${row(T('分类增伤','Type bonus'),'physicalDamage','magicDamage',sign)}
+      ${field?`<p><b data-attribute="accuracy">${T('通用命中修正','General aim')} ${sign(M.attackAim(s,u))}</b> · <b data-attribute="evade">${T('当前闪避','Evasion here')} ${M.evasion(s,u)}%</b></p>
+      <small>${T('命中率为 100% 加命中修正，再减目标闪避，通常限制在 60% 至 98%。魔法加 8 点。普攻未命中后，本次交战的下一击额外加 20 点。','Hit chance is 100% plus aim minus evasion, capped at 60–98%. Magic adds 8 points. After a weapon miss, the next strike in this exchange gains 20 points.')}</small>`:''}
+      <p><b data-attribute="allDamage">${labels.allDamage} ${sign(p.allDamage??0)}%</b> · ${T('含真实伤害','Includes true damage')}</p>
+      ${sources.length?`<ul>${sources.join('')}</ul>`:''}
+      <small>${T('暴击另计地形与克制。防御为负时，受到的对应伤害增加。','Terrain and matchups can change crit odds. Negative defense increases damage taken.')}</small>
+      ${r.critSpecialist?specialtyHelp(T):''}
+    </section>`
+  }
+  function damageBreakdown(T,rolls){
+    const rows=rolls.filter(([,a])=>a?.damageType)
+    if(!rows.length)return ''
+    const pure=rows.some(([,a])=>a.damageType==='true')
+    return `<section class="damage-breakdown">${rows.map(([name,a])=>
+      `<div data-damage="${a.damageType}"><b>${name} · ${damageName(T,a)}</b>
+        <span>${T('增伤','Bonus')} ${sign(a.damageBonus)}%</span>
+        <span>${a.damageType==='true'?T('无视防御','Bypass defense'):
+          (a.damageType==='magic'?T('魔防','M def'):T('物防','P def'))+' '+a.resistance+'%'}</span>
+        ${a.strikes?'':`<small class="cast-hit"><b>${T('命中率 ','Hit ')}${a.chance}%</b> · ${T('命中修正 ','Aim ')}${sign(a.accuracy)} · ${T('闪避 ','Evade ')}${a.evade}%</small>`}</div>`).join('')}
+      ${pure?`<small>${T('真实伤害可闪避。命中后只受通用增伤影响，不能暴击或会心。','True damage can miss. On hit, only all-damage bonuses apply. No critical or perfect strikes.')}</small>`:''}
+    </section>`
+  }
   const actionName=(T,k)=>T({heal:'治疗',buff:'增益',debuff:'减益',aura:'光环',attack:'攻击',restore:'回能'},{heal:'Heal',buff:'Buff',debuff:'Debuff',aura:'Aura',attack:'Attack',restore:'Recharge'})[k]
-  const skillName=(T,k)=>(k.school==='magic'?T('魔法 · ','Magic · '):k.school==='skill'?T('战技 · ','Art · '):'')+actionName(T,k.kind)
+  const skillName=(T,k)=>k.kind==='attack'?damageName(T,k)+T('伤害',' damage'):
+    (k.school==='magic'?T('魔法 · ','Magic · '):k.school==='skill'?T('战技 · ','Art · '):'')+actionName(T,k.kind)
   const info=(s,u,id)=>M.skillInfo(u,id,undefined,s)
   const spHint=(T,u,k)=>T('技能点不足，还差 '+(k.spCost-M.skillPoints(u))+' 点。','Need '+(k.spCost-M.skillPoints(u))+' more SP.')
   const active=(s,u)=>!s.side&&!u.side&&s.phase==='playing'&&!u.acted
@@ -31,7 +96,11 @@
 
   function battleStrip({s,T,L,icon},u,cast){
     if(u.side&&M.explored?.(s,u)===false)return ''
-    const a=M.auraOf(u),live=M.skillEffects(s,u).list
+    const a=M.auraOf(u),live=M.skillEffects(s,u).list.slice()
+    if(tonicActive(s,u)){
+      const item=M.items[u.tonic.item]
+      live.push({kind:'buff',name:item.name,description:item.desc})
+    }
     const ids=M.abilities(u), crowded=ids.length>2
     const activeSkills=ids.map(id=>{
       const k=info(s,u,id), targets=M.skillTargets(s,u.id,id), low=M.skillPoints(u)<k.spCost
@@ -61,7 +130,7 @@
       const match=Object.entries(M.counters[a.school])
       const list=positive=>match.filter(([,n])=>n>0===positive).map(([role,n])=>L(M.roles[role])+' '+sign(n)+'%').join(' · ')
       return `<section class="attack-row">
-        <b>${icon(a.range==='melee'?'blade':a.magic?'star':'bow')} ${L(a.name)} · ${span(T,a.reach)} · ${a.damage} × ${a.strikes}</b>
+        <b>${icon(a.magic?'star':a.range==='melee'?'blade':'bow')} ${L(a.name)} · ${damageName(T,a)} · ${a.range==='melee'?T('近战','Melee'):span(T,a.reach)} · ${a.damage} × ${a.strikes}</b>
         <div class="buff">${list(true)}</div><div class="debuff">${list(false)}</div>
       </section>`
     }).join('')
@@ -87,6 +156,7 @@
     const r=M.stats(u)
     const hero=field&&M.heroInfo?.(u)
     const tactic=hero&&M.heroTactic(hero.id)
+    const fieldTrait=M.unitTactic(u)
     const updates=field?M.skillEffects(s,u).list:[]
     const ready=field&&active(s,u)
     const ids=M.abilities(u).sort((a,b)=>Number(b===focus)-Number(a===focus))
@@ -97,7 +167,7 @@
       const targetList=targets.map(t=>{
         const v=s.units.find(x=>x.id===t),verdict=M.skillPreview(s,u.id,id,t)
         return btn('castOn:'+id+':'+t,portrait(v)+`<span>${L(M.stats(v).name)}
-        <small>${v.x+1}, ${v.y+1}　${verdict.sp?'SP '+M.skillPoints(v)+' +'+verdict.sp:'HP '+v.hp+(verdict.damage?' −'+skillDamage(verdict):verdict.amount?' +'+verdict.amount:'')}</small></span>`)
+        <small>${v.x+1}, ${v.y+1}　${verdict.sp?'SP '+M.skillPoints(v)+' +'+verdict.sp:'HP '+v.hp+(verdict.damage?' −'+skillDamage(verdict)+'<br>'+T('命中 ','Hit ')+verdict.chance+'%':verdict.amount?' +'+verdict.amount:'')}</small></span>`)
       }).join('')
       const title=`<b>${badge(icon,k.kind)} ${L(k.name)}</b>
         <span class="ability-facts"><span>${k.spCost} SP</span><span>${skillName(T,k)}</span><span>${span(T,k.reach)}</span></span>`
@@ -109,6 +179,7 @@
         <summary>${count}${title}</summary>${body}</details>`
     }).join('')
     const den=ui.returnTo?.startsWith('wild:')
+    const neutral=M.neutralClan(u)
     const next=field?s.round+Number(u.side<=s.side):0
     const power=field?M.fieldPower(s,u):0
     const back=ui.returnTo?btn(ui.returnTo,den?T('返回守护者','Back to guardian'):ui.returnTo==='promote'?T('返回晋升选择','Back to promotions'):T('返回招募','Back to recruitment')):''
@@ -117,10 +188,14 @@
     box('profile',L(r.name),`
       <div class="troop-head">${portrait(u)}<div><b>${L(M.roles[r.role])} · ${L(M.travelTypes[r.mobility.water])}</b> ${M.heroBadge?.(ui,hero)??''}
       <small><span>HP ${field?u.hp+'/':''}${r.hp}</span><span>${icon('move')} ${r.mp}</span><span>${icon('bow')} ${span(T,r.reach)}</span></small></div></div>
+      ${neutral?`<div class="wild-ancestry"><b>${L(neutral.name)}</b> · ${L(neutral.trait)}
+        ${field?btn('clan:'+codexClanIndex(u),icon('book')+T('查看种族图鉴','Open clan guide'),'wild-find'):''}</div>`:''}
+      ${tabs}
+      ${fieldTrait?`<div class="unit-tactic">${icon('flag')} ${L(fieldTrait)}</div>`:''}
+      ${combatSheet(ui,u,r,field)}
       ${M.birthTraits?.(ui,hero)??''}
       ${tactic?M.tacticLine(ui,hero):''}
       ${M.gearTacticText?.(u.gear)?`<div class="ac-tactic"><b>${L(M.items[u.gear].name)}</b>${L(M.gearTacticText(u.gear))}</div>`:''}
-      ${tabs}
       ${updates.map(k=>`<div class="active-note ${k.kind}">${badge(icon,k.kind)} <b>${L(k.name)}</b> · ${L(k.description)}
        ${k.until?T('第 '+k.until+' 轮该方行动前失效。',' Expires before this side acts in round '+k.until+'.'):''}</div>`).join('')}
       ${skills?`<h3>${T('主动技能','Active skills')} · SP ${M.skillPoints(u)}/${M.skillCap(u)}</h3>
@@ -130,7 +205,7 @@
       <p>${T('不能对自己使用。发动后结束行动。相同属性的同类状态不能重复施加。','Target another unit. Casting ends your action. Like effects on the same stat cannot be reapplied.')}</p>`:''}
       ${trainingNotes(ui,u)}
       ${tacticsGuide(ui)}
-      ${back||(field?btn('close',T('返回战场','Return')):btn('clan:'+(M.creatures[u.type]?M.clans.length:M.clanOf(u)),T('返回种族图鉴','Back to peoples')))}`)
+      ${back||(field?btn('close',T('返回战场','Return')):btn('clan:'+codexClanIndex(u),T('返回种族图鉴','Back to peoples')))}`)
     ui.dialog.scrollTop=0
   }
   // The spell list gives a range. Confirmation separates the normal result
@@ -150,13 +225,15 @@
     const target=r=>`<div>${portrait(r)}<b>${L(M.stats(r).name)}</b><small>HP ${r.hp} / ${M.stats(r).hp}</small></div>`
     box('cast',L(k.name),`<div class="casting ${k.kind}">${target(u)}${icon('end')}${target(v)}</div>
       <div class="cast-summary ${k.kind}"><div><span>${badge(icon,k.kind)} ${skillName(T,k)}</span><span>${span(T,M.distance(u,v))}</span>
-       ${p.amount||p.damage?`<span>${p.crit||p.precision?T('常规 ','Normal '):''}HP ${v.hp} → ${v.hp+p.amount-(p.damage??0)}</span>`:''}
+       ${p.amount||p.damage?`<span>${p.damage?T('命中时 ','On hit '):''}HP ${v.hp} → ${v.hp+p.amount-(p.damage??0)}</span>`:''}
        ${p.cleanses?`<span>${T('净化 ','Cleanse ')}${p.cleanses}</span>`:''}</div>
        <div><span>${T('施法者','Caster')} SP ${M.skillPoints(u)} → ${M.skillPoints(u)-p.spCost}</span>
        ${p.sp?`<span>${T('目标','Target')} SP ${M.skillPoints(v)} → ${M.skillPoints(v)+p.sp}</span>`:''}</div></div>
+      ${damageBreakdown(T,rolls)}
       ${impactTable(T,L,rolls)}
       ${p.detail?`<div class="ac-tactic" data-kind="active">${L(p.detail)}</div>`:''}
-      <p>${L(k.description)}</p><p>${T('施放必定生效，施法者本回合行动结束。','Guaranteed effect. This ends the caster’s action.')}</p>
+      <p>${k.damageType==='true'&&!k.art?T('基础伤害 '+k.power+'，目标无法反击。','Base damage '+k.power+'. The target cannot counter.'):L(k.description)}</p>
+      <p>${p.damage?T('每个目标单独判定。未命中也消耗技能点和本次行动。','Roll separately for each target. A miss still costs SP and ends this action.'):T('施放必定生效，施法者本回合行动结束。','Guaranteed effect. This ends the caster’s action.')}</p>
       <div class="row">${btn('close',T('取消','Cancel'))}${btn('cast:'+id+':'+v.id,L(k.name),'gold')}</div>`)
   }
   function modifiers({T,L},u,v,a){
@@ -164,12 +241,14 @@
     const base=M.stats(u).attacks.find(k=>k.name===a.name)
     const row=(zh,en,n,tail='%')=>n?`<span class="${n>0?'buff':'debuff'}">${T(zh,en)} ${sign(n)}${tail}</span>`:''
     return `<div class="combat-stats"><b>${L(M.roles[a.school])} → ${L(M.roles[M.formation(v)])} · ${a.multiplier}%</b>
-      ${row('基础加成','Base',a.base-(base?.damage??a.base),'')}
+      ${row('时段威力','Time bonus',a.phase,'')}
+      ${row('基础加成','Base',a.base-(base?.damage??a.base)-(a.phase??0),'')}
       ${row('相克','Matchup',a.counter)}${row('地形','Ground',a.ground)}${row('距离','Distance',-a.falloff)}
-      ${row('技能','Power',a.power)}${row('主堡','Keep',-a.fort)}${row('防护','Guard',a.fort-a.guard)}
+      ${row('主堡','Keep',-a.fort)}
       ${a.tactics.map(t=>t.stat==='accuracy'?row(t.label.zh+' · 命中',t.label.en+' · Accuracy',t.percent,''):row(t.label.zh,t.label.en,t.percent)).join('')}
       ${row('倍率限制','Damage cap',a.limit)}
-      ${row('命中','Accuracy',a.accuracy-(a.aim??0),'')}${row('闪避','Evasion',-a.evade,'')}</div>`
+      ${row('命中','Accuracy',a.accuracy-(a.aim??0),'')}${row('闪避','Evasion',-a.evade,'')}
+      ${a.coverTime?`<span>${T('闪避含时段加成 ','Evade includes time bonus ')}+${a.coverTime}</span>`:''}</div>`
   }
   const probability=n=>n>0&&n<.005?'&lt;1%':n>.995&&n<1?'&gt;99%':Math.round(100*n)+'%'
   // These are per-hit chances. The exchange estimate also accounts for
@@ -198,6 +277,7 @@
     const feather=T('耗羽','Revive')
     return `<div class="exchange-risk">${result(T('预计造成','Est. dealt'),risk.dealt,v.gear==='phoenix'?feather:T('击杀','Kill'),risk.kill+risk.enemyRevive)}
       ${result(T('预计承受','Est. taken'),risk.taken,u.gear==='phoenix'?feather:T('阵亡','Loss'),risk.loss+risk.revive)}</div>
+      ${damageBreakdown(T,[[T('进攻','Attack'),odds.attacker],[T('反击','Counter'),odds.defender]])}
       ${impactTable(T,L,[[T('进攻','Attack'),odds.attacker],[T('反击','Counter'),odds.defender]])}
       ${odds.first?`<div class="first-strike">${L(odds.first)} · ${T('守方先出手，近战夹击可破','Defender strikes first. Break with a pincer.')}</div>`:''}`
   }
@@ -219,5 +299,5 @@
       <p>${T('每次攻防只取最强的一项英雄战术和最强的一件护邻装备。百分比相加，最终倍率限制在 35% 至 200%。主动施放的技能独立结算。','Only the strongest hero tactic and strongest allied protection item apply to each strike. Modifiers add up, with damage limited to 35–200% of base. Active skills resolve separately.')}</p>
     </details>`
   }
-  Object.assign(M,{battleStrip,showProfile,confirmSkill,modifiers,tacticsGuide,exchangeSummary})
+  Object.assign(M,{battleStrip,showProfile,confirmSkill,modifiers,tacticsGuide,exchangeSummary,codexClanIndex,combatLine,damageName,specialtyHelp})
 })()

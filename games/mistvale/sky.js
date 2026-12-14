@@ -47,14 +47,14 @@
       'The wind snatched the spool from Miro. The canopy kept splitting. Lyren called on four tailors along the valley to stitch it up, one seam at a time.'),
     tip:text('每轮最多前进一站。即使占满四站也得等四轮。可在林中避箭，只要站点没被敌人踩住。',
       'The balloon travels one stop per round. Shelter in woods next to the stop and keep the actual mooring clear.'),
-    routes:text('谷底大路是一条弯钩。银羽隼可沿湖面直接赶往第三站，弓手上高地掩护。把疾风露留给末站的接应者。',
-      'The road curls around the lake. Cut across to stop 3 with a falcon. Cover it from the ridge and save the wind dew for the final landing.'),
+    routes:text('谷底大路绕湖。银羽隼走水面直切第三站，云帆弓手可悬停湖上，隔两格借侧风射北丘。提防林里射出的鹿背弓箭，把疾风露留给末站接应者。',
+      'Cut across the lake to stop 3 with a falcon. Hover a Sailbow over water two hexes from the north ridge for a crosswind shot. Beware the Stag Archer firing out of the woods. Save wind dew for the last stop.'),
     outro:text('最后一针缝进了夹层。弥鹿摸出一道细长的划痕，像唱片上的音轨，末端粘着回音峡的黑砂。',
       'The last stitch snagged a grooved strip inside the lining. It looked like a musical score. Black sand from Echo Cut clung to the tip.'),
     home:[3,8],keep:[19,5],vets:[[3,10],[2,6]],
     recruits:wing,enemies:['archer','groveblade','stag'],
-    allies:[['falcon',5,7],['gryphon',5,9],['tempest',4,6],['sunwing',4,10],['archer',6,8]],
-    enemy:[['archer',12,4],['groveblade',13,10],['infantry',15,5],['falcon',9,3],['archer',10,5]],guards:[['mage',18,10],['thornbow',15,6]],
+    allies:[['falcon',5,7],['gryphon',5,9],['tempest',4,6],['sunwing',4,10],['skybow',6,8]],
+    enemy:[['briarbow',12,4],['groveblade',13,10],['infantry',15,5],['falcon',9,3],['archer',10,5]],guards:[['mage',18,10],['thornbow',15,6]],
     posts:[[7,10,0,'柳湾','Willow bend'],[9,4,0,'长针','Needle'],[14,7,0,'缎桥','Silk bridge'],[17,11,0,'补帆坞','Sail loft']],
     ambush:[[4,[['thornbow',13,12],['groveblade',11,11]]],[6,[['stag',16,3],['archer',17,3]]]],
     villages:[[7,5],[12,10],[16,6],[19,11]],fragments:[[8,9],[10,4],[15,10]],
@@ -65,7 +65,7 @@
       patch('w',4,[10,7]);patch('w',3,[16,10]);patch('h',1,[8,7],[9,4],[14,7],[13,10],[17,11])
       road([3,8],[7,10],[8,7],[9,4],[12,4],[14,7],[17,11],[19,11],[19,5])
       road([7,10],[12,10],[14,7],[16,6],[19,5]);patch('f',0,[7,9],[9,5],[13,7],[17,10])
-      patch('h',0,[8,7],[12,9],[15,8],[9,4],[13,10])
+      patch('h',0,[8,7],[12,9],[15,8],[9,4],[13,10],[15,6]);patch('f',0,[12,4])
     }]
   })
 
@@ -109,24 +109,24 @@
       'The auctioneer counted flags at the wind ports. The side receiving the traders tripled in value. Miro saw his own signature in the ledger.'),
     tip:text('远岸两港已有敌军。先分取两座空港，第三座只需在高价轮夺下。主堡沿河有一条近路。',
       'Two far ports are already hostile. Split to take the empty pair, then steal a premium port on its paying turn. Mind the river shortcut to your keep.'),
-    routes:text('我军在东岸。首轮不利向左出击，可先取披风与旅风靴。次轮顺风逼近西港，派弓手拦截第四轮的河道突袭。',
-      'You begin in the east. Collect the cloak and boots before the wind turns west. Send archers against the river raid on round 4.'),
+    routes:text('首轮向西逆风，先取披风和旅风靴。云帆弓手从河面侧射中丘，第 4 轮回防河道。西南砦弩卫能护住两格内的同伴，先拆散弩阵再让飞兵进港。',
+      'Collect the cloak and boots before the wind turns west. Fire a Sailbow from the river at the central ridge and return for the round 4 raid. Split the southwestern Arbalist from nearby allies before flying into port.'),
     outro:text('签字的墨水还没干。弥鹿这三年究竟去了哪儿？契约附图把答案指向一座倒悬在天上的缆车房。',
       'The ink was still wet. Where had Miro been for three years? The deed showed an upside-down cable house in the clouds.'),
     home:[26,9],keep:[3,9],vets:[[26,7],[26,11]],recruits:[...wing,'miner','smith'],enemies:['rider','archer','mage','infantry','stag'],
-    allies:[['falcon',23,6],['gryphon',22,11],['sunwing',23,11],['tempest',24,6],['archer',23,9],['ironwall',22,7],['falcon',24,12]],
-    enemy:[['archer',9,5],['rider',9,13],['infantry',16,9],['mage',12,11],['stag',15,5],['archer',13,5]],guards:[['thornbow',8,6],['ironwall',10,12]],
+    allies:[['falcon',23,6],['gryphon',22,11],['sunwing',23,11],['tempest',24,6],['skybow',23,9],['ironwall',22,7],['falcon',24,12]],
+    enemy:[['archer',9,5],['wispwing',9,13],['infantry',16,9],['mage',12,11],['stag',15,5],['archer',13,5]],guards:[['thornbow',8,6],['boltguard',10,12]],
     posts:[[20,5,0,'银杏港','Ginkgo'],[9,5,0,'红枫港','Maple'],[20,13,0,'桦木港','Birch'],[9,13,0,'赤杨港','Alder']],
     ambush:[[4,[['falcon',20,8],['rider',19,9]]],[6,[['ironwall',10,6],['thornbow',11,4]]],[8,[['mage',22,15],['rider',23,15]]]],
     villages:[[20,5],[9,5],[20,13],[9,13],[6,9],[24,9],[14,9]],fragments:[[17,6],[15,12],[10,9]],
     goods:[['cloak',22,6],['boots',22,12],['prism',19,11],['bell',21,8],['purse',18,13]],vault:['crown',12,8],
-    wards:[ward('fragment',[10,9],'stormrook',{gold:21,fragments:2,hp:88})],
+    wards:[ward('fragment',[10,9],'galeowl',{gold:21,fragments:2,hp:88})],
     plan:[({patch,line,road})=>{
       patch('f',4,[5,5],[23,14],[14,1]);patch('h',3,[10,13],[21,5],[14,9])
       patch('m',2,[0,0],[28,0],[0,18],[29,18]);line('w',2,[17,0],[14,6],[15,12],[12,18])
       line('w',0,[4,9],[25,9]);road([26,9],[20,5],[9,5],[3,9],[9,13],[20,13],[26,9])
       road([3,9],[14,9],[26,9]);road([20,5],[19,9],[20,13]);road([9,5],[10,9],[9,13])
-      patch('h',1,[15,5],[12,11],[18,13]);patch('f',1,[22,6],[8,6],[20,8],[11,12])
+      patch('h',1,[15,5],[12,11],[18,13]);patch('f',1,[22,6],[8,6],[20,8],[11,12]);patch('h',0,[16,9],[15,12])
     }]
   })
 
@@ -172,15 +172,15 @@
       'The wick in the glove would reveal hidden writing. Only one bin of dry coal remained. River spray would ruin the wick. “Cross it if you like,” Miro said. “Just don’t stop.”'),
     tip:text('可以一口气飞过河。若画面停在桥上，火就会熄灭。取火和加炭都会用尽移动力，提前清理落脚点。',
       'Cross the river in one move. Even a bridge stop costs the ember. Taking fire and adding coal both spend all movement, so clear each landing first.'),
-    routes:text('首轮取火可让伏兵失去目标。南边有两处可换气的石岛。银羽隼穿上旅风靴能飞越主河道，先让雷云术士登北山吸引射手。',
-      'Take the ember on round 1 to foil an ambush. Rest on the two stone islands in the south. A falcon in boots can clear the widest channel. Lure archers north with a Stormcaller.'),
+    routes:text('首轮用穿靴银羽隼取火，免遭伏击。云帆弓手在北河面隔三格侧射丘顶，避开砦弩卫的射程。绕南线可在两座石岛落脚，旅风靴能帮银羽隼一气越过主河。',
+      'A booted falcon can take the ember on turn 1 and foil the ambush. Fire a Sailbow from the north channel at the hill three hexes away, beyond the Arbalist. Two southern islands give the falcon footing before crossing the main channel.'),
     outro:text('炉灰里浮出弥蓝的字迹。火光照不全，她在纸上抹了一层芦花浆，得让一道闪电穿过去才行。',
       'Luma’s handwriting emerged from ash. Firelight only revealed part of it. She had coated the paper with reed paste. Lightning would reveal the rest.'),
     home:[3,10],keep:[21,4],vets:[[2,8],[4,12]],recruits:wing,enemies:['archer','infantry','miner','mage'],
-    allies:[['falcon',5,10],['gryphon',6,8],['tempest',5,7],['sunwing',5,11],['archer',6,6],['ironwall',6,12]],
-    enemy:[['archer',13,5],['mage',16,8],['rider',16,12],['falcon',15,4]],guards:[['ironwall',13,7],['archer',19,9],['thornbow',12,5],['runist',14,7]],
+    allies:[['falcon',5,10],['gryphon',6,8],['tempest',5,7],['sunwing',5,11],['skybow',6,6],['ironwall',6,12]],
+    enemy:[['archer',13,5],['mage',16,8],['rider',16,12],['falcon',15,4]],guards:[['boltguard',13,7],['archer',19,9],['thornbow',12,5],['runist',14,7]],
     posts:[[6,10,0,'炭灯','Wick'],[13,7,0,'炭棚','Coal shed'],[20,11,0,'解密炉','Cipher kiln']],
-    ambush:[[2,[['rider',4,8],['archer',6,9],['thornbow',7,10],['groveblade',5,12]],null,0],[4,[['thornbow',13,10],['miner',14,11]]],[7,[['falcon',7,5],['gryphon',8,6]]]],
+    ambush:[[2,[['outrider',4,8],['archer',6,9],['thornbow',7,10],['groveblade',5,12],['lamplancer',5,10],['wispwing',4,11]],null,0],[4,[['thornbow',13,10],['miner',14,11]]],[7,[['falcon',7,5],['gryphon',8,6]]]],
     villages:[[6,5],[12,10],[21,8],[19,13]],fragments:[[8,10],[13,6],[17,10]],
     goods:[['boots',5,9],['prism',7,6],['cloak',7,11],['elixir',13,8],['bell',9,12]],vault:['hourglass',17,11],
     plan:[({fill,line,patch,road})=>{
@@ -188,7 +188,7 @@
       patch('m',2,[0,0],[24,15],[13,1]);patch('f',2,[4,7],[21,10],[13,12]);patch('h',1,[13,7],[9,12],[17,10])
       road([3,10],[6,10],[9,12],[13,10],[17,10],[20,11],[21,4])
       road([6,10],[6,5],[13,5],[13,10]);road([13,5],[21,4]);road([16,8],[17,10],[19,13])
-      patch('h',0,[9,12],[17,10],[13,7],[13,8],[7,6],[7,11])
+      patch('h',0,[9,12],[17,10],[13,7],[13,8],[7,6],[7,11],[12,5]);patch('f',0,[14,10])
     }]
   })
 
@@ -201,28 +201,28 @@
       'Four words emerged. “Bring me lightning, please.” Luma tested her first airship over these reeds. The three wells beneath them still hummed, waiting for new iron rods.'),
     tip:text('金属不足时优先给编号小的井充电。木石富余可改建石墙箭塔。充满的井能截断对应援军，失守也不掉电。',
       'Lower numbers spend metal first. Build stone towers if you have timber and stone to spare. A full well stays charged and cuts a wave of reserves.'),
-    routes:text('北岸石场、南岸林场分头占，铁矿在东南。最远的东井有守军，若西侧失守可用它补位。注意第 6 回合北井后方。',
-      'Take the northern quarry and southern mill on separate wings. Iron is southeast. The far eastern well can replace a lost one. Watch behind the north well on round 6.'),
+    routes:text('首轮给一口井充电可吓退偷营队。北岸有石，南岸有木，东南有铁。南井旁的鹿背弓手擅长从林中射击，用风障近卫贴身护住采集队。第 6 回合留意北井后方。',
+      'Charge a well in round 1 to repel the keep raid. Take northern stone, southern timber and southeast iron. Keep the Wind Guard beside gatherers facing the Stag Archer in the southern woods. Watch behind the north well on round 6.'),
     outro:text('雷井里的蓝光流上船舷，信纸上显出一片结冰的湖。弥鹿看到了妹妹留在湖面的手势。',
       'Blue light streamed up the hull. A frozen lake appeared on the letter, and Miro recognized the hand signals his sister had left on the ice.'),
     home:[4,10],keep:[27,9],vets:[[3,8],[3,12]],recruits:[...wing,'miner','smith'],enemies:['archer','miner','ironwall','rider','falcon'],
-    allies:[['gryphon',10,6],['tempest',10,12],['sunwing',8,8],['falcon',9,14],['archer',8,6],['ironwall',10,10],['miner',8,14],['falcon',8,9]],
-    enemy:[['ironwall',22,9],['archer',18,5],['rider',16,13],['mage',19,10],['archer',19,15],['falcon',14,6]],
-    guards:[['smith',21,9],['archer',21,8],['infantry',16,4]],
+    allies:[['gryphon',10,6],['tempest',10,12],['sunwing',8,8],['falcon',9,14],['archer',8,6],['windward',10,10],['miner',8,14],['falcon',8,9]],
+    enemy:[['ironwall',22,9],['archer',18,5],['briarbow',16,13],['mage',19,10],['archer',19,15],['falcon',14,6]],
+    guards:[['smith',21,9],['archer',21,8],['boltguard',16,4]],
     posts:[[13,5,0,'北雷井','North'],[13,14,0,'南雷井','South'],[22,9,0,'东雷井','East']],
     ambush:[[6,[['rider',10,3],['thornbow',11,4]],null,0],[7,[['infantry',11,16],['mage',14,16]],null,1],
       [9,[['gryphon',15,9],['falcon',16,9]],null,2],[12,[['archer',21,14],['miner',20,13]]]],
     villages:[[13,5],[13,14],[22,9],[6,14],[17,9],[26,13],[25,5]],
     deposits:[['stone',9,5],['wood',9,15],['metal',15,15],['metal',19,7],['gem',15,4],['crystal',13,10],['stone',24,6],['wood',24,13]],
     fragments:[[12,7],[12,13],[18,9]],goods:[['bell',11,6],['prism',12,12],['cloak',11,14],['purse',8,12],['boots',10,7]],vault:['crown',19,11],
-    wards:[ward('node',[19,7],'slagboar',{villages:3,hp:80,gold:24}),ward('fragment',[18,9],'tidewyrm',{metal:3,equipped:1,fragments:2})],
+    wards:[ward('node',[19,7],'slagboar',{villages:3,hp:80,gold:24}),ward('fragment',[18,9],'shellback',{metal:3,equipped:1,fragments:2})],
     plan:[({fill,line,patch,road})=>{
       fill('w');line('f',3,[3,4],[4,10],[6,15]);line('.',3,[25,5],[28,10],[25,15])
       line('h',2,[8,5],[13,5],[18,5],[24,6]);line('f',2,[8,14],[13,14],[18,15],[24,13])
       line('h',2,[12,10],[17,9],[22,9]);patch('m',1,[4,6],[3,14],[25,10],[28,6])
       road([4,10],[9,5],[13,5],[18,5],[25,5],[27,9],[24,13],[19,15],[13,14],[9,15],[4,10])
       road([4,10],[17,9],[27,9]);road([13,5],[13,14]);road([18,5],[22,9],[19,15])
-      patch('h',0,[9,5],[15,15],[19,7],[15,4],[13,10],[24,6],[21,8]);patch('f',0,[9,15],[24,13],[11,6],[12,12])
+      patch('h',0,[9,5],[15,15],[19,7],[15,4],[13,10],[24,6],[21,8]);patch('f',0,[9,15],[24,13],[11,6],[12,12],[14,14],[15,14])
     }]
   })
 
@@ -235,13 +235,13 @@
       'Lightning from the airship cast Luma’s shadow on the lake. Two flocks were netted in the woods. She whistled and the hunters turned as one to her reflection on the ice.'),
     tip:text('西幽影射手和东栗弓哨兵各守一片林。占住①和同侧诱饵位时，该猎手造成的普攻和该猎网守军承受的普攻伤害都降低 40%，不重复计算。援军不会接替猎手。',
       'The western Gloom Archer and eastern Thornbow each guard a wood. Staff 1 and its decoy to cut that hunter’s strikes and all strikes against the matching net by 40%. The effects do not stack. Recruits cannot replace them.'),
-    routes:text('狮鹫带回披风再上①，铁盾卫去③，银羽隼披上披风进西林躲箭。也可绕过冰面，给雷云术士装火晶石抢北脊制高点。救出西雁能截断第二轮西路伏兵，救出东雁能截断第三轮东路伏兵。',
-      'Let a gryphon fetch the cloak on its way to 1. Send the Iron Guard to 3 and a cloaked falcon into the western wood. Or bypass the ice and give a Stormcaller the fire prism to seize the north ridge. Free the west flock to stop the round 2 raid and the east flock to stop the round 3 raid.'),
+    routes:text('狮鹫取披风再上①，铁盾卫守③，银羽隼披上披风进西林。也可把披风给日翼使者，在平静的猞猁西侧水面映出假雁，腾出两人支援东林。风障近卫紧跟带火晶石的雷云术士，别让夜枭抓到落单者。西、东雁可分别截断第 2、3 轮伏兵。',
+      'Hold 1 and 3 while a cloaked falcon enters the west wood. Or cloak a Sunwing on the water west of the calm lynx and send the two spare units east. Keep a Wind Guard beside the prism bearer to deny the owl a lone target. Free the west and east flocks to stop the round 2 and 3 raids respectively.'),
     outro:text('两行雁影拼成了一张航向图。弥鹿想起了当年的最后一班货。船莫名转了半圈，再也没离开这一天。',
       'The two formations drew a compass. Miro remembered that last flight. His ship had turned halfway round and never left that day.'),
     home:[9,12],keep:[9,2],vets:[[7,12],[11,12]],recruits:wing,enemies:['infantry','archer','falcon'],
-    allies:[['ironwall',9,10],['gryphon',8,10],['falcon',6,10],['tempest',12,10],['sunwing',10,10],['archer',13,11]],
-    enemy:[['archer',4,4],['mage',11,5],['infantry',9,6],['falcon',15,7]],guards:[['thornbow',15,4]],
+    allies:[['ironwall',9,10],['gryphon',8,10],['falcon',6,10],['tempest',12,10],['sunwing',10,10],['windward',13,11]],
+    enemy:[['archer',4,4],['mage',11,5],['lamplancer',9,6],['wispwing',15,7]],guards:[['thornbow',15,4]],
     posts:[[9,7,0,'唤雁丘','Calling hill'],[4,5,0,'西林猎网','West net'],[6,9,0,'西诱饵','West decoy'],[14,5,0,'东林猎网','East net'],[12,9,0,'东诱饵','East decoy']],
     ambush:[[2,[['archer',6,11],['rider',5,10]],null,1],[3,[['falcon',14,9],['tempest',13,10]],null,3]],
     villages:[[5,4],[13,4],[9,9]],fragments:[[7,7],[11,7],[9,5]],
@@ -251,7 +251,7 @@
       patch('f',1,[6,5],[12,5],[6,9],[12,9]);patch('h',1,[9,7]);patch('.',1,[7,10],[11,10])
       road([9,12],[6,9],[6,5],[9,2],[12,5],[12,9],[9,12]);road([6,5],[9,7],[12,9])
       road([6,9],[9,7],[12,5]);road([9,12],[9,2]);patch('h',0,[9,7],[7,4],[10,4])
-      patch('f',1,[4,5],[14,5]);patch('h',0,[4,4],[15,4])
+      patch('f',1,[4,5],[14,5]);patch('h',0,[4,4],[15,4],[11,7]);patch('f',0,[13,8])
     }]
   })
 
@@ -329,13 +329,13 @@
       'The adults gave their boots and cloaks to the children. Luma sent the order to her brother. On the back she wrote, “Not for me. Send them to the two trail crews.”'),
     tip:text('只有本章在工坊打造的前四双靴和前四件披风会直接装箱，不进背包。每双靴要 3 木 1 金属，每件披风要 2 木 2 宝石。邮站失守每轮末损失一件对应待寄品，敌军得 6 金。',
       'The first four of each crafted here go directly into crates. Boots cost 3 wood and 1 metal. A cloak costs 2 wood and 2 gems. Each unheld post loses one waiting parcel per round end, giving the enemy 6 gold.'),
-    routes:text('第一轮抢下哪座邮站，第二轮该站就会派援军回防。第三轮南门有伏骑。西侧有宝石，东侧有木材。缺料可在集市购买。',
-      'Each post held at the end of round 1 sends help next turn. Guard the south on round 3. Secure western gems and eastern timber. Trade to fill shortages.'),
+    routes:text('首轮抢下的邮站次轮派援军，第三轮南门有伏骑。东站南侧，根语师在林中会削弱反击。让云帆弓手从河面侧射丘上的法师，地面部队守邮路。西采宝石，东采木材，缺料去集市。',
+      'Posts held in round 1 send help on round 2. Expect riders south on round 3. The Rootspeaker in the woods weakens counters. Fire a Sailbow from the river at the hill mage while ground troops cover the mail road. Gather gems west, timber east and trade for shortages.'),
     outro:text('第八个包裹里多了一根羽毛。弥蓝在羽管上划出三条短线，风暴以北的执政官正在把今天一页一页撕掉。',
       'The eighth parcel carried an extra feather. Three cuts on its shaft meant the magistrate beyond the storm was tearing today away, page by page.'),
     home:[16,4],keep:[17,17],vets:[[14,4],[18,4]],recruits:[...wing,'miner','smith'],enemies:['rider','archer','mage','ironwall','falcon'],
-    allies:[['falcon',11,6],['tempest',20,6],['gryphon',22,7],['sunwing',14,7],['ironwall',16,7],['miner',10,5],['archer',19,7],['groveblade',23,6]],
-    enemy:[['infantry',8,12],['archer',10,13],['mage',24,12],['infantry',25,12],['falcon',18,12]],
+    allies:[['falcon',11,6],['tempest',20,6],['gryphon',22,7],['sunwing',14,7],['ironwall',16,7],['miner',10,5],['skybow',19,7],['groveblade',23,6]],
+    enemy:[['infantry',8,12],['archer',10,13],['mage',24,12],['rootcaller',25,12],['falcon',18,12]],
     guards:[['ironwall',9,14],['thornbow',25,13],['smith',16,15]],
     posts:[[8,10,0,'西岭邮站','Boot post'],[25,10,0,'东河邮站','Cloak post']],
     villages:[[8,10],[25,10],[16,9],[11,16],[22,16],[27,6],[5,5]],
@@ -343,14 +343,14 @@
     ambush:[[2,[['ironwall',11,7]],0],[2,[['archer',22,8]],1],[3,[['rider',14,8],['stag',18,8],['falcon',17,7]]],[4,[['rider',14,11],['stag',18,11]]],[6,[['miner',7,9],['archer',6,8]],null,0],
       [7,[['falcon',27,8],['tempest',26,9]],null,1],[11,[['rider',14,13],['mage',15,11],['thornbow',19,11]]]],
     fragments:[[10,8],[22,9],[17,12]],goods:[['purse',14,6],['cloak',12,7],['prism',21,8],['boots',20,7],['bell',16,8]],vault:['phoenix',16,12],
-    wards:[ward('node',[20,10],'glowmoth',{buildings:3,gem:3,hp:90}),ward('fragment',[17,12],'slagboar',{equipped:1,hp:90,metal:3})],
+    wards:[ward('node',[20,10],'glowmoth',{buildings:3,gem:3,hp:90}),ward('fragment',[17,12],'mossbuck',{equipped:1,hp:90,metal:3})],
     plan:[({line,patch,road})=>{
       patch('h',6,[8,10]);patch('f',5,[25,7],[15,14]);patch('m',2,[0,3],[32,2],[3,19],[30,20])
       line('w',1,[25,0],[22,8],[24,13],[30,20]);line('w',1,[5,20],[10,14],[13,9],[10,0])
       line('m',0,[13,12],[15,11]);line('m',0,[18,11],[20,12])
       road([16,4],[8,10],[11,16],[17,17],[22,16],[25,10],[16,4]);road([16,4],[16,9],[17,17]);road([8,10],[16,9],[25,10])
       patch('h',0,[9,7],[15,8],[18,6],[20,10],[13,15],[10,8],[14,11],[15,11],[18,11],[19,11])
-      patch('f',0,[23,8],[12,5],[22,14],[22,9],[26,9],[25,12])
+      patch('f',0,[23,8],[12,5],[22,14],[22,9],[26,9],[25,12]);patch('h',0,[24,12],[24,13])
     }]
   })
 
@@ -363,14 +363,14 @@
       'The magistrate had folded the day again and again. Time held before the first snow would spare his city. Luma cast eight empty parcels at his feet. “They’ve gone. Who are you waiting for?”'),
     tip:text('天空②在奇数轮导风，③在偶数轮导风。有人驻守时全军顺风普攻再加 15% 伤害。轮末同时控制①再补一拍。两层都能出手，正上正下、反击、技能不计拍。曦弦亲自出手也算领奏。',
       'Staff sky vane 2 on odd rounds or 3 on even rounds for +15% downwind strike damage on both layers. Hold it and post 1 at round end for a free beat. Vertical attacks, counters and skills cannot score. Lyren can conduct by attacking in person.'),
-    routes:text('首轮守住①，截断直扑主堡的骑兵。雷云术士在①顺风克制卫队。风向改变时从敌人的右侧回击。奏满一向就能截断后续援军。也可护住驿城与两座风台，让风自己奏完。',
-      'Hold 1 on round one to cut off a cavalry raid on your keep. Counter the line there with a Stormcaller. When the wind turns, strike from the right. Finish each part to stop later raids. Or guard the post and vanes and let the wind play the entire duet.'),
+    routes:text('首轮守①截断偷营骑兵。砦弩卫与步兵相互掩护，飞兵别正面硬冲。让风障近卫贴身挡箭，雷云术士从林边顺风出手。风向变后从右侧出手。奏满一向可截援军，也能守驿城和风台让风自己奏完。',
+      'Hold 1 in round 1 to stop the riders. The Arbalist shields the line from fliers. Keep a Wind Guard beside the Stormcaller against arrows and strike downwind from the trees. Attack from the right when the wind turns. Finish each part to stop raids or let the post and vanes play the duet.'),
     outro:text('最后一拍落下，法庭上方的雪终于落到了地上。第二天来了。弥鹿把妹妹的名字写回乘客簿，又在自己的年龄上加了三岁。曦弦看着一行雁飞向北方。这一次，天空只留下了一行雁影。',
       'On the final beat, the snow above the court reached the ground. Tomorrow came. Miro wrote his sister back into the passenger book and added three years to his age. Lyren watched the geese head north. Just one line of shadows crossed the sky.'),
     home:[5,16],keep:[28,5],vets:[[3,15],[6,18]],recruits:[...wing,'miner','smith','thornbow'],enemies:['mage','infantry','archer','rider','falcon','ironwall'],
-    allies:[['gryphon',10,13],['tempest',11,14],['sunwing',9,14],['ironwall',10,12],['archer',8,11],['falcon',9,16],
+    allies:[['gryphon',10,13],['tempest',11,14],['sunwing',9,14],['windward',10,12],['skybow',8,11],['falcon',9,16],
       ['falcon',19,13,2],['tempest',13,13,2],['sunwing',16,14,2]],
-    enemy:[['infantry',16,10],['archer',18,10],['mage',22,11],['rider',24,11],['infantry',14,7],
+    enemy:[['infantry',16,10],['boltguard',18,10],['mage',22,11],['rider',24,11],['infantry',14,7],
       ['falcon',12,9,2],['sunwing',19,7,2]],
     guards:[['archer',27,7],['ironwall',26,6],['mage',29,7],['archer',19,9],['sunwing',17,8,2]],
     gates:[['wind',[8,14],[22,14]],['wind',[22,8],[10,14]]],
@@ -381,14 +381,14 @@
       [7,[['gryphon',12,8,2],['mage',9,7,2]],null,2],[9,[['archer',18,10],['ironwall',16,9]],null,1],
       [11,[['rider',21,13],['miner',19,14]],null,2],[14,[['mage',24,8],['archer',25,7]]]],
     fragments:[[12,11],[16,8,2],[23,10]],goods:[['prism',11,12],['cloak',12,13],['bell',9,13],['boots',15,13,2],['potion',20,11,2],['elixir',13,10,2]],
-    vault:['crown',20,9],wards:[ward('fragment',[23,10],'stormrook',{fragments:2,hp:90,attack:22})],
+    vault:['crown',20,9],wards:[ward('fragment',[23,10],'sunscarab',{fragments:2,hp:90,attack:22})],
     plan:[({patch,line,road})=>{
       patch('h',4,[10,12],[15,7],[27,6],[24,15]);patch('f',3,[7,7],[22,11],[13,16])
       line('w',2,[4,0],[11,5],[16,11],[24,16],[33,18]);line('w',1,[0,11],[11,8],[19,8],[26,0])
       patch('m',2,[0,0],[2,20],[33,0],[33,21],[16,2]);patch('.',1,[15,10],[22,8],[19,11])
       road([5,16],[9,9],[15,10],[22,8],[28,5]);road([5,16],[12,15],[20,14],[25,13],[28,5])
       road([12,15],[15,10],[13,7],[9,9]);road([15,10],[20,14]);road([12,1],[11,5],[9,9]);road([19,2],[20,6],[22,8])
-      road([7,6],[9,9]);patch('h',0,[12,11],[14,9],[17,10],[20,9],[15,15],[19,14])
+      road([7,6],[9,9]);patch('h',0,[12,11],[14,9],[17,10],[20,9],[15,15],[19,14],[18,10]);patch('f',0,[14,10],[14,11])
     },null,({patch,strait,line,road})=>{
       strait(1,[10,14],[10,6],[16,7],[22,6],[22,14],[16,14],[10,14])
       line('h',1,[10,6],[16,10],[22,6]);line('h',1,[10,14],[16,10],[22,14])
@@ -432,10 +432,32 @@
     const id=map(s).spawns.findIndex(u=>u.side&&u.type===(i?'thornbow':'archer'))+1
     return s.units.find(u=>u.id===id)
   }
-  const decoy=(s,i,actor)=>{
+  const staffed=(s,i,actor)=>{
     const staff=j=>own(s).some(u=>!M.distance(u.id===actor?.id?actor:u,marks(s)[j]))
     return staff(0)&&staff(2+2*i)
   }
+  // Only the original guardian can lend aid. No pact record exists on older saves.
+  const partner=s=>s.pact&&s.wild[s.pact.den].phase!=='angry'?M.pactUnit(s):undefined
+  const scouts=(s,v)=>own(s).filter(u=>u.id!==v.id&&M.distance(u,v)===1)
+  function reading(s){
+    const owl=partner(s)
+    return owl&&scouts(s,owl).some(u=>!u.acted&&(u.transport?.airborne||M.stats(u).mobility.fly)&&
+      tailwind(s,u,owl)&&'hb'.includes(map(s).tiles[u.y][u.x]))
+  }
+  function conductor(s){
+    const turtle=partner(s)
+    return turtle&&scouts(s,turtle).some(u=>s.villages[M.villageKey(u)]===0)
+  }
+  function reflection(s,i,actor){
+    const lynx=partner(s)
+    if(!lynx||s.pact.ally||bit(s.quest.mask,i))return false
+    return own(s).some(member=>{
+      const u=member.id===actor?.id?actor:member
+      return u.gear==='cloak'&&M.distance(u,lynx)===1&&map(s).tiles[u.y][u.x]==='w'&&
+        (i?u.x===lynx.x&&u.y<lynx.y:u.x<lynx.x)
+    })
+  }
+  const decoy=(s,i,actor)=>staffed(s,i,actor)||reflection(s,i,actor)
   const rescued=(s,i)=>ally(s,1+2*i)&&(!hunter(s,i)||decoy(s,i))
   const tailwind=(s,u,v)=>(v.x-u.x)*(east(s)?1:-1)>0
   function tactics(s,u,v,adj,from,to,add){
@@ -553,23 +575,51 @@
         break
       case 6:{
         const stock=M.ecoStock(s,0)
+        // The first low-tier well still needs real metal. A second may reuse that charge.
+        const linked=conductor(s)&&!s.pact.used
+        let spare=false
         for(const [i,p] of marks(s).entries()){
           const tier=M.fortLevel(s,p)
           if(!ours(s,i)||!tier||q.charge[i]===5)continue
           if(tier===1){
-            if(!stock.metal){
+            if(spare){
+              spare=false
+              s.pact.progress++
+              if(s.pact.progress===2)s.pact.used=1
+              M.pactReport(events,'龟甲导电，'+p.name.zh+'省下 1 金属。','The shell powers '+p.name.en+' and saves 1 metal.')
+            }else if(!stock.metal){
               report(events,p.name.zh+' 缺金属。',p.name.en+' needs metal.')
               continue
+            }else{
+              stock.metal--
+              spare=linked
             }
-            stock.metal--
           }
           q.charge[i]++
           report(events,p.name.zh+' 充电 '+q.charge[i]+'/5',p.name.en+' charge '+q.charge[i]+'/5')
         }
+        // The first flash exposes the reed beds. Without it, a raiding party
+        // slips onto the rear roads. Stationing a defender blocks that tile.
+        if(s.round===1&&!q.charge.some(Boolean)){
+          report(events,'雷井未亮，堡外芦苇丛里有伏兵！','The wells stayed dark. Raiders emerge from the reeds by the keep!')
+          for(const [type,x,y] of [['rider',7,9],['thornbow',7,8],['mage',6,12],['falcon',6,11]]){
+            const pos={x,y,z:0}
+            if(cell(s,pos))continue
+            const u=M.spawn(s,{...pos,type,side:1},true,events)
+            events.push({kind:'recruit',id:u.id})
+          }
+        }
         break
       }
       case 7:
-        for(const i of [0,1])if(rescued(s,i))mark(i,1+2*i)
+        for(const i of [0,1])if(rescued(s,i)){
+          if(hunter(s,i)&&!staffed(s,i)&&reflection(s,i)){
+            s.pact.progress|=1<<i
+            M.pactReport(events,(i?'东':'西')+'猎手追着水影走远了。','The '+(i?'eastern':'western')+' hunter follows the reflection.')
+          }
+          mark(i,1+2*i)
+        }
+        if(s.pact?.progress&&q.mask===3)s.pact.used=1
         break
       case 8:{
         const set=sails(s)
@@ -628,6 +678,16 @@
         const led=own(s).some(a=>a.type==='leader'&&M.distance(a,u)<=1)
         const bonus=led||!v||M.matchup(M.stats(u).attacks[action.attack??0],v)>0
         playBeat(s,bonus?2:1,events)
+      }else if(u&&hit&&u.x!==hit.x&&hit.z===0&&map(s).tiles[hit.y][hit.x]==='f'){
+        const beetle=partner(s)
+        if(beetle&&!s.pact.used&&M.distance(hit,beetle)<=2){
+          const before=beats(s)[vane(s)]
+          playBeat(s,1,events)
+          if(beats(s)[vane(s)]>before){
+            s.pact.used=1
+            M.pactReport(events,'日轮把逆风的回声折成一拍。','The sun disc turns the headwind into a beat.')
+          }
+        }
       }
     }
     if(s.chapter===9&&!q.beacon&&ours(s,0)){
@@ -689,7 +749,13 @@
       case 7:return n(q.mask,elapsed===0?0:3)
       case 1:return n(q.step,4)&&n(q.stall,3)&&q.step+q.stall<=elapsed&&failed===(q.stall===3)
       case 2:return n(q.step,5)
-      case 3:return vec(q.miles,2,32)&&q.miles[0]<=31&&q.miles[0]+q.miles[1]<=8*elapsed&&failed===(q.miles[1]>=25&&q.miles[0]<24)
+      case 3:{
+        // Four fully occupied ports pay eight miles in total. Only a recorded
+        // reroute can account for another two, even on the final round.
+        const extra=s.pact?.used===1?2:0
+        return vec(q.miles,2,33)&&q.miles[0]<=31+extra&&q.miles[1]<=32&&
+          q.miles[0]+q.miles[1]<=8*elapsed+extra&&failed===(q.miles[1]>=25&&q.miles[0]<24)
+      }
       case 4:return n(q.mask,3)&&count(q.mask)<=elapsed
       case 5:{
         const u=own(s).find(v=>v.id===q.carrier)
@@ -972,5 +1038,56 @@
       }
     }
   }
+  const broken=text('已失去接应。','Contact lost.')
+  Object.assign(M.pactPlans??={}, {
+    sky4:{
+      type:'galeowl',title:text('听风换航线','A change of course'),
+      valid:(s,p)=>p.used===0?p.progress===0:p.used===1&&p.progress>=1&&p.progress<=4&&s.quest?.miles?.[0]>=3,
+      task:text('风鸮平静驻守或已入队。让另一名飞兵保留行动，守到轮末。站在风鸮邻格的山丘或桥上，奇数轮靠左，偶数轮靠右。',
+        'With the owl calm or recruited, keep another flier on an adjacent hill or bridge through round end. Save its action. Stand left on odd rounds, right on even.'),
+      reward:text('我方一座逆风港按顺风价结算，多得 2 里。全章一次。','One of your headwind ports earns the tailwind rate for 2 extra miles. Once per chapter.'),
+      status:(s,p)=>p.used?text('已改航，额外获得 2 里。','Rerouted for 2 extra miles.'):!partner(s)?broken:
+        reading(s)?text('已就位，守住逆风港。','In position. Keep a headwind port.'):
+        east(s)?text('飞兵去风鸮左侧。','Fly left of the owl.'):text('飞兵去风鸮右侧。','Fly right of the owl.'),
+      onRound(s,p,events){
+        if(p.used||!reading(s))return
+        const i=marks(s).findIndex((v,i)=>ours(s,i)&&paid(s,i)===1)
+        if(i<0)return
+        p.progress=i+1
+        p.used=1
+        s.quest.miles[0]+=2
+        M.pactReport(events,'风鸮找到侧风，'+winds[i]+' 航权 +2 里。','The owl catches a crosswind. '+winds[i]+' earns 2 extra miles.')
+      }
+    },
+    sky7:{
+      type:'shellback',title:text('一线双井','Two wells, one current'),
+      valid:(s,p)=>p.progress<=2&&p.used===Number(p.progress===2)&&p.progress<=s.round,
+      task:text('青礁巨龟平静驻守或已入队。轮末另派一队守住与它相邻的我方村庄。要有两座未充满的一级井和至少 1 金属。',
+        'With the turtle calm or recruited, hold an adjacent friendly village with another unit at round end. Have two unfinished tier 1 wells and at least 1 metal.'),
+      reward:text('第一座井消耗金属后，第二座借龟甲导电，免费充一次。最多两轮。','Once the first well spends metal, the shell conducts a free charge to the second. Up to two rounds.'),
+      status:(s,p)=>p.used?text('两次导电已用尽。','Both charges spent.'):!partner(s)?broken:
+        text((conductor(s)?'已接地':'村中需驻军')+' · '+p.progress+'/2',(conductor(s)?'Grounded':'Staff the village')+' · '+p.progress+'/2')
+    },
+    sky8:{
+      type:'mistlynx',stationary:true,title:text('冰面上的假雁','A false reflection'),
+      valid:(s,p)=>p.progress<=3&&(p.progress&s.quest?.mask)===p.progress&&p.used===Number(!!p.progress&&s.quest?.mask===3),
+      task:text('仅限猞猁平静驻守时。穿影叶披风停在它邻接的水面，西边水格骗西猎手，正北水格骗东猎手。另派一队守对应猎网至轮末。',
+        'Only while the lynx guards peacefully. Hover in a Veil cloak on adjacent water, west for the west hunter or due north for the east. Hold the matching net with another unit through round end.'),
+      reward:text('水影同时代替唤雁丘和同侧诱饵，享有相同减伤。救完该侧即失效。','The reflection replaces both the hill and the decoy with the same protection until that flock escapes.'),
+      status:s=>s.quest.mask===3?text('两群雁已获救。','Both flocks safe.'):s.pact.ally||!partner(s)?broken:
+        reflection(s,0)?text('西侧水影已成。','West reflection ready.'):reflection(s,1)?text('东侧水影已成。','East reflection ready.'):
+        s.quest.mask===1?text('东侧需正北水影。','Use north water for the east flock.'):
+        s.quest.mask===2?text('西侧需西边水影。','Use west water for the west flock.'):text('等待水面出现披风。','Awaiting a cloak over water.')
+    },
+    sky12:{
+      type:'sunscarab',title:text('日轮反拍','A beat against the wind'),
+      valid:(s,p)=>p.progress===0&&(p.used===0||p.used===1&&(s.quest?.beats?.[0]>0||s.quest?.beats?.[1]>0)),
+      task:text('圣甲虫平静驻守或已入队。控制①后，逆风主动普攻命中它两格内地表森林中的敌人，攻击者须存活。',
+        'With the scarab calm or recruited, control 1. Attack against the wind, hit an enemy in surface woods within two hexes of the scarab and survive.'),
+      reward:text('逆风命中也记入本轮方向一拍，全章一次。不能突破两拍领先限制，满拍时保留机会。','Add one beat in this round’s direction, once. The two-beat lead cap still applies. A capped beat saves the chance.'),
+      status:(s,p)=>p.used?text('反拍已奏。','Echo spent.'):!partner(s)?broken:!ours(s,0)?text('先控制①。','Secure 1 first.'):
+        east(s)?text('向左命中，记右拍。','Hit left to score right.'):text('向右命中，记左拍。','Hit right to score left.')
+    }
+  })
   Object.assign(M.books.sky,{init,done,progress,turn,after,valid,front,reserved,ai,summary,hint,economy,funded,carriers,tactics})
 })()

@@ -1,0 +1,153 @@
+:root {
+  color-scheme:dark;
+  --paper:#f3e6c6;
+  --gold:#e3be7d;
+  --muted:#abbabf;
+  --ally:#7be9e2;
+  --foe:#ff997d;
+  --edge:#465764;
+  --ink:#101c24;
+  --title:"Iowan Old Style",Georgia,"STKaiti","KaiTi","Songti SC",serif;
+  font:16px/1.52 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;min-height:100svh;background:radial-gradient(ellipse at 29% 12%,#23444870,transparent 58%),linear-gradient(145deg,#101d27,#0b131b 75%);color:#e8eeeb}
+header {background:#0c161ed9;border-bottom:1px solid #84735070}
+.wrap {width:min(1080px,94%);margin:auto}
+header .wrap,nav,.headline,.finish,footer,.pair,.modal-head,#team,#key,.clock,.pill,.fact {display:flex;align-items:center}
+header .wrap {min-height:74px;gap:11px}
+.wordmark {display:flex;align-items:baseline;gap:15px;flex:1}
+.wordmark strong,h1,h2,h3 {font-family:var(--title);color:var(--paper);margin:0}
+.wordmark strong {font-size:24px;letter-spacing:.05em}
+.wordmark span {color:var(--muted);font-size:14px}
+button {min-height:43px;padding:8px 14px;font:inherit;font-weight:600;font-size:15px;line-height:1.45;background:#223440;color:#e9eae6;border:1px solid var(--edge);border-radius:7px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+button:enabled:hover {background-color:#314956;border-color:#acbdbd}
+button:enabled:active {transform:translateY(1px)}
+button:focus-visible {outline:3px solid #fff4ac;outline-offset:2px}
+button:disabled {cursor:default;opacity:.52}
+button.primary,#end {border-color:#f0c987;background:linear-gradient(#f2d498,#d4a660);color:#34240e;box-shadow:inset 0 1px 1px #fff5cf,0 2px 8px #0003}
+button.primary:enabled:hover,#end:enabled:hover {filter:brightness(1.08)}
+button.subtle,nav button {color:var(--muted);background:transparent;border-color:transparent}
+nav {gap:2px}
+nav #language {padding-inline:11px;border:1px solid #536170;min-height:37px;margin-left:8px}
+.headline {justify-content:space-between;margin:24px auto 18px;gap:8px}
+#sequence {font-size:13px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+h1 {line-height:1.25;font-size:clamp(26px,4vw,40px);letter-spacing:.04em}
+.clock {gap:16px;font-size:16px}
+#phase {display:flex;align-items:center;gap:7px;color:var(--gold);padding-left:14px;border-left:1px solid var(--edge)}
+#phase span {font-size:24px;line-height:1}
+.layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,35%);gap:clamp(18px,3vw,38px);align-items:start}
+#field {min-width:0;display:flex;flex-direction:column;align-items:center}
+#board {position:relative;width:100%;isolation:isolate;border-radius:9px;overflow:hidden;background:#233c3c;box-shadow:0 0 0 1px #e4cd98bb,0 0 0 4px #26343a,0 0 0 5px #b99c6377,0 14px 42px #0008}
+#scene {display:block;width:100%;height:auto}
+.filigree,#cells {position:absolute;inset:0}
+.filigree {pointer-events:none;border-radius:9px;box-shadow:inset 0 0 30px 10px #08181c9c}
+#cells button {position:absolute;min-height:0;background:transparent;border:0;padding:0;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%);opacity:1}
+#cells button:enabled:focus-visible,#cells button:enabled:hover {background:#fcf8d332}
+#cells button:enabled:focus-visible {background:#fff3aa73}
+#key {justify-content:center;flex-wrap:wrap;gap:5px 18px;margin:18px 0 0;color:var(--muted);font-size:13px}
+#key i {display:inline-block;width:10px;height:10px;margin-right:5px;border:2px solid var(--ally);border-radius:50%}
+#key i.red {border-color:var(--foe)}
+#key i.step {background:#d4f7d9;border:0;transform:scale(.7)}
+#key i.gold {border-color:var(--gold);border-radius:1px;transform:rotate(45deg)}
+aside {min-width:0}
+#objective {padding:0 0 14px;border-bottom:1px solid #977f535e;color:var(--paper);font-weight:600}
+#objective span {color:var(--foe)}
+#team {gap:7px;margin:14px 0}
+#team button {flex:1;position:relative;padding:4px;min-height:55px;display:flex;align-items:center;justify-content:center;gap:4px;background:#122732;border-color:#345563;color:var(--ally)}
+#team button.focus {border-color:var(--gold);background:#55432a66;color:var(--gold);box-shadow:inset 0 0 0 1px #eac78888}
+#team button.spent {filter:grayscale(.8);opacity:.75}
+#team canvas {width:38px;height:40px;max-width:66%;object-fit:contain}
+#team button i {position:absolute;bottom:0;left:4px;right:4px;height:3px;background:#31444a}
+#team button i:after {content:"";display:block;width:var(--hp);height:100%;background:var(--ally)}
+#team b {font-size:13px}
+#detail {background:#1a2b35;box-shadow:inset 0 1px #ffffff0f;padding:14px 16px;border-radius:9px}
+h2 {font-size:23px;line-height:1.25}
+h3 {font-size:20px}
+.pair,.fact,.modal-head,.finish,footer {gap:10px;justify-content:space-between}
+.pair small {color:var(--gold)}
+.fact {font-size:14px;color:var(--muted);margin:6px 0;flex-wrap:wrap;gap:4px 10px}
+.fact b {font-weight:600;color:#e5f5ef}
+.skills {display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.skills button {font-size:14px;flex:1;padding-inline:8px;background:#19393e;color:#a5efe6;border-color:#436269}
+.skills button.active {background:#245757;border-color:var(--ally)}
+#pick {margin:14px 0;font-size:15px;min-height:96px}
+#pick p,dialog p {margin:6px 0 12px}
+.hint,small {color:var(--muted);font-size:14px}
+#pick .wide {width:100%}
+#pick .pair {gap:5px}
+#pick .subtle {padding:6px}
+#pick .weapon {display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;font-weight:400}
+.weapon strong {color:var(--paper);font-size:16px}
+.weapon b {color:var(--foe)}
+.weapon small {display:block}
+#pick .foe,.foe {color:var(--foe)}
+.ally {color:var(--ally)}
+#end {flex:1}
+#notice {font-size:14px;color:var(--muted);margin:12px 0;min-height:1.5em}
+footer {color:#95a9b0;margin:25px 0 0;border-top:1px solid #334048;padding:15px 0 28px;font-size:13px;flex-wrap:wrap}
+#storage.error {color:var(--foe)}
+dialog {width:min(460px,94vw);max-height:90svh;padding:20px;background:#152530;color:#dde8e9;border:1px solid #ab915e;border-radius:12px;box-shadow:0 14px 52px #000b;overscroll-behavior:contain;overflow-wrap:anywhere}
+dialog::backdrop {background:#020b13af;backdrop-filter:blur(4px)}
+.modal-head {border-bottom:1px solid #b89c6259;margin-bottom:16px;padding-bottom:12px}
+.modal-head button {font-size:26px;padding:0;width:42px}
+dialog .finish {flex-wrap:wrap;margin-top:16px}
+dialog .finish button {flex:1}
+dialog h3 {color:var(--gold);margin:10px 0}
+table {width:100%;font-size:14px;border-collapse:collapse;margin:12px 0;text-align:center}
+th,td {border-bottom:1px solid #43545f;padding:9px 3px}
+th {font-weight:500;color:var(--muted)}
+:is(td,th):first-child {text-align:left}
+.entry {padding:8px 0;border-bottom:1px solid #364651}
+@media(min-width:851px) {
+  #board {max-width:calc((100svh - 235px)*var(--ratio));min-width:min(100%,460px)}
+  aside {min-height:450px}
+}
+@media(max-width:850px) {
+  .wrap {width:min(94%,560px)}
+  header .wrap {min-height:56px;gap:6px}
+  header img {width:34px;height:38px}
+  .wordmark strong {font-size:20px}
+  .wordmark span {display:none}
+  nav button,nav #language {font-size:14px;padding:5px 8px;margin:0}
+  nav #language {min-height:34px}
+  .headline {margin:12px 0 14px}
+  .clock {font-size:14px;flex-direction:column;gap:0;align-items:end}
+  #phase {border:0;padding:0}
+  #phase span {font-size:18px}
+  #sequence {font-size:12px}
+  #key {margin-top:12px;gap:3px 12px;font-size:12px}
+  .layout {display:block}
+  #objective {padding:7px 0;border:0;font-size:14px}
+  #team {margin:2px 0 8px}
+  #team button {min-height:44px}
+  #team canvas {width:34px;height:34px}
+  #detail {padding:8px 11px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+  #detail[hidden],aside.preview #detail {display:none}
+  #detail .pair {grid-column:1/-1}
+  #detail .fact {margin:3px 0;grid-column:1;justify-content:start}
+  #detail .skills {grid-column:2;grid-row:2/4;margin:0}
+  #detail>small {display:none}
+  aside.preview #objective,aside.preview #team {display:none}
+  aside.preview #pick {margin:8px 0;scroll-margin-bottom:12px}
+  h2 {font-size:20px}
+  .skills {margin-top:6px}
+  #pick {margin:9px 0;min-height:0}
+  #pick .weapon {padding:8px}
+  .hint,small,#notice,.fact {font-size:13px}
+  footer {margin-top:15px}
+}
+@media(max-width:360px){
+  .wordmark strong {font-size:17px}
+  header img {width:28px}
+  nav button,nav #language {font-size:13px;padding-inline:6px}
+  #key {gap:3px 8px}
+  .fact {gap:3px 6px}
+  #detail .skills button {max-width:94px;font-size:12px;padding:5px 6px}
+}
+@media(max-height:580px) and (min-width:660px) {
+  .wrap {width:96%;max-width:1100px}
+  .layout {display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:18px}
+  #board {max-width:435px;min-width:0}
+  .headline {margin:10px 0 13px}
+}

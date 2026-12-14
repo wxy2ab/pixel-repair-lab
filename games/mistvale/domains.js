@@ -57,7 +57,7 @@
     if(!s.domains)return []
     return plots(s).map((site,index)=>{
       const d=s.domains[index],active=!!d&&!M.defeated?.(s,d.side)
-      return {...site,z:site.z??0,index,active,side:active?d.side:-1,level:active?d.level:0,
+      return {...site,z:site.z??0,index,active,side:active?d.side:-1,level:active?d.level:0,branch:active?d.branch:0,
         radius:radius(active&&d),name:rank(plans[site.kind],active&&d).name}
     })
   }
@@ -201,16 +201,26 @@
     ].filter(Boolean).join(' · ')
   }
   const domainSummary=(s,u,T)=>bonusText(domainBuff(s,u),T)
+  const preview=(kind,level,branch)=>`<canvas class="domain-art" width="64" height="64" aria-hidden="true" data-kind="${kind}" data-level="${level}" data-branch="${branch}"></canvas>`
+  function paintDomains(root){
+    if(!M.buildingArt||!root?.querySelectorAll)return
+    for(const canvas of root.querySelectorAll('canvas.domain-art')){
+      const {kind,level,branch}=canvas.dataset
+      const c=canvas.getContext('2d')
+      c.clearRect(0,0,64,64)
+      c.drawImage(M.buildingArt(kind,Number(level),Number(branch)),0,0)
+    }
+  }
   function domainPanel({s,T,L,btn,icon}){
     if(!s.domains)return ''
-    const price=cost=>Object.entries(cost).map(([k,n])=>n+' '+(k==='gold'?T('金币','gold'):L(M.ecoResourceNames[k]))).join(' · ')
+    const price=cost=>Object.entries(cost).map(([k,n])=>n+'&nbsp;'+(k==='gold'?T('金币','gold'):L(M.ecoResourceNames[k]))).join(' · ')
     const status=p=>p.side<0?T('中立','Neutral'):p.side===0?T('己方','Allied'):L(M.armyNames[p.side])
     const cards=domainMarkers(s).filter(p=>!s.fog||M.explored(s,p)).map(p=>{
       const plan=plans[p.kind],d=p.active&&s.domains[p.index],now=rank(plan,d)
       const place=T(['地表','地下','天空'][p.z],['Surface','Depths','Sky'][p.z])
       const headline='<b>'+L(p.name)+'</b> '+(d?'Lv.'+d.level+' · ':'')+status(p)
-      const locate=btn('domain:locate:'+p.index,icon('target')+'<span>'+headline+
-        '<small>'+place+' ('+(p.x+1)+', '+(p.y+1)+') · '+T('半径 ','Radius ')+p.radius+'</small></span>','domain-locate')
+      const locate=btn('domain:locate:'+p.index,preview(p.kind,p.level,p.branch)+'<span>'+headline+
+        '<small>'+place+' ('+(p.x+1)+', '+(p.y+1)+') · '+T('半径 ','Radius ')+p.radius+'</small></span>'+icon('target'),'domain-locate')
       const current=bonusText({...plan.base.effects,...now.effects},T)
       const nearby=q=>M.distance(p,q)<=p.radius
       const side=p.side<0?0:p.side
@@ -221,14 +231,15 @@
         ' · '+T('产地 ','Sources ')+eco.sources.filter((v,j)=>s.eco.owners[j]===side&&nearby(v)&&(!s.fog||M.explored(s,v))).length:''
       const coverage='<small>'+T(side?'范围内敌军 ':'范围内友军 ',side?'Rivals in range ':'Allies in range ')+troops+links+'</small>'
       const paths=p.level>1?'':'<details><summary>'+T('比较两条进化路线','Compare both paths')+'</summary>'+
-        plan.paths.map(path=>path.map((r,i)=>'<p><b>Lv.'+(i+2)+' '+L(r.name)+'</b> · '+bonusText(r.effects,T)+
-          '<small>'+price(r.cost)+'</small></p>').join('')).join('')+'</details>'
+        plan.paths.map((path,j)=>path.map((r,i)=>'<p>'+preview(p.kind,i+2,j+1)+
+          '<span><b>Lv.'+(i+2)+' '+L(r.name)+'</b> · '+bonusText(r.effects,T)+
+          '<small>'+price(r.cost)+'</small></span></p>').join('')).join('')+'</details>'
       const choices=p.side!==0?'':
         upgrades(s,p.index).map(o=>{
           const {level,branch}=o.action
-          const end=level===2?' → '+L(plan.paths[branch-1][1].name):''
+          const end=level===2?' <span class="domain-next">→ Lv.3 '+L(plan.paths[branch-1][1].name)+'</span>':''
           const effects=bonusText(o.effects,T)
-          return btn('domain:'+p.index+':'+branch+':'+level,
+          return btn('domain:'+p.index+':'+branch+':'+level,preview(p.kind,level,branch)+
             '<b>Lv.'+level+' '+L(o.name)+end+'</b><span>'+effects+'</span><small>'+price(o.cost)+
             (o.reason?' · '+L(o.reason):'')+'</small>','domain-upgrade',!!o.reason||s.phase!=='playing')
         }).join('')
@@ -249,5 +260,5 @@
     return true
   }
   Object.assign(M,{initDomains,validDomains,domainArrive,domainAct,domainProduction,domainBuff,
-    domainTactics,domainAI,domainPanel,domainClick,domainSummary,domainMarkers})
+    domainTactics,domainAI,domainPanel,paintDomains,domainClick,domainSummary,domainMarkers})
 })()

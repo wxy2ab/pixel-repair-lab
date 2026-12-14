@@ -207,7 +207,8 @@ test('Kolan can finish a commander with an arc and gets a single action for both
   const spare = spawn(1, 5, v.y)
   v.hp = 10
   const lord = Object.assign(s.units[1], { x: 4, y: 8, hp: 4 })
-  assert.deepEqual(cast().extra, [{ id: lord.id, amount: 0, damage: 4 }])
+  assert.deepEqual(cast().extra, [{ id: lord.id, amount: 0, damage: 4, damageType:'magic', resistance:6, damageBonus:0,
+    accuracy:8,evade:15,chance:93,expected:3.72,killChance:.93 }])
   assert.equal(s.phase, 'won')
   assert.equal(spare.hp, M.stats(spare).hp)
   assert.equal(ally.hp, 1)
@@ -217,9 +218,10 @@ test('Corven reserves the bonus for flight and autoplay favors the airborne targ
   const { s, u, v, skill, spawn, preview, cast } = field('corven', 'gryphon')
   const ground = spawn(1, 5, 7)
   assert.equal(M.skillPreview(s, u.id, skill, ground.id).damage, 9)
-  assert.equal(preview().damage, 19)
+  const p = preview()
+  assert.deepEqual([p.damageType,p.bonus,p.resistance,p.damage],['physical',10,4,18])
   assert.deepEqual(M.skillAI(s), action(u, skill, v))
-  assert.equal(cast().damage, 19)
+  assert.equal(cast().damage, 18)
 })
 
 test('autoplay values each specialist’s extra effect and refuses a dangerous health trade', () => {

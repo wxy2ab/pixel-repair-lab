@@ -85,6 +85,7 @@
           <h3>${icon('book')} ${T('离线剧本','Offline stories')}</h3>
           ${sample('map','realm1',T('单图　·　解谜','SINGLE MAP　/　PUZZLES'),T('追查矿井里的钟声','Trace the echo below'))}
           ${sample('campaign','realm2',T('三章　·　混合','3 CHAPTERS　/　MIXED'),T('把退信送到云端','Deliver a letter to the sky'))}
+          ${sample('neutral','realm0',T('单图　·　雾爪族','SINGLE MAP　/　MISTCLAWS'),T('护送银铃，避开追击','Outrun the Mistclaws'))}
           ${draft?button('draft',icon('scroll')+T('上次草稿','Latest draft')):''}
           ${saved?button('saved',icon('book')+T('查看在玩剧本','Active story')):''}
           <div class="row">${button('load',icon('load')+T('导入剧本','Open JSON'))}${button('paste',T('粘贴 JSON','Paste JSON'))}</div>
@@ -146,7 +147,7 @@
         if(op==='roll'){seed.value=form.seed=roll();return}
         if(op==='load')return file.click()
         if(op==='paste')return editor('')
-        if(op==='map'||op==='campaign')return preview(M.readStory(JSON.stringify(M.storySamples[op])))
+        if(Object.hasOwn(M.storySamples,op))return preview(M.readStory(JSON.stringify(M.storySamples[op])))
         if(op==='draft')return preview(draft)
         if(op==='saved')return preview(saved)
         if(!seed.checkValidity())return seed.reportValidity()
@@ -224,12 +225,17 @@
       const lineage=Array(i).fill(0)
       if(i)lineage[i-1]=route
       const map=M.mapOf({config,chapter:i,lineage})
+      const wards=ch.neutral&&ch.neutral!=='off'||ch.guarding&&ch.guarding!=='treasure'?
+        M.createExpedition(config,i,[],undefined,lineage).wards:[]
+      const camp=wards.find(w=>w.kind==='camp')
       const previewState=M.fogPreview(map)
       const fogOptions=T(['无迷雾','局部迷雾','全图迷雾'],['Clear','Partial fog','Full fog'])
       const planes=M.realms(map)
       if(!planes.includes(z))z=planes[0]
       const routes=M.storyRoutes(config,i)
       const mode=M.modeLabel(T,ch.mode)
+      const settings=(field,names,selected)=>M.scenarioOptions[field].map((v,j)=>
+        field==='hunt'&&(v==='carrier'&&ch.quest.kind!=='escort'||v==='rival'&&!M.battle(map))?'':option(v,names[j],selected)).join('')
       const change=j=>button('chapter:'+j,(j+1)+'　'+L(book.chapters[j].title),'','aria-pressed="'+(i===j)+'"')
       box('book-preview',icon('book')+' '+L(book.title),`
         <p>${L(book.summary)}</p>
@@ -251,6 +257,11 @@
             ${typeof ch.fog==='object'?'<option disabled selected>'+T('自定义区域','Custom areas')+'</option>':''}
             ${M.scenarioOptions.fog.map((v,j)=>option(v,fogOptions[j],ch.fog??'off')).join('')}
           </select></label></div>
+          <div class="story-challenge story-camp">
+            <label>${T('中立营地','Neutral camp')}<select id="chapter-clan">${settings('neutral',M.campNames(T),ch.neutral??'off')}</select></label>
+            ${camp?`<label>${T('营地任务','Camp orders')}<select id="chapter-hunt">${settings('hunt',M.campOrders(T),ch.hunt??'watch')}</select></label>
+              <small>${icon('shield')} ${L(M.neutralClan(camp).name)} · ${L(M.creatures[camp.type].name)} · ${T('离营最多 4 格','Within 4 hexes of camp')}</small>`:''}
+          </div>
           <div class="challenge-facts">${M.difficultySummary(ui,map,ch.difficulty)}</div>
           <h3>${L(ch.title)}</h3>
           <p>${L(ch.opening)}</p>
@@ -271,7 +282,7 @@
         </div>`)
       const tab=dialog.querySelector('.chapter-rail [aria-pressed=true]')
       if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-30
-      M.sketch(el('story-map'),map,z)
+      M.sketch(el('story-map'),map,z,wards)
       function retune(fields,all=false){
         const chapters=book.chapters.map((c,j)=>all||i===j?{...c,...fields}:c)
         const updated=M.storyConfig({...book,chapters})
@@ -280,6 +291,8 @@
       }
       el('chapter-difficulty').onchange=e=>retune({difficulty:Number(e.target.value)})
       el('chapter-fog').onchange=e=>retune({fog:e.target.value})
+      el('chapter-clan').onchange=e=>retune({neutral:e.target.value})
+      if(camp)el('chapter-hunt').onchange=e=>retune({hunt:e.target.value})
       actions((op,n)=>{
         if(op==='allDifficulty')retune({difficulty:ch.difficulty},true)
         if(op==='chapter')preview(config,n,0)

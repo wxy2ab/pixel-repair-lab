@@ -1,0 +1,3283 @@
+{
+  "scores": {
+    "base": {
+      "wins": 16,
+      "decisive": 1,
+      "casualties": 161,
+      "samples": 0,
+      "probes": 0
+    },
+    "search": {
+      "wins": 19,
+      "decisive": 2,
+      "casualties": 150,
+      "samples": 2327,
+      "probes": 35603
+    },
+    "adapted": {
+      "wins": 25,
+      "decisive": 1,
+      "casualties": 116,
+      "samples": 2125,
+      "probes": 32761
+    }
+  },
+  "rows": [
+    {
+      "index": 9000,
+      "meta": {
+        "race": 1,
+        "enemyRace": 4,
+        "terrain": "river",
+        "task": "hold",
+        "formation": "line",
+        "seed": 561009000,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 61,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 0,
+        "score": -0.94,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 58,
+        "samples": 42,
+        "probes": 561,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.94,
+        "modes": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 58,
+        "samples": 42,
+        "probes": 561,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.94,
+        "modes": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9001,
+      "meta": {
+        "race": 1,
+        "enemyRace": 4,
+        "terrain": "ruins",
+        "task": "villages",
+        "formation": "line",
+        "seed": 561009001,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "villages",
+        "turns": 7,
+        "commands": 106,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.635111,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "villages",
+        "turns": 8,
+        "commands": 134,
+        "samples": 98,
+        "probes": 1400,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.620889,
+        "modes": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "villages",
+        "turns": 5,
+        "commands": 94,
+        "samples": 59,
+        "probes": 878,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 1,
+        "score": 0.672089,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9002,
+      "meta": {
+        "race": 3,
+        "enemyRace": 1,
+        "terrain": "ruins",
+        "task": "courier",
+        "formation": "pincer",
+        "seed": 561009002,
+        "variant": "escort",
+        "recruit": true,
+        "layers": 1,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "courier",
+        "turns": 7,
+        "commands": 100,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 1,
+        "score": 0.668533,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "courier",
+        "turns": 7,
+        "commands": 93,
+        "samples": 79,
+        "probes": 969,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.681333,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "courier",
+        "turns": 12,
+        "commands": 155,
+        "samples": 132,
+        "probes": 1604,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 1,
+        "score": 0.6152,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9003,
+      "meta": {
+        "race": 4,
+        "enemyRace": 0,
+        "terrain": "ridge",
+        "task": "beacons",
+        "formation": "pincer",
+        "seed": 561009003,
+        "variant": "crossing",
+        "recruit": true,
+        "layers": 2,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "timeout",
+        "turns": 13,
+        "commands": 216,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 10,
+        "lordHP": 0.283951,
+        "score": -0.92,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 7,
+        "commands": 139,
+        "samples": 86,
+        "probes": 1581,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.665744,
+        "modes": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 11,
+        "commands": 227,
+        "samples": 150,
+        "probes": 2880,
+        "decisive": false,
+        "casualties": 6,
+        "lordHP": 1,
+        "score": 0.615692,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9004,
+      "meta": {
+        "race": 2,
+        "enemyRace": 1,
+        "terrain": "pass",
+        "task": "hold",
+        "formation": "line",
+        "seed": 561009004,
+        "variant": "supply",
+        "recruit": true,
+        "layers": 1,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "hold",
+        "turns": 6,
+        "commands": 124,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0.588235,
+        "score": 0.566092,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 93,
+        "samples": 45,
+        "probes": 880,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0,
+        "score": -0.95,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 86,
+        "samples": 45,
+        "probes": 787,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0,
+        "score": -0.95,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9005,
+      "meta": {
+        "race": 3,
+        "enemyRace": 0,
+        "terrain": "pass",
+        "task": "courier",
+        "formation": "line",
+        "seed": 561009005,
+        "variant": "relay",
+        "recruit": false,
+        "layers": 2,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 58,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 60,
+        "samples": 41,
+        "probes": 553,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 60,
+        "samples": 41,
+        "probes": 553,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9006,
+      "meta": {
+        "race": 0,
+        "enemyRace": 2,
+        "terrain": "ruins",
+        "task": "hold",
+        "formation": "line",
+        "seed": 561009006,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 81,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 1,
+        "lordHP": 1,
+        "score": 0.649333,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 88,
+        "samples": 59,
+        "probes": 981,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.628,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 89,
+        "samples": 59,
+        "probes": 984,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.628,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9007,
+      "meta": {
+        "race": 3,
+        "enemyRace": 4,
+        "terrain": "ruins",
+        "task": "villages",
+        "formation": "spread",
+        "seed": 561009007,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "bell",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "villages",
+        "turns": 7,
+        "commands": 90,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.644,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "villages",
+        "turns": 3,
+        "commands": 54,
+        "samples": 29,
+        "probes": 453,
+        "decisive": true,
+        "casualties": 1,
+        "lordHP": 1,
+        "score": 0.954667,
+        "modes": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "villages",
+        "turns": 5,
+        "commands": 76,
+        "samples": 56,
+        "probes": 821,
+        "decisive": false,
+        "casualties": 1,
+        "lordHP": 1,
+        "score": 0.697333,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9008,
+      "meta": {
+        "race": 5,
+        "enemyRace": 4,
+        "terrain": "river",
+        "task": "villages",
+        "formation": "line",
+        "seed": 561009008,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 6,
+        "commands": 73,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 0,
+        "score": -1,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "villages",
+        "turns": 4,
+        "commands": 62,
+        "samples": 55,
+        "probes": 812,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.7048,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "villages",
+        "turns": 4,
+        "commands": 62,
+        "samples": 55,
+        "probes": 814,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.7048,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9009,
+      "meta": {
+        "race": 0,
+        "enemyRace": 4,
+        "terrain": "ruins",
+        "task": "hold",
+        "formation": "pincer",
+        "seed": 561009009,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 5,
+        "commands": 94,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 8,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "hold",
+        "turns": 6,
+        "commands": 129,
+        "samples": 87,
+        "probes": 1658,
+        "decisive": false,
+        "casualties": 10,
+        "lordHP": 0.776119,
+        "score": 0.571005,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "hold",
+        "turns": 6,
+        "commands": 134,
+        "samples": 88,
+        "probes": 1682,
+        "decisive": false,
+        "casualties": 9,
+        "lordHP": 0.264706,
+        "score": 0.540214,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9010,
+      "meta": {
+        "race": 3,
+        "enemyRace": 0,
+        "terrain": "pass",
+        "task": "courier",
+        "formation": "line",
+        "seed": 561009010,
+        "variant": "escort",
+        "recruit": true,
+        "layers": 1,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "courier",
+        "turns": 7,
+        "commands": 98,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 1,
+        "lordHP": 1,
+        "score": 0.695879,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "courier",
+        "turns": 7,
+        "commands": 86,
+        "samples": 67,
+        "probes": 917,
+        "decisive": false,
+        "casualties": 0,
+        "lordHP": 1,
+        "score": 0.738545,
+        "modes": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "courier",
+        "turns": 9,
+        "commands": 86,
+        "samples": 74,
+        "probes": 933,
+        "decisive": false,
+        "casualties": 0,
+        "lordHP": 1,
+        "score": 0.715273,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9011,
+      "meta": {
+        "race": 2,
+        "enemyRace": 0,
+        "terrain": "delta",
+        "task": "beacons",
+        "formation": "line",
+        "seed": 561009011,
+        "variant": "crossing",
+        "recruit": true,
+        "layers": 2,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 9,
+        "commands": 164,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0.69697,
+        "score": 0.624251,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 4,
+        "commands": 85,
+        "samples": 56,
+        "probes": 969,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.700533,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 3,
+        "commands": 63,
+        "samples": 45,
+        "probes": 748,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.709067,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9012,
+      "meta": {
+        "race": 2,
+        "enemyRace": 4,
+        "terrain": "river",
+        "task": "hold",
+        "formation": "line",
+        "seed": 561009012,
+        "variant": "supply",
+        "recruit": true,
+        "layers": 1,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 104,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 8,
+        "lordHP": 0.678571,
+        "score": 0.569029,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 124,
+        "samples": 72,
+        "probes": 1449,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0.061538,
+        "score": 0.532383,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 124,
+        "samples": 73,
+        "probes": 1465,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0.061538,
+        "score": 0.532383,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9013,
+      "meta": {
+        "race": 1,
+        "enemyRace": 5,
+        "terrain": "river",
+        "task": "courier",
+        "formation": "line",
+        "seed": 561009013,
+        "variant": "relay",
+        "recruit": false,
+        "layers": 2,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 63,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 69,
+        "samples": 56,
+        "probes": 898,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 69,
+        "samples": 57,
+        "probes": 915,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9014,
+      "meta": {
+        "race": 2,
+        "enemyRace": 1,
+        "terrain": "delta",
+        "task": "villages",
+        "formation": "line",
+        "seed": 561009014,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 8,
+        "commands": 154,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 10,
+        "lordHP": 0,
+        "score": -1,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "villages",
+        "turns": 4,
+        "commands": 76,
+        "samples": 57,
+        "probes": 871,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.683467,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "villages",
+        "turns": 4,
+        "commands": 78,
+        "samples": 59,
+        "probes": 903,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.683467,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9015,
+      "meta": {
+        "race": 5,
+        "enemyRace": 3,
+        "terrain": "river",
+        "task": "villages",
+        "formation": "pincer",
+        "seed": 561009015,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "potion",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "villages",
+        "turns": 2,
+        "commands": 28,
+        "samples": 0,
+        "probes": 0,
+        "decisive": true,
+        "casualties": 1,
+        "lordHP": 1,
+        "score": 0.965867,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 8,
+        "commands": 90,
+        "samples": 108,
+        "probes": 1004,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 0,
+        "score": -0.975,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "villages",
+        "turns": 5,
+        "commands": 64,
+        "samples": 69,
+        "probes": 823,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 0.3125,
+        "score": 0.6352,
+        "modes": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9016,
+      "meta": {
+        "race": 2,
+        "enemyRace": 5,
+        "terrain": "pass",
+        "task": "hold",
+        "formation": "pincer",
+        "seed": 561009016,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 5,
+        "commands": 76,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 0,
+        "score": -0.92,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 69,
+        "samples": 70,
+        "probes": 878,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0.915493,
+        "score": 0.601258,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 68,
+        "samples": 70,
+        "probes": 875,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0.915493,
+        "score": 0.601258,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9017,
+      "meta": {
+        "race": 1,
+        "enemyRace": 5,
+        "terrain": "ridge",
+        "task": "commander",
+        "formation": "line",
+        "seed": 561009017,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "commander",
+        "turns": 4,
+        "commands": 57,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.699111,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "commander",
+        "turns": 5,
+        "commands": 78,
+        "samples": 71,
+        "probes": 1041,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.663556,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "commander",
+        "turns": 5,
+        "commands": 78,
+        "samples": 74,
+        "probes": 1089,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.663556,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9018,
+      "meta": {
+        "race": 3,
+        "enemyRace": 0,
+        "terrain": "delta",
+        "task": "courier",
+        "formation": "pincer",
+        "seed": 561009018,
+        "variant": "escort",
+        "recruit": true,
+        "layers": 1,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 5,
+        "commands": 83,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 6,
+        "lordHP": 0,
+        "score": -0.966667,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "timeout",
+        "turns": 10,
+        "commands": 187,
+        "samples": 148,
+        "probes": 2509,
+        "decisive": false,
+        "casualties": 10,
+        "lordHP": 0.985294,
+        "score": -0.886667,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "courier",
+        "turns": 6,
+        "commands": 105,
+        "samples": 87,
+        "probes": 1265,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.6792,
+        "modes": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9019,
+      "meta": {
+        "race": 0,
+        "enemyRace": 3,
+        "terrain": "forest",
+        "task": "beacons",
+        "formation": "line",
+        "seed": 561009019,
+        "variant": "crossing",
+        "recruit": true,
+        "layers": 2,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 6,
+        "commands": 94,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 0,
+        "lordHP": 1,
+        "score": 0.765143,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 5,
+        "commands": 87,
+        "samples": 55,
+        "probes": 895,
+        "decisive": true,
+        "casualties": 0,
+        "lordHP": 1,
+        "score": 0.977143,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 5,
+        "commands": 101,
+        "samples": 71,
+        "probes": 1257,
+        "decisive": true,
+        "casualties": 0,
+        "lordHP": 1,
+        "score": 0.977143,
+        "modes": [
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9020,
+      "meta": {
+        "race": 1,
+        "enemyRace": 4,
+        "terrain": "pass",
+        "task": "commander",
+        "formation": "pincer",
+        "seed": 561009020,
+        "variant": "supply",
+        "recruit": true,
+        "layers": 1,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "timeout",
+        "turns": 9,
+        "commands": 157,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 9,
+        "lordHP": 0.43662,
+        "score": -0.92,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "commander",
+        "turns": 9,
+        "commands": 178,
+        "samples": 130,
+        "probes": 2387,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 1,
+        "score": 0.592444,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "commander",
+        "turns": 6,
+        "commands": 112,
+        "samples": 83,
+        "probes": 1155,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.670667,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9021,
+      "meta": {
+        "race": 0,
+        "enemyRace": 2,
+        "terrain": "ridge",
+        "task": "courier",
+        "formation": "line",
+        "seed": 561009021,
+        "variant": "relay",
+        "recruit": false,
+        "layers": 2,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 56,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.933333,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 3,
+        "commands": 46,
+        "samples": 36,
+        "probes": 502,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.966667,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 3,
+        "commands": 46,
+        "samples": 36,
+        "probes": 503,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.966667,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9022,
+      "meta": {
+        "race": 1,
+        "enemyRace": 4,
+        "terrain": "forest",
+        "task": "hold",
+        "formation": "spread",
+        "seed": 561009022,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "hold",
+        "turns": 6,
+        "commands": 113,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 6,
+        "lordHP": 1,
+        "score": 0.596,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "hold",
+        "turns": 6,
+        "commands": 108,
+        "samples": 86,
+        "probes": 1405,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 1,
+        "score": 0.6152,
+        "modes": [
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "hold",
+        "turns": 6,
+        "commands": 122,
+        "samples": 89,
+        "probes": 1518,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 1,
+        "score": 0.600571,
+        "modes": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9023,
+      "meta": {
+        "race": 5,
+        "enemyRace": 4,
+        "terrain": "delta",
+        "task": "commander",
+        "formation": "pincer",
+        "seed": 561009023,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "medal",
+        "fog": "partial"
+      },
+      "base": {
+        "won": true,
+        "reason": "commander",
+        "turns": 3,
+        "commands": 39,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 1,
+        "score": 0.7048,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 8,
+        "commands": 97,
+        "samples": 105,
+        "probes": 1128,
+        "decisive": false,
+        "casualties": 6,
+        "lordHP": 0,
+        "score": -1,
+        "modes": [
+          [
+            2,
+            2
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "commander",
+        "turns": 3,
+        "commands": 39,
+        "samples": 42,
+        "probes": 411,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 1,
+        "score": 0.7048,
+        "modes": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9024,
+      "meta": {
+        "race": 2,
+        "enemyRace": 0,
+        "terrain": "ruins",
+        "task": "hold",
+        "formation": "pincer",
+        "seed": 561009024,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 48,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.94,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 49,
+        "samples": 34,
+        "probes": 379,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.94,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 49,
+        "samples": 34,
+        "probes": 379,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -0.94,
+        "modes": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9025,
+      "meta": {
+        "race": 4,
+        "enemyRace": 0,
+        "terrain": "river",
+        "task": "hold",
+        "formation": "line",
+        "seed": 561009025,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 94,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.606667,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 99,
+        "samples": 55,
+        "probes": 1024,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.628,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "hold",
+        "turns": 5,
+        "commands": 99,
+        "samples": 55,
+        "probes": 1025,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.628,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9026,
+      "meta": {
+        "race": 4,
+        "enemyRace": 3,
+        "terrain": "river",
+        "task": "courier",
+        "formation": "spread",
+        "seed": 561009026,
+        "variant": "escort",
+        "recruit": true,
+        "layers": 1,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 7,
+        "commands": 125,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 10,
+        "lordHP": 0,
+        "score": -1,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 5,
+        "commands": 100,
+        "samples": 62,
+        "probes": 1017,
+        "decisive": false,
+        "casualties": 10,
+        "lordHP": 0,
+        "score": -1,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "courier",
+        "turns": 5,
+        "commands": 101,
+        "samples": 60,
+        "probes": 975,
+        "decisive": false,
+        "casualties": 5,
+        "lordHP": 0.75,
+        "score": 0.659238,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9027,
+      "meta": {
+        "race": 5,
+        "enemyRace": 2,
+        "terrain": "pass",
+        "task": "beacons",
+        "formation": "spread",
+        "seed": 561009027,
+        "variant": "crossing",
+        "recruit": true,
+        "layers": 2,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 6,
+        "commands": 102,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 9,
+        "lordHP": 0,
+        "score": -1,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "timeout",
+        "turns": 13,
+        "commands": 244,
+        "samples": 181,
+        "probes": 3023,
+        "decisive": false,
+        "casualties": 14,
+        "lordHP": 0.151163,
+        "score": -0.92,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 6,
+        "commands": 118,
+        "samples": 73,
+        "probes": 1319,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.67559,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9028,
+      "meta": {
+        "race": 3,
+        "enemyRace": 0,
+        "terrain": "pass",
+        "task": "villages",
+        "formation": "spread",
+        "seed": 561009028,
+        "variant": "supply",
+        "recruit": true,
+        "layers": 1,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "villages",
+        "turns": 6,
+        "commands": 110,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.649333,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "villages",
+        "turns": 6,
+        "commands": 124,
+        "samples": 66,
+        "probes": 1200,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 1,
+        "score": 0.649333,
+        "modes": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "villages",
+        "turns": 6,
+        "commands": 117,
+        "samples": 69,
+        "probes": 1084,
+        "decisive": false,
+        "casualties": 1,
+        "lordHP": 1,
+        "score": 0.692,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9029,
+      "meta": {
+        "race": 2,
+        "enemyRace": 3,
+        "terrain": "ruins",
+        "task": "courier",
+        "formation": "pincer",
+        "seed": 561009029,
+        "variant": "relay",
+        "recruit": false,
+        "layers": 2,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": true,
+        "reason": "courier",
+        "turns": 4,
+        "commands": 51,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 0.790323,
+        "score": 0.695647,
+        "modes": []
+      },
+      "search": {
+        "won": true,
+        "reason": "courier",
+        "turns": 4,
+        "commands": 53,
+        "samples": 36,
+        "probes": 412,
+        "decisive": false,
+        "casualties": 3,
+        "lordHP": 0.887097,
+        "score": 0.701841,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "courier",
+        "turns": 4,
+        "commands": 59,
+        "samples": 40,
+        "probes": 507,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 0.238095,
+        "score": 0.673105,
+        "modes": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9030,
+      "meta": {
+        "race": 2,
+        "enemyRace": 3,
+        "terrain": "ridge",
+        "task": "villages",
+        "formation": "pincer",
+        "seed": 561009030,
+        "variant": "fort",
+        "recruit": true,
+        "layers": 1,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 4,
+        "commands": 68,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 7,
+        "lordHP": 0,
+        "score": -0.95,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "leader",
+        "turns": 6,
+        "commands": 119,
+        "samples": 77,
+        "probes": 1275,
+        "decisive": false,
+        "casualties": 9,
+        "lordHP": 0,
+        "score": -1,
+        "modes": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": false,
+        "reason": "leader",
+        "turns": 5,
+        "commands": 113,
+        "samples": 58,
+        "probes": 1292,
+        "decisive": false,
+        "casualties": 9,
+        "lordHP": 0,
+        "score": -1,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "index": 9031,
+      "meta": {
+        "race": 0,
+        "enemyRace": 5,
+        "terrain": "ruins",
+        "task": "beacons",
+        "formation": "pincer",
+        "seed": 561009031,
+        "variant": "field",
+        "recruit": false,
+        "layers": 1,
+        "item": "cloak",
+        "fog": "all"
+      },
+      "base": {
+        "won": false,
+        "reason": "leader",
+        "turns": 3,
+        "commands": 38,
+        "samples": 0,
+        "probes": 0,
+        "decisive": false,
+        "casualties": 4,
+        "lordHP": 0,
+        "score": -1,
+        "modes": []
+      },
+      "search": {
+        "won": false,
+        "reason": "timeout",
+        "turns": 9,
+        "commands": 72,
+        "samples": 78,
+        "probes": 572,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 0.402985,
+        "score": -0.853333,
+        "modes": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "adapted": {
+        "won": true,
+        "reason": "beacons",
+        "turns": 7,
+        "commands": 71,
+        "samples": 80,
+        "probes": 756,
+        "decisive": false,
+        "casualties": 2,
+        "lordHP": 1,
+        "score": 0.656444,
+        "modes": [
+          [
+            5,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

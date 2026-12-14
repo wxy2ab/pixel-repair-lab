@@ -16,23 +16,24 @@
       'Black flags ran up the masts. Nobody cheered when Lansi brought the bell ashore. A shipwright unfolded three debts. Udor took the planks, stone and anchor iron. He left half a dike and half a boat. How could anyone leave?'),
     tip:text('①每次收 4 木材，②收 4 石料，③收 3 金属。缺料会暂停，已交货物不会丢失。三份交齐就能撤军。',
       'Deliver 4 wood at 1, 4 stone at 2 or 3 metal at 3 per shipment. A shortage pauses delivery. Withdraw after three shipments.'),
-    routes:text('前五回合交齐木材或石料，对应船匠会封住第 6 回合的北路或南路伏兵。海妖从湾里掩护北岸，巨甲龟取靴后顶上南桥。先取港外铁矿再打东港。',
-      'Finish the wood or stone contract in the first five rounds and shipwrights block the northern or southern ambush on round 6. Cover the north from the bay. Give the turtle boots for the south bridge. Take island iron before the east pier.'),
+    routes:text('前五回合交齐木材或石料可截断第 6 回合北路或南路偷营队。海妖拾火晶石给北港游侠，浪尖巡骑可从水中突袭骑兵，或南下取钱袋。矿工抢南港，巨甲龟穿靴接应。银羽隼首轮直飞铁矿，为东港备货。',
+      'Finish wood or stone by turn 5 to prevent the north or south raid on your keep on turn 6. Give the prism to the northern ranger. Rush the rider from water with a Surf Rider or fetch the purse instead. Send the miner and booted turtle south. Fly the falcon to island iron on turn one.'),
     outro:text('最后一根锚链沉入水中。三港放下黑旗，船匠却把船拴回了岸边。外礁的两束灯光都指着同一块暗礁。',
       'The last chain sank. Three black flags came down. The shipwright tied the boats up again. Both lights on the outer reef were pointing at the same submerged rock.'),
     recruits:[...tide,'miner','ironwall','archer','smith','falcon'],enemies:['infantry','archer','miner','rider','mage'],
     home:[3,10],keep:[27,8],vets:[[3,8],[3,12]],
-    allies:[['tidelance',7,8],['siren',6,9],['coral',5,11],['turtle',6,13],['archer',5,7],['miner',7,13],['falcon',7,11],['tidelance',8,10]],
-    enemy:[['rider',14,5],['infantry',17,14],['archer',20,6],['thornbow',17,5],['mage',22,13],['ironwall',24,11],['falcon',17,8],['tidelance',19,10]],
+    allies:[['tidelance',7,8],['siren',6,9],['coral',5,11],['turtle',6,13],['archer',5,7],['miner',7,13],['falcon',7,11],['foamrider',8,10]],
+    enemy:[['rider',14,5],['infantry',17,14],['archer',20,6],['thornbow',17,5],['mage',22,13],['ironwall',24,11],['falcon',17,8],['reefbow',19,10]],
     guards:[['archer',24,9],['mage',25,12]],siege:[24,11,'forge'],
-    ambush:[[6,[['rider',6,3],['infantry',7,3]],null,0],[6,[['groveblade',7,15],['thornbow',9,16]],null,1],
+    ambush:[[6,[['rider',6,3],['briarbow',6,5],['wispwing',4,7],['lamplancer',4,8]],null,0],
+      [6,[['outrider',5,13],['gravepike',4,12],['groveblade',4,13],['thornbow',6,13]],null,1],
       [9,[['siren',16,10],['falcon',15,9]]],[12,[['runist',21,16],['ironwall',23,16]]]],
     posts:[[10,5,0,'绳索港','Ropewalk'],[13,15,0,'石驳港','Stone quay'],[24,11,0,'锚链港','Anchor pier']],
     villages:[[10,5],[13,15],[24,11],[4,15],[21,5],[26,15]],gates:[],
     fragments:[[11,7],[15,16],[23,8]],goods:[['boots',6,12],['purse',9,13],['prism',8,7],['bell',16,14],['elixir',17,9]],
     vault:['phoenix',22,11],
     deposits:[['wood',7,6],['stone',9,14],['metal',16,9],['crystal',19,15],['gem',13,4],['stone',26,6],['wood',24,14]],
-    wards:[ward('fragment',[23,8],'mistlynx',{metal:4,hp:90,promoted:1}),ward('node',[19,15],'tidewyrm',{gem:3,capital:2,hp:80})],
+    wards:[ward('fragment',[23,8],'mistlynx',{metal:4,hp:90,promoted:1}),ward('node',[19,15],'shellback',{gem:3,capital:2,hp:80})],
     plan:[({patch,line,road})=>{
       patch('h',3,[5,4],[11,16],[22,4],[26,15]);patch('m',2,[2,2],[29,17],[30,2],[17,1])
       patch('f',2,[7,5],[16,15],[23,6],[25,14]);patch('w',6,[15,10]);patch('w',4,[19,10])
@@ -43,6 +44,7 @@
       road([3,10],[9,14],[13,15],[19,15],[24,11],[27,8]);road([4,15],[9,14])
       road([10,5],[11,7],[16,9],[17,9],[19,10],[24,11]);road([13,15],[16,10])
       patch('.',0,[11,7],[17,9],[19,10],[19,15],[15,16],[23,8],[22,11],[17,8],[16,10],[15,9],[14,5],[17,5])
+      patch('f',0,[14,14],[17,9]);patch('h',0,[11,5])
     }]
   })
 
@@ -96,17 +98,17 @@
       'One short beat, one long. The west and middle landings lit up. Next time it would be middle and east. Udor’s riders knew the rhythm too. They were coming through the reeds.'),
     tip:text('第 4、8、12 回合查①②，第 6、10 回合查②③。两处错过仍有补救机会。给中渡修箭塔，东西两翼可以轮换。',
       'Hold 1 and 2 on rounds 4, 8 and 12. Hold 2 and 3 on rounds 6 and 10. Two missed boats are recoverable. Fortify the middle and rotate the flanks.'),
-    routes:text('在高地、森林、桥面、水中或紧邻友方英雄时，用克制攻击对付骑兵及飞兵额外 +30% 伤害。弓手守东坡，卫队藏西林。第 5、9 回合东侧来敌，第 7 回合西侧骑兵迂回。',
-      'Counter riders and fliers with a favorable matchup from hills, woods, bridges, water or beside a friendly hero for another 30% damage. Post bows on the east ridge against raids on turns 5 and 9. Hide line troops in the west woods for the riders on turn 7.'),
+    routes:text('从丘、林、桥、水或友方英雄身边克制骑兵和飞兵，伤害额外 +30%。珊瑚弩手沿水道射岸，卫队伏西林。第 5 回合东岸夜枭会追击落单者，第 7 回合西侧骑兵迂回，第 9 回合东岸再来敌。',
+      'Counter riders or fliers from hills, woods, bridges, water or beside a hero for another 30% damage. Shoot ashore from the channel and hide the line in western trees. Stay paired against the eastern owl on turn 5. Expect riders west on turn 7 and another eastern raid on turn 9.'),
     outro:text('最后一个鼓点落下，船底擦过石板。石板下面传来另一个声音，一口更大的钟正从河底应答。乌铎把铸炉搬到了入海口。',
       'At the last beat the keel scraped stone. A much deeper bell answered from below. Udor had moved the foundry to the mouth of the river.'),
     recruits:[...tide,'archer','stag','ironwall','thornbow','miner'],enemies:['rider','infantry','mage','archer','groveblade'],
     home:[16,14],keep:[17,3],vets:[[14,14],[18,14]],
-    allies:[['tidelance',10,11],['coral',14,12],['turtle',16,11],['siren',22,12],['stag',23,13],['archer',15,11],['tidelance',20,10],['groveblade',8,12]],
+    allies:[['tidelance',10,11],['coral',14,12],['turtle',16,11],['siren',22,12],['stag',23,13],['archer',15,11],['reefbow',20,10],['groveblade',8,12]],
     enemy:[['rider',9,4],['archer',11,5],['infantry',15,5],['runist',19,5],['falcon',24,5],['infantry',26,5]],
     guards:[['mage',16,4],['rider',21,5]],elites:['infantry','falcon'],
     ambush:[[3,[['stag',5,6],['thornbow',7,5],['ironwall',14,6]]],
-      [5,[['siren',27,7],['tidelance',29,8],['falcon',30,6]]],[7,[['rider',4,8],['groveblade',6,6],['archer',7,6]]],
+      [5,[['wispwing',27,7],['tidelance',29,8],['falcon',30,6]]],[7,[['rider',4,8],['groveblade',6,6],['archer',7,6]]],
       [9,[['turtle',28,8],['siren',26,6],['archer',21,6],['rider',25,5]]],[11,[['archer',15,7],['infantry',16,6]]]],
     posts:[[6,9,0,'西芦渡','Reed landing'],[17,8,0,'中鼓渡','Drum landing'],[27,9,0,'东鲸渡','Whale landing']],
     villages:[[6,9],[17,8],[27,9],[10,4],[23,4],[20,14]],gates:[],
@@ -122,7 +124,7 @@
       road([6,9],[12,9],[17,8],[22,9],[27,9]);road([8,12],[15,11],[24,12],[29,8])
       patch('m',0,[15,6],[17,6],[18,6],[20,6]);patch('h',0,[15,5]);patch('w',0,[17,7],[18,7])
       patch('h',0,[15,11],[13,11],[21,10],[22,10],[25,8],[7,11],[25,10],[14,10])
-      patch('f',0,[8,8],[8,10],[20,10],[17,11],[4,8],[6,6],[12,9]);patch('.',0,[10,11],[15,7],[16,6],[26,6],[27,7],[28,8],[29,8],[24,12])
+      patch('f',0,[8,8],[8,10],[20,10],[17,11],[4,8],[6,6],[12,9],[26,10]);patch('.',0,[10,11],[15,7],[16,6],[26,6],[27,7],[28,8],[29,8],[24,12])
     }]
   })
 
@@ -138,8 +140,8 @@
       'Udor had melted the city alarms into one bell. A flood would wash his debts away. The furnace walls were shaking. Lansi raised the true bell from the sky. One note against another could still the estuary.'),
     tip:text('退潮时我方一收兵，巨钟就会震动水面。每口未调的钟让地表水域及桥上的我军失去 7 生命，最低剩 1，也让乌铎少受 25% 普攻伤害。先在岸上集结，涨潮再渡。校准后可撤离。',
       'When you end a low-tide turn, each untuned bell deals 7 damage to allies on surface water and bridges, leaving at least 1 HP. Each also grants Udor 25% strike resistance. Rally on shore and cross at high tide. Leave after tuning.'),
-    routes:text('西北和东南有晶脉。海族从海湾切向①，矿工从西井夺②。让珊瑚祭司紧跟潮汐卫士，用邻格疗愈省下技能点。每口钟可截断一路敌援。第 3 回合西井背后有伏兵，留人守堡。两队可从东井会师。',
-      'Mine crystals northwest and southeast. Cross the bay to 1 and send miners down the west shaft to 2. Keep the Reef Tender beside the Tide Guard to heal without spending SP. Each bell cuts off reserves. Guard the keep against a round 3 ambush behind the west shaft. Regroup by the east shaft.'),
+    routes:text('让游侠占西北晶脉，居高压制骑兵。卫士拾火晶石交给海妖，海妖在卫士东侧的岸路等涨潮，祭司紧邻接应。首轮下水会损失 14 点生命。矿工穿靴下西井夺②。每口钟可截断一路敌援。第 3 回合西井背后有伏兵，留人守堡。',
+      'Put the ranger on the northwest crystal ridge above the riders. Give the Tide Guard’s fire prism to the Siren. Wait on the bank road east of the guard beside the healer. Entering the water on turn one costs 14 HP. Send the booted miner down the west shaft to 2. Each bell cuts off reserves. Guard the keep against a round 3 ambush behind the shaft.'),
     outro:text('巨钟最后响了一次。浪尖在堤顶停了片刻，落回海中。天亮时，澜汐把三张欠条钉在了新议事厅的门上。背面写着每条船的归期。最先回来的，是那个带鼓的孩子。',
       'The wave hung above the wall, then fell back into the sea. At dawn Lansi pinned the three debts to the new council door. On the back were the return dates of the ferries. The drummer was the first to come home.'),
     recruits:[...tide,'miner','smith','runist','archer','falcon','ironwall','thornbow'],enemies:['mage','ironwall','rider','archer','miner','runist'],

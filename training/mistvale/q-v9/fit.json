@@ -1,0 +1,456 @@
+{
+  "dataSHA256": "b6872297455d112928bbd14e1d53c45869fa0158af5f48a66ce2b98b546f955b",
+  "train": {
+    "maps": 144,
+    "attempts": 811,
+    "turns": 18370,
+    "commands": 902285,
+    "firstWin": 133,
+    "solved": 143,
+    "improved": 121,
+    "unsolved": [
+      8047
+    ],
+    "options": [
+      {
+        "name": "phalanx",
+        "attempts": 124,
+        "wins": 113,
+        "decisive": 21
+      },
+      {
+        "name": "rangers",
+        "attempts": 154,
+        "wins": 137,
+        "decisive": 28
+      },
+      {
+        "name": "relief",
+        "attempts": 140,
+        "wins": 130,
+        "decisive": 26
+      },
+      {
+        "name": "dash",
+        "attempts": 150,
+        "wins": 144,
+        "decisive": 39
+      },
+      {
+        "name": "steel",
+        "attempts": 113,
+        "wins": 96,
+        "decisive": 26
+      },
+      {
+        "name": "reserves",
+        "attempts": 130,
+        "wins": 120,
+        "decisive": 13
+      }
+    ],
+    "firstDecisive": 20,
+    "bestDecisive": 69,
+    "improvedWin": 111,
+    "betterSuffix": 54
+  },
+  "dev": {
+    "maps": 24,
+    "attempts": 134,
+    "turns": 2946,
+    "commands": 139713,
+    "firstWin": 23,
+    "solved": 24,
+    "improved": 17,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "phalanx",
+        "attempts": 20,
+        "wins": 17,
+        "decisive": 4
+      },
+      {
+        "name": "rangers",
+        "attempts": 26,
+        "wins": 24,
+        "decisive": 2
+      },
+      {
+        "name": "relief",
+        "attempts": 31,
+        "wins": 28,
+        "decisive": 8
+      },
+      {
+        "name": "dash",
+        "attempts": 25,
+        "wins": 25,
+        "decisive": 6
+      },
+      {
+        "name": "steel",
+        "attempts": 15,
+        "wins": 13,
+        "decisive": 1
+      },
+      {
+        "name": "reserves",
+        "attempts": 17,
+        "wins": 17,
+        "decisive": 2
+      }
+    ],
+    "firstDecisive": 4,
+    "bestDecisive": 11,
+    "improvedWin": 16,
+    "betterSuffix": 7
+  },
+  "crossfire": {
+    "maps": 56,
+    "attempts": 327,
+    "turns": 8508,
+    "commands": 466265,
+    "firstWin": 48,
+    "solved": 56,
+    "improved": 46,
+    "unsolved": [],
+    "options": [
+      {
+        "name": "phalanx",
+        "attempts": 53,
+        "wins": 44,
+        "decisive": 3
+      },
+      {
+        "name": "rangers",
+        "attempts": 54,
+        "wins": 44,
+        "decisive": 4
+      },
+      {
+        "name": "relief",
+        "attempts": 56,
+        "wins": 47,
+        "decisive": 1
+      },
+      {
+        "name": "dash",
+        "attempts": 68,
+        "wins": 65,
+        "decisive": 8
+      },
+      {
+        "name": "steel",
+        "attempts": 43,
+        "wins": 35,
+        "decisive": 5
+      },
+      {
+        "name": "reserves",
+        "attempts": 53,
+        "wins": 47,
+        "decisive": 0
+      }
+    ],
+    "firstDecisive": 3,
+    "bestDecisive": 15,
+    "improvedWin": 38,
+    "betterSuffix": 23
+  },
+  "modelSHA256": "7363e10974d178255c498bb3a63458e8440cda6ffd36123818fde904a8a4bef6",
+  "report": {
+    "gamma": 0.99,
+    "lambda": 0.75,
+    "members": [
+      {
+        "seed": 831,
+        "epoch": 4,
+        "history": [
+          {
+            "rmse": 0.412602,
+            "comparisons": 209,
+            "accuracy": 0.535885
+          },
+          {
+            "rmse": 0.39298,
+            "comparisons": 209,
+            "accuracy": 0.708134
+          },
+          {
+            "rmse": 0.401242,
+            "comparisons": 209,
+            "accuracy": 0.550239
+          },
+          {
+            "rmse": 0.415671,
+            "comparisons": 209,
+            "accuracy": 0.607656
+          },
+          {
+            "rmse": 0.429297,
+            "comparisons": 209,
+            "accuracy": 0.583732
+          },
+          {
+            "rmse": 0.43689,
+            "comparisons": 209,
+            "accuracy": 0.588517
+          },
+          {
+            "rmse": 0.441658,
+            "comparisons": 209,
+            "accuracy": 0.588517
+          },
+          {
+            "rmse": 0.443432,
+            "comparisons": 209,
+            "accuracy": 0.598086
+          },
+          {
+            "rmse": 0.44058,
+            "comparisons": 209,
+            "accuracy": 0.574163
+          },
+          {
+            "rmse": 0.44171,
+            "comparisons": 209,
+            "accuracy": 0.598086
+          },
+          {
+            "rmse": 0.440912,
+            "comparisons": 209,
+            "accuracy": 0.574163
+          },
+          {
+            "rmse": 0.433952,
+            "comparisons": 209,
+            "accuracy": 0.593301
+          },
+          {
+            "rmse": 0.427968,
+            "comparisons": 209,
+            "accuracy": 0.583732
+          },
+          {
+            "rmse": 0.43194,
+            "comparisons": 209,
+            "accuracy": 0.578947
+          },
+          {
+            "rmse": 0.430879,
+            "comparisons": 209,
+            "accuracy": 0.588517
+          },
+          {
+            "rmse": 0.43378,
+            "comparisons": 209,
+            "accuracy": 0.588517
+          },
+          {
+            "rmse": 0.432055,
+            "comparisons": 209,
+            "accuracy": 0.593301
+          },
+          {
+            "rmse": 0.428281,
+            "comparisons": 209,
+            "accuracy": 0.574163
+          }
+        ]
+      },
+      {
+        "seed": 1099,
+        "epoch": 4,
+        "history": [
+          {
+            "rmse": 0.432227,
+            "comparisons": 209,
+            "accuracy": 0.688995
+          },
+          {
+            "rmse": 0.397837,
+            "comparisons": 209,
+            "accuracy": 0.641148
+          },
+          {
+            "rmse": 0.413594,
+            "comparisons": 209,
+            "accuracy": 0.583732
+          },
+          {
+            "rmse": 0.414763,
+            "comparisons": 209,
+            "accuracy": 0.617225
+          },
+          {
+            "rmse": 0.429564,
+            "comparisons": 209,
+            "accuracy": 0.593301
+          },
+          {
+            "rmse": 0.435959,
+            "comparisons": 209,
+            "accuracy": 0.564593
+          },
+          {
+            "rmse": 0.439151,
+            "comparisons": 209,
+            "accuracy": 0.574163
+          },
+          {
+            "rmse": 0.441419,
+            "comparisons": 209,
+            "accuracy": 0.588517
+          },
+          {
+            "rmse": 0.438116,
+            "comparisons": 209,
+            "accuracy": 0.569378
+          },
+          {
+            "rmse": 0.434985,
+            "comparisons": 209,
+            "accuracy": 0.574163
+          },
+          {
+            "rmse": 0.433167,
+            "comparisons": 209,
+            "accuracy": 0.54067
+          },
+          {
+            "rmse": 0.43041,
+            "comparisons": 209,
+            "accuracy": 0.5311
+          },
+          {
+            "rmse": 0.429289,
+            "comparisons": 209,
+            "accuracy": 0.545455
+          },
+          {
+            "rmse": 0.431267,
+            "comparisons": 209,
+            "accuracy": 0.5311
+          },
+          {
+            "rmse": 0.432892,
+            "comparisons": 209,
+            "accuracy": 0.54067
+          },
+          {
+            "rmse": 0.428809,
+            "comparisons": 209,
+            "accuracy": 0.559809
+          },
+          {
+            "rmse": 0.429449,
+            "comparisons": 209,
+            "accuracy": 0.555024
+          },
+          {
+            "rmse": 0.428469,
+            "comparisons": 209,
+            "accuracy": 0.569378
+          }
+        ]
+      },
+      {
+        "seed": 2467,
+        "epoch": 18,
+        "history": [
+          {
+            "rmse": 0.43021,
+            "comparisons": 209,
+            "accuracy": 0.61244
+          },
+          {
+            "rmse": 0.411344,
+            "comparisons": 209,
+            "accuracy": 0.617225
+          },
+          {
+            "rmse": 0.424322,
+            "comparisons": 209,
+            "accuracy": 0.569378
+          },
+          {
+            "rmse": 0.438393,
+            "comparisons": 209,
+            "accuracy": 0.555024
+          },
+          {
+            "rmse": 0.451822,
+            "comparisons": 209,
+            "accuracy": 0.550239
+          },
+          {
+            "rmse": 0.457009,
+            "comparisons": 209,
+            "accuracy": 0.631579
+          },
+          {
+            "rmse": 0.458503,
+            "comparisons": 209,
+            "accuracy": 0.569378
+          },
+          {
+            "rmse": 0.457674,
+            "comparisons": 209,
+            "accuracy": 0.578947
+          },
+          {
+            "rmse": 0.455778,
+            "comparisons": 209,
+            "accuracy": 0.598086
+          },
+          {
+            "rmse": 0.444169,
+            "comparisons": 209,
+            "accuracy": 0.555024
+          },
+          {
+            "rmse": 0.447259,
+            "comparisons": 209,
+            "accuracy": 0.588517
+          },
+          {
+            "rmse": 0.441793,
+            "comparisons": 209,
+            "accuracy": 0.550239
+          },
+          {
+            "rmse": 0.442112,
+            "comparisons": 209,
+            "accuracy": 0.607656
+          },
+          {
+            "rmse": 0.442642,
+            "comparisons": 209,
+            "accuracy": 0.574163
+          },
+          {
+            "rmse": 0.443334,
+            "comparisons": 209,
+            "accuracy": 0.559809
+          },
+          {
+            "rmse": 0.435177,
+            "comparisons": 209,
+            "accuracy": 0.578947
+          },
+          {
+            "rmse": 0.432494,
+            "comparisons": 209,
+            "accuracy": 0.564593
+          },
+          {
+            "rmse": 0.432591,
+            "comparisons": 209,
+            "accuracy": 0.583732
+          }
+        ]
+      }
+    ]
+  }
+}

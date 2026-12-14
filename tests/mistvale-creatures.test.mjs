@@ -9,7 +9,11 @@ import '../games/mistvale/items.js'
 import '../games/mistvale/engine.js'
 
 const M = globalThis.MV
-const kinds = ['briarhart', 'slagboar', 'mistlynx', 'tidewyrm', 'glowmoth', 'stormrook']
+const kinds = [
+  'briarhart', 'mossbuck', 'mistlynx', 'shadefox', 'tidewyrm', 'shellback',
+  'slagboar', 'emberlizard', 'glowmoth', 'lanternbee', 'stormrook', 'galeowl',
+  'prismguard', 'shardling', 'capwarden', 'sporeling', 'duneserpent', 'sunscarab',
+]
 const game = () => M.newGame(0, 731)
 function companion(s, type, branch = 0) {
   const u = s.units.find(u => !u.side && u.type === 'infantry')
@@ -44,7 +48,7 @@ test('creature roster adds independent bilingual companions without opening free
       names.add(r.name.en)
     }
   }
-  assert.equal(names.size, 18)
+  assert.equal(names.size, 54)
   assert.deepEqual(s, original)
 })
 
@@ -85,7 +89,7 @@ test('ground, amphibious and hovering creatures have distinct landing and crossi
   assert.ok(M.waterKind(s, water.x, water.y))
   for (const type of kinds) {
     const u = { type, side: 0, branch: 0 }
-    const holds = ['tidewyrm', 'glowmoth', 'stormrook'].includes(type)
+    const holds = ['tidewyrm', 'shellback', 'glowmoth', 'lanternbee', 'stormrook', 'galeowl', 'shardling'].includes(type)
     assert.equal(M.canStand(s, water, u), holds)
   }
   const cave = M.atLayer(s, 1)

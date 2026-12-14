@@ -17,8 +17,8 @@
       'By round 10, hold both anvils through two consecutive enemy turns. Each needs a dwarf standing on it with a second dwarf adjacent.'),
     story:text('炉心丢了，库门上的蜡封却完好无损。铜砧发现山谷里丢着两半铸模。两边同时落锤，才能把留在缝里的指印压到软锡上。',
       'The Heartfire was gone and the vault seal unbroken. Torin found a split die in the gorge. Strike both halves at once to lift a print onto soft tin.'),
-    tip:text('把铁盾和铁匠留在一起。相邻矮人能替山丘上的同伴分担伤害。弓手隔河射击，直接过桥会失去这层保护。',
-      'Pair a guard with a smith. An adjacent dwarf protects a dwarf on a hill from strikes. Crossing the bridge exposes the pair to archers.'),
+    tip:text('让盾卫与铁匠结伴守丘。东岸弩阵覆盖第 10 列及以东的非山丘地格，敌军对其中目标普攻伤害 +30%。弓手留在西坡隔河掩护。',
+      'Pair guards with smiths on the hills. The east bank battery adds 30% to enemy strikes against targets in column 10 or farther east, except on hills. Cover the crossing from the west ridge.'),
     routes:text('两座砧在河西。北坡有披风，南坡有回春铃。先让快兵占砧，盾卫贴上来；若南线缺人，主城还可招矿工。',
       'Both anvils lie west of the river. Take the northern cloak and southern healing bell. Send scouts ahead and close ranks with guards. The keep can hire miners.'),
     outro:text('指印只有三根手指。铸模上还嵌着一枚七斤秤砣，背面刻着旧税关的羊角。',
@@ -48,13 +48,13 @@
       'Two receipts each said seven pounds. But the wear on the pans faced opposite ways. Torin decided to test the scale itself.'),
     tip:text('①至④依次为二、三、五、四斤。每块踏板还连着对角山坡的挡箭板。我军踩住一端，另一端一格内的友军受远程普攻伤害 −40%。四块皆空时，敌军普攻山丘以外的目标 +45%。',
       'Plates 1–4 weigh two, three, five and four. Occupy a plate to shield allies within one hex of its diagonal partner against ranged strikes (−40%). With all plates clear the enemy deals +45% strike damage against targets off hills.'),
-    routes:text('税关北面只有一座窄桥。把护卫留在桥头，用矿工在两侧换位。两条山路的伏兵只会在该侧还没验过秤时出现。',
-      'Leave a guard at the north bridge while miners switch plates on either bank. Testing a pair closes off the corresponding ambush.'),
+    routes:text('派两名矿工轮换踏板。敌方弓骑可以快速绕上山脊，砦弩卫守中路，先踩对角踏板再射击，避免在两次验秤之间暴露。',
+      'Rotate miners between plates. A Range Rider can skirt the ridge. Hold the center with the Rampart Arbalist and step on a diagonal partner before trading shots to keep your crews covered.'),
     outro:text('七斤货，只收六斤税。秤底多出一格暗仓，装着一把十三齿的铜钥匙。',
       'Seven pounds of goods had paid six pounds of toll. A false bottom held a brass key with thirteen teeth.'),
     home:[9,12],keep:[9,2],vets:[[7,12],[11,12]],
-    allies:[['miner',6,10],['miner',12,10],['runist',9,10],['ironwall',8,9],['smith',10,9]],
-    enemy:[['infantry',5,5],['archer',8,5],['rider',13,5],['mage',10,4],['infantry',9,6]],
+    allies:[['miner',6,10],['miner',12,10],['boltguard',9,10],['ironwall',8,9],['smith',10,9]],
+    enemy:[['infantry',5,5],['outrider',8,5],['rider',13,5],['mage',10,4],['infantry',9,6]],
     posts:[[5,9,0,'二斤','Two'],[13,9,0,'三斤','Three'],[12,6,0,'五斤','Five'],[6,6,0,'四斤','Four']],
     ambush:[[4,[['rider',4,11],['archer',3,10]],null,0],[5,[['groveblade',14,11],['mage',15,10]],null,1]],
     villages:[[4,7],[14,7],[9,8],[9,4]],
@@ -65,7 +65,7 @@
       line('m',0,[0,2],[4,1],[6,0]);patch('m',2,[18,0],[0,14],[18,14]);line('m',0,[0,0],[4,0]);patch('m',0,[0,1])
       line('w',0,[0,4],[6,4],[12,4],[18,4]);road([9,12],[9,2]);road([5,9],[6,6],[12,6],[13,9])
       road([9,12],[5,9],[4,7],[5,5],[9,2],[13,5],[14,7],[13,9],[9,12])
-      patch('h',1,[5,9],[6,6],[12,6],[13,9]);patch('h',0,[8,9],[10,9],[8,8],[10,8])
+      patch('h',1,[5,9],[6,6],[12,6],[13,9]);patch('h',0,[8,9],[10,9],[8,8],[10,8],[8,7],[10,7])
     }]
   })
 
@@ -113,14 +113,14 @@
       'Cart Seven rolled down from the east with broken tongs on the driver’s seat. The line ended at thirty houses west of the reeds. Every switch had to be thrown by hand.'),
     tip:text('车从右向左开。站旁的山丘能架起轨道弩。下一站两格内，我军在山丘上以优势兵种出手，普攻再加 35%。留弓手打追车的骑兵。',
       'Work from right to left. On a hill within two hexes of the next stop your strikes gain 35% with a favorable matchup. Keep archers there to cover the cart against riders.'),
-    routes:text('矿工沿南岸并跑，铸铁盾卫守住中央山脊。第三站以西的旅风靴能补上慢兵。第 4 回合北岸骑兵会从后面追车。',
-      'Run miners along the south bank and hold the center ridge with guards. Boots west of stop 3 can bring slower crews forward. Riders pursue from the north on round 4.'),
+    routes:text('第二轮末守住①能截断第三轮突袭。砦弩卫从山脊掩护接车的矿工，别让两人相隔超过两格。第 4 回合北岸还有追兵，③西侧有旅风靴。',
+      'Staff ① through round 2 to stop the raid on round 3. Cover a miner at the next stop with a Rampart Arbalist on a hill, no more than two hexes away. More riders arrive from the north on round 4. Boots lie west of ③.'),
     outro:text('矿车停在最后一户人家的院门口。炉膛里满是冰水，水面浮着北矿的木屑。',
       'Seven stopped just short of the last garden gate. Ice water filled the furnace, flecked with shavings from North Mine.'),
     home:[26,11],keep:[3,3],vets:[[27,9],[24,13]],recruits:[...forge,'archer','stag'],
-    allies:[['miner',22,10],['ironwall',23,9],['runist',21,11],['smith',23,11],['miner',20,9],['archer',20,7],['stag',21,13]],
-    enemy:[['rider',11,6],['runist',12,6],['archer',13,9],['groveblade',7,8],['infantry',6,6],['siren',15,6]],
-    guards:[['miner',5,8],['archer',7,7]],ambush:[[4,[['rider',24,4],['rider',22,4]]],[6,[['groveblade',10,12],['mage',9,12]]],[8,[['falcon',25,6],['infantry',23,6]]]],
+    allies:[['miner',22,10],['ironwall',23,9],['runist',21,11],['smith',23,11],['miner',20,9],['boltguard',20,7],['stag',21,13]],
+    enemy:[['rider',11,6],['runist',12,6],['skybow',13,9],['groveblade',7,8],['infantry',6,6],['siren',15,6]],
+    guards:[['miner',5,8],['archer',7,7]],ambush:[[3,[['wispwing',23,7],['outrider',25,7]],null,0],[4,[['rider',24,4],['rider',22,4]]],[6,[['groveblade',10,12],['mage',9,12]]],[8,[['falcon',25,6],['infantry',23,6]]]],
     posts:[[24,9,0,'上坡','Incline'],[16,10,0,'芦桥','Reed bridge'],[13,7,0,'折轨','Switchback'],[9,8,0,'白仓','White depot'],[5,10,0,'芦塘','Reed pond']],
     villages:[[26,6],[18,5],[12,12],[8,4],[4,12]],fragments:[[19,7],[14,10],[8,9]],vault:['crown',10,9],
     goods:[['prism',19,8],['boots',12,8],['bell',18,11],['cloak',15,9],['elixir',10,10]],
@@ -130,7 +130,7 @@
       patch('m',2,[0,0],[0,15],[29,15]);patch('f',2,[4,8],[10,12],[23,3],[27,7])
       road([26,11],[24,9],[20,8],[16,10],[13,7],[9,8],[5,10],[3,3]);road([23,11],[12,12],[5,10])
       road([3,3],[8,4],[18,5],[24,4],[26,11]);road([18,5],[16,10]);road([7,8],[8,4])
-      patch('h',1,[24,9],[20,8],[16,10],[13,7],[9,8],[5,10]);patch('h',0,[21,11],[20,7],[14,10],[14,9],[19,8])
+      patch('h',1,[24,9],[20,8],[16,10],[13,7],[9,8],[5,10]);patch('h',0,[21,11],[20,7],[14,10],[14,9],[19,8],[18,8],[17,8],[13,10])
     }]
   })
 
@@ -147,13 +147,13 @@
       'The owner swore the shaft was dry. Three feet of ice lay over a faint warm glow. Torin asked him to take off his suspiciously clean boots.'),
     tip:text('先抢水轮。泵上的友军身边有铁匠、英雄或佩回春铃的队友时，水泵护罩使其受到的普攻伤害 −40%。分兵双泵抢排，或护住一台泵，调人走东井包抄。',
       'Secure the wheel. A smith, hero or Bell bearer beside an operator cuts incoming strike damage by 40%. Run both pumps at speed or protect one while sending a detachment through the east shaft.'),
-    routes:text('西井直通近泵，东井通敌后。山脊弓手能掩护水轮，回春铃留给下井的人。旁通村若要付出太多兵力，宁可不抢。',
-      'The west shaft leads to the near pump and the east shaft to the rear. Cover the wheel from the ridge. Leave the bell below. Ignore the bypass if it costs too many troops.'),
+    routes:text('西井下到近泵。让炉心祭师取铃，紧邻泵上的盾卫，叠加魔防与水泵护罩。深泵有重弩，贴身施法可以逼它放弃反击。地表先占水轮，不必强攻旁通村。',
+      'Descend through the west shaft. Give the bell to the Kiln Cantor and keep it beside a guard at the near pump to combine magic defense and the pump shield. Engage the arbalist at the deep pump with melee magic to deny a reply. Secure the wheel first. The bypass is optional.'),
     outro:text('水退后露出铸模工的帐篷。他说是矿主借走了炉心，留下一张写着“还你一座桥”的字条。',
       'A die maker lived beneath the ice. The owner, he said, had borrowed the Heartfire and left a note. “I owe you a bridge.”'),
     home:[4,11],keep:[19,4],vets:[[3,9],[6,12]],recruits:[...forge,'archer','thornbow'],
-    allies:[['ironwall',7,9],['runist',6,9],['miner',9,10],['archer',7,8],['smith',7,10],['miner',7,11,1],['ironwall',9,9,1],['runist',8,11,1]],
-    enemy:[['infantry',13,5],['rider',15,9],['mage',15,5],['archer',11,5],['miner',15,7,1],['groveblade',14,6,1]],
+    allies:[['ironwall',7,9],['runist',6,9],['miner',9,10],['archer',7,8],['smith',7,10],['miner',7,11,1],['ironwall',9,9,1],['cinderseer',8,11,1]],
+    enemy:[['infantry',13,5],['rider',15,9],['mage',15,5],['archer',11,5],['miner',15,7,1],['boltguard',14,6,1]],
     guards:[['archer',16,8],['smith',16,6,1]],ambush:[[5,[['ironwall',8,6,1],['miner',9,6,1]]],[7,[['rider',11,11],['archer',13,11]],null,3]],
     posts:[[10,7,0,'水轮村','Wheel village'],[9,10,1,'近泵','Near pump'],[14,8,1,'深泵','Deep pump'],[16,9,0,'旁通村','Bypass']],
     gates:[['cave',[6,10],[6,11]],['cave',[17,7],[17,6]]],
@@ -165,7 +165,7 @@
       road([6,10],[11,11],[16,9],[17,7]);patch('h',1,[9,7],[8,9],[15,9]);patch('.',0,[13,5],[11,5],[13,11],[11,11])
     },({line,patch})=>{
       line('h',1,[6,11],[9,10],[14,8],[17,6]);line('.',1,[9,10],[8,6],[12,6],[17,6])
-      line('w',0,[10,7],[13,7]);patch('h',1,[9,10],[14,8],[16,6]);patch('h',0,[12,8],[9,6],[15,7],[14,7])
+      line('w',0,[10,7],[13,7]);patch('h',1,[9,10],[14,8],[16,6]);patch('h',0,[12,8],[9,6],[15,7],[14,7],[12,9],[13,9])
     }]
   })
 
@@ -216,20 +216,20 @@
       'Rivet’s mark appeared on a door in the woods. Three taps sounded from the other side. One more hammer blow might bring it down on the children.'),
     tip:text('上方、左下、右下可成一组。若有敌人挡路，改用下方、左上、右上。拔出一钉，援军就少一路。',
       'Use north, southwest and southeast, or the opposite three if blocked. Each pin seals one route for enemy reserves.'),
-    routes:text('南门两侧山坳有回春铃和披风。先把盾卫分到两翼，矿工等敌人前冲再绕到背后。第三颗门钉旁有死角，远程可从山头掩护。',
-      'Find a bell and cloak in the southern hollows. Guards take both wings. After the rush, slip miners behind the attackers. Cover the blind spot at pin 3 from the ridge.'),
+    routes:text('未拔的门钉旁，同一组三角上的两队守丘，受普攻 −30%。让盾卫先占南面两钉的北角，矿工和术士补位。门楣钉西南有守宝兽，可让炉心祭师守正南，另两队绕开它。',
+      'Two allies on hills in the same triangle take 30% less strike damage until the pin is extracted. Post guards north of the two southern pins and fill in with miners and casters. At the lintel, put the Kiln Cantor due south to form the triangle that skirts the vault guardian.'),
     outro:text('小钉将一个滚烫的旧钥匙柄塞进铜砧手里。“老师带走的东西比炉心还烫。他说，别让他们点火。”',
       'Rivet pressed a hot key into Torin’s palm. “What my master took was hotter than the Heartfire. He said to stop them lighting it.”'),
     home:[9,14],keep:[9,2],vets:[[7,14],[11,14]],
-    allies:[['miner',5,12],['ironwall',6,11],['miner',13,12],['ironwall',12,11],['runist',9,11],['smith',9,12]],
-    enemy:[['groveblade',5,7],['thornbow',7,6],['infantry',11,5],['groveblade',13,7],['mage',9,7]],
+    allies:[['miner',5,12],['ironwall',6,11],['miner',13,12],['ironwall',12,11],['runist',9,11],['cinderseer',9,12]],
+    enemy:[['groveblade',5,7],['briarbow',7,6],['infantry',11,5],['groveblade',13,7],['mage',9,7]],
     ambush:[[4,[['infantry',4,11],['archer',3,8]],null,0],[5,[['stag',14,11],['mage',15,9]],null,1],[8,[['ironwall',7,5],['runist',11,6]],null,2]],
     posts:[[5,9,0,'西钉','West pin'],[13,9,0,'东钉','East pin'],[9,6,0,'门楣钉','Lintel pin']],
     villages:[[9,9],[3,5],[15,5]],fragments:[[5,8],[13,8],[9,8]],vault:['phoenix',8,7],
     goods:[['bell',6,10],['cloak',12,10],['prism',8,10],['boots',10,10]],
     plan:[({fill,patch,line,road})=>{
       fill('f');patch('m',2,[0,0],[18,0],[0,16],[18,16]);line('.',1,[5,9],[9,14],[13,9],[9,2],[5,9])
-      road([9,14],[9,6],[9,2]);patch('h',1,[5,9],[13,9],[9,6]);patch('h',0,[6,10],[12,10],[8,10],[10,10],[7,6],[11,6])
+      road([9,14],[9,6],[9,2]);patch('h',1,[5,9],[13,9],[9,6]);patch('h',0,[6,10],[12,10],[8,10],[10,10],[7,6],[11,6],[6,11],[12,11],[9,8])
       line('m',0,[7,7],[7,9]);line('m',0,[11,7],[11,9])
     }]
   })
@@ -246,13 +246,13 @@
       'The closer they came to the mine, the hotter the key grew. A narrow rock span led straight to the lock. The spring lay the other way.'),
     tip:text('钥匙在架上时，敌方地表普攻借火 +45%。拿走钥匙后，热钥匙反过来强化携带者和相邻队友的克制普攻 +40%。带药走近路可保留火力，去冰泉保命会失去加成。携带者阵亡钥匙回架。',
       'While the key is on its rack, enemy surface strikes gain 45%. Take it hot to give its carrier and adjacent allies +40% on favorable matchups. Cool it for safety or carry a tonic to keep the fire. Death returns it to the rack.'),
-    routes:text('西口下井后往南是冰泉，往东是岩桥。地下小队先清开桥面。铁匠带铃守桥头。东面井口后方有伏兵。',
-      'Descend in the west. Turn south for the spring or east for the rock span. Clear the bridge with the underground party and hold it with a bell-bearing smith. Expect a rear ambush in the east.'),
+    routes:text('持钥者下井向南能在冰泉淬冷，向东可走岩桥近路。让炉心祭师携铃守西桥头，等伏兵贴近再借热钥匙烧穿重甲。东面井口后方另有伏兵。',
+      'Turn south underground to quench the key or head east onto the rock span. Keep a bell-bearing Kiln Cantor at the west end. Let armored enemies close in before using the hot key to amplify melee magic. Watch the rear of the eastern shaft.'),
     outro:text('石门后全是已经熄灭的炉心。账册写着“每烧一颗，山脚沉一寸”。最后一页盖着三位行首的印。',
       'Rows of dead Heartfires lined the chamber. “For each one burned, the valley sinks an inch.” The guildmasters had signed the last page.'),
     home:[4,5],keep:[20,11],vets:[[3,7],[6,4]],recruits:[...forge,'archer','priest'],
-    allies:[['ironwall',7,6],['miner',6,7],['smith',7,5],['archer',8,4],['miner',9,8,1],['runist',10,9,1],['smith',9,10,1]],
-    enemy:[['rider',13,6],['archer',14,8],['miner',17,8,1],['infantry',15,9,1],['runist',15,7,1],['mage',12,5]],
+    allies:[['ironwall',7,6],['miner',6,7],['smith',7,5],['archer',8,4],['miner',9,8,1],['runist',10,9,1],['cinderseer',9,10,1]],
+    enemy:[['rider',13,6],['archer',14,8],['miner',17,8,1],['boltguard',15,9,1],['runist',15,7,1],['mage',12,5]],
     guards:[['ironwall',18,8,1],['archer',17,9,1]],ambush:[[5,[['miner',18,5,1],['smith',19,5,1]]],[7,[['rider',10,5],['mage',12,6]]]],
     posts:[[8,6,0,'钥匙架','Key rack'],[8,13,1,'冷泉','Spring'],[19,8,1,'灰库门','Ash vault']],
     gates:[['cave',[9,7],[8,8]],['cave',[17,10],[18,6]]],
@@ -265,7 +265,7 @@
       road([10,4],[12,5],[13,10]);patch('h',0,[8,4],[8,6],[7,7],[9,6])
     },({line,patch,road})=>{
       line('h',1,[8,8],[19,8],[18,5]);line('.',1,[8,8],[8,13],[12,12],[15,9]);line('w',1,[13,7],[13,10])
-      road([9,8],[16,8]);patch('h',1,[10,9],[17,8],[18,6]);patch('.',0,[9,12],[10,12],[14,9],[12,9],[15,7])
+      road([9,8],[16,8]);patch('h',1,[10,9],[17,8],[18,6]);patch('.',0,[9,12],[10,12],[14,9],[12,9],[15,7]);patch('h',0,[11,9],[11,8],[15,8])
     }]
   })
 
@@ -316,13 +316,13 @@
       'Cinder’s mirrors sent furnace light into the gorge. A landslide blocked the messengers. Torin would send the stop signal with Cinder’s own mirrors.'),
     tip:text('以队伍为节点传光，山峰挡光，林地和水面不挡。靠得近一点，前排倒下后还可能有另一条光路。断线后重新计两轮。',
       'Units relay light. Peaks block sight, woods and water do not. Spare mirrors can bridge a casualty. A broken chain resets the two watches.'),
-    routes:text('从①向北挑两段岩脊，再沿③④折向东南。也能沿南湖的三座石岛绕行，避开山口的弓手。先用盾卫挡住北面追兵。',
-      'From 1, follow two northern ridges and bend southeast past 3 and 4. Or follow three small islands in the lake to avoid the archers. Screen the north with guards.'),
+    routes:text('北线的③④两处山脊会遭飞弓射击。也可绕南湖，从三座石岛接光。让东岸砦弩卫与接力队相距两格内，既能护空，又能截击第 4 回合的狮鹫。',
+      'A Sailbow can target the northern ridges at ③ and ④. Alternatively relay the beam across the three stone islands in the southern lake. Keep the eastern Rampart Arbalist within two hexes of a relay to cover it against flyers and intercept the round-four Gryphon.'),
     outro:text('谷底闪了三下，紧接着又闪了三下。回应来自一座早就封死的矿镇。炉工们还活着。',
       'Three flashes rose from below, then three more. They came from a mining town sealed years ago. Its furnace crews were alive.'),
     home:[4,13],keep:[12,2],vets:[[3,11],[6,13]],recruits:[...forge,'falcon','archer','sunwing'],
-    allies:[['ironwall',7,9],['miner',6,10],['runist',8,9],['smith',9,10],['falcon',12,12],['miner',16,10],['ironwall',17,10],['archer',18,12]],
-    enemy:[['rider',6,4],['archer',11,5],['infantry',13,5],['mage',16,5],['rider',18,5],['archer',13,7]],
+    allies:[['ironwall',7,9],['miner',6,10],['runist',8,9],['smith',9,10],['falcon',12,12],['miner',16,10],['ironwall',17,10],['boltguard',18,12]],
+    enemy:[['rider',6,4],['archer',11,5],['infantry',13,5],['mage',16,5],['rider',18,5],['skybow',13,7]],
     ambush:[[4,[['gryphon',19,7],['falcon',20,8]]],[6,[['stag',5,8],['thornbow',4,7]]],[9,[['mage',14,5],['infantry',15,6]]]],
     posts:[[6,11,0,'第一面镜','Source'],[18,11,0,'谷口镜','Receiver'],[9,7,0,'西折角','West bend'],[15,7,0,'东折角','East bend']],
     villages:[[6,6],[18,6],[11,13],[18,14]],fragments:[[8,8],[12,7],[16,8]],vault:['aurora',12,6],
@@ -332,7 +332,7 @@
       patch('w',3,[12,12]);line('m',0,[10,9],[14,9]);line('m',0,[11,10],[13,10])
       road([4,13],[6,11],[9,7],[15,7],[18,11],[18,14]);road([6,11],[6,6],[12,2],[18,6],[18,11])
       road([6,13],[11,13],[18,14]);road([12,12],[12,14]);patch('h',1,[6,11],[9,7],[15,7],[18,11])
-      patch('h',0,[12,7],[12,8],[12,6],[12,12],[9,10],[16,9],[9,12],[15,12])
+      patch('h',0,[12,7],[12,8],[12,6],[12,12],[9,10],[16,9],[9,12],[15,12],[16,11],[17,12])
     }]
   })
 
@@ -349,25 +349,25 @@
       'The lift had one night left. Rivet read the flash code. The crew below had burned beams and doors in turns to keep one final furnace encased in stone.'),
     tip:text('井下①只需保住村旗，地表②必须有人拉索。两处都守住就不会结新冰，即使暂时缺木。③建一级木栅就能加开一班，最后一批只花 2 木。',
       'Keep your flag at 1 and leave an operator at 2 to stop ice forming, even when short on wood. A palisade at 3 doubles lift speed. The last crew needs just 2 wood.'),
-    routes:text('井下有一支先遣队，西井还能补人。巨斧岭旁的林场能保住木材供应。第 4 回合前守住绞索台可阻止密道偷袭。第 5 回合井下有追兵，第 8 回合敌军直扑地表主堡。',
-      'Reinforce the vanguard below through the west shaft. Timber grows by Axe Ridge. Staff the winch before round 4 to stop a surprise attack. Pursuers arrive below on round 5. A surface column closes on the keep on round 8.'),
+    routes:text('地表砦弩卫登丘，隔两格掩护绞索台，赶在第 4 回合前截断密道。井下留铁匠和佩铃者，第 5 回合守后路。林场不能断材，第 8 回合还有敌军偷袭主堡。',
+      'Use the Rampart Arbalist on a surface hill within two hexes of the winch. Hold it before round 4 to close the tunnel. Leave a smith and a Bell bearer below against the round-five pursuit. Keep the logging camp supplied and defend the keep on round 8.'),
     outro:text('最后一批人里站着三指的老矿主。原来他偷走炉心，是为了不让黑砾引爆矿镇。可黑砾已运走了两块点火石。',
       'The three-fingered owner rode the last cage. He had stolen the Heartfire to save the town from Cinder, who had already taken two ignition stones.'),
     home:[5,14],keep:[25,5],vets:[[3,13],[7,16]],recruits:[...forge,'archer','stag','thornbow'],enemies:['archer','mage','rider','miner'],
-    allies:[['ironwall',9,12],['miner',7,11],['smith',9,13],['runist',8,12],['archer',11,13],['miner',10,11,1],['ironwall',11,11,1],['smith',10,12,1],['runist',12,12,1]],
-    enemy:[['rider',14,6],['archer',16,7],['groveblade',18,10],['infantry',20,10],['mage',16,5],['infantry',14,10,1],['runist',17,10,1],['archer',16,8,1]],
+    allies:[['ironwall',9,12],['miner',7,11],['smith',9,13],['runist',8,12],['boltguard',11,13],['miner',10,11,1],['ironwall',11,11,1],['smith',10,12,1],['runist',12,12,1]],
+    enemy:[['wispwing',14,6],['archer',16,7],['groveblade',18,10],['infantry',20,10],['mage',16,5],['infantry',14,10,1],['runist',17,10,1],['archer',16,8,1]],
     guards:[['archer',19,8],['miner',18,8,1]],
     posts:[[14,10,1,'炉工镇','Furnace town'],[13,10,0,'绞索台','Winch'],[18,11,0,'副井村','Spare cage']],
-    ambush:[[4,[['groveblade',6,12],['archer',7,13],['mage',5,11]],null,1],[5,[['miner',16,13,1],['smith',17,13,1]]],[8,[['rider',7,8],['mage',6,9],['archer',8,8]]],[10,[['ironwall',21,12],['runist',20,13]],null,2],[12,[['ironwall',16,9,1],['runist',15,8,1]]]],
+    ambush:[[4,[['groveblade',6,12],['archer',7,13],['mage',5,11]],null,1],[5,[['miner',16,13,1],['smith',17,13,1]]],[8,[['rider',7,8],['mage',6,9],['outrider',8,8]]],[10,[['ironwall',21,12],['runist',20,13]],null,2],[12,[['ironwall',16,9,1],['runist',15,8,1]]]],
     gates:[['cave',[8,14],[9,12]],['cave',[21,8],[20,7]]],villages:[[14,10,1],[18,11],[11,7],[9,16],[23,14],[18,6,1]],
     fragments:[[10,13],[14,12,1],[18,9,1]],vault:['crown',15,11,1],
     goods:[['boots',8,13],['bell',12,11,1],['cloak',13,11,1],['prism',11,10],['purse',9,11]],
     deposits:[['wood',8,10],['stone',9,15],['metal',11,12,1],['crystal',17,9,1],['gem',19,12],['wood',21,6],['stone',24,8]],
-    wards:[ward('node',[17,9,1],'slagboar',{attack:22,promoted:1,hp:80})],
+    wards:[ward('node',[17,9,1],'shardling',{attack:22,promoted:1,hp:80})],
     plan:[({patch,line,road})=>{
       patch('f',3,[8,10],[20,12],[23,4]);patch('h',4,[14,10],[9,14]);patch('m',2,[0,0],[0,19],[30,19],[30,0])
       line('w',1,[0,4],[10,5],[18,8],[29,14]);road([5,14],[13,10],[18,11],[21,8],[25,5]);road([5,14],[11,7],[14,6],[25,5])
-      patch('h',1,[13,10],[18,11],[11,10]);patch('f',0,[8,10],[21,6]);patch('h',0,[16,7],[16,5],[20,10],[24,8],[19,8],[8,8])
+      patch('h',1,[13,10],[18,11],[11,10]);patch('f',0,[8,10],[21,6]);patch('h',0,[16,7],[16,5],[20,10],[24,8],[19,8],[8,8],[12,11],[11,11])
     },({line,patch})=>{
       line('h',2,[9,12],[14,10],[20,7]);line('.',1,[14,10],[16,13],[18,13],[20,7])
       patch('h',1,[16,8],[18,6],[18,9]);patch('h',0,[11,12],[17,9],[14,12],[15,11])
@@ -445,12 +445,13 @@
   const mass=idx=>idx.reduce((sum,i)=>sum+[2,3,5,4][i],0)
   // Only peaks interrupt the signal. Spares are allowed, so use reachability
   // rather than requiring a particular route or the two suggested lookouts.
-  function chain(s){
+  function chain(s,mirror=relayMirror(s)){
     const first=at(s,0),last=at(s,1)
     if(!first||!last)return false
     const reach=new Set([first])
     for(const p of reach)for(const u of s.units){
-      if(u.side||reach.has(u)||M.distance(u,p)>4||!M.sight(s,p,u))continue
+      const range=u===mirror||p===mirror?6:4
+      if(u.side||reach.has(u)||M.distance(u,p)>range||!M.sight(s,p,u))continue
       if(u===last)return true
       reach.add(u)
     }
@@ -505,7 +506,11 @@
       }
       case 3:
         if(s.round>=2){
-          if(at(s,q.station)){
+          if(railSignal(s)){
+            q.station++
+            s.pact.used=1
+            M.pactReport(events,'雾爪猞猁听见暗号，矿车驶过空站②。','The lynx hears your signal. The cart passes empty stop ②.')
+          }else if(at(s,q.station)){
             q.station++
             say('矿车通过第 '+q.station+' 站。','Cart cleared stop '+q.station+'.')
           }else{
@@ -519,7 +524,13 @@
       case 4:{
         const pumps=Number(!!at(s,1))+Number(!!at(s,2))
         if(held(s,0)&&pumps){
-          q.water=Math.min(12,q.water+2*pumps+Number(held(s,3)))
+          const flow=2*pumps+Number(held(s,3))
+          const extra=pumps===1&&inDuct(s)?Math.max(0,Math.min(2,12-q.water-flow)):0
+          if(extra>0){
+            s.pact.used+=extra
+            M.pactReport(events,'青礁巨龟引流，额外排水 '+extra+' 格。','The turtle diverts the current. Extra drainage +'+extra+'.')
+          }
+          q.water=Math.min(12,q.water+flow+extra)
           say('已排水 '+q.water+'/12','Water drained '+q.water+'/12')
         }else if(pumps)say('水轮失守，水泵停转。','The wheel is lost. Pumps are stopped.')
         if(s.round===3&&q.water<4)return ['lost','quest']
@@ -568,6 +579,10 @@
       }
       case 9:{
         const linked=chain(s)
+        if(linked&&relayMirror(s)&&!chain(s,null)){
+          s.pact.used++
+          M.pactReport(events,'晶簇精灵接住远光，两镜相通。','The Shardling bends the distant beam. Both mirrors are linked.')
+        }
         if(linked||q.light)say(linked?'谷底传来了回光。':'光路中断，重新传光。',linked?'A reply from below.':'Beam broken. Signal again.')
         q.light=linked?q.light+1:0
         break
@@ -610,6 +625,13 @@
       const exposed=s.units.filter(a=>!a.side&&!'hk'.includes(M.atLayer(s,a.z).tiles[a.y][a.x]))
       for(const a of exposed)a.hp=Math.max(1,a.hp-9)
       if(exposed.length)M.bookReport(events,'热浪灼伤 '+exposed.length+' 队。','Heat swept over '+exposed.length+' companies.')
+      return
+    }
+    const lizard=absorb(s)
+    if(lizard){
+      lizard.sp=M.skillPoints(lizard)-4
+      s.pact.used++
+      M.pactReport(events,'赤焰蜥消耗 4 技能点吸走灼热。钥匙仍热。','The lizard spends 4 SP to prevent the burn. The key stays hot.')
       return
     }
     u.hp=Math.max(1,u.hp-9)
@@ -694,7 +716,7 @@
       case 5:return (q.breach?T('尽失 1/2','Loss 1/2'):ready(s)?T('锻坊达标','Forge II ✓'):T('需二级锻坊','Need forge II'))+' · '+flags(s,[0,1,2])
       case 6:return flags(s,[0,1,2])+T(' · 隔格三角',' · Triangle')
       case 7:return !q.carrier?T('去①取钥匙 · 丘堡外 −9','Take 1 · −9 off hills/keeps'):(q.cold?T('已冷却 → ③','Cold → 3'):
-        T('每轮 −9 · 生命 ','−9/turn · HP ')+crew(s).hp+'/24')
+        (absorb(s)?T('吸热 · 生命 ','Heat shield · HP '):T('每轮 −9 · 生命 ','−9/turn · HP '))+crew(s).hp+'/24')
       case 8:return flags(s,[0,1,2])+(!q.votes?T(' · 敌控 ',' · Enemy ')+[0,1,2].filter(i=>owner(s,i)===1).length+'/3':T(' · 议事厅 ',' · Hall ')+q.sealed+'/2')
       case 9:return flags(s,[0,1])+' · '+(chain(s)?T('光路已通','Linked'):T('光路中断','Broken'))
       case 10:return flags(s,[0,1,2])+T(' · 结冰 ',' · Ice ')+q.lost+'/5'
@@ -762,8 +784,12 @@
   }
   const relay=s=>[marks(s)[0],{x:9,y:12,z:0},{x:12,y:12,z:0},{x:15,y:12,z:0},marks(s)[1]]
   function triangle(s,i){
+    // A vault guardian can occupy a vertex without appearing in s.units.
+    // Choose the other triangle until it leaves, even with two allies in place.
+    const guardians=M.wildUnits?.(s)??[]
     const score=a=>a.reduce((v,p)=>v+(ours(s,p)?5:s.units.some(u=>!M.distance(u,p))?-2:0),0)
-    return axes(marks(s)[i]).sort((a,b)=>score(b)-score(a))[0]
+    const choices=axes(marks(s)[i]).sort((a,b)=>score(b)-score(a))
+    return choices.find(a=>!a.some(p=>guardians.some(g=>!M.distance(g,p))))??choices[0]
   }
   function reserved(s,u){
     const c=s.chapter,q=s.quest,p=marks(s),i=p.findIndex(v=>!M.distance(v,u))
@@ -883,6 +909,9 @@
   function tactics(s,u,v,adj,from,to,add,attack,retaliation){
     const q=s.quest,p=marks(s)
     switch(s.chapter){
+      case 0:
+        if(u.side&&v.x>=9&&to!=='h')add(text('东岸弩阵','East bank battery'),30)
+        break
       case 1: {
         if(!u.side)break
         // A counter preview can put the attacker on a different plate.
@@ -902,6 +931,14 @@
       case 4:
         if(u.side&&[1,2].some(i=>!M.distance(v,p[i]))&&adj.protectors.some(a=>a.type==='smith'||a.hero||a.gear==='bell'))
           add(text('水泵护罩','Pump shield'),-40)
+        break
+      case 6:
+        // The previewed defender may have just moved off the other vertex.
+        if(u.side&&to==='h'&&p.some((pin,i)=>!flag(q.pins,i)&&M.distance(pin,v)===1&&
+            axes(pin).some(a=>a.some(t=>!M.distance(t,v))&&a.some(t=>{
+              const partner=ours(s,t)
+              return partner&&partner.id!==v.id&&floor(s,partner)==='h'
+            }))))add(text('三角支撑','Triangular brace'),-30)
         break
       case 7:
         if(u.side&&!u.z&&!q.carrier)add(text('炉火外泄','Escaping heat'),45)
@@ -923,5 +960,67 @@
         }
     }
   }
+  const helper=s=>s.pact?.ally?M.pactUnit(s):undefined
+  const floor=(s,u)=>M.atLayer(s,u.z).tiles[u.y][u.x]
+  function railSignal(s){
+    if(s.quest.station!==1||!s.pact||s.pact.used)return false
+    const post=marks(s)[1],lynx=M.pactGuard(s)
+    return lynx&&s.wild[s.pact.den].phase==='waiting'&&lynx.hp===M.stats(lynx).hp&&
+      !s.units.some(u=>!M.distance(u,post))&&s.units.some(u=>!u.side&&u.gear==='cloak'&&
+        floor(s,u)==='h'&&M.distance(u,lynx)===1&&M.distance(u,post)===1)
+  }
+  function inDuct(s){
+    const u=helper(s)
+    return u?.z===0&&floor(s,u)==='w'&&M.distance(u,marks(s)[0])<=2
+  }
+  function absorb(s){
+    const u=helper(s),bearer=crew(s)
+    if(u&&bearer&&!s.quest.cold&&M.distance(u,bearer)===1&&floor(s,u)==='h'&&M.skillPoints(u)>=4)return u
+  }
+  function relayMirror(s){
+    const u=helper(s)
+    if(u&&!M.distance(u,relay(s)[2]))return u
+  }
+  Object.assign(M.pactPlans??={},{
+    forge4:{
+      type:'mistlynx',stationary:true,title:text('披风旗语','A cloak for a flag'),
+      task:text('让雾爪猞猁满血、平静守着碎片。轮到②时保持空站，派影叶披风穿戴者守在同时紧邻②和猞猁的山丘，撑过敌军行动。',
+        'Leave the wild lynx calm and unharmed at its fragment. When ② is next, keep it empty. Hold a hill adjacent to both the lynx and ② with a Veil cloak wearer through the enemy turn.'),
+      reward:text('矿车直接通过②，刹车无磨损。敌军占站会挡住矿车。',
+        'Clear ② without brake wear. An enemy on the stop blocks the signal.'),
+      valid:(s,p)=>!p.progress&&p.used<=1&&(!p.used||s.quest?.station>=2),
+      status:(s,p)=>p.used?text('已传旗语','Signal sent'):s.quest.station>1?text('已过②','Past ②'):railSignal(s)?text('旗语就位','Signal ready'):text('等候②的旗语','Awaiting the signal at ②')
+    },
+    forge5:{
+      type:'shellback',camp:{x:8,y:6,z:0,terms:{gold:16,stone:5,hp:100}},title:text('龟背分洪','A living sluice'),
+      task:text('收服青礁巨龟，让它在地表①水轮村两格内的河中守至轮末。仍须控制①，地下恰有一台水泵有人值守。',
+        'Recruit the Jade Reef Turtle and hold it in the river within 2 hexes of ① through the enemy turn. Own wheel village ① and staff exactly one underground pump.'),
+      reward:text('每轮多排 2 格，相当于替另一台泵值守。不能叠加双泵，第三轮限期不变。',
+        'Drain 2 more per round in place of the missing pump. No bonus with both staffed. The round 3 deadline stands.'),
+      valid:(s,p)=>!p.progress&&(!p.used||p.ally>0&&2*p.used<=s.quest?.water),
+      status:(s,p)=>text((inDuct(s)?'龟已入水':'等候入水')+' · 已分洪 '+p.used,
+        (inDuct(s)?'In the channel':'Awaiting the turtle')+' · Diverted '+p.used)
+    },
+    forge8:{
+      type:'emberlizard',camp:{x:9,y:6,z:0,terms:{gold:16,metal:2,hp:100}},title:text('食火的旅伴','The fire eater'),
+      task:text('收服赤焰蜥，让它在我方收兵时站在热钥匙携带者旁的山丘上，并预留 4 技能点。',
+        'Recruit the Ember Lizard. At the end of your turn have it stand on a hill next to the hot key bearer with 4 SP left.'),
+      reward:text('自动消耗 4 技能点，免除本轮 9 点灼伤。钥匙仍热，保留克制加成，开锁仍需 24 生命。',
+        'Automatically spend 4 SP to prevent this turn’s 9 burn damage. The key stays hot. Keep the counter bonus and meet the 24 HP requirement.'),
+      valid:(s,p)=>!p.progress&&(!p.used||p.ally>0&&p.used<=s.round),
+      status:(s,p)=>s.quest.cold?text('钥匙已淬冷','Key quenched'):text((absorb(s)?'可吸热':'尚不可吸热')+' · 已护送 '+p.used+' 轮',
+        (absorb(s)?'Ready':'Not ready')+' · Turns shielded '+p.used)
+    },
+    forge10:{
+      type:'shardling',camp:{x:8,y:14,z:0,terms:{gold:16,crystal:2,hp:100}},title:text('南岛的第三面镜','The island mirror'),
+      task:text('收服晶簇精灵，接替银羽隼驻守南侧中央山丘（13,13）。①②仍需各有友军，连通两轮。',
+        'Recruit the Shardling and replace the Silver Falcon on the central hill in the south (13,13). Keep both ① and ② staffed and linked for two rounds.'),
+      reward:text('仅与这面晶镜相接的光路可延伸至 6 格。其余仍为 4 格，山峰仍遮光。',
+        'Only links to or from this mirror can span 6 hexes. Other links span 4. Peaks still block the beam.'),
+      valid:(s,p)=>!p.progress&&(!p.used||p.ally>0&&p.used<=s.round),
+      status:(s,p)=>text((relayMirror(s)?'晶镜就位':'晶镜未就位')+' · 远传 '+p.used+' 轮',
+        (relayMirror(s)?'Mirror ready':'Mirror absent')+' · Extended links '+p.used)
+    }
+  })
   Object.assign(M.books.forge,{init,done,progress,turn,after,valid,front,reserved,ai,summary,hint,economy,funded,shock,tactics})
 })()

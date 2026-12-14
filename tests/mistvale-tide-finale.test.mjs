@@ -17,9 +17,11 @@ function play(s,action) {
 
 const equip = (id,item) => ({kind:'equip',id,item})
 const plans = [
-  ['IX — take the two quays, tap wood and stone and leave the central island until later', [
-    move(2,7,6),move(3,8,7),equip(3,'prism'),move(4,9,14),move(5,6,12),equip(5,'boots'),
-    move(6,10,5),move(7,13,15),move(8,9,13)
+  ['IX — arm the northern ranger and fly straight to the iron mine', [
+    move(2,7,6),move(3,8,7),equip(6,'prism'),move(4,9,14),move(5,6,12),equip(5,'boots'),
+    // The ranger counters the northern rider. Send the guard for the purse
+    // so the falcon can reach island iron before the east-pier push.
+    move(6,10,5),move(7,13,15),move(8,16,9),move(9,9,13)
   ]],
   ['X — occupy both lenses under the cover of a bell and a ridge archer', [
     move(2,9,7),equip(2,'prism'),move(3,5,6),equip(3,'bell'),move(4,6,12),move(5,6,4),
@@ -33,9 +35,9 @@ const plans = [
   ['XII — avoid the exposed bridge, control crystal production and reinforce the west mine', [
     move(6,10,6),move(2,7,10),equip(3,'prism'),move(5,10,15),move(7,8,17),equip(7,'boots'),
     move(7,7,16),{kind:'travel',id:7},move(21,9,14),equip(21,'bell'),
-    // Keep the coral healer beside the lancer, within striking distance of the
-    // rider after its charge. This leaves a choice between healing and a counter.
-    move(4,7,11),move(9,6,14)
+    // The guard, healer and prism carrier hold the bank together. This
+    // avoids the 14 HP ebb pulse and leaves the siren free to cross at flood.
+    move(4,7,11),move(9,6,14),move(3,8,10)
   ]]
 ]
 

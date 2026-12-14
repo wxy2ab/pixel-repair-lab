@@ -1,0 +1,31 @@
+{
+  "digest": "3aac8c8b01b2c695d97924c2594433bb4daf97aa1b7c1f25dfefcd7c0b5b503d",
+  "count": 96,
+  "sha256": "f6a6ea5ba4179f5a9099d4a41f1172c058a90d7ef90a2cc01e7a7b7850eb3a93",
+  "stats": [
+    {
+      "k": 0,
+      "played": 192,
+      "wins": 96,
+      "draws": 1
+    },
+    {
+      "k": 1,
+      "played": 192,
+      "wins": 118,
+      "draws": 0
+    },
+    {
+      "k": 2,
+      "played": 192,
+      "wins": 103,
+      "draws": 0
+    },
+    {
+      "k": 3,
+      "played": 192,
+      "wins": 87,
+      "draws": 35
+    }
+  ]
+}

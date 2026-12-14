@@ -38,7 +38,9 @@ function pairs(t, chapter, direct, planned) {
 
 test('VI — taking both mines and the stone pit accelerates tier IV construction and casting', t => {
   const [purse,,,,bell,equipBell] = openings[6]
-  const games = pairs(t,6,[purse,bell,equipBell],openings[6])
+  // Commit the miner to the central road. Leaving him idle now lets the
+  // deployment AI take the northern mine before the first turn ends.
+  const games = pairs(t,6,[purse,move(2,11,8),bell,equipBell],openings[6])
   for (const [a,b] of games) {
     const output = s => M.economy.production(s,0)
     assert.equal(M.income(b.start) - M.income(a.start),8)
@@ -77,7 +79,13 @@ test('XI — the western quarry still supplies a comeback after losing the first
     assert.equal(M.fragments(b.start),M.fragments(a.start) + 1)
     assert.equal(b.start.units.find(u => u.id === 3).gear,'bell')
   }
-  assert.ok(games.some(([,b]) => b.end.phase === 'won' && b.end.signals === 0b110 &&
-    M.ecoMarkers(b.end).some(p => p.kind === 'node' && p.type === 'stone' && p.x === 9 && p.side === 0)),
+  // The usual rider now holds West. Test the fallback separately by sending
+  // it to reinforce the central ridge immediately after taking the quarry.
+  // The relief bow holds the ridge directly beside the central guard,
+  // within its screen as the western column breaks through.
+  const fallback = replay(11,2026,[west[0],move(2,15,10),...openings[11].slice(2),move(4,18,8)]).end
+  assert.equal(fallback.phase,'won')
+  assert.equal(fallback.signals,0b110)
+  assert.ok(M.ecoMarkers(fallback).some(p => p.kind === 'node' && p.type === 'stone' && p.x === 9 && p.side === 0),
     'Hold East and Center after West falls while retaining production behind the line')
 })

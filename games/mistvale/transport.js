@@ -159,6 +159,18 @@
     events.push({kind:'transport',op,id,side:u.side,message:messages[op]})
     return true
   }
+  // A new company at a working shipyard can embark on its next turn.
+  // Save the posted fare only if a water step shortens the approach.
+  function skiffReserve(s,cell,nearest){
+    const map=M.mapOf(s)
+    if(!map.docks||map.front==='trade'||map.rules?.city||cell.z===1)return 0
+    const dock=map.docks.find(d=>d.kind==='ship'&&M.distance(cell,d)<=1&&
+      !s.units.some(v=>v.side!==s.side&&M.distance(v,d)===0))
+    if(!dock)return 0
+    const tiles=M.atLayer(s,cell.z).tiles,dist=nearest(cell)
+    return M.neighbors(cell.x,cell.y,cell.z).some(p=>tiles[p.y]?.[p.x]==='w'&&
+      (s.side||!s.fog||M.explored(s,p))&&nearest(p)<dist)?price(s,dock).gold??0:0
+  }
   function transportAI(s){
     const map=M.mapOf(s)
     if(!map.docks?.length)return
@@ -259,5 +271,5 @@
     return true
   }
   Object.assign(M,{validDocks,validTransport,travelMode,travelBuff,travelBase,travelTerrain,travelTactics,
-    travelRoute,travelReady,transportAct,transportAI,transportPanel,transportClick})
+    travelRoute,travelReady,transportAct,transportAI,skiffReserve,transportPanel,transportClick})
 })()

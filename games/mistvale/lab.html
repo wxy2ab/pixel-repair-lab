@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b24">
+  <title>雾河战记 · 搜索演练室</title>
+  <link rel="icon" href="art/crest.svg">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <header><img src="art/crest.svg" alt="" width="36" height="41"><strong id="brand"></strong>
+    <button id="help"></button><button id="language">EN</button></header>
+  <main>
+    <div class="title"><div><small id="kicker"></small><h1 id="name"></h1></div>
+      <nav><button id="prev">‹</button><select id="sample"></select><button id="next">›</button></nav>
+    </div>
+    <div class="layout">
+      <section>
+        <div class="row meta"><span id="turn"></span><span id="seed"></span></div>
+        <div id="field"><canvas id="scene"></canvas><div id="hexes"></div></div>
+        <div id="legend"></div>
+        <div id="sides"></div>
+      </section>
+      <section>
+        <div class="row"><h2 id="compare"></h2><button id="practice"></button></div>
+        <div id="top"></div>
+        <div id="picked"></div>
+        <div class="row filter"><h2 id="count"></h2><select id="sort"></select></div>
+        <div id="titles" class="columns"></div>
+        <div id="list"></div>
+        <button id="locate"></button>
+        <div id="caption"></div>
+      </section>
+    </div>
+    <footer id="foot"></footer>
+  </main>
+  <dialog><button id="close">×</button><div id="notes"></div></dialog>
+  <script src="units.js"></script>
+  <script src="abilities.js"></script>
+  <script src="engine.js"></script>
+  <script src="terrain.js"></script>
+  <script src="search-weights.js"></script>
+  <script src="super-search.js"></script>
+  <script src="lab-data.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

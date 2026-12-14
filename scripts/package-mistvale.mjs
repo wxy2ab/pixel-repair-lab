@@ -27,5 +27,11 @@ if (/art\/[^'"]{1,40}\.(png|svg)|<script src=|<link rel="stylesheet"/.test(page)
   throw new Error('Unbundled resources found')
 }
 await mkdir(new URL('./', out), { recursive: true })
+// The standalone game must work even when moved without its sibling
+// files. Store trusted markup as inert JSON until the player opens trials.
+await import('./package-mistvale-front.mjs')
+const trial = await readFile(new URL('Mistvale-Front.html', out), 'utf8')
+const embedded = JSON.stringify(trial).replaceAll('<', '\\u003c')
+page = page.replace('</body>', () => '<script type="application/json" id="legion-bundle">' + embedded + '</script>\n</body>')
 await writeFile(out, page)
 console.log(fileURLToPath(out))
