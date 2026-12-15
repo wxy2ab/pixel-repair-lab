@@ -137,6 +137,8 @@ async function blueTurn({s,map,version}){
 
 for(const version of versions)test('offline V'+version+' search and all blue commands agree with Node on generated defense drills',async t=>{
   const {M}=await import('../scripts/mistvale-v5-runtime.mjs')
+  // Compare against the same shared balance rules used by the live page.
+  await import('../games/mistvale/v12-balance.js')
   if(version===6){
     await import('../games/mistvale/v6-ice.js')
     await import('../games/mistvale/v6-policy.js')

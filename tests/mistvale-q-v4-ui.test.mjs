@@ -88,6 +88,8 @@ test('offline mobile uses real V4 networks, with the same search and live orders
   if(!page)return
   const {drill}=await import('../scripts/mistvale-v4-drills.mjs')
   const {M}=await import('../scripts/mistvale-v4-runtime.mjs')
+  // The live page uses the shared balance rules even when V4 is selected.
+  await import('../games/mistvale/v12-balance.js')
   await import('../games/mistvale/v4-weights.js')
   await import('../games/mistvale/v4-fog-weights.js')
   for(const i of [4,6001]){
