@@ -1,0 +1,11 @@
+{
+  "id": "advanced/pass2-siege",
+  "rival": "v131",
+  "digest": "cfb70f115be20fbc8f27707e78bd3c7f9a068079d9fefd49b790d499cc6f304a",
+  "sha": "3c8868d9e32feb1b6f6b7e6e967f43905374df969fbf9fb67d187053439dd5c5",
+  "games": 216,
+  "maps": 72,
+  "wins": 77,
+  "timeouts": 70,
+  "active": 126
+}

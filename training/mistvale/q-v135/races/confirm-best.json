@@ -1,0 +1,74 @@
+{
+  "digest": "ee54bd44ee96ddcf53656048d78d5d45d9e0bca61ff68bf7be54fb39912290f0",
+  "sha": "04ad8a8a146b1ada415033e6ccfd42088c368dfd01fda8112977de113bc6fe23",
+  "dusk": {
+    "v124": {
+      "games": 24,
+      "maps": 24,
+      "wins": 16,
+      "previousWins": 15,
+      "rate": 66.7,
+      "previousRate": 62.5,
+      "kept": 13,
+      "gained": 3,
+      "lost": 2,
+      "neither": 6,
+      "gapPP": 4.2,
+      "gapCI": [
+        -12.5,
+        20.8
+      ],
+      "timeouts": 1
+    },
+    "v131": {
+      "games": 24,
+      "maps": 24,
+      "wins": 11,
+      "previousWins": 11,
+      "rate": 45.8,
+      "previousRate": 45.8,
+      "kept": 10,
+      "gained": 1,
+      "lost": 1,
+      "neither": 12,
+      "gapPP": 0,
+      "gapCI": [
+        -12.5,
+        12.5
+      ],
+      "timeouts": 1
+    }
+  },
+  "tide": {
+    "v124": {
+      "games": 24,
+      "maps": 24,
+      "wins": 4,
+      "previousWins": 4,
+      "rate": 16.7,
+      "previousRate": 16.7,
+      "kept": 4,
+      "gained": 0,
+      "lost": 0,
+      "neither": 20,
+      "gapPP": 0,
+      "gapCI": null,
+      "timeouts": 0
+    },
+    "v131": {
+      "games": 24,
+      "maps": 24,
+      "wins": 3,
+      "previousWins": 3,
+      "rate": 12.5,
+      "previousRate": 12.5,
+      "kept": 3,
+      "gained": 0,
+      "lost": 0,
+      "neither": 21,
+      "gapPP": 0,
+      "gapCI": null,
+      "timeouts": 15
+    }
+  }
+}

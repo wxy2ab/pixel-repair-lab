@@ -1,0 +1,13 @@
+{
+  "split": "train",
+  "arm": "ambush",
+  "count": 84,
+  "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+  "games": 252,
+  "sha": "80dfd4026037eeb93eab5ee5fcf677ef8c44bf29cd84626403059d30d0dad886",
+  "wins": 131,
+  "timeouts": 23,
+  "changed": 153,
+  "actions": 523,
+  "pairs": 221
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "stage": "plain",
+    "trainActions": 97200,
+    "rehearsal": 0,
+    "validationBoards": 1800,
+    "top1": 0.6827777777777778,
+    "meanRegret": 6.058438888888893,
+    "greedyRegret": 12.985083333333337,
+    "normalizedMAE": 0.38876217388174417
+  },
+  {
+    "stage": "terrain",
+    "trainActions": 96574,
+    "rehearsal": 12150,
+    "validationBoards": 1798,
+    "top1": 0.4271412680756396,
+    "meanRegret": 15.330077864293672,
+    "greedyRegret": 23.873364849833155,
+    "normalizedMAE": 0.5700216789039856
+  },
+  {
+    "stage": "squad",
+    "trainActions": 61626,
+    "rehearsal": 24222,
+    "validationBoards": 1181,
+    "top1": 0.41320914479254867,
+    "meanRegret": 13.778475867908556,
+    "greedyRegret": 17.852337002540196,
+    "normalizedMAE": 0.4521414892106014
+  }
+]

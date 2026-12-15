@@ -1,0 +1,955 @@
+{
+  "oldMaps": 3936,
+  "code": "ac27d3591dd2c61a1d30cea6875bebd6b768b41ecf57d7a4dd48bf2c2c80ad16",
+  "publishedPolicy": "e8727de4c7e7f3aa83d9d01cd5e3b630025a2abe06c89ba680f9109dee8482fc",
+  "prior": "e5b9eb32ca99ec5b6f2f3c30a87685aaecfe03c61ecd1982d4df955ca0239396",
+  "heldOut": "9f21e72f581736e57798e617fa8c1d6614fb67ccbff2bb2c601b5c0e561efa8e",
+  "versus131": "2f8db1300c73ba40844649f9c1fe65d6958ef7df93fd9d3b7009bd32eeed50a1",
+  "changed": 619,
+  "direct": {
+    "all": {
+      "games": 324,
+      "wins": 72,
+      "draws": 150,
+      "losses": 102,
+      "timeouts": 150,
+      "rate": 22.2,
+      "matchedRate": 18.6,
+      "gapPP": 3.6,
+      "maps": 108,
+      "rateCI": [
+        18.8,
+        25.9
+      ],
+      "gapCI": [
+        -0.2,
+        7.5
+      ],
+      "lostLord": 133,
+      "remnantWins": 0,
+      "meanRounds": 38.8,
+      "rivalSeats": 720,
+      "rivalWins": 102,
+      "rivalRate": 14.2
+    },
+    "duel": {
+      "games": 72,
+      "wins": 31,
+      "draws": 10,
+      "losses": 31,
+      "timeouts": 10,
+      "rate": 43.1,
+      "matchedRate": 43.1,
+      "gapPP": 0,
+      "maps": 36,
+      "rateCI": [
+        36.1,
+        50
+      ],
+      "gapCI": [
+        -9.7,
+        9.7
+      ],
+      "lostLord": 31,
+      "remnantWins": 0,
+      "meanRounds": 21.7,
+      "rivalSeats": 72,
+      "rivalWins": 31,
+      "rivalRate": 43.1
+    },
+    "three": {
+      "games": 108,
+      "wins": 19,
+      "draws": 55,
+      "losses": 34,
+      "timeouts": 55,
+      "rate": 17.6,
+      "matchedRate": 15.7,
+      "gapPP": 1.9,
+      "maps": 36,
+      "rateCI": [
+        11.1,
+        25
+      ],
+      "gapCI": [
+        -4.6,
+        8.8
+      ],
+      "lostLord": 43,
+      "remnantWins": 0,
+      "meanRounds": 40.3,
+      "rivalSeats": 216,
+      "rivalWins": 34,
+      "rivalRate": 15.7
+    },
+    "four": {
+      "games": 144,
+      "wins": 22,
+      "draws": 85,
+      "losses": 37,
+      "timeouts": 85,
+      "rate": 15.3,
+      "matchedRate": 8.6,
+      "gapPP": 6.7,
+      "maps": 36,
+      "rateCI": [
+        10.4,
+        20.1
+      ],
+      "gapCI": [
+        1.6,
+        12
+      ],
+      "lostLord": 59,
+      "remnantWins": 0,
+      "meanRounds": 46.3,
+      "rivalSeats": 432,
+      "rivalWins": 37,
+      "rivalRate": 8.6
+    },
+    "fog": {
+      "games": 162,
+      "wins": 34,
+      "draws": 84,
+      "losses": 44,
+      "timeouts": 84,
+      "rate": 21,
+      "matchedRate": 16,
+      "gapPP": 4.9,
+      "maps": 54,
+      "rateCI": [
+        16.7,
+        25.3
+      ],
+      "gapCI": [
+        0.7,
+        9.2
+      ],
+      "lostLord": 61,
+      "remnantWins": 0,
+      "meanRounds": 41.7,
+      "rivalSeats": 360,
+      "rivalWins": 44,
+      "rivalRate": 12.2
+    },
+    "partial": {
+      "games": 90,
+      "wins": 23,
+      "draws": 38,
+      "losses": 29,
+      "timeouts": 38,
+      "rate": 25.6,
+      "matchedRate": 20,
+      "gapPP": 5.6,
+      "maps": 30,
+      "rateCI": [
+        18.9,
+        32.2
+      ],
+      "gapCI": [
+        -3.3,
+        14.8
+      ],
+      "lostLord": 37,
+      "remnantWins": 0,
+      "meanRounds": 36.7,
+      "rivalSeats": 200,
+      "rivalWins": 29,
+      "rivalRate": 14.5
+    },
+    "clear": {
+      "games": 72,
+      "wins": 15,
+      "draws": 28,
+      "losses": 29,
+      "timeouts": 28,
+      "rate": 20.8,
+      "matchedRate": 22.7,
+      "gapPP": -1.9,
+      "maps": 24,
+      "rateCI": [
+        13.9,
+        29.2
+      ],
+      "gapCI": [
+        -8.8,
+        5.6
+      ],
+      "lostLord": 35,
+      "remnantWins": 0,
+      "meanRounds": 34.8,
+      "rivalSeats": 160,
+      "rivalWins": 29,
+      "rivalRate": 18.1
+    },
+    "one": {
+      "games": 162,
+      "wins": 32,
+      "draws": 86,
+      "losses": 44,
+      "timeouts": 86,
+      "rate": 19.8,
+      "matchedRate": 15.9,
+      "gapPP": 3.8,
+      "maps": 54,
+      "rateCI": [
+        15.4,
+        24.1
+      ],
+      "gapCI": [
+        -1,
+        8.6
+      ],
+      "lostLord": 58,
+      "remnantWins": 0,
+      "meanRounds": 42.1,
+      "rivalSeats": 360,
+      "rivalWins": 44,
+      "rivalRate": 12.2
+    },
+    "two": {
+      "games": 54,
+      "wins": 9,
+      "draws": 33,
+      "losses": 12,
+      "timeouts": 33,
+      "rate": 16.7,
+      "matchedRate": 16.7,
+      "gapPP": 0,
+      "maps": 18,
+      "rateCI": [
+        9.3,
+        25.9
+      ],
+      "gapCI": [
+        -8.3,
+        9.3
+      ],
+      "lostLord": 20,
+      "remnantWins": 0,
+      "meanRounds": 41.2,
+      "rivalSeats": 120,
+      "rivalWins": 12,
+      "rivalRate": 10
+    },
+    "open": {
+      "games": 54,
+      "wins": 17,
+      "draws": 9,
+      "losses": 28,
+      "timeouts": 9,
+      "rate": 31.5,
+      "matchedRate": 28.4,
+      "gapPP": 3.1,
+      "maps": 18,
+      "rateCI": [
+        24.1,
+        38.9
+      ],
+      "gapCI": [
+        -6.5,
+        13
+      ],
+      "lostLord": 32,
+      "remnantWins": 0,
+      "meanRounds": 27.9,
+      "rivalSeats": 120,
+      "rivalWins": 28,
+      "rivalRate": 23.3
+    },
+    "restricted": {
+      "games": 270,
+      "wins": 55,
+      "draws": 141,
+      "losses": 74,
+      "timeouts": 141,
+      "rate": 20.4,
+      "matchedRate": 16.7,
+      "gapPP": 3.7,
+      "maps": 90,
+      "rateCI": [
+        16.7,
+        24.1
+      ],
+      "gapCI": [
+        -0.3,
+        7.7
+      ],
+      "lostLord": 101,
+      "remnantWins": 0,
+      "meanRounds": 41,
+      "rivalSeats": 600,
+      "rivalWins": 74,
+      "rivalRate": 12.3
+    },
+    "war": {
+      "games": 174,
+      "wins": 38,
+      "draws": 89,
+      "losses": 47,
+      "timeouts": 89,
+      "rate": 21.8,
+      "matchedRate": 18.9,
+      "gapPP": 3,
+      "maps": 60,
+      "rateCI": [
+        17.2,
+        26.4
+      ],
+      "gapCI": [
+        -0.9,
+        7.3
+      ],
+      "lostLord": 65,
+      "remnantWins": 0,
+      "meanRounds": 35.1,
+      "rivalSeats": 372,
+      "rivalWins": 47,
+      "rivalRate": 12.6
+    },
+    "city": {
+      "games": 150,
+      "wins": 34,
+      "draws": 61,
+      "losses": 55,
+      "timeouts": 61,
+      "rate": 22.7,
+      "matchedRate": 18.3,
+      "gapPP": 4.3,
+      "maps": 48,
+      "rateCI": [
+        17.3,
+        28
+      ],
+      "gapCI": [
+        -2.2,
+        11.2
+      ],
+      "lostLord": 68,
+      "remnantWins": 0,
+      "meanRounds": 43,
+      "rivalSeats": 348,
+      "rivalWins": 55,
+      "rivalRate": 15.8
+    },
+    "eliminate": {
+      "games": 150,
+      "wins": 28,
+      "draws": 77,
+      "losses": 45,
+      "timeouts": 77,
+      "rate": 18.7,
+      "matchedRate": 15.6,
+      "gapPP": 3.1,
+      "maps": 48,
+      "rateCI": [
+        13.3,
+        23.3
+      ],
+      "gapCI": [
+        -2.4,
+        8.9
+      ],
+      "lostLord": 62,
+      "remnantWins": 0,
+      "meanRounds": 45.8,
+      "rivalSeats": 348,
+      "rivalWins": 45,
+      "rivalRate": 12.9
+    },
+    "leaders": {
+      "games": 174,
+      "wins": 44,
+      "draws": 73,
+      "losses": 57,
+      "timeouts": 73,
+      "rate": 25.3,
+      "matchedRate": 21.3,
+      "gapPP": 4,
+      "maps": 60,
+      "rateCI": [
+        20.7,
+        30.5
+      ],
+      "gapCI": [
+        -0.8,
+        9.1
+      ],
+      "lostLord": 71,
+      "remnantWins": 0,
+      "meanRounds": 32.8,
+      "rivalSeats": 372,
+      "rivalWins": 57,
+      "rivalRate": 15.3
+    },
+    "large": {
+      "games": 162,
+      "wins": 39,
+      "draws": 69,
+      "losses": 54,
+      "timeouts": 69,
+      "rate": 24.1,
+      "matchedRate": 19.3,
+      "gapPP": 4.7,
+      "maps": 54,
+      "rateCI": [
+        18.5,
+        29.6
+      ],
+      "gapCI": [
+        -1.4,
+        11.1
+      ],
+      "lostLord": 71,
+      "remnantWins": 0,
+      "meanRounds": 41.3,
+      "rivalSeats": 360,
+      "rivalWins": 54,
+      "rivalRate": 15
+    },
+    "poor": {
+      "games": 108,
+      "wins": 26,
+      "draws": 46,
+      "losses": 36,
+      "timeouts": 46,
+      "rate": 24.1,
+      "matchedRate": 19.1,
+      "gapPP": 4.9,
+      "maps": 36,
+      "rateCI": [
+        18.5,
+        29.6
+      ],
+      "gapCI": [
+        -1.4,
+        11.7
+      ],
+      "lostLord": 50,
+      "remnantWins": 0,
+      "meanRounds": 37.8,
+      "rivalSeats": 240,
+      "rivalWins": 36,
+      "rivalRate": 15
+    },
+    "project": {
+      "games": 115,
+      "wins": 27,
+      "draws": 52,
+      "losses": 36,
+      "timeouts": 52,
+      "rate": 23.5,
+      "matchedRate": 15.9,
+      "gapPP": 7.5,
+      "maps": 37,
+      "rateCI": [
+        16.5,
+        30.4
+      ],
+      "gapCI": [
+        0.4,
+        14.5
+      ],
+      "lostLord": 49,
+      "remnantWins": 0,
+      "meanRounds": 45.4,
+      "rivalSeats": 264,
+      "rivalWins": 36,
+      "rivalRate": 13.6
+    },
+    "sixBuildings": {
+      "games": 73,
+      "wins": 14,
+      "draws": 41,
+      "losses": 18,
+      "timeouts": 41,
+      "rate": 19.2,
+      "matchedRate": 13.2,
+      "gapPP": 5.9,
+      "maps": 24,
+      "rateCI": [
+        12.3,
+        26
+      ],
+      "gapCI": [
+        -4.6,
+        15.1
+      ],
+      "lostLord": 28,
+      "remnantWins": 0,
+      "meanRounds": 50.6,
+      "rivalSeats": 166,
+      "rivalWins": 18,
+      "rivalRate": 10.8
+    },
+    "categoryCaps": {
+      "games": 54,
+      "wins": 14,
+      "draws": 22,
+      "losses": 18,
+      "timeouts": 22,
+      "rate": 25.9,
+      "matchedRate": 18.8,
+      "gapPP": 7.1,
+      "maps": 18,
+      "rateCI": [
+        16.7,
+        35.2
+      ],
+      "gapCI": [
+        -2.2,
+        16.4
+      ],
+      "lostLord": 23,
+      "remnantWins": 0,
+      "meanRounds": 37.4,
+      "rivalSeats": 120,
+      "rivalWins": 18,
+      "rivalRate": 15
+    },
+    "shifted": {
+      "games": 127,
+      "wins": 28,
+      "draws": 63,
+      "losses": 36,
+      "timeouts": 63,
+      "rate": 22,
+      "matchedRate": 15.6,
+      "gapPP": 6.4,
+      "maps": 42,
+      "rateCI": [
+        16.5,
+        28.3
+      ],
+      "gapCI": [
+        -0.5,
+        13.1
+      ],
+      "lostLord": 51,
+      "remnantWins": 0,
+      "meanRounds": 45,
+      "rivalSeats": 286,
+      "rivalWins": 36,
+      "rivalRate": 12.6
+    },
+    "fogOne": {
+      "games": 108,
+      "wins": 21,
+      "draws": 60,
+      "losses": 27,
+      "timeouts": 60,
+      "rate": 19.4,
+      "matchedRate": 14.4,
+      "gapPP": 5.1,
+      "maps": 36,
+      "rateCI": [
+        14.8,
+        24.1
+      ],
+      "gapCI": [
+        0.9,
+        9.4
+      ],
+      "lostLord": 37,
+      "remnantWins": 0,
+      "meanRounds": 42.9,
+      "rivalSeats": 240,
+      "rivalWins": 27,
+      "rivalRate": 11.3
+    },
+    "warLeaders": {
+      "games": 120,
+      "wins": 28,
+      "draws": 61,
+      "losses": 31,
+      "timeouts": 61,
+      "rate": 23.3,
+      "matchedRate": 19.2,
+      "gapPP": 4.2,
+      "maps": 42,
+      "rateCI": [
+        18.3,
+        28.3
+      ],
+      "gapCI": [
+        0.8,
+        8.3
+      ],
+      "lostLord": 42,
+      "remnantWins": 0,
+      "meanRounds": 32.4,
+      "rivalSeats": 252,
+      "rivalWins": 31,
+      "rivalRate": 12.3
+    },
+    "cityEliminate": {
+      "games": 96,
+      "wins": 18,
+      "draws": 49,
+      "losses": 29,
+      "timeouts": 49,
+      "rate": 18.8,
+      "matchedRate": 14.1,
+      "gapPP": 4.7,
+      "maps": 30,
+      "rateCI": [
+        12.5,
+        25
+      ],
+      "gapCI": [
+        -2.1,
+        11.3
+      ],
+      "lostLord": 39,
+      "remnantWins": 0,
+      "meanRounds": 48.3,
+      "rivalSeats": 228,
+      "rivalWins": 29,
+      "rivalRate": 12.7
+    },
+    "fogCityEliminate": {
+      "games": 57,
+      "wins": 10,
+      "draws": 34,
+      "losses": 13,
+      "timeouts": 34,
+      "rate": 17.5,
+      "matchedRate": 11.1,
+      "gapPP": 6.4,
+      "maps": 18,
+      "rateCI": [
+        10.5,
+        24.6
+      ],
+      "gapCI": [
+        -1.5,
+        14.3
+      ],
+      "lostLord": 19,
+      "remnantWins": 0,
+      "meanRounds": 51.9,
+      "rivalSeats": 134,
+      "rivalWins": 13,
+      "rivalRate": 9.7
+    },
+    "tide3": {
+      "games": 11,
+      "wins": 0,
+      "draws": 6,
+      "losses": 5,
+      "timeouts": 6,
+      "rate": 0,
+      "matchedRate": 0,
+      "gapPP": 0,
+      "maps": 11,
+      "rateCI": null,
+      "gapCI": null,
+      "lostLord": 6,
+      "remnantWins": 0,
+      "meanRounds": 46.8,
+      "rivalSeats": 22,
+      "rivalWins": 0,
+      "rivalRate": 0
+    },
+    "tide4": {
+      "games": 24,
+      "wins": 2,
+      "draws": 15,
+      "losses": 7,
+      "timeouts": 15,
+      "rate": 8.3,
+      "matchedRate": 1.4,
+      "gapPP": 6.9,
+      "maps": 24,
+      "rateCI": [
+        0,
+        20.8
+      ],
+      "gapCI": [
+        0,
+        18.1
+      ],
+      "lostLord": 10,
+      "remnantWins": 0,
+      "meanRounds": 46.6,
+      "rivalSeats": 72,
+      "rivalWins": 1,
+      "rivalRate": 1.4
+    },
+    "dusk4": {
+      "games": 24,
+      "wins": 2,
+      "draws": 13,
+      "losses": 9,
+      "timeouts": 13,
+      "rate": 8.3,
+      "matchedRate": 5.6,
+      "gapPP": 2.8,
+      "maps": 24,
+      "rateCI": [
+        0,
+        20.8
+      ],
+      "gapCI": [
+        -4.2,
+        12.5
+      ],
+      "lostLord": 16,
+      "remnantWins": 0,
+      "meanRounds": 46.2,
+      "rivalSeats": 72,
+      "rivalWins": 4,
+      "rivalRate": 5.6
+    },
+    "race0": {
+      "games": 54,
+      "wins": 28,
+      "draws": 20,
+      "losses": 6,
+      "timeouts": 20,
+      "rate": 51.9,
+      "matchedRate": 40.4,
+      "gapPP": 11.4,
+      "maps": 54,
+      "rateCI": [
+        38.9,
+        64.8
+      ],
+      "gapCI": [
+        1.2,
+        21.6
+      ],
+      "lostLord": 7,
+      "remnantWins": 0,
+      "meanRounds": 37.5,
+      "rivalSeats": 120,
+      "rivalWins": 43,
+      "rivalRate": 35.8
+    },
+    "race1": {
+      "games": 54,
+      "wins": 6,
+      "draws": 25,
+      "losses": 23,
+      "timeouts": 25,
+      "rate": 11.1,
+      "matchedRate": 15.4,
+      "gapPP": -4.3,
+      "maps": 54,
+      "rateCI": [
+        3.7,
+        20.4
+      ],
+      "gapCI": [
+        -11.7,
+        2.8
+      ],
+      "lostLord": 32,
+      "remnantWins": 0,
+      "meanRounds": 38.2,
+      "rivalSeats": 120,
+      "rivalWins": 15,
+      "rivalRate": 12.5
+    },
+    "race2": {
+      "games": 54,
+      "wins": 14,
+      "draws": 27,
+      "losses": 13,
+      "timeouts": 27,
+      "rate": 25.9,
+      "matchedRate": 21,
+      "gapPP": 4.9,
+      "maps": 54,
+      "rateCI": [
+        16.7,
+        37
+      ],
+      "gapCI": [
+        -6.2,
+        16.7
+      ],
+      "lostLord": 16,
+      "remnantWins": 0,
+      "meanRounds": 40.8,
+      "rivalSeats": 120,
+      "rivalWins": 20,
+      "rivalRate": 16.7
+    },
+    "race3": {
+      "games": 54,
+      "wins": 9,
+      "draws": 28,
+      "losses": 17,
+      "timeouts": 28,
+      "rate": 16.7,
+      "matchedRate": 15.7,
+      "gapPP": 0.9,
+      "maps": 54,
+      "rateCI": [
+        7.4,
+        27.8
+      ],
+      "gapCI": [
+        -5.6,
+        7.7
+      ],
+      "lostLord": 20,
+      "remnantWins": 0,
+      "meanRounds": 39.9,
+      "rivalSeats": 120,
+      "rivalWins": 12,
+      "rivalRate": 10
+    },
+    "race4": {
+      "games": 54,
+      "wins": 8,
+      "draws": 26,
+      "losses": 20,
+      "timeouts": 26,
+      "rate": 14.8,
+      "matchedRate": 10.8,
+      "gapPP": 4,
+      "maps": 54,
+      "rateCI": [
+        5.6,
+        24.1
+      ],
+      "gapCI": [
+        0,
+        9
+      ],
+      "lostLord": 25,
+      "remnantWins": 0,
+      "meanRounds": 38.1,
+      "rivalSeats": 120,
+      "rivalWins": 7,
+      "rivalRate": 5.8
+    },
+    "race5": {
+      "games": 54,
+      "wins": 7,
+      "draws": 24,
+      "losses": 23,
+      "timeouts": 24,
+      "rate": 13,
+      "matchedRate": 8.3,
+      "gapPP": 4.6,
+      "maps": 54,
+      "rateCI": [
+        5.6,
+        20.4
+      ],
+      "gapCI": [
+        0,
+        11.1
+      ],
+      "lostLord": 33,
+      "remnantWins": 0,
+      "meanRounds": 38.3,
+      "rivalSeats": 120,
+      "rivalWins": 5,
+      "rivalRate": 4.2
+    },
+    "seat1": {
+      "games": 108,
+      "wins": 35,
+      "draws": 40,
+      "losses": 33,
+      "timeouts": 40,
+      "rate": 32.4,
+      "matchedRate": 27.8,
+      "gapPP": 4.6,
+      "maps": 108,
+      "rateCI": [
+        24.1,
+        40.7
+      ],
+      "gapCI": [
+        -1.2,
+        11.1
+      ],
+      "lostLord": 36,
+      "remnantWins": 0,
+      "meanRounds": 35.9,
+      "rivalSeats": 216,
+      "rivalWins": 45,
+      "rivalRate": 20.8
+    },
+    "seat2": {
+      "games": 108,
+      "wins": 21,
+      "draws": 49,
+      "losses": 38,
+      "timeouts": 49,
+      "rate": 19.4,
+      "matchedRate": 18.4,
+      "gapPP": 1.1,
+      "maps": 108,
+      "rateCI": [
+        13,
+        26.9
+      ],
+      "gapCI": [
+        -4.2,
+        6.5
+      ],
+      "lostLord": 50,
+      "remnantWins": 0,
+      "meanRounds": 36.5,
+      "rivalSeats": 216,
+      "rivalWins": 30,
+      "rivalRate": 13.9
+    },
+    "seat3": {
+      "games": 72,
+      "wins": 12,
+      "draws": 39,
+      "losses": 21,
+      "timeouts": 39,
+      "rate": 16.7,
+      "matchedRate": 12.7,
+      "gapPP": 3.9,
+      "maps": 72,
+      "rateCI": [
+        8.3,
+        25
+      ],
+      "gapCI": [
+        -3,
+        11.3
+      ],
+      "lostLord": 29,
+      "remnantWins": 0,
+      "meanRounds": 43.2,
+      "rivalSeats": 180,
+      "rivalWins": 23,
+      "rivalRate": 12.8
+    },
+    "seat4": {
+      "games": 36,
+      "wins": 4,
+      "draws": 22,
+      "losses": 10,
+      "timeouts": 22,
+      "rate": 11.1,
+      "matchedRate": 3.7,
+      "gapPP": 7.4,
+      "maps": 36,
+      "rateCI": [
+        2.8,
+        22.2
+      ],
+      "gapCI": [
+        -1.9,
+        18.5
+      ],
+      "lostLord": 18,
+      "remnantWins": 0,
+      "meanRounds": 45.5,
+      "rivalSeats": 108,
+      "rivalWins": 4,
+      "rivalRate": 3.7
+    }
+  }
+}

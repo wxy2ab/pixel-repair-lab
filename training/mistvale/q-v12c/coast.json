@@ -1,0 +1,137 @@
+{
+  "all": {
+    "v12b": {
+      "games": 80,
+      "wins": 49,
+      "draws": 4
+    },
+    "v12c": {
+      "games": 80,
+      "wins": 54,
+      "draws": 1
+    },
+    "v11Wins": 25,
+    "gained": 11,
+    "lost": 6
+  },
+  "one": {
+    "v12b": {
+      "games": 40,
+      "wins": 19,
+      "draws": 4
+    },
+    "v12c": {
+      "games": 40,
+      "wins": 26,
+      "draws": 1
+    },
+    "v11Wins": 13,
+    "gained": 9,
+    "lost": 2
+  },
+  "full": {
+    "v12b": {
+      "games": 48,
+      "wins": 26,
+      "draws": 3
+    },
+    "v12c": {
+      "games": 48,
+      "wins": 31,
+      "draws": 0
+    },
+    "v11Wins": 17,
+    "gained": 11,
+    "lost": 6
+  },
+  "fullOne": {
+    "v12b": {
+      "games": 23,
+      "wins": 8,
+      "draws": 3
+    },
+    "v12c": {
+      "games": 23,
+      "wins": 15,
+      "draws": 0
+    },
+    "v11Wins": 8,
+    "gained": 9,
+    "lost": 2
+  },
+  "vs0": {
+    "v12b": {
+      "games": 16,
+      "wins": 8,
+      "draws": 1
+    },
+    "v12c": {
+      "games": 16,
+      "wins": 9,
+      "draws": 0
+    },
+    "v11Wins": 7,
+    "gained": 2,
+    "lost": 1
+  },
+  "vs1": {
+    "v12b": {
+      "games": 16,
+      "wins": 11,
+      "draws": 2
+    },
+    "v12c": {
+      "games": 16,
+      "wins": 12,
+      "draws": 1
+    },
+    "v11Wins": 3,
+    "gained": 2,
+    "lost": 1
+  },
+  "vs2": {
+    "v12b": {
+      "games": 16,
+      "wins": 6,
+      "draws": 1
+    },
+    "v12c": {
+      "games": 16,
+      "wins": 10,
+      "draws": 0
+    },
+    "v11Wins": 6,
+    "gained": 4,
+    "lost": 0
+  },
+  "vs3": {
+    "v12b": {
+      "games": 16,
+      "wins": 10,
+      "draws": 0
+    },
+    "v12c": {
+      "games": 16,
+      "wins": 11,
+      "draws": 0
+    },
+    "v11Wins": 5,
+    "gained": 2,
+    "lost": 1
+  },
+  "vs5": {
+    "v12b": {
+      "games": 16,
+      "wins": 14,
+      "draws": 0
+    },
+    "v12c": {
+      "games": 16,
+      "wins": 12,
+      "draws": 0
+    },
+    "v11Wins": 4,
+    "gained": 1,
+    "lost": 3
+  }
+}

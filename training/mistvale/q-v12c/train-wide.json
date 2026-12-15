@@ -1,0 +1,24 @@
+{
+  "digest": "72046b50efc42284e3121fb7e5e4b7e8f7f3ac01e0e38215f2a124febda61fbf",
+  "sha256": "af8dcbf6bc4d2e84c3ffa6ac23ce8c64e751cc23d610ffe284295d0209af99f4",
+  "stats": [
+    {
+      "plan": "standard",
+      "games": 66,
+      "wins": 21,
+      "draws": 12
+    },
+    {
+      "plan": "citadel",
+      "games": 66,
+      "wins": 26,
+      "draws": 5
+    },
+    {
+      "plan": "rampart",
+      "games": 66,
+      "wins": 30,
+      "draws": 5
+    }
+  ]
+}

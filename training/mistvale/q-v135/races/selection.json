@@ -1,0 +1,88 @@
+{
+  "choice": {
+    "dusk": "delay",
+    "tide": "base"
+  },
+  "confirmation": {
+    "dusk": {
+      "base": {
+        "maps": 24,
+        "games": 48,
+        "wins": 26,
+        "timeouts": 1,
+        "delta": 0,
+        "changeByOpponent": {
+          "v124": 0,
+          "v131": 0
+        },
+        "score": 0,
+        "interval": [
+          0,
+          0
+        ]
+      },
+      "best": {
+        "maps": 24,
+        "games": 48,
+        "wins": 27,
+        "timeouts": 2,
+        "delta": 1,
+        "changeByOpponent": {
+          "v124": 1,
+          "v131": 0
+        },
+        "score": 1.12,
+        "interval": [
+          -8.333,
+          12.5
+        ]
+      }
+    },
+    "tide": {
+      "base": {
+        "maps": 24,
+        "games": 48,
+        "wins": 7,
+        "timeouts": 15,
+        "delta": 0,
+        "changeByOpponent": {
+          "v124": 0,
+          "v131": 0
+        },
+        "score": 0,
+        "interval": [
+          0,
+          0
+        ]
+      },
+      "best": {
+        "maps": 24,
+        "games": 48,
+        "wins": 7,
+        "timeouts": 15,
+        "delta": 0,
+        "changeByOpponent": {
+          "v124": 0,
+          "v131": 0
+        },
+        "score": 0,
+        "interval": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "release": {
+    "dusk": "delay",
+    "tide": "base"
+  },
+  "regression": {
+    "dusk": {
+      "exactP": 1
+    },
+    "tide": {
+      "exactP": 0.5
+    }
+  }
+}

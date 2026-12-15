@@ -1,0 +1,11 @@
+{
+  "key": "replay/air",
+  "rival": "v131",
+  "digest": "7d82378eaa7d3f0349115316a2eb69a87bb734af317777a07fc14411598613f5",
+  "sha": "a26b444ad0fa056a1ad7d3458b7d62c382783d5df106110aa75fccc0ae0e6df7",
+  "games": 324,
+  "maps": 108,
+  "wins": 117,
+  "timeouts": 119,
+  "changed": 205
+}

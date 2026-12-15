@@ -1,0 +1,42 @@
+{
+  "digest": "749611e550488e69adb9d4460b8796faf9a2e54b23b6cc4003ef322418df9227",
+  "sha256": "6631cb2fbdca51bbdda183f8b4926e151fd672102267c3eb803c94ead00366fe",
+  "stats": [
+    {
+      "plan": "standard",
+      "games": 220,
+      "wins": 159,
+      "draws": 12
+    },
+    {
+      "plan": "barrage",
+      "games": 220,
+      "wins": 125,
+      "draws": 12
+    },
+    {
+      "plan": "fork",
+      "games": 220,
+      "wins": 132,
+      "draws": 19
+    },
+    {
+      "plan": "rampart",
+      "games": 220,
+      "wins": 146,
+      "draws": 10
+    },
+    {
+      "plan": "estuary",
+      "games": 50,
+      "wins": 7,
+      "draws": 8
+    },
+    {
+      "plan": "breaker",
+      "games": 50,
+      "wins": 5,
+      "draws": 10
+    }
+  ]
+}

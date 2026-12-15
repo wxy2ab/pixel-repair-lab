@@ -1,0 +1,11 @@
+{
+  "id": "league/storm",
+  "rival": "v131",
+  "digest": "5c48e155bc561dd8d8b5465ac958438a2885771caa7c7ec034192cba7702ea0d",
+  "sha": "7e8cff30bdc452bf676369e2362b8ad2e13f9ac2303fd10158c3e994926a40c5",
+  "games": 216,
+  "maps": 72,
+  "wins": 34,
+  "timeouts": 95,
+  "active": 0
+}

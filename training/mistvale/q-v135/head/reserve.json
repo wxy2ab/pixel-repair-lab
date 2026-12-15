@@ -1,0 +1,11 @@
+{
+  "key": "head/reserve",
+  "rival": "v131",
+  "digest": "58db9e9f8f0b029e93ffd487b8bcea2a655dddb66d8a9831f1b98f549ecdeb3d",
+  "sha": "8a5b851c84411474a4a98287746b6746516dcfd5cf4a9af7a90e72186ed77261",
+  "games": 324,
+  "maps": 108,
+  "wins": 115,
+  "timeouts": 120,
+  "changed": 200
+}

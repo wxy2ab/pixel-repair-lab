@@ -1,0 +1,29 @@
+{
+  "micro": 47745,
+  "league": {
+    "macro/duel": 216,
+    "macro/front-0": 324,
+    "macro/front-1": 486,
+    "macro/multi": 288,
+    "macro/reserve-0": 324,
+    "macro/reserve-2": 594,
+    "macro/self": 360,
+    "economy/duel-0": 96,
+    "economy/duel-1": 96,
+    "economy/duel-2": 24,
+    "economy/duel-3": 24,
+    "economy/duel-4": 24,
+    "economy/duel-5": 24,
+    "economy/multi-0": 42,
+    "siege/block-0-v13-siege": 42,
+    "siege/block-1-v13-siege": 42,
+    "siege/block-2-v13-siege": 42,
+    "siege/block-3-v13-siege": 42
+  },
+  "generatedTrainingMaps": 1308,
+  "devGames": 162,
+  "testGames": 648,
+  "testMaps": 216,
+  "digest": "021382d01faeb8d7b4fe287848958017452d4daaaf27214f4a1deb91d8420000",
+  "resultsSHA256": "4b68eb909ce28cab2718b5ddbade05db00af40679b58f191624d969fe5a6b4e0"
+}

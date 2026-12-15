@@ -1,0 +1,36 @@
+{
+  "digest": "72046b50efc42284e3121fb7e5e4b7e8f7f3ac01e0e38215f2a124febda61fbf",
+  "sha256": "b7baac3ace2418d4eb108e38a102bbfded0312b39faa62accc9b1eef6ba34c84",
+  "stats": [
+    {
+      "plan": "standard",
+      "games": 144,
+      "wins": 49,
+      "draws": 23
+    },
+    {
+      "plan": "citadel",
+      "games": 144,
+      "wins": 66,
+      "draws": 11
+    },
+    {
+      "plan": "response",
+      "games": 144,
+      "wins": 45,
+      "draws": 26
+    },
+    {
+      "plan": "isolation",
+      "games": 144,
+      "wins": 69,
+      "draws": 11
+    },
+    {
+      "plan": "rampart",
+      "games": 144,
+      "wins": 63,
+      "draws": 16
+    }
+  ]
+}

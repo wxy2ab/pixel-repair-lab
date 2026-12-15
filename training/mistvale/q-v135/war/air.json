@@ -1,0 +1,11 @@
+{
+  "key": "war/air",
+  "rival": "v124",
+  "digest": "7d82378eaa7d3f0349115316a2eb69a87bb734af317777a07fc14411598613f5",
+  "sha": "8592e4d88deb9bb43b170dcf65a58cd590ea57087150ea5222046b5e97fc28cc",
+  "games": 636,
+  "maps": 228,
+  "wins": 385,
+  "timeouts": 19,
+  "changed": 299
+}

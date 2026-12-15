@@ -1,0 +1,145 @@
+{
+  "digest": "d4200b841118c241198af03b5be48cb0af55fdd5d2bcec3b5fd7b9d725fb4182",
+  "sha": "9bde40c8709fe4b5c4a63709bfd5fa53761f764926de46de5dc6c2f1b5974c36",
+  "modes": [
+    "normal",
+    "fund",
+    "ember"
+  ],
+  "dev": {
+    "normal": {
+      "games": 216,
+      "maps": 72,
+      "wins": 113,
+      "previousWins": 113,
+      "rate": 52.3,
+      "previousRate": 52.3,
+      "kept": 113,
+      "gained": 0,
+      "lost": 0,
+      "neither": 103,
+      "gapPP": 0,
+      "gapCI": null,
+      "byCount": [
+        36,
+        40,
+        37
+      ],
+      "timeouts": 16
+    },
+    "fund": {
+      "games": 216,
+      "maps": 72,
+      "wins": 119,
+      "previousWins": 113,
+      "rate": 55.1,
+      "previousRate": 52.3,
+      "kept": 106,
+      "gained": 13,
+      "lost": 7,
+      "neither": 90,
+      "gapPP": 2.8,
+      "gapCI": [
+        -0.9,
+        6.5
+      ],
+      "byCount": [
+        37,
+        39,
+        43
+      ],
+      "timeouts": 10
+    },
+    "ember": {
+      "games": 216,
+      "maps": 72,
+      "wins": 110,
+      "previousWins": 113,
+      "rate": 50.9,
+      "previousRate": 52.3,
+      "kept": 89,
+      "gained": 21,
+      "lost": 24,
+      "neither": 82,
+      "gapPP": -1.4,
+      "gapCI": [
+        -7.9,
+        4.6
+      ],
+      "byCount": [
+        37,
+        32,
+        41
+      ],
+      "timeouts": 7
+    }
+  },
+  "check": {
+    "normal": {
+      "games": 216,
+      "maps": 72,
+      "wins": 49,
+      "previousWins": 49,
+      "rate": 22.7,
+      "previousRate": 22.7,
+      "kept": 49,
+      "gained": 0,
+      "lost": 0,
+      "neither": 167,
+      "gapPP": 0,
+      "gapCI": null,
+      "byCount": [
+        22,
+        16,
+        11
+      ],
+      "timeouts": 98
+    },
+    "fund": {
+      "games": 216,
+      "maps": 72,
+      "wins": 52,
+      "previousWins": 49,
+      "rate": 24.1,
+      "previousRate": 22.7,
+      "kept": 42,
+      "gained": 10,
+      "lost": 7,
+      "neither": 157,
+      "gapPP": 1.4,
+      "gapCI": [
+        -1.4,
+        4.6
+      ],
+      "byCount": [
+        22,
+        16,
+        14
+      ],
+      "timeouts": 100
+    },
+    "ember": {
+      "games": 216,
+      "maps": 72,
+      "wins": 68,
+      "previousWins": 49,
+      "rate": 31.5,
+      "previousRate": 22.7,
+      "kept": 44,
+      "gained": 24,
+      "lost": 5,
+      "neither": 143,
+      "gapPP": 8.8,
+      "gapCI": [
+        4.2,
+        13.4
+      ],
+      "byCount": [
+        24,
+        23,
+        21
+      ],
+      "timeouts": 88
+    }
+  }
+}

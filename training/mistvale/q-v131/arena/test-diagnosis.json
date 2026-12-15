@@ -1,0 +1,1756 @@
+{
+  "all": {
+    "games": 648,
+    "gains": 124,
+    "losses": 49,
+    "gapPP": 11.6,
+    "identical": 129,
+    "previous": {
+      "won": 240,
+      "outcomes": {
+        "lateDefeat": 320,
+        "earlyDefeat": 66,
+        "won": 240,
+        "timeoutArmies": 13,
+        "timeoutAfterDefeat": 9
+      },
+      "meanRounds": 24.6,
+      "meanRecruitments": 28.5,
+      "meanTrades": 20.4,
+      "meanBuilds": 18
+    },
+    "current": {
+      "won": 315,
+      "outcomes": {
+        "earlyDefeat": 49,
+        "won": 315,
+        "lateDefeat": 248,
+        "timeoutArmies": 35,
+        "timeoutAfterDefeat": 1
+      },
+      "meanRounds": 26.9,
+      "meanRecruitments": 40.2,
+      "meanTrades": 22.9,
+      "meanBuilds": 17.8
+    }
+  },
+  "changedPolicy": {
+    "games": 534,
+    "gains": 124,
+    "losses": 49,
+    "gapPP": 14,
+    "identical": 15,
+    "previous": {
+      "won": 184,
+      "outcomes": {
+        "lateDefeat": 290,
+        "earlyDefeat": 38,
+        "won": 184,
+        "timeoutArmies": 13,
+        "timeoutAfterDefeat": 9
+      },
+      "meanRounds": 27,
+      "meanRecruitments": 31.9,
+      "meanTrades": 2,
+      "meanBuilds": 17
+    },
+    "current": {
+      "won": 259,
+      "outcomes": {
+        "earlyDefeat": 21,
+        "won": 259,
+        "lateDefeat": 218,
+        "timeoutArmies": 35,
+        "timeoutAfterDefeat": 1
+      },
+      "meanRounds": 29.8,
+      "meanRecruitments": 46.2,
+      "meanTrades": 5,
+      "meanBuilds": 16.7
+    }
+  },
+  "byPlan": {
+    "p0": {
+      "games": 21,
+      "gains": 0,
+      "losses": 0,
+      "gapPP": 0,
+      "identical": 15,
+      "previous": {
+        "won": 13,
+        "outcomes": {
+          "lateDefeat": 2,
+          "earlyDefeat": 6,
+          "won": 13
+        },
+        "meanRounds": 10,
+        "meanRecruitments": 4.7,
+        "meanTrades": 0,
+        "meanBuilds": 5.7
+      },
+      "current": {
+        "won": 13,
+        "outcomes": {
+          "earlyDefeat": 7,
+          "won": 13,
+          "lateDefeat": 1
+        },
+        "meanRounds": 9.7,
+        "meanRecruitments": 4.6,
+        "meanTrades": 0,
+        "meanBuilds": 5.1
+      }
+    },
+    "prior": {
+      "games": 114,
+      "gains": 0,
+      "losses": 0,
+      "gapPP": 0,
+      "identical": 114,
+      "previous": {
+        "won": 56,
+        "outcomes": {
+          "won": 56,
+          "earlyDefeat": 28,
+          "lateDefeat": 30
+        },
+        "meanRounds": 13.4,
+        "meanRecruitments": 12.3,
+        "meanTrades": 106.7,
+        "meanBuilds": 23
+      },
+      "current": {
+        "won": 56,
+        "outcomes": {
+          "won": 56,
+          "earlyDefeat": 28,
+          "lateDefeat": 30
+        },
+        "meanRounds": 13.4,
+        "meanRecruitments": 12.3,
+        "meanTrades": 106.7,
+        "meanBuilds": 23
+      }
+    },
+    "c5": {
+      "games": 205,
+      "gains": 43,
+      "losses": 28,
+      "gapPP": 7.3,
+      "identical": 0,
+      "previous": {
+        "won": 104,
+        "outcomes": {
+          "won": 104,
+          "lateDefeat": 91,
+          "timeoutArmies": 5,
+          "timeoutAfterDefeat": 5
+        },
+        "meanRounds": 31.7,
+        "meanRecruitments": 44,
+        "meanTrades": 1.9,
+        "meanBuilds": 19.2
+      },
+      "current": {
+        "won": 119,
+        "outcomes": {
+          "won": 119,
+          "timeoutArmies": 18,
+          "earlyDefeat": 1,
+          "lateDefeat": 66,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 35.8,
+        "meanRecruitments": 64.6,
+        "meanTrades": 0.7,
+        "meanBuilds": 16.5
+      }
+    },
+    "x3": {
+      "games": 64,
+      "gains": 25,
+      "losses": 1,
+      "gapPP": 37.5,
+      "identical": 0,
+      "previous": {
+        "won": 1,
+        "outcomes": {
+          "lateDefeat": 52,
+          "earlyDefeat": 8,
+          "won": 1,
+          "timeoutAfterDefeat": 3
+        },
+        "meanRounds": 25.7,
+        "meanRecruitments": 21.6,
+        "meanTrades": 3.6,
+        "meanBuilds": 16.7
+      },
+      "current": {
+        "won": 25,
+        "outcomes": {
+          "lateDefeat": 33,
+          "earlyDefeat": 2,
+          "won": 25,
+          "timeoutArmies": 4
+        },
+        "meanRounds": 28.5,
+        "meanRecruitments": 28.8,
+        "meanTrades": 10.4,
+        "meanBuilds": 19.4
+      }
+    },
+    "d0": {
+      "games": 8,
+      "gains": 0,
+      "losses": 2,
+      "gapPP": -25,
+      "identical": 0,
+      "previous": {
+        "won": 4,
+        "outcomes": {
+          "lateDefeat": 1,
+          "won": 4,
+          "earlyDefeat": 3
+        },
+        "meanRounds": 9.9,
+        "meanRecruitments": 5.9,
+        "meanTrades": 0.5,
+        "meanBuilds": 6.9
+      },
+      "current": {
+        "won": 2,
+        "outcomes": {
+          "lateDefeat": 5,
+          "earlyDefeat": 1,
+          "won": 2
+        },
+        "meanRounds": 13.4,
+        "meanRecruitments": 6.9,
+        "meanTrades": 0.3,
+        "meanBuilds": 8.5
+      }
+    },
+    "d1": {
+      "games": 23,
+      "gains": 5,
+      "losses": 2,
+      "gapPP": 13,
+      "identical": 0,
+      "previous": {
+        "won": 9,
+        "outcomes": {
+          "earlyDefeat": 11,
+          "lateDefeat": 3,
+          "won": 9
+        },
+        "meanRounds": 10.9,
+        "meanRecruitments": 5.1,
+        "meanTrades": 0.1,
+        "meanBuilds": 7.4
+      },
+      "current": {
+        "won": 12,
+        "outcomes": {
+          "won": 12,
+          "lateDefeat": 7,
+          "timeoutArmies": 1,
+          "earlyDefeat": 3
+        },
+        "meanRounds": 14.5,
+        "meanRecruitments": 7.2,
+        "meanTrades": 1.3,
+        "meanBuilds": 7.7
+      }
+    },
+    "x1": {
+      "games": 37,
+      "gains": 4,
+      "losses": 3,
+      "gapPP": 2.7,
+      "identical": 0,
+      "previous": {
+        "won": 7,
+        "outcomes": {
+          "won": 7,
+          "lateDefeat": 27,
+          "timeoutArmies": 2,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 27.4,
+        "meanRecruitments": 34,
+        "meanTrades": 2.1,
+        "meanBuilds": 17.7
+      },
+      "current": {
+        "won": 8,
+        "outcomes": {
+          "timeoutArmies": 2,
+          "won": 8,
+          "lateDefeat": 27
+        },
+        "meanRounds": 29.1,
+        "meanRecruitments": 43.8,
+        "meanTrades": 11.5,
+        "meanBuilds": 19.4
+      }
+    },
+    "e0": {
+      "games": 106,
+      "gains": 30,
+      "losses": 11,
+      "gapPP": 17.9,
+      "identical": 0,
+      "previous": {
+        "won": 42,
+        "outcomes": {
+          "won": 42,
+          "lateDefeat": 55,
+          "earlyDefeat": 5,
+          "timeoutArmies": 4
+        },
+        "meanRounds": 25.3,
+        "meanRecruitments": 30,
+        "meanTrades": 3.5,
+        "meanBuilds": 17.8
+      },
+      "current": {
+        "won": 61,
+        "outcomes": {
+          "won": 61,
+          "lateDefeat": 38,
+          "timeoutArmies": 4,
+          "earlyDefeat": 3
+        },
+        "meanRounds": 25.3,
+        "meanRecruitments": 44.5,
+        "meanTrades": 11.4,
+        "meanBuilds": 19.4
+      }
+    },
+    "p1": {
+      "games": 2,
+      "gains": 1,
+      "losses": 0,
+      "gapPP": 50,
+      "identical": 0,
+      "previous": {
+        "won": 0,
+        "outcomes": {
+          "lateDefeat": 2
+        },
+        "meanRounds": 14.5,
+        "meanRecruitments": 4,
+        "meanTrades": 1,
+        "meanBuilds": 13
+      },
+      "current": {
+        "won": 1,
+        "outcomes": {
+          "won": 1,
+          "lateDefeat": 1
+        },
+        "meanRounds": 11.5,
+        "meanRecruitments": 15,
+        "meanTrades": 8.5,
+        "meanBuilds": 10.5
+      }
+    },
+    "a2": {
+      "games": 68,
+      "gains": 16,
+      "losses": 2,
+      "gapPP": 20.6,
+      "identical": 0,
+      "previous": {
+        "won": 4,
+        "outcomes": {
+          "lateDefeat": 57,
+          "timeoutArmies": 2,
+          "earlyDefeat": 4,
+          "won": 4,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 29.5,
+        "meanRecruitments": 28.2,
+        "meanTrades": 0.3,
+        "meanBuilds": 17.1
+      },
+      "current": {
+        "won": 18,
+        "outcomes": {
+          "lateDefeat": 40,
+          "won": 18,
+          "earlyDefeat": 4,
+          "timeoutArmies": 6
+        },
+        "meanRounds": 34.2,
+        "meanRecruitments": 42.3,
+        "meanTrades": 3,
+        "meanBuilds": 17.4
+      }
+    }
+  },
+  "byFaction": {
+    "Dawnfolk": {
+      "games": 108,
+      "gains": 19,
+      "losses": 9,
+      "gapPP": 9.3,
+      "identical": 27,
+      "previous": {
+        "won": 73,
+        "outcomes": {
+          "lateDefeat": 29,
+          "won": 73,
+          "earlyDefeat": 6
+        },
+        "meanRounds": 23.5,
+        "meanRecruitments": 34.3,
+        "meanTrades": 20.2,
+        "meanBuilds": 18.4
+      },
+      "current": {
+        "won": 83,
+        "outcomes": {
+          "earlyDefeat": 7,
+          "won": 83,
+          "lateDefeat": 16,
+          "timeoutArmies": 2
+        },
+        "meanRounds": 25.1,
+        "meanRecruitments": 45.2,
+        "meanTrades": 21.6,
+        "meanBuilds": 17.2
+      }
+    },
+    "Moss Elves": {
+      "games": 108,
+      "gains": 22,
+      "losses": 11,
+      "gapPP": 10.2,
+      "identical": 21,
+      "previous": {
+        "won": 53,
+        "outcomes": {
+          "earlyDefeat": 7,
+          "won": 53,
+          "lateDefeat": 42,
+          "timeoutArmies": 4,
+          "timeoutAfterDefeat": 2
+        },
+        "meanRounds": 25.3,
+        "meanRecruitments": 29.8,
+        "meanTrades": 19.3,
+        "meanBuilds": 18.2
+      },
+      "current": {
+        "won": 64,
+        "outcomes": {
+          "earlyDefeat": 6,
+          "won": 64,
+          "lateDefeat": 30,
+          "timeoutArmies": 8
+        },
+        "meanRounds": 27.2,
+        "meanRecruitments": 47.4,
+        "meanTrades": 21.3,
+        "meanBuilds": 17.5
+      }
+    },
+    "Duskborn": {
+      "games": 108,
+      "gains": 19,
+      "losses": 6,
+      "gapPP": 12,
+      "identical": 21,
+      "previous": {
+        "won": 33,
+        "outcomes": {
+          "won": 33,
+          "lateDefeat": 57,
+          "earlyDefeat": 15,
+          "timeoutArmies": 2,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 23.8,
+        "meanRecruitments": 30.3,
+        "meanTrades": 18.6,
+        "meanBuilds": 17.8
+      },
+      "current": {
+        "won": 46,
+        "outcomes": {
+          "won": 46,
+          "lateDefeat": 46,
+          "timeoutArmies": 5,
+          "earlyDefeat": 10,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 26,
+        "meanRecruitments": 45.6,
+        "meanTrades": 19.6,
+        "meanBuilds": 17.1
+      }
+    },
+    "Forge Dwarves": {
+      "games": 108,
+      "gains": 21,
+      "losses": 16,
+      "gapPP": 4.6,
+      "identical": 19,
+      "previous": {
+        "won": 51,
+        "outcomes": {
+          "won": 51,
+          "earlyDefeat": 10,
+          "lateDefeat": 41,
+          "timeoutArmies": 4,
+          "timeoutAfterDefeat": 2
+        },
+        "meanRounds": 26.7,
+        "meanRecruitments": 29.2,
+        "meanTrades": 24.2,
+        "meanBuilds": 19.2
+      },
+      "current": {
+        "won": 56,
+        "outcomes": {
+          "won": 56,
+          "earlyDefeat": 6,
+          "lateDefeat": 38,
+          "timeoutArmies": 8
+        },
+        "meanRounds": 29.3,
+        "meanRecruitments": 39.6,
+        "meanTrades": 25.7,
+        "meanBuilds": 18.7
+      }
+    },
+    "Skywings": {
+      "games": 108,
+      "gains": 30,
+      "losses": 2,
+      "gapPP": 25.9,
+      "identical": 23,
+      "previous": {
+        "won": 12,
+        "outcomes": {
+          "lateDefeat": 78,
+          "won": 12,
+          "earlyDefeat": 14,
+          "timeoutAfterDefeat": 4
+        },
+        "meanRounds": 24,
+        "meanRecruitments": 19.1,
+        "meanTrades": 23.5,
+        "meanBuilds": 17.1
+      },
+      "current": {
+        "won": 40,
+        "outcomes": {
+          "lateDefeat": 53,
+          "won": 40,
+          "earlyDefeat": 10,
+          "timeoutArmies": 5
+        },
+        "meanRounds": 26.8,
+        "meanRecruitments": 28.4,
+        "meanTrades": 27.9,
+        "meanBuilds": 18.6
+      }
+    },
+    "Tidekin": {
+      "games": 108,
+      "gains": 13,
+      "losses": 5,
+      "gapPP": 7.4,
+      "identical": 18,
+      "previous": {
+        "won": 18,
+        "outcomes": {
+          "won": 18,
+          "lateDefeat": 73,
+          "earlyDefeat": 14,
+          "timeoutArmies": 3
+        },
+        "meanRounds": 24.3,
+        "meanRecruitments": 28,
+        "meanTrades": 16.9,
+        "meanBuilds": 17.5
+      },
+      "current": {
+        "won": 26,
+        "outcomes": {
+          "won": 26,
+          "lateDefeat": 65,
+          "earlyDefeat": 10,
+          "timeoutArmies": 7
+        },
+        "meanRounds": 27,
+        "meanRecruitments": 35.1,
+        "meanTrades": 21.5,
+        "meanBuilds": 18
+      }
+    }
+  },
+  "byBudget": {
+    "one": {
+      "games": 324,
+      "gains": 64,
+      "losses": 30,
+      "gapPP": 10.5,
+      "identical": 14,
+      "previous": {
+        "won": 123,
+        "outcomes": {
+          "lateDefeat": 166,
+          "earlyDefeat": 21,
+          "won": 123,
+          "timeoutArmies": 8,
+          "timeoutAfterDefeat": 6
+        },
+        "meanRounds": 29.1,
+        "meanRecruitments": 34.7,
+        "meanTrades": 0,
+        "meanBuilds": 17
+      },
+      "current": {
+        "won": 157,
+        "outcomes": {
+          "earlyDefeat": 12,
+          "won": 157,
+          "lateDefeat": 131,
+          "timeoutArmies": 23,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 32.8,
+        "meanRecruitments": 50.3,
+        "meanTrades": 1.1,
+        "meanBuilds": 15.1
+      }
+    },
+    "free": {
+      "games": 108,
+      "gains": 0,
+      "losses": 0,
+      "gapPP": 0,
+      "identical": 108,
+      "previous": {
+        "won": 50,
+        "outcomes": {
+          "won": 50,
+          "earlyDefeat": 28,
+          "lateDefeat": 30
+        },
+        "meanRounds": 12.9,
+        "meanRecruitments": 11.6,
+        "meanTrades": 112.4,
+        "meanBuilds": 23.2
+      },
+      "current": {
+        "won": 50,
+        "outcomes": {
+          "won": 50,
+          "earlyDefeat": 28,
+          "lateDefeat": 30
+        },
+        "meanRounds": 12.9,
+        "meanRecruitments": 11.6,
+        "meanTrades": 112.4,
+        "meanBuilds": 23.2
+      }
+    },
+    "parts": {
+      "games": 108,
+      "gains": 31,
+      "losses": 9,
+      "gapPP": 20.4,
+      "identical": 0,
+      "previous": {
+        "won": 32,
+        "outcomes": {
+          "won": 32,
+          "lateDefeat": 64,
+          "earlyDefeat": 7,
+          "timeoutArmies": 2,
+          "timeoutAfterDefeat": 3
+        },
+        "meanRounds": 26.3,
+        "meanRecruitments": 31.6,
+        "meanTrades": 9,
+        "meanBuilds": 16.9
+      },
+      "current": {
+        "won": 54,
+        "outcomes": {
+          "won": 54,
+          "lateDefeat": 44,
+          "timeoutArmies": 8,
+          "earlyDefeat": 2
+        },
+        "meanRounds": 27.1,
+        "meanRecruitments": 45.1,
+        "meanTrades": 13.2,
+        "meanBuilds": 19.4
+      }
+    },
+    "many": {
+      "games": 108,
+      "gains": 29,
+      "losses": 10,
+      "gapPP": 17.6,
+      "identical": 7,
+      "previous": {
+        "won": 35,
+        "outcomes": {
+          "lateDefeat": 60,
+          "won": 35,
+          "earlyDefeat": 10,
+          "timeoutArmies": 3
+        },
+        "meanRounds": 21.1,
+        "meanRecruitments": 23.3,
+        "meanTrades": 1.3,
+        "meanBuilds": 17
+      },
+      "current": {
+        "won": 54,
+        "outcomes": {
+          "lateDefeat": 43,
+          "earlyDefeat": 7,
+          "won": 54,
+          "timeoutArmies": 4
+        },
+        "meanRounds": 23.2,
+        "meanRecruitments": 33.9,
+        "meanTrades": 8.6,
+        "meanBuilds": 19.1
+      }
+    }
+  },
+  "bySeatsAndBudget": {
+    "2/one": {
+      "games": 72,
+      "gains": 10,
+      "losses": 4,
+      "gapPP": 8.3,
+      "identical": 14,
+      "previous": {
+        "won": 41,
+        "outcomes": {
+          "lateDefeat": 11,
+          "earlyDefeat": 19,
+          "won": 41,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 17.1,
+        "meanRecruitments": 12.7,
+        "meanTrades": 0,
+        "meanBuilds": 10
+      },
+      "current": {
+        "won": 47,
+        "outcomes": {
+          "earlyDefeat": 10,
+          "won": 47,
+          "lateDefeat": 14,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 18.9,
+        "meanRecruitments": 19.5,
+        "meanTrades": 0.8,
+        "meanBuilds": 10.2
+      }
+    },
+    "2/free": {
+      "games": 24,
+      "gains": 0,
+      "losses": 0,
+      "gapPP": 0,
+      "identical": 24,
+      "previous": {
+        "won": 19,
+        "outcomes": {
+          "won": 19,
+          "earlyDefeat": 3,
+          "lateDefeat": 2
+        },
+        "meanRounds": 9.2,
+        "meanRecruitments": 7.2,
+        "meanTrades": 91.3,
+        "meanBuilds": 20.6
+      },
+      "current": {
+        "won": 19,
+        "outcomes": {
+          "won": 19,
+          "earlyDefeat": 3,
+          "lateDefeat": 2
+        },
+        "meanRounds": 9.2,
+        "meanRecruitments": 7.2,
+        "meanTrades": 91.3,
+        "meanBuilds": 20.6
+      }
+    },
+    "2/parts": {
+      "games": 24,
+      "gains": 8,
+      "losses": 2,
+      "gapPP": 25,
+      "identical": 0,
+      "previous": {
+        "won": 11,
+        "outcomes": {
+          "won": 11,
+          "lateDefeat": 7,
+          "earlyDefeat": 6
+        },
+        "meanRounds": 15.6,
+        "meanRecruitments": 15.8,
+        "meanTrades": 5.4,
+        "meanBuilds": 12.8
+      },
+      "current": {
+        "won": 17,
+        "outcomes": {
+          "won": 17,
+          "lateDefeat": 2,
+          "timeoutArmies": 3,
+          "earlyDefeat": 2
+        },
+        "meanRounds": 21.3,
+        "meanRecruitments": 35.3,
+        "meanTrades": 7.4,
+        "meanBuilds": 15.7
+      }
+    },
+    "2/many": {
+      "games": 24,
+      "gains": 6,
+      "losses": 2,
+      "gapPP": 16.7,
+      "identical": 7,
+      "previous": {
+        "won": 12,
+        "outcomes": {
+          "lateDefeat": 6,
+          "won": 12,
+          "earlyDefeat": 6
+        },
+        "meanRounds": 15.5,
+        "meanRecruitments": 15.3,
+        "meanTrades": 2,
+        "meanBuilds": 13.8
+      },
+      "current": {
+        "won": 16,
+        "outcomes": {
+          "lateDefeat": 4,
+          "earlyDefeat": 3,
+          "won": 16,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 18.8,
+        "meanRecruitments": 20.5,
+        "meanTrades": 4.7,
+        "meanBuilds": 17
+      }
+    },
+    "3/one": {
+      "games": 108,
+      "gains": 21,
+      "losses": 15,
+      "gapPP": 5.6,
+      "identical": 0,
+      "previous": {
+        "won": 38,
+        "outcomes": {
+          "lateDefeat": 65,
+          "won": 38,
+          "timeoutArmies": 3,
+          "timeoutAfterDefeat": 1,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 30.4,
+        "meanRecruitments": 39,
+        "meanTrades": 0,
+        "meanBuilds": 19.1
+      },
+      "current": {
+        "won": 44,
+        "outcomes": {
+          "won": 44,
+          "lateDefeat": 55,
+          "timeoutArmies": 8,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 33.7,
+        "meanRecruitments": 48.8,
+        "meanTrades": 1.5,
+        "meanBuilds": 16.9
+      }
+    },
+    "3/many": {
+      "games": 36,
+      "gains": 7,
+      "losses": 6,
+      "gapPP": 2.8,
+      "identical": 0,
+      "previous": {
+        "won": 14,
+        "outcomes": {
+          "won": 14,
+          "lateDefeat": 21,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 19.9,
+        "meanRecruitments": 20.6,
+        "meanTrades": 0.7,
+        "meanBuilds": 18.1
+      },
+      "current": {
+        "won": 15,
+        "outcomes": {
+          "won": 15,
+          "lateDefeat": 17,
+          "timeoutArmies": 2,
+          "earlyDefeat": 2
+        },
+        "meanRounds": 24,
+        "meanRecruitments": 35.5,
+        "meanTrades": 9.1,
+        "meanBuilds": 19.4
+      }
+    },
+    "3/free": {
+      "games": 36,
+      "gains": 0,
+      "losses": 0,
+      "gapPP": 0,
+      "identical": 36,
+      "previous": {
+        "won": 13,
+        "outcomes": {
+          "won": 13,
+          "earlyDefeat": 12,
+          "lateDefeat": 11
+        },
+        "meanRounds": 13.4,
+        "meanRecruitments": 14.3,
+        "meanTrades": 115.8,
+        "meanBuilds": 24.6
+      },
+      "current": {
+        "won": 13,
+        "outcomes": {
+          "won": 13,
+          "earlyDefeat": 12,
+          "lateDefeat": 11
+        },
+        "meanRounds": 13.4,
+        "meanRecruitments": 14.3,
+        "meanTrades": 115.8,
+        "meanBuilds": 24.6
+      }
+    },
+    "3/parts": {
+      "games": 36,
+      "gains": 11,
+      "losses": 3,
+      "gapPP": 22.2,
+      "identical": 0,
+      "previous": {
+        "won": 8,
+        "outcomes": {
+          "won": 8,
+          "lateDefeat": 26,
+          "timeoutArmies": 1,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 27.6,
+        "meanRecruitments": 36.3,
+        "meanTrades": 11.1,
+        "meanBuilds": 18.8
+      },
+      "current": {
+        "won": 16,
+        "outcomes": {
+          "won": 16,
+          "lateDefeat": 17,
+          "timeoutArmies": 3
+        },
+        "meanRounds": 27.2,
+        "meanRecruitments": 45.1,
+        "meanTrades": 19.4,
+        "meanBuilds": 19.8
+      }
+    },
+    "4/one": {
+      "games": 144,
+      "gains": 33,
+      "losses": 11,
+      "gapPP": 15.3,
+      "identical": 0,
+      "previous": {
+        "won": 44,
+        "outcomes": {
+          "won": 44,
+          "lateDefeat": 90,
+          "timeoutAfterDefeat": 5,
+          "earlyDefeat": 1,
+          "timeoutArmies": 4
+        },
+        "meanRounds": 34.1,
+        "meanRecruitments": 42.5,
+        "meanTrades": 0,
+        "meanBuilds": 19
+      },
+      "current": {
+        "won": 66,
+        "outcomes": {
+          "lateDefeat": 62,
+          "won": 66,
+          "timeoutArmies": 14,
+          "timeoutAfterDefeat": 1,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 39,
+        "meanRecruitments": 66.7,
+        "meanTrades": 0.9,
+        "meanBuilds": 16.2
+      }
+    },
+    "4/parts": {
+      "games": 48,
+      "gains": 12,
+      "losses": 4,
+      "gapPP": 16.7,
+      "identical": 0,
+      "previous": {
+        "won": 13,
+        "outcomes": {
+          "won": 13,
+          "lateDefeat": 31,
+          "timeoutAfterDefeat": 2,
+          "timeoutArmies": 1,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 30.7,
+        "meanRecruitments": 36,
+        "meanTrades": 9.2,
+        "meanBuilds": 17.5
+      },
+      "current": {
+        "won": 21,
+        "outcomes": {
+          "won": 21,
+          "lateDefeat": 25,
+          "timeoutArmies": 2
+        },
+        "meanRounds": 29.9,
+        "meanRecruitments": 49.9,
+        "meanTrades": 11.5,
+        "meanBuilds": 20.9
+      }
+    },
+    "4/free": {
+      "games": 48,
+      "gains": 0,
+      "losses": 0,
+      "gapPP": 0,
+      "identical": 48,
+      "previous": {
+        "won": 18,
+        "outcomes": {
+          "lateDefeat": 17,
+          "won": 18,
+          "earlyDefeat": 13
+        },
+        "meanRounds": 14.4,
+        "meanRecruitments": 11.8,
+        "meanTrades": 120.4,
+        "meanBuilds": 23.5
+      },
+      "current": {
+        "won": 18,
+        "outcomes": {
+          "lateDefeat": 17,
+          "won": 18,
+          "earlyDefeat": 13
+        },
+        "meanRounds": 14.4,
+        "meanRecruitments": 11.8,
+        "meanTrades": 120.4,
+        "meanBuilds": 23.5
+      }
+    },
+    "4/many": {
+      "games": 48,
+      "gains": 16,
+      "losses": 2,
+      "gapPP": 29.2,
+      "identical": 0,
+      "previous": {
+        "won": 9,
+        "outcomes": {
+          "timeoutArmies": 3,
+          "lateDefeat": 33,
+          "earlyDefeat": 3,
+          "won": 9
+        },
+        "meanRounds": 24.9,
+        "meanRecruitments": 29.3,
+        "meanTrades": 1.3,
+        "meanBuilds": 17.9
+      },
+      "current": {
+        "won": 23,
+        "outcomes": {
+          "lateDefeat": 22,
+          "won": 23,
+          "earlyDefeat": 2,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 24.8,
+        "meanRecruitments": 39.5,
+        "meanTrades": 10.3,
+        "meanBuilds": 20
+      }
+    }
+  },
+  "byMission": {
+    "2/war/leaders": {
+      "games": 72,
+      "gains": 12,
+      "losses": 4,
+      "gapPP": 11.1,
+      "identical": 23,
+      "previous": {
+        "won": 33,
+        "outcomes": {
+          "lateDefeat": 9,
+          "earlyDefeat": 29,
+          "won": 33,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 10.6,
+        "meanRecruitments": 4.6,
+        "meanTrades": 5.7,
+        "meanBuilds": 8.6
+      },
+      "current": {
+        "won": 41,
+        "outcomes": {
+          "earlyDefeat": 15,
+          "won": 41,
+          "lateDefeat": 15,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 12.3,
+        "meanRecruitments": 6.6,
+        "meanTrades": 6.7,
+        "meanBuilds": 9.4
+      }
+    },
+    "2/city/leaders": {
+      "games": 24,
+      "gains": 6,
+      "losses": 0,
+      "gapPP": 25,
+      "identical": 12,
+      "previous": {
+        "won": 14,
+        "outcomes": {
+          "won": 14,
+          "earlyDefeat": 5,
+          "lateDefeat": 5
+        },
+        "meanRounds": 15.9,
+        "meanRecruitments": 8.5,
+        "meanTrades": 28.1,
+        "meanBuilds": 15.5
+      },
+      "current": {
+        "won": 20,
+        "outcomes": {
+          "won": 20,
+          "earlyDefeat": 2,
+          "lateDefeat": 1,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 17.3,
+        "meanRecruitments": 21.5,
+        "meanTrades": 30.5,
+        "meanBuilds": 19.2
+      }
+    },
+    "2/city/eliminate": {
+      "games": 24,
+      "gains": 3,
+      "losses": 1,
+      "gapPP": 8.3,
+      "identical": 0,
+      "previous": {
+        "won": 20,
+        "outcomes": {
+          "won": 20,
+          "lateDefeat": 4
+        },
+        "meanRounds": 24.8,
+        "meanRecruitments": 28,
+        "meanTrades": 0,
+        "meanBuilds": 17
+      },
+      "current": {
+        "won": 22,
+        "outcomes": {
+          "won": 22,
+          "timeoutArmies": 1,
+          "lateDefeat": 1
+        },
+        "meanRounds": 28.6,
+        "meanRecruitments": 40.5,
+        "meanTrades": 1.8,
+        "meanBuilds": 15
+      }
+    },
+    "2/war/eliminate": {
+      "games": 24,
+      "gains": 3,
+      "losses": 3,
+      "gapPP": 0,
+      "identical": 10,
+      "previous": {
+        "won": 16,
+        "outcomes": {
+          "won": 16,
+          "lateDefeat": 8
+        },
+        "meanRounds": 19.1,
+        "meanRecruitments": 26.2,
+        "meanTrades": 53.6,
+        "meanBuilds": 19
+      },
+      "current": {
+        "won": 16,
+        "outcomes": {
+          "won": 16,
+          "lateDefeat": 5,
+          "timeoutArmies": 2,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 23.3,
+        "meanRecruitments": 39.8,
+        "meanTrades": 53.7,
+        "meanBuilds": 21.4
+      }
+    },
+    "3/city/eliminate": {
+      "games": 72,
+      "gains": 12,
+      "losses": 10,
+      "gapPP": 2.8,
+      "identical": 9,
+      "previous": {
+        "won": 23,
+        "outcomes": {
+          "lateDefeat": 45,
+          "won": 23,
+          "earlyDefeat": 1,
+          "timeoutArmies": 2,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 31.4,
+        "meanRecruitments": 43.6,
+        "meanTrades": 24.1,
+        "meanBuilds": 20.7
+      },
+      "current": {
+        "won": 25,
+        "outcomes": {
+          "won": 25,
+          "lateDefeat": 39,
+          "timeoutArmies": 7,
+          "earlyDefeat": 1
+        },
+        "meanRounds": 33.3,
+        "meanRecruitments": 51.9,
+        "meanTrades": 25.1,
+        "meanBuilds": 18
+      }
+    },
+    "3/city/leaders": {
+      "games": 36,
+      "gains": 7,
+      "losses": 2,
+      "gapPP": 13.9,
+      "identical": 9,
+      "previous": {
+        "won": 11,
+        "outcomes": {
+          "won": 11,
+          "lateDefeat": 19,
+          "earlyDefeat": 6
+        },
+        "meanRounds": 17.5,
+        "meanRecruitments": 17.8,
+        "meanTrades": 15.5,
+        "meanBuilds": 18.9
+      },
+      "current": {
+        "won": 16,
+        "outcomes": {
+          "won": 16,
+          "lateDefeat": 11,
+          "earlyDefeat": 7,
+          "timeoutArmies": 2
+        },
+        "meanRounds": 20.5,
+        "meanRecruitments": 30.4,
+        "meanTrades": 20.9,
+        "meanBuilds": 19.8
+      }
+    },
+    "3/war/leaders": {
+      "games": 72,
+      "gains": 14,
+      "losses": 7,
+      "gapPP": 9.7,
+      "identical": 6,
+      "previous": {
+        "won": 26,
+        "outcomes": {
+          "lateDefeat": 41,
+          "won": 26,
+          "earlyDefeat": 4,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 23.3,
+        "meanRecruitments": 25.2,
+        "meanTrades": 6.1,
+        "meanBuilds": 18.8
+      },
+      "current": {
+        "won": 33,
+        "outcomes": {
+          "won": 33,
+          "lateDefeat": 34,
+          "earlyDefeat": 4,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 25.2,
+        "meanRecruitments": 30.8,
+        "meanTrades": 11.1,
+        "meanBuilds": 19
+      }
+    },
+    "3/war/eliminate": {
+      "games": 36,
+      "gains": 6,
+      "losses": 5,
+      "gapPP": 2.8,
+      "identical": 12,
+      "previous": {
+        "won": 13,
+        "outcomes": {
+          "won": 13,
+          "lateDefeat": 18,
+          "earlyDefeat": 3,
+          "timeoutArmies": 2
+        },
+        "meanRounds": 25.2,
+        "meanRecruitments": 32.9,
+        "meanTrades": 51.9,
+        "meanBuilds": 20.8
+      },
+      "current": {
+        "won": 14,
+        "outcomes": {
+          "won": 14,
+          "lateDefeat": 16,
+          "timeoutArmies": 3,
+          "earlyDefeat": 3
+        },
+        "meanRounds": 28.1,
+        "meanRecruitments": 45.3,
+        "meanTrades": 55.5,
+        "meanBuilds": 20.9
+      }
+    },
+    "4/war/leaders": {
+      "games": 96,
+      "gains": 22,
+      "losses": 4,
+      "gapPP": 18.8,
+      "identical": 20,
+      "previous": {
+        "won": 26,
+        "outcomes": {
+          "won": 26,
+          "lateDefeat": 50,
+          "timeoutAfterDefeat": 2,
+          "earlyDefeat": 14,
+          "timeoutArmies": 4
+        },
+        "meanRounds": 24.5,
+        "meanRecruitments": 25.3,
+        "meanTrades": 15.3,
+        "meanBuilds": 19.3
+      },
+      "current": {
+        "won": 44,
+        "outcomes": {
+          "lateDefeat": 33,
+          "won": 44,
+          "timeoutArmies": 6,
+          "earlyDefeat": 12,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 26.7,
+        "meanRecruitments": 38.7,
+        "meanTrades": 18.6,
+        "meanBuilds": 18.3
+      }
+    },
+    "4/city/eliminate": {
+      "games": 96,
+      "gains": 15,
+      "losses": 10,
+      "gapPP": 5.2,
+      "identical": 4,
+      "previous": {
+        "won": 33,
+        "outcomes": {
+          "won": 33,
+          "lateDefeat": 58,
+          "timeoutArmies": 2,
+          "timeoutAfterDefeat": 3
+        },
+        "meanRounds": 35.2,
+        "meanRecruitments": 45.6,
+        "meanTrades": 8.9,
+        "meanBuilds": 19.4
+      },
+      "current": {
+        "won": 38,
+        "outcomes": {
+          "won": 38,
+          "lateDefeat": 49,
+          "earlyDefeat": 1,
+          "timeoutArmies": 8
+        },
+        "meanRounds": 38.8,
+        "meanRecruitments": 68.3,
+        "meanTrades": 9.4,
+        "meanBuilds": 17.9
+      }
+    },
+    "4/war/eliminate": {
+      "games": 48,
+      "gains": 14,
+      "losses": 2,
+      "gapPP": 25,
+      "identical": 16,
+      "previous": {
+        "won": 13,
+        "outcomes": {
+          "lateDefeat": 33,
+          "won": 13,
+          "timeoutAfterDefeat": 2
+        },
+        "meanRounds": 27.6,
+        "meanRecruitments": 33.7,
+        "meanTrades": 69.3,
+        "meanBuilds": 20
+      },
+      "current": {
+        "won": 25,
+        "outcomes": {
+          "lateDefeat": 22,
+          "won": 25,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 28.7,
+        "meanRecruitments": 43.6,
+        "meanTrades": 69.4,
+        "meanBuilds": 21.7
+      }
+    },
+    "4/city/leaders": {
+      "games": 48,
+      "gains": 10,
+      "losses": 1,
+      "gapPP": 18.8,
+      "identical": 8,
+      "previous": {
+        "won": 12,
+        "outcomes": {
+          "timeoutArmies": 2,
+          "lateDefeat": 30,
+          "won": 12,
+          "earlyDefeat": 4
+        },
+        "meanRounds": 25.1,
+        "meanRecruitments": 29.3,
+        "meanTrades": 13.1,
+        "meanBuilds": 18.4
+      },
+      "current": {
+        "won": 21,
+        "outcomes": {
+          "lateDefeat": 22,
+          "won": 21,
+          "timeoutArmies": 2,
+          "earlyDefeat": 3
+        },
+        "meanRounds": 26.3,
+        "meanRecruitments": 43.8,
+        "meanTrades": 19.4,
+        "meanBuilds": 18.9
+      }
+    }
+  },
+  "byFog": {
+    "all": {
+      "games": 432,
+      "gains": 81,
+      "losses": 38,
+      "gapPP": 10,
+      "identical": 50,
+      "previous": {
+        "won": 165,
+        "outcomes": {
+          "lateDefeat": 211,
+          "earlyDefeat": 37,
+          "won": 165,
+          "timeoutArmies": 11,
+          "timeoutAfterDefeat": 8
+        },
+        "meanRounds": 27.1,
+        "meanRecruitments": 32,
+        "meanTrades": 9.7,
+        "meanBuilds": 17.6
+      },
+      "current": {
+        "won": 208,
+        "outcomes": {
+          "earlyDefeat": 24,
+          "won": 208,
+          "lateDefeat": 171,
+          "timeoutArmies": 28,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 29.8,
+        "meanRecruitments": 44.9,
+        "meanTrades": 11.5,
+        "meanBuilds": 16.4
+      }
+    },
+    "partial": {
+      "games": 108,
+      "gains": 23,
+      "losses": 8,
+      "gapPP": 13.9,
+      "identical": 38,
+      "previous": {
+        "won": 39,
+        "outcomes": {
+          "won": 39,
+          "lateDefeat": 55,
+          "earlyDefeat": 13,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 19.7,
+        "meanRecruitments": 21.9,
+        "meanTrades": 38.7,
+        "meanBuilds": 19.1
+      },
+      "current": {
+        "won": 54,
+        "outcomes": {
+          "won": 54,
+          "lateDefeat": 37,
+          "earlyDefeat": 14,
+          "timeoutArmies": 3
+        },
+        "meanRounds": 21.5,
+        "meanRecruitments": 30.5,
+        "meanTrades": 41.8,
+        "meanBuilds": 20.9
+      }
+    },
+    "off": {
+      "games": 108,
+      "gains": 20,
+      "losses": 3,
+      "gapPP": 15.7,
+      "identical": 41,
+      "previous": {
+        "won": 36,
+        "outcomes": {
+          "lateDefeat": 54,
+          "won": 36,
+          "earlyDefeat": 16,
+          "timeoutAfterDefeat": 1,
+          "timeoutArmies": 1
+        },
+        "meanRounds": 19.5,
+        "meanRecruitments": 20.7,
+        "meanTrades": 45.4,
+        "meanBuilds": 18.9
+      },
+      "current": {
+        "won": 53,
+        "outcomes": {
+          "lateDefeat": 40,
+          "earlyDefeat": 11,
+          "won": 53,
+          "timeoutArmies": 4
+        },
+        "meanRounds": 20.6,
+        "meanRecruitments": 31.2,
+        "meanTrades": 49.8,
+        "meanBuilds": 20.5
+      }
+    }
+  },
+  "byStartingSeat": {
+    "1": {
+      "games": 216,
+      "gains": 39,
+      "losses": 17,
+      "gapPP": 10.2,
+      "identical": 48,
+      "previous": {
+        "won": 109,
+        "outcomes": {
+          "lateDefeat": 77,
+          "won": 109,
+          "earlyDefeat": 19,
+          "timeoutArmies": 9,
+          "timeoutAfterDefeat": 2
+        },
+        "meanRounds": 23.8,
+        "meanRecruitments": 30.7,
+        "meanTrades": 24.7,
+        "meanBuilds": 17.8
+      },
+      "current": {
+        "won": 131,
+        "outcomes": {
+          "earlyDefeat": 8,
+          "won": 131,
+          "lateDefeat": 63,
+          "timeoutArmies": 14
+        },
+        "meanRounds": 25.9,
+        "meanRecruitments": 39.9,
+        "meanTrades": 27.1,
+        "meanBuilds": 17.6
+      }
+    },
+    "2": {
+      "games": 216,
+      "gains": 42,
+      "losses": 12,
+      "gapPP": 13.9,
+      "identical": 45,
+      "previous": {
+        "won": 71,
+        "outcomes": {
+          "earlyDefeat": 30,
+          "won": 71,
+          "lateDefeat": 113,
+          "timeoutAfterDefeat": 2
+        },
+        "meanRounds": 22.5,
+        "meanRecruitments": 22.7,
+        "meanTrades": 17.4,
+        "meanBuilds": 17
+      },
+      "current": {
+        "won": 101,
+        "outcomes": {
+          "earlyDefeat": 24,
+          "won": 101,
+          "lateDefeat": 82,
+          "timeoutArmies": 8,
+          "timeoutAfterDefeat": 1
+        },
+        "meanRounds": 25.2,
+        "meanRecruitments": 34.2,
+        "meanTrades": 19.7,
+        "meanBuilds": 17.5
+      }
+    },
+    "3": {
+      "games": 144,
+      "gains": 26,
+      "losses": 16,
+      "gapPP": 6.9,
+      "identical": 24,
+      "previous": {
+        "won": 46,
+        "outcomes": {
+          "lateDefeat": 83,
+          "won": 46,
+          "earlyDefeat": 10,
+          "timeoutArmies": 2,
+          "timeoutAfterDefeat": 3
+        },
+        "meanRounds": 26.5,
+        "meanRecruitments": 31.9,
+        "meanTrades": 18.9,
+        "meanBuilds": 19.4
+      },
+      "current": {
+        "won": 56,
+        "outcomes": {
+          "lateDefeat": 70,
+          "earlyDefeat": 10,
+          "won": 56,
+          "timeoutArmies": 8
+        },
+        "meanRounds": 28.8,
+        "meanRecruitments": 45.1,
+        "meanTrades": 21.9,
+        "meanBuilds": 18.4
+      }
+    },
+    "4": {
+      "games": 72,
+      "gains": 17,
+      "losses": 4,
+      "gapPP": 18.1,
+      "identical": 12,
+      "previous": {
+        "won": 14,
+        "outcomes": {
+          "lateDefeat": 47,
+          "won": 14,
+          "earlyDefeat": 7,
+          "timeoutArmies": 2,
+          "timeoutAfterDefeat": 2
+        },
+        "meanRounds": 29.6,
+        "meanRecruitments": 31.9,
+        "meanTrades": 20,
+        "meanBuilds": 19.3
+      },
+      "current": {
+        "won": 27,
+        "outcomes": {
+          "won": 27,
+          "lateDefeat": 33,
+          "timeoutArmies": 5,
+          "earlyDefeat": 7
+        },
+        "meanRounds": 31.5,
+        "meanRecruitments": 49.6,
+        "meanTrades": 22.3,
+        "meanBuilds": 18.6
+      }
+    }
+  }
+}

@@ -1,0 +1,3732 @@
+{
+  "split": "dev",
+  "arm": "press",
+  "count": 24,
+  "model": "52daf3ce3afda78a3a988c7db4a33975f616c4ccf182eb03528add53b7dc0238",
+  "games": 216,
+  "sha": "eba83c11d81af0e721a9806a3a2a6e727c59493f5ad73b022c3561541ed31f23",
+  "wins": 116,
+  "timeouts": 14,
+  "changed": 189,
+  "actions": 1455,
+  "pairs": 0,
+  "report": {
+    "all": {
+      "games": 216,
+      "wins": 116,
+      "draws": 14,
+      "losses": 86,
+      "timeouts": 14,
+      "rate": 53.7,
+      "v124Wins": 86,
+      "v124Seats": 480,
+      "v124Rate": 17.9,
+      "matchedRate": 18.5,
+      "gapPP": 35.2,
+      "maps": 72,
+      "rateCI": [
+        48.6,
+        58.3
+      ],
+      "gapCI": [
+        27.3,
+        42.5
+      ],
+      "lostLord": 93,
+      "remnantWins": 5,
+      "meanRounds": 27.3
+    },
+    "duel": {
+      "games": 48,
+      "wins": 37,
+      "draws": 1,
+      "losses": 10,
+      "timeouts": 1,
+      "rate": 77.1,
+      "v124Wins": 10,
+      "v124Seats": 48,
+      "v124Rate": 20.8,
+      "matchedRate": 20.8,
+      "gapPP": 56.3,
+      "maps": 24,
+      "rateCI": [
+        64.6,
+        87.5
+      ],
+      "gapCI": [
+        33.3,
+        77.1
+      ],
+      "lostLord": 10,
+      "remnantWins": 0,
+      "meanRounds": 19.4
+    },
+    "three": {
+      "games": 72,
+      "wins": 41,
+      "draws": 3,
+      "losses": 28,
+      "timeouts": 3,
+      "rate": 56.9,
+      "v124Wins": 28,
+      "v124Seats": 144,
+      "v124Rate": 19.4,
+      "matchedRate": 19.4,
+      "gapPP": 37.5,
+      "maps": 24,
+      "rateCI": [
+        48.6,
+        65.3
+      ],
+      "gapCI": [
+        25,
+        49.3
+      ],
+      "lostLord": 32,
+      "remnantWins": 4,
+      "meanRounds": 26.7
+    },
+    "four": {
+      "games": 96,
+      "wins": 38,
+      "draws": 10,
+      "losses": 48,
+      "timeouts": 10,
+      "rate": 39.6,
+      "v124Wins": 48,
+      "v124Seats": 288,
+      "v124Rate": 16.7,
+      "matchedRate": 16.7,
+      "gapPP": 22.9,
+      "maps": 24,
+      "rateCI": [
+        32.3,
+        46.9
+      ],
+      "gapCI": [
+        13.5,
+        32.3
+      ],
+      "lostLord": 51,
+      "remnantWins": 1,
+      "meanRounds": 31.7
+    },
+    "fog": {
+      "games": 117,
+      "wins": 60,
+      "draws": 10,
+      "losses": 47,
+      "timeouts": 10,
+      "rate": 51.3,
+      "v124Wins": 47,
+      "v124Seats": 260,
+      "v124Rate": 18.1,
+      "matchedRate": 19.8,
+      "gapPP": 31.5,
+      "maps": 39,
+      "rateCI": [
+        44.4,
+        58.1
+      ],
+      "gapCI": [
+        20.9,
+        41.7
+      ],
+      "lostLord": 53,
+      "remnantWins": 5,
+      "meanRounds": 29.3
+    },
+    "partial": {
+      "games": 54,
+      "wins": 33,
+      "draws": 2,
+      "losses": 19,
+      "timeouts": 2,
+      "rate": 61.1,
+      "v124Wins": 19,
+      "v124Seats": 120,
+      "v124Rate": 15.8,
+      "matchedRate": 14.2,
+      "gapPP": 46.9,
+      "maps": 18,
+      "rateCI": [
+        50,
+        70.4
+      ],
+      "gapCI": [
+        32.1,
+        59.3
+      ],
+      "lostLord": 19,
+      "remnantWins": 0,
+      "meanRounds": 25.5
+    },
+    "clear": {
+      "games": 45,
+      "wins": 23,
+      "draws": 2,
+      "losses": 20,
+      "timeouts": 2,
+      "rate": 51.1,
+      "v124Wins": 20,
+      "v124Seats": 100,
+      "v124Rate": 20,
+      "matchedRate": 20.4,
+      "gapPP": 30.7,
+      "maps": 15,
+      "rateCI": [
+        42.2,
+        60
+      ],
+      "gapCI": [
+        17,
+        43.3
+      ],
+      "lostLord": 21,
+      "remnantWins": 0,
+      "meanRounds": 24.2
+    },
+    "one": {
+      "games": 108,
+      "wins": 56,
+      "draws": 12,
+      "losses": 40,
+      "timeouts": 12,
+      "rate": 51.9,
+      "v124Wins": 40,
+      "v124Seats": 240,
+      "v124Rate": 16.7,
+      "matchedRate": 17.3,
+      "gapPP": 34.6,
+      "maps": 36,
+      "rateCI": [
+        44.4,
+        59.3
+      ],
+      "gapCI": [
+        23.3,
+        45.5
+      ],
+      "lostLord": 44,
+      "remnantWins": 2,
+      "meanRounds": 33.3
+    },
+    "two": {
+      "games": 36,
+      "wins": 22,
+      "draws": 1,
+      "losses": 13,
+      "timeouts": 1,
+      "rate": 61.1,
+      "v124Wins": 13,
+      "v124Seats": 80,
+      "v124Rate": 16.3,
+      "matchedRate": 19.4,
+      "gapPP": 41.7,
+      "maps": 12,
+      "rateCI": [
+        52.8,
+        69.4
+      ],
+      "gapCI": [
+        27.3,
+        56.5
+      ],
+      "lostLord": 16,
+      "remnantWins": 3,
+      "meanRounds": 20.4
+    },
+    "open": {
+      "games": 36,
+      "wins": 18,
+      "draws": 0,
+      "losses": 18,
+      "timeouts": 0,
+      "rate": 50,
+      "v124Wins": 18,
+      "v124Seats": 80,
+      "v124Rate": 22.5,
+      "matchedRate": 21.8,
+      "gapPP": 28.2,
+      "maps": 12,
+      "rateCI": [
+        38.9,
+        61.1
+      ],
+      "gapCI": [
+        10.2,
+        45.8
+      ],
+      "lostLord": 18,
+      "remnantWins": 0,
+      "meanRounds": 14.6
+    },
+    "restricted": {
+      "games": 180,
+      "wins": 98,
+      "draws": 14,
+      "losses": 68,
+      "timeouts": 14,
+      "rate": 54.4,
+      "v124Wins": 68,
+      "v124Seats": 400,
+      "v124Rate": 17,
+      "matchedRate": 17.9,
+      "gapPP": 36.6,
+      "maps": 60,
+      "rateCI": [
+        48.9,
+        59.4
+      ],
+      "gapCI": [
+        27.9,
+        44.4
+      ],
+      "lostLord": 75,
+      "remnantWins": 5,
+      "meanRounds": 29.9
+    },
+    "war": {
+      "games": 116,
+      "wins": 65,
+      "draws": 9,
+      "losses": 42,
+      "timeouts": 9,
+      "rate": 56,
+      "v124Wins": 42,
+      "v124Seats": 248,
+      "v124Rate": 16.9,
+      "matchedRate": 18.8,
+      "gapPP": 37.2,
+      "maps": 40,
+      "rateCI": [
+        50,
+        62.1
+      ],
+      "gapCI": [
+        26.9,
+        47.1
+      ],
+      "lostLord": 47,
+      "remnantWins": 3,
+      "meanRounds": 24.6
+    },
+    "city": {
+      "games": 100,
+      "wins": 51,
+      "draws": 5,
+      "losses": 44,
+      "timeouts": 5,
+      "rate": 51,
+      "v124Wins": 44,
+      "v124Seats": 232,
+      "v124Rate": 19,
+      "matchedRate": 18.2,
+      "gapPP": 32.8,
+      "maps": 32,
+      "rateCI": [
+        44,
+        58
+      ],
+      "gapCI": [
+        22.5,
+        43
+      ],
+      "lostLord": 46,
+      "remnantWins": 2,
+      "meanRounds": 30.4
+    },
+    "eliminate": {
+      "games": 100,
+      "wins": 51,
+      "draws": 4,
+      "losses": 45,
+      "timeouts": 4,
+      "rate": 51,
+      "v124Wins": 45,
+      "v124Seats": 232,
+      "v124Rate": 19.4,
+      "matchedRate": 18,
+      "gapPP": 33,
+      "maps": 32,
+      "rateCI": [
+        43,
+        58
+      ],
+      "gapCI": [
+        22,
+        42.8
+      ],
+      "lostLord": 50,
+      "remnantWins": 5,
+      "meanRounds": 31.1
+    },
+    "leaders": {
+      "games": 116,
+      "wins": 65,
+      "draws": 10,
+      "losses": 41,
+      "timeouts": 10,
+      "rate": 56,
+      "v124Wins": 41,
+      "v124Seats": 248,
+      "v124Rate": 16.5,
+      "matchedRate": 19,
+      "gapPP": 37.1,
+      "maps": 40,
+      "rateCI": [
+        50,
+        62.9
+      ],
+      "gapCI": [
+        26.6,
+        47.4
+      ],
+      "lostLord": 43,
+      "remnantWins": 0,
+      "meanRounds": 24
+    },
+    "large": {
+      "games": 108,
+      "wins": 61,
+      "draws": 7,
+      "losses": 40,
+      "timeouts": 7,
+      "rate": 56.5,
+      "v124Wins": 40,
+      "v124Seats": 240,
+      "v124Rate": 16.7,
+      "matchedRate": 17.3,
+      "gapPP": 39.2,
+      "maps": 36,
+      "rateCI": [
+        50.9,
+        63
+      ],
+      "gapCI": [
+        30.4,
+        48.8
+      ],
+      "lostLord": 41,
+      "remnantWins": 1,
+      "meanRounds": 29.2
+    },
+    "poor": {
+      "games": 72,
+      "wins": 45,
+      "draws": 3,
+      "losses": 24,
+      "timeouts": 3,
+      "rate": 62.5,
+      "v124Wins": 24,
+      "v124Seats": 160,
+      "v124Rate": 15,
+      "matchedRate": 13.9,
+      "gapPP": 48.6,
+      "maps": 24,
+      "rateCI": [
+        54.2,
+        68.1
+      ],
+      "gapCI": [
+        37.5,
+        57.4
+      ],
+      "lostLord": 26,
+      "remnantWins": 2,
+      "meanRounds": 27.4
+    },
+    "project": {
+      "games": 83,
+      "wins": 41,
+      "draws": 5,
+      "losses": 37,
+      "timeouts": 5,
+      "rate": 49.4,
+      "v124Wins": 37,
+      "v124Seats": 198,
+      "v124Rate": 18.7,
+      "matchedRate": 18.1,
+      "gapPP": 31.3,
+      "maps": 26,
+      "rateCI": [
+        41,
+        57.8
+      ],
+      "gapCI": [
+        19.7,
+        42.8
+      ],
+      "lostLord": 39,
+      "remnantWins": 2,
+      "meanRounds": 31.5
+    },
+    "sixBuildings": {
+      "games": 56,
+      "wins": 28,
+      "draws": 5,
+      "losses": 23,
+      "timeouts": 5,
+      "rate": 50,
+      "v124Wins": 23,
+      "v124Seats": 130,
+      "v124Rate": 17.7,
+      "matchedRate": 15.8,
+      "gapPP": 34.2,
+      "maps": 18,
+      "rateCI": [
+        42.9,
+        57.1
+      ],
+      "gapCI": [
+        24.1,
+        44
+      ],
+      "lostLord": 25,
+      "remnantWins": 2,
+      "meanRounds": 38.6
+    },
+    "categoryCaps": {
+      "games": 36,
+      "wins": 20,
+      "draws": 1,
+      "losses": 15,
+      "timeouts": 1,
+      "rate": 55.6,
+      "v124Wins": 15,
+      "v124Seats": 80,
+      "v124Rate": 18.8,
+      "matchedRate": 18.1,
+      "gapPP": 37.5,
+      "maps": 12,
+      "rateCI": [
+        47.2,
+        63.9
+      ],
+      "gapCI": [
+        24.1,
+        50
+      ],
+      "lostLord": 15,
+      "remnantWins": 0,
+      "meanRounds": 29
+    },
+    "shifted": {
+      "games": 92,
+      "wins": 48,
+      "draws": 6,
+      "losses": 38,
+      "timeouts": 6,
+      "rate": 52.2,
+      "v124Wins": 38,
+      "v124Seats": 210,
+      "v124Rate": 18.1,
+      "matchedRate": 16.7,
+      "gapPP": 35.5,
+      "maps": 30,
+      "rateCI": [
+        45.7,
+        58.7
+      ],
+      "gapCI": [
+        26.6,
+        43.8
+      ],
+      "lostLord": 40,
+      "remnantWins": 2,
+      "meanRounds": 34.8
+    },
+    "fogOne": {
+      "games": 81,
+      "wins": 41,
+      "draws": 9,
+      "losses": 31,
+      "timeouts": 9,
+      "rate": 50.6,
+      "v124Wins": 31,
+      "v124Seats": 180,
+      "v124Rate": 17.2,
+      "matchedRate": 17.9,
+      "gapPP": 32.7,
+      "maps": 27,
+      "rateCI": [
+        42,
+        59.3
+      ],
+      "gapCI": [
+        19.1,
+        45.7
+      ],
+      "lostLord": 34,
+      "remnantWins": 2,
+      "meanRounds": 33.6
+    },
+    "warLeaders": {
+      "games": 80,
+      "wins": 43,
+      "draws": 7,
+      "losses": 30,
+      "timeouts": 7,
+      "rate": 53.8,
+      "v124Wins": 30,
+      "v124Seats": 168,
+      "v124Rate": 17.9,
+      "matchedRate": 21,
+      "gapPP": 32.7,
+      "maps": 28,
+      "rateCI": [
+        46.3,
+        61.3
+      ],
+      "gapCI": [
+        19.6,
+        45.4
+      ],
+      "lostLord": 32,
+      "remnantWins": 0,
+      "meanRounds": 23.6
+    },
+    "cityEliminate": {
+      "games": 64,
+      "wins": 29,
+      "draws": 2,
+      "losses": 33,
+      "timeouts": 2,
+      "rate": 45.3,
+      "v124Wins": 33,
+      "v124Seats": 152,
+      "v124Rate": 21.7,
+      "matchedRate": 20.3,
+      "gapPP": 25,
+      "maps": 20,
+      "rateCI": [
+        35.9,
+        54.7
+      ],
+      "gapCI": [
+        12,
+        36.7
+      ],
+      "lostLord": 35,
+      "remnantWins": 2,
+      "meanRounds": 33.5
+    },
+    "fogCityEliminate": {
+      "games": 45,
+      "wins": 22,
+      "draws": 1,
+      "losses": 22,
+      "timeouts": 1,
+      "rate": 48.9,
+      "v124Wins": 22,
+      "v124Seats": 108,
+      "v124Rate": 20.4,
+      "matchedRate": 18.5,
+      "gapPP": 30.4,
+      "maps": 14,
+      "rateCI": [
+        40,
+        57.8
+      ],
+      "gapCI": [
+        20,
+        41.5
+      ],
+      "lostLord": 24,
+      "remnantWins": 2,
+      "meanRounds": 34.8
+    },
+    "tide3": {
+      "games": 4,
+      "wins": 3,
+      "draws": 0,
+      "losses": 1,
+      "timeouts": 0,
+      "rate": 75,
+      "v124Wins": 1,
+      "v124Seats": 8,
+      "v124Rate": 12.5,
+      "matchedRate": 12.5,
+      "gapPP": 62.5,
+      "maps": 4,
+      "rateCI": null,
+      "gapCI": null,
+      "lostLord": 1,
+      "remnantWins": 0,
+      "meanRounds": 40
+    },
+    "tide4": {
+      "games": 16,
+      "wins": 1,
+      "draws": 3,
+      "losses": 12,
+      "timeouts": 3,
+      "rate": 6.3,
+      "v124Wins": 1,
+      "v124Seats": 48,
+      "v124Rate": 2.1,
+      "matchedRate": 2.1,
+      "gapPP": 4.2,
+      "maps": 16,
+      "rateCI": [
+        0,
+        18.8
+      ],
+      "gapCI": [
+        -4.2,
+        18.8
+      ],
+      "lostLord": 13,
+      "remnantWins": 0,
+      "meanRounds": 32.9
+    },
+    "dusk4": {
+      "games": 16,
+      "wins": 3,
+      "draws": 2,
+      "losses": 11,
+      "timeouts": 2,
+      "rate": 18.8,
+      "v124Wins": 3,
+      "v124Seats": 48,
+      "v124Rate": 6.3,
+      "matchedRate": 6.3,
+      "gapPP": 12.5,
+      "maps": 16,
+      "rateCI": [
+        0,
+        37.5
+      ],
+      "gapCI": [
+        -4.2,
+        31.3
+      ],
+      "lostLord": 12,
+      "remnantWins": 0,
+      "meanRounds": 31.8
+    },
+    "race0": {
+      "games": 36,
+      "wins": 32,
+      "draws": 1,
+      "losses": 3,
+      "timeouts": 1,
+      "rate": 88.9,
+      "v124Wins": 28,
+      "v124Seats": 80,
+      "v124Rate": 35,
+      "matchedRate": 36.1,
+      "gapPP": 52.8,
+      "maps": 36,
+      "rateCI": [
+        77.8,
+        97.2
+      ],
+      "gapCI": [
+        38.4,
+        67.1
+      ],
+      "lostLord": 4,
+      "remnantWins": 1,
+      "meanRounds": 25.8
+    },
+    "race1": {
+      "games": 36,
+      "wins": 13,
+      "draws": 4,
+      "losses": 19,
+      "timeouts": 4,
+      "rate": 36.1,
+      "v124Wins": 8,
+      "v124Seats": 80,
+      "v124Rate": 10,
+      "matchedRate": 11.1,
+      "gapPP": 25,
+      "maps": 36,
+      "rateCI": [
+        22.2,
+        50
+      ],
+      "gapCI": [
+        11.1,
+        38.4
+      ],
+      "lostLord": 20,
+      "remnantWins": 0,
+      "meanRounds": 26.1
+    },
+    "race2": {
+      "games": 36,
+      "wins": 26,
+      "draws": 1,
+      "losses": 9,
+      "timeouts": 1,
+      "rate": 72.2,
+      "v124Wins": 20,
+      "v124Seats": 80,
+      "v124Rate": 25,
+      "matchedRate": 27.3,
+      "gapPP": 44.9,
+      "maps": 36,
+      "rateCI": [
+        58.3,
+        86.1
+      ],
+      "gapCI": [
+        27.8,
+        62
+      ],
+      "lostLord": 11,
+      "remnantWins": 2,
+      "meanRounds": 24.1
+    },
+    "race3": {
+      "games": 36,
+      "wins": 22,
+      "draws": 3,
+      "losses": 11,
+      "timeouts": 3,
+      "rate": 61.1,
+      "v124Wins": 22,
+      "v124Seats": 80,
+      "v124Rate": 27.5,
+      "matchedRate": 25,
+      "gapPP": 36.1,
+      "maps": 36,
+      "rateCI": [
+        44.4,
+        75
+      ],
+      "gapCI": [
+        15.7,
+        55.1
+      ],
+      "lostLord": 13,
+      "remnantWins": 2,
+      "meanRounds": 32.7
+    },
+    "race4": {
+      "games": 36,
+      "wins": 10,
+      "draws": 3,
+      "losses": 23,
+      "timeouts": 3,
+      "rate": 27.8,
+      "v124Wins": 3,
+      "v124Seats": 80,
+      "v124Rate": 3.8,
+      "matchedRate": 5.1,
+      "gapPP": 22.7,
+      "maps": 36,
+      "rateCI": [
+        16.7,
+        41.7
+      ],
+      "gapCI": [
+        10.6,
+        35.6
+      ],
+      "lostLord": 24,
+      "remnantWins": 0,
+      "meanRounds": 28.5
+    },
+    "race5": {
+      "games": 36,
+      "wins": 13,
+      "draws": 2,
+      "losses": 21,
+      "timeouts": 2,
+      "rate": 36.1,
+      "v124Wins": 5,
+      "v124Seats": 80,
+      "v124Rate": 6.3,
+      "matchedRate": 6.5,
+      "gapPP": 29.6,
+      "maps": 36,
+      "rateCI": [
+        22.2,
+        50
+      ],
+      "gapCI": [
+        14.8,
+        45.4
+      ],
+      "lostLord": 21,
+      "remnantWins": 0,
+      "meanRounds": 26.6
+    },
+    "seat1": {
+      "games": 72,
+      "wins": 50,
+      "draws": 6,
+      "losses": 16,
+      "timeouts": 6,
+      "rate": 69.4,
+      "v124Wins": 38,
+      "v124Seats": 144,
+      "v124Rate": 26.4,
+      "matchedRate": 27.3,
+      "gapPP": 42.1,
+      "maps": 72,
+      "rateCI": [
+        59.7,
+        79.2
+      ],
+      "gapCI": [
+        29.6,
+        54.4
+      ],
+      "lostLord": 17,
+      "remnantWins": 0,
+      "meanRounds": 26.3
+    },
+    "seat2": {
+      "games": 72,
+      "wins": 37,
+      "draws": 1,
+      "losses": 34,
+      "timeouts": 1,
+      "rate": 51.4,
+      "v124Wins": 20,
+      "v124Seats": 144,
+      "v124Rate": 13.9,
+      "matchedRate": 14.4,
+      "gapPP": 37,
+      "maps": 72,
+      "rateCI": [
+        40.3,
+        62.5
+      ],
+      "gapCI": [
+        25.7,
+        48.4
+      ],
+      "lostLord": 37,
+      "remnantWins": 3,
+      "meanRounds": 25.3
+    },
+    "seat3": {
+      "games": 48,
+      "wins": 23,
+      "draws": 3,
+      "losses": 22,
+      "timeouts": 3,
+      "rate": 47.9,
+      "v124Wins": 18,
+      "v124Seats": 120,
+      "v124Rate": 15,
+      "matchedRate": 13.9,
+      "gapPP": 34,
+      "maps": 48,
+      "rateCI": [
+        35.4,
+        60.4
+      ],
+      "gapCI": [
+        21.2,
+        46.5
+      ],
+      "lostLord": 25,
+      "remnantWins": 2,
+      "meanRounds": 29
+    },
+    "seat4": {
+      "games": 24,
+      "wins": 6,
+      "draws": 4,
+      "losses": 14,
+      "timeouts": 4,
+      "rate": 25,
+      "v124Wins": 10,
+      "v124Seats": 72,
+      "v124Rate": 13.9,
+      "matchedRate": 13.9,
+      "gapPP": 11.1,
+      "maps": 24,
+      "rateCI": [
+        8.3,
+        41.7
+      ],
+      "gapCI": [
+        0,
+        23.6
+      ],
+      "lostLord": 14,
+      "remnantWins": 0,
+      "meanRounds": 32.7
+    }
+  },
+  "bySize": {
+    "duel": {
+      "all": {
+        "games": 48,
+        "wins": 37,
+        "draws": 1,
+        "losses": 10,
+        "timeouts": 1,
+        "rate": 77.1,
+        "v124Wins": 10,
+        "v124Seats": 48,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 56.3,
+        "maps": 24,
+        "rateCI": [
+          64.6,
+          87.5
+        ],
+        "gapCI": [
+          33.3,
+          77.1
+        ],
+        "lostLord": 10,
+        "remnantWins": 0,
+        "meanRounds": 19.4
+      },
+      "duel": {
+        "games": 48,
+        "wins": 37,
+        "draws": 1,
+        "losses": 10,
+        "timeouts": 1,
+        "rate": 77.1,
+        "v124Wins": 10,
+        "v124Seats": 48,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 56.3,
+        "maps": 24,
+        "rateCI": [
+          64.6,
+          87.5
+        ],
+        "gapCI": [
+          33.3,
+          77.1
+        ],
+        "lostLord": 10,
+        "remnantWins": 0,
+        "meanRounds": 19.4
+      },
+      "fog": {
+        "games": 26,
+        "wins": 18,
+        "draws": 0,
+        "losses": 8,
+        "timeouts": 0,
+        "rate": 69.2,
+        "v124Wins": 8,
+        "v124Seats": 26,
+        "v124Rate": 30.8,
+        "matchedRate": 30.8,
+        "gapPP": 38.5,
+        "maps": 13,
+        "rateCI": [
+          50,
+          84.6
+        ],
+        "gapCI": [
+          0,
+          69.2
+        ],
+        "lostLord": 8,
+        "remnantWins": 0,
+        "meanRounds": 18.9
+      },
+      "partial": {
+        "games": 12,
+        "wins": 12,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "rate": 100,
+        "v124Wins": 0,
+        "v124Seats": 12,
+        "v124Rate": 0,
+        "matchedRate": 0,
+        "gapPP": 100,
+        "maps": 6,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 0,
+        "remnantWins": 0,
+        "meanRounds": 18.3
+      },
+      "clear": {
+        "games": 10,
+        "wins": 7,
+        "draws": 1,
+        "losses": 2,
+        "timeouts": 1,
+        "rate": 70,
+        "v124Wins": 2,
+        "v124Seats": 10,
+        "v124Rate": 20,
+        "matchedRate": 20,
+        "gapPP": 50,
+        "maps": 5,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 2,
+        "remnantWins": 0,
+        "meanRounds": 22.2
+      },
+      "one": {
+        "games": 24,
+        "wins": 19,
+        "draws": 0,
+        "losses": 5,
+        "timeouts": 0,
+        "rate": 79.2,
+        "v124Wins": 5,
+        "v124Seats": 24,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 58.3,
+        "maps": 12,
+        "rateCI": [
+          58.3,
+          95.8
+        ],
+        "gapCI": [
+          16.7,
+          91.7
+        ],
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 23.4
+      },
+      "two": {
+        "games": 8,
+        "wins": 5,
+        "draws": 0,
+        "losses": 3,
+        "timeouts": 0,
+        "rate": 62.5,
+        "v124Wins": 3,
+        "v124Seats": 8,
+        "v124Rate": 37.5,
+        "matchedRate": 37.5,
+        "gapPP": 25,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 3,
+        "remnantWins": 0,
+        "meanRounds": 10
+      },
+      "open": {
+        "games": 8,
+        "wins": 7,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 87.5,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 75,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 7.4
+      },
+      "restricted": {
+        "games": 40,
+        "wins": 30,
+        "draws": 1,
+        "losses": 9,
+        "timeouts": 1,
+        "rate": 75,
+        "v124Wins": 9,
+        "v124Seats": 40,
+        "v124Rate": 22.5,
+        "matchedRate": 22.5,
+        "gapPP": 52.5,
+        "maps": 20,
+        "rateCI": [
+          62.5,
+          87.5
+        ],
+        "gapCI": [
+          25,
+          77.5
+        ],
+        "lostLord": 9,
+        "remnantWins": 0,
+        "meanRounds": 21.8
+      },
+      "war": {
+        "games": 32,
+        "wins": 22,
+        "draws": 1,
+        "losses": 9,
+        "timeouts": 1,
+        "rate": 68.8,
+        "v124Wins": 9,
+        "v124Seats": 32,
+        "v124Rate": 28.1,
+        "matchedRate": 28.1,
+        "gapPP": 40.6,
+        "maps": 16,
+        "rateCI": [
+          53.1,
+          84.4
+        ],
+        "gapCI": [
+          12.5,
+          68.8
+        ],
+        "lostLord": 9,
+        "remnantWins": 0,
+        "meanRounds": 16.3
+      },
+      "city": {
+        "games": 16,
+        "wins": 15,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 93.8,
+        "v124Wins": 1,
+        "v124Seats": 16,
+        "v124Rate": 6.3,
+        "matchedRate": 6.3,
+        "gapPP": 87.5,
+        "maps": 8,
+        "rateCI": [
+          81.3,
+          100
+        ],
+        "gapCI": [
+          62.5,
+          100
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 25.8
+      },
+      "eliminate": {
+        "games": 16,
+        "wins": 14,
+        "draws": 1,
+        "losses": 1,
+        "timeouts": 1,
+        "rate": 87.5,
+        "v124Wins": 1,
+        "v124Seats": 16,
+        "v124Rate": 6.3,
+        "matchedRate": 6.3,
+        "gapPP": 81.3,
+        "maps": 8,
+        "rateCI": [
+          68.8,
+          100
+        ],
+        "gapCI": [
+          56.3,
+          100
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 32.8
+      },
+      "leaders": {
+        "games": 32,
+        "wins": 23,
+        "draws": 0,
+        "losses": 9,
+        "timeouts": 0,
+        "rate": 71.9,
+        "v124Wins": 9,
+        "v124Seats": 32,
+        "v124Rate": 28.1,
+        "matchedRate": 28.1,
+        "gapPP": 43.8,
+        "maps": 16,
+        "rateCI": [
+          56.3,
+          87.5
+        ],
+        "gapCI": [
+          12.5,
+          75
+        ],
+        "lostLord": 9,
+        "remnantWins": 0,
+        "meanRounds": 12.7
+      },
+      "large": {
+        "games": 24,
+        "wins": 18,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "rate": 75,
+        "v124Wins": 5,
+        "v124Seats": 24,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 54.2,
+        "maps": 12,
+        "rateCI": [
+          62.5,
+          87.5
+        ],
+        "gapCI": [
+          29.2,
+          79.2
+        ],
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 20.9
+      },
+      "poor": {
+        "games": 16,
+        "wins": 15,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 93.8,
+        "v124Wins": 1,
+        "v124Seats": 16,
+        "v124Rate": 6.3,
+        "matchedRate": 6.3,
+        "gapPP": 87.5,
+        "maps": 8,
+        "rateCI": [
+          81.3,
+          100
+        ],
+        "gapCI": [
+          62.5,
+          100
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 16.3
+      },
+      "project": {
+        "games": 12,
+        "wins": 11,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 91.7,
+        "v124Wins": 1,
+        "v124Seats": 12,
+        "v124Rate": 8.3,
+        "matchedRate": 8.3,
+        "gapPP": 83.3,
+        "maps": 6,
+        "rateCI": [
+          75,
+          100
+        ],
+        "gapCI": [
+          50,
+          100
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 22.8
+      },
+      "sixBuildings": {
+        "games": 10,
+        "wins": 10,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "rate": 100,
+        "v124Wins": 0,
+        "v124Seats": 10,
+        "v124Rate": 0,
+        "matchedRate": 0,
+        "gapPP": 100,
+        "maps": 5,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 0,
+        "remnantWins": 0,
+        "meanRounds": 33.6
+      },
+      "categoryCaps": {
+        "games": 8,
+        "wins": 6,
+        "draws": 1,
+        "losses": 1,
+        "timeouts": 1,
+        "rate": 75,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 62.5,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 29
+      },
+      "shifted": {
+        "games": 18,
+        "wins": 16,
+        "draws": 1,
+        "losses": 1,
+        "timeouts": 1,
+        "rate": 88.9,
+        "v124Wins": 1,
+        "v124Seats": 18,
+        "v124Rate": 5.6,
+        "matchedRate": 5.6,
+        "gapPP": 83.3,
+        "maps": 9,
+        "rateCI": [
+          72.2,
+          100
+        ],
+        "gapCI": [
+          61.1,
+          100
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 31.6
+      },
+      "fogOne": {
+        "games": 18,
+        "wins": 14,
+        "draws": 0,
+        "losses": 4,
+        "timeouts": 0,
+        "rate": 77.8,
+        "v124Wins": 4,
+        "v124Seats": 18,
+        "v124Rate": 22.2,
+        "matchedRate": 22.2,
+        "gapPP": 55.6,
+        "maps": 9,
+        "rateCI": [
+          55.6,
+          94.4
+        ],
+        "gapCI": [
+          11.1,
+          88.9
+        ],
+        "lostLord": 4,
+        "remnantWins": 0,
+        "meanRounds": 22.8
+      },
+      "warLeaders": {
+        "games": 24,
+        "wins": 16,
+        "draws": 0,
+        "losses": 8,
+        "timeouts": 0,
+        "rate": 66.7,
+        "v124Wins": 8,
+        "v124Seats": 24,
+        "v124Rate": 33.3,
+        "matchedRate": 33.3,
+        "gapPP": 33.3,
+        "maps": 12,
+        "rateCI": [
+          50,
+          83.3
+        ],
+        "gapCI": [
+          0,
+          66.7
+        ],
+        "lostLord": 8,
+        "remnantWins": 0,
+        "meanRounds": 11.5
+      },
+      "cityEliminate": {
+        "games": 8,
+        "wins": 8,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "rate": 100,
+        "v124Wins": 0,
+        "v124Seats": 8,
+        "v124Rate": 0,
+        "matchedRate": 0,
+        "gapPP": 100,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 0,
+        "remnantWins": 0,
+        "meanRounds": 35.1
+      },
+      "fogCityEliminate": {
+        "games": 6,
+        "wins": 6,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "rate": 100,
+        "v124Wins": 0,
+        "v124Seats": 6,
+        "v124Rate": 0,
+        "matchedRate": 0,
+        "gapPP": 100,
+        "maps": 3,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 0,
+        "remnantWins": 0,
+        "meanRounds": 34.5
+      },
+      "race0": {
+        "games": 8,
+        "wins": 8,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "rate": 100,
+        "v124Wins": 3,
+        "v124Seats": 8,
+        "v124Rate": 37.5,
+        "matchedRate": 37.5,
+        "gapPP": 62.5,
+        "maps": 8,
+        "rateCI": null,
+        "gapCI": [
+          25,
+          100
+        ],
+        "lostLord": 0,
+        "remnantWins": 0,
+        "meanRounds": 20.1
+      },
+      "race1": {
+        "games": 8,
+        "wins": 5,
+        "draws": 1,
+        "losses": 2,
+        "timeouts": 1,
+        "rate": 62.5,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 50,
+        "maps": 8,
+        "rateCI": [
+          25,
+          100
+        ],
+        "gapCI": [
+          12.5,
+          87.5
+        ],
+        "lostLord": 2,
+        "remnantWins": 0,
+        "meanRounds": 15.1
+      },
+      "race2": {
+        "games": 8,
+        "wins": 7,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 87.5,
+        "v124Wins": 3,
+        "v124Seats": 8,
+        "v124Rate": 37.5,
+        "matchedRate": 37.5,
+        "gapPP": 50,
+        "maps": 8,
+        "rateCI": [
+          62.5,
+          100
+        ],
+        "gapCI": [
+          0,
+          87.5
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 14.4
+      },
+      "race3": {
+        "games": 8,
+        "wins": 7,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 87.5,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 75,
+        "maps": 8,
+        "rateCI": [
+          62.5,
+          100
+        ],
+        "gapCI": [
+          25,
+          100
+        ],
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 27.1
+      },
+      "race4": {
+        "games": 8,
+        "wins": 5,
+        "draws": 0,
+        "losses": 3,
+        "timeouts": 0,
+        "rate": 62.5,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 50,
+        "maps": 8,
+        "rateCI": [
+          25,
+          87.5
+        ],
+        "gapCI": [
+          12.5,
+          87.5
+        ],
+        "lostLord": 3,
+        "remnantWins": 0,
+        "meanRounds": 21.9
+      },
+      "race5": {
+        "games": 8,
+        "wins": 5,
+        "draws": 0,
+        "losses": 3,
+        "timeouts": 0,
+        "rate": 62.5,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 50,
+        "maps": 8,
+        "rateCI": [
+          25,
+          87.5
+        ],
+        "gapCI": [
+          12.5,
+          87.5
+        ],
+        "lostLord": 3,
+        "remnantWins": 0,
+        "meanRounds": 17.9
+      },
+      "seat1": {
+        "games": 24,
+        "wins": 19,
+        "draws": 1,
+        "losses": 4,
+        "timeouts": 1,
+        "rate": 79.2,
+        "v124Wins": 6,
+        "v124Seats": 24,
+        "v124Rate": 25,
+        "matchedRate": 25,
+        "gapPP": 54.2,
+        "maps": 24,
+        "rateCI": [
+          62.5,
+          91.7
+        ],
+        "gapCI": [
+          29.2,
+          75
+        ],
+        "lostLord": 4,
+        "remnantWins": 0,
+        "meanRounds": 19
+      },
+      "seat2": {
+        "games": 24,
+        "wins": 18,
+        "draws": 0,
+        "losses": 6,
+        "timeouts": 0,
+        "rate": 75,
+        "v124Wins": 4,
+        "v124Seats": 24,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 58.3,
+        "maps": 24,
+        "rateCI": [
+          58.3,
+          91.7
+        ],
+        "gapCI": [
+          33.3,
+          79.2
+        ],
+        "lostLord": 6,
+        "remnantWins": 0,
+        "meanRounds": 19.8
+      }
+    },
+    "three": {
+      "all": {
+        "games": 72,
+        "wins": 41,
+        "draws": 3,
+        "losses": 28,
+        "timeouts": 3,
+        "rate": 56.9,
+        "v124Wins": 28,
+        "v124Seats": 144,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 37.5,
+        "maps": 24,
+        "rateCI": [
+          48.6,
+          65.3
+        ],
+        "gapCI": [
+          25,
+          49.3
+        ],
+        "lostLord": 32,
+        "remnantWins": 4,
+        "meanRounds": 26.7
+      },
+      "three": {
+        "games": 72,
+        "wins": 41,
+        "draws": 3,
+        "losses": 28,
+        "timeouts": 3,
+        "rate": 56.9,
+        "v124Wins": 28,
+        "v124Seats": 144,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 37.5,
+        "maps": 24,
+        "rateCI": [
+          48.6,
+          65.3
+        ],
+        "gapCI": [
+          25,
+          49.3
+        ],
+        "lostLord": 32,
+        "remnantWins": 4,
+        "meanRounds": 26.7
+      },
+      "fog": {
+        "games": 39,
+        "wins": 23,
+        "draws": 3,
+        "losses": 13,
+        "timeouts": 3,
+        "rate": 59,
+        "v124Wins": 13,
+        "v124Seats": 78,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 42.3,
+        "maps": 13,
+        "rateCI": [
+          48.7,
+          69.2
+        ],
+        "gapCI": [
+          26.9,
+          57.7
+        ],
+        "lostLord": 17,
+        "remnantWins": 4,
+        "meanRounds": 29.1
+      },
+      "partial": {
+        "games": 18,
+        "wins": 10,
+        "draws": 0,
+        "losses": 8,
+        "timeouts": 0,
+        "rate": 55.6,
+        "v124Wins": 8,
+        "v124Seats": 36,
+        "v124Rate": 22.2,
+        "matchedRate": 22.2,
+        "gapPP": 33.3,
+        "maps": 6,
+        "rateCI": [
+          33.3,
+          66.7
+        ],
+        "gapCI": [
+          0,
+          50
+        ],
+        "lostLord": 8,
+        "remnantWins": 0,
+        "meanRounds": 25.7
+      },
+      "clear": {
+        "games": 15,
+        "wins": 8,
+        "draws": 0,
+        "losses": 7,
+        "timeouts": 0,
+        "rate": 53.3,
+        "v124Wins": 7,
+        "v124Seats": 30,
+        "v124Rate": 23.3,
+        "matchedRate": 23.3,
+        "gapPP": 30,
+        "maps": 5,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 7,
+        "remnantWins": 0,
+        "meanRounds": 21.7
+      },
+      "one": {
+        "games": 36,
+        "wins": 22,
+        "draws": 2,
+        "losses": 12,
+        "timeouts": 2,
+        "rate": 61.1,
+        "v124Wins": 12,
+        "v124Seats": 72,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 44.4,
+        "maps": 12,
+        "rateCI": [
+          50,
+          72.2
+        ],
+        "gapCI": [
+          29.2,
+          59.7
+        ],
+        "lostLord": 13,
+        "remnantWins": 1,
+        "meanRounds": 32.4
+      },
+      "two": {
+        "games": 12,
+        "wins": 7,
+        "draws": 1,
+        "losses": 4,
+        "timeouts": 1,
+        "rate": 58.3,
+        "v124Wins": 4,
+        "v124Seats": 24,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 41.7,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 7,
+        "remnantWins": 3,
+        "meanRounds": 23.3
+      },
+      "open": {
+        "games": 12,
+        "wins": 5,
+        "draws": 0,
+        "losses": 7,
+        "timeouts": 0,
+        "rate": 41.7,
+        "v124Wins": 7,
+        "v124Seats": 24,
+        "v124Rate": 29.2,
+        "matchedRate": 29.2,
+        "gapPP": 12.5,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 7,
+        "remnantWins": 0,
+        "meanRounds": 13.4
+      },
+      "restricted": {
+        "games": 60,
+        "wins": 36,
+        "draws": 3,
+        "losses": 21,
+        "timeouts": 3,
+        "rate": 60,
+        "v124Wins": 21,
+        "v124Seats": 120,
+        "v124Rate": 17.5,
+        "matchedRate": 17.5,
+        "gapPP": 42.5,
+        "maps": 20,
+        "rateCI": [
+          53.3,
+          66.7
+        ],
+        "gapCI": [
+          30.8,
+          53.3
+        ],
+        "lostLord": 25,
+        "remnantWins": 4,
+        "meanRounds": 29.4
+      },
+      "war": {
+        "games": 36,
+        "wins": 22,
+        "draws": 3,
+        "losses": 11,
+        "timeouts": 3,
+        "rate": 61.1,
+        "v124Wins": 11,
+        "v124Seats": 72,
+        "v124Rate": 15.3,
+        "matchedRate": 15.3,
+        "gapPP": 45.8,
+        "maps": 12,
+        "rateCI": [
+          50,
+          72.2
+        ],
+        "gapCI": [
+          30.6,
+          62.5
+        ],
+        "lostLord": 14,
+        "remnantWins": 3,
+        "meanRounds": 27.3
+      },
+      "city": {
+        "games": 36,
+        "wins": 19,
+        "draws": 0,
+        "losses": 17,
+        "timeouts": 0,
+        "rate": 52.8,
+        "v124Wins": 17,
+        "v124Seats": 72,
+        "v124Rate": 23.6,
+        "matchedRate": 23.6,
+        "gapPP": 29.2,
+        "maps": 12,
+        "rateCI": [
+          41.7,
+          63.9
+        ],
+        "gapCI": [
+          12.5,
+          45.8
+        ],
+        "lostLord": 18,
+        "remnantWins": 1,
+        "meanRounds": 26.1
+      },
+      "eliminate": {
+        "games": 36,
+        "wins": 21,
+        "draws": 1,
+        "losses": 14,
+        "timeouts": 1,
+        "rate": 58.3,
+        "v124Wins": 14,
+        "v124Seats": 72,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 38.9,
+        "maps": 12,
+        "rateCI": [
+          44.4,
+          72.2
+        ],
+        "gapCI": [
+          16.7,
+          58.3
+        ],
+        "lostLord": 18,
+        "remnantWins": 4,
+        "meanRounds": 29.7
+      },
+      "leaders": {
+        "games": 36,
+        "wins": 20,
+        "draws": 2,
+        "losses": 14,
+        "timeouts": 2,
+        "rate": 55.6,
+        "v124Wins": 14,
+        "v124Seats": 72,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 36.1,
+        "maps": 12,
+        "rateCI": [
+          47.2,
+          63.9
+        ],
+        "gapCI": [
+          22.2,
+          48.6
+        ],
+        "lostLord": 14,
+        "remnantWins": 0,
+        "meanRounds": 23.7
+      },
+      "large": {
+        "games": 36,
+        "wins": 23,
+        "draws": 1,
+        "losses": 12,
+        "timeouts": 1,
+        "rate": 63.9,
+        "v124Wins": 12,
+        "v124Seats": 72,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 47.2,
+        "maps": 12,
+        "rateCI": [
+          55.6,
+          72.2
+        ],
+        "gapCI": [
+          33.3,
+          61.1
+        ],
+        "lostLord": 12,
+        "remnantWins": 0,
+        "meanRounds": 28.5
+      },
+      "poor": {
+        "games": 24,
+        "wins": 15,
+        "draws": 1,
+        "losses": 8,
+        "timeouts": 1,
+        "rate": 62.5,
+        "v124Wins": 8,
+        "v124Seats": 48,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 45.8,
+        "maps": 8,
+        "rateCI": [
+          54.2,
+          66.7
+        ],
+        "gapCI": [
+          31.3,
+          56.3
+        ],
+        "lostLord": 10,
+        "remnantWins": 2,
+        "meanRounds": 26.9
+      },
+      "project": {
+        "games": 27,
+        "wins": 15,
+        "draws": 0,
+        "losses": 12,
+        "timeouts": 0,
+        "rate": 55.6,
+        "v124Wins": 12,
+        "v124Seats": 54,
+        "v124Rate": 22.2,
+        "matchedRate": 22.2,
+        "gapPP": 33.3,
+        "maps": 9,
+        "rateCI": [
+          40.7,
+          66.7
+        ],
+        "gapCI": [
+          11.1,
+          50
+        ],
+        "lostLord": 13,
+        "remnantWins": 1,
+        "meanRounds": 28.2
+      },
+      "sixBuildings": {
+        "games": 18,
+        "wins": 11,
+        "draws": 0,
+        "losses": 7,
+        "timeouts": 0,
+        "rate": 61.1,
+        "v124Wins": 7,
+        "v124Seats": 36,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 41.7,
+        "maps": 6,
+        "rateCI": [
+          50,
+          66.7
+        ],
+        "gapCI": [
+          25,
+          50
+        ],
+        "lostLord": 8,
+        "remnantWins": 1,
+        "meanRounds": 34.7
+      },
+      "categoryCaps": {
+        "games": 12,
+        "wins": 7,
+        "draws": 0,
+        "losses": 5,
+        "timeouts": 0,
+        "rate": 58.3,
+        "v124Wins": 5,
+        "v124Seats": 24,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 37.5,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 26.4
+      },
+      "shifted": {
+        "games": 30,
+        "wins": 18,
+        "draws": 0,
+        "losses": 12,
+        "timeouts": 0,
+        "rate": 60,
+        "v124Wins": 12,
+        "v124Seats": 60,
+        "v124Rate": 20,
+        "matchedRate": 20,
+        "gapPP": 40,
+        "maps": 10,
+        "rateCI": [
+          50,
+          66.7
+        ],
+        "gapCI": [
+          25,
+          50
+        ],
+        "lostLord": 13,
+        "remnantWins": 1,
+        "meanRounds": 31.4
+      },
+      "fogOne": {
+        "games": 27,
+        "wins": 16,
+        "draws": 2,
+        "losses": 9,
+        "timeouts": 2,
+        "rate": 59.3,
+        "v124Wins": 9,
+        "v124Seats": 54,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 42.6,
+        "maps": 9,
+        "rateCI": [
+          44.4,
+          74.1
+        ],
+        "gapCI": [
+          24.1,
+          63
+        ],
+        "lostLord": 10,
+        "remnantWins": 1,
+        "meanRounds": 32.7
+      },
+      "warLeaders": {
+        "games": 24,
+        "wins": 13,
+        "draws": 2,
+        "losses": 9,
+        "timeouts": 2,
+        "rate": 54.2,
+        "v124Wins": 9,
+        "v124Seats": 48,
+        "v124Rate": 18.8,
+        "matchedRate": 18.8,
+        "gapPP": 35.4,
+        "maps": 8,
+        "rateCI": [
+          41.7,
+          62.5
+        ],
+        "gapCI": [
+          18.8,
+          50
+        ],
+        "lostLord": 9,
+        "remnantWins": 0,
+        "meanRounds": 26.3
+      },
+      "cityEliminate": {
+        "games": 24,
+        "wins": 12,
+        "draws": 0,
+        "losses": 12,
+        "timeouts": 0,
+        "rate": 50,
+        "v124Wins": 12,
+        "v124Seats": 48,
+        "v124Rate": 25,
+        "matchedRate": 25,
+        "gapPP": 25,
+        "maps": 8,
+        "rateCI": [
+          33.3,
+          62.5
+        ],
+        "gapCI": [
+          0,
+          43.8
+        ],
+        "lostLord": 13,
+        "remnantWins": 1,
+        "meanRounds": 29.8
+      },
+      "fogCityEliminate": {
+        "games": 15,
+        "wins": 9,
+        "draws": 0,
+        "losses": 6,
+        "timeouts": 0,
+        "rate": 60,
+        "v124Wins": 6,
+        "v124Seats": 30,
+        "v124Rate": 20,
+        "matchedRate": 20,
+        "gapPP": 40,
+        "maps": 5,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 7,
+        "remnantWins": 1,
+        "meanRounds": 32.1
+      },
+      "tide3": {
+        "games": 4,
+        "wins": 3,
+        "draws": 0,
+        "losses": 1,
+        "timeouts": 0,
+        "rate": 75,
+        "v124Wins": 1,
+        "v124Seats": 8,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 62.5,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 1,
+        "remnantWins": 0,
+        "meanRounds": 40
+      },
+      "race0": {
+        "games": 12,
+        "wins": 12,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "rate": 100,
+        "v124Wins": 10,
+        "v124Seats": 24,
+        "v124Rate": 41.7,
+        "matchedRate": 41.7,
+        "gapPP": 58.3,
+        "maps": 12,
+        "rateCI": null,
+        "gapCI": [
+          37.5,
+          79.2
+        ],
+        "lostLord": 1,
+        "remnantWins": 1,
+        "meanRounds": 25.4
+      },
+      "race1": {
+        "games": 12,
+        "wins": 5,
+        "draws": 1,
+        "losses": 6,
+        "timeouts": 1,
+        "rate": 41.7,
+        "v124Wins": 4,
+        "v124Seats": 24,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 25,
+        "maps": 12,
+        "rateCI": [
+          16.7,
+          66.7
+        ],
+        "gapCI": [
+          4.2,
+          50
+        ],
+        "lostLord": 6,
+        "remnantWins": 0,
+        "meanRounds": 25.8
+      },
+      "race2": {
+        "games": 12,
+        "wins": 9,
+        "draws": 0,
+        "losses": 3,
+        "timeouts": 0,
+        "rate": 75,
+        "v124Wins": 7,
+        "v124Seats": 24,
+        "v124Rate": 29.2,
+        "matchedRate": 29.2,
+        "gapPP": 45.8,
+        "maps": 12,
+        "rateCI": [
+          50,
+          100
+        ],
+        "gapCI": [
+          20.8,
+          70.8
+        ],
+        "lostLord": 5,
+        "remnantWins": 2,
+        "meanRounds": 23.9
+      },
+      "race3": {
+        "games": 12,
+        "wins": 8,
+        "draws": 1,
+        "losses": 3,
+        "timeouts": 1,
+        "rate": 66.7,
+        "v124Wins": 6,
+        "v124Seats": 24,
+        "v124Rate": 25,
+        "matchedRate": 25,
+        "gapPP": 41.7,
+        "maps": 12,
+        "rateCI": [
+          41.7,
+          91.7
+        ],
+        "gapCI": [
+          4.2,
+          75
+        ],
+        "lostLord": 4,
+        "remnantWins": 1,
+        "meanRounds": 31.8
+      },
+      "race4": {
+        "games": 12,
+        "wins": 4,
+        "draws": 0,
+        "losses": 8,
+        "timeouts": 0,
+        "rate": 33.3,
+        "v124Wins": 1,
+        "v124Seats": 24,
+        "v124Rate": 4.2,
+        "matchedRate": 4.2,
+        "gapPP": 29.2,
+        "maps": 12,
+        "rateCI": [
+          8.3,
+          58.3
+        ],
+        "gapCI": [
+          8.3,
+          54.2
+        ],
+        "lostLord": 8,
+        "remnantWins": 0,
+        "meanRounds": 27.1
+      },
+      "race5": {
+        "games": 12,
+        "wins": 3,
+        "draws": 1,
+        "losses": 8,
+        "timeouts": 1,
+        "rate": 25,
+        "v124Wins": 0,
+        "v124Seats": 24,
+        "v124Rate": 0,
+        "matchedRate": 0,
+        "gapPP": 25,
+        "maps": 12,
+        "rateCI": [
+          0,
+          50
+        ],
+        "gapCI": [
+          0,
+          50
+        ],
+        "lostLord": 8,
+        "remnantWins": 0,
+        "meanRounds": 26.2
+      },
+      "seat1": {
+        "games": 24,
+        "wins": 16,
+        "draws": 3,
+        "losses": 5,
+        "timeouts": 3,
+        "rate": 66.7,
+        "v124Wins": 18,
+        "v124Seats": 48,
+        "v124Rate": 37.5,
+        "matchedRate": 37.5,
+        "gapPP": 29.2,
+        "maps": 24,
+        "rateCI": [
+          50,
+          83.3
+        ],
+        "gapCI": [
+          8.3,
+          47.9
+        ],
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 27.3
+      },
+      "seat2": {
+        "games": 24,
+        "wins": 10,
+        "draws": 0,
+        "losses": 14,
+        "timeouts": 0,
+        "rate": 41.7,
+        "v124Wins": 6,
+        "v124Seats": 48,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 29.2,
+        "maps": 24,
+        "rateCI": [
+          20.8,
+          62.5
+        ],
+        "gapCI": [
+          10.4,
+          47.9
+        ],
+        "lostLord": 16,
+        "remnantWins": 2,
+        "meanRounds": 26.6
+      },
+      "seat3": {
+        "games": 24,
+        "wins": 15,
+        "draws": 0,
+        "losses": 9,
+        "timeouts": 0,
+        "rate": 62.5,
+        "v124Wins": 4,
+        "v124Seats": 48,
+        "v124Rate": 8.3,
+        "matchedRate": 8.3,
+        "gapPP": 54.2,
+        "maps": 24,
+        "rateCI": [
+          41.7,
+          83.3
+        ],
+        "gapCI": [
+          35.4,
+          70.8
+        ],
+        "lostLord": 11,
+        "remnantWins": 2,
+        "meanRounds": 26.2
+      }
+    },
+    "four": {
+      "all": {
+        "games": 96,
+        "wins": 38,
+        "draws": 10,
+        "losses": 48,
+        "timeouts": 10,
+        "rate": 39.6,
+        "v124Wins": 48,
+        "v124Seats": 288,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 22.9,
+        "maps": 24,
+        "rateCI": [
+          32.3,
+          46.9
+        ],
+        "gapCI": [
+          13.5,
+          32.3
+        ],
+        "lostLord": 51,
+        "remnantWins": 1,
+        "meanRounds": 31.7
+      },
+      "four": {
+        "games": 96,
+        "wins": 38,
+        "draws": 10,
+        "losses": 48,
+        "timeouts": 10,
+        "rate": 39.6,
+        "v124Wins": 48,
+        "v124Seats": 288,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 22.9,
+        "maps": 24,
+        "rateCI": [
+          32.3,
+          46.9
+        ],
+        "gapCI": [
+          13.5,
+          32.3
+        ],
+        "lostLord": 51,
+        "remnantWins": 1,
+        "meanRounds": 31.7
+      },
+      "fog": {
+        "games": 52,
+        "wins": 19,
+        "draws": 7,
+        "losses": 26,
+        "timeouts": 7,
+        "rate": 36.5,
+        "v124Wins": 26,
+        "v124Seats": 156,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 19.9,
+        "maps": 13,
+        "rateCI": [
+          26.9,
+          46.2
+        ],
+        "gapCI": [
+          7.1,
+          32.1
+        ],
+        "lostLord": 28,
+        "remnantWins": 1,
+        "meanRounds": 34.8
+      },
+      "partial": {
+        "games": 24,
+        "wins": 11,
+        "draws": 2,
+        "losses": 11,
+        "timeouts": 2,
+        "rate": 45.8,
+        "v124Wins": 11,
+        "v124Seats": 72,
+        "v124Rate": 15.3,
+        "matchedRate": 15.3,
+        "gapPP": 30.6,
+        "maps": 6,
+        "rateCI": [
+          25,
+          62.5
+        ],
+        "gapCI": [
+          5.6,
+          50
+        ],
+        "lostLord": 11,
+        "remnantWins": 0,
+        "meanRounds": 28.9
+      },
+      "clear": {
+        "games": 20,
+        "wins": 8,
+        "draws": 1,
+        "losses": 11,
+        "timeouts": 1,
+        "rate": 40,
+        "v124Wins": 11,
+        "v124Seats": 60,
+        "v124Rate": 18.3,
+        "matchedRate": 18.3,
+        "gapPP": 21.7,
+        "maps": 5,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 12,
+        "remnantWins": 0,
+        "meanRounds": 27.1
+      },
+      "one": {
+        "games": 48,
+        "wins": 15,
+        "draws": 10,
+        "losses": 23,
+        "timeouts": 10,
+        "rate": 31.3,
+        "v124Wins": 23,
+        "v124Seats": 144,
+        "v124Rate": 16,
+        "matchedRate": 16,
+        "gapPP": 15.3,
+        "maps": 12,
+        "rateCI": [
+          20.8,
+          41.7
+        ],
+        "gapCI": [
+          2.1,
+          27.8
+        ],
+        "lostLord": 26,
+        "remnantWins": 1,
+        "meanRounds": 38.9
+      },
+      "two": {
+        "games": 16,
+        "wins": 10,
+        "draws": 0,
+        "losses": 6,
+        "timeouts": 0,
+        "rate": 62.5,
+        "v124Wins": 6,
+        "v124Seats": 48,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 50,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 6,
+        "remnantWins": 0,
+        "meanRounds": 23.5
+      },
+      "open": {
+        "games": 16,
+        "wins": 6,
+        "draws": 0,
+        "losses": 10,
+        "timeouts": 0,
+        "rate": 37.5,
+        "v124Wins": 10,
+        "v124Seats": 48,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 16.7,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 10,
+        "remnantWins": 0,
+        "meanRounds": 19
+      },
+      "restricted": {
+        "games": 80,
+        "wins": 32,
+        "draws": 10,
+        "losses": 38,
+        "timeouts": 10,
+        "rate": 40,
+        "v124Wins": 38,
+        "v124Seats": 240,
+        "v124Rate": 15.8,
+        "matchedRate": 15.8,
+        "gapPP": 24.2,
+        "maps": 20,
+        "rateCI": [
+          31.3,
+          48.8
+        ],
+        "gapCI": [
+          13.8,
+          34.6
+        ],
+        "lostLord": 41,
+        "remnantWins": 1,
+        "meanRounds": 34.2
+      },
+      "war": {
+        "games": 48,
+        "wins": 21,
+        "draws": 5,
+        "losses": 22,
+        "timeouts": 5,
+        "rate": 43.8,
+        "v124Wins": 22,
+        "v124Seats": 144,
+        "v124Rate": 15.3,
+        "matchedRate": 15.3,
+        "gapPP": 28.5,
+        "maps": 12,
+        "rateCI": [
+          35.4,
+          52.1
+        ],
+        "gapCI": [
+          18.1,
+          38.9
+        ],
+        "lostLord": 24,
+        "remnantWins": 0,
+        "meanRounds": 28.2
+      },
+      "city": {
+        "games": 48,
+        "wins": 17,
+        "draws": 5,
+        "losses": 26,
+        "timeouts": 5,
+        "rate": 35.4,
+        "v124Wins": 26,
+        "v124Seats": 144,
+        "v124Rate": 18.1,
+        "matchedRate": 18.1,
+        "gapPP": 17.4,
+        "maps": 12,
+        "rateCI": [
+          22.9,
+          47.9
+        ],
+        "gapCI": [
+          2.8,
+          31.9
+        ],
+        "lostLord": 27,
+        "remnantWins": 1,
+        "meanRounds": 35.2
+      },
+      "eliminate": {
+        "games": 48,
+        "wins": 16,
+        "draws": 2,
+        "losses": 30,
+        "timeouts": 2,
+        "rate": 33.3,
+        "v124Wins": 30,
+        "v124Seats": 144,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 12.5,
+        "maps": 12,
+        "rateCI": [
+          22.9,
+          43.8
+        ],
+        "gapCI": [
+          0,
+          25
+        ],
+        "lostLord": 31,
+        "remnantWins": 1,
+        "meanRounds": 31.6
+      },
+      "leaders": {
+        "games": 48,
+        "wins": 22,
+        "draws": 8,
+        "losses": 18,
+        "timeouts": 8,
+        "rate": 45.8,
+        "v124Wins": 18,
+        "v124Seats": 144,
+        "v124Rate": 12.5,
+        "matchedRate": 12.5,
+        "gapPP": 33.3,
+        "maps": 12,
+        "rateCI": [
+          35.4,
+          56.3
+        ],
+        "gapCI": [
+          22.2,
+          44.4
+        ],
+        "lostLord": 20,
+        "remnantWins": 0,
+        "meanRounds": 31.8
+      },
+      "large": {
+        "games": 48,
+        "wins": 20,
+        "draws": 5,
+        "losses": 23,
+        "timeouts": 5,
+        "rate": 41.7,
+        "v124Wins": 23,
+        "v124Seats": 144,
+        "v124Rate": 16,
+        "matchedRate": 16,
+        "gapPP": 25.7,
+        "maps": 12,
+        "rateCI": [
+          33.3,
+          50
+        ],
+        "gapCI": [
+          14.6,
+          36.8
+        ],
+        "lostLord": 24,
+        "remnantWins": 1,
+        "meanRounds": 33.8
+      },
+      "poor": {
+        "games": 32,
+        "wins": 15,
+        "draws": 2,
+        "losses": 15,
+        "timeouts": 2,
+        "rate": 46.9,
+        "v124Wins": 15,
+        "v124Seats": 96,
+        "v124Rate": 15.6,
+        "matchedRate": 15.6,
+        "gapPP": 31.3,
+        "maps": 8,
+        "rateCI": [
+          31.3,
+          59.4
+        ],
+        "gapCI": [
+          12.5,
+          45.8
+        ],
+        "lostLord": 15,
+        "remnantWins": 0,
+        "meanRounds": 33.4
+      },
+      "project": {
+        "games": 44,
+        "wins": 15,
+        "draws": 5,
+        "losses": 24,
+        "timeouts": 5,
+        "rate": 34.1,
+        "v124Wins": 24,
+        "v124Seats": 132,
+        "v124Rate": 18.2,
+        "matchedRate": 18.2,
+        "gapPP": 15.9,
+        "maps": 11,
+        "rateCI": [
+          20.5,
+          47.7
+        ],
+        "gapCI": [
+          -0.8,
+          31.8
+        ],
+        "lostLord": 25,
+        "remnantWins": 1,
+        "meanRounds": 36
+      },
+      "sixBuildings": {
+        "games": 28,
+        "wins": 7,
+        "draws": 5,
+        "losses": 16,
+        "timeouts": 5,
+        "rate": 25,
+        "v124Wins": 16,
+        "v124Seats": 84,
+        "v124Rate": 19,
+        "matchedRate": 19,
+        "gapPP": 6,
+        "maps": 7,
+        "rateCI": [
+          10.7,
+          39.3
+        ],
+        "gapCI": [
+          -11.9,
+          23.8
+        ],
+        "lostLord": 17,
+        "remnantWins": 1,
+        "meanRounds": 42.9
+      },
+      "categoryCaps": {
+        "games": 16,
+        "wins": 7,
+        "draws": 0,
+        "losses": 9,
+        "timeouts": 0,
+        "rate": 43.8,
+        "v124Wins": 9,
+        "v124Seats": 48,
+        "v124Rate": 18.8,
+        "matchedRate": 18.8,
+        "gapPP": 25,
+        "maps": 4,
+        "rateCI": null,
+        "gapCI": null,
+        "lostLord": 9,
+        "remnantWins": 0,
+        "meanRounds": 30.9
+      },
+      "shifted": {
+        "games": 44,
+        "wins": 14,
+        "draws": 5,
+        "losses": 25,
+        "timeouts": 5,
+        "rate": 31.8,
+        "v124Wins": 25,
+        "v124Seats": 132,
+        "v124Rate": 18.9,
+        "matchedRate": 18.9,
+        "gapPP": 12.9,
+        "maps": 11,
+        "rateCI": [
+          20.5,
+          43.2
+        ],
+        "gapCI": [
+          -0.8,
+          25.8
+        ],
+        "lostLord": 26,
+        "remnantWins": 1,
+        "meanRounds": 38.5
+      },
+      "fogOne": {
+        "games": 36,
+        "wins": 11,
+        "draws": 7,
+        "losses": 18,
+        "timeouts": 7,
+        "rate": 30.6,
+        "v124Wins": 18,
+        "v124Seats": 108,
+        "v124Rate": 16.7,
+        "matchedRate": 16.7,
+        "gapPP": 13.9,
+        "maps": 9,
+        "rateCI": [
+          19.4,
+          41.7
+        ],
+        "gapCI": [
+          0.9,
+          26.9
+        ],
+        "lostLord": 20,
+        "remnantWins": 1,
+        "meanRounds": 39.6
+      },
+      "warLeaders": {
+        "games": 32,
+        "wins": 14,
+        "draws": 5,
+        "losses": 13,
+        "timeouts": 5,
+        "rate": 43.8,
+        "v124Wins": 13,
+        "v124Seats": 96,
+        "v124Rate": 13.5,
+        "matchedRate": 13.5,
+        "gapPP": 30.2,
+        "maps": 8,
+        "rateCI": [
+          34.4,
+          56.3
+        ],
+        "gapCI": [
+          16.7,
+          43.8
+        ],
+        "lostLord": 15,
+        "remnantWins": 0,
+        "meanRounds": 30.7
+      },
+      "cityEliminate": {
+        "games": 32,
+        "wins": 9,
+        "draws": 2,
+        "losses": 21,
+        "timeouts": 2,
+        "rate": 28.1,
+        "v124Wins": 21,
+        "v124Seats": 96,
+        "v124Rate": 21.9,
+        "matchedRate": 21.9,
+        "gapPP": 6.3,
+        "maps": 8,
+        "rateCI": [
+          15.6,
+          40.6
+        ],
+        "gapCI": [
+          -9.4,
+          21.9
+        ],
+        "lostLord": 22,
+        "remnantWins": 1,
+        "meanRounds": 35.8
+      },
+      "fogCityEliminate": {
+        "games": 24,
+        "wins": 7,
+        "draws": 1,
+        "losses": 16,
+        "timeouts": 1,
+        "rate": 29.2,
+        "v124Wins": 16,
+        "v124Seats": 72,
+        "v124Rate": 22.2,
+        "matchedRate": 22.2,
+        "gapPP": 6.9,
+        "maps": 6,
+        "rateCI": [
+          16.7,
+          41.7
+        ],
+        "gapCI": [
+          -8.3,
+          22.2
+        ],
+        "lostLord": 17,
+        "remnantWins": 1,
+        "meanRounds": 36.6
+      },
+      "tide4": {
+        "games": 16,
+        "wins": 1,
+        "draws": 3,
+        "losses": 12,
+        "timeouts": 3,
+        "rate": 6.3,
+        "v124Wins": 1,
+        "v124Seats": 48,
+        "v124Rate": 2.1,
+        "matchedRate": 2.1,
+        "gapPP": 4.2,
+        "maps": 16,
+        "rateCI": [
+          0,
+          18.8
+        ],
+        "gapCI": [
+          -4.2,
+          18.8
+        ],
+        "lostLord": 13,
+        "remnantWins": 0,
+        "meanRounds": 32.9
+      },
+      "dusk4": {
+        "games": 16,
+        "wins": 3,
+        "draws": 2,
+        "losses": 11,
+        "timeouts": 2,
+        "rate": 18.8,
+        "v124Wins": 3,
+        "v124Seats": 48,
+        "v124Rate": 6.3,
+        "matchedRate": 6.3,
+        "gapPP": 12.5,
+        "maps": 16,
+        "rateCI": [
+          0,
+          37.5
+        ],
+        "gapCI": [
+          -4.2,
+          31.3
+        ],
+        "lostLord": 12,
+        "remnantWins": 0,
+        "meanRounds": 31.8
+      },
+      "race0": {
+        "games": 16,
+        "wins": 12,
+        "draws": 1,
+        "losses": 3,
+        "timeouts": 1,
+        "rate": 75,
+        "v124Wins": 15,
+        "v124Seats": 48,
+        "v124Rate": 31.3,
+        "matchedRate": 31.3,
+        "gapPP": 43.8,
+        "maps": 16,
+        "rateCI": [
+          50,
+          93.8
+        ],
+        "gapCI": [
+          22.9,
+          64.6
+        ],
+        "lostLord": 3,
+        "remnantWins": 0,
+        "meanRounds": 29
+      },
+      "race1": {
+        "games": 16,
+        "wins": 3,
+        "draws": 2,
+        "losses": 11,
+        "timeouts": 2,
+        "rate": 18.8,
+        "v124Wins": 3,
+        "v124Seats": 48,
+        "v124Rate": 6.3,
+        "matchedRate": 6.3,
+        "gapPP": 12.5,
+        "maps": 16,
+        "rateCI": [
+          0,
+          37.5
+        ],
+        "gapCI": [
+          -4.2,
+          31.3
+        ],
+        "lostLord": 12,
+        "remnantWins": 0,
+        "meanRounds": 31.8
+      },
+      "race2": {
+        "games": 16,
+        "wins": 10,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "rate": 62.5,
+        "v124Wins": 10,
+        "v124Seats": 48,
+        "v124Rate": 20.8,
+        "matchedRate": 20.8,
+        "gapPP": 41.7,
+        "maps": 16,
+        "rateCI": [
+          37.5,
+          87.5
+        ],
+        "gapCI": [
+          20.8,
+          62.5
+        ],
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 29.1
+      },
+      "race3": {
+        "games": 16,
+        "wins": 7,
+        "draws": 2,
+        "losses": 7,
+        "timeouts": 2,
+        "rate": 43.8,
+        "v124Wins": 15,
+        "v124Seats": 48,
+        "v124Rate": 31.3,
+        "matchedRate": 31.3,
+        "gapPP": 12.5,
+        "maps": 16,
+        "rateCI": [
+          18.8,
+          68.8
+        ],
+        "gapCI": [
+          -12.5,
+          39.6
+        ],
+        "lostLord": 8,
+        "remnantWins": 1,
+        "meanRounds": 36.2
+      },
+      "race4": {
+        "games": 16,
+        "wins": 1,
+        "draws": 3,
+        "losses": 12,
+        "timeouts": 3,
+        "rate": 6.3,
+        "v124Wins": 1,
+        "v124Seats": 48,
+        "v124Rate": 2.1,
+        "matchedRate": 2.1,
+        "gapPP": 4.2,
+        "maps": 16,
+        "rateCI": [
+          0,
+          18.8
+        ],
+        "gapCI": [
+          -4.2,
+          18.8
+        ],
+        "lostLord": 13,
+        "remnantWins": 0,
+        "meanRounds": 32.9
+      },
+      "race5": {
+        "games": 16,
+        "wins": 5,
+        "draws": 1,
+        "losses": 10,
+        "timeouts": 1,
+        "rate": 31.3,
+        "v124Wins": 4,
+        "v124Seats": 48,
+        "v124Rate": 8.3,
+        "matchedRate": 8.3,
+        "gapPP": 22.9,
+        "maps": 16,
+        "rateCI": [
+          12.5,
+          56.3
+        ],
+        "gapCI": [
+          0,
+          47.9
+        ],
+        "lostLord": 10,
+        "remnantWins": 0,
+        "meanRounds": 31.3
+      },
+      "seat1": {
+        "games": 24,
+        "wins": 15,
+        "draws": 2,
+        "losses": 7,
+        "timeouts": 2,
+        "rate": 62.5,
+        "v124Wins": 14,
+        "v124Seats": 72,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 43.1,
+        "maps": 24,
+        "rateCI": [
+          41.7,
+          79.2
+        ],
+        "gapCI": [
+          20.8,
+          65.3
+        ],
+        "lostLord": 8,
+        "remnantWins": 0,
+        "meanRounds": 32.6
+      },
+      "seat2": {
+        "games": 24,
+        "wins": 9,
+        "draws": 1,
+        "losses": 14,
+        "timeouts": 1,
+        "rate": 37.5,
+        "v124Wins": 10,
+        "v124Seats": 72,
+        "v124Rate": 13.9,
+        "matchedRate": 13.9,
+        "gapPP": 23.6,
+        "maps": 24,
+        "rateCI": [
+          20.8,
+          58.3
+        ],
+        "gapCI": [
+          8.3,
+          40.3
+        ],
+        "lostLord": 15,
+        "remnantWins": 1,
+        "meanRounds": 29.6
+      },
+      "seat3": {
+        "games": 24,
+        "wins": 8,
+        "draws": 3,
+        "losses": 13,
+        "timeouts": 3,
+        "rate": 33.3,
+        "v124Wins": 14,
+        "v124Seats": 72,
+        "v124Rate": 19.4,
+        "matchedRate": 19.4,
+        "gapPP": 13.9,
+        "maps": 24,
+        "rateCI": [
+          16.7,
+          54.2
+        ],
+        "gapCI": [
+          -2.8,
+          31.9
+        ],
+        "lostLord": 14,
+        "remnantWins": 0,
+        "meanRounds": 31.9
+      },
+      "seat4": {
+        "games": 24,
+        "wins": 6,
+        "draws": 4,
+        "losses": 14,
+        "timeouts": 4,
+        "rate": 25,
+        "v124Wins": 10,
+        "v124Seats": 72,
+        "v124Rate": 13.9,
+        "matchedRate": 13.9,
+        "gapPP": 11.1,
+        "maps": 24,
+        "rateCI": [
+          8.3,
+          41.7
+        ],
+        "gapCI": [
+          0,
+          23.6
+        ],
+        "lostLord": 14,
+        "remnantWins": 0,
+        "meanRounds": 32.7
+      }
+    }
+  },
+  "paired": {
+    "all": {
+      "games": 216,
+      "maps": 72,
+      "wins": 116,
+      "previousWins": 107,
+      "rate": 53.7,
+      "previousRate": 49.5,
+      "kept": 89,
+      "gained": 27,
+      "lost": 18,
+      "neither": 82,
+      "gapPP": 4.2,
+      "gapCI": [
+        -1.4,
+        9.7
+      ]
+    },
+    "duel": {
+      "games": 48,
+      "maps": 24,
+      "wins": 37,
+      "previousWins": 35,
+      "rate": 77.1,
+      "previousRate": 72.9,
+      "kept": 32,
+      "gained": 5,
+      "lost": 3,
+      "neither": 8,
+      "gapPP": 4.2,
+      "gapCI": [
+        -6.2,
+        14.6
+      ]
+    },
+    "three": {
+      "games": 72,
+      "maps": 24,
+      "wins": 41,
+      "previousWins": 35,
+      "rate": 56.9,
+      "previousRate": 48.6,
+      "kept": 29,
+      "gained": 12,
+      "lost": 6,
+      "neither": 25,
+      "gapPP": 8.3,
+      "gapCI": [
+        0,
+        16.7
+      ]
+    },
+    "four": {
+      "games": 96,
+      "maps": 24,
+      "wins": 38,
+      "previousWins": 37,
+      "rate": 39.6,
+      "previousRate": 38.5,
+      "kept": 28,
+      "gained": 10,
+      "lost": 9,
+      "neither": 49,
+      "gapPP": 1,
+      "gapCI": [
+        -9.4,
+        10.4
+      ]
+    },
+    "fog": {
+      "games": 117,
+      "maps": 39,
+      "wins": 60,
+      "previousWins": 58,
+      "rate": 51.3,
+      "previousRate": 49.6,
+      "kept": 46,
+      "gained": 14,
+      "lost": 12,
+      "neither": 45,
+      "gapPP": 1.7,
+      "gapCI": [
+        -6,
+        9.4
+      ]
+    },
+    "one": {
+      "games": 108,
+      "maps": 36,
+      "wins": 56,
+      "previousWins": 49,
+      "rate": 51.9,
+      "previousRate": 45.4,
+      "kept": 40,
+      "gained": 16,
+      "lost": 9,
+      "neither": 43,
+      "gapPP": 6.5,
+      "gapCI": [
+        -0.9,
+        13.9
+      ]
+    },
+    "two": {
+      "games": 36,
+      "maps": 12,
+      "wins": 22,
+      "previousWins": 22,
+      "rate": 61.1,
+      "previousRate": 61.1,
+      "kept": 19,
+      "gained": 3,
+      "lost": 3,
+      "neither": 11,
+      "gapPP": 0,
+      "gapCI": [
+        -11.1,
+        11.1
+      ]
+    },
+    "open": {
+      "games": 36,
+      "maps": 12,
+      "wins": 18,
+      "previousWins": 16,
+      "rate": 50,
+      "previousRate": 44.4,
+      "kept": 15,
+      "gained": 3,
+      "lost": 1,
+      "neither": 17,
+      "gapPP": 5.6,
+      "gapCI": [
+        -2.8,
+        13.9
+      ]
+    },
+    "categoryCaps": {
+      "games": 36,
+      "maps": 12,
+      "wins": 20,
+      "previousWins": 20,
+      "rate": 55.6,
+      "previousRate": 55.6,
+      "kept": 15,
+      "gained": 5,
+      "lost": 5,
+      "neither": 11,
+      "gapPP": 0,
+      "gapCI": [
+        -11.1,
+        11.1
+      ]
+    },
+    "sixBuildings": {
+      "games": 56,
+      "maps": 18,
+      "wins": 28,
+      "previousWins": 27,
+      "rate": 50,
+      "previousRate": 48.2,
+      "kept": 21,
+      "gained": 7,
+      "lost": 6,
+      "neither": 22,
+      "gapPP": 1.8,
+      "gapCI": [
+        -10.7,
+        14.3
+      ]
+    },
+    "war": {
+      "games": 116,
+      "maps": 40,
+      "wins": 65,
+      "previousWins": 61,
+      "rate": 56,
+      "previousRate": 52.6,
+      "kept": 50,
+      "gained": 15,
+      "lost": 11,
+      "neither": 40,
+      "gapPP": 3.4,
+      "gapCI": [
+        -4.3,
+        10.3
+      ]
+    },
+    "city": {
+      "games": 100,
+      "maps": 32,
+      "wins": 51,
+      "previousWins": 46,
+      "rate": 51,
+      "previousRate": 46,
+      "kept": 39,
+      "gained": 12,
+      "lost": 7,
+      "neither": 42,
+      "gapPP": 5,
+      "gapCI": [
+        -4,
+        14
+      ]
+    },
+    "leaders": {
+      "games": 116,
+      "maps": 40,
+      "wins": 65,
+      "previousWins": 58,
+      "rate": 56,
+      "previousRate": 50,
+      "kept": 50,
+      "gained": 15,
+      "lost": 8,
+      "neither": 43,
+      "gapPP": 6,
+      "gapCI": [
+        -1.7,
+        12.9
+      ]
+    },
+    "eliminate": {
+      "games": 100,
+      "maps": 32,
+      "wins": 51,
+      "previousWins": 49,
+      "rate": 51,
+      "previousRate": 49,
+      "kept": 39,
+      "gained": 12,
+      "lost": 10,
+      "neither": 39,
+      "gapPP": 2,
+      "gapCI": [
+        -6,
+        10
+      ]
+    },
+    "fogOne": {
+      "games": 81,
+      "maps": 27,
+      "wins": 41,
+      "previousWins": 36,
+      "rate": 50.6,
+      "previousRate": 44.4,
+      "kept": 28,
+      "gained": 13,
+      "lost": 8,
+      "neither": 32,
+      "gapPP": 6.2,
+      "gapCI": [
+        -3.7,
+        16
+      ]
+    },
+    "tide3": {
+      "games": 4,
+      "maps": 4,
+      "wins": 3,
+      "previousWins": 1,
+      "rate": 75,
+      "previousRate": 25,
+      "kept": 1,
+      "gained": 2,
+      "lost": 0,
+      "neither": 1,
+      "gapPP": 50,
+      "gapCI": null
+    },
+    "tide4": {
+      "games": 16,
+      "maps": 16,
+      "wins": 1,
+      "previousWins": 2,
+      "rate": 6.3,
+      "previousRate": 12.5,
+      "kept": 1,
+      "gained": 0,
+      "lost": 1,
+      "neither": 14,
+      "gapPP": -6.2,
+      "gapCI": [
+        -18.7,
+        0
+      ]
+    },
+    "dusk4": {
+      "games": 16,
+      "maps": 16,
+      "wins": 3,
+      "previousWins": 3,
+      "rate": 18.8,
+      "previousRate": 18.8,
+      "kept": 3,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13,
+      "gapPP": 0,
+      "gapCI": null
+    },
+    "race0": {
+      "games": 36,
+      "maps": 36,
+      "wins": 32,
+      "previousWins": 31,
+      "rate": 88.9,
+      "previousRate": 86.1,
+      "kept": 29,
+      "gained": 3,
+      "lost": 2,
+      "neither": 2,
+      "gapPP": 2.8,
+      "gapCI": [
+        -8.3,
+        13.9
+      ]
+    },
+    "race1": {
+      "games": 36,
+      "maps": 36,
+      "wins": 13,
+      "previousWins": 16,
+      "rate": 36.1,
+      "previousRate": 44.4,
+      "kept": 13,
+      "gained": 0,
+      "lost": 3,
+      "neither": 20,
+      "gapPP": -8.3,
+      "gapCI": [
+        -16.7,
+        0
+      ]
+    },
+    "race2": {
+      "games": 36,
+      "maps": 36,
+      "wins": 26,
+      "previousWins": 23,
+      "rate": 72.2,
+      "previousRate": 63.9,
+      "kept": 19,
+      "gained": 7,
+      "lost": 4,
+      "neither": 6,
+      "gapPP": 8.3,
+      "gapCI": [
+        -8.3,
+        27.8
+      ]
+    },
+    "race3": {
+      "games": 36,
+      "maps": 36,
+      "wins": 22,
+      "previousWins": 18,
+      "rate": 61.1,
+      "previousRate": 50,
+      "kept": 14,
+      "gained": 8,
+      "lost": 4,
+      "neither": 10,
+      "gapPP": 11.1,
+      "gapCI": [
+        -5.6,
+        30.6
+      ]
+    },
+    "race4": {
+      "games": 36,
+      "maps": 36,
+      "wins": 10,
+      "previousWins": 7,
+      "rate": 27.8,
+      "previousRate": 19.4,
+      "kept": 6,
+      "gained": 4,
+      "lost": 1,
+      "neither": 25,
+      "gapPP": 8.3,
+      "gapCI": [
+        -2.8,
+        19.4
+      ]
+    },
+    "race5": {
+      "games": 36,
+      "maps": 36,
+      "wins": 13,
+      "previousWins": 12,
+      "rate": 36.1,
+      "previousRate": 33.3,
+      "kept": 8,
+      "gained": 5,
+      "lost": 4,
+      "neither": 19,
+      "gapPP": 2.8,
+      "gapCI": [
+        -13.9,
+        19.4
+      ]
+    }
+  }
+}

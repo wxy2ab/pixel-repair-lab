@@ -1,0 +1,3176 @@
+{
+  "duel": {
+    "all": {
+      "maps": 80,
+      "games": 160,
+      "wins": 113,
+      "draws": 7,
+      "losses": 40,
+      "timeouts": 7,
+      "v12cPct": 70.6,
+      "v11Pct": 25,
+      "v12bPct": 73.1,
+      "v11Seats": 160,
+      "v11Wins": 40,
+      "v12bWins": 117,
+      "v12bDraws": 8,
+      "newWins": 4,
+      "lostWins": 8,
+      "lostLordPct": 25,
+      "previousLostLordPct": 21.9,
+      "current": {
+        "attacks": 3949,
+        "water": 15,
+        "shore": 15,
+        "screen": 51,
+        "hires": 2425,
+        "wind": 490,
+        "losses": 2059
+      },
+      "previous": {
+        "attacks": 4195,
+        "water": 34,
+        "shore": 34,
+        "screen": 53,
+        "hires": 2504,
+        "wind": 490,
+        "losses": 2119
+      },
+      "gap11": [
+        33.8,
+        56.9
+      ],
+      "gap12b": [
+        -6.9,
+        1.9
+      ]
+    },
+    "one": {
+      "maps": 43,
+      "games": 86,
+      "wins": 55,
+      "draws": 5,
+      "losses": 26,
+      "timeouts": 5,
+      "v12cPct": 64,
+      "v11Pct": 30.2,
+      "v12bPct": 65.1,
+      "v11Seats": 86,
+      "v11Wins": 26,
+      "v12bWins": 56,
+      "v12bDraws": 6,
+      "newWins": 2,
+      "lostWins": 3,
+      "lostLordPct": 30.2,
+      "previousLostLordPct": 27.9,
+      "current": {
+        "attacks": 2729,
+        "water": 11,
+        "shore": 11,
+        "screen": 20,
+        "hires": 1717,
+        "wind": 227,
+        "losses": 1474
+      },
+      "previous": {
+        "attacks": 3186,
+        "water": 33,
+        "shore": 33,
+        "screen": 19,
+        "hires": 1998,
+        "wind": 242,
+        "losses": 1735
+      },
+      "gap11": [
+        18.6,
+        48.8
+      ],
+      "gap12b": [
+        -5.8,
+        3.5
+      ]
+    },
+    "fog": {
+      "maps": 54,
+      "games": 108,
+      "wins": 76,
+      "draws": 4,
+      "losses": 28,
+      "timeouts": 4,
+      "v12cPct": 70.4,
+      "v11Pct": 25.9,
+      "v12bPct": 74.1,
+      "v11Seats": 108,
+      "v11Wins": 28,
+      "v12bWins": 80,
+      "v12bDraws": 5,
+      "newWins": 4,
+      "lostWins": 8,
+      "lostLordPct": 25.9,
+      "previousLostLordPct": 21.3,
+      "current": {
+        "attacks": 2696,
+        "water": 6,
+        "shore": 6,
+        "screen": 35,
+        "hires": 1634,
+        "wind": 313,
+        "losses": 1400
+      },
+      "previous": {
+        "attacks": 2994,
+        "water": 25,
+        "shore": 25,
+        "screen": 37,
+        "hires": 1749,
+        "wind": 316,
+        "losses": 1491
+      },
+      "gap11": [
+        31.5,
+        57.4
+      ],
+      "gap12b": [
+        -10.2,
+        2.8
+      ]
+    },
+    "fogOne": {
+      "maps": 27,
+      "games": 54,
+      "wins": 34,
+      "draws": 2,
+      "losses": 18,
+      "timeouts": 2,
+      "v12cPct": 63,
+      "v11Pct": 33.3,
+      "v12bPct": 64.8,
+      "v11Seats": 54,
+      "v11Wins": 18,
+      "v12bWins": 35,
+      "v12bDraws": 3,
+      "newWins": 2,
+      "lostWins": 3,
+      "lostLordPct": 33.3,
+      "previousLostLordPct": 29.6,
+      "current": {
+        "attacks": 1719,
+        "water": 2,
+        "shore": 2,
+        "screen": 15,
+        "hires": 1067,
+        "wind": 147,
+        "losses": 917
+      },
+      "previous": {
+        "attacks": 2176,
+        "water": 24,
+        "shore": 24,
+        "screen": 14,
+        "hires": 1348,
+        "wind": 162,
+        "losses": 1178
+      },
+      "gap11": [
+        11.1,
+        48.1
+      ],
+      "gap12b": [
+        -9.3,
+        5.6
+      ]
+    },
+    "race": [
+      {
+        "maps": 24,
+        "games": 24,
+        "wins": 21,
+        "draws": 1,
+        "losses": 2,
+        "timeouts": 1,
+        "v12cPct": 87.5,
+        "v11Pct": 45.8,
+        "v12bPct": 91.7,
+        "v11Seats": 24,
+        "v11Wins": 11,
+        "v12bWins": 22,
+        "v12bDraws": 1,
+        "newWins": 0,
+        "lostWins": 1,
+        "lostLordPct": 8.3,
+        "previousLostLordPct": 4.2,
+        "current": {
+          "attacks": 808,
+          "water": 0,
+          "shore": 0,
+          "screen": 2,
+          "hires": 497,
+          "wind": 34,
+          "losses": 375
+        },
+        "previous": {
+          "attacks": 751,
+          "water": 0,
+          "shore": 0,
+          "screen": 2,
+          "hires": 445,
+          "wind": 12,
+          "losses": 319
+        },
+        "gap11": [
+          20.8,
+          62.5
+        ],
+        "gap12b": [
+          -12.5,
+          0
+        ]
+      },
+      {
+        "maps": 24,
+        "games": 24,
+        "wins": 16,
+        "draws": 3,
+        "losses": 5,
+        "timeouts": 3,
+        "v12cPct": 66.7,
+        "v11Pct": 20.8,
+        "v12bPct": 66.7,
+        "v11Seats": 24,
+        "v11Wins": 5,
+        "v12bWins": 16,
+        "v12bDraws": 3,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 20.8,
+        "previousLostLordPct": 20.8,
+        "current": {
+          "attacks": 1035,
+          "water": 0,
+          "shore": 0,
+          "screen": 1,
+          "hires": 655,
+          "wind": 105,
+          "losses": 607
+        },
+        "previous": {
+          "attacks": 956,
+          "water": 0,
+          "shore": 0,
+          "screen": 1,
+          "hires": 590,
+          "wind": 98,
+          "losses": 545
+        },
+        "gap11": [
+          25,
+          66.7
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 24,
+        "games": 24,
+        "wins": 17,
+        "draws": 1,
+        "losses": 6,
+        "timeouts": 1,
+        "v12cPct": 70.8,
+        "v11Pct": 33.3,
+        "v12bPct": 66.7,
+        "v11Seats": 24,
+        "v11Wins": 8,
+        "v12bWins": 16,
+        "v12bDraws": 1,
+        "newWins": 1,
+        "lostWins": 0,
+        "lostLordPct": 25,
+        "previousLostLordPct": 29.2,
+        "current": {
+          "attacks": 566,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 327,
+          "wind": 58,
+          "losses": 304
+        },
+        "previous": {
+          "attacks": 472,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 270,
+          "wind": 69,
+          "losses": 262
+        },
+        "gap11": [
+          12.5,
+          62.5
+        ],
+        "gap12b": [
+          0,
+          12.5
+        ]
+      },
+      {
+        "maps": 24,
+        "games": 24,
+        "wins": 19,
+        "draws": 1,
+        "losses": 4,
+        "timeouts": 1,
+        "v12cPct": 79.2,
+        "v11Pct": 37.5,
+        "v12bPct": 79.2,
+        "v11Seats": 24,
+        "v11Wins": 9,
+        "v12bWins": 19,
+        "v12bDraws": 1,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 16.7,
+        "previousLostLordPct": 16.7,
+        "current": {
+          "attacks": 724,
+          "water": 0,
+          "shore": 0,
+          "screen": 22,
+          "hires": 477,
+          "wind": 57,
+          "losses": 333
+        },
+        "previous": {
+          "attacks": 843,
+          "water": 0,
+          "shore": 0,
+          "screen": 28,
+          "hires": 506,
+          "wind": 53,
+          "losses": 361
+        },
+        "gap11": [
+          16.7,
+          62.5
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 40,
+        "games": 40,
+        "wins": 24,
+        "draws": 1,
+        "losses": 15,
+        "timeouts": 1,
+        "v12cPct": 60,
+        "v11Pct": 10,
+        "v12bPct": 70,
+        "v11Seats": 40,
+        "v11Wins": 4,
+        "v12bWins": 28,
+        "v12bDraws": 2,
+        "newWins": 3,
+        "lostWins": 7,
+        "lostLordPct": 37.5,
+        "previousLostLordPct": 25,
+        "current": {
+          "attacks": 554,
+          "water": 13,
+          "shore": 13,
+          "screen": 26,
+          "hires": 306,
+          "wind": 154,
+          "losses": 259
+        },
+        "previous": {
+          "attacks": 996,
+          "water": 34,
+          "shore": 34,
+          "screen": 22,
+          "hires": 587,
+          "wind": 179,
+          "losses": 515
+        },
+        "gap11": [
+          32.5,
+          67.5
+        ],
+        "gap12b": [
+          -25,
+          5
+        ]
+      },
+      {
+        "maps": 24,
+        "games": 24,
+        "wins": 16,
+        "draws": 0,
+        "losses": 8,
+        "timeouts": 0,
+        "v12cPct": 66.7,
+        "v11Pct": 12.5,
+        "v12bPct": 66.7,
+        "v11Seats": 24,
+        "v11Wins": 3,
+        "v12bWins": 16,
+        "v12bDraws": 0,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 33.3,
+        "previousLostLordPct": 33.3,
+        "current": {
+          "attacks": 262,
+          "water": 2,
+          "shore": 2,
+          "screen": 0,
+          "hires": 163,
+          "wind": 82,
+          "losses": 181
+        },
+        "previous": {
+          "attacks": 177,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 106,
+          "wind": 79,
+          "losses": 117
+        },
+        "gap11": [
+          29.2,
+          75
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "triad": {
+    "all": {
+      "maps": 36,
+      "games": 108,
+      "wins": 57,
+      "draws": 12,
+      "losses": 39,
+      "timeouts": 12,
+      "v12cPct": 52.8,
+      "v11Pct": 18.1,
+      "v12bPct": 40.7,
+      "v11Seats": 216,
+      "v11Wins": 39,
+      "v12bWins": 44,
+      "v12bDraws": 22,
+      "newWins": 20,
+      "lostWins": 7,
+      "lostLordPct": 43.5,
+      "previousLostLordPct": 48.1,
+      "current": {
+        "attacks": 5929,
+        "water": 50,
+        "shore": 46,
+        "screen": 46,
+        "hires": 4008,
+        "wind": 544,
+        "losses": 3819
+      },
+      "previous": {
+        "attacks": 7367,
+        "water": 106,
+        "shore": 102,
+        "screen": 42,
+        "hires": 5082,
+        "wind": 309,
+        "losses": 4992
+      },
+      "gap11": [
+        24.5,
+        44.9
+      ],
+      "gap12b": [
+        3.7,
+        20.4
+      ]
+    },
+    "one": {
+      "maps": 18,
+      "games": 54,
+      "wins": 30,
+      "draws": 7,
+      "losses": 17,
+      "timeouts": 7,
+      "v12cPct": 55.6,
+      "v11Pct": 15.7,
+      "v12bPct": 37,
+      "v11Seats": 108,
+      "v11Wins": 17,
+      "v12bWins": 20,
+      "v12bDraws": 18,
+      "newWins": 12,
+      "lostWins": 2,
+      "lostLordPct": 40.7,
+      "previousLostLordPct": 44.4,
+      "current": {
+        "attacks": 3156,
+        "water": 35,
+        "shore": 32,
+        "screen": 34,
+        "hires": 1963,
+        "wind": 125,
+        "losses": 1834
+      },
+      "previous": {
+        "attacks": 4012,
+        "water": 83,
+        "shore": 79,
+        "screen": 16,
+        "hires": 2721,
+        "wind": 76,
+        "losses": 2659
+      },
+      "gap11": [
+        22.2,
+        55.6
+      ],
+      "gap12b": [
+        5.6,
+        29.6
+      ]
+    },
+    "fog": {
+      "maps": 30,
+      "games": 90,
+      "wins": 47,
+      "draws": 10,
+      "losses": 33,
+      "timeouts": 10,
+      "v12cPct": 52.2,
+      "v11Pct": 18.3,
+      "v12bPct": 41.1,
+      "v11Seats": 180,
+      "v11Wins": 33,
+      "v12bWins": 37,
+      "v12bDraws": 17,
+      "newWins": 17,
+      "lostWins": 7,
+      "lostLordPct": 43.3,
+      "previousLostLordPct": 48.9,
+      "current": {
+        "attacks": 5097,
+        "water": 50,
+        "shore": 46,
+        "screen": 42,
+        "hires": 3406,
+        "wind": 418,
+        "losses": 3254
+      },
+      "previous": {
+        "attacks": 6284,
+        "water": 103,
+        "shore": 99,
+        "screen": 36,
+        "hires": 4262,
+        "wind": 285,
+        "losses": 4191
+      },
+      "gap11": [
+        22.2,
+        45.6
+      ],
+      "gap12b": [
+        1.1,
+        21.1
+      ]
+    },
+    "city": {
+      "maps": 18,
+      "games": 54,
+      "wins": 31,
+      "draws": 5,
+      "losses": 18,
+      "timeouts": 5,
+      "v12cPct": 57.4,
+      "v11Pct": 16.7,
+      "v12bPct": 46.3,
+      "v11Seats": 108,
+      "v11Wins": 18,
+      "v12bWins": 25,
+      "v12bDraws": 10,
+      "newWins": 10,
+      "lostWins": 4,
+      "lostLordPct": 38.9,
+      "previousLostLordPct": 40.7,
+      "current": {
+        "attacks": 3227,
+        "water": 31,
+        "shore": 30,
+        "screen": 30,
+        "hires": 2124,
+        "wind": 308,
+        "losses": 1971
+      },
+      "previous": {
+        "attacks": 4310,
+        "water": 46,
+        "shore": 46,
+        "screen": 28,
+        "hires": 2964,
+        "wind": 149,
+        "losses": 2839
+      },
+      "gap11": [
+        25,
+        53.7
+      ],
+      "gap12b": [
+        0,
+        22.2
+      ]
+    },
+    "fogOne": {
+      "maps": 16,
+      "games": 48,
+      "wins": 27,
+      "draws": 5,
+      "losses": 16,
+      "timeouts": 5,
+      "v12cPct": 56.3,
+      "v11Pct": 16.7,
+      "v12bPct": 37.5,
+      "v11Seats": 96,
+      "v11Wins": 16,
+      "v12bWins": 18,
+      "v12bDraws": 15,
+      "newWins": 11,
+      "lostWins": 2,
+      "lostLordPct": 39.6,
+      "previousLostLordPct": 45.8,
+      "current": {
+        "attacks": 2852,
+        "water": 35,
+        "shore": 32,
+        "screen": 30,
+        "hires": 1773,
+        "wind": 115,
+        "losses": 1660
+      },
+      "previous": {
+        "attacks": 3550,
+        "water": 82,
+        "shore": 78,
+        "screen": 15,
+        "hires": 2392,
+        "wind": 76,
+        "losses": 2341
+      },
+      "gap11": [
+        20.8,
+        56.3
+      ],
+      "gap12b": [
+        6.3,
+        31.3
+      ]
+    },
+    "fogCity": {
+      "maps": 15,
+      "games": 45,
+      "wins": 25,
+      "draws": 4,
+      "losses": 16,
+      "timeouts": 4,
+      "v12cPct": 55.6,
+      "v11Pct": 17.8,
+      "v12bPct": 46.7,
+      "v11Seats": 90,
+      "v11Wins": 16,
+      "v12bWins": 21,
+      "v12bDraws": 9,
+      "newWins": 8,
+      "lostWins": 4,
+      "lostLordPct": 40,
+      "previousLostLordPct": 40,
+      "current": {
+        "attacks": 2845,
+        "water": 31,
+        "shore": 30,
+        "screen": 30,
+        "hires": 1841,
+        "wind": 249,
+        "losses": 1710
+      },
+      "previous": {
+        "attacks": 3782,
+        "water": 45,
+        "shore": 45,
+        "screen": 23,
+        "hires": 2556,
+        "wind": 141,
+        "losses": 2442
+      },
+      "gap11": [
+        20,
+        53.3
+      ],
+      "gap12b": [
+        -4.4,
+        22.2
+      ]
+    },
+    "race": [
+      {
+        "maps": 18,
+        "games": 18,
+        "wins": 12,
+        "draws": 2,
+        "losses": 4,
+        "timeouts": 2,
+        "v12cPct": 66.7,
+        "v11Pct": 36.1,
+        "v12bPct": 55.6,
+        "v11Seats": 36,
+        "v11Wins": 13,
+        "v12bWins": 10,
+        "v12bDraws": 4,
+        "newWins": 5,
+        "lostWins": 3,
+        "lostLordPct": 27.8,
+        "previousLostLordPct": 22.2,
+        "current": {
+          "attacks": 1335,
+          "water": 0,
+          "shore": 0,
+          "screen": 7,
+          "hires": 819,
+          "wind": 132,
+          "losses": 751
+        },
+        "previous": {
+          "attacks": 1697,
+          "water": 0,
+          "shore": 0,
+          "screen": 3,
+          "hires": 1082,
+          "wind": 64,
+          "losses": 1023
+        },
+        "gap11": [
+          8.3,
+          50
+        ],
+        "gap12b": [
+          -22.2,
+          38.9
+        ]
+      },
+      {
+        "maps": 18,
+        "games": 18,
+        "wins": 5,
+        "draws": 1,
+        "losses": 12,
+        "timeouts": 1,
+        "v12cPct": 27.8,
+        "v11Pct": 0,
+        "v12bPct": 16.7,
+        "v11Seats": 36,
+        "v11Wins": 0,
+        "v12bWins": 3,
+        "v12bDraws": 5,
+        "newWins": 3,
+        "lostWins": 1,
+        "lostLordPct": 66.7,
+        "previousLostLordPct": 61.1,
+        "current": {
+          "attacks": 785,
+          "water": 0,
+          "shore": 0,
+          "screen": 5,
+          "hires": 565,
+          "wind": 76,
+          "losses": 601
+        },
+        "previous": {
+          "attacks": 1479,
+          "water": 0,
+          "shore": 0,
+          "screen": 5,
+          "hires": 1052,
+          "wind": 31,
+          "losses": 1092
+        },
+        "gap11": [
+          11.1,
+          50
+        ],
+        "gap12b": [
+          -11.1,
+          33.3
+        ]
+      },
+      {
+        "maps": 18,
+        "games": 18,
+        "wins": 12,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "v12cPct": 66.7,
+        "v11Pct": 33.3,
+        "v12bPct": 61.1,
+        "v11Seats": 36,
+        "v11Wins": 12,
+        "v12bWins": 11,
+        "v12bDraws": 4,
+        "newWins": 3,
+        "lostWins": 2,
+        "lostLordPct": 33.3,
+        "previousLostLordPct": 27.8,
+        "current": {
+          "attacks": 974,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 613,
+          "wind": 86,
+          "losses": 549
+        },
+        "previous": {
+          "attacks": 1271,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 795,
+          "wind": 42,
+          "losses": 736
+        },
+        "gap11": [
+          11.1,
+          55.6
+        ],
+        "gap12b": [
+          -16.7,
+          27.8
+        ]
+      },
+      {
+        "maps": 18,
+        "games": 18,
+        "wins": 12,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "v12cPct": 66.7,
+        "v11Pct": 27.8,
+        "v12bPct": 61.1,
+        "v11Seats": 36,
+        "v11Wins": 10,
+        "v12bWins": 11,
+        "v12bDraws": 1,
+        "newWins": 2,
+        "lostWins": 1,
+        "lostLordPct": 33.3,
+        "previousLostLordPct": 38.9,
+        "current": {
+          "attacks": 919,
+          "water": 0,
+          "shore": 0,
+          "screen": 12,
+          "hires": 570,
+          "wind": 49,
+          "losses": 472
+        },
+        "previous": {
+          "attacks": 1045,
+          "water": 0,
+          "shore": 0,
+          "screen": 12,
+          "hires": 699,
+          "wind": 59,
+          "losses": 618
+        },
+        "gap11": [
+          13.9,
+          61.1
+        ],
+        "gap12b": [
+          -11.1,
+          22.2
+        ]
+      },
+      {
+        "maps": 18,
+        "games": 18,
+        "wins": 4,
+        "draws": 5,
+        "losses": 9,
+        "timeouts": 5,
+        "v12cPct": 22.2,
+        "v11Pct": 11.1,
+        "v12bPct": 5.6,
+        "v11Seats": 36,
+        "v11Wins": 4,
+        "v12bWins": 1,
+        "v12bDraws": 6,
+        "newWins": 3,
+        "lostWins": 0,
+        "lostLordPct": 66.7,
+        "previousLostLordPct": 83.3,
+        "current": {
+          "attacks": 1104,
+          "water": 27,
+          "shore": 26,
+          "screen": 22,
+          "hires": 753,
+          "wind": 133,
+          "losses": 807
+        },
+        "previous": {
+          "attacks": 1186,
+          "water": 85,
+          "shore": 81,
+          "screen": 22,
+          "hires": 876,
+          "wind": 55,
+          "losses": 948
+        },
+        "gap11": [
+          -8.3,
+          33.3
+        ],
+        "gap12b": [
+          0,
+          33.3
+        ]
+      },
+      {
+        "maps": 18,
+        "games": 18,
+        "wins": 12,
+        "draws": 2,
+        "losses": 4,
+        "timeouts": 2,
+        "v12cPct": 66.7,
+        "v11Pct": 0,
+        "v12bPct": 44.4,
+        "v11Seats": 36,
+        "v11Wins": 0,
+        "v12bWins": 8,
+        "v12bDraws": 2,
+        "newWins": 4,
+        "lostWins": 0,
+        "lostLordPct": 33.3,
+        "previousLostLordPct": 55.6,
+        "current": {
+          "attacks": 812,
+          "water": 23,
+          "shore": 20,
+          "screen": 0,
+          "hires": 688,
+          "wind": 68,
+          "losses": 639
+        },
+        "previous": {
+          "attacks": 689,
+          "water": 21,
+          "shore": 21,
+          "screen": 0,
+          "hires": 578,
+          "wind": 58,
+          "losses": 575
+        },
+        "gap11": [
+          44.4,
+          88.9
+        ],
+        "gap12b": [
+          5.6,
+          44.4
+        ]
+      }
+    ]
+  },
+  "three": {
+    "all": {
+      "maps": 42,
+      "games": 126,
+      "wins": 69,
+      "draws": 14,
+      "losses": 43,
+      "timeouts": 14,
+      "v12cPct": 54.8,
+      "v11Pct": 17.1,
+      "v12bPct": 41.3,
+      "v11Seats": 252,
+      "v11Wins": 43,
+      "v12bWins": 52,
+      "v12bDraws": 29,
+      "newWins": 25,
+      "lostWins": 8,
+      "lostLordPct": 41.3,
+      "previousLostLordPct": 45.2,
+      "current": {
+        "attacks": 6826,
+        "water": 54,
+        "shore": 50,
+        "screen": 49,
+        "hires": 4581,
+        "wind": 607,
+        "losses": 4328
+      },
+      "previous": {
+        "attacks": 8896,
+        "water": 114,
+        "shore": 110,
+        "screen": 47,
+        "hires": 5981,
+        "wind": 354,
+        "losses": 5821
+      },
+      "gap11": [
+        28.6,
+        46.4
+      ],
+      "gap12b": [
+        5.6,
+        21.4
+      ]
+    },
+    "one": {
+      "maps": 21,
+      "games": 63,
+      "wins": 36,
+      "draws": 8,
+      "losses": 19,
+      "timeouts": 8,
+      "v12cPct": 57.1,
+      "v11Pct": 15.1,
+      "v12bPct": 38.1,
+      "v11Seats": 126,
+      "v11Wins": 19,
+      "v12bWins": 24,
+      "v12bDraws": 22,
+      "newWins": 15,
+      "lostWins": 3,
+      "lostLordPct": 39.7,
+      "previousLostLordPct": 41.3,
+      "current": {
+        "attacks": 3733,
+        "water": 35,
+        "shore": 32,
+        "screen": 36,
+        "hires": 2321,
+        "wind": 162,
+        "losses": 2162
+      },
+      "previous": {
+        "attacks": 4911,
+        "water": 83,
+        "shore": 79,
+        "screen": 19,
+        "hires": 3210,
+        "wind": 97,
+        "losses": 3104
+      },
+      "gap11": [
+        27,
+        55.6
+      ],
+      "gap12b": [
+        7.9,
+        30.2
+      ]
+    },
+    "fog": {
+      "maps": 35,
+      "games": 105,
+      "wins": 57,
+      "draws": 12,
+      "losses": 36,
+      "timeouts": 12,
+      "v12cPct": 54.3,
+      "v11Pct": 17.1,
+      "v12bPct": 41,
+      "v11Seats": 210,
+      "v11Wins": 36,
+      "v12bWins": 43,
+      "v12bDraws": 24,
+      "newWins": 22,
+      "lostWins": 8,
+      "lostLordPct": 41,
+      "previousLostLordPct": 45.7,
+      "current": {
+        "attacks": 5954,
+        "water": 54,
+        "shore": 50,
+        "screen": 45,
+        "hires": 3929,
+        "wind": 469,
+        "losses": 3725
+      },
+      "previous": {
+        "attacks": 7775,
+        "water": 111,
+        "shore": 107,
+        "screen": 41,
+        "hires": 5111,
+        "wind": 318,
+        "losses": 4980
+      },
+      "gap11": [
+        26.2,
+        47.1
+      ],
+      "gap12b": [
+        3.8,
+        22.9
+      ]
+    },
+    "city": {
+      "maps": 21,
+      "games": 63,
+      "wins": 37,
+      "draws": 6,
+      "losses": 20,
+      "timeouts": 6,
+      "v12cPct": 58.7,
+      "v11Pct": 15.9,
+      "v12bPct": 44.4,
+      "v11Seats": 126,
+      "v11Wins": 20,
+      "v12bWins": 28,
+      "v12bDraws": 16,
+      "newWins": 14,
+      "lostWins": 5,
+      "lostLordPct": 38.1,
+      "previousLostLordPct": 36.5,
+      "current": {
+        "attacks": 3770,
+        "water": 31,
+        "shore": 30,
+        "screen": 31,
+        "hires": 2463,
+        "wind": 343,
+        "losses": 2271
+      },
+      "previous": {
+        "attacks": 5448,
+        "water": 52,
+        "shore": 52,
+        "screen": 32,
+        "hires": 3616,
+        "wind": 152,
+        "losses": 3443
+      },
+      "gap11": [
+        29.4,
+        54
+      ],
+      "gap12b": [
+        3.2,
+        25.4
+      ]
+    },
+    "fogOne": {
+      "maps": 19,
+      "games": 57,
+      "wins": 33,
+      "draws": 6,
+      "losses": 18,
+      "timeouts": 6,
+      "v12cPct": 57.9,
+      "v11Pct": 15.8,
+      "v12bPct": 38.6,
+      "v11Seats": 114,
+      "v11Wins": 18,
+      "v12bWins": 22,
+      "v12bDraws": 19,
+      "newWins": 14,
+      "lostWins": 3,
+      "lostLordPct": 38.6,
+      "previousLostLordPct": 42.1,
+      "current": {
+        "attacks": 3429,
+        "water": 35,
+        "shore": 32,
+        "screen": 32,
+        "hires": 2131,
+        "wind": 152,
+        "losses": 1988
+      },
+      "previous": {
+        "attacks": 4449,
+        "water": 82,
+        "shore": 78,
+        "screen": 18,
+        "hires": 2881,
+        "wind": 97,
+        "losses": 2786
+      },
+      "gap11": [
+        25.4,
+        57
+      ],
+      "gap12b": [
+        7,
+        31.6
+      ]
+    },
+    "fogCity": {
+      "maps": 18,
+      "games": 54,
+      "wins": 31,
+      "draws": 5,
+      "losses": 18,
+      "timeouts": 5,
+      "v12cPct": 57.4,
+      "v11Pct": 16.7,
+      "v12bPct": 44.4,
+      "v11Seats": 108,
+      "v11Wins": 18,
+      "v12bWins": 24,
+      "v12bDraws": 15,
+      "newWins": 12,
+      "lostWins": 5,
+      "lostLordPct": 38.9,
+      "previousLostLordPct": 35.2,
+      "current": {
+        "attacks": 3388,
+        "water": 31,
+        "shore": 30,
+        "screen": 31,
+        "hires": 2180,
+        "wind": 284,
+        "losses": 2010
+      },
+      "previous": {
+        "attacks": 4920,
+        "water": 51,
+        "shore": 51,
+        "screen": 27,
+        "hires": 3208,
+        "wind": 144,
+        "losses": 3046
+      },
+      "gap11": [
+        25,
+        53.7
+      ],
+      "gap12b": [
+        0,
+        25.9
+      ]
+    },
+    "race": [
+      {
+        "maps": 21,
+        "games": 21,
+        "wins": 14,
+        "draws": 3,
+        "losses": 4,
+        "timeouts": 3,
+        "v12cPct": 66.7,
+        "v11Pct": 33.3,
+        "v12bPct": 57.1,
+        "v11Seats": 42,
+        "v11Wins": 14,
+        "v12bWins": 12,
+        "v12bDraws": 5,
+        "newWins": 6,
+        "lostWins": 4,
+        "lostLordPct": 28.6,
+        "previousLostLordPct": 19,
+        "current": {
+          "attacks": 1591,
+          "water": 0,
+          "shore": 0,
+          "screen": 8,
+          "hires": 970,
+          "wind": 157,
+          "losses": 890
+        },
+        "previous": {
+          "attacks": 1934,
+          "water": 0,
+          "shore": 0,
+          "screen": 3,
+          "hires": 1201,
+          "wind": 70,
+          "losses": 1127
+        },
+        "gap11": [
+          14.3,
+          52.4
+        ],
+        "gap12b": [
+          -19,
+          38.1
+        ]
+      },
+      {
+        "maps": 21,
+        "games": 21,
+        "wins": 7,
+        "draws": 2,
+        "losses": 12,
+        "timeouts": 2,
+        "v12cPct": 33.3,
+        "v11Pct": 0,
+        "v12bPct": 19,
+        "v11Seats": 42,
+        "v11Wins": 0,
+        "v12bWins": 4,
+        "v12bDraws": 7,
+        "newWins": 4,
+        "lostWins": 1,
+        "lostLordPct": 57.1,
+        "previousLostLordPct": 57.1,
+        "current": {
+          "attacks": 978,
+          "water": 0,
+          "shore": 0,
+          "screen": 7,
+          "hires": 687,
+          "wind": 82,
+          "losses": 717
+        },
+        "previous": {
+          "attacks": 1810,
+          "water": 0,
+          "shore": 0,
+          "screen": 7,
+          "hires": 1238,
+          "wind": 49,
+          "losses": 1270
+        },
+        "gap11": [
+          14.3,
+          52.4
+        ],
+        "gap12b": [
+          -4.8,
+          33.3
+        ]
+      },
+      {
+        "maps": 21,
+        "games": 21,
+        "wins": 15,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "v12cPct": 71.4,
+        "v11Pct": 33.3,
+        "v12bPct": 57.1,
+        "v11Seats": 42,
+        "v11Wins": 14,
+        "v12bWins": 12,
+        "v12bDraws": 6,
+        "newWins": 5,
+        "lostWins": 2,
+        "lostLordPct": 28.6,
+        "previousLostLordPct": 23.8,
+        "current": {
+          "attacks": 1170,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 716,
+          "wind": 99,
+          "losses": 630
+        },
+        "previous": {
+          "attacks": 1777,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 1058,
+          "wind": 42,
+          "losses": 976
+        },
+        "gap11": [
+          19,
+          57.1
+        ],
+        "gap12b": [
+          -9.5,
+          38.1
+        ]
+      },
+      {
+        "maps": 21,
+        "games": 21,
+        "wins": 15,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "v12cPct": 71.4,
+        "v11Pct": 26.2,
+        "v12bPct": 66.7,
+        "v11Seats": 42,
+        "v11Wins": 11,
+        "v12bWins": 14,
+        "v12bDraws": 1,
+        "newWins": 2,
+        "lostWins": 1,
+        "lostLordPct": 28.6,
+        "previousLostLordPct": 33.3,
+        "current": {
+          "attacks": 1035,
+          "water": 0,
+          "shore": 0,
+          "screen": 12,
+          "hires": 672,
+          "wind": 63,
+          "losses": 546
+        },
+        "previous": {
+          "attacks": 1153,
+          "water": 0,
+          "shore": 0,
+          "screen": 12,
+          "hires": 789,
+          "wind": 71,
+          "losses": 682
+        },
+        "gap11": [
+          21.4,
+          66.7
+        ],
+        "gap12b": [
+          -9.5,
+          23.8
+        ]
+      },
+      {
+        "maps": 21,
+        "games": 21,
+        "wins": 5,
+        "draws": 5,
+        "losses": 11,
+        "timeouts": 5,
+        "v12cPct": 23.8,
+        "v11Pct": 9.5,
+        "v12bPct": 4.8,
+        "v11Seats": 42,
+        "v11Wins": 4,
+        "v12bWins": 1,
+        "v12bDraws": 8,
+        "newWins": 4,
+        "lostWins": 0,
+        "lostLordPct": 66.7,
+        "previousLostLordPct": 81,
+        "current": {
+          "attacks": 1193,
+          "water": 31,
+          "shore": 30,
+          "screen": 22,
+          "hires": 806,
+          "wind": 138,
+          "losses": 865
+        },
+        "previous": {
+          "attacks": 1477,
+          "water": 93,
+          "shore": 89,
+          "screen": 25,
+          "hires": 1075,
+          "wind": 64,
+          "losses": 1152
+        },
+        "gap11": [
+          -4.8,
+          35.7
+        ],
+        "gap12b": [
+          4.8,
+          38.1
+        ]
+      },
+      {
+        "maps": 21,
+        "games": 21,
+        "wins": 13,
+        "draws": 2,
+        "losses": 6,
+        "timeouts": 2,
+        "v12cPct": 61.9,
+        "v11Pct": 0,
+        "v12bPct": 42.9,
+        "v11Seats": 42,
+        "v11Wins": 0,
+        "v12bWins": 9,
+        "v12bDraws": 2,
+        "newWins": 4,
+        "lostWins": 0,
+        "lostLordPct": 38.1,
+        "previousLostLordPct": 57.1,
+        "current": {
+          "attacks": 859,
+          "water": 23,
+          "shore": 20,
+          "screen": 0,
+          "hires": 730,
+          "wind": 68,
+          "losses": 680
+        },
+        "previous": {
+          "attacks": 745,
+          "water": 21,
+          "shore": 21,
+          "screen": 0,
+          "hires": 620,
+          "wind": 58,
+          "losses": 614
+        },
+        "gap11": [
+          42.9,
+          81
+        ],
+        "gap12b": [
+          4.8,
+          38.1
+        ]
+      }
+    ]
+  },
+  "four": {
+    "all": {
+      "maps": 12,
+      "games": 48,
+      "wins": 21,
+      "draws": 10,
+      "losses": 17,
+      "timeouts": 10,
+      "v12cPct": 43.8,
+      "v11Pct": 11.8,
+      "v12bPct": 39.6,
+      "v11Seats": 144,
+      "v11Wins": 17,
+      "v12bWins": 19,
+      "v12bDraws": 9,
+      "newWins": 4,
+      "lostWins": 2,
+      "lostLordPct": 54.2,
+      "previousLostLordPct": 52.1,
+      "current": {
+        "attacks": 2861,
+        "water": 12,
+        "shore": 12,
+        "screen": 15,
+        "hires": 1843,
+        "wind": 277,
+        "losses": 1766
+      },
+      "previous": {
+        "attacks": 3177,
+        "water": 5,
+        "shore": 5,
+        "screen": 11,
+        "hires": 2064,
+        "wind": 202,
+        "losses": 1970
+      },
+      "gap11": [
+        19.4,
+        45.1
+      ],
+      "gap12b": [
+        -4.2,
+        12.5
+      ]
+    },
+    "one": {
+      "maps": 6,
+      "games": 24,
+      "wins": 9,
+      "draws": 8,
+      "losses": 7,
+      "timeouts": 8,
+      "v12cPct": 37.5,
+      "v11Pct": 9.7,
+      "v12bPct": 29.2,
+      "v11Seats": 72,
+      "v11Wins": 7,
+      "v12bWins": 7,
+      "v12bDraws": 7,
+      "newWins": 2,
+      "lostWins": 0,
+      "lostLordPct": 58.3,
+      "previousLostLordPct": 58.3,
+      "current": {
+        "attacks": 1637,
+        "water": 1,
+        "shore": 1,
+        "screen": 7,
+        "hires": 987,
+        "wind": 123,
+        "losses": 966
+      },
+      "previous": {
+        "attacks": 1947,
+        "water": 3,
+        "shore": 3,
+        "screen": 3,
+        "hires": 1284,
+        "wind": 103,
+        "losses": 1263
+      },
+      "gap11": [
+        13.9,
+        43.1
+      ],
+      "gap12b": [
+        0,
+        16.7
+      ]
+    },
+    "fog": {
+      "maps": 10,
+      "games": 40,
+      "wins": 19,
+      "draws": 7,
+      "losses": 14,
+      "timeouts": 7,
+      "v12cPct": 47.5,
+      "v11Pct": 11.7,
+      "v12bPct": 42.5,
+      "v11Seats": 120,
+      "v11Wins": 14,
+      "v12bWins": 17,
+      "v12bDraws": 7,
+      "newWins": 4,
+      "lostWins": 2,
+      "lostLordPct": 52.5,
+      "previousLostLordPct": 47.5,
+      "current": {
+        "attacks": 2208,
+        "water": 12,
+        "shore": 12,
+        "screen": 13,
+        "hires": 1419,
+        "wind": 213,
+        "losses": 1345
+      },
+      "previous": {
+        "attacks": 2678,
+        "water": 3,
+        "shore": 3,
+        "screen": 10,
+        "hires": 1786,
+        "wind": 190,
+        "losses": 1694
+      },
+      "gap11": [
+        21.7,
+        49.2
+      ],
+      "gap12b": [
+        -5,
+        15
+      ]
+    },
+    "city": {
+      "maps": 6,
+      "games": 24,
+      "wins": 10,
+      "draws": 3,
+      "losses": 11,
+      "timeouts": 3,
+      "v12cPct": 41.7,
+      "v11Pct": 15.3,
+      "v12bPct": 41.7,
+      "v11Seats": 72,
+      "v11Wins": 11,
+      "v12bWins": 10,
+      "v12bDraws": 4,
+      "newWins": 1,
+      "lostWins": 1,
+      "lostLordPct": 54.2,
+      "previousLostLordPct": 50,
+      "current": {
+        "attacks": 1443,
+        "water": 7,
+        "shore": 7,
+        "screen": 3,
+        "hires": 968,
+        "wind": 143,
+        "losses": 933
+      },
+      "previous": {
+        "attacks": 1493,
+        "water": 4,
+        "shore": 4,
+        "screen": 3,
+        "hires": 1076,
+        "wind": 115,
+        "losses": 1014
+      },
+      "gap11": [
+        8.3,
+        45.8
+      ],
+      "gap12b": [
+        -12.5,
+        12.5
+      ]
+    },
+    "fogOne": {
+      "maps": 5,
+      "games": 20,
+      "wins": 8,
+      "draws": 7,
+      "losses": 5,
+      "timeouts": 7,
+      "v12cPct": 40,
+      "v11Pct": 8.3,
+      "v12bPct": 30,
+      "v11Seats": 60,
+      "v11Wins": 5,
+      "v12bWins": 6,
+      "v12bDraws": 6,
+      "newWins": 2,
+      "lostWins": 0,
+      "lostLordPct": 60,
+      "previousLostLordPct": 55,
+      "current": {
+        "attacks": 1266,
+        "water": 1,
+        "shore": 1,
+        "screen": 6,
+        "hires": 723,
+        "wind": 82,
+        "losses": 711
+      },
+      "previous": {
+        "attacks": 1632,
+        "water": 1,
+        "shore": 1,
+        "screen": 3,
+        "hires": 1083,
+        "wind": 97,
+        "losses": 1075
+      },
+      "gap11": [
+        15,
+        48.3
+      ],
+      "gap12b": [
+        0,
+        20
+      ]
+    },
+    "fogCity": {
+      "maps": 5,
+      "games": 20,
+      "wins": 9,
+      "draws": 2,
+      "losses": 9,
+      "timeouts": 2,
+      "v12cPct": 45,
+      "v11Pct": 15,
+      "v12bPct": 45,
+      "v11Seats": 60,
+      "v11Wins": 9,
+      "v12bWins": 9,
+      "v12bDraws": 3,
+      "newWins": 1,
+      "lostWins": 1,
+      "lostLordPct": 55,
+      "previousLostLordPct": 45,
+      "current": {
+        "attacks": 1072,
+        "water": 7,
+        "shore": 7,
+        "screen": 2,
+        "hires": 704,
+        "wind": 102,
+        "losses": 678
+      },
+      "previous": {
+        "attacks": 1178,
+        "water": 2,
+        "shore": 2,
+        "screen": 3,
+        "hires": 875,
+        "wind": 109,
+        "losses": 826
+      },
+      "gap11": [
+        10,
+        50
+      ],
+      "gap12b": [
+        -15,
+        15
+      ]
+    },
+    "race": [
+      {
+        "maps": 8,
+        "games": 8,
+        "wins": 8,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "v12cPct": 100,
+        "v11Pct": 37.5,
+        "v12bPct": 62.5,
+        "v11Seats": 24,
+        "v11Wins": 9,
+        "v12bWins": 5,
+        "v12bDraws": 1,
+        "newWins": 3,
+        "lostWins": 0,
+        "lostLordPct": 0,
+        "previousLostLordPct": 25,
+        "current": {
+          "attacks": 699,
+          "water": 0,
+          "shore": 0,
+          "screen": 4,
+          "hires": 377,
+          "wind": 56,
+          "losses": 300
+        },
+        "previous": {
+          "attacks": 882,
+          "water": 0,
+          "shore": 0,
+          "screen": 2,
+          "hires": 481,
+          "wind": 13,
+          "losses": 429
+        },
+        "gap11": [
+          45.8,
+          79.2
+        ],
+        "gap12b": [
+          12.5,
+          75
+        ]
+      },
+      {
+        "maps": 8,
+        "games": 8,
+        "wins": 1,
+        "draws": 2,
+        "losses": 5,
+        "timeouts": 2,
+        "v12cPct": 12.5,
+        "v11Pct": 4.2,
+        "v12bPct": 12.5,
+        "v11Seats": 24,
+        "v11Wins": 1,
+        "v12bWins": 1,
+        "v12bDraws": 4,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 87.5,
+        "previousLostLordPct": 62.5,
+        "current": {
+          "attacks": 262,
+          "water": 0,
+          "shore": 0,
+          "screen": 1,
+          "hires": 154,
+          "wind": 14,
+          "losses": 180
+        },
+        "previous": {
+          "attacks": 479,
+          "water": 0,
+          "shore": 0,
+          "screen": 3,
+          "hires": 294,
+          "wind": 36,
+          "losses": 297
+        },
+        "gap11": [
+          -12.5,
+          37.5
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 8,
+        "games": 8,
+        "wins": 5,
+        "draws": 2,
+        "losses": 1,
+        "timeouts": 2,
+        "v12cPct": 62.5,
+        "v11Pct": 16.7,
+        "v12bPct": 50,
+        "v11Seats": 24,
+        "v11Wins": 4,
+        "v12bWins": 4,
+        "v12bDraws": 2,
+        "newWins": 1,
+        "lostWins": 0,
+        "lostLordPct": 37.5,
+        "previousLostLordPct": 37.5,
+        "current": {
+          "attacks": 623,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 321,
+          "wind": 49,
+          "losses": 295
+        },
+        "previous": {
+          "attacks": 730,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 445,
+          "wind": 46,
+          "losses": 423
+        },
+        "gap11": [
+          12.5,
+          75
+        ],
+        "gap12b": [
+          0,
+          37.5
+        ]
+      },
+      {
+        "maps": 8,
+        "games": 8,
+        "wins": 4,
+        "draws": 2,
+        "losses": 2,
+        "timeouts": 2,
+        "v12cPct": 50,
+        "v11Pct": 8.3,
+        "v12bPct": 50,
+        "v11Seats": 24,
+        "v11Wins": 2,
+        "v12bWins": 4,
+        "v12bDraws": 1,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 37.5,
+        "previousLostLordPct": 50,
+        "current": {
+          "attacks": 566,
+          "water": 0,
+          "shore": 0,
+          "screen": 5,
+          "hires": 431,
+          "wind": 64,
+          "losses": 401
+        },
+        "previous": {
+          "attacks": 422,
+          "water": 0,
+          "shore": 0,
+          "screen": 5,
+          "hires": 312,
+          "wind": 23,
+          "losses": 269
+        },
+        "gap11": [
+          0,
+          87.5
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 8,
+        "games": 8,
+        "wins": 1,
+        "draws": 3,
+        "losses": 4,
+        "timeouts": 3,
+        "v12cPct": 12.5,
+        "v11Pct": 0,
+        "v12bPct": 37.5,
+        "v11Seats": 24,
+        "v11Wins": 0,
+        "v12bWins": 3,
+        "v12bDraws": 0,
+        "newWins": 0,
+        "lostWins": 2,
+        "lostLordPct": 87.5,
+        "previousLostLordPct": 62.5,
+        "current": {
+          "attacks": 490,
+          "water": 12,
+          "shore": 12,
+          "screen": 5,
+          "hires": 343,
+          "wind": 72,
+          "losses": 359
+        },
+        "previous": {
+          "attacks": 436,
+          "water": 3,
+          "shore": 3,
+          "screen": 1,
+          "hires": 305,
+          "wind": 61,
+          "losses": 308
+        },
+        "gap11": [
+          0,
+          37.5
+        ],
+        "gap12b": [
+          -62.5,
+          0
+        ]
+      },
+      {
+        "maps": 8,
+        "games": 8,
+        "wins": 2,
+        "draws": 1,
+        "losses": 5,
+        "timeouts": 1,
+        "v12cPct": 25,
+        "v11Pct": 4.2,
+        "v12bPct": 25,
+        "v11Seats": 24,
+        "v11Wins": 1,
+        "v12bWins": 2,
+        "v12bDraws": 1,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 75,
+        "previousLostLordPct": 75,
+        "current": {
+          "attacks": 221,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 217,
+          "wind": 22,
+          "losses": 231
+        },
+        "previous": {
+          "attacks": 228,
+          "water": 2,
+          "shore": 2,
+          "screen": 0,
+          "hires": 227,
+          "wind": 23,
+          "losses": 244
+        },
+        "gap11": [
+          0,
+          50
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "threeLeaders": {
+    "all": {
+      "maps": 6,
+      "games": 18,
+      "wins": 12,
+      "draws": 2,
+      "losses": 4,
+      "timeouts": 2,
+      "v12cPct": 66.7,
+      "v11Pct": 11.1,
+      "v12bPct": 44.4,
+      "v11Seats": 36,
+      "v11Wins": 4,
+      "v12bWins": 8,
+      "v12bDraws": 7,
+      "newWins": 5,
+      "lostWins": 1,
+      "lostLordPct": 27.8,
+      "previousLostLordPct": 27.8,
+      "current": {
+        "attacks": 897,
+        "water": 4,
+        "shore": 4,
+        "screen": 3,
+        "hires": 573,
+        "wind": 63,
+        "losses": 509
+      },
+      "previous": {
+        "attacks": 1529,
+        "water": 8,
+        "shore": 8,
+        "screen": 5,
+        "hires": 899,
+        "wind": 45,
+        "losses": 829
+      },
+      "gap11": [
+        50,
+        61.1
+      ],
+      "gap12b": [
+        5.6,
+        44.4
+      ]
+    },
+    "one": {
+      "maps": 3,
+      "games": 9,
+      "wins": 6,
+      "draws": 1,
+      "losses": 2,
+      "timeouts": 1,
+      "v12cPct": 66.7,
+      "v11Pct": 11.1,
+      "v12bPct": 44.4,
+      "v11Seats": 18,
+      "v11Wins": 2,
+      "v12bWins": 4,
+      "v12bDraws": 4,
+      "newWins": 3,
+      "lostWins": 1,
+      "lostLordPct": 33.3,
+      "previousLostLordPct": 22.2,
+      "current": {
+        "attacks": 577,
+        "water": 0,
+        "shore": 0,
+        "screen": 2,
+        "hires": 358,
+        "wind": 37,
+        "losses": 328
+      },
+      "previous": {
+        "attacks": 899,
+        "water": 0,
+        "shore": 0,
+        "screen": 3,
+        "hires": 489,
+        "wind": 21,
+        "losses": 445
+      },
+      "gap11": [
+        50,
+        66.7
+      ],
+      "gap12b": [
+        0,
+        66.7
+      ]
+    },
+    "fog": {
+      "maps": 5,
+      "games": 15,
+      "wins": 10,
+      "draws": 2,
+      "losses": 3,
+      "timeouts": 2,
+      "v12cPct": 66.7,
+      "v11Pct": 10,
+      "v12bPct": 40,
+      "v11Seats": 30,
+      "v11Wins": 3,
+      "v12bWins": 6,
+      "v12bDraws": 7,
+      "newWins": 5,
+      "lostWins": 1,
+      "lostLordPct": 26.7,
+      "previousLostLordPct": 26.7,
+      "current": {
+        "attacks": 857,
+        "water": 4,
+        "shore": 4,
+        "screen": 3,
+        "hires": 523,
+        "wind": 51,
+        "losses": 471
+      },
+      "previous": {
+        "attacks": 1491,
+        "water": 8,
+        "shore": 8,
+        "screen": 5,
+        "hires": 849,
+        "wind": 33,
+        "losses": 789
+      },
+      "gap11": [
+        50,
+        63.3
+      ],
+      "gap12b": [
+        6.7,
+        46.7
+      ]
+    },
+    "city": {
+      "maps": 3,
+      "games": 9,
+      "wins": 6,
+      "draws": 1,
+      "losses": 2,
+      "timeouts": 1,
+      "v12cPct": 66.7,
+      "v11Pct": 11.1,
+      "v12bPct": 33.3,
+      "v11Seats": 18,
+      "v11Wins": 2,
+      "v12bWins": 3,
+      "v12bDraws": 6,
+      "newWins": 4,
+      "lostWins": 1,
+      "lostLordPct": 33.3,
+      "previousLostLordPct": 11.1,
+      "current": {
+        "attacks": 543,
+        "water": 0,
+        "shore": 0,
+        "screen": 1,
+        "hires": 339,
+        "wind": 35,
+        "losses": 300
+      },
+      "previous": {
+        "attacks": 1138,
+        "water": 6,
+        "shore": 6,
+        "screen": 4,
+        "hires": 652,
+        "wind": 3,
+        "losses": 604
+      },
+      "gap11": [
+        50,
+        66.7
+      ],
+      "gap12b": [
+        0,
+        66.7
+      ]
+    },
+    "fogOne": {
+      "maps": 3,
+      "games": 9,
+      "wins": 6,
+      "draws": 1,
+      "losses": 2,
+      "timeouts": 1,
+      "v12cPct": 66.7,
+      "v11Pct": 11.1,
+      "v12bPct": 44.4,
+      "v11Seats": 18,
+      "v11Wins": 2,
+      "v12bWins": 4,
+      "v12bDraws": 4,
+      "newWins": 3,
+      "lostWins": 1,
+      "lostLordPct": 33.3,
+      "previousLostLordPct": 22.2,
+      "current": {
+        "attacks": 577,
+        "water": 0,
+        "shore": 0,
+        "screen": 2,
+        "hires": 358,
+        "wind": 37,
+        "losses": 328
+      },
+      "previous": {
+        "attacks": 899,
+        "water": 0,
+        "shore": 0,
+        "screen": 3,
+        "hires": 489,
+        "wind": 21,
+        "losses": 445
+      },
+      "gap11": [
+        50,
+        66.7
+      ],
+      "gap12b": [
+        0,
+        66.7
+      ]
+    },
+    "fogCity": {
+      "maps": 3,
+      "games": 9,
+      "wins": 6,
+      "draws": 1,
+      "losses": 2,
+      "timeouts": 1,
+      "v12cPct": 66.7,
+      "v11Pct": 11.1,
+      "v12bPct": 33.3,
+      "v11Seats": 18,
+      "v11Wins": 2,
+      "v12bWins": 3,
+      "v12bDraws": 6,
+      "newWins": 4,
+      "lostWins": 1,
+      "lostLordPct": 33.3,
+      "previousLostLordPct": 11.1,
+      "current": {
+        "attacks": 543,
+        "water": 0,
+        "shore": 0,
+        "screen": 1,
+        "hires": 339,
+        "wind": 35,
+        "losses": 300
+      },
+      "previous": {
+        "attacks": 1138,
+        "water": 6,
+        "shore": 6,
+        "screen": 4,
+        "hires": 652,
+        "wind": 3,
+        "losses": 604
+      },
+      "gap11": [
+        50,
+        66.7
+      ],
+      "gap12b": [
+        0,
+        66.7
+      ]
+    },
+    "race": [
+      {
+        "maps": 3,
+        "games": 3,
+        "wins": 2,
+        "draws": 1,
+        "losses": 0,
+        "timeouts": 1,
+        "v12cPct": 66.7,
+        "v11Pct": 16.7,
+        "v12bPct": 66.7,
+        "v11Seats": 6,
+        "v11Wins": 1,
+        "v12bWins": 2,
+        "v12bDraws": 1,
+        "newWins": 1,
+        "lostWins": 1,
+        "lostLordPct": 33.3,
+        "previousLostLordPct": 0,
+        "current": {
+          "attacks": 256,
+          "water": 0,
+          "shore": 0,
+          "screen": 1,
+          "hires": 151,
+          "wind": 25,
+          "losses": 139
+        },
+        "previous": {
+          "attacks": 237,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 119,
+          "wind": 6,
+          "losses": 104
+        },
+        "gap11": [
+          0,
+          100
+        ],
+        "gap12b": [
+          -100,
+          100
+        ]
+      },
+      {
+        "maps": 3,
+        "games": 3,
+        "wins": 2,
+        "draws": 1,
+        "losses": 0,
+        "timeouts": 1,
+        "v12cPct": 66.7,
+        "v11Pct": 0,
+        "v12bPct": 33.3,
+        "v11Seats": 6,
+        "v11Wins": 0,
+        "v12bWins": 1,
+        "v12bDraws": 2,
+        "newWins": 1,
+        "lostWins": 0,
+        "lostLordPct": 0,
+        "previousLostLordPct": 33.3,
+        "current": {
+          "attacks": 193,
+          "water": 0,
+          "shore": 0,
+          "screen": 2,
+          "hires": 122,
+          "wind": 6,
+          "losses": 116
+        },
+        "previous": {
+          "attacks": 331,
+          "water": 0,
+          "shore": 0,
+          "screen": 2,
+          "hires": 186,
+          "wind": 18,
+          "losses": 178
+        },
+        "gap11": [
+          0,
+          100
+        ],
+        "gap12b": [
+          0,
+          100
+        ]
+      },
+      {
+        "maps": 3,
+        "games": 3,
+        "wins": 3,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "v12cPct": 100,
+        "v11Pct": 33.3,
+        "v12bPct": 33.3,
+        "v11Seats": 6,
+        "v11Wins": 2,
+        "v12bWins": 1,
+        "v12bDraws": 2,
+        "newWins": 2,
+        "lostWins": 0,
+        "lostLordPct": 0,
+        "previousLostLordPct": 0,
+        "current": {
+          "attacks": 196,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 103,
+          "wind": 13,
+          "losses": 81
+        },
+        "previous": {
+          "attacks": 506,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 263,
+          "wind": 0,
+          "losses": 240
+        },
+        "gap11": [
+          50,
+          100
+        ],
+        "gap12b": [
+          0,
+          100
+        ]
+      },
+      {
+        "maps": 3,
+        "games": 3,
+        "wins": 3,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "v12cPct": 100,
+        "v11Pct": 16.7,
+        "v12bPct": 100,
+        "v11Seats": 6,
+        "v11Wins": 1,
+        "v12bWins": 3,
+        "v12bDraws": 0,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 0,
+        "previousLostLordPct": 0,
+        "current": {
+          "attacks": 116,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 102,
+          "wind": 14,
+          "losses": 74
+        },
+        "previous": {
+          "attacks": 108,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 90,
+          "wind": 12,
+          "losses": 64
+        },
+        "gap11": [
+          50,
+          100
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 3,
+        "games": 3,
+        "wins": 1,
+        "draws": 0,
+        "losses": 2,
+        "timeouts": 0,
+        "v12cPct": 33.3,
+        "v11Pct": 0,
+        "v12bPct": 0,
+        "v11Seats": 6,
+        "v11Wins": 0,
+        "v12bWins": 0,
+        "v12bDraws": 2,
+        "newWins": 1,
+        "lostWins": 0,
+        "lostLordPct": 66.7,
+        "previousLostLordPct": 66.7,
+        "current": {
+          "attacks": 89,
+          "water": 4,
+          "shore": 4,
+          "screen": 0,
+          "hires": 53,
+          "wind": 5,
+          "losses": 58
+        },
+        "previous": {
+          "attacks": 291,
+          "water": 8,
+          "shore": 8,
+          "screen": 3,
+          "hires": 199,
+          "wind": 9,
+          "losses": 204
+        },
+        "gap11": [
+          0,
+          100
+        ],
+        "gap12b": [
+          0,
+          100
+        ]
+      },
+      {
+        "maps": 3,
+        "games": 3,
+        "wins": 1,
+        "draws": 0,
+        "losses": 2,
+        "timeouts": 0,
+        "v12cPct": 33.3,
+        "v11Pct": 0,
+        "v12bPct": 33.3,
+        "v11Seats": 6,
+        "v11Wins": 0,
+        "v12bWins": 1,
+        "v12bDraws": 0,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 66.7,
+        "previousLostLordPct": 66.7,
+        "current": {
+          "attacks": 47,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 42,
+          "wind": 0,
+          "losses": 41
+        },
+        "previous": {
+          "attacks": 56,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 42,
+          "wind": 0,
+          "losses": 39
+        },
+        "gap11": [
+          0,
+          100
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "fourSweep": {
+    "all": {
+      "maps": 6,
+      "games": 24,
+      "wins": 11,
+      "draws": 6,
+      "losses": 7,
+      "timeouts": 6,
+      "v12cPct": 45.8,
+      "v11Pct": 9.7,
+      "v12bPct": 37.5,
+      "v11Seats": 72,
+      "v11Wins": 7,
+      "v12bWins": 9,
+      "v12bDraws": 5,
+      "newWins": 2,
+      "lostWins": 0,
+      "lostLordPct": 54.2,
+      "previousLostLordPct": 54.2,
+      "current": {
+        "attacks": 1477,
+        "water": 8,
+        "shore": 8,
+        "screen": 8,
+        "hires": 963,
+        "wind": 132,
+        "losses": 921
+      },
+      "previous": {
+        "attacks": 1652,
+        "water": 2,
+        "shore": 2,
+        "screen": 5,
+        "hires": 1082,
+        "wind": 128,
+        "losses": 1068
+      },
+      "gap11": [
+        20.8,
+        51.4
+      ],
+      "gap12b": [
+        0,
+        16.7
+      ]
+    },
+    "one": {
+      "maps": 3,
+      "games": 12,
+      "wins": 5,
+      "draws": 4,
+      "losses": 3,
+      "timeouts": 4,
+      "v12cPct": 41.7,
+      "v11Pct": 8.3,
+      "v12bPct": 33.3,
+      "v11Seats": 36,
+      "v11Wins": 3,
+      "v12bWins": 4,
+      "v12bDraws": 4,
+      "newWins": 1,
+      "lostWins": 0,
+      "lostLordPct": 58.3,
+      "previousLostLordPct": 50,
+      "current": {
+        "attacks": 746,
+        "water": 1,
+        "shore": 1,
+        "screen": 2,
+        "hires": 453,
+        "wind": 43,
+        "losses": 440
+      },
+      "previous": {
+        "attacks": 1007,
+        "water": 0,
+        "shore": 0,
+        "screen": 0,
+        "hires": 691,
+        "wind": 66,
+        "losses": 682
+      },
+      "gap11": [
+        8.3,
+        50
+      ],
+      "gap12b": [
+        0,
+        25
+      ]
+    },
+    "fog": {
+      "maps": 5,
+      "games": 20,
+      "wins": 10,
+      "draws": 4,
+      "losses": 6,
+      "timeouts": 4,
+      "v12cPct": 50,
+      "v11Pct": 10,
+      "v12bPct": 40,
+      "v11Seats": 60,
+      "v11Wins": 6,
+      "v12bWins": 8,
+      "v12bDraws": 4,
+      "newWins": 2,
+      "lostWins": 0,
+      "lostLordPct": 50,
+      "previousLostLordPct": 50,
+      "current": {
+        "attacks": 1195,
+        "water": 8,
+        "shore": 8,
+        "screen": 7,
+        "hires": 803,
+        "wind": 109,
+        "losses": 755
+      },
+      "previous": {
+        "attacks": 1468,
+        "water": 2,
+        "shore": 2,
+        "screen": 4,
+        "hires": 1005,
+        "wind": 122,
+        "losses": 980
+      },
+      "gap11": [
+        21.7,
+        56.7
+      ],
+      "gap12b": [
+        0,
+        20
+      ]
+    },
+    "city": {
+      "maps": 3,
+      "games": 12,
+      "wins": 5,
+      "draws": 2,
+      "losses": 5,
+      "timeouts": 2,
+      "v12cPct": 41.7,
+      "v11Pct": 13.9,
+      "v12bPct": 33.3,
+      "v11Seats": 36,
+      "v11Wins": 5,
+      "v12bWins": 4,
+      "v12bDraws": 3,
+      "newWins": 1,
+      "lostWins": 0,
+      "lostLordPct": 58.3,
+      "previousLostLordPct": 50,
+      "current": {
+        "attacks": 809,
+        "water": 7,
+        "shore": 7,
+        "screen": 1,
+        "hires": 501,
+        "wind": 63,
+        "losses": 487
+      },
+      "previous": {
+        "attacks": 930,
+        "water": 2,
+        "shore": 2,
+        "screen": 1,
+        "hires": 681,
+        "wind": 86,
+        "losses": 670
+      },
+      "gap11": [
+        8.3,
+        41.7
+      ],
+      "gap12b": [
+        0,
+        25
+      ]
+    },
+    "fogOne": {
+      "maps": 3,
+      "games": 12,
+      "wins": 5,
+      "draws": 4,
+      "losses": 3,
+      "timeouts": 4,
+      "v12cPct": 41.7,
+      "v11Pct": 8.3,
+      "v12bPct": 33.3,
+      "v11Seats": 36,
+      "v11Wins": 3,
+      "v12bWins": 4,
+      "v12bDraws": 4,
+      "newWins": 1,
+      "lostWins": 0,
+      "lostLordPct": 58.3,
+      "previousLostLordPct": 50,
+      "current": {
+        "attacks": 746,
+        "water": 1,
+        "shore": 1,
+        "screen": 2,
+        "hires": 453,
+        "wind": 43,
+        "losses": 440
+      },
+      "previous": {
+        "attacks": 1007,
+        "water": 0,
+        "shore": 0,
+        "screen": 0,
+        "hires": 691,
+        "wind": 66,
+        "losses": 682
+      },
+      "gap11": [
+        8.3,
+        50
+      ],
+      "gap12b": [
+        0,
+        25
+      ]
+    },
+    "fogCity": {
+      "maps": 3,
+      "games": 12,
+      "wins": 5,
+      "draws": 2,
+      "losses": 5,
+      "timeouts": 2,
+      "v12cPct": 41.7,
+      "v11Pct": 13.9,
+      "v12bPct": 33.3,
+      "v11Seats": 36,
+      "v11Wins": 5,
+      "v12bWins": 4,
+      "v12bDraws": 3,
+      "newWins": 1,
+      "lostWins": 0,
+      "lostLordPct": 58.3,
+      "previousLostLordPct": 50,
+      "current": {
+        "attacks": 809,
+        "water": 7,
+        "shore": 7,
+        "screen": 1,
+        "hires": 501,
+        "wind": 63,
+        "losses": 487
+      },
+      "previous": {
+        "attacks": 930,
+        "water": 2,
+        "shore": 2,
+        "screen": 1,
+        "hires": 681,
+        "wind": 86,
+        "losses": 670
+      },
+      "gap11": [
+        8.3,
+        41.7
+      ],
+      "gap12b": [
+        0,
+        25
+      ]
+    },
+    "race": [
+      {
+        "maps": 4,
+        "games": 4,
+        "wins": 4,
+        "draws": 0,
+        "losses": 0,
+        "timeouts": 0,
+        "v12cPct": 100,
+        "v11Pct": 33.3,
+        "v12bPct": 50,
+        "v11Seats": 12,
+        "v11Wins": 4,
+        "v12bWins": 2,
+        "v12bDraws": 1,
+        "newWins": 2,
+        "lostWins": 0,
+        "lostLordPct": 0,
+        "previousLostLordPct": 25,
+        "current": {
+          "attacks": 384,
+          "water": 0,
+          "shore": 0,
+          "screen": 3,
+          "hires": 216,
+          "wind": 34,
+          "losses": 169
+        },
+        "previous": {
+          "attacks": 446,
+          "water": 0,
+          "shore": 0,
+          "screen": 1,
+          "hires": 245,
+          "wind": 13,
+          "losses": 226
+        },
+        "gap11": [
+          41.7,
+          91.7
+        ],
+        "gap12b": [
+          0,
+          100
+        ]
+      },
+      {
+        "maps": 4,
+        "games": 4,
+        "wins": 0,
+        "draws": 1,
+        "losses": 3,
+        "timeouts": 1,
+        "v12cPct": 0,
+        "v11Pct": 8.3,
+        "v12bPct": 0,
+        "v11Seats": 12,
+        "v11Wins": 1,
+        "v12bWins": 0,
+        "v12bDraws": 2,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 100,
+        "previousLostLordPct": 75,
+        "current": {
+          "attacks": 152,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 85,
+          "wind": 9,
+          "losses": 109
+        },
+        "previous": {
+          "attacks": 209,
+          "water": 0,
+          "shore": 0,
+          "screen": 1,
+          "hires": 136,
+          "wind": 33,
+          "losses": 158
+        },
+        "gap11": [
+          -25,
+          0
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 4,
+        "games": 4,
+        "wins": 3,
+        "draws": 1,
+        "losses": 0,
+        "timeouts": 1,
+        "v12cPct": 75,
+        "v11Pct": 16.7,
+        "v12bPct": 75,
+        "v11Seats": 12,
+        "v11Wins": 2,
+        "v12bWins": 3,
+        "v12bDraws": 1,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 25,
+        "previousLostLordPct": 25,
+        "current": {
+          "attacks": 314,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 180,
+          "wind": 25,
+          "losses": 154
+        },
+        "previous": {
+          "attacks": 371,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 229,
+          "wind": 12,
+          "losses": 208
+        },
+        "gap11": [
+          16.7,
+          91.7
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 4,
+        "games": 4,
+        "wins": 2,
+        "draws": 1,
+        "losses": 1,
+        "timeouts": 1,
+        "v12cPct": 50,
+        "v11Pct": 0,
+        "v12bPct": 50,
+        "v11Seats": 12,
+        "v11Wins": 0,
+        "v12bWins": 2,
+        "v12bDraws": 1,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 50,
+        "previousLostLordPct": 50,
+        "current": {
+          "attacks": 237,
+          "water": 0,
+          "shore": 0,
+          "screen": 4,
+          "hires": 173,
+          "wind": 17,
+          "losses": 161
+        },
+        "previous": {
+          "attacks": 234,
+          "water": 0,
+          "shore": 0,
+          "screen": 3,
+          "hires": 163,
+          "wind": 18,
+          "losses": 151
+        },
+        "gap11": [
+          0,
+          100
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 4,
+        "games": 4,
+        "wins": 1,
+        "draws": 2,
+        "losses": 1,
+        "timeouts": 2,
+        "v12cPct": 25,
+        "v11Pct": 0,
+        "v12bPct": 25,
+        "v11Seats": 12,
+        "v11Wins": 0,
+        "v12bWins": 1,
+        "v12bDraws": 0,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 75,
+        "previousLostLordPct": 75,
+        "current": {
+          "attacks": 268,
+          "water": 8,
+          "shore": 8,
+          "screen": 1,
+          "hires": 184,
+          "wind": 30,
+          "losses": 194
+        },
+        "previous": {
+          "attacks": 268,
+          "water": 2,
+          "shore": 2,
+          "screen": 0,
+          "hires": 188,
+          "wind": 42,
+          "losses": 195
+        },
+        "gap11": [
+          0,
+          75
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      },
+      {
+        "maps": 4,
+        "games": 4,
+        "wins": 1,
+        "draws": 1,
+        "losses": 2,
+        "timeouts": 1,
+        "v12cPct": 25,
+        "v11Pct": 0,
+        "v12bPct": 25,
+        "v11Seats": 12,
+        "v11Wins": 0,
+        "v12bWins": 1,
+        "v12bDraws": 0,
+        "newWins": 0,
+        "lostWins": 0,
+        "lostLordPct": 75,
+        "previousLostLordPct": 75,
+        "current": {
+          "attacks": 122,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 125,
+          "wind": 17,
+          "losses": 134
+        },
+        "previous": {
+          "attacks": 124,
+          "water": 0,
+          "shore": 0,
+          "screen": 0,
+          "hires": 121,
+          "wind": 10,
+          "losses": 130
+        },
+        "gap11": [
+          0,
+          75
+        ],
+        "gap12b": [
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

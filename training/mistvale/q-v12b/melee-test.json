@@ -1,0 +1,31 @@
+{
+  "digest": "51d2f569b89b503bb869c429671f433e68466282625f0f2aeb0a32c83b60b6e1",
+  "maps": 48,
+  "sha256": "b5188af0bb7e3dba9f49ef4ed965b05bb253b3c1afdd5f2c23c286d476c08f7c",
+  "stats": [
+    {
+      "plan": "bastion",
+      "played": 89,
+      "wins": 35,
+      "draws": 10
+    },
+    {
+      "plan": "intercept",
+      "played": 33,
+      "wins": 16,
+      "draws": 8
+    },
+    {
+      "plan": "investment",
+      "played": 8,
+      "wins": 2,
+      "draws": 1
+    },
+    {
+      "plan": "encircle",
+      "played": 38,
+      "wins": 13,
+      "draws": 6
+    }
+  ]
+}

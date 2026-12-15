@@ -10,7 +10,9 @@ const { values: args } = parseArgs({ options: {
   source: string, suite: string, seed: string, samples: string, chapters: string,
   mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
   victory: string, project: string, buildings: string, richness: string, frontier: string, fog: string,
-  story: string, tour: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string, super: flag, experimental: flag, strategy: flag, ehp: flag, six: flag, q: flag, company: flag, v4: flag, v5: flag, v6: flag, v7: flag, v8: flag, v9: flag, v10: flag, v11: flag, v12: flag,
+  'town-actions': string, 'town-trade': string,
+  v136b: flag,
+  story: string, tour: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string, super: flag, experimental: flag, strategy: flag, ehp: flag, six: flag, q: flag, company: flag, v4: flag, v5: flag, v6: flag, v7: flag, v8: flag, v9: flag, v10: flag, v11: flag, v12: flag, v13: flag, v131: flag, v132: flag, v133: flag, v134: flag, v135: flag, v136: flag,
 } })
 if (args.help) {
   console.log(`node scripts/simulate-mistvale.mjs [options]
@@ -31,13 +33,23 @@ if (args.help) {
   --victory leaders              Random victory rule (leaders or eliminate)
   --project off --buildings 3 --richness 2   Random city goals and resources
                                  (off, trade, beacon or either, 2–6 and 1–3)
+  --town-actions 1 --town-trade 1   Random maps only. Per-turn town and trade limits (0–999, 0 is unlimited).
+                                 A trade uses one town action.
   --tour file.json               With --suite tour, load a local expedition configuration
   --story file.json              Test a local AI story in place of both bundled books
   --choices 01                   Story decisions, one digit per transition, default 0
   --style balanced               Player AI (balanced, raider, warden, settler, explore)
   --super                        Use enhanced planning for the player only
-  --v12                          With --super, try V12.1 on large two- to four-army war and city maps, then V11 and its fallbacks
-                                 Example: --suite random --mode city --victory eliminate --size 3 --sides 4 --fog all --difficulty 2 --super --v12
+  --v136b                        With --super, try offline V13.6b Finisher on large war and city maps, then V13.6 and its fallbacks
+  --v136                         With --super, try offline V13.6 Replay on large war and city maps, then V13.5 and its fallbacks
+  --v135                         With --super, try offline V13.5 Siegecraft on large war and city maps, then V13.4 and its fallbacks
+  --v134                         With --super, try offline V13.4 Siege on large war and city maps, then V13.3 and its fallbacks
+  --v133                         With --super, try offline V13.3 Adaptive on large war and city maps, then V13.2 and its fallbacks
+  --v132                         With --super, try offline V13.2 lookahead on large war and city maps, then V13.1 and its fallbacks
+  --v131                         With --super, try offline V13.1 on large war and city maps, then V13 and its fallbacks
+  --v13                          With --super, try offline V13 on large war and city maps, then V12.4 and its fallbacks
+  --v12                          With --super, try V12.4 on large two- to four-army war and city maps, then V11 and its fallbacks
+                                 Example: --suite random --mode city --victory eliminate --size 3 --sides 4 --fog all --difficulty 2 --town-actions 1 --town-trade 1 --super --v12
   --v11                          With --super, try V11 on large war/city expeditions, then V10 and its fallbacks
                                  Example: --suite random --mode city --size 4 --sides 4 --fog all --difficulty 2 --super --v11
   --v10                          With --super, try V10 on large war/city expeditions, then V9, V8, V7, V5, V3 and super
@@ -101,6 +113,13 @@ const options = {
   ...(args.frontier!==undefined?{frontier:args.frontier}:{}),
   ...(args.fog!==undefined?{fog:args.fog}:{}),
 }
+for(const key of ['actions','trade']){
+  const flag='town-'+key
+  if(args[flag]===undefined)continue
+  if(!suites.includes('random'))throw Error('Use --'+flag+' with --suite random')
+  options.townLimits??={}
+  options.townLimits[key]=number(args[flag],0,999,flag)
+}
 const tideScripts = suites.some(name=>name.startsWith('tide')) ?
   ['tide-early','tide-middle','tide-finale','tide','tide-ai'] : []
 const books=bookIds.filter(id=>suites.includes(id)||suites.includes(id+'-route'))
@@ -108,12 +127,13 @@ const bookFiles=books.flatMap(id=>id==='dusk'?['dusk','dusk-early','dusk-middle'
 if(args.strategy&&!args.super)throw Error('Use --strategy together with --super')
 if(args.six)args.ehp=true
 if(args.ehp&&(!args.super||args.strategy))throw Error('Use --ehp with --super and without --strategy')
-const largeMapControllers=[12,11,10,9,8,7,5]
-const versions=[4,6,...largeMapControllers].filter(v=>args['v'+v])
+const largeMapControllers=[1362,136,135,134,133,132,131,13,12,11,10,9,8,7,5]
+const controllerName=v=>v===1362?'v136b':'v'+v
+const versions=[4,6,...largeMapControllers].filter(v=>args[controllerName(v)])
 const trial=versions[0]??(args.company?3:args.q)
-const expeditionControllers=trial>=7?largeMapControllers.filter(v=>v<=trial).map(v=>'v'+v).concat('company'):null
+const expeditionControllers=trial>=7?largeMapControllers.filter(v=>v<=trial).map(controllerName).concat('company'):null
 if(versions.length){
-  if(versions.length>1||args.company||args.q)throw Error('Choose one of --v4, --v5, --v6, --v7, --v8, --v9, --v10, --v11, --v12, --company or --q')
+  if(versions.length>1||args.company||args.q)throw Error('Choose one of --v4, --v5, --v6, --v7, --v8, --v9, --v10, --v11, --v12, --v13, --v131, --v132, --v133, --v134, --v135, --v136, --v136b, --company or --q')
   args.company=true
 }
 if(args.company){
@@ -121,7 +141,7 @@ if(args.company){
   args.q=true
 }
 if(args.q&&(!args.super||args.ehp||args.strategy||args.experimental||style!=='balanced'||heroMode!=='assist'))
-  throw Error('Use '+(versions.length?'--v'+trial:args.company?'--company':'--q')+' with --super alone, balanced style and assist heroes')
+  throw Error('Use '+(versions.length?'--'+controllerName(trial):args.company?'--company':'--q')+' with --super alone, balanced style and assist heroes')
 const strategyScripts=args.strategy||args.ehp||args.q?['front-tactics','strategy-field','strategy-economy','strategy-supply','strategy-value',
   'strategy-calibration','strategy-orders','strategy-search','strategy-model','strategy-weights','strategy-pilot',...(args.ehp||args.q?['ehp-armor','ehp-threat','ehp-value','ehp-model','ehp-weights','ehp-network','ehp-investment','ehp-potential','ehp-actions','ehp-six']:[]),
   ...(args.q?['q-orders','q-state','q-policy','q-weights','q-full-weights','q-driver']:[]),
@@ -134,8 +154,25 @@ const strategyScripts=args.strategy||args.ehp||args.q?['front-tactics','strategy
   ...(trial>=10?['v10-command','v10-weights','v10-policy']:[]),
   ...(trial>=11?['v11-command','v11-weights','v11-policy']:[]),
   ...(trial>=12?['v12-command','v12-weights','v12-policy','v12-wide','v12-wide-weights',
-    'v12-budget','v12-budget-weights','v12x-policy']:[]),
+    'v12-budget','v12-budget-weights','v12x-policy',
+    'v12-fortress','v12-league','v12-fronts','v12-league-weights','v12b-policy']:[]),
   ...(args.v6?['v6-ice','v6-policy']:[])]:[]
+// Apply the same unit prices and stats to every controller, including the
+// ordinary AI. Historical --source snapshots predate this balance pass.
+if(!args.source||existsSync(resolve(source,'v12-balance.js')))strategyScripts.push('v12-balance')
+if(trial>=12)strategyScripts.push('v12-tide','v12-triad','v12-marshal','v12-marshal-weights','v12c-policy')
+if(trial>=12&&(!args.source||existsSync(resolve(source,'v12d-policy.js'))))
+  strategyScripts.push('v12-shoal','v12-dusk','v12d-weights','v12d-policy')
+if(trial>=13)strategyScripts.push('v13-search','v13-tactical','v13-command','v13-economy','v13-weights','v13-policy',
+  'v13-front','v13-wave','v13-siege','v13-control-weights','v13-control','v13-reserve','v13-reserve-weights','v13-release')
+if(trial>=131)strategyScripts.push('v131-cohort','v131-economy','v131-air','v131-flow','v131-muster',
+  'v131-rally','v131-weights','v131-policy')
+if(trial>=132)strategyScripts.push('v132-routes','v132-potential','v132-value','v132-weights','v132-policy')
+if(trial>=133)strategyScripts.push('v133-response','v133-response-weights','v133-features','v133-weights','v133-growth','v133-selection','v133-policy')
+if(trial>=134)strategyScripts.push('v134-duel','v134-siege','v134-weights','v134-policy','v134-release')
+if(trial>=135)strategyScripts.push('v135-races','v135-front','v135-reserve','v135-weights','v135-policy','v135-observation')
+if(trial>=136)strategyScripts.push('v136-assault','v136-tools','v136-weights','v136-policy')
+if(trial===1362)strategyScripts.push('v136-window','v136-safety')
 for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'gear-advisor', 'pack-gear', 'scenarios', 'expeditions',
   'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library', 'transport', 'domains', 'world', 'fog-chapters', 'fog', ...(args.super?['super-items','super-economy','super-invest','super-growth','budget-weights','super-budget','duel-weights','super-duel','campaign-policy','search-weights','super-search','super-ai']:[]), ...strategyScripts]) {
   const file = resolve(source, script + '.js')
@@ -259,7 +296,7 @@ function simulate(s, suite, mode) {
       if(expeditionControllers){
         let controller='super'
         for(const name of expeditionControllers){
-          qTurn=name==='v12'?M.v12xTurn(s):M[name+'Turn'](s)
+          qTurn=name==='v12'?(M.v12dTurn??M.v12cTurn)(s):M[name+'Turn'](s)
           if(qTurn){controller=name;break}
         }
         add(metrics.qControllers,controller)
@@ -267,7 +304,7 @@ function simulate(s, suite, mode) {
         const campaignTurn=args.v6?M.v6Turn:args.v5?M.v5Turn:M.v4Turn
         qTurn=campaignTurn(s)??M.companyTurn(s)
       }else qTurn=args.company?M.companyTurn(s):M.qTurn(s)
-      if(qTurn)add(metrics.qPlans,qTurn.plan?.name??'v'+trial)
+      if(qTurn)add(metrics.qPlans,qTurn.plan?.name??controllerName(trial))
     }
     const action = push??qTurn?.next(s)??M.ai(s, side ? undefined : { style, focus: 0, heroMode, super:!!args.super, experimental:!!args.experimental, strategyTrial:!!args.strategy, ehpTrial:!!args.ehp, sixTrial:!!args.six })
     if (!action || ++steps > 6 * s.units.length + 150) fail('AI stalled', action)

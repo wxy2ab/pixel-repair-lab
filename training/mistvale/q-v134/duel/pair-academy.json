@@ -1,0 +1,50 @@
+{
+  "mode": "academy",
+  "sha": "b6d430d99d339d0d41e3a7255e7feed52d66b1a2f3b21d5ce1effce627bdfb47",
+  "scores": {
+    "1": [
+      {
+        "n": 36,
+        "prior": 26,
+        "wins": 12
+      },
+      {
+        "n": 36,
+        "prior": 26,
+        "wins": 12
+      },
+      {
+        "n": 0,
+        "prior": 0,
+        "wins": 0
+      },
+      {
+        "n": 0,
+        "prior": 0,
+        "wins": 0
+      }
+    ],
+    "4": [
+      {
+        "n": 36,
+        "prior": 21,
+        "wins": 11
+      },
+      {
+        "n": 36,
+        "prior": 21,
+        "wins": 11
+      },
+      {
+        "n": 0,
+        "prior": 0,
+        "wins": 0
+      },
+      {
+        "n": 0,
+        "prior": 0,
+        "wins": 0
+      }
+    ]
+  }
+}

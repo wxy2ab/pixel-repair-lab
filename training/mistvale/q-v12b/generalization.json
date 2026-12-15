@@ -1,0 +1,368 @@
+{
+  "2": {
+    "all": {
+      "maps": 48,
+      "games": 96,
+      "wins": 53,
+      "draws": 5,
+      "losses": 38,
+      "timeouts": 5,
+      "v12bPct": 55.2,
+      "v11PerSeatPct": 39.6,
+      "gapPoints": 15.6,
+      "gap95": [
+        3.1,
+        29.2
+      ]
+    },
+    "fog": {
+      "maps": 32,
+      "games": 64,
+      "wins": 36,
+      "draws": 2,
+      "losses": 26,
+      "timeouts": 2,
+      "v12bPct": 56.3,
+      "v11PerSeatPct": 40.6,
+      "gapPoints": 15.6,
+      "gap95": [
+        0,
+        31.3
+      ]
+    },
+    "single": {
+      "maps": 48,
+      "games": 96,
+      "wins": 53,
+      "draws": 5,
+      "losses": 38,
+      "timeouts": 5,
+      "v12bPct": 55.2,
+      "v11PerSeatPct": 39.6,
+      "gapPoints": 15.6,
+      "gap95": [
+        3.1,
+        29.2
+      ]
+    },
+    "fogSingle": {
+      "maps": 32,
+      "games": 64,
+      "wins": 36,
+      "draws": 2,
+      "losses": 26,
+      "timeouts": 2,
+      "v12bPct": 56.3,
+      "v11PerSeatPct": 40.6,
+      "gapPoints": 15.6,
+      "gap95": [
+        0,
+        31.3
+      ]
+    }
+  },
+  "3": {
+    "all": {
+      "maps": 24,
+      "games": 72,
+      "wins": 29,
+      "draws": 9,
+      "losses": 34,
+      "timeouts": 9,
+      "v12bPct": 40.3,
+      "v11PerSeatPct": 23.6,
+      "gapPoints": 16.7,
+      "gap95": [
+        4.9,
+        27.8
+      ]
+    },
+    "fog": {
+      "maps": 20,
+      "games": 60,
+      "wins": 25,
+      "draws": 8,
+      "losses": 27,
+      "timeouts": 8,
+      "v12bPct": 41.7,
+      "v11PerSeatPct": 22.5,
+      "gapPoints": 19.2,
+      "gap95": [
+        6.7,
+        31.7
+      ]
+    },
+    "single": {
+      "maps": 12,
+      "games": 36,
+      "wins": 15,
+      "draws": 7,
+      "losses": 14,
+      "timeouts": 7,
+      "v12bPct": 41.7,
+      "v11PerSeatPct": 19.4,
+      "gapPoints": 22.2,
+      "gap95": [
+        8.3,
+        34.7
+      ]
+    },
+    "city": {
+      "maps": 12,
+      "games": 36,
+      "wins": 15,
+      "draws": 5,
+      "losses": 16,
+      "timeouts": 5,
+      "v12bPct": 41.7,
+      "v11PerSeatPct": 22.2,
+      "gapPoints": 19.4,
+      "gap95": [
+        -1.4,
+        37.5
+      ]
+    },
+    "sweep": {
+      "maps": 12,
+      "games": 36,
+      "wins": 12,
+      "draws": 5,
+      "losses": 19,
+      "timeouts": 5,
+      "v12bPct": 33.3,
+      "v11PerSeatPct": 26.4,
+      "gapPoints": 6.9,
+      "gap95": [
+        -11.1,
+        25
+      ]
+    },
+    "fogSingle": {
+      "maps": 11,
+      "games": 33,
+      "wins": 14,
+      "draws": 6,
+      "losses": 13,
+      "timeouts": 6,
+      "v12bPct": 42.4,
+      "v11PerSeatPct": 19.7,
+      "gapPoints": 22.7,
+      "gap95": [
+        7.6,
+        36.4
+      ]
+    },
+    "fogCity": {
+      "maps": 10,
+      "games": 30,
+      "wins": 14,
+      "draws": 5,
+      "losses": 11,
+      "timeouts": 5,
+      "v12bPct": 46.7,
+      "v11PerSeatPct": 18.3,
+      "gapPoints": 28.3,
+      "gap95": [
+        10,
+        45
+      ]
+    },
+    "fogSweep": {
+      "maps": 10,
+      "games": 30,
+      "wins": 11,
+      "draws": 4,
+      "losses": 15,
+      "timeouts": 4,
+      "v12bPct": 36.7,
+      "v11PerSeatPct": 25,
+      "gapPoints": 11.7,
+      "gap95": [
+        -6.7,
+        30
+      ]
+    },
+    "citySweep": {
+      "maps": 6,
+      "games": 18,
+      "wins": 6,
+      "draws": 3,
+      "losses": 9,
+      "timeouts": 3,
+      "v12bPct": 33.3,
+      "v11PerSeatPct": 25,
+      "gapPoints": 8.3,
+      "gap95": [
+        -22.2,
+        38.9
+      ]
+    },
+    "fogSingleCitySweep": {
+      "maps": 3,
+      "games": 9,
+      "wins": 4,
+      "draws": 2,
+      "losses": 3,
+      "timeouts": 2,
+      "v12bPct": 44.4,
+      "v11PerSeatPct": 16.7,
+      "gapPoints": 27.8,
+      "gap95": [
+        16.7,
+        50
+      ]
+    }
+  },
+  "4": {
+    "all": {
+      "maps": 24,
+      "games": 96,
+      "wins": 37,
+      "draws": 16,
+      "losses": 43,
+      "timeouts": 16,
+      "v12bPct": 38.5,
+      "v11PerSeatPct": 14.9,
+      "gapPoints": 23.6,
+      "gap95": [
+        13.5,
+        33.3
+      ]
+    },
+    "fog": {
+      "maps": 20,
+      "games": 80,
+      "wins": 32,
+      "draws": 10,
+      "losses": 38,
+      "timeouts": 10,
+      "v12bPct": 40,
+      "v11PerSeatPct": 15.8,
+      "gapPoints": 24.2,
+      "gap95": [
+        12.5,
+        35.4
+      ]
+    },
+    "single": {
+      "maps": 12,
+      "games": 48,
+      "wins": 21,
+      "draws": 9,
+      "losses": 18,
+      "timeouts": 9,
+      "v12bPct": 43.8,
+      "v11PerSeatPct": 12.5,
+      "gapPoints": 31.3,
+      "gap95": [
+        18.8,
+        44.4
+      ]
+    },
+    "city": {
+      "maps": 12,
+      "games": 48,
+      "wins": 20,
+      "draws": 7,
+      "losses": 21,
+      "timeouts": 7,
+      "v12bPct": 41.7,
+      "v11PerSeatPct": 14.6,
+      "gapPoints": 27.1,
+      "gap95": [
+        13.9,
+        41
+      ]
+    },
+    "sweep": {
+      "maps": 12,
+      "games": 48,
+      "wins": 20,
+      "draws": 9,
+      "losses": 19,
+      "timeouts": 9,
+      "v12bPct": 41.7,
+      "v11PerSeatPct": 13.2,
+      "gapPoints": 28.5,
+      "gap95": [
+        16.7,
+        41
+      ]
+    },
+    "fogSingle": {
+      "maps": 10,
+      "games": 40,
+      "wins": 18,
+      "draws": 8,
+      "losses": 14,
+      "timeouts": 8,
+      "v12bPct": 45,
+      "v11PerSeatPct": 11.7,
+      "gapPoints": 33.3,
+      "gap95": [
+        20,
+        47.5
+      ]
+    },
+    "fogCity": {
+      "maps": 10,
+      "games": 40,
+      "wins": 17,
+      "draws": 3,
+      "losses": 20,
+      "timeouts": 3,
+      "v12bPct": 42.5,
+      "v11PerSeatPct": 16.7,
+      "gapPoints": 25.8,
+      "gap95": [
+        10,
+        42.5
+      ]
+    },
+    "fogSweep": {
+      "maps": 10,
+      "games": 40,
+      "wins": 18,
+      "draws": 6,
+      "losses": 16,
+      "timeouts": 6,
+      "v12bPct": 45,
+      "v11PerSeatPct": 13.3,
+      "gapPoints": 31.7,
+      "gap95": [
+        18.3,
+        45
+      ]
+    },
+    "citySweep": {
+      "maps": 6,
+      "games": 24,
+      "wins": 10,
+      "draws": 4,
+      "losses": 10,
+      "timeouts": 4,
+      "v12bPct": 41.7,
+      "v11PerSeatPct": 13.9,
+      "gapPoints": 27.8,
+      "gap95": [
+        9.7,
+        48.6
+      ]
+    },
+    "fogSingleCitySweep": {
+      "maps": 3,
+      "games": 12,
+      "wins": 7,
+      "draws": 1,
+      "losses": 4,
+      "timeouts": 1,
+      "v12bPct": 58.3,
+      "v11PerSeatPct": 11.1,
+      "gapPoints": 47.2,
+      "gap95": [
+        33.3,
+        75
+      ]
+    }
+  }
+}

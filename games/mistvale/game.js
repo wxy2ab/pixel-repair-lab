@@ -24,9 +24,10 @@
   const chronicles=new Map()
   const bookSlot=(id,trial=false)=>'mistvale:'+id+(trial?':skirmish':'')+':v1'
   let superPilot=false, villageTaps=0, goldTaps=0
-  const largeMapControllers=[12,11,10,9,8,7,5]
   const largeMapTrial=11
-  const largeMapEnabled=()=>M.qTrial===largeMapTrial||M.qTrial===12
+  const largeMapModels=[1362,136,135,134,133,132,131,13,12,largeMapTrial]
+  const largeMapControllers=[...largeMapModels,10,9,8,7,5]
+  const largeMapEnabled=()=>largeMapModels.includes(M.qTrial)
   const rematches=M.mistvaleRematches()
   let previousTrial
   function leaveLargeMap(){
@@ -740,7 +741,7 @@
           const trial=M.qTrial
           const versions=trial>=7?largeMapControllers.filter(v=>v<=trial):[trial]
           for(const version of versions){
-            const prefix=version===12?'v12x':'v'+version
+            const prefix=version===1362?'v136b':version===12?'v12d':'v'+version
             const model=version>=7?M[prefix+'Model']:undefined
             // Both versions share the V10 economy doctrines. Only the
             // first eligible controller may handle a manual rematch.
@@ -1008,9 +1009,17 @@
       ${plan?.reason?'<div class="hero-policy pilot-reason"></div>':''}
       ${largeMap?`<button class="btn" data-do="largeMap" role="switch" aria-controls="large-models" aria-label="${T('大地图指挥','Large map command')}"></button>
         <div id="large-models" hidden>
-          <div class="tabs" role="group" aria-label="${T('指挥模型','Command model')}" style="margin-top:8px">
+          <div class="tabs" role="group" aria-label="${T('指挥模型','Command model')}">
             ${btn('largeModel:11',T('V11 主力','V11 Main'))}
-            ${btn('largeModel:12',T('V12.1 挑战者','V12.1 Challenger'))}
+            ${btn('largeModel:12',T('V12.4 挑战者','V12.4 Challenger'))}
+            ${btn('largeModel:13',T('V13 试验版','V13 Preview'))}
+            ${btn('largeModel:131',T('V13.1 试验版','V13.1 Preview'))}
+            ${btn('largeModel:132',T('V13.2 预判版','V13.2 Lookahead'))}
+            ${btn('largeModel:133',T('V13.3 研判版','V13.3 Adaptive'))}
+            ${btn('largeModel:134',T('V13.4 攻坚版','V13.4 Siege'))}
+            ${btn('largeModel:135',T('V13.5 围城版','V13.5 Siegecraft'))}
+            ${btn('largeModel:136',T('V13.6 复盘版','V13.6 Replay'))}
+            ${btn('largeModel:1362',T('V13.6b 收尾版','V13.6b Finisher'))}
           </div>
         </div>
         <p class="muted">${T('选择「均衡」「辅助培养」，优先对手设为「自动」，再选「托管一回合」或「连续托管」。仅本图有效，刷新后关闭。',
@@ -1688,7 +1697,7 @@
         break
       case 'largeModel':
         if(page==='autoplay'&&active()&&superPilot&&largeMapEnabled()&&M.v7Supported?.(s)
-            &&(arg==='11'||arg==='12')){
+            &&largeMapModels.includes(+arg)){
           M.qTrial=+arg
           paintLargeMapSwitch()
         }

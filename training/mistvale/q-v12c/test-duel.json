@@ -1,0 +1,24 @@
+{
+  "digest": "235b6732f36ab079866a6c3ec8e4cf7ec3e966dccf841f9af8212f6a759741cd",
+  "sha256": "c8a26f8bf692b20a1194a919ac37022be35650175711fde7568f96389dc9ee06",
+  "stats": [
+    {
+      "plan": "standard",
+      "games": 116,
+      "wins": 84,
+      "draws": 7
+    },
+    {
+      "plan": "rampart",
+      "games": 17,
+      "wins": 14,
+      "draws": 0
+    },
+    {
+      "plan": "column",
+      "games": 27,
+      "wins": 15,
+      "draws": 0
+    }
+  ]
+}

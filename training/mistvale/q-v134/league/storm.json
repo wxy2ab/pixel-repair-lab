@@ -1,0 +1,10 @@
+{
+  "tag": "league/storm",
+  "opponent": "v131",
+  "maps": 108,
+  "games": 108,
+  "wins": 35,
+  "timeouts": 40,
+  "affected": 64,
+  "sha": "30b263787b31fa1a3a5a82d37ec4a16768f6a4b314c217dd448e725c89094e64"
+}

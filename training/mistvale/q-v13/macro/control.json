@@ -1,0 +1,71 @@
+{
+  "refs": [
+    {
+      "name": "duel",
+      "sha": "1104e1ff9608093cb08d78b4607efa10c703d89c789390ab78a0ba9967cc3ed1",
+      "games": 216
+    },
+    {
+      "name": "multi",
+      "sha": "91d6d84bc9b9366530c013c8dcef7db78dbcd8f8d1aab35d18f7e1e7414705af",
+      "games": 288
+    },
+    {
+      "name": "front-0",
+      "sha": "baa0d2f1ed45418c42f731b4c0a09b1e90c9ce15f52b060165d100ca25a7f050",
+      "games": 324
+    },
+    {
+      "name": "front-1",
+      "sha": "db706cc9ca6a18cd052b4e08a782ba19b05737b28f318c778180cec6ea576899",
+      "games": 486
+    }
+  ],
+  "scores": [
+    [
+      50,
+      168
+    ],
+    [
+      47,
+      168
+    ],
+    [
+      70,
+      168
+    ],
+    [
+      41,
+      108
+    ],
+    [
+      37,
+      108
+    ],
+    [
+      37,
+      108
+    ],
+    [
+      53,
+      162
+    ],
+    [
+      57,
+      162
+    ],
+    [
+      55,
+      162
+    ]
+  ],
+  "turns": 25854,
+  "boards": 438,
+  "layers": [
+    49,
+    24,
+    12,
+    10
+  ],
+  "sha": "9b692fcdbe5c93c3212e575102bb1814eebbd2c3d2a2dadd9bbc087e4eda6d47"
+}

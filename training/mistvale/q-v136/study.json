@@ -1,0 +1,2617 @@
+{
+  "scope": {
+    "zh": "离线训练搜索可以反复查看终局。这些数字仅描述训练样本，不能估计模型首次实战的胜率。",
+    "en": "Offline training search can inspect outcomes repeatedly. These counts describe training samples only and cannot estimate first-play model win rates."
+  },
+  "definitions": {
+    "en": {
+      "games": "One map and one controlled seat. Each map rotates all seats. Tables overlap.",
+      "stages": "Initial V13.5 versus fixed opponents, then the best result after each pass. Trajectories follow that order.",
+      "improvements": "Only a strict increase in the training score changes a plan. A win can improve on time or surviving HP. A timeout can improve without a win.",
+      "routes": "Only the final edit of each pass is retained. Both passes means a second edit on the first selected plan. Only second means pass one retained the original plan.",
+      "examples": "Seat numbers and command numbers start at 1. HP arrays follow seat order. First differing orders compare each selected branch with its parent. They do not isolate the effect of a single order."
+    },
+    "zh": {
+      "games": "一张地图的一个受控座位计为一局。同图轮换所有座位，不同附表之间可能包含相同对局。",
+      "stages": "起点是 V13.5 对固定对手的结果，随后分别为第一轮和第二轮搜索结束时保留的最佳结果。轨迹按此顺序排列。",
+      "improvements": "仅当训练分数严格提高时才修改方案。缩短获胜时间、保留更多生命都可能提高胜局分数。超时局分数提高后也可能仍未获胜。",
+      "routes": "每轮只保留最终选中的改动。两轮改进表示在第一轮方案上继续编辑，只有第二轮改进表示第一轮沿用了初始方案。",
+      "examples": "席位和命令序号从 1 开始，生命数组按座位排序。每轮首次不同的命令相对上一轮最佳方案比较，不能据此推断单条命令导致的结果。"
+    }
+  },
+  "files": {
+    "camp/base": "9fae4f8eb703bc11d8860288d40238ec0165f05fcc47e97067cd6d345a921b88",
+    "search/camp-1": "769bd49e80ab1fd45b1abcfaaa1e104d8199a6a3f13cb8d286e270caaf0c9671",
+    "search/camp-2": "243673528e4294ea5579226df02c3d3601fb6556764e66c4bb33daf11e1c4a47"
+  },
+  "rival": "v131",
+  "all": {
+    "games": 216,
+    "maps": 72,
+    "initial": {
+      "wins": 79,
+      "losses": 62,
+      "timeouts": 75
+    },
+    "pass1": {
+      "wins": 120,
+      "losses": 39,
+      "timeouts": 57
+    },
+    "pass2": {
+      "wins": 132,
+      "losses": 27,
+      "timeouts": 57
+    },
+    "afterSearch": {
+      "notWon": 84,
+      "withLord": 54,
+      "remnants": 0,
+      "eliminated": 30,
+      "eliminatedBeforeTimeout": 3
+    },
+    "recoveredTimeouts": 30,
+    "recoveredLosses": 23,
+    "lossesToTimeouts": 12,
+    "improvedTwice": 83,
+    "improvedOnlyOnSecond": 24,
+    "extraWinsOnSecond": 12
+  },
+  "outcomes": {
+    "loss": {
+      "games": 62,
+      "maps": 43,
+      "initial": {
+        "wins": 0,
+        "losses": 62,
+        "timeouts": 0
+      },
+      "pass1": {
+        "wins": 14,
+        "losses": 39,
+        "timeouts": 9
+      },
+      "pass2": {
+        "wins": 23,
+        "losses": 27,
+        "timeouts": 12
+      },
+      "afterSearch": {
+        "notWon": 39,
+        "withLord": 12,
+        "remnants": 0,
+        "eliminated": 27,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 0,
+      "recoveredLosses": 23,
+      "lossesToTimeouts": 12,
+      "improvedTwice": 14,
+      "improvedOnlyOnSecond": 12,
+      "extraWinsOnSecond": 9,
+      "trajectories": {
+        "loss / loss / loss": 27,
+        "loss / loss / timeout": 5,
+        "loss / loss / win": 7,
+        "loss / win / win": 14,
+        "loss / timeout / timeout": 7,
+        "loss / timeout / win": 2
+      },
+      "survivors": {
+        "initial": {
+          "notWon": 62,
+          "withLord": 0,
+          "remnants": 0,
+          "eliminated": 62,
+          "eliminatedBeforeTimeout": 0
+        },
+        "pass1": {
+          "notWon": 48,
+          "withLord": 9,
+          "remnants": 0,
+          "eliminated": 39,
+          "eliminatedBeforeTimeout": 0
+        },
+        "pass2": {
+          "notWon": 39,
+          "withLord": 12,
+          "remnants": 0,
+          "eliminated": 27,
+          "eliminatedBeforeTimeout": 0
+        }
+      }
+    },
+    "win": {
+      "games": 79,
+      "maps": 64,
+      "initial": {
+        "wins": 79,
+        "losses": 0,
+        "timeouts": 0
+      },
+      "pass1": {
+        "wins": 79,
+        "losses": 0,
+        "timeouts": 0
+      },
+      "pass2": {
+        "wins": 79,
+        "losses": 0,
+        "timeouts": 0
+      },
+      "afterSearch": {
+        "notWon": 0,
+        "withLord": 0,
+        "remnants": 0,
+        "eliminated": 0,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 0,
+      "recoveredLosses": 0,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 28,
+      "improvedOnlyOnSecond": 8,
+      "extraWinsOnSecond": 0,
+      "trajectories": {
+        "win / win / win": 79
+      },
+      "survivors": {
+        "initial": {
+          "notWon": 0,
+          "withLord": 0,
+          "remnants": 0,
+          "eliminated": 0,
+          "eliminatedBeforeTimeout": 0
+        },
+        "pass1": {
+          "notWon": 0,
+          "withLord": 0,
+          "remnants": 0,
+          "eliminated": 0,
+          "eliminatedBeforeTimeout": 0
+        },
+        "pass2": {
+          "notWon": 0,
+          "withLord": 0,
+          "remnants": 0,
+          "eliminated": 0,
+          "eliminatedBeforeTimeout": 0
+        }
+      }
+    },
+    "timeout": {
+      "games": 75,
+      "maps": 40,
+      "initial": {
+        "wins": 0,
+        "losses": 0,
+        "timeouts": 75
+      },
+      "pass1": {
+        "wins": 27,
+        "losses": 0,
+        "timeouts": 48
+      },
+      "pass2": {
+        "wins": 30,
+        "losses": 0,
+        "timeouts": 45
+      },
+      "afterSearch": {
+        "notWon": 45,
+        "withLord": 42,
+        "remnants": 0,
+        "eliminated": 3,
+        "eliminatedBeforeTimeout": 3
+      },
+      "recoveredTimeouts": 30,
+      "recoveredLosses": 0,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 41,
+      "improvedOnlyOnSecond": 4,
+      "extraWinsOnSecond": 3,
+      "trajectories": {
+        "timeout / win / win": 27,
+        "timeout / timeout / timeout": 45,
+        "timeout / timeout / win": 3
+      },
+      "survivors": {
+        "initial": {
+          "notWon": 75,
+          "withLord": 63,
+          "remnants": 0,
+          "eliminated": 12,
+          "eliminatedBeforeTimeout": 12
+        },
+        "pass1": {
+          "notWon": 48,
+          "withLord": 43,
+          "remnants": 0,
+          "eliminated": 5,
+          "eliminatedBeforeTimeout": 5
+        },
+        "pass2": {
+          "notWon": 45,
+          "withLord": 42,
+          "remnants": 0,
+          "eliminated": 3,
+          "eliminatedBeforeTimeout": 3
+        }
+      }
+    }
+  },
+  "survivors": {
+    "initial": {
+      "notWon": 137,
+      "withLord": 63,
+      "remnants": 0,
+      "eliminated": 74,
+      "eliminatedBeforeTimeout": 12
+    },
+    "pass1": {
+      "notWon": 96,
+      "withLord": 52,
+      "remnants": 0,
+      "eliminated": 44,
+      "eliminatedBeforeTimeout": 5
+    },
+    "pass2": {
+      "notWon": 84,
+      "withLord": 54,
+      "remnants": 0,
+      "eliminated": 30,
+      "eliminatedBeforeTimeout": 3
+    }
+  },
+  "originalWins": {
+    "games": 79,
+    "earlier": 37,
+    "moreHP": 54,
+    "earlierAndMoreHP": 28,
+    "totalRoundsSaved": 141,
+    "totalHPChange": 6412
+  },
+  "byOpeningStatus": {
+    "lost": {
+      "games": 62,
+      "maps": 43,
+      "initial": {
+        "wins": 0,
+        "losses": 62,
+        "timeouts": 0
+      },
+      "pass1": {
+        "wins": 14,
+        "losses": 39,
+        "timeouts": 9
+      },
+      "pass2": {
+        "wins": 23,
+        "losses": 27,
+        "timeouts": 12
+      },
+      "afterSearch": {
+        "notWon": 39,
+        "withLord": 12,
+        "remnants": 0,
+        "eliminated": 27,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 0,
+      "recoveredLosses": 23,
+      "lossesToTimeouts": 12,
+      "improvedTwice": 14,
+      "improvedOnlyOnSecond": 12,
+      "extraWinsOnSecond": 9
+    },
+    "won": {
+      "games": 79,
+      "maps": 64,
+      "initial": {
+        "wins": 79,
+        "losses": 0,
+        "timeouts": 0
+      },
+      "pass1": {
+        "wins": 79,
+        "losses": 0,
+        "timeouts": 0
+      },
+      "pass2": {
+        "wins": 79,
+        "losses": 0,
+        "timeouts": 0
+      },
+      "afterSearch": {
+        "notWon": 0,
+        "withLord": 0,
+        "remnants": 0,
+        "eliminated": 0,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 0,
+      "recoveredLosses": 0,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 28,
+      "improvedOnlyOnSecond": 8,
+      "extraWinsOnSecond": 0
+    },
+    "lordAlive": {
+      "games": 63,
+      "maps": 36,
+      "initial": {
+        "wins": 0,
+        "losses": 0,
+        "timeouts": 63
+      },
+      "pass1": {
+        "wins": 25,
+        "losses": 0,
+        "timeouts": 38
+      },
+      "pass2": {
+        "wins": 28,
+        "losses": 0,
+        "timeouts": 35
+      },
+      "afterSearch": {
+        "notWon": 35,
+        "withLord": 35,
+        "remnants": 0,
+        "eliminated": 0,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 28,
+      "recoveredLosses": 0,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 35,
+      "improvedOnlyOnSecond": 2,
+      "extraWinsOnSecond": 3
+    },
+    "eliminatedBeforeTimeout": {
+      "games": 12,
+      "maps": 9,
+      "initial": {
+        "wins": 0,
+        "losses": 0,
+        "timeouts": 12
+      },
+      "pass1": {
+        "wins": 2,
+        "losses": 0,
+        "timeouts": 10
+      },
+      "pass2": {
+        "wins": 2,
+        "losses": 0,
+        "timeouts": 10
+      },
+      "afterSearch": {
+        "notWon": 10,
+        "withLord": 7,
+        "remnants": 0,
+        "eliminated": 3,
+        "eliminatedBeforeTimeout": 3
+      },
+      "recoveredTimeouts": 2,
+      "recoveredLosses": 0,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 6,
+      "improvedOnlyOnSecond": 2,
+      "extraWinsOnSecond": 0
+    }
+  },
+  "unresolved": {
+    "lost": [
+      {
+        "seed": 1703749297,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 31,
+        "lastRound": 31
+      },
+      {
+        "seed": 1701120752,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 7,
+        "lastRound": 7
+      },
+      {
+        "seed": 1708492207,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 10,
+        "lastRound": 10
+      },
+      {
+        "seed": 1709440789,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 9,
+        "lastRound": 9
+      },
+      {
+        "seed": 1702286535,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 46,
+        "lastRound": 46
+      },
+      {
+        "seed": 1708709408,
+        "seatNumber": 2,
+        "race": 2,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 18,
+        "lastRound": 18
+      },
+      {
+        "seed": 1704183699,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 10,
+        "lastRound": 10
+      },
+      {
+        "seed": 1709657990,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 2,
+        "lordHP": 0,
+        "outAt": 7,
+        "lastRound": 7
+      },
+      {
+        "seed": 1710172170,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 23,
+        "lastRound": 23
+      },
+      {
+        "seed": 1710172170,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 18,
+        "lastRound": 27
+      },
+      {
+        "seed": 1711120752,
+        "seatNumber": 2,
+        "race": 0,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 9,
+        "lastRound": 9
+      },
+      {
+        "seed": 1717543625,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 29,
+        "lastRound": 29
+      },
+      {
+        "seed": 1718492207,
+        "seatNumber": 2,
+        "race": 0,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 28,
+        "lastRound": 28
+      },
+      {
+        "seed": 1713966498,
+        "seatNumber": 2,
+        "race": 3,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 7,
+        "lastRound": 9
+      },
+      {
+        "seed": 1717760826,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 9,
+        "lastRound": 13
+      },
+      {
+        "seed": 1713235117,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 3,
+        "lordHP": 0,
+        "outAt": 28,
+        "lastRound": 42
+      },
+      {
+        "seed": 1729223588,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 14,
+        "lastRound": 40
+      },
+      {
+        "seed": 1720172170,
+        "seatNumber": 3,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 18,
+        "lastRound": 45
+      },
+      {
+        "seed": 1725646461,
+        "seatNumber": 3,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 23,
+        "lastRound": 55
+      },
+      {
+        "seed": 1721120752,
+        "seatNumber": 4,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 13,
+        "lastRound": 34
+      },
+      {
+        "seed": 1722069334,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 10,
+        "lastRound": 10
+      },
+      {
+        "seed": 1722069334,
+        "seatNumber": 3,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 9,
+        "lastRound": 10
+      },
+      {
+        "seed": 1727543625,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 21,
+        "lastRound": 33
+      },
+      {
+        "seed": 1724915080,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 14,
+        "lastRound": 18
+      },
+      {
+        "seed": 1728709408,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 15,
+        "lastRound": 52
+      },
+      {
+        "seed": 1728709408,
+        "seatNumber": 3,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 17,
+        "lastRound": 25
+      },
+      {
+        "seed": 1729657990,
+        "seatNumber": 3,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 18,
+        "lastRound": 40
+      }
+    ],
+    "lordAlive": [
+      {
+        "seed": 1704697879,
+        "seatNumber": 2,
+        "race": 3,
+        "sides": 2,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 58
+      },
+      {
+        "seed": 1700172170,
+        "seatNumber": 2,
+        "race": 2,
+        "sides": 2,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 40
+      },
+      {
+        "seed": 1701337953,
+        "seatNumber": 2,
+        "race": 2,
+        "sides": 2,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 58
+      },
+      {
+        "seed": 1706812244,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 2,
+        "lordHP": 120,
+        "outAt": null,
+        "lastRound": 47
+      },
+      {
+        "seed": 1707760826,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 2,
+        "lordHP": 80,
+        "outAt": null,
+        "lastRound": 34
+      },
+      {
+        "seed": 1703235117,
+        "seatNumber": 2,
+        "race": 0,
+        "sides": 2,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 40
+      },
+      {
+        "seed": 1713749297,
+        "seatNumber": 2,
+        "race": 3,
+        "sides": 3,
+        "lordHP": 79,
+        "outAt": null,
+        "lastRound": 45
+      },
+      {
+        "seed": 1713749297,
+        "seatNumber": 3,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 80,
+        "outAt": null,
+        "lastRound": 45
+      },
+      {
+        "seed": 1719223588,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 3,
+        "lordHP": 54,
+        "outAt": null,
+        "lastRound": 49
+      },
+      {
+        "seed": 1719223588,
+        "seatNumber": 3,
+        "race": 5,
+        "sides": 3,
+        "lordHP": 98,
+        "outAt": null,
+        "lastRound": 49
+      },
+      {
+        "seed": 1714697879,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 100,
+        "outAt": null,
+        "lastRound": 63
+      },
+      {
+        "seed": 1716595043,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 3,
+        "lordHP": 92,
+        "outAt": null,
+        "lastRound": 56
+      },
+      {
+        "seed": 1712069334,
+        "seatNumber": 3,
+        "race": 2,
+        "sides": 3,
+        "lordHP": 94,
+        "outAt": null,
+        "lastRound": 56
+      },
+      {
+        "seed": 1717543625,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 3,
+        "lordHP": 66,
+        "outAt": null,
+        "lastRound": 45
+      },
+      {
+        "seed": 1718492207,
+        "seatNumber": 3,
+        "race": 1,
+        "sides": 3,
+        "lordHP": 118,
+        "outAt": null,
+        "lastRound": 52
+      },
+      {
+        "seed": 1719440789,
+        "seatNumber": 2,
+        "race": 2,
+        "sides": 3,
+        "lordHP": 120,
+        "outAt": null,
+        "lastRound": 56
+      },
+      {
+        "seed": 1710389371,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 79,
+        "outAt": null,
+        "lastRound": 39
+      },
+      {
+        "seed": 1710389371,
+        "seatNumber": 3,
+        "race": 5,
+        "sides": 3,
+        "lordHP": 94,
+        "outAt": null,
+        "lastRound": 39
+      },
+      {
+        "seed": 1715863662,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 78,
+        "outAt": null,
+        "lastRound": 45
+      },
+      {
+        "seed": 1715863662,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 3,
+        "lordHP": 103,
+        "outAt": null,
+        "lastRound": 45
+      },
+      {
+        "seed": 1712286535,
+        "seatNumber": 3,
+        "race": 4,
+        "sides": 3,
+        "lordHP": 103,
+        "outAt": null,
+        "lastRound": 52
+      },
+      {
+        "seed": 1719657990,
+        "seatNumber": 2,
+        "race": 2,
+        "sides": 3,
+        "lordHP": 120,
+        "outAt": null,
+        "lastRound": 48
+      },
+      {
+        "seed": 1729223588,
+        "seatNumber": 4,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 103,
+        "outAt": null,
+        "lastRound": 62
+      },
+      {
+        "seed": 1724697879,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 102,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1724697879,
+        "seatNumber": 3,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1724697879,
+        "seatNumber": 4,
+        "race": 2,
+        "sides": 4,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1720172170,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 99,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1721120752,
+        "seatNumber": 2,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 106,
+        "outAt": null,
+        "lastRound": 54
+      },
+      {
+        "seed": 1726595043,
+        "seatNumber": 4,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 105,
+        "outAt": null,
+        "lastRound": 68
+      },
+      {
+        "seed": 1723017916,
+        "seatNumber": 1,
+        "race": 2,
+        "sides": 4,
+        "lordHP": 105,
+        "outAt": null,
+        "lastRound": 48
+      },
+      {
+        "seed": 1723017916,
+        "seatNumber": 3,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 71,
+        "outAt": null,
+        "lastRound": 48
+      },
+      {
+        "seed": 1723017916,
+        "seatNumber": 4,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 56,
+        "outAt": null,
+        "lastRound": 48
+      },
+      {
+        "seed": 1728492207,
+        "seatNumber": 4,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 88,
+        "outAt": null,
+        "lastRound": 68
+      },
+      {
+        "seed": 1723966498,
+        "seatNumber": 1,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 79,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1723966498,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 68,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1723966498,
+        "seatNumber": 4,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 120,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1729440789,
+        "seatNumber": 1,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 68,
+        "outAt": null,
+        "lastRound": 63
+      },
+      {
+        "seed": 1729440789,
+        "seatNumber": 3,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 90,
+        "outAt": null,
+        "lastRound": 63
+      },
+      {
+        "seed": 1720389371,
+        "seatNumber": 1,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 102,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1720389371,
+        "seatNumber": 3,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 68,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1720389371,
+        "seatNumber": 4,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 78,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1725863662,
+        "seatNumber": 3,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 120,
+        "outAt": null,
+        "lastRound": 44
+      },
+      {
+        "seed": 1721337953,
+        "seatNumber": 1,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 82,
+        "outAt": null,
+        "lastRound": 61
+      },
+      {
+        "seed": 1726812244,
+        "seatNumber": 1,
+        "race": 2,
+        "sides": 4,
+        "lordHP": 70,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1726812244,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 94,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1726812244,
+        "seatNumber": 4,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 94,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1722286535,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 114,
+        "outAt": null,
+        "lastRound": 44
+      },
+      {
+        "seed": 1727760826,
+        "seatNumber": 1,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 90,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1727760826,
+        "seatNumber": 3,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 118,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1723235117,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 91,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1723235117,
+        "seatNumber": 3,
+        "race": 3,
+        "sides": 4,
+        "lordHP": 78,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1723235117,
+        "seatNumber": 4,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 78,
+        "outAt": null,
+        "lastRound": 50
+      },
+      {
+        "seed": 1724183699,
+        "seatNumber": 2,
+        "race": 1,
+        "sides": 4,
+        "lordHP": 118,
+        "outAt": null,
+        "lastRound": 61
+      },
+      {
+        "seed": 1724183699,
+        "seatNumber": 4,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 102,
+        "outAt": null,
+        "lastRound": 61
+      }
+    ],
+    "eliminatedBeforeTimeout": [
+      {
+        "seed": 1726595043,
+        "seatNumber": 2,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 25,
+        "lastRound": 68
+      },
+      {
+        "seed": 1725863662,
+        "seatNumber": 2,
+        "race": 4,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 18,
+        "lastRound": 44
+      },
+      {
+        "seed": 1725863662,
+        "seatNumber": 4,
+        "race": 5,
+        "sides": 4,
+        "lordHP": 0,
+        "outAt": 42,
+        "lastRound": 44
+      }
+    ]
+  },
+  "passes": [
+    {
+      "attempts": 1296,
+      "diverged": 909,
+      "recordsBroken": 194,
+      "improvedGames": 143,
+      "additionalWins": 41,
+      "improvedIncumbentWins": {
+        "games": 55,
+        "earlier": 29,
+        "moreHP": 48,
+        "earlierAndMoreHP": 22,
+        "totalRoundsSaved": 118,
+        "totalHPChange": 4869
+      },
+      "improvedStillNotWon": 47,
+      "byPlan": {
+        "column": {
+          "tried": 216,
+          "diverged": 196,
+          "selected": 35,
+          "additionalWins": 13,
+          "previousWinsImproved": 12
+        },
+        "fund": {
+          "tried": 216,
+          "diverged": 214,
+          "selected": 61,
+          "additionalWins": 15,
+          "previousWinsImproved": 29
+        },
+        "drill": {
+          "tried": 216,
+          "diverged": 106,
+          "selected": 12,
+          "additionalWins": 2,
+          "previousWinsImproved": 5
+        },
+        "ward": {
+          "tried": 216,
+          "diverged": 192,
+          "selected": 23,
+          "additionalWins": 4,
+          "previousWinsImproved": 7
+        },
+        "burst": {
+          "tried": 216,
+          "diverged": 93,
+          "selected": 8,
+          "additionalWins": 4,
+          "previousWinsImproved": 2
+        },
+        "flank": {
+          "tried": 216,
+          "diverged": 108,
+          "selected": 4,
+          "additionalWins": 3,
+          "previousWinsImproved": 0
+        }
+      }
+    },
+    {
+      "attempts": 1296,
+      "diverged": 1009,
+      "recordsBroken": 138,
+      "improvedGames": 107,
+      "additionalWins": 12,
+      "improvedIncumbentWins": {
+        "games": 54,
+        "earlier": 32,
+        "moreHP": 39,
+        "earlierAndMoreHP": 17,
+        "totalRoundsSaved": 65,
+        "totalHPChange": 2239
+      },
+      "improvedStillNotWon": 41,
+      "byPlan": {
+        "storm": {
+          "tried": 216,
+          "diverged": 216,
+          "selected": 18,
+          "additionalWins": 3,
+          "previousWinsImproved": 8
+        },
+        "raid": {
+          "tried": 216,
+          "diverged": 216,
+          "selected": 32,
+          "additionalWins": 6,
+          "previousWinsImproved": 13
+        },
+        "column": {
+          "tried": 216,
+          "diverged": 158,
+          "selected": 13,
+          "additionalWins": 1,
+          "previousWinsImproved": 7
+        },
+        "flank": {
+          "tried": 216,
+          "diverged": 146,
+          "selected": 14,
+          "additionalWins": 1,
+          "previousWinsImproved": 10
+        },
+        "drill": {
+          "tried": 216,
+          "diverged": 107,
+          "selected": 15,
+          "additionalWins": 1,
+          "previousWinsImproved": 7
+        },
+        "fund": {
+          "tried": 216,
+          "diverged": 166,
+          "selected": 15,
+          "additionalWins": 0,
+          "previousWinsImproved": 9
+        }
+      }
+    }
+  ],
+  "secondPass": {
+    "routes": {
+      "unchanged": {
+        "games": 49,
+        "maps": 38,
+        "initial": {
+          "wins": 16,
+          "losses": 27,
+          "timeouts": 6
+        },
+        "pass1": {
+          "wins": 16,
+          "losses": 27,
+          "timeouts": 6
+        },
+        "pass2": {
+          "wins": 16,
+          "losses": 27,
+          "timeouts": 6
+        },
+        "afterSearch": {
+          "notWon": 33,
+          "withLord": 3,
+          "remnants": 0,
+          "eliminated": 30,
+          "eliminatedBeforeTimeout": 3
+        },
+        "recoveredTimeouts": 0,
+        "recoveredLosses": 0,
+        "lossesToTimeouts": 0,
+        "improvedTwice": 0,
+        "improvedOnlyOnSecond": 0,
+        "extraWinsOnSecond": 0
+      },
+      "onlyFirst": {
+        "games": 60,
+        "maps": 47,
+        "initial": {
+          "wins": 27,
+          "losses": 9,
+          "timeouts": 24
+        },
+        "pass1": {
+          "wins": 50,
+          "losses": 0,
+          "timeouts": 10
+        },
+        "pass2": {
+          "wins": 50,
+          "losses": 0,
+          "timeouts": 10
+        },
+        "afterSearch": {
+          "notWon": 10,
+          "withLord": 10,
+          "remnants": 0,
+          "eliminated": 0,
+          "eliminatedBeforeTimeout": 0
+        },
+        "recoveredTimeouts": 16,
+        "recoveredLosses": 7,
+        "lossesToTimeouts": 2,
+        "improvedTwice": 0,
+        "improvedOnlyOnSecond": 0,
+        "extraWinsOnSecond": 0
+      },
+      "bothPasses": {
+        "games": 83,
+        "maps": 53,
+        "initial": {
+          "wins": 28,
+          "losses": 14,
+          "timeouts": 41
+        },
+        "pass1": {
+          "wins": 46,
+          "losses": 0,
+          "timeouts": 37
+        },
+        "pass2": {
+          "wins": 51,
+          "losses": 0,
+          "timeouts": 32
+        },
+        "afterSearch": {
+          "notWon": 32,
+          "withLord": 32,
+          "remnants": 0,
+          "eliminated": 0,
+          "eliminatedBeforeTimeout": 0
+        },
+        "recoveredTimeouts": 14,
+        "recoveredLosses": 9,
+        "lossesToTimeouts": 5,
+        "improvedTwice": 83,
+        "improvedOnlyOnSecond": 0,
+        "extraWinsOnSecond": 5
+      },
+      "onlySecond": {
+        "games": 24,
+        "maps": 23,
+        "initial": {
+          "wins": 8,
+          "losses": 12,
+          "timeouts": 4
+        },
+        "pass1": {
+          "wins": 8,
+          "losses": 12,
+          "timeouts": 4
+        },
+        "pass2": {
+          "wins": 15,
+          "losses": 0,
+          "timeouts": 9
+        },
+        "afterSearch": {
+          "notWon": 9,
+          "withLord": 9,
+          "remnants": 0,
+          "eliminated": 0,
+          "eliminatedBeforeTimeout": 0
+        },
+        "recoveredTimeouts": 0,
+        "recoveredLosses": 7,
+        "lossesToTimeouts": 5,
+        "improvedTwice": 0,
+        "improvedOnlyOnSecond": 24,
+        "extraWinsOnSecond": 7
+      }
+    },
+    "addedToEarlierPlan": {
+      "count": 83,
+      "overlappingWindows": 63,
+      "earlierStart": 9,
+      "sameStart": 22,
+      "laterStart": 52
+    },
+    "improvementByFirstArm": {
+      "column": 25,
+      "fund": 35,
+      "ward": 14,
+      "drill": 6,
+      "burst": 2,
+      "flank": 1
+    },
+    "addedWinsByArmPair": {
+      "burst + raid": 1,
+      "fund + drill": 1,
+      "ward + column": 1,
+      "column + storm": 1,
+      "fund + flank": 1
+    }
+  },
+  "bySides": {
+    "2": {
+      "games": 48,
+      "maps": 24,
+      "initial": {
+        "wins": 22,
+        "losses": 17,
+        "timeouts": 9
+      },
+      "pass1": {
+        "wins": 32,
+        "losses": 13,
+        "timeouts": 3
+      },
+      "pass2": {
+        "wins": 34,
+        "losses": 8,
+        "timeouts": 6
+      },
+      "afterSearch": {
+        "notWon": 14,
+        "withLord": 6,
+        "remnants": 0,
+        "eliminated": 8,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 6,
+      "recoveredLosses": 6,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 13,
+      "improvedOnlyOnSecond": 6,
+      "extraWinsOnSecond": 2
+    },
+    "3": {
+      "games": 72,
+      "maps": 24,
+      "initial": {
+        "wins": 30,
+        "losses": 25,
+        "timeouts": 17
+      },
+      "pass1": {
+        "wins": 42,
+        "losses": 12,
+        "timeouts": 18
+      },
+      "pass2": {
+        "wins": 48,
+        "losses": 8,
+        "timeouts": 16
+      },
+      "afterSearch": {
+        "notWon": 24,
+        "withLord": 16,
+        "remnants": 0,
+        "eliminated": 8,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 7,
+      "recoveredLosses": 11,
+      "lossesToTimeouts": 6,
+      "improvedTwice": 30,
+      "improvedOnlyOnSecond": 8,
+      "extraWinsOnSecond": 6
+    },
+    "4": {
+      "games": 96,
+      "maps": 24,
+      "initial": {
+        "wins": 27,
+        "losses": 20,
+        "timeouts": 49
+      },
+      "pass1": {
+        "wins": 46,
+        "losses": 14,
+        "timeouts": 36
+      },
+      "pass2": {
+        "wins": 50,
+        "losses": 11,
+        "timeouts": 35
+      },
+      "afterSearch": {
+        "notWon": 46,
+        "withLord": 32,
+        "remnants": 0,
+        "eliminated": 14,
+        "eliminatedBeforeTimeout": 3
+      },
+      "recoveredTimeouts": 17,
+      "recoveredLosses": 6,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 40,
+      "improvedOnlyOnSecond": 10,
+      "extraWinsOnSecond": 4
+    }
+  },
+  "byMapSize": {
+    "3": {
+      "games": 108,
+      "maps": 36,
+      "initial": {
+        "wins": 35,
+        "losses": 29,
+        "timeouts": 44
+      },
+      "pass1": {
+        "wins": 59,
+        "losses": 19,
+        "timeouts": 30
+      },
+      "pass2": {
+        "wins": 68,
+        "losses": 12,
+        "timeouts": 28
+      },
+      "afterSearch": {
+        "notWon": 40,
+        "withLord": 26,
+        "remnants": 0,
+        "eliminated": 14,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 21,
+      "recoveredLosses": 12,
+      "lossesToTimeouts": 5,
+      "improvedTwice": 41,
+      "improvedOnlyOnSecond": 14,
+      "extraWinsOnSecond": 9
+    },
+    "4": {
+      "games": 108,
+      "maps": 36,
+      "initial": {
+        "wins": 44,
+        "losses": 33,
+        "timeouts": 31
+      },
+      "pass1": {
+        "wins": 61,
+        "losses": 20,
+        "timeouts": 27
+      },
+      "pass2": {
+        "wins": 64,
+        "losses": 15,
+        "timeouts": 29
+      },
+      "afterSearch": {
+        "notWon": 44,
+        "withLord": 28,
+        "remnants": 0,
+        "eliminated": 16,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 9,
+      "recoveredLosses": 11,
+      "lossesToTimeouts": 7,
+      "improvedTwice": 42,
+      "improvedOnlyOnSecond": 10,
+      "extraWinsOnSecond": 3
+    }
+  },
+  "byLimits": {
+    "oneActionOneTrade": {
+      "games": 108,
+      "maps": 36,
+      "initial": {
+        "wins": 42,
+        "losses": 20,
+        "timeouts": 46
+      },
+      "pass1": {
+        "wins": 62,
+        "losses": 13,
+        "timeouts": 33
+      },
+      "pass2": {
+        "wins": 67,
+        "losses": 10,
+        "timeouts": 31
+      },
+      "afterSearch": {
+        "notWon": 41,
+        "withLord": 30,
+        "remnants": 0,
+        "eliminated": 11,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 19,
+      "recoveredLosses": 6,
+      "lossesToTimeouts": 4,
+      "improvedTwice": 40,
+      "improvedOnlyOnSecond": 11,
+      "extraWinsOnSecond": 5
+    },
+    "twoActionsOneTrade": {
+      "games": 36,
+      "maps": 12,
+      "initial": {
+        "wins": 14,
+        "losses": 8,
+        "timeouts": 14
+      },
+      "pass1": {
+        "wins": 19,
+        "losses": 4,
+        "timeouts": 13
+      },
+      "pass2": {
+        "wins": 20,
+        "losses": 1,
+        "timeouts": 15
+      },
+      "afterSearch": {
+        "notWon": 16,
+        "withLord": 13,
+        "remnants": 0,
+        "eliminated": 3,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 4,
+      "recoveredLosses": 2,
+      "lossesToTimeouts": 5,
+      "improvedTwice": 14,
+      "improvedOnlyOnSecond": 5,
+      "extraWinsOnSecond": 1
+    },
+    "categoryCaps": {
+      "games": 36,
+      "maps": 12,
+      "initial": {
+        "wins": 10,
+        "losses": 13,
+        "timeouts": 13
+      },
+      "pass1": {
+        "wins": 18,
+        "losses": 8,
+        "timeouts": 10
+      },
+      "pass2": {
+        "wins": 20,
+        "losses": 6,
+        "timeouts": 10
+      },
+      "afterSearch": {
+        "notWon": 16,
+        "withLord": 10,
+        "remnants": 0,
+        "eliminated": 6,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 6,
+      "recoveredLosses": 4,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 17,
+      "improvedOnlyOnSecond": 3,
+      "extraWinsOnSecond": 2
+    },
+    "uncapped": {
+      "games": 36,
+      "maps": 12,
+      "initial": {
+        "wins": 13,
+        "losses": 21,
+        "timeouts": 2
+      },
+      "pass1": {
+        "wins": 21,
+        "losses": 14,
+        "timeouts": 1
+      },
+      "pass2": {
+        "wins": 25,
+        "losses": 10,
+        "timeouts": 1
+      },
+      "afterSearch": {
+        "notWon": 11,
+        "withLord": 1,
+        "remnants": 0,
+        "eliminated": 10,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 1,
+      "recoveredLosses": 11,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 12,
+      "improvedOnlyOnSecond": 5,
+      "extraWinsOnSecond": 4
+    }
+  },
+  "byMode": {
+    "city": {
+      "games": 100,
+      "maps": 32,
+      "initial": {
+        "wins": 42,
+        "losses": 29,
+        "timeouts": 29
+      },
+      "pass1": {
+        "wins": 61,
+        "losses": 17,
+        "timeouts": 22
+      },
+      "pass2": {
+        "wins": 66,
+        "losses": 12,
+        "timeouts": 22
+      },
+      "afterSearch": {
+        "notWon": 34,
+        "withLord": 21,
+        "remnants": 0,
+        "eliminated": 13,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 11,
+      "recoveredLosses": 13,
+      "lossesToTimeouts": 4,
+      "improvedTwice": 38,
+      "improvedOnlyOnSecond": 13,
+      "extraWinsOnSecond": 5
+    },
+    "war": {
+      "games": 116,
+      "maps": 40,
+      "initial": {
+        "wins": 37,
+        "losses": 33,
+        "timeouts": 46
+      },
+      "pass1": {
+        "wins": 59,
+        "losses": 22,
+        "timeouts": 35
+      },
+      "pass2": {
+        "wins": 66,
+        "losses": 15,
+        "timeouts": 35
+      },
+      "afterSearch": {
+        "notWon": 50,
+        "withLord": 33,
+        "remnants": 0,
+        "eliminated": 17,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 19,
+      "recoveredLosses": 10,
+      "lossesToTimeouts": 8,
+      "improvedTwice": 45,
+      "improvedOnlyOnSecond": 11,
+      "extraWinsOnSecond": 7
+    }
+  },
+  "byGoal": {
+    "leaders": {
+      "games": 116,
+      "maps": 40,
+      "initial": {
+        "wins": 43,
+        "losses": 37,
+        "timeouts": 36
+      },
+      "pass1": {
+        "wins": 61,
+        "losses": 24,
+        "timeouts": 31
+      },
+      "pass2": {
+        "wins": 68,
+        "losses": 18,
+        "timeouts": 30
+      },
+      "afterSearch": {
+        "notWon": 48,
+        "withLord": 28,
+        "remnants": 0,
+        "eliminated": 20,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 12,
+      "recoveredLosses": 13,
+      "lossesToTimeouts": 6,
+      "improvedTwice": 40,
+      "improvedOnlyOnSecond": 12,
+      "extraWinsOnSecond": 7
+    },
+    "eliminate": {
+      "games": 100,
+      "maps": 32,
+      "initial": {
+        "wins": 36,
+        "losses": 25,
+        "timeouts": 39
+      },
+      "pass1": {
+        "wins": 59,
+        "losses": 15,
+        "timeouts": 26
+      },
+      "pass2": {
+        "wins": 64,
+        "losses": 9,
+        "timeouts": 27
+      },
+      "afterSearch": {
+        "notWon": 36,
+        "withLord": 26,
+        "remnants": 0,
+        "eliminated": 10,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 18,
+      "recoveredLosses": 10,
+      "lossesToTimeouts": 6,
+      "improvedTwice": 43,
+      "improvedOnlyOnSecond": 12,
+      "extraWinsOnSecond": 5
+    }
+  },
+  "byFog": {
+    "all": {
+      "games": 108,
+      "maps": 36,
+      "initial": {
+        "wins": 39,
+        "losses": 24,
+        "timeouts": 45
+      },
+      "pass1": {
+        "wins": 58,
+        "losses": 19,
+        "timeouts": 31
+      },
+      "pass2": {
+        "wins": 62,
+        "losses": 13,
+        "timeouts": 33
+      },
+      "afterSearch": {
+        "notWon": 46,
+        "withLord": 32,
+        "remnants": 0,
+        "eliminated": 14,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 18,
+      "recoveredLosses": 5,
+      "lossesToTimeouts": 6,
+      "improvedTwice": 36,
+      "improvedOnlyOnSecond": 16,
+      "extraWinsOnSecond": 4
+    },
+    "partial": {
+      "games": 54,
+      "maps": 18,
+      "initial": {
+        "wins": 22,
+        "losses": 15,
+        "timeouts": 17
+      },
+      "pass1": {
+        "wins": 32,
+        "losses": 7,
+        "timeouts": 15
+      },
+      "pass2": {
+        "wins": 36,
+        "losses": 5,
+        "timeouts": 13
+      },
+      "afterSearch": {
+        "notWon": 18,
+        "withLord": 13,
+        "remnants": 0,
+        "eliminated": 5,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 8,
+      "recoveredLosses": 6,
+      "lossesToTimeouts": 4,
+      "improvedTwice": 28,
+      "improvedOnlyOnSecond": 2,
+      "extraWinsOnSecond": 4
+    },
+    "off": {
+      "games": 54,
+      "maps": 18,
+      "initial": {
+        "wins": 18,
+        "losses": 23,
+        "timeouts": 13
+      },
+      "pass1": {
+        "wins": 30,
+        "losses": 13,
+        "timeouts": 11
+      },
+      "pass2": {
+        "wins": 34,
+        "losses": 9,
+        "timeouts": 11
+      },
+      "afterSearch": {
+        "notWon": 20,
+        "withLord": 9,
+        "remnants": 0,
+        "eliminated": 11,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 4,
+      "recoveredLosses": 12,
+      "lossesToTimeouts": 2,
+      "improvedTwice": 19,
+      "improvedOnlyOnSecond": 6,
+      "extraWinsOnSecond": 4
+    }
+  },
+  "bySeat": {
+    "1": {
+      "games": 72,
+      "maps": 72,
+      "initial": {
+        "wins": 36,
+        "losses": 18,
+        "timeouts": 18
+      },
+      "pass1": {
+        "wins": 51,
+        "losses": 10,
+        "timeouts": 11
+      },
+      "pass2": {
+        "wins": 57,
+        "losses": 5,
+        "timeouts": 10
+      },
+      "afterSearch": {
+        "notWon": 15,
+        "withLord": 10,
+        "remnants": 0,
+        "eliminated": 5,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 10,
+      "recoveredLosses": 11,
+      "lossesToTimeouts": 2,
+      "improvedTwice": 25,
+      "improvedOnlyOnSecond": 9,
+      "extraWinsOnSecond": 6
+    },
+    "2": {
+      "games": 72,
+      "maps": 72,
+      "initial": {
+        "wins": 23,
+        "losses": 27,
+        "timeouts": 22
+      },
+      "pass1": {
+        "wins": 31,
+        "losses": 20,
+        "timeouts": 21
+      },
+      "pass2": {
+        "wins": 33,
+        "losses": 16,
+        "timeouts": 23
+      },
+      "afterSearch": {
+        "notWon": 39,
+        "withLord": 21,
+        "remnants": 0,
+        "eliminated": 18,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 6,
+      "recoveredLosses": 4,
+      "lossesToTimeouts": 7,
+      "improvedTwice": 23,
+      "improvedOnlyOnSecond": 7,
+      "extraWinsOnSecond": 2
+    },
+    "3": {
+      "games": 48,
+      "maps": 48,
+      "initial": {
+        "wins": 13,
+        "losses": 14,
+        "timeouts": 21
+      },
+      "pass1": {
+        "wins": 27,
+        "losses": 7,
+        "timeouts": 14
+      },
+      "pass2": {
+        "wins": 30,
+        "losses": 5,
+        "timeouts": 13
+      },
+      "afterSearch": {
+        "notWon": 18,
+        "withLord": 13,
+        "remnants": 0,
+        "eliminated": 5,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 11,
+      "recoveredLosses": 6,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 22,
+      "improvedOnlyOnSecond": 5,
+      "extraWinsOnSecond": 3
+    },
+    "4": {
+      "games": 24,
+      "maps": 24,
+      "initial": {
+        "wins": 7,
+        "losses": 3,
+        "timeouts": 14
+      },
+      "pass1": {
+        "wins": 11,
+        "losses": 2,
+        "timeouts": 11
+      },
+      "pass2": {
+        "wins": 12,
+        "losses": 1,
+        "timeouts": 11
+      },
+      "afterSearch": {
+        "notWon": 12,
+        "withLord": 10,
+        "remnants": 0,
+        "eliminated": 2,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 3,
+      "recoveredLosses": 2,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 13,
+      "improvedOnlyOnSecond": 3,
+      "extraWinsOnSecond": 1
+    }
+  },
+  "byFaction": {
+    "0": {
+      "faction": {
+        "zh": "晨辉人族",
+        "en": "Dawnfolk"
+      },
+      "games": 36,
+      "maps": 36,
+      "initial": {
+        "wins": 27,
+        "losses": 5,
+        "timeouts": 4
+      },
+      "pass1": {
+        "wins": 32,
+        "losses": 2,
+        "timeouts": 2
+      },
+      "pass2": {
+        "wins": 33,
+        "losses": 2,
+        "timeouts": 1
+      },
+      "afterSearch": {
+        "notWon": 3,
+        "withLord": 1,
+        "remnants": 0,
+        "eliminated": 2,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 3,
+      "recoveredLosses": 3,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 11,
+      "improvedOnlyOnSecond": 2,
+      "extraWinsOnSecond": 1
+    },
+    "1": {
+      "faction": {
+        "zh": "暮影亡灵",
+        "en": "Duskborn"
+      },
+      "games": 36,
+      "maps": 36,
+      "initial": {
+        "wins": 14,
+        "losses": 11,
+        "timeouts": 11
+      },
+      "pass1": {
+        "wins": 21,
+        "losses": 6,
+        "timeouts": 9
+      },
+      "pass2": {
+        "wins": 22,
+        "losses": 4,
+        "timeouts": 10
+      },
+      "afterSearch": {
+        "notWon": 14,
+        "withLord": 10,
+        "remnants": 0,
+        "eliminated": 4,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 3,
+      "recoveredLosses": 5,
+      "lossesToTimeouts": 2,
+      "improvedTwice": 14,
+      "improvedOnlyOnSecond": 2,
+      "extraWinsOnSecond": 1
+    },
+    "2": {
+      "faction": {
+        "zh": "苔林精灵",
+        "en": "Moss Elves"
+      },
+      "games": 36,
+      "maps": 36,
+      "initial": {
+        "wins": 15,
+        "losses": 10,
+        "timeouts": 11
+      },
+      "pass1": {
+        "wins": 22,
+        "losses": 5,
+        "timeouts": 9
+      },
+      "pass2": {
+        "wins": 27,
+        "losses": 1,
+        "timeouts": 8
+      },
+      "afterSearch": {
+        "notWon": 9,
+        "withLord": 8,
+        "remnants": 0,
+        "eliminated": 1,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 6,
+      "recoveredLosses": 6,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 20,
+      "improvedOnlyOnSecond": 8,
+      "extraWinsOnSecond": 5
+    },
+    "3": {
+      "faction": {
+        "zh": "熔炉矮人",
+        "en": "Forge Dwarves"
+      },
+      "games": 36,
+      "maps": 36,
+      "initial": {
+        "wins": 9,
+        "losses": 8,
+        "timeouts": 19
+      },
+      "pass1": {
+        "wins": 24,
+        "losses": 4,
+        "timeouts": 8
+      },
+      "pass2": {
+        "wins": 25,
+        "losses": 2,
+        "timeouts": 9
+      },
+      "afterSearch": {
+        "notWon": 11,
+        "withLord": 9,
+        "remnants": 0,
+        "eliminated": 2,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 13,
+      "recoveredLosses": 3,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 14,
+      "improvedOnlyOnSecond": 3,
+      "extraWinsOnSecond": 1
+    },
+    "4": {
+      "faction": {
+        "zh": "潮汐海族",
+        "en": "Tidekin"
+      },
+      "games": 36,
+      "maps": 36,
+      "initial": {
+        "wins": 5,
+        "losses": 16,
+        "timeouts": 15
+      },
+      "pass1": {
+        "wins": 8,
+        "losses": 13,
+        "timeouts": 15
+      },
+      "pass2": {
+        "wins": 9,
+        "losses": 11,
+        "timeouts": 16
+      },
+      "afterSearch": {
+        "notWon": 27,
+        "withLord": 15,
+        "remnants": 0,
+        "eliminated": 12,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 1,
+      "recoveredLosses": 3,
+      "lossesToTimeouts": 2,
+      "improvedTwice": 15,
+      "improvedOnlyOnSecond": 3,
+      "extraWinsOnSecond": 1
+    },
+    "5": {
+      "faction": {
+        "zh": "云翼族",
+        "en": "Skywings"
+      },
+      "games": 36,
+      "maps": 36,
+      "initial": {
+        "wins": 9,
+        "losses": 12,
+        "timeouts": 15
+      },
+      "pass1": {
+        "wins": 13,
+        "losses": 9,
+        "timeouts": 14
+      },
+      "pass2": {
+        "wins": 16,
+        "losses": 7,
+        "timeouts": 13
+      },
+      "afterSearch": {
+        "notWon": 20,
+        "withLord": 11,
+        "remnants": 0,
+        "eliminated": 9,
+        "eliminatedBeforeTimeout": 2
+      },
+      "recoveredTimeouts": 4,
+      "recoveredLosses": 3,
+      "lossesToTimeouts": 2,
+      "improvedTwice": 9,
+      "improvedOnlyOnSecond": 6,
+      "extraWinsOnSecond": 3
+    }
+  },
+  "focus": {
+    "oneActionFullFog": {
+      "games": 72,
+      "maps": 24,
+      "initial": {
+        "wins": 26,
+        "losses": 13,
+        "timeouts": 33
+      },
+      "pass1": {
+        "wins": 39,
+        "losses": 10,
+        "timeouts": 23
+      },
+      "pass2": {
+        "wins": 43,
+        "losses": 7,
+        "timeouts": 22
+      },
+      "afterSearch": {
+        "notWon": 29,
+        "withLord": 21,
+        "remnants": 0,
+        "eliminated": 8,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 14,
+      "recoveredLosses": 3,
+      "lossesToTimeouts": 3,
+      "improvedTwice": 24,
+      "improvedOnlyOnSecond": 9,
+      "extraWinsOnSecond": 4
+    },
+    "tideFour": {
+      "games": 16,
+      "maps": 16,
+      "initial": {
+        "wins": 1,
+        "losses": 6,
+        "timeouts": 9
+      },
+      "pass1": {
+        "wins": 2,
+        "losses": 4,
+        "timeouts": 10
+      },
+      "pass2": {
+        "wins": 2,
+        "losses": 4,
+        "timeouts": 10
+      },
+      "afterSearch": {
+        "notWon": 14,
+        "withLord": 9,
+        "remnants": 0,
+        "eliminated": 5,
+        "eliminatedBeforeTimeout": 1
+      },
+      "recoveredTimeouts": 0,
+      "recoveredLosses": 1,
+      "lossesToTimeouts": 1,
+      "improvedTwice": 8,
+      "improvedOnlyOnSecond": 1,
+      "extraWinsOnSecond": 0
+    },
+    "duskDuels": {
+      "games": 8,
+      "maps": 8,
+      "initial": {
+        "wins": 4,
+        "losses": 3,
+        "timeouts": 1
+      },
+      "pass1": {
+        "wins": 6,
+        "losses": 2,
+        "timeouts": 0
+      },
+      "pass2": {
+        "wins": 6,
+        "losses": 2,
+        "timeouts": 0
+      },
+      "afterSearch": {
+        "notWon": 2,
+        "withLord": 0,
+        "remnants": 0,
+        "eliminated": 2,
+        "eliminatedBeforeTimeout": 0
+      },
+      "recoveredTimeouts": 1,
+      "recoveredLosses": 1,
+      "lossesToTimeouts": 0,
+      "improvedTwice": 2,
+      "improvedOnlyOnSecond": 0,
+      "extraWinsOnSecond": 0
+    }
+  },
+  "examples": [
+    {
+      "config": {
+        "seed": 1702069334,
+        "sides": 2,
+        "races": [
+          0,
+          3
+        ],
+        "race": 0,
+        "size": 3,
+        "richness": 3,
+        "mode": "city",
+        "victory": "leaders",
+        "fog": "all",
+        "townLimits": {
+          "actions": 2,
+          "trade": 1
+        },
+        "buildings": 4,
+        "project": "trade"
+      },
+      "seatNumber": 2,
+      "faction": {
+        "zh": "熔炉矮人",
+        "en": "Forge Dwarves"
+      },
+      "route": "bothPasses",
+      "initial": {
+        "outcome": "timeout",
+        "rounds": 43,
+        "hp": [
+          192,
+          343
+        ],
+        "lordHP": [
+          56,
+          93
+        ]
+      },
+      "pass1": {
+        "outcome": "win",
+        "rounds": 33,
+        "hp": [
+          0,
+          488
+        ],
+        "lordHP": [
+          0,
+          56
+        ]
+      },
+      "pass2": {
+        "outcome": "win",
+        "rounds": 29,
+        "hp": [
+          0,
+          516
+        ],
+        "lordHP": [
+          0,
+          56
+        ]
+      },
+      "firstDifferenceFromPrior": {
+        "pass1": {
+          "arm": "fund",
+          "windowStart": 24,
+          "length": 16,
+          "ownCommandNumber": 405,
+          "before": {
+            "round": 24,
+            "order": {
+              "kind": "equip",
+              "item": "emberseal",
+              "id": 85
+            }
+          },
+          "after": {
+            "round": 24,
+            "order": {
+              "kind": "recruit",
+              "type": "miner",
+              "x": 30,
+              "y": 18,
+              "z": 0
+            }
+          }
+        },
+        "pass2": {
+          "arm": "drill",
+          "windowStart": 15,
+          "length": 4,
+          "ownCommandNumber": 152,
+          "before": {
+            "round": 16,
+            "order": {
+              "kind": "economy",
+              "op": "craft",
+              "type": "emberseal"
+            }
+          },
+          "after": {
+            "round": 16,
+            "order": {
+              "kind": "order",
+              "order": "charge",
+              "id": 11
+            }
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "seed": 1705646461,
+        "sides": 2,
+        "races": [
+          2,
+          5
+        ],
+        "race": 2,
+        "size": 3,
+        "richness": 1,
+        "mode": "war",
+        "victory": "leaders",
+        "fog": "all",
+        "townLimits": {
+          "actions": 1,
+          "trade": 1
+        }
+      },
+      "seatNumber": 1,
+      "faction": {
+        "zh": "苔林精灵",
+        "en": "Moss Elves"
+      },
+      "route": "onlySecond",
+      "initial": {
+        "outcome": "loss",
+        "rounds": 8,
+        "hp": [
+          0,
+          257
+        ],
+        "lordHP": [
+          0,
+          48
+        ]
+      },
+      "pass1": {
+        "outcome": "loss",
+        "rounds": 8,
+        "hp": [
+          0,
+          257
+        ],
+        "lordHP": [
+          0,
+          48
+        ]
+      },
+      "pass2": {
+        "outcome": "win",
+        "rounds": 9,
+        "hp": [
+          238,
+          0
+        ],
+        "lordHP": [
+          48,
+          0
+        ]
+      },
+      "firstDifferenceFromPrior": {
+        "pass1": null,
+        "pass2": {
+          "arm": "raid",
+          "windowStart": 5,
+          "length": 3,
+          "ownCommandNumber": 19,
+          "before": {
+            "round": 5,
+            "order": {
+              "kind": "economy",
+              "op": "upgrade",
+              "type": "sanctum",
+              "index": 10,
+              "branch": 1
+            }
+          },
+          "after": {
+            "round": 5,
+            "order": {
+              "kind": "economy",
+              "op": "build",
+              "type": "market"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

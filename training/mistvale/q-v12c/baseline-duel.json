@@ -1,0 +1,66 @@
+{
+  "digest": "2b525187860c21646244b534804139e61c8f50eb8c3a182b53fa342de8b1743d",
+  "sha256": "47d5d4d7306161c4015de2b735eae3c8dcaa67a7a955fad7a4b386c66e591b08",
+  "stats": [
+    {
+      "plan": "salvo",
+      "games": 24,
+      "wins": 17,
+      "draws": 2
+    },
+    {
+      "plan": "pincer",
+      "games": 33,
+      "wins": 18,
+      "draws": 4
+    },
+    {
+      "plan": "arsenal",
+      "games": 11,
+      "wins": 7,
+      "draws": 2
+    },
+    {
+      "plan": "outflank",
+      "games": 18,
+      "wins": 15,
+      "draws": 0
+    },
+    {
+      "plan": "expedition",
+      "games": 16,
+      "wins": 9,
+      "draws": 0
+    },
+    {
+      "plan": "escort",
+      "games": 15,
+      "wins": 11,
+      "draws": 0
+    },
+    {
+      "plan": "muster",
+      "games": 13,
+      "wins": 12,
+      "draws": 0
+    },
+    {
+      "plan": "sortie9",
+      "games": 18,
+      "wins": 16,
+      "draws": 0
+    },
+    {
+      "plan": "sortie8",
+      "games": 6,
+      "wins": 6,
+      "draws": 0
+    },
+    {
+      "plan": "provisions",
+      "games": 6,
+      "wins": 6,
+      "draws": 0
+    }
+  ]
+}

@@ -1,0 +1,1583 @@
+{
+  "hashes": {
+    "../q-v12c/train-duel": "6631cb2fbdca51bbdda183f8b4926e151fd672102267c3eb803c94ead00366fe",
+    "../q-v12c/train-reserves": "c9340a77a0158780e45ac2c1670a1bf2b1147ef5eda55421e3994c88cd38ec1e",
+    "../q-v12c/coast-train": "03fbea91dac8ba13454a2fe4864db335065ce1af1a4d7e0d76c21449c6c83aaa",
+    "core-multi": "4ef28e9a367a5c91f27bf8ccedf7dacd490304ed37c57a11132bb1720672b4e9",
+    "learn-sea": "3dde5a6d332761e1a00dd58f7862b50b0ac54c2730f506be57d6ae8ba5ba4323",
+    "learn-dusk": "56ceec635d535480faabe7cb39555dd4156e49e1c494f4de5bad0bf4f4d49336"
+  },
+  "modelSHA256": "9ec778260ba664743698b340ffb64433e64c58be9dd53754f4f6cb500ddbea26",
+  "trainerSHA256": "1756d51abb70cbf87dd7f9a1b12750cf495020ac152d7b33cf4e9fbe557ea8e1",
+  "stats": {
+    "duel": {
+      "groups": {
+        "other/1": {
+          "fog": "other",
+          "cap": 1,
+          "count": 33,
+          "before": 15,
+          "after": 12,
+          "gained": 6,
+          "lost": 9,
+          "lower": 0.255654,
+          "admit": false
+        },
+        "full/1": {
+          "fog": "full",
+          "cap": 1,
+          "count": 37,
+          "before": 13,
+          "after": 21,
+          "gained": 13,
+          "lost": 5,
+          "lower": 0.572799,
+          "admit": true
+        },
+        "full/3": {
+          "fog": "full",
+          "cap": 3,
+          "count": 15,
+          "before": 10,
+          "after": 10,
+          "gained": 0,
+          "lost": 0,
+          "lower": 0,
+          "admit": false
+        },
+        "full/0": {
+          "fog": "full",
+          "cap": 0,
+          "count": 16,
+          "before": 14,
+          "after": 9,
+          "gained": 0,
+          "lost": 5,
+          "lower": 0,
+          "admit": false
+        },
+        "full/2": {
+          "fog": "full",
+          "cap": 2,
+          "count": 25,
+          "before": 14,
+          "after": 19,
+          "gained": 7,
+          "lost": 2,
+          "lower": 0.566058,
+          "admit": true
+        },
+        "other/3": {
+          "fog": "other",
+          "cap": 3,
+          "count": 7,
+          "before": 4,
+          "after": 4,
+          "gained": 0,
+          "lost": 0,
+          "lower": 0,
+          "admit": false
+        },
+        "other/0": {
+          "fog": "other",
+          "cap": 0,
+          "count": 6,
+          "before": 6,
+          "after": 4,
+          "gained": 0,
+          "lost": 2,
+          "lower": 0,
+          "admit": false
+        },
+        "other/2": {
+          "fog": "other",
+          "cap": 2,
+          "count": 11,
+          "before": 9,
+          "after": 8,
+          "gained": 1,
+          "lost": 2,
+          "lower": 0.105776,
+          "admit": false
+        }
+      },
+      "before": 85,
+      "wins": 98
+    },
+    "tide3": {
+      "count": 72,
+      "fixed": [
+        {
+          "plan": "prior",
+          "wins": 19,
+          "draws": 11,
+          "return": -0.386722,
+          "counts": [
+            72,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "plan": "hold",
+          "wins": 18,
+          "draws": 10,
+          "return": -0.432004,
+          "counts": [
+            0,
+            72,
+            0,
+            0
+          ]
+        },
+        {
+          "plan": "shoal",
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "plan": "harbor",
+          "wins": 15,
+          "draws": 9,
+          "return": -0.54217,
+          "counts": [
+            0,
+            0,
+            0,
+            72
+          ]
+        }
+      ],
+      "validation": {
+        "keys": [],
+        "prior": 0,
+        "wins": 26,
+        "draws": 8,
+        "return": -0.217773,
+        "counts": [
+          0,
+          0,
+          72,
+          0
+        ]
+      },
+      "training": {
+        "wins": 26,
+        "draws": 8,
+        "return": -0.217773,
+        "counts": [
+          0,
+          0,
+          72,
+          0
+        ]
+      },
+      "trials": [
+        {
+          "keys": [],
+          "prior": 0,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "fog"
+          ],
+          "prior": 6,
+          "wins": 24,
+          "draws": 8,
+          "return": -0.283435,
+          "counts": [
+            0,
+            7,
+            65,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "fog"
+          ],
+          "prior": 20,
+          "wins": 24,
+          "draws": 8,
+          "return": -0.283435,
+          "counts": [
+            0,
+            7,
+            65,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 21,
+          "draws": 10,
+          "return": -0.345175,
+          "counts": [
+            9,
+            9,
+            54,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 21,
+          "draws": 9,
+          "return": -0.353511,
+          "counts": [
+            0,
+            9,
+            63,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "income"
+          ],
+          "prior": 6,
+          "wins": 22,
+          "draws": 9,
+          "return": -0.332664,
+          "counts": [
+            5,
+            7,
+            60,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "income"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city"
+          ],
+          "prior": 6,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal"
+          ],
+          "prior": 6,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "project"
+          ],
+          "prior": 6,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "project"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "gap"
+          ],
+          "prior": 6,
+          "wins": 22,
+          "draws": 6,
+          "return": -0.341332,
+          "counts": [
+            0,
+            16,
+            56,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "gap"
+          ],
+          "prior": 20,
+          "wins": 22,
+          "draws": 6,
+          "return": -0.341332,
+          "counts": [
+            0,
+            16,
+            56,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close"
+          ],
+          "prior": 6,
+          "wins": 23,
+          "draws": 10,
+          "return": -0.296144,
+          "counts": [
+            0,
+            12,
+            60,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "large"
+          ],
+          "prior": 6,
+          "wins": 23,
+          "draws": 9,
+          "return": -0.304037,
+          "counts": [
+            0,
+            13,
+            59,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "large"
+          ],
+          "prior": 20,
+          "wins": 23,
+          "draws": 9,
+          "return": -0.304037,
+          "counts": [
+            0,
+            13,
+            59,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "city"
+          ],
+          "prior": 6,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "city"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 8,
+          "return": -0.217773,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 21,
+          "draws": 10,
+          "return": -0.345175,
+          "counts": [
+            9,
+            9,
+            54,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 21,
+          "draws": 9,
+          "return": -0.353511,
+          "counts": [
+            0,
+            9,
+            63,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city",
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 20,
+          "draws": 10,
+          "return": -0.374279,
+          "counts": [
+            7,
+            10,
+            55,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city",
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 22,
+          "draws": 9,
+          "return": -0.324537,
+          "counts": [
+            0,
+            5,
+            67,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close",
+            "income"
+          ],
+          "prior": 6,
+          "wins": 22,
+          "draws": 9,
+          "return": -0.325437,
+          "counts": [
+            7,
+            3,
+            58,
+            4
+          ]
+        },
+        {
+          "keys": [
+            "close",
+            "income"
+          ],
+          "prior": 20,
+          "wins": 25,
+          "draws": 9,
+          "return": -0.246549,
+          "counts": [
+            3,
+            0,
+            69,
+            0
+          ]
+        }
+      ]
+    },
+    "tide4": {
+      "count": 72,
+      "fixed": [
+        {
+          "plan": "prior",
+          "wins": 15,
+          "draws": 13,
+          "return": -0.503362,
+          "counts": [
+            72,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "plan": "hold",
+          "wins": 17,
+          "draws": 16,
+          "return": -0.429335,
+          "counts": [
+            0,
+            72,
+            0,
+            0
+          ]
+        },
+        {
+          "plan": "shoal",
+          "wins": 20,
+          "draws": 18,
+          "return": -0.349692,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "plan": "harbor",
+          "wins": 11,
+          "draws": 24,
+          "return": -0.562336,
+          "counts": [
+            0,
+            0,
+            0,
+            72
+          ]
+        }
+      ],
+      "validation": {
+        "keys": [
+          "city",
+          "economy"
+        ],
+        "prior": 6,
+        "wins": 18,
+        "draws": 15,
+        "return": -0.423781,
+        "counts": [
+          17,
+          17,
+          29,
+          9
+        ]
+      },
+      "training": {
+        "wins": 26,
+        "draws": 16,
+        "return": -0.177418,
+        "counts": [
+          12,
+          7,
+          36,
+          17
+        ]
+      },
+      "trials": [
+        {
+          "keys": [],
+          "prior": 0,
+          "wins": 14,
+          "draws": 15,
+          "return": -0.523142,
+          "counts": [
+            0,
+            31,
+            41,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "fog"
+          ],
+          "prior": 6,
+          "wins": 15,
+          "draws": 13,
+          "return": -0.502482,
+          "counts": [
+            0,
+            40,
+            32,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "fog"
+          ],
+          "prior": 20,
+          "wins": 15,
+          "draws": 13,
+          "return": -0.502482,
+          "counts": [
+            0,
+            40,
+            32,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 12,
+          "draws": 16,
+          "return": -0.57386,
+          "counts": [
+            19,
+            17,
+            24,
+            12
+          ]
+        },
+        {
+          "keys": [
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 12,
+          "draws": 15,
+          "return": -0.58158,
+          "counts": [
+            17,
+            18,
+            29,
+            8
+          ]
+        },
+        {
+          "keys": [
+            "income"
+          ],
+          "prior": 6,
+          "wins": 14,
+          "draws": 17,
+          "return": -0.523884,
+          "counts": [
+            0,
+            25,
+            47,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "income"
+          ],
+          "prior": 20,
+          "wins": 16,
+          "draws": 16,
+          "return": -0.473377,
+          "counts": [
+            0,
+            22,
+            50,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city"
+          ],
+          "prior": 6,
+          "wins": 16,
+          "draws": 19,
+          "return": -0.466261,
+          "counts": [
+            0,
+            27,
+            45,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city"
+          ],
+          "prior": 20,
+          "wins": 16,
+          "draws": 19,
+          "return": -0.466261,
+          "counts": [
+            0,
+            27,
+            45,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal"
+          ],
+          "prior": 6,
+          "wins": 12,
+          "draws": 14,
+          "return": -0.589941,
+          "counts": [
+            17,
+            19,
+            32,
+            4
+          ]
+        },
+        {
+          "keys": [
+            "goal"
+          ],
+          "prior": 20,
+          "wins": 15,
+          "draws": 13,
+          "return": -0.502659,
+          "counts": [
+            8,
+            19,
+            45,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "project"
+          ],
+          "prior": 6,
+          "wins": 13,
+          "draws": 19,
+          "return": -0.55346,
+          "counts": [
+            0,
+            33,
+            39,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "project"
+          ],
+          "prior": 20,
+          "wins": 13,
+          "draws": 19,
+          "return": -0.55346,
+          "counts": [
+            0,
+            33,
+            39,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "gap"
+          ],
+          "prior": 6,
+          "wins": 14,
+          "draws": 15,
+          "return": -0.523142,
+          "counts": [
+            0,
+            31,
+            41,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "gap"
+          ],
+          "prior": 20,
+          "wins": 14,
+          "draws": 15,
+          "return": -0.523142,
+          "counts": [
+            0,
+            31,
+            41,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close"
+          ],
+          "prior": 6,
+          "wins": 15,
+          "draws": 18,
+          "return": -0.495632,
+          "counts": [
+            0,
+            25,
+            47,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close"
+          ],
+          "prior": 20,
+          "wins": 15,
+          "draws": 19,
+          "return": -0.487567,
+          "counts": [
+            0,
+            23,
+            49,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "large"
+          ],
+          "prior": 6,
+          "wins": 15,
+          "draws": 18,
+          "return": -0.495632,
+          "counts": [
+            0,
+            25,
+            47,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "large"
+          ],
+          "prior": 20,
+          "wins": 15,
+          "draws": 19,
+          "return": -0.487567,
+          "counts": [
+            0,
+            23,
+            49,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "city"
+          ],
+          "prior": 6,
+          "wins": 15,
+          "draws": 18,
+          "return": -0.494885,
+          "counts": [
+            12,
+            13,
+            39,
+            8
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "city"
+          ],
+          "prior": 20,
+          "wins": 17,
+          "draws": 17,
+          "return": -0.436384,
+          "counts": [
+            4,
+            20,
+            48,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 15,
+          "draws": 18,
+          "return": -0.485866,
+          "counts": [
+            9,
+            16,
+            36,
+            11
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 16,
+          "draws": 16,
+          "return": -0.457139,
+          "counts": [
+            9,
+            16,
+            43,
+            4
+          ]
+        },
+        {
+          "keys": [
+            "city",
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 18,
+          "draws": 15,
+          "return": -0.423781,
+          "counts": [
+            17,
+            17,
+            29,
+            9
+          ]
+        },
+        {
+          "keys": [
+            "city",
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 17,
+          "draws": 15,
+          "return": -0.444201,
+          "counts": [
+            9,
+            16,
+            41,
+            6
+          ]
+        },
+        {
+          "keys": [
+            "close",
+            "income"
+          ],
+          "prior": 6,
+          "wins": 13,
+          "draws": 16,
+          "return": -0.553055,
+          "counts": [
+            3,
+            23,
+            46,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close",
+            "income"
+          ],
+          "prior": 20,
+          "wins": 13,
+          "draws": 15,
+          "return": -0.553144,
+          "counts": [
+            0,
+            22,
+            50,
+            0
+          ]
+        }
+      ]
+    },
+    "dusk4": {
+      "count": 72,
+      "fixed": [
+        {
+          "plan": "prior",
+          "wins": 19,
+          "draws": 14,
+          "return": -0.428434,
+          "counts": [
+            72,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "plan": "hold",
+          "wins": 24,
+          "draws": 7,
+          "return": -0.30033,
+          "counts": [
+            0,
+            72,
+            0,
+            0
+          ]
+        },
+        {
+          "plan": "vigil",
+          "wins": 25,
+          "draws": 12,
+          "return": -0.246831,
+          "counts": [
+            0,
+            0,
+            72,
+            0
+          ]
+        },
+        {
+          "plan": "night",
+          "wins": 18,
+          "draws": 13,
+          "return": -0.457238,
+          "counts": [
+            0,
+            0,
+            0,
+            72
+          ]
+        }
+      ],
+      "validation": {
+        "keys": [
+          "city"
+        ],
+        "prior": 6,
+        "wins": 27,
+        "draws": 9,
+        "return": -0.197329,
+        "counts": [
+          0,
+          36,
+          36,
+          0
+        ]
+      },
+      "training": {
+        "wins": 27,
+        "draws": 9,
+        "return": -0.197329,
+        "counts": [
+          0,
+          36,
+          36,
+          0
+        ]
+      },
+      "trials": [
+        {
+          "keys": [],
+          "prior": 0,
+          "wins": 21,
+          "draws": 10,
+          "return": -0.386803,
+          "counts": [
+            0,
+            27,
+            45,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "fog"
+          ],
+          "prior": 6,
+          "wins": 21,
+          "draws": 11,
+          "return": -0.378542,
+          "counts": [
+            0,
+            23,
+            49,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "fog"
+          ],
+          "prior": 20,
+          "wins": 21,
+          "draws": 11,
+          "return": -0.378542,
+          "counts": [
+            0,
+            23,
+            49,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 22,
+          "draws": 7,
+          "return": -0.365726,
+          "counts": [
+            10,
+            31,
+            31,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 20,
+          "draws": 10,
+          "return": -0.415232,
+          "counts": [
+            10,
+            16,
+            46,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "income"
+          ],
+          "prior": 6,
+          "wins": 19,
+          "draws": 12,
+          "return": -0.443565,
+          "counts": [
+            0,
+            18,
+            39,
+            15
+          ]
+        },
+        {
+          "keys": [
+            "income"
+          ],
+          "prior": 20,
+          "wins": 20,
+          "draws": 10,
+          "return": -0.414609,
+          "counts": [
+            0,
+            18,
+            49,
+            5
+          ]
+        },
+        {
+          "keys": [
+            "city"
+          ],
+          "prior": 6,
+          "wins": 27,
+          "draws": 9,
+          "return": -0.197329,
+          "counts": [
+            0,
+            36,
+            36,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city"
+          ],
+          "prior": 20,
+          "wins": 25,
+          "draws": 10,
+          "return": -0.254936,
+          "counts": [
+            0,
+            23,
+            49,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal"
+          ],
+          "prior": 6,
+          "wins": 21,
+          "draws": 15,
+          "return": -0.362401,
+          "counts": [
+            0,
+            25,
+            39,
+            8
+          ]
+        },
+        {
+          "keys": [
+            "goal"
+          ],
+          "prior": 20,
+          "wins": 23,
+          "draws": 12,
+          "return": -0.320844,
+          "counts": [
+            0,
+            19,
+            53,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "project"
+          ],
+          "prior": 6,
+          "wins": 24,
+          "draws": 10,
+          "return": -0.275708,
+          "counts": [
+            6,
+            20,
+            46,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "project"
+          ],
+          "prior": 20,
+          "wins": 26,
+          "draws": 9,
+          "return": -0.225959,
+          "counts": [
+            0,
+            20,
+            52,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "gap"
+          ],
+          "prior": 6,
+          "wins": 21,
+          "draws": 10,
+          "return": -0.386803,
+          "counts": [
+            0,
+            27,
+            45,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "gap"
+          ],
+          "prior": 20,
+          "wins": 21,
+          "draws": 10,
+          "return": -0.386803,
+          "counts": [
+            0,
+            27,
+            45,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close"
+          ],
+          "prior": 6,
+          "wins": 19,
+          "draws": 11,
+          "return": -0.436196,
+          "counts": [
+            0,
+            18,
+            54,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "close"
+          ],
+          "prior": 20,
+          "wins": 19,
+          "draws": 11,
+          "return": -0.436196,
+          "counts": [
+            0,
+            18,
+            54,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "large"
+          ],
+          "prior": 6,
+          "wins": 19,
+          "draws": 11,
+          "return": -0.436196,
+          "counts": [
+            0,
+            18,
+            54,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "large"
+          ],
+          "prior": 20,
+          "wins": 19,
+          "draws": 11,
+          "return": -0.436196,
+          "counts": [
+            0,
+            18,
+            54,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "city"
+          ],
+          "prior": 6,
+          "wins": 21,
+          "draws": 12,
+          "return": -0.378244,
+          "counts": [
+            12,
+            19,
+            32,
+            9
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "city"
+          ],
+          "prior": 20,
+          "wins": 22,
+          "draws": 10,
+          "return": -0.349531,
+          "counts": [
+            11,
+            13,
+            48,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 22,
+          "draws": 10,
+          "return": -0.3576,
+          "counts": [
+            0,
+            50,
+            22,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "goal",
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 21,
+          "draws": 10,
+          "return": -0.386483,
+          "counts": [
+            0,
+            45,
+            27,
+            0
+          ]
+        },
+        {
+          "keys": [
+            "city",
+            "economy"
+          ],
+          "prior": 6,
+          "wins": 19,
+          "draws": 8,
+          "return": -0.444133,
+          "counts": [
+            0,
+            37,
+            26,
+            9
+          ]
+        },
+        {
+          "keys": [
+            "city",
+            "economy"
+          ],
+          "prior": 20,
+          "wins": 20,
+          "draws": 8,
+          "return": -0.41542,
+          "counts": [
+            0,
+            37,
+            29,
+            6
+          ]
+        },
+        {
+          "keys": [
+            "close",
+            "income"
+          ],
+          "prior": 6,
+          "wins": 19,
+          "draws": 8,
+          "return": -0.452088,
+          "counts": [
+            6,
+            21,
+            32,
+            13
+          ]
+        },
+        {
+          "keys": [
+            "close",
+            "income"
+          ],
+          "prior": 20,
+          "wins": 18,
+          "draws": 9,
+          "return": -0.480651,
+          "counts": [
+            3,
+            21,
+            43,
+            5
+          ]
+        }
+      ]
+    }
+  }
+}

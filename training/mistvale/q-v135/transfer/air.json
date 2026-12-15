@@ -1,0 +1,11 @@
+{
+  "key": "transfer/air",
+  "rival": "v124",
+  "digest": "7d82378eaa7d3f0349115316a2eb69a87bb734af317777a07fc14411598613f5",
+  "sha": "023858dcc2cc911bbeaa0e5d0bfc33df601cf0035aaf3836942cc4a6fa4fc3b7",
+  "games": 324,
+  "maps": 108,
+  "wins": 174,
+  "timeouts": 16,
+  "changed": 169
+}

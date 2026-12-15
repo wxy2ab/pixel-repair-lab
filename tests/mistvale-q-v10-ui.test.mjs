@@ -101,6 +101,7 @@ test('offline V10 agrees with Node under trade and town limits on a full-fog 41Ã
   if(!page)return
   const {state}=await saved(page,key)
   const {M}=await import('../scripts/mistvale-v10-runtime.mjs')
+  await import('../games/mistvale/v12-balance.js')
   assert.ok(M.v10Model)
   const map=M.mapOf(state)
   assert.deepEqual([map.w,map.h,state.gold.length,state.config.fog],[41,31,4,'all'])
@@ -156,6 +157,7 @@ test('manual Retry chapter with V11 keeps the V10 opening and changes doctrine o
   if(!page)return
   page.setDefaultTimeout(45000)
   const {M}=await import('../scripts/mistvale-v10-runtime.mjs')
+  await import('../games/mistvale/v12-balance.js')
   const {wide10}=await import('../scripts/mistvale-v10-drills.mjs')
   // Real training defeat. Start the browser immediately before the last
   // blue turn so the test exercises the actual defeat dialog and retry.

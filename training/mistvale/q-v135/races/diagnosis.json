@@ -1,0 +1,75 @@
+{
+  "sha": "0fafbcd9fc406996e34b6dca06e4869517ab3baf3b11a562750de6d925bd5d79",
+  "tide": {
+    "all": {
+      "games": 40,
+      "maps": 40,
+      "wins": 7,
+      "previousWins": 9,
+      "rate": 17.5,
+      "previousRate": 22.5,
+      "kept": 7,
+      "gained": 0,
+      "lost": 2,
+      "neither": 31,
+      "gapPP": -5,
+      "gapCI": [
+        -12.5,
+        0
+      ]
+    },
+    "core": {
+      "games": 40,
+      "maps": 40,
+      "wins": 6,
+      "previousWins": 9,
+      "rate": 15,
+      "previousRate": 22.5,
+      "kept": 5,
+      "gained": 1,
+      "lost": 4,
+      "neither": 30,
+      "gapPP": -7.5,
+      "gapCI": [
+        -17.5,
+        2.5
+      ]
+    }
+  },
+  "dusk": {
+    "all": {
+      "games": 36,
+      "maps": 36,
+      "wins": 22,
+      "previousWins": 23,
+      "rate": 61.1,
+      "previousRate": 63.9,
+      "kept": 20,
+      "gained": 2,
+      "lost": 3,
+      "neither": 11,
+      "gapPP": -2.8,
+      "gapCI": [
+        -13.9,
+        8.3
+      ]
+    },
+    "core": {
+      "games": 36,
+      "maps": 36,
+      "wins": 21,
+      "previousWins": 23,
+      "rate": 58.3,
+      "previousRate": 63.9,
+      "kept": 20,
+      "gained": 1,
+      "lost": 3,
+      "neither": 12,
+      "gapPP": -5.6,
+      "gapCI": [
+        -16.7,
+        5.6
+      ]
+    }
+  }
+}

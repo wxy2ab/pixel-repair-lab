@@ -1,0 +1,22 @@
+{
+  "sha": "5f4a25cafe43e62397f9f4a159ebdb3f277720702d45686f674077bcca455775",
+  "mean": 0.658576,
+  "adaptiveAgainstConstant": {
+    "games": 216,
+    "maps": 72,
+    "wins": 120,
+    "previousWins": 125,
+    "rate": 55.6,
+    "previousRate": 57.9,
+    "kept": 119,
+    "gained": 1,
+    "lost": 6,
+    "neither": 90,
+    "gapPP": -2.3,
+    "gapCI": [
+      -5.1,
+      0
+    ]
+  },
+  "changed": 71
+}

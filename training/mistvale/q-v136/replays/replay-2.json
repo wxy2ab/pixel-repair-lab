@@ -1,0 +1,1106 @@
+{
+  "set": "replay",
+  "pass": 2,
+  "rival": "v131",
+  "digest": "ffd6c62e9e01b8512512d4782a037cd159c990dbfc7cc45def09c1b3f6d59277",
+  "base": "d6e4adc754f195c057f6adc9b3c564ce8c4b90bcc5fe6da63058032abe079e11",
+  "source": "1457b5f6764970d1c7780df5dd1904f41b497572f21df19212dae7b4448d8da6",
+  "sha": "4a70920272bfd32ec8f48fa3cde53301a897c8c7e0186687bcebd04830a359af",
+  "games": 109,
+  "commands": 340118,
+  "wins": 38,
+  "converted": 38,
+  "rescued": 38,
+  "cases": [
+    {
+      "seed": 1044277961,
+      "seat": 1,
+      "commands": 1963,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 49,
+      "hash": "e8eb285cb0fc4b45d9f49c8299645bc298bc30767e222a4102609c3aa954cced"
+    },
+    {
+      "seed": 1040533396,
+      "seat": 1,
+      "commands": 2073,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 47,
+      "hash": "9785e653288415903eea994a5d60cde5d6e055bd152b079984c5b96ed30bb7d8"
+    },
+    {
+      "seed": 1040286657,
+      "seat": 1,
+      "commands": 1064,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 40,
+      "hash": "74a59a7acf01f7a6e30fc6f585e8bfbf7f1e52975d4ddec9060192213411b504"
+    },
+    {
+      "seed": 1046788831,
+      "seat": 1,
+      "commands": 1380,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 41,
+      "hash": "60e262fad6e86a499fa152e5d9e25178ae4c09bb1ad9a34ba92cd75935357f4b"
+    },
+    {
+      "seed": 1046788831,
+      "seat": 2,
+      "commands": 1801,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 49,
+      "hash": "23f26dafdda8886ea29c13d92fe4fbad0a86c660ee2661cb62ef4b3c68c08949"
+    },
+    {
+      "seed": 1043044266,
+      "seat": 1,
+      "commands": 1056,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 31,
+      "hash": "d157dc554d1b807e71cf1a09e06022bf429fc57472dcfbe1e82ea012024d4c07"
+    },
+    {
+      "seed": 1043044266,
+      "seat": 2,
+      "commands": 834,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 27,
+      "hash": "7a823e99d9da4af2e56762ab18bc6f110145c87465080f68a4c007bb80ba2d25"
+    },
+    {
+      "seed": 1046295353,
+      "seat": 2,
+      "commands": 1859,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 51,
+      "hash": "ddf93a76ff9a458948c255ad457b552f0e1e1b26d1f3bc938aa4567b2ff2b54e"
+    },
+    {
+      "seed": 1049052962,
+      "seat": 2,
+      "commands": 4723,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 46,
+      "hash": "da20007daefefbaebbd156d2fffeee8ef84173eee2d1c695bdc93198b0ea2abd"
+    },
+    {
+      "seed": 1042304049,
+      "seat": 2,
+      "commands": 1330,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 40,
+      "hash": "426d08d76d589c18a842ac6653aa61b151ba9d2f4157210480ee6d54486a303e"
+    },
+    {
+      "seed": 1045308397,
+      "seat": 1,
+      "commands": 1026,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 34,
+      "hash": "166986573a6df6edfdf56f81c46e7821f244ef2b056ce512ea9228607836d7dc"
+    },
+    {
+      "seed": 1045308397,
+      "seat": 2,
+      "commands": 1567,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 46,
+      "hash": "977e444e3cbd4880b81336a9741306e761b780001a26e6d0f5b398cc78e100b0"
+    },
+    {
+      "seed": 1051273613,
+      "seat": 3,
+      "commands": 3108,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 56,
+      "hash": "4f15a4522769007bf9397560f81b6999566b0f972ce28b5f7df7e3b6f893ead6"
+    },
+    {
+      "seed": 1054524700,
+      "seat": 3,
+      "commands": 1952,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 39,
+      "hash": "dcfb6def53824e8b263c4031ccaddc56311cd3367e67c4b623eedb7270a0492f"
+    },
+    {
+      "seed": 1057775787,
+      "seat": 1,
+      "commands": 1783,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 44,
+      "hash": "b7312f8845f24d18e86ba938542d0ab152e924cb6ae5a59798098c655ded2468"
+    },
+    {
+      "seed": 1057775787,
+      "seat": 2,
+      "commands": 1911,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "b4ee7c25d4cae4b9cfa46d354dded1e21f7ceba5d09dc2f8b087d34c3c510128"
+    },
+    {
+      "seed": 1054277961,
+      "seat": 2,
+      "commands": 2022,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "f64bc3e80784e56b08a792ffee1b1701324d7bb3707275d0e1ebe6a08a2e712f"
+    },
+    {
+      "seed": 1057529048,
+      "seat": 2,
+      "commands": 3038,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 43,
+      "hash": "654ac2505e07548fcf7d2033d1384b12e638589d25ebdacc2d7cb8736891954e"
+    },
+    {
+      "seed": 1054031222,
+      "seat": 3,
+      "commands": 2046,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 39,
+      "hash": "52ae864c715ec97cce65d11c5bad9d83f77393d8dfd2fa357886e7f9ec3e9dea"
+    },
+    {
+      "seed": 1053784483,
+      "seat": 2,
+      "commands": 2258,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "65b230f7f4b89a600ef4005f731e9af063183a47bc62f2e3806a978a9b535bdd"
+    },
+    {
+      "seed": 1050286657,
+      "seat": 3,
+      "commands": 3196,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 63,
+      "hash": "d2b458682830b46fd4dc6d376eb5b1f7199e74ba36807055005866a5df0cf145"
+    },
+    {
+      "seed": 1050039918,
+      "seat": 2,
+      "commands": 2477,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 40,
+      "hash": "7c83b4a3a703c8b0b54b26de0fa3748d129d7da3a499555881e8162d2beae370"
+    },
+    {
+      "seed": 1053291005,
+      "seat": 2,
+      "commands": 2105,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 44,
+      "hash": "ce517a0e9a540843e0d43d5b76f2e2b978d3edf276651dc177f0b13bed84311e"
+    },
+    {
+      "seed": 1053291005,
+      "seat": 3,
+      "commands": 2395,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "a658601fb23914c1aa791798efd6ecebd39b9e75ddfd41a333f5f174238c29b4"
+    },
+    {
+      "seed": 1056295353,
+      "seat": 2,
+      "commands": 3554,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 63,
+      "hash": "460cecde2d881f97f49fd6f68dd789bfa2bc4a6695f035804317a15060ceea79"
+    },
+    {
+      "seed": 1059546440,
+      "seat": 1,
+      "commands": 2314,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "9399e78ab1f4644e05227ade5a4787a7e47af8131d6e14f6e20d1c7cb8b3f729"
+    },
+    {
+      "seed": 1059546440,
+      "seat": 3,
+      "commands": 2714,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "81f8f783c2dd9fc7268a4e9d8cff7b22d8b1dd7c9dd702e65a25b00c906ab22b"
+    },
+    {
+      "seed": 1052797527,
+      "seat": 2,
+      "commands": 1674,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 39,
+      "hash": "1cf65d4ef3df74c459e70936ddc1600cee8ddc4e980a1e49bd666ad6e66079a9"
+    },
+    {
+      "seed": 1052797527,
+      "seat": 3,
+      "commands": 914,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 26,
+      "hash": "241a4e17c7bbd47493961427ed1452420925d34efc078bfaacb682e5eb1db3d0"
+    },
+    {
+      "seed": 1052550788,
+      "seat": 2,
+      "commands": 3374,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 52,
+      "hash": "b844e2e5c159efad1726f81d691ea9b4c743c3bc1d0d11075a0404d853f57167"
+    },
+    {
+      "seed": 1055801875,
+      "seat": 2,
+      "commands": 2774,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 56,
+      "hash": "24f3d341a2272c59709810849b73fb19ceda041c200a6531520c6540e7a3205a"
+    },
+    {
+      "seed": 1055801875,
+      "seat": 3,
+      "commands": 3277,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 63,
+      "hash": "a13895d27d7dfa4cffc1730c740da3ba98ae5392a4321758cfcde71dc38b8fae"
+    },
+    {
+      "seed": 1059052962,
+      "seat": 2,
+      "commands": 3372,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 55,
+      "hash": "7bdf396e914591caa29d61ffa703be11f77c6269960a6baa28645d6ee5674be4"
+    },
+    {
+      "seed": 1052304049,
+      "seat": 1,
+      "commands": 1510,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 39,
+      "hash": "9f50f8ae5a7686d45021b000fd783918ae54b2eded8108b4d38cc0ccd1f11c11"
+    },
+    {
+      "seed": 1052304049,
+      "seat": 3,
+      "commands": 1242,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 33,
+      "hash": "5c610dee60bc123c9a127962dab23d760b8f675faf568fb0b1a2cb6fd20072d2"
+    },
+    {
+      "seed": 1058806223,
+      "seat": 2,
+      "commands": 2311,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "4355b9521673fd6017e1bf8606190dbabc5c450e39f0ad616f9d4436ddd0eee8"
+    },
+    {
+      "seed": 1052057310,
+      "seat": 1,
+      "commands": 1885,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 37,
+      "hash": "d89d0d46207601a968080befeddf5598a9af7045305d92ef675d76ec59454734"
+    },
+    {
+      "seed": 1052057310,
+      "seat": 2,
+      "commands": 3937,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 54,
+      "hash": "09c8c83c667b807394ceb1fa7c7c5d381ee45b42e6d1aebb610e437125870c4f"
+    },
+    {
+      "seed": 1055308397,
+      "seat": 2,
+      "commands": 1702,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 39,
+      "hash": "15a4b2dea18883e0ab3edac8f00a58cf37f959b22e1d81cf76a319973b1483ca"
+    },
+    {
+      "seed": 1055308397,
+      "seat": 3,
+      "commands": 1585,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 39,
+      "hash": "9ac0e577c2fbc9331262937b03ac7bf9d263fdc7ac3b48488a23922c78f86be7"
+    },
+    {
+      "seed": 1058559484,
+      "seat": 1,
+      "commands": 2418,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 45,
+      "hash": "58ca23b6933a2c67663588ed206322851aa19a897cd90712f8875328bdeaa8fd"
+    },
+    {
+      "seed": 1051810571,
+      "seat": 2,
+      "commands": 3319,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 63,
+      "hash": "71168bf4109b76c62e79a32c557baa20cde183ac6d358ee34cc5e70495253e11"
+    },
+    {
+      "seed": 1051810571,
+      "seat": 3,
+      "commands": 3370,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 63,
+      "hash": "c8d117865e73c25e5cfcc6fe34f0f34312dc75c469fd5621c8d6b327584e9f51"
+    },
+    {
+      "seed": 1061273613,
+      "seat": 1,
+      "commands": 4864,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 68,
+      "hash": "75b9524424aaaa124bbc005c619746cdddb9591517c7b7eed5ee12a3eb0180fc"
+    },
+    {
+      "seed": 1067775787,
+      "seat": 1,
+      "commands": 2903,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 47,
+      "hash": "15f8cc988472517d4997347f2a2a0d239d09a274d8b00b9e976892f5fb923676"
+    },
+    {
+      "seed": 1067775787,
+      "seat": 2,
+      "commands": 3379,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "3c4a0d0bfa70dbc55978d814a8e3f9c3ec02803adff453d0661e74186163c738"
+    },
+    {
+      "seed": 1067775787,
+      "seat": 3,
+      "commands": 3580,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "fde7b6d2f7fabb1aff89d432731692c0fe8316ea7f2cb55b2dabf696d25fb590"
+    },
+    {
+      "seed": 1067775787,
+      "seat": 4,
+      "commands": 3579,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "b7eeaddd8eb685366363656846a9c5c2165ed5cb4df4574d83b3f15d3bff819f"
+    },
+    {
+      "seed": 1061026874,
+      "seat": 2,
+      "commands": 3583,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 54,
+      "hash": "1ba37d29edf28786f4ee48ebc48329ea2b6d0cccdf2a8d5497cc6937e15384b0"
+    },
+    {
+      "seed": 1064277961,
+      "seat": 1,
+      "commands": 3473,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "3adea52da51717a586ffa3a6845d9b0563e2f0bc323357ccced858726fe1b33c"
+    },
+    {
+      "seed": 1064277961,
+      "seat": 2,
+      "commands": 3448,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "1b75bc2881a3c220230930d9542526a136d2353d5a0188b9f91c38b4f6a28d43"
+    },
+    {
+      "seed": 1064277961,
+      "seat": 3,
+      "commands": 3366,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "980bd38e8cd14f5febc8d287b82e89e211635ea60d5b91bba6dd36a318deaf28"
+    },
+    {
+      "seed": 1064277961,
+      "seat": 4,
+      "commands": 2719,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 44,
+      "hash": "3d060acd670eb9ffd99c131cbe8b025234ac8eab6e176d41ef4547c5c2793c10"
+    },
+    {
+      "seed": 1067529048,
+      "seat": 1,
+      "commands": 4437,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 55,
+      "hash": "67d8ccb4bc788d08680bd66d75d6e2ac9f76ee3e01cfb0f5d84fe2e4020c14bd"
+    },
+    {
+      "seed": 1067529048,
+      "seat": 2,
+      "commands": 4442,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 55,
+      "hash": "e790cfee5e87728f8adee045f1bc76b47bf9fe88fa9861effa02d5e2d99d50ac"
+    },
+    {
+      "seed": 1067529048,
+      "seat": 3,
+      "commands": 3533,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 46,
+      "hash": "123f6d9ea53a600c725d838c23c1676b6fbce9f0cf65133cf7a27d78a15f62fa"
+    },
+    {
+      "seed": 1067529048,
+      "seat": 4,
+      "commands": 3743,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 49,
+      "hash": "5f146197a9adab2a3f57ecd713b6be8e9bb5a7f2efbc1eb6b80d7f46cc3a3ca2"
+    },
+    {
+      "seed": 1060780135,
+      "seat": 1,
+      "commands": 2300,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 41,
+      "hash": "6f541d16b987981a56e32f810f8239aa2a4bd021bf85232ade29b1929a444c8a"
+    },
+    {
+      "seed": 1060780135,
+      "seat": 2,
+      "commands": 2407,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "c89a66e9af33bc28977858615a91858ab6d0aabffc3436a4d3d200d94899b351"
+    },
+    {
+      "seed": 1060780135,
+      "seat": 3,
+      "commands": 2376,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 42,
+      "hash": "e70984046b49278e38e878328385c3bcbe1879c268229671e2ad899126b778d7"
+    },
+    {
+      "seed": 1064031222,
+      "seat": 1,
+      "commands": 4481,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 50,
+      "hash": "18fe77ac6d174c9135d7aa5630e0087745189c8307b2c142e061f4d1ae5b691d"
+    },
+    {
+      "seed": 1064031222,
+      "seat": 2,
+      "commands": 1798,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 29,
+      "hash": "cf8655d03a8126a04c343bcc445b69746a581b60c3adbe60d2ffd83b12df54f7"
+    },
+    {
+      "seed": 1064031222,
+      "seat": 4,
+      "commands": 4091,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 50,
+      "hash": "f2349f773b1944d7094959b501ab5633f79f15fa2f044e348d2cfc3cce1018c6"
+    },
+    {
+      "seed": 1060533396,
+      "seat": 2,
+      "commands": 3050,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 47,
+      "hash": "e4a8534861e18308ed96e7675d690f4d2e011b02b6181b66912b4b8d74dff417"
+    },
+    {
+      "seed": 1063784483,
+      "seat": 1,
+      "commands": 3093,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "fa31e2330f862e67e6bebe91d097c52aa3ff3b0820c5b8aa05b0130798ac2ca3"
+    },
+    {
+      "seed": 1063784483,
+      "seat": 3,
+      "commands": 3723,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "5f3db4e529e764fa7484b62af903c0186f003de24e2b431d92501238bfeff0ba"
+    },
+    {
+      "seed": 1063784483,
+      "seat": 4,
+      "commands": 2217,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 41,
+      "hash": "726e1b0ab5b0bd14e60d092b4595f42304562b7889742f2ac53108979191163f"
+    },
+    {
+      "seed": 1063537744,
+      "seat": 2,
+      "commands": 3987,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 49,
+      "hash": "5f1dcaf2b77007116338ef34c928ac7c5a7b97adcf2a125b34d076f2eeedd431"
+    },
+    {
+      "seed": 1060039918,
+      "seat": 2,
+      "commands": 6768,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 44,
+      "hash": "f87743cac6d13a20c21c842dce126f24365c18268737e96a68f04c12a6bbc7ac"
+    },
+    {
+      "seed": 1060039918,
+      "seat": 4,
+      "commands": 9449,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 57,
+      "hash": "e6d4f3587bf5168e45887de079bf86922f5017be8ae21df39d499c67cf404164"
+    },
+    {
+      "seed": 1063291005,
+      "seat": 1,
+      "commands": 3114,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 58,
+      "hash": "d2a7b9e3899915f33670834fefe744666ed396dd42025e36fcbaa02327544f0c"
+    },
+    {
+      "seed": 1063291005,
+      "seat": 2,
+      "commands": 3583,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 61,
+      "hash": "1e58614a19b63640f97442c9eee9ecf0c5de19fa7dc998f728c55632f799a091"
+    },
+    {
+      "seed": 1066542092,
+      "seat": 2,
+      "commands": 1904,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 34,
+      "hash": "862f23f4114f953466d782ec6da39eaf8d9238fd91482a0f910a945c4aa0f5d7"
+    },
+    {
+      "seed": 1069793179,
+      "seat": 2,
+      "commands": 5191,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 68,
+      "hash": "a2576e10480d09a816006b0ccce374b75860c45b6c0c699661c40ef9f8ec4dd8"
+    },
+    {
+      "seed": 1069793179,
+      "seat": 4,
+      "commands": 5360,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 68,
+      "hash": "7e19232ca3483df7c45db9add35615fb913c0ef3e66d4490576c8a56a700551e"
+    },
+    {
+      "seed": 1063044266,
+      "seat": 2,
+      "commands": 3403,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "10329942d20ac4234b12a140115001523bbae33620d65773111c4796f0d3c93b"
+    },
+    {
+      "seed": 1063044266,
+      "seat": 4,
+      "commands": 3417,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "be9f9bca33d5a63d1a1d53dd897b9bc01ccfe3d9f2f1d9dfe0ac5eed6a7bff67"
+    },
+    {
+      "seed": 1066295353,
+      "seat": 1,
+      "commands": 4067,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 61,
+      "hash": "3474b92f93fafc36f202bfab18ab0a7da339809abad88bcfe471c6ce34ede16b"
+    },
+    {
+      "seed": 1066295353,
+      "seat": 2,
+      "commands": 3823,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 61,
+      "hash": "130f4de711dbd7b87f07801b693777327d0798f41b29ebc075802ee6001967a7"
+    },
+    {
+      "seed": 1066295353,
+      "seat": 3,
+      "commands": 3495,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 59,
+      "hash": "9816ad40147e25282c74878787e2937cf6f83016b84f2c9f9c22adbed5a756cb"
+    },
+    {
+      "seed": 1069546440,
+      "seat": 2,
+      "commands": 9984,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 57,
+      "hash": "c661cca75e82b7f28e9329c4f3d62827e59854574582c5442318264e857cc25d"
+    },
+    {
+      "seed": 1062797527,
+      "seat": 1,
+      "commands": 2689,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "1b4deac1ef670809944bf499b059bebbec1345240434ffc38c1389ef160c58d3"
+    },
+    {
+      "seed": 1062797527,
+      "seat": 2,
+      "commands": 2239,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "1180bb9eea5bfe32d742b1695d832e3a2e8bb9af02b7b3fda8d79ebc9c47a594"
+    },
+    {
+      "seed": 1062797527,
+      "seat": 3,
+      "commands": 2622,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "bae730aaf35d56a2c7e9c1da16b67dd5a71bcf2fc7fc5bf5b14e64447f06175d"
+    },
+    {
+      "seed": 1062797527,
+      "seat": 4,
+      "commands": 2095,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 41,
+      "hash": "69e5c9051b472912ca7edf5637f65b18ce1e958fe5212d2ffc8b71820087266f"
+    },
+    {
+      "seed": 1066048614,
+      "seat": 3,
+      "commands": 3475,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 48,
+      "hash": "bcac1bbd54c1e89e4ea3cf8fb42f4b9a09fcdcc197bc6d77eafbc64037990b41"
+    },
+    {
+      "seed": 1066048614,
+      "seat": 4,
+      "commands": 3843,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 49,
+      "hash": "60fcf311b6c8de1a7472ecb88136fd9857a8bf0fc7c8bdc3b2065a0205ed57af"
+    },
+    {
+      "seed": 1069299701,
+      "seat": 2,
+      "commands": 3078,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "ef4d7c406007367c2158c6caaa5c21ff135479df18187f8be9d5875a0b6c0abf"
+    },
+    {
+      "seed": 1069299701,
+      "seat": 3,
+      "commands": 2985,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "978d840e8b2089ccf45cfb0eaa7b8df1475529e21ba17041353e9a9ab52b7195"
+    },
+    {
+      "seed": 1065801875,
+      "seat": 1,
+      "commands": 2794,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "5235a680ce1358b507cb0b97fdfde70e641c7dad0e878734cddaafcc6701e7f9"
+    },
+    {
+      "seed": 1065801875,
+      "seat": 2,
+      "commands": 2878,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "28dab5d2c8f1d5af28c0d406dd4b112f5fa12d34dd89e596ea7497802b80a035"
+    },
+    {
+      "seed": 1065801875,
+      "seat": 4,
+      "commands": 2796,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 49,
+      "hash": "f53a6afae2e07035fcdefc85a9413437770fc165745ed5bd4a0113c8d33c5f20"
+    },
+    {
+      "seed": 1069052962,
+      "seat": 1,
+      "commands": 3245,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "39ef8ab338210ed4513644c20f1ce4c6e237bc4f8ee0551efda3c0c62f0b5ffb"
+    },
+    {
+      "seed": 1069052962,
+      "seat": 2,
+      "commands": 2852,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "0354a870c01096a2f7c86ba2f8df6c112ff9f4996831301aeaf5f195179020a5"
+    },
+    {
+      "seed": 1069052962,
+      "seat": 3,
+      "commands": 3235,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 44,
+      "hash": "2c3243df2365da6f21b98b3506ad2157a2397b944acb98d613cf8e02d47f1df4"
+    },
+    {
+      "seed": 1062304049,
+      "seat": 2,
+      "commands": 3526,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 59,
+      "hash": "c415787ab4e16890011fa751df8d92b9c26887a80b51784e6b2970c400dc5514"
+    },
+    {
+      "seed": 1065555136,
+      "seat": 2,
+      "commands": 5877,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 67,
+      "hash": "1a67c9cebd4a05dc42718a8663a33f999b58b2b138417cdfe56aa64e187eb87f"
+    },
+    {
+      "seed": 1065555136,
+      "seat": 3,
+      "commands": 5521,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 67,
+      "hash": "a9a6ca44968ebd54d8b241f2bc52e43d6cff70c0509e36d6070272c8ec00042c"
+    },
+    {
+      "seed": 1065555136,
+      "seat": 4,
+      "commands": 5924,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 67,
+      "hash": "19e989e80702b372bd2880f97038785d15bcaeb0a0e24e3938a1171226998053"
+    },
+    {
+      "seed": 1068806223,
+      "seat": 4,
+      "commands": 4516,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 61,
+      "hash": "1883448888f88ce26e428e3de16cc29a74ad93952bfa3199f0322ade4d1d40c9"
+    },
+    {
+      "seed": 1065308397,
+      "seat": 1,
+      "commands": 2941,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "34f4c947bdb815f0b810d68bc62e611253111ec9d731a5f84f72d6b6e1631cdc"
+    },
+    {
+      "seed": 1065308397,
+      "seat": 2,
+      "commands": 3241,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "ed42f3109f0fe7336e4f36a753812a882d7d6b9cbe73207321c7d6d2d266cfab"
+    },
+    {
+      "seed": 1065308397,
+      "seat": 3,
+      "commands": 3425,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "236f53916018c23a076bf4fde74f5524c0de83ba5c9dc9f6df48c1b755347ab2"
+    },
+    {
+      "seed": 1068559484,
+      "seat": 1,
+      "commands": 3194,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "832adcfef0b5506ca1aadbba8b14de0fadaf9ddc5faabccf1fefc226b9df7592"
+    },
+    {
+      "seed": 1068559484,
+      "seat": 2,
+      "commands": 3271,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "14e0698d4282e59465a54733d02459313d25d997097715379002eb425e8ab9f0"
+    },
+    {
+      "seed": 1068559484,
+      "seat": 3,
+      "commands": 2438,
+      "before": "timeout",
+      "wasWon": false,
+      "won": true,
+      "rounds": 43,
+      "hash": "98b65b21258ff4b3b8b5ad524a87324198080908cde6e4e260c75b4ef16b2a3f"
+    },
+    {
+      "seed": 1068559484,
+      "seat": 4,
+      "commands": 3528,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "ca05f4b69a35169a54cdf846e65a7e6d56edc031c11c25e7d93b5546bf6423a9"
+    },
+    {
+      "seed": 1061810571,
+      "seat": 3,
+      "commands": 3263,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 56,
+      "hash": "df8ec19acac923ae31d64744cd08f07c4a0b371025571eb952e690049b6cdfbb"
+    },
+    {
+      "seed": 1065061658,
+      "seat": 4,
+      "commands": 4284,
+      "before": "timeout",
+      "wasWon": false,
+      "won": false,
+      "rounds": 50,
+      "hash": "51bcf84832350b87642fd6767e9ba81e3690a0b69e3f69906ad7946fc1becd81"
+    }
+  ]
+}

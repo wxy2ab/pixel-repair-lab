@@ -1,0 +1,13 @@
+{
+  "split": "train",
+  "arm": "guard",
+  "count": 84,
+  "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+  "games": 252,
+  "sha": "5eb1b73b0f10dc0797e48139dd241f64be756f5f724a4575c79598a9f7187b05",
+  "wins": 143,
+  "timeouts": 14,
+  "changed": 83,
+  "actions": 139,
+  "pairs": 65
+}

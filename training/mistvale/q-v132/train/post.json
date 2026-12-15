@@ -1,0 +1,13 @@
+{
+  "split": "train",
+  "arm": "post",
+  "count": 84,
+  "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+  "games": 252,
+  "sha": "0444eb8930976422aad0f4514eaa3521d48a2aa7b494f5c1df934374e3193fdb",
+  "wins": 148,
+  "timeouts": 16,
+  "changed": 25,
+  "actions": 35,
+  "pairs": 6
+}

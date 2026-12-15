@@ -1,0 +1,11 @@
+{
+  "key": "replay/reserve",
+  "rival": "v131",
+  "digest": "58db9e9f8f0b029e93ffd487b8bcea2a655dddb66d8a9831f1b98f549ecdeb3d",
+  "sha": "e04f7904cefa9fb19d7459491e5d12aec322ad6c87db3a2a79a535b6b905d269",
+  "games": 324,
+  "maps": 108,
+  "wins": 117,
+  "timeouts": 119,
+  "changed": 203
+}

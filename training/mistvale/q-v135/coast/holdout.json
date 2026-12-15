@@ -1,0 +1,24 @@
+{
+  "digest": "137e089b28a4bdc6bed7cddc8b09252fb0292354e28754e5e3cc445a8c6f11a3",
+  "sha": "53db513e462533a5cce3576e3690aeeb4addb774a9324c0855e0167058eca29b",
+  "scores": {
+    "v131": {
+      "n": 48,
+      "priorWins": 2,
+      "wins": 0,
+      "priorTimeouts": 28,
+      "timeouts": 38,
+      "gained": 0,
+      "lost": 2
+    },
+    "v124": {
+      "n": 48,
+      "priorWins": 7,
+      "wins": 13,
+      "priorTimeouts": 1,
+      "timeouts": 6,
+      "gained": 10,
+      "lost": 4
+    }
+  }
+}

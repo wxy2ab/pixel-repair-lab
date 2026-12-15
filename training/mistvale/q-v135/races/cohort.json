@@ -1,0 +1,89 @@
+{
+  "picks": [
+    {
+      "mode": "base",
+      "all": {
+        "games": 58,
+        "wins": 4,
+        "timeouts": 23
+      },
+      "v124": {
+        "games": 29,
+        "wins": 4,
+        "timeouts": 1
+      },
+      "v131": {
+        "games": 29,
+        "wins": 0,
+        "timeouts": 22
+      },
+      "train": {
+        "games": 28,
+        "wins": 3,
+        "timeouts": 12
+      },
+      "confirm": {
+        "games": 30,
+        "wins": 1,
+        "timeouts": 11
+      }
+    },
+    {
+      "mode": "c5",
+      "all": {
+        "games": 58,
+        "wins": 14,
+        "timeouts": 21
+      },
+      "v124": {
+        "games": 29,
+        "wins": 13,
+        "timeouts": 0
+      },
+      "v131": {
+        "games": 29,
+        "wins": 1,
+        "timeouts": 21
+      },
+      "train": {
+        "games": 28,
+        "wins": 10,
+        "timeouts": 10
+      },
+      "confirm": {
+        "games": 30,
+        "wins": 4,
+        "timeouts": 11
+      }
+    },
+    {
+      "mode": "a2",
+      "all": {
+        "games": 58,
+        "wins": 7,
+        "timeouts": 22
+      },
+      "v124": {
+        "games": 29,
+        "wins": 4,
+        "timeouts": 2
+      },
+      "v131": {
+        "games": 29,
+        "wins": 3,
+        "timeouts": 20
+      },
+      "train": {
+        "games": 28,
+        "wins": 4,
+        "timeouts": 10
+      },
+      "confirm": {
+        "games": 30,
+        "wins": 3,
+        "timeouts": 12
+      }
+    }
+  ],
+  "choice": "c5"
+}
