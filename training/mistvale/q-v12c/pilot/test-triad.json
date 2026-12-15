@@ -1,0 +1,18 @@
+{
+  "digest": "afe827559f8351f065096acb27a03e692b61aa5d35eb811fe40e39befeded41c",
+  "sha256": "9915104444611c27b4025b9134f70b14f7f590560ba87204178ebcb701f93a72",
+  "stats": [
+    {
+      "plan": "isolation",
+      "games": 72,
+      "wins": 36,
+      "draws": 10
+    },
+    {
+      "plan": "citadel",
+      "games": 36,
+      "wins": 21,
+      "draws": 2
+    }
+  ]
+}

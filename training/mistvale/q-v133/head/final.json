@@ -1,0 +1,13 @@
+{
+  "split": "head",
+  "arm": "final",
+  "count": 36,
+  "model": "ac27d3591dd2c61a1d30cea6875bebd6b768b41ecf57d7a4dd48bf2c2c80ad16",
+  "games": 324,
+  "sha": "2f8db1300c73ba40844649f9c1fe65d6958ef7df93fd9d3b7009bd32eeed50a1",
+  "wins": 72,
+  "timeouts": 150,
+  "changed": 283,
+  "actions": 3219,
+  "pairs": 0
+}

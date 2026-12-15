@@ -1,0 +1,103 @@
+{
+  "model": {
+    "full": [
+      1,
+      2
+    ],
+    "other": []
+  },
+  "stats": {
+    "groups": {
+      "other/1": {
+        "fog": "other",
+        "cap": 1,
+        "count": 33,
+        "before": 15,
+        "after": 12,
+        "gained": 6,
+        "lost": 9,
+        "lower": 0.255654,
+        "admit": false
+      },
+      "full/1": {
+        "fog": "full",
+        "cap": 1,
+        "count": 37,
+        "before": 13,
+        "after": 21,
+        "gained": 13,
+        "lost": 5,
+        "lower": 0.572799,
+        "admit": true
+      },
+      "full/3": {
+        "fog": "full",
+        "cap": 3,
+        "count": 15,
+        "before": 10,
+        "after": 10,
+        "gained": 0,
+        "lost": 0,
+        "lower": 0,
+        "admit": false
+      },
+      "full/0": {
+        "fog": "full",
+        "cap": 0,
+        "count": 16,
+        "before": 14,
+        "after": 9,
+        "gained": 0,
+        "lost": 5,
+        "lower": 0,
+        "admit": false
+      },
+      "full/2": {
+        "fog": "full",
+        "cap": 2,
+        "count": 25,
+        "before": 14,
+        "after": 19,
+        "gained": 7,
+        "lost": 2,
+        "lower": 0.566058,
+        "admit": true
+      },
+      "other/3": {
+        "fog": "other",
+        "cap": 3,
+        "count": 7,
+        "before": 4,
+        "after": 4,
+        "gained": 0,
+        "lost": 0,
+        "lower": 0,
+        "admit": false
+      },
+      "other/0": {
+        "fog": "other",
+        "cap": 0,
+        "count": 6,
+        "before": 6,
+        "after": 4,
+        "gained": 0,
+        "lost": 2,
+        "lower": 0,
+        "admit": false
+      },
+      "other/2": {
+        "fog": "other",
+        "cap": 2,
+        "count": 11,
+        "before": 9,
+        "after": 8,
+        "gained": 1,
+        "lost": 2,
+        "lower": 0.105776,
+        "admit": false
+      }
+    },
+    "before": 85,
+    "wins": 98
+  }
+}

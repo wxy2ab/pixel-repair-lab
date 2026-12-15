@@ -1,0 +1,218 @@
+{
+  "digest": "1fda4cb0a4481e15acb08c048079eeaac378cd6ee980dfc0944ccb6767b557fd",
+  "sha": "4099407466b1286a3ce3762cdc0591a92a79437aa03e03733f153dddaad852e2",
+  "games": 432,
+  "wins": 157,
+  "timeouts": 148,
+  "selected": "late",
+  "metrics": {
+    "supply": {
+      "wins": 158,
+      "timeouts": 147,
+      "dw": 1,
+      "dt": -1,
+      "rescued": 7,
+      "lost": 3,
+      "newTimeouts": 9,
+      "slipped": 6,
+      "bySize": [
+        1,
+        0,
+        0
+      ],
+      "value": 7,
+      "consistent": 0,
+      "adjusted": 7,
+      "groups": [
+        {
+          "wins": 79,
+          "timeouts": 74,
+          "dw": 0,
+          "dt": -1,
+          "rescued": 4,
+          "lost": 1,
+          "newTimeouts": 4,
+          "slipped": 4,
+          "bySize": [
+            1,
+            -1,
+            0
+          ],
+          "value": -54
+        },
+        {
+          "wins": 79,
+          "timeouts": 73,
+          "dw": 1,
+          "dt": 0,
+          "rescued": 3,
+          "lost": 2,
+          "newTimeouts": 5,
+          "slipped": 2,
+          "bySize": [
+            0,
+            1,
+            0
+          ],
+          "value": 36
+        }
+      ]
+    },
+    "rush": {
+      "wins": 158,
+      "timeouts": 148,
+      "dw": 1,
+      "dt": 0,
+      "rescued": 7,
+      "lost": 2,
+      "newTimeouts": 9,
+      "slipped": 6,
+      "bySize": [
+        1,
+        -2,
+        2
+      ],
+      "value": -34,
+      "consistent": 0,
+      "adjusted": -34,
+      "groups": [
+        {
+          "wins": 79,
+          "timeouts": 73,
+          "dw": 0,
+          "dt": -2,
+          "rescued": 4,
+          "lost": 2,
+          "newTimeouts": 4,
+          "slipped": 4,
+          "bySize": [
+            1,
+            -2,
+            1
+          ],
+          "value": -88
+        },
+        {
+          "wins": 79,
+          "timeouts": 75,
+          "dw": 1,
+          "dt": 2,
+          "rescued": 3,
+          "lost": 0,
+          "newTimeouts": 5,
+          "slipped": 2,
+          "bySize": [
+            0,
+            0,
+            1
+          ],
+          "value": 54
+        }
+      ]
+    },
+    "late": {
+      "wins": 159,
+      "timeouts": 149,
+      "dw": 2,
+      "dt": 1,
+      "rescued": 7,
+      "lost": 1,
+      "newTimeouts": 9,
+      "slipped": 5,
+      "bySize": [
+        1,
+        -1,
+        2
+      ],
+      "value": 105,
+      "consistent": -1,
+      "adjusted": 43,
+      "groups": [
+        {
+          "wins": 78,
+          "timeouts": 76,
+          "dw": -1,
+          "dt": 1,
+          "rescued": 2,
+          "lost": 0,
+          "newTimeouts": 3,
+          "slipped": 3,
+          "bySize": [
+            1,
+            -2,
+            0
+          ],
+          "value": -183
+        },
+        {
+          "wins": 81,
+          "timeouts": 73,
+          "dw": 3,
+          "dt": 0,
+          "rescued": 5,
+          "lost": 1,
+          "newTimeouts": 6,
+          "slipped": 2,
+          "bySize": [
+            0,
+            1,
+            2
+          ],
+          "value": 263
+        }
+      ]
+    },
+    "hold": {
+      "wins": 156,
+      "timeouts": 148,
+      "dw": -1,
+      "dt": 0,
+      "rescued": 4,
+      "lost": 2,
+      "newTimeouts": 6,
+      "slipped": 5,
+      "bySize": [
+        0,
+        -2,
+        1
+      ],
+      "value": -229,
+      "consistent": -1,
+      "adjusted": -279,
+      "groups": [
+        {
+          "wins": 78,
+          "timeouts": 75,
+          "dw": -1,
+          "dt": 0,
+          "rescued": 2,
+          "lost": 1,
+          "newTimeouts": 3,
+          "slipped": 3,
+          "bySize": [
+            0,
+            -2,
+            1
+          ],
+          "value": -192
+        },
+        {
+          "wins": 78,
+          "timeouts": 73,
+          "dw": 0,
+          "dt": 0,
+          "rescued": 2,
+          "lost": 1,
+          "newTimeouts": 3,
+          "slipped": 2,
+          "bySize": [
+            0,
+            0,
+            0
+          ],
+          "value": -37
+        }
+      ]
+    }
+  }
+}

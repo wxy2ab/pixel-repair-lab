@@ -1,0 +1,27 @@
+{
+  "training": {
+    "league": {
+      "maps": 984,
+      "games": 5427
+    },
+    "economy": {
+      "maps": 90,
+      "games": 270
+    },
+    "air": {
+      "maps": 90,
+      "games": 246
+    }
+  },
+  "model": "dfa935a67e93e19078ef1a3a5f0b18f7d650263dd4b7300e6024a8bb37f422d6",
+  "dev": 162,
+  "test": 648,
+  "maps": 216,
+  "challenge": {
+    "maps": 24,
+    "games": 432
+  },
+  "current": "e7b41faf5dbd63ff948766915342f8b395e333f96d752f6d610a24ca9ff196fc",
+  "reference": "95749743dcf9409e3c37fcbe1a3d74434b47724e434c01e20aaf96f50379517e",
+  "digest": "e857e5dd8ef4a45d49fef49348741582a0c9f88e36d291d172c88c970a5f2349"
+}

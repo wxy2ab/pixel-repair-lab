@@ -1,0 +1,191 @@
+{
+  "arms": [
+    "prior",
+    "line",
+    "combined",
+    "press",
+    "surge"
+  ],
+  "modes": {
+    "prior": {
+      "sha": "3a965871d6687c75ada035f8f9b97c47870298cf81305ec489237832e54f5b4e",
+      "wins": 107,
+      "gained": 0,
+      "lost": 0,
+      "leaders": 0,
+      "eliminate": 0,
+      "timeouts": 15
+    },
+    "line": {
+      "sha": "c53392d535943c7346492d1266cfd5234650bddc0efa99159ec3cbe14dadcf87",
+      "wins": 112,
+      "gained": 19,
+      "lost": 14,
+      "leaders": 2,
+      "eliminate": 3,
+      "timeouts": 13
+    },
+    "combined": {
+      "sha": "19da2da05b7534ea6127b1fa734ebf13ec5c11991691366414322a08c662a97b",
+      "wins": 114,
+      "gained": 24,
+      "lost": 17,
+      "leaders": 9,
+      "eliminate": -2,
+      "timeouts": 14
+    },
+    "press": {
+      "sha": "eba83c11d81af0e721a9806a3a2a6e727c59493f5ad73b022c3561541ed31f23",
+      "wins": 116,
+      "gained": 27,
+      "lost": 18,
+      "leaders": 7,
+      "eliminate": 2,
+      "timeouts": 14
+    },
+    "surge": {
+      "sha": "1d109dd488bd252744abc5d3bb956efcce92167010c0263a9af032b7019c294a",
+      "wins": 120,
+      "gained": 29,
+      "lost": 16,
+      "leaders": 10,
+      "eliminate": 3,
+      "timeouts": 14
+    },
+    "reserve": {
+      "sha": "8c2cbab1eaabda1e647f2edc19cd49c0a7afde2b3d0f6217de50417290a2b306",
+      "wins": 108,
+      "gained": 12,
+      "lost": 11,
+      "leaders": 2,
+      "eliminate": -1,
+      "timeouts": 15
+    },
+    "growth": {
+      "sha": "6ec9606a74d7df8c8314b4059c1387245af8aff70b0a1abfb2c2d811a4c06547",
+      "wins": 106,
+      "gained": 11,
+      "lost": 12,
+      "leaders": 3,
+      "eliminate": -4,
+      "timeouts": 13
+    },
+    "valor": {
+      "sha": "623feee09dee37529a598ad6d6c80e723111dc9d661f4c36c558f283cd254e2b",
+      "wins": 97,
+      "gained": 30,
+      "lost": 40,
+      "leaders": -7,
+      "eliminate": -3,
+      "timeouts": 14
+    }
+  },
+  "scores": {
+    "eliminate/duel": [
+      0,
+      0.036759,
+      -0.007108,
+      0.038602,
+      0.049511
+    ],
+    "eliminate/multi": [
+      0,
+      0.017739,
+      -0.003829,
+      0.013466,
+      0.026105
+    ],
+    "leaders/duel": [
+      0,
+      0.00564,
+      0.039146,
+      0.035094,
+      0.050775
+    ],
+    "leaders/multi": [
+      0,
+      0.025785,
+      0.07667,
+      0.063546,
+      0.0911
+    ]
+  },
+  "cells": {
+    "eliminate/duel": "surge",
+    "eliminate/multi": "surge",
+    "leaders/duel": "surge",
+    "leaders/multi": "surge"
+  },
+  "folds": [
+    {
+      "eliminate/duel": "press",
+      "eliminate/multi": "surge",
+      "leaders/duel": "surge",
+      "leaders/multi": "surge"
+    },
+    {
+      "eliminate/duel": "surge",
+      "eliminate/multi": "surge",
+      "leaders/duel": "combined",
+      "leaders/multi": "combined"
+    },
+    {
+      "eliminate/duel": "surge",
+      "eliminate/multi": "surge",
+      "leaders/duel": "surge",
+      "leaders/multi": "surge"
+    },
+    {
+      "eliminate/duel": "surge",
+      "eliminate/multi": "surge",
+      "leaders/duel": "surge",
+      "leaders/multi": "surge"
+    },
+    {
+      "eliminate/duel": "surge",
+      "eliminate/multi": "line",
+      "leaders/duel": "surge",
+      "leaders/multi": "surge"
+    },
+    {
+      "eliminate/duel": "surge",
+      "eliminate/multi": "surge",
+      "leaders/duel": "surge",
+      "leaders/multi": "surge"
+    }
+  ],
+  "fitted": {
+    "games": 216,
+    "maps": 72,
+    "wins": 120,
+    "previousWins": 107,
+    "rate": 55.6,
+    "previousRate": 49.5,
+    "kept": 91,
+    "gained": 29,
+    "lost": 16,
+    "neither": 80,
+    "gapPP": 6,
+    "gapCI": [
+      0.9,
+      11.6
+    ]
+  },
+  "outOfFold": {
+    "games": 216,
+    "maps": 72,
+    "wins": 115,
+    "previousWins": 107,
+    "rate": 53.2,
+    "previousRate": 49.5,
+    "kept": 88,
+    "gained": 27,
+    "lost": 19,
+    "neither": 82,
+    "gapPP": 3.7,
+    "gapCI": [
+      -1.9,
+      9.3
+    ]
+  }
+}

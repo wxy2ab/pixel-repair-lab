@@ -1,0 +1,175 @@
+{
+  "maps": 24,
+  "model": "dfa935a67e93e19078ef1a3a5f0b18f7d650263dd4b7300e6024a8bb37f422d6",
+  "all": {
+    "games": 432,
+    "wins": 257,
+    "losses": 164,
+    "timeouts": 11
+  },
+  "report": {
+    "all/1": {
+      "games": 48,
+      "wins": 28,
+      "losses": 20,
+      "timeouts": 0,
+      "first": {
+        "games": 24,
+        "wins": 16,
+        "losses": 8,
+        "timeouts": 0
+      },
+      "second": {
+        "games": 24,
+        "wins": 12,
+        "losses": 12,
+        "timeouts": 0
+      }
+    },
+    "all/2": {
+      "games": 48,
+      "wins": 27,
+      "losses": 17,
+      "timeouts": 4,
+      "first": {
+        "games": 24,
+        "wins": 14,
+        "losses": 9,
+        "timeouts": 1
+      },
+      "second": {
+        "games": 24,
+        "wins": 13,
+        "losses": 8,
+        "timeouts": 3
+      }
+    },
+    "all/3": {
+      "games": 48,
+      "wins": 34,
+      "losses": 14,
+      "timeouts": 0,
+      "first": {
+        "games": 24,
+        "wins": 18,
+        "losses": 6,
+        "timeouts": 0
+      },
+      "second": {
+        "games": 24,
+        "wins": 16,
+        "losses": 8,
+        "timeouts": 0
+      }
+    },
+    "partial/1": {
+      "games": 48,
+      "wins": 19,
+      "losses": 28,
+      "timeouts": 1,
+      "first": {
+        "games": 24,
+        "wins": 10,
+        "losses": 13,
+        "timeouts": 1
+      },
+      "second": {
+        "games": 24,
+        "wins": 9,
+        "losses": 15,
+        "timeouts": 0
+      }
+    },
+    "partial/2": {
+      "games": 48,
+      "wins": 25,
+      "losses": 22,
+      "timeouts": 1,
+      "first": {
+        "games": 24,
+        "wins": 15,
+        "losses": 8,
+        "timeouts": 1
+      },
+      "second": {
+        "games": 24,
+        "wins": 10,
+        "losses": 14,
+        "timeouts": 0
+      }
+    },
+    "partial/3": {
+      "games": 48,
+      "wins": 33,
+      "losses": 12,
+      "timeouts": 3,
+      "first": {
+        "games": 24,
+        "wins": 19,
+        "losses": 2,
+        "timeouts": 3
+      },
+      "second": {
+        "games": 24,
+        "wins": 14,
+        "losses": 10,
+        "timeouts": 0
+      }
+    },
+    "off/1": {
+      "games": 48,
+      "wins": 32,
+      "losses": 16,
+      "timeouts": 0,
+      "first": {
+        "games": 24,
+        "wins": 19,
+        "losses": 5,
+        "timeouts": 0
+      },
+      "second": {
+        "games": 24,
+        "wins": 13,
+        "losses": 11,
+        "timeouts": 0
+      }
+    },
+    "off/2": {
+      "games": 48,
+      "wins": 29,
+      "losses": 19,
+      "timeouts": 0,
+      "first": {
+        "games": 24,
+        "wins": 14,
+        "losses": 10,
+        "timeouts": 0
+      },
+      "second": {
+        "games": 24,
+        "wins": 15,
+        "losses": 9,
+        "timeouts": 0
+      }
+    },
+    "off/3": {
+      "games": 48,
+      "wins": 30,
+      "losses": 16,
+      "timeouts": 2,
+      "first": {
+        "games": 24,
+        "wins": 14,
+        "losses": 8,
+        "timeouts": 2
+      },
+      "second": {
+        "games": 24,
+        "wins": 16,
+        "losses": 8,
+        "timeouts": 0
+      }
+    }
+  },
+  "sha": "1f89dbfab1a662deb1a429a4ff9a4774a26e150d7834235e765c85d126983841"
+}

@@ -1,0 +1,17 @@
+{
+  "sha": "9e82d5e8722e51e959ac56df950be98bb5fc4b7408e63a50c4d1fc530f2f3bf9",
+  "head": {
+    "maps": 108,
+    "timeoutMaps": 47,
+    "games": 324,
+    "timeoutSeats": 158,
+    "winningSeats": 61
+  },
+  "replay": {
+    "maps": 108,
+    "timeoutMaps": 48,
+    "games": 324,
+    "timeoutSeats": 155,
+    "winningSeats": 60
+  }
+}

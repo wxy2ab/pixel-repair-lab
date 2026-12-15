@@ -1,16 +1,95 @@
 # 雾河战记 · 超级托管和搜索训练
 
-### V11 主力与 V12.1 挑战者
+### V13.6b 收尾版 / V13.6b Finisher
 
-在单层 33×25 或 41×31 的随机战略或经营图中，己方回合连续点村庄计数 12 次，再点金币 2 次，解锁超级托管。打开托管面板，启用「大地图指挥」，选择「V12.1 挑战者」。设置为「均衡」「辅助培养」，优先对手选「自动」，再点「托管一回合」或「连续托管」。大地图指挥默认关闭，换图或刷新后需要重新启用。
+解锁和地图范围与下方 V13.6 相同，命令行使用 `--super --v136b`。收尾版平时沿用 V13.5。最后 11 回合内会检查超时风险、当前胜算、领主安危和建设进度，再决定是否改用后续训练筛选的战术。V13.6 复盘版保留了较早介入的策略。两者均需手动选择，实战成绩与多次尝试同一局的搜索成绩分别记录在[实战与复盘报告](../../training/mistvale/q-v136/README.md)中。
 
-- **V11 主力**仍是打开大地图指挥时的默认选择，保留低损耗搜索和手动重试方案。
-- **V12.1 挑战者**支持两到四方。两方战略图击败领主的任务中，无配额时沿用 V12 的攻势模型。有配额时会根据可用操作、资源丰度、地图距离和兵种选择补给方案，决定何时转向锻造、守城或集中推进。
-- 在三四方混战、经营和全歼任务中，V12.1 会结合城镇建设目标、兵种和迷雾选择方案，接敌后重新检查守城、补给和追击的时机。推理在本地完成，内部估值不在界面显示。剧情关和单步建议维持原有处理方式。
+Finisher uses the same unlock and map settings as Replay below. Use `--super --v136b` on the command line. It follows V13.5 until at most eleven rounds remain. It then checks timeout risk, win prospects, lord safety and city progress before changing tactics. Both versions are opt-in. The report separates one-shot matches from repeated offline search.
 
-命令行模拟时搭配 `--super` 使用 `--v11` 或 `--v12`，后者调用 V12.1。参阅 [V12.1 训练与分组实测](../../training/mistvale/q-v12x/README.md)、[历史 V12 双人对战](../../training/mistvale/q-v12/README.md) 和 [V11 主力](../../training/mistvale/q-v11/README.md)。
+### V13.6 复盘版 / V13.6 Replay
 
-On a 33×25 or 41×31 single-layer random war or city map, tap the village count 12 times and gold twice during your turn. In Super Autoplay, enable **Large map command** and select **V12.1 Challenger**. Choose Balanced, Assist and Auto focus, then One round or Continuous. The switch starts off and resets on reload or map change. V11 Main remains the initial choice. V12.1 learns supply plans for restricted duels, keeps the V12 offensive model in open duels and uses a separate model for three or four armies, city missions and elimination. Inference runs offline. Campaign scripts and single-step suggestions keep their existing controllers.
+己方回合连续点村庄计数 12 次，再点金币 2 次。在超级托管中开启「大地图指挥」，选择「V13.6 复盘版」。使用均衡、辅助培养和自动选择对手。支持 2 至 4 方、尺寸 3 或 4 的单层地表战略和经营地图。刷新后默认关闭，可以随时选回 V13.5。命令行使用 `--super --v136`。
+
+离线训练会回到旧对局的某个回合，替换一段行动，让其他各方重新应对。下一轮从得分更高的走法继续搜索。实战时浏览器只加载训练得到的权重，根据可见战况判断是否需要改变原方案。每局照常进行一次。查阅[训练数据、续训命令和独立评测](../../training/mistvale/q-v136/README.md)。
+
+During your turn, tap the village count twelve times, then gold twice. Enable Large map command in Super Autoplay and select V13.6 Replay with Balanced, Assist and Auto focus. It runs offline on single-layer war and city maps of sizes 3 and 4 with two to four sides. Reloading disables large map command. V13.5 remains available. Use `--super --v136` on the command line.
+
+Offline training changes a span of decisions in a recorded match, lets opponents react, then continues searching from the best line found. During play the browser uses learned weights and the current observation to decide when to switch tactics. A live game has one attempt.
+
+### V13.5 围城版 / V13.5 Siegecraft
+
+己方回合连续点村庄计数 12 次，再点金币 2 次。打开超级托管，启用「大地图指挥」，选择「V13.5 围城版」。使用均衡、辅助培养和自动选择对手。大地图指挥默认关闭，刷新后需要重新开启。原来的 V11 至 V13.4 仍可选。可在浏览器离线运行，命令行使用 `--super --v135`。
+
+支持 2 至 4 方、尺寸 3 或 4 的单层地表战略与经营地图。指挥官会比较夺取集市、圣堂和资源点的收益与放弃本轮进攻的损失。能直接击败领主时优先集中火力，主城遇险时暂停分兵。城镇操作受限时会按训练结果选择集结、断供和重铠补员的组合。亡灵双人局调整了前 13 回合的部署。模型分数不会显示在战斗界面。详见[实战结果与重放方法](../../training/mistvale/q-v135/README.md)。
+
+During your turn, tap the village count twelve times, then gold twice. Enable Large map command in Super Autoplay and choose V13.5 Siegecraft with Balanced, Assist and Auto focus. It runs offline on single-layer war and city maps of sizes 3 and 4 with two to four armies. Reloading disables large map command. Previous releases remain available.
+
+The commander weighs disrupting enemy income and healing against lost attacks. It can assemble a second wave, reissue recovered gear, and equip Drakeplate when finances and town limits permit. Undead duels use a different opening for thirteen turns. The CLI flags are `--super --v135`.
+
+### V13.4 攻坚版 / V13.4 Siege
+
+己方回合连续点村庄计数 12 次，接着点金币 2 次。在超级托管中启用「大地图指挥」，选择「V13.4 攻坚版」。保持均衡、辅助培养和自动选择对手。刷新后大地图指挥关闭，再次开启时默认选 V11。支持 2–4 方、尺寸 3 或 4、单层地表的普通战略与经营地图。剧情战役、解谜和其他不支持的场景继续使用原来的调度。命令行使用 `--super --v134`。
+
+攻城前先估计各部队本轮能站到哪些位置、能否合力击败敌军领主。一个位置只分给一支部队，移动和出手后重新评估。模型根据视野内的兵力、城镇条件和可用增援判断何时集结。从第 14 回合起，条件允许时升级锻坊、打造赤焰徽印，优先分配给能攻击敌方领主的部队。海族和亡灵双人局以 V13.1 的部署为基础，混战保留 V13.3 的部署。可在本地离线运行，战斗界面不显示内部评分。详见 [训练、复盘与对战结果](../../training/mistvale/q-v134/README.md)。
+
+During your turn, tap the village count twelve times, then gold twice. Enable Large map command under Super Autoplay and choose V13.4 Siege with Balanced, Assist and Auto focus. It works offline on large, single-layer war and city maps with two to four armies. Reloading disables the option. V11 remains the initial selection. The controller checks unique firing positions, nearby defenders and reinforcements before committing to a siege. Tidekin and undead duels use the V13.1 opening policy. Multiplayer games retain the V13.3 base.
+
+### V13.3 研判版 / V13.3 Adaptive
+
+己方回合连续点村庄计数 12 次，再点金币 2 次。打开超级托管的「大地图指挥」，选择「V13.3 研判版」，使用均衡、辅助培养和自动选择对手。刷新会关闭大地图指挥，下次开启默认选 V11。V13.3 支持 2–4 方、尺寸 3 或 4、单层地表的普通战略和经营地图。剧情战役、解谜等其他地图沿用原调度和回退规则。
+
+模型按可见接敌情况，比较原定射击点与邻近位置。它会估计敌军下一次行动是否继续追击、能否转攻另一支部队，并用实战中两轮的承伤、输出和阵亡情况判断站位收益。预先布阵要有友军接应，且不占用已经可以发动的攻击。资源强化优先给已确定要出手的单位。设备可完全离线推理，内部评分不会出现在战斗界面。命令行使用 `--super --v133`。详见 [实战训练与对照](../../training/mistvale/q-v133/README.md)。
+
+During your turn, tap the village count twelve times and gold twice. Enable Large map command in Super Autoplay, then select V13.3 Adaptive with Balanced, Assist and Auto focus. The model compares two cycles of potential gains and losses under different enemy responses. Inference runs offline on large single-layer war and city maps. Reloading disables this option. V11 remains the initial selection.
+
+### V13.2 预判版 / V13.2 lookahead
+
+己方回合连续点村庄计数 12 次、金币 2 次，启用超级托管的「大地图指挥」，选「V13.2 预判版」。选择均衡、辅助培养，优先对手设为自动。刷新后大地图指挥仍关闭。V13.1 和更早版本保留原有选项。
+
+V13.2 在小规模无雾接敌时预测敌军一到两回合的进路，推演敌人回击，比较提前布阵与原地等待。迷雾图和原定射击点沿用 V13.1 的决策。评分只供程序内部使用。离线命令行参数为 `--super --v132`。见 [训练记录与复现](../../training/mistvale/q-v132/README.md)。
+
+During your turn, tap the village counter twelve times and gold twice. Enable Large map command under Super Autoplay and choose V13.2 Lookahead with Balanced, Assist and Auto focus. V13.2 evaluates future firing positions and enemy replies. Some situations retain V13.1. The same map restrictions apply. Reloading disables this option.
+
+### V13.1 联合作战 / V13.1 combined arms
+
+己方回合连续点村庄计数 12 次，再点金币 2 次。打开超级托管中的「大地图指挥」，选「V13.1」。保持均衡、辅助培养和自动集火。限次地图会依据公开的战场规则选择经营、集结或要塞防御方案。海族和云翼族还会比较弓兵与法师、护卫的组合。不限制城镇操作时沿用首版 V13。原有 V11、V12.4 和 V13 都可以单独选择。刷新后大地图指挥关闭，重新开启时默认选择 V11。
+
+V13.1 与 V13 的地图范围相同，所有权重都随游戏离线加载。训练与独立换位对战的命令见 [训练记录](../../training/mistvale/q-v131/README.md)。命令行模拟用 `--super --v131`。
+
+During your turn, tap the village counter twelve times and gold twice. Open Super Autoplay, enable Large map command and select V13.1 with Balanced, Assist and Auto focus. The same single-layer war and city maps supported by V13 are available. The model runs entirely offline. It keeps the original V13 on unrestricted maps. Switching back to V13, V12.4 or V11 is supported. Reloading disables Large map command.
+
+### V13 离线试验版 / V13 offline preview
+
+在己方回合连续点村庄计数 12 次，再点金币 2 次。打开超级托管的「大地图指挥」，选「V13 试验版」。保持「均衡」「辅助培养」和「自动」集火，选择「托管一回合」或「连续托管」。适用 33×25 和 41×31 单层随机战略及经营图。默认关闭，原有的 V11 和 V12.4 仍可独立选择。
+
+V13 在局中评估兵力、威胁、工程和补给。攻击候选会考虑第二个友军能否接续出手。全歼战会留兵保护领主并在合适的时候补兵。模型与游戏一起离线运行，不会上传对局，也不会在浏览器内训练。模拟器可用 `--super --v13`。参阅 [训练和评测记录](../../training/mistvale/q-v13/README.md)。
+
+During your turn on a single-layer 33×25 or 41×31 random war or city map, tap the village counter 12 times, then gold twice. In Super Autoplay turn on **Large map command** and select **V13 Preview**, Balanced, Assist and Auto focus. Choose One round or Continuous. V13 runs locally with embedded weights. It starts disabled. V11 and V12.4 remain available.
+
+### V11 主力与 V12.4 挑战者
+
+在 33×25 或 41×31 的单层随机战略或经营地图中，己方回合连续点击村庄计数 12 次，再点击金币 2 次。开启超级托管中的「大地图指挥」，选择「V12.4 挑战者」。保持「均衡」「辅助培养」和「自动」集火，再选择「托管一回合」或「连续托管」。大地图指挥默认关闭，开启后默认选择 V11。切换地图或刷新会清除这次选择。
+
+V12.4 分开训练海族三方全歼、海族四方和亡灵四方。海族在城边集结远程兵力，评估何时转向外圈截击。亡灵可以收拢近卫或集中飞行部队推进。各组以训练对局的结果决定是否启用新战术。其他多人组合保留 V12.3。
+
+双人仅在海族全雾领主战且每回合限 1–2 次城镇操作时使用补给纵队。不限次地图上可以连续交易和建设，沿用 V12.2 的出击时机。其余双人场景也使用 V12.2。兵种数值沿用 V12.3，所有阵营的规则一致。模拟器选项仍为 `--super --v12`。详见 [V12.4 分组训练与实战评测](../../training/mistvale/q-v12d/README.md)。
+
+During your turn on a single-layer 33×25 or 41×31 random war or city map, tap the village count 12 times and gold twice. In Super Autoplay, enable **Large map command** and select **V12.4 Challenger**. Keep Balanced, Assist and Auto focus. The feature starts off and defaults to V11 Main. Reloading or switching maps clears the selection.
+
+V12.4 trains separate policies for three-way Tidekin elimination, four-way Tidekin and four-way Duskborn. Other multiplayer armies retain V12.3. In duels, only full-fog Tidekin leader matches with one or two town actions per round use the supply column. All other duels use V12.2 under the same V12.3 unit balance. See [V12.4 training and evaluation](../../training/mistvale/q-v12d/README.md).
+
+### V12.3 历史版本 / Historical release
+
+- 海族珊瑚弩手的招募费为 15 金，基础攻击为 8×3，物防为 5%。晋升潮线狙手后射程为 4。另一分支雾港游哨依旧保留近战。两栖、水面加成和陆地移动代价保持不变。该调整对玩家、电脑和各版本托管一同生效。
+- 双方以击败领主为目标时，海族在全迷雾下优先积攒云海号角、集结远程兵力，遭到威胁时回防。部分迷雾或无雾时沿用 V12.2 的策略。其他种族按城镇限额选择方案。交易也会消耗一次城镇操作。
+- 三方全歼按资源丰度选方案。低、中产量开局会根据城堡间距安排近城防守，后期分区搜索残军。高产量开局先强化据点。其他三四方任务另行拟合。其余双方任务沿用旧版指挥。原版电脑和玩家的单步建议不使用新模型。推理在浏览器离线完成。
+- 模拟器参数为 `--super --v12`。可以搭配 `--town-actions 1 --town-trade 1`。模拟器默认与游戏原版电脑对抗。要用独立的 V11 对手复现实验，请查看 [V12.3 训练与评测](../../training/mistvale/q-v12c/README.md)。
+
+On a single-layer 33×25 or 41×31 random war or city map, tap the village count 12 times and gold twice during your turn. Enable **Large map command** in Super Autoplay and select **V12.3 Challenger**. Keep Balanced, Assist and Auto focus, then choose One round or Continuous. Large map command starts off and defaults to V11 Main when enabled. A reload or map change resets the selection.
+
+Reef Archers now cost 15 gold, have an 8×3 attack and 5% physical defense. Tidewatch promotion grants range 4. These rules apply to human and computer armies alike. V12.3 fits separate opening plans for Tidekin duels, other leader duels, three-way elimination and other multiplayer scenarios. Inference is offline. The simulator uses standard game enemies. The [league scripts](../../training/mistvale/q-v12c/README.md) run an independent V11 commander on each opposing seat.
+
+历史版本资料包括 [V12.2 直接对战](../../training/mistvale/q-v12b/README.md)、[V12.1 限额与多方训练](../../training/mistvale/q-v12x/README.md)、[V12 双人对战](../../training/mistvale/q-v12/README.md) 和 [V11 主力](../../training/mistvale/q-v11/README.md)。
 
 ### 第十版 · 历史设置
 

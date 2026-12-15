@@ -1,0 +1,13 @@
+{
+  "id": "safety/direct",
+  "challenger": "v136b",
+  "rival": "v135",
+  "digest": "efe311091aeedba293b5efe07e23ccf0b0c7fa49b2fd9b961ed49d2bb4b71c2b",
+  "opponentDigest": "184a12dbef98a10b717dfc317c82e0fb6ab28c7ea855be19ea85c433782c1793",
+  "sha": "0ec4284072a9e08c3ea0797a5f35a1f6cc163809f99181d098b7d5851bcafee9",
+  "maps": 144,
+  "games": 432,
+  "wins": 108,
+  "timeouts": 119,
+  "active": 70
+}

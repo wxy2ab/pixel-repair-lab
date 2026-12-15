@@ -1,0 +1,57 @@
+{
+  "sets": {
+    "duel": {
+      "n": 144,
+      "wins": 106,
+      "delta": -4,
+      "gained": 4,
+      "lost": 8,
+      "alternatives": {
+        "line": 3,
+        "combined": 4,
+        "press": 4
+      }
+    },
+    "tideDuel": {
+      "n": 24,
+      "wins": 14,
+      "delta": -4,
+      "gained": 0,
+      "lost": 4,
+      "alternatives": {
+        "line": 1,
+        "combined": 1,
+        "press": 1
+      }
+    },
+    "tide": {
+      "n": 108,
+      "wins": 33,
+      "delta": -6,
+      "gained": 6,
+      "lost": 12,
+      "alternatives": null
+    },
+    "dusk": {
+      "n": 108,
+      "wins": 45,
+      "delta": -2,
+      "gained": 9,
+      "lost": 11,
+      "alternatives": null
+    },
+    "dusk4l": {
+      "n": 25,
+      "wins": 12,
+      "delta": -6,
+      "gained": 0,
+      "lost": 6,
+      "alternatives": {
+        "line": 1,
+        "combined": 0,
+        "press": 0
+      }
+    }
+  },
+  "sha": "38dce736a68bb9fc17ba5bec81707e8950a8ff826c33b7c96c884d51fe932754"
+}

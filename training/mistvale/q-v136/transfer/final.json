@@ -1,0 +1,11 @@
+{
+  "id": "transfer/final",
+  "rival": "v124",
+  "digest": "5378ca3f959c769748f6f3f47e7b4a43353a586006988bf79f4d2f2eba596871",
+  "sha": "147a9a815bf12185c8b1aebfb993ea561f227323832ec29ef051a06873cb2672",
+  "games": 216,
+  "maps": 72,
+  "wins": 126,
+  "timeouts": 5,
+  "active": 125
+}

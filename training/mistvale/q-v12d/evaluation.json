@@ -1,0 +1,4490 @@
+{
+  "duel": {
+    "all": {
+      "games": 160,
+      "maps": 80,
+      "wins": 117,
+      "draws": 7,
+      "losses": 36,
+      "timeouts": 7,
+      "rate": 73.1,
+      "baseWins": 116,
+      "baseRate": 72.5,
+      "old12cWins": 116,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 8,
+      "gapCI": [
+        -1.9,
+        3.1
+      ],
+      "v11Wins": 36,
+      "v11Seats": 160,
+      "v11Rate": 22.5,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 147,
+        "column": 13
+      }
+    },
+    "one": {
+      "games": 82,
+      "maps": 41,
+      "wins": 56,
+      "draws": 1,
+      "losses": 25,
+      "timeouts": 1,
+      "rate": 68.3,
+      "baseWins": 55,
+      "baseRate": 67.1,
+      "old12cWins": 56,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 2,
+      "gapCI": [
+        -3.7,
+        7.3
+      ],
+      "v11Wins": 25,
+      "v11Seats": 82,
+      "v11Rate": 30.5,
+      "deadLord": 25,
+      "baseDeadLord": 25,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 72,
+        "column": 10
+      }
+    },
+    "two": {
+      "games": 26,
+      "maps": 13,
+      "wins": 19,
+      "draws": 2,
+      "losses": 5,
+      "timeouts": 2,
+      "rate": 73.1,
+      "baseWins": 19,
+      "baseRate": 73.1,
+      "old12cWins": 19,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 2,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 5,
+      "v11Seats": 26,
+      "v11Rate": 19.2,
+      "deadLord": 5,
+      "baseDeadLord": 5,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 23,
+        "column": 3
+      }
+    },
+    "open": {
+      "games": 26,
+      "maps": 13,
+      "wins": 25,
+      "draws": 0,
+      "losses": 1,
+      "timeouts": 0,
+      "rate": 96.2,
+      "baseWins": 25,
+      "baseRate": 96.2,
+      "old12cWins": 21,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 1,
+      "v11Seats": 26,
+      "v11Rate": 3.8,
+      "deadLord": 1,
+      "baseDeadLord": 1,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 26
+      }
+    },
+    "fog": {
+      "games": 96,
+      "maps": 48,
+      "wins": 72,
+      "draws": 4,
+      "losses": 20,
+      "timeouts": 4,
+      "rate": 75,
+      "baseWins": 71,
+      "baseRate": 74,
+      "old12cWins": 70,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 5,
+      "gapCI": [
+        -3.1,
+        6.3
+      ],
+      "v11Wins": 20,
+      "v11Seats": 96,
+      "v11Rate": 20.8,
+      "deadLord": 20,
+      "baseDeadLord": 20,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 83,
+        "column": 13
+      }
+    },
+    "clear": {
+      "games": 64,
+      "maps": 32,
+      "wins": 45,
+      "draws": 3,
+      "losses": 16,
+      "timeouts": 3,
+      "rate": 70.3,
+      "baseWins": 45,
+      "baseRate": 70.3,
+      "old12cWins": 46,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 3,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 16,
+      "v11Seats": 64,
+      "v11Rate": 25,
+      "deadLord": 16,
+      "baseDeadLord": 16,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 64
+      }
+    },
+    "fogOne": {
+      "games": 50,
+      "maps": 25,
+      "wins": 34,
+      "draws": 1,
+      "losses": 15,
+      "timeouts": 1,
+      "rate": 68,
+      "baseWins": 33,
+      "baseRate": 66,
+      "old12cWins": 34,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 2,
+      "gapCI": [
+        -6,
+        10
+      ],
+      "v11Wins": 15,
+      "v11Seats": 50,
+      "v11Rate": 30,
+      "deadLord": 15,
+      "baseDeadLord": 15,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 40,
+        "column": 10
+      }
+    },
+    "war": {
+      "games": 160,
+      "maps": 80,
+      "wins": 117,
+      "draws": 7,
+      "losses": 36,
+      "timeouts": 7,
+      "rate": 73.1,
+      "baseWins": 116,
+      "baseRate": 72.5,
+      "old12cWins": 116,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 8,
+      "gapCI": [
+        -1.9,
+        3.1
+      ],
+      "v11Wins": 36,
+      "v11Seats": 160,
+      "v11Rate": 22.5,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 147,
+        "column": 13
+      }
+    },
+    "race0": {
+      "games": 24,
+      "maps": 24,
+      "wins": 20,
+      "draws": 2,
+      "losses": 2,
+      "timeouts": 2,
+      "rate": 83.3,
+      "baseWins": 20,
+      "baseRate": 83.3,
+      "old12cWins": 21,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 2,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 10,
+      "v11Seats": 24,
+      "v11Rate": 41.7,
+      "deadLord": 2,
+      "baseDeadLord": 2,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 24
+      }
+    },
+    "race1": {
+      "games": 24,
+      "maps": 24,
+      "wins": 19,
+      "draws": 0,
+      "losses": 5,
+      "timeouts": 0,
+      "rate": 79.2,
+      "baseWins": 19,
+      "baseRate": 79.2,
+      "old12cWins": 21,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 4,
+      "v11Seats": 24,
+      "v11Rate": 16.7,
+      "deadLord": 5,
+      "baseDeadLord": 5,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 24
+      }
+    },
+    "race2": {
+      "games": 24,
+      "maps": 24,
+      "wins": 21,
+      "draws": 0,
+      "losses": 3,
+      "timeouts": 0,
+      "rate": 87.5,
+      "baseWins": 21,
+      "baseRate": 87.5,
+      "old12cWins": 21,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 5,
+      "v11Seats": 24,
+      "v11Rate": 20.8,
+      "deadLord": 3,
+      "baseDeadLord": 3,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 24
+      }
+    },
+    "race3": {
+      "games": 24,
+      "maps": 24,
+      "wins": 17,
+      "draws": 5,
+      "losses": 2,
+      "timeouts": 5,
+      "rate": 70.8,
+      "baseWins": 17,
+      "baseRate": 70.8,
+      "old12cWins": 18,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 5,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 6,
+      "v11Seats": 24,
+      "v11Rate": 25,
+      "deadLord": 2,
+      "baseDeadLord": 2,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 24
+      }
+    },
+    "race4": {
+      "games": 40,
+      "maps": 40,
+      "wins": 22,
+      "draws": 0,
+      "losses": 18,
+      "timeouts": 0,
+      "rate": 55,
+      "baseWins": 21,
+      "baseRate": 52.5,
+      "old12cWins": 18,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -7.5,
+        15
+      ],
+      "v11Wins": 1,
+      "v11Seats": 40,
+      "v11Rate": 2.5,
+      "deadLord": 18,
+      "baseDeadLord": 18,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 27,
+        "column": 13
+      }
+    },
+    "race5": {
+      "games": 24,
+      "maps": 24,
+      "wins": 18,
+      "draws": 0,
+      "losses": 6,
+      "timeouts": 0,
+      "rate": 75,
+      "baseWins": 18,
+      "baseRate": 75,
+      "old12cWins": 17,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 10,
+      "v11Seats": 24,
+      "v11Rate": 41.7,
+      "deadLord": 6,
+      "baseDeadLord": 6,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 24
+      }
+    }
+  },
+  "seaDuel": {
+    "all": {
+      "games": 40,
+      "maps": 40,
+      "wins": 22,
+      "draws": 0,
+      "losses": 18,
+      "timeouts": 0,
+      "rate": 55,
+      "baseWins": 21,
+      "baseRate": 52.5,
+      "old12cWins": 18,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -7.5,
+        15
+      ],
+      "v11Wins": 1,
+      "v11Seats": 40,
+      "v11Rate": 2.5,
+      "deadLord": 18,
+      "baseDeadLord": 18,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 27,
+        "column": 13
+      }
+    },
+    "one": {
+      "games": 20,
+      "maps": 20,
+      "wins": 7,
+      "draws": 0,
+      "losses": 13,
+      "timeouts": 0,
+      "rate": 35,
+      "baseWins": 6,
+      "baseRate": 30,
+      "old12cWins": 7,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -15,
+        25
+      ],
+      "v11Wins": 1,
+      "v11Seats": 20,
+      "v11Rate": 5,
+      "deadLord": 13,
+      "baseDeadLord": 13,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "column": 10,
+        "v12b": 10
+      }
+    },
+    "two": {
+      "games": 5,
+      "maps": 5,
+      "wins": 2,
+      "draws": 0,
+      "losses": 3,
+      "timeouts": 0,
+      "rate": 40,
+      "baseWins": 2,
+      "baseRate": 40,
+      "old12cWins": 2,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 0,
+      "v11Seats": 5,
+      "v11Rate": 0,
+      "deadLord": 3,
+      "baseDeadLord": 3,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "column": 3,
+        "v12b": 2
+      }
+    },
+    "open": {
+      "games": 9,
+      "maps": 9,
+      "wins": 9,
+      "draws": 0,
+      "losses": 0,
+      "timeouts": 0,
+      "rate": 100,
+      "baseWins": 9,
+      "baseRate": 100,
+      "old12cWins": 5,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 0,
+      "v11Seats": 9,
+      "v11Rate": 0,
+      "deadLord": 0,
+      "baseDeadLord": 0,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 9
+      }
+    },
+    "fog": {
+      "games": 21,
+      "maps": 21,
+      "wins": 14,
+      "draws": 0,
+      "losses": 7,
+      "timeouts": 0,
+      "rate": 66.7,
+      "baseWins": 13,
+      "baseRate": 61.9,
+      "old12cWins": 10,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -14.3,
+        23.8
+      ],
+      "v11Wins": 0,
+      "v11Seats": 21,
+      "v11Rate": 0,
+      "deadLord": 7,
+      "baseDeadLord": 7,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "column": 13,
+        "v12b": 8
+      }
+    },
+    "clear": {
+      "games": 19,
+      "maps": 19,
+      "wins": 8,
+      "draws": 0,
+      "losses": 11,
+      "timeouts": 0,
+      "rate": 42.1,
+      "baseWins": 8,
+      "baseRate": 42.1,
+      "old12cWins": 8,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 1,
+      "v11Seats": 19,
+      "v11Rate": 5.3,
+      "deadLord": 11,
+      "baseDeadLord": 11,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 19
+      }
+    },
+    "fogOne": {
+      "games": 10,
+      "maps": 10,
+      "wins": 4,
+      "draws": 0,
+      "losses": 6,
+      "timeouts": 0,
+      "rate": 40,
+      "baseWins": 3,
+      "baseRate": 30,
+      "old12cWins": 4,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -40,
+        50
+      ],
+      "v11Wins": 0,
+      "v11Seats": 10,
+      "v11Rate": 0,
+      "deadLord": 6,
+      "baseDeadLord": 6,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "column": 10
+      }
+    },
+    "war": {
+      "games": 40,
+      "maps": 40,
+      "wins": 22,
+      "draws": 0,
+      "losses": 18,
+      "timeouts": 0,
+      "rate": 55,
+      "baseWins": 21,
+      "baseRate": 52.5,
+      "old12cWins": 18,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -7.5,
+        15
+      ],
+      "v11Wins": 1,
+      "v11Seats": 40,
+      "v11Rate": 2.5,
+      "deadLord": 18,
+      "baseDeadLord": 18,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 27,
+        "column": 13
+      }
+    },
+    "race4": {
+      "games": 40,
+      "maps": 40,
+      "wins": 22,
+      "draws": 0,
+      "losses": 18,
+      "timeouts": 0,
+      "rate": 55,
+      "baseWins": 21,
+      "baseRate": 52.5,
+      "old12cWins": 18,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -7.5,
+        15
+      ],
+      "v11Wins": 1,
+      "v11Seats": 40,
+      "v11Rate": 2.5,
+      "deadLord": 18,
+      "baseDeadLord": 18,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "v12b": 27,
+        "column": 13
+      }
+    }
+  },
+  "tide3": {
+    "all": {
+      "games": 56,
+      "maps": 56,
+      "wins": 21,
+      "draws": 6,
+      "losses": 29,
+      "timeouts": 6,
+      "rate": 37.5,
+      "baseWins": 8,
+      "baseRate": 14.3,
+      "old12cWins": 8,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 13,
+      "gapCI": [
+        5.4,
+        39.3
+      ],
+      "v11Wins": 8,
+      "v11Seats": 112,
+      "v11Rate": 7.1,
+      "deadLord": 32,
+      "baseDeadLord": 38,
+      "earlyExits": 0,
+      "baseEarlyExits": 9,
+      "choices": {
+        "shoal": 56
+      }
+    },
+    "one": {
+      "games": 26,
+      "maps": 26,
+      "wins": 9,
+      "draws": 4,
+      "losses": 13,
+      "timeouts": 4,
+      "rate": 34.6,
+      "baseWins": 3,
+      "baseRate": 11.5,
+      "old12cWins": 3,
+      "gained": 9,
+      "lost": 3,
+      "baseDraws": 10,
+      "gapCI": [
+        -3.8,
+        46.2
+      ],
+      "v11Wins": 1,
+      "v11Seats": 52,
+      "v11Rate": 1.9,
+      "deadLord": 14,
+      "baseDeadLord": 15,
+      "earlyExits": 0,
+      "baseEarlyExits": 5,
+      "choices": {
+        "shoal": 26
+      }
+    },
+    "two": {
+      "games": 10,
+      "maps": 10,
+      "wins": 3,
+      "draws": 2,
+      "losses": 5,
+      "timeouts": 2,
+      "rate": 30,
+      "baseWins": 2,
+      "baseRate": 20,
+      "old12cWins": 2,
+      "gained": 2,
+      "lost": 1,
+      "baseDraws": 0,
+      "gapCI": [
+        -20,
+        40
+      ],
+      "v11Wins": 3,
+      "v11Seats": 20,
+      "v11Rate": 15,
+      "deadLord": 7,
+      "baseDeadLord": 8,
+      "earlyExits": 0,
+      "baseEarlyExits": 1,
+      "choices": {
+        "shoal": 10
+      }
+    },
+    "open": {
+      "games": 10,
+      "maps": 10,
+      "wins": 4,
+      "draws": 0,
+      "losses": 6,
+      "timeouts": 0,
+      "rate": 40,
+      "baseWins": 2,
+      "baseRate": 20,
+      "old12cWins": 2,
+      "gained": 3,
+      "lost": 1,
+      "baseDraws": 0,
+      "gapCI": [
+        -20,
+        60
+      ],
+      "v11Wins": 3,
+      "v11Seats": 20,
+      "v11Rate": 15,
+      "deadLord": 6,
+      "baseDeadLord": 8,
+      "earlyExits": 0,
+      "baseEarlyExits": 3,
+      "choices": {
+        "shoal": 10
+      }
+    },
+    "fog": {
+      "games": 42,
+      "maps": 42,
+      "wins": 13,
+      "draws": 5,
+      "losses": 24,
+      "timeouts": 5,
+      "rate": 31,
+      "baseWins": 6,
+      "baseRate": 14.3,
+      "old12cWins": 6,
+      "gained": 12,
+      "lost": 5,
+      "baseDraws": 11,
+      "gapCI": [
+        -2.4,
+        35.7
+      ],
+      "v11Wins": 8,
+      "v11Seats": 84,
+      "v11Rate": 9.5,
+      "deadLord": 27,
+      "baseDeadLord": 26,
+      "earlyExits": 0,
+      "baseEarlyExits": 8,
+      "choices": {
+        "shoal": 42
+      }
+    },
+    "clear": {
+      "games": 14,
+      "maps": 14,
+      "wins": 8,
+      "draws": 1,
+      "losses": 5,
+      "timeouts": 1,
+      "rate": 57.1,
+      "baseWins": 2,
+      "baseRate": 14.3,
+      "old12cWins": 2,
+      "gained": 7,
+      "lost": 1,
+      "baseDraws": 2,
+      "gapCI": [
+        7.1,
+        71.4
+      ],
+      "v11Wins": 0,
+      "v11Seats": 28,
+      "v11Rate": 0,
+      "deadLord": 5,
+      "baseDeadLord": 12,
+      "earlyExits": 0,
+      "baseEarlyExits": 1,
+      "choices": {
+        "shoal": 14
+      }
+    },
+    "fogOne": {
+      "games": 22,
+      "maps": 22,
+      "wins": 6,
+      "draws": 3,
+      "losses": 13,
+      "timeouts": 3,
+      "rate": 27.3,
+      "baseWins": 3,
+      "baseRate": 13.6,
+      "old12cWins": 3,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 9,
+      "gapCI": [
+        -13.6,
+        36.4
+      ],
+      "v11Wins": 1,
+      "v11Seats": 44,
+      "v11Rate": 2.3,
+      "deadLord": 14,
+      "baseDeadLord": 11,
+      "earlyExits": 0,
+      "baseEarlyExits": 5,
+      "choices": {
+        "shoal": 22
+      }
+    },
+    "city": {
+      "games": 29,
+      "maps": 29,
+      "wins": 13,
+      "draws": 3,
+      "losses": 13,
+      "timeouts": 3,
+      "rate": 44.8,
+      "baseWins": 3,
+      "baseRate": 10.3,
+      "old12cWins": 3,
+      "gained": 11,
+      "lost": 1,
+      "baseDraws": 8,
+      "gapCI": [
+        13.8,
+        55.2
+      ],
+      "v11Wins": 3,
+      "v11Seats": 58,
+      "v11Rate": 5.2,
+      "deadLord": 15,
+      "baseDeadLord": 21,
+      "earlyExits": 0,
+      "baseEarlyExits": 7,
+      "choices": {
+        "shoal": 29
+      }
+    },
+    "war": {
+      "games": 27,
+      "maps": 27,
+      "wins": 8,
+      "draws": 3,
+      "losses": 16,
+      "timeouts": 3,
+      "rate": 29.6,
+      "baseWins": 5,
+      "baseRate": 18.5,
+      "old12cWins": 5,
+      "gained": 8,
+      "lost": 5,
+      "baseDraws": 5,
+      "gapCI": [
+        -14.8,
+        37
+      ],
+      "v11Wins": 5,
+      "v11Seats": 54,
+      "v11Rate": 9.3,
+      "deadLord": 17,
+      "baseDeadLord": 17,
+      "earlyExits": 0,
+      "baseEarlyExits": 2,
+      "choices": {
+        "shoal": 27
+      }
+    },
+    "eliminate": {
+      "games": 56,
+      "maps": 56,
+      "wins": 21,
+      "draws": 6,
+      "losses": 29,
+      "timeouts": 6,
+      "rate": 37.5,
+      "baseWins": 8,
+      "baseRate": 14.3,
+      "old12cWins": 8,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 13,
+      "gapCI": [
+        5.4,
+        39.3
+      ],
+      "v11Wins": 8,
+      "v11Seats": 112,
+      "v11Rate": 7.1,
+      "deadLord": 32,
+      "baseDeadLord": 38,
+      "earlyExits": 0,
+      "baseEarlyExits": 9,
+      "choices": {
+        "shoal": 56
+      }
+    },
+    "race4": {
+      "games": 56,
+      "maps": 56,
+      "wins": 21,
+      "draws": 6,
+      "losses": 29,
+      "timeouts": 6,
+      "rate": 37.5,
+      "baseWins": 8,
+      "baseRate": 14.3,
+      "old12cWins": 8,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 13,
+      "gapCI": [
+        5.4,
+        39.3
+      ],
+      "v11Wins": 8,
+      "v11Seats": 112,
+      "v11Rate": 7.1,
+      "deadLord": 32,
+      "baseDeadLord": 38,
+      "earlyExits": 0,
+      "baseEarlyExits": 9,
+      "choices": {
+        "shoal": 56
+      }
+    }
+  },
+  "tide4": {
+    "all": {
+      "games": 51,
+      "maps": 51,
+      "wins": 19,
+      "draws": 10,
+      "losses": 22,
+      "timeouts": 10,
+      "rate": 37.3,
+      "baseWins": 14,
+      "baseRate": 27.5,
+      "old12cWins": 14,
+      "gained": 10,
+      "lost": 5,
+      "baseDraws": 10,
+      "gapCI": [
+        -5.9,
+        23.5
+      ],
+      "v11Wins": 7,
+      "v11Seats": 153,
+      "v11Rate": 4.6,
+      "deadLord": 28,
+      "baseDeadLord": 31,
+      "earlyExits": 7,
+      "baseEarlyExits": 15,
+      "choices": {
+        "shoal": 24,
+        "prior": 9,
+        "hold": 4,
+        "harbor": 14
+      }
+    },
+    "one": {
+      "games": 27,
+      "maps": 27,
+      "wins": 11,
+      "draws": 8,
+      "losses": 8,
+      "timeouts": 8,
+      "rate": 40.7,
+      "baseWins": 7,
+      "baseRate": 25.9,
+      "old12cWins": 7,
+      "gained": 6,
+      "lost": 2,
+      "baseDraws": 6,
+      "gapCI": [
+        -3.7,
+        33.3
+      ],
+      "v11Wins": 2,
+      "v11Seats": 81,
+      "v11Rate": 2.5,
+      "deadLord": 12,
+      "baseDeadLord": 15,
+      "earlyExits": 2,
+      "baseEarlyExits": 8,
+      "choices": {
+        "shoal": 13,
+        "harbor": 14
+      }
+    },
+    "two": {
+      "games": 9,
+      "maps": 9,
+      "wins": 3,
+      "draws": 0,
+      "losses": 6,
+      "timeouts": 0,
+      "rate": 33.3,
+      "baseWins": 4,
+      "baseRate": 44.4,
+      "old12cWins": 4,
+      "gained": 1,
+      "lost": 2,
+      "baseDraws": 1,
+      "gapCI": [
+        -44.4,
+        22.2
+      ],
+      "v11Wins": 0,
+      "v11Seats": 27,
+      "v11Rate": 0,
+      "deadLord": 6,
+      "baseDeadLord": 5,
+      "earlyExits": 1,
+      "baseEarlyExits": 1,
+      "choices": {
+        "shoal": 4,
+        "prior": 5
+      }
+    },
+    "open": {
+      "games": 8,
+      "maps": 8,
+      "wins": 2,
+      "draws": 0,
+      "losses": 6,
+      "timeouts": 0,
+      "rate": 25,
+      "baseWins": 1,
+      "baseRate": 12.5,
+      "old12cWins": 1,
+      "gained": 2,
+      "lost": 1,
+      "baseDraws": 0,
+      "gapCI": [
+        -25,
+        50
+      ],
+      "v11Wins": 2,
+      "v11Seats": 24,
+      "v11Rate": 8.3,
+      "deadLord": 6,
+      "baseDeadLord": 7,
+      "earlyExits": 4,
+      "baseEarlyExits": 5,
+      "choices": {
+        "hold": 4,
+        "shoal": 4
+      }
+    },
+    "fog": {
+      "games": 39,
+      "maps": 39,
+      "wins": 16,
+      "draws": 6,
+      "losses": 17,
+      "timeouts": 6,
+      "rate": 41,
+      "baseWins": 12,
+      "baseRate": 30.8,
+      "old12cWins": 12,
+      "gained": 9,
+      "lost": 5,
+      "baseDraws": 7,
+      "gapCI": [
+        -7.7,
+        28.2
+      ],
+      "v11Wins": 5,
+      "v11Seats": 117,
+      "v11Rate": 4.3,
+      "deadLord": 20,
+      "baseDeadLord": 21,
+      "earlyExits": 4,
+      "baseEarlyExits": 9,
+      "choices": {
+        "shoal": 17,
+        "prior": 7,
+        "harbor": 12,
+        "hold": 3
+      }
+    },
+    "clear": {
+      "games": 12,
+      "maps": 12,
+      "wins": 3,
+      "draws": 4,
+      "losses": 5,
+      "timeouts": 4,
+      "rate": 25,
+      "baseWins": 2,
+      "baseRate": 16.7,
+      "old12cWins": 2,
+      "gained": 1,
+      "lost": 0,
+      "baseDraws": 3,
+      "gapCI": [
+        0,
+        25
+      ],
+      "v11Wins": 2,
+      "v11Seats": 36,
+      "v11Rate": 5.6,
+      "deadLord": 8,
+      "baseDeadLord": 10,
+      "earlyExits": 3,
+      "baseEarlyExits": 6,
+      "choices": {
+        "shoal": 7,
+        "hold": 1,
+        "prior": 2,
+        "harbor": 2
+      }
+    },
+    "fogOne": {
+      "games": 21,
+      "maps": 21,
+      "wins": 9,
+      "draws": 6,
+      "losses": 6,
+      "timeouts": 6,
+      "rate": 42.9,
+      "baseWins": 6,
+      "baseRate": 28.6,
+      "old12cWins": 6,
+      "gained": 5,
+      "lost": 2,
+      "baseDraws": 5,
+      "gapCI": [
+        -9.5,
+        38.1
+      ],
+      "v11Wins": 1,
+      "v11Seats": 63,
+      "v11Rate": 1.6,
+      "deadLord": 9,
+      "baseDeadLord": 10,
+      "earlyExits": 1,
+      "baseEarlyExits": 5,
+      "choices": {
+        "shoal": 9,
+        "harbor": 12
+      }
+    },
+    "city": {
+      "games": 26,
+      "maps": 26,
+      "wins": 13,
+      "draws": 3,
+      "losses": 10,
+      "timeouts": 3,
+      "rate": 50,
+      "baseWins": 8,
+      "baseRate": 30.8,
+      "old12cWins": 8,
+      "gained": 6,
+      "lost": 1,
+      "baseDraws": 2,
+      "gapCI": [
+        0,
+        38.5
+      ],
+      "v11Wins": 2,
+      "v11Seats": 78,
+      "v11Rate": 2.6,
+      "deadLord": 12,
+      "baseDeadLord": 18,
+      "earlyExits": 2,
+      "baseEarlyExits": 8,
+      "choices": {
+        "shoal": 17,
+        "prior": 9
+      }
+    },
+    "war": {
+      "games": 25,
+      "maps": 25,
+      "wins": 6,
+      "draws": 7,
+      "losses": 12,
+      "timeouts": 7,
+      "rate": 24,
+      "baseWins": 6,
+      "baseRate": 24,
+      "old12cWins": 6,
+      "gained": 4,
+      "lost": 4,
+      "baseDraws": 8,
+      "gapCI": [
+        -20,
+        20
+      ],
+      "v11Wins": 5,
+      "v11Seats": 75,
+      "v11Rate": 6.7,
+      "deadLord": 16,
+      "baseDeadLord": 13,
+      "earlyExits": 5,
+      "baseEarlyExits": 7,
+      "choices": {
+        "shoal": 7,
+        "hold": 4,
+        "harbor": 14
+      }
+    },
+    "leaders": {
+      "games": 26,
+      "maps": 26,
+      "wins": 10,
+      "draws": 3,
+      "losses": 13,
+      "timeouts": 3,
+      "rate": 38.5,
+      "baseWins": 8,
+      "baseRate": 30.8,
+      "old12cWins": 8,
+      "gained": 4,
+      "lost": 2,
+      "baseDraws": 3,
+      "gapCI": [
+        -11.5,
+        26.9
+      ],
+      "v11Wins": 2,
+      "v11Seats": 78,
+      "v11Rate": 2.6,
+      "deadLord": 15,
+      "baseDeadLord": 16,
+      "earlyExits": 7,
+      "baseEarlyExits": 10,
+      "choices": {
+        "shoal": 14,
+        "hold": 4,
+        "prior": 2,
+        "harbor": 6
+      }
+    },
+    "eliminate": {
+      "games": 25,
+      "maps": 25,
+      "wins": 9,
+      "draws": 7,
+      "losses": 9,
+      "timeouts": 7,
+      "rate": 36,
+      "baseWins": 6,
+      "baseRate": 24,
+      "old12cWins": 6,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 7,
+      "gapCI": [
+        -12,
+        36
+      ],
+      "v11Wins": 5,
+      "v11Seats": 75,
+      "v11Rate": 6.7,
+      "deadLord": 13,
+      "baseDeadLord": 15,
+      "earlyExits": 0,
+      "baseEarlyExits": 5,
+      "choices": {
+        "shoal": 10,
+        "prior": 7,
+        "harbor": 8
+      }
+    },
+    "solo": {
+      "games": 16,
+      "maps": 16,
+      "wins": 6,
+      "draws": 2,
+      "losses": 8,
+      "timeouts": 2,
+      "rate": 37.5,
+      "baseWins": 2,
+      "baseRate": 12.5,
+      "old12cWins": 2,
+      "gained": 4,
+      "lost": 0,
+      "baseDraws": 2,
+      "gapCI": [
+        6.3,
+        50
+      ],
+      "v11Wins": 2,
+      "v11Seats": 48,
+      "v11Rate": 4.2,
+      "deadLord": 9,
+      "baseDeadLord": 13,
+      "earlyExits": 1,
+      "baseEarlyExits": 3,
+      "choices": {
+        "harbor": 5,
+        "shoal": 7,
+        "hold": 1,
+        "prior": 3
+      }
+    },
+    "cross": {
+      "games": 32,
+      "maps": 32,
+      "wins": 12,
+      "draws": 8,
+      "losses": 12,
+      "timeouts": 8,
+      "rate": 37.5,
+      "baseWins": 10,
+      "baseRate": 31.3,
+      "old12cWins": 10,
+      "gained": 6,
+      "lost": 4,
+      "baseDraws": 8,
+      "gapCI": [
+        -12.5,
+        25
+      ],
+      "v11Wins": 4,
+      "v11Seats": 96,
+      "v11Rate": 4.2,
+      "deadLord": 17,
+      "baseDeadLord": 17,
+      "earlyExits": 6,
+      "baseEarlyExits": 11,
+      "choices": {
+        "shoal": 14,
+        "prior": 6,
+        "hold": 3,
+        "harbor": 9
+      }
+    },
+    "race4": {
+      "games": 51,
+      "maps": 51,
+      "wins": 19,
+      "draws": 10,
+      "losses": 22,
+      "timeouts": 10,
+      "rate": 37.3,
+      "baseWins": 14,
+      "baseRate": 27.5,
+      "old12cWins": 14,
+      "gained": 10,
+      "lost": 5,
+      "baseDraws": 10,
+      "gapCI": [
+        -5.9,
+        23.5
+      ],
+      "v11Wins": 7,
+      "v11Seats": 153,
+      "v11Rate": 4.6,
+      "deadLord": 28,
+      "baseDeadLord": 31,
+      "earlyExits": 7,
+      "baseEarlyExits": 15,
+      "choices": {
+        "shoal": 24,
+        "prior": 9,
+        "hold": 4,
+        "harbor": 14
+      }
+    }
+  },
+  "dusk4": {
+    "all": {
+      "games": 54,
+      "maps": 54,
+      "wins": 17,
+      "draws": 9,
+      "losses": 28,
+      "timeouts": 9,
+      "rate": 31.5,
+      "baseWins": 15,
+      "baseRate": 27.8,
+      "old12cWins": 15,
+      "gained": 10,
+      "lost": 8,
+      "baseDraws": 17,
+      "gapCI": [
+        -13,
+        18.5
+      ],
+      "v11Wins": 9,
+      "v11Seats": 162,
+      "v11Rate": 5.6,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 6,
+      "baseEarlyExits": 9,
+      "choices": {
+        "vigil": 26,
+        "hold": 28
+      }
+    },
+    "one": {
+      "games": 29,
+      "maps": 29,
+      "wins": 7,
+      "draws": 9,
+      "losses": 13,
+      "timeouts": 9,
+      "rate": 24.1,
+      "baseWins": 4,
+      "baseRate": 13.8,
+      "old12cWins": 4,
+      "gained": 5,
+      "lost": 2,
+      "baseDraws": 13,
+      "gapCI": [
+        -6.9,
+        27.6
+      ],
+      "v11Wins": 4,
+      "v11Seats": 87,
+      "v11Rate": 4.6,
+      "deadLord": 21,
+      "baseDeadLord": 23,
+      "earlyExits": 4,
+      "baseEarlyExits": 5,
+      "choices": {
+        "hold": 13,
+        "vigil": 16
+      }
+    },
+    "two": {
+      "games": 9,
+      "maps": 9,
+      "wins": 4,
+      "draws": 0,
+      "losses": 5,
+      "timeouts": 0,
+      "rate": 44.4,
+      "baseWins": 3,
+      "baseRate": 33.3,
+      "old12cWins": 3,
+      "gained": 3,
+      "lost": 2,
+      "baseDraws": 3,
+      "gapCI": [
+        -44.4,
+        55.6
+      ],
+      "v11Wins": 1,
+      "v11Seats": 27,
+      "v11Rate": 3.7,
+      "deadLord": 5,
+      "baseDeadLord": 5,
+      "earlyExits": 0,
+      "baseEarlyExits": 2,
+      "choices": {
+        "vigil": 4,
+        "hold": 5
+      }
+    },
+    "open": {
+      "games": 8,
+      "maps": 8,
+      "wins": 3,
+      "draws": 0,
+      "losses": 5,
+      "timeouts": 0,
+      "rate": 37.5,
+      "baseWins": 5,
+      "baseRate": 62.5,
+      "old12cWins": 5,
+      "gained": 1,
+      "lost": 3,
+      "baseDraws": 0,
+      "gapCI": [
+        -75,
+        25
+      ],
+      "v11Wins": 4,
+      "v11Seats": 24,
+      "v11Rate": 16.7,
+      "deadLord": 5,
+      "baseDeadLord": 3,
+      "earlyExits": 2,
+      "baseEarlyExits": 2,
+      "choices": {
+        "vigil": 5,
+        "hold": 3
+      }
+    },
+    "fog": {
+      "games": 41,
+      "maps": 41,
+      "wins": 15,
+      "draws": 6,
+      "losses": 20,
+      "timeouts": 6,
+      "rate": 36.6,
+      "baseWins": 13,
+      "baseRate": 31.7,
+      "old12cWins": 13,
+      "gained": 9,
+      "lost": 7,
+      "baseDraws": 13,
+      "gapCI": [
+        -14.6,
+        24.4
+      ],
+      "v11Wins": 7,
+      "v11Seats": 123,
+      "v11Rate": 5.7,
+      "deadLord": 26,
+      "baseDeadLord": 26,
+      "earlyExits": 3,
+      "baseEarlyExits": 7,
+      "choices": {
+        "vigil": 20,
+        "hold": 21
+      }
+    },
+    "clear": {
+      "games": 13,
+      "maps": 13,
+      "wins": 2,
+      "draws": 3,
+      "losses": 8,
+      "timeouts": 3,
+      "rate": 15.4,
+      "baseWins": 2,
+      "baseRate": 15.4,
+      "old12cWins": 2,
+      "gained": 1,
+      "lost": 1,
+      "baseDraws": 4,
+      "gapCI": [
+        -23.1,
+        23.1
+      ],
+      "v11Wins": 2,
+      "v11Seats": 39,
+      "v11Rate": 5.1,
+      "deadLord": 10,
+      "baseDeadLord": 10,
+      "earlyExits": 3,
+      "baseEarlyExits": 2,
+      "choices": {
+        "hold": 7,
+        "vigil": 6
+      }
+    },
+    "fogOne": {
+      "games": 20,
+      "maps": 20,
+      "wins": 6,
+      "draws": 6,
+      "losses": 8,
+      "timeouts": 6,
+      "rate": 30,
+      "baseWins": 3,
+      "baseRate": 15,
+      "old12cWins": 3,
+      "gained": 4,
+      "lost": 1,
+      "baseDraws": 10,
+      "gapCI": [
+        -5,
+        35
+      ],
+      "v11Wins": 4,
+      "v11Seats": 60,
+      "v11Rate": 6.7,
+      "deadLord": 14,
+      "baseDeadLord": 16,
+      "earlyExits": 2,
+      "baseEarlyExits": 4,
+      "choices": {
+        "hold": 9,
+        "vigil": 11
+      }
+    },
+    "city": {
+      "games": 28,
+      "maps": 28,
+      "wins": 12,
+      "draws": 3,
+      "losses": 13,
+      "timeouts": 3,
+      "rate": 42.9,
+      "baseWins": 9,
+      "baseRate": 32.1,
+      "old12cWins": 9,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 8,
+      "gapCI": [
+        -10.7,
+        32.1
+      ],
+      "v11Wins": 5,
+      "v11Seats": 84,
+      "v11Rate": 6,
+      "deadLord": 16,
+      "baseDeadLord": 18,
+      "earlyExits": 2,
+      "baseEarlyExits": 4,
+      "choices": {
+        "hold": 28
+      }
+    },
+    "war": {
+      "games": 26,
+      "maps": 26,
+      "wins": 5,
+      "draws": 6,
+      "losses": 15,
+      "timeouts": 6,
+      "rate": 19.2,
+      "baseWins": 6,
+      "baseRate": 23.1,
+      "old12cWins": 6,
+      "gained": 4,
+      "lost": 5,
+      "baseDraws": 9,
+      "gapCI": [
+        -26.9,
+        19.2
+      ],
+      "v11Wins": 4,
+      "v11Seats": 78,
+      "v11Rate": 5.1,
+      "deadLord": 20,
+      "baseDeadLord": 18,
+      "earlyExits": 4,
+      "baseEarlyExits": 5,
+      "choices": {
+        "vigil": 26
+      }
+    },
+    "leaders": {
+      "games": 28,
+      "maps": 28,
+      "wins": 11,
+      "draws": 4,
+      "losses": 13,
+      "timeouts": 4,
+      "rate": 39.3,
+      "baseWins": 8,
+      "baseRate": 28.6,
+      "old12cWins": 8,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 9,
+      "gapCI": [
+        -10.7,
+        32.1
+      ],
+      "v11Wins": 7,
+      "v11Seats": 84,
+      "v11Rate": 8.3,
+      "deadLord": 16,
+      "baseDeadLord": 17,
+      "earlyExits": 4,
+      "baseEarlyExits": 4,
+      "choices": {
+        "vigil": 14,
+        "hold": 14
+      }
+    },
+    "eliminate": {
+      "games": 26,
+      "maps": 26,
+      "wins": 6,
+      "draws": 5,
+      "losses": 15,
+      "timeouts": 5,
+      "rate": 23.1,
+      "baseWins": 7,
+      "baseRate": 26.9,
+      "old12cWins": 7,
+      "gained": 4,
+      "lost": 5,
+      "baseDraws": 8,
+      "gapCI": [
+        -26.9,
+        19.2
+      ],
+      "v11Wins": 2,
+      "v11Seats": 78,
+      "v11Rate": 2.6,
+      "deadLord": 20,
+      "baseDeadLord": 19,
+      "earlyExits": 2,
+      "baseEarlyExits": 5,
+      "choices": {
+        "vigil": 12,
+        "hold": 14
+      }
+    },
+    "solo": {
+      "games": 16,
+      "maps": 16,
+      "wins": 3,
+      "draws": 4,
+      "losses": 9,
+      "timeouts": 4,
+      "rate": 18.8,
+      "baseWins": 4,
+      "baseRate": 25,
+      "old12cWins": 4,
+      "gained": 3,
+      "lost": 4,
+      "baseDraws": 4,
+      "gapCI": [
+        -37.5,
+        25
+      ],
+      "v11Wins": 1,
+      "v11Seats": 48,
+      "v11Rate": 2.1,
+      "deadLord": 12,
+      "baseDeadLord": 11,
+      "earlyExits": 1,
+      "baseEarlyExits": 2,
+      "choices": {
+        "vigil": 8,
+        "hold": 8
+      }
+    },
+    "cross": {
+      "games": 32,
+      "maps": 32,
+      "wins": 12,
+      "draws": 5,
+      "losses": 15,
+      "timeouts": 5,
+      "rate": 37.5,
+      "baseWins": 9,
+      "baseRate": 28.1,
+      "old12cWins": 9,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 10,
+      "gapCI": [
+        -9.4,
+        28.1
+      ],
+      "v11Wins": 7,
+      "v11Seats": 96,
+      "v11Rate": 7.3,
+      "deadLord": 20,
+      "baseDeadLord": 22,
+      "earlyExits": 5,
+      "baseEarlyExits": 6,
+      "choices": {
+        "vigil": 16,
+        "hold": 16
+      }
+    },
+    "race1": {
+      "games": 54,
+      "maps": 54,
+      "wins": 17,
+      "draws": 9,
+      "losses": 28,
+      "timeouts": 9,
+      "rate": 31.5,
+      "baseWins": 15,
+      "baseRate": 27.8,
+      "old12cWins": 15,
+      "gained": 10,
+      "lost": 8,
+      "baseDraws": 17,
+      "gapCI": [
+        -13,
+        18.5
+      ],
+      "v11Wins": 9,
+      "v11Seats": 162,
+      "v11Rate": 5.6,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 6,
+      "baseEarlyExits": 9,
+      "choices": {
+        "vigil": 26,
+        "hold": 28
+      }
+    }
+  },
+  "three": {
+    "all": {
+      "games": 216,
+      "maps": 72,
+      "wins": 112,
+      "draws": 16,
+      "losses": 88,
+      "timeouts": 16,
+      "rate": 51.9,
+      "baseWins": 99,
+      "baseRate": 45.8,
+      "old12cWins": 99,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 23,
+      "gapCI": [
+        1.4,
+        10.2
+      ],
+      "v11Wins": 88,
+      "v11Seats": 432,
+      "v11Rate": 20.4,
+      "deadLord": 97,
+      "baseDeadLord": 103,
+      "earlyExits": 20,
+      "baseEarlyExits": 29,
+      "choices": {
+        "prior": 160,
+        "shoal": 56
+      }
+    },
+    "one": {
+      "games": 108,
+      "maps": 36,
+      "wins": 55,
+      "draws": 12,
+      "losses": 41,
+      "timeouts": 12,
+      "rate": 50.9,
+      "baseWins": 49,
+      "baseRate": 45.4,
+      "old12cWins": 49,
+      "gained": 9,
+      "lost": 3,
+      "baseDraws": 18,
+      "gapCI": [
+        0,
+        11.1
+      ],
+      "v11Wins": 41,
+      "v11Seats": 216,
+      "v11Rate": 19,
+      "deadLord": 47,
+      "baseDeadLord": 48,
+      "earlyExits": 14,
+      "baseEarlyExits": 19,
+      "choices": {
+        "prior": 82,
+        "shoal": 26
+      }
+    },
+    "two": {
+      "games": 36,
+      "maps": 12,
+      "wins": 14,
+      "draws": 3,
+      "losses": 19,
+      "timeouts": 3,
+      "rate": 38.9,
+      "baseWins": 13,
+      "baseRate": 36.1,
+      "old12cWins": 13,
+      "gained": 2,
+      "lost": 1,
+      "baseDraws": 1,
+      "gapCI": [
+        -5.6,
+        11.1
+      ],
+      "v11Wins": 19,
+      "v11Seats": 72,
+      "v11Rate": 26.4,
+      "deadLord": 21,
+      "baseDeadLord": 22,
+      "earlyExits": 2,
+      "baseEarlyExits": 3,
+      "choices": {
+        "prior": 26,
+        "shoal": 10
+      }
+    },
+    "open": {
+      "games": 36,
+      "maps": 12,
+      "wins": 22,
+      "draws": 0,
+      "losses": 14,
+      "timeouts": 0,
+      "rate": 61.1,
+      "baseWins": 20,
+      "baseRate": 55.6,
+      "old12cWins": 20,
+      "gained": 3,
+      "lost": 1,
+      "baseDraws": 0,
+      "gapCI": [
+        -5.6,
+        16.7
+      ],
+      "v11Wins": 14,
+      "v11Seats": 72,
+      "v11Rate": 19.4,
+      "deadLord": 14,
+      "baseDeadLord": 16,
+      "earlyExits": 3,
+      "baseEarlyExits": 6,
+      "choices": {
+        "prior": 26,
+        "shoal": 10
+      }
+    },
+    "fog": {
+      "games": 168,
+      "maps": 56,
+      "wins": 81,
+      "draws": 14,
+      "losses": 73,
+      "timeouts": 14,
+      "rate": 48.2,
+      "baseWins": 74,
+      "baseRate": 44,
+      "old12cWins": 74,
+      "gained": 12,
+      "lost": 5,
+      "baseDraws": 20,
+      "gapCI": [
+        -0.6,
+        8.9
+      ],
+      "v11Wins": 73,
+      "v11Seats": 336,
+      "v11Rate": 21.7,
+      "deadLord": 81,
+      "baseDeadLord": 80,
+      "earlyExits": 15,
+      "baseEarlyExits": 23,
+      "choices": {
+        "prior": 126,
+        "shoal": 42
+      }
+    },
+    "clear": {
+      "games": 48,
+      "maps": 16,
+      "wins": 31,
+      "draws": 2,
+      "losses": 15,
+      "timeouts": 2,
+      "rate": 64.6,
+      "baseWins": 25,
+      "baseRate": 52.1,
+      "old12cWins": 25,
+      "gained": 7,
+      "lost": 1,
+      "baseDraws": 3,
+      "gapCI": [
+        2.1,
+        22.9
+      ],
+      "v11Wins": 15,
+      "v11Seats": 96,
+      "v11Rate": 15.6,
+      "deadLord": 16,
+      "baseDeadLord": 23,
+      "earlyExits": 5,
+      "baseEarlyExits": 6,
+      "choices": {
+        "prior": 34,
+        "shoal": 14
+      }
+    },
+    "fogOne": {
+      "games": 96,
+      "maps": 32,
+      "wins": 48,
+      "draws": 11,
+      "losses": 37,
+      "timeouts": 11,
+      "rate": 50,
+      "baseWins": 45,
+      "baseRate": 46.9,
+      "old12cWins": 45,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 17,
+      "gapCI": [
+        -3.1,
+        9.4
+      ],
+      "v11Wins": 37,
+      "v11Seats": 192,
+      "v11Rate": 19.3,
+      "deadLord": 43,
+      "baseDeadLord": 40,
+      "earlyExits": 11,
+      "baseEarlyExits": 16,
+      "choices": {
+        "prior": 74,
+        "shoal": 22
+      }
+    },
+    "city": {
+      "games": 108,
+      "maps": 36,
+      "wins": 61,
+      "draws": 4,
+      "losses": 43,
+      "timeouts": 4,
+      "rate": 56.5,
+      "baseWins": 51,
+      "baseRate": 47.2,
+      "old12cWins": 51,
+      "gained": 11,
+      "lost": 1,
+      "baseDraws": 9,
+      "gapCI": [
+        3.7,
+        14.8
+      ],
+      "v11Wins": 43,
+      "v11Seats": 216,
+      "v11Rate": 19.9,
+      "deadLord": 46,
+      "baseDeadLord": 52,
+      "earlyExits": 11,
+      "baseEarlyExits": 18,
+      "choices": {
+        "prior": 79,
+        "shoal": 29
+      }
+    },
+    "war": {
+      "games": 108,
+      "maps": 36,
+      "wins": 51,
+      "draws": 12,
+      "losses": 45,
+      "timeouts": 12,
+      "rate": 47.2,
+      "baseWins": 48,
+      "baseRate": 44.4,
+      "old12cWins": 48,
+      "gained": 8,
+      "lost": 5,
+      "baseDraws": 14,
+      "gapCI": [
+        -3.7,
+        9.3
+      ],
+      "v11Wins": 45,
+      "v11Seats": 216,
+      "v11Rate": 20.8,
+      "deadLord": 51,
+      "baseDeadLord": 51,
+      "earlyExits": 9,
+      "baseEarlyExits": 11,
+      "choices": {
+        "prior": 81,
+        "shoal": 27
+      }
+    },
+    "leaders": {
+      "games": 36,
+      "maps": 12,
+      "wins": 19,
+      "draws": 3,
+      "losses": 14,
+      "timeouts": 3,
+      "rate": 52.8,
+      "baseWins": 19,
+      "baseRate": 52.8,
+      "old12cWins": 19,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 3,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 14,
+      "v11Seats": 72,
+      "v11Rate": 19.4,
+      "deadLord": 16,
+      "baseDeadLord": 16,
+      "earlyExits": 5,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 36
+      }
+    },
+    "eliminate": {
+      "games": 180,
+      "maps": 60,
+      "wins": 93,
+      "draws": 13,
+      "losses": 74,
+      "timeouts": 13,
+      "rate": 51.7,
+      "baseWins": 80,
+      "baseRate": 44.4,
+      "old12cWins": 80,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 20,
+      "gapCI": [
+        2.2,
+        12.2
+      ],
+      "v11Wins": 74,
+      "v11Seats": 360,
+      "v11Rate": 20.6,
+      "deadLord": 81,
+      "baseDeadLord": 87,
+      "earlyExits": 15,
+      "baseEarlyExits": 24,
+      "choices": {
+        "prior": 124,
+        "shoal": 56
+      }
+    },
+    "race0": {
+      "games": 31,
+      "maps": 31,
+      "wins": 19,
+      "draws": 5,
+      "losses": 7,
+      "timeouts": 5,
+      "rate": 61.3,
+      "baseWins": 19,
+      "baseRate": 61.3,
+      "old12cWins": 19,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 5,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 25,
+      "v11Seats": 62,
+      "v11Rate": 40.3,
+      "deadLord": 9,
+      "baseDeadLord": 9,
+      "earlyExits": 4,
+      "baseEarlyExits": 4,
+      "choices": {
+        "prior": 31
+      }
+    },
+    "race1": {
+      "games": 36,
+      "maps": 36,
+      "wins": 19,
+      "draws": 1,
+      "losses": 16,
+      "timeouts": 1,
+      "rate": 52.8,
+      "baseWins": 19,
+      "baseRate": 52.8,
+      "old12cWins": 19,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 1,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 10,
+      "v11Seats": 72,
+      "v11Rate": 13.9,
+      "deadLord": 17,
+      "baseDeadLord": 17,
+      "earlyExits": 5,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 36
+      }
+    },
+    "race2": {
+      "games": 32,
+      "maps": 32,
+      "wins": 21,
+      "draws": 0,
+      "losses": 11,
+      "timeouts": 0,
+      "rate": 65.6,
+      "baseWins": 21,
+      "baseRate": 65.6,
+      "old12cWins": 21,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 26,
+      "v11Seats": 64,
+      "v11Rate": 40.6,
+      "deadLord": 11,
+      "baseDeadLord": 11,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "prior": 32
+      }
+    },
+    "race3": {
+      "games": 31,
+      "maps": 31,
+      "wins": 16,
+      "draws": 1,
+      "losses": 14,
+      "timeouts": 1,
+      "rate": 51.6,
+      "baseWins": 16,
+      "baseRate": 51.6,
+      "old12cWins": 16,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 1,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 17,
+      "v11Seats": 62,
+      "v11Rate": 27.4,
+      "deadLord": 15,
+      "baseDeadLord": 15,
+      "earlyExits": 4,
+      "baseEarlyExits": 4,
+      "choices": {
+        "prior": 31
+      }
+    },
+    "race4": {
+      "games": 62,
+      "maps": 62,
+      "wins": 23,
+      "draws": 7,
+      "losses": 32,
+      "timeouts": 7,
+      "rate": 37.1,
+      "baseWins": 10,
+      "baseRate": 16.1,
+      "old12cWins": 10,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 14,
+      "gapCI": [
+        6.5,
+        35.5
+      ],
+      "v11Wins": 8,
+      "v11Seats": 124,
+      "v11Rate": 6.5,
+      "deadLord": 35,
+      "baseDeadLord": 41,
+      "earlyExits": 1,
+      "baseEarlyExits": 10,
+      "choices": {
+        "shoal": 56,
+        "prior": 6
+      }
+    },
+    "race5": {
+      "games": 24,
+      "maps": 24,
+      "wins": 14,
+      "draws": 2,
+      "losses": 8,
+      "timeouts": 2,
+      "rate": 58.3,
+      "baseWins": 14,
+      "baseRate": 58.3,
+      "old12cWins": 14,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 2,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 2,
+      "v11Seats": 48,
+      "v11Rate": 4.2,
+      "deadLord": 10,
+      "baseDeadLord": 10,
+      "earlyExits": 6,
+      "baseEarlyExits": 6,
+      "choices": {
+        "prior": 24
+      }
+    }
+  },
+  "triad": {
+    "all": {
+      "games": 180,
+      "maps": 60,
+      "wins": 93,
+      "draws": 13,
+      "losses": 74,
+      "timeouts": 13,
+      "rate": 51.7,
+      "baseWins": 80,
+      "baseRate": 44.4,
+      "old12cWins": 80,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 20,
+      "gapCI": [
+        2.2,
+        12.2
+      ],
+      "v11Wins": 74,
+      "v11Seats": 360,
+      "v11Rate": 20.6,
+      "deadLord": 81,
+      "baseDeadLord": 87,
+      "earlyExits": 15,
+      "baseEarlyExits": 24,
+      "choices": {
+        "prior": 124,
+        "shoal": 56
+      }
+    },
+    "one": {
+      "games": 90,
+      "maps": 30,
+      "wins": 45,
+      "draws": 9,
+      "losses": 36,
+      "timeouts": 9,
+      "rate": 50,
+      "baseWins": 39,
+      "baseRate": 43.3,
+      "old12cWins": 39,
+      "gained": 9,
+      "lost": 3,
+      "baseDraws": 15,
+      "gapCI": [
+        0,
+        13.3
+      ],
+      "v11Wins": 36,
+      "v11Seats": 180,
+      "v11Rate": 20,
+      "deadLord": 40,
+      "baseDeadLord": 41,
+      "earlyExits": 11,
+      "baseEarlyExits": 16,
+      "choices": {
+        "prior": 64,
+        "shoal": 26
+      }
+    },
+    "two": {
+      "games": 30,
+      "maps": 10,
+      "wins": 12,
+      "draws": 3,
+      "losses": 15,
+      "timeouts": 3,
+      "rate": 40,
+      "baseWins": 11,
+      "baseRate": 36.7,
+      "old12cWins": 11,
+      "gained": 2,
+      "lost": 1,
+      "baseDraws": 1,
+      "gapCI": [
+        -6.7,
+        13.3
+      ],
+      "v11Wins": 15,
+      "v11Seats": 60,
+      "v11Rate": 25,
+      "deadLord": 17,
+      "baseDeadLord": 18,
+      "earlyExits": 1,
+      "baseEarlyExits": 2,
+      "choices": {
+        "prior": 20,
+        "shoal": 10
+      }
+    },
+    "open": {
+      "games": 30,
+      "maps": 10,
+      "wins": 18,
+      "draws": 0,
+      "losses": 12,
+      "timeouts": 0,
+      "rate": 60,
+      "baseWins": 16,
+      "baseRate": 53.3,
+      "old12cWins": 16,
+      "gained": 3,
+      "lost": 1,
+      "baseDraws": 0,
+      "gapCI": [
+        -6.7,
+        20
+      ],
+      "v11Wins": 12,
+      "v11Seats": 60,
+      "v11Rate": 20,
+      "deadLord": 12,
+      "baseDeadLord": 14,
+      "earlyExits": 2,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 20,
+        "shoal": 10
+      }
+    },
+    "fog": {
+      "games": 138,
+      "maps": 46,
+      "wins": 66,
+      "draws": 11,
+      "losses": 61,
+      "timeouts": 11,
+      "rate": 47.8,
+      "baseWins": 59,
+      "baseRate": 42.8,
+      "old12cWins": 59,
+      "gained": 12,
+      "lost": 5,
+      "baseDraws": 17,
+      "gapCI": [
+        -0.7,
+        10.9
+      ],
+      "v11Wins": 61,
+      "v11Seats": 276,
+      "v11Rate": 22.1,
+      "deadLord": 67,
+      "baseDeadLord": 66,
+      "earlyExits": 11,
+      "baseEarlyExits": 19,
+      "choices": {
+        "prior": 96,
+        "shoal": 42
+      }
+    },
+    "clear": {
+      "games": 42,
+      "maps": 14,
+      "wins": 27,
+      "draws": 2,
+      "losses": 13,
+      "timeouts": 2,
+      "rate": 64.3,
+      "baseWins": 21,
+      "baseRate": 50,
+      "old12cWins": 21,
+      "gained": 7,
+      "lost": 1,
+      "baseDraws": 3,
+      "gapCI": [
+        2.4,
+        23.8
+      ],
+      "v11Wins": 13,
+      "v11Seats": 84,
+      "v11Rate": 15.5,
+      "deadLord": 14,
+      "baseDeadLord": 21,
+      "earlyExits": 4,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 28,
+        "shoal": 14
+      }
+    },
+    "fogOne": {
+      "games": 78,
+      "maps": 26,
+      "wins": 38,
+      "draws": 8,
+      "losses": 32,
+      "timeouts": 8,
+      "rate": 48.7,
+      "baseWins": 35,
+      "baseRate": 44.9,
+      "old12cWins": 35,
+      "gained": 6,
+      "lost": 3,
+      "baseDraws": 14,
+      "gapCI": [
+        -3.8,
+        11.5
+      ],
+      "v11Wins": 32,
+      "v11Seats": 156,
+      "v11Rate": 20.5,
+      "deadLord": 36,
+      "baseDeadLord": 33,
+      "earlyExits": 8,
+      "baseEarlyExits": 13,
+      "choices": {
+        "prior": 56,
+        "shoal": 22
+      }
+    },
+    "city": {
+      "games": 90,
+      "maps": 30,
+      "wins": 49,
+      "draws": 4,
+      "losses": 37,
+      "timeouts": 4,
+      "rate": 54.4,
+      "baseWins": 39,
+      "baseRate": 43.3,
+      "old12cWins": 39,
+      "gained": 11,
+      "lost": 1,
+      "baseDraws": 9,
+      "gapCI": [
+        4.4,
+        17.8
+      ],
+      "v11Wins": 37,
+      "v11Seats": 180,
+      "v11Rate": 20.6,
+      "deadLord": 40,
+      "baseDeadLord": 46,
+      "earlyExits": 9,
+      "baseEarlyExits": 16,
+      "choices": {
+        "prior": 61,
+        "shoal": 29
+      }
+    },
+    "war": {
+      "games": 90,
+      "maps": 30,
+      "wins": 44,
+      "draws": 9,
+      "losses": 37,
+      "timeouts": 9,
+      "rate": 48.9,
+      "baseWins": 41,
+      "baseRate": 45.6,
+      "old12cWins": 41,
+      "gained": 8,
+      "lost": 5,
+      "baseDraws": 11,
+      "gapCI": [
+        -4.4,
+        11.1
+      ],
+      "v11Wins": 37,
+      "v11Seats": 180,
+      "v11Rate": 20.6,
+      "deadLord": 41,
+      "baseDeadLord": 41,
+      "earlyExits": 6,
+      "baseEarlyExits": 8,
+      "choices": {
+        "prior": 63,
+        "shoal": 27
+      }
+    },
+    "eliminate": {
+      "games": 180,
+      "maps": 60,
+      "wins": 93,
+      "draws": 13,
+      "losses": 74,
+      "timeouts": 13,
+      "rate": 51.7,
+      "baseWins": 80,
+      "baseRate": 44.4,
+      "old12cWins": 80,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 20,
+      "gapCI": [
+        2.2,
+        12.2
+      ],
+      "v11Wins": 74,
+      "v11Seats": 360,
+      "v11Rate": 20.6,
+      "deadLord": 81,
+      "baseDeadLord": 87,
+      "earlyExits": 15,
+      "baseEarlyExits": 24,
+      "choices": {
+        "prior": 124,
+        "shoal": 56
+      }
+    },
+    "race0": {
+      "games": 25,
+      "maps": 25,
+      "wins": 16,
+      "draws": 4,
+      "losses": 5,
+      "timeouts": 4,
+      "rate": 64,
+      "baseWins": 16,
+      "baseRate": 64,
+      "old12cWins": 16,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 4,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 20,
+      "v11Seats": 50,
+      "v11Rate": 40,
+      "deadLord": 6,
+      "baseDeadLord": 6,
+      "earlyExits": 2,
+      "baseEarlyExits": 2,
+      "choices": {
+        "prior": 25
+      }
+    },
+    "race1": {
+      "games": 30,
+      "maps": 30,
+      "wins": 17,
+      "draws": 1,
+      "losses": 12,
+      "timeouts": 1,
+      "rate": 56.7,
+      "baseWins": 17,
+      "baseRate": 56.7,
+      "old12cWins": 17,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 1,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 9,
+      "v11Seats": 60,
+      "v11Rate": 15,
+      "deadLord": 13,
+      "baseDeadLord": 13,
+      "earlyExits": 5,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 30
+      }
+    },
+    "race2": {
+      "games": 26,
+      "maps": 26,
+      "wins": 16,
+      "draws": 0,
+      "losses": 10,
+      "timeouts": 0,
+      "rate": 61.5,
+      "baseWins": 16,
+      "baseRate": 61.5,
+      "old12cWins": 16,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 20,
+      "v11Seats": 52,
+      "v11Rate": 38.5,
+      "deadLord": 10,
+      "baseDeadLord": 10,
+      "earlyExits": 0,
+      "baseEarlyExits": 0,
+      "choices": {
+        "prior": 26
+      }
+    },
+    "race3": {
+      "games": 24,
+      "maps": 24,
+      "wins": 13,
+      "draws": 0,
+      "losses": 11,
+      "timeouts": 0,
+      "rate": 54.2,
+      "baseWins": 13,
+      "baseRate": 54.2,
+      "old12cWins": 13,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 15,
+      "v11Seats": 48,
+      "v11Rate": 31.3,
+      "deadLord": 11,
+      "baseDeadLord": 11,
+      "earlyExits": 3,
+      "baseEarlyExits": 3,
+      "choices": {
+        "prior": 24
+      }
+    },
+    "race4": {
+      "games": 56,
+      "maps": 56,
+      "wins": 21,
+      "draws": 6,
+      "losses": 29,
+      "timeouts": 6,
+      "rate": 37.5,
+      "baseWins": 8,
+      "baseRate": 14.3,
+      "old12cWins": 8,
+      "gained": 19,
+      "lost": 6,
+      "baseDraws": 13,
+      "gapCI": [
+        5.4,
+        39.3
+      ],
+      "v11Wins": 8,
+      "v11Seats": 112,
+      "v11Rate": 7.1,
+      "deadLord": 32,
+      "baseDeadLord": 38,
+      "earlyExits": 0,
+      "baseEarlyExits": 9,
+      "choices": {
+        "shoal": 56
+      }
+    },
+    "race5": {
+      "games": 19,
+      "maps": 19,
+      "wins": 10,
+      "draws": 2,
+      "losses": 7,
+      "timeouts": 2,
+      "rate": 52.6,
+      "baseWins": 10,
+      "baseRate": 52.6,
+      "old12cWins": 10,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 2,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 2,
+      "v11Seats": 38,
+      "v11Rate": 5.3,
+      "deadLord": 9,
+      "baseDeadLord": 9,
+      "earlyExits": 5,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 19
+      }
+    }
+  },
+  "four": {
+    "all": {
+      "games": 288,
+      "maps": 72,
+      "wins": 133,
+      "draws": 40,
+      "losses": 115,
+      "timeouts": 40,
+      "rate": 46.2,
+      "baseWins": 126,
+      "baseRate": 43.8,
+      "old12cWins": 126,
+      "gained": 20,
+      "lost": 13,
+      "baseDraws": 48,
+      "gapCI": [
+        -1.4,
+        6.3
+      ],
+      "v11Wins": 115,
+      "v11Seats": 864,
+      "v11Rate": 13.3,
+      "deadLord": 145,
+      "baseDeadLord": 148,
+      "earlyExits": 41,
+      "baseEarlyExits": 52,
+      "choices": {
+        "shoal": 24,
+        "prior": 192,
+        "vigil": 26,
+        "hold": 32,
+        "harbor": 14
+      }
+    },
+    "one": {
+      "games": 160,
+      "maps": 40,
+      "wins": 71,
+      "draws": 37,
+      "losses": 52,
+      "timeouts": 37,
+      "rate": 44.4,
+      "baseWins": 64,
+      "baseRate": 40,
+      "old12cWins": 64,
+      "gained": 11,
+      "lost": 4,
+      "baseDraws": 39,
+      "gapCI": [
+        0,
+        8.8
+      ],
+      "v11Wins": 52,
+      "v11Seats": 480,
+      "v11Rate": 10.8,
+      "deadLord": 80,
+      "baseDeadLord": 85,
+      "earlyExits": 25,
+      "baseEarlyExits": 32,
+      "choices": {
+        "prior": 104,
+        "hold": 13,
+        "shoal": 13,
+        "harbor": 14,
+        "vigil": 16
+      }
+    },
+    "two": {
+      "games": 48,
+      "maps": 12,
+      "wins": 23,
+      "draws": 1,
+      "losses": 24,
+      "timeouts": 1,
+      "rate": 47.9,
+      "baseWins": 23,
+      "baseRate": 47.9,
+      "old12cWins": 23,
+      "gained": 4,
+      "lost": 4,
+      "baseDraws": 5,
+      "gapCI": [
+        -12.5,
+        10.4
+      ],
+      "v11Wins": 24,
+      "v11Seats": 144,
+      "v11Rate": 16.7,
+      "deadLord": 24,
+      "baseDeadLord": 23,
+      "earlyExits": 2,
+      "baseEarlyExits": 4,
+      "choices": {
+        "shoal": 4,
+        "prior": 35,
+        "vigil": 4,
+        "hold": 5
+      }
+    },
+    "open": {
+      "games": 40,
+      "maps": 10,
+      "wins": 21,
+      "draws": 0,
+      "losses": 19,
+      "timeouts": 0,
+      "rate": 52.5,
+      "baseWins": 22,
+      "baseRate": 55,
+      "old12cWins": 22,
+      "gained": 3,
+      "lost": 4,
+      "baseDraws": 0,
+      "gapCI": [
+        -12.5,
+        7.5
+      ],
+      "v11Wins": 19,
+      "v11Seats": 120,
+      "v11Rate": 15.8,
+      "deadLord": 19,
+      "baseDeadLord": 18,
+      "earlyExits": 13,
+      "baseEarlyExits": 14,
+      "choices": {
+        "vigil": 5,
+        "prior": 24,
+        "hold": 7,
+        "shoal": 4
+      }
+    },
+    "fog": {
+      "games": 216,
+      "maps": 54,
+      "wins": 108,
+      "draws": 25,
+      "losses": 83,
+      "timeouts": 25,
+      "rate": 50,
+      "baseWins": 102,
+      "baseRate": 47.2,
+      "old12cWins": 102,
+      "gained": 18,
+      "lost": 12,
+      "baseDraws": 33,
+      "gapCI": [
+        -1.9,
+        7.4
+      ],
+      "v11Wins": 83,
+      "v11Seats": 648,
+      "v11Rate": 12.8,
+      "deadLord": 102,
+      "baseDeadLord": 103,
+      "earlyExits": 29,
+      "baseEarlyExits": 38,
+      "choices": {
+        "shoal": 17,
+        "prior": 143,
+        "vigil": 20,
+        "hold": 24,
+        "harbor": 12
+      }
+    },
+    "clear": {
+      "games": 72,
+      "maps": 18,
+      "wins": 25,
+      "draws": 15,
+      "losses": 32,
+      "timeouts": 15,
+      "rate": 34.7,
+      "baseWins": 24,
+      "baseRate": 33.3,
+      "old12cWins": 24,
+      "gained": 2,
+      "lost": 1,
+      "baseDraws": 15,
+      "gapCI": [
+        -2.8,
+        5.6
+      ],
+      "v11Wins": 32,
+      "v11Seats": 216,
+      "v11Rate": 14.8,
+      "deadLord": 43,
+      "baseDeadLord": 45,
+      "earlyExits": 12,
+      "baseEarlyExits": 14,
+      "choices": {
+        "hold": 8,
+        "prior": 49,
+        "shoal": 7,
+        "vigil": 6,
+        "harbor": 2
+      }
+    },
+    "fogOne": {
+      "games": 116,
+      "maps": 29,
+      "wins": 54,
+      "draws": 25,
+      "losses": 37,
+      "timeouts": 25,
+      "rate": 46.6,
+      "baseWins": 48,
+      "baseRate": 41.4,
+      "old12cWins": 48,
+      "gained": 9,
+      "lost": 3,
+      "baseDraws": 28,
+      "gapCI": [
+        -0.9,
+        10.3
+      ],
+      "v11Wins": 37,
+      "v11Seats": 348,
+      "v11Rate": 10.6,
+      "deadLord": 56,
+      "baseDeadLord": 59,
+      "earlyExits": 18,
+      "baseEarlyExits": 24,
+      "choices": {
+        "prior": 75,
+        "hold": 9,
+        "shoal": 9,
+        "harbor": 12,
+        "vigil": 11
+      }
+    },
+    "city": {
+      "games": 144,
+      "maps": 36,
+      "wins": 78,
+      "draws": 15,
+      "losses": 51,
+      "timeouts": 15,
+      "rate": 54.2,
+      "baseWins": 70,
+      "baseRate": 48.6,
+      "old12cWins": 70,
+      "gained": 12,
+      "lost": 4,
+      "baseDraws": 19,
+      "gapCI": [
+        0.7,
+        10.4
+      ],
+      "v11Wins": 51,
+      "v11Seats": 432,
+      "v11Rate": 11.8,
+      "deadLord": 61,
+      "baseDeadLord": 69,
+      "earlyExits": 17,
+      "baseEarlyExits": 25,
+      "choices": {
+        "prior": 99,
+        "hold": 28,
+        "shoal": 17
+      }
+    },
+    "war": {
+      "games": 144,
+      "maps": 36,
+      "wins": 55,
+      "draws": 25,
+      "losses": 64,
+      "timeouts": 25,
+      "rate": 38.2,
+      "baseWins": 56,
+      "baseRate": 38.9,
+      "old12cWins": 56,
+      "gained": 8,
+      "lost": 9,
+      "baseDraws": 29,
+      "gapCI": [
+        -6.2,
+        4.9
+      ],
+      "v11Wins": 64,
+      "v11Seats": 432,
+      "v11Rate": 14.8,
+      "deadLord": 84,
+      "baseDeadLord": 79,
+      "earlyExits": 24,
+      "baseEarlyExits": 27,
+      "choices": {
+        "shoal": 7,
+        "prior": 93,
+        "vigil": 26,
+        "hold": 4,
+        "harbor": 14
+      }
+    },
+    "leaders": {
+      "games": 144,
+      "maps": 36,
+      "wins": 70,
+      "draws": 20,
+      "losses": 54,
+      "timeouts": 20,
+      "rate": 48.6,
+      "baseWins": 65,
+      "baseRate": 45.1,
+      "old12cWins": 65,
+      "gained": 10,
+      "lost": 5,
+      "baseDraws": 25,
+      "gapCI": [
+        -0.7,
+        7.6
+      ],
+      "v11Wins": 54,
+      "v11Seats": 432,
+      "v11Rate": 12.5,
+      "deadLord": 69,
+      "baseDeadLord": 71,
+      "earlyExits": 29,
+      "baseEarlyExits": 32,
+      "choices": {
+        "shoal": 14,
+        "prior": 92,
+        "vigil": 14,
+        "hold": 18,
+        "harbor": 6
+      }
+    },
+    "eliminate": {
+      "games": 144,
+      "maps": 36,
+      "wins": 63,
+      "draws": 20,
+      "losses": 61,
+      "timeouts": 20,
+      "rate": 43.8,
+      "baseWins": 61,
+      "baseRate": 42.4,
+      "old12cWins": 61,
+      "gained": 10,
+      "lost": 8,
+      "baseDraws": 23,
+      "gapCI": [
+        -4.9,
+        7.6
+      ],
+      "v11Wins": 61,
+      "v11Seats": 432,
+      "v11Rate": 14.1,
+      "deadLord": 76,
+      "baseDeadLord": 77,
+      "earlyExits": 12,
+      "baseEarlyExits": 20,
+      "choices": {
+        "vigil": 12,
+        "prior": 100,
+        "shoal": 10,
+        "hold": 14,
+        "harbor": 8
+      }
+    },
+    "solo": {
+      "games": 128,
+      "maps": 32,
+      "wins": 59,
+      "draws": 18,
+      "losses": 51,
+      "timeouts": 18,
+      "rate": 46.1,
+      "baseWins": 56,
+      "baseRate": 43.8,
+      "old12cWins": 56,
+      "gained": 7,
+      "lost": 4,
+      "baseDraws": 18,
+      "gapCI": [
+        -2.3,
+        7.8
+      ],
+      "v11Wins": 51,
+      "v11Seats": 384,
+      "v11Rate": 13.3,
+      "deadLord": 64,
+      "baseDeadLord": 67,
+      "earlyExits": 15,
+      "baseEarlyExits": 18,
+      "choices": {
+        "prior": 99,
+        "harbor": 5,
+        "shoal": 7,
+        "hold": 9,
+        "vigil": 8
+      }
+    },
+    "cross": {
+      "games": 128,
+      "maps": 32,
+      "wins": 60,
+      "draws": 22,
+      "losses": 46,
+      "timeouts": 22,
+      "rate": 46.9,
+      "baseWins": 55,
+      "baseRate": 43,
+      "old12cWins": 55,
+      "gained": 12,
+      "lost": 7,
+      "baseDraws": 27,
+      "gapCI": [
+        -2.3,
+        10.2
+      ],
+      "v11Wins": 46,
+      "v11Seats": 384,
+      "v11Rate": 12,
+      "deadLord": 63,
+      "baseDeadLord": 65,
+      "earlyExits": 24,
+      "baseEarlyExits": 30,
+      "choices": {
+        "shoal": 14,
+        "prior": 70,
+        "vigil": 16,
+        "hold": 19,
+        "harbor": 9
+      }
+    },
+    "race0": {
+      "games": 43,
+      "maps": 43,
+      "wins": 34,
+      "draws": 1,
+      "losses": 8,
+      "timeouts": 1,
+      "rate": 79.1,
+      "baseWins": 34,
+      "baseRate": 79.1,
+      "old12cWins": 34,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 1,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 44,
+      "v11Seats": 129,
+      "v11Rate": 34.1,
+      "deadLord": 9,
+      "baseDeadLord": 9,
+      "earlyExits": 3,
+      "baseEarlyExits": 3,
+      "choices": {
+        "prior": 43
+      }
+    },
+    "race1": {
+      "games": 54,
+      "maps": 54,
+      "wins": 17,
+      "draws": 9,
+      "losses": 28,
+      "timeouts": 9,
+      "rate": 31.5,
+      "baseWins": 15,
+      "baseRate": 27.8,
+      "old12cWins": 15,
+      "gained": 10,
+      "lost": 8,
+      "baseDraws": 17,
+      "gapCI": [
+        -13,
+        18.5
+      ],
+      "v11Wins": 9,
+      "v11Seats": 162,
+      "v11Rate": 5.6,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 6,
+      "baseEarlyExits": 9,
+      "choices": {
+        "vigil": 26,
+        "hold": 28
+      }
+    },
+    "race2": {
+      "games": 49,
+      "maps": 49,
+      "wins": 25,
+      "draws": 7,
+      "losses": 17,
+      "timeouts": 7,
+      "rate": 51,
+      "baseWins": 25,
+      "baseRate": 51,
+      "old12cWins": 25,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 7,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 28,
+      "v11Seats": 147,
+      "v11Rate": 19,
+      "deadLord": 19,
+      "baseDeadLord": 19,
+      "earlyExits": 6,
+      "baseEarlyExits": 6,
+      "choices": {
+        "prior": 49
+      }
+    },
+    "race3": {
+      "games": 48,
+      "maps": 48,
+      "wins": 31,
+      "draws": 3,
+      "losses": 14,
+      "timeouts": 3,
+      "rate": 64.6,
+      "baseWins": 31,
+      "baseRate": 64.6,
+      "old12cWins": 31,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 3,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 22,
+      "v11Seats": 144,
+      "v11Rate": 15.3,
+      "deadLord": 17,
+      "baseDeadLord": 17,
+      "earlyExits": 4,
+      "baseEarlyExits": 4,
+      "choices": {
+        "prior": 48
+      }
+    },
+    "race4": {
+      "games": 51,
+      "maps": 51,
+      "wins": 19,
+      "draws": 10,
+      "losses": 22,
+      "timeouts": 10,
+      "rate": 37.3,
+      "baseWins": 14,
+      "baseRate": 27.5,
+      "old12cWins": 14,
+      "gained": 10,
+      "lost": 5,
+      "baseDraws": 10,
+      "gapCI": [
+        -5.9,
+        23.5
+      ],
+      "v11Wins": 7,
+      "v11Seats": 153,
+      "v11Rate": 4.6,
+      "deadLord": 28,
+      "baseDeadLord": 31,
+      "earlyExits": 7,
+      "baseEarlyExits": 15,
+      "choices": {
+        "shoal": 24,
+        "prior": 9,
+        "hold": 4,
+        "harbor": 14
+      }
+    },
+    "race5": {
+      "games": 43,
+      "maps": 43,
+      "wins": 7,
+      "draws": 10,
+      "losses": 26,
+      "timeouts": 10,
+      "rate": 16.3,
+      "baseWins": 7,
+      "baseRate": 16.3,
+      "old12cWins": 7,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 10,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 5,
+      "v11Seats": 129,
+      "v11Rate": 3.9,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 15,
+      "baseEarlyExits": 15,
+      "choices": {
+        "prior": 43
+      }
+    }
+  },
+  "changed": {
+    "all": {
+      "games": 161,
+      "maps": 126,
+      "wins": 57,
+      "draws": 25,
+      "losses": 79,
+      "timeouts": 25,
+      "rate": 35.4,
+      "baseWins": 37,
+      "baseRate": 23,
+      "old12cWins": 37,
+      "gained": 39,
+      "lost": 19,
+      "baseDraws": 40,
+      "gapCI": [
+        3.6,
+        21.3
+      ],
+      "v11Wins": 24,
+      "v11Seats": 427,
+      "v11Rate": 5.6,
+      "deadLord": 96,
+      "baseDeadLord": 105,
+      "earlyExits": 13,
+      "baseEarlyExits": 33,
+      "choices": {
+        "shoal": 80,
+        "vigil": 26,
+        "hold": 32,
+        "prior": 9,
+        "harbor": 14
+      }
+    },
+    "one": {
+      "games": 82,
+      "maps": 64,
+      "wins": 27,
+      "draws": 21,
+      "losses": 34,
+      "timeouts": 21,
+      "rate": 32.9,
+      "baseWins": 14,
+      "baseRate": 17.1,
+      "old12cWins": 14,
+      "gained": 20,
+      "lost": 7,
+      "baseDraws": 29,
+      "gapCI": [
+        3.9,
+        27.8
+      ],
+      "v11Wins": 7,
+      "v11Seats": 220,
+      "v11Rate": 3.2,
+      "deadLord": 47,
+      "baseDeadLord": 53,
+      "earlyExits": 6,
+      "baseEarlyExits": 18,
+      "choices": {
+        "shoal": 39,
+        "hold": 13,
+        "harbor": 14,
+        "vigil": 16
+      }
+    },
+    "two": {
+      "games": 28,
+      "maps": 22,
+      "wins": 10,
+      "draws": 2,
+      "losses": 16,
+      "timeouts": 2,
+      "rate": 35.7,
+      "baseWins": 9,
+      "baseRate": 32.1,
+      "old12cWins": 9,
+      "gained": 6,
+      "lost": 5,
+      "baseDraws": 4,
+      "gapCI": [
+        -19.4,
+        25
+      ],
+      "v11Wins": 4,
+      "v11Seats": 74,
+      "v11Rate": 5.4,
+      "deadLord": 18,
+      "baseDeadLord": 18,
+      "earlyExits": 1,
+      "baseEarlyExits": 4,
+      "choices": {
+        "shoal": 14,
+        "vigil": 4,
+        "hold": 5,
+        "prior": 5
+      }
+    },
+    "open": {
+      "games": 26,
+      "maps": 20,
+      "wins": 9,
+      "draws": 0,
+      "losses": 17,
+      "timeouts": 0,
+      "rate": 34.6,
+      "baseWins": 8,
+      "baseRate": 30.8,
+      "old12cWins": 8,
+      "gained": 6,
+      "lost": 5,
+      "baseDraws": 0,
+      "gapCI": [
+        -18.5,
+        28
+      ],
+      "v11Wins": 9,
+      "v11Seats": 68,
+      "v11Rate": 13.2,
+      "deadLord": 17,
+      "baseDeadLord": 18,
+      "earlyExits": 6,
+      "baseEarlyExits": 10,
+      "choices": {
+        "shoal": 14,
+        "vigil": 5,
+        "hold": 7
+      }
+    },
+    "fog": {
+      "games": 122,
+      "maps": 95,
+      "wins": 44,
+      "draws": 17,
+      "losses": 61,
+      "timeouts": 17,
+      "rate": 36.1,
+      "baseWins": 31,
+      "baseRate": 25.4,
+      "old12cWins": 31,
+      "gained": 30,
+      "lost": 17,
+      "baseDraws": 31,
+      "gapCI": [
+        0,
+        22
+      ],
+      "v11Wins": 20,
+      "v11Seats": 324,
+      "v11Rate": 6.2,
+      "deadLord": 73,
+      "baseDeadLord": 73,
+      "earlyExits": 7,
+      "baseEarlyExits": 24,
+      "choices": {
+        "shoal": 59,
+        "vigil": 20,
+        "hold": 24,
+        "prior": 7,
+        "harbor": 12
+      }
+    },
+    "clear": {
+      "games": 39,
+      "maps": 31,
+      "wins": 13,
+      "draws": 8,
+      "losses": 18,
+      "timeouts": 8,
+      "rate": 33.3,
+      "baseWins": 6,
+      "baseRate": 15.4,
+      "old12cWins": 6,
+      "gained": 9,
+      "lost": 2,
+      "baseDraws": 9,
+      "gapCI": [
+        2.6,
+        34.3
+      ],
+      "v11Wins": 4,
+      "v11Seats": 103,
+      "v11Rate": 3.9,
+      "deadLord": 23,
+      "baseDeadLord": 32,
+      "earlyExits": 6,
+      "baseEarlyExits": 9,
+      "choices": {
+        "shoal": 21,
+        "hold": 8,
+        "vigil": 6,
+        "prior": 2,
+        "harbor": 2
+      }
+    },
+    "fogOne": {
+      "games": 63,
+      "maps": 50,
+      "wins": 21,
+      "draws": 15,
+      "losses": 27,
+      "timeouts": 15,
+      "rate": 33.3,
+      "baseWins": 12,
+      "baseRate": 19,
+      "old12cWins": 12,
+      "gained": 15,
+      "lost": 6,
+      "baseDraws": 24,
+      "gapCI": [
+        0,
+        28.1
+      ],
+      "v11Wins": 6,
+      "v11Seats": 167,
+      "v11Rate": 3.6,
+      "deadLord": 37,
+      "baseDeadLord": 37,
+      "earlyExits": 3,
+      "baseEarlyExits": 14,
+      "choices": {
+        "shoal": 31,
+        "hold": 9,
+        "harbor": 12,
+        "vigil": 11
+      }
+    },
+    "city": {
+      "games": 83,
+      "maps": 65,
+      "wins": 38,
+      "draws": 9,
+      "losses": 36,
+      "timeouts": 9,
+      "rate": 45.8,
+      "baseWins": 20,
+      "baseRate": 24.1,
+      "old12cWins": 20,
+      "gained": 23,
+      "lost": 5,
+      "baseDraws": 18,
+      "gapCI": [
+        10.5,
+        33.8
+      ],
+      "v11Wins": 10,
+      "v11Seats": 220,
+      "v11Rate": 4.5,
+      "deadLord": 43,
+      "baseDeadLord": 57,
+      "earlyExits": 4,
+      "baseEarlyExits": 19,
+      "choices": {
+        "shoal": 46,
+        "hold": 28,
+        "prior": 9
+      }
+    },
+    "war": {
+      "games": 78,
+      "maps": 61,
+      "wins": 19,
+      "draws": 16,
+      "losses": 43,
+      "timeouts": 16,
+      "rate": 24.4,
+      "baseWins": 17,
+      "baseRate": 21.8,
+      "old12cWins": 17,
+      "gained": 16,
+      "lost": 14,
+      "baseDraws": 22,
+      "gapCI": [
+        -10.8,
+        16.2
+      ],
+      "v11Wins": 14,
+      "v11Seats": 207,
+      "v11Rate": 6.8,
+      "deadLord": 53,
+      "baseDeadLord": 48,
+      "earlyExits": 9,
+      "baseEarlyExits": 14,
+      "choices": {
+        "shoal": 34,
+        "vigil": 26,
+        "hold": 4,
+        "harbor": 14
+      }
+    },
+    "leaders": {
+      "games": 54,
+      "maps": 36,
+      "wins": 21,
+      "draws": 7,
+      "losses": 26,
+      "timeouts": 7,
+      "rate": 38.9,
+      "baseWins": 16,
+      "baseRate": 29.6,
+      "old12cWins": 16,
+      "gained": 10,
+      "lost": 5,
+      "baseDraws": 12,
+      "gapCI": [
+        -1.9,
+        21.8
+      ],
+      "v11Wins": 9,
+      "v11Seats": 162,
+      "v11Rate": 5.6,
+      "deadLord": 31,
+      "baseDeadLord": 33,
+      "earlyExits": 11,
+      "baseEarlyExits": 14,
+      "choices": {
+        "shoal": 14,
+        "vigil": 14,
+        "hold": 18,
+        "prior": 2,
+        "harbor": 6
+      }
+    },
+    "eliminate": {
+      "games": 107,
+      "maps": 90,
+      "wins": 36,
+      "draws": 18,
+      "losses": 53,
+      "timeouts": 18,
+      "rate": 33.6,
+      "baseWins": 21,
+      "baseRate": 19.6,
+      "old12cWins": 21,
+      "gained": 29,
+      "lost": 14,
+      "baseDraws": 28,
+      "gapCI": [
+        1.8,
+        26
+      ],
+      "v11Wins": 15,
+      "v11Seats": 265,
+      "v11Rate": 5.7,
+      "deadLord": 65,
+      "baseDeadLord": 72,
+      "earlyExits": 2,
+      "baseEarlyExits": 19,
+      "choices": {
+        "shoal": 66,
+        "vigil": 12,
+        "hold": 14,
+        "prior": 7,
+        "harbor": 8
+      }
+    },
+    "solo": {
+      "games": 32,
+      "maps": 32,
+      "wins": 9,
+      "draws": 6,
+      "losses": 17,
+      "timeouts": 6,
+      "rate": 28.1,
+      "baseWins": 6,
+      "baseRate": 18.8,
+      "old12cWins": 6,
+      "gained": 7,
+      "lost": 4,
+      "baseDraws": 6,
+      "gapCI": [
+        -9.4,
+        31.3
+      ],
+      "v11Wins": 3,
+      "v11Seats": 96,
+      "v11Rate": 3.1,
+      "deadLord": 21,
+      "baseDeadLord": 24,
+      "earlyExits": 2,
+      "baseEarlyExits": 5,
+      "choices": {
+        "harbor": 5,
+        "shoal": 7,
+        "hold": 9,
+        "prior": 3,
+        "vigil": 8
+      }
+    },
+    "cross": {
+      "games": 64,
+      "maps": 32,
+      "wins": 24,
+      "draws": 13,
+      "losses": 27,
+      "timeouts": 13,
+      "rate": 37.5,
+      "baseWins": 19,
+      "baseRate": 29.7,
+      "old12cWins": 19,
+      "gained": 12,
+      "lost": 7,
+      "baseDraws": 18,
+      "gapCI": [
+        -4.7,
+        20.3
+      ],
+      "v11Wins": 11,
+      "v11Seats": 192,
+      "v11Rate": 5.7,
+      "deadLord": 37,
+      "baseDeadLord": 39,
+      "earlyExits": 11,
+      "baseEarlyExits": 17,
+      "choices": {
+        "shoal": 14,
+        "vigil": 16,
+        "hold": 19,
+        "prior": 6,
+        "harbor": 9
+      }
+    },
+    "race1": {
+      "games": 54,
+      "maps": 54,
+      "wins": 17,
+      "draws": 9,
+      "losses": 28,
+      "timeouts": 9,
+      "rate": 31.5,
+      "baseWins": 15,
+      "baseRate": 27.8,
+      "old12cWins": 15,
+      "gained": 10,
+      "lost": 8,
+      "baseDraws": 17,
+      "gapCI": [
+        -13,
+        18.5
+      ],
+      "v11Wins": 9,
+      "v11Seats": 162,
+      "v11Rate": 5.6,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 6,
+      "baseEarlyExits": 9,
+      "choices": {
+        "vigil": 26,
+        "hold": 28
+      }
+    },
+    "race4": {
+      "games": 107,
+      "maps": 107,
+      "wins": 40,
+      "draws": 16,
+      "losses": 51,
+      "timeouts": 16,
+      "rate": 37.4,
+      "baseWins": 22,
+      "baseRate": 20.6,
+      "old12cWins": 22,
+      "gained": 29,
+      "lost": 11,
+      "baseDraws": 23,
+      "gapCI": [
+        5.6,
+        28
+      ],
+      "v11Wins": 15,
+      "v11Seats": 265,
+      "v11Rate": 5.7,
+      "deadLord": 60,
+      "baseDeadLord": 69,
+      "earlyExits": 7,
+      "baseEarlyExits": 24,
+      "choices": {
+        "shoal": 80,
+        "prior": 9,
+        "hold": 4,
+        "harbor": 14
+      }
+    }
+  },
+  "same": {
+    "all": {
+      "games": 343,
+      "maps": 144,
+      "wins": 188,
+      "draws": 31,
+      "losses": 124,
+      "timeouts": 31,
+      "rate": 54.8,
+      "baseWins": 188,
+      "baseRate": 54.8,
+      "old12cWins": 188,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 31,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 179,
+      "v11Seats": 869,
+      "v11Rate": 20.6,
+      "deadLord": 146,
+      "baseDeadLord": 146,
+      "earlyExits": 48,
+      "baseEarlyExits": 48,
+      "choices": {
+        "prior": 343
+      }
+    },
+    "one": {
+      "games": 186,
+      "maps": 76,
+      "wins": 99,
+      "draws": 28,
+      "losses": 59,
+      "timeouts": 28,
+      "rate": 53.2,
+      "baseWins": 99,
+      "baseRate": 53.2,
+      "old12cWins": 99,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 28,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 86,
+      "v11Seats": 476,
+      "v11Rate": 18.1,
+      "deadLord": 80,
+      "baseDeadLord": 80,
+      "earlyExits": 33,
+      "baseEarlyExits": 33,
+      "choices": {
+        "prior": 186
+      }
+    },
+    "two": {
+      "games": 56,
+      "maps": 24,
+      "wins": 27,
+      "draws": 2,
+      "losses": 27,
+      "timeouts": 2,
+      "rate": 48.2,
+      "baseWins": 27,
+      "baseRate": 48.2,
+      "old12cWins": 27,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 2,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 39,
+      "v11Seats": 142,
+      "v11Rate": 27.5,
+      "deadLord": 27,
+      "baseDeadLord": 27,
+      "earlyExits": 3,
+      "baseEarlyExits": 3,
+      "choices": {
+        "prior": 56
+      }
+    },
+    "open": {
+      "games": 50,
+      "maps": 22,
+      "wins": 34,
+      "draws": 0,
+      "losses": 16,
+      "timeouts": 0,
+      "rate": 68,
+      "baseWins": 34,
+      "baseRate": 68,
+      "old12cWins": 34,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 0,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 24,
+      "v11Seats": 124,
+      "v11Rate": 19.4,
+      "deadLord": 16,
+      "baseDeadLord": 16,
+      "earlyExits": 10,
+      "baseEarlyExits": 10,
+      "choices": {
+        "prior": 50
+      }
+    },
+    "fog": {
+      "games": 262,
+      "maps": 110,
+      "wins": 145,
+      "draws": 22,
+      "losses": 95,
+      "timeouts": 22,
+      "rate": 55.3,
+      "baseWins": 145,
+      "baseRate": 55.3,
+      "old12cWins": 145,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 22,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 136,
+      "v11Seats": 660,
+      "v11Rate": 20.6,
+      "deadLord": 110,
+      "baseDeadLord": 110,
+      "earlyExits": 37,
+      "baseEarlyExits": 37,
+      "choices": {
+        "prior": 262
+      }
+    },
+    "clear": {
+      "games": 81,
+      "maps": 34,
+      "wins": 43,
+      "draws": 9,
+      "losses": 29,
+      "timeouts": 9,
+      "rate": 53.1,
+      "baseWins": 43,
+      "baseRate": 53.1,
+      "old12cWins": 43,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 9,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 43,
+      "v11Seats": 209,
+      "v11Rate": 20.6,
+      "deadLord": 36,
+      "baseDeadLord": 36,
+      "earlyExits": 11,
+      "baseEarlyExits": 11,
+      "choices": {
+        "prior": 81
+      }
+    },
+    "fogOne": {
+      "games": 149,
+      "maps": 61,
+      "wins": 81,
+      "draws": 21,
+      "losses": 47,
+      "timeouts": 21,
+      "rate": 54.4,
+      "baseWins": 81,
+      "baseRate": 54.4,
+      "old12cWins": 81,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 21,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 68,
+      "v11Seats": 373,
+      "v11Rate": 18.2,
+      "deadLord": 62,
+      "baseDeadLord": 62,
+      "earlyExits": 26,
+      "baseEarlyExits": 26,
+      "choices": {
+        "prior": 149
+      }
+    },
+    "city": {
+      "games": 169,
+      "maps": 72,
+      "wins": 101,
+      "draws": 10,
+      "losses": 58,
+      "timeouts": 10,
+      "rate": 59.8,
+      "baseWins": 101,
+      "baseRate": 59.8,
+      "old12cWins": 101,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 10,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 84,
+      "v11Seats": 428,
+      "v11Rate": 19.6,
+      "deadLord": 64,
+      "baseDeadLord": 64,
+      "earlyExits": 24,
+      "baseEarlyExits": 24,
+      "choices": {
+        "prior": 169
+      }
+    },
+    "war": {
+      "games": 174,
+      "maps": 72,
+      "wins": 87,
+      "draws": 21,
+      "losses": 66,
+      "timeouts": 21,
+      "rate": 50,
+      "baseWins": 87,
+      "baseRate": 50,
+      "old12cWins": 87,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 21,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 95,
+      "v11Seats": 441,
+      "v11Rate": 21.5,
+      "deadLord": 82,
+      "baseDeadLord": 82,
+      "earlyExits": 24,
+      "baseEarlyExits": 24,
+      "choices": {
+        "prior": 174
+      }
+    },
+    "leaders": {
+      "games": 126,
+      "maps": 48,
+      "wins": 68,
+      "draws": 16,
+      "losses": 42,
+      "timeouts": 16,
+      "rate": 54,
+      "baseWins": 68,
+      "baseRate": 54,
+      "old12cWins": 68,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 16,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 59,
+      "v11Seats": 342,
+      "v11Rate": 17.3,
+      "deadLord": 54,
+      "baseDeadLord": 54,
+      "earlyExits": 23,
+      "baseEarlyExits": 23,
+      "choices": {
+        "prior": 126
+      }
+    },
+    "eliminate": {
+      "games": 217,
+      "maps": 96,
+      "wins": 120,
+      "draws": 15,
+      "losses": 82,
+      "timeouts": 15,
+      "rate": 55.3,
+      "baseWins": 120,
+      "baseRate": 55.3,
+      "old12cWins": 120,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 15,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 120,
+      "v11Seats": 527,
+      "v11Rate": 22.8,
+      "deadLord": 92,
+      "baseDeadLord": 92,
+      "earlyExits": 25,
+      "baseEarlyExits": 25,
+      "choices": {
+        "prior": 217
+      }
+    },
+    "solo": {
+      "games": 96,
+      "maps": 32,
+      "wins": 50,
+      "draws": 12,
+      "losses": 34,
+      "timeouts": 12,
+      "rate": 52.1,
+      "baseWins": 50,
+      "baseRate": 52.1,
+      "old12cWins": 50,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 12,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 48,
+      "v11Seats": 288,
+      "v11Rate": 16.7,
+      "deadLord": 43,
+      "baseDeadLord": 43,
+      "earlyExits": 13,
+      "baseEarlyExits": 13,
+      "choices": {
+        "prior": 96
+      }
+    },
+    "cross": {
+      "games": 64,
+      "maps": 32,
+      "wins": 36,
+      "draws": 9,
+      "losses": 19,
+      "timeouts": 9,
+      "rate": 56.3,
+      "baseWins": 36,
+      "baseRate": 56.3,
+      "old12cWins": 36,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 9,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 35,
+      "v11Seats": 192,
+      "v11Rate": 18.2,
+      "deadLord": 26,
+      "baseDeadLord": 26,
+      "earlyExits": 13,
+      "baseEarlyExits": 13,
+      "choices": {
+        "prior": 64
+      }
+    },
+    "race0": {
+      "games": 74,
+      "maps": 74,
+      "wins": 53,
+      "draws": 6,
+      "losses": 15,
+      "timeouts": 6,
+      "rate": 71.6,
+      "baseWins": 53,
+      "baseRate": 71.6,
+      "old12cWins": 53,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 6,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 69,
+      "v11Seats": 191,
+      "v11Rate": 36.1,
+      "deadLord": 18,
+      "baseDeadLord": 18,
+      "earlyExits": 7,
+      "baseEarlyExits": 7,
+      "choices": {
+        "prior": 74
+      }
+    },
+    "race1": {
+      "games": 36,
+      "maps": 36,
+      "wins": 19,
+      "draws": 1,
+      "losses": 16,
+      "timeouts": 1,
+      "rate": 52.8,
+      "baseWins": 19,
+      "baseRate": 52.8,
+      "old12cWins": 19,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 1,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 10,
+      "v11Seats": 72,
+      "v11Rate": 13.9,
+      "deadLord": 17,
+      "baseDeadLord": 17,
+      "earlyExits": 5,
+      "baseEarlyExits": 5,
+      "choices": {
+        "prior": 36
+      }
+    },
+    "race2": {
+      "games": 81,
+      "maps": 81,
+      "wins": 46,
+      "draws": 7,
+      "losses": 28,
+      "timeouts": 7,
+      "rate": 56.8,
+      "baseWins": 46,
+      "baseRate": 56.8,
+      "old12cWins": 46,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 7,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 54,
+      "v11Seats": 211,
+      "v11Rate": 25.6,
+      "deadLord": 30,
+      "baseDeadLord": 30,
+      "earlyExits": 6,
+      "baseEarlyExits": 6,
+      "choices": {
+        "prior": 81
+      }
+    },
+    "race3": {
+      "games": 79,
+      "maps": 79,
+      "wins": 47,
+      "draws": 4,
+      "losses": 28,
+      "timeouts": 4,
+      "rate": 59.5,
+      "baseWins": 47,
+      "baseRate": 59.5,
+      "old12cWins": 47,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 4,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 39,
+      "v11Seats": 206,
+      "v11Rate": 18.9,
+      "deadLord": 32,
+      "baseDeadLord": 32,
+      "earlyExits": 8,
+      "baseEarlyExits": 8,
+      "choices": {
+        "prior": 79
+      }
+    },
+    "race4": {
+      "games": 6,
+      "maps": 6,
+      "wins": 2,
+      "draws": 1,
+      "losses": 3,
+      "timeouts": 1,
+      "rate": 33.3,
+      "baseWins": 2,
+      "baseRate": 33.3,
+      "old12cWins": 2,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 1,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 0,
+      "v11Seats": 12,
+      "v11Rate": 0,
+      "deadLord": 3,
+      "baseDeadLord": 3,
+      "earlyExits": 1,
+      "baseEarlyExits": 1,
+      "choices": {
+        "prior": 6
+      }
+    },
+    "race5": {
+      "games": 67,
+      "maps": 67,
+      "wins": 21,
+      "draws": 12,
+      "losses": 34,
+      "timeouts": 12,
+      "rate": 31.3,
+      "baseWins": 21,
+      "baseRate": 31.3,
+      "old12cWins": 21,
+      "gained": 0,
+      "lost": 0,
+      "baseDraws": 12,
+      "gapCI": [
+        0,
+        0
+      ],
+      "v11Wins": 7,
+      "v11Seats": 177,
+      "v11Rate": 4,
+      "deadLord": 46,
+      "baseDeadLord": 46,
+      "earlyExits": 21,
+      "baseEarlyExits": 21,
+      "choices": {
+        "prior": 67
+      }
+    }
+  }
+}

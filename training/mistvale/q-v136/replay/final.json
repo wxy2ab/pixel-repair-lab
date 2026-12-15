@@ -1,0 +1,11 @@
+{
+  "id": "replay/final",
+  "rival": "v131",
+  "digest": "5378ca3f959c769748f6f3f47e7b4a43353a586006988bf79f4d2f2eba596871",
+  "sha": "7bdc7ab48e089f1791c955b5161325a667a80d17835fb995150e84c3b4483615",
+  "games": 324,
+  "maps": 108,
+  "wins": 113,
+  "timeouts": 112,
+  "active": 233
+}

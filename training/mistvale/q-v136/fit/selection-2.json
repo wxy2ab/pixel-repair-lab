@@ -1,0 +1,77 @@
+{
+  "pass": 2,
+  "sources": {
+    "base": "2c62c106a596bd2dc09c0ba778223e8655bf4c94e340c6a8ed58ebf4b8a5148b",
+    "relief": "6d9416b4abbab8280328af0f8575e80ec93044f0e1168b48bd341af503b915a9",
+    "drive": "1684d9a3e7e70b9d2f7f055532b49e612226b6ae79d6bd2a2fbe0730de7b2cca",
+    "siege": "3c8868d9e32feb1b6f6b7e6e967f43905374df969fbf9fb67d187053439dd5c5",
+    "precision": "6ca0ab106b2599ee92f2f254da142232125dbcfb10e69a1e9fd690f0aea14995"
+  },
+  "metrics": {
+    "relief": {
+      "wins": 81,
+      "timeouts": 65,
+      "dw": 3,
+      "dt": -7,
+      "rescued": 10,
+      "lost": 10,
+      "newTimeouts": 13,
+      "slipped": 10,
+      "bySize": [
+        1,
+        4,
+        -2
+      ],
+      "value": 56
+    },
+    "drive": {
+      "wins": 85,
+      "timeouts": 61,
+      "dw": 7,
+      "dt": -11,
+      "rescued": 14,
+      "lost": 10,
+      "newTimeouts": 13,
+      "slipped": 14,
+      "bySize": [
+        -1,
+        7,
+        1
+      ],
+      "value": 533
+    },
+    "siege": {
+      "wins": 77,
+      "timeouts": 70,
+      "dw": -1,
+      "dt": -2,
+      "rescued": 10,
+      "lost": 5,
+      "newTimeouts": 13,
+      "slipped": 12,
+      "bySize": [
+        -2,
+        4,
+        -3
+      ],
+      "value": -334
+    },
+    "precision": {
+      "wins": 74,
+      "timeouts": 71,
+      "dw": -4,
+      "dt": -1,
+      "rescued": 5,
+      "lost": 6,
+      "newTimeouts": 10,
+      "slipped": 10,
+      "bySize": [
+        -1,
+        -1,
+        -2
+      ],
+      "value": -644
+    }
+  },
+  "selected": "drive"
+}

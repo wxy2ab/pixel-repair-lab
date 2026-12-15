@@ -1,0 +1,916 @@
+{
+  "baseline": "2f8db1300c73ba40844649f9c1fe65d6958ef7df93fd9d3b7009bd32eeed50a1",
+  "source": "ad9b207454bdbdb13d6600a820aafd823ee3e94b6be3d5b2b42ef9f42b6f2c7f",
+  "sha": "0894bba33b9c829c2656dbc893b4f92e222598a023c100a6dd9409dab27dae66",
+  "windowSize": 10,
+  "all": {
+    "games": 126,
+    "eliminated": 33,
+    "active": {
+      "games": 93,
+      "leading": 32,
+      "dominant": 24,
+      "lord": 93,
+      "city": 92,
+      "opposingLord": 92,
+      "over50": 89,
+      "spotted": 75,
+      "within5": 18,
+      "threeWithin5": 2,
+      "fiveWithin10": 7,
+      "split": 56,
+      "hit": 39,
+      "multiStrike": 32,
+      "healedResponse": 36,
+      "consecutive2": 19,
+      "consecutive3": 6,
+      "attacks": 3392,
+      "lordAttacks": 215,
+      "damageByChallenger": 3880,
+      "targets": {
+        "attackTurns": 103,
+        "opportunities": 81,
+        "immediate": 32,
+        "multiple": 20,
+        "lossOfContact": 0,
+        "noEscort": 42,
+        "healed": 81,
+        "recovered": 1542,
+        "healing": {
+          "passive": {
+            "events": 81,
+            "hp": 405
+          },
+          "potion": {
+            "events": 63,
+            "hp": 1097
+          },
+          "project": {
+            "events": 8,
+            "hp": 40
+          }
+        },
+        "hasSupplies": 71,
+        "drinksWithSupplies": 57,
+        "drinksWithoutSupplies": 0,
+        "reinforcements": 189,
+        "hires": 78
+      },
+      "own": {
+        "turnsWithLord": 930,
+        "hires": 2323,
+        "cost": 37948,
+        "losses": 2452,
+        "replaced": 0.947,
+        "gold": 33251,
+        "market": 9753,
+        "buildings": 18172,
+        "villages": 6690,
+        "sold": 6673,
+        "shares": {
+          "villages": 0.168,
+          "markets": 0.244,
+          "buildings": 0.455,
+          "otherIncome": 0.21,
+          "sales": 0.167
+        },
+        "meanHire": 16.336,
+        "meanIncome": 35.754,
+        "lowFunds": 2,
+        "meanEnd": 11.71,
+        "openCastle": 919,
+        "underfunded": 818,
+        "heal": {
+          "passive": {
+            "events": 103,
+            "hp": 471
+          },
+          "potion": {
+            "events": 34,
+            "hp": 571
+          },
+          "project": {
+            "events": 2,
+            "hp": 10
+          }
+        },
+        "hp": 1052
+      },
+      "opponents": {
+        "turnsWithLord": 1616,
+        "hires": 4325,
+        "cost": 69489,
+        "losses": 4655,
+        "replaced": 0.929,
+        "gold": 63397,
+        "market": 18969,
+        "buildings": 36656,
+        "villages": 11358,
+        "sold": 8770,
+        "shares": {
+          "villages": 0.157,
+          "markets": 0.263,
+          "buildings": 0.508,
+          "otherIncome": 0.213,
+          "sales": 0.122
+        },
+        "meanHire": 16.067,
+        "meanIncome": 39.231,
+        "lowFunds": 10,
+        "meanEnd": 22.432,
+        "openCastle": 1608,
+        "underfunded": 1371,
+        "heal": {
+          "passive": {
+            "events": 242,
+            "hp": 1149
+          },
+          "potion": {
+            "events": 130,
+            "hp": 2246
+          },
+          "project": {
+            "events": 24,
+            "hp": 120
+          }
+        },
+        "hp": 3515
+      },
+      "reachable": 92,
+      "captured": 76,
+      "captures": {
+        "mine": {
+          "reachableGames": 83,
+          "takenGames": 53,
+          "options": 1027,
+          "onOffer": 108,
+          "total": 121
+        },
+        "village": {
+          "reachableGames": 81,
+          "takenGames": 49,
+          "options": 384,
+          "onOffer": 51,
+          "total": 66
+        },
+        "building": {
+          "reachableGames": 57,
+          "takenGames": 21,
+          "options": 509,
+          "onOffer": 21,
+          "total": 26
+        },
+        "market": {
+          "reachableGames": 26,
+          "takenGames": 3,
+          "options": 63,
+          "onOffer": 3,
+          "total": 3
+        },
+        "forge": {
+          "reachableGames": 26,
+          "takenGames": 1,
+          "options": 65,
+          "onOffer": 1,
+          "total": 2
+        },
+        "sanctum": {
+          "reachableGames": 40,
+          "takenGames": 6,
+          "options": 96,
+          "onOffer": 5,
+          "total": 6
+        }
+      }
+    }
+  },
+  "repeat": {
+    "games": 98,
+    "eliminated": 24,
+    "active": {
+      "games": 74,
+      "leading": 29,
+      "dominant": 21,
+      "lord": 74,
+      "city": 73,
+      "opposingLord": 73,
+      "over50": 71,
+      "spotted": 61,
+      "within5": 17,
+      "threeWithin5": 1,
+      "fiveWithin10": 6,
+      "split": 48,
+      "hit": 31,
+      "multiStrike": 26,
+      "healedResponse": 29,
+      "consecutive2": 15,
+      "consecutive3": 5,
+      "attacks": 2665,
+      "lordAttacks": 169,
+      "damageByChallenger": 3121,
+      "targets": {
+        "attackTurns": 81,
+        "opportunities": 62,
+        "immediate": 25,
+        "multiple": 15,
+        "lossOfContact": 0,
+        "noEscort": 31,
+        "healed": 62,
+        "recovered": 1218,
+        "healing": {
+          "passive": {
+            "events": 62,
+            "hp": 310
+          },
+          "potion": {
+            "events": 50,
+            "hp": 868
+          },
+          "project": {
+            "events": 8,
+            "hp": 40
+          }
+        },
+        "hasSupplies": 56,
+        "drinksWithSupplies": 44,
+        "drinksWithoutSupplies": 0,
+        "reinforcements": 150,
+        "hires": 59
+      },
+      "own": {
+        "turnsWithLord": 740,
+        "hires": 1832,
+        "cost": 30005,
+        "losses": 1933,
+        "replaced": 0.948,
+        "gold": 26814,
+        "market": 7802,
+        "buildings": 14748,
+        "villages": 5277,
+        "sold": 4487,
+        "shares": {
+          "villages": 0.169,
+          "markets": 0.249,
+          "buildings": 0.471,
+          "otherIncome": 0.217,
+          "sales": 0.143
+        },
+        "meanHire": 16.378,
+        "meanIncome": 36.235,
+        "lowFunds": 2,
+        "meanEnd": 12.804,
+        "openCastle": 737,
+        "underfunded": 649,
+        "heal": {
+          "passive": {
+            "events": 86,
+            "hp": 389
+          },
+          "potion": {
+            "events": 31,
+            "hp": 529
+          },
+          "project": {
+            "events": 2,
+            "hp": 10
+          }
+        },
+        "hp": 928
+      },
+      "opponents": {
+        "turnsWithLord": 1352,
+        "hires": 3636,
+        "cost": 58358,
+        "losses": 3905,
+        "replaced": 0.931,
+        "gold": 53298,
+        "market": 15991,
+        "buildings": 30893,
+        "villages": 9573,
+        "sold": 6899,
+        "shares": {
+          "villages": 0.159,
+          "markets": 0.266,
+          "buildings": 0.513,
+          "otherIncome": 0.213,
+          "sales": 0.115
+        },
+        "meanHire": 16.05,
+        "meanIncome": 39.422,
+        "lowFunds": 0,
+        "meanEnd": 25.01,
+        "openCastle": 1345,
+        "underfunded": 1139,
+        "heal": {
+          "passive": {
+            "events": 198,
+            "hp": 942
+          },
+          "potion": {
+            "events": 103,
+            "hp": 1776
+          },
+          "project": {
+            "events": 24,
+            "hp": 120
+          }
+        },
+        "hp": 2838
+      },
+      "reachable": 74,
+      "captured": 60,
+      "captures": {
+        "mine": {
+          "reachableGames": 68,
+          "takenGames": 41,
+          "options": 822,
+          "onOffer": 86,
+          "total": 95
+        },
+        "village": {
+          "reachableGames": 65,
+          "takenGames": 41,
+          "options": 313,
+          "onOffer": 44,
+          "total": 56
+        },
+        "building": {
+          "reachableGames": 46,
+          "takenGames": 17,
+          "options": 386,
+          "onOffer": 16,
+          "total": 21
+        },
+        "market": {
+          "reachableGames": 22,
+          "takenGames": 3,
+          "options": 49,
+          "onOffer": 3,
+          "total": 3
+        },
+        "forge": {
+          "reachableGames": 21,
+          "takenGames": 1,
+          "options": 41,
+          "onOffer": 1,
+          "total": 2
+        },
+        "sanctum": {
+          "reachableGames": 32,
+          "takenGames": 4,
+          "options": 69,
+          "onOffer": 3,
+          "total": 4
+        }
+      }
+    }
+  },
+  "added": {
+    "games": 28,
+    "eliminated": 9,
+    "active": {
+      "games": 19,
+      "leading": 3,
+      "dominant": 3,
+      "lord": 19,
+      "city": 19,
+      "opposingLord": 19,
+      "over50": 18,
+      "spotted": 14,
+      "within5": 1,
+      "threeWithin5": 1,
+      "fiveWithin10": 1,
+      "split": 8,
+      "hit": 8,
+      "multiStrike": 6,
+      "healedResponse": 7,
+      "consecutive2": 4,
+      "consecutive3": 1,
+      "attacks": 727,
+      "lordAttacks": 46,
+      "damageByChallenger": 759,
+      "targets": {
+        "attackTurns": 22,
+        "opportunities": 19,
+        "immediate": 7,
+        "multiple": 5,
+        "lossOfContact": 0,
+        "noEscort": 11,
+        "healed": 19,
+        "recovered": 324,
+        "healing": {
+          "passive": {
+            "events": 19,
+            "hp": 95
+          },
+          "potion": {
+            "events": 13,
+            "hp": 229
+          }
+        },
+        "hasSupplies": 15,
+        "drinksWithSupplies": 13,
+        "drinksWithoutSupplies": 0,
+        "reinforcements": 39,
+        "hires": 19
+      },
+      "own": {
+        "turnsWithLord": 190,
+        "hires": 491,
+        "cost": 7943,
+        "losses": 519,
+        "replaced": 0.946,
+        "gold": 6437,
+        "market": 1951,
+        "buildings": 3424,
+        "villages": 1413,
+        "sold": 2186,
+        "shares": {
+          "villages": 0.164,
+          "markets": 0.226,
+          "buildings": 0.397,
+          "otherIncome": 0.186,
+          "sales": 0.254
+        },
+        "meanHire": 16.177,
+        "meanIncome": 33.879,
+        "lowFunds": 0,
+        "meanEnd": 7.447,
+        "openCastle": 182,
+        "underfunded": 169,
+        "heal": {
+          "passive": {
+            "events": 17,
+            "hp": 82
+          },
+          "potion": {
+            "events": 3,
+            "hp": 42
+          }
+        },
+        "hp": 124
+      },
+      "opponents": {
+        "turnsWithLord": 264,
+        "hires": 689,
+        "cost": 11131,
+        "losses": 750,
+        "replaced": 0.919,
+        "gold": 10099,
+        "market": 2978,
+        "buildings": 5763,
+        "villages": 1785,
+        "sold": 1871,
+        "shares": {
+          "villages": 0.149,
+          "markets": 0.249,
+          "buildings": 0.481,
+          "otherIncome": 0.213,
+          "sales": 0.156
+        },
+        "meanHire": 16.155,
+        "meanIncome": 38.254,
+        "lowFunds": 10,
+        "meanEnd": 9.227,
+        "openCastle": 263,
+        "underfunded": 232,
+        "heal": {
+          "passive": {
+            "events": 44,
+            "hp": 207
+          },
+          "potion": {
+            "events": 27,
+            "hp": 470
+          }
+        },
+        "hp": 677
+      },
+      "reachable": 18,
+      "captured": 16,
+      "captures": {
+        "mine": {
+          "reachableGames": 15,
+          "takenGames": 12,
+          "options": 205,
+          "onOffer": 22,
+          "total": 26
+        },
+        "village": {
+          "reachableGames": 16,
+          "takenGames": 8,
+          "options": 71,
+          "onOffer": 7,
+          "total": 10
+        },
+        "building": {
+          "reachableGames": 11,
+          "takenGames": 4,
+          "options": 123,
+          "onOffer": 5,
+          "total": 5
+        },
+        "market": {
+          "reachableGames": 4,
+          "takenGames": 0,
+          "options": 14,
+          "onOffer": 0,
+          "total": 0
+        },
+        "forge": {
+          "reachableGames": 5,
+          "takenGames": 0,
+          "options": 24,
+          "onOffer": 0,
+          "total": 0
+        },
+        "sanctum": {
+          "reachableGames": 8,
+          "takenGames": 2,
+          "options": 27,
+          "onOffer": 2,
+          "total": 2
+        }
+      }
+    }
+  },
+  "leading": {
+    "games": 32,
+    "leading": 32,
+    "dominant": 24,
+    "lord": 32,
+    "city": 32,
+    "opposingLord": 31,
+    "over50": 28,
+    "spotted": 27,
+    "within5": 11,
+    "threeWithin5": 1,
+    "fiveWithin10": 4,
+    "split": 15,
+    "hit": 17,
+    "multiStrike": 15,
+    "healedResponse": 16,
+    "consecutive2": 10,
+    "consecutive3": 4,
+    "attacks": 1285,
+    "lordAttacks": 104,
+    "damageByChallenger": 2018,
+    "targets": {
+      "attackTurns": 49,
+      "opportunities": 36,
+      "immediate": 17,
+      "multiple": 11,
+      "lossOfContact": 0,
+      "noEscort": 17,
+      "healed": 36,
+      "recovered": 714,
+      "healing": {
+        "passive": {
+          "events": 36,
+          "hp": 180
+        },
+        "potion": {
+          "events": 29,
+          "hp": 514
+        },
+        "project": {
+          "events": 4,
+          "hp": 20
+        }
+      },
+      "hasSupplies": 28,
+      "drinksWithSupplies": 24,
+      "drinksWithoutSupplies": 0,
+      "reinforcements": 90,
+      "hires": 34
+    },
+    "own": {
+      "turnsWithLord": 320,
+      "hires": 859,
+      "cost": 13807,
+      "losses": 845,
+      "replaced": 1.017,
+      "gold": 12349,
+      "market": 3082,
+      "buildings": 5944,
+      "villages": 2709,
+      "sold": 1527,
+      "shares": {
+        "villages": 0.195,
+        "markets": 0.222,
+        "buildings": 0.428,
+        "otherIncome": 0.266,
+        "sales": 0.11
+      },
+      "meanHire": 16.073,
+      "meanIncome": 38.591,
+      "lowFunds": 0,
+      "meanEnd": 7.491,
+      "openCastle": 318,
+      "underfunded": 284,
+      "heal": {
+        "passive": {
+          "events": 5,
+          "hp": 23
+        },
+        "potion": {
+          "events": 2,
+          "hp": 36
+        }
+      },
+      "hp": 59
+    },
+    "opponents": {
+      "turnsWithLord": 492,
+      "hires": 1267,
+      "cost": 20507,
+      "losses": 1477,
+      "replaced": 0.858,
+      "gold": 19148,
+      "market": 5832,
+      "buildings": 11324,
+      "villages": 3432,
+      "sold": 2168,
+      "shares": {
+        "villages": 0.161,
+        "markets": 0.274,
+        "buildings": 0.531,
+        "otherIncome": 0.206,
+        "sales": 0.102
+      },
+      "meanHire": 16.185,
+      "meanIncome": 38.919,
+      "lowFunds": 0,
+      "meanEnd": 41.352,
+      "openCastle": 492,
+      "underfunded": 392,
+      "heal": {
+        "passive": {
+          "events": 90,
+          "hp": 428
+        },
+        "potion": {
+          "events": 44,
+          "hp": 769
+        },
+        "project": {
+          "events": 6,
+          "hp": 30
+        }
+      },
+      "hp": 1227
+    },
+    "reachable": 32,
+    "captured": 29,
+    "captures": {
+      "mine": {
+        "reachableGames": 30,
+        "takenGames": 23,
+        "options": 447,
+        "onOffer": 50,
+        "total": 58
+      },
+      "village": {
+        "reachableGames": 31,
+        "takenGames": 19,
+        "options": 174,
+        "onOffer": 21,
+        "total": 24
+      },
+      "building": {
+        "reachableGames": 22,
+        "takenGames": 7,
+        "options": 182,
+        "onOffer": 6,
+        "total": 7
+      },
+      "market": {
+        "reachableGames": 12,
+        "takenGames": 1,
+        "options": 17,
+        "onOffer": 1,
+        "total": 1
+      },
+      "forge": {
+        "reachableGames": 11,
+        "takenGames": 0,
+        "options": 17,
+        "onOffer": 0,
+        "total": 0
+      },
+      "sanctum": {
+        "reachableGames": 18,
+        "takenGames": 2,
+        "options": 38,
+        "onOffer": 2,
+        "total": 2
+      }
+    }
+  },
+  "dominant": {
+    "games": 24,
+    "leading": 24,
+    "dominant": 24,
+    "lord": 24,
+    "city": 24,
+    "opposingLord": 23,
+    "over50": 20,
+    "spotted": 20,
+    "within5": 10,
+    "threeWithin5": 0,
+    "fiveWithin10": 4,
+    "split": 7,
+    "hit": 13,
+    "multiStrike": 11,
+    "healedResponse": 12,
+    "consecutive2": 7,
+    "consecutive3": 4,
+    "attacks": 964,
+    "lordAttacks": 76,
+    "damageByChallenger": 1495,
+    "targets": {
+      "attackTurns": 36,
+      "opportunities": 28,
+      "immediate": 14,
+      "multiple": 9,
+      "lossOfContact": 0,
+      "noEscort": 13,
+      "healed": 28,
+      "recovered": 517,
+      "healing": {
+        "passive": {
+          "events": 28,
+          "hp": 140
+        },
+        "potion": {
+          "events": 20,
+          "hp": 357
+        },
+        "project": {
+          "events": 4,
+          "hp": 20
+        }
+      },
+      "hasSupplies": 20,
+      "drinksWithSupplies": 16,
+      "drinksWithoutSupplies": 0,
+      "reinforcements": 71,
+      "hires": 27
+    },
+    "own": {
+      "turnsWithLord": 240,
+      "hires": 635,
+      "cost": 10509,
+      "losses": 625,
+      "replaced": 1.016,
+      "gold": 9266,
+      "market": 2290,
+      "buildings": 4352,
+      "villages": 2208,
+      "sold": 1322,
+      "shares": {
+        "villages": 0.209,
+        "markets": 0.216,
+        "buildings": 0.411,
+        "otherIncome": 0.256,
+        "sales": 0.125
+      },
+      "meanHire": 16.55,
+      "meanIncome": 38.608,
+      "lowFunds": 0,
+      "meanEnd": 7.983,
+      "openCastle": 238,
+      "underfunded": 207,
+      "heal": {
+        "passive": {
+          "events": 1,
+          "hp": 5
+        }
+      },
+      "hp": 5
+    },
+    "opponents": {
+      "turnsWithLord": 289,
+      "hires": 746,
+      "cost": 11890,
+      "losses": 884,
+      "replaced": 0.844,
+      "gold": 11571,
+      "market": 3472,
+      "buildings": 6784,
+      "villages": 2211,
+      "sold": 1048,
+      "shares": {
+        "villages": 0.175,
+        "markets": 0.275,
+        "buildings": 0.538,
+        "otherIncome": 0.204,
+        "sales": 0.083
+      },
+      "meanHire": 15.938,
+      "meanIncome": 40.038,
+      "lowFunds": 0,
+      "meanEnd": 58.955,
+      "openCastle": 289,
+      "underfunded": 227,
+      "heal": {
+        "passive": {
+          "events": 59,
+          "hp": 280
+        },
+        "potion": {
+          "events": 26,
+          "hp": 455
+        },
+        "project": {
+          "events": 6,
+          "hp": 30
+        }
+      },
+      "hp": 765
+    },
+    "reachable": 24,
+    "captured": 21,
+    "captures": {
+      "mine": {
+        "reachableGames": 22,
+        "takenGames": 17,
+        "options": 336,
+        "onOffer": 38,
+        "total": 44
+      },
+      "village": {
+        "reachableGames": 23,
+        "takenGames": 15,
+        "options": 116,
+        "onOffer": 14,
+        "total": 17
+      },
+      "building": {
+        "reachableGames": 16,
+        "takenGames": 6,
+        "options": 129,
+        "onOffer": 5,
+        "total": 6
+      },
+      "market": {
+        "reachableGames": 9,
+        "takenGames": 0,
+        "options": 12,
+        "onOffer": 0,
+        "total": 0
+      },
+      "forge": {
+        "reachableGames": 9,
+        "takenGames": 0,
+        "options": 13,
+        "onOffer": 0,
+        "total": 0
+      },
+      "sanctum": {
+        "reachableGames": 13,
+        "takenGames": 2,
+        "options": 25,
+        "onOffer": 2,
+        "total": 2
+      }
+    }
+  },
+  "origin": {
+    "oldLoss": 20,
+    "repeat": 98,
+    "oldWin": 8
+  },
+  "sides": {
+    "2": 12,
+    "3": 37,
+    "4": 77
+  },
+  "limits": {
+    "1": 77,
+    "2": 25,
+    "3": 19,
+    "open": 5
+  },
+  "modes": {
+    "city": 49,
+    "war": 77
+  },
+  "rules": {
+    "eliminate": 64,
+    "leaders": 62
+  },
+  "race": {
+    "0": 10,
+    "1": 23,
+    "2": 22,
+    "3": 21,
+    "4": 26,
+    "5": 24
+  },
+  "fog": {
+    "all": 73,
+    "partial": 33,
+    "off": 20
+  }
+}

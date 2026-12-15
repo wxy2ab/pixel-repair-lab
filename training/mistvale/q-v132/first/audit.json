@@ -1,0 +1,43 @@
+{
+  "training": {
+    "maps": 252,
+    "games": 2268
+  },
+  "drills": [
+    96,
+    96
+  ],
+  "heldOut": {
+    "maps": 216,
+    "games": 648,
+    "sha": "34dad13eab54743730ab05cf69ed6f3b62ce0a42b34ae2ded77aba608d6cc97b",
+    "reference": "5d998377ad822d8a540f6ee97622796a29365c3d75ccd06c61c7ff7ce1f55762"
+  },
+  "modes": {
+    "cover": {
+      "games": 386,
+      "changed": 286,
+      "orders": 1260,
+      "pairs": 2,
+      "wins": 204,
+      "prior": 206
+    },
+    "prior": {
+      "games": 210,
+      "changed": 0,
+      "orders": 0,
+      "pairs": 0,
+      "wins": 112,
+      "prior": 112
+    },
+    "lane": {
+      "games": 52,
+      "changed": 46,
+      "orders": 234,
+      "pairs": 0,
+      "wins": 17,
+      "prior": 20
+    }
+  },
+  "code": "58e97489ecfc6778371e103b0497e7787613460fdebfbc8cb03513c1aa474a24"
+}

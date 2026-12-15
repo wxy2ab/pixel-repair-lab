@@ -1,0 +1,684 @@
+{
+  "maps": 252,
+  "games": 3024,
+  "eligible": [
+    "post",
+    "tempo",
+    "reserve"
+  ],
+  "metadata": [
+    {
+      "split": "train",
+      "arm": "prior",
+      "count": 84,
+      "model": "dfa935a67e93e19078ef1a3a5f0b18f7d650263dd4b7300e6024a8bb37f422d6",
+      "games": 252,
+      "sha": "b0649ddb0abe3e0e91dbd95d60624a43aa581f6dde4294e4bf56061ea0c2ca58",
+      "wins": 144,
+      "timeouts": 17,
+      "changed": 0,
+      "actions": 0,
+      "pairs": 0
+    },
+    {
+      "split": "train",
+      "arm": "ambush",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "80dfd4026037eeb93eab5ee5fcf677ef8c44bf29cd84626403059d30d0dad886",
+      "wins": 131,
+      "timeouts": 23,
+      "changed": 153,
+      "actions": 523,
+      "pairs": 221
+    },
+    {
+      "split": "train",
+      "arm": "advance",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "ebd304613ce3fbc7c8bea42e09a1d871d6c088eea1e5b0d75fba9a0e2cb90e74",
+      "wins": 130,
+      "timeouts": 26,
+      "changed": 161,
+      "actions": 596,
+      "pairs": 219
+    },
+    {
+      "split": "train",
+      "arm": "guard",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "5eb1b73b0f10dc0797e48139dd241f64be756f5f724a4575c79598a9f7187b05",
+      "wins": 143,
+      "timeouts": 14,
+      "changed": 83,
+      "actions": 139,
+      "pairs": 65
+    },
+    {
+      "split": "train",
+      "arm": "combined",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "78d26e41403c0bf6af92b50a5fe5212c7a82ce0cdd6c2a1a959820e41dbb0c43",
+      "wins": 140,
+      "timeouts": 17,
+      "changed": 110,
+      "actions": 226,
+      "pairs": 93
+    },
+    {
+      "split": "train",
+      "arm": "counter",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "c289503775e481258f5079045e3f34547c404d2d132f1443f336ba3ec534ffb7",
+      "wins": 137,
+      "timeouts": 22,
+      "changed": 89,
+      "actions": 146,
+      "pairs": 61
+    },
+    {
+      "split": "train",
+      "arm": "watch",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "97abc57479f8e0edbd7448439daf56572299a6b1962a310b76eaa9cd4d079d76",
+      "wins": 138,
+      "timeouts": 22,
+      "changed": 75,
+      "actions": 116,
+      "pairs": 56
+    },
+    {
+      "split": "train",
+      "arm": "lane",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "1b8680a8a2cc2f404fa665ba378fa200bed4c9834179cfe7661b73a1f691249f",
+      "wins": 149,
+      "timeouts": 11,
+      "changed": 201,
+      "actions": 1563,
+      "pairs": 0
+    },
+    {
+      "split": "train",
+      "arm": "cover",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "e72c7dfb7b632b40957e078cec02316d3c8829fc9139fc10958528fb6c45331c",
+      "wins": 154,
+      "timeouts": 8,
+      "changed": 185,
+      "actions": 832,
+      "pairs": 0
+    },
+    {
+      "split": "train",
+      "arm": "tempo",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "81c9ad7390a2077b4bb20cab85785b313d57624b438f8cfc7f679c863c06adf6",
+      "wins": 144,
+      "timeouts": 7,
+      "changed": 164,
+      "actions": 583,
+      "pairs": 0
+    },
+    {
+      "split": "train",
+      "arm": "reserve",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "f652df2bdbd02666551568f6b6846b7651637c20860081ca32bb04a3c8444c5b",
+      "wins": 145,
+      "timeouts": 11,
+      "changed": 126,
+      "actions": 270,
+      "pairs": 0
+    },
+    {
+      "split": "train",
+      "arm": "post",
+      "count": 84,
+      "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+      "games": 252,
+      "sha": "0444eb8930976422aad0f4514eaa3521d48a2aa7b494f5c1df934374e3193fdb",
+      "wins": 148,
+      "timeouts": 16,
+      "changed": 25,
+      "actions": 35,
+      "pairs": 6
+    }
+  ],
+  "results": [
+    {
+      "keys": [],
+      "uncertainty": 0.55,
+      "strength": 0,
+      "wins": 148,
+      "gains": 6,
+      "losses": 2,
+      "delta": 3.94833,
+      "selections": {
+        "post": 252
+      }
+    },
+    {
+      "keys": [],
+      "uncertainty": 1,
+      "strength": 0,
+      "wins": 148,
+      "gains": 6,
+      "losses": 2,
+      "delta": 3.94833,
+      "selections": {
+        "post": 252
+      }
+    },
+    {
+      "keys": [
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 143,
+      "gains": 7,
+      "losses": 8,
+      "delta": -1.21667,
+      "selections": {
+        "post": 187,
+        "tempo": 23,
+        "reserve": 42
+      }
+    },
+    {
+      "keys": [
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 143,
+      "gains": 7,
+      "losses": 8,
+      "delta": -1.21667,
+      "selections": {
+        "post": 187,
+        "tempo": 23,
+        "reserve": 42
+      }
+    },
+    {
+      "keys": [
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 144,
+      "gains": 6,
+      "losses": 6,
+      "delta": -0.19417,
+      "selections": {
+        "post": 229,
+        "tempo": 23
+      }
+    },
+    {
+      "keys": [
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 144,
+      "gains": 6,
+      "losses": 6,
+      "delta": -0.19417,
+      "selections": {
+        "post": 229,
+        "tempo": 23
+      }
+    },
+    {
+      "keys": [
+        0
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 141,
+      "gains": 5,
+      "losses": 8,
+      "delta": -3.18,
+      "selections": {
+        "post": 199,
+        "tempo": 43,
+        "reserve": 10
+      }
+    },
+    {
+      "keys": [
+        0
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 140,
+      "gains": 4,
+      "losses": 8,
+      "delta": -4.125,
+      "selections": {
+        "post": 164,
+        "tempo": 43,
+        "reserve": 45
+      }
+    },
+    {
+      "keys": [
+        0
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 144,
+      "gains": 5,
+      "losses": 5,
+      "delta": -0.16333,
+      "selections": {
+        "post": 224,
+        "tempo": 16,
+        "reserve": 12
+      }
+    },
+    {
+      "keys": [
+        0
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 144,
+      "gains": 5,
+      "losses": 5,
+      "delta": -0.16917,
+      "selections": {
+        "post": 209,
+        "reserve": 27,
+        "tempo": 16
+      }
+    },
+    {
+      "keys": [
+        6
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 142,
+      "gains": 6,
+      "losses": 8,
+      "delta": -2.32083,
+      "selections": {
+        "post": 201,
+        "reserve": 35,
+        "tempo": 16
+      }
+    },
+    {
+      "keys": [
+        6
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 141,
+      "gains": 5,
+      "losses": 8,
+      "delta": -3.3275,
+      "selections": {
+        "post": 196,
+        "tempo": 21,
+        "reserve": 35
+      }
+    },
+    {
+      "keys": [
+        6
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 145,
+      "gains": 5,
+      "losses": 4,
+      "delta": 0.87917,
+      "selections": {
+        "post": 233,
+        "reserve": 12,
+        "tempo": 7
+      }
+    },
+    {
+      "keys": [
+        6
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 145,
+      "gains": 5,
+      "losses": 4,
+      "delta": 0.87917,
+      "selections": {
+        "post": 233,
+        "reserve": 12,
+        "tempo": 7
+      }
+    },
+    {
+      "keys": [
+        1,
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 142,
+      "gains": 7,
+      "losses": 9,
+      "delta": -2.22583,
+      "selections": {
+        "post": 203,
+        "tempo": 17,
+        "reserve": 32
+      }
+    },
+    {
+      "keys": [
+        1,
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 142,
+      "gains": 7,
+      "losses": 9,
+      "delta": -2.22583,
+      "selections": {
+        "post": 203,
+        "tempo": 17,
+        "reserve": 32
+      }
+    },
+    {
+      "keys": [
+        1,
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 143,
+      "gains": 7,
+      "losses": 8,
+      "delta": -1.21167,
+      "selections": {
+        "post": 215,
+        "tempo": 17,
+        "reserve": 20
+      }
+    },
+    {
+      "keys": [
+        1,
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 143,
+      "gains": 7,
+      "losses": 8,
+      "delta": -1.21167,
+      "selections": {
+        "post": 215,
+        "tempo": 17,
+        "reserve": 20
+      }
+    },
+    {
+      "keys": [
+        9
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 146,
+      "gains": 9,
+      "losses": 7,
+      "delta": 1.85833,
+      "selections": {
+        "post": 179,
+        "reserve": 55,
+        "tempo": 18
+      }
+    },
+    {
+      "keys": [
+        9
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 144,
+      "gains": 8,
+      "losses": 8,
+      "delta": -0.16833,
+      "selections": {
+        "post": 151,
+        "tempo": 30,
+        "reserve": 71
+      }
+    },
+    {
+      "keys": [
+        9
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 148,
+      "gains": 9,
+      "losses": 5,
+      "delta": 3.815,
+      "selections": {
+        "post": 189,
+        "reserve": 55,
+        "tempo": 8
+      }
+    },
+    {
+      "keys": [
+        9
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 147,
+      "gains": 9,
+      "losses": 6,
+      "delta": 2.80583,
+      "selections": {
+        "post": 186,
+        "reserve": 55,
+        "tempo": 11
+      }
+    },
+    {
+      "keys": [
+        5,
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 140,
+      "gains": 5,
+      "losses": 9,
+      "delta": -4.18083,
+      "selections": {
+        "post": 199,
+        "tempo": 32,
+        "reserve": 21
+      }
+    },
+    {
+      "keys": [
+        5,
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 140,
+      "gains": 5,
+      "losses": 9,
+      "delta": -4.18083,
+      "selections": {
+        "post": 197,
+        "reserve": 23,
+        "tempo": 32
+      }
+    },
+    {
+      "keys": [
+        5,
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 147,
+      "gains": 5,
+      "losses": 2,
+      "delta": 3.01,
+      "selections": {
+        "post": 233,
+        "reserve": 19
+      }
+    },
+    {
+      "keys": [
+        5,
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 146,
+      "gains": 5,
+      "losses": 3,
+      "delta": 1.99417,
+      "selections": {
+        "post": 228,
+        "reserve": 24
+      }
+    },
+    {
+      "keys": [
+        6,
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 32,
+      "wins": 142,
+      "gains": 6,
+      "losses": 8,
+      "delta": -2.32167,
+      "selections": {
+        "post": 198,
+        "reserve": 18,
+        "tempo": 36
+      }
+    },
+    {
+      "keys": [
+        6,
+        4
+      ],
+      "uncertainty": 0.55,
+      "strength": 12,
+      "wins": 144,
+      "gains": 8,
+      "losses": 8,
+      "delta": -0.37917,
+      "selections": {
+        "post": 195,
+        "reserve": 25,
+        "tempo": 32
+      }
+    },
+    {
+      "keys": [
+        6,
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 32,
+      "wins": 144,
+      "gains": 6,
+      "losses": 6,
+      "delta": -0.29583,
+      "selections": {
+        "post": 212,
+        "reserve": 9,
+        "tempo": 31
+      }
+    },
+    {
+      "keys": [
+        6,
+        4
+      ],
+      "uncertainty": 1,
+      "strength": 12,
+      "wins": 143,
+      "gains": 7,
+      "losses": 8,
+      "delta": -1.30917,
+      "selections": {
+        "post": 202,
+        "reserve": 18,
+        "tempo": 32
+      }
+    }
+  ],
+  "best": {
+    "keys": [],
+    "uncertainty": 0.55,
+    "strength": 0,
+    "wins": 148,
+    "gains": 6,
+    "losses": 2,
+    "delta": 3.94833,
+    "selections": {
+      "post": 252
+    }
+  },
+  "rates": {
+    "overall": {
+      "prior": 0,
+      "ambush": -0.06456,
+      "advance": -0.06783,
+      "guard": -0.0134,
+      "combined": -0.02933,
+      "counter": -0.03932,
+      "watch": -0.03409,
+      "lane": 0.00189,
+      "cover": 0.02308,
+      "tempo": -0.0159,
+      "reserve": -0.00806,
+      "post": 0.00949
+    }
+  },
+  "model": {
+    "keys": [],
+    "default": "post",
+    "cells": {},
+    "local": true
+  },
+  "sha": "da401bc8ff9911f5457a25f2e2fdcd37ab4a04c990a0dd6b921997fc6ba99bdd"
+}

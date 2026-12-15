@@ -1,0 +1,1466 @@
+{
+  "files": {
+    "../q-v134/league/extension": "9bde40c8709fe4b5c4a63709bfd5fa53761f764926de46de5dc6c2f1b5974c36",
+    "league/v134": "55d67be844140d48981e1528e3736f42257840e69dd443d594e8e89b40de3582",
+    "league/raid": "f593e88817fea7f45b141853f85d8f1d500c7dce01c6368125d3099310553ab7",
+    "league/push": "c38bcc944c7d031ba21a2c9ab98a0d5aabc74b0d2b02ec427132c8543a777055",
+    "league/both": "55bb0ebcebdcba7391d41763cdcc05581427bacafb5c8f6eedc8e20c9e43b886",
+    "league/supply": "d710dfb13002c9c22bdc5c54d8c902a6a388eba38006f0a366a5454fb7bf5329",
+    "league/economy": "a5cb5bd37efdb422843f6a32a514c0fa47e033fa97cc97e83fd98b9202b81680",
+    "league/net": "47957b6ba3aff77d36afec49da8c4b10d75a47fce328b4daec8aac343ee9510f",
+    "league/relay": "9ed112e1508163c6a91d1310dc636ff5e95bd1b9e778c5519bcdf86f0aa0cfb5",
+    "league/swift": "ef83bce847b701c1dbd08932a7795954bf2c3975fdca3b4679683c4adf35dbbe",
+    "league/plate": "7b09964e29a8a0598097e1b0578a5a8a6815008ab94534f1b6dfd58316cc32bd",
+    "league/screen": "3319501752d0ded8cd9cf6c73d59885541d624577e87362dad99c3320ff66e20",
+    "league/crystal": "9919752f0a2f6929ebeee5c8e3bbe1ce505fb4fcd098ffee72d64411ddfa03ae",
+    "check/raid": "804834b36c3c2b33de423b34a05d278087532c4f6cfb486c3c6bbeec76c64023",
+    "check/push": "c3327feadb64e3d980afdc7976a6ceb0a36f5616b9491e0d638c01cc96248e3c",
+    "check/both": "5b45aedf97af63b14bddfc90167f25c55e55c567b541a981d4f6e8a57f092fc3",
+    "check/relay": "ff17f68bfd8ba98d1c9365635837a391f97dc7e494b82dc8e09e9308c7b42181",
+    "check/swift": "01746bf9176ad874ac162ee05d0ecd26d5ac01fa2e784f2974473db30c44f4d2",
+    "check/plate": "a9d94e30d24b642a09436c75c82bf8353e3927fbb9c4f3dedef77c98ddfe525f",
+    "check/crystal": "59a47b78cb38ba1732eef01468c81550e47e5f1fb9a3acd7570f8fc38a93cea3",
+    "dev/raid": "8f8d22455b4ace8a926f30296d15a82a4986134dd8ee0f2320dc360be3bce73f",
+    "dev/both": "004e37e3fdb8aa74bc8d0cb405be124d7a38ffd24f0e7b3da9d2b851d8c3ae7b",
+    "dev/plate": "d1b0f58bcd3556bb79a9d28819bec2bcf033c4b8c5bdc8caf5f5939f12a9d94d"
+  },
+  "totals": {
+    "league": {
+      "v134": {
+        "games": 144,
+        "wins": 42,
+        "timeouts": 56,
+        "rescued": 0,
+        "gain": 0
+      },
+      "raid": {
+        "games": 144,
+        "wins": 49,
+        "timeouts": 56,
+        "rescued": 12,
+        "gain": 7
+      },
+      "push": {
+        "games": 144,
+        "wins": 49,
+        "timeouts": 49,
+        "rescued": 8,
+        "gain": 7
+      },
+      "both": {
+        "games": 144,
+        "wins": 52,
+        "timeouts": 46,
+        "rescued": 10,
+        "gain": 10
+      },
+      "supply": {
+        "games": 144,
+        "wins": 46,
+        "timeouts": 59,
+        "rescued": 8,
+        "gain": 4
+      },
+      "economy": {
+        "games": 144,
+        "wins": 41,
+        "timeouts": 60,
+        "rescued": 6,
+        "gain": -1
+      },
+      "net": {
+        "games": 144,
+        "wins": 50,
+        "timeouts": 55,
+        "rescued": 9,
+        "gain": 8
+      },
+      "relay": {
+        "games": 144,
+        "wins": 48,
+        "timeouts": 50,
+        "rescued": 9,
+        "gain": 6
+      },
+      "swift": {
+        "games": 144,
+        "wins": 47,
+        "timeouts": 56,
+        "rescued": 9,
+        "gain": 5
+      },
+      "plate": {
+        "games": 144,
+        "wins": 51,
+        "timeouts": 54,
+        "rescued": 12,
+        "gain": 9
+      },
+      "screen": {
+        "games": 144,
+        "wins": 42,
+        "timeouts": 58,
+        "rescued": 8,
+        "gain": 0
+      },
+      "crystal": {
+        "games": 144,
+        "wins": 48,
+        "timeouts": 50,
+        "rescued": 9,
+        "gain": 6
+      }
+    },
+    "check": {
+      "v134": {
+        "games": 216,
+        "wins": 68,
+        "timeouts": 88,
+        "rescued": 0,
+        "gain": 0
+      },
+      "raid": {
+        "games": 216,
+        "wins": 72,
+        "timeouts": 84,
+        "rescued": 15,
+        "gain": 4
+      },
+      "push": {
+        "games": 216,
+        "wins": 68,
+        "timeouts": 91,
+        "rescued": 8,
+        "gain": 0
+      },
+      "both": {
+        "games": 216,
+        "wins": 68,
+        "timeouts": 90,
+        "rescued": 11,
+        "gain": 0
+      },
+      "relay": {
+        "games": 216,
+        "wins": 65,
+        "timeouts": 95,
+        "rescued": 7,
+        "gain": -3
+      },
+      "swift": {
+        "games": 216,
+        "wins": 65,
+        "timeouts": 91,
+        "rescued": 8,
+        "gain": -3
+      },
+      "plate": {
+        "games": 216,
+        "wins": 80,
+        "timeouts": 83,
+        "rescued": 21,
+        "gain": 12
+      },
+      "crystal": {
+        "games": 216,
+        "wins": 65,
+        "timeouts": 92,
+        "rescued": 12,
+        "gain": -3
+      }
+    },
+    "dev": {
+      "v134": {
+        "games": 216,
+        "wins": 110,
+        "timeouts": 7,
+        "rescued": 0,
+        "gain": 0
+      },
+      "raid": {
+        "games": 216,
+        "wins": 122,
+        "timeouts": 6,
+        "rescued": 3,
+        "gain": 12
+      },
+      "both": {
+        "games": 216,
+        "wins": 120,
+        "timeouts": 5,
+        "rescued": 3,
+        "gain": 10
+      },
+      "plate": {
+        "games": 216,
+        "wins": 122,
+        "timeouts": 8,
+        "rescued": 4,
+        "gain": 12
+      }
+    }
+  },
+  "shortlist": [
+    "raid",
+    "both",
+    "plate"
+  ],
+  "model": {
+    "duel": {
+      "scores": {
+        "raid": {
+          "games": 120,
+          "maps": 72,
+          "wins": 71,
+          "timeouts": 11,
+          "mean": -0.017209,
+          "advantage": -0.012611,
+          "stderr": 0.020133,
+          "value": -0.021671
+        },
+        "both": {
+          "games": 120,
+          "maps": 72,
+          "wins": 73,
+          "timeouts": 9,
+          "mean": -0.004647,
+          "advantage": -0.003406,
+          "stderr": 0.017061,
+          "value": -0.011083
+        },
+        "plate": {
+          "games": 120,
+          "maps": 72,
+          "wins": 72,
+          "timeouts": 13,
+          "mean": 0.000234,
+          "advantage": 0.000171,
+          "stderr": 0.02356,
+          "value": -0.010431
+        }
+      },
+      "values": {
+        "v134": 0,
+        "raid": -0.021671,
+        "both": -0.011083,
+        "plate": -0.010431
+      }
+    },
+    "one": {
+      "scores": {
+        "raid": {
+          "games": 228,
+          "maps": 108,
+          "wins": 92,
+          "timeouts": 83,
+          "mean": 0.06322,
+          "advantage": 0.060886,
+          "stderr": 0.025815,
+          "value": 0.049269
+        },
+        "both": {
+          "games": 228,
+          "maps": 108,
+          "wins": 82,
+          "timeouts": 88,
+          "mean": 0.020686,
+          "advantage": 0.023402,
+          "stderr": 0.026952,
+          "value": 0.011273
+        },
+        "plate": {
+          "games": 228,
+          "maps": 108,
+          "wins": 96,
+          "timeouts": 79,
+          "mean": 0.080404,
+          "advantage": 0.078792,
+          "stderr": 0.022624,
+          "value": 0.068612
+        }
+      },
+      "values": {
+        "v134": 0,
+        "raid": 0.049269,
+        "both": 0.011273,
+        "plate": 0.068612
+      }
+    },
+    "several": {
+      "scores": {
+        "raid": {
+          "games": 152,
+          "maps": 72,
+          "wins": 56,
+          "timeouts": 48,
+          "mean": 0.042382,
+          "advantage": 0.043725,
+          "stderr": 0.024875,
+          "value": 0.032532
+        },
+        "both": {
+          "games": 152,
+          "maps": 72,
+          "wins": 60,
+          "timeouts": 40,
+          "mean": 0.070163,
+          "advantage": 0.063046,
+          "stderr": 0.026679,
+          "value": 0.051041
+        },
+        "plate": {
+          "games": 152,
+          "maps": 72,
+          "wins": 60,
+          "timeouts": 50,
+          "mean": 0.073763,
+          "advantage": 0.072985,
+          "stderr": 0.03007,
+          "value": 0.059453
+        }
+      },
+      "values": {
+        "v134": 0,
+        "raid": 0.032532,
+        "both": 0.059454,
+        "plate": 0.059453
+      }
+    },
+    "open": {
+      "scores": {
+        "raid": {
+          "games": 76,
+          "maps": 36,
+          "wins": 24,
+          "timeouts": 4,
+          "mean": 0.016474,
+          "advantage": 0.028023,
+          "stderr": 0.011407,
+          "value": 0.02289
+        },
+        "both": {
+          "games": 76,
+          "maps": 36,
+          "wins": 25,
+          "timeouts": 4,
+          "mean": 0.024622,
+          "advantage": 0.029389,
+          "stderr": 0.018126,
+          "value": 0.021233
+        },
+        "plate": {
+          "games": 76,
+          "maps": 36,
+          "wins": 25,
+          "timeouts": 3,
+          "mean": 0.032633,
+          "advantage": 0.046198,
+          "stderr": 0.025176,
+          "value": 0.034869
+        }
+      },
+      "values": {
+        "v134": 0,
+        "raid": 0.02289,
+        "both": 0.021233,
+        "plate": 0.034869
+      }
+    }
+  },
+  "policy": {
+    "duel": "v134",
+    "one": "plate",
+    "several": "both",
+    "open": "plate"
+  },
+  "folds": [
+    {
+      "duel": {
+        "scores": {
+          "raid": {
+            "games": 91,
+            "maps": 55,
+            "wins": 53,
+            "timeouts": 8,
+            "mean": -0.009878,
+            "advantage": -0.006647,
+            "stderr": 0.024168,
+            "value": -0.017522
+          },
+          "both": {
+            "games": 91,
+            "maps": 55,
+            "wins": 55,
+            "timeouts": 6,
+            "mean": 0.00725,
+            "advantage": 0.004878,
+            "stderr": 0.019184,
+            "value": -0.003754
+          },
+          "plate": {
+            "games": 91,
+            "maps": 55,
+            "wins": 57,
+            "timeouts": 6,
+            "mean": 0.034239,
+            "advantage": 0.023039,
+            "stderr": 0.025244,
+            "value": 0.011679
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": -0.017522,
+          "both": -0.003754,
+          "plate": 0.011679
+        }
+      },
+      "one": {
+        "scores": {
+          "raid": {
+            "games": 193,
+            "maps": 95,
+            "wins": 78,
+            "timeouts": 71,
+            "mean": 0.050953,
+            "advantage": 0.047988,
+            "stderr": 0.029079,
+            "value": 0.034902
+          },
+          "both": {
+            "games": 193,
+            "maps": 95,
+            "wins": 71,
+            "timeouts": 71,
+            "mean": 0.02145,
+            "advantage": 0.022245,
+            "stderr": 0.02744,
+            "value": 0.009897
+          },
+          "plate": {
+            "games": 193,
+            "maps": 95,
+            "wins": 80,
+            "timeouts": 65,
+            "mean": 0.063592,
+            "advantage": 0.061571,
+            "stderr": 0.024863,
+            "value": 0.050383
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.034902,
+          "both": 0.009897,
+          "plate": 0.050383
+        }
+      },
+      "several": {
+        "scores": {
+          "raid": {
+            "games": 125,
+            "maps": 58,
+            "wins": 45,
+            "timeouts": 37,
+            "mean": 0.023601,
+            "advantage": 0.026464,
+            "stderr": 0.026211,
+            "value": 0.014669
+          },
+          "both": {
+            "games": 125,
+            "maps": 58,
+            "wins": 47,
+            "timeouts": 31,
+            "mean": 0.041699,
+            "advantage": 0.037607,
+            "stderr": 0.026426,
+            "value": 0.025715
+          },
+          "plate": {
+            "games": 125,
+            "maps": 58,
+            "wins": 48,
+            "timeouts": 40,
+            "mean": 0.054355,
+            "advantage": 0.053887,
+            "stderr": 0.033221,
+            "value": 0.038938
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.014669,
+          "both": 0.025715,
+          "plate": 0.038938
+        }
+      },
+      "open": {
+        "scores": {
+          "raid": {
+            "games": 68,
+            "maps": 33,
+            "wins": 22,
+            "timeouts": 4,
+            "mean": 0.009214,
+            "advantage": 0.01908,
+            "stderr": 0.009035,
+            "value": 0.015015
+          },
+          "both": {
+            "games": 68,
+            "maps": 33,
+            "wins": 22,
+            "timeouts": 4,
+            "mean": 0.009128,
+            "advantage": 0.015575,
+            "stderr": 0.00904,
+            "value": 0.011507
+          },
+          "plate": {
+            "games": 68,
+            "maps": 33,
+            "wins": 22,
+            "timeouts": 3,
+            "mean": 0.018056,
+            "advantage": 0.031391,
+            "stderr": 0.021831,
+            "value": 0.021567
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.015015,
+          "both": 0.011507,
+          "plate": 0.021567
+        }
+      }
+    },
+    {
+      "duel": {
+        "scores": {
+          "raid": {
+            "games": 105,
+            "maps": 64,
+            "wins": 63,
+            "timeouts": 9,
+            "mean": -0.021009,
+            "advantage": -0.014882,
+            "stderr": 0.022628,
+            "value": -0.025064
+          },
+          "both": {
+            "games": 105,
+            "maps": 64,
+            "wins": 65,
+            "timeouts": 7,
+            "mean": -0.007025,
+            "advantage": -0.004976,
+            "stderr": 0.019157,
+            "value": -0.013597
+          },
+          "plate": {
+            "games": 105,
+            "maps": 64,
+            "wins": 64,
+            "timeouts": 11,
+            "mean": -0.001178,
+            "advantage": -0.000835,
+            "stderr": 0.026553,
+            "value": -0.012784
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": -0.025064,
+          "both": -0.013597,
+          "plate": -0.012784
+        }
+      },
+      "one": {
+        "scores": {
+          "raid": {
+            "games": 196,
+            "maps": 91,
+            "wins": 81,
+            "timeouts": 67,
+            "mean": 0.063355,
+            "advantage": 0.060817,
+            "stderr": 0.027618,
+            "value": 0.048389
+          },
+          "both": {
+            "games": 196,
+            "maps": 91,
+            "wins": 70,
+            "timeouts": 75,
+            "mean": 0.008979,
+            "advantage": 0.013515,
+            "stderr": 0.02958,
+            "value": 0.000204
+          },
+          "plate": {
+            "games": 196,
+            "maps": 91,
+            "wins": 83,
+            "timeouts": 66,
+            "mean": 0.074839,
+            "advantage": 0.073269,
+            "stderr": 0.024451,
+            "value": 0.062266
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.048389,
+          "both": 0.000204,
+          "plate": 0.062266
+        }
+      },
+      "several": {
+        "scores": {
+          "raid": {
+            "games": 127,
+            "maps": 60,
+            "wins": 45,
+            "timeouts": 42,
+            "mean": 0.045135,
+            "advantage": 0.046193,
+            "stderr": 0.028722,
+            "value": 0.033268
+          },
+          "both": {
+            "games": 127,
+            "maps": 60,
+            "wins": 49,
+            "timeouts": 35,
+            "mean": 0.074535,
+            "advantage": 0.064454,
+            "stderr": 0.028809,
+            "value": 0.05149
+          },
+          "plate": {
+            "games": 127,
+            "maps": 60,
+            "wins": 48,
+            "timeouts": 42,
+            "mean": 0.069275,
+            "advantage": 0.068512,
+            "stderr": 0.03437,
+            "value": 0.053046
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.033268,
+          "both": 0.053047,
+          "plate": 0.053046
+        }
+      },
+      "open": {
+        "scores": {
+          "raid": {
+            "games": 68,
+            "maps": 31,
+            "wins": 21,
+            "timeouts": 4,
+            "mean": 0.018214,
+            "advantage": 0.030208,
+            "stderr": 0.012628,
+            "value": 0.024525
+          },
+          "both": {
+            "games": 68,
+            "maps": 31,
+            "wins": 22,
+            "timeouts": 4,
+            "mean": 0.02722,
+            "advantage": 0.029799,
+            "stderr": 0.020072,
+            "value": 0.020766
+          },
+          "plate": {
+            "games": 68,
+            "maps": 31,
+            "wins": 22,
+            "timeouts": 3,
+            "mean": 0.036105,
+            "advantage": 0.047681,
+            "stderr": 0.027832,
+            "value": 0.035157
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.024525,
+          "both": 0.020766,
+          "plate": 0.035157
+        }
+      }
+    },
+    {
+      "duel": {
+        "scores": {
+          "raid": {
+            "games": 110,
+            "maps": 65,
+            "wins": 65,
+            "timeouts": 10,
+            "mean": -0.008584,
+            "advantage": -0.006121,
+            "stderr": 0.019756,
+            "value": -0.015011
+          },
+          "both": {
+            "games": 110,
+            "maps": 65,
+            "wins": 66,
+            "timeouts": 9,
+            "mean": -0.005091,
+            "advantage": -0.003631,
+            "stderr": 0.018824,
+            "value": -0.012102
+          },
+          "plate": {
+            "games": 110,
+            "maps": 65,
+            "wins": 65,
+            "timeouts": 13,
+            "mean": 0.000336,
+            "advantage": 0.00024,
+            "stderr": 0.025997,
+            "value": -0.011459
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": -0.015011,
+          "both": -0.012102,
+          "plate": -0.011459
+        }
+      },
+      "one": {
+        "scores": {
+          "raid": {
+            "games": 183,
+            "maps": 87,
+            "wins": 73,
+            "timeouts": 70,
+            "mean": 0.061749,
+            "advantage": 0.060199,
+            "stderr": 0.029034,
+            "value": 0.047134
+          },
+          "both": {
+            "games": 183,
+            "maps": 87,
+            "wins": 65,
+            "timeouts": 72,
+            "mean": 0.014214,
+            "advantage": 0.018761,
+            "stderr": 0.031318,
+            "value": 0.004668
+          },
+          "plate": {
+            "games": 183,
+            "maps": 87,
+            "wins": 79,
+            "timeouts": 66,
+            "mean": 0.087672,
+            "advantage": 0.084944,
+            "stderr": 0.025613,
+            "value": 0.073418
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.047134,
+          "both": 0.004668,
+          "plate": 0.073418
+        }
+      },
+      "several": {
+        "scores": {
+          "raid": {
+            "games": 125,
+            "maps": 61,
+            "wins": 49,
+            "timeouts": 41,
+            "mean": 0.058157,
+            "advantage": 0.056977,
+            "stderr": 0.028178,
+            "value": 0.044297
+          },
+          "both": {
+            "games": 125,
+            "maps": 61,
+            "wins": 52,
+            "timeouts": 35,
+            "mean": 0.078287,
+            "advantage": 0.068218,
+            "stderr": 0.030065,
+            "value": 0.054689
+          },
+          "plate": {
+            "games": 125,
+            "maps": 61,
+            "wins": 51,
+            "timeouts": 43,
+            "mean": 0.078452,
+            "advantage": 0.077109,
+            "stderr": 0.031854,
+            "value": 0.062774
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.044297,
+          "both": 0.062775,
+          "plate": 0.062774
+        }
+      },
+      "open": {
+        "scores": {
+          "raid": {
+            "games": 64,
+            "maps": 30,
+            "wins": 20,
+            "timeouts": 4,
+            "mean": 0.019806,
+            "advantage": 0.033435,
+            "stderr": 0.013686,
+            "value": 0.027276
+          },
+          "both": {
+            "games": 64,
+            "maps": 30,
+            "wins": 21,
+            "timeouts": 4,
+            "mean": 0.029651,
+            "advantage": 0.033209,
+            "stderr": 0.021766,
+            "value": 0.023415
+          },
+          "plate": {
+            "games": 64,
+            "maps": 30,
+            "wins": 20,
+            "timeouts": 3,
+            "mean": 0.019683,
+            "advantage": 0.041311,
+            "stderr": 0.02415,
+            "value": 0.030444
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.027276,
+          "both": 0.023415,
+          "plate": 0.030444
+        }
+      }
+    },
+    {
+      "duel": {
+        "scores": {
+          "raid": {
+            "games": 89,
+            "maps": 54,
+            "wins": 55,
+            "timeouts": 7,
+            "mean": -0.031887,
+            "advantage": -0.021358,
+            "stderr": 0.022883,
+            "value": -0.031655
+          },
+          "both": {
+            "games": 89,
+            "maps": 54,
+            "wins": 56,
+            "timeouts": 6,
+            "mean": -0.019906,
+            "advantage": -0.013333,
+            "stderr": 0.019658,
+            "value": -0.022179
+          },
+          "plate": {
+            "games": 89,
+            "maps": 54,
+            "wins": 53,
+            "timeouts": 11,
+            "mean": -0.032371,
+            "advantage": -0.021683,
+            "stderr": 0.017678,
+            "value": -0.029638
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": -0.031655,
+          "both": -0.022179,
+          "plate": -0.029638
+        }
+      },
+      "one": {
+        "scores": {
+          "raid": {
+            "games": 186,
+            "maps": 86,
+            "wins": 75,
+            "timeouts": 68,
+            "mean": 0.06537,
+            "advantage": 0.061839,
+            "stderr": 0.029366,
+            "value": 0.048625
+          },
+          "both": {
+            "games": 186,
+            "maps": 86,
+            "wins": 70,
+            "timeouts": 72,
+            "mean": 0.039393,
+            "advantage": 0.04116,
+            "stderr": 0.031036,
+            "value": 0.027193
+          },
+          "plate": {
+            "games": 186,
+            "maps": 86,
+            "wins": 78,
+            "timeouts": 65,
+            "mean": 0.083736,
+            "advantage": 0.081983,
+            "stderr": 0.025044,
+            "value": 0.070713
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.048625,
+          "both": 0.027193,
+          "plate": 0.070713
+        }
+      },
+      "several": {
+        "scores": {
+          "raid": {
+            "games": 132,
+            "maps": 60,
+            "wins": 51,
+            "timeouts": 40,
+            "mean": 0.03059,
+            "advantage": 0.03449,
+            "stderr": 0.026263,
+            "value": 0.022672
+          },
+          "both": {
+            "games": 132,
+            "maps": 60,
+            "wins": 55,
+            "timeouts": 34,
+            "mean": 0.071213,
+            "advantage": 0.065682,
+            "stderr": 0.029703,
+            "value": 0.052316
+          },
+          "plate": {
+            "games": 132,
+            "maps": 60,
+            "wins": 55,
+            "timeouts": 40,
+            "mean": 0.071294,
+            "advantage": 0.072034,
+            "stderr": 0.032185,
+            "value": 0.057551
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.022672,
+          "both": 0.057552,
+          "plate": 0.057551
+        }
+      },
+      "open": {
+        "scores": {
+          "raid": {
+            "games": 60,
+            "maps": 30,
+            "wins": 19,
+            "timeouts": 2,
+            "mean": 0.020634,
+            "advantage": 0.031266,
+            "stderr": 0.014192,
+            "value": 0.02488
+          },
+          "both": {
+            "games": 60,
+            "maps": 30,
+            "wins": 20,
+            "timeouts": 2,
+            "mean": 0.030891,
+            "advantage": 0.038363,
+            "stderr": 0.02258,
+            "value": 0.028202
+          },
+          "plate": {
+            "games": 60,
+            "maps": 30,
+            "wins": 21,
+            "timeouts": 1,
+            "mean": 0.051221,
+            "advantage": 0.06077,
+            "stderr": 0.028859,
+            "value": 0.047783
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.02488,
+          "both": 0.028202,
+          "plate": 0.047783
+        }
+      }
+    },
+    {
+      "duel": {
+        "scores": {
+          "raid": {
+            "games": 102,
+            "maps": 60,
+            "wins": 62,
+            "timeouts": 11,
+            "mean": -0.007915,
+            "advantage": -0.005527,
+            "stderr": 0.020434,
+            "value": -0.014723
+          },
+          "both": {
+            "games": 102,
+            "maps": 60,
+            "wins": 64,
+            "timeouts": 9,
+            "mean": 0.006987,
+            "advantage": 0.004879,
+            "stderr": 0.015991,
+            "value": -0.002317
+          },
+          "plate": {
+            "games": 102,
+            "maps": 60,
+            "wins": 62,
+            "timeouts": 13,
+            "mean": 0.000249,
+            "advantage": 0.000174,
+            "stderr": 0.027923,
+            "value": -0.012391
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": -0.014723,
+          "both": -0.002317,
+          "plate": -0.012391
+        }
+      },
+      "one": {
+        "scores": {
+          "raid": {
+            "games": 180,
+            "maps": 89,
+            "wins": 73,
+            "timeouts": 66,
+            "mean": 0.070237,
+            "advantage": 0.0664,
+            "stderr": 0.026441,
+            "value": 0.054501
+          },
+          "both": {
+            "games": 180,
+            "maps": 89,
+            "wins": 61,
+            "timeouts": 73,
+            "mean": 0.005115,
+            "advantage": 0.010699,
+            "stderr": 0.027162,
+            "value": -0.001524
+          },
+          "plate": {
+            "games": 180,
+            "maps": 89,
+            "wins": 77,
+            "timeouts": 62,
+            "mean": 0.089004,
+            "advantage": 0.087358,
+            "stderr": 0.02427,
+            "value": 0.076437
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.054501,
+          "both": -0.001524,
+          "plate": 0.076437
+        }
+      },
+      "several": {
+        "scores": {
+          "raid": {
+            "games": 124,
+            "maps": 61,
+            "wins": 43,
+            "timeouts": 40,
+            "mean": 0.036025,
+            "advantage": 0.039708,
+            "stderr": 0.028489,
+            "value": 0.026888
+          },
+          "both": {
+            "games": 124,
+            "maps": 61,
+            "wins": 48,
+            "timeouts": 31,
+            "mean": 0.077638,
+            "advantage": 0.066426,
+            "stderr": 0.028636,
+            "value": 0.05354
+          },
+          "plate": {
+            "games": 124,
+            "maps": 61,
+            "wins": 49,
+            "timeouts": 41,
+            "mean": 0.087473,
+            "advantage": 0.085671,
+            "stderr": 0.032508,
+            "value": 0.071043
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.026888,
+          "both": 0.05354,
+          "plate": 0.071043
+        }
+      },
+      "open": {
+        "scores": {
+          "raid": {
+            "games": 60,
+            "maps": 28,
+            "wins": 19,
+            "timeouts": 3,
+            "mean": 0.020652,
+            "advantage": 0.032948,
+            "stderr": 0.014228,
+            "value": 0.026545
+          },
+          "both": {
+            "games": 60,
+            "maps": 28,
+            "wins": 20,
+            "timeouts": 3,
+            "mean": 0.030886,
+            "advantage": 0.032206,
+            "stderr": 0.022636,
+            "value": 0.02202
+          },
+          "plate": {
+            "games": 60,
+            "maps": 28,
+            "wins": 20,
+            "timeouts": 2,
+            "mean": 0.040929,
+            "advantage": 0.057307,
+            "stderr": 0.03132,
+            "value": 0.043213
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.026545,
+          "both": 0.02202,
+          "plate": 0.043213
+        }
+      }
+    },
+    {
+      "duel": {
+        "scores": {
+          "raid": {
+            "games": 103,
+            "maps": 62,
+            "wins": 57,
+            "timeouts": 10,
+            "mean": -0.025136,
+            "advantage": -0.017743,
+            "stderr": 0.02238,
+            "value": -0.027814
+          },
+          "both": {
+            "games": 103,
+            "maps": 62,
+            "wins": 59,
+            "timeouts": 8,
+            "mean": -0.0103,
+            "advantage": -0.007271,
+            "stderr": 0.01881,
+            "value": -0.015735
+          },
+          "plate": {
+            "games": 103,
+            "maps": 62,
+            "wins": 59,
+            "timeouts": 11,
+            "mean": -0.000046,
+            "advantage": -0.000033,
+            "stderr": 0.026923,
+            "value": -0.012148
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": -0.027814,
+          "both": -0.015735,
+          "plate": -0.012148
+        }
+      },
+      "one": {
+        "scores": {
+          "raid": {
+            "games": 202,
+            "maps": 92,
+            "wins": 80,
+            "timeouts": 73,
+            "mean": 0.067868,
+            "advantage": 0.065914,
+            "stderr": 0.027797,
+            "value": 0.053405
+          },
+          "both": {
+            "games": 202,
+            "maps": 92,
+            "wins": 73,
+            "timeouts": 77,
+            "mean": 0.033523,
+            "advantage": 0.035686,
+            "stderr": 0.029847,
+            "value": 0.022255
+          },
+          "plate": {
+            "games": 202,
+            "maps": 92,
+            "wins": 83,
+            "timeouts": 71,
+            "mean": 0.084268,
+            "advantage": 0.082715,
+            "stderr": 0.024311,
+            "value": 0.071775
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.053405,
+          "both": 0.022255,
+          "plate": 0.071775
+        }
+      },
+      "several": {
+        "scores": {
+          "raid": {
+            "games": 127,
+            "maps": 60,
+            "wins": 47,
+            "timeouts": 40,
+            "mean": 0.060573,
+            "advantage": 0.059602,
+            "stderr": 0.025096,
+            "value": 0.048309
+          },
+          "both": {
+            "games": 127,
+            "maps": 60,
+            "wins": 49,
+            "timeouts": 34,
+            "mean": 0.077032,
+            "advantage": 0.069087,
+            "stderr": 0.031012,
+            "value": 0.055132
+          },
+          "plate": {
+            "games": 127,
+            "maps": 60,
+            "wins": 49,
+            "timeouts": 44,
+            "mean": 0.081835,
+            "advantage": 0.080207,
+            "stderr": 0.033108,
+            "value": 0.065308
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.048309,
+          "both": 0.055132,
+          "plate": 0.065308
+        }
+      },
+      "open": {
+        "scores": {
+          "raid": {
+            "games": 60,
+            "maps": 28,
+            "wins": 19,
+            "timeouts": 3,
+            "mean": 0.010663,
+            "advantage": 0.030101,
+            "stderr": 0.010547,
+            "value": 0.025355
+          },
+          "both": {
+            "games": 60,
+            "maps": 28,
+            "wins": 20,
+            "timeouts": 3,
+            "mean": 0.021188,
+            "advantage": 0.031576,
+            "stderr": 0.021101,
+            "value": 0.02208
+          },
+          "plate": {
+            "games": 60,
+            "maps": 28,
+            "wins": 20,
+            "timeouts": 3,
+            "mean": 0.031606,
+            "advantage": 0.05009,
+            "stderr": 0.030971,
+            "value": 0.036152
+          }
+        },
+        "values": {
+          "v134": 0,
+          "raid": 0.025355,
+          "both": 0.02208,
+          "plate": 0.036152
+        }
+      }
+    }
+  ],
+  "crossFit": {
+    "all": {
+      "n": 576,
+      "before": 220,
+      "wins": 248,
+      "priorTimeouts": 151,
+      "timeouts": 136
+    },
+    "league": {
+      "n": 144,
+      "before": 42,
+      "wins": 52,
+      "priorTimeouts": 56,
+      "timeouts": 46
+    },
+    "check": {
+      "n": 216,
+      "before": 68,
+      "wins": 78,
+      "priorTimeouts": 88,
+      "timeouts": 82
+    },
+    "dev": {
+      "n": 216,
+      "before": 110,
+      "wins": 118,
+      "priorTimeouts": 7,
+      "timeouts": 8
+    },
+    "duel": {
+      "n": 120,
+      "before": 73,
+      "wins": 69,
+      "priorTimeouts": 9,
+      "timeouts": 13
+    },
+    "one": {
+      "n": 228,
+      "before": 75,
+      "wins": 96,
+      "priorTimeouts": 91,
+      "timeouts": 79
+    },
+    "several": {
+      "n": 152,
+      "before": 50,
+      "wins": 58,
+      "priorTimeouts": 48,
+      "timeouts": 41
+    },
+    "open": {
+      "n": 76,
+      "before": 22,
+      "wins": 25,
+      "priorTimeouts": 3,
+      "timeouts": 3
+    }
+  },
+  "inSample": {
+    "all": {
+      "n": 576,
+      "before": 220,
+      "wins": 254,
+      "priorTimeouts": 151,
+      "timeouts": 131
+    },
+    "league": {
+      "n": 144,
+      "before": 42,
+      "wins": 54,
+      "priorTimeouts": 56,
+      "timeouts": 45
+    },
+    "check": {
+      "n": 216,
+      "before": 68,
+      "wins": 79,
+      "priorTimeouts": 88,
+      "timeouts": 80
+    },
+    "dev": {
+      "n": 216,
+      "before": 110,
+      "wins": 121,
+      "priorTimeouts": 7,
+      "timeouts": 6
+    },
+    "duel": {
+      "n": 120,
+      "before": 73,
+      "wins": 73,
+      "priorTimeouts": 9,
+      "timeouts": 9
+    },
+    "one": {
+      "n": 228,
+      "before": 75,
+      "wins": 96,
+      "priorTimeouts": 91,
+      "timeouts": 79
+    },
+    "several": {
+      "n": 152,
+      "before": 50,
+      "wins": 60,
+      "priorTimeouts": 48,
+      "timeouts": 40
+    },
+    "open": {
+      "n": 76,
+      "before": 22,
+      "wins": 25,
+      "priorTimeouts": 3,
+      "timeouts": 3
+    }
+  }
+}

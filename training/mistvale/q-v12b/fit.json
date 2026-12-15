@@ -1,0 +1,530 @@
+{
+  "trainerSHA256": "6268e76c0093eae91be1ff495e2b543fd462e25630144384fb1b64d8e6426b9f",
+  "modelSHA256": "d63862895b626685880541b481507a05da1c6700cc53c92c3f582d50580fabaf",
+  "duel": {
+    "sha256": "67a0b12b46afd4cb4d8518f0fe99fce037dba278fecd7eaf56c2b8592106924d",
+    "pairedOpenings": 144,
+    "training": {
+      "wins": 112,
+      "meanReward": 0.63005613,
+      "choices": [
+        20,
+        48,
+        45,
+        31
+      ]
+    },
+    "tuning": {
+      "index": 2,
+      "width": 2,
+      "lambda": 1,
+      "wins": 98,
+      "meanReward": 0.44720023,
+      "choices": [
+        24,
+        45,
+        41,
+        34
+      ]
+    },
+    "candidates": [
+      {
+        "index": 2,
+        "width": 2,
+        "lambda": 1,
+        "wins": 98,
+        "meanReward": 0.44720023,
+        "choices": [
+          24,
+          45,
+          41,
+          34
+        ]
+      },
+      {
+        "index": 1,
+        "width": 5,
+        "lambda": 3,
+        "wins": 98,
+        "meanReward": 0.43990278,
+        "choices": [
+          20,
+          45,
+          55,
+          24
+        ]
+      },
+      {
+        "index": 0,
+        "width": 5,
+        "lambda": 3,
+        "wins": 98,
+        "meanReward": 0.43947975,
+        "choices": [
+          24,
+          51,
+          49,
+          20
+        ]
+      },
+      {
+        "index": 2,
+        "width": 5,
+        "lambda": 3,
+        "wins": 98,
+        "meanReward": 0.43332581,
+        "choices": [
+          19,
+          39,
+          66,
+          20
+        ]
+      },
+      {
+        "index": 0,
+        "width": 12,
+        "lambda": 8,
+        "wins": 97,
+        "meanReward": 0.42482002,
+        "choices": [
+          24,
+          48,
+          56,
+          16
+        ]
+      },
+      {
+        "index": 0,
+        "width": 2,
+        "lambda": 1,
+        "wins": 96,
+        "meanReward": 0.41125752,
+        "choices": [
+          24,
+          55,
+          40,
+          25
+        ]
+      },
+      {
+        "index": 3,
+        "width": 2,
+        "lambda": 1,
+        "wins": 95,
+        "meanReward": 0.39757378,
+        "choices": [
+          38,
+          16,
+          74,
+          16
+        ]
+      },
+      {
+        "index": 1,
+        "width": 12,
+        "lambda": 8,
+        "wins": 95,
+        "meanReward": 0.384,
+        "choices": [
+          15,
+          29,
+          84,
+          16
+        ]
+      },
+      {
+        "index": 1,
+        "width": 2,
+        "lambda": 1,
+        "wins": 93,
+        "meanReward": 0.36961603,
+        "choices": [
+          23,
+          40,
+          44,
+          37
+        ]
+      },
+      {
+        "index": 3,
+        "width": 12,
+        "lambda": 8,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 4,
+        "width": 12,
+        "lambda": 8,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 5,
+        "width": 12,
+        "lambda": 8,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 4,
+        "width": 5,
+        "lambda": 3,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 5,
+        "width": 5,
+        "lambda": 3,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 4,
+        "width": 2,
+        "lambda": 1,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 5,
+        "width": 2,
+        "lambda": 1,
+        "wins": 91,
+        "meanReward": 0.34488166,
+        "choices": [
+          0,
+          0,
+          144,
+          0
+        ]
+      },
+      {
+        "index": 2,
+        "width": 12,
+        "lambda": 8,
+        "wins": 91,
+        "meanReward": 0.34452575,
+        "choices": [
+          6,
+          2,
+          136,
+          0
+        ]
+      },
+      {
+        "index": 3,
+        "width": 5,
+        "lambda": 3,
+        "wins": 88,
+        "meanReward": 0.30184086,
+        "choices": [
+          18,
+          12,
+          114,
+          0
+        ]
+      }
+    ]
+  },
+  "melee": {
+    "sha256": "59933ca7e89fc8e80165f88c824cd238e0acded9d352e3ddec6afb2984c1ab83",
+    "pairedOpenings": 168,
+    "training": {
+      "wins": 96,
+      "meanReward": 0.25136855,
+      "choices": [
+        89,
+        35,
+        12,
+        32
+      ]
+    },
+    "tuning": {
+      "index": 1,
+      "width": 2,
+      "lambda": 1,
+      "wins": 69,
+      "meanReward": -0.10850322,
+      "choices": [
+        98,
+        32,
+        6,
+        32
+      ]
+    },
+    "candidates": [
+      {
+        "index": 1,
+        "width": 2,
+        "lambda": 1,
+        "wins": 69,
+        "meanReward": -0.10850322,
+        "choices": [
+          98,
+          32,
+          6,
+          32
+        ]
+      },
+      {
+        "index": 1,
+        "width": 12,
+        "lambda": 8,
+        "wins": 69,
+        "meanReward": -0.11869643,
+        "choices": [
+          146,
+          20,
+          0,
+          2
+        ]
+      },
+      {
+        "index": 5,
+        "width": 12,
+        "lambda": 8,
+        "wins": 69,
+        "meanReward": -0.13384127,
+        "choices": [
+          168,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 5,
+        "width": 5,
+        "lambda": 3,
+        "wins": 69,
+        "meanReward": -0.13384127,
+        "choices": [
+          168,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 5,
+        "width": 2,
+        "lambda": 1,
+        "wins": 69,
+        "meanReward": -0.13384127,
+        "choices": [
+          168,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 2,
+        "width": 12,
+        "lambda": 8,
+        "wins": 66,
+        "meanReward": -0.14465228,
+        "choices": [
+          150,
+          15,
+          0,
+          3
+        ]
+      },
+      {
+        "index": 0,
+        "width": 12,
+        "lambda": 8,
+        "wins": 65,
+        "meanReward": -0.182812,
+        "choices": [
+          145,
+          13,
+          0,
+          10
+        ]
+      },
+      {
+        "index": 3,
+        "width": 12,
+        "lambda": 8,
+        "wins": 64,
+        "meanReward": -0.16859226,
+        "choices": [
+          154,
+          14,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 1,
+        "width": 5,
+        "lambda": 3,
+        "wins": 63,
+        "meanReward": -0.18669048,
+        "choices": [
+          113,
+          35,
+          0,
+          20
+        ]
+      },
+      {
+        "index": 0,
+        "width": 5,
+        "lambda": 3,
+        "wins": 63,
+        "meanReward": -0.20222371,
+        "choices": [
+          122,
+          23,
+          0,
+          23
+        ]
+      },
+      {
+        "index": 2,
+        "width": 2,
+        "lambda": 1,
+        "wins": 62,
+        "meanReward": -0.17278199,
+        "choices": [
+          100,
+          33,
+          7,
+          28
+        ]
+      },
+      {
+        "index": 2,
+        "width": 5,
+        "lambda": 3,
+        "wins": 62,
+        "meanReward": -0.18316518,
+        "choices": [
+          117,
+          35,
+          0,
+          16
+        ]
+      },
+      {
+        "index": 4,
+        "width": 12,
+        "lambda": 8,
+        "wins": 62,
+        "meanReward": -0.20343601,
+        "choices": [
+          151,
+          10,
+          0,
+          7
+        ]
+      },
+      {
+        "index": 0,
+        "width": 2,
+        "lambda": 1,
+        "wins": 60,
+        "meanReward": -0.23343651,
+        "choices": [
+          112,
+          28,
+          0,
+          28
+        ]
+      },
+      {
+        "index": 3,
+        "width": 5,
+        "lambda": 3,
+        "wins": 59,
+        "meanReward": -0.22962103,
+        "choices": [
+          126,
+          30,
+          0,
+          12
+        ]
+      },
+      {
+        "index": 3,
+        "width": 2,
+        "lambda": 1,
+        "wins": 58,
+        "meanReward": -0.22102778,
+        "choices": [
+          102,
+          34,
+          3,
+          29
+        ]
+      },
+      {
+        "index": 4,
+        "width": 5,
+        "lambda": 3,
+        "wins": 56,
+        "meanReward": -0.25569097,
+        "choices": [
+          125,
+          31,
+          0,
+          12
+        ]
+      },
+      {
+        "index": 4,
+        "width": 2,
+        "lambda": 1,
+        "wins": 52,
+        "meanReward": -0.27311706,
+        "choices": [
+          109,
+          34,
+          3,
+          22
+        ]
+      }
+    ]
+  }
+}

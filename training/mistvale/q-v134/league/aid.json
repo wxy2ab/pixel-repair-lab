@@ -1,0 +1,26 @@
+{
+  "digest": "9a963dcc0823719ea1feaaa214cf11f367daa38565a4873d8bfb1edb642ad7a7",
+  "sha": "4084014f2de966214387f083f3ae62aa31ca9866ef10fc2288cb8d4b0139776f",
+  "games": 108,
+  "spells": {
+    "rally": 418,
+    "heal": 6,
+    "ray": 12,
+    "ward": 111,
+    "mark": 16,
+    "mend": 7,
+    "spring": 1,
+    "aid": 5,
+    "fracture": 1,
+    "veil": 6,
+    "tide": 3,
+    "aim": 2
+  },
+  "gamesChanged": 74,
+  "won": 25,
+  "prior": 25,
+  "gained": 3,
+  "lost": 3,
+  "timeouts": 52,
+  "priorTimeouts": 56
+}

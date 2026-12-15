@@ -1,0 +1,60 @@
+{
+  "digest": "8134c507eaa96af79aa159a0d5edc9820f5e9fc84a0f8d35424c11f12b2ad3c5",
+  "sha": "ed9e91e482d8238653b34793be070767b2b8d67dff363b1a09a90e12f670d942",
+  "summary": {
+    "base/v131": {
+      "games": 15,
+      "wins": 0,
+      "timeouts": 10,
+      "gained": 0,
+      "lost": 0,
+      "hp": 339,
+      "income": 24
+    },
+    "base/v124": {
+      "games": 15,
+      "wins": 1,
+      "timeouts": 1,
+      "gained": 0,
+      "lost": 0,
+      "hp": 195,
+      "income": 16
+    },
+    "c5/v131": {
+      "games": 15,
+      "wins": 0,
+      "timeouts": 11,
+      "gained": 0,
+      "lost": 0,
+      "hp": 579,
+      "income": 34
+    },
+    "c5/v124": {
+      "games": 15,
+      "wins": 4,
+      "timeouts": 0,
+      "gained": 4,
+      "lost": 1,
+      "hp": 555,
+      "income": 30
+    },
+    "a2/v131": {
+      "games": 15,
+      "wins": 1,
+      "timeouts": 12,
+      "gained": 1,
+      "lost": 0,
+      "hp": 280,
+      "income": 23
+    },
+    "a2/v124": {
+      "games": 15,
+      "wins": 2,
+      "timeouts": 0,
+      "gained": 2,
+      "lost": 1,
+      "hp": 327,
+      "income": 17
+    }
+  }
+}

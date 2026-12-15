@@ -1,0 +1,98 @@
+{
+  "phase": "bootstrap",
+  "inputs": [
+    {
+      "stage": "duel",
+      "games": 216,
+      "turns": 4128,
+      "sha": "1104e1ff9608093cb08d78b4607efa10c703d89c789390ab78a0ba9967cc3ed1"
+    },
+    {
+      "stage": "multi",
+      "games": 288,
+      "turns": 6611,
+      "sha": "91d6d84bc9b9366530c013c8dcef7db78dbcd8f8d1aab35d18f7e1e7414705af"
+    }
+  ],
+  "terrains": 168,
+  "trainingTurns": 10739,
+  "architecture": [
+    45,
+    24,
+    12,
+    4
+  ],
+  "modelSHA256": "5ab92762f546afd34ce90add93bb996f13e8b5f8be5e71358cfa14fa594f2c5c",
+  "trainingOnly": {
+    "2p": {
+      "games": 72,
+      "wins": [
+        27,
+        27,
+        46
+      ],
+      "openingFit": 45,
+      "oracle": 55
+    },
+    "eliminate": {
+      "games": 72,
+      "wins": [
+        23,
+        22,
+        24
+      ],
+      "openingFit": 25,
+      "oracle": 36
+    },
+    "capped": {
+      "games": 140,
+      "wins": [
+        49,
+        46,
+        57
+      ],
+      "openingFit": 56,
+      "oracle": 83
+    },
+    "open": {
+      "games": 28,
+      "wins": [
+        1,
+        1,
+        13
+      ],
+      "openingFit": 13,
+      "oracle": 14
+    },
+    "leaders": {
+      "games": 96,
+      "wins": [
+        27,
+        25,
+        46
+      ],
+      "openingFit": 44,
+      "oracle": 61
+    },
+    "3p": {
+      "games": 48,
+      "wins": [
+        14,
+        12,
+        11
+      ],
+      "openingFit": 14,
+      "oracle": 23
+    },
+    "4p": {
+      "games": 48,
+      "wins": [
+        9,
+        8,
+        13
+      ],
+      "openingFit": 10,
+      "oracle": 19
+    }
+  }
+}

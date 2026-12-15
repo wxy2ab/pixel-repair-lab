@@ -1,0 +1,481 @@
+{
+  "input": [
+    {
+      "b": "0",
+      "n": "54",
+      "strategies": "prior,c0,c1,c2,c3,c4,c5",
+      "preset": "limited",
+      "stamp": "2ea91bf8ff070a2d6f88e392330141bd600f66784dd41c116afe00deffd5cad7",
+      "sha": "8df7b1ff282b7f35ebc24a1ddfeaaa98dab77e505bc2b1d720c3469b7ea3221f"
+    },
+    {
+      "b": "1",
+      "n": "60",
+      "strategies": "prior,c5,s1,s3,s5",
+      "preset": "limited",
+      "stamp": "df5e03ce1bb0039121845c2e8ddaf3d64512fa184d3fe8d48a196dc13b02f715",
+      "sha": "1f6289b77c2cd6e3f518e70f6159833ffc0309bce3e6c72fefa87673068ec3fa"
+    },
+    {
+      "b": "2",
+      "n": "108",
+      "strategies": "prior,c5,e0,e1",
+      "preset": "limited",
+      "stamp": "c264b0e3573400ccf6c170d582e30978f72506a7a988fa1c64b2d520825c70fa",
+      "sha": "d7ce62e44c93e16e5fc306c8cb46a02a8c67aa837fdfcffe885247ff7dbc357e"
+    },
+    {
+      "b": "3",
+      "n": "63",
+      "strategies": "prior,c5,d0,d1",
+      "preset": "leaders",
+      "stamp": "86f32cdeb057bb7e6765c6083838f832aac41e93ca81d26d1392a5d6d3cfd5e5",
+      "sha": "58f14275d45966ed49f525f158b28906fe45e7a4159b194ab258a281cc4bbe4b"
+    },
+    {
+      "b": "4",
+      "n": "99",
+      "strategies": "prior,c5,e0,f0,f1,f2,a2",
+      "preset": "limited",
+      "stamp": "dd7d753344cb32f7b4beac6008d376dba10410935ad0f0b795c3b0f6e9b1bb6f",
+      "sha": "4dcaa38e48b3c29b32b3768406cdd21fff59aa775d46dd1403b457f64411b195"
+    },
+    {
+      "b": "5",
+      "n": "72",
+      "strategies": "prior,e0,a2,x0,x1,x2,x3",
+      "preset": "elite",
+      "stamp": "60766e7e1f21c48410f184282e56e7350ba35d0f682e7530731ca1e69444389a",
+      "sha": "e5c1841fcdce262bc2e094a00e459a8ce46f43d9dd42bd743ad0860af4fd2bcf"
+    },
+    {
+      "b": "6",
+      "n": "150",
+      "strategies": "prior,c5,e0,a2",
+      "preset": "limited",
+      "stamp": "745c05606e3074713f49be6d5801c45ba51fbaf88e70c67b40abdd6d36ff5f2b",
+      "sha": "94dcc330949e68168650e704a722880de5dc75ecc59ad800267c8e9f4ef54fb4"
+    },
+    {
+      "b": "7",
+      "n": "72",
+      "strategies": "prior,e0,a2,x0,x1,x2,x3",
+      "preset": "adapt",
+      "stamp": "60766e7e1f21c48410f184282e56e7350ba35d0f682e7530731ca1e69444389a",
+      "sha": "8651cdf3e6f10d76d87c72e9568e62518c67e23693751de72ef535fb0151e6ea"
+    },
+    {
+      "b": "8",
+      "n": "126",
+      "strategies": "prior,c5,e0,a2",
+      "preset": "weather",
+      "stamp": "745c05606e3074713f49be6d5801c45ba51fbaf88e70c67b40abdd6d36ff5f2b",
+      "sha": "5d6b0dc6ea0c7b15432c8f4bb312fc1ffb82d57ae0466ca0278031796dc01720"
+    }
+  ],
+  "maps": 804,
+  "games": 4167,
+  "sha": "52062542700f1e249c5cf07e0c0ff82841ea3d75aec70f82c8dc08f86d683bdc",
+  "land": {
+    "arms": [
+      "prior",
+      "c5",
+      "e0",
+      "a2"
+    ],
+    "boards": 442,
+    "complete": 247,
+    "single": {
+      "prior": 133,
+      "c5": 144,
+      "e0": 143,
+      "a2": 123
+    },
+    "reports": [
+      {
+        "profile": 0,
+        "lambda": 100,
+        "score": 143.154212,
+        "wins": 136,
+        "selections": {
+          "c5": 172,
+          "e0": 75
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 80,
+        "score": 154.652542,
+        "wins": 147,
+        "selections": {
+          "c5": 127,
+          "e0": 113,
+          "prior": 5,
+          "a2": 2
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 32,
+        "score": 155.62337,
+        "wins": 148,
+        "selections": {
+          "c5": 122,
+          "e0": 111,
+          "prior": 12,
+          "a2": 2
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 12,
+        "score": 153.761723,
+        "wins": 146,
+        "selections": {
+          "c5": 113,
+          "e0": 107,
+          "prior": 14,
+          "a2": 13
+        }
+      },
+      {
+        "profile": 2,
+        "lambda": 80,
+        "score": 151.439388,
+        "wins": 144,
+        "selections": {
+          "c5": 133,
+          "e0": 105,
+          "prior": 8,
+          "a2": 1
+        }
+      },
+      {
+        "profile": 2,
+        "lambda": 32,
+        "score": 152.151742,
+        "wins": 145,
+        "selections": {
+          "c5": 124,
+          "e0": 97,
+          "a2": 6,
+          "prior": 20
+        }
+      },
+      {
+        "profile": 2,
+        "lambda": 12,
+        "score": 148.048747,
+        "wins": 141,
+        "selections": {
+          "c5": 117,
+          "e0": 96,
+          "a2": 12,
+          "prior": 22
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 80,
+        "score": 147.578132,
+        "wins": 140,
+        "selections": {
+          "c5": 117,
+          "e0": 98,
+          "prior": 23,
+          "a2": 9
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 32,
+        "score": 139.087906,
+        "wins": 132,
+        "selections": {
+          "prior": 29,
+          "c5": 107,
+          "e0": 91,
+          "a2": 20
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 12,
+        "score": 139.08385,
+        "wins": 132,
+        "selections": {
+          "prior": 30,
+          "c5": 102,
+          "e0": 91,
+          "a2": 24
+        }
+      },
+      {
+        "profile": 4,
+        "lambda": 80,
+        "score": 148.456961,
+        "wins": 141,
+        "selections": {
+          "prior": 28,
+          "c5": 116,
+          "a2": 12,
+          "e0": 91
+        }
+      },
+      {
+        "profile": 4,
+        "lambda": 32,
+        "score": 148.696163,
+        "wins": 141,
+        "selections": {
+          "prior": 31,
+          "c5": 100,
+          "a2": 25,
+          "e0": 91
+        }
+      },
+      {
+        "profile": 4,
+        "lambda": 12,
+        "score": 143.656248,
+        "wins": 136,
+        "selections": {
+          "prior": 28,
+          "c5": 94,
+          "e0": 92,
+          "a2": 33
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 80,
+        "guard": true,
+        "score": 159.504836,
+        "wins": 152,
+        "selections": {
+          "c5": 125,
+          "e0": 96,
+          "prior": 24,
+          "a2": 2
+        }
+      }
+    ],
+    "best": {
+      "profile": 1,
+      "lambda": 80,
+      "guard": true,
+      "score": 159.504836,
+      "wins": 152,
+      "selections": {
+        "c5": 125,
+        "e0": 96,
+        "prior": 24,
+        "a2": 2
+      }
+    },
+    "enabled": true
+  },
+  "coast": {
+    "arms": [
+      "prior",
+      "e0",
+      "a2",
+      "x0",
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "boards": 362,
+    "complete": 144,
+    "single": {
+      "prior": 26,
+      "e0": 19,
+      "a2": 56,
+      "x0": 26,
+      "x1": 49,
+      "x2": 23,
+      "x3": 58
+    },
+    "reports": [
+      {
+        "profile": 0,
+        "lambda": 100,
+        "score": 56.148632,
+        "wins": 53,
+        "selections": {
+          "x3": 115,
+          "a2": 29
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 80,
+        "score": 58.152644,
+        "wins": 55,
+        "selections": {
+          "x3": 86,
+          "a2": 53,
+          "x1": 5
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 32,
+        "score": 52.934959,
+        "wins": 50,
+        "selections": {
+          "x3": 65,
+          "a2": 62,
+          "x1": 17
+        }
+      },
+      {
+        "profile": 1,
+        "lambda": 12,
+        "score": 52.768936,
+        "wins": 50,
+        "selections": {
+          "x3": 62,
+          "a2": 56,
+          "x1": 26
+        }
+      },
+      {
+        "profile": 2,
+        "lambda": 80,
+        "score": 64.219932,
+        "wins": 61,
+        "selections": {
+          "a2": 50,
+          "x1": 26,
+          "x3": 68
+        }
+      },
+      {
+        "profile": 2,
+        "lambda": 32,
+        "score": 63.191577,
+        "wins": 60,
+        "selections": {
+          "a2": 45,
+          "x1": 32,
+          "x3": 67
+        }
+      },
+      {
+        "profile": 2,
+        "lambda": 12,
+        "score": 63.090807,
+        "wins": 60,
+        "selections": {
+          "a2": 40,
+          "x1": 34,
+          "x3": 66,
+          "prior": 4
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 80,
+        "score": 67.138236,
+        "wins": 64,
+        "selections": {
+          "x3": 71,
+          "a2": 45,
+          "x1": 28
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 32,
+        "score": 67.212124,
+        "wins": 64,
+        "selections": {
+          "a2": 44,
+          "x1": 34,
+          "x3": 64,
+          "prior": 2
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 12,
+        "score": 69.299194,
+        "wins": 66,
+        "selections": {
+          "a2": 41,
+          "x1": 34,
+          "x3": 66,
+          "prior": 2,
+          "e0": 1
+        }
+      },
+      {
+        "profile": 4,
+        "lambda": 80,
+        "score": 62.010637,
+        "wins": 59,
+        "selections": {
+          "x3": 70,
+          "a2": 40,
+          "x1": 34
+        }
+      },
+      {
+        "profile": 4,
+        "lambda": 32,
+        "score": 58.908062,
+        "wins": 56,
+        "selections": {
+          "x3": 64,
+          "a2": 36,
+          "x1": 42,
+          "prior": 2
+        }
+      },
+      {
+        "profile": 4,
+        "lambda": 12,
+        "score": 59.03495,
+        "wins": 56,
+        "selections": {
+          "x3": 57,
+          "a2": 35,
+          "x1": 46,
+          "x2": 1,
+          "prior": 3,
+          "e0": 2
+        }
+      },
+      {
+        "profile": 3,
+        "lambda": 12,
+        "guard": true,
+        "score": 69.299194,
+        "wins": 66,
+        "selections": {
+          "a2": 41,
+          "x1": 34,
+          "x3": 66,
+          "prior": 2,
+          "e0": 1
+        }
+      }
+    ],
+    "best": {
+      "profile": 3,
+      "lambda": 12,
+      "guard": true,
+      "score": 69.299194,
+      "wins": 66,
+      "selections": {
+        "a2": 41,
+        "x1": 34,
+        "x3": 66,
+        "prior": 2,
+        "e0": 1
+      }
+    },
+    "enabled": true
+  }
+}

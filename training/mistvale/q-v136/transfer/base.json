@@ -1,0 +1,11 @@
+{
+  "id": "transfer/base",
+  "rival": "v124",
+  "digest": "184a12dbef98a10b717dfc317c82e0fb6ab28c7ea855be19ea85c433782c1793",
+  "sha": "4b50f36490dd114ac262dedeeef05fda980837b4a559cd8aa04d65aed38fc604",
+  "games": 216,
+  "maps": 72,
+  "wins": 130,
+  "timeouts": 5,
+  "active": 0
+}

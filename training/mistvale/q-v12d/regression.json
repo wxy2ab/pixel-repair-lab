@@ -1,0 +1,46 @@
+{
+  "main": {
+    "games": 160,
+    "before": 117,
+    "after": 117,
+    "draws": 7,
+    "gained": 3,
+    "lost": 3,
+    "v12cWins": 113
+  },
+  "followup": {
+    "games": 80,
+    "before": 49,
+    "after": 57,
+    "draws": 1,
+    "gained": 10,
+    "lost": 2,
+    "v12cWins": 54
+  },
+  "stress": {
+    "0": {
+      "games": 20,
+      "before": 19,
+      "after": 19,
+      "draws": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "1": {
+      "games": 40,
+      "before": 16,
+      "after": 20,
+      "draws": 0,
+      "gained": 11,
+      "lost": 7
+    },
+    "2": {
+      "games": 40,
+      "before": 27,
+      "after": 30,
+      "draws": 0,
+      "gained": 3,
+      "lost": 0
+    }
+  }
+}

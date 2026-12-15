@@ -1,0 +1,17 @@
+{
+  "digest": "06da49df663a7b70af28d0de6a55839d90ff7f698307c29d3636c1bf004af860",
+  "set": "camp",
+  "pass": 1,
+  "tries": 6,
+  "sha": "769bd49e80ab1fd45b1abcfaaa1e104d8199a6a3f13cb8d286e270caaf0c9671",
+  "base": "9fae4f8eb703bc11d8860288d40238ec0165f05fcc47e97067cd6d345a921b88",
+  "games": 216,
+  "attempts": 1296,
+  "diverged": 909,
+  "improved": 143,
+  "before": 79,
+  "wins": 120,
+  "timeoutsBefore": 75,
+  "timeouts": 57,
+  "rescued": 27
+}

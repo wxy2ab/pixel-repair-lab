@@ -1,0 +1,170 @@
+{
+  "hashes": {
+    "dev/base": "1d109dd488bd252744abc5d3bb956efcce92167010c0263a9af032b7019c294a",
+    "pair/base": "c1156217a95be7822219413d80d22b53b70daa6a8fab2123fbc941c3fada4784",
+    "dev/prior": "3a965871d6687c75ada035f8f9b97c47870298cf81305ec489237832e54f5b4e",
+    "pair/prior": "703399649ec40d05f9cd43a985eeaef0e44edb73f5595ab5554117878e60251a",
+    "dev/blend": "80938f3f921430c52cc26beaf6094fe9e0cc545b3e39cb78f45e349d0d823ba9",
+    "pair/blend": "225b14ee3c0df429376adc81c30d36b10c03926b38414224eab79b32838c3638",
+    "dev/academy": "fb1594791c98286bff36ec74b58a125af6f0a5d3b0048432c420523efb23eb95",
+    "pair/academy": "b6d430d99d339d0d41e3a7255e7feed52d66b1a2f3b21d5ce1effce627bdfb47"
+  },
+  "results": {
+    "1": [
+      {
+        "name": "base",
+        "dev": {
+          "games": 8,
+          "wins": 6,
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "pair": {
+          "games": 36,
+          "wins": 26,
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "delta": 0
+      },
+      {
+        "name": "prior",
+        "dev": {
+          "games": 8,
+          "wins": 7,
+          "gained": 1,
+          "lost": 0,
+          "delta": 1
+        },
+        "pair": {
+          "games": 36,
+          "wins": 26,
+          "gained": 2,
+          "lost": 2,
+          "delta": 0
+        },
+        "delta": 1
+      },
+      {
+        "name": "blend",
+        "dev": {
+          "games": 8,
+          "wins": 4,
+          "gained": 0,
+          "lost": 2,
+          "delta": -2
+        },
+        "pair": {
+          "games": 36,
+          "wins": 25,
+          "gained": 3,
+          "lost": 4,
+          "delta": -1
+        },
+        "delta": -3
+      },
+      {
+        "name": "academy",
+        "dev": {
+          "games": 8,
+          "wins": 3,
+          "gained": 1,
+          "lost": 4,
+          "delta": -3
+        },
+        "pair": {
+          "games": 36,
+          "wins": 12,
+          "gained": 1,
+          "lost": 15,
+          "delta": -14
+        },
+        "delta": -17
+      }
+    ],
+    "4": [
+      {
+        "name": "base",
+        "dev": {
+          "games": 8,
+          "wins": 5,
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "pair": {
+          "games": 36,
+          "wins": 21,
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "delta": 0
+      },
+      {
+        "name": "prior",
+        "dev": {
+          "games": 8,
+          "wins": 4,
+          "gained": 0,
+          "lost": 1,
+          "delta": -1
+        },
+        "pair": {
+          "games": 36,
+          "wins": 23,
+          "gained": 5,
+          "lost": 3,
+          "delta": 2
+        },
+        "delta": 1
+      },
+      {
+        "name": "blend",
+        "dev": {
+          "games": 8,
+          "wins": 4,
+          "gained": 0,
+          "lost": 1,
+          "delta": -1
+        },
+        "pair": {
+          "games": 36,
+          "wins": 21,
+          "gained": 4,
+          "lost": 4,
+          "delta": 0
+        },
+        "delta": -1
+      },
+      {
+        "name": "academy",
+        "dev": {
+          "games": 8,
+          "wins": 1,
+          "gained": 0,
+          "lost": 4,
+          "delta": -4
+        },
+        "pair": {
+          "games": 36,
+          "wins": 11,
+          "gained": 3,
+          "lost": 13,
+          "delta": -10
+        },
+        "delta": -14
+      }
+    ]
+  },
+  "choice": {
+    "1": "prior",
+    "4": "prior"
+  },
+  "stable": {
+    "1": "prior",
+    "4": "base"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "tag": "dev/patient",
+  "opponent": "v124",
+  "maps": 72,
+  "games": 216,
+  "wins": 121,
+  "timeouts": 14,
+  "affected": 110,
+  "sha": "91ebb2d25a58287e8e49c0d0e9ee07f9e15e5624311ae431ebc69d71484c96f6"
+}

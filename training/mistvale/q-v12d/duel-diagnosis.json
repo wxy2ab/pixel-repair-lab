@@ -1,0 +1,3231 @@
+{
+  "trainingStandardVsColumn": {
+    "all": {
+      "games": 150,
+      "priorWins": 85,
+      "wins": 87,
+      "gained": 27,
+      "lost": 25,
+      "draws": 0
+    },
+    "byFogAndActions": {
+      "tide/partialOrClear/1": {
+        "games": 33,
+        "priorWins": 15,
+        "wins": 12,
+        "gained": 6,
+        "lost": 9,
+        "draws": 0
+      },
+      "tide/full/1": {
+        "games": 37,
+        "priorWins": 13,
+        "wins": 21,
+        "gained": 13,
+        "lost": 5,
+        "draws": 0
+      },
+      "tide/full/3": {
+        "games": 15,
+        "priorWins": 10,
+        "wins": 10,
+        "gained": 0,
+        "lost": 0,
+        "draws": 0
+      },
+      "tide/full/0": {
+        "games": 16,
+        "priorWins": 14,
+        "wins": 9,
+        "gained": 0,
+        "lost": 5,
+        "draws": 0
+      },
+      "tide/full/2": {
+        "games": 25,
+        "priorWins": 14,
+        "wins": 19,
+        "gained": 7,
+        "lost": 2,
+        "draws": 0
+      },
+      "tide/partialOrClear/3": {
+        "games": 7,
+        "priorWins": 4,
+        "wins": 4,
+        "gained": 0,
+        "lost": 0,
+        "draws": 0
+      },
+      "tide/partialOrClear/0": {
+        "games": 6,
+        "priorWins": 6,
+        "wins": 4,
+        "gained": 0,
+        "lost": 2,
+        "draws": 0
+      },
+      "tide/partialOrClear/2": {
+        "games": 11,
+        "priorWins": 9,
+        "wins": 8,
+        "gained": 1,
+        "lost": 2,
+        "draws": 0
+      }
+    }
+  },
+  "v12bVsV12c": {
+    "primary": {
+      "all": {
+        "games": 160,
+        "priorWins": 117,
+        "wins": 113,
+        "gained": 4,
+        "lost": 8,
+        "draws": 7
+      },
+      "byFogAndActions": {
+        "other/partialOrClear/1": {
+          "games": 25,
+          "priorWins": 17,
+          "wins": 17,
+          "gained": 0,
+          "lost": 0,
+          "draws": 2
+        },
+        "other/full/1": {
+          "games": 43,
+          "priorWins": 29,
+          "wins": 29,
+          "gained": 0,
+          "lost": 0,
+          "draws": 2
+        },
+        "other/full/2": {
+          "games": 13,
+          "priorWins": 11,
+          "wins": 11,
+          "gained": 0,
+          "lost": 0,
+          "draws": 2
+        },
+        "other/full/3": {
+          "games": 15,
+          "priorWins": 12,
+          "wins": 12,
+          "gained": 1,
+          "lost": 1,
+          "draws": 0
+        },
+        "other/full/0": {
+          "games": 10,
+          "priorWins": 9,
+          "wins": 9,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/full/1": {
+          "games": 11,
+          "priorWins": 6,
+          "wins": 5,
+          "gained": 2,
+          "lost": 3,
+          "draws": 0
+        },
+        "tide/full/0": {
+          "games": 6,
+          "priorWins": 6,
+          "wins": 2,
+          "gained": 0,
+          "lost": 4,
+          "draws": 0
+        },
+        "tide/partialOrClear/1": {
+          "games": 7,
+          "priorWins": 4,
+          "wins": 4,
+          "gained": 0,
+          "lost": 0,
+          "draws": 1
+        },
+        "tide/full/2": {
+          "games": 5,
+          "priorWins": 2,
+          "wins": 3,
+          "gained": 1,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/partialOrClear/3": {
+          "games": 2,
+          "priorWins": 2,
+          "wins": 2,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "other/partialOrClear/3": {
+          "games": 2,
+          "priorWins": 2,
+          "wins": 2,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "other/partialOrClear/0": {
+          "games": 7,
+          "priorWins": 6,
+          "wins": 6,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "other/partialOrClear/2": {
+          "games": 5,
+          "priorWins": 3,
+          "wins": 3,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/partialOrClear/2": {
+          "games": 3,
+          "priorWins": 2,
+          "wins": 2,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/full/3": {
+          "games": 5,
+          "priorWins": 5,
+          "wins": 5,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/partialOrClear/0": {
+          "games": 1,
+          "priorWins": 1,
+          "wins": 1,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        }
+      }
+    },
+    "followup": {
+      "all": {
+        "games": 80,
+        "priorWins": 49,
+        "wins": 54,
+        "gained": 11,
+        "lost": 6,
+        "draws": 1
+      },
+      "byFogAndActions": {
+        "tide/full/1": {
+          "games": 23,
+          "priorWins": 8,
+          "wins": 15,
+          "gained": 9,
+          "lost": 2,
+          "draws": 0
+        },
+        "tide/partialOrClear/1": {
+          "games": 17,
+          "priorWins": 11,
+          "wins": 11,
+          "gained": 0,
+          "lost": 0,
+          "draws": 1
+        },
+        "tide/partialOrClear/2": {
+          "games": 8,
+          "priorWins": 6,
+          "wins": 6,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/full/3": {
+          "games": 6,
+          "priorWins": 3,
+          "wins": 3,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/full/2": {
+          "games": 12,
+          "priorWins": 9,
+          "wins": 10,
+          "gained": 1,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/full/0": {
+          "games": 7,
+          "priorWins": 6,
+          "wins": 3,
+          "gained": 1,
+          "lost": 4,
+          "draws": 0
+        },
+        "tide/partialOrClear/0": {
+          "games": 3,
+          "priorWins": 3,
+          "wins": 3,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        },
+        "tide/partialOrClear/3": {
+          "games": 4,
+          "priorWins": 3,
+          "wins": 3,
+          "gained": 0,
+          "lost": 0,
+          "draws": 0
+        }
+      }
+    }
+  },
+  "traces": [
+    {
+      "panel": "primary",
+      "seed": 188852161,
+      "seat": 1,
+      "race": 0,
+      "enemy": 2,
+      "fog": "all",
+      "actionLimit": 3,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        }
+      },
+      "prior": {
+        "plan": "outflank",
+        "rounds": 8,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 8,
+          "enemyTargetsLord": 6,
+          "wind": 8,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 5,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 11,
+          "windMade": 5,
+          "windSpent": 3
+        },
+        "lastCompletedTurn": {
+          "round": 7,
+          "wind": 3,
+          "gold": 7,
+          "units": 9
+        },
+        "actionsSHA256": "71e58b48719d0478e87ec691fe26fa5fc4dcbe2dca17962b37649a5c89f3c615"
+      },
+      "next": {
+        "plan": "rampart",
+        "rounds": 20,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 3,
+          "hitLord": 8,
+          "enemyTargetsLord": 16,
+          "wind": 13,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 13,
+          "trade": 3,
+          "recruit": 6,
+          "craft": 2,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 22,
+          "trade": 14,
+          "recruit": 37,
+          "craft": 18,
+          "windMade": 13,
+          "windSpent": 13
+        },
+        "lastCompletedTurn": {
+          "round": 19,
+          "wind": 0,
+          "gold": 4,
+          "units": 6
+        },
+        "actionsSHA256": "563e00fdfcbd11e3957fc424f76652a659f7e652e5b10c2ee68075261da8ce65"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 192054790,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 26,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 4,
+          "hitLord": null,
+          "enemyTargetsLord": 10,
+          "wind": 23,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 18,
+          "trade": 0,
+          "recruit": 29,
+          "craft": 6,
+          "windMade": 5,
+          "windSpent": 3
+        },
+        "lastCompletedTurn": {
+          "round": 25,
+          "wind": 2,
+          "gold": 12,
+          "units": 4
+        },
+        "actionsSHA256": "8cf2e1ccd15dada8475ab9734efde59c1fb6220151993b9b1e0c768f8f19bc7f"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 11,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 11,
+          "enemyTargetsLord": 9,
+          "wind": 11,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 6,
+          "windMade": 6,
+          "windSpent": 5
+        },
+        "lastCompletedTurn": {
+          "round": 10,
+          "wind": 5,
+          "gold": 1,
+          "units": 10
+        },
+        "actionsSHA256": "b3f5a542c8d7068165ce01d4f25886612c9eafed8fbc7f1bd7db25bf9247b104"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 195570602,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 9,
+          "attack": 9,
+          "hitLord": 9,
+          "enemyTargetsLord": 7,
+          "wind": 9,
+          "enemyWind": 8
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 51,
+          "recruit": 3,
+          "craft": 2,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 55,
+          "recruit": 3,
+          "craft": 15,
+          "windMade": 4,
+          "windSpent": 4
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 15,
+          "units": 9
+        },
+        "actionsSHA256": "6fa33442a52cae4f6d6baf616e21e79faeeb57134b61371bb8c6ee803e731ef9"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 9,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 8,
+          "hitLord": null,
+          "enemyTargetsLord": 7,
+          "wind": null,
+          "enemyWind": 8
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 3,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 7,
+          "windMade": 5,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 5,
+          "gold": 7,
+          "units": 9
+        },
+        "actionsSHA256": "c44ca87cb584058a06d8e9595cfade2ca9ca4f24f3e01b787c8c96f272696e71"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 184516269,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 2,
+      "change": "gained",
+      "firstDifference": {
+        "index": 35,
+        "prior": {
+          "round": 8,
+          "a": {
+            "kind": "move",
+            "id": 8,
+            "x": 9,
+            "y": 6,
+            "z": 0
+          }
+        },
+        "next": {
+          "round": 8,
+          "a": {
+            "kind": "end"
+          }
+        }
+      },
+      "prior": {
+        "plan": "outflank",
+        "rounds": 11,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 9,
+          "enemyTargetsLord": 10,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 4,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 2,
+          "recruit": 3,
+          "craft": 9,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 10,
+          "wind": 0,
+          "gold": 1,
+          "units": 2
+        },
+        "actionsSHA256": "9e8becded9986602cb344a48fc02ad46abaa6a2385ffa909d763e4921bf79354"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 10,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 10,
+          "enemyTargetsLord": 10,
+          "wind": 10,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 4,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 11,
+          "windMade": 6,
+          "windSpent": 4
+        },
+        "lastCompletedTurn": {
+          "round": 9,
+          "wind": 5,
+          "gold": 13,
+          "units": 7
+        },
+        "actionsSHA256": "6bff1e3e58e3d51cbdbc0e056507e669a00fc6caaaa004d5e95b85bcc7f5b198"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 186057567,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie8",
+        "rounds": 8,
+        "result": "win",
+        "first": {
+          "move": 6,
+          "attack": 6,
+          "hitLord": 8,
+          "enemyTargetsLord": 6,
+          "wind": 8,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 58,
+          "recruit": 3,
+          "craft": 7,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 86,
+          "recruit": 3,
+          "craft": 16,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 7,
+          "wind": 0,
+          "gold": 13,
+          "units": 9
+        },
+        "actionsSHA256": "6305e60ecc0d1a1f851e4d42445cf7fdaf8dc36ae7249ccf3d33dc5ef130cec8"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 10,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 9,
+          "enemyTargetsLord": 6,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 8,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 15,
+          "trade": 14,
+          "recruit": 3,
+          "craft": 12,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 9,
+          "wind": 0,
+          "gold": 1,
+          "units": 8
+        },
+        "actionsSHA256": "2fed75bb3bd8da82ee3d20cfe78222774ef3222ee17547808b9b509e37890460"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 182572976,
+      "seat": 0,
+      "race": 4,
+      "enemy": 1,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 22,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": 22,
+          "enemyTargetsLord": null,
+          "wind": 22,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 26,
+          "craft": 3,
+          "windMade": 3,
+          "windSpent": 2
+        },
+        "lastCompletedTurn": {
+          "round": 21,
+          "wind": 2,
+          "gold": 39,
+          "units": 15
+        },
+        "actionsSHA256": "c084f2ef17d1da526ede207a950f91d4632800439e7e0155a9908b236ebbc287"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 17,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": 16,
+          "enemyTargetsLord": 12,
+          "wind": 16,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 2,
+          "recruit": 5,
+          "craft": 8,
+          "windMade": 7,
+          "windSpent": 7
+        },
+        "lastCompletedTurn": {
+          "round": 17,
+          "wind": 0,
+          "gold": 13,
+          "units": 2
+        },
+        "actionsSHA256": "fbda7763176d06b8dd766982cfe528dca26e3a82617a6002ed049a3cb77bdc09"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 188194829,
+      "seat": 1,
+      "race": 4,
+      "enemy": 1,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie8",
+        "rounds": 8,
+        "result": "win",
+        "first": {
+          "move": 5,
+          "attack": 5,
+          "hitLord": 8,
+          "enemyTargetsLord": null,
+          "wind": 8,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 51,
+          "recruit": 3,
+          "craft": 4,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 56,
+          "recruit": 4,
+          "craft": 12,
+          "windMade": 3,
+          "windSpent": 3
+        },
+        "lastCompletedTurn": {
+          "round": 7,
+          "wind": 0,
+          "gold": 1,
+          "units": 7
+        },
+        "actionsSHA256": "9b16a75ed812c44aa9091532c7e28a2baeeb42755a2af303031e206d6c704971"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 8,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 7,
+          "hitLord": null,
+          "enemyTargetsLord": 8,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 8,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 10,
+          "windMade": 4,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 7,
+          "wind": 4,
+          "gold": 1,
+          "units": 7
+        },
+        "actionsSHA256": "7c39009ffd0d252533bda982b29f180f1f1cdc8f4db774c00eac84c138622732"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 192279585,
+      "seat": 0,
+      "race": 4,
+      "enemy": 1,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 24,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": 24,
+          "enemyTargetsLord": 14,
+          "wind": 24,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 27,
+          "craft": 4,
+          "windMade": 3,
+          "windSpent": 1
+        },
+        "lastCompletedTurn": {
+          "round": 23,
+          "wind": 2,
+          "gold": 17,
+          "units": 18
+        },
+        "actionsSHA256": "c0201899989af623480113e5ea2097cdc5d29f7cf2ab4dd4369939965f127379"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 14,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": null,
+          "enemyTargetsLord": 9,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 7,
+          "craft": 7,
+          "windMade": 5,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 14,
+          "wind": 5,
+          "gold": 1,
+          "units": 8
+        },
+        "actionsSHA256": "2b535158318734fa480f9ad49c6221a4efd8e555506e45400d6d7524928d13bd"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 193318739,
+      "seat": 1,
+      "race": 4,
+      "enemy": 2,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 24,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 4,
+          "hitLord": 24,
+          "enemyTargetsLord": 14,
+          "wind": 24,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 30,
+          "craft": 4,
+          "windMade": 3,
+          "windSpent": 3
+        },
+        "lastCompletedTurn": {
+          "round": 23,
+          "wind": 2,
+          "gold": 11,
+          "units": 12
+        },
+        "actionsSHA256": "2cf69788431468e37eefac454dce41c117cbdd3075e384b1d3d74994f32963fe"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 14,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 7,
+          "hitLord": null,
+          "enemyTargetsLord": 7,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 6,
+          "craft": 6,
+          "windMade": 6,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 13,
+          "wind": 6,
+          "gold": 7,
+          "units": 7
+        },
+        "actionsSHA256": "cdb478b256122121dbb5464b55b3d8a1b03fe1a7f3a37c065c6474d31e2f3d75"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 193765367,
+      "seat": 1,
+      "race": 2,
+      "enemy": 5,
+      "fog": "all",
+      "actionLimit": 3,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        }
+      },
+      "prior": {
+        "plan": "escort",
+        "rounds": 9,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 7,
+          "hitLord": null,
+          "enemyTargetsLord": 9,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 1,
+          "recruit": 2,
+          "craft": 3,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 1,
+          "recruit": 2,
+          "craft": 4,
+          "windMade": 4,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 4,
+          "gold": 12,
+          "units": 6
+        },
+        "actionsSHA256": "fbc41045bf379758528899b8165cad0c32af21b00980937509a58fe90f86a9f2"
+      },
+      "next": {
+        "plan": "rampart",
+        "rounds": 8,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 3,
+          "hitLord": 7,
+          "enemyTargetsLord": null,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 15,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 17,
+          "trade": 1,
+          "recruit": 4,
+          "craft": 1,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 7,
+          "wind": 0,
+          "gold": 11,
+          "units": 8
+        },
+        "actionsSHA256": "68433a334bfde6118eb0725131d0a011d11b587b15b71e8fd01998346ae12aab"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 186588410,
+      "seat": 1,
+      "race": 4,
+      "enemy": 3,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 40,
+        "result": "draw",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": 7,
+          "enemyTargetsLord": 28,
+          "wind": 24,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 65,
+          "craft": 20,
+          "windMade": 19,
+          "windSpent": 19
+        },
+        "lastCompletedTurn": {
+          "round": 40,
+          "wind": 0,
+          "gold": 59,
+          "units": 6
+        },
+        "actionsSHA256": "2100cbc3f60166552f1e000dc9f22663f8eeb99bf831ea78224d58b1ca62afd7"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 16,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": 16,
+          "enemyTargetsLord": null,
+          "wind": 16,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 7,
+          "craft": 9,
+          "windMade": 7,
+          "windSpent": 7
+        },
+        "lastCompletedTurn": {
+          "round": 15,
+          "wind": 6,
+          "gold": 7,
+          "units": 10
+        },
+        "actionsSHA256": "e2113735c77a6af7b3da73139d56071e3f9677baeefa121437270154be7ad18a"
+      }
+    },
+    {
+      "panel": "primary",
+      "seed": 196611569,
+      "seat": 1,
+      "race": 4,
+      "enemy": 3,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 9,
+          "attack": 9,
+          "hitLord": 9,
+          "enemyTargetsLord": null,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 43,
+          "recruit": 1,
+          "craft": 2,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 59,
+          "recruit": 3,
+          "craft": 14,
+          "windMade": 5,
+          "windSpent": 5
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 7,
+          "units": 9
+        },
+        "actionsSHA256": "99c5d94dc60dd848c165232b823b3472af3370b7143e4995f9248211e14a3f51"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 11,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": null,
+          "enemyTargetsLord": 11,
+          "wind": null,
+          "enemyWind": 10
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 6,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 2,
+          "recruit": 3,
+          "craft": 10,
+          "windMade": 5,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 10,
+          "wind": 5,
+          "gold": 13,
+          "units": 8
+        },
+        "actionsSHA256": "07e8ac13890b0751f09fcc7f53f1a865b460d507b417e29eb2303f178c676df0"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 246225203,
+      "seat": 1,
+      "race": 4,
+      "enemy": 5,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 10,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": null,
+          "enemyTargetsLord": 10,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 7,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 9,
+          "wind": 0,
+          "gold": 0,
+          "units": 3
+        },
+        "actionsSHA256": "b7be012131dd767551a093e9f2418c78aab8d751f92a885441bf733e1a9676b9"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 16,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": 14,
+          "enemyTargetsLord": 12,
+          "wind": 14,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 6,
+          "craft": 9,
+          "windMade": 9,
+          "windSpent": 9
+        },
+        "lastCompletedTurn": {
+          "round": 15,
+          "wind": 0,
+          "gold": 22,
+          "units": 5
+        },
+        "actionsSHA256": "160f077de67540d72b684fe325c37df127027ca9413bba9cee89c5df046dc294"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 250798525,
+      "seat": 0,
+      "race": 4,
+      "enemy": 3,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 9,
+          "attack": 9,
+          "hitLord": 9,
+          "enemyTargetsLord": null,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 51,
+          "recruit": 3,
+          "craft": 2,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 65,
+          "recruit": 3,
+          "craft": 16,
+          "windMade": 5,
+          "windSpent": 5
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 15,
+          "units": 9
+        },
+        "actionsSHA256": "baecfefa906db3b3d5b8a7f83dd5a3452e2d2ddc0416a035331f3b9549df84a3"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 10,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": 9,
+          "enemyTargetsLord": 10,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 3,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 15,
+          "trade": 19,
+          "recruit": 3,
+          "craft": 11,
+          "windMade": 9,
+          "windSpent": 9
+        },
+        "lastCompletedTurn": {
+          "round": 10,
+          "wind": 0,
+          "gold": 2,
+          "units": 3
+        },
+        "actionsSHA256": "b5ab2c678c7b2647b683d3abd18539e207a1708d78be42db3c77b1ebee6e31c6"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 249619096,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 40,
+        "result": "draw",
+        "first": {
+          "move": 1,
+          "attack": 4,
+          "hitLord": null,
+          "enemyTargetsLord": 11,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 12,
+          "trade": 10,
+          "recruit": 24,
+          "craft": 18,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 40,
+          "wind": 0,
+          "gold": 16,
+          "units": 2
+        },
+        "actionsSHA256": "4ce1b912bbb0e0854dc276121872cb114be318adc5ed6c75e69c61535a254a16"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 16,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 16,
+          "enemyTargetsLord": 10,
+          "wind": 16,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 7,
+          "craft": 9,
+          "windMade": 7,
+          "windSpent": 4
+        },
+        "lastCompletedTurn": {
+          "round": 15,
+          "wind": 6,
+          "gold": 4,
+          "units": 10
+        },
+        "actionsSHA256": "1d87702bef439d971c8425ae5a36197ea26e399858b66454b7f440a7d5737b84"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 245786649,
+      "seat": 1,
+      "race": 4,
+      "enemy": 2,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "loss",
+        "first": {
+          "move": 5,
+          "attack": 5,
+          "hitLord": null,
+          "enemyTargetsLord": 8,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 54,
+          "recruit": 3,
+          "craft": 5,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 55,
+          "recruit": 4,
+          "craft": 6,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 14,
+          "units": 7
+        },
+        "actionsSHA256": "9de77741be16482cd87b44919eb52cbc8459fd9a5549c2ee848e234058cc6820"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 9,
+          "enemyTargetsLord": 6,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 8,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 12,
+          "windMade": 7,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 5,
+          "gold": 7,
+          "units": 7
+        },
+        "actionsSHA256": "6cb992377f166148d3fc0593c9484234e35562c187f25299f696595965f88687"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 253220266,
+      "seat": 0,
+      "race": 4,
+      "enemy": 3,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 37,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": 10,
+          "enemyTargetsLord": 37,
+          "wind": 22,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 64,
+          "craft": 17,
+          "windMade": 16,
+          "windSpent": 15
+        },
+        "lastCompletedTurn": {
+          "round": 37,
+          "wind": 1,
+          "gold": 3,
+          "units": 5
+        },
+        "actionsSHA256": "6eea7efd7371a61c32088953827dadcd573c1bca36013f90444236d70cef6be3"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 14,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 10,
+          "hitLord": 14,
+          "enemyTargetsLord": null,
+          "wind": 14,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 7,
+          "windMade": 7,
+          "windSpent": 7
+        },
+        "lastCompletedTurn": {
+          "round": 13,
+          "wind": 6,
+          "gold": 55,
+          "units": 9
+        },
+        "actionsSHA256": "61fc113983e1a8f754b523a4575df0cae3ae1a16369f5b06129e0ccb014e0d1d"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 246739149,
+      "seat": 0,
+      "race": 4,
+      "enemy": 2,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 40,
+        "result": "draw",
+        "first": {
+          "move": 1,
+          "attack": 4,
+          "hitLord": 18,
+          "enemyTargetsLord": 39,
+          "wind": 23,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 61,
+          "craft": 20,
+          "windMade": 19,
+          "windSpent": 19
+        },
+        "lastCompletedTurn": {
+          "round": 40,
+          "wind": 0,
+          "gold": 28,
+          "units": 2
+        },
+        "actionsSHA256": "b22563809d141aaedc92681b03419d5ea2fb2955fe03b6095cfdca795211dbd3"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 14,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 7,
+          "hitLord": 14,
+          "enemyTargetsLord": null,
+          "wind": 14,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 6,
+          "craft": 7,
+          "windMade": 7,
+          "windSpent": 5
+        },
+        "lastCompletedTurn": {
+          "round": 13,
+          "wind": 6,
+          "gold": 10,
+          "units": 8
+        },
+        "actionsSHA256": "affcd8c8481a6803e4857de6cba1aac0f2d823411752bbe3ce23c4bf49b97e2a"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 245909185,
+      "seat": 1,
+      "race": 4,
+      "enemy": 1,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 40,
+        "result": "draw",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": null,
+          "enemyTargetsLord": 18,
+          "wind": 25,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 17,
+          "trade": 5,
+          "recruit": 49,
+          "craft": 17,
+          "windMade": 10,
+          "windSpent": 10
+        },
+        "lastCompletedTurn": {
+          "round": 40,
+          "wind": 0,
+          "gold": 34,
+          "units": 2
+        },
+        "actionsSHA256": "10fe92d2d20f108db0bc76ac2799971374bcf247b34f70d44b144469d00294cd"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 16,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 8,
+          "hitLord": 16,
+          "enemyTargetsLord": 9,
+          "wind": 16,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 7,
+          "craft": 9,
+          "windMade": 7,
+          "windSpent": 7
+        },
+        "lastCompletedTurn": {
+          "round": 15,
+          "wind": 6,
+          "gold": 7,
+          "units": 10
+        },
+        "actionsSHA256": "538e58e4dd549f06730a7234b9559174271a1c5e2eade137453c5131defabe1f"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 248881589,
+      "seat": 1,
+      "race": 4,
+      "enemy": 5,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 22,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": 22,
+          "enemyTargetsLord": 15,
+          "wind": 22,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 18,
+          "trade": 0,
+          "recruit": 23,
+          "craft": 3,
+          "windMade": 3,
+          "windSpent": 1
+        },
+        "lastCompletedTurn": {
+          "round": 21,
+          "wind": 2,
+          "gold": 24,
+          "units": 18
+        },
+        "actionsSHA256": "5bb9084d191da36375983020bd41236d8d0b9da4b73d2d96d00cb6c64c3c4600"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 10,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 8,
+          "hitLord": null,
+          "enemyTargetsLord": 9,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 4,
+          "windMade": 4,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 9,
+          "wind": 4,
+          "gold": 13,
+          "units": 5
+        },
+        "actionsSHA256": "acd31922c9fadebe55603b0ec3de221b68f20f204a137acd2fc1062af5c3b9bd"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 242801236,
+      "seat": 0,
+      "race": 4,
+      "enemy": 1,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "pincer",
+        "rounds": 37,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 5,
+          "hitLord": 23,
+          "enemyTargetsLord": 18,
+          "wind": 23,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 33,
+          "craft": 17,
+          "windMade": 17,
+          "windSpent": 15
+        },
+        "lastCompletedTurn": {
+          "round": 37,
+          "wind": 2,
+          "gold": 10,
+          "units": 2
+        },
+        "actionsSHA256": "79a54bc27e4c515d0e3e52303a9eab7ee6963e166c11ae689bea73103828bcf0"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 15,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 8,
+          "hitLord": 15,
+          "enemyTargetsLord": 9,
+          "wind": 15,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 6,
+          "craft": 8,
+          "windMade": 7,
+          "windSpent": 5
+        },
+        "lastCompletedTurn": {
+          "round": 14,
+          "wind": 6,
+          "gold": 16,
+          "units": 9
+        },
+        "actionsSHA256": "ea9066fd005f71f6dae6cd0010df78ea60ef0f7b43c2ab22b2e311429e08496f"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 246721216,
+      "seat": 1,
+      "race": 4,
+      "enemy": 3,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 22,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 4,
+          "hitLord": null,
+          "enemyTargetsLord": 10,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 19,
+          "trade": 0,
+          "recruit": 21,
+          "craft": 1,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 21,
+          "wind": 0,
+          "gold": 0,
+          "units": 7
+        },
+        "actionsSHA256": "e7e75b68df5222a26e93ee45f964833027b611d3af3c1b2f3137b7e5bc617000"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 11,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 11,
+          "hitLord": 11,
+          "enemyTargetsLord": null,
+          "wind": 11,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 6,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 10,
+          "wind": 5,
+          "gold": 7,
+          "units": 11
+        },
+        "actionsSHA256": "19508cf452b59980aa4526dbdb1a943d5329aa7d5b3b501706940bcb4ec2f492"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 243132067,
+      "seat": 0,
+      "race": 4,
+      "enemy": 2,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 7,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 3,
+          "hitLord": null,
+          "enemyTargetsLord": 6,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 4,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 7,
+          "wind": 0,
+          "gold": 9,
+          "units": 3
+        },
+        "actionsSHA256": "a014abb72ad0c00d10cfc757998fdc1b52a2ee938b4154b2d3ba2c0a51ffeda0"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 12,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 12,
+          "enemyTargetsLord": 7,
+          "wind": 12,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 7,
+          "windMade": 6,
+          "windSpent": 4
+        },
+        "lastCompletedTurn": {
+          "round": 11,
+          "wind": 5,
+          "gold": 7,
+          "units": 6
+        },
+        "actionsSHA256": "45501126767da9141ae12b3f5aa17a9473c491fc45380f25dd283c1dd533e6a2"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 249852341,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 2,
+      "change": "gained",
+      "firstDifference": {
+        "index": 35,
+        "prior": {
+          "round": 8,
+          "a": {
+            "kind": "move",
+            "id": 16,
+            "x": 28,
+            "y": 16,
+            "z": 0
+          }
+        },
+        "next": {
+          "round": 8,
+          "a": {
+            "kind": "move",
+            "id": 11,
+            "x": 28,
+            "y": 15,
+            "z": 0
+          }
+        }
+      },
+      "prior": {
+        "plan": "outflank",
+        "rounds": 9,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 8,
+          "enemyTargetsLord": 8,
+          "wind": 8,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 3,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 6,
+          "windMade": 5,
+          "windSpent": 5
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 4,
+          "units": 7
+        },
+        "actionsSHA256": "ae87e418f9881ac0f22c9b79c90cdea6598cef042959a226f207982cd85511a6"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 9,
+          "enemyTargetsLord": 8,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 3,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 7,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 5,
+          "gold": 4,
+          "units": 7
+        },
+        "actionsSHA256": "ea75dcd0595608732def35c79f42564449f819ea937a0cc6512cd7df435a4f22"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 250861354,
+      "seat": 0,
+      "race": 4,
+      "enemy": 1,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 9,
+          "attack": 9,
+          "hitLord": 9,
+          "enemyTargetsLord": null,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 54,
+          "recruit": 3,
+          "craft": 5,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 61,
+          "recruit": 3,
+          "craft": 11,
+          "windMade": 3,
+          "windSpent": 3
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 14,
+          "units": 9
+        },
+        "actionsSHA256": "4504d26373c51c8c2f98d399861f6a983fd6189c15d90fbd5478160f7ee30b08"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 8,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 8,
+          "hitLord": null,
+          "enemyTargetsLord": 8,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 7,
+          "windMade": 3,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 11,
+          "windMade": 6,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 6,
+          "gold": 7,
+          "units": 8
+        },
+        "actionsSHA256": "7cb6ac9c9b39f860fd8bb8876ba85c0f73b5c1916fb15df0dba6aa162971b646"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 255721572,
+      "seat": 1,
+      "race": 4,
+      "enemy": 2,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "gained",
+      "firstDifference": {
+        "index": 61,
+        "prior": {
+          "round": 12,
+          "a": {
+            "kind": "move",
+            "id": 15,
+            "x": 11,
+            "y": 16,
+            "z": 0
+          }
+        },
+        "next": {
+          "round": 12,
+          "a": {
+            "kind": "end"
+          }
+        }
+      },
+      "prior": {
+        "plan": "expedition",
+        "rounds": 14,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 12,
+          "enemyTargetsLord": 6,
+          "wind": 12,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 6,
+          "craft": 5,
+          "windMade": 3,
+          "windSpent": 3
+        },
+        "lastCompletedTurn": {
+          "round": 13,
+          "wind": 0,
+          "gold": 10,
+          "units": 8
+        },
+        "actionsSHA256": "4579724213be0b4e49687be815c94f6b97caa5922491fde3114a55ad8eab11a7"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 17,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": 16,
+          "enemyTargetsLord": 6,
+          "wind": 16,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 6,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 8,
+          "trade": 0,
+          "recruit": 6,
+          "craft": 9,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 16,
+          "wind": 0,
+          "gold": 25,
+          "units": 9
+        },
+        "actionsSHA256": "6b9e6bf14543aaac8cccb8a9aa3925f704545c8a236db8f561ea35e77d1dd2b8"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 256526577,
+      "seat": 0,
+      "race": 4,
+      "enemy": 5,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 7,
+          "attack": 7,
+          "hitLord": 9,
+          "enemyTargetsLord": null,
+          "wind": 9,
+          "enemyWind": 8
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 43,
+          "recruit": 1,
+          "craft": 2,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 64,
+          "recruit": 3,
+          "craft": 15,
+          "windMade": 6,
+          "windSpent": 6
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 7,
+          "units": 8
+        },
+        "actionsSHA256": "47c201c33986a655d2d7dd1a02a8322804a93983d7a79e698f873699dec32216"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 9,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 9,
+          "hitLord": null,
+          "enemyTargetsLord": 8,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 4,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 3,
+          "recruit": 3,
+          "craft": 11,
+          "windMade": 5,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 9,
+          "wind": 5,
+          "gold": 12,
+          "units": 7
+        },
+        "actionsSHA256": "1a07fd0d36a997123775cebcf7e86a843893d8577794f2e60d5c23fe0166558d"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 251432471,
+      "seat": 1,
+      "race": 4,
+      "enemy": 5,
+      "fog": "all",
+      "actionLimit": 1,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "market"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "salvo",
+        "rounds": 22,
+        "result": "win",
+        "first": {
+          "move": 1,
+          "attack": 4,
+          "hitLord": 19,
+          "enemyTargetsLord": 7,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 5,
+          "craft": 0,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 18,
+          "trade": 0,
+          "recruit": 23,
+          "craft": 2,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 21,
+          "wind": 1,
+          "gold": 13,
+          "units": 13
+        },
+        "actionsSHA256": "179d27f3cc184a9fb20d8e1cb7b9b3141e7b8f546e1abe91581e3756017502ee"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 7,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 6,
+          "hitLord": null,
+          "enemyTargetsLord": 7,
+          "wind": null,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 5,
+          "trade": 0,
+          "recruit": 3,
+          "craft": 1,
+          "windMade": 1,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 6,
+          "wind": 1,
+          "gold": 13,
+          "units": 6
+        },
+        "actionsSHA256": "756b518316eea03fed6da1a91b27cdb45804b29691668e4cb28e89ec9f694861"
+      }
+    },
+    {
+      "panel": "followup",
+      "seed": 245586884,
+      "seat": 1,
+      "race": 4,
+      "enemy": 0,
+      "fog": "all",
+      "actionLimit": 0,
+      "change": "lost",
+      "firstDifference": {
+        "index": 0,
+        "prior": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "mill"
+          }
+        },
+        "next": {
+          "round": 1,
+          "a": {
+            "kind": "economy",
+            "op": "build",
+            "type": "sanctum"
+          }
+        }
+      },
+      "prior": {
+        "plan": "sortie9",
+        "rounds": 9,
+        "result": "win",
+        "first": {
+          "move": 7,
+          "attack": 7,
+          "hitLord": 9,
+          "enemyTargetsLord": 6,
+          "wind": 9,
+          "enemyWind": null
+        },
+        "throughRound6": {
+          "build": 20,
+          "trade": 43,
+          "recruit": 1,
+          "craft": 3,
+          "windMade": 0,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 20,
+          "trade": 50,
+          "recruit": 3,
+          "craft": 14,
+          "windMade": 4,
+          "windSpent": 4
+        },
+        "lastCompletedTurn": {
+          "round": 8,
+          "wind": 0,
+          "gold": 10,
+          "units": 8
+        },
+        "actionsSHA256": "bdb8ff1b872242ba5519789fac0f28a086c6ca047683fccaf92dd84e9b83cb79"
+      },
+      "next": {
+        "plan": "column",
+        "rounds": 10,
+        "result": "loss",
+        "first": {
+          "move": 1,
+          "attack": 8,
+          "hitLord": null,
+          "enemyTargetsLord": 6,
+          "wind": null,
+          "enemyWind": 7
+        },
+        "throughRound6": {
+          "build": 7,
+          "trade": 1,
+          "recruit": 3,
+          "craft": 6,
+          "windMade": 2,
+          "windSpent": 0
+        },
+        "total": {
+          "build": 7,
+          "trade": 2,
+          "recruit": 3,
+          "craft": 13,
+          "windMade": 5,
+          "windSpent": 0
+        },
+        "lastCompletedTurn": {
+          "round": 9,
+          "wind": 5,
+          "gold": 7,
+          "units": 8
+        },
+        "actionsSHA256": "ac260e0a1b692869c0e767b624540d02fd2f973bc4f9f719011ff79800242843"
+      }
+    }
+  ]
+}

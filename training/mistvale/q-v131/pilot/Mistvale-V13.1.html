@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="test-sha256" content="790c9fe69c0d09d38c0b4f09b38ff4df827a87c5207c05efc6efb60474fa4f22">
+<title>雾河战记 · 对战报告</title>
+<style>
+:root{color-scheme:dark;--paper:#edf4f5;--gold:#ffd697;--blue:#94d6ee;--mint:#91e5c9;--low:#ffab9e;--hint:#afc5cf;--line:#354e5b;--panel:#152834}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse 850px 530px at 48% 0,#234654,transparent),#091721;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(1020px,93%);margin:auto;padding:24px 0 32px}
+h1,h2,p,dl,dd,figure{margin:0}
+h1,h2{color:#ffebc5;font:600 clamp(20px,3.1vw,31px)/1.3 Georgia,"Songti SC",serif}
+h2{font-size:21px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{border-bottom:1px solid var(--line);padding-bottom:17px}
+header div{flex:1}header img{width:52px}
+small,.note,dt,summary,footer{font-size:13px;font-weight:400;color:var(--hint)}
+small,.hint{display:block}
+strong,b{font-weight:600}
+a,summary,.gold{color:var(--gold)}
+.blue{color:var(--blue)}
+button{background:#142936;color:var(--paper);border:1px solid #40606f;border-radius:9px;min-height:43px;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--mint)}
+button[aria-pressed=true]{background:#304249;color:var(--gold);border-color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#scope{font-size:14px;margin-top:3px}
+#intro{margin:13px 0 16px}
+nav,.summary{display:grid;gap:10px}
+#sides{grid-template-columns:repeat(4,1fr)}
+#sides button{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+#sides b{font-size:19px}
+.line{margin:21px 0 11px;flex-wrap:wrap;gap:5px}
+.panel,.table{background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.panel{background:linear-gradient(126deg,#213e4b,#112431);padding:16px 20px}
+.summary{grid-template-columns:repeat(3,1fr)}
+.summary>div+div{border-left:1px solid #3d5763;padding-left:20px}
+dt{font-size:15px}
+dd strong{display:block;font-size:clamp(26px,4vw,37px);line-height:1.4}
+dd p{font-size:14px}
+#score{display:flex;gap:9px 20px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;margin-top:14px;font-size:14px}
+#reading{margin-top:10px}
+#rule{margin-top:6px}
+#tabs{grid-template-columns:repeat(5,1fr);margin-bottom:11px}
+.table{padding:0 16px}
+.row{display:grid;grid-template-columns:1.4fr 1fr 1fr 2.1fr;gap:8px 16px;align-items:center;padding:12px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .metric,.head>span{text-align:right}
+.row .metric strong{font-size:18px}
+.row .metric small{color:var(--hint)}
+.head{font-size:14px;color:#d4e3e7;padding:9px 0}
+.head>span:first-child{text-align:left}
+.head>span:last-child{text-align:center}
+.gap{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:6px 14px}
+.gap b{font-size:17px}
+.gap p{text-align:right}
+.high{color:var(--mint)}
+.low{color:var(--low)}
+.axis{height:2px;margin:11px 6px;background:#546d7b;position:relative}
+.axis:before,.axis i,.axis em{position:absolute;display:block}
+.axis:before{content:"";left:50%;width:1px;top:-10px;height:22px;background:#b8c6cc}
+.axis i{height:4px;top:-1px;border-radius:2px;background:currentColor}
+.axis em{top:1px;transform:translate(-50%,-50%) rotate(45deg);width:11px;height:11px;background:currentColor;border:1px solid #101d25}
+#caption{margin:9px 0 13px}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;padding:5px 0;font-size:15px}
+details p{color:var(--hint);font-size:14px;margin:5px 0}
+footer{border:0;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.mobile{display:none}
+@media(min-width:811px){
+.head>span:last-child{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}
+.head>span:last-child:after{content:"95%";text-align:right}
+}
+@media(max-width:810px){
+.gap{grid-template-columns:1fr;gap:4px}
+.gap p{text-align:center}
+.row{gap:6px 9px;grid-template-columns:1.4fr 1fr 1fr 1.7fr}
+.panel,.table{padding-left:14px;padding-right:14px}
+.summary>div+div{padding-left:13px}
+#sides button{display:block;padding:6px}
+#sides b{display:block}
+nav{gap:6px}
+#tabs button{padding:7px 4px;font-size:14px}
+}
+@media(max-width:600px){
+header img{width:36px}header{gap:8px;padding-bottom:10px}
+main{padding:13px 0 24px}h2{font-size:19px}
+header button{padding:6px 8px;font-size:14px}
+#scope{font-size:12px}#intro{font-size:14px;margin:10px 0}
+.line{margin:15px 0 9px}
+#sides button{font-size:13px;padding:6px 2px}
+#sides b{font-size:16px}
+.panel{padding:11px}
+.summary{grid-template-columns:1fr 1fr;gap:9px}
+.summary>div+div{padding-left:10px}
+.summary>div:last-child{grid-column:1/-1;border:0;padding:8px 0 0;border-top:1px solid var(--line);display:flex;gap:7px;align-items:center;justify-content:space-between}
+.summary>div:last-child dd{text-align:right}
+.summary>div:last-child strong{font-size:21px}
+dt,dd p,#score{font-size:13px}
+#score{gap:4px 12px;margin-top:9px;padding-top:8px}
+#tabs{grid-template-columns:repeat(6,1fr)}
+#tabs button{grid-column:span 2}#tabs button:nth-child(n+4){grid-column:span 3}
+.table{padding:0 11px}
+.head{display:none}
+.row:not(.head){grid-template-columns:1fr 1fr;gap:5px 9px}
+.row strong{font-size:17px}
+.row>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.row>div:first-child small{text-align:right}
+.row .metric{text-align:left}
+.row .metric:nth-child(3){text-align:right}
+.gap{grid-column:1/-1;grid-template-columns:1fr 1.45fr;gap:10px}
+.gap p{text-align:right}
+.gap b{font-size:15px}
+.mobile{display:inline;font-size:13px}
+small{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main id="start">
+<header><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2OCA3MiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgyPSIuMiIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmY1YzQiLz48c3RvcCBvZmZzZXQ9Ii4yOCIgc3RvcC1jb2xvcj0iI2U0YWU0YyIvPjxzdG9wIG9mZnNldD0iLjUxIiBzdG9wLWNvbG9yPSIjZmZmMmE0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTk2NjI3Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0Mjg5YTQiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iIzE0NTE4MSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4MWU0NCIvPjwvbGluZWFyR3JhZGllbnQ+CjxwYXRoIGlkPSJ3aW5nIiBkPSJNMjIgMzAgMiAxNFEyIDIyIDE4IDMwTDQgMjVRNiAzMiAxOCAzNUw4IDMzUTExIDQwIDIwIDQxTDEzIDQwUTE2IDQ2IDI1IDQ3WiIvPgo8L2RlZnM+CjxnIGZpbGw9InVybCgjZ29sZCkiIHN0cm9rZT0iIzcyNDQxZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHVzZSBocmVmPSIjd2luZyIvPjx1c2UgaHJlZj0iI3dpbmciIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY4IDApIHNjYWxlKC0xIDEpIi8+CjxwYXRoIGQ9Im0yMiAxNy00LTEzIDEwIDcgNi0xMCA2IDEwIDEwLTctNCAxM3oiLz4KPHBhdGggZD0iTTM0IDEyUTQ1IDE5IDU1IDE5TDUyIDQyUTQ5IDU2IDM0IDY3UTE5IDU2IDE2IDQyTDEzIDE5UTIzIDE5IDM0IDEyWiIvPjwvZz4KPHBhdGggZD0iTTM0IDE2UTQyIDIxIDUxIDIyTDQ4IDQyUTQ1IDUyIDM0IDYxUTIzIDUyIDIwIDQyTDE3IDIyUTI1IDIxIDM0IDE2WiIgc3Ryb2tlPSIjNzU1MzJkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9InVybCgjc2t5KSIvPgo8cGF0aCBmaWxsPSJ1cmwoI2dvbGQpIiBkPSJtMzQgMjAgNCAxNCA5LTctNSAxMS01IDEgMSA1IDUgMi03IDEtMiA5LTItOS03LTEgNS0yIDEtNS01LTEtNS0xMSA5IDd6Ii8+CjxwYXRoIGZpbGw9IiNmZmZiZDAiIGQ9Im0zNCAyMyAxIDEzIDcgMS03IDEtMSAxMC0xLTEwLTctMSA3LTF6Ii8+Cjwvc3ZnPgo=" alt="">
+  <div><h1 id="title"></h1><small id="scope"></small></div>
+  <button id="language"></button>
+</header>
+<p id="intro"></p>
+<nav id="sides"></nav>
+<div class="line"><h2 id="subtitle" aria-live="polite"></h2><small id="sample"></small></div>
+<section class="panel" aria-labelledby="subtitle">
+  <dl class="summary" id="totals"></dl>
+  <div id="score"></div>
+</section>
+<p id="reading"></p>
+<p class="note" id="rule"></p>
+<div class="line"><h2 id="priorHeading"></h2><small id="priorScope"></small></div>
+<section class="panel" aria-labelledby="priorHeading">
+  <dl class="summary">
+    <div><dt id="oldRate"></dt><dd><strong id="oldValue"></strong><small id="oldScore"></small></dd></div>
+    <div><dt id="deltaName"></dt><dd><strong id="deltaValue"></strong><small id="deltaKept"></small></dd></div>
+    <div><dt id="gainName"></dt><dd><strong id="gainValue"></strong><small id="gainCI"></small></dd></div>
+  </dl>
+</section>
+<p id="pairNote" class="note" style="margin-top:8px"></p>
+<div class="line"><h2 id="by" aria-live="polite"></h2><small id="chartNote"></small></div>
+<nav id="tabs"></nav>
+<figure aria-labelledby="by">
+  <div class="table" id="chart"></div>
+  <figcaption class="note" id="caption"></figcaption>
+</figure>
+<details><summary id="method"></summary>
+  <p id="scopeNote"></p><p id="comparison"></p><p id="uncertainty"></p><p id="drawRule"></p>
+</details>
+<footer><span id="foot"></span><a id="top" href="#start"></a></footer>
+</main>
+<script>(function dashboard(data,names){
+  const $=id=>document.getElementById(id)
+  let zh=true,scope='summary',tab='races'
+  const t=(a,b)=>zh?a:b
+  const pct=n=>n.toFixed(1)+'%'
+  const sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)
+  const range=(ci,fn)=>ci?'['+ci.map(fn).join(', ')+']':t('样本不足或无变异','Sparse or constant')
+  const size=v=>t(v.maps+' 张图 · '+v.games+' 局',v.maps+' maps · '+v.games+' games')
+  const ratio=(a,b)=>a+' / '+b
+  const tone=v=>!v.gapCI?'':v.gapCI[0]>0?'high':v.gapCI[1]<0?'low':''
+  const side=k=>({summary:t('全部','All'),duel:t('双人','Duels'),three:t('三方','3-way'),four:t('四方','4-way')})[k]
+  const clans=()=>Object.fromEntries(names.map((name,i)=>['race'+i,name[zh?'zh':'en']]))
+  function tabs(){
+    return {
+      races:[t('六族','Factions'),clans()],
+      fog:[t('迷雾','Fog'),{fog:t('全迷雾','Full fog'),partial:t('局部迷雾','Partial fog'),clear:t('无雾','Clear'),
+        fogOne:t('全雾 · 操作与交易各限 1 次','Full fog · caps 1 / 1'),
+        fogCityEliminate:t('全雾 · 经营全歼','Full fog · city elimination')}],
+      economy:[t('城镇','Town limits'),{open:t('不限次数','No limits'),restricted:t('有操作限制','With limits'),
+        one:t('操作 1 次 · 交易 1 次','1 action · 1 trade'),two:t('操作 2 次 · 交易 1 次','2 actions · 1 trade'),
+        categoryCaps:t('分项限次','Category limits'),sixBuildings:t('六建筑目标','Six buildings'),
+        shifted:t('分项限次或六建筑','Category limits or six buildings')}],
+      goals:[t('玩法与目标','Modes & goals'),{war:t('战略','War'),city:t('经营','City'),
+        leaders:t('击败领主','Defeat lords'),eliminate:t('全歼','Elimination'),
+        warLeaders:t('战略 · 击败领主','War · defeat lords'),cityEliminate:t('经营 · 全歼','City · elimination'),
+        project:t('指定工程','Project required'),large:'41 × 31',poor:t('资源贫瘠','Sparse resources')}],
+      seats:[t('座次与重点对局','Seats & focus'),{seat1:t('第 1 席','Seat 1'),seat2:t('第 2 席','Seat 2'),
+        seat3:t('第 3 席','Seat 3'),seat4:t('第 4 席','Seat 4'),
+        tide3:t('海族 · 三方全歼','Tidekin · 3-way elimination'),tide4:t('海族 · 四方','Tidekin · 4-way'),
+        dusk4:t('亡灵 · 四方','Duskborn · 4-way')}]
+    }
+  }
+  function headings(){
+    document.documentElement.lang=zh?'zh-CN':'en'
+    document.title=$('title').textContent=t('雾河战记 · 对战报告','Mistvale · Arena report')
+    $('scope').textContent='V13.1 × V12.4 · '+t('保留测试集','Held-out test')+' · '+size(data.summary.all)
+    $('language').textContent=t('English','中文')
+    $('intro').textContent=t('每局由 V13.1 指挥一方，V12.4 分别指挥其余各方，各自为战。V13.1 在每张地图上依次接手各个席位，种族和出手顺序保持不变。下方按钮显示 V13.1 胜率。',
+      'One V13.1 seat faces independent V12.4 opponents. V13.1 rotates through every seat with factions and turn order fixed. Buttons show V13.1 win rates.')
+    $('sides').setAttribute('aria-label',t('参赛方数','Number of armies'))
+    $('tabs').setAttribute('aria-label',t('比较维度','Compare by'))
+    $('sides').innerHTML=Object.entries(data).map(([key,p])=>
+      '<button value="'+key+'">'+side(key)+'<b>'+pct(p.all.rate)+'</b></button>').join('')
+    $('tabs').innerHTML=Object.entries(tabs()).map(([key,[name]])=>'<button value="'+key+'">'+name+'</button>').join('')
+    $('method').textContent=t('如何解读结果','How to read the results')
+    $('scopeNote').textContent=t('本页只收录保留集的单层随机地图，尺寸为 33 × 25 和 41 × 31。开发对局单独记录。场景可能重叠，样本量小的分组容易受个别地图影响。',
+      'This report covers held-out, single-layer 33 × 25 and 41 × 31 maps. Development games are kept separate. Scenarios can overlap, and a few maps can sway small groups.')
+    $('comparison').textContent=t('每席胜率用 V12.4 在对应座位和种族的胜局除以其参赛席次。每个 V13.1 座位在双人、三方、四方各有 1、2、3 个 V12.4 对照。计算同席差值时，先在每个座位平均 V12.4 的结果，再按 V13.1 的对局数加权。',
+      'Per-seat rate divides V12.4 wins by its entries on the matching faction and seat. Every V13.1 seat has 1, 2 or 3 V12.4 comparisons in duels, three-way or four-way games. The paired gap averages those comparisons for each V13.1 seat before pooling games.')
+    $('uncertainty').textContent=t('95% 区间按参赛方数分层，以整张地图为单位重复抽样 4,000 次。同图换位的几局始终一同抽取。少于 6 张图或区间两端相同时省略区间。各分组单独估算，建议结合样本量解读。',
+      'The 95% intervals use 4,000 bootstrap samples of whole maps, stratified by army count. Rotations of a map stay together. Intervals are omitted for fewer than six maps or identical endpoints. Groups are estimated separately. Check the sample sizes.')
+    $('drawRule').textContent=t('超时计平局，所有未决局均计入分母。经营图还需完成建筑和指定工程。全歼模式中，失去领主的各方按同一规则指挥残军。',
+      'Timeouts count as draws. All unresolved games stay in the denominator. City victories also require construction and any specified project. Lordless armies in elimination use the same fallback for all seats.')
+    $('foot').textContent=t('雾河战记 · 离线战报','Mistvale · Offline results')
+    $('top').textContent=t('回到顶部 ↑','Back to top ↑')
+    paint()
+  }
+  function totals(v){
+    $('subtitle').textContent=side(scope)+t(' · 胜率对比',' · Win rates')
+    $('sample').textContent=size(v)
+    $('totals').innerHTML='<div><dt class="gold">'+t('V13.1 胜率','V13.1 win rate')+'</dt><dd><strong class="gold">'+
+      pct(v.rate)+'</strong><p>'+ratio(v.wins,v.games)+t(' 局',' games')+'</p><small>95% '+range(v.rateCI,pct)+'</small></dd></div>'+
+      '<div><dt class="blue">'+t('V12.4 每席胜率','V12.4 per seat')+'</dt><dd><strong class="blue">'+pct(v.v124Rate)+
+      '</strong><p>'+ratio(v.v124Wins,v.v124Seats)+t(' 席次',' entries')+'</p><small>'+
+      t('同席加权 ','Matched ')+pct(v.matchedRate)+'</small></dd></div>'+
+      '<div><dt>'+t('同席差值 · 百分点','Paired gap · pp')+'</dt><dd><strong class="'+tone(v)+'">'+sign(v.gapPP)+
+      '</strong><small>95% '+range(v.gapCI,sign)+'</small></dd></div>'
+    $('score').innerHTML='<span>V13.1 '+t('胜 ','wins ')+v.wins+'</span><span>'+t('任一 V12.4 胜 ','Any V12.4 win ')+v.losses+'</span>'+
+      '<span>'+t('平 ','Draws ')+v.draws+t('（含超时 '+v.timeouts+'）',' ('+v.timeouts+' timeouts)')+'</span>'+
+      '<span>'+t('平均 '+v.meanRounds+' 回合',v.meanRounds+' rounds on average')+'</span>'
+    const ci=v.gapCI
+    $('reading').textContent=!ci?t('当前样本无法给出稳定的差值区间。','This sample does not yield a useful gap interval.'):
+      ci[0]>0?t('这组对局中，V13.1 的同席胜率差值区间高于零。','V13.1’s paired win-rate gap stays above zero in this group.'):
+      ci[1]<0?t('这组对局中，V13.1 的同席胜率差值区间低于零。','V13.1’s paired win-rate gap stays below zero in this group.'):
+      t('同席胜率差值区间包含零，当前样本尚难区分双方强弱。','The paired interval includes zero. This sample does not clearly separate the two sides.')
+    $('rule').textContent=t('同席差值等于 V13.1 胜率减去 V12.4 同席加权胜率。混合不同参赛方数时，每席胜率和同席加权胜率可能不同。',
+      'The gap subtracts the matched V12.4 rate from the V13.1 rate. Per-seat and matched rates may differ when combining army counts.')
+  }
+  function row(label,v){
+    const metric=(name,css,value,n,d)=>'<div class="metric '+css+'"><span class="mobile">'+name+' </span><strong>'+
+      pct(value)+'</strong><small>'+ratio(n,d)+'</small></div>'
+    const bars=v.gapCI?'<i style="left:'+(50+v.gapCI[0]/2)+'%;width:'+((v.gapCI[1]-v.gapCI[0])/2)+'%"></i>':''
+    const matched=v.matchedRate!==v.v124Rate?'<small>'+t('同席 ','Matched ')+pct(v.matchedRate)+'</small>':''
+    return '<div class="row"><div><strong>'+label+'</strong><small>'+size(v)+'</small></div>'+
+      metric('V13.1','gold',v.rate,v.wins,v.games)+metric(t('V12.4 每席','V12.4 / seat'),'blue',v.v124Rate,v.v124Wins,v.v124Seats)+
+      '<div class="gap '+tone(v)+'"><div class="axis" aria-hidden="true">'+bars+'<em style="left:'+(50+v.gapPP/2)+'%"></em></div>'+
+      '<p><b>'+sign(v.gapPP)+t(' 个百分点',' pp')+'</b><small>'+range(v.gapCI,sign)+'</small>'+matched+'</p></div></div>'
+  }
+  function paint(){
+    for(const b of $('sides').children)b.setAttribute('aria-pressed',b.value===scope)
+    for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.value===tab)
+    const p=data[scope],[title,groups]=tabs()[tab]
+    totals(p.all)
+    $('by').textContent=side(scope)+' · '+title
+    $('chartNote').textContent=t('同席胜率差值与 95% 区间','Paired win-rate gap and 95% interval')
+    $('chart').innerHTML='<div class="row head"><span>'+t('分组','Group')+'</span><span class="gold">V13.1</span>'+
+      '<span class="blue">'+t('V12.4 每席','V12.4 / seat')+'</span><span>'+t('← V12.4 领先　0　V13.1 领先 →','← V12.4 leads　0　V13.1 leads →')+'</span></div>'+
+      Object.entries(groups).filter(([id])=>p[id]).map(([id,name])=>row(name,p[id])).join('')
+    const caps=tab==='economy'?t('交易消耗一次城镇操作。分项限次为每回合共 3 次操作，其中交易、建设、训练、制作各限 1 次。部分地图也限制工程每回合推进 1 次。',
+      'Trades consume a town action. Category limits allow 3 actions total per turn with at most 1 each for trading, construction, training and crafting. Some also allow only one project stage per turn.'):''
+    $('caption').textContent=t('中线为零，向右代表 V13.1 领先。菱形为差值，横线为 95% 区间，刻度从 −100 到 +100 个百分点。',
+      'Right of center favors V13.1. Diamonds show paired gaps. Lines show 95% intervals on a fixed −100 to +100 pp scale.')+' '+caps
+  }
+  for(const id of ['sides','tabs'])$(id).onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    if(id==='sides')scope=b.value
+    else tab=b.value
+    paint()
+  }
+  $('language').onclick=()=>{zh=!zh;headings()}
+  headings()
+})({"summary":{"all":{"games":648,"wins":309,"draws":40,"losses":299,"timeouts":40,"rate":47.7,"v124Wins":299,"v124Seats":1440,"v124Rate":20.8,"matchedRate":23.5,"gapPP":24.2,"maps":216,"rateCI":[44,51.2],"gapCI":[18.3,29.5],"lostLord":304,"remnantWins":2,"meanRounds":27.1},"duel":{"games":144,"wins":81,"draws":11,"losses":52,"timeouts":11,"rate":56.3,"v124Wins":52,"v124Seats":144,"v124Rate":36.1,"matchedRate":36.1,"gapPP":20.1,"maps":72,"rateCI":[47.2,65.3],"gapCI":[2.8,36.8],"lostLord":52,"remnantWins":0,"meanRounds":20.9},"three":{"games":216,"wins":99,"draws":10,"losses":107,"timeouts":10,"rate":45.8,"v124Wins":107,"v124Seats":432,"v124Rate":24.8,"matchedRate":24.8,"gapPP":21.1,"maps":72,"rateCI":[39.8,51.9],"gapCI":[12,30.3],"lostLord":108,"remnantWins":0,"meanRounds":26.2},"four":{"games":288,"wins":129,"draws":19,"losses":140,"timeouts":19,"rate":44.8,"v124Wins":140,"v124Seats":864,"v124Rate":16.2,"matchedRate":16.2,"gapPP":28.6,"maps":72,"rateCI":[39.6,50],"gapCI":[21.8,35.4],"lostLord":144,"remnantWins":2,"meanRounds":30.8},"fog":{"games":432,"wins":219,"draws":30,"losses":183,"timeouts":30,"rate":50.7,"v124Wins":183,"v124Seats":960,"v124Rate":19.1,"matchedRate":21.6,"gapPP":29.1,"maps":144,"rateCI":[46.3,55.3],"gapCI":[22.1,36],"lostLord":187,"remnantWins":2,"meanRounds":29.7},"partial":{"games":108,"wins":46,"draws":2,"losses":60,"timeouts":2,"rate":42.6,"v124Wins":60,"v124Seats":240,"v124Rate":25,"matchedRate":27.8,"gapPP":14.8,"maps":36,"rateCI":[33.3,50.9],"gapCI":[2.2,27.2],"lostLord":60,"remnantWins":0,"meanRounds":20.7},"clear":{"games":108,"wins":44,"draws":8,"losses":56,"timeouts":8,"rate":40.7,"v124Wins":56,"v124Seats":240,"v124Rate":23.3,"matchedRate":26.5,"gapPP":14.2,"maps":36,"rateCI":[34.3,48.1],"gapCI":[2.6,26.4],"lostLord":57,"remnantWins":0,"meanRounds":22.8},"one":{"games":324,"wins":167,"draws":26,"losses":131,"timeouts":26,"rate":51.5,"v124Wins":131,"v124Seats":720,"v124Rate":18.2,"matchedRate":20.4,"gapPP":31.2,"maps":108,"rateCI":[46.3,57.1],"gapCI":[23,39.6],"lostLord":134,"remnantWins":1,"meanRounds":32.7},"two":{"games":108,"wins":53,"draws":6,"losses":49,"timeouts":6,"rate":49.1,"v124Wins":49,"v124Seats":240,"v124Rate":20.4,"matchedRate":23.3,"gapPP":25.8,"maps":36,"rateCI":[40.7,57.4],"gapCI":[13.1,38.6],"lostLord":51,"remnantWins":1,"meanRounds":23},"open":{"games":108,"wins":40,"draws":0,"losses":68,"timeouts":0,"rate":37,"v124Wins":68,"v124Seats":240,"v124Rate":28.3,"matchedRate":30.9,"gapPP":6.2,"maps":36,"rateCI":[31.5,43.5],"gapCI":[-4,16.4],"lostLord":68,"remnantWins":0,"meanRounds":14.2},"restricted":{"games":540,"wins":269,"draws":40,"losses":231,"timeouts":40,"rate":49.8,"v124Wins":231,"v124Seats":1200,"v124Rate":19.3,"matchedRate":22,"gapPP":27.8,"maps":180,"rateCI":[45.6,53.9],"gapCI":[21.4,34],"lostLord":236,"remnantWins":2,"meanRounds":29.6},"war":{"games":348,"wins":157,"draws":26,"losses":165,"timeouts":26,"rate":45.1,"v124Wins":165,"v124Seats":744,"v124Rate":22.2,"matchedRate":27.2,"gapPP":18,"maps":120,"rateCI":[39.9,50.3],"gapCI":[10.3,26.1],"lostLord":166,"remnantWins":0,"meanRounds":25.2},"city":{"games":300,"wins":152,"draws":14,"losses":134,"timeouts":14,"rate":50.7,"v124Wins":134,"v124Seats":696,"v124Rate":19.3,"matchedRate":19.2,"gapPP":31.4,"maps":96,"rateCI":[45.7,55.3],"gapCI":[24.2,38.5],"lostLord":138,"remnantWins":2,"meanRounds":29.2},"eliminate":{"games":300,"wins":155,"draws":16,"losses":129,"timeouts":16,"rate":51.7,"v124Wins":129,"v124Seats":696,"v124Rate":18.5,"matchedRate":19.2,"gapPP":32.5,"maps":96,"rateCI":[47,56],"gapCI":[25.8,39],"lostLord":132,"remnantWins":2,"meanRounds":31.3},"leaders":{"games":348,"wins":154,"draws":24,"losses":170,"timeouts":24,"rate":44.3,"v124Wins":170,"v124Seats":744,"v124Rate":22.8,"matchedRate":27.2,"gapPP":17,"maps":120,"rateCI":[38.8,49.7],"gapCI":[8.8,25.9],"lostLord":172,"remnantWins":0,"meanRounds":23.4},"large":{"games":324,"wins":143,"draws":27,"losses":154,"timeouts":27,"rate":44.1,"v124Wins":154,"v124Seats":720,"v124Rate":21.4,"matchedRate":23.2,"gapPP":20.9,"maps":108,"rateCI":[39.2,49.1],"gapCI":[13.3,28.4],"lostLord":158,"remnantWins":1,"meanRounds":27.7},"poor":{"games":216,"wins":109,"draws":8,"losses":99,"timeouts":8,"rate":50.5,"v124Wins":99,"v124Seats":480,"v124Rate":20.6,"matchedRate":25,"gapPP":25.5,"maps":72,"rateCI":[44,56.9],"gapCI":[15.6,35.6],"lostLord":101,"remnantWins":1,"meanRounds":26.5},"project":{"games":216,"wins":105,"draws":10,"losses":101,"timeouts":10,"rate":48.6,"v124Wins":101,"v124Seats":494,"v124Rate":20.4,"matchedRate":20.4,"gapPP":28.2,"maps":70,"rateCI":[43.1,54.2],"gapCI":[19.5,36.3],"lostLord":103,"remnantWins":1,"meanRounds":29.8},"sixBuildings":{"games":152,"wins":90,"draws":11,"losses":51,"timeouts":11,"rate":59.2,"v124Wins":51,"v124Seats":334,"v124Rate":15.3,"matchedRate":13.8,"gapPP":45.4,"maps":51,"rateCI":[53.3,65.8],"gapCI":[36.7,54.3],"lostLord":53,"remnantWins":1,"meanRounds":36.7},"categoryCaps":{"games":108,"wins":49,"draws":8,"losses":51,"timeouts":8,"rate":45.4,"v124Wins":51,"v124Seats":240,"v124Rate":21.3,"matchedRate":25.6,"gapPP":19.8,"maps":36,"rateCI":[37,53.7],"gapCI":[6.9,32.9],"lostLord":51,"remnantWins":0,"meanRounds":27.1},"shifted":{"games":260,"wins":139,"draws":19,"losses":102,"timeouts":19,"rate":53.5,"v124Wins":102,"v124Seats":574,"v124Rate":17.8,"matchedRate":18.7,"gapPP":34.7,"maps":87,"rateCI":[48.1,59.2],"gapCI":[26.5,43.3],"lostLord":104,"remnantWins":1,"meanRounds":32.7},"fogOne":{"games":324,"wins":167,"draws":26,"losses":131,"timeouts":26,"rate":51.5,"v124Wins":131,"v124Seats":720,"v124Rate":18.2,"matchedRate":20.4,"gapPP":31.2,"maps":108,"rateCI":[46.3,57.1],"gapCI":[23,39.6],"lostLord":134,"remnantWins":1,"meanRounds":32.7},"warLeaders":{"games":240,"wins":102,"draws":22,"losses":116,"timeouts":22,"rate":42.5,"v124Wins":116,"v124Seats":504,"v124Rate":23,"matchedRate":29,"gapPP":13.5,"maps":84,"rateCI":[35.8,49.6],"gapCI":[3.1,24.2],"lostLord":117,"remnantWins":0,"meanRounds":24.4},"cityEliminate":{"games":192,"wins":100,"draws":12,"losses":80,"timeouts":12,"rate":52.1,"v124Wins":80,"v124Seats":456,"v124Rate":17.5,"matchedRate":17,"gapPP":35.1,"maps":60,"rateCI":[46.9,57.8],"gapCI":[27.3,43],"lostLord":83,"remnantWins":2,"meanRounds":33.6},"fogCityEliminate":{"games":150,"wins":83,"draws":11,"losses":56,"timeouts":11,"rate":55.3,"v124Wins":56,"v124Seats":348,"v124Rate":16.1,"matchedRate":15.1,"gapPP":40.2,"maps":48,"rateCI":[49.3,62],"gapCI":[31.6,49.1],"lostLord":59,"remnantWins":2,"meanRounds":36.5},"tide3":{"games":14,"wins":7,"draws":1,"losses":6,"timeouts":1,"rate":50,"v124Wins":5,"v124Seats":28,"v124Rate":17.9,"matchedRate":17.9,"gapPP":32.1,"maps":14,"rateCI":[21.4,78.6],"gapCI":[0,60.7],"lostLord":6,"remnantWins":0,"meanRounds":31.9},"tide4":{"games":48,"wins":11,"draws":4,"losses":33,"timeouts":4,"rate":22.9,"v124Wins":7,"v124Seats":144,"v124Rate":4.9,"matchedRate":4.9,"gapPP":18.1,"maps":48,"rateCI":[12.5,35.4],"gapCI":[6.3,30.6],"lostLord":34,"remnantWins":1,"meanRounds":30},"dusk4":{"games":48,"wins":21,"draws":5,"losses":22,"timeouts":5,"rate":43.8,"v124Wins":14,"v124Seats":144,"v124Rate":9.7,"matchedRate":9.7,"gapPP":34,"maps":48,"rateCI":[29.2,58.3],"gapCI":[20.8,48.6],"lostLord":25,"remnantWins":1,"meanRounds":31},"race0":{"games":108,"wins":72,"draws":1,"losses":35,"timeouts":1,"rate":66.7,"v124Wins":80,"v124Seats":240,"v124Rate":33.3,"matchedRate":37.8,"gapPP":28.9,"maps":108,"rateCI":[58.3,75.9],"gapCI":[18.4,39.8],"lostLord":35,"remnantWins":0,"meanRounds":24.2},"race1":{"games":108,"wins":50,"draws":9,"losses":49,"timeouts":9,"rate":46.3,"v124Wins":30,"v124Seats":240,"v124Rate":12.5,"matchedRate":14.5,"gapPP":31.8,"maps":108,"rateCI":[37,55.6],"gapCI":[21.8,41.8],"lostLord":53,"remnantWins":1,"meanRounds":26.8},"race2":{"games":108,"wins":59,"draws":4,"losses":45,"timeouts":4,"rate":54.6,"v124Wins":64,"v124Seats":240,"v124Rate":26.7,"matchedRate":27.5,"gapPP":27.2,"maps":108,"rateCI":[45.4,63.9],"gapCI":[15.6,38.1],"lostLord":45,"remnantWins":0,"meanRounds":25.7},"race3":{"games":108,"wins":61,"draws":7,"losses":40,"timeouts":7,"rate":56.5,"v124Wins":62,"v124Seats":240,"v124Rate":25.8,"matchedRate":27.2,"gapPP":29.3,"maps":108,"rateCI":[47.2,65.7],"gapCI":[18.5,39.8],"lostLord":40,"remnantWins":0,"meanRounds":29.7},"race4":{"games":108,"wins":31,"draws":11,"losses":66,"timeouts":11,"rate":28.7,"v124Wins":27,"v124Seats":240,"v124Rate":11.3,"matchedRate":14.7,"gapPP":14,"maps":108,"rateCI":[20.4,37],"gapCI":[4.2,24.2],"lostLord":67,"remnantWins":1,"meanRounds":27.6},"race5":{"games":108,"wins":36,"draws":8,"losses":64,"timeouts":8,"rate":33.3,"v124Wins":36,"v124Seats":240,"v124Rate":15,"matchedRate":19.3,"gapPP":14,"maps":108,"rateCI":[25,42.6],"gapCI":[2.8,25.5],"lostLord":64,"remnantWins":0,"meanRounds":28.4},"seat1":{"games":216,"wins":126,"draws":11,"losses":79,"timeouts":11,"rate":58.3,"v124Wins":130,"v124Seats":432,"v124Rate":30.1,"matchedRate":33.7,"gapPP":24.6,"maps":216,"rateCI":[51.4,64.8],"gapCI":[16,32.3],"lostLord":80,"remnantWins":1,"meanRounds":26},"seat2":{"games":216,"wins":96,"draws":18,"losses":102,"timeouts":18,"rate":44.4,"v124Wins":87,"v124Seats":432,"v124Rate":20.1,"matchedRate":22.4,"gapPP":22.1,"maps":216,"rateCI":[38.4,50.9],"gapCI":[14.3,29.9],"lostLord":104,"remnantWins":0,"meanRounds":26.1},"seat3":{"games":144,"wins":57,"draws":6,"losses":81,"timeouts":6,"rate":39.6,"v124Wins":57,"v124Seats":360,"v124Rate":15.8,"matchedRate":15.7,"gapPP":23.8,"maps":144,"rateCI":[31.9,47.9],"gapCI":[15.6,32.3],"lostLord":81,"remnantWins":0,"meanRounds":28.2},"seat4":{"games":72,"wins":30,"draws":5,"losses":37,"timeouts":5,"rate":41.7,"v124Wins":25,"v124Seats":216,"v124Rate":11.6,"matchedRate":11.6,"gapPP":30.1,"maps":72,"rateCI":[30.6,52.8],"gapCI":[19,41.2],"lostLord":39,"remnantWins":1,"meanRounds":30.8}},"duel":{"all":{"games":144,"wins":81,"draws":11,"losses":52,"timeouts":11,"rate":56.3,"v124Wins":52,"v124Seats":144,"v124Rate":36.1,"matchedRate":36.1,"gapPP":20.1,"maps":72,"rateCI":[47.2,65.3],"gapCI":[2.8,36.8],"lostLord":52,"remnantWins":0,"meanRounds":20.9},"duel":{"games":144,"wins":81,"draws":11,"losses":52,"timeouts":11,"rate":56.3,"v124Wins":52,"v124Seats":144,"v124Rate":36.1,"matchedRate":36.1,"gapPP":20.1,"maps":72,"rateCI":[47.2,65.3],"gapCI":[2.8,36.8],"lostLord":52,"remnantWins":0,"meanRounds":20.9},"fog":{"games":96,"wins":55,"draws":8,"losses":33,"timeouts":8,"rate":57.3,"v124Wins":33,"v124Seats":96,"v124Rate":34.4,"matchedRate":34.4,"gapPP":22.9,"maps":48,"rateCI":[45.8,68.8],"gapCI":[1,44.8],"lostLord":33,"remnantWins":0,"meanRounds":22.3},"partial":{"games":24,"wins":12,"draws":2,"losses":10,"timeouts":2,"rate":50,"v124Wins":10,"v124Seats":24,"v124Rate":41.7,"matchedRate":41.7,"gapPP":8.3,"maps":12,"rateCI":[33.3,66.7],"gapCI":[-16.7,37.5],"lostLord":10,"remnantWins":0,"meanRounds":20.1},"clear":{"games":24,"wins":14,"draws":1,"losses":9,"timeouts":1,"rate":58.3,"v124Wins":9,"v124Seats":24,"v124Rate":37.5,"matchedRate":37.5,"gapPP":20.8,"maps":12,"rateCI":[37.5,79.2],"gapCI":[-16.7,58.3],"lostLord":9,"remnantWins":0,"meanRounds":15.8},"one":{"games":72,"wins":44,"draws":6,"losses":22,"timeouts":6,"rate":61.1,"v124Wins":22,"v124Seats":72,"v124Rate":30.6,"matchedRate":30.6,"gapPP":30.6,"maps":36,"rateCI":[48.6,73.6],"gapCI":[5.6,55.6],"lostLord":22,"remnantWins":0,"meanRounds":24.6},"two":{"games":24,"wins":14,"draws":1,"losses":9,"timeouts":1,"rate":58.3,"v124Wins":9,"v124Seats":24,"v124Rate":37.5,"matchedRate":37.5,"gapPP":20.8,"maps":12,"rateCI":[37.5,75],"gapCI":[-12.5,54.2],"lostLord":9,"remnantWins":0,"meanRounds":15.6},"open":{"games":24,"wins":15,"draws":0,"losses":9,"timeouts":0,"rate":62.5,"v124Wins":9,"v124Seats":24,"v124Rate":37.5,"matchedRate":37.5,"gapPP":25,"maps":12,"rateCI":[45.8,79.2],"gapCI":[-8.3,58.3],"lostLord":9,"remnantWins":0,"meanRounds":12.3},"restricted":{"games":120,"wins":66,"draws":11,"losses":43,"timeouts":11,"rate":55,"v124Wins":43,"v124Seats":120,"v124Rate":35.8,"matchedRate":35.8,"gapPP":19.2,"maps":60,"rateCI":[45,65],"gapCI":[0,38.3],"lostLord":43,"remnantWins":0,"meanRounds":22.6},"war":{"games":96,"wins":41,"draws":9,"losses":46,"timeouts":9,"rate":42.7,"v124Wins":46,"v124Seats":96,"v124Rate":47.9,"matchedRate":47.9,"gapPP":-5.2,"maps":48,"rateCI":[33.3,53.1],"gapCI":[-24,13.5],"lostLord":46,"remnantWins":0,"meanRounds":18.8},"city":{"games":48,"wins":40,"draws":2,"losses":6,"timeouts":2,"rate":83.3,"v124Wins":6,"v124Seats":48,"v124Rate":12.5,"matchedRate":12.5,"gapPP":70.8,"maps":24,"rateCI":[70.8,93.8],"gapCI":[47.9,89.6],"lostLord":6,"remnantWins":0,"meanRounds":25},"eliminate":{"games":48,"wins":36,"draws":2,"losses":10,"timeouts":2,"rate":75,"v124Wins":10,"v124Seats":48,"v124Rate":20.8,"matchedRate":20.8,"gapPP":54.2,"maps":24,"rateCI":[64.6,85.4],"gapCI":[35.4,72.9],"lostLord":10,"remnantWins":0,"meanRounds":26.9},"leaders":{"games":96,"wins":45,"draws":9,"losses":42,"timeouts":9,"rate":46.9,"v124Wins":42,"v124Seats":96,"v124Rate":43.8,"matchedRate":43.8,"gapPP":3.1,"maps":48,"rateCI":[35.4,58.3],"gapCI":[-17.7,25],"lostLord":42,"remnantWins":0,"meanRounds":17.9},"large":{"games":72,"wins":43,"draws":8,"losses":21,"timeouts":8,"rate":59.7,"v124Wins":21,"v124Seats":72,"v124Rate":29.2,"matchedRate":29.2,"gapPP":30.6,"maps":36,"rateCI":[47.2,72.2],"gapCI":[6.9,52.8],"lostLord":21,"remnantWins":0,"meanRounds":22.2},"poor":{"games":48,"wins":23,"draws":2,"losses":23,"timeouts":2,"rate":47.9,"v124Wins":23,"v124Seats":48,"v124Rate":47.9,"matchedRate":47.9,"gapPP":0,"maps":24,"rateCI":[35.4,60.4],"gapCI":[-25,27.1],"lostLord":23,"remnantWins":0,"meanRounds":19.5},"project":{"games":38,"wins":33,"draws":0,"losses":5,"timeouts":0,"rate":86.8,"v124Wins":5,"v124Seats":38,"v124Rate":13.2,"matchedRate":13.2,"gapPP":73.7,"maps":19,"rateCI":[73.7,97.4],"gapCI":[47.4,94.7],"lostLord":5,"remnantWins":0,"meanRounds":24.2},"sixBuildings":{"games":34,"wins":31,"draws":2,"losses":1,"timeouts":2,"rate":91.2,"v124Wins":1,"v124Seats":34,"v124Rate":2.9,"matchedRate":2.9,"gapPP":88.2,"maps":17,"rateCI":[82.4,100],"gapCI":[73.5,100],"lostLord":1,"remnantWins":0,"meanRounds":28.9},"categoryCaps":{"games":24,"wins":8,"draws":4,"losses":12,"timeouts":4,"rate":33.3,"v124Wins":12,"v124Seats":24,"v124Rate":50,"matchedRate":50,"gapPP":-16.7,"maps":12,"rateCI":[12.5,54.2],"gapCI":[-54.2,20.8],"lostLord":12,"remnantWins":0,"meanRounds":23.3},"shifted":{"games":58,"wins":39,"draws":6,"losses":13,"timeouts":6,"rate":67.2,"v124Wins":13,"v124Seats":58,"v124Rate":22.4,"matchedRate":22.4,"gapPP":44.8,"maps":29,"rateCI":[51.7,81],"gapCI":[17.2,69],"lostLord":13,"remnantWins":0,"meanRounds":26.6},"fogOne":{"games":72,"wins":44,"draws":6,"losses":22,"timeouts":6,"rate":61.1,"v124Wins":22,"v124Seats":72,"v124Rate":30.6,"matchedRate":30.6,"gapPP":30.6,"maps":36,"rateCI":[48.6,73.6],"gapCI":[5.6,55.6],"lostLord":22,"remnantWins":0,"meanRounds":24.6},"warLeaders":{"games":72,"wins":27,"draws":8,"losses":37,"timeouts":8,"rate":37.5,"v124Wins":37,"v124Seats":72,"v124Rate":51.4,"matchedRate":51.4,"gapPP":-13.9,"maps":36,"rateCI":[25,50],"gapCI":[-37.5,9.7],"lostLord":37,"remnantWins":0,"meanRounds":17},"cityEliminate":{"games":24,"wins":22,"draws":1,"losses":1,"timeouts":1,"rate":91.7,"v124Wins":1,"v124Seats":24,"v124Rate":4.2,"matchedRate":4.2,"gapPP":87.5,"maps":12,"rateCI":[79.2,100],"gapCI":[66.7,100],"lostLord":1,"remnantWins":0,"meanRounds":29.7},"fogCityEliminate":{"games":24,"wins":22,"draws":1,"losses":1,"timeouts":1,"rate":91.7,"v124Wins":1,"v124Seats":24,"v124Rate":4.2,"matchedRate":4.2,"gapPP":87.5,"maps":12,"rateCI":[79.2,100],"gapCI":[66.7,100],"lostLord":1,"remnantWins":0,"meanRounds":29.7},"race0":{"games":24,"wins":17,"draws":1,"losses":6,"timeouts":1,"rate":70.8,"v124Wins":13,"v124Seats":24,"v124Rate":54.2,"matchedRate":54.2,"gapPP":16.7,"maps":24,"rateCI":[50,87.5],"gapCI":[-16.7,50],"lostLord":6,"remnantWins":0,"meanRounds":18.1},"race1":{"games":24,"wins":17,"draws":2,"losses":5,"timeouts":2,"rate":70.8,"v124Wins":6,"v124Seats":24,"v124Rate":25,"matchedRate":25,"gapPP":45.8,"maps":24,"rateCI":[50,87.5],"gapCI":[20.8,66.7],"lostLord":5,"remnantWins":0,"meanRounds":20.4},"race2":{"games":24,"wins":17,"draws":1,"losses":6,"timeouts":1,"rate":70.8,"v124Wins":8,"v124Seats":24,"v124Rate":33.3,"matchedRate":33.3,"gapPP":37.5,"maps":24,"rateCI":[54.2,87.5],"gapCI":[8.3,66.7],"lostLord":6,"remnantWins":0,"meanRounds":18.6},"race3":{"games":24,"wins":14,"draws":0,"losses":10,"timeouts":0,"rate":58.3,"v124Wins":8,"v124Seats":24,"v124Rate":33.3,"matchedRate":33.3,"gapPP":25,"maps":24,"rateCI":[37.5,79.2],"gapCI":[0,50],"lostLord":10,"remnantWins":0,"meanRounds":21.1},"race4":{"games":24,"wins":7,"draws":4,"losses":13,"timeouts":4,"rate":29.2,"v124Wins":7,"v124Seats":24,"v124Rate":29.2,"matchedRate":29.2,"gapPP":0,"maps":24,"rateCI":[12.5,50],"gapCI":[-29.2,29.2],"lostLord":13,"remnantWins":0,"meanRounds":25.4},"race5":{"games":24,"wins":9,"draws":3,"losses":12,"timeouts":3,"rate":37.5,"v124Wins":10,"v124Seats":24,"v124Rate":41.7,"matchedRate":41.7,"gapPP":-4.2,"maps":24,"rateCI":[20.8,58.3],"gapCI":[-33.3,25],"lostLord":12,"remnantWins":0,"meanRounds":21.5},"seat1":{"games":72,"wins":42,"draws":7,"losses":23,"timeouts":7,"rate":58.3,"v124Wins":29,"v124Seats":72,"v124Rate":40.3,"matchedRate":40.3,"gapPP":18.1,"maps":72,"rateCI":[47.2,69.4],"gapCI":[0,34.7],"lostLord":23,"remnantWins":0,"meanRounds":21.6},"seat2":{"games":72,"wins":39,"draws":4,"losses":29,"timeouts":4,"rate":54.2,"v124Wins":23,"v124Seats":72,"v124Rate":31.9,"matchedRate":31.9,"gapPP":22.2,"maps":72,"rateCI":[43.1,65.3],"gapCI":[4.2,38.9],"lostLord":29,"remnantWins":0,"meanRounds":20.2}},"three":{"all":{"games":216,"wins":99,"draws":10,"losses":107,"timeouts":10,"rate":45.8,"v124Wins":107,"v124Seats":432,"v124Rate":24.8,"matchedRate":24.8,"gapPP":21.1,"maps":72,"rateCI":[39.8,51.9],"gapCI":[12,30.3],"lostLord":108,"remnantWins":0,"meanRounds":26.2},"three":{"games":216,"wins":99,"draws":10,"losses":107,"timeouts":10,"rate":45.8,"v124Wins":107,"v124Seats":432,"v124Rate":24.8,"matchedRate":24.8,"gapPP":21.1,"maps":72,"rateCI":[39.8,51.9],"gapCI":[12,30.3],"lostLord":108,"remnantWins":0,"meanRounds":26.2},"fog":{"games":144,"wins":72,"draws":9,"losses":63,"timeouts":9,"rate":50,"v124Wins":63,"v124Seats":288,"v124Rate":21.9,"matchedRate":21.9,"gapPP":28.1,"maps":48,"rateCI":[43.8,56.3],"gapCI":[18.4,37.5],"lostLord":64,"remnantWins":0,"meanRounds":29},"partial":{"games":36,"wins":16,"draws":0,"losses":20,"timeouts":0,"rate":44.4,"v124Wins":20,"v124Seats":72,"v124Rate":27.8,"matchedRate":27.8,"gapPP":16.7,"maps":12,"rateCI":[25,61.1],"gapCI":[-12.5,41.7],"lostLord":20,"remnantWins":0,"meanRounds":20.6},"clear":{"games":36,"wins":11,"draws":1,"losses":24,"timeouts":1,"rate":30.6,"v124Wins":24,"v124Seats":72,"v124Rate":33.3,"matchedRate":33.3,"gapPP":-2.8,"maps":12,"rateCI":[16.7,44.4],"gapCI":[-23.6,19.4],"lostLord":24,"remnantWins":0,"meanRounds":20.2},"one":{"games":108,"wins":53,"draws":9,"losses":46,"timeouts":9,"rate":49.1,"v124Wins":46,"v124Seats":216,"v124Rate":21.3,"matchedRate":21.3,"gapPP":27.8,"maps":36,"rateCI":[41.7,56.5],"gapCI":[15.7,39.4],"lostLord":47,"remnantWins":0,"meanRounds":31.9},"two":{"games":36,"wins":19,"draws":0,"losses":17,"timeouts":0,"rate":52.8,"v124Wins":17,"v124Seats":72,"v124Rate":23.6,"matchedRate":23.6,"gapPP":29.2,"maps":12,"rateCI":[38.9,66.7],"gapCI":[8.3,50],"lostLord":17,"remnantWins":0,"meanRounds":23.5},"open":{"games":36,"wins":8,"draws":0,"losses":28,"timeouts":0,"rate":22.2,"v124Wins":28,"v124Seats":72,"v124Rate":38.9,"matchedRate":38.9,"gapPP":-16.7,"maps":12,"rateCI":[11.1,33.3],"gapCI":[-33.3,0],"lostLord":28,"remnantWins":0,"meanRounds":12.8},"restricted":{"games":180,"wins":91,"draws":10,"losses":79,"timeouts":10,"rate":50.6,"v124Wins":79,"v124Seats":360,"v124Rate":21.9,"matchedRate":21.9,"gapPP":28.6,"maps":60,"rateCI":[44.4,56.7],"gapCI":[19.7,38.1],"lostLord":80,"remnantWins":0,"meanRounds":28.8},"war":{"games":108,"wins":51,"draws":4,"losses":53,"timeouts":4,"rate":47.2,"v124Wins":53,"v124Seats":216,"v124Rate":24.5,"matchedRate":24.5,"gapPP":22.7,"maps":36,"rateCI":[38,55.6],"gapCI":[9.3,36.1],"lostLord":53,"remnantWins":0,"meanRounds":25},"city":{"games":108,"wins":48,"draws":6,"losses":54,"timeouts":6,"rate":44.4,"v124Wins":54,"v124Seats":216,"v124Rate":25,"matchedRate":25,"gapPP":19.4,"maps":36,"rateCI":[36.1,52.8],"gapCI":[6.9,31.5],"lostLord":55,"remnantWins":0,"meanRounds":27.3},"eliminate":{"games":108,"wins":55,"draws":6,"losses":47,"timeouts":6,"rate":50.9,"v124Wins":47,"v124Seats":216,"v124Rate":21.8,"matchedRate":21.8,"gapPP":29.2,"maps":36,"rateCI":[43.5,58.3],"gapCI":[18.1,40.3],"lostLord":48,"remnantWins":0,"meanRounds":29.5},"leaders":{"games":108,"wins":44,"draws":4,"losses":60,"timeouts":4,"rate":40.7,"v124Wins":60,"v124Seats":216,"v124Rate":27.8,"matchedRate":27.8,"gapPP":13,"maps":36,"rateCI":[32.4,49.1],"gapCI":[-0.5,25.9],"lostLord":60,"remnantWins":0,"meanRounds":22.8},"large":{"games":108,"wins":42,"draws":7,"losses":59,"timeouts":7,"rate":38.9,"v124Wins":59,"v124Seats":216,"v124Rate":27.3,"matchedRate":27.3,"gapPP":11.6,"maps":36,"rateCI":[31.5,47.2],"gapCI":[-0.9,24.1],"lostLord":60,"remnantWins":0,"meanRounds":27.1},"poor":{"games":72,"wins":36,"draws":2,"losses":34,"timeouts":2,"rate":50,"v124Wins":34,"v124Seats":144,"v124Rate":23.6,"matchedRate":23.6,"gapPP":26.4,"maps":24,"rateCI":[38.9,61.1],"gapCI":[9.7,42.4],"lostLord":34,"remnantWins":0,"meanRounds":26},"project":{"games":78,"wins":30,"draws":6,"losses":42,"timeouts":6,"rate":38.5,"v124Wins":42,"v124Seats":156,"v124Rate":26.9,"matchedRate":26.9,"gapPP":11.5,"maps":26,"rateCI":[29.5,47.4],"gapCI":[-3.2,25.6],"lostLord":43,"remnantWins":0,"meanRounds":28.2},"sixBuildings":{"games":54,"wins":28,"draws":6,"losses":20,"timeouts":6,"rate":51.9,"v124Wins":20,"v124Seats":108,"v124Rate":18.5,"matchedRate":18.5,"gapPP":33.3,"maps":18,"rateCI":[42.6,61.1],"gapCI":[20.4,47.2],"lostLord":21,"remnantWins":0,"meanRounds":36.1},"categoryCaps":{"games":36,"wins":19,"draws":1,"losses":16,"timeouts":1,"rate":52.8,"v124Wins":16,"v124Seats":72,"v124Rate":22.2,"matchedRate":22.2,"gapPP":30.6,"maps":12,"rateCI":[38.9,66.7],"gapCI":[9.7,51.4],"lostLord":16,"remnantWins":0,"meanRounds":24.9},"shifted":{"games":90,"wins":47,"draws":7,"losses":36,"timeouts":7,"rate":52.2,"v124Wins":36,"v124Seats":180,"v124Rate":20,"matchedRate":20,"gapPP":32.2,"maps":30,"rateCI":[44.4,60],"gapCI":[20.6,43.9],"lostLord":37,"remnantWins":0,"meanRounds":31.6},"fogOne":{"games":108,"wins":53,"draws":9,"losses":46,"timeouts":9,"rate":49.1,"v124Wins":46,"v124Seats":216,"v124Rate":21.3,"matchedRate":21.3,"gapPP":27.8,"maps":36,"rateCI":[41.7,56.5],"gapCI":[15.7,39.4],"lostLord":47,"remnantWins":0,"meanRounds":31.9},"warLeaders":{"games":72,"wins":30,"draws":4,"losses":38,"timeouts":4,"rate":41.7,"v124Wins":38,"v124Seats":144,"v124Rate":26.4,"matchedRate":26.4,"gapPP":15.3,"maps":24,"rateCI":[30.6,52.8],"gapCI":[-2.1,31.9],"lostLord":38,"remnantWins":0,"meanRounds":24.5},"cityEliminate":{"games":72,"wins":34,"draws":6,"losses":32,"timeouts":6,"rate":47.2,"v124Wins":32,"v124Seats":144,"v124Rate":22.2,"matchedRate":22.2,"gapPP":25,"maps":24,"rateCI":[37.5,56.9],"gapCI":[10.4,38.9],"lostLord":33,"remnantWins":0,"meanRounds":31.3},"fogCityEliminate":{"games":54,"wins":28,"draws":6,"losses":20,"timeouts":6,"rate":51.9,"v124Wins":20,"v124Seats":108,"v124Rate":18.5,"matchedRate":18.5,"gapPP":33.3,"maps":18,"rateCI":[42.6,61.1],"gapCI":[20.4,46.3],"lostLord":21,"remnantWins":0,"meanRounds":35.9},"tide3":{"games":14,"wins":7,"draws":1,"losses":6,"timeouts":1,"rate":50,"v124Wins":5,"v124Seats":28,"v124Rate":17.9,"matchedRate":17.9,"gapPP":32.1,"maps":14,"rateCI":[21.4,78.6],"gapCI":[0,60.7],"lostLord":6,"remnantWins":0,"meanRounds":31.9},"race0":{"games":36,"wins":24,"draws":0,"losses":12,"timeouts":0,"rate":66.7,"v124Wins":33,"v124Seats":72,"v124Rate":45.8,"matchedRate":45.8,"gapPP":20.8,"maps":36,"rateCI":[50,80.6],"gapCI":[5.6,37.5],"lostLord":12,"remnantWins":0,"meanRounds":23.4},"race1":{"games":36,"wins":12,"draws":2,"losses":22,"timeouts":2,"rate":33.3,"v124Wins":10,"v124Seats":72,"v124Rate":13.9,"matchedRate":13.9,"gapPP":19.4,"maps":36,"rateCI":[19.4,50],"gapCI":[1.4,37.5],"lostLord":23,"remnantWins":0,"meanRounds":25.3},"race2":{"games":36,"wins":17,"draws":2,"losses":17,"timeouts":2,"rate":47.2,"v124Wins":18,"v124Seats":72,"v124Rate":25,"matchedRate":25,"gapPP":22.2,"maps":36,"rateCI":[30.6,63.9],"gapCI":[4.2,40.3],"lostLord":17,"remnantWins":0,"meanRounds":25.8},"race3":{"games":36,"wins":20,"draws":0,"losses":16,"timeouts":0,"rate":55.6,"v124Wins":20,"v124Seats":72,"v124Rate":27.8,"matchedRate":27.8,"gapPP":27.8,"maps":36,"rateCI":[38.9,72.2],"gapCI":[11.1,44.4],"lostLord":16,"remnantWins":0,"meanRounds":27.8},"race4":{"games":36,"wins":13,"draws":3,"losses":20,"timeouts":3,"rate":36.1,"v124Wins":13,"v124Seats":72,"v124Rate":18.1,"matchedRate":18.1,"gapPP":18.1,"maps":36,"rateCI":[19.4,52.8],"gapCI":[0,36.1],"lostLord":20,"remnantWins":0,"meanRounds":25.9},"race5":{"games":36,"wins":13,"draws":3,"losses":20,"timeouts":3,"rate":36.1,"v124Wins":13,"v124Seats":72,"v124Rate":18.1,"matchedRate":18.1,"gapPP":18.1,"maps":36,"rateCI":[19.4,52.8],"gapCI":[1.4,36.1],"lostLord":20,"remnantWins":0,"meanRounds":28.6},"seat1":{"games":72,"wins":50,"draws":2,"losses":20,"timeouts":2,"rate":69.4,"v124Wins":61,"v124Seats":144,"v124Rate":42.4,"matchedRate":42.4,"gapPP":27.1,"maps":72,"rateCI":[58.3,79.2],"gapCI":[13.9,39.6],"lostLord":20,"remnantWins":0,"meanRounds":27},"seat2":{"games":72,"wins":22,"draws":6,"losses":44,"timeouts":6,"rate":30.6,"v124Wins":24,"v124Seats":144,"v124Rate":16.7,"matchedRate":16.7,"gapPP":13.9,"maps":72,"rateCI":[20.8,41.7],"gapCI":[2.8,25.7],"lostLord":45,"remnantWins":0,"meanRounds":25.8},"seat3":{"games":72,"wins":27,"draws":2,"losses":43,"timeouts":2,"rate":37.5,"v124Wins":22,"v124Seats":144,"v124Rate":15.3,"matchedRate":15.3,"gapPP":22.2,"maps":72,"rateCI":[26.4,48.6],"gapCI":[10.4,34],"lostLord":43,"remnantWins":0,"meanRounds":25.7}},"four":{"all":{"games":288,"wins":129,"draws":19,"losses":140,"timeouts":19,"rate":44.8,"v124Wins":140,"v124Seats":864,"v124Rate":16.2,"matchedRate":16.2,"gapPP":28.6,"maps":72,"rateCI":[39.6,50],"gapCI":[21.8,35.4],"lostLord":144,"remnantWins":2,"meanRounds":30.8},"four":{"games":288,"wins":129,"draws":19,"losses":140,"timeouts":19,"rate":44.8,"v124Wins":140,"v124Seats":864,"v124Rate":16.2,"matchedRate":16.2,"gapPP":28.6,"maps":72,"rateCI":[39.6,50],"gapCI":[21.8,35.4],"lostLord":144,"remnantWins":2,"meanRounds":30.8},"fog":{"games":192,"wins":92,"draws":13,"losses":87,"timeouts":13,"rate":47.9,"v124Wins":87,"v124Seats":576,"v124Rate":15.1,"matchedRate":15.1,"gapPP":32.8,"maps":48,"rateCI":[41.1,55.2],"gapCI":[24.1,42],"lostLord":90,"remnantWins":2,"meanRounds":33.9},"partial":{"games":48,"wins":18,"draws":0,"losses":30,"timeouts":0,"rate":37.5,"v124Wins":30,"v124Seats":144,"v124Rate":20.8,"matchedRate":20.8,"gapPP":16.7,"maps":12,"rateCI":[25,50],"gapCI":[0,33.3],"lostLord":30,"remnantWins":0,"meanRounds":21.1},"clear":{"games":48,"wins":19,"draws":6,"losses":23,"timeouts":6,"rate":39.6,"v124Wins":23,"v124Seats":144,"v124Rate":16,"matchedRate":16,"gapPP":23.6,"maps":12,"rateCI":[33.3,45.8],"gapCI":[15.3,31.9],"lostLord":24,"remnantWins":0,"meanRounds":28.3},"one":{"games":144,"wins":70,"draws":11,"losses":63,"timeouts":11,"rate":48.6,"v124Wins":63,"v124Seats":432,"v124Rate":14.6,"matchedRate":14.6,"gapPP":34,"maps":36,"rateCI":[40.3,57.6],"gapCI":[23.4,44.9],"lostLord":65,"remnantWins":1,"meanRounds":37.3},"two":{"games":48,"wins":20,"draws":5,"losses":23,"timeouts":5,"rate":41.7,"v124Wins":23,"v124Seats":144,"v124Rate":16,"matchedRate":16,"gapPP":25.7,"maps":12,"rateCI":[29.2,54.2],"gapCI":[10.4,41],"lostLord":25,"remnantWins":1,"meanRounds":26.3},"open":{"games":48,"wins":17,"draws":0,"losses":31,"timeouts":0,"rate":35.4,"v124Wins":31,"v124Seats":144,"v124Rate":21.5,"matchedRate":21.5,"gapPP":13.9,"maps":12,"rateCI":[29.2,41.7],"gapCI":[5.6,22.2],"lostLord":31,"remnantWins":0,"meanRounds":16.1},"restricted":{"games":240,"wins":112,"draws":19,"losses":109,"timeouts":19,"rate":46.7,"v124Wins":109,"v124Seats":720,"v124Rate":15.1,"matchedRate":15.1,"gapPP":31.5,"maps":60,"rateCI":[40.4,53.3],"gapCI":[23.8,39.7],"lostLord":113,"remnantWins":2,"meanRounds":33.8},"war":{"games":144,"wins":65,"draws":13,"losses":66,"timeouts":13,"rate":45.1,"v124Wins":66,"v124Seats":432,"v124Rate":15.3,"matchedRate":15.3,"gapPP":29.9,"maps":36,"rateCI":[36.8,54.2],"gapCI":[19.4,41.2],"lostLord":67,"remnantWins":0,"meanRounds":29.7},"city":{"games":144,"wins":64,"draws":6,"losses":74,"timeouts":6,"rate":44.4,"v124Wins":74,"v124Seats":432,"v124Rate":17.1,"matchedRate":17.1,"gapPP":27.3,"maps":36,"rateCI":[37.5,51.4],"gapCI":[18.5,36.1],"lostLord":77,"remnantWins":2,"meanRounds":32},"eliminate":{"games":144,"wins":64,"draws":8,"losses":72,"timeouts":8,"rate":44.4,"v124Wins":72,"v124Seats":432,"v124Rate":16.7,"matchedRate":16.7,"gapPP":27.8,"maps":36,"rateCI":[38.2,51.4],"gapCI":[19.4,36.6],"lostLord":74,"remnantWins":2,"meanRounds":34},"leaders":{"games":144,"wins":65,"draws":11,"losses":68,"timeouts":11,"rate":45.1,"v124Wins":68,"v124Seats":432,"v124Rate":15.7,"matchedRate":15.7,"gapPP":29.4,"maps":36,"rateCI":[36.8,54.2],"gapCI":[18.8,40.7],"lostLord":70,"remnantWins":0,"meanRounds":27.7},"large":{"games":144,"wins":58,"draws":12,"losses":74,"timeouts":12,"rate":40.3,"v124Wins":74,"v124Seats":432,"v124Rate":17.1,"matchedRate":17.1,"gapPP":23.1,"maps":36,"rateCI":[33.3,47.9],"gapCI":[13.9,32.9],"lostLord":77,"remnantWins":1,"meanRounds":31},"poor":{"games":96,"wins":50,"draws":4,"losses":42,"timeouts":4,"rate":52.1,"v124Wins":42,"v124Seats":288,"v124Rate":14.6,"matchedRate":14.6,"gapPP":37.5,"maps":24,"rateCI":[41.7,62.5],"gapCI":[24.3,51.4],"lostLord":44,"remnantWins":1,"meanRounds":30.3},"project":{"games":100,"wins":42,"draws":4,"losses":54,"timeouts":4,"rate":42,"v124Wins":54,"v124Seats":300,"v124Rate":18,"matchedRate":18,"gapPP":24,"maps":25,"rateCI":[34,51],"gapCI":[13.3,35.3],"lostLord":55,"remnantWins":1,"meanRounds":33.1},"sixBuildings":{"games":64,"wins":31,"draws":3,"losses":30,"timeouts":3,"rate":48.4,"v124Wins":30,"v124Seats":192,"v124Rate":15.6,"matchedRate":15.6,"gapPP":32.8,"maps":16,"rateCI":[37.5,60.9],"gapCI":[18.2,49],"lostLord":31,"remnantWins":1,"meanRounds":41.5},"categoryCaps":{"games":48,"wins":22,"draws":3,"losses":23,"timeouts":3,"rate":45.8,"v124Wins":23,"v124Seats":144,"v124Rate":16,"matchedRate":16,"gapPP":29.9,"maps":12,"rateCI":[33.3,58.3],"gapCI":[13.2,47.2],"lostLord":23,"remnantWins":0,"meanRounds":30.7},"shifted":{"games":112,"wins":53,"draws":6,"losses":53,"timeouts":6,"rate":47.3,"v124Wins":53,"v124Seats":336,"v124Rate":15.8,"matchedRate":15.8,"gapPP":31.5,"maps":28,"rateCI":[39.3,56.3],"gapCI":[20.5,43.2],"lostLord":54,"remnantWins":1,"meanRounds":36.8},"fogOne":{"games":144,"wins":70,"draws":11,"losses":63,"timeouts":11,"rate":48.6,"v124Wins":63,"v124Seats":432,"v124Rate":14.6,"matchedRate":14.6,"gapPP":34,"maps":36,"rateCI":[40.3,57.6],"gapCI":[23.4,44.9],"lostLord":65,"remnantWins":1,"meanRounds":37.3},"warLeaders":{"games":96,"wins":45,"draws":10,"losses":41,"timeouts":10,"rate":46.9,"v124Wins":41,"v124Seats":288,"v124Rate":14.2,"matchedRate":14.2,"gapPP":32.6,"maps":24,"rateCI":[36.5,58.3],"gapCI":[19.8,47.2],"lostLord":42,"remnantWins":0,"meanRounds":29.8},"cityEliminate":{"games":96,"wins":44,"draws":5,"losses":47,"timeouts":5,"rate":45.8,"v124Wins":47,"v124Seats":288,"v124Rate":16.3,"matchedRate":16.3,"gapPP":29.5,"maps":24,"rateCI":[38.5,54.2],"gapCI":[20.1,40.6],"lostLord":49,"remnantWins":2,"meanRounds":36.3},"fogCityEliminate":{"games":72,"wins":33,"draws":4,"losses":35,"timeouts":4,"rate":45.8,"v124Wins":35,"v124Seats":216,"v124Rate":16.2,"matchedRate":16.2,"gapPP":29.6,"maps":18,"rateCI":[36.1,56.9],"gapCI":[16.7,43.5],"lostLord":37,"remnantWins":2,"meanRounds":39.3},"tide4":{"games":48,"wins":11,"draws":4,"losses":33,"timeouts":4,"rate":22.9,"v124Wins":7,"v124Seats":144,"v124Rate":4.9,"matchedRate":4.9,"gapPP":18.1,"maps":48,"rateCI":[12.5,35.4],"gapCI":[6.3,30.6],"lostLord":34,"remnantWins":1,"meanRounds":30},"dusk4":{"games":48,"wins":21,"draws":5,"losses":22,"timeouts":5,"rate":43.8,"v124Wins":14,"v124Seats":144,"v124Rate":9.7,"matchedRate":9.7,"gapPP":34,"maps":48,"rateCI":[29.2,58.3],"gapCI":[20.8,48.6],"lostLord":25,"remnantWins":1,"meanRounds":31},"race0":{"games":48,"wins":31,"draws":0,"losses":17,"timeouts":0,"rate":64.6,"v124Wins":34,"v124Seats":144,"v124Rate":23.6,"matchedRate":23.6,"gapPP":41,"maps":48,"rateCI":[52.1,77.1],"gapCI":[27.8,54.9],"lostLord":17,"remnantWins":0,"meanRounds":27.8},"race1":{"games":48,"wins":21,"draws":5,"losses":22,"timeouts":5,"rate":43.8,"v124Wins":14,"v124Seats":144,"v124Rate":9.7,"matchedRate":9.7,"gapPP":34,"maps":48,"rateCI":[29.2,58.3],"gapCI":[20.8,48.6],"lostLord":25,"remnantWins":1,"meanRounds":31},"race2":{"games":48,"wins":25,"draws":1,"losses":22,"timeouts":1,"rate":52.1,"v124Wins":38,"v124Seats":144,"v124Rate":26.4,"matchedRate":26.4,"gapPP":25.7,"maps":48,"rateCI":[37.5,66.7],"gapCI":[11.1,40.3],"lostLord":22,"remnantWins":0,"meanRounds":29.1},"race3":{"games":48,"wins":27,"draws":7,"losses":14,"timeouts":7,"rate":56.3,"v124Wins":34,"v124Seats":144,"v124Rate":23.6,"matchedRate":23.6,"gapPP":32.6,"maps":48,"rateCI":[41.7,70.8],"gapCI":[17.4,47.9],"lostLord":14,"remnantWins":0,"meanRounds":35.4},"race4":{"games":48,"wins":11,"draws":4,"losses":33,"timeouts":4,"rate":22.9,"v124Wins":7,"v124Seats":144,"v124Rate":4.9,"matchedRate":4.9,"gapPP":18.1,"maps":48,"rateCI":[12.5,35.4],"gapCI":[6.3,30.6],"lostLord":34,"remnantWins":1,"meanRounds":30},"race5":{"games":48,"wins":14,"draws":2,"losses":32,"timeouts":2,"rate":29.2,"v124Wins":13,"v124Seats":144,"v124Rate":9,"matchedRate":9,"gapPP":20.1,"maps":48,"rateCI":[16.7,41.7],"gapCI":[6.3,34.7],"lostLord":32,"remnantWins":0,"meanRounds":31.7},"seat1":{"games":72,"wins":34,"draws":2,"losses":36,"timeouts":2,"rate":47.2,"v124Wins":40,"v124Seats":216,"v124Rate":18.5,"matchedRate":18.5,"gapPP":28.7,"maps":72,"rateCI":[36.1,58.3],"gapCI":[16.7,40.3],"lostLord":37,"remnantWins":1,"meanRounds":29.3},"seat2":{"games":72,"wins":35,"draws":8,"losses":29,"timeouts":8,"rate":48.6,"v124Wins":40,"v124Seats":216,"v124Rate":18.5,"matchedRate":18.5,"gapPP":30.1,"maps":72,"rateCI":[37.5,61.1],"gapCI":[18.5,42.1],"lostLord":30,"remnantWins":0,"meanRounds":32.5},"seat3":{"games":72,"wins":30,"draws":4,"losses":38,"timeouts":4,"rate":41.7,"v124Wins":35,"v124Seats":216,"v124Rate":16.2,"matchedRate":16.2,"gapPP":25.5,"maps":72,"rateCI":[30.6,52.8],"gapCI":[13.9,37],"lostLord":38,"remnantWins":0,"meanRounds":30.8},"seat4":{"games":72,"wins":30,"draws":5,"losses":37,"timeouts":5,"rate":41.7,"v124Wins":25,"v124Seats":216,"v124Rate":11.6,"matchedRate":11.6,"gapPP":30.1,"maps":72,"rateCI":[30.6,52.8],"gapCI":[19,41.2],"lostLord":39,"remnantWins":1,"meanRounds":30.8}}},[{"zh":"晨辉人族","en":"Dawnfolk"},{"zh":"暮影亡灵","en":"Duskborn"},{"zh":"苔林精灵","en":"Moss Elves"},{"zh":"熔炉矮人","en":"Forge Dwarves"},{"zh":"潮汐海族","en":"Tidekin"},{"zh":"云翼族","en":"Skywings"}])</script>
+<script>(function compare(report){
+  const el=id=>document.getElementById(id)
+  function paint(){
+    const lang=document.documentElement.lang
+    const t=(a,b)=>lang==='en'?b:a
+    const selected=document.querySelector('#sides [aria-pressed="true"]').value
+    const v=report[selected==='summary'?'all':selected]
+    const sign=value=>(value>0?'+':'')+value.toFixed(1)
+    const interval=v.gapCI?'95% ['+v.gapCI.map(sign).join(', ')+']':t('样本不足或无变异','Sparse or constant')
+    el('priorHeading').textContent=t('同图换用 V13.0','Same games with V13.0')
+    el('priorScope').textContent=t('各版本 '+v.games+' 局',v.games+' games per version')
+    el('oldRate').textContent=t('V13.0 胜率','V13.0 win rate')
+    el('oldValue').textContent=v.previousRate.toFixed(1)+'%'
+    el('oldScore').textContent=t(v.previousWins+' 胜',v.previousWins+' wins')
+    el('deltaName').textContent=t('新赢 / 丢掉的胜局','Wins gained / lost')
+    el('deltaValue').textContent=v.gained+' / '+v.lost
+    el('deltaKept').textContent=t('两版都赢 '+v.kept+' 局',v.kept+' won by both')
+    el('gainName').textContent=t('V13.1 胜率变化 · 百分点','V13.1 change · pp')
+    el('gainValue').textContent=sign(v.gapPP)
+    el('gainValue').className=!v.gapCI?'':v.gapCI[0]>0?'high':v.gapCI[1]<0?'low':''
+    el('gainCI').textContent=interval
+    el('pairNote').textContent=t('在相同的地图、种族和席位上，V13.1 和 V13.0 分别对战 V12.4。两版各自获胜、另一版未赢的场次计为新赢或丢掉的胜局。区间按地图配对重采样。','V13.1 and V13.0 each face V12.4 on identical maps, factions and seats. Gains and losses count games won by only one version. Intervals use paired map resampling.')
+  }
+  for(const id of ['sides','language'])el(id).addEventListener('click',paint)
+  paint()
+})({"all":{"games":648,"maps":216,"wins":309,"previousWins":262,"rate":47.7,"previousRate":40.4,"kept":197,"gained":112,"lost":65,"neither":274,"gapPP":7.3,"gapCI":[2.8,11.7]},"duel":{"games":144,"maps":72,"wins":81,"previousWins":81,"rate":56.3,"previousRate":56.3,"kept":62,"gained":19,"lost":19,"neither":44,"gapPP":0,"gapCI":[-9,9]},"three":{"games":216,"maps":72,"wins":99,"previousWins":84,"rate":45.8,"previousRate":38.9,"kept":61,"gained":38,"lost":23,"neither":94,"gapPP":6.9,"gapCI":[-0.5,14.8]},"four":{"games":288,"maps":72,"wins":129,"previousWins":97,"rate":44.8,"previousRate":33.7,"kept":74,"gained":55,"lost":23,"neither":136,"gapPP":11.1,"gapCI":[4.5,17.7]},"fog":{"games":432,"maps":144,"wins":219,"previousWins":190,"rate":50.7,"previousRate":44,"kept":136,"gained":83,"lost":54,"neither":159,"gapPP":6.7,"gapCI":[0.9,12.5]},"one":{"games":324,"maps":108,"wins":167,"previousWins":148,"rate":51.5,"previousRate":45.7,"kept":102,"gained":65,"lost":46,"neither":111,"gapPP":5.9,"gapCI":[-1.2,13.3]},"two":{"games":108,"maps":36,"wins":53,"previousWins":45,"rate":49.1,"previousRate":41.7,"kept":34,"gained":19,"lost":11,"neither":44,"gapPP":7.4,"gapCI":[-1.9,16.7]},"open":{"games":108,"maps":36,"wins":40,"previousWins":40,"rate":37,"previousRate":37,"kept":40,"gained":0,"lost":0,"neither":68,"gapPP":0,"gapCI":null},"categoryCaps":{"games":108,"maps":36,"wins":49,"previousWins":29,"rate":45.4,"previousRate":26.9,"kept":21,"gained":28,"lost":8,"neither":51,"gapPP":18.5,"gapCI":[8.3,28.7]},"sixBuildings":{"games":152,"maps":51,"wins":90,"previousWins":68,"rate":59.2,"previousRate":44.7,"kept":56,"gained":34,"lost":12,"neither":50,"gapPP":14.5,"gapCI":[5.3,23.7]},"war":{"games":348,"maps":120,"wins":157,"previousWins":155,"rate":45.1,"previousRate":44.5,"kept":108,"gained":49,"lost":47,"neither":144,"gapPP":0.6,"gapCI":[-5.5,6.6]},"city":{"games":300,"maps":96,"wins":152,"previousWins":107,"rate":50.7,"previousRate":35.7,"kept":89,"gained":63,"lost":18,"neither":130,"gapPP":15,"gapCI":[9,21.3]},"leaders":{"games":348,"maps":120,"wins":154,"previousWins":147,"rate":44.3,"previousRate":42.2,"kept":100,"gained":54,"lost":47,"neither":147,"gapPP":2,"gapCI":[-4,8.3]},"eliminate":{"games":300,"maps":96,"wins":155,"previousWins":115,"rate":51.7,"previousRate":38.3,"kept":97,"gained":58,"lost":18,"neither":127,"gapPP":13.3,"gapCI":[7.7,19.3]},"fogOne":{"games":324,"maps":108,"wins":167,"previousWins":148,"rate":51.5,"previousRate":45.7,"kept":102,"gained":65,"lost":46,"neither":111,"gapPP":5.9,"gapCI":[-1.2,13.3]},"tide3":{"games":14,"maps":14,"wins":7,"previousWins":3,"rate":50,"previousRate":21.4,"kept":3,"gained":4,"lost":0,"neither":7,"gapPP":28.6,"gapCI":[7.1,50]},"tide4":{"games":48,"maps":48,"wins":11,"previousWins":7,"rate":22.9,"previousRate":14.6,"kept":5,"gained":6,"lost":2,"neither":35,"gapPP":8.3,"gapCI":[-2.1,18.8]},"dusk4":{"games":48,"maps":48,"wins":21,"previousWins":15,"rate":43.8,"previousRate":31.3,"kept":13,"gained":8,"lost":2,"neither":25,"gapPP":12.5,"gapCI":[0,25]},"race0":{"games":108,"maps":108,"wins":72,"previousWins":68,"rate":66.7,"previousRate":63,"kept":54,"gained":18,"lost":14,"neither":22,"gapPP":3.7,"gapCI":[-6.5,13.9]},"race1":{"games":108,"maps":108,"wins":50,"previousWins":45,"rate":46.3,"previousRate":41.7,"kept":36,"gained":14,"lost":9,"neither":49,"gapPP":4.6,"gapCI":[-3.7,13]},"race2":{"games":108,"maps":108,"wins":59,"previousWins":54,"rate":54.6,"previousRate":50,"kept":38,"gained":21,"lost":16,"neither":33,"gapPP":4.6,"gapCI":[-6.5,15.7]},"race3":{"games":108,"maps":108,"wins":61,"previousWins":59,"rate":56.5,"previousRate":54.6,"kept":46,"gained":15,"lost":13,"neither":34,"gapPP":1.9,"gapCI":[-7.4,11.1]},"race4":{"games":108,"maps":108,"wins":31,"previousWins":24,"rate":28.7,"previousRate":22.2,"kept":15,"gained":16,"lost":9,"neither":68,"gapPP":6.5,"gapCI":[-1.9,15.7]},"race5":{"games":108,"maps":108,"wins":36,"previousWins":12,"rate":33.3,"previousRate":11.1,"kept":8,"gained":28,"lost":4,"neither":68,"gapPP":22.2,"gapCI":[13,31.5]}})</script>
+</body>
+</html>

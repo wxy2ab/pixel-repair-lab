@@ -1,0 +1,12 @@
+{
+  "digest": "30b4c4805733da0efe5ef9486c8baebab168d796e9aa3759d63a1cb2666715b4",
+  "sha256": "c51b6a93c08df039b129fa5b32d98a3160c7a24beda9e96bc2767d8e60ba1123",
+  "stats": [
+    {
+      "plan": "rampart",
+      "games": 66,
+      "wins": 33,
+      "draws": 12
+    }
+  ]
+}

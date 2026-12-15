@@ -1,0 +1,116 @@
+{
+  "duel": {
+    "old12b": {
+      "games": 40,
+      "wins": 15,
+      "draws": 1
+    },
+    "old12c": {
+      "games": 40,
+      "wins": 16,
+      "draws": 1
+    },
+    "new12b": {
+      "games": 40,
+      "wins": 28,
+      "draws": 2
+    },
+    "new12c": {
+      "games": 40,
+      "wins": 24,
+      "draws": 1
+    },
+    "rules12b": {
+      "gained": 15,
+      "lost": 2
+    },
+    "rules12c": {
+      "gained": 10,
+      "lost": 2
+    },
+    "policyOld": {
+      "gained": 5,
+      "lost": 4
+    },
+    "policyNew": {
+      "gained": 3,
+      "lost": 7
+    }
+  },
+  "triad": {
+    "old12b": {
+      "games": 18,
+      "wins": 1,
+      "draws": 3
+    },
+    "old12c": {
+      "games": 18,
+      "wins": 0,
+      "draws": 3
+    },
+    "new12b": {
+      "games": 18,
+      "wins": 1,
+      "draws": 6
+    },
+    "new12c": {
+      "games": 18,
+      "wins": 4,
+      "draws": 5
+    },
+    "rules12b": {
+      "gained": 1,
+      "lost": 1
+    },
+    "rules12c": {
+      "gained": 4,
+      "lost": 0
+    },
+    "policyOld": {
+      "gained": 0,
+      "lost": 1
+    },
+    "policyNew": {
+      "gained": 3,
+      "lost": 0
+    }
+  },
+  "wide": {
+    "old12b": {
+      "games": 11,
+      "wins": 0,
+      "draws": 1
+    },
+    "old12c": {
+      "games": 11,
+      "wins": 0,
+      "draws": 1
+    },
+    "new12b": {
+      "games": 11,
+      "wins": 3,
+      "draws": 2
+    },
+    "new12c": {
+      "games": 11,
+      "wins": 2,
+      "draws": 3
+    },
+    "rules12b": {
+      "gained": 3,
+      "lost": 0
+    },
+    "rules12c": {
+      "gained": 2,
+      "lost": 0
+    },
+    "policyOld": {
+      "gained": 0,
+      "lost": 0
+    },
+    "policyNew": {
+      "gained": 1,
+      "lost": 2
+    }
+  }
+}

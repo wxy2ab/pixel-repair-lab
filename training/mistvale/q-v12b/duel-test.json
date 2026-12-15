@@ -1,0 +1,31 @@
+{
+  "digest": "c46e305bef2900d93e76f53b72ec3b4df7e848070eb8873779a1ceeed5c9d0ba",
+  "maps": 48,
+  "sha256": "7ab50f7975e3a492429d28090fe7098b83538dee01a2744b04cf679d3f0f75f8",
+  "stats": [
+    {
+      "plan": "muster",
+      "played": 15,
+      "wins": 11,
+      "draws": 1
+    },
+    {
+      "plan": "salvo",
+      "played": 30,
+      "wins": 21,
+      "draws": 1
+    },
+    {
+      "plan": "pincer",
+      "played": 29,
+      "wins": 10,
+      "draws": 3
+    },
+    {
+      "plan": "expedition",
+      "played": 22,
+      "wins": 11,
+      "draws": 0
+    }
+  ]
+}

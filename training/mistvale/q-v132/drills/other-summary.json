@@ -1,0 +1,175 @@
+{
+  "sha": "a7e5f5ea485d660223ca8ad93edfacb201020ea59d4d7be1bcccd3ec9575286b",
+  "all": {
+    "hold": {
+      "maps": 96,
+      "changed": 0,
+      "better": 0,
+      "worse": 0,
+      "meanHP": 18.206597222222218,
+      "deltaHP": 0
+    },
+    "greedy": {
+      "maps": 96,
+      "changed": 77,
+      "better": 28,
+      "worse": 35,
+      "meanHP": 15.093749999999998,
+      "deltaHP": -3.1128472222222214
+    },
+    "beam": {
+      "maps": 96,
+      "changed": 93,
+      "better": 32,
+      "worse": 53,
+      "meanHP": 10.664930555555555,
+      "deltaHP": -7.541666666666668
+    },
+    "response": {
+      "maps": 96,
+      "changed": 35,
+      "better": 21,
+      "worse": 12,
+      "meanHP": 20.56597222222222,
+      "deltaHP": 2.3593750000000004
+    }
+  },
+  "byTerrain": {
+    "pass": {
+      "hold": {
+        "maps": 24,
+        "changed": 0,
+        "better": 0,
+        "worse": 0,
+        "meanHP": 16.569444444444446,
+        "deltaHP": 0
+      },
+      "greedy": {
+        "maps": 24,
+        "changed": 20,
+        "better": 9,
+        "worse": 7,
+        "meanHP": 14.305555555555555,
+        "deltaHP": -2.2638888888888893
+      },
+      "beam": {
+        "maps": 24,
+        "changed": 24,
+        "better": 8,
+        "worse": 14,
+        "meanHP": 8.284722222222223,
+        "deltaHP": -8.284722222222221
+      },
+      "response": {
+        "maps": 24,
+        "changed": 4,
+        "better": 2,
+        "worse": 2,
+        "meanHP": 16.4375,
+        "deltaHP": -0.13194444444444434
+      }
+    },
+    "fork": {
+      "hold": {
+        "maps": 24,
+        "changed": 0,
+        "better": 0,
+        "worse": 0,
+        "meanHP": 17.069444444444446,
+        "deltaHP": 0
+      },
+      "greedy": {
+        "maps": 24,
+        "changed": 22,
+        "better": 6,
+        "worse": 13,
+        "meanHP": 11.888888888888891,
+        "deltaHP": -5.180555555555555
+      },
+      "beam": {
+        "maps": 24,
+        "changed": 24,
+        "better": 6,
+        "worse": 15,
+        "meanHP": 9.79861111111111,
+        "deltaHP": -7.270833333333335
+      },
+      "response": {
+        "maps": 24,
+        "changed": 10,
+        "better": 5,
+        "worse": 5,
+        "meanHP": 18.611111111111107,
+        "deltaHP": 1.5416666666666672
+      }
+    },
+    "wood": {
+      "hold": {
+        "maps": 24,
+        "changed": 0,
+        "better": 0,
+        "worse": 0,
+        "meanHP": 29.444444444444446,
+        "deltaHP": 0
+      },
+      "greedy": {
+        "maps": 24,
+        "changed": 17,
+        "better": 6,
+        "worse": 7,
+        "meanHP": 27.097222222222225,
+        "deltaHP": -2.3472222222222223
+      },
+      "beam": {
+        "maps": 24,
+        "changed": 22,
+        "better": 7,
+        "worse": 12,
+        "meanHP": 18.138888888888893,
+        "deltaHP": -11.305555555555555
+      },
+      "response": {
+        "maps": 24,
+        "changed": 9,
+        "better": 5,
+        "worse": 3,
+        "meanHP": 31.95138888888889,
+        "deltaHP": 2.506944444444445
+      }
+    },
+    "open": {
+      "hold": {
+        "maps": 24,
+        "changed": 0,
+        "better": 0,
+        "worse": 0,
+        "meanHP": 9.743055555555555,
+        "deltaHP": 0
+      },
+      "greedy": {
+        "maps": 24,
+        "changed": 18,
+        "better": 7,
+        "worse": 8,
+        "meanHP": 7.083333333333332,
+        "deltaHP": -2.6597222222222228
+      },
+      "beam": {
+        "maps": 24,
+        "changed": 23,
+        "better": 11,
+        "worse": 12,
+        "meanHP": 6.437500000000001,
+        "deltaHP": -3.3055555555555554
+      },
+      "response": {
+        "maps": 24,
+        "changed": 12,
+        "better": 9,
+        "worse": 2,
+        "meanHP": 15.263888888888886,
+        "deltaHP": 5.520833333333335
+      }
+    }
+  }
+}

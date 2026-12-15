@@ -1,0 +1,12 @@
+{
+  "id": "safety/safe",
+  "challenger": "v136b",
+  "rival": "v131",
+  "digest": "efe311091aeedba293b5efe07e23ccf0b0c7fa49b2fd9b961ed49d2bb4b71c2b",
+  "sha": "bfc2aa53cb9ec03654e8698f03b0bd00a748a03034c475c232bb18500bc2b7ee",
+  "maps": 144,
+  "games": 432,
+  "wins": 160,
+  "timeouts": 145,
+  "active": 79
+}

@@ -1,0 +1,37 @@
+{
+  "train": {
+    "magic": {
+      "wins": 5,
+      "prior": 6,
+      "timeouts": 20,
+      "gained": 3,
+      "lost": 4,
+      "byRival": {
+        "v124": 0,
+        "v131": -1
+      },
+      "gapCI": [
+        -12.5,
+        8.3
+      ]
+    },
+    "bow": {
+      "wins": 5,
+      "prior": 6,
+      "timeouts": 18,
+      "gained": 2,
+      "lost": 3,
+      "byRival": {
+        "v124": 0,
+        "v131": -1
+      },
+      "gapCI": [
+        -10.4,
+        6.3
+      ]
+    }
+  },
+  "choice": null,
+  "confirm": null,
+  "selected": "front"
+}

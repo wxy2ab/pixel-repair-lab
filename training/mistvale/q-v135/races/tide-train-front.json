@@ -1,0 +1,35 @@
+{
+  "digest": "18c64b79b02a363a8ed82f45ef273d8895c37dc1e1ffed9cb7242cb886904b7d",
+  "sha": "92d9658f69360cdf879a3ba97c37cdc4939ddf86959388028136048f41fc1d31",
+  "changed": 0,
+  "v124": {
+    "games": 24,
+    "maps": 24,
+    "wins": 3,
+    "previousWins": 3,
+    "rate": 12.5,
+    "previousRate": 12.5,
+    "kept": 3,
+    "gained": 0,
+    "lost": 0,
+    "neither": 21,
+    "gapPP": 0,
+    "gapCI": null,
+    "timeouts": 1
+  },
+  "v131": {
+    "games": 24,
+    "maps": 24,
+    "wins": 3,
+    "previousWins": 3,
+    "rate": 12.5,
+    "previousRate": 12.5,
+    "kept": 3,
+    "gained": 0,
+    "lost": 0,
+    "neither": 21,
+    "gapPP": 0,
+    "gapCI": null,
+    "timeouts": 17
+  }
+}

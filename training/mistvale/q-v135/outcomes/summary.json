@@ -1,0 +1,440 @@
+{
+  "hashes": {
+    "../q-v133/head/final": "2f8db1300c73ba40844649f9c1fe65d6958ef7df93fd9d3b7009bd32eeed50a1",
+    "../q-v134/ember/replay": "ad9b207454bdbdb13d6600a820aafd823ee3e94b6be3d5b2b42ef9f42b6f2c7f",
+    "replay/final": "334ac959492bdcb89d480da2430476b9606396c842558950d9f5dc6a6d91156e"
+  },
+  "sha": "87ab674730da1fce9ddd8e3c6fae8cff286c40b35e6946fbb7dff569a0e4762e",
+  "seats": "one-based",
+  "all": {
+    "timeoutsBefore": 126,
+    "wins": 17,
+    "stillTimedOut": 103,
+    "lost": 6,
+    "captures": {
+      "combined": {
+        "total": 61,
+        "games": 17,
+        "lordAlive": 43,
+        "gamesLordAlive": 16,
+        "ownKillsAfterCapture": 23
+      },
+      "market": {
+        "total": 27,
+        "games": 16,
+        "lordAlive": 17,
+        "gamesLordAlive": 12,
+        "ownKillsAfterCapture": 12
+      },
+      "sanctum": {
+        "total": 34,
+        "games": 16,
+        "lordAlive": 26,
+        "gamesLordAlive": 13,
+        "ownKillsAfterCapture": 19
+      }
+    },
+    "lords": {
+      "deaths": 45,
+      "ownKills": 38,
+      "counterKills": 0,
+      "ownKillGames": 17,
+      "attemptsBoth": 18,
+      "hitsBoth": 18,
+      "multiUnitAttempts": 29,
+      "multiUnitHits": 29,
+      "hitsBothOrMultiUnit": 35,
+      "gamesHitsBothOrMultiUnit": 17,
+      "hitsBothOrMultiUnitAfterRaid": 21,
+      "gamesHitsBothOrMultiUnitAfterRaid": 14,
+      "ownDamage": 4421,
+      "ownActiveDamage": 4107,
+      "ownDamageOnOwnKills": 3943,
+      "ownDamageInFinalTwoOnOwnKills": 2463
+    },
+    "examples": [
+      {
+        "seed": 1056295353,
+        "seat": 3,
+        "group": "persistent",
+        "rounds": 56,
+        "victim": 1,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 46,
+          "attempts": 2,
+          "units": 2,
+          "hitUnits": 2,
+          "damage": 48
+        },
+        "last": {
+          "round": 47,
+          "attempts": 3,
+          "units": 3,
+          "hitUnits": 3,
+          "damage": 40
+        },
+        "raids": [
+          {
+            "step": 2380,
+            "round": 46,
+            "pos": "3,13",
+            "type": "sanctum",
+            "from": 1,
+            "level": 3,
+            "lordAlive": true
+          }
+        ],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 174,
+        "activeDamage": 150,
+        "othersDamage": 0,
+        "healing": 38,
+        "potions": 1
+      },
+      {
+        "seed": 1054031222,
+        "seat": 1,
+        "group": "persistent",
+        "rounds": 32,
+        "victim": 3,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 30,
+          "attempts": 3,
+          "units": 3,
+          "hitUnits": 3,
+          "damage": 64
+        },
+        "last": {
+          "round": 31,
+          "attempts": 2,
+          "units": 2,
+          "hitUnits": 2,
+          "damage": 21
+        },
+        "raids": [
+          {
+            "step": 1403,
+            "round": 30,
+            "pos": "5,3",
+            "type": "sanctum",
+            "from": 3,
+            "level": 3,
+            "lordAlive": true
+          }
+        ],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 85,
+        "activeDamage": 85,
+        "othersDamage": 0,
+        "healing": 5,
+        "potions": 0
+      },
+      {
+        "seed": 1060533396,
+        "seat": 3,
+        "group": "persistent",
+        "rounds": 34,
+        "victim": 4,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 30,
+          "attempts": 1,
+          "units": 1,
+          "hitUnits": 1,
+          "damage": 28
+        },
+        "last": {
+          "round": 31,
+          "attempts": 2,
+          "units": 2,
+          "hitUnits": 2,
+          "damage": 25
+        },
+        "raids": [
+          {
+            "step": 1584,
+            "round": 28,
+            "pos": "4,2",
+            "type": "sanctum",
+            "from": 4,
+            "level": 3,
+            "lordAlive": true
+          }
+        ],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 104,
+        "activeDamage": 104,
+        "othersDamage": 0,
+        "healing": 5,
+        "potions": 0
+      }
+    ]
+  },
+  "persistent": {
+    "timeoutsBefore": 98,
+    "wins": 16,
+    "stillTimedOut": 77,
+    "lost": 5,
+    "captures": {
+      "combined": {
+        "total": 60,
+        "games": 16,
+        "lordAlive": 43,
+        "gamesLordAlive": 16,
+        "ownKillsAfterCapture": 23
+      },
+      "market": {
+        "total": 26,
+        "games": 15,
+        "lordAlive": 17,
+        "gamesLordAlive": 12,
+        "ownKillsAfterCapture": 12
+      },
+      "sanctum": {
+        "total": 34,
+        "games": 16,
+        "lordAlive": 26,
+        "gamesLordAlive": 13,
+        "ownKillsAfterCapture": 19
+      }
+    },
+    "lords": {
+      "deaths": 42,
+      "ownKills": 36,
+      "counterKills": 0,
+      "ownKillGames": 16,
+      "attemptsBoth": 17,
+      "hitsBoth": 17,
+      "multiUnitAttempts": 27,
+      "multiUnitHits": 27,
+      "hitsBothOrMultiUnit": 33,
+      "gamesHitsBothOrMultiUnit": 16,
+      "hitsBothOrMultiUnitAfterRaid": 21,
+      "gamesHitsBothOrMultiUnitAfterRaid": 14,
+      "ownDamage": 4165,
+      "ownActiveDamage": 3851,
+      "ownDamageOnOwnKills": 3687,
+      "ownDamageInFinalTwoOnOwnKills": 2336
+    },
+    "examples": [
+      {
+        "seed": 1056295353,
+        "seat": 3,
+        "group": "persistent",
+        "rounds": 56,
+        "victim": 1,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 46,
+          "attempts": 2,
+          "units": 2,
+          "hitUnits": 2,
+          "damage": 48
+        },
+        "last": {
+          "round": 47,
+          "attempts": 3,
+          "units": 3,
+          "hitUnits": 3,
+          "damage": 40
+        },
+        "raids": [
+          {
+            "step": 2380,
+            "round": 46,
+            "pos": "3,13",
+            "type": "sanctum",
+            "from": 1,
+            "level": 3,
+            "lordAlive": true
+          }
+        ],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 174,
+        "activeDamage": 150,
+        "othersDamage": 0,
+        "healing": 38,
+        "potions": 1
+      },
+      {
+        "seed": 1054031222,
+        "seat": 1,
+        "group": "persistent",
+        "rounds": 32,
+        "victim": 3,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 30,
+          "attempts": 3,
+          "units": 3,
+          "hitUnits": 3,
+          "damage": 64
+        },
+        "last": {
+          "round": 31,
+          "attempts": 2,
+          "units": 2,
+          "hitUnits": 2,
+          "damage": 21
+        },
+        "raids": [
+          {
+            "step": 1403,
+            "round": 30,
+            "pos": "5,3",
+            "type": "sanctum",
+            "from": 3,
+            "level": 3,
+            "lordAlive": true
+          }
+        ],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 85,
+        "activeDamage": 85,
+        "othersDamage": 0,
+        "healing": 5,
+        "potions": 0
+      },
+      {
+        "seed": 1060533396,
+        "seat": 3,
+        "group": "persistent",
+        "rounds": 34,
+        "victim": 4,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 30,
+          "attempts": 1,
+          "units": 1,
+          "hitUnits": 1,
+          "damage": 28
+        },
+        "last": {
+          "round": 31,
+          "attempts": 2,
+          "units": 2,
+          "hitUnits": 2,
+          "damage": 25
+        },
+        "raids": [
+          {
+            "step": 1584,
+            "round": 28,
+            "pos": "4,2",
+            "type": "sanctum",
+            "from": 4,
+            "level": 3,
+            "lordAlive": true
+          }
+        ],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 104,
+        "activeDamage": 104,
+        "othersDamage": 0,
+        "healing": 5,
+        "potions": 0
+      }
+    ]
+  },
+  "added": {
+    "timeoutsBefore": 28,
+    "wins": 1,
+    "stillTimedOut": 26,
+    "lost": 1,
+    "captures": {
+      "combined": {
+        "total": 1,
+        "games": 1,
+        "lordAlive": 0,
+        "gamesLordAlive": 0,
+        "ownKillsAfterCapture": 0
+      },
+      "market": {
+        "total": 1,
+        "games": 1,
+        "lordAlive": 0,
+        "gamesLordAlive": 0,
+        "ownKillsAfterCapture": 0
+      },
+      "sanctum": {
+        "total": 0,
+        "games": 0,
+        "lordAlive": 0,
+        "gamesLordAlive": 0,
+        "ownKillsAfterCapture": 0
+      }
+    },
+    "lords": {
+      "deaths": 3,
+      "ownKills": 2,
+      "counterKills": 0,
+      "ownKillGames": 1,
+      "attemptsBoth": 1,
+      "hitsBoth": 1,
+      "multiUnitAttempts": 2,
+      "multiUnitHits": 2,
+      "hitsBothOrMultiUnit": 2,
+      "gamesHitsBothOrMultiUnit": 1,
+      "hitsBothOrMultiUnitAfterRaid": 0,
+      "gamesHitsBothOrMultiUnitAfterRaid": 0,
+      "ownDamage": 256,
+      "ownActiveDamage": 256,
+      "ownDamageOnOwnKills": 256,
+      "ownDamageInFinalTwoOnOwnKills": 127
+    },
+    "examples": [
+      {
+        "seed": 1069546440,
+        "seat": 4,
+        "group": "added",
+        "rounds": 36,
+        "victim": 3,
+        "ownKill": true,
+        "mode": "attack",
+        "prior": {
+          "round": 34,
+          "attempts": 1,
+          "units": 1,
+          "hitUnits": 1,
+          "damage": 18
+        },
+        "last": {
+          "round": 35,
+          "attempts": 3,
+          "units": 3,
+          "hitUnits": 3,
+          "damage": 54
+        },
+        "raids": [],
+        "attemptsBoth": true,
+        "hitsBoth": true,
+        "focus": true,
+        "damage": 156,
+        "activeDamage": 156,
+        "othersDamage": 0,
+        "healing": 64,
+        "potions": 3
+      }
+    ]
+  }
+}

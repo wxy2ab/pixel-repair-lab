@@ -1,0 +1,13 @@
+{
+  "split": "train",
+  "arm": "tempo",
+  "count": 84,
+  "model": "acbd5226d4c502b0d5de215bc8b3d7738e701a8214ad195ef0cce82a9c775762",
+  "games": 252,
+  "sha": "81c9ad7390a2077b4bb20cab85785b313d57624b438f8cfc7f679c863c06adf6",
+  "wins": 144,
+  "timeouts": 7,
+  "changed": 164,
+  "actions": 583,
+  "pairs": 0
+}

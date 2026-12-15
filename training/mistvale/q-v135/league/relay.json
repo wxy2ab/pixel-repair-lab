@@ -1,0 +1,11 @@
+{
+  "key": "league/relay",
+  "rival": "v131",
+  "digest": "42f25c90627037ee4c7852bfeebd5a80290cef4928c4dd38dcd83ed4883f617c",
+  "sha": "9ed112e1508163c6a91d1310dc636ff5e95bd1b9e778c5519bcdf86f0aa0cfb5",
+  "games": 144,
+  "maps": 144,
+  "wins": 48,
+  "timeouts": 50,
+  "changed": 91
+}

@@ -1,0 +1,11 @@
+{
+  "key": "transfer/reserve",
+  "rival": "v124",
+  "digest": "58db9e9f8f0b029e93ffd487b8bcea2a655dddb66d8a9831f1b98f549ecdeb3d",
+  "sha": "646380ea14b36d3b48cf114725021fb54ef5cb5a230a961f904f2f9f84fdc67e",
+  "games": 324,
+  "maps": 108,
+  "wins": 175,
+  "timeouts": 17,
+  "changed": 172
+}
