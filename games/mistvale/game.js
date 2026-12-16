@@ -25,12 +25,26 @@
   const bookSlot=(id,trial=false)=>'mistvale:'+id+(trial?':skirmish':'')+':v1'
   let superPilot=false, villageTaps=0, goldTaps=0
   const largeMapTrial=11
-  const largeMapModels=[1362,136,135,134,133,132,131,13,12,largeMapTrial]
+  // Use release order. Both 1372 and 1362 predate 1310 (V13.10).
+  const largeMapModels=[1312,1311,1310,139,138,1372,137,1362,136,135,134,133,132,131,13,12,largeMapTrial]
+  const autoStage=M.v1313Model?.weights?.stage
+  const autoVersion=Number.isSafeInteger(autoStage)&&autoStage>=0?(autoStage?'#'+autoStage:'V13.12'):''
+  if(autoVersion)largeMapModels.unshift(1313)
   const largeMapControllers=[...largeMapModels,10,9,8,7,5]
+  const controllerName=v=>v===1372?'v137b':v===1362?'v136b':v===12?'v12d':'v'+v
   const largeMapEnabled=()=>largeMapModels.includes(M.qTrial)
+  const commanderActive=()=>pilot&&superPilot&&!focus&&style==='balanced'&&heroMode==='assist'
   const rematches=M.mistvaleRematches()
   let previousTrial
+  // Keep plans private as each accepted order replaces the live board.
+  // Include any older controller acting as the selected model's fallback.
+  function carryLargeMap(before,after=null){
+    const first=largeMapModels.indexOf(M.qTrial)
+    if(first<0)return
+    for(let i=first;i<largeMapModels.length;i++)M[controllerName(largeMapModels[i])+'Carry']?.(before,after)
+  }
   function leaveLargeMap(){
+    carryLargeMap(s)
     // Restore only an override made by this switch, never another active trial.
     if(previousTrial!==undefined&&largeMapEnabled())M.qTrial=previousTrial
     previousTrial=undefined
@@ -658,6 +672,7 @@
     if(!events)return false
     undo=['move','travel'].includes(action.kind)&&!before.side?{state:before,id:action.id,history:history.slice()}:null
     const id=['recruit','hireHero'].includes(action.kind)?events[0].id:action.id??selected?.id
+    carryLargeMap(before,before.side||commanderActive()?after:null)
     s=after
     const current=get(id)
     selected=current&&known(current)?current:lord()
@@ -736,12 +751,12 @@
       if(!pilot&&!s.side)break
       // Research opt-in is memory-only. Keep ordinary autoplay, player
       // directives and all unsupported scenarios on their existing route.
-      if(!steps&&!s.side&&pilot&&superPilot&&!focus&&style==='balanced'&&heroMode==='assist'){
+      if(!steps&&!s.side&&commanderActive()){
         if(M.qTrial===4||M.qTrial===6||largeMapControllers.includes(M.qTrial)){
           const trial=M.qTrial
-          const versions=trial>=7?largeMapControllers.filter(v=>v<=trial):[trial]
+          const versions=trial>=7?largeMapControllers.slice(largeMapControllers.indexOf(trial)):[trial]
           for(const version of versions){
-            const prefix=version===1362?'v136b':version===12?'v12d':'v'+version
+            const prefix=controllerName(version)
             const model=version>=7?M[prefix+'Model']:undefined
             // Both versions share the V10 economy doctrines. Only the
             // first eligible controller may handle a manual rematch.
@@ -1020,6 +1035,14 @@
             ${btn('largeModel:135',T('V13.5 围城版','V13.5 Siegecraft'))}
             ${btn('largeModel:136',T('V13.6 复盘版','V13.6 Replay'))}
             ${btn('largeModel:1362',T('V13.6b 收尾版','V13.6b Finisher'))}
+            ${btn('largeModel:137',T('V13.7 连携版','V13.7 Campaigner'))}
+            ${btn('largeModel:1372',T('V13.7b 接力版','V13.7b Relay'))}
+            ${btn('largeModel:138',T('V13.8 潮变版','V13.8 Tides'))}
+            ${btn('largeModel:139',T('V13.9 协同版','V13.9 Teamwork'))}
+            ${btn('largeModel:1310',T('V13.10 合击版','V13.10 Coordination'))}
+            ${btn('largeModel:1311',T('V13.11 单回合协同版','V13.11 Turn Synergy'))}
+            ${btn('largeModel:1312',T('V13.12 进攻协同版','V13.12 Offensive Support'))}
+            ${autoVersion?btn('largeModel:1313',T('自训模型 ','Self-trained ')+autoVersion):''}
           </div>
         </div>
         <p class="muted">${T('选择「均衡」「辅助培养」，优先对手设为「自动」，再选「托管一回合」或「连续托管」。仅本图有效，刷新后关闭。',
@@ -1616,6 +1639,7 @@
     }
     if(action==='stop'&&pilot){
       pilot=''
+      carryLargeMap(s)
       tell(s.side?T('本轮敌军行动完毕后交回控制。','Control returns after the opposing armies finish.'):T('已停止托管','Autoplay stopped'))
       commands()
       return
@@ -1686,6 +1710,7 @@
       case 'largeMap':
         if(page==='autoplay'&&active()&&superPilot&&M.v7Supported?.(s)){
           if(largeMapEnabled()){
+            carryLargeMap(s)
             M.qTrial=previousTrial??false
             previousTrial=undefined
           }else{
@@ -1698,6 +1723,7 @@
       case 'largeModel':
         if(page==='autoplay'&&active()&&superPilot&&largeMapEnabled()&&M.v7Supported?.(s)
             &&largeMapModels.includes(+arg)){
+          if(M.qTrial!==+arg)carryLargeMap(s)
           M.qTrial=+arg
           paintLargeMapSwitch()
         }

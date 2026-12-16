@@ -1,0 +1,12 @@
+{
+  "id": "school/muster",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 7,
+  "duration": 11,
+  "simulations": 314,
+  "active": 299,
+  "games": 324,
+  "wins": 70,
+  "timeouts": 69,
+  "sha": "aee2f17efea5004579ccd05ce457333bc3a7d09ea0ae11577242fa11f45542da"
+}

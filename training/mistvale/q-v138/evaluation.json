@@ -1,0 +1,4347 @@
+{
+  "files": {
+    "train/1": "08672192f3ee5998d6287d50c29ef8c69a47904c70bf52bea620f1993b7580f8",
+    "train/2": "4353587510c5f44e129aae759d608cb0792ce57f3c41dc6dc39551bd86141a56",
+    "train/3": "73d86bd7983e89bed12cdf9cf115befa7c3b6e8183d8d02cc21c2b174b2d75ed",
+    "repair/1": "5cf1b6cc22cf4c6ae24aa7e0fb10c53412c19a7f437827706520488762c02a18",
+    "repair/2": "5b3104741b3d5121cd57e75b508bbdfd7ebc7e0df676cc4986fef39973bcfce9",
+    "control/opening": "ff2febaf3d23ec46e284c09cce830370156d564620d8f5017eb99e065496bbc1",
+    "random/base": "e31c5a6ee2fac3e1712b1533419854e91e8da725cfb7a17d5349dbdcbc9d35b7",
+    "random/fixed": "bfffd93b390834a1c65eec9caf0788dde924e1f3efb7c34582fe56a48318816b",
+    "random/final": "07a9028848944b2ee2d829b40872d49c74f6beec243896de22b80bb74075ebd1",
+    "shift/base": "9788cef6dfd33a8069923495b6ec6c6f4d2fbec04ebab6b94b55514cab9f669f",
+    "shift/fixed": "f67dfcd78f5426f0410500f6203e49699bfbe58dd7d3beb7772737fc9393b893",
+    "shift/final": "d4f9a51348172b3270e6c0c031f6bf59d1c27b6ebd8a9e2f71e7848c0a4e91ff",
+    "mirror/base": "5d89de5a0b8057e6aa8831765e3f73429afbdae1ddd96c8d131b2532ae139ee9",
+    "mirror/final": "5a5bcf0bc44b3d7a9e3888455ffc66da6e40b83649b7fd95028d2855cb090dd4",
+    "tide/base": "7eda9d303455d5d6a10774bc6ee5bb6d6f81c1d7c64b7d1fafa8dbf928965897",
+    "tide/fixed": "2374eb00d3f2e14786216dec43b95816d5483b877cce0c7ca4ff58d3de8b6da7",
+    "tide/final": "17d35034f0d42198b7bf67a4ee78c876e9ac554bd30b0366774cae2529d23f4f",
+    "q-v137/relay/base": "887f30a7d5db7fb1c4cd537e282a5052fe688456cc942e371208c6a9c60efdce",
+    "q-v137/relay/reserveCorps": "8a9c25693a890e9ff57764721e7539e5f210a0d4ef01e38e1e5fefdd3785f83f",
+    "history/final": "b1f8d2b9ac4592f1f2ff54f80bc87dabf188198bed49045dd0afbaef0d71ab50"
+  },
+  "hashes": {
+    "base": "b3b764b7aa3d2afeb6330dd6d0739b39a24eac583cf83ac66414d93fc00f82f0",
+    "fixed": "b3b764b7aa3d2afeb6330dd6d0739b39a24eac583cf83ac66414d93fc00f82f0",
+    "final": "ba55837bbbc7b1fef599aed4cc1339e7b923cf9df9ccaed6a98b5081375fa57a"
+  },
+  "inventory": {
+    "historical": {
+      "files": 320,
+      "seeds": 9286,
+      "terrains": 7878
+    },
+    "training": {
+      "records": 720,
+      "maps": 720,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "repair": {
+      "records": 192,
+      "maps": 192,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "replication": {
+      "records": 60,
+      "maps": 60,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "random": {
+      "records": 108,
+      "maps": 108,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "shift": {
+      "records": 54,
+      "maps": 54,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "mirror": {
+      "records": 36,
+      "maps": 36,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "tide": {
+      "records": 60,
+      "maps": 60,
+      "reused": 0,
+      "historicalSeeds": 0,
+      "historicalTerrain": 0
+    },
+    "history": {
+      "records": 108,
+      "maps": 108,
+      "reused": 0,
+      "historicalSeeds": 108,
+      "historicalTerrain": 108
+    }
+  },
+  "decisive": "Win with a surviving lord, at most one own casualty and at most 40% of the turn limit used.",
+  "intervals": "95% paired bootstrap by map, stratified by side count, 4000 draws. Null for sparse or degenerate intervals.",
+  "historyNote": "Reused V13.7b relay maps and archived references. Hero availability in fog was corrected for V13.8.",
+  "random": {
+    "rival": "v135",
+    "rotations": true,
+    "all": {
+      "base": {
+        "games": 324,
+        "wins": 87,
+        "timeouts": 72,
+        "activeTimeouts": 46,
+        "majorityTimeouts": 18,
+        "losses": 165,
+        "rate": 26.9,
+        "eliminatedTimeouts": 26,
+        "decisive": 13,
+        "decisiveRate": 4
+      },
+      "final": {
+        "games": 324,
+        "wins": 197,
+        "timeouts": 33,
+        "activeTimeouts": 21,
+        "majorityTimeouts": 10,
+        "losses": 94,
+        "rate": 60.8,
+        "eliminatedTimeouts": 12,
+        "decisive": 9,
+        "decisiveRate": 2.8
+      },
+      "vsBase": {
+        "games": 324,
+        "maps": 108,
+        "wins": 197,
+        "previousWins": 87,
+        "rate": 60.8,
+        "previousRate": 26.9,
+        "kept": 80,
+        "gained": 117,
+        "lost": 7,
+        "neither": 120,
+        "gapPP": 34,
+        "gapCI": [
+          28.4,
+          39.5
+        ],
+        "changed": 304,
+        "rescued": 43,
+        "defeated": 14,
+        "added": 18,
+        "netTimeouts": 39,
+        "fromWins": {
+          "games": 87,
+          "wins": 80,
+          "losses": 3,
+          "timeouts": 4,
+          "majorityTimeouts": 3
+        },
+        "fromLosses": {
+          "games": 165,
+          "wins": 74,
+          "losses": 77,
+          "timeouts": 14,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 72,
+          "wins": 43,
+          "losses": 14,
+          "timeouts": 15,
+          "majorityTimeouts": 4
+        },
+        "majority": {
+          "games": 18,
+          "wins": 13,
+          "losses": 3,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 9
+      },
+      "fixed": {
+        "games": 324,
+        "wins": 141,
+        "timeouts": 62,
+        "activeTimeouts": 34,
+        "majorityTimeouts": 18,
+        "losses": 121,
+        "rate": 43.5,
+        "eliminatedTimeouts": 28,
+        "decisive": 13,
+        "decisiveRate": 4
+      },
+      "vsFixed": {
+        "games": 324,
+        "maps": 108,
+        "wins": 197,
+        "previousWins": 141,
+        "rate": 60.8,
+        "previousRate": 43.5,
+        "kept": 119,
+        "gained": 78,
+        "lost": 22,
+        "neither": 105,
+        "gapPP": 17.3,
+        "gapCI": [
+          12,
+          22.8
+        ],
+        "changed": 304,
+        "rescued": 40,
+        "defeated": 11,
+        "added": 22,
+        "netTimeouts": 29,
+        "fromWins": {
+          "games": 141,
+          "wins": 119,
+          "losses": 16,
+          "timeouts": 6,
+          "majorityTimeouts": 3
+        },
+        "fromLosses": {
+          "games": 121,
+          "wins": 38,
+          "losses": 67,
+          "timeouts": 16,
+          "majorityTimeouts": 6
+        },
+        "fromTimeouts": {
+          "games": 62,
+          "wins": 40,
+          "losses": 11,
+          "timeouts": 11,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 18,
+          "wins": 15,
+          "losses": 1,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 9
+      },
+      "matched": {
+        "games": 324,
+        "wins": 197,
+        "draws": 33,
+        "losses": 94,
+        "timeouts": 33,
+        "rate": 60.8,
+        "matchedRate": 15.4,
+        "gapPP": 45.4,
+        "maps": 108,
+        "rateCI": [
+          55.9,
+          65.7
+        ],
+        "gapCI": [
+          38.2,
+          52.3
+        ],
+        "lostLord": 106,
+        "remnantWins": 0,
+        "meanRounds": 30.6,
+        "rivalWins": 94,
+        "rivalSeats": 720,
+        "rivalRate": 13.1
+      }
+    },
+    "duel": {
+      "base": {
+        "games": 72,
+        "wins": 33,
+        "timeouts": 6,
+        "activeTimeouts": 6,
+        "majorityTimeouts": 3,
+        "losses": 33,
+        "rate": 45.8,
+        "eliminatedTimeouts": 0,
+        "decisive": 9,
+        "decisiveRate": 12.5
+      },
+      "final": {
+        "games": 72,
+        "wins": 48,
+        "timeouts": 5,
+        "activeTimeouts": 5,
+        "majorityTimeouts": 4,
+        "losses": 19,
+        "rate": 66.7,
+        "eliminatedTimeouts": 0,
+        "decisive": 6,
+        "decisiveRate": 8.3
+      },
+      "vsBase": {
+        "games": 72,
+        "maps": 36,
+        "wins": 48,
+        "previousWins": 33,
+        "rate": 66.7,
+        "previousRate": 45.8,
+        "kept": 31,
+        "gained": 17,
+        "lost": 2,
+        "neither": 22,
+        "gapPP": 20.8,
+        "gapCI": [
+          11.1,
+          31.9
+        ],
+        "changed": 63,
+        "rescued": 5,
+        "defeated": 0,
+        "added": 4,
+        "netTimeouts": 1,
+        "fromWins": {
+          "games": 33,
+          "wins": 31,
+          "losses": 1,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 33,
+          "wins": 12,
+          "losses": 18,
+          "timeouts": 3,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 6,
+          "wins": 5,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 3,
+          "wins": 3,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 4
+      },
+      "fixed": {
+        "games": 72,
+        "wins": 41,
+        "timeouts": 6,
+        "activeTimeouts": 6,
+        "majorityTimeouts": 3,
+        "losses": 25,
+        "rate": 56.9,
+        "eliminatedTimeouts": 0,
+        "decisive": 9,
+        "decisiveRate": 12.5
+      },
+      "vsFixed": {
+        "games": 72,
+        "maps": 36,
+        "wins": 48,
+        "previousWins": 41,
+        "rate": 66.7,
+        "previousRate": 56.9,
+        "kept": 39,
+        "gained": 9,
+        "lost": 2,
+        "neither": 22,
+        "gapPP": 9.7,
+        "gapCI": [
+          1.4,
+          18.1
+        ],
+        "changed": 63,
+        "rescued": 5,
+        "defeated": 0,
+        "added": 4,
+        "netTimeouts": 1,
+        "fromWins": {
+          "games": 41,
+          "wins": 39,
+          "losses": 2,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 25,
+          "wins": 4,
+          "losses": 17,
+          "timeouts": 4,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 6,
+          "wins": 5,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 3,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 3
+      },
+      "matched": {
+        "games": 72,
+        "wins": 48,
+        "draws": 5,
+        "losses": 19,
+        "timeouts": 5,
+        "rate": 66.7,
+        "matchedRate": 26.4,
+        "gapPP": 40.3,
+        "maps": 36,
+        "rateCI": [
+          58.3,
+          75
+        ],
+        "gapCI": [
+          23.6,
+          56.9
+        ],
+        "lostLord": 19,
+        "remnantWins": 0,
+        "meanRounds": 20.7,
+        "rivalWins": 19,
+        "rivalSeats": 72,
+        "rivalRate": 26.4
+      }
+    },
+    "three": {
+      "base": {
+        "games": 108,
+        "wins": 30,
+        "timeouts": 18,
+        "activeTimeouts": 14,
+        "majorityTimeouts": 5,
+        "losses": 60,
+        "rate": 27.8,
+        "eliminatedTimeouts": 4,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "final": {
+        "games": 108,
+        "wins": 64,
+        "timeouts": 8,
+        "activeTimeouts": 6,
+        "majorityTimeouts": 3,
+        "losses": 36,
+        "rate": 59.3,
+        "eliminatedTimeouts": 2,
+        "decisive": 1,
+        "decisiveRate": 0.9
+      },
+      "vsBase": {
+        "games": 108,
+        "maps": 36,
+        "wins": 64,
+        "previousWins": 30,
+        "rate": 59.3,
+        "previousRate": 27.8,
+        "kept": 27,
+        "gained": 37,
+        "lost": 3,
+        "neither": 41,
+        "gapPP": 31.5,
+        "gapCI": [
+          21.3,
+          41.7
+        ],
+        "changed": 104,
+        "rescued": 12,
+        "defeated": 2,
+        "added": 4,
+        "netTimeouts": 10,
+        "fromWins": {
+          "games": 30,
+          "wins": 27,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 60,
+          "wins": 25,
+          "losses": 32,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 18,
+          "wins": 12,
+          "losses": 2,
+          "timeouts": 4,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 5,
+          "wins": 4,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "fixed": {
+        "games": 108,
+        "wins": 47,
+        "timeouts": 20,
+        "activeTimeouts": 12,
+        "majorityTimeouts": 7,
+        "losses": 41,
+        "rate": 43.5,
+        "eliminatedTimeouts": 8,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "vsFixed": {
+        "games": 108,
+        "maps": 36,
+        "wins": 64,
+        "previousWins": 47,
+        "rate": 59.3,
+        "previousRate": 43.5,
+        "kept": 39,
+        "gained": 25,
+        "lost": 8,
+        "neither": 36,
+        "gapPP": 15.7,
+        "gapCI": [
+          6.5,
+          25
+        ],
+        "changed": 104,
+        "rescued": 13,
+        "defeated": 5,
+        "added": 6,
+        "netTimeouts": 12,
+        "fromWins": {
+          "games": 47,
+          "wins": 39,
+          "losses": 5,
+          "timeouts": 3,
+          "majorityTimeouts": 2
+        },
+        "fromLosses": {
+          "games": 41,
+          "wins": 12,
+          "losses": 26,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 20,
+          "wins": 13,
+          "losses": 5,
+          "timeouts": 2,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 7,
+          "wins": 6,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "matched": {
+        "games": 108,
+        "wins": 64,
+        "draws": 8,
+        "losses": 36,
+        "timeouts": 8,
+        "rate": 59.3,
+        "matchedRate": 16.7,
+        "gapPP": 42.6,
+        "maps": 36,
+        "rateCI": [
+          50.9,
+          67.6
+        ],
+        "gapCI": [
+          31,
+          55.6
+        ],
+        "lostLord": 38,
+        "remnantWins": 0,
+        "meanRounds": 30,
+        "rivalWins": 36,
+        "rivalSeats": 216,
+        "rivalRate": 16.7
+      }
+    },
+    "four": {
+      "base": {
+        "games": 144,
+        "wins": 24,
+        "timeouts": 48,
+        "activeTimeouts": 26,
+        "majorityTimeouts": 10,
+        "losses": 72,
+        "rate": 16.7,
+        "eliminatedTimeouts": 22,
+        "decisive": 2,
+        "decisiveRate": 1.4
+      },
+      "final": {
+        "games": 144,
+        "wins": 85,
+        "timeouts": 20,
+        "activeTimeouts": 10,
+        "majorityTimeouts": 3,
+        "losses": 39,
+        "rate": 59,
+        "eliminatedTimeouts": 10,
+        "decisive": 2,
+        "decisiveRate": 1.4
+      },
+      "vsBase": {
+        "games": 144,
+        "maps": 36,
+        "wins": 85,
+        "previousWins": 24,
+        "rate": 59,
+        "previousRate": 16.7,
+        "kept": 22,
+        "gained": 63,
+        "lost": 2,
+        "neither": 57,
+        "gapPP": 42.4,
+        "gapCI": [
+          34,
+          51.4
+        ],
+        "changed": 137,
+        "rescued": 26,
+        "defeated": 12,
+        "added": 10,
+        "netTimeouts": 28,
+        "fromWins": {
+          "games": 24,
+          "wins": 22,
+          "losses": 0,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 72,
+          "wins": 37,
+          "losses": 27,
+          "timeouts": 8,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 48,
+          "wins": 26,
+          "losses": 12,
+          "timeouts": 10,
+          "majorityTimeouts": 2
+        },
+        "majority": {
+          "games": 10,
+          "wins": 6,
+          "losses": 2,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 2
+      },
+      "fixed": {
+        "games": 144,
+        "wins": 53,
+        "timeouts": 36,
+        "activeTimeouts": 16,
+        "majorityTimeouts": 8,
+        "losses": 55,
+        "rate": 36.8,
+        "eliminatedTimeouts": 20,
+        "decisive": 2,
+        "decisiveRate": 1.4
+      },
+      "vsFixed": {
+        "games": 144,
+        "maps": 36,
+        "wins": 85,
+        "previousWins": 53,
+        "rate": 59,
+        "previousRate": 36.8,
+        "kept": 41,
+        "gained": 44,
+        "lost": 12,
+        "neither": 47,
+        "gapPP": 22.2,
+        "gapCI": [
+          13.2,
+          31.9
+        ],
+        "changed": 137,
+        "rescued": 22,
+        "defeated": 6,
+        "added": 12,
+        "netTimeouts": 16,
+        "fromWins": {
+          "games": 53,
+          "wins": 41,
+          "losses": 9,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 55,
+          "wins": 22,
+          "losses": 24,
+          "timeouts": 9,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 36,
+          "wins": 22,
+          "losses": 6,
+          "timeouts": 8,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 8,
+          "wins": 7,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "matched": {
+        "games": 144,
+        "wins": 85,
+        "draws": 20,
+        "losses": 39,
+        "timeouts": 20,
+        "rate": 59,
+        "matchedRate": 9,
+        "gapPP": 50,
+        "maps": 36,
+        "rateCI": [
+          51.4,
+          66.7
+        ],
+        "gapCI": [
+          40,
+          60
+        ],
+        "lostLord": 49,
+        "remnantWins": 0,
+        "meanRounds": 36.1,
+        "rivalWins": 39,
+        "rivalSeats": 432,
+        "rivalRate": 9
+      }
+    },
+    "tide4": {
+      "base": {
+        "games": 24,
+        "wins": 2,
+        "timeouts": 7,
+        "activeTimeouts": 3,
+        "majorityTimeouts": 0,
+        "losses": 15,
+        "rate": 8.3,
+        "eliminatedTimeouts": 4,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 24,
+        "wins": 11,
+        "timeouts": 4,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 1,
+        "losses": 9,
+        "rate": 45.8,
+        "eliminatedTimeouts": 2,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 24,
+        "maps": 24,
+        "wins": 11,
+        "previousWins": 2,
+        "rate": 45.8,
+        "previousRate": 8.3,
+        "kept": 2,
+        "gained": 9,
+        "lost": 0,
+        "neither": 13,
+        "gapPP": 37.5,
+        "gapCI": [
+          20.8,
+          58.3
+        ],
+        "changed": 23,
+        "rescued": 2,
+        "defeated": 2,
+        "added": 1,
+        "netTimeouts": 3,
+        "fromWins": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 15,
+          "wins": 7,
+          "losses": 7,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 7,
+          "wins": 2,
+          "losses": 2,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "fixed": {
+        "games": 24,
+        "wins": 5,
+        "timeouts": 5,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 14,
+        "rate": 20.8,
+        "eliminatedTimeouts": 5,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 24,
+        "maps": 24,
+        "wins": 11,
+        "previousWins": 5,
+        "rate": 45.8,
+        "previousRate": 20.8,
+        "kept": 3,
+        "gained": 8,
+        "lost": 2,
+        "neither": 11,
+        "gapPP": 25,
+        "gapCI": [
+          0,
+          50
+        ],
+        "changed": 23,
+        "rescued": 1,
+        "defeated": 3,
+        "added": 3,
+        "netTimeouts": 1,
+        "fromWins": {
+          "games": 5,
+          "wins": 3,
+          "losses": 2,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 14,
+          "wins": 7,
+          "losses": 4,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 5,
+          "wins": 1,
+          "losses": 3,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "matched": {
+        "games": 24,
+        "wins": 11,
+        "draws": 4,
+        "losses": 9,
+        "timeouts": 4,
+        "rate": 45.8,
+        "matchedRate": 6.9,
+        "gapPP": 38.9,
+        "maps": 24,
+        "rateCI": [
+          25,
+          66.7
+        ],
+        "gapCI": [
+          20.8,
+          58.3
+        ],
+        "lostLord": 11,
+        "remnantWins": 0,
+        "meanRounds": 35.9,
+        "rivalWins": 5,
+        "rivalSeats": 72,
+        "rivalRate": 6.9
+      }
+    }
+  },
+  "shift": {
+    "rival": "v135",
+    "rotations": true,
+    "all": {
+      "base": {
+        "games": 162,
+        "wins": 37,
+        "timeouts": 55,
+        "activeTimeouts": 38,
+        "majorityTimeouts": 14,
+        "losses": 70,
+        "rate": 22.8,
+        "eliminatedTimeouts": 17,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 162,
+        "wins": 102,
+        "timeouts": 22,
+        "activeTimeouts": 13,
+        "majorityTimeouts": 8,
+        "losses": 38,
+        "rate": 63,
+        "eliminatedTimeouts": 9,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 162,
+        "maps": 54,
+        "wins": 102,
+        "previousWins": 37,
+        "rate": 63,
+        "previousRate": 22.8,
+        "kept": 36,
+        "gained": 66,
+        "lost": 1,
+        "neither": 59,
+        "gapPP": 40.1,
+        "gapCI": [
+          32.1,
+          48.8
+        ],
+        "changed": 162,
+        "rescued": 33,
+        "defeated": 10,
+        "added": 10,
+        "netTimeouts": 33,
+        "fromWins": {
+          "games": 37,
+          "wins": 36,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 70,
+          "wins": 33,
+          "losses": 28,
+          "timeouts": 9,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 55,
+          "wins": 33,
+          "losses": 10,
+          "timeouts": 12,
+          "majorityTimeouts": 5
+        },
+        "majority": {
+          "games": 14,
+          "wins": 13,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 8
+      },
+      "fixed": {
+        "games": 162,
+        "wins": 77,
+        "timeouts": 32,
+        "activeTimeouts": 16,
+        "majorityTimeouts": 7,
+        "losses": 53,
+        "rate": 47.5,
+        "eliminatedTimeouts": 16,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 162,
+        "maps": 54,
+        "wins": 102,
+        "previousWins": 77,
+        "rate": 63,
+        "previousRate": 47.5,
+        "kept": 63,
+        "gained": 39,
+        "lost": 14,
+        "neither": 46,
+        "gapPP": 15.4,
+        "gapCI": [
+          6.8,
+          24.1
+        ],
+        "changed": 162,
+        "rescued": 15,
+        "defeated": 11,
+        "added": 16,
+        "netTimeouts": 10,
+        "fromWins": {
+          "games": 77,
+          "wins": 63,
+          "losses": 4,
+          "timeouts": 10,
+          "majorityTimeouts": 6
+        },
+        "fromLosses": {
+          "games": 53,
+          "wins": 24,
+          "losses": 23,
+          "timeouts": 6,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 32,
+          "wins": 15,
+          "losses": 11,
+          "timeouts": 6,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 7,
+          "wins": 3,
+          "losses": 3,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 8
+      },
+      "matched": {
+        "games": 162,
+        "wins": 102,
+        "draws": 22,
+        "losses": 38,
+        "timeouts": 22,
+        "rate": 63,
+        "matchedRate": 11.4,
+        "gapPP": 51.5,
+        "maps": 54,
+        "rateCI": [
+          56.2,
+          69.8
+        ],
+        "gapCI": [
+          42.4,
+          60.7
+        ],
+        "lostLord": 48,
+        "remnantWins": 0,
+        "meanRounds": 38.8,
+        "rivalWins": 38,
+        "rivalSeats": 360,
+        "rivalRate": 10.6
+      }
+    },
+    "duel": {
+      "base": {
+        "games": 36,
+        "wins": 14,
+        "timeouts": 8,
+        "activeTimeouts": 8,
+        "majorityTimeouts": 4,
+        "losses": 14,
+        "rate": 38.9,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 36,
+        "wins": 25,
+        "timeouts": 6,
+        "activeTimeouts": 6,
+        "majorityTimeouts": 4,
+        "losses": 5,
+        "rate": 69.4,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 36,
+        "maps": 18,
+        "wins": 25,
+        "previousWins": 14,
+        "rate": 69.4,
+        "previousRate": 38.9,
+        "kept": 13,
+        "gained": 12,
+        "lost": 1,
+        "neither": 10,
+        "gapPP": 30.6,
+        "gapCI": [
+          13.9,
+          47.2
+        ],
+        "changed": 36,
+        "rescued": 6,
+        "defeated": 0,
+        "added": 4,
+        "netTimeouts": 2,
+        "fromWins": {
+          "games": 14,
+          "wins": 13,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 14,
+          "wins": 6,
+          "losses": 5,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 8,
+          "wins": 6,
+          "losses": 0,
+          "timeouts": 2,
+          "majorityTimeouts": 2
+        },
+        "majority": {
+          "games": 4,
+          "wins": 4,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 4
+      },
+      "fixed": {
+        "games": 36,
+        "wins": 25,
+        "timeouts": 2,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 1,
+        "losses": 9,
+        "rate": 69.4,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 36,
+        "maps": 18,
+        "wins": 25,
+        "previousWins": 25,
+        "rate": 69.4,
+        "previousRate": 69.4,
+        "kept": 21,
+        "gained": 4,
+        "lost": 4,
+        "neither": 7,
+        "gapPP": 0,
+        "gapCI": [
+          -13.9,
+          13.9
+        ],
+        "changed": 36,
+        "rescued": 2,
+        "defeated": 0,
+        "added": 6,
+        "netTimeouts": -4,
+        "fromWins": {
+          "games": 25,
+          "wins": 21,
+          "losses": 0,
+          "timeouts": 4,
+          "majorityTimeouts": 4
+        },
+        "fromLosses": {
+          "games": 9,
+          "wins": 2,
+          "losses": 5,
+          "timeouts": 2,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 1,
+          "wins": 1,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 4
+      },
+      "matched": {
+        "games": 36,
+        "wins": 25,
+        "draws": 6,
+        "losses": 5,
+        "timeouts": 6,
+        "rate": 69.4,
+        "matchedRate": 13.9,
+        "gapPP": 55.6,
+        "maps": 18,
+        "rateCI": [
+          55.6,
+          83.3
+        ],
+        "gapCI": [
+          33.3,
+          75
+        ],
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 30,
+        "rivalWins": 5,
+        "rivalSeats": 36,
+        "rivalRate": 13.9
+      }
+    },
+    "three": {
+      "base": {
+        "games": 54,
+        "wins": 13,
+        "timeouts": 15,
+        "activeTimeouts": 11,
+        "majorityTimeouts": 4,
+        "losses": 26,
+        "rate": 24.1,
+        "eliminatedTimeouts": 4,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 54,
+        "wins": 37,
+        "timeouts": 2,
+        "activeTimeouts": 1,
+        "majorityTimeouts": 1,
+        "losses": 15,
+        "rate": 68.5,
+        "eliminatedTimeouts": 1,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 54,
+        "maps": 18,
+        "wins": 37,
+        "previousWins": 13,
+        "rate": 68.5,
+        "previousRate": 24.1,
+        "kept": 13,
+        "gained": 24,
+        "lost": 0,
+        "neither": 17,
+        "gapPP": 44.4,
+        "gapCI": [
+          33.3,
+          55.6
+        ],
+        "changed": 54,
+        "rescued": 10,
+        "defeated": 5,
+        "added": 2,
+        "netTimeouts": 13,
+        "fromWins": {
+          "games": 13,
+          "wins": 13,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 26,
+          "wins": 14,
+          "losses": 10,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 15,
+          "wins": 10,
+          "losses": 5,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 4,
+          "wins": 4,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "fixed": {
+        "games": 54,
+        "wins": 25,
+        "timeouts": 10,
+        "activeTimeouts": 5,
+        "majorityTimeouts": 3,
+        "losses": 19,
+        "rate": 46.3,
+        "eliminatedTimeouts": 5,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 54,
+        "maps": 18,
+        "wins": 37,
+        "previousWins": 25,
+        "rate": 68.5,
+        "previousRate": 46.3,
+        "kept": 22,
+        "gained": 15,
+        "lost": 3,
+        "neither": 14,
+        "gapPP": 22.2,
+        "gapCI": [
+          9.3,
+          33.3
+        ],
+        "changed": 54,
+        "rescued": 5,
+        "defeated": 4,
+        "added": 1,
+        "netTimeouts": 8,
+        "fromWins": {
+          "games": 25,
+          "wins": 22,
+          "losses": 3,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 19,
+          "wins": 10,
+          "losses": 8,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 10,
+          "wins": 5,
+          "losses": 4,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 3,
+          "wins": 2,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "matched": {
+        "games": 54,
+        "wins": 37,
+        "draws": 2,
+        "losses": 15,
+        "timeouts": 2,
+        "rate": 68.5,
+        "matchedRate": 13.9,
+        "gapPP": 54.6,
+        "maps": 18,
+        "rateCI": [
+          59.3,
+          77.8
+        ],
+        "gapCI": [
+          39.8,
+          69.4
+        ],
+        "lostLord": 17,
+        "remnantWins": 0,
+        "meanRounds": 37.4,
+        "rivalWins": 15,
+        "rivalSeats": 108,
+        "rivalRate": 13.9
+      }
+    },
+    "four": {
+      "base": {
+        "games": 72,
+        "wins": 10,
+        "timeouts": 32,
+        "activeTimeouts": 19,
+        "majorityTimeouts": 6,
+        "losses": 30,
+        "rate": 13.9,
+        "eliminatedTimeouts": 13,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 72,
+        "wins": 40,
+        "timeouts": 14,
+        "activeTimeouts": 6,
+        "majorityTimeouts": 3,
+        "losses": 18,
+        "rate": 55.6,
+        "eliminatedTimeouts": 8,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 72,
+        "maps": 18,
+        "wins": 40,
+        "previousWins": 10,
+        "rate": 55.6,
+        "previousRate": 13.9,
+        "kept": 10,
+        "gained": 30,
+        "lost": 0,
+        "neither": 32,
+        "gapPP": 41.7,
+        "gapCI": [
+          29.2,
+          54.2
+        ],
+        "changed": 72,
+        "rescued": 17,
+        "defeated": 5,
+        "added": 4,
+        "netTimeouts": 18,
+        "fromWins": {
+          "games": 10,
+          "wins": 10,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 30,
+          "wins": 13,
+          "losses": 13,
+          "timeouts": 4,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 32,
+          "wins": 17,
+          "losses": 5,
+          "timeouts": 10,
+          "majorityTimeouts": 3
+        },
+        "majority": {
+          "games": 6,
+          "wins": 5,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "fixed": {
+        "games": 72,
+        "wins": 27,
+        "timeouts": 20,
+        "activeTimeouts": 9,
+        "majorityTimeouts": 3,
+        "losses": 25,
+        "rate": 37.5,
+        "eliminatedTimeouts": 11,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 72,
+        "maps": 18,
+        "wins": 40,
+        "previousWins": 27,
+        "rate": 55.6,
+        "previousRate": 37.5,
+        "kept": 20,
+        "gained": 20,
+        "lost": 7,
+        "neither": 25,
+        "gapPP": 18.1,
+        "gapCI": [
+          1.4,
+          31.9
+        ],
+        "changed": 72,
+        "rescued": 8,
+        "defeated": 7,
+        "added": 9,
+        "netTimeouts": 6,
+        "fromWins": {
+          "games": 27,
+          "wins": 20,
+          "losses": 1,
+          "timeouts": 6,
+          "majorityTimeouts": 2
+        },
+        "fromLosses": {
+          "games": 25,
+          "wins": 12,
+          "losses": 10,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 20,
+          "wins": 8,
+          "losses": 7,
+          "timeouts": 5,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 3,
+          "wins": 0,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "matched": {
+        "games": 72,
+        "wins": 40,
+        "draws": 14,
+        "losses": 18,
+        "timeouts": 14,
+        "rate": 55.6,
+        "matchedRate": 8.3,
+        "gapPP": 47.2,
+        "maps": 18,
+        "rateCI": [
+          43.1,
+          68.1
+        ],
+        "gapCI": [
+          32.9,
+          61.1
+        ],
+        "lostLord": 26,
+        "remnantWins": 0,
+        "meanRounds": 44.2,
+        "rivalWins": 18,
+        "rivalSeats": 216,
+        "rivalRate": 8.3
+      }
+    },
+    "tide4": {
+      "base": {
+        "games": 12,
+        "wins": 0,
+        "timeouts": 5,
+        "activeTimeouts": 1,
+        "majorityTimeouts": 0,
+        "losses": 7,
+        "rate": 0,
+        "eliminatedTimeouts": 4,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 12,
+        "wins": 7,
+        "timeouts": 1,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 4,
+        "rate": 58.3,
+        "eliminatedTimeouts": 1,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 12,
+        "maps": 12,
+        "wins": 7,
+        "previousWins": 0,
+        "rate": 58.3,
+        "previousRate": 0,
+        "kept": 0,
+        "gained": 7,
+        "lost": 0,
+        "neither": 5,
+        "gapPP": 58.3,
+        "gapCI": [
+          33.3,
+          83.3
+        ],
+        "changed": 12,
+        "rescued": 3,
+        "defeated": 1,
+        "added": 0,
+        "netTimeouts": 4,
+        "fromWins": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 7,
+          "wins": 4,
+          "losses": 3,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 5,
+          "wins": 3,
+          "losses": 1,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "fixed": {
+        "games": 12,
+        "wins": 1,
+        "timeouts": 3,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 8,
+        "rate": 8.3,
+        "eliminatedTimeouts": 3,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 12,
+        "maps": 12,
+        "wins": 7,
+        "previousWins": 1,
+        "rate": 58.3,
+        "previousRate": 8.3,
+        "kept": 0,
+        "gained": 7,
+        "lost": 1,
+        "neither": 4,
+        "gapPP": 50,
+        "gapCI": [
+          16.7,
+          83.3
+        ],
+        "changed": 12,
+        "rescued": 3,
+        "defeated": 0,
+        "added": 1,
+        "netTimeouts": 2,
+        "fromWins": {
+          "games": 1,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 8,
+          "wins": 4,
+          "losses": 4,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 3,
+          "wins": 3,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "matched": {
+        "games": 12,
+        "wins": 7,
+        "draws": 1,
+        "losses": 4,
+        "timeouts": 1,
+        "rate": 58.3,
+        "matchedRate": 0,
+        "gapPP": 58.3,
+        "maps": 12,
+        "rateCI": [
+          33.3,
+          83.3
+        ],
+        "gapCI": [
+          33.3,
+          83.3
+        ],
+        "lostLord": 5,
+        "remnantWins": 0,
+        "meanRounds": 43.5,
+        "rivalWins": 0,
+        "rivalSeats": 36,
+        "rivalRate": 0
+      }
+    }
+  },
+  "mirror": {
+    "rival": "fixed",
+    "rotations": true,
+    "all": {
+      "base": {
+        "games": 108,
+        "wins": 35,
+        "timeouts": 4,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 1,
+        "losses": 69,
+        "rate": 32.4,
+        "eliminatedTimeouts": 2,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "final": {
+        "games": 108,
+        "wins": 49,
+        "timeouts": 3,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 2,
+        "losses": 56,
+        "rate": 45.4,
+        "eliminatedTimeouts": 1,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "vsBase": {
+        "games": 108,
+        "maps": 36,
+        "wins": 49,
+        "previousWins": 35,
+        "rate": 45.4,
+        "previousRate": 32.4,
+        "kept": 28,
+        "gained": 21,
+        "lost": 7,
+        "neither": 52,
+        "gapPP": 13,
+        "gapCI": [
+          4.6,
+          21.3
+        ],
+        "changed": 97,
+        "rescued": 1,
+        "defeated": 2,
+        "added": 2,
+        "netTimeouts": 1,
+        "fromWins": {
+          "games": 35,
+          "wins": 28,
+          "losses": 6,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 69,
+          "wins": 20,
+          "losses": 48,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 4,
+          "wins": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 1,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 1
+      },
+      "matched": {
+        "games": 108,
+        "wins": 49,
+        "draws": 3,
+        "losses": 56,
+        "timeouts": 3,
+        "rate": 45.4,
+        "matchedRate": 24.1,
+        "gapPP": 21.3,
+        "maps": 36,
+        "rateCI": [
+          38,
+          53.7
+        ],
+        "gapCI": [
+          9.9,
+          33.3
+        ],
+        "lostLord": 57,
+        "remnantWins": 0,
+        "meanRounds": 28.3,
+        "rivalWins": 56,
+        "rivalSeats": 240,
+        "rivalRate": 23.3
+      }
+    },
+    "duel": {
+      "base": {
+        "games": 24,
+        "wins": 12,
+        "timeouts": 0,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 12,
+        "rate": 50,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 24,
+        "wins": 17,
+        "timeouts": 0,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 7,
+        "rate": 70.8,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 24,
+        "maps": 12,
+        "wins": 17,
+        "previousWins": 12,
+        "rate": 70.8,
+        "previousRate": 50,
+        "kept": 10,
+        "gained": 7,
+        "lost": 2,
+        "neither": 5,
+        "gapPP": 20.8,
+        "gapCI": [
+          8.3,
+          33.3
+        ],
+        "changed": 23,
+        "rescued": 0,
+        "defeated": 0,
+        "added": 0,
+        "netTimeouts": 0,
+        "fromWins": {
+          "games": 12,
+          "wins": 10,
+          "losses": 2,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 12,
+          "wins": 7,
+          "losses": 5,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "matched": {
+        "games": 24,
+        "wins": 17,
+        "draws": 0,
+        "losses": 7,
+        "timeouts": 0,
+        "rate": 70.8,
+        "matchedRate": 29.2,
+        "gapPP": 41.7,
+        "maps": 12,
+        "rateCI": [
+          58.3,
+          83.3
+        ],
+        "gapCI": [
+          16.7,
+          66.7
+        ],
+        "lostLord": 7,
+        "remnantWins": 0,
+        "meanRounds": 20.3,
+        "rivalWins": 7,
+        "rivalSeats": 24,
+        "rivalRate": 29.2
+      }
+    },
+    "three": {
+      "base": {
+        "games": 36,
+        "wins": 12,
+        "timeouts": 0,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 24,
+        "rate": 33.3,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 36,
+        "wins": 19,
+        "timeouts": 1,
+        "activeTimeouts": 1,
+        "majorityTimeouts": 1,
+        "losses": 16,
+        "rate": 52.8,
+        "eliminatedTimeouts": 0,
+        "decisive": 1,
+        "decisiveRate": 2.8
+      },
+      "vsBase": {
+        "games": 36,
+        "maps": 12,
+        "wins": 19,
+        "previousWins": 12,
+        "rate": 52.8,
+        "previousRate": 33.3,
+        "kept": 10,
+        "gained": 9,
+        "lost": 2,
+        "neither": 15,
+        "gapPP": 19.4,
+        "gapCI": [
+          5.6,
+          33.3
+        ],
+        "changed": 33,
+        "rescued": 0,
+        "defeated": 0,
+        "added": 1,
+        "netTimeouts": -1,
+        "fromWins": {
+          "games": 12,
+          "wins": 10,
+          "losses": 1,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 24,
+          "wins": 9,
+          "losses": 15,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "matched": {
+        "games": 36,
+        "wins": 19,
+        "draws": 1,
+        "losses": 16,
+        "timeouts": 1,
+        "rate": 52.8,
+        "matchedRate": 22.2,
+        "gapPP": 30.6,
+        "maps": 12,
+        "rateCI": [
+          38.9,
+          66.7
+        ],
+        "gapCI": [
+          9.7,
+          52.8
+        ],
+        "lostLord": 16,
+        "remnantWins": 0,
+        "meanRounds": 27.8,
+        "rivalWins": 16,
+        "rivalSeats": 72,
+        "rivalRate": 22.2
+      }
+    },
+    "four": {
+      "base": {
+        "games": 48,
+        "wins": 11,
+        "timeouts": 4,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 1,
+        "losses": 33,
+        "rate": 22.9,
+        "eliminatedTimeouts": 2,
+        "decisive": 2,
+        "decisiveRate": 4.2
+      },
+      "final": {
+        "games": 48,
+        "wins": 13,
+        "timeouts": 2,
+        "activeTimeouts": 1,
+        "majorityTimeouts": 1,
+        "losses": 33,
+        "rate": 27.1,
+        "eliminatedTimeouts": 1,
+        "decisive": 1,
+        "decisiveRate": 2.1
+      },
+      "vsBase": {
+        "games": 48,
+        "maps": 12,
+        "wins": 13,
+        "previousWins": 11,
+        "rate": 27.1,
+        "previousRate": 22.9,
+        "kept": 8,
+        "gained": 5,
+        "lost": 3,
+        "neither": 32,
+        "gapPP": 4.2,
+        "gapCI": [
+          -8.3,
+          16.7
+        ],
+        "changed": 41,
+        "rescued": 1,
+        "defeated": 2,
+        "added": 1,
+        "netTimeouts": 2,
+        "fromWins": {
+          "games": 11,
+          "wins": 8,
+          "losses": 3,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 33,
+          "wins": 4,
+          "losses": 28,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 4,
+          "wins": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 1,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 0
+      },
+      "matched": {
+        "games": 48,
+        "wins": 13,
+        "draws": 2,
+        "losses": 33,
+        "timeouts": 2,
+        "rate": 27.1,
+        "matchedRate": 22.9,
+        "gapPP": 4.2,
+        "maps": 12,
+        "rateCI": [
+          16.7,
+          39.6
+        ],
+        "gapCI": [
+          -11.1,
+          21.5
+        ],
+        "lostLord": 34,
+        "remnantWins": 0,
+        "meanRounds": 32.7,
+        "rivalWins": 33,
+        "rivalSeats": 144,
+        "rivalRate": 22.9
+      }
+    },
+    "tide4": {
+      "base": {
+        "games": 8,
+        "wins": 1,
+        "timeouts": 0,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 7,
+        "rate": 12.5,
+        "eliminatedTimeouts": 0,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 8,
+        "wins": 1,
+        "timeouts": 1,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 6,
+        "rate": 12.5,
+        "eliminatedTimeouts": 1,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 8,
+        "maps": 8,
+        "wins": 1,
+        "previousWins": 1,
+        "rate": 12.5,
+        "previousRate": 12.5,
+        "kept": 1,
+        "gained": 0,
+        "lost": 0,
+        "neither": 7,
+        "gapPP": 0,
+        "gapCI": null,
+        "changed": 6,
+        "rescued": 0,
+        "defeated": 0,
+        "added": 1,
+        "netTimeouts": -1,
+        "fromWins": {
+          "games": 1,
+          "wins": 1,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 7,
+          "wins": 0,
+          "losses": 6,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "matched": {
+        "games": 8,
+        "wins": 1,
+        "draws": 1,
+        "losses": 6,
+        "timeouts": 1,
+        "rate": 12.5,
+        "matchedRate": 20.8,
+        "gapPP": -8.3,
+        "maps": 8,
+        "rateCI": [
+          0,
+          37.5
+        ],
+        "gapCI": [
+          -29.2,
+          8.3
+        ],
+        "lostLord": 7,
+        "remnantWins": 0,
+        "meanRounds": 28.8,
+        "rivalWins": 5,
+        "rivalSeats": 24,
+        "rivalRate": 20.8
+      }
+    }
+  },
+  "tide": {
+    "rival": "v135",
+    "rotations": false,
+    "all": {
+      "base": {
+        "games": 60,
+        "wins": 3,
+        "timeouts": 22,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 0,
+        "losses": 35,
+        "rate": 5,
+        "eliminatedTimeouts": 20,
+        "decisive": 1,
+        "decisiveRate": 1.7
+      },
+      "final": {
+        "games": 60,
+        "wins": 23,
+        "timeouts": 12,
+        "activeTimeouts": 3,
+        "majorityTimeouts": 0,
+        "losses": 25,
+        "rate": 38.3,
+        "eliminatedTimeouts": 9,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 60,
+        "maps": 60,
+        "wins": 23,
+        "previousWins": 3,
+        "rate": 38.3,
+        "previousRate": 5,
+        "kept": 2,
+        "gained": 21,
+        "lost": 1,
+        "neither": 36,
+        "gapPP": 33.3,
+        "gapCI": [
+          20,
+          46.7
+        ],
+        "changed": 58,
+        "rescued": 8,
+        "defeated": 6,
+        "added": 4,
+        "netTimeouts": 10,
+        "fromWins": {
+          "games": 3,
+          "wins": 2,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 35,
+          "wins": 13,
+          "losses": 18,
+          "timeouts": 4,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 22,
+          "wins": 8,
+          "losses": 6,
+          "timeouts": 8,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "fixed": {
+        "games": 60,
+        "wins": 9,
+        "timeouts": 20,
+        "activeTimeouts": 4,
+        "majorityTimeouts": 2,
+        "losses": 31,
+        "rate": 15,
+        "eliminatedTimeouts": 16,
+        "decisive": 1,
+        "decisiveRate": 1.7
+      },
+      "vsFixed": {
+        "games": 60,
+        "maps": 60,
+        "wins": 23,
+        "previousWins": 9,
+        "rate": 38.3,
+        "previousRate": 15,
+        "kept": 6,
+        "gained": 17,
+        "lost": 3,
+        "neither": 34,
+        "gapPP": 23.3,
+        "gapCI": [
+          10,
+          36.7
+        ],
+        "changed": 58,
+        "rescued": 9,
+        "defeated": 2,
+        "added": 3,
+        "netTimeouts": 8,
+        "fromWins": {
+          "games": 9,
+          "wins": 6,
+          "losses": 3,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 31,
+          "wins": 8,
+          "losses": 20,
+          "timeouts": 3,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 20,
+          "wins": 9,
+          "losses": 2,
+          "timeouts": 9,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      }
+    },
+    "four": {
+      "base": {
+        "games": 60,
+        "wins": 3,
+        "timeouts": 22,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 0,
+        "losses": 35,
+        "rate": 5,
+        "eliminatedTimeouts": 20,
+        "decisive": 1,
+        "decisiveRate": 1.7
+      },
+      "final": {
+        "games": 60,
+        "wins": 23,
+        "timeouts": 12,
+        "activeTimeouts": 3,
+        "majorityTimeouts": 0,
+        "losses": 25,
+        "rate": 38.3,
+        "eliminatedTimeouts": 9,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 60,
+        "maps": 60,
+        "wins": 23,
+        "previousWins": 3,
+        "rate": 38.3,
+        "previousRate": 5,
+        "kept": 2,
+        "gained": 21,
+        "lost": 1,
+        "neither": 36,
+        "gapPP": 33.3,
+        "gapCI": [
+          20,
+          46.7
+        ],
+        "changed": 58,
+        "rescued": 8,
+        "defeated": 6,
+        "added": 4,
+        "netTimeouts": 10,
+        "fromWins": {
+          "games": 3,
+          "wins": 2,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 35,
+          "wins": 13,
+          "losses": 18,
+          "timeouts": 4,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 22,
+          "wins": 8,
+          "losses": 6,
+          "timeouts": 8,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "fixed": {
+        "games": 60,
+        "wins": 9,
+        "timeouts": 20,
+        "activeTimeouts": 4,
+        "majorityTimeouts": 2,
+        "losses": 31,
+        "rate": 15,
+        "eliminatedTimeouts": 16,
+        "decisive": 1,
+        "decisiveRate": 1.7
+      },
+      "vsFixed": {
+        "games": 60,
+        "maps": 60,
+        "wins": 23,
+        "previousWins": 9,
+        "rate": 38.3,
+        "previousRate": 15,
+        "kept": 6,
+        "gained": 17,
+        "lost": 3,
+        "neither": 34,
+        "gapPP": 23.3,
+        "gapCI": [
+          10,
+          36.7
+        ],
+        "changed": 58,
+        "rescued": 9,
+        "defeated": 2,
+        "added": 3,
+        "netTimeouts": 8,
+        "fromWins": {
+          "games": 9,
+          "wins": 6,
+          "losses": 3,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 31,
+          "wins": 8,
+          "losses": 20,
+          "timeouts": 3,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 20,
+          "wins": 9,
+          "losses": 2,
+          "timeouts": 9,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      }
+    },
+    "tide4": {
+      "base": {
+        "games": 60,
+        "wins": 3,
+        "timeouts": 22,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 0,
+        "losses": 35,
+        "rate": 5,
+        "eliminatedTimeouts": 20,
+        "decisive": 1,
+        "decisiveRate": 1.7
+      },
+      "final": {
+        "games": 60,
+        "wins": 23,
+        "timeouts": 12,
+        "activeTimeouts": 3,
+        "majorityTimeouts": 0,
+        "losses": 25,
+        "rate": 38.3,
+        "eliminatedTimeouts": 9,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 60,
+        "maps": 60,
+        "wins": 23,
+        "previousWins": 3,
+        "rate": 38.3,
+        "previousRate": 5,
+        "kept": 2,
+        "gained": 21,
+        "lost": 1,
+        "neither": 36,
+        "gapPP": 33.3,
+        "gapCI": [
+          20,
+          46.7
+        ],
+        "changed": 58,
+        "rescued": 8,
+        "defeated": 6,
+        "added": 4,
+        "netTimeouts": 10,
+        "fromWins": {
+          "games": 3,
+          "wins": 2,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 35,
+          "wins": 13,
+          "losses": 18,
+          "timeouts": 4,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 22,
+          "wins": 8,
+          "losses": 6,
+          "timeouts": 8,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      },
+      "fixed": {
+        "games": 60,
+        "wins": 9,
+        "timeouts": 20,
+        "activeTimeouts": 4,
+        "majorityTimeouts": 2,
+        "losses": 31,
+        "rate": 15,
+        "eliminatedTimeouts": 16,
+        "decisive": 1,
+        "decisiveRate": 1.7
+      },
+      "vsFixed": {
+        "games": 60,
+        "maps": 60,
+        "wins": 23,
+        "previousWins": 9,
+        "rate": 38.3,
+        "previousRate": 15,
+        "kept": 6,
+        "gained": 17,
+        "lost": 3,
+        "neither": 34,
+        "gapPP": 23.3,
+        "gapCI": [
+          10,
+          36.7
+        ],
+        "changed": 58,
+        "rescued": 9,
+        "defeated": 2,
+        "added": 3,
+        "netTimeouts": 8,
+        "fromWins": {
+          "games": 9,
+          "wins": 6,
+          "losses": 3,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 31,
+          "wins": 8,
+          "losses": 20,
+          "timeouts": 3,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 20,
+          "wins": 9,
+          "losses": 2,
+          "timeouts": 9,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 0
+      }
+    }
+  },
+  "history": {
+    "rival": "v135",
+    "rotations": true,
+    "historicalReplay": true,
+    "all": {
+      "base": {
+        "games": 324,
+        "wins": 80,
+        "timeouts": 92,
+        "activeTimeouts": 60,
+        "majorityTimeouts": 26,
+        "losses": 152,
+        "rate": 24.7,
+        "eliminatedTimeouts": 32,
+        "decisive": 14,
+        "decisiveRate": 4.3
+      },
+      "final": {
+        "games": 324,
+        "wins": 194,
+        "timeouts": 43,
+        "activeTimeouts": 28,
+        "majorityTimeouts": 16,
+        "losses": 87,
+        "rate": 59.9,
+        "eliminatedTimeouts": 15,
+        "decisive": 13,
+        "decisiveRate": 4
+      },
+      "vsBase": {
+        "games": 324,
+        "maps": 108,
+        "wins": 194,
+        "previousWins": 80,
+        "rate": 59.9,
+        "previousRate": 24.7,
+        "kept": 69,
+        "gained": 125,
+        "lost": 11,
+        "neither": 119,
+        "gapPP": 35.2,
+        "gapCI": [
+          29.3,
+          40.7
+        ],
+        "changed": 309,
+        "rescued": 55,
+        "defeated": 16,
+        "added": 22,
+        "netTimeouts": 49,
+        "fromWins": {
+          "games": 80,
+          "wins": 69,
+          "losses": 5,
+          "timeouts": 6,
+          "majorityTimeouts": 2
+        },
+        "fromLosses": {
+          "games": 152,
+          "wins": 70,
+          "losses": 66,
+          "timeouts": 16,
+          "majorityTimeouts": 5
+        },
+        "fromTimeouts": {
+          "games": 92,
+          "wins": 55,
+          "losses": 16,
+          "timeouts": 21,
+          "majorityTimeouts": 9
+        },
+        "majority": {
+          "games": 26,
+          "wins": 19,
+          "losses": 5,
+          "timeouts": 2,
+          "majorityTimeouts": 2
+        },
+        "newMajority": 14
+      },
+      "fixed": {
+        "games": 324,
+        "wins": 123,
+        "timeouts": 82,
+        "activeTimeouts": 50,
+        "majorityTimeouts": 22,
+        "losses": 119,
+        "rate": 38,
+        "eliminatedTimeouts": 32,
+        "decisive": 14,
+        "decisiveRate": 4.3
+      },
+      "vsFixed": {
+        "games": 324,
+        "maps": 108,
+        "wins": 194,
+        "previousWins": 123,
+        "rate": 59.9,
+        "previousRate": 38,
+        "kept": 103,
+        "gained": 91,
+        "lost": 20,
+        "neither": 110,
+        "gapPP": 21.9,
+        "gapCI": [
+          16,
+          27.8
+        ],
+        "changed": 308,
+        "rescued": 45,
+        "defeated": 15,
+        "added": 21,
+        "netTimeouts": 39,
+        "fromWins": {
+          "games": 123,
+          "wins": 103,
+          "losses": 12,
+          "timeouts": 8,
+          "majorityTimeouts": 4
+        },
+        "fromLosses": {
+          "games": 119,
+          "wins": 46,
+          "losses": 60,
+          "timeouts": 13,
+          "majorityTimeouts": 4
+        },
+        "fromTimeouts": {
+          "games": 82,
+          "wins": 45,
+          "losses": 15,
+          "timeouts": 22,
+          "majorityTimeouts": 8
+        },
+        "majority": {
+          "games": 22,
+          "wins": 13,
+          "losses": 4,
+          "timeouts": 5,
+          "majorityTimeouts": 2
+        },
+        "newMajority": 14
+      },
+      "matched": {
+        "games": 324,
+        "wins": 194,
+        "draws": 43,
+        "losses": 87,
+        "timeouts": 43,
+        "rate": 59.9,
+        "matchedRate": 15.3,
+        "gapPP": 44.5,
+        "maps": 108,
+        "rateCI": [
+          54.6,
+          65.1
+        ],
+        "gapCI": [
+          37.1,
+          51.7
+        ],
+        "lostLord": 102,
+        "remnantWins": 0,
+        "meanRounds": 33.5,
+        "rivalWins": 87,
+        "rivalSeats": 720,
+        "rivalRate": 12.1
+      }
+    },
+    "duel": {
+      "base": {
+        "games": 72,
+        "wins": 29,
+        "timeouts": 14,
+        "activeTimeouts": 14,
+        "majorityTimeouts": 7,
+        "losses": 29,
+        "rate": 40.3,
+        "eliminatedTimeouts": 0,
+        "decisive": 11,
+        "decisiveRate": 15.3
+      },
+      "final": {
+        "games": 72,
+        "wins": 44,
+        "timeouts": 4,
+        "activeTimeouts": 4,
+        "majorityTimeouts": 2,
+        "losses": 24,
+        "rate": 61.1,
+        "eliminatedTimeouts": 0,
+        "decisive": 10,
+        "decisiveRate": 13.9
+      },
+      "vsBase": {
+        "games": 72,
+        "maps": 36,
+        "wins": 44,
+        "previousWins": 29,
+        "rate": 61.1,
+        "previousRate": 40.3,
+        "kept": 26,
+        "gained": 18,
+        "lost": 3,
+        "neither": 25,
+        "gapPP": 20.8,
+        "gapCI": [
+          9.7,
+          31.9
+        ],
+        "changed": 69,
+        "rescued": 10,
+        "defeated": 3,
+        "added": 3,
+        "netTimeouts": 10,
+        "fromWins": {
+          "games": 29,
+          "wins": 26,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 29,
+          "wins": 8,
+          "losses": 19,
+          "timeouts": 2,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 14,
+          "wins": 10,
+          "losses": 3,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 7,
+          "wins": 6,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 2
+      },
+      "fixed": {
+        "games": 72,
+        "wins": 39,
+        "timeouts": 8,
+        "activeTimeouts": 8,
+        "majorityTimeouts": 4,
+        "losses": 25,
+        "rate": 54.2,
+        "eliminatedTimeouts": 0,
+        "decisive": 11,
+        "decisiveRate": 15.3
+      },
+      "vsFixed": {
+        "games": 72,
+        "maps": 36,
+        "wins": 44,
+        "previousWins": 39,
+        "rate": 61.1,
+        "previousRate": 54.2,
+        "kept": 34,
+        "gained": 10,
+        "lost": 5,
+        "neither": 23,
+        "gapPP": 6.9,
+        "gapCI": [
+          -1.4,
+          15.3
+        ],
+        "changed": 69,
+        "rescued": 4,
+        "defeated": 2,
+        "added": 2,
+        "netTimeouts": 4,
+        "fromWins": {
+          "games": 39,
+          "wins": 34,
+          "losses": 4,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 25,
+          "wins": 6,
+          "losses": 18,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 8,
+          "wins": 4,
+          "losses": 2,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 4,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 1
+      },
+      "matched": {
+        "games": 72,
+        "wins": 44,
+        "draws": 4,
+        "losses": 24,
+        "timeouts": 4,
+        "rate": 61.1,
+        "matchedRate": 33.3,
+        "gapPP": 27.8,
+        "maps": 36,
+        "rateCI": [
+          54.2,
+          69.4
+        ],
+        "gapCI": [
+          12.5,
+          43.1
+        ],
+        "lostLord": 24,
+        "remnantWins": 0,
+        "meanRounds": 22.8,
+        "rivalWins": 24,
+        "rivalSeats": 72,
+        "rivalRate": 33.3
+      }
+    },
+    "three": {
+      "base": {
+        "games": 108,
+        "wins": 30,
+        "timeouts": 18,
+        "activeTimeouts": 13,
+        "majorityTimeouts": 6,
+        "losses": 60,
+        "rate": 27.8,
+        "eliminatedTimeouts": 5,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "final": {
+        "games": 108,
+        "wins": 66,
+        "timeouts": 14,
+        "activeTimeouts": 11,
+        "majorityTimeouts": 8,
+        "losses": 28,
+        "rate": 61.1,
+        "eliminatedTimeouts": 3,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "vsBase": {
+        "games": 108,
+        "maps": 36,
+        "wins": 66,
+        "previousWins": 30,
+        "rate": 61.1,
+        "previousRate": 27.8,
+        "kept": 24,
+        "gained": 42,
+        "lost": 6,
+        "neither": 36,
+        "gapPP": 33.3,
+        "gapCI": [
+          23.1,
+          43.5
+        ],
+        "changed": 102,
+        "rescued": 10,
+        "defeated": 3,
+        "added": 9,
+        "netTimeouts": 4,
+        "fromWins": {
+          "games": 30,
+          "wins": 24,
+          "losses": 3,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 60,
+          "wins": 32,
+          "losses": 22,
+          "timeouts": 6,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 18,
+          "wins": 10,
+          "losses": 3,
+          "timeouts": 5,
+          "majorityTimeouts": 5
+        },
+        "majority": {
+          "games": 6,
+          "wins": 3,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 7
+      },
+      "fixed": {
+        "games": 108,
+        "wins": 45,
+        "timeouts": 15,
+        "activeTimeouts": 9,
+        "majorityTimeouts": 2,
+        "losses": 48,
+        "rate": 41.7,
+        "eliminatedTimeouts": 6,
+        "decisive": 2,
+        "decisiveRate": 1.9
+      },
+      "vsFixed": {
+        "games": 108,
+        "maps": 36,
+        "wins": 66,
+        "previousWins": 45,
+        "rate": 61.1,
+        "previousRate": 41.7,
+        "kept": 35,
+        "gained": 31,
+        "lost": 10,
+        "neither": 32,
+        "gapPP": 19.4,
+        "gapCI": [
+          7.4,
+          31.5
+        ],
+        "changed": 102,
+        "rescued": 11,
+        "defeated": 2,
+        "added": 12,
+        "netTimeouts": 1,
+        "fromWins": {
+          "games": 45,
+          "wins": 35,
+          "losses": 6,
+          "timeouts": 4,
+          "majorityTimeouts": 3
+        },
+        "fromLosses": {
+          "games": 48,
+          "wins": 20,
+          "losses": 20,
+          "timeouts": 8,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 15,
+          "wins": 11,
+          "losses": 2,
+          "timeouts": 2,
+          "majorityTimeouts": 2
+        },
+        "majority": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 8
+      },
+      "matched": {
+        "games": 108,
+        "wins": 66,
+        "draws": 14,
+        "losses": 28,
+        "timeouts": 14,
+        "rate": 61.1,
+        "matchedRate": 13,
+        "gapPP": 48.1,
+        "maps": 36,
+        "rateCI": [
+          51.9,
+          70.4
+        ],
+        "gapCI": [
+          35.6,
+          61.1
+        ],
+        "lostLord": 31,
+        "remnantWins": 0,
+        "meanRounds": 33.2,
+        "rivalWins": 28,
+        "rivalSeats": 216,
+        "rivalRate": 13
+      }
+    },
+    "four": {
+      "base": {
+        "games": 144,
+        "wins": 21,
+        "timeouts": 60,
+        "activeTimeouts": 33,
+        "majorityTimeouts": 13,
+        "losses": 63,
+        "rate": 14.6,
+        "eliminatedTimeouts": 27,
+        "decisive": 1,
+        "decisiveRate": 0.7
+      },
+      "final": {
+        "games": 144,
+        "wins": 84,
+        "timeouts": 25,
+        "activeTimeouts": 13,
+        "majorityTimeouts": 6,
+        "losses": 35,
+        "rate": 58.3,
+        "eliminatedTimeouts": 12,
+        "decisive": 1,
+        "decisiveRate": 0.7
+      },
+      "vsBase": {
+        "games": 144,
+        "maps": 36,
+        "wins": 84,
+        "previousWins": 21,
+        "rate": 58.3,
+        "previousRate": 14.6,
+        "kept": 19,
+        "gained": 65,
+        "lost": 2,
+        "neither": 58,
+        "gapPP": 43.8,
+        "gapCI": [
+          34,
+          52.8
+        ],
+        "changed": 138,
+        "rescued": 35,
+        "defeated": 10,
+        "added": 10,
+        "netTimeouts": 35,
+        "fromWins": {
+          "games": 21,
+          "wins": 19,
+          "losses": 0,
+          "timeouts": 2,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 63,
+          "wins": 30,
+          "losses": 25,
+          "timeouts": 8,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 60,
+          "wins": 35,
+          "losses": 10,
+          "timeouts": 15,
+          "majorityTimeouts": 3
+        },
+        "majority": {
+          "games": 13,
+          "wins": 10,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 5
+      },
+      "fixed": {
+        "games": 144,
+        "wins": 39,
+        "timeouts": 59,
+        "activeTimeouts": 33,
+        "majorityTimeouts": 16,
+        "losses": 46,
+        "rate": 27.1,
+        "eliminatedTimeouts": 26,
+        "decisive": 1,
+        "decisiveRate": 0.7
+      },
+      "vsFixed": {
+        "games": 144,
+        "maps": 36,
+        "wins": 84,
+        "previousWins": 39,
+        "rate": 58.3,
+        "previousRate": 27.1,
+        "kept": 34,
+        "gained": 50,
+        "lost": 5,
+        "neither": 55,
+        "gapPP": 31.3,
+        "gapCI": [
+          22.2,
+          39.6
+        ],
+        "changed": 137,
+        "rescued": 30,
+        "defeated": 11,
+        "added": 7,
+        "netTimeouts": 34,
+        "fromWins": {
+          "games": 39,
+          "wins": 34,
+          "losses": 2,
+          "timeouts": 3,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 46,
+          "wins": 20,
+          "losses": 22,
+          "timeouts": 4,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 59,
+          "wins": 30,
+          "losses": 11,
+          "timeouts": 18,
+          "majorityTimeouts": 5
+        },
+        "majority": {
+          "games": 16,
+          "wins": 9,
+          "losses": 4,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 5
+      },
+      "matched": {
+        "games": 144,
+        "wins": 84,
+        "draws": 25,
+        "losses": 35,
+        "timeouts": 25,
+        "rate": 58.3,
+        "matchedRate": 8.1,
+        "gapPP": 50.2,
+        "maps": 36,
+        "rateCI": [
+          50,
+          66.7
+        ],
+        "gapCI": [
+          40.5,
+          60
+        ],
+        "lostLord": 47,
+        "remnantWins": 0,
+        "meanRounds": 39.1,
+        "rivalWins": 35,
+        "rivalSeats": 432,
+        "rivalRate": 8.1
+      }
+    },
+    "tide4": {
+      "base": {
+        "games": 24,
+        "wins": 0,
+        "timeouts": 9,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 15,
+        "rate": 0,
+        "eliminatedTimeouts": 9,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 24,
+        "wins": 7,
+        "timeouts": 8,
+        "activeTimeouts": 6,
+        "majorityTimeouts": 3,
+        "losses": 9,
+        "rate": 29.2,
+        "eliminatedTimeouts": 2,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 24,
+        "maps": 24,
+        "wins": 7,
+        "previousWins": 0,
+        "rate": 29.2,
+        "previousRate": 0,
+        "kept": 0,
+        "gained": 7,
+        "lost": 0,
+        "neither": 17,
+        "gapPP": 29.2,
+        "gapCI": [
+          12.5,
+          50
+        ],
+        "changed": 22,
+        "rescued": 3,
+        "defeated": 2,
+        "added": 4,
+        "netTimeouts": 1,
+        "fromWins": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 15,
+          "wins": 4,
+          "losses": 7,
+          "timeouts": 4,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 9,
+          "wins": 3,
+          "losses": 2,
+          "timeouts": 4,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "fixed": {
+        "games": 24,
+        "wins": 0,
+        "timeouts": 12,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 0,
+        "losses": 12,
+        "rate": 0,
+        "eliminatedTimeouts": 10,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 24,
+        "maps": 24,
+        "wins": 7,
+        "previousWins": 0,
+        "rate": 29.2,
+        "previousRate": 0,
+        "kept": 0,
+        "gained": 7,
+        "lost": 0,
+        "neither": 17,
+        "gapPP": 29.2,
+        "gapCI": [
+          12.5,
+          50
+        ],
+        "changed": 22,
+        "rescued": 5,
+        "defeated": 2,
+        "added": 3,
+        "netTimeouts": 4,
+        "fromWins": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 12,
+          "wins": 2,
+          "losses": 7,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 12,
+          "wins": 5,
+          "losses": 2,
+          "timeouts": 5,
+          "majorityTimeouts": 2
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 3
+      },
+      "matched": {
+        "games": 24,
+        "wins": 7,
+        "draws": 8,
+        "losses": 9,
+        "timeouts": 8,
+        "rate": 29.2,
+        "matchedRate": 0,
+        "gapPP": 29.2,
+        "maps": 24,
+        "rateCI": [
+          12.5,
+          50
+        ],
+        "gapCI": [
+          12.5,
+          50
+        ],
+        "lostLord": 11,
+        "remnantWins": 0,
+        "meanRounds": 41.8,
+        "rivalWins": 0,
+        "rivalSeats": 72,
+        "rivalRate": 0
+      }
+    }
+  },
+  "fresh": {
+    "rival": "v135",
+    "rotations": true,
+    "all": {
+      "base": {
+        "games": 486,
+        "wins": 124,
+        "timeouts": 127,
+        "activeTimeouts": 84,
+        "majorityTimeouts": 32,
+        "losses": 235,
+        "rate": 25.5,
+        "eliminatedTimeouts": 43,
+        "decisive": 13,
+        "decisiveRate": 2.7
+      },
+      "final": {
+        "games": 486,
+        "wins": 299,
+        "timeouts": 55,
+        "activeTimeouts": 34,
+        "majorityTimeouts": 18,
+        "losses": 132,
+        "rate": 61.5,
+        "eliminatedTimeouts": 21,
+        "decisive": 9,
+        "decisiveRate": 1.9
+      },
+      "vsBase": {
+        "games": 486,
+        "maps": 162,
+        "wins": 299,
+        "previousWins": 124,
+        "rate": 61.5,
+        "previousRate": 25.5,
+        "kept": 116,
+        "gained": 183,
+        "lost": 8,
+        "neither": 179,
+        "gapPP": 36,
+        "gapCI": [
+          31.5,
+          40.5
+        ],
+        "changed": 466,
+        "rescued": 76,
+        "defeated": 24,
+        "added": 28,
+        "netTimeouts": 72,
+        "fromWins": {
+          "games": 124,
+          "wins": 116,
+          "losses": 3,
+          "timeouts": 5,
+          "majorityTimeouts": 4
+        },
+        "fromLosses": {
+          "games": 235,
+          "wins": 107,
+          "losses": 105,
+          "timeouts": 23,
+          "majorityTimeouts": 5
+        },
+        "fromTimeouts": {
+          "games": 127,
+          "wins": 76,
+          "losses": 24,
+          "timeouts": 27,
+          "majorityTimeouts": 9
+        },
+        "majority": {
+          "games": 32,
+          "wins": 26,
+          "losses": 4,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 17
+      },
+      "fixed": {
+        "games": 486,
+        "wins": 218,
+        "timeouts": 94,
+        "activeTimeouts": 50,
+        "majorityTimeouts": 25,
+        "losses": 174,
+        "rate": 44.9,
+        "eliminatedTimeouts": 44,
+        "decisive": 13,
+        "decisiveRate": 2.7
+      },
+      "vsFixed": {
+        "games": 486,
+        "maps": 162,
+        "wins": 299,
+        "previousWins": 218,
+        "rate": 61.5,
+        "previousRate": 44.9,
+        "kept": 182,
+        "gained": 117,
+        "lost": 36,
+        "neither": 151,
+        "gapPP": 16.7,
+        "gapCI": [
+          11.9,
+          21.2
+        ],
+        "changed": 466,
+        "rescued": 55,
+        "defeated": 22,
+        "added": 38,
+        "netTimeouts": 39,
+        "fromWins": {
+          "games": 218,
+          "wins": 182,
+          "losses": 20,
+          "timeouts": 16,
+          "majorityTimeouts": 9
+        },
+        "fromLosses": {
+          "games": 174,
+          "wins": 62,
+          "losses": 90,
+          "timeouts": 22,
+          "majorityTimeouts": 8
+        },
+        "fromTimeouts": {
+          "games": 94,
+          "wins": 55,
+          "losses": 22,
+          "timeouts": 17,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 25,
+          "wins": 18,
+          "losses": 4,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 17
+      },
+      "matched": {
+        "games": 486,
+        "wins": 299,
+        "draws": 55,
+        "losses": 132,
+        "timeouts": 55,
+        "rate": 61.5,
+        "matchedRate": 14.1,
+        "gapPP": 47.4,
+        "maps": 162,
+        "rateCI": [
+          57.4,
+          65.6
+        ],
+        "gapCI": [
+          41.7,
+          53.2
+        ],
+        "lostLord": 154,
+        "remnantWins": 0,
+        "meanRounds": 33.3,
+        "rivalWins": 132,
+        "rivalSeats": 1080,
+        "rivalRate": 12.2
+      }
+    },
+    "duel": {
+      "base": {
+        "games": 108,
+        "wins": 47,
+        "timeouts": 14,
+        "activeTimeouts": 14,
+        "majorityTimeouts": 7,
+        "losses": 47,
+        "rate": 43.5,
+        "eliminatedTimeouts": 0,
+        "decisive": 9,
+        "decisiveRate": 8.3
+      },
+      "final": {
+        "games": 108,
+        "wins": 73,
+        "timeouts": 11,
+        "activeTimeouts": 11,
+        "majorityTimeouts": 8,
+        "losses": 24,
+        "rate": 67.6,
+        "eliminatedTimeouts": 0,
+        "decisive": 6,
+        "decisiveRate": 5.6
+      },
+      "vsBase": {
+        "games": 108,
+        "maps": 54,
+        "wins": 73,
+        "previousWins": 47,
+        "rate": 67.6,
+        "previousRate": 43.5,
+        "kept": 44,
+        "gained": 29,
+        "lost": 3,
+        "neither": 32,
+        "gapPP": 24.1,
+        "gapCI": [
+          14.8,
+          33.3
+        ],
+        "changed": 99,
+        "rescued": 11,
+        "defeated": 0,
+        "added": 8,
+        "netTimeouts": 3,
+        "fromWins": {
+          "games": 47,
+          "wins": 44,
+          "losses": 1,
+          "timeouts": 2,
+          "majorityTimeouts": 2
+        },
+        "fromLosses": {
+          "games": 47,
+          "wins": 18,
+          "losses": 23,
+          "timeouts": 6,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 14,
+          "wins": 11,
+          "losses": 0,
+          "timeouts": 3,
+          "majorityTimeouts": 3
+        },
+        "majority": {
+          "games": 7,
+          "wins": 7,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 8
+      },
+      "fixed": {
+        "games": 108,
+        "wins": 66,
+        "timeouts": 8,
+        "activeTimeouts": 8,
+        "majorityTimeouts": 4,
+        "losses": 34,
+        "rate": 61.1,
+        "eliminatedTimeouts": 0,
+        "decisive": 9,
+        "decisiveRate": 8.3
+      },
+      "vsFixed": {
+        "games": 108,
+        "maps": 54,
+        "wins": 73,
+        "previousWins": 66,
+        "rate": 67.6,
+        "previousRate": 61.1,
+        "kept": 60,
+        "gained": 13,
+        "lost": 6,
+        "neither": 29,
+        "gapPP": 6.5,
+        "gapCI": [
+          -0.9,
+          13.9
+        ],
+        "changed": 99,
+        "rescued": 7,
+        "defeated": 0,
+        "added": 10,
+        "netTimeouts": -3,
+        "fromWins": {
+          "games": 66,
+          "wins": 60,
+          "losses": 2,
+          "timeouts": 4,
+          "majorityTimeouts": 4
+        },
+        "fromLosses": {
+          "games": 34,
+          "wins": 6,
+          "losses": 22,
+          "timeouts": 6,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 8,
+          "wins": 7,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 4,
+          "wins": 3,
+          "losses": 0,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 7
+      },
+      "matched": {
+        "games": 108,
+        "wins": 73,
+        "draws": 11,
+        "losses": 24,
+        "timeouts": 11,
+        "rate": 67.6,
+        "matchedRate": 22.2,
+        "gapPP": 45.4,
+        "maps": 54,
+        "rateCI": [
+          60.2,
+          75
+        ],
+        "gapCI": [
+          32.4,
+          58.3
+        ],
+        "lostLord": 24,
+        "remnantWins": 0,
+        "meanRounds": 23.8,
+        "rivalWins": 24,
+        "rivalSeats": 108,
+        "rivalRate": 22.2
+      }
+    },
+    "three": {
+      "base": {
+        "games": 162,
+        "wins": 43,
+        "timeouts": 33,
+        "activeTimeouts": 25,
+        "majorityTimeouts": 9,
+        "losses": 86,
+        "rate": 26.5,
+        "eliminatedTimeouts": 8,
+        "decisive": 2,
+        "decisiveRate": 1.2
+      },
+      "final": {
+        "games": 162,
+        "wins": 101,
+        "timeouts": 10,
+        "activeTimeouts": 7,
+        "majorityTimeouts": 4,
+        "losses": 51,
+        "rate": 62.3,
+        "eliminatedTimeouts": 3,
+        "decisive": 1,
+        "decisiveRate": 0.6
+      },
+      "vsBase": {
+        "games": 162,
+        "maps": 54,
+        "wins": 101,
+        "previousWins": 43,
+        "rate": 62.3,
+        "previousRate": 26.5,
+        "kept": 40,
+        "gained": 61,
+        "lost": 3,
+        "neither": 58,
+        "gapPP": 35.8,
+        "gapCI": [
+          28.4,
+          43.8
+        ],
+        "changed": 158,
+        "rescued": 22,
+        "defeated": 7,
+        "added": 6,
+        "netTimeouts": 23,
+        "fromWins": {
+          "games": 43,
+          "wins": 40,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 86,
+          "wins": 39,
+          "losses": 42,
+          "timeouts": 5,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 33,
+          "wins": 22,
+          "losses": 7,
+          "timeouts": 4,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 9,
+          "wins": 8,
+          "losses": 1,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 4
+      },
+      "fixed": {
+        "games": 162,
+        "wins": 72,
+        "timeouts": 30,
+        "activeTimeouts": 17,
+        "majorityTimeouts": 10,
+        "losses": 60,
+        "rate": 44.4,
+        "eliminatedTimeouts": 13,
+        "decisive": 2,
+        "decisiveRate": 1.2
+      },
+      "vsFixed": {
+        "games": 162,
+        "maps": 54,
+        "wins": 101,
+        "previousWins": 72,
+        "rate": 62.3,
+        "previousRate": 44.4,
+        "kept": 61,
+        "gained": 40,
+        "lost": 11,
+        "neither": 50,
+        "gapPP": 17.9,
+        "gapCI": [
+          10.5,
+          25.3
+        ],
+        "changed": 158,
+        "rescued": 18,
+        "defeated": 9,
+        "added": 7,
+        "netTimeouts": 20,
+        "fromWins": {
+          "games": 72,
+          "wins": 61,
+          "losses": 8,
+          "timeouts": 3,
+          "majorityTimeouts": 2
+        },
+        "fromLosses": {
+          "games": 60,
+          "wins": 22,
+          "losses": 34,
+          "timeouts": 4,
+          "majorityTimeouts": 2
+        },
+        "fromTimeouts": {
+          "games": 30,
+          "wins": 18,
+          "losses": 9,
+          "timeouts": 3,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 10,
+          "wins": 8,
+          "losses": 1,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 4
+      },
+      "matched": {
+        "games": 162,
+        "wins": 101,
+        "draws": 10,
+        "losses": 51,
+        "timeouts": 10,
+        "rate": 62.3,
+        "matchedRate": 15.7,
+        "gapPP": 46.6,
+        "maps": 54,
+        "rateCI": [
+          55.6,
+          69.1
+        ],
+        "gapCI": [
+          36.7,
+          56.5
+        ],
+        "lostLord": 55,
+        "remnantWins": 0,
+        "meanRounds": 32.4,
+        "rivalWins": 51,
+        "rivalSeats": 324,
+        "rivalRate": 15.7
+      }
+    },
+    "four": {
+      "base": {
+        "games": 216,
+        "wins": 34,
+        "timeouts": 80,
+        "activeTimeouts": 45,
+        "majorityTimeouts": 16,
+        "losses": 102,
+        "rate": 15.7,
+        "eliminatedTimeouts": 35,
+        "decisive": 2,
+        "decisiveRate": 0.9
+      },
+      "final": {
+        "games": 216,
+        "wins": 125,
+        "timeouts": 34,
+        "activeTimeouts": 16,
+        "majorityTimeouts": 6,
+        "losses": 57,
+        "rate": 57.9,
+        "eliminatedTimeouts": 18,
+        "decisive": 2,
+        "decisiveRate": 0.9
+      },
+      "vsBase": {
+        "games": 216,
+        "maps": 54,
+        "wins": 125,
+        "previousWins": 34,
+        "rate": 57.9,
+        "previousRate": 15.7,
+        "kept": 32,
+        "gained": 93,
+        "lost": 2,
+        "neither": 89,
+        "gapPP": 42.1,
+        "gapCI": [
+          35.2,
+          49.1
+        ],
+        "changed": 209,
+        "rescued": 43,
+        "defeated": 17,
+        "added": 14,
+        "netTimeouts": 46,
+        "fromWins": {
+          "games": 34,
+          "wins": 32,
+          "losses": 0,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "fromLosses": {
+          "games": 102,
+          "wins": 50,
+          "losses": 40,
+          "timeouts": 12,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 80,
+          "wins": 43,
+          "losses": 17,
+          "timeouts": 20,
+          "majorityTimeouts": 5
+        },
+        "majority": {
+          "games": 16,
+          "wins": 11,
+          "losses": 3,
+          "timeouts": 2,
+          "majorityTimeouts": 1
+        },
+        "newMajority": 5
+      },
+      "fixed": {
+        "games": 216,
+        "wins": 80,
+        "timeouts": 56,
+        "activeTimeouts": 25,
+        "majorityTimeouts": 11,
+        "losses": 80,
+        "rate": 37,
+        "eliminatedTimeouts": 31,
+        "decisive": 2,
+        "decisiveRate": 0.9
+      },
+      "vsFixed": {
+        "games": 216,
+        "maps": 54,
+        "wins": 125,
+        "previousWins": 80,
+        "rate": 57.9,
+        "previousRate": 37,
+        "kept": 61,
+        "gained": 64,
+        "lost": 19,
+        "neither": 72,
+        "gapPP": 20.8,
+        "gapCI": [
+          12.5,
+          28.7
+        ],
+        "changed": 209,
+        "rescued": 30,
+        "defeated": 13,
+        "added": 21,
+        "netTimeouts": 22,
+        "fromWins": {
+          "games": 80,
+          "wins": 61,
+          "losses": 10,
+          "timeouts": 9,
+          "majorityTimeouts": 3
+        },
+        "fromLosses": {
+          "games": 80,
+          "wins": 34,
+          "losses": 34,
+          "timeouts": 12,
+          "majorityTimeouts": 3
+        },
+        "fromTimeouts": {
+          "games": 56,
+          "wins": 30,
+          "losses": 13,
+          "timeouts": 13,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 11,
+          "wins": 7,
+          "losses": 3,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 6
+      },
+      "matched": {
+        "games": 216,
+        "wins": 125,
+        "draws": 34,
+        "losses": 57,
+        "timeouts": 34,
+        "rate": 57.9,
+        "matchedRate": 8.8,
+        "gapPP": 49.1,
+        "maps": 54,
+        "rateCI": [
+          51.4,
+          64.4
+        ],
+        "gapCI": [
+          40.9,
+          57.4
+        ],
+        "lostLord": 75,
+        "remnantWins": 0,
+        "meanRounds": 38.8,
+        "rivalWins": 57,
+        "rivalSeats": 648,
+        "rivalRate": 8.8
+      }
+    },
+    "tide4": {
+      "base": {
+        "games": 36,
+        "wins": 2,
+        "timeouts": 12,
+        "activeTimeouts": 4,
+        "majorityTimeouts": 0,
+        "losses": 22,
+        "rate": 5.6,
+        "eliminatedTimeouts": 8,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "final": {
+        "games": 36,
+        "wins": 18,
+        "timeouts": 5,
+        "activeTimeouts": 2,
+        "majorityTimeouts": 1,
+        "losses": 13,
+        "rate": 50,
+        "eliminatedTimeouts": 3,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsBase": {
+        "games": 36,
+        "maps": 36,
+        "wins": 18,
+        "previousWins": 2,
+        "rate": 50,
+        "previousRate": 5.6,
+        "kept": 2,
+        "gained": 16,
+        "lost": 0,
+        "neither": 18,
+        "gapPP": 44.4,
+        "gapCI": [
+          30.6,
+          61.1
+        ],
+        "changed": 35,
+        "rescued": 5,
+        "defeated": 3,
+        "added": 1,
+        "netTimeouts": 7,
+        "fromWins": {
+          "games": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 22,
+          "wins": 11,
+          "losses": 10,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromTimeouts": {
+          "games": 12,
+          "wins": 5,
+          "losses": 3,
+          "timeouts": 4,
+          "majorityTimeouts": 1
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "fixed": {
+        "games": 36,
+        "wins": 6,
+        "timeouts": 8,
+        "activeTimeouts": 0,
+        "majorityTimeouts": 0,
+        "losses": 22,
+        "rate": 16.7,
+        "eliminatedTimeouts": 8,
+        "decisive": 0,
+        "decisiveRate": 0
+      },
+      "vsFixed": {
+        "games": 36,
+        "maps": 36,
+        "wins": 18,
+        "previousWins": 6,
+        "rate": 50,
+        "previousRate": 16.7,
+        "kept": 3,
+        "gained": 15,
+        "lost": 3,
+        "neither": 15,
+        "gapPP": 33.3,
+        "gapCI": [
+          13.9,
+          52.8
+        ],
+        "changed": 35,
+        "rescued": 4,
+        "defeated": 3,
+        "added": 4,
+        "netTimeouts": 3,
+        "fromWins": {
+          "games": 6,
+          "wins": 3,
+          "losses": 2,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "fromLosses": {
+          "games": 22,
+          "wins": 11,
+          "losses": 8,
+          "timeouts": 3,
+          "majorityTimeouts": 1
+        },
+        "fromTimeouts": {
+          "games": 8,
+          "wins": 4,
+          "losses": 3,
+          "timeouts": 1,
+          "majorityTimeouts": 0
+        },
+        "majority": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "majorityTimeouts": 0
+        },
+        "newMajority": 1
+      },
+      "matched": {
+        "games": 36,
+        "wins": 18,
+        "draws": 5,
+        "losses": 13,
+        "timeouts": 5,
+        "rate": 50,
+        "matchedRate": 4.6,
+        "gapPP": 45.4,
+        "maps": 36,
+        "rateCI": [
+          33.3,
+          66.7
+        ],
+        "gapCI": [
+          29.6,
+          62
+        ],
+        "lostLord": 16,
+        "remnantWins": 0,
+        "meanRounds": 38.4,
+        "rivalWins": 5,
+        "rivalSeats": 108,
+        "rivalRate": 4.6
+      }
+    }
+  }
+}

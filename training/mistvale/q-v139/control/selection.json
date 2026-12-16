@@ -1,0 +1,31 @@
+{
+  "input": "08ff33e9777155321e5a93a7bdc7d8d8c98319197e520604c324418329c83d43",
+  "scores": {
+    "open": {
+      "margin": 0,
+      "games": 72,
+      "wins": 26,
+      "timeouts": 3,
+      "activeTimeouts": 2,
+      "majorityTimeouts": 0,
+      "adopted": 667
+    },
+    "cautious": {
+      "margin": 1,
+      "games": 72,
+      "wins": 26,
+      "timeouts": 5,
+      "activeTimeouts": 5,
+      "majorityTimeouts": 2,
+      "adopted": 549
+    }
+  },
+  "pick": "open",
+  "gained": 5,
+  "lost": 5,
+  "margin": 0,
+  "model": {
+    "sha": "34cdd41dae891c0f28dfc751fecdb9ddb14e3c86263cf3ce2fc9bb132636ce0e",
+    "bytes": 26150
+  }
+}

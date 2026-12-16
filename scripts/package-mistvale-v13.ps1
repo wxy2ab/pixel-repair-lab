@@ -19,6 +19,12 @@ try {
         Get-ChildItem games/mistvale -File -Filter 'v134-*.js'
         Get-ChildItem games/mistvale -File -Filter 'v135-*.js'
         Get-ChildItem games/mistvale -File -Filter 'v136-*.js'
+        Get-ChildItem games/mistvale -File -Filter 'v137-*.js'
+        Get-ChildItem games/mistvale -File -Filter 'v138-*.js'
+        Get-ChildItem games/mistvale -File -Filter 'v139-*.js'
+        Get-ChildItem games/mistvale -File -Filter 'v1310-*.js'
+        Get-ChildItem games/mistvale -File -Filter 'v1311-*.js'
+        Get-ChildItem games/mistvale -File -Filter 'v1312-*.js'
         Get-Item release/Mistvale-V13.1.html
         if (Test-Path -LiteralPath 'release/Mistvale-V13.2.html' -PathType Leaf) {
             Get-Item -LiteralPath 'release/Mistvale-V13.2.html'
@@ -29,6 +35,12 @@ try {
         Get-Item -LiteralPath 'release/Mistvale-V13.4.html'
         Get-Item -LiteralPath 'release/Mistvale-V13.5.html'
         Get-Item -LiteralPath 'release/Mistvale-V13.6.html'
+        Get-Item -LiteralPath 'release/Mistvale-V13.7.html'
+        Get-Item -LiteralPath 'release/Mistvale-V13.8.html'
+        Get-Item -LiteralPath 'release/Mistvale-V13.9.html'
+        Get-Item -LiteralPath 'release/Mistvale-V13.10.html'
+        Get-Item -LiteralPath 'release/Mistvale-V13.11.html'
+        Get-Item -LiteralPath 'release/Mistvale-V13.12.html'
         Get-ChildItem scripts -File -Filter '*mistvale-v13*.mjs'
         Get-ChildItem tests -File -Filter 'mistvale-v13*.test.mjs' | Where-Object Name -NotMatch 'ui\.test'
         Get-ChildItem training/mistvale/q-v13 -File -Recurse
@@ -38,6 +50,12 @@ try {
         Get-ChildItem training/mistvale/q-v134 -File -Recurse
         Get-ChildItem training/mistvale/q-v135 -File -Recurse
         Get-ChildItem training/mistvale/q-v136 -File -Recurse
+        Get-ChildItem training/mistvale/q-v137 -File -Recurse
+        Get-ChildItem training/mistvale/q-v138 -File -Recurse
+        Get-ChildItem training/mistvale/q-v139 -File -Recurse
+        Get-ChildItem training/mistvale/q-v1310 -File -Recurse
+        Get-ChildItem training/mistvale/q-v1311 -File -Recurse
+        Get-ChildItem training/mistvale/q-v1312 -File -Recurse
     )
     $entries = @{}
     foreach ($f in $files) {
@@ -223,6 +241,18 @@ try {
             if ($LASTEXITCODE) { throw 'Extracted V13.6 pairings failed' }
             node scripts/report-mistvale-v136.mjs --verify
             if ($LASTEXITCODE) { throw 'Extracted V13.6 report failed' }
+            node scripts/iterate-mistvale-v137.mjs 1 --verify
+            if ($LASTEXITCODE) { throw 'Extracted V13.7 samples, fit, evaluation or report failed' }
+            node scripts/iterate-mistvale-v138.mjs --verify
+            if ($LASTEXITCODE) { throw 'Extracted V13.8 data, training, evaluation or report failed' }
+            node scripts/iterate-mistvale-v139.mjs --verify
+            if ($LASTEXITCODE) { throw 'Extracted V13.9 training, replay or evaluation failed' }
+            node scripts/iterate-mistvale-v1310.mjs --verify
+            if ($LASTEXITCODE) { throw 'Extracted V13.10 training, drills or evaluation failed' }
+            node scripts/iterate-mistvale-v1311.mjs --verify
+            if ($LASTEXITCODE) { throw 'Extracted V13.11 training or evaluation failed' }
+            node scripts/iterate-mistvale-v1312.mjs --verify
+            if ($LASTEXITCODE) { throw 'Extracted V13.12 training or evaluation failed' }
         } finally { Pop-Location }
     }
     $game = (Get-Item release/Mistvale.zip).FullName
@@ -239,8 +269,8 @@ try {
     [IO.File]::Replace($bundle,$game,(Join-Path $backup 'previous-game.zip'))
     foreach ($d in @('dist/games/mistvale','dist-standalone/games/mistvale')) {
         if (Test-Path -LiteralPath $d -PathType Container) {
-            Copy-Item -Path 'games/mistvale/v13-*.js','games/mistvale/v131-*.js','games/mistvale/v132-*.js','games/mistvale/v133-*.js','games/mistvale/v134-*.js','games/mistvale/v135-*.js','games/mistvale/v136-*.js','games/mistvale/game.js','games/mistvale/index.html',
-                'games/mistvale/game.css','games/mistvale/SUPER-AI.md' -Destination $d
+            Copy-Item -Path 'games/mistvale/v13-*.js','games/mistvale/v131-*.js','games/mistvale/v132-*.js','games/mistvale/v133-*.js','games/mistvale/v134-*.js','games/mistvale/v135-*.js','games/mistvale/v136-*.js','games/mistvale/v137-*.js','games/mistvale/v138-*.js','games/mistvale/game.js','games/mistvale/index.html',
+                'games/mistvale/v139-*.js','games/mistvale/v1310-*.js','games/mistvale/v1311-*.js','games/mistvale/v1312-*.js','games/mistvale/game.css','games/mistvale/SUPER-AI.md' -Destination $d
         }
     }
     Write-Output "Verified $($entries.Count) training entries. Backups in $backup"

@@ -1,0 +1,12 @@
+{
+  "id": "school/council",
+  "digest": "a4015ae9ce0620eb843782eb64de79f23293355b9d564a9564a06304457570b5",
+  "start": 7,
+  "duration": 25,
+  "simulations": 314,
+  "active": 313,
+  "games": 324,
+  "wins": 136,
+  "timeouts": 52,
+  "sha": "65f04fbbca0738ea0bdb5a8782d26127aacebe7dfbd006949332c59760b6e454"
+}

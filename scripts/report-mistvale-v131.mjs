@@ -80,7 +80,7 @@ export function page(panels,comparison){
   }
   const data=JSON.stringify(comparison.report).replaceAll('<','\\u003c')
   return html.replace('<p class="note" id="rule"></p>',s=>s+'\n'+baseline)
-    .replace('</body>',()=>'<script>('+compare.toString()+')('+data+')</script>\n</body>')
+    .replace('</body>',()=>'<script>('+compare.toString().replaceAll('\r\n','\n')+')('+data+')</script>\n</body>')
 }
 function reference(summary){
   if(!existsSync(path('paired.json')))return

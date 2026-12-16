@@ -1,0 +1,272 @@
+[
+  {
+    "seed": 778224604,
+    "seat": 0,
+    "base": {
+      "changes": [
+        {
+          "round": 15,
+          "prior": null,
+          "current": {
+            "kind": "skill",
+            "id": 73,
+            "target": 76,
+            "skill": "aim"
+          },
+          "attack": {
+            "kind": "attack",
+            "id": 76,
+            "target": 52,
+            "attack": 0
+          },
+          "gain": 2.584,
+          "net": 1.484,
+          "missHeal": 0.14,
+          "alternative": 7.14
+        }
+      ],
+      "commands": "d249fb7a732421209d6f397b2067c77d3df22fe8f13449858268abcd38595a6d",
+      "rounds": 30,
+      "winner": 0,
+      "reason": "expedition",
+      "hp": [
+        756,
+        0,
+        0,
+        0
+      ],
+      "lordHP": [
+        57,
+        0,
+        0,
+        0
+      ]
+    },
+    "undo": {
+      "changes": [
+        {
+          "round": 15,
+          "prior": null,
+          "current": {
+            "kind": "skill",
+            "id": 73,
+            "target": 76,
+            "skill": "aim"
+          },
+          "attack": {
+            "kind": "attack",
+            "id": 76,
+            "target": 52,
+            "attack": 0
+          },
+          "gain": 2.584,
+          "net": 1.484,
+          "missHeal": 0.14,
+          "alternative": 7.14
+        },
+        {
+          "round": 15,
+          "prior": null,
+          "current": {
+            "kind": "skill",
+            "id": 73,
+            "target": 33,
+            "skill": "aim"
+          },
+          "attack": {
+            "kind": "attack",
+            "id": 33,
+            "target": 55,
+            "attack": 0
+          },
+          "gain": 6.488,
+          "net": 5.388,
+          "missHeal": 0,
+          "alternative": 7.19
+        }
+      ],
+      "commands": "92229fe57a1a41a7b3b4bd14242bc7fc0d4979d271e55b33a798b3b4d9c5309d",
+      "rounds": 29,
+      "winner": 1,
+      "reason": "expedition",
+      "hp": [
+        0,
+        700,
+        0,
+        0
+      ],
+      "lordHP": [
+        0,
+        79,
+        0,
+        0
+      ]
+    },
+    "only": {
+      "changes": [
+        {
+          "round": 15,
+          "prior": null,
+          "current": {
+            "kind": "skill",
+            "id": 73,
+            "target": 76,
+            "skill": "aim"
+          },
+          "attack": {
+            "kind": "attack",
+            "id": 76,
+            "target": 52,
+            "attack": 0
+          },
+          "gain": 2.584,
+          "net": 1.484,
+          "missHeal": 0.14,
+          "alternative": 7.14
+        }
+      ],
+      "commands": "d249fb7a732421209d6f397b2067c77d3df22fe8f13449858268abcd38595a6d",
+      "rounds": 30,
+      "winner": 0,
+      "reason": "expedition",
+      "hp": [
+        756,
+        0,
+        0,
+        0
+      ],
+      "lordHP": [
+        57,
+        0,
+        0,
+        0
+      ]
+    },
+    "undoMatchesPrevious": false
+  },
+  {
+    "seed": 781947209,
+    "seat": 0,
+    "base": {
+      "changes": [
+        {
+          "round": 60,
+          "prior": {
+            "kind": "skill",
+            "id": 391,
+            "target": 413,
+            "skill": "ward"
+          },
+          "current": null,
+          "attack": {
+            "kind": "attack",
+            "id": 413,
+            "target": 13,
+            "attack": 0
+          },
+          "gain": 15.031,
+          "net": 13.931,
+          "missHeal": 0,
+          "alternative": 36.749
+        }
+      ],
+      "commands": "81539d1ea73037b74875e459c81bda9c6a1c688445310c10319e12f7ddff7d69",
+      "rounds": 66,
+      "winner": null,
+      "reason": "timeout",
+      "hp": [
+        737,
+        0,
+        444,
+        0
+      ],
+      "lordHP": [
+        68,
+        0,
+        93,
+        0
+      ]
+    },
+    "undo": {
+      "changes": [
+        {
+          "round": 60,
+          "prior": {
+            "kind": "skill",
+            "id": 391,
+            "target": 413,
+            "skill": "ward"
+          },
+          "current": null,
+          "attack": {
+            "kind": "attack",
+            "id": 413,
+            "target": 13,
+            "attack": 0
+          },
+          "gain": 15.031,
+          "net": 13.931,
+          "missHeal": 0,
+          "alternative": 36.749
+        }
+      ],
+      "commands": "c32fa4eeaf9497062d6b649151c8672683560971a12bfb36effeaf9d89af88ec",
+      "rounds": 66,
+      "winner": null,
+      "reason": "timeout",
+      "hp": [
+        668,
+        0,
+        462,
+        0
+      ],
+      "lordHP": [
+        68,
+        0,
+        93,
+        0
+      ]
+    },
+    "only": {
+      "changes": [
+        {
+          "round": 60,
+          "prior": {
+            "kind": "skill",
+            "id": 391,
+            "target": 413,
+            "skill": "ward"
+          },
+          "current": null,
+          "attack": {
+            "kind": "attack",
+            "id": 413,
+            "target": 13,
+            "attack": 0
+          },
+          "gain": 15.031,
+          "net": 13.931,
+          "missHeal": 0,
+          "alternative": 36.749
+        }
+      ],
+      "commands": "81539d1ea73037b74875e459c81bda9c6a1c688445310c10319e12f7ddff7d69",
+      "rounds": 66,
+      "winner": null,
+      "reason": "timeout",
+      "hp": [
+        737,
+        0,
+        444,
+        0
+      ],
+      "lordHP": [
+        68,
+        0,
+        93,
+        0
+      ]
+    },
+    "undoMatchesPrevious": true
+  }
+]

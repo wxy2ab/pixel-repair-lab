@@ -1,0 +1,9 @@
+{
+  "id": "relay/advance",
+  "digest": "d125d2cc19e2828c0bf8a6fb806beec1e088e03533f7e0ece97559cf68d40976",
+  "simulations": 269,
+  "games": 324,
+  "wins": 139,
+  "timeouts": 59,
+  "sha": "dd4b00838987ca5cd2f8c0659e6199ff291bb6d0382a8442502243af0580a919"
+}

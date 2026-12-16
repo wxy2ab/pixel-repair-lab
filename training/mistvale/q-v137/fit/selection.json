@@ -1,0 +1,99 @@
+{
+  "files": {
+    "base": "1063ea1a11ab12c89f9dcdc96cba77dc3564da6c32898bd2bf8e620d578071d6",
+    "measured": "c59522416f76a99d769b21c38074b3284bc5ba603d57e29c15a0f1a194d37aea",
+    "adaptive": "f03304300df014445035e724e581568c8aa1c2e4d7b599c7c853cacd24587508",
+    "sustained": "c21193ee06a194c858522bb665bddd398bb2e7819e280d659e00d8ed0f78cc78",
+    "reserve": "f454f2cfe4ec3182df44e5b236555599fad76de08834ef52a4b2a0bc5c810dfe",
+    "patient": "f773fd00b4cbf2a451680f0b301b5a95e0d8809544d94651878299afd09de5b3"
+  },
+  "selected": "patient",
+  "models": {
+    "measured": {
+      "wins": 92,
+      "net": 39,
+      "timeouts": 35,
+      "kept": 44,
+      "gained": 48,
+      "lost": 9,
+      "rescued": 25,
+      "defeated": 11,
+      "added": 4,
+      "bySize": [
+        6,
+        10,
+        23
+      ],
+      "points": 4116
+    },
+    "adaptive": {
+      "wins": 95,
+      "net": 42,
+      "timeouts": 33,
+      "kept": 45,
+      "gained": 50,
+      "lost": 8,
+      "rescued": 27,
+      "defeated": 11,
+      "added": 4,
+      "bySize": [
+        6,
+        11,
+        25
+      ],
+      "points": 4464
+    },
+    "sustained": {
+      "wins": 97,
+      "net": 44,
+      "timeouts": 39,
+      "kept": 49,
+      "gained": 48,
+      "lost": 4,
+      "rescued": 28,
+      "defeated": 10,
+      "added": 10,
+      "bySize": [
+        6,
+        13,
+        25
+      ],
+      "points": 4608
+    },
+    "reserve": {
+      "wins": 55,
+      "net": 2,
+      "timeouts": 62,
+      "kept": 51,
+      "gained": 4,
+      "lost": 2,
+      "rescued": 3,
+      "defeated": 6,
+      "added": 4,
+      "bySize": [
+        1,
+        1,
+        0
+      ],
+      "points": 92
+    },
+    "patient": {
+      "wins": 99,
+      "net": 46,
+      "timeouts": 37,
+      "kept": 51,
+      "gained": 48,
+      "lost": 2,
+      "rescued": 27,
+      "defeated": 10,
+      "added": 7,
+      "bySize": [
+        6,
+        13,
+        27
+      ],
+      "points": 4864
+    }
+  },
+  "weights": "ae76d50de7354fedb0359c2057cfe7d70c603e7764692a78334afa2477198ac9"
+}

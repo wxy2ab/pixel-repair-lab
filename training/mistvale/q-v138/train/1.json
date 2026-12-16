@@ -1,0 +1,12 @@
+{
+  "epoch": 1,
+  "runtime": "d14e4c5002c8517c8871ad519832d207104dfd9321b23db9dd898ac35bb9168c",
+  "policy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "maps": 240,
+  "episodes": 700,
+  "decisions": 3043,
+  "changed": 392,
+  "wins": 78,
+  "timeouts": 58,
+  "sha": "08672192f3ee5998d6287d50c29ef8c69a47904c70bf52bea620f1993b7580f8"
+}

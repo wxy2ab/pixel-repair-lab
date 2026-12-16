@@ -1,0 +1,12 @@
+{
+  "id": "school/reinforcement",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 29,
+  "duration": 12,
+  "simulations": 130,
+  "active": 117,
+  "games": 324,
+  "wins": 90,
+  "timeouts": 71,
+  "sha": "08079869392247738181a1382985fa93566da78fceacf071f469128a7044ef26"
+}

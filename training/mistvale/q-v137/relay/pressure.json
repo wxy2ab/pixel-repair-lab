@@ -1,0 +1,9 @@
+{
+  "id": "relay/pressure",
+  "digest": "7d1176aaa7f588b889cc552b559ab56fe19998f3f439c0860956cd0923e3cc90",
+  "simulations": 262,
+  "games": 324,
+  "wins": 138,
+  "timeouts": 53,
+  "sha": "565513675cc700960f6cad30495583dd18fc234c32d13ed0cad6f4f9481d9488"
+}

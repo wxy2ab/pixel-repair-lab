@@ -1,0 +1,1427 @@
+{
+  "sources": {
+    "repair/1": "5cf1b6cc22cf4c6ae24aa7e0fb10c53412c19a7f437827706520488762c02a18",
+    "repair/2": "5b3104741b3d5121cd57e75b508bbdfd7ebc7e0df676cc4986fef39973bcfce9"
+  },
+  "maps": 192,
+  "root": {
+    "games": 192,
+    "wins": 94,
+    "timeouts": 30,
+    "activeTimeouts": 18,
+    "majorityTimeouts": 6,
+    "losses": 68
+  },
+  "lastOnly": {
+    "games": 192,
+    "wins": 102,
+    "timeouts": 31,
+    "activeTimeouts": 19,
+    "majorityTimeouts": 7,
+    "losses": 59
+  },
+  "best": {
+    "games": 192,
+    "wins": 126,
+    "timeouts": 28,
+    "activeTimeouts": 20,
+    "majorityTimeouts": 8,
+    "losses": 38
+  },
+  "change": {
+    "gained": 32,
+    "lost": 0,
+    "net": 32,
+    "rescued": 10,
+    "defeated": 2,
+    "added": 10,
+    "fromMajority": {
+      "games": 6,
+      "wins": 5,
+      "timeouts": 1,
+      "activeTimeouts": 1,
+      "majorityTimeouts": 1,
+      "losses": 0
+    },
+    "addedMajority": 7,
+    "scoreGain": 35.714417
+  },
+  "beforeBacktracking": {
+    "gained": 8,
+    "lost": 0,
+    "net": 8,
+    "rescued": 1,
+    "defeated": 0,
+    "added": 2,
+    "fromMajority": {
+      "games": 6,
+      "wins": 1,
+      "timeouts": 5,
+      "activeTimeouts": 5,
+      "majorityTimeouts": 5,
+      "losses": 0
+    },
+    "addedMajority": 2,
+    "scoreGain": 9.207045
+  },
+  "afterBacktracking": {
+    "gained": 24,
+    "lost": 0,
+    "net": 24,
+    "rescued": 9,
+    "defeated": 2,
+    "added": 8,
+    "fromMajority": {
+      "games": 7,
+      "wins": 4,
+      "timeouts": 3,
+      "activeTimeouts": 3,
+      "majorityTimeouts": 3,
+      "losses": 0
+    },
+    "addedMajority": 5,
+    "scoreGain": 26.507372
+  },
+  "exploredEarlier": 174,
+  "acceptedEarlier": 131,
+  "firstWinEarlier": 24,
+  "firstWinEarlierAfterLastAttempt": 24,
+  "firstWinLast": 8,
+  "gamesWithRepairs": 152,
+  "multipleRepairs": 73,
+  "acceptances": {
+    "0": 40,
+    "1": 79,
+    "2": 51,
+    "3": 18,
+    "4": 4
+  },
+  "trials": {
+    "trials": 1118,
+    "unchanged": 96,
+    "revisited": 80,
+    "duplicates": 176,
+    "uniqueChanged": 942,
+    "noFirstDifference": 96,
+    "equalScore": 271,
+    "lowerScore": 596,
+    "accepted": 251,
+    "rejected": 867,
+    "gained": 32,
+    "lost": 0,
+    "rescued": 10,
+    "majorityRescued": 5,
+    "scoreGain": 35.714417
+  },
+  "byDepth": {
+    "0": {
+      "trials": 484,
+      "unchanged": 52,
+      "revisited": 34,
+      "duplicates": 86,
+      "uniqueChanged": 398,
+      "noFirstDifference": 52,
+      "equalScore": 188,
+      "lowerScore": 210,
+      "accepted": 86,
+      "rejected": 398,
+      "gained": 8,
+      "lost": 0,
+      "rescued": 1,
+      "majorityRescued": 1,
+      "scoreGain": 9.450062
+    },
+    "1": {
+      "trials": 292,
+      "unchanged": 20,
+      "revisited": 27,
+      "duplicates": 47,
+      "uniqueChanged": 245,
+      "noFirstDifference": 20,
+      "equalScore": 44,
+      "lowerScore": 180,
+      "accepted": 68,
+      "rejected": 224,
+      "gained": 6,
+      "lost": 0,
+      "rescued": 2,
+      "majorityRescued": 1,
+      "scoreGain": 6.71239
+    },
+    "2": {
+      "trials": 180,
+      "unchanged": 13,
+      "revisited": 10,
+      "duplicates": 23,
+      "uniqueChanged": 157,
+      "noFirstDifference": 13,
+      "equalScore": 20,
+      "lowerScore": 106,
+      "accepted": 54,
+      "rejected": 126,
+      "gained": 10,
+      "lost": 0,
+      "rescued": 4,
+      "majorityRescued": 1,
+      "scoreGain": 10.739006
+    },
+    "3": {
+      "trials": 94,
+      "unchanged": 6,
+      "revisited": 6,
+      "duplicates": 12,
+      "uniqueChanged": 82,
+      "noFirstDifference": 6,
+      "equalScore": 12,
+      "lowerScore": 56,
+      "accepted": 26,
+      "rejected": 68,
+      "gained": 4,
+      "lost": 0,
+      "rescued": 2,
+      "majorityRescued": 2,
+      "scoreGain": 4.113277
+    },
+    "4": {
+      "trials": 46,
+      "unchanged": 3,
+      "revisited": 3,
+      "duplicates": 6,
+      "uniqueChanged": 40,
+      "noFirstDifference": 3,
+      "equalScore": 4,
+      "lowerScore": 31,
+      "accepted": 11,
+      "rejected": 35,
+      "gained": 3,
+      "lost": 0,
+      "rescued": 1,
+      "majorityRescued": 0,
+      "scoreGain": 3.423591
+    },
+    "5": {
+      "trials": 21,
+      "unchanged": 2,
+      "revisited": 0,
+      "duplicates": 2,
+      "uniqueChanged": 19,
+      "noFirstDifference": 2,
+      "equalScore": 3,
+      "lowerScore": 12,
+      "accepted": 6,
+      "rejected": 15,
+      "gained": 1,
+      "lost": 0,
+      "rescued": 0,
+      "majorityRescued": 0,
+      "scoreGain": 1.276091
+    },
+    "6": {
+      "trials": 1,
+      "unchanged": 0,
+      "revisited": 0,
+      "duplicates": 0,
+      "uniqueChanged": 1,
+      "noFirstDifference": 0,
+      "equalScore": 0,
+      "lowerScore": 1,
+      "accepted": 0,
+      "rejected": 1,
+      "gained": 0,
+      "lost": 0,
+      "rescued": 0,
+      "majorityRescued": 0,
+      "scoreGain": 0
+    }
+  },
+  "byArm": {
+    "finish": {
+      "trials": 293,
+      "unchanged": 22,
+      "revisited": 13,
+      "duplicates": 35,
+      "uniqueChanged": 258,
+      "noFirstDifference": 22,
+      "equalScore": 66,
+      "lowerScore": 167,
+      "accepted": 60,
+      "rejected": 233,
+      "gained": 8,
+      "lost": 0,
+      "rescued": 1,
+      "majorityRescued": 1,
+      "scoreGain": 9.073761
+    },
+    "march": {
+      "trials": 188,
+      "unchanged": 3,
+      "revisited": 0,
+      "duplicates": 3,
+      "uniqueChanged": 185,
+      "noFirstDifference": 3,
+      "equalScore": 24,
+      "lowerScore": 100,
+      "accepted": 64,
+      "rejected": 124,
+      "gained": 4,
+      "lost": 0,
+      "rescued": 4,
+      "majorityRescued": 2,
+      "scoreGain": 4.134438
+    },
+    "levy": {
+      "trials": 214,
+      "unchanged": 45,
+      "revisited": 44,
+      "duplicates": 89,
+      "uniqueChanged": 125,
+      "noFirstDifference": 45,
+      "equalScore": 79,
+      "lowerScore": 95,
+      "accepted": 40,
+      "rejected": 174,
+      "gained": 9,
+      "lost": 0,
+      "rescued": 2,
+      "majorityRescued": 1,
+      "scoreGain": 10.155018
+    },
+    "intercept": {
+      "trials": 293,
+      "unchanged": 6,
+      "revisited": 0,
+      "duplicates": 6,
+      "uniqueChanged": 287,
+      "noFirstDifference": 6,
+      "equalScore": 46,
+      "lowerScore": 172,
+      "accepted": 75,
+      "rejected": 218,
+      "gained": 6,
+      "lost": 0,
+      "rescued": 1,
+      "majorityRescued": 1,
+      "scoreGain": 6.889597
+    },
+    "reserve": {
+      "trials": 50,
+      "unchanged": 8,
+      "revisited": 12,
+      "duplicates": 20,
+      "uniqueChanged": 30,
+      "noFirstDifference": 8,
+      "equalScore": 22,
+      "lowerScore": 26,
+      "accepted": 2,
+      "rejected": 48,
+      "gained": 2,
+      "lost": 0,
+      "rescued": 0,
+      "majorityRescued": 0,
+      "scoreGain": 2.230849
+    },
+    "guard": {
+      "trials": 66,
+      "unchanged": 10,
+      "revisited": 10,
+      "duplicates": 20,
+      "uniqueChanged": 46,
+      "noFirstDifference": 10,
+      "equalScore": 28,
+      "lowerScore": 30,
+      "accepted": 8,
+      "rejected": 58,
+      "gained": 2,
+      "lost": 0,
+      "rescued": 1,
+      "majorityRescued": 0,
+      "scoreGain": 2.177149
+    },
+    "battery": {
+      "trials": 14,
+      "unchanged": 2,
+      "revisited": 1,
+      "duplicates": 3,
+      "uniqueChanged": 11,
+      "noFirstDifference": 2,
+      "equalScore": 6,
+      "lowerScore": 6,
+      "accepted": 2,
+      "rejected": 12,
+      "gained": 1,
+      "lost": 0,
+      "rescued": 1,
+      "majorityRescued": 0,
+      "scoreGain": 1.053605
+    }
+  },
+  "byEpoch": {
+    "1": {
+      "maps": 96,
+      "root": {
+        "games": 96,
+        "wins": 50,
+        "timeouts": 16,
+        "activeTimeouts": 11,
+        "majorityTimeouts": 4,
+        "losses": 30
+      },
+      "lastOnly": {
+        "games": 96,
+        "wins": 53,
+        "timeouts": 16,
+        "activeTimeouts": 11,
+        "majorityTimeouts": 5,
+        "losses": 27
+      },
+      "best": {
+        "games": 96,
+        "wins": 65,
+        "timeouts": 13,
+        "activeTimeouts": 11,
+        "majorityTimeouts": 5,
+        "losses": 18
+      },
+      "change": {
+        "gained": 15,
+        "lost": 0,
+        "net": 15,
+        "rescued": 7,
+        "defeated": 2,
+        "added": 6,
+        "fromMajority": {
+          "games": 4,
+          "wins": 4,
+          "timeouts": 0,
+          "activeTimeouts": 0,
+          "majorityTimeouts": 0,
+          "losses": 0
+        },
+        "addedMajority": 5,
+        "scoreGain": 16.421251
+      },
+      "beforeBacktracking": {
+        "gained": 3,
+        "lost": 0,
+        "net": 3,
+        "rescued": 1,
+        "defeated": 0,
+        "added": 1,
+        "fromMajority": {
+          "games": 4,
+          "wins": 1,
+          "timeouts": 3,
+          "activeTimeouts": 3,
+          "majorityTimeouts": 3,
+          "losses": 0
+        },
+        "addedMajority": 2,
+        "scoreGain": 3.350182
+      },
+      "afterBacktracking": {
+        "gained": 12,
+        "lost": 0,
+        "net": 12,
+        "rescued": 6,
+        "defeated": 2,
+        "added": 5,
+        "fromMajority": {
+          "games": 5,
+          "wins": 3,
+          "timeouts": 2,
+          "activeTimeouts": 2,
+          "majorityTimeouts": 2,
+          "losses": 0
+        },
+        "addedMajority": 3,
+        "scoreGain": 13.071069
+      },
+      "exploredEarlier": 86,
+      "acceptedEarlier": 66,
+      "firstWinEarlier": 12,
+      "firstWinEarlierAfterLastAttempt": 12,
+      "firstWinLast": 3,
+      "gamesWithRepairs": 75,
+      "multipleRepairs": 38,
+      "acceptances": {
+        "0": 21,
+        "1": 37,
+        "2": 25,
+        "3": 11,
+        "4": 2
+      },
+      "trials": {
+        "trials": 558,
+        "unchanged": 45,
+        "revisited": 43,
+        "duplicates": 88,
+        "uniqueChanged": 470,
+        "noFirstDifference": 45,
+        "equalScore": 137,
+        "lowerScore": 293,
+        "accepted": 128,
+        "rejected": 430,
+        "gained": 15,
+        "lost": 0,
+        "rescued": 7,
+        "majorityRescued": 4,
+        "scoreGain": 16.421251
+      },
+      "byDepth": {
+        "0": {
+          "trials": 247,
+          "unchanged": 27,
+          "revisited": 16,
+          "duplicates": 43,
+          "uniqueChanged": 204,
+          "noFirstDifference": 27,
+          "equalScore": 94,
+          "lowerScore": 109,
+          "accepted": 44,
+          "rejected": 203,
+          "gained": 3,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 3.37984
+        },
+        "1": {
+          "trials": 145,
+          "unchanged": 8,
+          "revisited": 16,
+          "duplicates": 24,
+          "uniqueChanged": 121,
+          "noFirstDifference": 8,
+          "equalScore": 23,
+          "lowerScore": 84,
+          "accepted": 38,
+          "rejected": 107,
+          "gained": 4,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 4.240886
+        },
+        "2": {
+          "trials": 88,
+          "unchanged": 5,
+          "revisited": 5,
+          "duplicates": 10,
+          "uniqueChanged": 78,
+          "noFirstDifference": 5,
+          "equalScore": 9,
+          "lowerScore": 52,
+          "accepted": 27,
+          "rejected": 61,
+          "gained": 5,
+          "lost": 0,
+          "rescued": 3,
+          "majorityRescued": 1,
+          "scoreGain": 5.320158
+        },
+        "3": {
+          "trials": 45,
+          "unchanged": 3,
+          "revisited": 5,
+          "duplicates": 8,
+          "uniqueChanged": 37,
+          "noFirstDifference": 3,
+          "equalScore": 8,
+          "lowerScore": 27,
+          "accepted": 10,
+          "rejected": 35,
+          "gained": 1,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 1.046354
+        },
+        "4": {
+          "trials": 23,
+          "unchanged": 1,
+          "revisited": 1,
+          "duplicates": 2,
+          "uniqueChanged": 21,
+          "noFirstDifference": 1,
+          "equalScore": 1,
+          "lowerScore": 16,
+          "accepted": 6,
+          "rejected": 17,
+          "gained": 2,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 0,
+          "scoreGain": 2.302659
+        },
+        "5": {
+          "trials": 10,
+          "unchanged": 1,
+          "revisited": 0,
+          "duplicates": 1,
+          "uniqueChanged": 9,
+          "noFirstDifference": 1,
+          "equalScore": 2,
+          "lowerScore": 5,
+          "accepted": 3,
+          "rejected": 7,
+          "gained": 0,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 0.131354
+        }
+      },
+      "byArm": {
+        "finish": {
+          "trials": 152,
+          "unchanged": 10,
+          "revisited": 8,
+          "duplicates": 18,
+          "uniqueChanged": 134,
+          "noFirstDifference": 10,
+          "equalScore": 32,
+          "lowerScore": 88,
+          "accepted": 32,
+          "rejected": 120,
+          "gained": 2,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 2.686404
+        },
+        "march": {
+          "trials": 106,
+          "unchanged": 0,
+          "revisited": 0,
+          "duplicates": 0,
+          "uniqueChanged": 106,
+          "noFirstDifference": 0,
+          "equalScore": 14,
+          "lowerScore": 51,
+          "accepted": 41,
+          "rejected": 65,
+          "gained": 4,
+          "lost": 0,
+          "rescued": 4,
+          "majorityRescued": 2,
+          "scoreGain": 3.827866
+        },
+        "levy": {
+          "trials": 112,
+          "unchanged": 21,
+          "revisited": 26,
+          "duplicates": 47,
+          "uniqueChanged": 65,
+          "noFirstDifference": 21,
+          "equalScore": 42,
+          "lowerScore": 52,
+          "accepted": 18,
+          "rejected": 94,
+          "gained": 5,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 5.51779
+        },
+        "intercept": {
+          "trials": 132,
+          "unchanged": 2,
+          "revisited": 0,
+          "duplicates": 2,
+          "uniqueChanged": 130,
+          "noFirstDifference": 2,
+          "equalScore": 20,
+          "lowerScore": 78,
+          "accepted": 34,
+          "rejected": 98,
+          "gained": 2,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 2.257629
+        },
+        "reserve": {
+          "trials": 24,
+          "unchanged": 5,
+          "revisited": 5,
+          "duplicates": 10,
+          "uniqueChanged": 14,
+          "noFirstDifference": 5,
+          "equalScore": 12,
+          "lowerScore": 12,
+          "accepted": 0,
+          "rejected": 24,
+          "gained": 0,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 0
+        },
+        "guard": {
+          "trials": 27,
+          "unchanged": 7,
+          "revisited": 4,
+          "duplicates": 11,
+          "uniqueChanged": 16,
+          "noFirstDifference": 7,
+          "equalScore": 15,
+          "lowerScore": 10,
+          "accepted": 2,
+          "rejected": 25,
+          "gained": 1,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 1.085948
+        },
+        "battery": {
+          "trials": 5,
+          "unchanged": 0,
+          "revisited": 0,
+          "duplicates": 0,
+          "uniqueChanged": 5,
+          "noFirstDifference": 0,
+          "equalScore": 2,
+          "lowerScore": 2,
+          "accepted": 1,
+          "rejected": 4,
+          "gained": 1,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 0,
+          "scoreGain": 1.045614
+        }
+      }
+    },
+    "2": {
+      "maps": 96,
+      "root": {
+        "games": 96,
+        "wins": 44,
+        "timeouts": 14,
+        "activeTimeouts": 7,
+        "majorityTimeouts": 2,
+        "losses": 38
+      },
+      "lastOnly": {
+        "games": 96,
+        "wins": 49,
+        "timeouts": 15,
+        "activeTimeouts": 8,
+        "majorityTimeouts": 2,
+        "losses": 32
+      },
+      "best": {
+        "games": 96,
+        "wins": 61,
+        "timeouts": 15,
+        "activeTimeouts": 9,
+        "majorityTimeouts": 3,
+        "losses": 20
+      },
+      "change": {
+        "gained": 17,
+        "lost": 0,
+        "net": 17,
+        "rescued": 3,
+        "defeated": 0,
+        "added": 4,
+        "fromMajority": {
+          "games": 2,
+          "wins": 1,
+          "timeouts": 1,
+          "activeTimeouts": 1,
+          "majorityTimeouts": 1,
+          "losses": 0
+        },
+        "addedMajority": 2,
+        "scoreGain": 19.293166
+      },
+      "beforeBacktracking": {
+        "gained": 5,
+        "lost": 0,
+        "net": 5,
+        "rescued": 0,
+        "defeated": 0,
+        "added": 1,
+        "fromMajority": {
+          "games": 2,
+          "wins": 0,
+          "timeouts": 2,
+          "activeTimeouts": 2,
+          "majorityTimeouts": 2,
+          "losses": 0
+        },
+        "addedMajority": 0,
+        "scoreGain": 5.856863
+      },
+      "afterBacktracking": {
+        "gained": 12,
+        "lost": 0,
+        "net": 12,
+        "rescued": 3,
+        "defeated": 0,
+        "added": 3,
+        "fromMajority": {
+          "games": 2,
+          "wins": 1,
+          "timeouts": 1,
+          "activeTimeouts": 1,
+          "majorityTimeouts": 1,
+          "losses": 0
+        },
+        "addedMajority": 2,
+        "scoreGain": 13.436303
+      },
+      "exploredEarlier": 88,
+      "acceptedEarlier": 65,
+      "firstWinEarlier": 12,
+      "firstWinEarlierAfterLastAttempt": 12,
+      "firstWinLast": 5,
+      "gamesWithRepairs": 77,
+      "multipleRepairs": 35,
+      "acceptances": {
+        "0": 19,
+        "1": 42,
+        "2": 26,
+        "3": 7,
+        "4": 2
+      },
+      "trials": {
+        "trials": 560,
+        "unchanged": 51,
+        "revisited": 37,
+        "duplicates": 88,
+        "uniqueChanged": 472,
+        "noFirstDifference": 51,
+        "equalScore": 134,
+        "lowerScore": 303,
+        "accepted": 123,
+        "rejected": 437,
+        "gained": 17,
+        "lost": 0,
+        "rescued": 3,
+        "majorityRescued": 1,
+        "scoreGain": 19.293166
+      },
+      "byDepth": {
+        "0": {
+          "trials": 237,
+          "unchanged": 25,
+          "revisited": 18,
+          "duplicates": 43,
+          "uniqueChanged": 194,
+          "noFirstDifference": 25,
+          "equalScore": 94,
+          "lowerScore": 101,
+          "accepted": 42,
+          "rejected": 195,
+          "gained": 5,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 6.070222
+        },
+        "1": {
+          "trials": 147,
+          "unchanged": 12,
+          "revisited": 11,
+          "duplicates": 23,
+          "uniqueChanged": 124,
+          "noFirstDifference": 12,
+          "equalScore": 21,
+          "lowerScore": 96,
+          "accepted": 30,
+          "rejected": 117,
+          "gained": 2,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 0,
+          "scoreGain": 2.471504
+        },
+        "2": {
+          "trials": 92,
+          "unchanged": 8,
+          "revisited": 5,
+          "duplicates": 13,
+          "uniqueChanged": 79,
+          "noFirstDifference": 8,
+          "equalScore": 11,
+          "lowerScore": 54,
+          "accepted": 27,
+          "rejected": 65,
+          "gained": 5,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 0,
+          "scoreGain": 5.418848
+        },
+        "3": {
+          "trials": 49,
+          "unchanged": 3,
+          "revisited": 1,
+          "duplicates": 4,
+          "uniqueChanged": 45,
+          "noFirstDifference": 3,
+          "equalScore": 4,
+          "lowerScore": 29,
+          "accepted": 16,
+          "rejected": 33,
+          "gained": 3,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 3.066923
+        },
+        "4": {
+          "trials": 23,
+          "unchanged": 2,
+          "revisited": 2,
+          "duplicates": 4,
+          "uniqueChanged": 19,
+          "noFirstDifference": 2,
+          "equalScore": 3,
+          "lowerScore": 15,
+          "accepted": 5,
+          "rejected": 18,
+          "gained": 1,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 1.120932
+        },
+        "5": {
+          "trials": 11,
+          "unchanged": 1,
+          "revisited": 0,
+          "duplicates": 1,
+          "uniqueChanged": 10,
+          "noFirstDifference": 1,
+          "equalScore": 1,
+          "lowerScore": 7,
+          "accepted": 3,
+          "rejected": 8,
+          "gained": 1,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 1.144737
+        },
+        "6": {
+          "trials": 1,
+          "unchanged": 0,
+          "revisited": 0,
+          "duplicates": 0,
+          "uniqueChanged": 1,
+          "noFirstDifference": 0,
+          "equalScore": 0,
+          "lowerScore": 1,
+          "accepted": 0,
+          "rejected": 1,
+          "gained": 0,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 0
+        }
+      },
+      "byArm": {
+        "levy": {
+          "trials": 102,
+          "unchanged": 24,
+          "revisited": 18,
+          "duplicates": 42,
+          "uniqueChanged": 60,
+          "noFirstDifference": 24,
+          "equalScore": 37,
+          "lowerScore": 43,
+          "accepted": 22,
+          "rejected": 80,
+          "gained": 4,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 0,
+          "scoreGain": 4.637228
+        },
+        "march": {
+          "trials": 82,
+          "unchanged": 3,
+          "revisited": 0,
+          "duplicates": 3,
+          "uniqueChanged": 79,
+          "noFirstDifference": 3,
+          "equalScore": 10,
+          "lowerScore": 49,
+          "accepted": 23,
+          "rejected": 59,
+          "gained": 0,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 0.306572
+        },
+        "finish": {
+          "trials": 141,
+          "unchanged": 12,
+          "revisited": 5,
+          "duplicates": 17,
+          "uniqueChanged": 124,
+          "noFirstDifference": 12,
+          "equalScore": 34,
+          "lowerScore": 79,
+          "accepted": 28,
+          "rejected": 113,
+          "gained": 6,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 1,
+          "scoreGain": 6.387357
+        },
+        "intercept": {
+          "trials": 161,
+          "unchanged": 4,
+          "revisited": 0,
+          "duplicates": 4,
+          "uniqueChanged": 157,
+          "noFirstDifference": 4,
+          "equalScore": 26,
+          "lowerScore": 94,
+          "accepted": 41,
+          "rejected": 120,
+          "gained": 4,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 4.631968
+        },
+        "guard": {
+          "trials": 39,
+          "unchanged": 3,
+          "revisited": 6,
+          "duplicates": 9,
+          "uniqueChanged": 30,
+          "noFirstDifference": 3,
+          "equalScore": 13,
+          "lowerScore": 20,
+          "accepted": 6,
+          "rejected": 33,
+          "gained": 1,
+          "lost": 0,
+          "rescued": 1,
+          "majorityRescued": 0,
+          "scoreGain": 1.091201
+        },
+        "reserve": {
+          "trials": 26,
+          "unchanged": 3,
+          "revisited": 7,
+          "duplicates": 10,
+          "uniqueChanged": 16,
+          "noFirstDifference": 3,
+          "equalScore": 10,
+          "lowerScore": 14,
+          "accepted": 2,
+          "rejected": 24,
+          "gained": 2,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 2.230849
+        },
+        "battery": {
+          "trials": 9,
+          "unchanged": 2,
+          "revisited": 1,
+          "duplicates": 3,
+          "uniqueChanged": 6,
+          "noFirstDifference": 2,
+          "equalScore": 4,
+          "lowerScore": 4,
+          "accepted": 1,
+          "rejected": 8,
+          "gained": 0,
+          "lost": 0,
+          "rescued": 0,
+          "majorityRescued": 0,
+          "scoreGain": 0.007991
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "epoch": 1,
+      "i": 1,
+      "seed": 233540484,
+      "seat": 1,
+      "enemy": "v135",
+      "root": {
+        "id": 0,
+        "score": 0.14055,
+        "outcome": "timeout",
+        "rounds": 40,
+        "majority": true
+      },
+      "best": {
+        "id": 2,
+        "score": 1.034725,
+        "outcome": "win",
+        "rounds": 37,
+        "majority": false
+      },
+      "accepted": [
+        {
+          "id": 2,
+          "score": 1.034725,
+          "outcome": "win",
+          "rounds": 37,
+          "majority": false,
+          "parent": 0,
+          "at": 6,
+          "round": 32,
+          "depth": 1,
+          "previous": "guard",
+          "arm": "march",
+          "first": {
+            "index": 737,
+            "before": [
+              1,
+              32,
+              {
+                "kind": "bond",
+                "id": 117,
+                "type": "archer",
+                "branch": 1
+              }
+            ],
+            "after": [
+              1,
+              32,
+              {
+                "kind": "move",
+                "id": 114,
+                "x": 16,
+                "y": 9,
+                "z": 0
+              }
+            ]
+          },
+          "scoreGain": 0.894175
+        }
+      ]
+    },
+    {
+      "epoch": 1,
+      "i": 4,
+      "seed": 485958471,
+      "seat": 0,
+      "enemy": "v135",
+      "root": {
+        "id": 0,
+        "score": 0.151253,
+        "outcome": "timeout",
+        "rounds": 46,
+        "majority": true
+      },
+      "best": {
+        "id": 4,
+        "score": 1.042486,
+        "outcome": "win",
+        "rounds": 40,
+        "majority": false
+      },
+      "accepted": [
+        {
+          "id": 4,
+          "score": 1.042486,
+          "outcome": "win",
+          "rounds": 40,
+          "majority": false,
+          "parent": 0,
+          "at": 7,
+          "round": 34,
+          "depth": 3,
+          "previous": "guard",
+          "arm": "intercept",
+          "first": {
+            "index": 584,
+            "before": [
+              0,
+              34,
+              {
+                "kind": "economy",
+                "op": "train",
+                "type": "ironhide",
+                "id": 1
+              }
+            ],
+            "after": [
+              0,
+              34,
+              {
+                "kind": "attack",
+                "id": 133,
+                "target": 129,
+                "attack": 0
+              }
+            ]
+          },
+          "scoreGain": 0.891233
+        }
+      ]
+    },
+    {
+      "epoch": 1,
+      "i": 35,
+      "seed": 1233968989,
+      "seat": 3,
+      "enemy": "v135",
+      "root": {
+        "id": 0,
+        "score": 0.007065,
+        "outcome": "loss",
+        "rounds": 26,
+        "majority": false
+      },
+      "best": {
+        "id": 6,
+        "score": 1.090035,
+        "outcome": "win",
+        "rounds": 25,
+        "majority": false
+      },
+      "accepted": [
+        {
+          "id": 1,
+          "score": 0.013043,
+          "outcome": "loss",
+          "rounds": 24,
+          "majority": false,
+          "parent": 0,
+          "at": 2,
+          "round": 11,
+          "depth": 0,
+          "previous": "guard",
+          "arm": "intercept",
+          "first": {
+            "index": 68,
+            "before": [
+              3,
+              11,
+              {
+                "kind": "bond",
+                "id": 85,
+                "type": "reefbow",
+                "branch": 0
+              }
+            ],
+            "after": [
+              3,
+              11,
+              {
+                "kind": "attack",
+                "id": 36,
+                "target": 37,
+                "attack": 0
+              }
+            ]
+          },
+          "scoreGain": 0.005978
+        },
+        {
+          "id": 6,
+          "score": 1.090035,
+          "outcome": "win",
+          "rounds": 25,
+          "majority": false,
+          "parent": 1,
+          "at": 1,
+          "round": 10,
+          "depth": 4,
+          "previous": "guard",
+          "arm": "levy",
+          "first": {
+            "index": 60,
+            "before": [
+              3,
+              10,
+              {
+                "kind": "economy",
+                "op": "train",
+                "type": "vigor",
+                "id": 19
+              }
+            ],
+            "after": [
+              3,
+              10,
+              {
+                "kind": "economy",
+                "op": "build",
+                "type": "hall"
+              }
+            ]
+          },
+          "scoreGain": 1.076992
+        }
+      ]
+    },
+    {
+      "epoch": 1,
+      "i": 2,
+      "seed": 1654487757,
+      "seat": 2,
+      "enemy": "v135",
+      "root": {
+        "id": 0,
+        "score": 1.077292,
+        "outcome": "win",
+        "rounds": 28,
+        "majority": false
+      },
+      "best": {
+        "id": 6,
+        "score": 1.087955,
+        "outcome": "win",
+        "rounds": 25,
+        "majority": false
+      },
+      "accepted": [
+        {
+          "id": 4,
+          "score": 1.087121,
+          "outcome": "win",
+          "rounds": 25,
+          "majority": false,
+          "parent": 0,
+          "at": 2,
+          "round": 13,
+          "depth": 3,
+          "previous": "guard",
+          "arm": "intercept",
+          "first": {
+            "index": 182,
+            "before": [
+              2,
+              13,
+              {
+                "kind": "bond",
+                "id": 87,
+                "type": "boltguard",
+                "branch": 1
+              }
+            ],
+            "after": [
+              2,
+              13,
+              {
+                "kind": "equip",
+                "item": "prism",
+                "id": 80
+              }
+            ]
+          },
+          "scoreGain": 0.009829
+        },
+        {
+          "id": 6,
+          "score": 1.087955,
+          "outcome": "win",
+          "rounds": 25,
+          "majority": false,
+          "parent": 4,
+          "at": 4,
+          "round": 23,
+          "depth": 1,
+          "previous": "guard",
+          "arm": "march",
+          "first": {
+            "index": 602,
+            "before": [
+              2,
+              23,
+              {
+                "kind": "economy",
+                "op": "train",
+                "type": "temper",
+                "id": 13
+              }
+            ],
+            "after": [
+              2,
+              23,
+              {
+                "kind": "move",
+                "id": 116,
+                "x": 18,
+                "y": 18,
+                "z": 0
+              }
+            ]
+          },
+          "scoreGain": 0.000834
+        }
+      ]
+    },
+    {
+      "epoch": 1,
+      "i": 0,
+      "seed": 1181307841,
+      "seat": 0,
+      "enemy": "v135",
+      "root": {
+        "id": 0,
+        "score": 1.10816,
+        "outcome": "win",
+        "rounds": 23,
+        "majority": false
+      },
+      "best": {
+        "id": 4,
+        "score": 1.119091,
+        "outcome": "win",
+        "rounds": 20,
+        "majority": false
+      },
+      "accepted": [
+        {
+          "id": 4,
+          "score": 1.119091,
+          "outcome": "win",
+          "rounds": 20,
+          "majority": false,
+          "parent": 0,
+          "at": 0,
+          "round": 5,
+          "depth": 3,
+          "previous": "battery",
+          "arm": "levy",
+          "first": {
+            "index": 26,
+            "before": [
+              0,
+              5,
+              {
+                "kind": "recruit",
+                "type": "archer",
+                "x": 29,
+                "y": 11,
+                "z": 0
+              }
+            ],
+            "after": [
+              0,
+              5,
+              {
+                "kind": "economy",
+                "op": "build",
+                "type": "hall"
+              }
+            ]
+          },
+          "scoreGain": 0.010931
+        }
+      ]
+    }
+  ]
+}

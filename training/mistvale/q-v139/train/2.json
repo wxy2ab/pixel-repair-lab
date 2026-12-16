@@ -1,0 +1,19 @@
+{
+  "epoch": 2,
+  "digest": "69366fafb047a9855e16c35b6d7fa3f15e59eada5bf303bf839c4d577981c2bf",
+  "maps": 144,
+  "states": 606,
+  "pairs": 1237,
+  "rollouts": 1381,
+  "terminal": 420,
+  "arms": {
+    "heal": 188,
+    "debuff": 167,
+    "buff": 149,
+    "screen": 252,
+    "aura": 333,
+    "volley": 29,
+    "pincer": 119
+  },
+  "sha": "5a1fb6753e4e3dfcdd152010d2520bba17ba4043a538545b984f8b66e83bf2a4"
+}

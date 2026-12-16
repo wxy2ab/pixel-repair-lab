@@ -1,0 +1,800 @@
+{
+  "sources": {
+    "camp/base": "9fae4f8eb703bc11d8860288d40238ec0165f05fcc47e97067cd6d345a921b88",
+    "league/base": "1a3dfce397f2298693678c15f38a44e171c7e5bfde074b26a273c6ee23548477",
+    "search/camp-1": "769bd49e80ab1fd45b1abcfaaa1e104d8199a6a3f13cb8d286e270caaf0c9671",
+    "search/camp-2": "243673528e4294ea5579226df02c3d3601fb6556764e66c4bb33daf11e1c4a47",
+    "fit/pass-2": "b71c6c3ed9c4eac1d3fde5b74a242ef8c787f2add638c92046a2ddb5fc4eeb6c",
+    "fit/selection-2": "0f111ae05ccb62da16f43d9d244a873e801352e8d36ba1568f3d2c12be3e5800",
+    "frames/camp": "dc0ac4c921afcc0aa704d20a81c97a2208543782354b89a619c2c444b21c3b9b",
+    "frames/league": "67c3a58a94ee28d6e1726bfe82cbff0dbaf87cbb822d3e39e91141ab25eda843",
+    "fresh/final": "06b460bc51363c25bc84a77d2c991a3623c1c43ebdcd0302eb4267a0a5acfc98",
+    "league/column": "c5645dd570ed2511283bd54b79132992392edad486d2bbf7c145316e8dd336f8",
+    "league/fund": "08112259351f45224a3ebbcca2c2fcf36b8f216c847dcd6b526c4adc325ff3bd",
+    "league/drill": "ad2ffc11b4ef06dbac26dd04a1aaf5daeba3af1bfef4f3b9e989738c4104b045",
+    "league/ward": "b77e2840977a2258dc577d08be6cc39ad7c45a53d2026d549634a9f4e117b31c",
+    "league/burst": "82908d8aca47c04e7c4c437a49b6655902d7716a4e6deea59cb688ed69f4381a",
+    "league/flank": "2b46df82e8a7a6204ddb08e20d45a789f0f1a5df130991863a3a182ce4cd38f6",
+    "league/storm": "7e8cff30bdc452bf676369e2362b8ad2e13f9ac2303fd10158c3e994926a40c5",
+    "replays/camp-2": "493f931cc33e60e77c1d0c3f06a5f35bc6a9ec1546a249b11bd9620ed3428ab9",
+    "advanced/base": "2c62c106a596bd2dc09c0ba778223e8655bf4c94e340c6a8ed58ebf4b8a5148b",
+    "advanced/pass2-drive": "1684d9a3e7e70b9d2f7f055532b49e612226b6ae79d6bd2a2fbe0730de7b2cca",
+    "fresh/base": "bfa6e4e236094fc3331e8f55183c7dc3706571e25bf694a6759f3fc11a93138b",
+    "transfer/base": "4b50f36490dd114ac262dedeeef05fda980837b4a559cd8aa04d65aed38fc604",
+    "transfer/final": "147a9a815bf12185c8b1aebfb993ea561f227323832ec29ef051a06873cb2672",
+    "safety/base": "87efc6348bf17128aa864c85fb4a65e452065bef8378971752c5c0c3465485b4",
+    "safety/safe": "bfc2aa53cb9ec03654e8698f03b0bd00a748a03034c475c232bb18500bc2b7ee"
+  },
+  "start": 12,
+  "fit": {
+    "maps": 144,
+    "frames": 11529,
+    "edits": 3838,
+    "risk": {
+      "win": {
+        "mean": 0.3361957,
+        "brier": 0.1670504,
+        "constant": 0.2231681
+      },
+      "timeout": {
+        "mean": 0.5124469,
+        "brier": 0.1948143,
+        "constant": 0.2498451
+      }
+    },
+    "arms": {
+      "column": {
+        "examples": 610,
+        "changed": 513,
+        "netWins": -20,
+        "gain": -0.036807
+      },
+      "fund": {
+        "examples": 610,
+        "changed": 558,
+        "netWins": -23,
+        "gain": -0.0365343
+      },
+      "drill": {
+        "examples": 610,
+        "changed": 317,
+        "netWins": -9,
+        "gain": -0.0121461
+      },
+      "ward": {
+        "examples": 394,
+        "changed": 366,
+        "netWins": -25,
+        "gain": -0.0602566
+      },
+      "burst": {
+        "examples": 394,
+        "changed": 193,
+        "netWins": -17,
+        "gain": -0.0383949
+      },
+      "flank": {
+        "examples": 610,
+        "changed": 377,
+        "netWins": -48,
+        "gain": -0.0735372
+      },
+      "storm": {
+        "examples": 394,
+        "changed": 394,
+        "netWins": -75,
+        "gain": -0.2078563
+      },
+      "raid": {
+        "examples": 216,
+        "changed": 216,
+        "netWins": -23,
+        "gain": -0.106387
+      }
+    },
+    "selection": "drive"
+  },
+  "camp": {
+    "one": {
+      "all": {
+        "games": 216,
+        "initial": 79,
+        "parent": 79,
+        "four": {
+          "fixed": {
+            "column": {
+              "n": 216,
+              "wins": 78
+            },
+            "fund": {
+              "n": 216,
+              "wins": 84
+            },
+            "drill": {
+              "n": 216,
+              "wins": 81
+            },
+            "ward": {
+              "n": 216,
+              "wins": 69
+            }
+          },
+          "meanWins": 78,
+          "anyWins": 117,
+          "bestWithParent": 117,
+          "supportedPicks": 79,
+          "unsupported": 8,
+          "pickOrParentWins": 92
+        },
+        "six": {
+          "branches": 1296,
+          "wins": 454,
+          "meanWins": 75.666667,
+          "improved": 319,
+          "worse": 363,
+          "fromNonwin": 78,
+          "lostWins": 98,
+          "meanVsStart": -0.012203,
+          "meanVsParent": -0.012203,
+          "changed": 909,
+          "delayed": 265,
+          "durations": {
+            "4": 282,
+            "5": 10,
+            "7": 148,
+            "10": 4,
+            "11": 12,
+            "12": 8,
+            "13": 4,
+            "14": 8,
+            "15": 12,
+            "16": 808
+          }
+        },
+        "keptBest": {
+          "wins": 120,
+          "improved": 143,
+          "net": 41,
+          "meanGain": 0.202924
+        }
+      },
+      "byParent": {
+        "original": {
+          "games": 216,
+          "initial": 79,
+          "parent": 79,
+          "four": {
+            "fixed": {
+              "column": {
+                "n": 216,
+                "wins": 78
+              },
+              "fund": {
+                "n": 216,
+                "wins": 84
+              },
+              "drill": {
+                "n": 216,
+                "wins": 81
+              },
+              "ward": {
+                "n": 216,
+                "wins": 69
+              }
+            },
+            "meanWins": 78,
+            "anyWins": 117,
+            "bestWithParent": 117,
+            "supportedPicks": 79,
+            "unsupported": 8,
+            "pickOrParentWins": 92
+          },
+          "six": {
+            "branches": 1296,
+            "wins": 454,
+            "meanWins": 75.666667,
+            "improved": 319,
+            "worse": 363,
+            "fromNonwin": 78,
+            "lostWins": 98,
+            "meanVsStart": -0.012203,
+            "meanVsParent": -0.012203,
+            "changed": 909,
+            "delayed": 265,
+            "durations": {
+              "4": 282,
+              "5": 10,
+              "7": 148,
+              "10": 4,
+              "11": 12,
+              "12": 8,
+              "13": 4,
+              "14": 8,
+              "15": 12,
+              "16": 808
+            }
+          },
+          "keptBest": {
+            "wins": 120,
+            "improved": 143,
+            "net": 41,
+            "meanGain": 0.202924
+          }
+        }
+      }
+    },
+    "two": {
+      "all": {
+        "games": 216,
+        "initial": 79,
+        "parent": 120,
+        "four": {
+          "fixed": {
+            "storm": {
+              "n": 216,
+              "wins": 89
+            },
+            "raid": {
+              "n": 216,
+              "wins": 97
+            },
+            "column": {
+              "n": 216,
+              "wins": 98
+            },
+            "flank": {
+              "n": 216,
+              "wins": 95
+            }
+          },
+          "meanWins": 94.75,
+          "anyWins": 130,
+          "bestWithParent": 131,
+          "supportedPicks": 22,
+          "unsupported": 88,
+          "pickOrParentWins": 119
+        },
+        "six": {
+          "branches": 1296,
+          "wins": 580,
+          "meanWins": 96.666667,
+          "improved": 182,
+          "worse": 617,
+          "fromNonwin": 15,
+          "lostWins": 155,
+          "meanVsStart": 0.093447,
+          "meanVsParent": -0.109476,
+          "changed": 1009,
+          "delayed": 89,
+          "durations": {
+            "2": 4,
+            "3": 861,
+            "4": 320,
+            "6": 1,
+            "7": 110
+          }
+        },
+        "keptBest": {
+          "wins": 132,
+          "improved": 107,
+          "net": 12,
+          "meanGain": 0.067865
+        }
+      },
+      "byParent": {
+        "original": {
+          "games": 73,
+          "initial": 24,
+          "parent": 24,
+          "four": {
+            "fixed": {
+              "storm": {
+                "n": 73,
+                "wins": 20
+              },
+              "raid": {
+                "n": 73,
+                "wins": 22
+              },
+              "column": {
+                "n": 73,
+                "wins": 16
+              },
+              "flank": {
+                "n": 73,
+                "wins": 19
+              }
+            },
+            "meanWins": 19.25,
+            "anyWins": 30,
+            "bestWithParent": 31,
+            "supportedPicks": 6,
+            "unsupported": 14,
+            "pickOrParentWins": 23
+          },
+          "six": {
+            "branches": 438,
+            "wins": 115,
+            "meanWins": 19.166667,
+            "improved": 36,
+            "worse": 106,
+            "fromNonwin": 9,
+            "lostWins": 38,
+            "meanVsStart": -0.061274,
+            "meanVsParent": -0.061274,
+            "changed": 311,
+            "delayed": 33,
+            "durations": {
+              "3": 292,
+              "4": 126,
+              "6": 1,
+              "7": 19
+            }
+          },
+          "keptBest": {
+            "wins": 31,
+            "improved": 24,
+            "net": 7,
+            "meanGain": 0.127199
+          }
+        },
+        "edited": {
+          "games": 143,
+          "initial": 55,
+          "parent": 96,
+          "four": {
+            "fixed": {
+              "storm": {
+                "n": 143,
+                "wins": 69
+              },
+              "raid": {
+                "n": 143,
+                "wins": 75
+              },
+              "column": {
+                "n": 143,
+                "wins": 82
+              },
+              "flank": {
+                "n": 143,
+                "wins": 76
+              }
+            },
+            "meanWins": 75.5,
+            "anyWins": 100,
+            "bestWithParent": 100,
+            "supportedPicks": 16,
+            "unsupported": 74,
+            "pickOrParentWins": 96
+          },
+          "six": {
+            "branches": 858,
+            "wins": 465,
+            "meanWins": 77.5,
+            "improved": 146,
+            "worse": 511,
+            "fromNonwin": 6,
+            "lostWins": 117,
+            "meanVsStart": 0.172431,
+            "meanVsParent": -0.134083,
+            "changed": 698,
+            "delayed": 56,
+            "durations": {
+              "2": 4,
+              "3": 569,
+              "4": 194,
+              "7": 91
+            }
+          },
+          "keptBest": {
+            "wins": 101,
+            "improved": 83,
+            "net": 5,
+            "meanGain": 0.037575
+          }
+        }
+      }
+    }
+  },
+  "league": {
+    "fixed": {
+      "column": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 81,
+        "gained": 14,
+        "lost": 11,
+        "timeoutBefore": 73,
+        "timeoutAfter": 62,
+        "changed": 159
+      },
+      "fund": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 79,
+        "gained": 17,
+        "lost": 16,
+        "timeoutBefore": 73,
+        "timeoutAfter": 70,
+        "changed": 178
+      },
+      "drill": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 77,
+        "gained": 5,
+        "lost": 6,
+        "timeoutBefore": 73,
+        "timeoutAfter": 78,
+        "changed": 104
+      },
+      "ward": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 63,
+        "gained": 9,
+        "lost": 24,
+        "timeoutBefore": 73,
+        "timeoutAfter": 79,
+        "changed": 174
+      },
+      "burst": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 67,
+        "gained": 6,
+        "lost": 17,
+        "timeoutBefore": 73,
+        "timeoutAfter": 81,
+        "changed": 100
+      },
+      "flank": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 65,
+        "gained": 5,
+        "lost": 18,
+        "timeoutBefore": 73,
+        "timeoutAfter": 86,
+        "changed": 123
+      },
+      "storm": {
+        "maps": 72,
+        "games": 216,
+        "before": 78,
+        "wins": 34,
+        "gained": 3,
+        "lost": 47,
+        "timeoutBefore": 73,
+        "timeoutAfter": 95,
+        "changed": 178
+      }
+    },
+    "available": 178,
+    "uniformWins": 66.571429,
+    "bestWithBase": 113,
+    "unsupported": 8,
+    "pickOrBase": {
+      "maps": 72,
+      "games": 216,
+      "before": 78,
+      "wins": 92,
+      "gained": 15,
+      "lost": 1,
+      "timeoutBefore": 73,
+      "timeoutAfter": 62,
+      "changed": 103
+    }
+  },
+  "decisions": {
+    "camp": {
+      "games": 216,
+      "eligible": 184,
+      "turns": 4924,
+      "interventions": 3942,
+      "picks": {
+        "fund": 851,
+        "drill": 811,
+        "base": 982,
+        "burst": 195,
+        "column": 1753,
+        "ward": 219,
+        "raid": 62,
+        "flank": 49,
+        "storm": 2
+      },
+      "adjacent": 4740,
+      "switches": 1166,
+      "optionToOption": 664,
+      "atLeastFive": 114
+    },
+    "league": {
+      "games": 216,
+      "eligible": 183,
+      "turns": 5056,
+      "interventions": 4231,
+      "picks": {
+        "fund": 927,
+        "base": 825,
+        "column": 1826,
+        "burst": 182,
+        "drill": 927,
+        "ward": 190,
+        "flank": 13,
+        "raid": 166
+      },
+      "adjacent": 4873,
+      "switches": 1110,
+      "optionToOption": 699,
+      "atLeastFive": 103
+    },
+    "combined": {
+      "games": 432,
+      "eligible": 367,
+      "turns": 9980,
+      "interventions": 8173,
+      "picks": {
+        "fund": 1778,
+        "drill": 1738,
+        "base": 1807,
+        "burst": 377,
+        "column": 3579,
+        "ward": 409,
+        "raid": 228,
+        "flank": 62,
+        "storm": 2
+      },
+      "adjacent": 9613,
+      "switches": 2276,
+      "optionToOption": 1363,
+      "atLeastFive": 217
+    }
+  },
+  "teacher": {
+    "agreement": {
+      "games": 167,
+      "frames": 6341,
+      "teacherActive": 1903,
+      "matched": 357,
+      "beforeStart": 208,
+      "matchedAfterStart": 357,
+      "substitutedBase": 550,
+      "extraOnBase": 2305,
+      "runs": 279,
+      "firstAgreed": 38,
+      "allAgreed": 14,
+      "length3": 254,
+      "first3": 23,
+      "any3": 42,
+      "byArm": {
+        "fund": {
+          "turns": 720,
+          "agreed": 121
+        },
+        "drill": {
+          "turns": 221,
+          "agreed": 35
+        },
+        "storm": {
+          "turns": 54,
+          "agreed": 0
+        },
+        "column": {
+          "turns": 416,
+          "agreed": 179
+        },
+        "raid": {
+          "turns": 96,
+          "agreed": 0
+        },
+        "burst": {
+          "turns": 37,
+          "agreed": 1
+        },
+        "flank": {
+          "turns": 63,
+          "agreed": 0
+        },
+        "ward": {
+          "turns": 296,
+          "agreed": 21
+        }
+      }
+    },
+    "converted": {
+      "games": 53,
+      "frames": 1865,
+      "teacherActive": 577,
+      "matched": 138,
+      "beforeStart": 97,
+      "matchedAfterStart": 138,
+      "substitutedBase": 173,
+      "extraOnBase": 665,
+      "runs": 81,
+      "firstAgreed": 14,
+      "allAgreed": 5,
+      "length3": 71,
+      "first3": 7,
+      "any3": 14,
+      "byArm": {
+        "fund": {
+          "turns": 213,
+          "agreed": 72
+        },
+        "raid": {
+          "turns": 27,
+          "agreed": 0
+        },
+        "column": {
+          "turns": 145,
+          "agreed": 64
+        },
+        "storm": {
+          "turns": 18,
+          "agreed": 0
+        },
+        "burst": {
+          "turns": 23,
+          "agreed": 1
+        },
+        "drill": {
+          "turns": 42,
+          "agreed": 1
+        },
+        "flank": {
+          "turns": 36,
+          "agreed": 0
+        },
+        "ward": {
+          "turns": 73,
+          "agreed": 0
+        }
+      }
+    },
+    "orders": {
+      "turns": 577,
+      "firstOrder": 243,
+      "allOrders": 239,
+      "matchingOrdersDifferentArm": 101,
+      "matchingArmDifferentOrders": 0,
+      "exactRuns": 8,
+      "first3": 15,
+      "any3": 23
+    },
+    "switches": {
+      "games": 167,
+      "eligible": 149,
+      "turns": 4533,
+      "interventions": 3658,
+      "picks": {
+        "fund": 784,
+        "base": 875,
+        "column": 1568,
+        "burst": 196,
+        "drill": 803,
+        "ward": 218,
+        "flank": 31,
+        "raid": 57,
+        "storm": 1
+      },
+      "adjacent": 4384,
+      "switches": 1143,
+      "optionToOption": 681,
+      "atLeastFive": 110
+    },
+    "visibility": {
+      "partial": {
+        "games": 46,
+        "turns": 1157,
+        "hidden": 863,
+        "flipped": 72,
+        "flippedInterventions": 61,
+        "unseen": 0,
+        "hp": 1030215,
+        "visible": 772846
+      },
+      "all": {
+        "games": 83,
+        "turns": 2508,
+        "hidden": 2247,
+        "flipped": 1213,
+        "flippedInterventions": 890,
+        "unseen": 409,
+        "hp": 2165306,
+        "visible": 596326
+      },
+      "off": {
+        "games": 38,
+        "turns": 868,
+        "hidden": 0,
+        "flipped": 0,
+        "flippedInterventions": 0,
+        "unseen": 0,
+        "hp": 783114,
+        "visible": 783114
+      }
+    }
+  },
+  "freshSample": {
+    "ids": [
+      "1823749297/1",
+      "1823749297/2",
+      "1833749297/1",
+      "1833749297/2",
+      "1833749297/3",
+      "1843749297/1",
+      "1843749297/2",
+      "1843749297/3",
+      "1843749297/4"
+    ],
+    "games": 9,
+    "eligible": 9,
+    "turns": 298,
+    "interventions": 240,
+    "picks": {
+      "fund": 63,
+      "drill": 63,
+      "base": 58,
+      "ward": 4,
+      "burst": 32,
+      "column": 78
+    },
+    "adjacent": 289,
+    "switches": 55,
+    "optionToOption": 29,
+    "atLeastFive": 5
+  },
+  "panels": {
+    "chosen": {
+      "maps": 72,
+      "games": 216,
+      "before": 78,
+      "wins": 85,
+      "gained": 21,
+      "lost": 14,
+      "timeoutBefore": 72,
+      "timeoutAfter": 61,
+      "changed": 158
+    },
+    "fresh": {
+      "maps": 144,
+      "games": 432,
+      "before": 165,
+      "wins": 156,
+      "gained": 27,
+      "lost": 36,
+      "timeoutBefore": 137,
+      "timeoutAfter": 140,
+      "changed": 305
+    },
+    "transfer": {
+      "maps": 72,
+      "games": 216,
+      "before": 130,
+      "wins": 126,
+      "gained": 17,
+      "lost": 21,
+      "timeoutBefore": 5,
+      "timeoutAfter": 5,
+      "changed": 125
+    },
+    "finisher": {
+      "maps": 144,
+      "games": 432,
+      "before": 159,
+      "wins": 160,
+      "gained": 2,
+      "lost": 1,
+      "timeoutBefore": 146,
+      "timeoutAfter": 145,
+      "changed": 79
+    }
+  }
+}

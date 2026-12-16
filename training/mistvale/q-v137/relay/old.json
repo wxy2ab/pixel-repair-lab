@@ -1,0 +1,9 @@
+{
+  "id": "relay/old",
+  "digest": "edd105aed442ddf1db9636c3f91e6eb69f7189b5f68268fe5ca53059969e102c",
+  "simulations": 324,
+  "games": 324,
+  "wins": 121,
+  "timeouts": 86,
+  "sha": "b10df561b5c23a427f5bb37122bb46d54b40ff97b886e22338aedfb2ce507d67"
+}

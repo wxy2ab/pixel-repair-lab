@@ -1,0 +1,10 @@
+{
+  "id": "dev/base",
+  "rival": "v135",
+  "digest": "38f18eba15f92e6a73e3e84608bb33c81d05e9bf87031425d3a64983134ad767",
+  "games": 216,
+  "wins": 53,
+  "timeouts": 67,
+  "simulations": 72,
+  "sha": "1063ea1a11ab12c89f9dcdc96cba77dc3564da6c32898bd2bf8e620d578071d6"
+}

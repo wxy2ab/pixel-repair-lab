@@ -1,0 +1,20 @@
+{
+  "digest": "0ff1f801bd4be1760efa1fa6dfd948b58721d50e9eeab6380d27e3464a3275e3",
+  "maps": 48,
+  "turns": 463,
+  "strikes": 955,
+  "trials": 24410,
+  "bySkill": {
+    "mark": 831,
+    "aim": 333,
+    "fracture": 54,
+    "rally": 95,
+    "weaken": 35,
+    "veil": 41,
+    "ward": 47,
+    "haze": 41,
+    "art_reesha": 7,
+    "art_herro": 2
+  },
+  "sha": "05c45d09641568a9b344d2f1d507bce861d0e09e045fed7535bec7b86ec44a14"
+}

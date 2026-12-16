@@ -1,0 +1,10 @@
+{
+  "digest": "38d740ae147a092ee2029657f68ceda3c851020f3503293d9866c71b0db14361",
+  "simulations": 162,
+  "games": 162,
+  "wins": 95,
+  "timeouts": 20,
+  "activeTimeouts": 14,
+  "majorityTimeouts": 6,
+  "sha": "08d7137923ed286203a194b6f6dd0210e693b0effef59c11cd31d0681f20c797"
+}

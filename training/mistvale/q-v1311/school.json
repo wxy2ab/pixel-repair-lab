@@ -1,0 +1,15 @@
+{
+  "digest": "8a85ce7dca5b8884435528ab98ce03e0ff034f608a49031c87de2e4e77de1123",
+  "maps": 1024,
+  "bySkill": {
+    "rally": 115,
+    "aim": 122,
+    "ward": 116,
+    "veil": 121,
+    "fracture": 115,
+    "mark": 121,
+    "haze": 122,
+    "weaken": 116
+  },
+  "sha": "5587c96f3ba459ed5b861e5fcaa533ba177a3c6111a9d48107fa9b207535f7bc"
+}

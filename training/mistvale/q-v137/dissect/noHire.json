@@ -1,0 +1,27 @@
+{
+  "id": "dissect/noHire",
+  "digest": "3581bba0302de24e0f54e32eef15300c31670e492ea7463eb28ea174d3e9d32d",
+  "simulations": 199,
+  "games": 324,
+  "wins": 80,
+  "timeouts": 84,
+  "rescued": 11,
+  "restoring": {
+    "games": 324,
+    "maps": 108,
+    "wins": 149,
+    "previousWins": 80,
+    "rate": 46,
+    "previousRate": 24.7,
+    "kept": 79,
+    "gained": 70,
+    "lost": 1,
+    "neither": 174,
+    "gapPP": 21.3,
+    "gapCI": [
+      17,
+      25.9
+    ]
+  },
+  "sha": "5873d4809e262b2f53e14d9de11bb9144a16637bc7a580058af1948d60cd56aa"
+}

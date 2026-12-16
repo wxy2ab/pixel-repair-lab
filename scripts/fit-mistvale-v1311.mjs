@@ -1,0 +1,116 @@
+// Learn the part of the return not explained by the engine's immediate
+// exchange. Each training and calibration split holds out entire maps.
+import assert from 'node:assert/strict'
+import {M} from './mistvale-v1311-runtime.mjs'
+import {rng} from './mistvale-v138-maps.mjs'
+import {panel,json,write} from './mistvale-v1311-data.mjs'
+import {output,sha} from './mistvale-parallel.mjs'
+export const round=x=>Math.round(10000*x)/10000
+export const sum=(xs,fn)=>xs.reduce((n,x)=>n+fn(x),0)
+export const mean=(xs,fn)=>sum(xs,fn)/Math.max(1,xs.length)
+const clamp=n=>Math.max(-50,Math.min(50,n))
+export function label(r,base){
+  assert.equal(r.results.length,base.results.length)
+  const delta=r.results.map((b,i)=>round(b.score-base.results[i].score))
+  const diff=r.results.map((b,i)=>b.noise-base.results[i].noise)
+  // Center on preview, then remove hit/miss luck from the continuation.
+  const y=mean(delta,(v)=>v)-mean(diff,v=>v)
+  const residual=mean(delta.map((v,i)=>clamp(v-diff[i]-r.x.net)),v=>v)
+  return {delta,raw:mean(delta,v=>v),adjusted:y,residual}
+}
+export function dataset(data){
+  return data.flatMap(t=>t.turns.map(turn=>({
+    map:t.config.seed,i:t.i,round:turn.round,seat:turn.seat,school:!!t.skill,
+    slots:turn.slots.map(({rows:[base,...others]})=>others.map(r=>({
+      x:r.x,kind:r.kind,cast:r.cast,attack:r.attack,base,r,...label(r,base)
+    })))
+  })))
+}
+// Extra trees, bootstrap by board. A single crowded board must not decide
+// all the split points. Keep a minimum number of examples at each leaf.
+function train(rows,fold){
+  const random=rng(['1311-regression',fold]),keys=Object.keys(rows[0].x)
+  const mapIds=[...new Set(rows.map(r=>r.map))]
+  const min=16
+  const favored=['same','other','direct','mp','mobile','heal','extra','kill',
+    'remain','ready','surplus','counter','gain','taken','debuff','pressure']
+  function grow(part,depth,prior){
+    let weight=0,total=0
+    for(const r of part){weight+=r.w;total+=r.w*r.residual}
+    const pred=(total+9*prior)/(weight+9)
+    if(depth===7||part.length<min*2)return round(pred)
+    let top=0,split
+    for(let i=0;i<38;i++){
+      const k=random.pick(i<16?favored:keys)
+      const cut=random.pick(part).x[k]
+      let left=0,sub=0,count=0
+      for(const r of part)if(r.x[k]<=cut){left+=r.w;sub+=r.w*r.residual;count++}
+      if(count<min||part.length-count<min)continue
+      const gain=(sub-left*total/weight)**2*weight/(left*(weight-left))
+      if(gain>top){top=gain;split=[k,cut]}
+    }
+    if(!split)return round(pred)
+    const [k,cut]=split,L=[],R=[]
+    for(const r of part)(r.x[k]<=cut?L:R).push(r)
+    return [k,cut,grow(L,depth+1,pred),grow(R,depth+1,pred)]
+  }
+  return Array.from({length:64},()=>{
+    const ids=new Set(mapIds.filter(()=>random.u()<.82))
+    return grow(rows.filter(r=>ids.has(r.map)),0,0)
+  })
+}
+export function choice(turn,fn,margin=0){
+  for(const slot of turn.slots){
+    let pick,top=margin
+    for(const row of slot){
+      const q=fn(row)
+      if(q>top){top=q;pick=row}
+    }
+    if(pick)return pick
+  }
+}
+function grade(turns,margin){
+  const totals=new Map(),selected=[]
+  for(const turn of turns){
+    const r=choice(turn,r=>r.q,margin)
+    if(r)selected.push(r)
+    totals.set(turn.map,(totals.get(turn.map)??0)+(r?.adjusted??0))
+  }
+  const gains=[...totals.values()],mu=mean(gains,x=>x)
+  const se=Math.sqrt(mean(gains,x=>(x-mu)**2)/(gains.length-1))
+  return {margin,selected:selected.length,buffs:selected.filter(r=>r.kind==='buff').length,
+    debuffs:selected.filter(r=>r.kind==='debuff').length,raw:round(mean(selected,r=>r.raw)),
+    adjusted:round(mean(selected,r=>r.adjusted)),perTurn:round(sum(selected,r=>r.adjusted)/turns.length),
+    objective:round(mu-se)}
+}
+export function fit(data){
+  assert.equal(new Set(data.map(t=>t.config.seed)).size,data.length)
+  const turns=dataset(data),regular=turns.filter(t=>!t.school)
+  const counts=new Map()
+  for(const t of turns)counts.set(t.map,(counts.get(t.map)??0)+t.slots.flat().length)
+  const rows=turns.flatMap(t=>t.slots.flat().map(row=>{
+    row.map=t.map
+    row.w=t.school ? .55:Math.min(1,36/counts.get(t.map))
+    return row
+  }))
+  const folds=5
+  for(let f=0;f<folds;f++){
+    const trees=train(rows.filter(r=>r.map%folds!==f),f)
+    for(const r of rows)if(r.map%folds===f)r.q=r.x.net+M.v138Value(r.x,trees)
+  }
+  // Calibrate on actual games only. Score accumulated return over ALL
+  // eligible turns, including zero when the parent attack is unchanged.
+  const curve=[-3,-2,-1,0,.5,1,1.5,2,2.5,3,4].map(m=>grade(regular,m))
+  const best=curve.reduce((a,b)=>a.objective>=b.objective?a:b)
+  const weights={margin:best.margin,trees:train(rows,'all')}
+  return {turns:turns.length,regular:regular.length,pairs:rows.length,folds,curve,best,weights}
+}
+if(import.meta.main){
+  const ids=['school','train']
+  const {weights,...stats}=fit(ids.flatMap(panel))
+  const text='// Generated by scripts/fit-mistvale-v1311.mjs\n;globalThis.MV.v1311Weights='+JSON.stringify(weights)+'\n'
+  write('fit',{inputs:ids.map(id=>json(id).sha),...stats,weights,sha:sha(text),bytes:Buffer.byteLength(text)})
+  output(new URL('../games/mistvale/v1311-weights.js',import.meta.url),text)
+  console.table(stats.curve)
+  console.log('Selected',stats.best)
+}
