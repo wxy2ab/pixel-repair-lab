@@ -1,0 +1,10 @@
+{
+  "id": "transfer/base",
+  "rival": "v131",
+  "digest": "38f18eba15f92e6a73e3e84608bb33c81d05e9bf87031425d3a64983134ad767",
+  "games": 216,
+  "wins": 84,
+  "timeouts": 73,
+  "simulations": 216,
+  "sha": "b9f118dbd5655b0514205671db3e7464948d781f57d89a641287a92ee9265166"
+}

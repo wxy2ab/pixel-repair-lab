@@ -1,5 +1,87 @@
 # 雾河战记 · 超级托管和搜索训练
 
+### V13 持续自训 / Continuous self-play
+
+[自动训练说明](../../training/mistvale/q-v13-auto/README.md) · [本地训练进度](../../training/mistvale/q-v13-auto/main/index.html)
+
+自训版在单独导出的离线游戏中提供。开启超级托管的大地图指挥后，选择带有训练阶段号的版本。第 0 阶段沿用 V13.12。日常游戏和旧版控制器继续保留。
+
+Self-trained models are available in separately exported offline copies. Enable Large map command in Super Autoplay and choose the training stage. Stage zero runs the V13.12 policy. Existing controllers remain available.
+
+### V13.12 进攻协同版 / V13.12 Offensive Support
+
+在己方回合点村庄计数 12 次，再点金币 2 次。打开超级托管，开启「大地图指挥」，选择「V13.12 进攻协同版」。这个选项默认关闭，适用于大型和超大型战争或经营地图。请使用均衡策略、辅助培养和自动选择对手。
+
+开局沿用 V13.10 的配合。当队友准备攻击时，模型会比较直接出击与先施加增益或减益再进攻的收益。支援者消耗一次行动及相应技能值，每个己方回合最多追加一组。切换版本会清除当前指挥记忆，重新加载游戏后需重新选择。
+
+施加增益前，模型会检查支援者能否移动后攻击、治疗或晋升回血，以及其他队友能否接手。它还会估算本回合的进攻收益和反复失分的风险。减益沿用 V13.11 的判断。
+
+命令行使用 `--super --v1312`。加上 `--json` 后，`qPlans` 统计开局方案，`qAssists` 记录追加支援的技能和后续出手次数。完成出手仍可能未命中。详见[训练与独立评测](../../training/mistvale/q-v1312/README.md)。
+
+On your turn, tap the village counter twelve times, then gold twice. Open Super Autoplay, enable Large map command and select V13.12 Offensive Support. This option starts off and applies to large and huge war or city maps. Use balanced orders, assisted hero growth and automatic opponent selection.
+
+The V13.10 opening stays in place. When an ally is ready to attack, the model compares a direct strike with boosting the ally or weakening the enemy first. Support costs one action and the skill’s SP. At most one extra assist can be added per friendly turn. Switching versions clears command memory. Reloading resets the selection.
+
+Before a buff, the model checks the caster’s mobile attacks, healing options, possible promotion recovery and available teammates. It estimates offensive gains and the risk of repeated losses within this turn. Debuffs retain the V13.11 valuation.
+
+Use `--super --v1312` in the CLI. With `--json`, `qPlans` counts openings and `qAssists` records extra casts and follow-up orders. Completed strikes can still miss. See the [training and evaluation notes](../../training/mistvale/q-v1312/README.md).
+
+### V13.11 单回合协同版 / V13.11 Turn Synergy
+
+在己方回合点村庄计数 12 次，再点金币 2 次，打开超级托管。开启「大地图指挥」，选择「V13.11 单回合协同版」。保留均衡、辅助培养和自动选择对手。适用于大型、超大型战争或经营地图，默认关闭。命令行用 `--super --v1311`。
+
+本版保留 V13.10 的开局配合。轮到其他单位进攻时，还会比较直接出击和先施加增益或减益再进攻的收益。每个己方回合最多额外安排一组。命令行加 `--json` 时，`qPlans` 统计开局方案，`qAssists` 单独列出新增施法的类型、技能和后续指令完成次数。完成指令不保证命中。见[训练与独立测试](../../training/mistvale/q-v1311/README.md)。
+
+On your turn, tap the village counter twelve times, then gold twice. Open Super Autoplay, enable Large map command and select V13.11 Turn Synergy. Keep balanced orders, assisted growth and automatic opponent selection. This offline option supports large and huge war or city maps and is off by default. Use `--super --v1311` in the CLI.
+
+Turn Synergy keeps the V13.10 opening. Before other attacks, it compares a direct strike with boosting an ally or weakening the target first. It can add one such assist per friendly turn. With `--json`, `qPlans` counts openings and `qAssists` lists the extra casts by type and skill, plus the number of follow-up commands completed. A completed sequence can still miss.
+
+### V13.10 合击版 / V13.10 Coordination
+
+己方回合点村庄计数 12 次，再点金币 2 次，打开超级托管，在「大地图指挥」里选择「V13.10 合击版」。大型和超大型战争或经营地图可用，保留均衡、辅助培养和自动对手选择。默认关闭。命令行用 `--super --v1310`。
+
+合击版只在当前回合安排一组联动。它评估施法后接进攻、站位支援、齐射和两人集火，学习比较收益与失手损失。后续指令会复核目标、位置和消耗条件。详见[训练与独立测试](../../training/mistvale/q-v1310/README.md)。
+
+On your turn tap the village counter twelve times and gold twice. Choose V13.10 Coordination in the large-map menu. Keep balanced orders, assisted growth and automatic opponent selection. This offline option supports large and huge war or city maps and is off by default. Use `--super --v1310` in the CLI.
+
+Coordination selects up to one team sequence in the current turn. It weighs expected gains against bad outcomes and checks each follow-up command against the live position.
+
+### V13.9 协同版 / V13.9 Teamwork
+
+己方回合点村庄计数 12 次、金币 2 次，打开超级托管，在「大地图指挥」选择「V13.9 协同版」。保留均衡、辅助培养和自动选择对手。大型、超大型战争或经营地图可用，默认关闭。命令行使用 `--super --v139`。
+
+协同版沿用潮变版的五回合计划，每回合开始时评估一次小队配合。它比较增益、减益、治疗接进攻，以及夹击、光环、掩护、交叉火力和齐射。获益不够时继续执行原计划。实战只计算可见局面，训练分支在 Node.js 中运行。见[训练与对照结果](../../training/mistvale/q-v139/README.md)。
+
+On your turn tap the village counter twelve times and gold twice, then choose V13.9 Teamwork in the large-map menu. Use balanced orders, assisted growth and automatic opponent selection. This offline option is off by default and supports large and huge war or city maps. Use `--super --v139` on the command line.
+
+Teamwork keeps the five-turn plan from Tides. At the start of a turn it can arrange support before an attack, a pincer, an aura, a screen, crossfire or a volley. It follows the original plan when the predicted gain is too small. Training and branch simulation run separately in Node.js.
+
+### V13.8 潮变版 / V13.8 Tides
+
+己方回合点村庄 12 次，再点金币 2 次，在超级托管的「大地图指挥」里选择「V13.8 潮变版」。用均衡、辅助培养和自动选择对手。适用于大型和超大型的战争或经营地图，默认关闭。命令行使用 `--super --v138`。
+
+开局先观察，随后根据最近五回合的可见变化决定继续招募、组建远程队、护主、拦截、远征或集火。主堡突然遇险时允许提前改令。选择保留在内存中，不写入存档。训练和探索分支在本地 Node.js 完成，游戏内只执行离线推断和战术计算。详见[实测与限制](../../training/mistvale/q-v138/README.md)。
+
+On your turn, tap the village counter twelve times and the gold counter twice. Select V13.8 Tides in the super pilot's large-map menu. Keep balanced orders, assisted growth and automatic opponent selection. This opt-in controller supports large and huge war or city expeditions. The CLI flags are `--super --v138`.
+
+The controller uses recent visible changes to decide when to recruit, field ranged troops, defend, intercept, march or focus fire. New threats can interrupt a plan. Plans live in memory and do not modify saves. Training runs in Node.js. The game runs the learned policy and tactics entirely offline.
+
+### V13.7b 接力版 / V13.7b Relay
+
+进入下方同一菜单，选择「V13.7b 接力版」。命令行使用 `--super --v137b`。接力版以第 16 回合启动的英雄援军为基础，先判断要不要提前组队。选择等待时，会在会馆发展五个回合后按实际兵力决定继续招募、补回远程兵，或组织后续进攻。战报末尾提供[另一批新地图的复测](../../training/mistvale/q-v137/relay/README.md)。
+
+Use the same menu as below and choose V13.7b Relay, or pass `--super --v137b`. Relay weighs an early start against mobilizing on turn 16. If it waits, it reassesses the army five turns later to continue recruiting, restore ranged troops or press the attack. A fresh set of maps compares these decisions against a fixed plan.
+
+### V13.7 连携版 / V13.7 Campaigner
+
+己方回合点村庄 12 次，再点金币 2 次，打开超级托管中的「大地图指挥」，选择「V13.7 连携版」。使用均衡、辅助培养和自动选择对手。适用范围与 V13.6 相同。命令行使用 `--super --v137`，离线运行，默认关闭。
+
+模型比较连续多回合的计划，利用近期侦察、战损、收入和剩余回合，判断是否需要改动 V13.5 的指挥。例如先建英雄会馆，再招募英雄并搭配队内兵种。计划进行中仍会根据领主危险程度暂缓执行。切换模型、手动操作和刷新会清除当前计划。详见[训练、旧图复测和新图实战](../../training/mistvale/q-v137/README.md)。
+
+On your turn, tap villages 12 times, then gold twice. In Super Pilot, enable Large Map Command and choose V13.7 Campaigner. Use balanced play, assisted growth and automatic opponent selection on the same maps as V13.6. The offline model is opt-in. The CLI flags are `--super --v137`.
+
+Campaigner weighs multi-turn plans against continuing V13.5. It can build a Heroes’ Hall, recruit heroes and pair them with troops. It can pause a plan when the lord is in danger. Changing models, issuing manual orders or reloading clears the plan.
+
 ### V13.6b 收尾版 / V13.6b Finisher
 
 解锁和地图范围与下方 V13.6 相同，命令行使用 `--super --v136b`。收尾版平时沿用 V13.5。最后 11 回合内会检查超时风险、当前胜算、领主安危和建设进度，再决定是否改用后续训练筛选的战术。V13.6 复盘版保留了较早介入的策略。两者均需手动选择，实战成绩与多次尝试同一局的搜索成绩分别记录在[实战与复盘报告](../../training/mistvale/q-v136/README.md)中。

@@ -1,0 +1,50 @@
+{
+  "digest": "c63ff18d4fa4ee1ca7192b39b5795dabb60ac25c3bb9d068d8b4febd4cf812de",
+  "maps": 40,
+  "states": 176,
+  "pairs": 380,
+  "turns": 2224,
+  "arms": {
+    "volley": 10,
+    "heal": 52,
+    "aura": 95,
+    "debuff": 57,
+    "screen": 49,
+    "pincer": 58,
+    "buff": 34,
+    "focus": 25
+  },
+  "old": {
+    "states": 176,
+    "chosen": 152,
+    "mean": -0.0621,
+    "downside": 12.1352,
+    "worst": -19.5182,
+    "utility": -4.3094,
+    "perMap": -21.67,
+    "error": 10.06,
+    "score": -28.209,
+    "stableWins": 60,
+    "stableLosses": 57
+  },
+  "now": {
+    "states": 176,
+    "chosen": 118,
+    "mean": 0.8179,
+    "downside": 8.4537,
+    "worst": -14.4222,
+    "utility": -2.1409,
+    "perMap": -10.7656,
+    "error": 9.7729,
+    "score": -17.118,
+    "stableWins": 50,
+    "stableLosses": 40
+  },
+  "changes": 103,
+  "better": 43,
+  "worse": 34,
+  "meanDelta": 2.8445,
+  "positive": 58,
+  "negative": 43,
+  "sha": "9459930830e70ec96b925cb1e8d5a87c3c9bc3e296ed4daf850a697802de95dd"
+}

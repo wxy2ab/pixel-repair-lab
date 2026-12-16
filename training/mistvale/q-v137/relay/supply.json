@@ -1,0 +1,9 @@
+{
+  "id": "relay/supply",
+  "digest": "44a0df682e991b58630d274749d3c06d26b799c6fe353a193e141728389b72be",
+  "simulations": 262,
+  "games": 324,
+  "wins": 148,
+  "timeouts": 45,
+  "sha": "7b9b7a2443d60d067d3a700cb8382fb74ae860d56e4c3838ed5d8f942d2137f6"
+}

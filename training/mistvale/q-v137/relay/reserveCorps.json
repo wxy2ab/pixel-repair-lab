@@ -1,0 +1,9 @@
+{
+  "id": "relay/reserveCorps",
+  "digest": "adfd4c842cc1795830502077afae81b10ce5cf2b142a81525da0883c5a2b5f0f",
+  "simulations": 324,
+  "games": 324,
+  "wins": 123,
+  "timeouts": 82,
+  "sha": "8a9c25693a890e9ff57764721e7539e5f210a0d4ef01e38e1e5fefdd3785f83f"
+}

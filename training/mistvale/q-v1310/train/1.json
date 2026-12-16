@@ -1,0 +1,19 @@
+{
+  "epoch": 1,
+  "digest": "ef100c32ac27aa2675cb464d26e9d8c6a70e6049228562045f03b1ea2b26eff2",
+  "maps": 84,
+  "states": 349,
+  "pairs": 787,
+  "turns": 4544,
+  "arms": {
+    "screen": 144,
+    "focus": 47,
+    "aura": 163,
+    "heal": 134,
+    "debuff": 104,
+    "buff": 110,
+    "pincer": 74,
+    "volley": 11
+  },
+  "sha": "2317868fbe82085bb8ed06b6940c5648a0dbf4626b2be5ba5dcb384773fdd370"
+}

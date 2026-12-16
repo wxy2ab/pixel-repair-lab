@@ -1,0 +1,12 @@
+{
+  "id": "extra/reinforcement",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 29,
+  "duration": 12,
+  "simulations": 90,
+  "active": 81,
+  "games": 216,
+  "wins": 64,
+  "timeouts": 54,
+  "sha": "3f7a8865460d75cefcb0023e0664818634e5d8d32105652fb7762e1ca4d65027"
+}

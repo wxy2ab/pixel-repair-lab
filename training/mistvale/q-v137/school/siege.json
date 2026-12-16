@@ -1,0 +1,12 @@
+{
+  "id": "school/siege",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 29,
+  "duration": 12,
+  "simulations": 130,
+  "active": 99,
+  "games": 324,
+  "wins": 84,
+  "timeouts": 69,
+  "sha": "1bea7bb100acf7b8b997d197386ffefdcadbb1e8e2bd5bd5c6616af282ff4e80"
+}

@@ -11,7 +11,7 @@ const { values: args } = parseArgs({ options: {
   mode: string, difficulty: string, size: string, sides: string, style: string, heroes: string,
   victory: string, project: string, buildings: string, richness: string, frontier: string, fog: string,
   'town-actions': string, 'town-trade': string,
-  v136b: flag,
+  v136b: flag, v137: flag, v137b: flag, v138: flag, v139: flag, v1310: flag, v1311: flag, v1312: flag,
   story: string, tour: string, choices: string, batch: flag, verify: flag, json: flag, help: flag, charge: string, super: flag, experimental: flag, strategy: flag, ehp: flag, six: flag, q: flag, company: flag, v4: flag, v5: flag, v6: flag, v7: flag, v8: flag, v9: flag, v10: flag, v11: flag, v12: flag, v13: flag, v131: flag, v132: flag, v133: flag, v134: flag, v135: flag, v136: flag,
 } })
 if (args.help) {
@@ -40,6 +40,13 @@ if (args.help) {
   --choices 01                   Story decisions, one digit per transition, default 0
   --style balanced               Player AI (balanced, raider, warden, settler, explore)
   --super                        Use enhanced planning for the player only
+  --v1312                        With --super, try offline V13.12 Offensive Support on large war and city maps, then V13.11 and its fallbacks
+  --v1311                        With --super, try offline V13.11 Turn Synergy on large war and city maps, then V13.10 and its fallbacks
+  --v1310                        With --super, try offline V13.10 Coordination on large war and city maps, then V13.9 and its fallbacks
+  --v139                         With --super, try offline V13.9 Teamwork on large war and city maps, then V13.8 and its fallbacks
+  --v138                         With --super, try offline V13.8 Tides on large war and city maps, then V13.7b and its fallbacks
+  --v137b                        With --super, try offline V13.7b Relay on large war and city maps, then V13.7 and its fallbacks
+  --v137                         With --super, try offline V13.7 Campaigner on large war and city maps, then V13.6b and its fallbacks
   --v136b                        With --super, try offline V13.6b Finisher on large war and city maps, then V13.6 and its fallbacks
   --v136                         With --super, try offline V13.6 Replay on large war and city maps, then V13.5 and its fallbacks
   --v135                         With --super, try offline V13.5 Siegecraft on large war and city maps, then V13.4 and its fallbacks
@@ -127,13 +134,14 @@ const bookFiles=books.flatMap(id=>id==='dusk'?['dusk','dusk-early','dusk-middle'
 if(args.strategy&&!args.super)throw Error('Use --strategy together with --super')
 if(args.six)args.ehp=true
 if(args.ehp&&(!args.super||args.strategy))throw Error('Use --ehp with --super and without --strategy')
-const largeMapControllers=[1362,136,135,134,133,132,131,13,12,11,10,9,8,7,5]
-const controllerName=v=>v===1362?'v136b':'v'+v
+// Use release order. Both 1372 and 1362 predate 1310 (V13.10).
+const largeMapControllers=[1312,1311,1310,139,138,1372,137,1362,136,135,134,133,132,131,13,12,11,10,9,8,7,5]
+const controllerName=v=>v===1372?'v137b':v===1362?'v136b':'v'+v
 const versions=[4,6,...largeMapControllers].filter(v=>args[controllerName(v)])
 const trial=versions[0]??(args.company?3:args.q)
-const expeditionControllers=trial>=7?largeMapControllers.filter(v=>v<=trial).map(controllerName).concat('company'):null
+const expeditionControllers=trial>=7?largeMapControllers.slice(largeMapControllers.indexOf(trial)).map(controllerName).concat('company'):null
 if(versions.length){
-  if(versions.length>1||args.company||args.q)throw Error('Choose one of --v4, --v5, --v6, --v7, --v8, --v9, --v10, --v11, --v12, --v13, --v131, --v132, --v133, --v134, --v135, --v136, --v136b, --company or --q')
+  if(versions.length>1||args.company||args.q)throw Error('Choose one of --v4, --v5, --v6, --v7, --v8, --v9, --v10, --v11, --v12, --v13, --v131, --v132, --v133, --v134, --v135, --v136, --v136b, --v137, --v137b, --v138, --v139, --v1310, --v1311, --v1312, --company or --q')
   args.company=true
 }
 if(args.company){
@@ -172,7 +180,14 @@ if(trial>=133)strategyScripts.push('v133-response','v133-response-weights','v133
 if(trial>=134)strategyScripts.push('v134-duel','v134-siege','v134-weights','v134-policy','v134-release')
 if(trial>=135)strategyScripts.push('v135-races','v135-front','v135-reserve','v135-weights','v135-policy','v135-observation')
 if(trial>=136)strategyScripts.push('v136-assault','v136-tools','v136-weights','v136-policy')
-if(trial===1362)strategyScripts.push('v136-window','v136-safety')
+if(expeditionControllers?.includes('v136b'))strategyScripts.push('v136-window','v136-safety')
+if(expeditionControllers?.includes('v137'))strategyScripts.push('v137-operations','v137-sequence','v137-company','v137-weights','v137-policy')
+if(expeditionControllers?.includes('v137b'))strategyScripts.push('v137-relay-weights','v137-relay')
+if(expeditionControllers?.includes('v138'))strategyScripts.push('v138-actions','v138-finish','v138-march','v138-intercept','v138-weights','v138-policy')
+if(expeditionControllers?.includes('v139'))strategyScripts.push('v139-skills','v139-plans','v139-weights','v139-policy')
+if(expeditionControllers?.includes('v1310'))strategyScripts.push('v1310-pairs','v1310-weights','v1310-policy')
+if(expeditionControllers?.includes('v1311'))strategyScripts.push('v1311-pairs','v1311-weights','v1311-policy')
+if(expeditionControllers?.includes('v1312'))strategyScripts.push('v1312-pairs','v1312-growth','v1312-weights','v1312-policy')
 for (const script of ['campaign', ...tideScripts,...bookFiles, 'units', 'creatures', 'abilities', 'heroes', 'studies', 'hero-ai', 'items', 'gear-advisor', 'pack-gear', 'scenarios', 'expeditions',
   'puzzles', 'economy', 'tactics', 'engine', 'operations', ...(books.length?['chronicles']:[]), 'wild', 'missions', 'stories', 'library', 'transport', 'domains', 'world', 'fog-chapters', 'fog', ...(args.super?['super-items','super-economy','super-invest','super-growth','budget-weights','super-budget','duel-weights','super-duel','campaign-policy','search-weights','super-search','super-ai']:[]), ...strategyScripts]) {
   const file = resolve(source, script + '.js')
@@ -272,6 +287,29 @@ function directOrder(s,marched) {
     if(move)return move
   }
 }
+// qPlans counts the opening once. An extra assist is chosen later, when
+// the actual strike is known. Count it only if the model adds a cast.
+const supportControllers=['v1311','v1312']
+function observeTurnSynergy(s,name,stats) {
+  const model=M[name+'Model']
+  let pending=false
+  return M[name+'Turn'](s,{...model,assist(rows){
+    const index=M[name+'Pick'](rows,model.weights)
+    if(index>=0){
+      const {kind,cast}=rows[index]
+      add(stats.byKind,kind)
+      add(stats.bySkill,cast.skill)
+      pending=true
+    }
+    return index
+  },track(event){
+    if(!pending)return
+    if(event.endsWith('/complete'))stats.completed++
+    else if(event.endsWith('/stop'))stats.stopped++
+    else return
+    pending=false
+  }})
+}
 function simulate(s, suite, mode) {
   const map = M.mapOf(s)
   const id = { suite, mode, chapter: s.chapter + 1, seed: s.config?.seed ?? s.seed, lineage: s.lineage }
@@ -283,6 +321,7 @@ function simulate(s, suite, mode) {
   let elapsed = 0, steps = 0, commands = 0, qTurn = null
   if(args.q)metrics.qPlans={}
   if(expeditionControllers)metrics.qControllers={}
+  if(args.json&&supportControllers.some(name=>args[name]))metrics.qAssists={byKind:{buff:0,debuff:0},bySkill:{},completed:0,stopped:0}
   const marched = new Set()
   const fail = (message, action) => {
     throw Error(message + ' ' + JSON.stringify({ ...id, round: s.round, side: s.side, action }))
@@ -296,7 +335,8 @@ function simulate(s, suite, mode) {
       if(expeditionControllers){
         let controller='super'
         for(const name of expeditionControllers){
-          qTurn=name==='v12'?(M.v12dTurn??M.v12cTurn)(s):M[name+'Turn'](s)
+          if(metrics.qAssists&&supportControllers.includes(name))qTurn=observeTurnSynergy(s,name,metrics.qAssists)
+          else qTurn=name==='v12'?(M.v12dTurn??M.v12cTurn)(s):M[name+'Turn'](s)
           if(qTurn){controller=name;break}
         }
         add(metrics.qControllers,controller)

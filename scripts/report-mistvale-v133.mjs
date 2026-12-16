@@ -64,6 +64,6 @@ const panel='<div class="line"><h2 id="headTitle"></h2></div><section class="pan
   '<div class="line"><h2 id="why"></h2></div><section class="panel"><p id="trace"></p><p id="calibration"></p><p class="note" id="ablation"></p></section>'
 assert.ok(report.includes('</main>')&&report.includes('V13.3 × V12.4'))
 const params=[audit.direct,response,training,old.one.delta.exchange,old.two.delta.exchange,constants]
-const html=report.replace('</main>',panel+'</main>').replace('</body>',()=>'<script>('+detail.toString()+')(...'+JSON.stringify(params)+')</script>\n</body>')
+const html=report.replace('</main>',panel+'</main>').replace('</body>',()=>'<script>('+detail.toString().replaceAll('\r\n','\n')+')(...'+JSON.stringify(params)+')</script>\n</body>')
 output(new URL('../release/Mistvale-V13.3.html',import.meta.url),html)
 console.log('Mistvale-V13.3.html',sha(html))

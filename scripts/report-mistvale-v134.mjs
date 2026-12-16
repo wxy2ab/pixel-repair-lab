@@ -150,6 +150,6 @@ const forge=JSON.parse(src(get('ember/audit.json')))
 assert.equal(forge.base,JSON.parse(src(get('audit.json'))).digest)
 const params=[{report:audit.head.report,base:audit.head.base,control:audit.head.control.paired},audit.replay,a.vs131.paired,examples,forge.confirm.report.all,forge]
 const html=report.replace('<p id="pairNote"','<p id="original" class="note" style="margin-top:12px"></p><p id="pairNote"')
-  .replace('</main>',panel+extraPanel+'</main>').replace('</body>',()=>'<script>('+detail.toString()+')(...'+JSON.stringify(params)+')</script>\n</body>')
+  .replace('</main>',panel+extraPanel+'</main>').replace('</body>',()=>'<script>('+detail.toString().replaceAll('\r\n','\n')+')(...'+JSON.stringify(params)+')</script>\n</body>')
 output(new URL('../release/Mistvale-V13.4.html',import.meta.url),html)
 console.log('Mistvale-V13.4.html',sha(html))

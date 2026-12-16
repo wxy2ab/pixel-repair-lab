@@ -1,0 +1,16 @@
+{
+  "digest": "c7705c89611c7ebc9c6a9214b0cc91de7d942a36fbf4f6a29a222350fa65e68a",
+  "maps": 144,
+  "opportunities": 1117,
+  "turns": 758,
+  "branches": 13752,
+  "bySkill": {
+    "aim": 525,
+    "rally": 224,
+    "art_reesha": 12,
+    "art_herro": 3,
+    "ward": 114,
+    "veil": 83
+  },
+  "sha": "12efe72ed44ba13ecdbf18a22b97d1523eba78920a93243f5b87ea14ef6a1520"
+}

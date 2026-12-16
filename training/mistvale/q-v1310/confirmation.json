@@ -1,0 +1,13 @@
+{
+  "maps": 72,
+  "states": 255,
+  "changes": 164,
+  "sevenWins": 57,
+  "sevenLosses": 54,
+  "positive": 85,
+  "negative": 79,
+  "delta": -0.1054,
+  "downsideDelta": -6.3468,
+  "digest": "e08ca9c385c09f92f000708c543ce0f80f00a0f03923ef128c05108519ab532c",
+  "sha": "f4dfea7536bf97c01273982479c05f02dacd6389b588ef9a7e5196d74f5f3cf7"
+}

@@ -1,0 +1,28 @@
+{
+  "digest": "2a55557f4fa0ce2f990c50b69ff98e51a13f877ec118a9e2cf815895593b2073",
+  "scores": {
+    "open": {
+      "margin": 0,
+      "games": 72,
+      "wins": 26,
+      "timeouts": 3,
+      "activeTimeouts": 2,
+      "majorityTimeouts": 0,
+      "adopted": 667
+    },
+    "cautious": {
+      "margin": 1,
+      "games": 72,
+      "wins": 26,
+      "timeouts": 5,
+      "activeTimeouts": 5,
+      "majorityTimeouts": 2,
+      "adopted": 549
+    }
+  },
+  "pick": "open",
+  "gained": 5,
+  "lost": 5,
+  "margin": 0,
+  "sha": "08ff33e9777155321e5a93a7bdc7d8d8c98319197e520604c324418329c83d43"
+}

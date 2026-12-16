@@ -1,0 +1,12 @@
+{
+  "id": "school/foundation",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 1,
+  "duration": 13,
+  "simulations": 324,
+  "active": 324,
+  "games": 324,
+  "wins": 60,
+  "timeouts": 75,
+  "sha": "b08a8c65c473cda3d7de6986fbfef7a8f55f421ba39a3d0e02275b2391871875"
+}

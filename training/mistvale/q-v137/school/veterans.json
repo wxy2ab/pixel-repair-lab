@@ -1,0 +1,12 @@
+{
+  "id": "school/veterans",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 7,
+  "duration": 11,
+  "simulations": 314,
+  "active": 313,
+  "games": 324,
+  "wins": 64,
+  "timeouts": 69,
+  "sha": "f0a199cdfd76f983da77ea430c0ddb22e83fdfc44f1cbbaf3387aa6a2c5e6b05"
+}

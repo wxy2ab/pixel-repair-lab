@@ -1,0 +1,10 @@
+{
+  "id": "extra/base",
+  "rival": "v135",
+  "digest": "38f18eba15f92e6a73e3e84608bb33c81d05e9bf87031425d3a64983134ad767",
+  "games": 216,
+  "wins": 56,
+  "timeouts": 58,
+  "simulations": 72,
+  "sha": "06f6bb6ed465d6ef91c0f13908aa678e9705430fbd58583c2da743dd2f0e2125"
+}

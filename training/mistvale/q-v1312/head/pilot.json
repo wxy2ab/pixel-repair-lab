@@ -1,0 +1,147 @@
+{
+  "digest": "71822ad9d000400a8cef5171e41dbb08d327587e5e37efce4cbcc2d73ea6ce62",
+  "arm": "pilot",
+  "rival": "v1311",
+  "simulations": 72,
+  "games": 72,
+  "wins": 20,
+  "timeouts": 8,
+  "activeTimeouts": 3,
+  "majorityTimeouts": 2,
+  "usage": {
+    "turns": 1962,
+    "attacks": 5594,
+    "skills": 271,
+    "selectedTurns": 542,
+    "selected": 581,
+    "complete": 578,
+    "early": 3,
+    "stopped": 0,
+    "unfinished": 0,
+    "byKind": {
+      "buff": {
+        "selected": 54,
+        "complete": 54,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "debuff": {
+        "selected": 51,
+        "complete": 51,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "heal": {
+        "selected": 96,
+        "complete": 96,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "aura": {
+        "selected": 117,
+        "complete": 117,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "screen": {
+        "selected": 79,
+        "complete": 79,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "crossfire": {
+        "selected": 0,
+        "complete": 0,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "pincer": {
+        "selected": 169,
+        "complete": 169,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "volley": {
+        "selected": 5,
+        "complete": 2,
+        "early": 3,
+        "stopped": 0,
+        "unfinished": 0
+      },
+      "focus": {
+        "selected": 10,
+        "complete": 10,
+        "early": 0,
+        "stopped": 0,
+        "unfinished": 0
+      }
+    },
+    "plannedSkillIds": {
+      "rally": 22,
+      "tide": 20,
+      "mark": 40,
+      "spring": 3,
+      "aid": 6,
+      "weaken": 1,
+      "ward": 6,
+      "heal": 16,
+      "aim": 25,
+      "ray": 10,
+      "veil": 1,
+      "bloom": 25,
+      "mend": 12,
+      "art_nalia": 2,
+      "art_enno": 2,
+      "haze": 7,
+      "fracture": 2,
+      "art_loven": 1
+    },
+    "casts": {
+      "bySkill": {
+        "rally": 22,
+        "tide": 36,
+        "mark": 40,
+        "spring": 3,
+        "aid": 9,
+        "weaken": 1,
+        "ward": 11,
+        "heal": 22,
+        "aim": 27,
+        "ray": 18,
+        "bloom": 44,
+        "veil": 3,
+        "mend": 15,
+        "art_fiora": 1,
+        "art_sethi": 1,
+        "art_nalia": 2,
+        "art_enno": 6,
+        "haze": 7,
+        "fracture": 2,
+        "art_loven": 1
+      },
+      "byKind": {
+        "buff": 63,
+        "debuff": 51,
+        "heal": 156,
+        "attack": 1,
+        "restore": 0
+      },
+      "followed": {
+        "buff": 54,
+        "debuff": 51
+      },
+      "followUps": {
+        "buff": 54,
+        "debuff": 104
+      }
+    }
+  },
+  "sha": "f8134f28d21374af12810c6d8c2ec0f9d9e216caa390ccfb3d1e4aa187a67e82"
+}

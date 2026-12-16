@@ -1,0 +1,12 @@
+{
+  "id": "extra/last-siege",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 41,
+  "duration": 12,
+  "simulations": 49,
+  "active": 39,
+  "games": 216,
+  "wins": 56,
+  "timeouts": 59,
+  "sha": "96fbb7dbaaab290e9e700651c9b5406177f9b82320e8a34178fc593deeab05e6"
+}

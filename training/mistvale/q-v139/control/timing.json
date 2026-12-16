@@ -1,0 +1,24 @@
+{
+  "v138": {
+    "games": 24,
+    "turns": 680,
+    "casts": 37,
+    "before": 0,
+    "debuffs": 0,
+    "buffs": 6,
+    "healing": 479,
+    "active": 10,
+    "opportunities": 45
+  },
+  "v139": {
+    "games": 24,
+    "turns": 624,
+    "casts": 114,
+    "before": 92,
+    "debuffs": 15,
+    "buffs": 25,
+    "healing": 1172,
+    "active": 14,
+    "opportunities": 49
+  }
+}

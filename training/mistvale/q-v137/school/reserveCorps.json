@@ -1,0 +1,12 @@
+{
+  "id": "school/reserveCorps",
+  "digest": "a4015ae9ce0620eb843782eb64de79f23293355b9d564a9564a06304457570b5",
+  "start": 16,
+  "duration": 20,
+  "simulations": 262,
+  "active": 240,
+  "games": 324,
+  "wins": 149,
+  "timeouts": 45,
+  "sha": "f3a0462828152394054bb38fa677d35a41f2692beff1e31579bb9f92209cc075"
+}

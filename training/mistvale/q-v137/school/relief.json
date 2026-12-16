@@ -1,0 +1,12 @@
+{
+  "id": "school/relief",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 16,
+  "duration": 15,
+  "simulations": 262,
+  "active": 227,
+  "games": 324,
+  "wins": 81,
+  "timeouts": 78,
+  "sha": "991edbbf172e8fc942a9d45acb0f8ab02fe8f7781321da8bfa5598cf590c4d9d"
+}

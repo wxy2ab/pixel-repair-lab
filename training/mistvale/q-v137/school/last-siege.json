@@ -1,0 +1,12 @@
+{
+  "id": "school/last-siege",
+  "digest": "4b6279af27c7b5622d981b8af5f7586f78ce77b01d334ec56af814c9823b7ca7",
+  "start": 41,
+  "duration": 12,
+  "simulations": 66,
+  "active": 43,
+  "games": 324,
+  "wins": 84,
+  "timeouts": 77,
+  "sha": "8e647d673f87eb1b4ca7bbb3a24011fd81e91ba454847888d0e274be42d5242b"
+}

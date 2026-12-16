@@ -57,6 +57,6 @@ function detail(sets,interventions,total){
 }
 const panel='<p id="intervention" class="note" style="margin-top:14px"></p><div class="line"><h2 id="drillTitle"></h2></div><section id="drillZone" class="panel"></section>'
 assert.ok(report.includes('</main>')&&report.includes('V13.2 × V12.4'))
-const html=report.replace('</main>',panel+'</main>').replace('</body>',()=>'<script>('+detail.toString()+')('+JSON.stringify(sets)+','+a.meta.changed+','+a.meta.games+')</script>\n</body>')
+const html=report.replace('</main>',panel+'</main>').replace('</body>',()=>'<script>('+detail.toString().replaceAll('\r\n','\n')+')('+JSON.stringify(sets)+','+a.meta.changed+','+a.meta.games+')</script>\n</body>')
 output(new URL('../release/Mistvale-V13.2.html',import.meta.url),html)
 console.log('Mistvale-V13.2.html',sha(html))

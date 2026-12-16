@@ -1,0 +1,64 @@
+{
+  "inputs": [
+    "05c45d09641568a9b344d2f1d507bce861d0e09e045fed7535bec7b86ec44a14",
+    "6eed625bf0c98efc39784b7761abbf5e524e84adc49fb7e07b435b37f4bdc21c",
+    "88d2721ee4705ea3cf5920e451c8e2b765a925b1ca02e8613c89fe2cab46a5a4"
+  ],
+  "metrics": {
+    "all": {
+      "turns": 115,
+      "trials": 1150,
+      "base": {
+        "attacks": 5411,
+        "same": 3213,
+        "actions": 5497,
+        "damage": 23210,
+        "taken": 17619
+      },
+      "assist": {
+        "attacks": 4615,
+        "same": 2580,
+        "actions": 5799,
+        "damage": 26999,
+        "taken": 16437
+      }
+    },
+    "buff": {
+      "turns": 43,
+      "trials": 430,
+      "base": {
+        "attacks": 1476,
+        "same": 1027,
+        "actions": 1491,
+        "damage": 8211,
+        "taken": 8503
+      },
+      "assist": {
+        "attacks": 1192,
+        "same": 810,
+        "actions": 1627,
+        "damage": 9480,
+        "taken": 7921
+      }
+    },
+    "debuff": {
+      "turns": 72,
+      "trials": 720,
+      "base": {
+        "attacks": 3935,
+        "same": 2186,
+        "actions": 4006,
+        "damage": 14999,
+        "taken": 9116
+      },
+      "assist": {
+        "attacks": 3423,
+        "same": 1770,
+        "actions": 4172,
+        "damage": 17519,
+        "taken": 8516
+      }
+    }
+  },
+  "sha": "2f433013efa040152f19f88c3048c33a3cf41dbb370f1be9ec39753862bde0c2"
+}

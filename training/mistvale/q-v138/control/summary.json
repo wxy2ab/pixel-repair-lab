@@ -1,0 +1,545 @@
+{
+  "guard": {
+    "sha": "1fa0c5849ea398e6fed50590920af560288b4d11fa5ee86c873a8d80dfe35909",
+    "score": {
+      "games": 108,
+      "wins": 58,
+      "timeouts": 14,
+      "activeTimeouts": 7,
+      "majorityTimeouts": 5
+    },
+    "paired": {
+      "games": 108,
+      "maps": 36,
+      "wins": 64,
+      "previousWins": 58,
+      "rate": 59.3,
+      "previousRate": 53.7,
+      "kept": 44,
+      "gained": 20,
+      "lost": 14,
+      "neither": 30,
+      "gapPP": 5.6,
+      "gapCI": [
+        -4.6,
+        15.7
+      ]
+    }
+  },
+  "levy": {
+    "sha": "c4bf8aa2b4c0cfc7ae1f26eb9118691da46a0d89fbe1dd01b83d3c8319fe343f",
+    "score": {
+      "games": 108,
+      "wins": 62,
+      "timeouts": 14,
+      "activeTimeouts": 10,
+      "majorityTimeouts": 6
+    },
+    "paired": {
+      "games": 108,
+      "maps": 36,
+      "wins": 64,
+      "previousWins": 62,
+      "rate": 59.3,
+      "previousRate": 57.4,
+      "kept": 46,
+      "gained": 18,
+      "lost": 16,
+      "neither": 28,
+      "gapPP": 1.9,
+      "gapCI": [
+        -8.3,
+        13
+      ]
+    }
+  },
+  "transfer": {
+    "before": {
+      "games": 486,
+      "wins": 306,
+      "timeouts": 63,
+      "activeTimeouts": 43,
+      "majorityTimeouts": 25
+    },
+    "after": {
+      "games": 486,
+      "wins": 299,
+      "timeouts": 55,
+      "activeTimeouts": 34,
+      "majorityTimeouts": 18
+    },
+    "paired": {
+      "all": {
+        "games": 486,
+        "maps": 162,
+        "wins": 299,
+        "previousWins": 306,
+        "rate": 61.5,
+        "previousRate": 63,
+        "kept": 256,
+        "gained": 43,
+        "lost": 50,
+        "neither": 137,
+        "gapPP": -1.4,
+        "gapCI": [
+          -5.3,
+          2.7
+        ]
+      },
+      "duel": {
+        "games": 108,
+        "maps": 54,
+        "wins": 73,
+        "previousWins": 81,
+        "rate": 67.6,
+        "previousRate": 75,
+        "kept": 69,
+        "gained": 4,
+        "lost": 12,
+        "neither": 23,
+        "gapPP": -7.4,
+        "gapCI": [
+          -14.8,
+          0
+        ]
+      },
+      "three": {
+        "games": 162,
+        "maps": 54,
+        "wins": 101,
+        "previousWins": 101,
+        "rate": 62.3,
+        "previousRate": 62.3,
+        "kept": 84,
+        "gained": 17,
+        "lost": 17,
+        "neither": 44,
+        "gapPP": 0,
+        "gapCI": [
+          -6.8,
+          6.8
+        ]
+      },
+      "four": {
+        "games": 216,
+        "maps": 54,
+        "wins": 125,
+        "previousWins": 124,
+        "rate": 57.9,
+        "previousRate": 57.4,
+        "kept": 103,
+        "gained": 22,
+        "lost": 21,
+        "neither": 70,
+        "gapPP": 0.5,
+        "gapCI": [
+          -5.6,
+          6.5
+        ]
+      },
+      "fog": {
+        "games": 338,
+        "maps": 113,
+        "wins": 202,
+        "previousWins": 204,
+        "rate": 59.8,
+        "previousRate": 60.4,
+        "kept": 170,
+        "gained": 32,
+        "lost": 34,
+        "neither": 102,
+        "gapPP": -0.6,
+        "gapCI": [
+          -5.3,
+          4.7
+        ]
+      },
+      "one": {
+        "games": 141,
+        "maps": 47,
+        "wins": 92,
+        "previousWins": 90,
+        "rate": 65.2,
+        "previousRate": 63.8,
+        "kept": 77,
+        "gained": 15,
+        "lost": 13,
+        "neither": 36,
+        "gapPP": 1.4,
+        "gapCI": [
+          -7.1,
+          9.9
+        ]
+      },
+      "two": {
+        "games": 159,
+        "maps": 51,
+        "wins": 92,
+        "previousWins": 99,
+        "rate": 57.9,
+        "previousRate": 62.3,
+        "kept": 78,
+        "gained": 14,
+        "lost": 21,
+        "neither": 46,
+        "gapPP": -4.4,
+        "gapCI": [
+          -11.3,
+          2.5
+        ]
+      },
+      "open": {
+        "games": 47,
+        "maps": 17,
+        "wins": 22,
+        "previousWins": 22,
+        "rate": 46.8,
+        "previousRate": 46.8,
+        "kept": 19,
+        "gained": 3,
+        "lost": 3,
+        "neither": 22,
+        "gapPP": 0,
+        "gapCI": [
+          -8.5,
+          6.4
+        ]
+      },
+      "categoryCaps": {
+        "games": 210,
+        "maps": 71,
+        "wins": 133,
+        "previousWins": 128,
+        "rate": 63.3,
+        "previousRate": 61,
+        "kept": 112,
+        "gained": 21,
+        "lost": 16,
+        "neither": 61,
+        "gapPP": 2.4,
+        "gapCI": [
+          -3.8,
+          8.1
+        ]
+      },
+      "sixBuildings": {
+        "games": 128,
+        "maps": 40,
+        "wins": 82,
+        "previousWins": 86,
+        "rate": 64.1,
+        "previousRate": 67.2,
+        "kept": 75,
+        "gained": 7,
+        "lost": 11,
+        "neither": 35,
+        "gapPP": -3.1,
+        "gapCI": [
+          -9.4,
+          3.1
+        ]
+      },
+      "war": {
+        "games": 255,
+        "maps": 87,
+        "wins": 156,
+        "previousWins": 151,
+        "rate": 61.2,
+        "previousRate": 59.2,
+        "kept": 126,
+        "gained": 30,
+        "lost": 25,
+        "neither": 74,
+        "gapPP": 2,
+        "gapCI": [
+          -3.9,
+          7.8
+        ]
+      },
+      "city": {
+        "games": 231,
+        "maps": 75,
+        "wins": 143,
+        "previousWins": 155,
+        "rate": 61.9,
+        "previousRate": 67.1,
+        "kept": 130,
+        "gained": 13,
+        "lost": 25,
+        "neither": 63,
+        "gapPP": -5.2,
+        "gapCI": [
+          -10.4,
+          0
+        ]
+      },
+      "leaders": {
+        "games": 156,
+        "maps": 54,
+        "wins": 88,
+        "previousWins": 91,
+        "rate": 56.4,
+        "previousRate": 58.3,
+        "kept": 77,
+        "gained": 11,
+        "lost": 14,
+        "neither": 54,
+        "gapPP": -1.9,
+        "gapCI": [
+          -7.7,
+          3.2
+        ]
+      },
+      "eliminate": {
+        "games": 330,
+        "maps": 108,
+        "wins": 211,
+        "previousWins": 215,
+        "rate": 63.9,
+        "previousRate": 65.2,
+        "kept": 179,
+        "gained": 32,
+        "lost": 36,
+        "neither": 83,
+        "gapPP": -1.2,
+        "gapCI": [
+          -6.1,
+          3.9
+        ]
+      },
+      "fogOne": {
+        "games": 108,
+        "maps": 36,
+        "wins": 69,
+        "previousWins": 68,
+        "rate": 63.9,
+        "previousRate": 63,
+        "kept": 59,
+        "gained": 10,
+        "lost": 9,
+        "neither": 30,
+        "gapPP": 0.9,
+        "gapCI": [
+          -8.3,
+          11.1
+        ]
+      },
+      "tide3": {
+        "games": 19,
+        "maps": 19,
+        "wins": 9,
+        "previousWins": 8,
+        "rate": 47.4,
+        "previousRate": 42.1,
+        "kept": 6,
+        "gained": 3,
+        "lost": 2,
+        "neither": 8,
+        "gapPP": 5.3,
+        "gapCI": [
+          -15.8,
+          26.3
+        ]
+      },
+      "tide4": {
+        "games": 36,
+        "maps": 36,
+        "wins": 18,
+        "previousWins": 17,
+        "rate": 50,
+        "previousRate": 47.2,
+        "kept": 12,
+        "gained": 6,
+        "lost": 5,
+        "neither": 13,
+        "gapPP": 2.8,
+        "gapCI": [
+          -13.9,
+          19.4
+        ]
+      },
+      "dusk4": {
+        "games": 36,
+        "maps": 36,
+        "wins": 17,
+        "previousWins": 16,
+        "rate": 47.2,
+        "previousRate": 44.4,
+        "kept": 14,
+        "gained": 3,
+        "lost": 2,
+        "neither": 17,
+        "gapPP": 2.8,
+        "gapCI": [
+          -8.3,
+          13.9
+        ]
+      },
+      "race0": {
+        "games": 81,
+        "maps": 81,
+        "wins": 66,
+        "previousWins": 72,
+        "rate": 81.5,
+        "previousRate": 88.9,
+        "kept": 64,
+        "gained": 2,
+        "lost": 8,
+        "neither": 7,
+        "gapPP": -7.4,
+        "gapCI": [
+          -14.8,
+          0
+        ]
+      },
+      "race1": {
+        "games": 81,
+        "maps": 81,
+        "wins": 39,
+        "previousWins": 41,
+        "rate": 48.1,
+        "previousRate": 50.6,
+        "kept": 34,
+        "gained": 5,
+        "lost": 7,
+        "neither": 35,
+        "gapPP": -2.5,
+        "gapCI": [
+          -11.1,
+          6.2
+        ]
+      },
+      "race2": {
+        "games": 81,
+        "maps": 81,
+        "wins": 59,
+        "previousWins": 60,
+        "rate": 72.8,
+        "previousRate": 74.1,
+        "kept": 51,
+        "gained": 8,
+        "lost": 9,
+        "neither": 13,
+        "gapPP": -1.2,
+        "gapCI": [
+          -11.1,
+          8.6
+        ]
+      },
+      "race3": {
+        "games": 81,
+        "maps": 81,
+        "wins": 42,
+        "previousWins": 36,
+        "rate": 51.9,
+        "previousRate": 44.4,
+        "kept": 31,
+        "gained": 11,
+        "lost": 5,
+        "neither": 34,
+        "gapPP": 7.4,
+        "gapCI": [
+          -1.2,
+          16
+        ]
+      },
+      "race4": {
+        "games": 81,
+        "maps": 81,
+        "wins": 42,
+        "previousWins": 41,
+        "rate": 51.9,
+        "previousRate": 50.6,
+        "kept": 31,
+        "gained": 11,
+        "lost": 10,
+        "neither": 29,
+        "gapPP": 1.2,
+        "gapCI": [
+          -9.9,
+          12.3
+        ]
+      },
+      "race5": {
+        "games": 81,
+        "maps": 81,
+        "wins": 51,
+        "previousWins": 56,
+        "rate": 63,
+        "previousRate": 69.1,
+        "kept": 45,
+        "gained": 6,
+        "lost": 11,
+        "neither": 19,
+        "gapPP": -6.2,
+        "gapCI": [
+          -16,
+          3.7
+        ]
+      }
+    },
+    "changed": 405
+  },
+  "unrepaired": {
+    "sha": "caec060180b8f97cdd841801f8540904bc40d861da91ff36c8665d96a27fbfeb",
+    "score": {
+      "games": 108,
+      "wins": 69,
+      "timeouts": 13,
+      "activeTimeouts": 11,
+      "majorityTimeouts": 7
+    },
+    "paired": {
+      "games": 108,
+      "maps": 36,
+      "wins": 64,
+      "previousWins": 69,
+      "rate": 59.3,
+      "previousRate": 63.9,
+      "kept": 55,
+      "gained": 9,
+      "lost": 14,
+      "neither": 30,
+      "gapPP": -4.6,
+      "gapCI": [
+        -13,
+        4.6
+      ]
+    }
+  },
+  "reserve": {
+    "score": {
+      "games": 108,
+      "wins": 49,
+      "timeouts": 24,
+      "activeTimeouts": 12,
+      "majorityTimeouts": 7
+    },
+    "paired": {
+      "games": 108,
+      "maps": 36,
+      "wins": 64,
+      "previousWins": 49,
+      "rate": 59.3,
+      "previousRate": 45.4,
+      "kept": 35,
+      "gained": 29,
+      "lost": 14,
+      "neither": 30,
+      "gapPP": 13.9,
+      "gapCI": [
+        3.7,
+        25
+      ]
+    }
+  },
+  "final": {
+    "score": {
+      "games": 108,
+      "wins": 64,
+      "timeouts": 9,
+      "activeTimeouts": 8,
+      "majorityTimeouts": 4
+    }
+  }
+}

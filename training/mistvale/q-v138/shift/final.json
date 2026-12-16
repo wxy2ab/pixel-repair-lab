@@ -1,0 +1,12 @@
+{
+  "digest": "ba55837bbbc7b1fef599aed4cc1339e7b923cf9df9ccaed6a98b5081375fa57a",
+  "arm": "final",
+  "rival": "v135",
+  "simulations": 162,
+  "games": 162,
+  "wins": 102,
+  "timeouts": 22,
+  "activeTimeouts": 13,
+  "majorityTimeouts": 8,
+  "sha": "d4f9a51348172b3270e6c0c031f6bf59d1c27b6ebd8a9e2f71e7848c0a4e91ff"
+}

@@ -16,3 +16,6 @@ test-results-*/
 *.log
 *.version-lock
 *.version-tmp
+training/mistvale/q-v13-auto/*/trainer.pid
+training/mistvale/q-v13-auto/*/pause
+training/mistvale/q-v13-auto/**/*.tmp

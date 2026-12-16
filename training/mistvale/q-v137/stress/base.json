@@ -1,0 +1,10 @@
+{
+  "id": "stress/base",
+  "rival": "v135",
+  "digest": "38f18eba15f92e6a73e3e84608bb33c81d05e9bf87031425d3a64983134ad767",
+  "games": 216,
+  "wins": 46,
+  "timeouts": 80,
+  "simulations": 72,
+  "sha": "120c6b98c4b7dcf9eb98c04f69aaf389d5d5ba859a218ebfb00773dcdee94799"
+}

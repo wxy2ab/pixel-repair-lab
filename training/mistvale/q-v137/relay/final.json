@@ -1,0 +1,9 @@
+{
+  "id": "relay/final",
+  "digest": "ffb88d0f7c4bcdb7a81bad63ea694548abe6022c4cea860e1e22cc40a4ef8fd0",
+  "simulations": 324,
+  "games": 324,
+  "wins": 123,
+  "timeouts": 81,
+  "sha": "34d03ff1ae24fd9c9073463b13fe072e45e77e819d98a6235dfd31dd8c6bf3f1"
+}

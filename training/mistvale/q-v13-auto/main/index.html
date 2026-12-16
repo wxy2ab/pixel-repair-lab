@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mistvale · main</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#101e29;color:#ecf1f2;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html[lang="zh"] span[lang="en"],html[lang="en"] span[lang="zh"]{display:none}
+body{max-width:980px;margin:auto;padding:clamp(12px,4vw,38px);overflow-wrap:anywhere}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{color:#f6d49c;font-weight:700;letter-spacing:.12em;font-size:.82rem}
+a,.up,.gain strong{color:#86e2c1}a{padding:8px 0;text-underline-offset:4px}
+button{color:#edf6fa;font:500 .9rem system-ui;background:#1b3243;border:1px solid #56758a;border-radius:7px;min-height:42px;padding:6px 12px}
+button,summary{cursor:pointer}button:hover,summary:hover{background:#244358}
+h1{font-size:clamp(1.65rem,4vw,2.3rem);line-height:1.3;margin:20px 0 6px}
+h2{font-size:1.18rem;line-height:1.4;margin:0}
+p,dt,.held,footer{color:#b4cbd8}p{margin:6px 0 14px;font-size:.93rem}
+section,details{background:#192f40;border:1px solid #354f63;border-radius:11px}
+section,.detail{padding:clamp(12px,2vw,20px)}
+section{margin:22px 0 28px;background:linear-gradient(120deg,#203c4e,#162c3b)}
+section h2{color:#ffdda4}section p:last-child{margin-bottom:0}
+progress{flex:1 1 100px;min-width:0;height:14px;accent-color:#85dec4}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:12px}
+dt{font-size:.88rem}dd{margin:2px 0 0;font-weight:700;font-size:1.24rem}
+section dl{margin-top:18px;padding-top:14px;border-top:1px solid #435d6f;grid-template-columns:repeat(4,minmax(0,1fr))}
+details{margin:8px 0}
+summary{display:grid;grid-template-columns:4.5rem 1fr 5rem 5.4rem 1rem;align-items:center;gap:12px;list-style:none;padding:14px 16px;border-radius:10px}
+summary::-webkit-details-marker{display:none}
+summary strong,summary .up,summary .held{text-align:right}
+summary:after{content:'+';font-size:1.1rem;color:#c8dbe9;text-align:center}details[open] summary:after{content:'−'}
+.loss strong{color:#ffb39b}.axis{height:8px;position:relative;border-radius:9px;background:#0e202e}
+.axis:after{content:'';position:absolute;left:50%;top:-3px;height:14px;width:1px;background:#a3bccb}
+.axis i{position:absolute;left:50%;height:100%;background:#70cfb4;border-radius:0 9px 9px 0}
+.loss i{left:auto;right:50%;background:#f89e86;border-radius:9px 0 0 9px}
+.detail{border-top:1px solid #354f63}.detail p{margin-top:0}
+.split{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:24px}
+table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:5px 2px;text-align:right;border-bottom:1px solid #324e61}
+th{color:#cbdae2;font-weight:500}th:first-child{text-align:left;width:42%}
+footer{margin-top:15px;font-size:.9rem}footer b{color:#ecf1f2}
+@media(max-width:670px){
+section dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{grid-template-columns:minmax(0,1fr);gap:14px}
+summary{grid-template-columns:3.6rem minmax(0,1fr) 4rem 4.2rem .85rem;gap:4px;font-size:.82rem;padding:10px 8px}
+table{font-size:.83rem}footer,nav{gap:8px}td,th{padding:6px 1px}
+}
+</style></head>
+<body><header>MISTVALE · V13<nav><button id="reload"><span lang="zh">刷新</span><span lang="en">Reload</span></button><button id="lang"><span lang="zh">English</span><span lang="en">中文</span></button></nav></header>
+<main><h1><span lang="zh">自动训练进度</span><span lang="en">Training progress</span></h1>
+<p>main</p>
+<section><div class="row"><h2 id="phase"><span lang="zh">已暂停</span><span lang="en">Paused</span></h2>
+  <b><span lang="zh">阶段</span><span lang="en">Stage</span> 3</b></div>
+  <p><span lang="zh">达到本次阶段上限</span><span lang="en">Stage limit reached</span></p>
+  
+  <dl><div><dt><span lang="zh">当前模型</span><span lang="en">Active model</span></dt><dd>V13.12</dd></div><div><dt><span lang="zh">已完成阶段</span><span lang="en">Completed stages</span></dt><dd>2</dd></div><div><dt><span lang="zh">晋级次数</span><span lang="en">Promotions</span></dt><dd>0</dd></div><div><dt><span lang="zh">连续未晋级</span><span lang="en">Stages without promotion</span></dt><dd>2 / 5</dd></div></dl>
+</section>
+<h2><span lang="zh">各阶段胜率变化</span><span lang="en">Win rate by stage</span></h2>
+<p><span lang="zh">按最新阶段排序。胜率差为候选减原模型，单位为百分点。展开查看同图对照。</span><span lang="en">Newest first. Values show candidate minus previous win rate in percentage points. Expand a stage for paired results.</span></p>
+<details open>
+    <summary class="loss">
+      <b>#2</b><span class="axis" aria-hidden="true"><i style="width:50.000%"></i></span>
+    <strong>−9.38</strong>
+      <span class="held"><span lang="zh">未晋级</span><span lang="en">Held</span></span>
+    </summary>
+    <div class="detail">
+      <p><span lang="zh">进攻频率下降</span><span lang="en">Slower attack rate</span> · <span lang="zh">评测地图</span><span lang="en">Evaluation maps</span> 64 · <span lang="zh">胜率差 95% 区间</span><span lang="en">95% interval for win-rate change</span> [−20.31, +1.56]</p>
+      <div class="split"><table>
+        <thead><tr><th scope="col"><span lang="zh">同图对照</span><span lang="en">Paired results</span></th>
+        <th scope="col"><span lang="zh">原模型</span><span lang="en">Previous</span></th><th scope="col"><span lang="zh">候选</span><span lang="en">Candidate</span></th></tr></thead>
+        <tbody><tr><th scope="row"><span lang="zh">胜场</span><span lang="en">Wins</span></th>
+      <td>18</td><td>12</td></tr>
+        <tr><th scope="row"><span lang="zh">超时</span><span lang="en">Timeouts</span></th>
+      <td>6</td><td>6</td></tr>
+        <tr><th scope="row"><span lang="zh">对局均分</span><span lang="en">Mean score</span></th>
+      <td>-0.31</td><td>-0.52</td></tr>
+        <tr><th scope="row"><span lang="zh">每回合进攻</span><span lang="en">Attacks per turn</span></th>
+      <td>2.73</td><td>2.58</td></tr></tbody>
+      </table><dl><div><dt><span lang="zh">训练地图</span><span lang="en">Training maps</span></dt><dd>128</dd></div><div><dt><span lang="zh">试走分支</span><span lang="en">Branches</span></dt><dd>512</dd></div><div><dt><span lang="zh">找到改进</span><span lang="en">Improvements</span></dt><dd>57</dd></div><div><dt><span lang="zh">训练样本</span><span lang="en">Examples</span></dt><dd>1152</dd></div></dl></div>
+      <p><span lang="zh">同一批训练图，复盘前后胜场</span><span lang="en">Training wins before and after replay search</span>　41 → 67</p>
+      <p><span lang="zh">搜索器对照</span><span lang="en">Planner comparison</span> · 32 <span lang="zh">张地图，等额搜索预算</span><span lang="en">maps, equal search budget</span> ·
+        <span lang="zh">胜场</span><span lang="en">Wins</span> 19 → 20 ·
+        <span lang="zh">进攻频率下降</span><span lang="en">Slower attack rate</span> · <span lang="zh">当前搜索器</span><span lang="en">Active planner</span> <span lang="zh">初始</span><span lang="en">Initial</span></p>
+      <footer><span><span lang="zh">评测后在用</span><span lang="en">Active after evaluation</span> <b>V13.12</b></span><nav>
+    <a href="stage-000002/summary.json"><span lang="zh">评测记录</span><span lang="en">Results</span> ↗</a>
+    <a href="stage-000002/model.json"><span lang="zh">候选模型</span><span lang="en">Candidate model</span> ↗</a></nav></footer>
+    </div>
+  </details><details>
+    <summary class="gain">
+      <b>#1</b><span class="axis" aria-hidden="true"><i style="width:25.000%"></i></span>
+    <strong>+4.69</strong>
+      <span class="held"><span lang="zh">未晋级</span><span lang="en">Held</span></span>
+    </summary>
+    <div class="detail">
+      <p><span lang="zh">尚无充分证据表明候选更强</span><span lang="en">Insufficient evidence of an improvement</span> · <span lang="zh">评测地图</span><span lang="en">Evaluation maps</span> 64 · <span lang="zh">胜率差 95% 区间</span><span lang="en">95% interval for win-rate change</span> [−6.25, +15.63]</p>
+      <div class="split"><table>
+        <thead><tr><th scope="col"><span lang="zh">同图对照</span><span lang="en">Paired results</span></th>
+        <th scope="col"><span lang="zh">原模型</span><span lang="en">Previous</span></th><th scope="col"><span lang="zh">候选</span><span lang="en">Candidate</span></th></tr></thead>
+        <tbody><tr><th scope="row"><span lang="zh">胜场</span><span lang="en">Wins</span></th>
+      <td>21</td><td>24</td></tr>
+        <tr><th scope="row"><span lang="zh">超时</span><span lang="en">Timeouts</span></th>
+      <td>6</td><td>3</td></tr>
+        <tr><th scope="row"><span lang="zh">对局均分</span><span lang="en">Mean score</span></th>
+      <td>-0.25</td><td>-0.17</td></tr>
+        <tr><th scope="row"><span lang="zh">每回合进攻</span><span lang="en">Attacks per turn</span></th>
+      <td>2.70</td><td>2.87</td></tr></tbody>
+      </table><dl><div><dt><span lang="zh">训练地图</span><span lang="en">Training maps</span></dt><dd>128</dd></div><div><dt><span lang="zh">试走分支</span><span lang="en">Branches</span></dt><dd>512</dd></div><div><dt><span lang="zh">找到改进</span><span lang="en">Improvements</span></dt><dd>52</dd></div><div><dt><span lang="zh">训练样本</span><span lang="en">Examples</span></dt><dd>512</dd></div></dl></div>
+      <p><span lang="zh">同一批训练图，复盘前后胜场</span><span lang="en">Training wins before and after replay search</span>　47 → 69</p>
+      
+      <footer><span><span lang="zh">评测后在用</span><span lang="en">Active after evaluation</span> <b>V13.12</b></span><nav>
+    <a href="stage-000001/summary.json"><span lang="zh">评测记录</span><span lang="en">Results</span> ↗</a>
+    <a href="stage-000001/model.json"><span lang="zh">候选模型</span><span lang="en">Candidate model</span> ↗</a></nav></footer>
+    </div>
+  </details>
+<p><span lang="zh">刷新页面可查看已保存的最新进度。</span><span lang="en">Reload to view the latest saved progress.</span></p></main>
+<script>
+{
+  const root=document.documentElement
+  root.lang=location.hash==='#en'?'en':'zh'
+  document.getElementById('lang').onclick=()=>{
+    root.lang=root.lang==='zh'?'en':'zh'
+    location.hash=root.lang
+  }
+  document.getElementById('reload').onclick=()=>location.reload()
+}
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+  "digest": "598c6e04edd91f21fa1ca38821ccbe1ffcdc22bb3a3d12a74251556efbcbeee3",
+  "maps": 432,
+  "arms": {
+    "crossfire": 41,
+    "pincer": 43,
+    "aura": 32,
+    "screen": 56,
+    "focus": 22,
+    "debuff": 21,
+    "heal": 61,
+    "buff": 42,
+    "volley": 11
+  },
+  "sha": "1bfcc4f71ee17eece35198f81acdb084d50241125eceea0afab9e3a430520f1b"
+}
