@@ -1,0 +1,209 @@
+// Seat controllers for the league trainer. They take the masked engine as
+// an argument and never open a game, so the forecast can be tested alone.
+//
+// actor() draws from both random streams in the same order as tempoPlayer.
+// With the Tempo prior and the same seed and cap, a saved Tempo game replays
+// command for command. guided() also asks a frozen controller for its command
+// before every decision. shadow() watches a frozen controller play.
+//
+// A network may carry one more head, T. It is the network's own weight for the
+// adviser's command: trust() adds limit*tanh([1,h]*T/limit) to that command's
+// score. The sealed actor ignores T, and a network without it adds nothing.
+import {infer} from './mistvale-rl-actor.mjs'
+import {kinds,menu,newTurn,record,random,sample,encode,actionKey} from './mistvale-rl-menu.mjs'
+import {observe} from './mistvale-rl-observe.mjs'
+import {tempoSample,tempoBias} from './mistvale-rl-tempo.mjs'
+import {musterSample,musterBias} from './mistvale-rl-muster.mjs'
+
+// `pick` chooses the slate offered to the network, `bias` is the additive
+// public log prior. Without a prior the class-size bias of encode() is kept.
+export const priors={
+  tempo:{pick:tempoSample,bias:tempoBias},
+  muster:{pick:musterSample,bias:musterBias},
+  none:{pick:sample,bias:null}
+}
+
+function add(out,x,m){
+  const n=out.length
+  if(m.length!==x.length*n)throw Error('RL projection shape')
+  for(let i=0;i<x.length;i++){
+    const z=x[i]
+    if(z!==0)for(let k=0,j=i*n;k<n;k++)out[k]+=z*m[j+k]
+  }
+}
+// The arithmetic of infer(), returning the log probability of every offered
+// action. A teacher frame needs the probability of an action that the
+// network did not choose.
+export function forecast(net,input,previous){
+  const {H,D,W,R,K,F,V}=net,{state,features,bias}=input
+  const h=new Float64Array(H)
+  add(h,state,W)
+  if(previous)add(h,previous,R)
+  for(let j=0;j<H;j++)h[j]=Math.tanh(h[j])
+  const z=[1,...h],context=new Float64Array(D)
+  add(context,z,K)
+  const prediction=new Float64Array(1)
+  add(prediction,z,V)
+  const value=1/(1+Math.exp(-prediction[0]))
+  const scores=[],tmp=new Float64Array(D)
+  for(const [i,row] of features.entries()){
+    tmp.fill(0)
+    add(tmp,row,F)
+    let s=bias[i]
+    for(let k=0;k<D;k++)s+=Math.tanh(tmp[k])*context[k]
+    scores.push(s)
+  }
+  const max=Math.max(...scores),p=scores.map(x=>Math.exp(x-max)),sum=p.reduce((a,b)=>a+b)
+  if(!Number.isFinite(sum+value))throw Error('Invalid RL forecast')
+  return {h,value,best:scores.indexOf(max),logp:scores.map(x=>x-max-Math.log(sum))}
+}
+
+// The score a network adds to the adviser's command in the state reached by
+// this input. Bounded, so the adviser can neither be silenced nor made the
+// only choice. Same arithmetic as the recurrent step of infer().
+export const trustLimit=3
+export function trust(net,input,previous){
+  const {H,W,R,T}=net
+  if(!T)return 0
+  if(T.length!==H+1)throw Error('RL weights T')
+  const h=new Float64Array(H)
+  add(h,input.state,W)
+  if(previous)add(h,previous,R)
+  let raw=T[0]
+  for(let j=0;j<H;j++)raw+=Math.tanh(h[j])*T[j+1]
+  return trustLimit*Math.tanh(raw/trustLimit)
+}
+
+// A prior that gives the share 1-explore to the action at index i. The other
+// share is divided as the given log prior divides it.
+export function blend(bias,i,explore){
+  if(!(explore>0&&explore<1)||!Number.isInteger(i)||i<0||i>=bias.length)throw Error('Invalid blend')
+  const max=bias.reduce((a,b)=>Math.max(a,b),-Infinity),p=bias.map(x=>Math.exp(x-max)),sum=p.reduce((a,b)=>a+b)
+  return p.map((x,k)=>Math.log(Math.max(1e-300,(k===i?1-explore:0)+explore*x/sum)))
+}
+
+function slate(M,v,turn,all,draw,cap,{pick,bias},history,keep){
+  let options=pick(all,draw,cap)
+  const natural=!keep||options.includes(keep)
+  if(!natural){
+    // Imitation needs the demonstrated command on the slate. It never
+    // displaces the end of turn. A command from outside a short menu is added.
+    options=options.slice()
+    if(options.length<cap)options.push(keep)
+    else options[1+Math.floor(draw()*(options.length-1))]=keep
+  }
+  const input=encode(M,v,observe(M,v),turn,options,history)
+  if(bias)input.bias=bias(M,v,turn,options)
+  if(input.bias.length!==options.length||!input.bias.every(Number.isFinite))throw Error('Invalid prior')
+  return {options,input,natural}
+}
+
+export function actor(M,net,{seed=1,cap=48,prior='tempo',greedy=false,onDecision=null,onLimit=null}={}){
+  const rule=priors[prior]
+  if(!rule)throw Error('Unknown prior '+prior)
+  const history={},rand=random(seed),draw=random(seed^0xbde1a5)
+  let hidden
+  return initial=>{
+    const turn=newTurn(initial)
+    return {next(v=initial){
+      const all=menu(M,v,turn)
+      if(all.length===1){
+        if(turn.n>=turn.limit)onLimit?.(v.round)
+        return all[0]
+      }
+      const {options,input}=slate(M,v,turn,all,draw,cap,rule,history)
+      const y=infer(net,input,hidden,greedy?null:rand)
+      onDecision?.({input,options,raw:all.length,round:v.round,previous:hidden,...y})
+      hidden=y.h
+      const action=options[y.chosen]
+      record(turn,action)
+      return action
+    }}
+  }
+}
+
+// The learner plays with a frozen controller at hand. `start` is the turn
+// factory of that controller. Its command for the present position is always
+// on the slate and is reported as the hint of the decision. With explore > 0
+// the public prior gives the hint the share 1-explore, so a network without
+// an opinion plays the controller's game. A network with the head T adds its
+// own weight for the hint. The reported input holds the prior alone, so the
+// learner can add that weight itself. After any other command the controller
+// plans again from the new position.
+//
+// The controller may give a legal command that the menu of the network does
+// not list: within one turn the menu allows 24 trades and no purchase of a
+// resource that was sold (nor the reverse). With explore > 0 such a command
+// is offered as it stands (`foreign`), because the controller is also at hand
+// when the network plays. Otherwise the decision has no hint, as a network
+// that plays alone could never give that command.
+export function guided(M,start,net,{seed=1,cap=48,prior='tempo',greedy=false,explore=0,onDecision=null,
+  onLimit=null,onMiss=null}={}){
+  const rule=priors[prior]
+  if(!rule)throw Error('Unknown prior '+prior)
+  if(!(explore>=0&&explore<1))throw Error('Invalid explore share')
+  const history={},rand=random(seed),draw=random(seed^0xbde1a5)
+  let hidden
+  return initial=>{
+    const turn=newTurn(initial)
+    let plan=start(initial)
+    return {next(v=initial){
+      const all=menu(M,v,turn)
+      if(all.length===1){
+        if(turn.n>=turn.limit)onLimit?.(v.round)
+        return all[0]
+      }
+      plan??=start(v)
+      const advice=plan.next(v),key=advice&&typeof advice==='object'?actionKey(advice):null
+      let target=key===null?undefined:all.find(a=>actionKey(a)===key),foreign=false
+      if(!target){
+        if(key!==null&&explore>0&&kinds.includes(advice.kind)){target=advice;foreign=true}
+        else onMiss?.(advice)
+      }
+      const {options,input,natural}=slate(M,v,turn,all,draw,cap,rule,history,target)
+      const hint=target?options.indexOf(target):-1
+      if(explore>0&&hint>=0)input.bias=blend(input.bias,hint,explore)
+      let scored=input
+      if(net.T&&hint>=0){
+        scored={...input,bias:Array.from(input.bias)}
+        scored.bias[hint]+=trust(net,input,hidden)
+      }
+      const y=infer(net,scored,hidden,greedy?null:rand)
+      onDecision?.({input,options,raw:all.length,round:v.round,previous:hidden,hint,natural,foreign,...y})
+      hidden=y.h
+      record(turn,options[y.chosen])
+      // The advice itself is returned, so a seat that takes every hint replays the controller byte for byte.
+      if(y.chosen===hint)return advice
+      plan=null
+      return options[y.chosen]
+    }}
+  }
+}
+
+// Follow a frozen controller and describe each of its commands in the
+// learner's own terms. The controller answers first, from the untouched view.
+// `start` is its turn factory and stays in charge of every command.
+export function shadow(M,start,net,{seed=1,cap=48,prior='tempo',onFrame=null,onCommand=null}={}){
+  const rule=priors[prior]
+  if(!rule)throw Error('Unknown prior '+prior)
+  const history={},draw=random(seed^0x7a11c0de)
+  let hidden
+  return initial=>{
+    const driver=start(initial),turn=newTurn(initial)
+    return {next(v=initial){
+      const action=driver.next(v)
+      const all=menu(M,v,turn),key=actionKey(action)
+      const target=all.length>1?all.find(a=>actionKey(a)===key):undefined
+      onCommand?.(!!target,all.length,action)
+      if(target){
+        const {options,input,natural}=slate(M,v,turn,all,draw,cap,rule,history,target)
+        const y=forecast(net,input,hidden),chosen=options.indexOf(target)
+        onFrame?.({input,options,raw:all.length,round:v.round,previous:hidden,h:y.h,value:y.value,
+          chosen,logp:y.logp[chosen],agree:y.best===chosen,natural})
+        hidden=y.h
+      }
+      if(kinds.includes(action?.kind))record(turn,action)
+      return action
+    }}
+  }
+}

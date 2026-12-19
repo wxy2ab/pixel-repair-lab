@@ -1,0 +1,122 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {gunzipSync} from 'node:zlib'
+import {infer} from '../scripts/mistvale-rl-actor.mjs'
+import {random} from '../scripts/mistvale-rl-menu.mjs'
+import {forecast,blend,priors,trust,trustLimit} from '../scripts/mistvale-rl-league-policy.mjs'
+import {recorder,parse,POLICY,TEACHER,NONE,MAGIC} from '../scripts/mistvale-rl-league-rollout.mjs'
+
+const S=4,A=3,H=2
+function frame(rand,c){
+  return {state:Array.from({length:S},rand),features:Array.from({length:c},()=>Array.from({length:A},rand)),
+    bias:Array.from({length:c},()=>rand()-.5)}
+}
+
+test('a rollout keeps every frame, ragged menus and the first empty memory',()=>{
+  const rand=random(7),rec=recorder(S,A,H),inputs=[frame(rand,3),frame(rand,5),frame(rand,2)]
+  rec.add({k:0,r:1,mode:POLICY,input:inputs[0],pick:2,logp:-.5,value:.25,raw:40})
+  rec.add({k:1,r:1,mode:TEACHER,input:inputs[1],pick:4,logp:-1.5,value:.75,previous:[.1,-.2],raw:70000})
+  rec.add({k:0,r:2,mode:POLICY,input:inputs[2],pick:0,logp:-.125,value:.5,previous:new Float64Array([.3,.4]),raw:2,
+    hint:1})
+  assert.deepEqual([rec.n,rec.m],[3,10])
+  const file=rec.finish({winner:1,seats:['learner','v1312']})
+  const {header,arrays}=parse(file)
+  assert.deepEqual([header.S,header.A,header.H,header.n,header.m],[S,A,H,3,10])
+  assert.deepEqual(header.meta,{winner:1,seats:['learner','v1312']})
+  assert.deepEqual([...arrays.seat],[0,1,0])
+  assert.deepEqual([...arrays.round],[1,1,2])
+  assert.deepEqual([...arrays.kind],[POLICY,TEACHER,POLICY])
+  assert.deepEqual([...arrays.count],[3,5,2])
+  assert.deepEqual([...arrays.chosen],[2,4,0])
+  // No advice, the teacher's own command, the advice of v13.12 at a learner decision.
+  assert.deepEqual([...arrays.hint],[NONE,4,1])
+  assert.deepEqual([...arrays.raw],[40,65535,2])
+  assert.deepEqual([...arrays.logp],[-.5,-1.5,-.125])
+  assert.deepEqual([...arrays.value],[.25,.75,.5])
+  assert.deepEqual([...arrays.h0],[0,0,...new Float32Array([.1,-.2,.3,.4])])
+  assert.deepEqual([...arrays.state],[...Float32Array.from(inputs.flatMap(t=>t.state))])
+  assert.deepEqual([...arrays.bias],[...Float32Array.from(inputs.flatMap(t=>t.bias))])
+  assert.deepEqual([...arrays.feat],[...Float32Array.from(inputs.flatMap(t=>t.features.flat()))])
+  // The layout is what the NumPy reader relies on.
+  const raw=gunzipSync(file)
+  assert.equal(raw.toString('latin1',0,4),MAGIC)
+  for(const spec of Object.values(header.arrays))assert.equal(spec.offset%8,0)
+  assert.ok(header.arrays.value.offset<header.arrays.state.offset)
+  assert.ok(header.arrays.hint.offset<header.arrays.state.offset)
+})
+
+test('invalid frames are rejected before they reach a file',()=>{
+  const rand=random(9),ok=()=>({k:0,r:1,mode:POLICY,input:frame(rand,3),pick:1,logp:-1,value:.5})
+  const bad=change=>{
+    const rec=recorder(S,A,H),item=ok()
+    change(item)
+    assert.throws(()=>rec.add(item))
+  }
+  bad(t=>{t.pick=3})
+  bad(t=>{t.mode=2})
+  bad(t=>{t.k=4})
+  bad(t=>{t.logp=NaN})
+  bad(t=>{t.input.state[1]=Infinity})
+  bad(t=>{t.input.features[2]=[1,2]})
+  bad(t=>{t.input.bias.pop()})
+  bad(t=>{t.previous=[1,2,3]})
+  bad(t=>{t.input.features.length=1;t.input.bias.length=1;t.pick=0})
+  bad(t=>{t.hint=3})
+  bad(t=>{t.hint=-1})
+  bad(t=>{t.mode=TEACHER;t.hint=0})
+  assert.throws(()=>recorder(S,A,0))
+  assert.throws(()=>parse(Buffer.from('nonsense')))
+})
+
+test('forecast repeats the arithmetic of infer for every offered action',()=>{
+  const rand=random(11),D=3
+  const matrix=n=>Float32Array.from({length:n},()=>2*rand()-1)
+  const net={H,D,W:matrix(S*H),R:matrix(H*H),K:matrix((H+1)*D),F:matrix(A*D),V:matrix(H+1)}
+  let memory
+  for(let step=0;step<6;step++){
+    const input=frame(rand,2+step),all=forecast(net,input,memory)
+    const greedy=infer(net,input,memory,null)
+    assert.equal(all.best,greedy.chosen)
+    assert.equal(all.logp[greedy.chosen],greedy.logp)
+    assert.equal(all.value,greedy.value)
+    assert.deepEqual(all.h,greedy.h)
+    assert.ok(Math.abs(all.logp.reduce((n,x)=>n+Math.exp(x),0)-1)<1e-12)
+    // A sampled choice reports the same probability as the full forecast.
+    const drawn=infer(net,input,memory,random(100+step))
+    assert.equal(all.logp[drawn.chosen],drawn.logp)
+    memory=all.h
+  }
+  assert.deepEqual(Object.keys(priors),['tempo','muster','none'])
+})
+
+test('a blended prior gives the hint a fixed share and keeps the order of the rest',()=>{
+  const bias=[.5,-1,2,0],p=bias.map(Math.exp),sum=p.reduce((a,b)=>a+b)
+  const mixed=blend(bias,1,.2).map(Math.exp)
+  assert.ok(Math.abs(mixed.reduce((a,b)=>a+b)-1)<1e-12)
+  for(const [i,x] of mixed.entries())assert.ok(Math.abs(x-((i===1?.8:0)+.2*p[i]/sum))<1e-12)
+  // A hint that the prior nearly rules out still gets its share, and nothing becomes impossible.
+  const far=blend([0,-900,0],1,.05)
+  assert.ok(Math.abs(Math.exp(far[1])-.95)<1e-12&&far.every(Number.isFinite))
+  assert.ok(blend([0,-900,0],0,.05)[1]>-700)
+  for(const [i,share] of [[4,.2],[-1,.2],[1,0],[1,1]])assert.throws(()=>blend(bias,i,share))
+})
+
+test('the weight of the hint follows the recurrent step of the actor and stays bounded',()=>{
+  const rand=random(31),noise=n=>Float32Array.from({length:n},()=>rand()*2-1)
+  const net={H,D:2,W:noise(S*H),R:noise(H*H),K:noise((H+1)*2),F:noise(A*2),V:noise(H+1)}
+  const input=frame(rand,4),previous=[.3,-.6]
+  assert.equal(trust(net,input,previous),0)
+  net.T=Float32Array.from([.4,-1.1,.7])
+  // The recurrent state that infer() reaches from the same input.
+  for(const memory of [undefined,previous]){
+    const {h}=infer(net,input,memory,null)
+    const raw=net.T[0]+h[0]*net.T[1]+h[1]*net.T[2]
+    assert.ok(Math.abs(trust(net,input,memory)-trustLimit*Math.tanh(raw/trustLimit))<1e-12)
+  }
+  net.T=Float32Array.from([50,0,0])
+  assert.ok(Math.abs(trust(net,input,previous)-trustLimit)<1e-9)
+  net.T=Float32Array.from([-50,0,0])
+  assert.ok(Math.abs(trust(net,input,previous)+trustLimit)<1e-9)
+  net.T=Float32Array.from([1,2])
+  assert.throws(()=>trust(net,input,previous),/RL weights T/)
+})
