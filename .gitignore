@@ -19,3 +19,12 @@ test-results-*/
 training/mistvale/q-v13-auto/*/trainer.pid
 training/mistvale/q-v13-auto/*/pause
 training/mistvale/q-v13-auto/**/*.tmp
+training/mistvale/evolution*/**/trainer.pid
+training/mistvale/evolution*/**/pause
+training/mistvale/evolution*/**/*.tmp
+# The transfer ZIP holds replay trees, generated pages and model checkpoints.
+/training/mistvale/evolution/*
+!/training/mistvale/evolution/*.md
+/training/mistvale/evolution-arena/
+/scripts/__pycache__/
+/tests/__pycache__/

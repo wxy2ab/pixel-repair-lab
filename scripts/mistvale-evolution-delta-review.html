@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>雾河战记 · 同图换走法</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#192f2d;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f2e;color:#fff;padding:32px max(5vw, (100vw - 1120px)/2) 27px}
+main{width:min(90%,1120px);margin:24px auto 60px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,38px);letter-spacing:.03em;margin:6px 0 11px}h2{font-size:19px}
+header p{max-width:64em;font-size:14px;color:#c1d8d3}
+small,.label{font-size:13px;letter-spacing:.04em;color:#526760}header small{color:#aee3ba;letter-spacing:.13em}
+section{border:1px solid #d6ded6;background:#fffefa;border-radius:14px;padding:clamp(15px,2.4vw,27px);margin:18px 0}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:32px}.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+button,select{font:inherit;cursor:pointer;border:1px solid #bfcac2;color:inherit;background:#fffefa;border-radius:7px;padding:6px 10px;min-height:38px;max-width:100%}
+button:hover,select:hover{border-color:#245e53}button[aria-pressed=true]{background:#195c50;color:white;border-color:#195c50}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid #e0e5df}th{font-weight:500;color:#526760}td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:none}tr.good td{color:#11604b;background:#e5f6e9}td:first-child{padding-left:9px}td:last-child{padding-right:9px}tr.divider td{border-top:2px solid #baccc2}
+#scope,#trials{margin-bottom:8px}#scope,#best{font-weight:600;color:#145e4e}
+.ex{background:#f3f6f0;padding:13px;border-radius:8px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+#trials,#selection{color:#425951;font-size:14px}#best{margin-top:8px}
+figure{margin:10px 0;display:grid;gap:10px}
+.stripe{display:grid;grid-template-columns:auto 1fr 48px;align-items:center;gap:11px;font-size:13px}
+.bar{height:12px;background:#edf0ed;position:relative;border-radius:2px}.bar i,.bar b{position:absolute;top:0;left:0;height:100%;background:#90a8bb}.bar b{left:var(--start);background:#19816b}
+.swatch{display:inline-block;height:10px;width:10px;margin-right:5px;background:#90a8bb}.swatch.more{background:#19816b;margin-left:15px}
+summary{cursor:pointer;font-weight:600}details{margin-top:18px}#list{overflow-wrap:anywhere}#list td:first-child{max-width:30vw}
+label{display:flex;gap:7px;align-items:center;max-width:100%}footer{font-size:13px;color:#536861}#case{font-weight:600}
+@media(max-width:800px){.cols{grid-template-columns:1fr;gap:21px}main{width:94%}header{padding:24px 5%}td,th{font-size:13px;padding:8px 2px}button,select{min-height:44px;font-size:14px}#list td:first-child{max-width:40vw}#list th:last-child,#list td:last-child{display:none}}
+</style>
+<header>
+<small>雾河战记　 /　策略搜索　 /　第 43–63 批</small>
+<h1>同一张图，换一种走法</h1>
+<p>126 张训练图轮换全部 378 个席位。保留原局和每次补试后，每席至少有一条胜法。各席预算不同，覆盖率不能用作单次出战胜率。</p>
+</header>
+<main>
+<section>
+<div class="row"><h2>同一席位的完整结果</h2><label>图号 / 席位 <select id="case" aria-label="图号和席位"></select></label></div>
+<nav id="examples" aria-label="案例"></nav>
+<p id="trials" aria-live="polite"></p>
+<div class="cols">
+<div>
+<table><thead><tr><th>初始对照</th><th>结果</th><th>总回合</th><th>损兵</th><th>轨迹</th></tr></thead><tbody id="six"></tbody></table>
+<small>同一席位内，轨迹号相同表示整局指令完全一致。总回合指全场结束时的回合。</small>
+</div>
+<div>
+<div id="best"></div><div id="note" class="ex"></div>
+<table><thead><tr><th>搜索阶段</th><th>尝试</th><th>不同轨迹</th><th>不同胜法</th></tr></thead><tbody id="breakdown"></tbody></table>
+<small>每个阶段内去重。跨阶段的相同轨迹在上方合计中只算一次。</small>
+</div>
+</div>
+<details><summary>逐次查询执行方案</summary>
+<div class="row"><label>阶段<select id="stage"></select></label><label><input type="checkbox" id="won">仅看胜局</label><span id="selection"></span></div>
+<table id="list"><thead><tr><th>执行方案</th><th>结果</th><th>总回合</th><th>损兵</th><th>轨迹</th></tr></thead><tbody id="records"></tbody></table>
+</details>
+</section>
+<section>
+<div class="row"><h2>哪种走法能补上其他走法的缺口？</h2><label>参战方数<select id="players"><option value="0">全部</option><option value="2">双人</option><option value="3">三方</option><option value="4">四方</option></select></label></div>
+<div class="cols"><div>
+<div id="scope" aria-live="polite"></div>
+<table><thead><tr><th>执行方案</th><th>翻胜</th><th>同类独赢</th><th>六路独赢</th><th>丢原胜</th></tr></thead><tbody id="compare"></tbody></table>
+<small>独赢只统计原版未胜的席位。同类独赢要求另两种执行都未胜，六路独赢要求另五种都未胜。丢原胜为原版获胜但换走法后未胜。</small>
+</div>
+<div>
+<div class="label">按训练批次分组 · 每组的原败席</div>
+<figure id="bars"></figure>
+<small><span class="swatch"></span>每类仅试第一种<span class="swatch more"></span>每类试齐三种后新增</small>
+<div class="ex" id="detail"></div>
+</div></div>
+</section>
+<footer>不限城镇行动次数的领主局 · 对手 truce(base) · 超时计未胜 · 席位从 0 编号 · 训练图与独立开发图分开统计。完整证据见同目录 DELTA.md。</footer>
+</main>
+<script>
+'use strict'
+const {labels,stages,packed,results}=/*DATA*/null
+const el=id=>document.getElementById(id)
+const names={base:'原版',spear:'单人先行',pair:'双人突进',funded:'蓄够补给',bulwark:'盾卫遮挡',veil:'补药护将',ward:'延时结阵'}
+const stageNames={panel:'原版与旧方案',more:'补试旧方案',return:'重新布阵','delta-hard':'难席追击',delta:'六路对照',invest:'调整装备',after:'击杀后调整',repeat:'补足不同走法',loop:'按败因重试',buy:'重分资源',expand:'调整投资时机',scarce:'低资源建设',evade:'主将转移'}
+const cases={
+'1571/2':['进攻时机','单人先行第 6 回合就击杀敌将，最终仍输。蓄够补给第 6 回合首次攻击敌将时未击杀，第 9 回合反而获胜。在单人先行的原局上，击杀后补盾又把损兵降至 1。'],
+'2054/2':['延时结阵','原版和旧的十二种走法均未胜。六路对照只有延时结阵赢，第 10 回合损兵 4。另一次难席追击也赢了，用了 21 回合，损兵 15。'],
+'1753/2':['改雇英雄','改动资源投入时点的第 123 次尝试，从第 6 回合开始优先雇用机动英雄 kiri，最终第 14 回合获胜，损兵 4。'],
+'1760/1':['主将避战','主将进林隐蔽、侧移、随队机动都找到过胜法。进林和侧移各有一条第 11 回合零损获胜。两条路线中，主将分别先到 (5,3) 和 (5,1)，再经过 (9,4)、(12,4)。'],
+'1882/2':['随队转移','第 5 回合起，主将穿披风，移动后用行军药再移动，护卫跟上。主将先后到达 (39,26)、(39,24)、(39,20)、(38,18)，第 10 回合零损获胜。其余尝试都未胜。']}
+const key=t=>t[1]+'/'+t[2]
+const byId=new Map(packed.map(t=>[key(t),t]))
+function line(id,values,style=''){
+  const row=el(id).insertRow()
+  row.className=style
+  for(const value of values)row.insertCell().textContent=value
+}
+const label=t=>names[labels[t[1]]]||labels[t[1]]
+const count=rows=>new Set(rows.map(t=>t[5])).size
+const wins=rows=>rows.filter(t=>t[2]===1)
+function outcome(where,t,sep=false){
+  line(where,[label(t),['超时','负','胜'][t[2]+1],t[3],t[4],'#'+t[5]],(sep?'divider ':'')+(t[2]===1?'good':''))
+}
+function list(){
+  const rows=byId.get(el('case').value)[4].filter(t=>(el('stage').value==='all'||t[0]===+el('stage').value)&&(!el('won').checked||t[2]===1))
+  el('selection').textContent=rows.length+' 条记录'
+  el('records').replaceChildren()
+  for(const t of rows)outcome('records',t)
+}
+function show(id){
+  const [batch,,,players,rows]=byId.get(id),w=wins(rows)
+  el('case').value=id
+  for(const button of el('examples').children)button.setAttribute('aria-pressed',String(button.value===id))
+  el('trials').textContent='第 '+batch+' 批 · '+players+' 方　｜　含原局 '+rows.length+' 次 · '+count(rows)+' 条不同轨迹 · '+count(w)+' 条不同胜法'
+  el('six').replaceChildren()
+  for(const name of Object.keys(names))outcome('six',rows.find(t=>labels[t[1]]===name&&['panel','delta'].includes(stages[t[0]])),['spear','bulwark'].includes(name))
+  const fast=w.slice().sort((a,b)=>a[3]-b[3]||a[4]-b[4])[0]
+  const safe=w.slice().sort((a,b)=>a[4]-b[4]||a[3]-b[3])[0]
+  const goal=t=>t[3]+' 回合，损兵 '+t[4]+'（#'+t[5]+'）'
+  el('best').textContent=fast===safe?'最快且损兵最少　'+goal(fast):'最快　'+goal(fast)+'　最少损兵　'+goal(safe)
+  el('note').textContent=cases[id]?.[1]||'最快胜局来自「'+stageNames[stages[fast[0]]]+'」中的 '+label(fast)+'。损兵最少的胜局来自「'+stageNames[stages[safe[0]]]+'」中的 '+label(safe)+'。'
+  el('stage').replaceChildren(new Option('所有阶段','all'))
+  el('breakdown').replaceChildren()
+  for(const k of Object.keys(stageNames)){
+    const part=rows.filter(t=>stages[t[0]]===k)
+    if(!part.length)continue
+    line('breakdown',[stageNames[k],part.length,count(part),count(wins(part))])
+    el('stage').add(new Option(stageNames[k],stages.indexOf(k)))
+  }
+  list()
+}
+function compare(){
+  const p=+el('players').value,stats=p?results.byPlayers.find(t=>t.players===p):results.main
+  el('scope').textContent='原版未胜 '+stats.failed+' 席 · 原版获胜 '+(stats.n-stats.failed)+' 席'
+  el('compare').replaceChildren()
+  for(const a of stats.perArm)line('compare',[names[a.key],a.rescued,a.family.length,a.six.length,a.lost],a.key==='bulwark'?'divider':'')
+  el('bars').replaceChildren()
+  for(const {batch} of results.blocks){
+    const tables=packed.filter(t=>t[0]>=batch&&t[0]<batch+3&&(!p||t[3]===p)).map(t=>t[4]).filter(ts=>!wins(ts).some(t=>labels[t[1]]==='base'))
+    const total=a=>tables.filter(ts=>wins(ts).some(t=>stages[t[0]]==='delta'&&a.includes(labels[t[1]]))).length
+    const first=total(['spear','bulwark']),all=total(Object.keys(names)),n=tables.length
+    const row=document.createElement('div')
+    row.className='stripe'
+    row.setAttribute('aria-label',batch+' 到 '+(batch+2)+' 批，原败 '+n+' 席，翻胜从 '+first+' 增至 '+all)
+    row.innerHTML='<span>'+batch+'–'+(batch+2)+'</span><div class="bar"><i style="width:'+100*first/n+'%"></i><b style="--start:'+100*first/n+'%;width:'+100*(all-first)/n+'%"></b></div><span>'+all+' / '+n+'</span>'
+    el('bars').append(row)
+  }
+  el('detail').textContent='同一席只计一次。每类先试第一种，共翻胜 '+stats.first+' 席。每类试齐三种，共翻胜 '+stats.all+' 席，多 '+(stats.all-stats.first)+' 席，尝试次数增为三倍。两边只计六路对照，排除定向补试。'
+}
+for(const t of packed)el('case').add(new Option(key(t)+' · '+t[3]+' 方',key(t)))
+for(const [id,[text]] of Object.entries(cases)){
+  const b=document.createElement('button')
+  b.textContent=text
+  b.value=id
+  b.onclick=()=>show(id)
+  el('examples').append(b)
+}
+el('case').onchange=e=>show(e.target.value)
+el('players').onchange=compare
+el('won').onchange=el('stage').onchange=list
+show('1571/2')
+compare()
+</script>
+</html>

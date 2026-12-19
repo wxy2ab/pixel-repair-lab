@@ -3,3 +3,15 @@
 /Start.command text eol=lf
 /Setup.cmd text eol=crlf
 /Start.cmd text eol=crlf
+# Mistvale experiment IDs can depend on the source bytes.
+/scripts/*mistvale-evolution* text eol=lf
+/scripts/mistvale-rl-* text eol=lf
+/scripts/mistvale_rl_*.py text eol=lf
+/scripts/mistvale_hex_*.py text eol=lf
+/scripts/mistvale_tide_*.py text eol=lf
+/scripts/mistvale-v13-auto-export.mjs text eol=lf
+/scripts/mistvale-evolution-inlet-shoal-review.mjs text eol=crlf
+/tests/*mistvale-evolution* text eol=lf
+/tests/mistvale-rl-* text eol=lf
+/tests/test_mistvale_*.py text eol=lf
+/training/mistvale/evolution/**/*.md text eol=lf

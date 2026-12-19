@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {digest} from './mistvale-v13-auto-jobs.mjs'
+import {environment,version} from './mistvale-evolution-jobs.mjs'
+import {native,sources} from './mistvale-evolution-toll-eval-control.mjs'
+import {write} from './mistvale-evolution-reactive-fit.mjs'
+import {get,verified} from './mistvale-evolution-cairn-arena.mjs'
+import {observer} from './mistvale-evolution-cairn-public.mjs'
+import {protectedView} from './mistvale-evolution-inlet-sight.mjs'
+import {home,opponent,runOne} from './mistvale-evolution-tideline-base.mjs'
+import {installKnownForts} from './mistvale-evolution-known-forts.mjs'
+import {metrics} from './mistvale-evolution-delta-hard-observe.mjs'
+import {terminal} from './mistvale-evolution-fork-play.mjs'
+import {prefix,opening,prior} from './mistvale-evolution-inlet-finish-origin.mjs'
+import {trio} from './mistvale-evolution-inlet-bridge-surge-v2-policy.mjs'
+import {surge} from './mistvale-evolution-inlet-bridge-surge-sun-policy.mjs'
+import {game} from './mistvale-evolution-estuary-series.mjs'
+
+const standard={count:1,gate:0,standoff:14,start:2,school:4,save:false,pass:true,branch:1,keep:true,
+  after:1,team:1,hold:false,skew:2,invest:false,guard:[],steps:0,chase:false,reserve:false,limit:10,cache:true}
+export const choices=[
+  {name:'thrust',cheap:true,cache:true},
+  {name:'invest',immediate:true,invest:'force',cache:false},
+  {name:'pair',immediate:true,team:2,invest:'light',cache:false},
+  {name:'reserve',immediate:true,team:2,invest:'force',cache:true,archer:true},
+  {name:'guard',immediate:true,team:1,invest:'light',hold:true},
+  {name:'support',immediate:true,team:3,invest:'force',cache:false,shared:true},
+  {name:'cover',cheap:true,hold:true,team:2,archer:true},
+  {name:'wait',cheap:true,team:2,hold:true,cache:false}
+].map(q=>({...standard,start:9,school:0,cohere:true,...q}))
+const folder='inlet-tandem-migration'
+const revision=version([...sources('mistvale-evolution-inlet-tandem-migration.mjs')])
+function setup(){
+  const root=join(home,'../inlet-march',prior),p=get(root,'plan'),rows=get(root,'rows')
+  assert.deepEqual([digest(p),p.split,p.engine,p.opponent,digest(rows)],
+    [prior,'search',environment(),opponent,'0c7bbab5620e5804581f82fa76ad14ceb7807d6dcbb165ebab3809cbe6302974'])
+  const {map,seat,combat,menu}=p.tasks.find(t=>t.map.i===4340&&t.seat===2),entry=menu[5]
+  const a=rows.find(t=>t.i===map.i&&t.seat===seat).paid[5],b=verified(root,prior,map,seat,a.arm)
+  assert.deepEqual([b.link,b.one.data.combat,entry.q,a.prior,map.config.fog],[a.link,combat,a.q,entry.old.link,'partial'])
+  const riskDir=join(home,'../cairn/fit',p.risk),risk=get(riskDir,'model')
+  assert.equal(digest(risk),get(riskDir,'summary').model)
+  const plan={revision,parent:prior,arm:a.arm,source:b.link,
+    map,seat,combat,entry,choices,split:'search',sight:'protectedView',opponent,risk:p.risk}
+  const key=digest(plan),dir=join(home,'..',folder,key)
+  return {key,dir,plan,ref:b.one,risk}
+}
+export function run(verify=false){
+  const {key,dir,plan,ref,risk}=setup(),{map,seat,entry}=plan
+  write(dir,'plan',plan,verify)
+  const M=native(),restore=installKnownForts(M),rows=[],legacy=[]
+  console.log(key)
+  function play(q,old=false){
+    const mask=old?observer(M):protectedView(M),arm=q.name+(old?'-legacy':'')
+    const drive=(P,ctx,base,note)=>surge(P,ctx,base,
+      sink=>trio(P,sink,base,inner=>opening(P,inner,base,note,risk,entry),q),q)
+    try{
+      const {one,link,receipt}=runOne(M,mask,map,seat,arm,dir,key,drive,verify,false)
+      const d=one.data,result=terminal(d,seat),report=metrics(M,map,d,seat,arm)
+      assert.deepEqual([d.repairs,d.combat,d.hash,receipt.n,receipt.hash],[[],plan.combat,result.hash,d.trace.length,d.hash])
+      const common=prefix(ref.data.trace,d.trace)
+      if(result.win&&!old)assert.equal(digest(game(M,mask,map,seat,drive)),digest(one))
+      assert.ok(!d.trace[common]||d.trace[common][0]===seat)
+      for(const e of one.orders[seat])assert.deepEqual(d.trace[e.offset],[seat,e.round,e.action])
+      const actions=one.orders[seat].filter(e=>['command/surge','command/tandem','command/bridge','command/finish'].includes(e.stage))
+      const changes=actions.filter(t=>t.stage==='command/surge')
+      const horns=actions.filter(t=>t.action.item==='skyhorn'&&t.action.kind==='use')
+      const roles=actions.find(e=>e.roles)?.roles
+      const same=old?digest(one)===digest(verified(dir,key,map,seat,q.name).one):null
+      if(old&&same)assert.equal(result.win,true)
+      console.log(arm,common,roles?.lead,roles?.wings,changes.length,horns.length,result.win,result.rounds,report.own.map(t=>t.round+'/'+t.left).join(','))
+      return {i:map.i,index:map.index,seat,key,arm,q,link,result,report,prior:plan.source,common,actions,changes:changes.length,horns,roles,same}
+    }finally{mask.close()}
+  }
+  try{
+    for(const q of choices){
+      const t=play(q)
+      rows.push(t)
+    }
+    const target={i:map.i,index:map.index,players:map.players,seat,won:[]}
+    for(const row of rows.filter(t=>t.result.win)){
+      const t=play(row.q,true)
+      legacy.push(t)
+      target.won.push({arm:t.arm,link:t.link})
+    }
+    const summary={key,hash:digest(rows),legacyHash:digest(legacy),n:rows.length,distinct:new Set(rows.map(t=>t.result.hash)).size,
+      commands:rows.reduce((n,t)=>n+t.result.actions,0),wins:rows.filter(t=>t.result.win).map(r=>r.arm),target}
+    write(dir,'rows',rows,verify);write(dir,'legacy',legacy,verify);write(dir,'summary',summary,verify)
+    console.log(summary)
+  }finally{restore()}
+}
+if(import.meta.main)run(process.argv.includes('--verify'))

@@ -1,0 +1,2924 @@
+{
+  "archive": "Mistvale-Handoff-20261219.zip",
+  "sha256": "5f12ca1a531a5ceb1c9223a8f95623a44a2caee3b0d08b117b4f2e1f7f82328e",
+  "files": 405068,
+  "rlVersion": "698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc",
+  "arena": "training/mistvale/evolution/rl/options-arena-ff9c4b00525b7901180d8e577d75479ef89fc0c38b7ff9936c9bcb0fe91337b3",
+  "completedMaps": 73,
+  "games": 292,
+  "assets": {
+    "release/Mistvale.html": "69758bda8f0a8d9ca7de46941c2bc020dd00ff8fef14cc713169afe2822c0833",
+    "training/mistvale/evolution/rl/options-release-v1/browser/Mistvale-Options.html": "881f38e34f0813b88f53e61e589bed32e775d56c0ed91608ea85cbf5c0723f06",
+    "training/mistvale/evolution/rl/options-release-v1/browser/options.js": "4b32c741ad57bc72b354611f8f70892c69c1220d6f8340b74184cf5797bd248c",
+    "training/mistvale/evolution/rl/options-release-v1/browser/student.json": "a52f25d9758c1fd3b12973f3f947862b1dceb872dac39fc1e3a88a48d8b2d608",
+    "training/mistvale/evolution/rl/698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc/initial.json": "40d0f40e0f3cd590463d2a799799798f8f354d6ba8cb7e3235c1d7c2de105399",
+    "training/mistvale/evolution/rl/698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc/tempo-ppo-a9955d3b32140432219d/5/trial-0/policy.json": "e4a7e690a45a0f6a428d647d16f01006aa91a4d3ac820ab2ecd6e591fd51b6fc",
+    "training/mistvale/evolution/rl/698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc/loop-a401f5979415a44487af9cb3/0/warm/policy.json": "e81dbc78d16a9bd29c47501ac8493525310db5141e5afdf5e4c1fa4804b106d2",
+    "training/mistvale/evolution/inlet/shoal-release/56a0ec05628f1b834bde5a871baff95a8bf9d90ad7bf671d12568b72f85895bb/weights.json": "ba6d117f662b9cc690a06436c2f90e585207047519a290e150675a2d8910cd45",
+    "training/mistvale/evolution/inlet-shoal-web/70347c186d1f9dc0ae23efdb01301eb1805a6d9f7c2e889151f83d4ede362428/Mistvale-Inlet-Shoal.html": "5273b197b016b4449c0dd2882a0f08e51083ffa83d698a49d0b230eeaf2a7bb1",
+    "training/mistvale/evolution/inlet-lance-harbor-web/521ba2d2a6c0c1d8059271c5b8498830bf2d3ee68493c93ee59686363278cdf3/Mistvale-Lance-Harbor.html": "d6add1b90444cbe5203107f7a747de8a0af14d4e1b8f23df86c5a20533a8befd",
+    "training/mistvale/evolution/rl/zone-0e9e4fc8c4a59e9a12/12/full.json": "beaf79bd915969dd0c7f7b87d88d3226f66abad514f6ad31ec4e8cd59348805f",
+    "training/mistvale/evolution/rl/zone-0e9e4fc8c4a59e9a12/120/full.json": "93a21a0d2031b5cbf1e02895bbcaca12e09ba283fab52ab1bd13eb28372d10f3",
+    "training/mistvale/evolution/rl/zone-0e9e4fc8c4a59e9a12/60/full.json": "11987b17c07d79c297e4aaaa95bff74b375de0745db05ee2893e003844ce01d2",
+    "training/mistvale/evolution/rl/options-arena-ff9c4b00525b7901180d8e577d75479ef89fc0c38b7ff9936c9bcb0fe91337b3/plan.json": "2414248e8d815adb09dfa7fa1cb90ca1c86a47dcd7b13219d753b8f62bbe0ebb",
+    "training/mistvale/evolution/rl/options-arena-ff9c4b00525b7901180d8e577d75479ef89fc0c38b7ff9936c9bcb0fe91337b3/assignment.json": "1a6bc9e607defbd039e2b8a764d9bd9fa2c017901a31216091cc59368b0820c7",
+    ".local-data/mistvale-rl/browser-ppo-debug/mistvale-rl.js": "fb3a64fc6932c8bc73057fb3a60f89c37b95f267dc35fd7c9a367062d063bb19",
+    ".local-data/mistvale-rl/browser-ppo-debug/receipt-fbbe9d3b3a5c3d3bc99bd0933fa40106673340aa1053713df27a066a825b24ec.json": "c3b876a4e72a914b2bc3fec332e9c80995fd8d4703a67ca9b5df1f596b9f9636"
+  },
+  "reports": {
+    "harbor": {
+      "path": "training/mistvale/evolution/inlet/lance-harbor-arena/4b8420d94e4390f8d7b7c90a3e5d073421d76d335940fa67b110fb247430cba0/report.json",
+      "sha256": "c1b20bf3149461ea6da64af089c5a3f2687e285d4402556dd11aaf523507eb26",
+      "data": {
+        "seal": {
+          "plan": "ef450d194f7e2e62900203be60678a818504ecfe6be4de3ed8b75c5d715e69ce",
+          "maps": 360,
+          "proof": "1eb5d0eeffb9549a52b0fc0dcbaf2cab0a503c53c949cc27deef8d59cda62d41",
+          "rows": "854a492571e6c5cc246a894d136a0a49280693455a717053a1d1f20d2ba84cd6"
+        },
+        "games": 1440,
+        "all": {
+          "players": null,
+          "n": 1080,
+          "maps": 360,
+          "a": 363,
+          "b": 351,
+          "gain": 22,
+          "loss": 10,
+          "aTimeout": 41,
+          "bTimeout": 30,
+          "delta": 1.111,
+          "interval": [
+            0.093,
+            2.13
+          ],
+          "candidateRate": 0.33611111111111114,
+          "shoalRate": 0.325,
+          "changed": 102
+        },
+        "players": [
+          {
+            "players": 2,
+            "n": 240,
+            "maps": 120,
+            "a": 119,
+            "b": 118,
+            "gain": 5,
+            "loss": 4,
+            "aTimeout": 5,
+            "bTimeout": 4,
+            "delta": 0.417,
+            "interval": [
+              -2.083,
+              2.917
+            ],
+            "candidateRate": 0.49583333333333335,
+            "shoalRate": 0.49166666666666664,
+            "changed": 20,
+            "offered": 99,
+            "switched": 20,
+            "target": 0.7,
+            "met": false
+          },
+          {
+            "players": 3,
+            "n": 360,
+            "maps": 120,
+            "a": 121,
+            "b": 118,
+            "gain": 7,
+            "loss": 4,
+            "aTimeout": 6,
+            "bTimeout": 6,
+            "delta": 0.833,
+            "interval": [
+              -1.111,
+              2.778
+            ],
+            "candidateRate": 0.33611111111111114,
+            "shoalRate": 0.3277777777777778,
+            "changed": 37,
+            "offered": 139,
+            "switched": 37,
+            "target": 0.5,
+            "met": false
+          },
+          {
+            "players": 4,
+            "n": 480,
+            "maps": 120,
+            "a": 123,
+            "b": 115,
+            "gain": 10,
+            "loss": 2,
+            "aTimeout": 30,
+            "bTimeout": 20,
+            "delta": 1.667,
+            "interval": [
+              0.417,
+              2.917
+            ],
+            "candidateRate": 0.25625,
+            "shoalRate": 0.23958333333333334,
+            "changed": 45,
+            "offered": 171,
+            "switched": 45,
+            "target": 0.4,
+            "met": false
+          }
+        ],
+        "goals": false,
+        "positive": true,
+        "promoted": false
+      }
+    },
+    "optionsInput": {
+      "path": "training/mistvale/evolution/rl/options-input-v1/summary.json",
+      "sha256": "6fedbceacbcb41536d029fc618eac5c61f405a1fc32b1ccdb1186ab1e468d15f",
+      "data": {
+        "split": "search",
+        "plan": "d02b73708d7f010dfb8245e288cde2bc11ee4b2739eeca17ec72453eb0140a3d",
+        "order": [
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "batches": [
+          {
+            "id": 184,
+            "rows": 108,
+            "maps": 36,
+            "hash": "3717314601a00c5fc1df91854564f17d5a6c2d713e967148270dd51f91356f47",
+            "source": {
+              "board": "e065f09a73f24b25186facc18e9cb26cb97fe670871a731e8e511458ea5d00e4",
+              "log": "2fa39ceebe2db94a250b598822f18fa28b33edc58e0db0c30ff0fa3d2dcb9dc9"
+            }
+          },
+          {
+            "id": 185,
+            "rows": 108,
+            "maps": 36,
+            "hash": "3534178edce501e6a1c17f1c21f9bbc887faf8787b84deac8cd9d64e8ed13f2e",
+            "source": {
+              "board": "aabd2954570e7356f7c34819e6d3ca0ef7a6e32b4c6735b8ab46c01cfe2d7552",
+              "log": "63b641b3d05d5d6dd5a5a0eb8e6183634f5e5b4fdf108f7f9667b78f6823ebce"
+            }
+          },
+          {
+            "id": 186,
+            "rows": 108,
+            "maps": 36,
+            "hash": "a77741531a18d678c0b87c87526313d0c19be88a007174948101766401067e19",
+            "source": {
+              "board": "a3c60576f7bb89a0f4f1c8cbf0bd740d749296e08bc20b82c6a6f6091cddb4df",
+              "log": "9185e22aef9fe37bf5c745b85326108bddd6cb00a4c29d2f84ef7b3d786cc760"
+            }
+          },
+          {
+            "id": 187,
+            "rows": 108,
+            "maps": 36,
+            "hash": "c1d158399254f53c2357306549522c52ec6669834360fea9b4c04ddde5a9d68e",
+            "source": {
+              "board": "9e6a10b33e4e33a15caa4c521a84a780396bbcf8e2c0b7751e1a86904d8cbed5",
+              "log": "effa51ef3ef39a9c74fb59a83c925bee44910a2c43a74c34836b2b063b1e3b0c"
+            }
+          },
+          {
+            "id": 188,
+            "rows": 108,
+            "maps": 36,
+            "hash": "268c93da7a5f5845ad867af6129a7919f24267c772cddf397bce641b5063170d",
+            "source": {
+              "board": "0b686cda3e9b221f3cddb6ebbaf0bfe6ffa518e4825323db73170a3749a427a6",
+              "log": "9cdb3ee57e5c37a08e5cae054c0aeb3c54e2a091822c515b71c005d04b72fdd3"
+            }
+          },
+          {
+            "id": 189,
+            "rows": 108,
+            "maps": 36,
+            "hash": "1103f66639c443a2f73ffa93132877d620a34b28c8da3b1e8329b31330a93952",
+            "source": {
+              "board": "31f4e978dfea7bd583714f12cdce20c205a779620bfd18c51b04dbaa30883922",
+              "log": "47f94cbd0b030cc40dec82501648010ba4ced5c1a2e702b483644ccfb90889f4"
+            }
+          },
+          {
+            "id": 190,
+            "rows": 108,
+            "maps": 36,
+            "hash": "38e88034a574cc7c875cbc8b88eeb15f8994b8f4cce3209eeccc4692e1231022",
+            "source": {
+              "board": "7b4786be53f6039b96256bbff4c64ada7f43b7171d530562c03fa235aa686a0d",
+              "log": "b936fa52c685ef073f9c1508d9d184da746d8f34931d7f5d271ba4feb21908fd"
+            }
+          },
+          {
+            "id": 191,
+            "rows": 108,
+            "maps": 36,
+            "hash": "7a1af8db155dc298934c01aaa6363d59b8a232948683905a2f04841d12fbc58b",
+            "source": {
+              "board": "61ac9f928878be83e2d40ba0087a2919e64071e885344248fd7b2120c4d5931c",
+              "log": "e8e38175c95ff5602cba91a12c8819c60e255a5b08bbf84129d130eeaf368a74"
+            }
+          },
+          {
+            "id": 192,
+            "rows": 108,
+            "maps": 36,
+            "hash": "1a833eacedcf993684b3eab109f4a75f91328f987f9e09c70fb959e66afd6c76",
+            "source": {
+              "board": "65fdb18a0c2d66afd0024a885b1a3539785603a573b0be80dd1d285c8e62d6a9",
+              "log": "d5ebd3d0040b946e959976e6cf8f5262483fec20f5ab59108eba7854cb57b90b"
+            }
+          },
+          {
+            "id": 193,
+            "rows": 108,
+            "maps": 36,
+            "hash": "b2649342cf7d14e6b9a996da6a617fe502bfbd768a1373bf03d36b6ced727d59",
+            "source": {
+              "board": "1c63a1762c257c2a410a82908ba5812ae9cf6db6a2715a90229516a3fc50d13d",
+              "log": "f55d75dc10e9a71c9813525e1585a5eae2d0d208039352171672eb92da6c62ce"
+            }
+          },
+          {
+            "id": 194,
+            "rows": 108,
+            "maps": 36,
+            "hash": "c0a1f5ffce9e22aa483669a32f3afdfc41f91c69345f86e52fc8872e89c85784",
+            "source": {
+              "board": "a670f16fa75e63bef2eb951cbe383737819511c86b255b6fcedd218fe1ddd1c6",
+              "log": "d036233fd7667df6db5fea34500b59c85e1d52999926174bac9b94b759e39a1e"
+            }
+          },
+          {
+            "id": 195,
+            "rows": 108,
+            "maps": 36,
+            "hash": "fee7443558cbd1c7aa714cbb4123ad1ed75dee47b6854290ed9a5d8cfe07c68c",
+            "source": {
+              "board": "c0f84ab7706820101c01b938894a291aeaf1c9b321b07539b9302044a557c18e",
+              "log": "d51a8218a63b3172b8590c71abfbef84ee56d1bc575a72a56e71ec410087b56c"
+            }
+          },
+          {
+            "id": 196,
+            "rows": 108,
+            "maps": 36,
+            "hash": "6b16afdcccc7c80ecf0a298ba6ba392d42508319c7f2763504b0338d4ab50358",
+            "source": {
+              "board": "ff44dbe01f0ccc0462eafdbb15d9bfe8a54ba1b02a13884620b505ae9134c9c0",
+              "log": "358818b5f1724e1b1cecc1f456bc374dd7a883a0d4d8d8d59f91ec9a2b77abc5"
+            }
+          },
+          {
+            "id": 197,
+            "rows": 108,
+            "maps": 36,
+            "hash": "8f35c4cd1d82aee8ca578665de191020adc17d492cca06e04a36c6eb6794e368",
+            "source": {
+              "board": "ee54f24c332713252c3f96fef7c2eb9132f269441ca2f85d4c8ddd7b2ce5d613",
+              "log": "d89a15f4498467474b7ae306e1f9c37127e0a4779710cf535e2335a664227bbf"
+            }
+          },
+          {
+            "id": 198,
+            "rows": 108,
+            "maps": 36,
+            "hash": "cb47c7655c434bdb576ac9408e43477e64b4e657176cc1ddff6b1e74d7626058",
+            "source": {
+              "board": "94b10184cab37b75fff6fd72f0ffc9645e87dca41650cb17afbbb4544bfc6598",
+              "log": "c116465a58d0cd48157c88b4fb768e2f81abd89079b9ce2e2d9e5d09f9e96a5e"
+            }
+          },
+          {
+            "id": 199,
+            "rows": 108,
+            "maps": 36,
+            "hash": "8136fd6a3be2f30d4fe26697d215066b24b44e26c2b1f9668ddab5c967bc83f8",
+            "source": {
+              "board": "7163f1afb8f6970aa4cb5d64ba46d6132b2ecd6c4da408249962b8ebbe53e4f1",
+              "log": "5ebe569afa5c71a03753d9d2acd6c3727d2fdf80057bc9c1c437d72a47bb1557"
+            }
+          },
+          {
+            "id": 200,
+            "rows": 108,
+            "maps": 36,
+            "hash": "11754d8e79969a8cade4316479c8ea95d18116c2aac2838361535a501134ec4c",
+            "source": {
+              "board": "097eed31a9b1d4b5a3713a221126d98dea175971d7ae946206e4f4c5b574cbea",
+              "log": "4fe1b19cc8006dea6da148c2c0c63f8daa971ca8baaf72f0b5c8eba8a79d5c3c"
+            }
+          },
+          {
+            "id": 201,
+            "rows": 108,
+            "maps": 36,
+            "hash": "2207e54814dd5039a6e5f5a8c3aaf3dd82500fe184d66c77fef297ae836b0627",
+            "source": {
+              "board": "2f89182dd491d7dc67621c7b795fa9ac604b23681302c5d0b5e1217f56105c30",
+              "log": "afb82871467a7f40810eeb8030f8e821394becaf0a7f51357037f1e3e7036260"
+            }
+          },
+          {
+            "id": 202,
+            "rows": 108,
+            "maps": 36,
+            "hash": "55c410cdf8577050b70ca73031ed8829a4ccd0891faf108cf57ae44a5509c674",
+            "source": {
+              "board": "3e071dcfdfbabd0a9d5a4d2749a1a5c45d162205cf860691a865363c10c454ee",
+              "log": "288159a2a36e40f83233dcaa7429871e0fa8960ca2a35762bfc3099f574533c6"
+            }
+          },
+          {
+            "id": 203,
+            "rows": 108,
+            "maps": 36,
+            "hash": "c9224e26c851c28e141984d78bc06495ba6ae3b62ce7af6046aafb9a6b02f128",
+            "source": {
+              "board": "be4c117067b0a185e7951d49e244b759ee51a6f53994101588d0097ef2c1fd0d",
+              "log": "a7d2052ff17b5c5673c954c7b5a0e4acb5b9d784769e25c08e2670e109dc6cea"
+            }
+          },
+          {
+            "id": 204,
+            "rows": 108,
+            "maps": 36,
+            "hash": "f24b4b375239cf6edabf1dd02fa82ad09ce75284d0331196fa5e292f337df45b",
+            "source": {
+              "board": "8c72b1773c6175d07fe544e8b150863ddbbc39bc8fdb37788ef9b5df82e1c521",
+              "log": "c8a3c983a00a2f27d0f277316ee24da5ab8abe0c25feab4dff55d9c611ac70a5"
+            }
+          },
+          {
+            "id": 205,
+            "rows": 108,
+            "maps": 36,
+            "hash": "2eed7c6cda553537174a97b4672d1de28a127604bc06613aabf91131e853a36e",
+            "source": {
+              "board": "c006b9343249acd936732360921a0fac59ccc07f7bf354b8dc5f67c4f1d81990",
+              "log": "4d72335357c6fcbb23e12a3150ab4abe56b9305e83ada77f9209d6f3b9e58c5b"
+            }
+          },
+          {
+            "id": 206,
+            "rows": 108,
+            "maps": 36,
+            "hash": "f0c72355d5753fa416c5c1f9315f1890176440803dbbf1006edda3d7c9d6cd77",
+            "source": {
+              "board": "3cf812ad2041ada36613155748b790dfededbe4769c62e281f23c802bc22c2d5",
+              "log": "0baa237167369e96bad20f397bf17a59cfe419cb19096e514c75b547aee27435"
+            }
+          },
+          {
+            "id": 207,
+            "rows": 108,
+            "maps": 36,
+            "hash": "e2229a6378abd2f73b8caa54c86e16939c3001c378dddfbb1816ff97e65cfce2",
+            "source": {
+              "board": "ddaefbc9d3389fdd162cc269bdd8a0c5be38c29592a8f3a75180d8846ccd4368",
+              "log": "3acb83a8e6388a4e5e22d1e72046ea943d55153e407897d8cb93a553e38153cc"
+            }
+          },
+          {
+            "id": 208,
+            "rows": 108,
+            "maps": 36,
+            "hash": "3092c56e2cf3f8db994d2defec2aa960e2d23f5f9bb41e834aca57b3291d728c",
+            "source": {
+              "board": "4a68d7b81e4adf4c368c8698d5c5e90fd2f10335e7da79f8d1374b91953c749a",
+              "log": "616ca0b29f3bdf62aff883ff8fbce59dd318557d7d8f2a190bfd493c6128e977"
+            }
+          },
+          {
+            "id": 209,
+            "rows": 108,
+            "maps": 36,
+            "hash": "0dee87ba1f8eb04d584ecb6e05c1a728f2c4cb0dfd65a1eac5593cda98328e23",
+            "source": {
+              "board": "96e2b69148b58b54db194517112d5f807ae5c0556425aa32784e5c33c59fd4cd",
+              "log": "d898519bc6a4d2a18ee320c55c81bee161154b0a928642f8422504256c52512c"
+            }
+          },
+          {
+            "id": 210,
+            "rows": 108,
+            "maps": 36,
+            "hash": "ebdf456d22d6634b1a573f7adc680efec3e9ca4ae8dc817f7c60f17ebbb09cea",
+            "source": {
+              "board": "deab7657406b051dcf2388b859ca567cfffbc089f8f7301daeffd7208c66343d",
+              "log": "3747ed9656b3fe46d0a8f3deafc58decad4471a29147677e4febe858065cf23c"
+            }
+          },
+          {
+            "id": 1,
+            "rows": 108,
+            "maps": 36,
+            "hash": "64850211a952cba867547225130a28f6f6170888b9cb884a0acef98bef6cec06",
+            "source": {
+              "series": "e9842321c8c239c4db421d107c16da0f6003a1d782e5e05accc0b9d8de25fc1e",
+              "board": "c6488ffce9b6983c6a633514c6228bd39155c7e7594e1c797c9b1da6c196cb1e",
+              "forecast": "973762010777081922f7568b9973420fd4ede4b0b0a11969eb8918fa855c63ab",
+              "tag": "retrospective"
+            }
+          },
+          {
+            "id": 2,
+            "rows": 108,
+            "maps": 36,
+            "hash": "6314e5896f9671c933500d0cc700444be425a6897e0da00396d3bb17f4a37da7",
+            "source": {
+              "series": "4de6f0f67ab4a29e883943dc928777a91df17e080dc5e2161ae7536720ab5ad8",
+              "board": "80e5675365df262c820cc2b5d58aa5754b4a7faad8a31e434f10f210e15c18ba",
+              "forecast": "f9c875ebc9c950aa85ea26aea6e4f814da7111abcaa01f68b230f86a604022af",
+              "tag": "retrospective"
+            }
+          },
+          {
+            "id": 3,
+            "rows": 108,
+            "maps": 36,
+            "hash": "75125e21f1da9329085b2fe32648fb26825cb54628ac63c4191a8e6e20982cda",
+            "source": {
+              "series": "8a5d1e3bacb2706a57c528885b174a9c84160347a668fefce201d0ad50b9198d",
+              "board": "80657af650e9fe22673536e20ad1ee94da93b92ff7623f874fcab3feb41a3b25",
+              "forecast": "64192c856992737fee040fc2642b04fff4fa16b7fe37cefea48bd87817cde236",
+              "tag": "retrospective"
+            }
+          },
+          {
+            "id": 4,
+            "rows": 108,
+            "maps": 36,
+            "hash": "13c972295e9b748eaaab006cb111e1edb64d277da7b09166e19fa2b090cb7bf2",
+            "source": {
+              "series": "2f3f7e2fa0c8b6310ed3001a79f4fac9b65004ebbfcb37b213ba927974129d2e",
+              "board": "1c05af8ec14e09673d48d71eb7c07298b503683db8d556fe1055320db7a761b0",
+              "forecast": "d796e47493d6f67d74f4cc2d02540dfbc5ef781eaacc776a1d495eacc6fcac82",
+              "tag": "retrospective"
+            }
+          },
+          {
+            "id": 5,
+            "rows": 108,
+            "maps": 36,
+            "hash": "6ed50b25a70719fbcbe827760a45d00dd80641ea4d47b3bd232c968ce1a19064",
+            "source": {
+              "series": "8c717f6b8170ef48e2b7d3fc8b628e1bfdf12e282a49e7da3d8267d3e36456d8",
+              "board": "594b926db3f7d03cd6b4944fce26a12abb794d3c57c3bae836081484e742a449",
+              "forecast": "05d3ff0bb3e12e005913ea8fb4d80c5f765973423fbb609e3204596c2b62b7f5",
+              "tag": "retrospective"
+            }
+          },
+          {
+            "id": 6,
+            "rows": 108,
+            "maps": 36,
+            "hash": "94eea7c5a30a17448d45c9d26a168f9e2b26a7ea9a3dbbbde83a618d1347f0d8",
+            "source": {
+              "series": "37e3791701595eaa9688d0cc340234170ff61102f5f6b5881d70a7548be273f0",
+              "board": "b722aa497c6d26729ae1ee0f6f364e4f0643bdd98dbe271f93372fa955162677",
+              "forecast": "293e72a101feb88e5945130f10fc67a590f4e6d53c6356badcc4bed2c51c55a3",
+              "tag": "retrospective"
+            }
+          },
+          {
+            "id": 7,
+            "rows": 108,
+            "maps": 36,
+            "hash": "9f3670661758857e0d45c4a66c255d1df0095d5d27f1f832b5e180b3cb9ba819",
+            "source": {
+              "series": "f7292888f184a20b9828818e4d89ef1065da91e72924d0895c9aea320372dac5",
+              "board": "9cf33686e071f39a626f0c4bc417c8d6087efea262c5dd6d414d579ba0140c88",
+              "forecast": "09db444a3db51916f8ae4a67acf9d666f3abbe9bc2c4294ee5cf960efa54b5fd",
+              "tag": "forward"
+            }
+          },
+          {
+            "id": 8,
+            "rows": 108,
+            "maps": 36,
+            "hash": "10661767057d545a206858f8416d5111e18dc43320549acf260575641214e80f",
+            "source": {
+              "series": "b7a80dbc5e321ee1472db247f4c63752533999858c4844b0d6d52433a712fc22",
+              "board": "e1f967e020b8ff8a4d40bf3e5d13bd40d539e135ea671b6cb1c29ccd9c2422a2",
+              "forecast": "9e4eb3ecf559b5701c552202fbdf0c50ee99b8069406d5fdab769991ba5b92f0",
+              "tag": "forward"
+            }
+          },
+          {
+            "id": 9,
+            "rows": 108,
+            "maps": 36,
+            "hash": "61c074013a527e01caa1f2382169a3443578661c57479150dfaf37f6f13cea04",
+            "source": {
+              "series": "e6b566daa1ee47fc4bec2fbd84ef48e9702b8096d5708896850c79bade51d340",
+              "board": "bdb60c18dd3672e73ab269c986a1e2e9706838fa2df3e2ad1f072a005f0b322d",
+              "forecast": "54bf6ba6675aee10e8bf6466357df012274d9a095062cda4159e30a1765917df",
+              "tag": "forward"
+            }
+          },
+          {
+            "id": 10,
+            "rows": 108,
+            "maps": 36,
+            "hash": "d5ff5416a3c6e7ffbf5b1c157a493ad25897c810a81e420dd4e6fbc695052df9",
+            "source": {
+              "series": "526a600af55dbfa1779a68f1a9a6725d5addc305230c326c729177e8d289c76e",
+              "board": "ffbc95fa9bec7cd8d2335e814e82363f072125b6cb031b139a34f4170a0bae2a",
+              "forecast": "2aeaad18dd8e1d8f49fe44c09bde7042c4bb961e2efe48131a2694ed6bcd42fd",
+              "tag": "forward"
+            }
+          },
+          {
+            "id": 11,
+            "rows": 108,
+            "maps": 36,
+            "hash": "3f35fc52a18eae78b37dce2ddd75c3cc04230d5f6c58ef244d842171dd564372",
+            "source": {
+              "series": "453e3e3eb5b3ec61950ccbb0edd9a1699ea3ae016db5f7e741d799a18bf6ec4b",
+              "board": "bb1a236c326a59a7591e4145f53297eb2feee75195b6ed2a03114e3833bcdd1f",
+              "forecast": "98a54664c74ee3acda1b62b30e73ecf6b7a473a9c02bcedc946763fafc86f452",
+              "tag": "forward"
+            }
+          },
+          {
+            "id": 12,
+            "rows": 108,
+            "maps": 36,
+            "hash": "40dcaa9789e81ff3c2bff56fc5fb129ee3148a1a21ad6c65e63817d5dc21eef2",
+            "source": {
+              "series": "28faee456375566f20fcd0936c66be485f3f189e2b1d5f96799903625c5f6da1",
+              "board": "78a4870e117f5563ee549eebc8eb74eec8ce09e4d823981cd1fd2492d3aebf76",
+              "forecast": "3ca7112a6f06e5e7f395d7dee9d1ddf62ae5069a39817966204b4df09ad3b18e",
+              "tag": "forward"
+            }
+          }
+        ],
+        "maps": 1404,
+        "rows": 4212,
+        "missing": 0,
+        "overlaps": [],
+        "groups": {
+          "eliminate/open/2": 156,
+          "eliminate/limited/3": 468,
+          "eliminate/limited/4": 624,
+          "leaders/limited/2": 312,
+          "leaders/open/3": 234,
+          "eliminate/open/4": 312,
+          "eliminate/limited/2": 312,
+          "leaders/limited/4": 624,
+          "leaders/open/2": 156,
+          "leaders/limited/3": 468,
+          "eliminate/open/3": 234,
+          "leaders/open/4": 312
+        },
+        "picks": {
+          "needle": 114,
+          "caravan": 836,
+          "foundry": 315,
+          "guild": 93,
+          "selector": 364,
+          "raid": 290,
+          "line": 118,
+          "base": 1571,
+          "prior": 302,
+          "detour": 9,
+          "late": 191,
+          "wheel": 8,
+          "covered": 1
+        },
+        "terminals": 24570,
+        "commands": 42319902
+      }
+    },
+    "budget": {
+      "path": "training/mistvale/evolution/rl/options-pool-4574b7de55fc48057b61/review-12.json",
+      "sha256": "39993172644e2e4ca76b122c6296b851fcd0cc47eec00f8e28589b66221a8dd4",
+      "data": {
+        "start": 1,
+        "end": 12,
+        "split": "search",
+        "all": {
+          "seats": 1296,
+          "canImprove": 578,
+          "wins": {
+            "shoal": 461,
+            "menu": 677,
+            "rounds": 720,
+            "weighted": 778,
+            "adaptive": 766,
+            "menuCeiling": 832
+          }
+        },
+        "withoutWinningSeat": {
+          "shoal": 56,
+          "menu": 4,
+          "rounds": 4,
+          "weighted": 2,
+          "adaptive": 3,
+          "menuCeiling": 1
+        },
+        "missedAvailable": 54,
+        "noMenuWin": 464,
+        "byN": [
+          {
+            "seats": 288,
+            "canImprove": 140,
+            "wins": {
+              "shoal": 144,
+              "menu": 198,
+              "rounds": 207,
+              "weighted": 229,
+              "adaptive": 229,
+              "menuCeiling": 231
+            }
+          },
+          {
+            "seats": 432,
+            "canImprove": 189,
+            "wins": {
+              "shoal": 152,
+              "menu": 211,
+              "rounds": 231,
+              "weighted": 252,
+              "adaptive": 247,
+              "menuCeiling": 262
+            }
+          },
+          {
+            "seats": 576,
+            "canImprove": 249,
+            "wins": {
+              "shoal": 165,
+              "menu": 268,
+              "rounds": 282,
+              "weighted": 297,
+              "adaptive": 290,
+              "menuCeiling": 339
+            }
+          }
+        ],
+        "byLength": [
+          {
+            "seats": 377,
+            "canImprove": 166,
+            "wins": {
+              "shoal": 182,
+              "menu": 217,
+              "rounds": 244,
+              "weighted": 278,
+              "adaptive": 276,
+              "menuCeiling": 282
+            }
+          },
+          {
+            "seats": 562,
+            "canImprove": 244,
+            "wins": {
+              "shoal": 183,
+              "menu": 284,
+              "rounds": 299,
+              "weighted": 315,
+              "adaptive": 310,
+              "menuCeiling": 337
+            }
+          },
+          {
+            "seats": 357,
+            "canImprove": 168,
+            "wins": {
+              "shoal": 96,
+              "menu": 176,
+              "rounds": 177,
+              "weighted": 185,
+              "adaptive": 180,
+              "menuCeiling": 213
+            }
+          }
+        ],
+        "byMode": {
+          "eliminate/limited/2": {
+            "seats": 96,
+            "canImprove": 58,
+            "wins": {
+              "shoal": 38,
+              "menu": 63,
+              "rounds": 67,
+              "weighted": 71,
+              "adaptive": 71,
+              "menuCeiling": 73
+            }
+          },
+          "eliminate/limited/3": {
+            "seats": 144,
+            "canImprove": 59,
+            "wins": {
+              "shoal": 47,
+              "menu": 69,
+              "rounds": 73,
+              "weighted": 77,
+              "adaptive": 75,
+              "menuCeiling": 81
+            }
+          },
+          "eliminate/limited/4": {
+            "seats": 192,
+            "canImprove": 70,
+            "wins": {
+              "shoal": 51,
+              "menu": 80,
+              "rounds": 81,
+              "weighted": 82,
+              "adaptive": 82,
+              "menuCeiling": 98
+            }
+          },
+          "eliminate/open/2": {
+            "seats": 48,
+            "canImprove": 16,
+            "wins": {
+              "shoal": 32,
+              "menu": 42,
+              "rounds": 43,
+              "weighted": 43,
+              "adaptive": 43,
+              "menuCeiling": 43
+            }
+          },
+          "eliminate/open/3": {
+            "seats": 72,
+            "canImprove": 31,
+            "wins": {
+              "shoal": 30,
+              "menu": 39,
+              "rounds": 46,
+              "weighted": 47,
+              "adaptive": 46,
+              "menuCeiling": 49
+            }
+          },
+          "eliminate/open/4": {
+            "seats": 96,
+            "canImprove": 49,
+            "wins": {
+              "shoal": 39,
+              "menu": 62,
+              "rounds": 63,
+              "weighted": 64,
+              "adaptive": 64,
+              "menuCeiling": 71
+            }
+          },
+          "leaders/limited/2": {
+            "seats": 96,
+            "canImprove": 32,
+            "wins": {
+              "shoal": 47,
+              "menu": 59,
+              "rounds": 61,
+              "weighted": 69,
+              "adaptive": 69,
+              "menuCeiling": 69
+            }
+          },
+          "leaders/limited/3": {
+            "seats": 144,
+            "canImprove": 56,
+            "wins": {
+              "shoal": 41,
+              "menu": 68,
+              "rounds": 67,
+              "weighted": 76,
+              "adaptive": 74,
+              "menuCeiling": 79
+            }
+          },
+          "leaders/limited/4": {
+            "seats": 192,
+            "canImprove": 78,
+            "wins": {
+              "shoal": 41,
+              "menu": 85,
+              "rounds": 85,
+              "weighted": 85,
+              "adaptive": 81,
+              "menuCeiling": 101
+            }
+          },
+          "leaders/open/2": {
+            "seats": 48,
+            "canImprove": 34,
+            "wins": {
+              "shoal": 27,
+              "menu": 34,
+              "rounds": 36,
+              "weighted": 46,
+              "adaptive": 46,
+              "menuCeiling": 46
+            }
+          },
+          "leaders/open/3": {
+            "seats": 72,
+            "canImprove": 43,
+            "wins": {
+              "shoal": 34,
+              "menu": 35,
+              "rounds": 45,
+              "weighted": 52,
+              "adaptive": 52,
+              "menuCeiling": 53
+            }
+          },
+          "leaders/open/4": {
+            "seats": 96,
+            "canImprove": 52,
+            "wins": {
+              "shoal": 34,
+              "menu": 41,
+              "rounds": 53,
+              "weighted": 66,
+              "adaptive": 63,
+              "menuCeiling": 69
+            }
+          }
+        },
+        "unwon": "117ae8180e5f266241062f96d9ea791bd577d773de644d37ea4ca8820352942e",
+        "seal": "d64963260f781dd0501ebfd266c74384ebdbcaae338761f6fb6b542254706361"
+      }
+    },
+    "coverage": {
+      "path": "training/mistvale/evolution/rl/options-coverage-e6240c6c510eee3e86520f40a781649e858cc062fd430f38854f3f67b51008ce/retrospective.json",
+      "sha256": "e673527fa47a8303b2823a6b2b8e35c77e8d01d6f693d0b288a020461d0ce7e6",
+      "data": {
+        "through": 12,
+        "chain": "14e07619315a9962b4cfb4e3baa5c0f2696eb0ac4f2abe8c423b8eaf55df53dd",
+        "totals": {
+          "maps": 432,
+          "parents": 376,
+          "solved": 432,
+          "seats": 1296,
+          "covered": 1296,
+          "improved": 486,
+          "rescue": 320,
+          "wins": 781,
+          "repeat": 11,
+          "complete": 2942,
+          "extra": 1,
+          "paid": 4736761
+        }
+      }
+    },
+    "coldStart": {
+      "path": "training/mistvale/evolution/rl/698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc/loop-a401f5979415a44487af9cb3/17/summary.json",
+      "sha256": "2adcfafa0cdcf9c83bd4ba985e2da19dd3a8fd119ae3155eebda1d0181d6440d",
+      "data": {
+        "scratch": {
+          "i": 17,
+          "arm": "scratch",
+          "parent": "loop-a401f5979415a44487af9cb3/15/scratch/policy.json",
+          "child": "loop-a401f5979415a44487af9cb3/15/scratch/policy.json",
+          "games": [
+            {
+              "j": 111,
+              "seed": 1135011,
+              "start": 40,
+              "initial": 33,
+              "winner": null,
+              "reason": "timeout",
+              "n": 518,
+              "attacks": 19,
+              "prefix": 1676,
+              "hash": "2754c2ecfe26088ab33af546c54bc6242aca475d81da73ee9d8dc790f25d0d07",
+              "actions": 2194,
+              "forced": 0,
+              "ms": 10388,
+              "path": "loop-a401f5979415a44487af9cb3/17/scratch/111"
+            },
+            {
+              "j": 145,
+              "seed": 1135045,
+              "start": 1,
+              "initial": 1,
+              "winner": null,
+              "reason": "timeout",
+              "n": 1673,
+              "attacks": 20,
+              "prefix": 0,
+              "hash": "0bbaaeabe5e998479ed3a4a84a39637e34199dcc6ec659725f602326be767829",
+              "actions": 1736,
+              "forced": 0,
+              "ms": 16362,
+              "path": "loop-a401f5979415a44487af9cb3/17/scratch/145"
+            },
+            {
+              "j": 101,
+              "seed": 1135001,
+              "start": 40,
+              "initial": 21,
+              "winner": null,
+              "reason": "timeout",
+              "n": 2696,
+              "attacks": 67,
+              "prefix": 1064,
+              "hash": "eb470cf608ba564b240dbaa6bb4585be2fa59da57bebdf4225edaf6276654bbc",
+              "actions": 3762,
+              "forced": 0,
+              "ms": 79134,
+              "path": "loop-a401f5979415a44487af9cb3/17/scratch/101"
+            }
+          ],
+          "signal": false,
+          "n": 4887,
+          "ms": 105884,
+          "decisions": 0
+        },
+        "warm": {
+          "i": 17,
+          "arm": "warm",
+          "parent": "loop-a401f5979415a44487af9cb3/16/warm/policy.json",
+          "child": "loop-a401f5979415a44487af9cb3/17/warm/policy.json",
+          "games": [
+            {
+              "j": 111,
+              "seed": 1135011,
+              "start": 40,
+              "initial": 33,
+              "winner": 0,
+              "reason": "expedition",
+              "n": 273,
+              "attacks": 25,
+              "prefix": 1676,
+              "hash": "ff58ff8c5d93ba914794ee82d39b7fcf12e2e8fd517531ad65719440b1cc4e28",
+              "actions": 1949,
+              "forced": 0,
+              "ms": 6293,
+              "path": "loop-a401f5979415a44487af9cb3/17/warm/111"
+            },
+            {
+              "j": 145,
+              "seed": 1135045,
+              "start": 1,
+              "initial": 1,
+              "winner": 2,
+              "reason": "expedition",
+              "n": 1165,
+              "attacks": 23,
+              "prefix": 0,
+              "hash": "8df8845b0a9beb70f71139a5ddb531cca7e78881c2ed04cd78e6d78f31c6cffe",
+              "actions": 1382,
+              "forced": 0,
+              "ms": 19477,
+              "path": "loop-a401f5979415a44487af9cb3/17/warm/145"
+            },
+            {
+              "j": 101,
+              "seed": 1135001,
+              "start": 40,
+              "initial": 21,
+              "winner": null,
+              "reason": "timeout",
+              "n": 3228,
+              "attacks": 138,
+              "prefix": 1064,
+              "hash": "633fe4c89ba590bff9ead48f68d44a74583b103a447363fdad687573d913d592",
+              "actions": 4292,
+              "forced": 0,
+              "ms": 111608,
+              "path": "loop-a401f5979415a44487af9cb3/17/warm/101"
+            }
+          ],
+          "signal": true,
+          "n": 4666,
+          "ms": 137378,
+          "decisions": 2
+        },
+        "pure": {
+          "i": 17,
+          "arm": "pure",
+          "parent": "initial.json",
+          "child": "initial.json",
+          "games": [
+            {
+              "j": 123,
+              "seed": 1135023,
+              "start": 1,
+              "initial": 1,
+              "winner": null,
+              "reason": "timeout",
+              "n": 442,
+              "attacks": 0,
+              "prefix": 0,
+              "hash": "775659cfac015674c3bc997ce5047da343df154690eeb8c73940ecfca8bbde0e",
+              "actions": 442,
+              "forced": 0,
+              "ms": 4577,
+              "path": "loop-a401f5979415a44487af9cb3/17/pure/123"
+            },
+            {
+              "j": 145,
+              "seed": 1135045,
+              "start": 1,
+              "initial": 1,
+              "winner": null,
+              "reason": "timeout",
+              "n": 1017,
+              "attacks": 2,
+              "prefix": 0,
+              "hash": "41ac263d263f7b940f698562a1a62d3fb962013f57444f0f7fb1a846a0757765",
+              "actions": 1017,
+              "forced": 0,
+              "ms": 12802,
+              "path": "loop-a401f5979415a44487af9cb3/17/pure/145"
+            },
+            {
+              "j": 167,
+              "seed": 1135067,
+              "start": 1,
+              "initial": 1,
+              "winner": null,
+              "reason": "timeout",
+              "n": 1046,
+              "attacks": 2,
+              "prefix": 0,
+              "hash": "5df93ddf97fd576705630e57de2bc9599e05a0945499545aac286722f241297b",
+              "actions": 1047,
+              "forced": 0,
+              "ms": 11555,
+              "path": "loop-a401f5979415a44487af9cb3/17/pure/167"
+            }
+          ],
+          "signal": false,
+          "n": 2505,
+          "ms": 28934,
+          "decisions": 0
+        }
+      }
+    },
+    "cross": {
+      "path": "training/mistvale/evolution/rl/698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc/muster-9a551c13e918e96af71b/cross-a06471a0481eb239e1/summary.json",
+      "sha256": "2d5b61f02d2b8f45b4d2f37daab575ce40dec1d5bb4cbf33b778fb5e01339d77",
+      "data": {
+        "summary": {
+          "baseline": {
+            "wins": 3,
+            "timeout": 0,
+            "switched": 0
+          },
+          "prior": {
+            "wins": 0,
+            "timeout": 0,
+            "switched": 0
+          },
+          "muster": {
+            "wins": 5,
+            "timeout": 0,
+            "switched": 9
+          },
+          "v1312": {
+            "wins": 0,
+            "timeout": 0,
+            "switched": 9
+          }
+        },
+        "rows": [
+          {
+            "j": 84,
+            "k": 0,
+            "baseline": {
+              "win": true,
+              "rounds": 10,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "f743f27bb280433d49410e09d6401734980c185827fbc142a90d053df3aeb54d"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 11,
+              "out": 11,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "2be901e4dd6e5dabaff082a08b09d63d3ba25c8c234d5ccc4e06cf476ed8e344"
+            },
+            "muster": {
+              "win": true,
+              "rounds": 26,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "d155879adef4509413fa62e86ff5018948e81d224f881e98208ac28826596fab",
+              "i": 53,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 11,
+              "out": 11,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "ebf37301aac98ebd7ff95eac5899716b128b4df217cdf98d528dcec956b69ffc",
+              "i": 45,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 84,
+            "k": 1,
+            "baseline": {
+              "win": false,
+              "rounds": 10,
+              "out": 10,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "f743f27bb280433d49410e09d6401734980c185827fbc142a90d053df3aeb54d"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 11,
+              "out": 11,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "fdfd0c1c836dff7a8ede0d78142ab8510766c0c0c1f524e1123cfcda4e1909bc"
+            },
+            "muster": {
+              "win": true,
+              "rounds": 22,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "90aebf04233743bbf36ea024f7a718d5149266b183139041e6a2c4a7280f51ac",
+              "i": 60,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 11,
+              "out": 11,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "b9861996a053aae44d43a371301d6b6c90f27d4b1bdd377b2242c009a381b895",
+              "i": 48,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 85,
+            "k": 0,
+            "baseline": {
+              "win": false,
+              "rounds": 35,
+              "out": 35,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "89231738c400f16ba0f7ca0c8c8488271a60d5977e0230300f1cf4658d41dea8"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 24,
+              "out": 17,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "af53fa4babe79458f0cd612137de836cb93249eeb43b9c82b6a324eefdbe9de3"
+            },
+            "muster": {
+              "win": true,
+              "rounds": 28,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "bdb273b59635506aa39596f8f7f05aa128b2e934d42227d45b1ae4a7c67d245f",
+              "i": 83,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 33,
+              "out": 33,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "b6ed5277018b32ddabd8e13f0fe41a4714beb7ad5e70e1738e5a554db92ca79e",
+              "i": 69,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 85,
+            "k": 1,
+            "baseline": {
+              "win": false,
+              "rounds": 35,
+              "out": 29,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "89231738c400f16ba0f7ca0c8c8488271a60d5977e0230300f1cf4658d41dea8"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 21,
+              "out": 17,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "e024f6e7162af2ce8aa0cc794175f9fc4cc5674fc2824c619f494ef72fccd5f1"
+            },
+            "muster": {
+              "win": false,
+              "rounds": 43,
+              "out": 24,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "ab52222159b2df4ef0d44177f021d15056c59647325b0060e74e2b8b832d3a67",
+              "i": 88,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 34,
+              "out": 18,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "03f139341353b6ebeb35e865a5e171d0235436f2db994d0412a2a4c60cbd530a",
+              "i": 76,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 85,
+            "k": 2,
+            "baseline": {
+              "win": true,
+              "rounds": 35,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "89231738c400f16ba0f7ca0c8c8488271a60d5977e0230300f1cf4658d41dea8"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 24,
+              "out": 18,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "f8291d169ed75da74ec87d359829a14199cb2db0a6c80f286fe5f9babb6b6ee1"
+            },
+            "muster": {
+              "win": false,
+              "rounds": 44,
+              "out": 26,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "bf9fa5f3144ea57c5fe51c552c7a81264ae68e197a58a2a3958fef5e32d9f500",
+              "i": 100,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 41,
+              "out": 17,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "e00aee995120e24d7f0177814300043c45a197bffdb5997781f55c6ead385309",
+              "i": 82,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 86,
+            "k": 0,
+            "baseline": {
+              "win": false,
+              "rounds": 33,
+              "out": 19,
+              "timeout": false,
+              "remnant": 1,
+              "hash": "e4a75817af1543845485063711b50852fd42e56115e1cc4e43d24f1629efe1b6"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 29,
+              "out": 20,
+              "timeout": false,
+              "remnant": 4,
+              "hash": "cef83557d5fe6ab5a5de336a04bbba1bfd1885bba77a01d350206bcc713b9bba"
+            },
+            "muster": {
+              "win": true,
+              "rounds": 48,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "8ac47e46494fe73b2bf9248ac312e11896be7aedc62ba5618378445f18f90e84",
+              "i": 150,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 26,
+              "out": 21,
+              "timeout": false,
+              "remnant": 2,
+              "hash": "f4c8ab27b1465b0b0b51e3f2a0b66a39443571cb0dd4d75e57b4d6ea1b83749d",
+              "i": 119,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 86,
+            "k": 1,
+            "baseline": {
+              "win": false,
+              "rounds": 33,
+              "out": 33,
+              "timeout": false,
+              "remnant": 3,
+              "hash": "e4a75817af1543845485063711b50852fd42e56115e1cc4e43d24f1629efe1b6"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 39,
+              "out": 20,
+              "timeout": false,
+              "remnant": 1,
+              "hash": "4fa20ec472cddadbd1671bdec5957ebd629504f2952b22631ab0c56b06aca3fd"
+            },
+            "muster": {
+              "win": true,
+              "rounds": 28,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "9a1611915be1163fd7e00a24fa16196a7c64131bae27a701e7cd62db4cae6bff",
+              "i": 122,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 41,
+              "out": 24,
+              "timeout": false,
+              "remnant": 1,
+              "hash": "5fa3e78cc5209a326e3c496bbaa552a22f93c7b394315841b9b0bdddde978366",
+              "i": 124,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 86,
+            "k": 2,
+            "baseline": {
+              "win": false,
+              "rounds": 33,
+              "out": 20,
+              "timeout": false,
+              "remnant": 4,
+              "hash": "e4a75817af1543845485063711b50852fd42e56115e1cc4e43d24f1629efe1b6"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 25,
+              "out": 14,
+              "timeout": false,
+              "remnant": 1,
+              "hash": "861efaa0c9c35153eab1563d01ced1b216eb2c0c40e5bdc3eb6b2ad815bc0fab"
+            },
+            "muster": {
+              "win": false,
+              "rounds": 37,
+              "out": 20,
+              "timeout": false,
+              "remnant": 2,
+              "hash": "6d55f007df043054d72e0f66a8e3f89261f47157afe7e49c8cf6d6cad7e0d98f",
+              "i": 139,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 31,
+              "out": 15,
+              "timeout": false,
+              "remnant": 2,
+              "hash": "1a1670465af69dfdd349141625f6f79918efdd91204827fb8e78935379263b83",
+              "i": 133,
+              "switched": true,
+              "limits": 0
+            }
+          },
+          {
+            "j": 86,
+            "k": 3,
+            "baseline": {
+              "win": true,
+              "rounds": 33,
+              "out": null,
+              "timeout": false,
+              "remnant": 0,
+              "hash": "e4a75817af1543845485063711b50852fd42e56115e1cc4e43d24f1629efe1b6"
+            },
+            "prior": {
+              "win": false,
+              "rounds": 27,
+              "out": 19,
+              "timeout": false,
+              "remnant": 1,
+              "hash": "fd10a49c4ed03e8c3fccdf430b2089978861c78dbdfb2419b241e0b49c528f14"
+            },
+            "muster": {
+              "win": false,
+              "rounds": 44,
+              "out": 44,
+              "timeout": false,
+              "remnant": 2,
+              "hash": "f6f222aff9ce4de89f246f9e4281ea03545efdf59995b54c9d20aca5ddce42ec",
+              "i": 149,
+              "switched": true,
+              "limits": 0
+            },
+            "v1312": {
+              "win": false,
+              "rounds": 28,
+              "out": 26,
+              "timeout": false,
+              "remnant": 5,
+              "hash": "01c275bff2448f390b13e1d4c534d20f97ede14b743aa8d64943407a4a001d14",
+              "i": 139,
+              "switched": true,
+              "limits": 0
+            }
+          }
+        ]
+      }
+    },
+    "handoff": {
+      "path": "training/mistvale/evolution/rl/698e91bf4048047b719dacb29e1bdb725fc5daccddc614a3b0d51e27cade9ccc/handoff-402a2f9ba207a351e67c/probe-2cad87b7b865c579/18/paired.json",
+      "sha256": "54e12010c203f10711a4cf8b5bfffa21cb34d227cd1ef51d6c4a41252c98edcd",
+      "data": {
+        "control": "58fbcf38e1e5478d2e23161ed2516994a89360307e84156b29cb458e287a77b8",
+        "trial": "68bd1b146490b0f72ced2f99ea160ea53bc474a049ed4c26b2a944b67443a877",
+        "base": 0,
+        "wins": 0,
+        "saved": 0,
+        "lost": 0,
+        "timeouts": 2
+      }
+    },
+    "fog": {
+      "path": "training/mistvale/evolution/rl/fog-e3f3e62bd2a5ed55a2/120/arena-ac66626b5f6725fd81/summary.json",
+      "sha256": "644680f443e6636b3ed71a2b89c46f4b561dd9f8e0c03c2615e5e1ff89183f28",
+      "data": {
+        "maps": 12,
+        "seats": 36,
+        "changed": 10,
+        "baseline": 11,
+        "wins": 12,
+        "saved": 1,
+        "dropped": 0,
+        "baseTimeout": 4,
+        "timeout": 0
+      }
+    },
+    "mixed": {
+      "path": "training/mistvale/evolution/rl/mixed-eaacb208ca63cc933f13/summary.json",
+      "sha256": "9366d2345357128dc9b156ab07b7d097377727b026032f31cf13a3821f2ee818",
+      "data": {
+        "rows": [
+          {
+            "j": 0,
+            "k": 0,
+            "players": 2,
+            "win": false,
+            "base": true,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "8aa46fb6cc84d3aba7dbf867a6cf976af80684533427693b1776949d555f6238"
+          },
+          {
+            "j": 0,
+            "k": 1,
+            "players": 2,
+            "win": true,
+            "base": false,
+            "offset": 10,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "0495a5499bacb59202856349a9dbd4bd985d03fcf40996873f3827659bac1c38"
+          },
+          {
+            "j": 1,
+            "k": 0,
+            "players": 3,
+            "win": false,
+            "base": true,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "d7f14bf58bf12bbb7be6bf00db21ee8be1c20cd2431fd6cc240e3023d6588569"
+          },
+          {
+            "j": 1,
+            "k": 1,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 19,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "7c900db332fb03d5592cd7a949294165548477143761065d5d02f64fdc82f9d1"
+          },
+          {
+            "j": 1,
+            "k": 2,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 38,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "79c139753f75db70da962964e7d6d8184a352b25d7665707b605a39e5111ea29"
+          },
+          {
+            "j": 2,
+            "k": 0,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "44e6327618f78aeb475ead64a5c1863b80d3b6d2bf26a79f69e87ab5f6f319b2"
+          },
+          {
+            "j": 2,
+            "k": 1,
+            "players": 4,
+            "win": false,
+            "base": true,
+            "offset": 8,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "c85ba34996204b504ca0b1935315b13f1618fd11d7e9bfb3bde1f85e64fdf32f"
+          },
+          {
+            "j": 2,
+            "k": 2,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 17,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "847308d6d26f238d56d782f495f1f66601a8318a2085622c96db32babe151eb3"
+          },
+          {
+            "j": 2,
+            "k": 3,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 24,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "a7bb412e59d59c3924e6ebdc9973e296aeca9761d16becf8b7f468c9b07c1413"
+          },
+          {
+            "j": 3,
+            "k": 0,
+            "players": 2,
+            "win": false,
+            "base": true,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "56962d60dc23c87e805eecfafa5559932b2cc88b390339bd2c5172c97f54802c"
+          },
+          {
+            "j": 3,
+            "k": 1,
+            "players": 2,
+            "win": false,
+            "base": false,
+            "offset": 22,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "434830fe06e4b07cf7512e157423768dd6daf97be819942787b696f3fc9c5615"
+          },
+          {
+            "j": 4,
+            "k": 0,
+            "players": 3,
+            "win": false,
+            "base": true,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "e762e14c7ce4f6d97aa560721d0b43f6b2ac79d03aea04a3825eca4116ac0c5a"
+          },
+          {
+            "j": 4,
+            "k": 1,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 26,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "d5b9be27a205e368190389cf604223ff6ee5eed497e12df47c1ec8b0eb1fad40"
+          },
+          {
+            "j": 4,
+            "k": 2,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 53,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "277f016e93107e705c1181ece7f07bea243cd13c7337dc197a14bb336a3b6341"
+          },
+          {
+            "j": 5,
+            "k": 0,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "ab6944fe7017c93004b3095879f2901c794b8b34e40d23b9fdf79f296ce63f93"
+          },
+          {
+            "j": 5,
+            "k": 1,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 9,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "f5fa304d06666921582105ce3dc1c5e4e2a219e34e1f338555c4e157723702cc"
+          },
+          {
+            "j": 5,
+            "k": 2,
+            "players": 4,
+            "win": false,
+            "base": true,
+            "offset": 19,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "f6e4f04d7fbad8655adb0d867ad72db6ac292c5cebf55c9edf4409813dc27d17"
+          },
+          {
+            "j": 5,
+            "k": 3,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 28,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "2649df8f49541c0f2f1f21b90966d5e151285f2235b4cc6a51379a9768f5358f"
+          },
+          {
+            "j": 6,
+            "k": 0,
+            "players": 2,
+            "win": false,
+            "base": false,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "f4485912c19e990d249bc7771bb293709e144d50cc5800a18e4397da3eea9d72"
+          },
+          {
+            "j": 6,
+            "k": 1,
+            "players": 2,
+            "win": true,
+            "base": true,
+            "offset": 7,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "5c745ac522be47d903133ddea67ecedad78e4b9d0af10ca7d272e4cde73e64b6"
+          },
+          {
+            "j": 7,
+            "k": 0,
+            "players": 3,
+            "win": true,
+            "base": false,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "c7643b7b5892d6e11f4cc3a78ee1474c509e68c2236715a674518c34b34aca45"
+          },
+          {
+            "j": 7,
+            "k": 1,
+            "players": 3,
+            "win": false,
+            "base": true,
+            "offset": 11,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "9d4d9375827a577d11c4102100642e0c92055ac4eefa88412f827ae5f7666ecd"
+          },
+          {
+            "j": 7,
+            "k": 2,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 19,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "903b162aa35824f62275c506149e44d651354f14b921968d565e0a7d01237917"
+          },
+          {
+            "j": 8,
+            "k": 0,
+            "players": 4,
+            "win": false,
+            "base": true,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "e600305638fb3d4a8afd7863b431b9f8148d8c4fef9fdffb42f3ba3555221a79"
+          },
+          {
+            "j": 8,
+            "k": 1,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 30,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "edeac698630afa57d884872a97bae49e068b2d84841825cbae4b1ae81f4ce0e0"
+          },
+          {
+            "j": 8,
+            "k": 2,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 60,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "190af0f260908068cc2576561121b6ce5d4e45aea3a3c20f17875947e9896789"
+          },
+          {
+            "j": 8,
+            "k": 3,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 90,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "e6c3a183452f1f4ef28cee1d53c6ec7198de5fc83f6ab4574de4f0cf21580e16"
+          },
+          {
+            "j": 9,
+            "k": 0,
+            "players": 2,
+            "win": false,
+            "base": false,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "6eebebf0dd5006d9cd3a064ca3484dbcf0cdafb286a3c27a2a88cfdb4ce0c83b"
+          },
+          {
+            "j": 9,
+            "k": 1,
+            "players": 2,
+            "win": true,
+            "base": true,
+            "offset": 9,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "a4d5b744eae8b010785791731f0e31ea290edc314e45c1645245f748293320e5"
+          },
+          {
+            "j": 10,
+            "k": 0,
+            "players": 3,
+            "win": false,
+            "base": true,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "913765333f9d60740d0957902535890eec6d7e3056a5268e230fad1ccbfac465"
+          },
+          {
+            "j": 10,
+            "k": 1,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 10,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "a5d27bf77608f908397a991aba59daa236568445aba94898501d62d15257280d"
+          },
+          {
+            "j": 10,
+            "k": 2,
+            "players": 3,
+            "win": false,
+            "base": false,
+            "offset": 20,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "0edd898047220b0dd27204d0c0c6e35f1aa2026b6f7aac9429efe616db0ae341"
+          },
+          {
+            "j": 11,
+            "k": 0,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 0,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "3db4e79aaa51ac662a6c1e75ef79533d2a423e7cd0ae35d0d9b5f61aed040fbf"
+          },
+          {
+            "j": 11,
+            "k": 1,
+            "players": 4,
+            "win": false,
+            "base": true,
+            "offset": 33,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "c8ba49d5e1bc25c6e30b9b60822bbea190aed7cd5b672f1f91c9844f1482dc1f"
+          },
+          {
+            "j": 11,
+            "k": 2,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 67,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "6f4671dda4dcf39942d9f5bf6899afcc5261ce274629ad98deb2f7001c40347b"
+          },
+          {
+            "j": 11,
+            "k": 3,
+            "players": 4,
+            "win": false,
+            "base": false,
+            "offset": 100,
+            "timeout": false,
+            "oldTimeout": false,
+            "limits": 0,
+            "receipt": "4939254acab387a76e1d6fca07abd09b5a16798802504ad5f8f4462a7bed8a1f"
+          }
+        ],
+        "total": {
+          "n": 36,
+          "wins": 4,
+          "baseline": 12,
+          "saved": 2,
+          "dropped": 10,
+          "timeout": 0,
+          "oldTimeout": 0,
+          "limits": 0,
+          "changed": 36
+        },
+        "bySize": [
+          {
+            "n": 8,
+            "wins": 3,
+            "baseline": 4,
+            "saved": 1,
+            "dropped": 2,
+            "timeout": 0,
+            "oldTimeout": 0,
+            "limits": 0,
+            "changed": 8
+          },
+          {
+            "n": 12,
+            "wins": 1,
+            "baseline": 4,
+            "saved": 1,
+            "dropped": 4,
+            "timeout": 0,
+            "oldTimeout": 0,
+            "limits": 0,
+            "changed": 12
+          },
+          {
+            "n": 16,
+            "wins": 0,
+            "baseline": 4,
+            "saved": 0,
+            "dropped": 4,
+            "timeout": 0,
+            "oldTimeout": 0,
+            "limits": 0,
+            "changed": 16
+          }
+        ]
+      }
+    },
+    "mixedPlan": {
+      "path": "training/mistvale/evolution/rl/mixed-eaacb208ca63cc933f13/plan.json",
+      "sha256": "e9606777c3668256641053ba8786892f3688277404f973db9b8dd49599b5fcab",
+      "data": {
+        "split": "search",
+        "release": "99ccf152686fc270eb065b700f37089951b6df1429c86105719cb82d62b766ba",
+        "engine": "69d06914586ee9b75e0a28d14b4e73ba8d6848d0f065bee4723072156c081a02",
+        "model": "5b5a9bb280bef03c5a84027dc5449b286f71fa2c4e785ddabccb8ddef94a83a1",
+        "revision": "2b8a99f150250bb7cae2d926a51011db176e3531c0a149eb9b55d73ed7c3f31f",
+        "protocol": "All seats 0..11. First five rounds of staggered RL, then v13.12. Others always Shoal. No updates.",
+        "seed": 681926,
+        "maps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "boards": [
+          {
+            "j": 0,
+            "map": "5c50ebce902e0a336f13f87b8ce489541c3ab7f7ee6d52159fc808d6a191420f",
+            "stamp": "2cccda5dc02d40eb6bf42afff47eccadd66c6099e7f451a5ec3d23b287c08188"
+          },
+          {
+            "j": 1,
+            "map": "1822c37842df720b37e7478aba85ef5d73d0c8c44b8b4ae452542ca71f94625c",
+            "stamp": "bfd4c71ed84094e39873349d8e8a61fdf13de13737a4acbcbfd1269014b6382b"
+          },
+          {
+            "j": 2,
+            "map": "944060a97c73cb39bd8bf4919f6e0b46c93dfab10f1ab166813e04358708aca5",
+            "stamp": "b4ef83daa369db150b846a8b24b50e98a97f6b293a23a9f3298fa28830b0cf68"
+          },
+          {
+            "j": 3,
+            "map": "114cd1e38915703f89cbe5ffd80fc8f3051857b20b2e68b4d1371bf5db8e3739",
+            "stamp": "fa2c616f077df5c5a4b7755360d7973b7996cb6d441d3d69d07b5d7c881a4210"
+          },
+          {
+            "j": 4,
+            "map": "a18e86f6e9369d220c402d4484337456b7f67996701ade8ed0d346293c5cd1a4",
+            "stamp": "a5f96d776fd4724c186023154a38f283b81184ab9979952a9dba7ad4b4d461b6"
+          },
+          {
+            "j": 5,
+            "map": "0d7994156410e1ce312d7f2f6b5d603c9a859f90615dd42af7857fb30743a62a",
+            "stamp": "0c98a701b14b83ba6737745084025b0d86dcc7da2343c5401a2859ce1f49d6de"
+          },
+          {
+            "j": 6,
+            "map": "62af7b7eb0de670bd64e5f9c93e194b9a721a9a6620a77fbf7c0be6c20bafb08",
+            "stamp": "18985bdde10f5acf72e12df0680f98bc70d43cd0845798485d801073d1fb1758"
+          },
+          {
+            "j": 7,
+            "map": "733f6697af20793f5ad04f4272753bdbbf6854b5612a6c3689e95887ee20e885",
+            "stamp": "da1919fbc493355a63c02f2e976d164e196624d881f0d3947b8a492f78bb7428"
+          },
+          {
+            "j": 8,
+            "map": "f488188ea88e344c492c113cebe06e326a7eec212589c4eeaa656e44dbec42b7",
+            "stamp": "dd6d300bf53bdacbe7812dea14d53062efe3ae364759ba84993c7f4ce7722931"
+          },
+          {
+            "j": 9,
+            "map": "237948b969e77547d03e44dc0df6e782b899ccf44a14d7604944221094f333ec",
+            "stamp": "9193e3e6ca897437181c16860664d03f7ad11e6ed9a2e8d75927c8af66a45788"
+          },
+          {
+            "j": 10,
+            "map": "cf616bebeeef13fc30456c1844a76d00c41c52380311620196e15d450a16b786",
+            "stamp": "35f29f49a0f3c50211de9b88105a0e8dc6cec23af2fbbf4a9d3217c1c7ccc16c"
+          },
+          {
+            "j": 11,
+            "map": "dc4039df5410abfa2b28e5882df48a0b8f8c4f2214b0852d5d73e8f5d5b30e7d",
+            "stamp": "2921cbd1a405bcb7777be0e3ca032b3405a9382c7318c89c4a6839aec769b26b"
+          }
+        ]
+      }
+    },
+    "zoneArena": {
+      "path": "training/mistvale/evolution/rl/zone-0e9e4fc8c4a59e9a12/60/arena-6dcfa121c00758af05/summary.json",
+      "sha256": "02300a9eadaab26498a7bf1f32e65c547fd42c1ae3ca47fb6e4fddd69a980542",
+      "data": {
+        "total": {
+          "n": 36,
+          "base": 12,
+          "wins": 13,
+          "saved": 3,
+          "dropped": 2,
+          "changes": 26,
+          "timeout": 0,
+          "before": 0
+        },
+        "rows": [
+          {
+            "j": 60,
+            "k": 0,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 28,
+            "before": 28,
+            "rounds": 20,
+            "priorRounds": 20,
+            "hash": "fce14f16beafef448504a3f3ae4e3cd4547b63fe3dfad43276340187fdf19b8f"
+          },
+          {
+            "j": 60,
+            "k": 1,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 9,
+            "before": 28,
+            "rounds": 13,
+            "priorRounds": 20,
+            "hash": "5a25ca245d474df3fcc5c5f300e6c6f40b2fc988d5eb2cc45cbb4a3d89866e25"
+          },
+          {
+            "j": 61,
+            "k": 0,
+            "changed": true,
+            "win": true,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 26,
+            "before": 29,
+            "rounds": 25,
+            "priorRounds": 26,
+            "hash": "64156cdcd02de61e8d8e54e7c093c7a9cbbf129904d78de4ec789197eab08eec"
+          },
+          {
+            "j": 61,
+            "k": 1,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 27,
+            "before": 27,
+            "rounds": 26,
+            "priorRounds": 26,
+            "hash": "e23aa01b78a87bc647f0158aec493e95417dd7a0ce8ae57dfb1a64192bc47549"
+          },
+          {
+            "j": 61,
+            "k": 2,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 26,
+            "before": 28,
+            "rounds": 26,
+            "priorRounds": 26,
+            "hash": "d837b6487fe27a5f3677fd668b92f655ee0ebebaa08af487b10d03f6dcf8f34c"
+          },
+          {
+            "j": 62,
+            "k": 0,
+            "changed": true,
+            "win": false,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 2,
+            "before": 0,
+            "rounds": 10,
+            "priorRounds": 6,
+            "hash": "bb94c1bc70b495374972a055dda16fb8190c763edc04635dda9e83a5c49ad911"
+          },
+          {
+            "j": 62,
+            "k": 1,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 1,
+            "before": 1,
+            "rounds": 6,
+            "priorRounds": 6,
+            "hash": "7190c5b73e7764e21d5e5fd6d9aa96932c697bd5d868ec6bb8426c767217f00b"
+          },
+          {
+            "j": 62,
+            "k": 2,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 2,
+            "before": 1,
+            "rounds": 10,
+            "priorRounds": 6,
+            "hash": "0462706f8a43a78efce42576322b3d3f704b2b04eb48f39a282ffb81d4ef07b3"
+          },
+          {
+            "j": 62,
+            "k": 3,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 1,
+            "before": 1,
+            "rounds": 6,
+            "priorRounds": 6,
+            "hash": "7190c5b73e7764e21d5e5fd6d9aa96932c697bd5d868ec6bb8426c767217f00b"
+          },
+          {
+            "j": 63,
+            "k": 0,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 33,
+            "before": 55,
+            "rounds": 25,
+            "priorRounds": 32,
+            "hash": "0ddc5f90aae8d2513dc058910c4291927201788af541f90b69491f1eb94b7152"
+          },
+          {
+            "j": 63,
+            "k": 1,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 65,
+            "before": 62,
+            "rounds": 34,
+            "priorRounds": 32,
+            "hash": "82dd1e558cbd7779fcfaf8760a72478f75cf0c34da57673a946a3b1f0d4cf336"
+          },
+          {
+            "j": 64,
+            "k": 0,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 55,
+            "before": 22,
+            "rounds": 46,
+            "priorRounds": 28,
+            "hash": "df18b8fb3ba4c318f04839d93856b2f3f76941189f7b661bace441a77460cc93"
+          },
+          {
+            "j": 64,
+            "k": 1,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 20,
+            "before": 22,
+            "rounds": 29,
+            "priorRounds": 28,
+            "hash": "cc7d9c52e5963064c6a657c348908ddb54014e25c0a325789ef441138e43c49b"
+          },
+          {
+            "j": 64,
+            "k": 2,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 38,
+            "before": 36,
+            "rounds": 28,
+            "priorRounds": 28,
+            "hash": "7053d32d9f79e60a751a7250c69b5e6503f22278f90e1907a5ce9df9c70744c2"
+          },
+          {
+            "j": 65,
+            "k": 0,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 40,
+            "before": 40,
+            "rounds": 28,
+            "priorRounds": 28,
+            "hash": "deaf8f9fb520507476cc67bf885e4a0c40b1256668d05bbefe14f6cabdf88534"
+          },
+          {
+            "j": 65,
+            "k": 1,
+            "changed": true,
+            "win": false,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 55,
+            "before": 29,
+            "rounds": 34,
+            "priorRounds": 28,
+            "hash": "53ddef285d6257e878429294c3a3484b140b3d38e289f7e1004b0b3ef97dbbd0"
+          },
+          {
+            "j": 65,
+            "k": 2,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 10,
+            "before": 19,
+            "rounds": 24,
+            "priorRounds": 28,
+            "hash": "576356909e7b95e6df80cc32d1bdecd418bed8b41088436bfe112822423f2b00"
+          },
+          {
+            "j": 65,
+            "k": 3,
+            "changed": true,
+            "win": true,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 31,
+            "before": 29,
+            "rounds": 33,
+            "priorRounds": 28,
+            "hash": "b28204d42224b7eb2173e4ef05daf234a999b610ed8ff9f38d675b192e4ff658"
+          },
+          {
+            "j": 66,
+            "k": 0,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 11,
+            "before": 11,
+            "rounds": 19,
+            "priorRounds": 20,
+            "hash": "121f90b5049efc724c71beef586be678caad30181b77d1897e6385f566d03c1b"
+          },
+          {
+            "j": 66,
+            "k": 1,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 26,
+            "before": 26,
+            "rounds": 20,
+            "priorRounds": 20,
+            "hash": "035f5302c85c9ac1dae18ddfbb20ddc5ffbf183bf7b82fca26cb212fe3edd8fc"
+          },
+          {
+            "j": 67,
+            "k": 0,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 8,
+            "before": 8,
+            "rounds": 21,
+            "priorRounds": 21,
+            "hash": "2ac074645f09f24cc4d3bff15f45a2c5b5abfcb81ecbaed4a7094e68df5e648f"
+          },
+          {
+            "j": 67,
+            "k": 1,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 1,
+            "before": 1,
+            "rounds": 21,
+            "priorRounds": 21,
+            "hash": "b99fbb564cf544f9dcb12565cc54402096c8f66c7fa3a8e56abfa7dfacb24d96"
+          },
+          {
+            "j": 67,
+            "k": 2,
+            "changed": false,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 4,
+            "before": 4,
+            "rounds": 21,
+            "priorRounds": 21,
+            "hash": "b99fbb564cf544f9dcb12565cc54402096c8f66c7fa3a8e56abfa7dfacb24d96"
+          },
+          {
+            "j": 68,
+            "k": 0,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 37,
+            "before": 71,
+            "rounds": 52,
+            "priorRounds": 53,
+            "hash": "0fcc6d9f37f6cb02e68cf44e34b3a33c857b108d51ec52055ce1d4660c76181b"
+          },
+          {
+            "j": 68,
+            "k": 1,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 27,
+            "before": 27,
+            "rounds": 53,
+            "priorRounds": 53,
+            "hash": "66fa9745b8035969fb14aa4ea4df0390c0170224b96c896df2a95ab692520716"
+          },
+          {
+            "j": 68,
+            "k": 2,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 60,
+            "before": 61,
+            "rounds": 52,
+            "priorRounds": 53,
+            "hash": "5618e3ac14b5b0d09e2de86d2754d4c41a4d7d9e2c825c448c7d2181caa02c71"
+          },
+          {
+            "j": 68,
+            "k": 3,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 42,
+            "before": 42,
+            "rounds": 53,
+            "priorRounds": 53,
+            "hash": "66fa9745b8035969fb14aa4ea4df0390c0170224b96c896df2a95ab692520716"
+          },
+          {
+            "j": 69,
+            "k": 0,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 6,
+            "before": 6,
+            "rounds": 39,
+            "priorRounds": 39,
+            "hash": "8ee614b6b7271cb3460c96e5106329b5f010d84854fa20d8ab7ab115ac1e87a0"
+          },
+          {
+            "j": 69,
+            "k": 1,
+            "changed": true,
+            "win": true,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 5,
+            "before": 7,
+            "rounds": 17,
+            "priorRounds": 39,
+            "hash": "52477fedc8cfa458a170af77e9f1c0fa90fd9b936369bb7e3b5feff97dfa318a"
+          },
+          {
+            "j": 70,
+            "k": 0,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 58,
+            "before": 58,
+            "rounds": 25,
+            "priorRounds": 25,
+            "hash": "ad90508925225f7fb9bc2d9bf34cb6f26c8995e27dd083574c4ec5b01387ab12"
+          },
+          {
+            "j": 70,
+            "k": 1,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 46,
+            "before": 46,
+            "rounds": 25,
+            "priorRounds": 25,
+            "hash": "925f13d65c455f14bddf66317c45cdf6c8dd190d9792e679168085fd16e3eb27"
+          },
+          {
+            "j": 70,
+            "k": 2,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 8,
+            "before": 8,
+            "rounds": 25,
+            "priorRounds": 25,
+            "hash": "83f11cdcc502d86afa09a47e92053db17f727d2b8e454a91c501f4d748e00402"
+          },
+          {
+            "j": 71,
+            "k": 0,
+            "changed": true,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 51,
+            "before": 51,
+            "rounds": 22,
+            "priorRounds": 22,
+            "hash": "4665fa7e3cee9da2b9eeca1230caa6e1d91df679b4733f91813b1608731c3356"
+          },
+          {
+            "j": 71,
+            "k": 1,
+            "changed": true,
+            "win": true,
+            "base": true,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 20,
+            "before": 28,
+            "rounds": 19,
+            "priorRounds": 22,
+            "hash": "b343dc19f8aea1dd751f50375a9b133279cfaf3235eedd45ca4d90e959fe8541"
+          },
+          {
+            "j": 71,
+            "k": 2,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 6,
+            "before": 6,
+            "rounds": 22,
+            "priorRounds": 22,
+            "hash": "37c468ed49eaf74b1644207e44d1daf7532f039eb4e1d1c1b8adea024a0d5859"
+          },
+          {
+            "j": 71,
+            "k": 3,
+            "changed": false,
+            "win": false,
+            "base": false,
+            "timeout": false,
+            "priorTimeout": false,
+            "losses": 6,
+            "before": 6,
+            "rounds": 22,
+            "priorRounds": 22,
+            "hash": "37c468ed49eaf74b1644207e44d1daf7532f039eb4e1d1c1b8adea024a0d5859"
+          }
+        ]
+      }
+    },
+    "zoneHoldout": {
+      "path": "training/mistvale/evolution/rl/zone-0e9e4fc8c4a59e9a12/60/test-120.json",
+      "sha256": "e0b8ae31720bd56ca0c45b86e9b1e2d283e4893a9ad7c957caa7ff7c5776e7e1",
+      "data": {
+        "all": {
+          "n": 23136,
+          "boards": 60,
+          "labels": [
+            "fire",
+            "kill",
+            "target",
+            "fall",
+            "dealt",
+            "taken"
+          ],
+          "baseline": [
+            0.019344663835008276,
+            0.08564521558649596,
+            0.1110705649401376,
+            0.09539192613106301,
+            117.66022533008221,
+            130.36411725615235
+          ],
+          "full": [
+            0.01604007187085388,
+            0.06381955059230825,
+            0.09943996350808242,
+            0.08021087127067306,
+            101.33117765415842,
+            112.33467322300923
+          ],
+          "improvement": [
+            0.0033045919641543305,
+            0.0218256649941885,
+            0.011630601432055984,
+            0.015181054860389738,
+            16.329047675922773,
+            18.02944403314355
+          ],
+          "interval": [
+            [
+              0.0020281999880285163,
+              0.004720597445451772
+            ],
+            [
+              0.01967920789223394,
+              0.02398931114356246
+            ],
+            [
+              0.00996550402701447,
+              0.013142136655505435
+            ],
+            [
+              0.013610324117054165,
+              0.016667627446888968
+            ],
+            [
+              13.53642808791658,
+              19.30927293721706
+            ],
+            [
+              15.663786938468844,
+              20.366263947405805
+            ]
+          ],
+          "actual": [
+            7381.0,
+            3758.0,
+            4954.0,
+            4378.0,
+            204836.0,
+            201681.0
+          ],
+          "estimate": [
+            7412.887199492251,
+            3955.2748313169914,
+            5050.563635808814,
+            4502.649120544985,
+            203621.20104051405,
+            200094.05047045887
+          ]
+        },
+        "contact": {
+          "n": 12507,
+          "boards": 60,
+          "labels": [
+            "fire",
+            "kill",
+            "target",
+            "fall",
+            "dealt",
+            "taken"
+          ],
+          "baseline": [
+            0.031636693263295976,
+            0.15453537123435362,
+            0.18671754153924236,
+            0.16430305080587773,
+            206.90959606542205,
+            223.42148890198214
+          ],
+          "full": [
+            0.025996838119616415,
+            0.11429473531767993,
+            0.16654582343437055,
+            0.13749180525882013,
+            177.183812829468,
+            191.4401974443804
+          ],
+          "improvement": [
+            0.005639855143679562,
+            0.04024063591667414,
+            0.020171718104871405,
+            0.02681124554705709,
+            29.725783235953813,
+            31.981291457601504
+          ],
+          "interval": [
+            [
+              0.003518806755153391,
+              0.007965152963349919
+            ],
+            [
+              0.03685472263013347,
+              0.04375072012714678
+            ],
+            [
+              0.0174101607793458,
+              0.022760787643498932
+            ],
+            [
+              0.02429966568330851,
+              0.02918228282765923
+            ],
+            [
+              24.369898682257045,
+              35.764432479248676
+            ],
+            [
+              28.062477515591407,
+              36.076890153037446
+            ]
+          ],
+          "actual": [
+            7328.0,
+            3708.0,
+            4708.0,
+            4221.0,
+            200869.0,
+            194699.0
+          ],
+          "estimate": [
+            7376.421893516792,
+            3905.0204691189556,
+            4812.121516775833,
+            4319.537354782094,
+            198780.9834505727,
+            193130.00363950132
+          ]
+        },
+        "drift": 1.5631940186722204e-13,
+        "seal": "ffe71bdfd8a3f0cacb42f19f3aa034f9b2f0fab3386becc53210b8de91323d0c",
+        "terrain": [
+          "21c7c4b618ff59c77847c25c9e7a55bc534cf54c1335080fa9d95e4d890d88e3",
+          "4decd69b4f7d8e7cbccc2c1e38383f0fdb32c6f2c684e3643899e232f39aedf7",
+          "3c08958a5b49ad2e4f7db8f38cccadcaaededec1c23508db101f8e4fd8fefd0c",
+          "d2e452710e40d56bc418211e38fcd4a91a37fe6ec6204616d73d47d33216342e",
+          "855e1cf57b2c43e3224f695404125aa6266b6a5a033c1501a344e277514ef565",
+          "9e89e46aa7c9fc6ddb23093816b684dc8e9e51a64febd24f7eaf8bf466d6e923",
+          "9db1f790c2d5508479c7ec8249a2b22d10bfafe669f639490bb002ad3c0ab088",
+          "63be9eae12e208ddce4614b1de8f79e81cb8a55cc4ac819abf275fc59358a1fb",
+          "f256ee3aa3a5d736c8a089bae8cf08b29a1102015aa2a411387705fc7e27254e",
+          "fabb4de4394482eb5d137528ca9a6ab0b5e38e3b43dfb76244924f63a1a8a93b",
+          "f9a8eb46b907931f0d889c3703f715e3d8ebf0e23c96bfb908d87f60ea5d6140",
+          "2225c61705257518243eb334ca418cb41e8cff053bbdd630cfe1d545876fb9bd",
+          "c49411b152efcdba9eed26e4ec35aa4c6ca52929f6e076dae762d8fd0a49dc3c",
+          "fb496c4af773723c877ed976c6b84c2edfcf1fdfcc7c8324b23e8c24bb6ba359",
+          "94a8e764240d3c06363a43a5e6d2d76458dca49943342475f2f942fb2cc5677d",
+          "8cd06a16089931c6ee33f8512d86029b89cd7c8b245ff9b924d912da22707d47",
+          "1a59b7942fe1b6cd255ecb5ac52d4b4a678aca5dae4768f32c96bdd670218079",
+          "41585facdd9973c580741937ad98137eb76e700b49130a80cb63459925e025b7",
+          "934c27d0fe650ff1f136543606630bd3c36a69afa4a76a0a330a18cc72d5742d",
+          "b98eeb8b01e2492c3785345ded2ea239bf3b15477c8f73a867e5a31212098115",
+          "361ca563d63b588a237341aa66f853a0406babcb1c6398fcb88a547d3947e319",
+          "797a122213aa2cc3d0e58950814e6c0bc206491350d653fc04bce04cce07b1ad",
+          "5760a569d986801b553210b3beab25ec3ca51f77417e3a46e653d00c620c225f",
+          "9265044a81e482833ae6fdc07fc2ede54bf2f21efb2a86b69db57bcb72e43bd6",
+          "738e4876894dc500941edeaec15d002e89173eec16aa2f0da2063dd9b453ffe7",
+          "f52595dfa110308c2d67ffed0647002a1cd673999fcd5b04853a7a4c4c7fe024",
+          "fa128614eb4eecc6d6c4a1015280e0e634172a9393d755649480067d58154e05",
+          "070c691e5bf1813d97b17d265d6bc93562a5e2c95e636d7aa71698be1bcccc64",
+          "9eb9525b02277bc3311bb8f6df26b0abd7cbf07f6de25efa46c2985ca2e9f740",
+          "2d61378c400073d3a09c8b6330cd98bd6bf5cc54453ed1b4f0e89da04aaad2ae",
+          "2a1b52f2669fb58d8df7fed4182ed0af905db8aa25b722f71aaa02453e006b76",
+          "a69cc89f167e633b6cbf899d15d626955bf25be43352bf8671920a6394d7eddc",
+          "2636bd01145258eea764153fa8535b792ec9ce9d8792675c925ae74742f6fe7b",
+          "8aa4dee68fe0a76d0e111af5d981c45911b456aad01fa23378fecde0eaedb710",
+          "74d899ae8d56ee769e95dc3cfb40a1eb890264df640c2475a684c0964b05e5ca",
+          "445163de46e3b92f4c2fe594b8ed1d6c68b7c20fe17f2478fd3b37cb895c8310",
+          "f9b224f2adc2a1012bab2ae8425438fe2d59a0b2aa8a45d5b2a7be27072b9812",
+          "6ccf9bf8421c2be35b21ba94232a447ac4b63bdecdb1a57a5b02c7b5e66ac069",
+          "243278d450a446a8eff4898600592b56c7423471cb4fb7b45f2d2ffb26952bdc",
+          "b924d66b521b35a2cd94f0596b6bf80702ff6b42e16a2c84b75d0b698c9db353",
+          "a53d1315e56bce70f7924a31e4031eeae375cc014a166e5fb5b39e4adb41d0a8",
+          "58f0547c9d05280c6beb626a800f7d9a431b4aa89cb0b676df69e26f99737ac2",
+          "5b2622d98908be453180530d708701b66dd4d1fa8d69e596f95751c0fe296a36",
+          "65a855a51d06cd475bcd40e28d91d19c2acdb23d03f21fef0a086f70eac84e8e",
+          "38dc68678f234ed7cc186e83239f4455d4cbbf9a22217ca6994ed83cbaced173",
+          "4a0df934c808d7083e0503868983232cde6eed632206351eeb33c4a53c5f4e24",
+          "3cac52662a4aa066cbef45c6c152b7eaff2bb3f4538f3ead884f1c579e8cb5b9",
+          "53575f3643fc69916d6cbbdf7cce95ebdfc40fe7dd2f246e974c0b3571d3966c",
+          "8cfcd24c61b6e45973adfaf9a94fc3be592f3644f7cbb7a7900de4c69fc947d8",
+          "38dccb511435481a4aa57b2584f7a9a6b24106d9c912331de3e7703333f6e608",
+          "5604b5f9adc41fe1d829f4437a20383a0a8ae35565488427cbabb6f14f29472d",
+          "0ee5f62ee04b086764b5677078c49a0c674e7f299958313507952e78ccc43f6d",
+          "0615c439bdf48b5388bf1389b5c45295c3d2f256f47b9924009315303be1ec1b",
+          "edd56f6bfa4d5e62196fa15a36a1893e2fd2093fcc20985ac666f206504c2d4f",
+          "0dc698ba1f65bf4342cd356ce76b717231516c33a70620fd8e9a019713e390d8",
+          "4504c8605c9e8eaab4e26224a73bce15830a202ea27e58d8314bf93915b1ddbc",
+          "0057f57d206ed7ea4f4749ca1b6db6dadd7353393a295edb93af2dfe0d48ed26",
+          "13029e2758e7e60a67b498810e4ffd5e5f5b0e2fc15352ae40adc39573691bac",
+          "de5ce841ea8655d1b9a78d912576b136cae4ed10ddfd592e220f8ff0519e9716",
+          "57b7db8ecc436fb54925016f3a0371709283b04041ce6998cddcc280f3c260b9"
+        ]
+      }
+    },
+    "zone180": {
+      "path": "training/mistvale/evolution/rl/zone-data-6a16583af156cccd29/through-180.json",
+      "sha256": "78f2936f1242d0aeb9ba6a4284e10eae67d07f82f68bb0d7b8cb8af89762c251",
+      "data": {
+        "through": 180,
+        "all": 95477,
+        "n": 81345,
+        "prev": "22213990961d130bf35fce6164a7dfc110358408f3e97dbe4995117252ac352e"
+      }
+    },
+    "zone60": {
+      "path": "training/mistvale/evolution/rl/zone-data-6a16583af156cccd29/through-60.json",
+      "sha256": "f8fb790af241a66a9f0d75d735b170ff1a302eac5a4dae9b3bd6dd2a982663fb",
+      "data": {
+        "through": 60,
+        "all": 35011,
+        "n": 29877,
+        "prev": "8e8293ecfdf15d2603797fc3d6596f7790f01a7b689e1e01b63cb36eb6cb4fa2"
+      }
+    },
+    "browser": {
+      "path": "training/mistvale/evolution/rl/options-release-v1/browser/manifest.json",
+      "sha256": "b610170ffe504b3f99a2c40acccd3cfc4a4548bae8299cd931ab1cde1d105ed8",
+      "data": {
+        "revision": "f2ada34751ea2c093ec8a3941ddc1a66eedb0a641710917d6f3fb186036cc46a",
+        "parent": "70347c186d1f9dc0ae23efdb01301eb1805a6d9f7c2e889151f83d4ede362428",
+        "file": "Mistvale-Options.html",
+        "promotion": false,
+        "base": "99ccf152686fc270eb065b700f37089951b6df1429c86105719cb82d62b766ba",
+        "model": "8d32e07454269a27f08f888af8382bda52fd1f624b04630bf721b1dc75df6a21",
+        "js": "4b32c741ad57bc72b354611f8f70892c69c1220d6f8340b74184cf5797bd248c",
+        "html": "881f38e34f0813b88f53e61e589bed32e775d56c0ed91608ea85cbf5c0723f06",
+        "policy": "f723bc785cfb535cba700e6746a9e19a134e9004c0673e0a96eef6360431b065",
+        "sources": {
+          "contact-field": "15f863b8f47677d58ae07dc479704a40ce66beb76d69fe678cd6863df410ce2c",
+          "detach-lanes": "8f262b5bdb1c971c14bc432828cfad134264b67655c5f993fdb57e274f06ff20",
+          "inlet-bastion-field": "a8e24ec0f44684872f3dc256873e8955f2a12c242af68d7cabe05d8085642d65",
+          "inlet-duet-policy": "ad3775f8ae53ab2bf2dfd2034579851c6ac0f5b5e2862e22f516dcc9c8a376ff",
+          "inlet-hex-plane": "e3fdb83f78d42d27ad894e867aa9041c45092030db7aa77e98d7dbf971c2d6be",
+          "inlet-lance-delay-policy": "960d2834c4de171271eb9758f53022f3cf34055d09ac3396c10461bde9eecb4d",
+          "inlet-lance-harbor-effect": "3fdc1abcf9758a2083ac9a5059c7a4367647a5e519ec1761a4c308612688d1fc",
+          "inlet-lance-harbor-live": "7c3fdcd936c2922a6c19d2aa58d35fcd9bd08e38d3e2ab67d4df245a3e12f6cf",
+          "inlet-lance-harbor-policy": "8bb4434055b788f3da18c875eddf8b72e4bbc9afc01aff80522b75e2f3c3d955",
+          "inlet-lance-harbor-preview": "a912ec10fd1005c9c6e2c8618e27f365d185fc023d15b89613269f2b675fd90d",
+          "inlet-rung-policy": "08436342effbb02f4ad62e5d52abda9faa0e4e88d5e0a005bdba83ce0dc4dad2",
+          "inlet-selfplay-policy": "363e6f4d6fa38017ce4e100b901a2e24a1a83bb4e2f4cfd24699c289a40b9910",
+          "inlet-shoal-board-view": "5fd7454d6320dba386e95323b3f44ea76e7e9ac1136b1d8b7a6b1a28d38da7bd",
+          "inlet-shoal-policy": "e06f6ae3be86df14b2a71582a70b05881ec01504408dbb14fbec4a0cf13d1533",
+          "inlet-shoal-window-view": "696daa3cf46ea275a610f6537f162980c9c8441189205bc6afef176c134f1c10",
+          "inlet-stance-policy": "3b43157f284e7126b1803e9068c6f5a3d76706f36eb110f944c860429224c8bb",
+          "inlet-stance-space": "8c0a4f86941913103adbc3b63a115233c14fd8404243cd9bb3958dcf350a215b",
+          "inlet-tide-board": "a377be1fc076ac5f8c02546395d05edf1874263cc2f316eda5f1a461f6e0ce98",
+          "inlet-tide-field": "3a6792e9d2369161f92fb949003f97c7f36c38982f3cd7c7f0841d72fea1226d",
+          "inlet-watchtower-choice": "483a007dbcf97abdd979625d84d36498c6203de9bbec9bd058f5cda46215a00a",
+          "inlet-watchtower-driver": "0f39cf5b25412b31b46f54ef8634e472f57e6f8f98c05b998d5c8f2426d4453f",
+          "inlet-watchtower-policy": "f375bc4538e25658479c905ae7afe360e130c28e248089d299d80ddd6f829722",
+          "relief-mask": "5137aeb2f4b43d09bb7ba10d067454c1b48e123a9e16b8f5d1585ad634244c42",
+          "rl-options-combo": "3eb7dcb36df39ed3b3848417a9ea277e85fef41122250af920f35a1e3ff07bee",
+          "rl-options-live": "4d25f4b9319ea3b4fa100472a93c042ecd774a4bcb01a054418bf9b576ed7739",
+          "rl-options-policy": "92ed75cafcb3568c84d301a08b5623ff58e43969f8f16b4817ff7131bb72e480",
+          "role-matrix": "3a6d7cb0f96eb41a010b4de4d98b91f5fcbedceef4fe7e4ea55b1d19f4b5ff18"
+        },
+        "modelBytes": 178593,
+        "pageBytes": 50860077
+      }
+    }
+  }
+}

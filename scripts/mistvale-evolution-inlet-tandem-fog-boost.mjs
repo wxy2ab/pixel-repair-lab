@@ -1,0 +1,6 @@
+import {isMainThread} from 'node:worker_threads'
+import {benchmark} from './mistvale-evolution-inlet-tandem-fog-control.mjs'
+import {pursuit} from './mistvale-evolution-inlet-tandem-fog-train.mjs'
+const choices=[{"name":"option1","arc":1,"axis":1,"radius":4,"escape":true,"bank":true},{"name":"option2","arc":1,"axis":1,"radius":4,"escape":true,"branch":2},{"name":"option3","arc":1,"axis":1,"radius":4,"escape":true,"bank":true,"branch":2},{"name":"option4","arc":1,"axis":1,"radius":4,"escape":true,"boost":8},{"name":"option5","arc":1,"axis":1,"radius":4,"escape":true,"boost":10,"bank":true},{"name":"option6","arc":1,"axis":-1,"radius":4,"escape":true,"boost":8},{"name":"option7","arc":1,"axis":1,"radius":4,"escape":true,"boost":8,"branch":2},{"name":"option8","arc":1,"axis":-1,"radius":4,"escape":true,"bank":true},{"name":"option9","arc":1,"axis":1,"radius":1,"escape":true,"bank":true},{"name":"option10","arc":1,"axis":-1,"radius":4,"escape":true,"branch":2},{"name":"option11","arc":1,"axis":1,"radius":1,"escape":true,"branch":2},{"name":"option12","arc":1,"axis":1,"radius":1,"escape":true,"boost":8}]
+const run=benchmark(new URL(import.meta.url),choices,pursuit)
+if(import.meta.main&&isMainThread)await run(process.argv.includes('--verify'))
