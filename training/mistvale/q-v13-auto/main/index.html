@@ -47,15 +47,99 @@ table{font-size:.83rem}footer,nav{gap:8px}td,th{padding:6px 1px}
 <body><header>MISTVALE · V13<nav><button id="reload"><span lang="zh">刷新</span><span lang="en">Reload</span></button><button id="lang"><span lang="zh">English</span><span lang="en">中文</span></button></nav></header>
 <main><h1><span lang="zh">自动训练进度</span><span lang="en">Training progress</span></h1>
 <p>main</p>
-<section><div class="row"><h2 id="phase"><span lang="zh">已暂停</span><span lang="en">Paused</span></h2>
-  <b><span lang="zh">阶段</span><span lang="en">Stage</span> 3</b></div>
-  <p><span lang="zh">达到本次阶段上限</span><span lang="en">Stage limit reached</span></p>
+<section><div class="row"><h2 id="phase"><span lang="zh">已停止</span><span lang="en">Stopped</span></h2>
+  <b><span lang="zh">阶段</span><span lang="en">Stage</span> 5</b></div>
+  <p><span lang="zh">多轮结果持续震荡</span><span lang="en">Repeated swings in results</span></p>
   
-  <dl><div><dt><span lang="zh">当前模型</span><span lang="en">Active model</span></dt><dd>V13.12</dd></div><div><dt><span lang="zh">已完成阶段</span><span lang="en">Completed stages</span></dt><dd>2</dd></div><div><dt><span lang="zh">晋级次数</span><span lang="en">Promotions</span></dt><dd>0</dd></div><div><dt><span lang="zh">连续未晋级</span><span lang="en">Stages without promotion</span></dt><dd>2 / 5</dd></div></dl>
+  <dl><div><dt><span lang="zh">当前模型</span><span lang="en">Active model</span></dt><dd>V13.12</dd></div><div><dt><span lang="zh">已完成阶段</span><span lang="en">Completed stages</span></dt><dd>5</dd></div><div><dt><span lang="zh">晋级次数</span><span lang="en">Promotions</span></dt><dd>0</dd></div><div><dt><span lang="zh">连续未晋级</span><span lang="en">Stages without promotion</span></dt><dd>5 / 5</dd></div></dl>
 </section>
 <h2><span lang="zh">各阶段胜率变化</span><span lang="en">Win rate by stage</span></h2>
 <p><span lang="zh">按最新阶段排序。胜率差为候选减原模型，单位为百分点。展开查看同图对照。</span><span lang="en">Newest first. Values show candidate minus previous win rate in percentage points. Expand a stage for paired results.</span></p>
 <details open>
+    <summary class="gain">
+      <b>#5</b><span class="axis" aria-hidden="true"><i style="width:16.667%"></i></span>
+    <strong>+3.13</strong>
+      <span class="held"><span lang="zh">未晋级</span><span lang="en">Held</span></span>
+    </summary>
+    <div class="detail">
+      <p><span lang="zh">超时次数增加</span><span lang="en">More timeouts</span> · <span lang="zh">评测地图</span><span lang="en">Evaluation maps</span> 64 · <span lang="zh">胜率差 95% 区间</span><span lang="en">95% interval for win-rate change</span> [−9.38, +15.63]</p>
+      <div class="split"><table>
+        <thead><tr><th scope="col"><span lang="zh">同图对照</span><span lang="en">Paired results</span></th>
+        <th scope="col"><span lang="zh">原模型</span><span lang="en">Previous</span></th><th scope="col"><span lang="zh">候选</span><span lang="en">Candidate</span></th></tr></thead>
+        <tbody><tr><th scope="row"><span lang="zh">胜场</span><span lang="en">Wins</span></th>
+      <td>15</td><td>17</td></tr>
+        <tr><th scope="row"><span lang="zh">超时</span><span lang="en">Timeouts</span></th>
+      <td>3</td><td>5</td></tr>
+        <tr><th scope="row"><span lang="zh">对局均分</span><span lang="en">Mean score</span></th>
+      <td>-0.45</td><td>-0.35</td></tr>
+        <tr><th scope="row"><span lang="zh">每回合进攻</span><span lang="en">Attacks per turn</span></th>
+      <td>2.59</td><td>2.60</td></tr></tbody>
+      </table><dl><div><dt><span lang="zh">训练地图</span><span lang="en">Training maps</span></dt><dd>128</dd></div><div><dt><span lang="zh">试走分支</span><span lang="en">Branches</span></dt><dd>512</dd></div><div><dt><span lang="zh">找到改进</span><span lang="en">Improvements</span></dt><dd>50</dd></div><div><dt><span lang="zh">训练样本</span><span lang="en">Examples</span></dt><dd>3072</dd></div></dl></div>
+      <p><span lang="zh">同一批训练图，复盘前后胜场</span><span lang="en">Training wins before and after replay search</span>　45 → 62</p>
+      <p><span lang="zh">搜索器对照</span><span lang="en">Planner comparison</span> · 32 <span lang="zh">张地图，等额搜索预算</span><span lang="en">maps, equal search budget</span> ·
+        <span lang="zh">胜场</span><span lang="en">Wins</span> 12 → 13 ·
+        <span lang="zh">尚无充分证据表明候选更强</span><span lang="en">Insufficient evidence of an improvement</span> · <span lang="zh">当前搜索器</span><span lang="en">Active planner</span> <span lang="zh">初始</span><span lang="en">Initial</span></p>
+      <footer><span><span lang="zh">评测后在用</span><span lang="en">Active after evaluation</span> <b>V13.12</b></span><nav>
+    <a href="stage-000005/summary.json"><span lang="zh">评测记录</span><span lang="en">Results</span> ↗</a>
+    <a href="stage-000005/model.json"><span lang="zh">候选模型</span><span lang="en">Candidate model</span> ↗</a></nav></footer>
+    </div>
+  </details><details>
+    <summary class="loss">
+      <b>#4</b><span class="axis" aria-hidden="true"><i style="width:41.667%"></i></span>
+    <strong>−7.81</strong>
+      <span class="held"><span lang="zh">未晋级</span><span lang="en">Held</span></span>
+    </summary>
+    <div class="detail">
+      <p><span lang="zh">超时次数增加</span><span lang="en">More timeouts</span> · <span lang="zh">评测地图</span><span lang="en">Evaluation maps</span> 64 · <span lang="zh">胜率差 95% 区间</span><span lang="en">95% interval for win-rate change</span> [−18.75, +3.13]</p>
+      <div class="split"><table>
+        <thead><tr><th scope="col"><span lang="zh">同图对照</span><span lang="en">Paired results</span></th>
+        <th scope="col"><span lang="zh">原模型</span><span lang="en">Previous</span></th><th scope="col"><span lang="zh">候选</span><span lang="en">Candidate</span></th></tr></thead>
+        <tbody><tr><th scope="row"><span lang="zh">胜场</span><span lang="en">Wins</span></th>
+      <td>25</td><td>20</td></tr>
+        <tr><th scope="row"><span lang="zh">超时</span><span lang="en">Timeouts</span></th>
+      <td>4</td><td>5</td></tr>
+        <tr><th scope="row"><span lang="zh">对局均分</span><span lang="en">Mean score</span></th>
+      <td>-0.16</td><td>-0.26</td></tr>
+        <tr><th scope="row"><span lang="zh">每回合进攻</span><span lang="en">Attacks per turn</span></th>
+      <td>2.72</td><td>2.86</td></tr></tbody>
+      </table><dl><div><dt><span lang="zh">训练地图</span><span lang="en">Training maps</span></dt><dd>128</dd></div><div><dt><span lang="zh">试走分支</span><span lang="en">Branches</span></dt><dd>512</dd></div><div><dt><span lang="zh">找到改进</span><span lang="en">Improvements</span></dt><dd>47</dd></div><div><dt><span lang="zh">训练样本</span><span lang="en">Examples</span></dt><dd>2432</dd></div></dl></div>
+      <p><span lang="zh">同一批训练图，复盘前后胜场</span><span lang="en">Training wins before and after replay search</span>　47 → 63</p>
+      <p><span lang="zh">搜索器对照</span><span lang="en">Planner comparison</span> · 32 <span lang="zh">张地图，等额搜索预算</span><span lang="en">maps, equal search budget</span> ·
+        <span lang="zh">胜场</span><span lang="en">Wins</span> 16 → 17 ·
+        <span lang="zh">尚无充分证据表明候选更强</span><span lang="en">Insufficient evidence of an improvement</span> · <span lang="zh">当前搜索器</span><span lang="en">Active planner</span> <span lang="zh">初始</span><span lang="en">Initial</span></p>
+      <footer><span><span lang="zh">评测后在用</span><span lang="en">Active after evaluation</span> <b>V13.12</b></span><nav>
+    <a href="stage-000004/summary.json"><span lang="zh">评测记录</span><span lang="en">Results</span> ↗</a>
+    <a href="stage-000004/model.json"><span lang="zh">候选模型</span><span lang="en">Candidate model</span> ↗</a></nav></footer>
+    </div>
+  </details><details>
+    <summary class="loss">
+      <b>#3</b><span class="axis" aria-hidden="true"><i style="width:25.000%"></i></span>
+    <strong>−4.69</strong>
+      <span class="held"><span lang="zh">未晋级</span><span lang="en">Held</span></span>
+    </summary>
+    <div class="detail">
+      <p><span lang="zh">进攻频率下降</span><span lang="en">Slower attack rate</span> · <span lang="zh">评测地图</span><span lang="en">Evaluation maps</span> 64 · <span lang="zh">胜率差 95% 区间</span><span lang="en">95% interval for win-rate change</span> [−18.75, +9.38]</p>
+      <div class="split"><table>
+        <thead><tr><th scope="col"><span lang="zh">同图对照</span><span lang="en">Paired results</span></th>
+        <th scope="col"><span lang="zh">原模型</span><span lang="en">Previous</span></th><th scope="col"><span lang="zh">候选</span><span lang="en">Candidate</span></th></tr></thead>
+        <tbody><tr><th scope="row"><span lang="zh">胜场</span><span lang="en">Wins</span></th>
+      <td>26</td><td>23</td></tr>
+        <tr><th scope="row"><span lang="zh">超时</span><span lang="en">Timeouts</span></th>
+      <td>8</td><td>4</td></tr>
+        <tr><th scope="row"><span lang="zh">对局均分</span><span lang="en">Mean score</span></th>
+      <td>-0.09</td><td>-0.22</td></tr>
+        <tr><th scope="row"><span lang="zh">每回合进攻</span><span lang="en">Attacks per turn</span></th>
+      <td>2.89</td><td>2.74</td></tr></tbody>
+      </table><dl><div><dt><span lang="zh">训练地图</span><span lang="en">Training maps</span></dt><dd>128</dd></div><div><dt><span lang="zh">试走分支</span><span lang="en">Branches</span></dt><dd>512</dd></div><div><dt><span lang="zh">找到改进</span><span lang="en">Improvements</span></dt><dd>47</dd></div><div><dt><span lang="zh">训练样本</span><span lang="en">Examples</span></dt><dd>1792</dd></div></dl></div>
+      <p><span lang="zh">同一批训练图，复盘前后胜场</span><span lang="en">Training wins before and after replay search</span>　45 → 57</p>
+      <p><span lang="zh">搜索器对照</span><span lang="en">Planner comparison</span> · 32 <span lang="zh">张地图，等额搜索预算</span><span lang="en">maps, equal search budget</span> ·
+        <span lang="zh">胜场</span><span lang="en">Wins</span> 14 → 19 ·
+        <span lang="zh">尚无充分证据表明候选更强</span><span lang="en">Insufficient evidence of an improvement</span> · <span lang="zh">当前搜索器</span><span lang="en">Active planner</span> <span lang="zh">初始</span><span lang="en">Initial</span></p>
+      <footer><span><span lang="zh">评测后在用</span><span lang="en">Active after evaluation</span> <b>V13.12</b></span><nav>
+    <a href="stage-000003/summary.json"><span lang="zh">评测记录</span><span lang="en">Results</span> ↗</a>
+    <a href="stage-000003/model.json"><span lang="zh">候选模型</span><span lang="en">Candidate model</span> ↗</a></nav></footer>
+    </div>
+  </details><details>
     <summary class="loss">
       <b>#2</b><span class="axis" aria-hidden="true"><i style="width:50.000%"></i></span>
     <strong>−9.38</strong>
