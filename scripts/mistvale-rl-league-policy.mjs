@@ -137,6 +137,13 @@ export function actor(M,net,{seed=1,cap=48,prior='tempo',greedy=false,onDecision
 // is offered as it stands (`foreign`), because the controller is also at hand
 // when the network plays. Otherwise the decision has no hint, as a network
 // that plays alone could never give that command.
+//
+// The menu also ends a turn after a number of commands that grows with the
+// army, and it may hold nothing but the end of the turn while the controller
+// has a command of its own. With explore > 0 the controller then plays on
+// without a decision of the network, so a seat that takes every hint still
+// plays the controller's game. Otherwise the turn ends there. onLimit reports
+// each turn that reaches that number of commands.
 export function guided(M,start,net,{seed=1,cap=48,prior='tempo',greedy=false,explore=0,onDecision=null,
   onLimit=null,onMiss=null}={}){
   const rule=priors[prior]
@@ -146,12 +153,20 @@ export function guided(M,start,net,{seed=1,cap=48,prior='tempo',greedy=false,exp
   let hidden
   return initial=>{
     const turn=newTurn(initial)
-    let plan=start(initial)
+    let plan=start(initial),full=false
     return {next(v=initial){
       const all=menu(M,v,turn)
       if(all.length===1){
-        if(turn.n>=turn.limit)onLimit?.(v.round)
-        return all[0]
+        if(turn.n>=turn.limit&&!full){
+          full=true
+          onLimit?.(v.round)
+        }
+        if(!(explore>0))return all[0]
+        plan??=start(v)
+        const advice=plan.next(v)
+        if(!advice||typeof advice!=='object')return all[0]
+        if(kinds.includes(advice.kind))record(turn,advice)
+        return advice
       }
       plan??=start(v)
       const advice=plan.next(v),key=advice&&typeof advice==='object'?actionKey(advice):null

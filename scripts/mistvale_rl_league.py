@@ -2,7 +2,8 @@
 
   python scripts/mistvale_rl_league.py preflight
   python scripts/mistvale_rl_league.py train --run NAME [options]
-  python scripts/mistvale_rl_league.py eval --run NAME [--policy FILE]
+  python scripts/mistvale_rl_league.py eval --run NAME [--policy FILE] [--maps M] [--eval_dice K]
+  python scripts/mistvale_rl_league.py noise
   python scripts/mistvale_rl_league.py report --run NAME
   python scripts/mistvale_rl_league.py bundle
 
@@ -10,6 +11,13 @@ Many Node workers play complete games in parallel. One NumPy learner updates
 the policy from all of them. Each batch mixes self-play, games against earlier
 checkpoints and games against v13.12. Progress is measured on SEARCH maps that
 no training game uses. See training/mistvale/evolution/INLET-RL-LEAGUE.md.
+
+One game says little: with the same players, other combat dice change the
+winner of almost half the maps. An evaluation therefore compares each seat
+with v13.12 in the same seat, map and dice, gives the difference with an
+interval over maps, and shows next to it what a change of dice alone does.
+--eval_dice K plays every map under K dice streams. `noise` measures the dice
+alone. See training/mistvale/EVALUATION-RULES.md.
 
 --hint 1 asks v13.12 for its own command at every learner decision. The
 command is always on the slate and becomes the target of the imitation loss
@@ -21,6 +29,7 @@ import argparse
 from datetime import datetime
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -46,6 +55,9 @@ WORKER = [os.environ.get('MISTVALE_NODE', 'node'), '--import', './scripts/mistva
           'scripts/mistvale-rl-league-worker.mjs']
 EVAL_MAPS = '0-35'      # held out: no training game uses these SEARCH maps
 PROBE_MAPS = '84-89'    # the probes of the earlier experiments, also never trained on
+# Maps of the pages 900 to 999 are confirmation maps. No training game and no evaluation during training
+# uses them: only `eval --maps`, which keeps a record of every look at them.
+CONFIRM_FROM = 900 * 36
 TYPES = ('self', 'past', 'v1312', 'teacher')
 SKIPPED = 'Not started: the batch was full'
 
@@ -55,7 +67,7 @@ CONFIG = dict(
     seed=20261219, prior='tempo', cap=128, hidden=128, action=64, init='',
     games=192, mix='self=0.4,past=0.2,v1312=0.4', warm_mix='', salt=1, follow='auto', hint=0, mentor=0.,
     train_maps='', eval_maps=EVAL_MAPS, eval_every=5, eval_seed=7340033, eval_rivals='v1312,initial',
-    eval_greedy=0, warmup=3, bc=0., bc_decay=0, bc_floor=0., teacher_value=0,
+    eval_greedy=0, eval_dice=1, warmup=3, bc=0., bc_decay=0, bc_floor=0., teacher_value=0,
     lam=.9, clip=.2, entropy=.01, vf=.5, epochs=3, steps=16, batch=64, lr=3e-4, max_norm=.65,
     kl_stop=.03, kl_max=.06, memory_gb=4., max_frames=200000, pool_every=5, pool_size=24, keep_rollouts=0)
 FIXED = ('seed', 'hidden', 'action', 'init')
@@ -466,23 +478,106 @@ def rollup(rows):
     return out
 
 
-def control(pool, cfg, run, maps):
-    """v13.12 on every seat. Cached: with no salt this game does not depend on the policy."""
+def t975(df):
+    """The 97.5% point of Student's t."""
+    if df < 1:
+        return math.inf
+    if df < 5:
+        return (12.706, 4.303, 3.182, 2.776)[int(df) - 1]
+    z = 1.959964
+    return (z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2)
+            + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3))
+
+
+def paired(rows):
+    """Difference in win rate between a candidate and its control, with a 95% interval over maps.
+
+    rows: (map, candidate won, control won), one per seat-game. The seat-games of a map share the terrain
+    and those of a dice stream share the control game, so a map is the unit: the variance comes from the
+    sums per map, and the interval uses Student's t for the number of maps.
+
+    resolves: the true difference that an evaluation of this size finds four times in five.
+    need: seat-games, with as many per map as here, that would find a true difference of 5 or 2 points.
+    """
+    n, sums = len(rows), {}
+    for j, mine, theirs in rows:
+        cell = sums.setdefault(j, [0, 0])
+        cell[0] += int(mine) - int(theirs)
+        cell[1] += 1
+    out = dict(n=n, maps=len(sums), diff=sum(s for s, _ in sums.values()) / n if n else None,
+               se=None, ci=None, resolves=None, need=None)
+    if len(sums) > 1:
+        var = len(sums) / (len(sums) - 1) * sum((s - out['diff'] * m) ** 2 for s, m in sums.values()) / n ** 2
+        se, t = math.sqrt(var), t975(len(sums) - 1)
+        out.update(se=se, ci=[out['diff'] - t * se, out['diff'] + t * se])
+        if var > 0:
+            # Without any spread, as when every game repeats its control, the sample says nothing about size.
+            out.update(resolves=(t + .8416) * se,
+                       need={str(d): math.ceil((1.959964 + .8416) ** 2 * var * n / d ** 2) for d in (.05, .02)})
+    return out
+
+
+def dice(cfg, j, d):
+    """Seed of the learner's draws and salt of the combat dice for stream d of map j. Stream 0 is the map's own."""
+    if not d:
+        return cfg['eval_seed'] + j, 0
+    word = hashlib.sha256(f"{cfg['eval_seed']}/{j}/{d}".encode()).digest()
+    return cfg['eval_seed'] + j + 1000003 * d, int.from_bytes(word[:4], 'little') or 1
+
+
+def dice_only(base, maps, streams):
+    """What a change of dice alone does: v13.12 on every seat, each pair of dice streams of each map.
+
+    Under 'all' and under each number of players. pairs / changed: pairs of streams, and those with another
+    winner. lost / won: seats that lost or won under the first stream of an ordered pair. lostWon / wonLost:
+    those of them that won or lost under the second. The two counts are equal by construction. each: the
+    chance that a seat lost under one stream and won under the other. A candidate of the strength of v13.12
+    whose games leave the control at once gains about n * each of n seats and drops as many.
+    """
+    out = {}
+    for j in maps:
+        players = 2 + j % 3
+        games = [base[j, d] for d in range(streams) if (j, d) in base]
+        for key in ('all', str(players)):
+            row = out.setdefault(key, dict(maps=0, pairs=0, changed=0, lost=0, lostWon=0, won=0, wonLost=0))
+            row['maps'] += len(games) > 1
+            for a, first in enumerate(games):
+                for b, second in enumerate(games):
+                    if a == b:
+                        continue
+                    row['pairs'] += a < b
+                    row['changed'] += a < b and first['winner'] != second['winner']
+                    for k in range(players):
+                        before, after = first['winner'] == k, second['winner'] == k
+                        row['lost'] += not before
+                        row['lostWon'] += not before and after
+                        row['won'] += before
+                        row['wonLost'] += before and not after
+    for row in out.values():
+        row['each'] = row['lostWon'] / max(1, row['lost'] + row['won'])
+    return dict(streams=streams, **{k: {a: (float(b) if a == 'each' else int(b)) for a, b in row.items()}
+                                    for k, row in sorted(out.items())})
+
+
+def control(pool, cfg, run, maps, streams=1):
+    """v13.12 on every seat, under each dice stream. Cached: this game does not depend on the policy."""
     path = Path(run) / 'eval-control.json'
     cache = read_json(path) if path.exists() else {}
-    key = lambda j: f"{j}/{cfg['eval_seed']}"
-    missing = [j for j in maps if key(j) not in cache]
-    if missing:
-        tasks = [dict(request=play_request(j, cfg['eval_seed'] + j, ['v1312'] * (2 + j % 3), None,
-                                           cfg['cap'], cfg['prior'])) for j in missing]
-        for j, (stats, error) in zip(missing, pool.run(tasks, 'control')):
+    key = lambda j, d: f"{j}/{cfg['eval_seed']}" + (f'/{d}' if d else '')
+    missing = [(j, d) for j in maps for d in range(streams) if key(j, d) not in cache]
+    for at in range(0, len(missing), 256):
+        part = missing[at:at + 256]
+        tasks = [dict(request=play_request(j, dice(cfg, j, d)[0], ['v1312'] * (2 + j % 3), None, cfg['cap'],
+                                           cfg['prior'], dice(cfg, j, d)[1])) for j, d in part]
+        for (j, d), (stats, error) in zip(part, pool.run(tasks, 'control')):
             if stats:
-                cache[key(j)] = dict(winner=stats['winner'], reason=stats['reason'], rounds=stats['rounds'],
-                                     hash=stats['hash'])
+                cache[key(j, d)] = dict(winner=stats['winner'], reason=stats['reason'], rounds=stats['rounds'],
+                                        hash=stats['hash'])
             else:
-                print(f'[{now()}] control game {j} failed: {error}', flush=True)
+                print(f'[{now()}] control game {j} of dice stream {d} failed: {error}', flush=True)
+        # Saved part by part, so that a stopped run keeps the games it has played.
         write_json(path, cache)
-    return {j: cache[key(j)] for j in maps if key(j) in cache}
+    return {(j, d): cache[key(j, d)] for j in maps for d in range(streams) if key(j, d) in cache}
 
 
 def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
@@ -491,11 +586,15 @@ def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
     The learner is given what it has in training: with hint or mentor the command of v13.12 is on its slate.
     eval_greedy 0 samples the learner's commands as in training, 1 takes its most likely command, 2 does both.
     A result is stored under the rival's name, with `Greedy` appended for the second kind.
+    eval_dice plays every seat of every map under that many dice streams.
     """
     maps = maps if maps is not None else ranges(cfg['eval_maps'])
     rivals = rivals or [r for r in cfg['eval_rivals'].split(',') if r]
     modes = {0: (False,), 1: (True,), 2: (False, True)}[cfg['eval_greedy']]
-    base = control(pool, cfg, run, maps) if 'v1312' in rivals else {}
+    streams = cfg['eval_dice']
+    # v13.12 against itself is played under at least two streams: the second one shows what dice alone do.
+    base = control(pool, cfg, run, maps, max(2, streams)) if 'v1312' in rivals else {}
+    noise = dice_only(base, maps, max(2, streams)) if base else None
     tasks = []
     for greedy in modes:
         for rival in rivals:
@@ -503,41 +602,51 @@ def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
                 raise ValueError(f'Unknown rival {rival}')
             for j in maps:
                 players = 2 + j % 3
-                for k in range(players):
-                    seats = ['v1312' if rival == 'v1312' else 'frozen'] * players
-                    seats[k] = 'learner'
-                    tasks.append(dict(rival=rival, greedy=greedy, j=j, k=k, players=players, request=play_request(
-                        j, cfg['eval_seed'] + j, seats, policy, cfg['cap'], cfg['prior'],
-                        frozen=initial if rival == 'initial' else None, greedy=greedy, hint=bool(cfg['hint']),
-                        mentor=cfg['mentor'])))
+                for d in range(streams):
+                    seed, salt = dice(cfg, j, d)
+                    for k in range(players):
+                        seats = ['v1312' if rival == 'v1312' else 'frozen'] * players
+                        seats[k] = 'learner'
+                        tasks.append(dict(rival=rival, greedy=greedy, j=j, k=k, d=d, players=players,
+                                          request=play_request(
+                                              j, seed, seats, policy, cfg['cap'], cfg['prior'], salt,
+                                              frozen=initial if rival == 'initial' else None, greedy=greedy,
+                                              hint=bool(cfg['hint']), mentor=cfg['mentor'])))
     results = pool.run(tasks, 'eval')
+    won = lambda t, s: s['winner'] == t['k']
+    # The same seat, map and dice with v13.12 in the learner's place.
+    theirs = lambda t: base[t['j'], t['d']]['winner'] == t['k']
     out = {}
     for greedy in modes:
         for rival in rivals:
             rows = [(t, s, e) for t, (s, e) in zip(tasks, results) if (t['rival'], t['greedy']) == (rival, greedy)]
             done = [(t, s) for t, s, _ in rows if s]
-            cell = lambda games: dict(
-                n=len(games), wins=sum(s['winner'] == t['k'] for t, s in games),
-                rate=sum(s['winner'] == t['k'] for t, s in games) / max(1, len(games)),
-                ci=learn.wilson(sum(s['winner'] == t['k'] for t, s in games), len(games)))
+            both = [(t, s) for t, s in done if (t['j'], t['d']) in base] if rival == 'v1312' else []
+            def cell(games):
+                wins = sum(won(t, s) for t, s in games)
+                item = dict(n=len(games), wins=wins, rate=wins / max(1, len(games)), ci=learn.wilson(wins, len(games)))
+                if rival == 'v1312':
+                    pairs = [(won(t, s), theirs(t)) for t, s in games if (t['j'], t['d']) in base]
+                    item.update(base=sum(b for _, b in pairs), gains=sum(a and not b for a, b in pairs),
+                                drops=sum(b and not a for a, b in pairs), paired=len(pairs))
+                return item
             item = cell(done)
             item.update(failed=len(rows) - len(done), timeouts=sum(s['reason'] == 'timeout' for _, s in done),
                         forced=sum(s['forced'] for _, s in done),
                         rounds=float(np.mean([s['rounds'] for _, s in done])) if done else None, greedy=greedy,
+                        dice=streams, maps=len(maps),
                         byPlayers={str(p): cell([(t, s) for t, s in done if t['players'] == p]) for p in (2, 3, 4)})
             if rival == 'v1312':
-                # The same seat, map and dice with v13.12 in the learner's place.
-                paired = [(base[t['j']]['winner'] == t['k'], s['winner'] == t['k']) for t, s in done if t['j'] in base]
-                item.update(base=sum(b for b, _ in paired), gains=sum(a and not b for b, a in paired),
-                            drops=sum(b and not a for b, a in paired), paired=len(paired),
-                            same=sum(s['hash'] == base[t['j']]['hash'] for t, s in done if t['j'] in base))
+                stat = paired([(t['j'], won(t, s), theirs(t)) for t, s in both])
+                item.update(same=sum(s['hash'] == base[t['j'], t['d']]['hash'] for t, s in both),
+                            diff=stat['diff'], diffCi=stat['ci'], resolves=stat['resolves'], need=stat['need'],
+                            noise=noise)
             asked = sum(s['hints']['covered'] for _, s in done)
             if asked:
                 item['taken'] = sum(s['hints']['taken'] for _, s in done) / asked
-            # One row per seat-game: map, seat, won, v13.12 won in that seat, rounds, how the game ended.
-            item['detail'] = [[t['j'], t['k'], int(s['winner'] == t['k']),
-                               int(base[t['j']]['winner'] == t['k']) if t['j'] in base else None,
-                               s['rounds'], s['reason']] for t, s in done]
+            # One row per seat-game: map, seat, won, v13.12 won in that seat, rounds, how the game ended, dice.
+            item['detail'] = [[t['j'], t['k'], int(won(t, s)), int(theirs(t)) if (t['j'], t['d']) in base else None,
+                               s['rounds'], s['reason'], t['d']] for t, s in done]
             errors = [e for _, s, e in rows if not s]
             if errors:
                 item['error'] = errors[0][:2000]
@@ -545,11 +654,31 @@ def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
     return out
 
 
+def verdict(r):
+    """Where the interval of the difference to v13.12 lies. One look in twenty is 'above' or 'below' by chance."""
+    if r.get('paired') and r.get('same') == r['paired']:
+        return 'same games'
+    ci = r.get('diffCi')
+    if not ci:
+        return ''
+    return 'above v13.12' if ci[0] > 0 else 'below v13.12' if ci[1] < 0 else 'within noise'
+
+
 def describe_eval(result):
     parts = []
     for rival, r in result.items():
         by = ' '.join(f"{p}p {c['wins']}/{c['n']}" for p, c in r['byPlayers'].items())
         extra = f" base {r['base']} +{r['gains']} -{r['drops']}" if 'base' in r else ''
+        if (r.get('noise') or {}).get('all', {}).get('pairs'):
+            # The seats that a change of dice alone would win and lose in an evaluation of this size.
+            flips = r['paired'] * r['noise']['all']['each']
+            extra += f' (dice alone +{flips:.1f} -{flips:.1f})'
+        if r.get('diffCi'):
+            extra += f" diff {r['diff']:+.3f} [{r['diffCi'][0]:+.3f}, {r['diffCi'][1]:+.3f}]"
+        if verdict(r):
+            extra += f' {verdict(r)}'
+        if r.get('resolves'):
+            extra += f" resolves {r['resolves']:.3f}"
         extra += f" follows {r['taken']:.3f}" if 'taken' in r else ''
         parts.append(f"vs {rival}: {r['wins']}/{r['n']} = {r['rate']:.3f} "
                      f"[{r['ci'][0]:.3f}, {r['ci'][1]:.3f}] ({by}){extra}")
@@ -577,6 +706,10 @@ def settle(run, args, save=True):
         raise ValueError('Expected 0 <= mentor < 1, 0 < lam <= 1 and eval_greedy 0, 1 or 2')
     if cfg['max_frames'] < 0 or cfg['memory_gb'] <= 0:
         raise ValueError('Expected max_frames >= 0 and memory_gb > 0')
+    if not 1 <= cfg['eval_dice'] <= 64:
+        raise ValueError('Expected 1 <= eval_dice <= 64')
+    if any(j >= CONFIRM_FROM for j in ranges(cfg['eval_maps']) + ranges(cfg['train_maps'])):
+        raise ValueError(f'Maps from {CONFIRM_FROM} on are confirmation maps: only `eval --maps` may use them')
     if save or not saved:
         write_json(path, cfg)
     return cfg, (changed if saved else {})
@@ -590,10 +723,24 @@ def train_maps(cfg):
         if not maps:
             raise ValueError(f'No SEARCH maps in {BANK}. Restore the handoff archive or pass --train_maps.')
     held = set(ranges(cfg['eval_maps'])) | set(ranges(PROBE_MAPS))
-    maps = [j for j in maps if j not in held]
+    maps = [j for j in maps if j not in held and j < CONFIRM_FROM]
     if not maps:
         raise ValueError('No training maps are left after removing the held-out ones')
     return maps
+
+
+def trained_maps(run):
+    """The maps of the training games this run has played."""
+    return {g['j'] for path in Path(run).glob('iter-*/games.json') for g in read_json(path)}
+
+
+def registered(maps):
+    """Stop before any game when the bank holds pages but not those of every map asked for."""
+    bank = set(bank_maps())
+    missing = [j for j in maps if j not in bank]
+    if bank and missing:
+        raise ValueError(f'{len(missing)} maps are not in {BANK}: map {missing[0]} needs page {missing[0] // 36}. '
+                         'Reserve the page first, see INLET-RL-LEAGUE.md.')
 
 
 def first_policy(cfg, run, info):
@@ -755,20 +902,116 @@ def evaluate_command(args):
     run.mkdir(parents=True, exist_ok=True)
     # Options given here apply to this evaluation only. A stored run keeps its configuration.
     cfg, _ = settle(run, args, save=False)
+    maps = ranges(args.maps) if args.maps else ranges(cfg['eval_maps'])
+    registered(maps)
     pool = Pool(args.workers or max(1, min(16, (os.cpu_count() or 2) - 1)), run / 'logs', args.game_timeout)
     try:
         initial, _ = first_policy(cfg, run, pool.info)
         policy = Path(args.policy) if args.policy else \
             max(run.glob('iter-*/stats.json'), default=initial).parent / 'policy.json'
-        maps = ranges(args.maps) if args.maps else None
+        # A map that a training game of this run has used says nothing about maps the policy has not seen.
+        overlap = sorted(set(maps) & trained_maps(run))
+        if overlap:
+            print(f'[{now()}] WARNING: {len(overlap)} of {len(maps)} maps were used by training games of this run',
+                  flush=True)
+        confirming = [j for j in maps if j >= CONFIRM_FROM]
+        ledger = HOME / 'confirm.jsonl'
+        if confirming:
+            print(f'[{now()}] {len(confirming)} confirmation maps, looked at {len(read_rows(ledger))} times before',
+                  flush=True)
         result = evaluate(pool, cfg, run, policy, initial, maps, args.rivals.split(',') if args.rivals else None)
-        row = dict(policy=str(policy), time=datetime.now().isoformat(), cap=cfg['cap'], prior=cfg['prior'],
-                   hint=cfg['hint'], mentor=cfg['mentor'], maps=args.maps or cfg['eval_maps'], **result)
+        row = dict(policy=str(policy), sha256=hashlib.sha256(policy.read_bytes()).hexdigest(),
+                   time=datetime.now().isoformat(), cap=cfg['cap'], prior=cfg['prior'], hint=cfg['hint'],
+                   mentor=cfg['mentor'], maps=args.maps or cfg['eval_maps'], dice=cfg['eval_dice'],
+                   overlap=len(overlap), **result)
         append_json(run / 'eval-manual.jsonl', row)
+        if confirming:
+            # Every look at the confirmation maps is kept: a candidate chosen among many looks is chosen on luck.
+            brief = {k: {a: v.get(a) for a in ('n', 'wins', 'base', 'gains', 'drops', 'diff', 'diffCi')}
+                     for k, v in result.items()}
+            append_json(ledger, dict(time=row['time'], run=args.run, policy=row['policy'], sha256=row['sha256'],
+                                     maps=row['maps'], dice=row['dice'], **brief))
         print(describe_eval(result))
+        for key, item in result.items():
+            if item.get('need'):
+                print(f"{key}: finds a true difference of {item['resolves']:.3f} four times in five. "
+                      f"With {cfg['eval_dice']} dice streams a map, 5 points need {item['need']['0.05']} seat-games "
+                      f"and 2 points {item['need']['0.02']}; this evaluation has {item['paired']}.")
         print(json.dumps(row, default=plain))
     finally:
         pool.close()
+
+
+def noise_command(args):
+    """v13.12 against itself under several dice streams: how much of a result is dice.
+
+    Writes noise/noise.json. flips: see dice_only. aa: evaluations in which the candidate is v13.12 itself.
+    Each seat of the candidate comes from a game under dice of its own, as the seats of a real candidate do,
+    and is compared with the reference stream of the map. Every block of maps under every reference stream is
+    one such evaluation. outside: those whose interval leaves out zero, about one in twenty if the interval
+    is honest. need: seat-games that find a true difference of that size four times in five when the
+    candidate's games leave the control at once; a candidate that changes fewer games needs fewer.
+    """
+    out = HOME / 'noise'
+    cfg = dict(CONFIG, eval_seed=args.eval_seed)
+    maps = ranges(args.maps) if args.maps else [j for j in bank_maps() if j < CONFIRM_FROM]
+    if not maps or args.dice < 2 or args.block < 2:
+        raise ValueError('Expected maps, at least two dice streams and blocks of at least two maps')
+    registered(maps)
+    started = time.time()
+    pool = Pool(args.workers or max(1, min(16, (os.cpu_count() or 2) - 1)), out / 'logs', args.game_timeout)
+    try:
+        base = control(pool, cfg, out, maps, args.dice)
+    finally:
+        pool.close()
+    report = dict(time=datetime.now().isoformat(), seed=cfg['eval_seed'], streams=args.dice, maps=len(maps),
+                  games=len(base), failed=len(maps) * args.dice - len(base), seconds=time.time() - started,
+                  timeouts=sum(g['reason'] == 'timeout' for g in base.values()),
+                  rounds=float(np.mean([g['rounds'] for g in base.values()])) if base else None,
+                  flips=dice_only(base, maps, args.dice))
+    whole = [j for j in maps if all((j, d) in base for d in range(args.dice))]
+    if args.dice >= 5:
+        def compare(block, a):
+            # Seat k of the candidate is taken from stream a + 1 + k, the control from stream a.
+            rows = [(j, base[j, (a + 1 + k) % args.dice]['winner'] == k, base[j, a]['winner'] == k)
+                    for j in block for k in range(2 + j % 3)]
+            return rows, paired(rows)
+        blocks = [whole[at:at + args.block] for at in range(0, len(whole) - args.block + 1, args.block)]
+        rows = []
+        for block in blocks:
+            for a in range(args.dice):
+                games, stat = compare(block, a)
+                rows.append(dict(first=block[0], stream=a, n=stat['n'],
+                                 gains=sum(x and not y for _, x, y in games),
+                                 drops=sum(y and not x for _, x, y in games), diff=stat['diff'], ci=stat['ci']))
+        if rows:
+            diffs = [r['diff'] for r in rows]
+            report['aa'] = dict(
+                block=args.block, seats=rows[0]['n'], comparisons=len(rows),
+                gains=float(np.mean([r['gains'] for r in rows])), drops=float(np.mean([r['drops'] for r in rows])),
+                sd=float(np.std(diffs)), largest=float(np.max(np.abs(diffs))),
+                outside=sum(r['ci'][0] > 0 or r['ci'][1] < 0 for r in rows), rows=rows)
+        if len(whole) > 1:
+            every = [compare(whole, a)[1] for a in range(args.dice)]
+            variance = float(np.mean([s['se'] ** 2 * s['n'] for s in every]))
+            report.update(variance=variance, need={str(d): math.ceil((1.959964 + .8416) ** 2 * variance / d ** 2)
+                                                   for d in (.1, .05, .03, .02, .01)})
+    write_json(out / 'noise.json', report)
+    for key, row in report['flips'].items():
+        if key != 'streams' and row['pairs']:
+            print(f"{'all maps' if key == 'all' else key + ' players'}: other dice, other winner in "
+                  f"{row['changed']}/{row['pairs']} = {row['changed'] / row['pairs']:.3f}; a seat that lost wins "
+                  f"{row['lostWon']}/{row['lost']} = {row['lostWon'] / max(1, row['lost']):.3f}; a seat that won "
+                  f"loses {row['wonLost']}/{row['won']} = {row['wonLost'] / max(1, row['won']):.3f}", flush=True)
+    if 'aa' in report:
+        a = report['aa']
+        print(f"v13.12 as its own candidate, {a['comparisons']} evaluations of {a['seats']} seat-games: on average "
+              f"+{a['gains']:.1f} -{a['drops']:.1f} seats, difference sd {a['sd']:.3f}, largest {a['largest']:.3f}, "
+              f"{a['outside']} intervals leave out zero", flush=True)
+    if 'need' in report:
+        print('seat-games to find a true difference: ' +
+              ', '.join(f'{float(d):.0%} {n}' for d, n in report['need'].items()), flush=True)
+    print(out / 'noise.json')
 
 
 def preflight(args):
@@ -815,17 +1058,21 @@ def preflight(args):
         else:
             check('archive replay', False, error=f'Reference games not found under {old}')
         # A mentor run must start from the play of v13.12 on every kind of map: one seat with the blank network
-        # and the prior of the mentor, taking its most likely command, against the game of v13.12 alone.
-        pairs = []
+        # and the prior of the mentor, taking its most likely command, against the game of v13.12 alone. Once
+        # under the map's own dice and once under the second dice stream of the evaluation, where other turns
+        # reach the command limit of the menu (`forced`).
+        pairs, names = [], []
         for j in maps:
             players = 2 + j % 3
-            pairs.append(dict(request=play_request(j, 4242 + j, ['v1312'] * players, None, 128, 'tempo')))
-            pairs.append(dict(request=play_request(j, 4242 + j, ['learner'] + ['v1312'] * (players - 1),
-                                                   out / 'blank.json', 128, 'tempo', greedy=True, mentor=.05)))
+            for salt, name in ((0, ''), (dice(cfg, j, 1)[1], ' under other dice')):
+                names.append(f'a mentor seat without an opinion replays v13.12 on map {j}{name}')
+                pairs.append(dict(request=play_request(j, 4242 + j, ['v1312'] * players, None, 128, 'tempo', salt)))
+                pairs.append(dict(request=play_request(j, 4242 + j, ['learner'] + ['v1312'] * (players - 1),
+                                                       out / 'blank.json', 128, 'tempo', salt, greedy=True,
+                                                       mentor=.05)))
         games = pool.run(pairs, 'mentor')
-        for j, (alone, first), (guided, second) in zip(maps, games[::2], games[1::2]):
-            check(f'a mentor seat without an opinion replays v13.12 on map {j}',
-                  alone and guided and alone['hash'] == guided['hash'], rounds=alone and alone['rounds'],
+        for name, (alone, first), (guided, second) in zip(names, games[::2], games[1::2]):
+            check(name, alone and guided and alone['hash'] == guided['hash'], rounds=alone and alone['rounds'],
                   hints=guided and guided['hints'], forced=guided and guided['forced'], error=first or second)
         # A second network whose head for the adviser's command is not zero, so that check 3 covers it.
         tutored = learn.with_trust(learn.unpack(read_json(initial)))
@@ -980,25 +1227,64 @@ def report_command(args):
                   f"{r['framesPerGame']:.0f} | {r['games']} | {r['collectSeconds']:.0f} | {r['frames']:.0f} |"
                   for r in p.get('plans', [])]
         lines.append('')
-    evals = read_rows(run / 'eval.jsonl')
-    if evals:
-        lines += ['## Held-out evaluation', '',
-                  'Greedy = the most likely command, otherwise sampled as in training. base = wins of v13.12 itself '
-                  'in the same seats, maps and dice. gain / drop = seats won or lost against that. same = games '
-                  'identical to the game of v13.12. follows = share of hints taken.', '',
-                  '| it | rival | wins | rate | 95% CI | 2p | 3p | 4p | base | gain | drop | same | follows | timeouts |',
-                  '|' + '---|' * 14]
-        for e in evals:
+    noise_file = HOME / 'noise' / 'noise.json'
+    if noise_file.exists():
+        n = read_json(noise_file)
+        lines += ['## Dice alone', '',
+                  f"v13.12 on every seat, {n['maps']} maps under {n['streams']} dice streams, {n['failed']} games "
+                  'failed. A row compares two streams of a map.', '',
+                  '| maps | pairs of streams | other winner | a seat that lost wins | a seat that won loses |',
+                  '|---|---|---|---|---|']
+        share = lambda a, b: f'{a}/{b} = {a / b:.3f}' if b else ''
+        lines += [f"| {'all' if key == 'all' else key + ' players'} | {r['pairs']} | "
+                  f"{share(r['changed'], r['pairs'])} | {share(r['lostWon'], r['lost'])} | "
+                  f"{share(r['wonLost'], r['won'])} |" for key, r in n['flips'].items() if key != 'streams']
+        if 'aa' in n:
+            a = n['aa']
+            lines += ['', f"v13.12 as its own candidate, {a['comparisons']} evaluations of {a['seats']} seat-games: "
+                      f"on average +{a['gains']:.1f} -{a['drops']:.1f} seats, difference sd {a['sd']:.3f}, largest "
+                      f"{a['largest']:.3f}, {a['outside']} intervals leave out zero."]
+        if 'need' in n:
+            lines += ['', 'Seat-games that find a true difference four times in five, for a candidate whose games '
+                      'leave the control at once: ' + ', '.join(f'{float(d):.0%} {k}' for d, k in n['need'].items())
+                      + '.']
+        lines.append('')
+    evals, manual = read_rows(run / 'eval.jsonl'), read_rows(run / 'eval-manual.jsonl')
+    def table(rows, first):
+        out = ['| ' + ' | '.join(first) + ' | rival | dice | wins | rate | 95% CI | 2p | 3p | 4p | base | gain | drop '
+               '| dice alone | diff | 95% CI over maps | resolves | verdict | same | follows | timeouts |',
+               '|' + '---|' * (len(first) + 19)]
+        for head, e in rows:
             for key in ('v1312', 'v1312Greedy', 'initial', 'initialGreedy'):
                 v = e.get(key)
                 if not v:
                     continue
                 by = [f"{v['byPlayers'][p]['wins']}/{v['byPlayers'][p]['n']}" for p in ('2', '3', '4')]
-                lines.append('| ' + ' | '.join([
-                    str(e['it']), key, f"{v['wins']}/{v['n']}", number(v['rate']),
+                each = (v.get('noise') or {}).get('all', {})
+                ci = v.get('diffCi')
+                out.append('| ' + ' | '.join([
+                    *head, key, str(v.get('dice', 1)), f"{v['wins']}/{v['n']}", number(v['rate']),
                     f"{v['ci'][0]:.3f}-{v['ci'][1]:.3f}", *by, str(v.get('base', '')), str(v.get('gains', '')),
-                    str(v.get('drops', '')), str(v.get('same', '')), number(v.get('taken')), str(v['timeouts'])]) + ' |')
-        lines.append('')
+                    str(v.get('drops', '')), f"{v['paired'] * each['each']:.1f}" if each.get('pairs') else '',
+                    '' if v.get('diff') is None else f"{v['diff']:+.3f}",
+                    f'{ci[0]:+.3f} to {ci[1]:+.3f}' if ci else '', number(v.get('resolves')), verdict(v),
+                    str(v.get('same', '')), number(v.get('taken')), str(v['timeouts'])]) + ' |')
+        return out + ['']
+    legend = ('Greedy = the most likely command, otherwise sampled as in training. dice = dice streams per map. '
+              'base = wins of v13.12 itself in the same seats, maps and dice. gain / drop = seats won or lost '
+              'against that. dice alone = the seats that a change of dice alone wins, and loses, in an evaluation '
+              'of this size. diff = (gain - drop) / seat-games, with an interval that takes each map as one unit. '
+              'resolves = the true difference this evaluation finds four times in five. verdict = where that '
+              'interval lies; among twenty looks one is above or below by chance. same = games identical to the '
+              'game of v13.12. follows = share of hints taken.')
+    if evals:
+        lines += ['## Held-out evaluation', '', legend, '']
+        lines += table([([str(e['it'])], e) for e in evals], ['it'])
+    if manual:
+        lines += ['## Evaluations by hand', '',
+                  'Each call of `eval`. trained = maps of this evaluation that training games of the run have used.', '']
+        lines += table([([Path(e['policy']).parent.name, str(e.get('maps', '')), str(e.get('overlap', ''))], e)
+                        for e in manual], ['policy', 'maps', 'trained'])
     if rows:
         lines += ['## Iterations', '',
                   'nll / agree = the command of v13.12 under the updated policy. on slate = that command was on '
@@ -1072,8 +1358,10 @@ def bundle_command(args):
             status=shell('git', 'status', '--short'))))
         # Any change the operator had to make to the league code.
         z.writestr('code.diff', shell('git', 'diff', 'HEAD', '--', 'scripts', 'tests'))
-        if (HOME / 'preflight' / 'preflight.json').exists():
-            z.write(HOME / 'preflight' / 'preflight.json', 'preflight/preflight.json')
+        # The dice alone, the games behind that table, and every look at the confirmation maps.
+        for file in ('preflight/preflight.json', 'noise/noise.json', 'noise/eval-control.json', 'confirm.jsonl'):
+            if (HOME / file).exists():
+                z.write(HOME / file, file)
         for log in sorted((HOME / 'preflight' / 'logs').glob('worker-*.log')):
             if log.stat().st_size:
                 z.writestr(f'preflight/logs/{log.name}', tail(log, 80))
@@ -1126,6 +1414,13 @@ def main(argv=None):
     p.add_argument('--maps', default='', help='map numbers, default the eval maps of the run')
     p.add_argument('--rivals', default='', help='v1312,initial')
     p.set_defaults(call=evaluate_command)
+    p = sub.add_parser('noise', help='v13.12 against itself under several dice streams', allow_abbrev=False)
+    common(p, run=False)
+    p.add_argument('--maps', default='', help='map numbers, default every registered map but the confirmation maps')
+    p.add_argument('--dice', type=int, default=5, help='dice streams per map, at least 2 and 5 for the A/A table')
+    p.add_argument('--block', type=int, default=36, help='maps of one A/A evaluation')
+    p.add_argument('--eval_seed', type=int, default=CONFIG['eval_seed'])
+    p.set_defaults(call=noise_command)
     p = sub.add_parser('preflight', help='verify the installation and measure speed', allow_abbrev=False)
     common(p, run=False)
     p.add_argument('--maps', default='36-38', help='maps for the speed test')
