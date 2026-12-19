@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {infer} from '../scripts/mistvale-rl-actor.mjs'
 import {random} from '../scripts/mistvale-rl-menu.mjs'
-import {forecast,blend,priors,trust,trustLimit} from '../scripts/mistvale-rl-league-policy.mjs'
+import {forecast,blend,priors,trust,trustLimit,guided} from '../scripts/mistvale-rl-league-policy.mjs'
 import {recorder,parse,POLICY,TEACHER,NONE,MAGIC} from '../scripts/mistvale-rl-league-rollout.mjs'
 
 const S=4,A=3,H=2
@@ -119,4 +119,30 @@ test('the weight of the hint follows the recurrent step of the actor and stays b
   assert.ok(Math.abs(trust(net,input,previous)+trustLimit)<1e-9)
   net.T=Float32Array.from([1,2])
   assert.throws(()=>trust(net,input,previous),/RL weights T/)
+})
+
+test('where the menu holds only the end of the turn, a mentor seat goes on with its controller',()=>{
+  // An army that leaves the menu no room: the turn is at its command limit from the first command on,
+  // so the masked engine is never asked.
+  const view={round:7,units:{filter:()=>({length:-9})}}
+  const commands=[{kind:'move',id:1,x:2,y:3},{kind:'economy',op:'buy',type:'ore'},{kind:'march'},{kind:'end'}]
+  const controller=()=>{
+    let i=0
+    return {next:()=>commands[i++]}
+  }
+  const limits=[],asked=[]
+  const options={onLimit:round=>limits.push(round),onDecision:x=>asked.push(x)}
+  const mentor=guided(null,controller,{},{...options,explore:.05})(view)
+  assert.deepEqual(commands.map(()=>mentor.next(view)),commands)
+  // One report for the turn, and no decision of the network.
+  assert.deepEqual(limits,[7])
+  assert.equal(asked.length,0)
+  // A controller without a command ends the turn.
+  const silent=guided(null,()=>({next:()=>null}),{},{...options,explore:.05})(view)
+  assert.deepEqual(silent.next(view),{kind:'end'})
+  // Without a mentor the network plays alone, and its turn ends at the limit.
+  const alone=guided(null,controller,{},{...options,explore:0})(view)
+  assert.deepEqual(alone.next(view),{kind:'end'})
+  assert.deepEqual(limits,[7,7,7])
+  assert.equal(asked.length,0)
 })

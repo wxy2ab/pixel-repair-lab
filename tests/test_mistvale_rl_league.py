@@ -143,6 +143,85 @@ class Estimators(unittest.TestCase):
         with self.assertRaises(ValueError):
             league.parse_mix('self=1,cloud=1')
 
+    def test_student_t_points(self):
+        for df, point in ((1, 12.706), (2, 4.303), (4, 2.776), (5, 2.571), (10, 2.228), (35, 2.030), (10 ** 6, 1.960)):
+            self.assertAlmostEqual(league.t975(df), point, delta=.004)
+        self.assertEqual(league.t975(0), math.inf)
+
+    def test_the_paired_difference_takes_each_map_as_one_unit(self):
+        # (map, candidate won, control won). Sums per map: +1 of 2, -1 of 3, +1 of 4.
+        rows = [(0, 1, 0), (0, 0, 0), (1, 0, 1), (1, 0, 0), (1, 1, 1), (2, 1, 0), (2, 1, 0), (2, 0, 1), (2, 0, 0)]
+        stat = league.paired(rows)
+        self.assertEqual((stat['n'], stat['maps']), (9, 3))
+        self.assertAlmostEqual(stat['diff'], 1 / 9)
+        residuals = [1 - 2 / 9, -1 - 3 / 9, 1 - 4 / 9]
+        se = math.sqrt(3 / 2 * sum(r * r for r in residuals)) / 9
+        self.assertAlmostEqual(stat['se'], se)
+        np.testing.assert_allclose(stat['ci'], [1 / 9 - 4.303 * se, 1 / 9 + 4.303 * se])
+        self.assertAlmostEqual(stat['resolves'], (4.303 + .8416) * se)
+        self.assertEqual(stat['need']['0.05'], math.ceil(2.801564 ** 2 * se * se * 9 / .05 ** 2))
+        self.assertGreater(stat['need']['0.02'], 6 * stat['need']['0.05'])
+        # Eight maps of four seats. Seats that move together within a map say less than 32 independent seats
+        # would (standard error 1 / sqrt(32) = 0.18). Seats that cancel within every map leave no spread.
+        together = [(j, j % 2, 1 - j % 2) for j in range(8) for _ in range(4)]
+        apart = [(j, (j + k) % 2, 1 - (j + k) % 2) for j in range(8) for k in range(4)]
+        self.assertEqual(league.paired(together)['diff'], league.paired(apart)['diff'])
+        self.assertAlmostEqual(league.paired(together)['se'], math.sqrt(8 / 7 * 128) / 32)
+        self.assertEqual(league.paired(apart)['se'], 0)
+        # Nothing changed: no spread, and no sample size follows from it. One map gives no interval.
+        same = league.paired([(j, 1, 1) for j in range(5)])
+        self.assertEqual((same['diff'], same['ci'], same['need']), (0, [0, 0], None))
+        self.assertEqual(league.paired([(3, 1, 0), (3, 0, 0)])['ci'], None)
+        self.assertEqual(league.paired([])['diff'], None)
+
+    def test_dice_streams_are_fixed_by_seed_map_and_number(self):
+        cfg = dict(league.CONFIG)
+        self.assertEqual(league.dice(cfg, 7, 0), (cfg['eval_seed'] + 7, 0))
+        streams = [league.dice(cfg, j, d) for j in range(40) for d in range(1, 9)]
+        self.assertEqual(streams, [league.dice(dict(cfg), j, d) for j in range(40) for d in range(1, 9)])
+        self.assertEqual(len({seed for seed, _ in streams}), 320)
+        self.assertEqual(len({salt for _, salt in streams}), 320)
+        self.assertTrue(all(0 < salt < 2 ** 32 for _, salt in streams))
+        self.assertNotEqual(league.dice(dict(cfg, eval_seed=1), 7, 1)[1], league.dice(cfg, 7, 1)[1])
+
+    def test_flips_between_dice_streams_are_counted_per_ordered_pair(self):
+        game = lambda winner: dict(winner=winner)
+        # Map 0 has two players and the winners 0, 1, 0. Map 1 has three and the winner 2 under every stream.
+        base = {(0, 0): game(0), (0, 1): game(1), (0, 2): game(0), (1, 0): game(2), (1, 1): game(2), (1, 2): game(2)}
+        flips = league.dice_only(base, [0, 1], 3)
+        self.assertEqual(flips['streams'], 3)
+        self.assertEqual(flips['2'], dict(maps=1, pairs=3, changed=2, lost=6, lostWon=4, won=6, wonLost=4, each=4 / 12))
+        self.assertEqual(flips['3'], dict(maps=1, pairs=3, changed=0, lost=12, lostWon=0, won=6, wonLost=0, each=0))
+        self.assertEqual(flips['all'], dict(maps=2, pairs=6, changed=2, lost=18, lostWon=4, won=12, wonLost=4,
+                                            each=4 / 30))
+        # A game that failed leaves its map with the pairs that remain.
+        del base[0, 1]
+        self.assertEqual(league.dice_only(base, [0, 1], 3)['2']['pairs'], 1)
+        self.assertEqual(league.dice_only({}, [0, 1], 2)['all']['pairs'], 0)
+
+    def test_confirmation_maps_never_reach_training(self):
+        cfg = dict(league.CONFIG, train_maps='36-40,84', eval_maps='36')
+        self.assertEqual(league.train_maps(cfg), [37, 38, 39, 40])
+        with tempfile.TemporaryDirectory() as folder:
+            for page in (0, 1, 900):
+                (Path(folder) / f'page-{page}.json').write_text('{}')
+            bank, league.BANK = league.BANK, Path(folder)
+            try:
+                self.assertEqual(league.bank_maps()[-1], league.CONFIRM_FROM + 35)
+                self.assertEqual(league.train_maps(dict(league.CONFIG)), list(range(36, 72)))
+                # A map whose page is not in the bank is refused before any game starts.
+                league.registered([0, 71, league.CONFIRM_FROM])
+                with self.assertRaisesRegex(ValueError, 'map 72 needs page 2'):
+                    league.registered([71, 72, 73])
+            finally:
+                league.BANK = bank
+        # Without a bank, as in the toy setup, nothing is refused.
+        league.BANK, bank = Path(folder), league.BANK
+        try:
+            league.registered([5, 99999])
+        finally:
+            league.BANK = bank
+
     def test_the_game_list_is_reproducible_and_keeps_the_roles_apart(self):
         cfg = dict(league.CONFIG, games=60, mix='self=1,past=1,v1312=1,teacher=1')
         maps = list(range(36, 84))
@@ -269,12 +348,14 @@ class Trainer(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.home, league.HOME = league.HOME, Path(self.folder.name)
-        # The toy game has no archived reference games, whether or not the handoff archive is restored here.
+        # The toy game has no archived reference games and no map bank, whether or not the handoff archive is
+        # restored here.
         self.archive, league.ARCHIVE = league.ARCHIVE, Path(self.folder.name) / 'no-archive'
+        self.bank, league.BANK = league.BANK, Path(self.folder.name) / 'no-bank'
         os.environ['MISTVALE_LEAGUE_WORKER'] = json.dumps([NODE, str(TOY)])
 
     def tearDown(self):
-        league.HOME, league.ARCHIVE = self.home, self.archive
+        league.HOME, league.ARCHIVE, league.BANK = self.home, self.archive, self.bank
         del os.environ['MISTVALE_LEAGUE_WORKER']
         self.folder.cleanup()
 
@@ -605,7 +686,8 @@ class Trainer(unittest.TestCase):
         self.assertLess(report['learnerMentor']['logpDrift'], 2e-5)
         self.assertGreater(report['learnerMentor']['frames'], 100)
         self.assertEqual([c['name'] for c in report['checks'] if c['ok']],
-                         [f'a mentor seat without an opinion replays v13.12 on map {j}' for j in (36, 37, 38)] +
+                         [f'a mentor seat without an opinion replays v13.12 on map {j}{dice}'
+                          for j in (36, 37, 38) for dice in ('', ' under other dice')] +
                          ['learner reproduces worker probabilities', 'learner reproduces the weight of the hint'])
         self.assertEqual([c['name'] for c in report['checks'] if not c['ok']], ['archive replay'])
         self.assertFalse(list((league.HOME / 'preflight').rglob('*.mvlg')))
@@ -627,6 +709,143 @@ class Trainer(unittest.TestCase):
         row = json.loads(out.getvalue().splitlines()[-1])
         self.assertEqual((row['cap'], row['initialGreedy']['greedy'], 'initial' in row), (64, True, False))
         self.assertEqual((run / 'config.json').read_bytes(), before)
+
+    def evaluate(self, *options, run='dice'):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['eval', '--run', run, '--workers', '2', '--rivals', 'v1312', *options])
+        return json.loads(out.getvalue().splitlines()[-1]), out.getvalue()
+
+    def test_an_evaluation_under_several_dice_streams_is_paired_stream_by_stream(self):
+        run, _ = self.train('--eval_every', '0', '--mentor', '0.1', '--warmup', '0', '--pool_every', '1',
+                            '--mix', 'self=0.4,past=0.2,v1312=0.4', run='dice', iterations=1)
+        fresh = str(run / 'iter-0000' / 'policy.json')
+        row, text = self.evaluate('--maps', '0-5', '--eval_dice', '3', '--eval_greedy', '2', '--policy', fresh)
+        self.assertEqual((row['dice'], row['overlap'], len(row['sha256'])), (3, 0, 64))
+        self.assertNotIn('WARNING', text)
+        # 18 seats under three dice streams, each against v13.12 in the same seat, map and stream.
+        greedy, sampled = row['v1312Greedy'], row['v1312']
+        for item in (greedy, sampled):
+            self.assertEqual((item['n'], item['paired'], item['dice'], item['maps'], item['failed']), (54, 54, 3, 6, 0))
+            self.assertEqual(sorted({d[6] for d in item['detail']}), [0, 1, 2])
+            self.assertEqual((sum(d[2] for d in item['detail']), sum(d[3] for d in item['detail'])),
+                             (item['wins'], item['base']))
+            self.assertEqual(item['wins'] - item['base'], item['gains'] - item['drops'])
+            self.assertAlmostEqual(item['diff'], (item['gains'] - item['drops']) / 54)
+            self.assertEqual(sum(c['paired'] for c in item['byPlayers'].values()), 54)
+            self.assertEqual(sum(c['gains'] for c in item['byPlayers'].values()), item['gains'])
+        # Exactly one seat of each control game wins.
+        self.assertEqual(greedy['base'], 18)
+        # Under every stream the fresh network takes each hint and repeats the game of v13.12.
+        self.assertEqual((greedy['same'], greedy['gains'], greedy['drops'], greedy['diff'], greedy['diffCi']),
+                         (54, 0, 0, 0, [0, 0]))
+        self.assertEqual((league.verdict(greedy), greedy['need'], greedy['resolves']), ('same games', None, None))
+        # With sampling it leaves some hints, so games part from the control and seats flip both ways.
+        self.assertLess(sampled['same'], 54)
+        self.assertGreater(sampled['gains'] + sampled['drops'], 0)
+        low, high = sampled['diffCi']
+        self.assertTrue(low < sampled['diff'] < high and sampled['resolves'] > 0)
+        self.assertGreater(sampled['need']['0.02'], sampled['need']['0.05'])
+        # v13.12 against itself: three streams of six maps, and what the change of stream alone does.
+        cache = league.read_json(run / 'eval-control.json')
+        self.assertEqual(sorted(cache), sorted(f'{j}/7340033' + tail for j in range(6) for tail in ('', '/1', '/2')))
+        self.assertTrue(any(cache[f'{j}/7340033']['hash'] != cache[f'{j}/7340033/1']['hash'] for j in range(6)))
+        noise = greedy['noise']
+        self.assertEqual(noise, sampled['noise'])
+        self.assertEqual((noise['streams'], noise['all']['maps'], noise['all']['pairs']), (3, 6, 18))
+        self.assertEqual(noise['all']['lostWon'], noise['all']['wonLost'])
+        self.assertGreater(noise['all']['changed'], 0)
+        self.assertIn('(dice alone +', text)
+        self.assertIn('same games', text)
+        self.assertIn(f"v1312: finds a true difference of {sampled['resolves']:.3f} four times in five. With 3 dice "
+                      f"streams a map, 5 points need {sampled['need']['0.05']} seat-games", text)
+        # One stream is the default. The control still has a second one for the dice alone.
+        row, _ = self.evaluate('--maps', '0-2', '--policy', fresh)
+        self.assertEqual((row['v1312']['n'], row['v1312']['dice'], row['v1312']['noise']['streams']), (9, 1, 2))
+        self.assertEqual(row['v1312']['noise']['all']['pairs'], 3)
+        # Maps that training games of the run have used are counted and flagged.
+        row, text = self.evaluate('--maps', '0-2,36-38', '--policy', fresh)
+        self.assertEqual(row['overlap'], 3)
+        self.assertIn('WARNING: 3 of 6 maps were used by training games', text)
+        with contextlib.redirect_stdout(io.StringIO()):
+            league.main(['report', '--run', 'dice'])
+        report = (run / 'report.md').read_text(encoding='utf8')
+        self.assertIn('## Evaluations by hand', report)
+        self.assertIn('| iter-0000 | 0-5 | 0 | v1312Greedy | 3 | 18/54 |', report)
+        self.assertIn('| iter-0000 | 0-2,36-38 | 3 | v1312 | 1 |', report)
+        self.assertIn('| +0.000 | +0.000 to +0.000 |  | same games | 54 |', report)
+        with self.assertRaises(ValueError), contextlib.redirect_stdout(io.StringIO()):
+            league.main(['eval', '--run', 'dice', '--eval_dice', '0'])
+
+    def test_confirmation_maps_are_for_eval_alone_and_every_look_is_kept(self):
+        first = str(league.CONFIRM_FROM)
+        for option in ('--train_maps', '--eval_maps'):
+            with self.assertRaises(ValueError), contextlib.redirect_stdout(io.StringIO()):
+                league.main(['train', '--run', 'bad', option, f'{first}-{league.CONFIRM_FROM + 5}'])
+        run, _ = self.train('--eval_every', '0', run='dice', iterations=1)
+        maps = f'{first}-{league.CONFIRM_FROM + 2}'
+        row, text = self.evaluate('--maps', maps)
+        self.assertIn('3 confirmation maps, looked at 0 times before', text)
+        row, text = self.evaluate('--maps', maps, '--eval_dice', '2')
+        self.assertIn('3 confirmation maps, looked at 1 times before', text)
+        looks = league.read_rows(league.HOME / 'confirm.jsonl')
+        self.assertEqual([(r['run'], r['maps'], r['dice'], r['v1312']['n']) for r in looks],
+                         [('dice', maps, 1, 9), ('dice', maps, 2, 18)])
+        self.assertEqual(looks[1]['v1312']['diff'], row['v1312']['diff'])
+        self.assertEqual(looks[1]['sha256'], row['sha256'])
+        # The development maps leave no entry.
+        self.evaluate('--maps', '0-2')
+        self.assertEqual(len(league.read_rows(league.HOME / 'confirm.jsonl')), 2)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['bundle'])
+        with zipfile.ZipFile(out.getvalue().splitlines()[-1]) as z:
+            self.assertIn('confirm.jsonl', z.namelist())
+
+    def test_noise_shows_what_the_dice_alone_do(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['noise', '--workers', '2', '--maps', '0-11', '--dice', '5', '--block', '6'])
+        text = out.getvalue()
+        report = league.read_json(league.HOME / 'noise' / 'noise.json')
+        self.assertEqual((report['streams'], report['maps'], report['games'], report['failed']), (5, 12, 60, 0))
+        flips = report['flips']
+        self.assertEqual({k: v['maps'] for k, v in flips.items() if k != 'streams'}, {'all': 12, '2': 4, '3': 4, '4': 4})
+        self.assertEqual((flips['all']['pairs'], flips['2']['pairs']), (120, 40))
+        # In each pair of streams one seat wins under the first: 20 ordered pairs of 12 maps.
+        self.assertEqual((flips['all']['won'], flips['all']['lost']), (240, 20 * 36 - 240))
+        self.assertEqual(flips['all']['lostWon'], flips['all']['wonLost'])
+        self.assertTrue(0 < flips['all']['changed'] < 120)
+        # Two blocks of six maps under five reference streams: ten evaluations of 18 seat-games in which the
+        # candidate is v13.12 itself, each of its seats from a game under dice of its own.
+        aa = report['aa']
+        self.assertEqual((aa['block'], aa['seats'], aa['comparisons'], len(aa['rows'])), (6, 18, 10, 10))
+        self.assertEqual(sorted({(r['first'], r['stream']) for r in aa['rows']}), [(j, a) for j in (0, 6) for a in range(5)])
+        for r in aa['rows']:
+            self.assertAlmostEqual(r['diff'], (r['gains'] - r['drops']) / 18)
+            self.assertLessEqual(r['ci'][0], r['ci'][1])
+        self.assertAlmostEqual(aa['largest'], max(abs(r['diff']) for r in aa['rows']))
+        self.assertEqual(aa['outside'], sum(r['ci'][0] > 0 or r['ci'][1] < 0 for r in aa['rows']))
+        self.assertEqual(list(report['need']), ['0.1', '0.05', '0.03', '0.02', '0.01'])
+        self.assertEqual(report['need']['0.05'], math.ceil(2.801564 ** 2 * report['variance'] / .05 ** 2))
+        self.assertIn('all maps: other dice, other winner in', text)
+        self.assertIn('v13.12 as its own candidate, 10 evaluations of 18 seat-games', text)
+        self.assertIn('seat-games to find a true difference: 10% ', text)
+        # A second call plays nothing: every game is on file.
+        before = (league.HOME / 'noise' / 'eval-control.json').read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()):
+            league.main(['noise', '--workers', '1', '--maps', '0-11', '--dice', '5', '--block', '6'])
+        self.assertEqual((league.HOME / 'noise' / 'eval-control.json').read_bytes(), before)
+        self.assertEqual(league.read_json(league.HOME / 'noise' / 'noise.json')['flips'], flips)
+        # Two streams give the flips alone.
+        with contextlib.redirect_stdout(io.StringIO()):
+            league.main(['noise', '--workers', '1', '--maps', '0-2', '--dice', '2'])
+        small = league.read_json(league.HOME / 'noise' / 'noise.json')
+        self.assertEqual((small['games'], small['flips']['all']['pairs'], 'aa' in small, 'need' in small),
+                         (6, 3, False, False))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['bundle'])
+        with zipfile.ZipFile(out.getvalue().splitlines()[-1]) as z:
+            self.assertTrue({'noise/noise.json', 'noise/eval-control.json'} <= set(z.namelist()))
+        with self.assertRaises(ValueError), contextlib.redirect_stdout(io.StringIO()):
+            league.main(['noise', '--maps', '0-2', '--dice', '1'])
 
 
 if __name__ == '__main__':
