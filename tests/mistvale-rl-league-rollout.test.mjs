@@ -3,10 +3,33 @@ import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {infer} from '../scripts/mistvale-rl-actor.mjs'
 import {random} from '../scripts/mistvale-rl-menu.mjs'
-import {forecast,blend,priors,trust,trustLimit,guided} from '../scripts/mistvale-rl-league-policy.mjs'
+import {forecast,blend,priors,trust,trustLimit,guided,imitationTurn} from '../scripts/mistvale-rl-league-policy.mjs'
 import {recorder,parse,POLICY,TEACHER,NONE,MAGIC} from '../scripts/mistvale-rl-league-rollout.mjs'
 
 const S=4,A=3,H=2
+test('imitation leaves the unused watch fallback cold and restores the native planner',()=>{
+  let calls=0
+  const M={
+    v1312Turn(s,model){return this.v13Reserve(s,model.arm)},
+    v12dTurn(s){calls++;return {next:()=>s.backup}},
+    v13Reserve(s,k){
+      const onward=this.v12dTurn(s)
+      if(s.fail)throw Error('bad position')
+      return {next:()=>k===1?s.watch:onward.next(s)}
+    }
+  }
+  const {v12dTurn,v13Reserve}=M,s={watch:'hold',backup:'charge'}
+  assert.equal(imitationTurn(M,s,{arm:1}).next(),'hold')
+  assert.equal(calls,0)
+  assert.equal(imitationTurn(M,s,{arm:2}).next(),'charge')
+  assert.equal(calls,1)
+  assert.throws(()=>imitationTurn(M,{fail:true},{arm:1}),/bad position/)
+  assert.equal(M.v12dTurn,v12dTurn)
+  assert.equal(M.v13Reserve,v13Reserve)
+  assert.equal(M.v1312Turn(s,{arm:1}).next(),'hold')
+  assert.equal(calls,2)
+})
+
 function frame(rand,c){
   return {state:Array.from({length:S},rand),features:Array.from({length:c},()=>Array.from({length:A},rand)),
     bias:Array.from({length:c},()=>rand()-.5)}

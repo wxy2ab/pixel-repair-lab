@@ -372,6 +372,18 @@ class Trainer(unittest.TestCase):
         games = league.read_json(run / f'iter-{it:04d}' / 'games.json')
         return sum(g['toy']['marked'] for g in games) / sum(g['frames']['policy'] for g in games)
 
+    def test_checkpoint_can_block_training_after_the_baseline(self):
+        calls = []
+        def stop(run, it, row, result):
+            calls.append((it, row, result['v1312Greedy']['paired']))
+            raise InterruptedError('review baseline')
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(InterruptedError):
+            league.main(['train', '--run', 'gate', '--workers', '1', '--iterations', '1',
+                         '--train_maps', '36-47', '--eval_maps', '0-2', '--eval_rivals', 'v1312',
+                         '--eval_greedy', '1', '--hidden', '8', '--action', '6'], checkpoint=stop)
+        self.assertEqual(calls, [(0, None, 9)])
+        self.assertFalse((league.HOME / 'gate' / 'iter-0001').exists())
+
     def test_rollouts_written_by_node_are_read_whole_and_in_part(self):
         out = Path(self.folder.name) / 'one.mvlg'
         model = Path(self.folder.name) / 'model.json'
@@ -475,8 +487,9 @@ class Trainer(unittest.TestCase):
             self.assertEqual(sorted(environment['files']), [
                 'scripts/mistvale-rl-league-policy.mjs', 'scripts/mistvale-rl-league-rollout.mjs',
                 'scripts/mistvale-rl-league-worker.mjs', 'scripts/mistvale_rl_league.py',
-                'scripts/mistvale_rl_league_learn.py', 'tests/mistvale-rl-league-rollout.test.mjs',
-                'tests/mistvale-rl-league-toy-worker.mjs', 'tests/test_mistvale_rl_league.py'])
+                'scripts/mistvale_rl_league_learn.py', 'scripts/mistvale_rl_league_schedule.py',
+                'tests/mistvale-rl-league-rollout.test.mjs', 'tests/mistvale-rl-league-toy-worker.mjs',
+                'tests/test_mistvale_rl_league.py', 'tests/test_mistvale_rl_league_schedule.py'])
             self.assertTrue(all(len(x) == 64 for x in environment['files'].values()))
             self.assertIn('iter 13', z.read('toy/train.log').decode() + 'iter 13')
             self.assertEqual(len(z.read('toy/metrics.jsonl').splitlines()), len(league.read_rows(run / 'metrics.jsonl')))
@@ -679,6 +692,9 @@ class Trainer(unittest.TestCase):
         self.assertLess(by[('hint self', 256)]['hints']['taken'], .6)
         self.assertNotIn('hints', by[('self', 128)])
         self.assertEqual([r['arm'] for r in report['plans']], ['mentor', 'imitation', 'reinforcement'])
+        for row in report['plans']:
+            self.assertEqual(row['workers'], 2)
+            self.assertAlmostEqual(row['collectSeconds'], row['games'] * row['secondsPerGame'] / 2)
         self.assertTrue(all(48 <= r['games'] <= 384 and r['games'] % 12 == 0 for r in report['plans']))
         self.assertLess(report['learner']['logpDrift'], 2e-5)
         self.assertGreater(report['learner']['frames'], 400)
