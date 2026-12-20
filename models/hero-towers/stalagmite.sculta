@@ -1,0 +1,23 @@
+# title 石笋 / Stalagmites
+# Crystal Hollows decor, 2.2 m. Three wet grey-violet cones (2.2, 1.4 and
+# 0.9 m) grow from the cave floor. Each is stacked from tapered hexagonal
+# drums whose upper drum overhangs the one below, so a ring ridge marks every
+# joint; the lower drums are darker. The tallest ends in a small violet
+# crystal (not glowing). Footprint radius 0.8.
+def wet(m) = m | mat("wet cave stone", color=(.5,.46,.58), roughness=.45)
+def dark(m) = m | mat("wet cave dark", color=(.4,.37,.48), roughness=.5)
+def violet(m) = m | mat("violet crystal", color=(.62,.36,.95), roughness=.3)
+def drum(r0,r1,h,zb,a) = cone(r0,r1,h,segs=6,z0=zb) | rot(0,0,a)
+# Each stalagmite leans a few degrees and sinks 3 cm so its foot stays buried.
+def tall(m) = m | rot(-3,2,0) | move(-.12,.12,-.03)
+def mid(m) = m | rot(4,5,0) | move(.4,-.1,-.03)
+def small(m) = m | rot(5,-6,0) | move(-.34,-.4,-.03)
+
+root__tall_foot = dark(tall(drum(.4,.25,.88,0,0)))
+root__tall_drum = wet(tall(drum(.3,.15,.74,.82,20)))
+root__tall_tip = wet(tall(drum(.2,0,.6,1.5,40)))
+root__crystal = violet(tall(revolve([(0,1.93),(.085,2.03),(0,2.26)],segs=6) | rot(0,0,10)))
+root__mid_foot = dark(mid(drum(.3,.19,.68,0,10)))
+root__mid_tip = wet(mid(drum(.23,0,.82,.62,30)))
+root__small_foot = dark(small(drum(.21,.13,.44,0,25)))
+root__small_tip = wet(small(drum(.16,0,.54,.4,5)))

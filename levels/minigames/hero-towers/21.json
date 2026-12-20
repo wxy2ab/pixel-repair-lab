@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-21",
+  "game": "hero-towers",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "霜岭 · 雪松营地",
+    "en": "Frostpeak · Cedar Camp"
+  }
+}

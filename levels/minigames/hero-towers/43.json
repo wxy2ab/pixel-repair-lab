@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-43",
+  "game": "hero-towers",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "熔炉山 · 硫磺泉",
+    "en": "Emberforge · Sulfur Springs"
+  }
+}

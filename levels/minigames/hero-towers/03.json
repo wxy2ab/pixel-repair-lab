@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-03",
+  "game": "hero-towers",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "翠谷 · 石桥哨站",
+    "en": "Greenvale · Stonebridge Post"
+  }
+}

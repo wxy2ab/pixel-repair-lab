@@ -1,0 +1,107 @@
+# title 古老箭楼 / Old watchtower
+# Neutral tower. Four splayed, weathered log legs on a stone foot carry a plank
+# deck whose top (Z=1.9) seats the repeating crossbow (head). A small hipped
+# roof shelters the back half of the deck on four posts, so the crossbow
+# stays in view from the high camera whichever way it turns. Posts and
+# parapet stay outside the crossbow's 0.5 m swing.
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def owood(m) = m | mat("weathered wood", color=(.5,.44,.36), roughness=.9)
+def odark(m) = m | mat("weathered dark wood", color=(.34,.29,.24), roughness=.9)
+def fresh(m) = m | mat("new plank", color=(.74,.56,.34), roughness=.8)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def ash(m) = m | mat("ash wood", color=(.78,.64,.44), roughness=.75)
+def sinew(m) = m | mat("bowstring", color=(.36,.28,.22), roughness=.8)
+def shingle(m) = m | mat("faded roof", color=(.5,.3,.25), roughness=.75)
+def red(m) = m | mat("red roof", color=(.72,.24,.2), roughness=.62)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+# A leg leans in 5.5 degrees along the diagonal: foot at (.52,.52,.3), head
+# at (.42,.42,1.77).
+def leg(m) = m | rot(0,0,-45) | rot(0,-5.5,0) | move(.67,0,1.03) | rot(0,0,45) | mirror(x) | mirror(y)
+# The roof: eaves at Z=2.94 over X -.68..68 and Y -.12..68, ridge at Z=3.16
+# along Y=.28, every face pitched 28.8 degrees (rise .55 per metre). onroof
+# lays a flat piece on the front face at (x, y), lifted o off the shingles;
+# onend does the same on the right hip end.
+def onroof(m,x,y,o) = m | rot(28.81,0,0) | move(x, y-.4819*o, 2.94+.55*(y+.12)+.8762*o)
+def onend(m,x,y,o) = m | rot(0,28.81,0) | move(x+.4819*o, y, 2.94+.55*(.68-x)+.8762*o)
+
+# Level 1: stone foot, legs, girts and cross braces, deck with joists, a
+# gapped parapet, roof posts, eave frame and the faded hip roof.
+base__foot = mstone(box(1.4,1.4,.3,z0=0) | bevel(vertical,.14))
+base__stones = dstone(box(.26,.08,.14,at=(-.3,-.71,.11)) | add(box(.2,.08,.12,at=(.34,-.71,.2))) | add(box(.08,.24,.13,at=(.71,.2,.13))) | add(box(.08,.2,.12,at=(-.71,-.15,.2))))
+base__legs = owood(leg(box(.12,.12,1.48)))
+base__girts = odark(box(1.06,.07,.09,at=(0,.53,.95)) | mirror(y))
+base__girts2 = odark(box(.07,1.06,.09,at=(.53,0,.95)) | mirror(x))
+base__braces = odark(box(1.14,.04,.07) | rot(0,-39.3,0) | move(0,-.55,1.36) | mirror(x) | mirror(y))
+base__sidebraces = odark(box(.04,1.13,.07) | rot(30.2,0,0) | move(.55,0,.63) | mirror(x))
+base__deck = owood(box(1.3,1.3,.12,z0=1.78) | bevel(vertical,.1))
+base__joists = odark(box(1.44,.1,.1,at=(0,.32,1.73)) | mirror(y))
+base__boards = odark(box(.44,.05,.24,at=(-.39,-.625,2.02)) | add(box(.44,.05,.24,at=(.39,-.625,2.02))) | add(box(1.3,.05,.24,at=(0,.625,2.02))))
+base__sideboards = odark(box(.05,1.2,.24,at=(.625,0,2.02)) | add(box(.05,.82,.2,at=(-.625,-.19,2.0))))
+base__posts = odark(box(.09,.09,1.04,at=(.58,-.02,2.42)) | add(box(.09,.09,1.04,at=(.58,.58,2.42))) | mirror(x))
+base__eaves = odark(extrude2d([(-.635,-.075),(.635,-.075),(.635,.635),(-.635,.635)],2.88,2.94,holes=[[(-.525,.035),(-.525,.525),(.525,.525),(.525,.035)]]))
+base__roof = shingle(side(extrude2d([(-.12,2.94),(.68,2.94),(.28,3.16)],-.68,.68)) | intersect(front(extrude2d([(-.68,2.94),(.68,2.94),(0,3.314)],-.68,.12))))
+base__flagpole = odark(box(.03,.03,.3,at=(.58,-.02,3.05)))
+
+# Tintable cloth: a pennant on the flagpole and patches nailed over holes in
+# the roof and the front parapet, with dark cross-stitching.
+trim__flag = tint(front(extrude2d([(0,0),(.26,-.05),(0,-.1)],-.008,.008)) | move(.595,-.02,3.2))
+trim__patches = tint(onroof(box(.18,.16,.02),-.26,.06,.011) | add(box(.18,.02,.15,at=(.38,-.655,2.03))))
+trim__stitches = shade(onroof(box(.2,.02,.012) | rot(0,0,40),-.26,.06,.026) | add(box(.18,.012,.02) | rot(0,40,0) | move(.38,-.668,2.03)))
+trim__stitches2 = shade(onroof(box(.2,.02,.012) | rot(0,0,-40),-.26,.06,.026) | add(box(.18,.012,.02) | rot(0,-40,0) | move(.38,-.668,2.03)))
+
+# Level 2: repairs in new planks: a fresh fascia on the deck front, a new
+# brace across the right flank and boards nailed over the parapet gaps.
+tier2__fascia = fresh(box(1.1,.04,.1,at=(0,-.665,1.83)))
+tier2__brace = fresh(box(.045,1.1,.07) | rot(-33,0,0) | move(.575,0,1.36))
+tier2__boards = fresh(box(.05,.36,.18,at=(-.632,.43,2.0)) | add(box(.46,.035,.07,at=(-.39,-.66,2.08))))
+tier2__step = fresh(box(.5,.24,.05,at=(0,-.6,.325)))
+
+# Level 3: iron bands strapped round each leg and round the stone foot, plus
+# iron corner brackets under the deck.
+tier3__bands = iron(leg(box(.15,.15,.06,at=(0,0,-.42)) | add(box(.15,.15,.06,at=(0,0,.42)))))
+tier3__hoop = iron(box(1.43,1.43,.05,z0=.2) | bevel(vertical,.15))
+tier3__brackets = iron(box(.2,.2,.04,at=(.56,.56,1.76)) | mirror(x) | mirror(y))
+
+# Level 4: the mended roof: new red shingle patches, fresh hip boards and a
+# fresh ridge cap.
+tier4__shingles = red(onroof(box(.2,.15,.022),.2,0,.012) | add(onroof(box(.17,.14,.022),0,.19,.012)) | add(onend(box(.15,.17,.022),.53,.3,.012)))
+def hip(m) = m | rot(21.25,0,0) | rot(0,0,45) | move(.48,-.2,3.065) | mirror(x)
+tier4__hips = fresh(hip(box(.045,.62,.03)) | move(0,.28,0))
+tier4__backhips = fresh(hip(box(.045,.62,.03)) | rot(0,0,180) | move(0,.28,0))
+tier4__ridge = fresh(box(.6,.07,.04,at=(0,.28,3.175)))
+
+# Head: repeating crossbow on a swivel, pointing -Y. Swivel, post, stock, bolt
+# magazine with an iron band, cocking lever, prod with iron tips, string and
+# a loaded bolt. Pivot at the origin.
+head__swivel = iron(cyl(.15,.06,segs=8,z0=0))
+head__post = odark(box(.1,.1,.2,z0=.04))
+head__stock = wood(box(.1,.74,.08,at=(0,.04,.28)))
+head__magazine = wood(box(.13,.3,.16,at=(0,-.08,.4)))
+head__band = iron(box(.15,.04,.18,at=(0,-.12,.4)))
+head__lever = dwood(box(.025,.59,.03) | rot(26.1,0,0) | move(.085,.015,.43)) | mirror(x)
+head__handle = iron(box(.2,.04,.04,at=(0,.28,.56)))
+head__prod = ash(extrude2d([(-.44,-.18),(-.3,-.27),(-.14,-.31),(0,-.32),(.14,-.31),(.3,-.27),(.44,-.18),(.42,-.15),(.28,-.23),(.13,-.265),(0,-.275),(-.13,-.265),(-.28,-.23),(-.42,-.15)],.26,.32))
+head__tips = iron(box(.05,.06,.08,at=(.43,-.165,.29))) | mirror(x)
+head__string = sinew(box(.434,.012,.012) | rot(0,0,7.94) | move(.215,-.19,.29)) | mirror(x)
+head__bolt = wood(box(.025,.16,.025,at=(0,-.3,.345)))
+head__point = iron(cone(.03,0,.08,segs=4,z0=0) | rot(90,0,0) | move(0,-.38,.345))
+
+# Preview only: the crossbow at its pivot height (the game ignores preview__).
+preview__swivel = head__swivel | move(0,0,1.9)
+preview__post = head__post | move(0,0,1.9)
+preview__stock = head__stock | move(0,0,1.9)
+preview__magazine = head__magazine | move(0,0,1.9)
+preview__band = head__band | move(0,0,1.9)
+preview__lever = head__lever | move(0,0,1.9)
+preview__handle = head__handle | move(0,0,1.9)
+preview__prod = head__prod | move(0,0,1.9)
+preview__tips = head__tips | move(0,0,1.9)
+preview__string = head__string | move(0,0,1.9)
+preview__bolt = head__bolt | move(0,0,1.9)
+preview__point = head__point | move(0,0,1.9)

@@ -1,0 +1,38 @@
+# title 帐篷 / Tent
+# Camp decor, 1.15 m to the ridge. An A-frame canvas tent 1.7 m long (Y) and
+# 1.4 m wide: two canvas slopes over a ridge pole whose ends stick out front
+# and back, and a closed back. The front panel's door flaps are tied back
+# beside a triangular doorway that shows the dark interior. Two darker
+# patches are sewn onto the slopes, and four guy ropes run from the pole
+# ends to pegs in the ground.
+def canvas(m) = m | mat("canvas", color=(.86,.8,.66), roughness=.9)
+def patch(m) = m | mat("canvas patch", color=(.66,.58,.44), roughness=.9)
+def flap(m) = m | mat("canvas flap", color=(.76,.69,.54), roughness=.9)
+def gloom(m) = m | mat("tent interior", color=(.16,.12,.1), roughness=1)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def cord(m) = m | mat("rope", color=(.8,.68,.46), roughness=.9)
+def face(p) = p | rot(90,0,0)
+# Slope frames: 2D x runs up the slope from the bottom edge (negated on the
+# right slope), 2D y along Y, and extrusion outwards from the canvas.
+def left_slope(p) = p | rot(0,-58.67,0) | move(-.7,0,0)
+def right_slope(p) = p | rot(0,58.67,0) | move(.7,0,0)
+# A thin three-sided cord between two points.
+def len3(a, b, c) = sqrt(a*a+b*b+c*c)
+def guy(x0, y0, z0, x1, y1, z1) = extrude2d([(-.009,-.005),(.009,-.005),(0,.01)], -len3(x1-x0,y1-y0,z1-z0)/2, len3(x1-x0,y1-y0,z1-z0)/2)
+  | rot(0, deg(acos((z1-z0)/len3(x1-x0,y1-y0,z1-z0))), deg(atan2(y1-y0,x1-x0))) | move((x0+x1)/2,(y0+y1)/2,(z0+z1)/2)
+
+# Canvas: 2.5 cm thick slopes; the end panels sit inside their edges.
+root__canvas = canvas(face(extrude2d([(-.7,0),(0,1.15),(.7,0),(.671,0),(0,1.102),(-.671,0)], -.85, .85)))
+root__back = canvas(face(extrude2d([(-.68,0),(.68,0),(0,1.11)], -.845, -.815)))
+root__front = canvas(face(extrude2d([(-.68,0),(.68,0),(0,1.11)], .815, .845)))
+root__doorway = gloom(face(extrude2d([(-.4,0),(.4,0),(0,.95)], .835, .853)))
+root__flaps = flap(face(extrude2d([(-.4,0),(0,.95),(-.5,.2)], .84, .86)) | mirror(x))
+root__patch_left = patch(left_slope(extrude2d([(.3,.15),(.62,.18),(.6,.5),(.28,.47)], -.004, .008)))
+root__patch_right = patch(right_slope(extrude2d([(-.55,-.46),(-.57,-.16),(-.82,-.18),(-.8,-.44)], -.004, .008)))
+
+# Ridge pole, hidden in the ridge except for its two ends.
+root__ridge_pole = wood(box(.05,1.9,.05,at=(0,0,1.06)))
+root__guys_left = cord(guy(0,-.92,1.06,-.42,-1.08,.05) | mirror(y))
+root__guys_right = cord(guy(0,-.92,1.06,.42,-1.08,.05) | mirror(y))
+root__pegs = dwood(cone(.04,0,.12,segs=4,at=[(-.42,-1.08,.06),(.42,-1.08,.06),(-.42,1.08,.06),(.42,1.08,.06)]))

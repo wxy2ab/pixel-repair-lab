@@ -1,0 +1,24 @@
+# title 原木堆 / Log pile
+# Woodcutter-camp decor, about 1.0 x 0.6 x 0.5 m. Six pentagonal logs lie
+# along X in a 3-2-1 stack. Each log is a bark shell with a lighter core that
+# pokes out of both ends as the cut face. Lengths and rolls vary a little.
+def bark(m) = m | mat("log bark", color=(.42,.27,.16), roughness=.9)
+def endwood(m) = m | mat("log end", color=(.88,.7,.46), roughness=.8)
+def log(px,py,pz,len,roll) = cyl(.105,len,segs=5,axis=x) | rot(roll,0,0) | move(px,py,pz)
+def core(px,py,pz,len,roll) = cyl(.074,len+.016,segs=5,axis=x) | rot(roll,0,0) | move(px,py,pz)
+
+# Bottom row rests on a flat face.
+root__log_a = bark(log(.02,-.205,.085,.96,180))
+root__end_a = endwood(core(.02,-.205,.085,.96,180))
+root__log_b = bark(log(-.02,0,.085,1,180))
+root__end_b = endwood(core(-.02,0,.085,1,180))
+root__log_c = bark(log(.03,.205,.085,.94,180))
+root__end_c = endwood(core(.03,.205,.085,.94,180))
+# Middle row sits in the grooves, rolled a little.
+root__log_d = bark(log(-.01,-.103,.258,.92,170))
+root__end_d = endwood(core(-.01,-.103,.258,.92,170))
+root__log_e = bark(log(.025,.103,.258,.96,190))
+root__end_e = endwood(core(.025,.103,.258,.96,190))
+# One log on top.
+root__log_f = bark(log(0,0,.43,.88,180))
+root__end_f = endwood(core(0,0,.43,.88,180))

@@ -1,0 +1,14 @@
+# title 集结旗 / Rally flag
+# Rally point marker. A 0.9 m pole in a small earth mound; the blue pennant
+# flies towards +X with its face to the -Y camera side.
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def blue(m) = m | mat("blue", color=(.22,.42,.78), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def face(p) = p | rot(90,0,0)
+
+root__mound = dark(cone(.13,.07,.07,segs=6,at=(0,0,.035)))
+root__pole = wood(cyl(.025,.84,segs=6,at=(0,0,.42)))
+root__finial = gold(cone(.045,0,.09,segs=6,at=(0,0,.855)))
+root__pennant = blue(face(extrude2d([(.02,.81),(.42,.69),(.02,.55)],-.012,.012)))
+root__band = gold(face(extrude2d([(.02,.815),(.09,.795),(.09,.585),(.02,.565)],-.018,.018)))

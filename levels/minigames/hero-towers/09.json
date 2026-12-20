@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-09",
+  "game": "hero-towers",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "翠谷 · 灯塔湖",
+    "en": "Greenvale · Lantern Lake"
+  }
+}

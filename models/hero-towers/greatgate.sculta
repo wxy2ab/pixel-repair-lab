@@ -1,0 +1,83 @@
+# title 巨城门 / Great gate
+# Gatehouse of the giant city wall, 6.0 x 3.5, brazier flames to Z=6.8. Two
+# massive square towers (x 1.55..3.0 each side) with battered plinths and
+# corbelled, crenellated tops (floor Z=5.9) flank a dark stone portal. Its
+# closed oak doors are studded with iron: studs and bands form the door face
+# at y=-1.75, the planks sit at y=-1.70. The raised portcullis hangs in the
+# arch head over the doors. A machicolated, crenellated walkway (floor
+# Z=4.82) with a portcullis winch house joins the towers, and a fire brazier
+# burns on each tower top. Wall sections attach to the outer tower faces at
+# x=+-3.0, flat for |y| <= 1.65 from Z=0 to 6.14.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def oak(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def black(m) = m | mat("black iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def blue(m) = m | mat("blue banner", color=(.22,.42,.78), roughness=.6)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def fire(m) = m | mat("fire", color=(1,.5,.12), emissive=(1,.45,.08))
+def face(p) = p | rot(90,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Towers: battered plinth, shaft, a mid-stone string course, corbels under
+# an overhanging band whose top (Z=5.9) is the tower floor, a parapet ring
+# with eight merlons, a trap hatch and an arrow slit on the front.
+root__plinths = dark(side([(-1.75,0),(1.75,0),(1.75,.3),(1.65,.8),(-1.65,.8),(-1.75,.3)],1.45,3.0) | mirror(x))
+root__towers = light(box(1.45,3.3,4.8,z0=.8,at=(2.275,0,0)) | mirror(x))
+root__courses = mid(box(1.49,3.36,.16,z0=3.1,at=(2.235,0,0)) | mirror(x))
+root__corbels = mid(box(.22,.1,.26,at=[(1.75,-1.7,5.47),(2.275,-1.7,5.47),(2.8,-1.7,5.47)]) | mirror(x))
+root__bands = mid(box(1.55,3.5,.3,z0=5.6,at=(2.225,0,0)) | mirror(x))
+root__parapets = light(extrude2d([(1.45,-1.75),(3.0,-1.75),(3.0,1.75),(1.45,1.75)],5.9,6.14,
+  holes=[[(1.67,-1.53),(2.78,-1.53),(2.78,1.53),(1.67,1.53)]]) | mirror(x))
+root__merlons = light(box(.34,.22,.36,z0=6.14,at=[(1.62,-1.64,0),(2.83,-1.64,0),(1.62,1.64,0),(2.83,1.64,0),
+  (2.225,-1.64,0),(2.225,1.64,0)]) | add(box(.22,.34,.36,z0=6.14,at=[(2.89,0,0),(1.56,0,0)])) | mirror(x))
+root__hatches = dwood(box(.42,.42,.03,at=(2.225,.75,5.9)) | mirror(x))
+root__slits = shade(box(.12,.06,.6,at=(2.275,-1.67,1.95)) | mirror(x))
+
+# Blue banners with gold emblems hang down the tower fronts.
+root__banners = blue(face(extrude2d([(1.95,5.25),(2.6,5.25),(2.6,3.55),(2.275,3.25),(1.95,3.55)],1.665,1.69)) | mirror(x))
+root__emblems = gold(face(extrude2d([(2.275,4.85),(2.45,4.5),(2.275,4.15),(2.1,4.5)],1.69,1.71)) | mirror(x))
+root__banner_rods = iron(box(.75,.06,.06,at=(2.275,-1.69,5.28)) | mirror(x))
+
+# Central block between the towers. Its walkway (floor Z=4.82) runs between
+# a machicolated front parapet and a low back parapet, both crenellated; a
+# small timber winch house for the portcullis stands on it.
+root__gatehouse = light(box(3.2,3.0,4.8,z0=0))
+root__walkway = mid(box(3.1,2.8,.04,at=(0,-.1,4.8)))
+root__walkway_front = mid(box(3.1,.25,.55,z0=4.55,at=(0,-1.625,0)))
+root__walkway_corbels = mid(box(.2,.1,.25,at=[(-1.2,-1.55,4.425),(-.6,-1.55,4.425),(0,-1.55,4.425),(.6,-1.55,4.425),(1.2,-1.55,4.425)]))
+root__walkway_merlons = light(box(.34,.25,.4,z0=5.1,at=[(-1.25,-1.625,0),(-.62,-1.625,0),(0,-1.625,0),(.62,-1.625,0),(1.25,-1.625,0)]))
+root__back_parapet = light(box(3.1,.2,.3,z0=4.8,at=(0,1.4,0)))
+root__back_merlons = light(box(.34,.2,.32,z0=5.1,at=[(-1.25,1.4,0),(-.62,1.4,0),(0,1.4,0),(.62,1.4,0),(1.25,1.4,0)]))
+root__winch_house = oak(box(1.0,.7,.6,z0=4.82,at=(0,.65,0)))
+root__winch_roof = slate(side([(.22,5.38),(1.08,5.38),(.65,5.7)],-.6,.6))
+root__winch_door = dwood(box(.3,.03,.44,z0=4.82,at=(0,.29,0)))
+
+# Portal: dark voussoir frame (face y=-1.72), keystone and gold crest, the
+# dark arch head with the raised portcullis, and the studded double doors.
+root__portal = dark(face(extrude2d([
+  (-1.35,0),(-1.05,0),(-1.05,2.6),(-.98,2.98),(-.78,3.3),(-.44,3.53),(0,3.62),(.44,3.53),(.78,3.3),(.98,2.98),(1.05,2.6),
+  (1.05,0),(1.35,0),(1.35,2.6),(1.26,3.1),(1.0,3.52),(.57,3.84),(0,3.97),(-.57,3.84),(-1.0,3.52),(-1.26,3.1),(-1.35,2.6)
+],1.5,1.72)))
+root__keystone = mid(face(extrude2d([(-.17,3.56),(.17,3.56),(.24,4.06),(-.24,4.06)],1.5,1.74)))
+root__crest = gold(face(extrude2d([(-.15,4.0),(.15,4.0),(.15,3.84),(0,3.68),(-.15,3.84)],1.74,1.75)))
+root__arch_head = shade(face(extrude2d([(-1.05,2.6),(1.05,2.6),(.98,2.98),(.78,3.3),(.44,3.53),(0,3.62),(-.44,3.53),(-.78,3.3),(-.98,2.98)],1.49,1.52)))
+root__portcullis = black(box(.07,.07,.66,z0=2.68,at=[(-.8,-1.6,0),(.8,-1.6,0)]) | add(box(.07,.07,.92,z0=2.68,at=[(-.48,-1.6,0),(.48,-1.6,0)]))
+  | add(box(.07,.07,1.02,z0=2.68,at=[(-.16,-1.6,0),(.16,-1.6,0)])))
+root__portcullis_bars = black(box(2.08,.06,.07,at=[(0,-1.64,2.78),(0,-1.64,3.18)]))
+root__teeth = black(cone(.05,0,.12,segs=4) | rot(180,0,0) | move(0,-1.6,2.68) | array(6,(.32,0,0)) | move(-.8,0,0))
+root__doors = oak(box(2.1,.2,2.6,z0=0,at=(0,-1.6,0)))
+root__door_seam = dwood(box(.05,.02,2.6,z0=0,at=(0,-1.71,0)))
+root__door_bands = iron(box(2.1,.03,.14,at=[(0,-1.715,.5),(0,-1.715,1.35),(0,-1.715,2.2)]))
+root__studs = black(cone(.045,0,.05,segs=4,rot=(90,0,0),at=[(-0.75,-1.725,0.92),(-0.3,-1.725,0.92),(0.3,-1.725,0.92),(0.75,-1.725,0.92),(-0.75,-1.725,1.78),(-0.3,-1.725,1.78),(0.3,-1.725,1.78),(0.75,-1.725,1.78),(-0.75,-1.725,2.42),(-0.3,-1.725,2.42),(0.3,-1.725,2.42),(0.75,-1.725,2.42)]))
+root__back_arch = shade(face(extrude2d([(-1.05,0),(1.05,0),(1.05,2.6),(.78,3.3),(0,3.62),(-.78,3.3),(-1.05,2.6)],-1.52,-1.49)))
+
+# Braziers on the tower floors: an iron stand, a black bowl and a flame
+# (fire effect spot at (+-2.225, -0.35, 6.5)).
+root__brazier_stands = iron(cone(.13,.08,.36,segs=6,z0=5.9) | move(2.225,-.35,0) | mirror(x))
+root__brazier_bowls = black(cone(.14,.32,.2,segs=8,z0=6.24) | move(2.225,-.35,0) | mirror(x))
+root__flames = fire(cone(.26,0,.48,segs=6,z0=6.32) | rot(0,0,30) | move(2.225,-.35,0) | mirror(x))

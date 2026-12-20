@@ -1,0 +1,67 @@
+# title 联排屋 / Row houses
+# Three narrow attached town houses, 4.4 m (X) by 1.8 m (Y), the tallest
+# roof at Z=3.6. Each turns its steep gable to the street (-Y, facades at
+# y=-0.78) on a shared stone footing:
+#   left   x -2.15..-0.75  cream plaster, blue roof, apex Z=3.12;
+#   middle x -0.75..0.75   ochre plaster, red roof, three storeys, apex 3.6,
+#          a bakery whose shop window glows warmly, centre (0.2, -0.8, 0.64),
+#          with a hanging sign;
+#   right  x 0.75..2.15    rose plaster, slate roof, apex 2.92.
+# Dark timber floor beams, dark blue windows (one lit on the left house's
+# upper floor, centre (-1.1, -0.8, 1.5)), plank doors and a flower box.
+# Chimney flue openings, where smoke can rise: (-1.72, 0.36, 3.35) and
+# (1.78, 0.36, 3.05).
+def cream(m) = m | mat("cream plaster", color=(.93,.88,.74), roughness=.9)
+def ochre(m) = m | mat("ochre plaster", color=(.92,.74,.44), roughness=.9)
+def rose(m) = m | mat("rose plaster", color=(.85,.58,.53), roughness=.9)
+def blue(m) = m | mat("blue roof", color=(.22,.42,.78), roughness=.6)
+def red(m) = m | mat("red roof", color=(.72,.24,.2), roughness=.75)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.88)
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.88)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def glass(m) = m | mat("dark blue window", color=(.16,.22,.38), roughness=.4)
+def lit(m) = m | mat("lit window", color=(1,.78,.42), emissive=(1,.66,.28), roughness=.5)
+def iron(m) = m | mat("dark iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def bloom(m) = m | mat("flowers", color=(.92,.34,.42), roughness=.7)
+def soot(m) = m | mat("soot", color=(.08,.07,.07), roughness=1)
+def face(p) = p | rot(90,0,0)
+# A house body: walls from x0 to x1 up to the eave, a gable up to the apex,
+# 1.56 deep; its roof is a thick chevron overhanging front and back.
+def body(x0,x1,eave,apex) = face(extrude2d([(x0,.1),(x1,.1),(x1,eave),((x0+x1)/2,apex-.13),(x0,eave)],-.78,.78))
+def roof(x0,x1,eave,apex) = face(extrude2d([(x0-.05,eave-.05),((x0+x1)/2,apex),(x1+.05,eave-.05),(x1-.08,eave-.05),
+  ((x0+x1)/2,apex-.14),(x0+.08,eave-.05)],-.9,.88))
+
+root__footing = stone(box(4.3,1.6,.12,z0=0))
+root__left = cream(body(-2.15,-.75,1.95,3.12))
+root__middle = ochre(body(-.75,.75,2.42,3.6))
+root__right = rose(body(.75,2.15,1.8,2.92))
+root__roof_left = blue(roof(-2.15,-.75,1.95,3.12))
+root__roof_middle = red(roof(-.75,.75,2.42,3.6))
+root__roof_right = slate(roof(.75,2.15,1.8,2.92))
+
+# Chimneys through the back of the left and right roofs.
+root__chimneys = lstone(box(.24,.24,1.3,z0=2.0,at=(-1.72,.36,0)) | add(box(.24,.24,1.0,z0=2.0,at=(1.78,.36,0))))
+root__chimney_caps = stone(box(.32,.32,.06,z0=3.24,at=(-1.72,.36,0)) | add(box(.32,.32,.06,z0=2.94,at=(1.78,.36,0))))
+root__flues = soot(box(.13,.13,.06,z0=3.29,at=(-1.72,.36,0)) | add(box(.13,.13,.06,z0=2.99,at=(1.78,.36,0))))
+
+# Floor beams across each facade.
+root__beams = dwood(box(1.38,.04,.07,at=[(-1.45,-.8,1.06),(1.45,-.8,1.0)]) | add(box(1.48,.04,.07,at=[(0,-.8,1.1),(0,-.8,1.78)])))
+
+# Doors on the footing.
+root__doors = wood(box(.38,.05,.78,z0=.12,at=[(-1.8,-.79,0),(-.42,-.79,0),(1.84,-.79,0)]))
+
+# Windows: ground floor, upper floors and one in each gable.
+root__windows = glass(box(.3,.05,.36,at=[(-1.1,-.79,.64),(-1.8,-.79,1.5),
+  (-.35,-.79,1.43),(.35,-.79,1.43),(-.35,-.79,2.1),(.35,-.79,2.1),(1.12,-.79,.62),(1.12,-.79,1.4),(1.8,-.79,1.4)])
+  | add(box(.22,.05,.28,at=[(-1.45,-.79,2.42),(0,-.79,2.88),(1.45,-.79,2.22)])))
+root__lit = lit(box(.3,.05,.36,at=(-1.1,-.79,1.5)))
+root__shop_window = lit(box(.62,.05,.44,at=(.2,-.79,.64)))
+root__shop_frame = dwood(box(.72,.04,.54,at=(.2,-.785,.64)))
+root__flowerbox = wood(box(.4,.12,.1,at=(-1.1,-.84,.42)))
+root__flowers = bloom(box(.36,.08,.07,at=(-1.1,-.84,.5)))
+
+# Bakery sign hanging from an iron bracket by the shop door.
+root__bracket = iron(box(.03,.12,.03,at=(-.7,-.84,1.0)))
+root__sign = wood(box(.04,.08,.2,at=(-.7,-.86,.86)))

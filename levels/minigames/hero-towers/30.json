@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-30",
+  "game": "hero-towers",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "霜岭 · 冰川王座",
+    "en": "Frostpeak · Glacier Throne"
+  }
+}

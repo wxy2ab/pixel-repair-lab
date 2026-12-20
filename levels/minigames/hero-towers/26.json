@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-26",
+  "game": "hero-towers",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "霜岭 · 极光平原",
+    "en": "Frostpeak · Aurora Flats"
+  }
+}

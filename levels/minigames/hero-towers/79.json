@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-79",
+  "game": "hero-towers",
+  "order": 79,
+  "scenario": 79,
+  "title": {
+    "zh": "风暴高原 · 雷云之巅",
+    "en": "Stormcrest Heights · Stormcloud Summit"
+  }
+}

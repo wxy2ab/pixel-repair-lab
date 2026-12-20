@@ -1,0 +1,42 @@
+# title 召唤师 / Conjurer
+# Enemy summoner, 1.2 m. Metres, Z up, facing -Y, robe hem on Z=0.
+# Pointed dark-violet hood with glowing eyes, bone spikes on the shoulders,
+# a skull clasp and bony hands. The left hand is raised; the right hand
+# reaches over an open grimoire floating in front, its runes glowing at about
+# (0, -0.41, 0.68). A thin, faintly glowing summoning ring lies under the
+# book, centred at (0, -0.44, 0.06) with an outer radius of 0.27. It floats
+# 5 cm up so the road ribbon (y 0.04) and blob shadow do not cover it.
+def robe(m) = m | mat("conjurer robe", color=(.3,.16,.44), roughness=.85)
+def deep(m) = m | mat("conjurer shadow", color=(.18,.1,.27), roughness=.9)
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.6)
+def cover(m) = m | mat("grimoire cover", color=(.4,.2,.14), roughness=.75)
+def page(m) = m | mat("grimoire pages", color=(.93,.87,.7), roughness=.8)
+def rune(m) = m | mat("grimoire runes", color=(.72,.42,1), emissive=(.7,.35,1))
+def eye(m) = m | mat("conjurer eyes", color=(.86,.55,1), emissive=(.75,.4,1))
+def ring(m) = m | mat("summoning ring", color=(.5,.28,.78), emissive=(.3,.14,.5))
+def ngon(r,n) = [(r*cos(rad(360*i/n+180/n)), r*sin(rad(360*i/n+180/n))) for i in range(n)]
+# Open-book cross sections in (x, z), extruded along the spine (y).
+def book(pts,d) = extrude2d(pts,-d,d) | rot(90,0,0)
+
+root__robe = robe(cone(.3,.15,.88,segs=8)) | rot(0,0,22.5) | move(0,0,.44)
+root__mantle = deep(cone(.25,.11,.1,segs=6,at=(0,.01,.9)))
+# Tall pointed hood over a shadowed face with two glowing eyes.
+root__hood = robe(cone(.17,0,.36,segs=6)) | rot(-14,0,0) | move(0,.02,1.03)
+root__face = deep(box(.13,.06,.13,at=(0,-.12,.97)))
+root__eyes = eye(cone(.024,0,.02,segs=4) | rot(-90,0,0) | move(.034,-.16,.985) | mirror(x))
+# Bone spikes fanning from both shoulders and a skull clasp on the chest.
+root__spikes = bone(cone(.035,0,.2,segs=4) | rot(0,38,0) | move(.25,.03,.98) | mirror(x))
+root__barbs = bone(cone(.03,0,.15,segs=4) | rot(-30,62,0) | move(.28,.08,.91) | mirror(x))
+root__skull = bone(box(.09,.05,.09,at=(0,-.2,.79)))
+# Left hand raised high, right hand reaching over the book.
+root__sleeves = robe(cone(.05,.085,.28,segs=6) | rot(16.3,0,0) | rot(0,-28.4,0) | move(-.265,-.04,.96)
+  | add(cone(.05,.08,.32,segs=6) | rot(65.9,0,0) | rot(0,-149.7,0) | move(.165,-.175,.78)))
+root__hands = bone(box(.07,.035,.1) | rot(16,-28,0) | move(-.35,-.09,1.11)
+  | add(box(.08,.1,.035) | rot(-10,0,0) | move(.12,-.37,.7)))
+# Floating open grimoire, pages tilted towards the conjurer.
+root__cover = cover(book([(-.19,.035),(0,0),(.19,.035),(.19,.055),(0,.02),(-.19,.055)],.115)) | rot(-25,0,0) | move(0,-.44,.6)
+root__pages = page(book([(-.17,.054),(0,.02),(.17,.054),(.17,.085),(0,.05),(-.17,.085)],.1)) | rot(-25,0,0) | move(0,-.44,.6)
+root__runes = rune(extrude2d([(.04,0),(0,.06),(-.04,0),(0,-.06)],0,.01) | rot(0,-10,0) | move(.085,0,.084)
+  | add(extrude2d([(.04,0),(0,.06),(-.04,0),(0,-.06)],0,.01) | rot(0,10,0) | move(-.085,0,.084)))
+  | rot(-25,0,0) | move(0,-.44,.6)
+root__ring = ring(extrude2d(ngon(.27,8),0,.014,holes=[ngon(.225,8)])) | move(0,-.44,.05)

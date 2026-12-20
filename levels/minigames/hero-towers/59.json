@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-59",
+  "game": "hero-towers",
+  "order": 59,
+  "scenario": 59,
+  "title": {
+    "zh": "暗影城 · 黑龙巢穴",
+    "en": "Shadowkeep · Black Dragon Nest"
+  }
+}

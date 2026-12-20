@@ -1,0 +1,50 @@
+# title 裂隙之门 / Rift gate
+# Enemy spawn. A 3.0 m dark stone arch around an opaque glowing purple core.
+# The opening faces -Y; enemies step out of the core and off the dais at -Y.
+def stone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def block(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def obsidian(m) = m | mat("obsidian", color=(.22,.2,.28), roughness=.6)
+def arcane(m) = m | mat("arcane", color=(.62,.36,.95), emissive=(.34,.2,.52), roughness=.4)
+def swirl(m) = m | mat("arcane light", color=(.8,.6,1), emissive=(.44,.33,.55), roughness=.4)
+def heart(m) = m | mat("arcane core", color=(.95,.88,1), emissive=(.52,.48,.55), roughness=.4)
+def face(p) = p | rot(90,0,0)
+
+root__dais = stone(extrude2d([
+  (-1.5,-.35),(-1.22,-.85),(1.22,-.85),(1.5,-.35),(1.5,.35),(1.22,.62),(-1.22,.62),(-1.5,.35)
+],0,.12))
+
+# One jagged silhouette: two pillars joined by a pointed arch.
+root__arch = stone(face(extrude2d([
+  (-1.42,0),(-.9,0),(-.9,1.35),(-.82,1.85),(-.58,2.28),(-.3,2.5),(0,2.6),
+  (.3,2.5),(.58,2.28),(.82,1.85),(.9,1.35),(.9,0),(1.42,0),
+  (1.42,1.3),(1.32,1.95),(1.46,2.4),(1.08,2.82),(.62,3.06),(.2,3.1),(0,3.26),
+  (-.2,3.1),(-.62,3.06),(-1.08,2.82),(-1.46,2.4),(-1.32,1.95),(-1.42,1.3)
+],-.3,.3)))
+
+# Lighter wedge stones outline the opening; obsidian keystone and horns.
+def wedge(q) = face(extrude2d(q,-.36,.36)) | mirror(x)
+root__voussoirs = block(wedge([(.878,1.363),(.803,1.828),(1.101,1.931),(1.184,1.412)]))
+root__voussoirs_mid = block(wedge([(.793,1.858),(.572,2.252),(.813,2.458),(1.09,1.961)]))
+root__voussoirs_top = block(wedge([(.555,2.274),(.3,2.474),(.449,2.752),(.795,2.48)]))
+root__plinths = block(box(.62,.8,.42,at=(1.17,0,.33)) | mirror(x))
+root__keystone = obsidian(face(extrude2d([(-.26,2.46),(.26,2.46),(.41,2.94),(-.41,2.94)],-.4,.4)))
+root__horns = obsidian(cone(.2,0,.95,segs=5,rot=(0,30,0),at=(1.18,0,2.96)) | mirror(x))
+
+# Layered vortex: the core fills the opening, lighter layers bulge out of
+# both faces so the glow reads from the road and from above.
+root__core = arcane(face(extrude2d([
+  (-.94,.12),(.94,.12),(.94,1.35),(.86,1.87),(.61,2.31),(.31,2.54),(0,2.64),
+  (-.31,2.54),(-.61,2.31),(-.86,1.87),(-.94,1.35)
+],-.05,.05)))
+root__swirl = swirl(face(extrude2d([
+  (0,.42),(.46,.8),(.63,1.4),(.5,1.95),(0,2.3),(-.5,1.95),(-.63,1.4),(-.46,.8)
+],-.09,.09)))
+root__heart = heart(face(extrude2d([(0,.85),(.26,1.38),(0,1.9),(-.26,1.38)],-.13,.13)))
+
+# Glowing runes, a keystone eye and crystals growing from the crown.
+root__runes = arcane(face(extrude2d([(1.17,.64),(1.25,.79),(1.17,.94),(1.09,.79)],.27,.33))
+  | array(2,(0,0,.38)) | mirror(x))
+root__eye = arcane(face(extrude2d([(0,2.56),(.11,2.7),(0,2.86),(-.11,2.7)],.38,.44)))
+root__crystals = arcane(revolve([(.13,0),(.13,.32),(0,.62)],segs=6) | move(0,0,3.0))
+root__shards = arcane(revolve([(.09,0),(.09,.22),(0,.44)],segs=6) | rot(0,28,0) | move(.42,.02,2.96) | mirror(x))
+root__rubble = stone(box(.4,.34,.28) | rot(8,-12,24) | move(1.16,-.6,.205))

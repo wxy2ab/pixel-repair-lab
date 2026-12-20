@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-37",
+  "game": "hero-towers",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "雾沼 · 沉船湾",
+    "en": "Mistmire · Wreck Bay"
+  }
+}

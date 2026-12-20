@@ -1,0 +1,78 @@
+# title 巫婆小屋 / Witch Hut
+# Bog landmark. A crooked hut on four stilts 0.7 m high: walls 1.8 x 1.6
+# that lean to the right up to 1.9-2.0, and a steep shingled roof in three
+# rows whose tip bends over to about 3.2. The door (+X of centre) on -Y is
+# reached by a rickety ladder; a round window to its left glows green.
+# The chimney top is exactly at (-0.5, 0.35, 3.1), where the game emits
+# smoke, and the cauldron stands on stones at (0, -1.4, 0) with its green
+# brew disc at Z 0.42, where the game emits bubbles. Herb bundles hang
+# from the eaves and a skull on a pole guards the front-left.
+def wood(m) = m | mat("weathered wood", color=(.36,.28,.2), roughness=.9)
+def timber(m) = m | mat("dark wood", color=(.26,.2,.15), roughness=.9)
+def plank(m) = m | mat("pale plank", color=(.44,.35,.25), roughness=.9)
+def shingle(m) = m | mat("shingles", color=(.41,.35,.37), roughness=.9)
+def shingle2(m) = m | mat("dark shingles", color=(.3,.25,.29), roughness=.9)
+def moss(m) = m | mat("moss", color=(.3,.43,.18), roughness=.95)
+def chimstone(m) = m | mat("chimney stone", color=(.43,.41,.39), roughness=.9)
+def soot(m) = m | mat("sooty stone", color=(.24,.23,.23), roughness=.9)
+def plum(m) = m | mat("plum paint", color=(.34,.2,.42), roughness=.8)
+def violet(m) = m | mat("violet cloth", color=(.52,.28,.66), roughness=.8)
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.7)
+def hollow(m) = m | mat("hollow", color=(.07,.06,.06), roughness=.9)
+def iron(m) = m | mat("cauldron iron", color=(.1,.1,.12), metallic=.35, roughness=.6)
+def stone(m) = m | mat("hearth stone", color=(.42,.4,.38), roughness=.9)
+def herb(m) = m | mat("dried herbs", color=(.42,.52,.24), roughness=.9)
+def lavender(m) = m | mat("lavender", color=(.6,.42,.75), roughness=.9)
+# A rectangular frustum (hx, hy half sizes at the base, t times that at the
+# top; t = 0 gives a point).
+def tier(hx,hy,t,h,z0) = cone(1.4142,1.4142*t,h,segs=4,z0=z0) | rot(0,0,45) | scale(hx,hy,1)
+def post(x,y,ax,ay) = box(.12,.12,.8,z0=0) | rot(ax,ay,0) | move(x,y,-.04)
+def corner(x,y) = box(.1,.1,1.08,z0=0) | rot(0,4,0) | move(x,y,.8)
+def rung(z,a) = box(.36,.045,.045,at=(0,0,0)) | rot(0,a,0) | move(.57,-1.24+z*.263,z)
+def bundle(x,y) = cone(.07,0,.26,segs=5,z0=-.26) | rot(0,0,18) | move(x,y,1.88)
+
+# Stilts, a brace and the floor with a narrow porch in front of the door.
+root__stilts = timber(post(-.84,-.9,-3,-4) | add(post(.86,-.9,-3,5)) | add(post(-.84,.76,4,-3))
+  | add(post(.86,.76,3,4)))
+root__brace = timber(box(1.8,.05,.08) | rot(0,-16,0) | move(0,-.93,.38))
+root__floor = timber(box(2,1.9,.12,z0=.7,at=(.02,-.07,0)))
+# The walls lean right; corner posts and two odd boards on the front.
+root__walls = wood(extrude2d([(-.88,.8),(.9,.8),(.98,1.92),(-.8,1.96)],-.78,.78) | rot(90,0,0))
+root__corners = timber(corner(-.88,-.78) | add(corner(.9,-.78)) | add(corner(-.88,.78)) | add(corner(.9,.78)))
+root__boards = plank(box(.16,.03,1,z0=0) | rot(0,3,0) | move(-.68,-.79,.84)
+  | add(box(.14,.03,.95,z0=0) | rot(0,-3,0) | move(.16,-.79,.86)))
+root__door = plum(extrude2d([(-.2,0),(.2,0),(.22,.7),(.01,.78),(-.19,.72)],-.02,.035) | rot(90,0,0) | move(.57,-.78,.84))
+root__window = timber(cyl(.19,.06,segs=8,axis=y,at=(-.35,-.8,1.33)))
+root__window_bars = timber(box(.03,.02,.26,at=(-.35,-.84,1.33)) | add(box(.26,.02,.03,at=(-.35,-.845,1.33))))
+root__window_glow = cyl(.13,.07,segs=8,axis=y,at=(-.35,-.8,1.33))
+  | mat("witch light", color=(.55,1,.3), emissive=(.55,1,.3))
+# Ladder from the ground up to the porch edge, one rung askew.
+root__ladder = timber(box(.05,.05,.98,z0=0) | rot(-14.7,0,0) | move(.42,-1.24,0)
+  | add(box(.05,.05,.98,z0=0) | rot(-14.7,0,0) | move(.72,-1.24,0)))
+root__rungs = timber(rung(.25,4) | add(rung(.5,-9)) | add(rung(.75,2)))
+# Roof: two shingle rows set askew, then a spire in two pieces that bends
+# over to the right, its point at about 3.2. Moss sits on the lower row.
+def eaves(m) = m | rot(0,-3,4) | move(.09,.04,1.84)
+root__roof = shingle(eaves(tier(1.12,.96,.58,.66,0)))
+root__roof_mid = shingle2(tier(.78,.7,.45,.55,0) | rot(-3,4,-7) | move(.15,.04,2.4))
+root__spire = shingle(tier(.36,.33,.45,.34,0) | rot(0,18,0) | move(.15,.05,2.7))
+root__spire_tip = shingle2(tier(.13,.12,0,.5,-.07) | rot(0,68,0) | move(.255,.05,3.02))
+root__moss = moss(eaves(cone(.22,0,.05,segs=6,z0=-.012) | scale(1.2,.8,1) | rot(58.6,0,0) | move(-.5,-.777,.3)
+  | add(cone(.18,0,.05,segs=6,z0=-.012) | rot(0,55,0) | move(.94,.2,.25))))
+# Chimney leaning out of the back-left of the roof; top centre exact.
+root__chimney = chimstone(box(.24,.22,1.0,z0=-1) | rot(5,-7,0) | move(-.5,.35,3.1))
+root__chimney_cap = soot(box(.32,.3,.07,z0=-.07) | rot(5,-7,0) | move(-.5,.35,3.1))
+# Herb bundles under the front and left eaves.
+root__herbs = herb(bundle(-.75,-.84) | add(bundle(-1.0,-.35)))
+root__lavender = lavender(bundle(.12,-.84))
+# Skull on a pole with a violet rag.
+root__pole = timber(cyl(.035,1.12,segs=5,z0=0,at=(-1,-1.15,0)))
+root__rag = violet(box(.05,.03,.26,z0=0) | rot(0,-12,0) | move(-.97,-1.15,.78))
+root__skull = bone(revolve([(0,-.07),(.095,-.03),(.1,.04),(0,.11)],segs=6) | move(-1,-1.15,1.2))
+root__jaw = bone(box(.11,.08,.06,at=(-1,-1.17,1.11)))
+root__eyes = hollow(box(.035,.02,.035,at=(-1.04,-1.24,1.21)) | add(box(.035,.02,.035,at=(-.96,-1.24,1.21))))
+# Cauldron on three stones; the brew is the small green disc on top.
+root__cauldron = iron(revolve([(0,.1),(.24,.12),(.31,.25),(.24,.45),(.2,.4),(0,.4)],segs=8) | move(0,-1.4,0))
+def hearthstone(a) = cone(.13,.07,.12,segs=5,z0=-.03) | scale(1,.8,1) | rot(0,0,a) | move(0,.27,0) | rot(0,0,a) | move(0,-1.4,0)
+root__hearth = stone(hearthstone(0) | add(hearthstone(120)) | add(hearthstone(240)))
+root__brew = cyl(.21,.03,segs=8,z0=.39,at=(0,-1.4,0)) | mat("brew", color=(.55,1,.3), emissive=(.55,1,.3))

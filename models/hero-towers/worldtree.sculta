@@ -1,0 +1,71 @@
+# title 世界古树 / World tree
+# Colossal backdrop tree, 16 m tall, origin at the centre of the trunk foot.
+# A fluted, slowly twisting trunk (3 m across at the foot) stands on seven
+# massive buttress roots that curve out and dive into the ground at a
+# radius of about 5 m. Five limbs leave the trunk at about 7.2 m and vanish
+# into a layered canopy of large faceted foliage blobs: a wide lower tier
+# from Z=8.1 (radius about 7), a middle tier from Z=10.7 and a crowning
+# blob up to 16. leaves is the foliage, kept apart so the game can tint it
+# per region (green, autumn, swamp). Nine golden fruits glow half sunk into
+# the camera side of the canopy and two lanterns hang from the front limbs
+# at about 7.3 m. Roots, limbs and blobs are separate parts that overlap
+# inside, so no seams are cut.
+def bark(m) = m | mat("world tree bark", color=(.42,.32,.24), roughness=.92)
+def rootbark(m) = m | mat("world tree root", color=(.36,.27,.2), roughness=.92)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
+def glow(m) = m | mat("tree fruit glow", color=(1,.82,.4), emissive=(1,.7,.3), roughness=.4)
+def iron(m) = m | mat("lantern iron", color=(.3,.28,.26), metallic=.55, roughness=.5)
+
+# Trunk: a ten-pointed star (flutes) swept up, tapering and twisting.
+def flutes() = [((1.18+.34*(.5+.5*cos(rad(i*180))))*cos(rad(i*18)), (1.18+.34*(.5+.5*cos(rad(i*180))))*sin(rad(i*18))) for i in range(20)]
+root__trunk = bark(sweep(flutes(), [(0,0,-.4),(.12,.06,4.2),(-.05,.1,8.6)], scale_end=.68, twist=35))
+
+# Buttress roots: a five-sided ridge profile swept out from inside the
+# trunk, arching over the ground and diving into the soil; a is the
+# heading. Separate parts, so the overlaps inside the trunk cost nothing.
+def buttress(a, h, w, bend, l) = sweep([(-w,0),(w,0),(w*.6,-h*.72),(0,-h),(-w*.6,-h*.72)],
+    [(.4,0,.15),(l*.55,bend,-.05),(l,.2*bend,-.8)], scale_end=.28) | rot(0,0,a)
+root__root_a = rootbark(buttress(-62,2.6,.95,.75,5.2))
+root__root_b = rootbark(buttress(-12,2.3,.9,-.7,4.9))
+root__root_c = rootbark(buttress(40,2.7,.95,.7,5.4))
+root__root_d = rootbark(buttress(93,2.2,.9,-.75,5.0))
+root__root_e = rootbark(buttress(146,2.5,.95,.7,5.3))
+root__root_f = rootbark(buttress(198,2.3,.9,-.7,5.1))
+root__root_g = rootbark(buttress(250,2.6,.95,.75,5.3))
+
+# Limbs: hexagonal boughs that bend out of the trunk top into the canopy.
+def hex(r) = [(r,0),(.5*r,.87*r),(-.5*r,.87*r),(-r,0),(-.5*r,-.87*r),(.5*r,-.87*r)]
+def limb(a, l, z) = sweep(hex(.58), [(0,0,7.2),(l*.45,0,z-.7),(l,0,z)], scale_end=.45, twist=15) | rot(0,0,a)
+root__limb_a = bark(limb(-75,3.9,9.4))
+root__limb_b = bark(limb(-5,4.1,9.2))
+root__limb_c = bark(limb(65,3.8,9.6))
+root__limb_d = bark(limb(140,4.0,9.3))
+root__limb_e = bark(limb(215,3.9,9.5))
+
+# Canopy: faceted blobs with a flat base, widest low down, in three tiers.
+def clump(r,h) = revolve([(r*.45,0),(r,h*.38),(r*.62,h*.8),(0,h)],segs=7)
+def low(a,r,h,z,s) = clump(r,h) | rot(0,0,s) | move(4.35*cos(rad(a)),4.35*sin(rad(a)),z)
+def mid(a,r,h,z,s) = clump(r,h) | rot(0,0,s) | move(2.4*cos(rad(a)),2.4*sin(rad(a)),z)
+leaves__low_a = leaf(low(0,2.75,2.6,8.2,0))
+leaves__low_b = deep(low(51,2.65,2.7,8.3,20))
+leaves__low_c = leaf(low(103,2.75,2.5,8.1,40))
+leaves__low_d = deep(low(154,2.65,2.6,8.3,10))
+leaves__low_e = leaf(low(206,2.75,2.7,8.2,30))
+leaves__low_f = deep(low(257,2.65,2.5,8.4,5))
+leaves__low_g = leaf(low(309,2.75,2.6,8.1,25))
+leaves__mid_a = deep(mid(20,2.45,2.5,10.8,0))
+leaves__mid_b = leaf(mid(92,2.35,2.4,10.9,15))
+leaves__mid_c = deep(mid(164,2.45,2.5,10.7,35))
+leaves__mid_d = leaf(mid(236,2.35,2.4,10.9,5))
+leaves__mid_e = deep(mid(308,2.45,2.5,10.8,25))
+leaves__crown = leaf(clump(2.65,3.1) | rot(0,0,12) | move(.1,.15,12.9))
+
+# Glowing fruits half sunk into the canopy; lanterns under the front limbs.
+def gem(r) = revolve([(0,-r*1.3),(r,0),(0,r*1.3)],segs=4)
+root__fruits = glow(gem(.28) | move(-0.98,-6.20,9.90) | add(gem(.28) | move(4.02,-4.96,9.66)) | add(gem(.28) | move(-5.22,-3.47,9.82))
+  | add(gem(.28) | move(5.91,-1.31,9.76)) | add(gem(.28) | move(2.10,-3.59,12.30)) | add(gem(.28) | move(-1.94,-3.62,12.34))
+  | add(gem(.28) | move(0.03,-1.81,14.76)) | add(gem(.28) | move(3.96,0.20,12.30)) | add(gem(.28) | move(-4.01,0.04,12.20)))
+root__lanterns = glow(cyl(.17,.34,segs=6,at=(-1.1,-2.3,7.25)) | add(cyl(.17,.34,segs=6,at=(1.6,-2.05,7.4))))
+root__lantern_caps = iron(cone(.24,0,.2,segs=6,at=(-1.1,-2.3,7.52)) | add(cone(.24,0,.2,segs=6,at=(1.6,-2.05,7.67))))
+root__lantern_chains = iron(cyl(.025,.9,segs=6,at=(-1.1,-2.3,8.05)) | add(cyl(.025,.75,segs=6,at=(1.6,-2.05,8.1))))

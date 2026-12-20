@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-33",
+  "game": "hero-towers",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "雾沼 · 腐木栈桥",
+    "en": "Mistmire · Rotplank Pier"
+  }
+}

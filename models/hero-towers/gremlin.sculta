@@ -1,0 +1,45 @@
+# title 火花小魔 / Gremlin
+# Knee-high magic-proof swarm imp, 0.55 m to the ear tips. Metres, Z up,
+# facing -Y, feet on Z=0. Violet hide mottled with darker spots, huge
+# pointed ears held out flat to the sides, glowing green eyes and a crooked
+# grin. The right hand holds out a small iron lantern with a sparking green
+# core, so the swarm reads as a scatter of green lights.
+def hide(m) = m | mat("gremlin hide", color=(.55,.38,.72), roughness=.75)
+def spot(m) = m | mat("gremlin spots", color=(.36,.23,.5), roughness=.75)
+def ear(m) = m | mat("gremlin ears", color=(.66,.5,.82), roughness=.75)
+def teeth(m) = m | mat("gremlin teeth", color=(.96,.94,.82), roughness=.5)
+def iron(m) = m | mat("lantern iron", color=(.3,.31,.36), metallic=.55, roughness=.45)
+def glow(m) = m | mat("gremlin glow", color=(.55,1,.3), emissive=(.55,1,.3))
+# Side profiles are drawn in (y, z) and extruded across x; plates are drawn
+# in (x, up), standing on the XZ plane facing -Y.
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def plate(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def limb(w,ax,ay,az,bx,by,bz) = aim(box(w,w,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+
+# Stubby legs splayed apart on big flat feet.
+root__legs = hide(side([(-.115,0),(.035,0),(.02,.14),(-.025,.14)],.045,.105) | mirror(x))
+# Pear-shaped body hunched forward.
+root__torso = hide(cone(.12,.085,.2,segs=6)) | rot(18,0,0) | move(0,-.02,.235)
+# Big head, widest across the brow, pushed ahead of the shoulders.
+root__head = hide(cone(.1,.14,.17,segs=6)) | move(0,-.06,.41)
+# Huge pointed ears held out to the sides, tilted to face the camera.
+root__ears = ear(extrude2d([(0,-.075),(.13,-.065),(.24,.0),(0,.065)],-.012,.012)
+  | rot(30,0,0) | rot(0,-21,0) | move(.11,-.05,.455) | mirror(x))
+root__eyes = glow(cone(.038,0,.035,segs=4) | rot(65,0,0) | move(.056,-.17,.445) | mirror(x))
+# Crooked grin, higher on the left cheek.
+root__grin = teeth(plate([(-.058,0),(.05,.02),(.058,.05),(-.054,.022)],.01)) | move(0,-.157,.35)
+# Darker mottles on the scalp and back.
+root__spots = spot(cone(.05,0,.02,segs=4,at=[(-.06,-.02,.495),(.05,-.1,.495)]))
+# Left arm hangs back, right arm holds the lantern up in front of the chest.
+root__arms = hide(limb(.05,-.09,-.02,.32,-.16,.04,.14) | add(limb(.05,.09,-.04,.32,.21,-.19,.35)))
+# Lantern hanging from the right fist: a small iron roof over a glowing core
+# that throws two sparks, and an iron foot.
+root__cap = iron(cone(.032,0,.04,segs=6,at=(.21,-.2,.325)))
+root__lamp = glow(cyl(.048,.08,segs=6,at=(.21,-.2,.265)))
+root__base = iron(cone(.042,0,.035,segs=4) | rot(180,0,0) | move(.21,-.2,.21))
+root__sparks = glow(cone(.014,0,.06,segs=4) | rot(0,40,0) | move(.255,-.2,.32)
+  | add(cone(.014,0,.06,segs=4) | rot(30,-35,0) | move(.17,-.225,.32)))

@@ -1,0 +1,48 @@
+# title 王座 / Throne
+# Throne-room landmark on a three-step dais 3.2 m wide (X), 2.6 m deep and
+# 0.75 m high. The stone seat (1.0 m wide) stands at the back of the top
+# step: a tall back flanked by pinnacled posts rises to a spiked crown at
+# 3.6 m, and the armrests end in claws. A runner climbs the -Y steps from the
+# floor to the seat.
+# root is dark neutral stone. trim (crown, claws, inlays and runner) is
+# neutral light grey that the game tints per region.
+def stone(m) = m | mat("dais stone", color=(.4,.4,.44), roughness=.85)
+def dark(m) = m | mat("throne stone", color=(.3,.3,.34), roughness=.8)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def face(p) = p | rot(90,0,0)
+# A profile drawn as (y, z) and extruded along X.
+def side(p) = p | rot(90,0,0) | rot(0,0,90)
+
+# Dais: each step is set back further at the front (-Y) than at the sides.
+root__step_low = stone(box(3.2,2.6,.25,z0=0) | bevel(top_rim,.04))
+root__step_mid = stone(box(2.7,2.1,.25,z0=0) | bevel(top_rim,.04) | move(0,.15,.25))
+root__step_top = stone(box(2.2,1.6,.25,z0=0) | bevel(top_rim,.04) | move(0,.3,.5))
+
+# Seat, back and the two pinnacled posts.
+root__seat = dark(box(1.0,.8,.47,z0=0) | bevel(top_rim,.03) | move(0,.45,.75))
+root__back = dark(box(1.2,.25,2.2,z0=0) | move(0,.925,.75))
+root__posts = dark(box(.22,.22,2.0,z0=0) | move(.72,.925,.75) | mirror(x))
+root__caps = stone(box(.3,.3,.07,z0=0) | move(.72,.925,2.75) | mirror(x))
+root__pinnacles = stone(cone(.17,0,.42,segs=4,z0=0) | rot(0,0,45) | move(.72,.925,2.82) | mirror(x))
+# Armrests: solid side panels whose tops overhang the seat front as corbels.
+root__arms = dark(side(extrude2d([(.05,.75),(.85,.75),(.85,1.58),(-.1,1.58),(-.1,1.47),(.05,1.4)],.5,.66)) | mirror(x))
+
+# Crown: a band with five spikes standing on the back, the tallest at 3.6 m.
+trim__crown = tint(face(extrude2d([(-.64,2.93),(.64,2.93),(.64,3.3),(.47,3.1),(.32,3.44),(.16,3.12),(0,3.6),
+  (-.16,3.12),(-.32,3.44),(-.47,3.1),(-.64,3.3)],-1.075,-.775)))
+trim__jewel = shade(cone(.07,0,.07,segs=4,z0=0) | mirror(z) | scale(1,.4,1) | move(0,.77,3.04))
+# Inlay: a lancet panel set into the front of the back.
+trim__inlay = shade(face(extrude2d([(-.3,1.4),(.3,1.4),(.3,2.25),(.22,2.5),(0,2.72),(-.22,2.5),(-.3,2.25)],-.805,-.785)))
+# Claws: a knuckle on each armrest end with three talons hooked over its front.
+def talon(dx, fan) = cone(.026,0,.2,segs=3,z0=0) | rot(118,0,0) | rot(0,0,fan) | move(.58+dx,-.13,1.6)
+trim__knuckles = tint(cone(.1,0,.05,segs=4,z0=0) | mirror(z) | move(.58,-.07,1.6) | mirror(x))
+trim__talons = tint(talon(-.055,-18) | add(talon(0,0)) | add(talon(.055,18)) | mirror(x))
+
+# Runner: a stepped strip lying on the treads and risers from the seat front
+# to the floor; l lifts it off the stone, t is its thickness, w its half width.
+def runner(l, t, w) = side(extrude2d([(.08,.75+l+t),(-.5-l-t,.75+l+t),(-.5-l-t,.5+l+t),(-.9-l-t,.5+l+t),
+  (-.9-l-t,.25+l+t),(-1.3-l-t,.25+l+t),(-1.3-l-t,l+t),(-1.58,l+t),(-1.58,l),(-1.3-l,l),(-1.3-l,.25+l),
+  (-.9-l,.25+l),(-.9-l,.5+l),(-.5-l,.5+l),(-.5-l,.75+l),(.08,.75+l)],-w,w))
+trim__carpet = shade(runner(.015,.02,.4))
+trim__border = tint(runner(0,.02,.46))

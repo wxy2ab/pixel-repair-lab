@@ -1,0 +1,62 @@
+# title 炮墙 / Cannon wall
+# Hero-built road block: a thick stone wall 2.8 m along X, 1.1 m deep and
+# 1.6 m to the merlon tops, with a round bastion in the middle (radius 0.75,
+# flat gun deck at Z=1.9) that stands proud of both faces. An iron bearing
+# (Z 1.9..1.95) seats the turntable. Cannonball stacks and a powder keg sit
+# on the coping either side. head is the cannon on its turntable, modelled
+# at the pivot with the muzzle towards -Y (0.68 m from the pivot, inside the
+# deck); the game mounts it at (0, 0, 1.95) and turns it about Z.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gun(m) = m | mat("gunmetal", color=(.24,.25,.29), metallic=.55, roughness=.4)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Wall wings: footing, a battered body, a mid-stone string course, coping
+# and a pair of merlons at each end.
+root__footing = dark(box(2.8,1.1,.26,z0=0))
+root__wings = light(side([(-.52,.26),(.52,.26),(.48,1.16),(-.48,1.16)],-1.36,1.36))
+root__course = mid(box(2.76,1.06,.1,z0=.66))
+root__coping = mid(box(2.8,1.04,.12,z0=1.16))
+root__merlons = light(box(.34,.36,.32,z0=1.28,at=[(-1.2,-.3,0),(1.2,-.3,0),(-1.2,.3,0),(1.2,.3,0)]))
+
+# Bastion: dark plinth, tapered drum with a gun loop, corbelled gun deck.
+root__plinth = dark(cone(.75,.72,.3,segs=10,z0=0))
+root__drum = light(cone(.7,.66,1.37,segs=10,z0=.3))
+root__deck = mid(cone(.66,.75,.23,segs=10,z0=1.67))
+root__loop = hole(box(.22,.06,.14,at=(0,-.64,1.0)))
+root__loop_lintel = dark(box(.34,.06,.06,at=(0,-.645,1.1)))
+root__bearing = iron(cyl(.36,.05,segs=10,z0=1.9))
+
+# Cannonballs stacked on the coping and a banded powder keg.
+def ball(px,py,pz) = cone(.085,0,.085,segs=6,z0=0) | add(cone(.085,0,.085,segs=6,z0=0) | rot(180,0,0)) | move(px,py,pz+.085)
+root__balls = gun(ball(-.86,-.18,1.28) | add(ball(-.86,.02,1.28)) | add(ball(-.86,-.08,1.44)) | mirror(x))
+root__keg = wood(cyl(.13,.3,segs=8,z0=1.28,at=(-.92,.34,0)))
+root__keg_hoops = iron(cyl(.135,.03,segs=8,at=[(-.92,.34,1.36),(-.92,.34,1.5)]))
+
+# Head: cannon on a turntable. Pivot at the origin, the muzzle points -Y.
+head__turntable = iron(cyl(.42,.08,segs=10,z0=0))
+head__carriage = wood(side([(-.28,.06),(.3,.06),(.3,.2),(.12,.42),(-.12,.42),(-.28,.24)],.12,.21) | mirror(x))
+head__axle = dwood(box(.44,.1,.08,at=(0,.0,.16)))
+head__barrel = gun(cone(.15,.12,.88,segs=8) | rot(90,0,0) | move(0,-.18,.38))
+head__muzzle = gold(cyl(.145,.1,segs=8,axis=y,at=(0,-.58,.38)))
+head__bore = hole(cyl(.08,.02,segs=8,axis=y,at=(0,-.635,.38)))
+head__rings = iron(cyl(.16,.05,segs=8,axis=y,at=[(0,.12,.38),(0,-.2,.38)]))
+head__trunnion = iron(cyl(.045,.46,segs=6,axis=x,at=(0,0,.38)))
+head__knob = gun(cone(.08,0,.12,segs=6) | rot(-90,0,0) | move(0,.32,.38))
+
+# Preview only: the cannon at its mount (the game ignores preview__).
+preview__turntable = head__turntable | move(0,0,1.95)
+preview__carriage = head__carriage | move(0,0,1.95)
+preview__axle = head__axle | move(0,0,1.95)
+preview__barrel = head__barrel | move(0,0,1.95)
+preview__muzzle = head__muzzle | move(0,0,1.95)
+preview__bore = head__bore | move(0,0,1.95)
+preview__rings = head__rings | move(0,0,1.95)
+preview__trunnion = head__trunnion | move(0,0,1.95)
+preview__knob = head__knob | move(0,0,1.95)

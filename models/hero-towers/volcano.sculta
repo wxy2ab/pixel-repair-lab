@@ -1,0 +1,42 @@
+# title 火山 / Volcano
+# Emberforge backdrop for a map edge. A broad ten-faceted basalt cone, base
+# radius 3.8 and 3.6 m tall, its concave slopes ribbed by lighter basalt
+# spurs and dusted with ash above a ragged line. The crater rim (crest
+# Z=3.6, inner radius 1.0) holds a glowing lava pool at Z=3.45; the game
+# emits smoke from (0, 0, 3.6). Three thin lava streams spill over the rim
+# and run down facet centres on the -Y slope, between the spurs. Cooled lava
+# rocks lie at the foot.
+def basalt(m) = m | mat("basalt", color=(.28,.24,.24), roughness=.92)
+def spur(m) = m | mat("light basalt", color=(.38,.32,.3), roughness=.92)
+def ash(m) = m | mat("ash", color=(.56,.53,.5), roughness=.95)
+def cinder(m) = m | mat("cooled lava", color=(.2,.18,.2), roughness=.9)
+def lava(m) = m | mat("lava", color=(1,.45,.1), emissive=(1,.4,.06))
+def ground(p) = p | cut(box(12,12,1,at=(0,0,-.5)))
+
+# Lathed cone: outer slope breakpoints (3.8,0) (2.9,0.5) (2.1,1.3) (1.6,2.3)
+# (1.36,3.35), crest (1.2,3.6), inner lip (0.98,3.55), crater floor at 3.4.
+# The ten facet centres lie at 18 + 36k degrees, so one faces -Y.
+def cone_body() = revolve([(3.8,0),(2.9,.5),(2.1,1.3),(1.6,2.3),(1.36,3.35),(1.2,3.6),(.98,3.55),(.9,3.4)],segs=10)
+root__cone = basalt(cone_body())
+# Ash: the cone grown 1.2 % outwards, kept inside a ragged star outline
+# (radius 1.45 to 1.85), so it covers the slopes above Z of about 1.8 to 3.0.
+root__ash = ash(cone_body() | scale(1.012,1.012,1)
+  | intersect(extrude2d([((1.65+.2*cos(rad(i*180)))*cos(rad(i*25.7+7)), (1.65+.2*cos(rad(i*180)))*sin(rad(i*25.7+7))) for i in range(14)],1.5,3.8)))
+
+# Spurs: ridges swept up the facet edges from just inside the foot (they
+# stay within the 3.8 base radius), fading into the slope at Z=2.3. None on the two edges beside the main stream.
+def rib() = ground(sweep([(-.3,0),(.3,0),(0,-.24)], [(3.601,0,-.004),(2.84,0,.42),(2.019,0,1.242),(1.506,0,2.266)], scale_end=.3))
+root__spurs = spur(rib() | add(rib() | rot(0,0,36)) | add(rib() | rot(0,0,72)) | add(rib() | rot(0,0,108))
+  | add(rib() | rot(0,0,144)) | add(rib() | rot(0,0,180)) | add(rib() | rot(0,0,216)) | add(rib() | rot(0,0,324)))
+
+# Lava: the crater pool and three streams spilling over the crest.
+root__pool = lava(cyl(.93,.04,segs=10,z0=3.41))
+def stream(w, az, pts) = sweep([(-w,.04),(w,.04),(0,-.035)], pts, scale_end=.5) | rot(0,0,az)
+root__stream = lava(stream(.14, 0, [(0,-1.153,3.628),(0,-1.323,3.357),(.08,-1.55,2.31),(-.06,-2.022,1.318),(.1,-2.776,.524)]))
+root__streams = lava(stream(.1, -36, [(0,-1.153,3.628),(0,-1.323,3.357),(-.07,-1.55,2.31),(.08,-2.022,1.318)])
+  | add(stream(.1, 36, [(0,-1.153,3.628),(0,-1.323,3.357),(.07,-1.55,2.31),(-.05,-2.022,1.318)])))
+
+# Cooled lava rocks at the foot.
+def rock(r, h, spin, sx, x0, y0) = cone(r, r*.6, h, segs=5, z0=0) | scale(sx,1,1) | rot(0,0,spin) | move(x0, y0, 0)
+root__rocks = cinder(rock(.3,.34,10,1.3,-1.28,-3.05) | add(rock(.24,.26,50,1.2,1.72,-2.92)) | add(rock(.2,.2,30,1.3,.5,-3.45))
+  | add(rock(.26,.3,75,1.15,-2.62,-2.12)) | add(rock(.22,.22,20,1.2,2.98,-1.7)))

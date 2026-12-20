@@ -1,0 +1,67 @@
+# title 远古守护塔 / Ancient sentinel
+# Neutral tower. A weathered six-sided monolith on a mossy stepped dais splits
+# at the top into two horns. The eye-gem (head) floats between them at Z=2.35
+# and spins inside its stone ring; the horns stay outside its 0.3 m sweep.
+def ostone(m) = m | mat("ancient stone", color=(.55,.56,.5), roughness=.9)
+def odark(m) = m | mat("ancient dark stone", color=(.4,.42,.38), roughness=.9)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def moss(m) = m | mat("moss", color=(.3,.6,.25), roughness=.95)
+def dleaf(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.85)
+def glow(m) = m | mat("rune glow", color=(.45,.9,1), emissive=(.3,.75,.95))
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def hex(r0,r1,h,zb) = cone(r0,r1,h,segs=6,z0=zb)
+def lump(r,h,px,py,pz) = cone(r,r*.55,h,segs=5,z0=0) | move(px,py,pz)
+
+# Level 1: two-step dais, a fallen block, the monolith (front face at y=-.31
+# narrowing to -.26) and the forked crown. The fork's inner faces sit at
+# |x| >= .39 and its saddle at Z=1.96, below the eye's lowest point (2.05).
+base__step = odark(box(1.6,1.6,.16,z0=0) | bevel(vertical,.38))
+base__dais = ostone(hex(.66,.62,.14,.16))
+base__block = odark(box(.3,.2,.16) | rot(0,0,24) | rot(9,0,0) | move(-.58,-.38,.23))
+base__shaft = ostone(hex(.36,.3,1.5,.28))
+base__fork = ostone(front(extrude2d([(-.36,1.72),(.36,1.72),(.52,1.92),(.6,2.2),(.58,2.5),(.5,2.78),(.44,2.95),(.4,2.6),(.39,2.25),(.34,2.06),(.2,1.98),(0,1.96),(-.2,1.98),(-.34,2.06),(-.39,2.25),(-.4,2.6),(-.44,2.95),(-.5,2.78),(-.58,2.5),(-.6,2.2),(-.52,1.92)],-.14,.14)))
+base__cracks = hole(box(.025,.02,.26) | rot(0,-18,0) | move(.5,-.142,2.4) | add(box(.025,.02,.14) | rot(0,30,0) | move(.47,-.142,2.2))) | mirror(x)
+base__runes = glow(box(.04,.04,.42,at=(0,-.288,1.1)) | add(box(.16,.04,.04,at=(0,-.29,1.24))) | add(box(.12,.04,.04,at=(0,-.284,.98))))
+base__eye = glow(front(extrude2d([(-.12,0),(0,.05),(.12,0),(0,-.05)],-.012,.012)) | move(0,-.15,1.83))
+base__moss = moss(lump(.13,.05,0,0,1.95) | add(lump(.16,.06,.42,-.44,.3)) | add(lump(.12,.05,-.3,.5,.3)) | add(lump(.1,.05,-.5,.05,1.92)))
+base__vines = dleaf(box(.05,.05,.62) | rot(0,-16,0) | move(.27,-.18,.62) | add(box(.05,.05,.5) | rot(0,14,0) | move(-.25,.2,.95)))
+
+# Tintable rune bands round the shaft with dark glyph marks on the front.
+trim__lower = tint(hex(.37,.365,.1,.5))
+trim__upper = tint(hex(.33,.325,.09,1.6))
+trim__glyphs = shade(box(.07,.02,.06,at=(0,-.325,.55)) | add(box(.07,.02,.06,at=(0,-.29,1.645))))
+
+# Level 2: four mossy standing stones on the corners of the lower step.
+def menhir(m) = m | rot(0,5,0) | move(.74,0,0) | rot(0,0,45) | mirror(x) | mirror(y)
+tier2__stones = odark(menhir(cone(.12,.08,.8,segs=5,z0=.1)))
+tier2__caps = moss(menhir(cone(.085,.03,.07,segs=5,z0=.88)))
+
+# Level 3: a floating rune ring round the shaft and four rune stones set in
+# the dais.
+tier3__ring = ostone(pipe(.52,.44,.06,segs=8) | rot(0,0,22.5) | rot(6,0,0) | move(0,0,1.25))
+tier3__chips = glow(box(.06,.08,.02,at=(.48,0,.03)) | radial(4,r=0) | rot(0,0,22.5) | rot(6,0,0) | move(0,0,1.25))
+tier3__tablets = dstone(box(.1,.18,.04,at=(.5,0,.3)) | radial(4,r=0))
+tier3__marks = glow(box(.05,.1,.02,at=(.5,0,.325)) | radial(4,r=0))
+
+# Level 4: glowing crystal growth on the dais and horns, moss on the horn tips.
+def shard(r,h,ax,px,py,pz) = cone(r,0,h,segs=4,z0=0) | rot(0,ax,0) | move(px,py,pz)
+tier4__crystals = glow(shard(.06,.34,12,.62,-.2,.14) | add(shard(.045,.24,-20,.7,-.08,.14)) | add(shard(.05,.28,25,-.66,-.18,.14)) | add(shard(.04,.2,-10,-.6,-.3,.14)))
+tier4__hornshards = glow(shard(.045,.22,28,.56,0,2.32) | add(shard(.045,.22,-28,-.56,0,2.32)))
+tier4__moss = moss(lump(.1,.05,.47,0,2.9) | add(lump(.1,.05,-.47,0,2.9)) | add(lump(.14,.06,.18,.5,.3)))
+tier4__drape = dleaf(box(.04,.04,.34,at=(.6,-.06,2.55)) | add(box(.04,.04,.26,at=(-.6,.05,2.6))))
+
+# Head: the eye-gem with a slit pupil, held in a vertical stone ring that faces
+# -Y. Pivot at the origin; it spins about Z.
+head__ring = ostone(pipe(.3,.22,.08,segs=8) | rot(0,0,22.5) | rot(90,0,0))
+head__studs = odark(box(.07,.1,.07,at=(.3,0,0)) | radial(4,r=0,axis=y) | rot(0,45,0))
+head__gem = glow(cone(.17,0,.1,segs=8,z0=0) | mirror(z) | rot(90,0,0))
+head__pupil = hole(box(.035,.03,.15,at=(0,-.085,0)))
+
+# Preview only: the eye at its pivot height (the game ignores preview__).
+preview__ring = head__ring | move(0,0,2.35)
+preview__studs = head__studs | move(0,0,2.35)
+preview__gem = head__gem | move(0,0,2.35)
+preview__pupil = head__pupil | move(0,0,2.35)

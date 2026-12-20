@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-39",
+  "game": "hero-towers",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "雾沼 · 鳄鱼渡",
+    "en": "Mistmire · Gator Crossing"
+  }
+}

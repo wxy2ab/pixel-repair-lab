@@ -1,0 +1,69 @@
+# title 洞窟巨柱 / Cavern Pillar
+# Backdrop landmark, 9 m wide (X), 8 m deep and 15 m tall, origin at the
+# centre of the foot. A natural rock column like an hourglass rises from a
+# broad rubble foot: it narrows to a waist at 7.7 m, then flares out again
+# as if it once spread into a cavern ceiling, and ends in a broken top of
+# jagged spikes, the tallest at 15 m. Stalagmites, rubble and fallen chunks
+# ring the foot. glow holds clusters of crystal shards, cyan and violet,
+# growing from the foot, the lower column, the waist, the flare and the
+# broken top.
+def rock(m) = m | mat("pillar rock", color=(.44,.41,.48), roughness=.9)
+def dark(m) = m | mat("pillar dark rock", color=(.31,.29,.35), roughness=.92)
+def drip(m) = m | mat("dripstone", color=(.6,.57,.6), roughness=.85)
+def cyan(m) = m | mat("cyan crystal", color=(.45,.92,1), emissive=(.3,.85,1), roughness=.3)
+def violet(m) = m | mat("violet crystal", color=(.78,.5,1), emissive=(.68,.38,1), roughness=.3)
+
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def lump(sx,sy,sz) = revolve([(0,-1),(1,-.38),(.82,.5),(0,1)],segs=6) | rot(0,90,0) | scale(sx,sy,sz)
+# A jagged rock: an irregular n-gon a (X) by b (Y) swept from (x,y,z0) to
+# (x+dx,y+dy,z1), its top scaled by k.
+def ring(n,a,b,ph) = [(b*(1+.1*cos(rad(i*137+ph))+.06*cos(rad(i*251+2*ph)))*sin(rad(i*360/n+ph)),
+    -a*(1+.1*cos(rad(i*137+ph))+.06*cos(rad(i*251+2*ph)))*cos(rad(i*360/n+ph))) for i in range(n)]
+def blk(n,z0,z1,a,b,x,y,dx,dy,k,ph) = sweep(ring(n,a,b,ph),[(x,y,z0),(x+dx,y+dy,z1)],scale_end=k)
+# A crystal shard: a five-sided spike from its base to its tip.
+def shard(r,ax,ay,az,bx,by,bz) = seg(r,0, ax,ay,az, bx,by,bz, 5)
+# A spike of the broken top, leaning t degrees towards heading a (0 = -Y,
+# 90 = +X, 180 = +Y).
+def spike(x,y,z,r,h,t,a) = cone(r,0,h,segs=4,z0=0) | rot(0,0,a*.37) | rot(t,0,0) | rot(0,0,a) | move(x,y,z)
+
+# The column: a foot, four jagged drums that narrow to the waist at 7.7 m
+# and flare out again above it, each set off and turned from the last, and
+# the broken crown, its top split into two slopes, with its spikes.
+def pl(t,a,px,py,pz) = box(40,40,40,at=(0,0,20)) | rot(t,0,a) | move(px,py,pz)
+root__foot = dark(blk(11,-.4,2.0, 3.6,3.1, 0,.15, 0,0,.66,0))
+root__column_a = rock(blk(10,1.7,4.8, 2.45,2.1, .1,.15, .15,.05,.8,40))
+root__column_b = rock(blk(9,4.6,7.7, 2.0,1.72, .25,.2, .1,.05,.78,95))
+root__column_c = rock(blk(9,7.5,9.9, 1.62,1.4, .35,.25, -.1,.05,1.25,150))
+root__column_d = rock(blk(10,9.7,11.8, 2.05,1.78, .25,.3, -.15,0,1.22,210))
+root__crown = rock(blk(9,11.6,13.0, 2.55,2.2, .1,.3, 0,0,.86,20) | cut(pl(16,30,.4,-.2,12.75)) | cut(pl(14,230,-.5,.6,12.95)))
+root__bulges = dark(lump(.7,.55,.9) | rot(0,0,15) | move(-2.0,.5,3.5) | add(lump(.6,.5,.8) | rot(0,0,-30) | move(1.75,1.0,8.7))
+  | add(lump(.55,.45,.7) | rot(0,0,40) | move(-1.45,1.3,6.0)))
+# Spikes: three in the middle and a rim of shorter ones leaning outwards.
+root__spikes = dark(spike(-.9,.3,12.5,.75,2.5,6,90) | add(spike(.45,1.0,12.5,.6,1.7,8,210)) | add(spike(.3,-.7,12.3,.5,1.0,14,40))
+  | add(spike(1.9,-.6,12.3,.45,1.3,22,110)) | add(spike(-.6,-1.35,12.2,.4,1.1,20,-10)) | add(spike(-2.0,.9,12.4,.45,1.4,24,250))
+  | add(spike(.9,2.0,12.4,.4,1.2,20,170)) | add(spike(2.2,1.0,12.3,.38,.9,25,120)) | add(spike(-1.7,-1.0,12.3,.42,1.0,22,315)))
+
+# Stalagmites, rubble and chunks fallen from the top.
+root__stalagmites = drip(cone(.62,0,3.4,segs=5,z0=-.2,at=(-3.45,-1.9,0)) | add(cone(.4,0,1.9,segs=5,z0=-.2,at=(-2.3,-3.15,0)))
+  | add(cone(.55,0,2.7,segs=5,z0=-.2,at=(2.7,-2.6,0))) | add(cone(.4,0,1.6,segs=5,z0=-.2,at=(3.85,-.7,0)))
+  | add(cone(.5,0,2.4,segs=5,z0=-.2,at=(3.4,1.9,0))) | add(cone(.45,0,1.9,segs=5,z0=-.2,at=(-3.7,1.5,0)))
+  | add(cone(.32,0,1.2,segs=5,z0=-.2,at=(.9,-3.45,0))) | add(cone(.3,0,1.1,segs=5,z0=-.2,at=(-4.1,-.6,0)))
+  | add(cone(.34,0,1.3,segs=5,z0=-.2,at=(1.7,-3.3,0))) | add(cone(.36,0,1.5,segs=5,z0=-.2,at=(-1.2,3.4,0))))
+root__rubble = dark(lump(.75,.6,.45) | rot(0,-8,25) | move(-1.3,-3.2,.1) | add(lump(.65,.5,.4) | rot(0,6,-35) | move(3.6,-1.9,.1))
+  | add(lump(.6,.48,.38) | rot(0,0,70) | move(-3.0,2.7,.1)) | add(lump(.55,.45,.35) | rot(0,0,10) | move(2.2,3.0,.1)))
+root__chunks = rock(box(.95,.7,.6) | rot(8,-12,30) | move(-.2,-3.55,.15) | add(box(.8,.65,.55) | rot(-10,6,-20) | move(-3.95,.6,.15))
+  | add(box(.7,.6,.5) | rot(12,10,55) | move(4.05,.9,.1)))
+
+# Crystal clusters.
+glow__crystals_cyan = cyan(shard(.42, 1.35,-1.05,3.9, 2.65,-2.75,5.85) | add(shard(.32, 1.85,-.55,4.5, 3.3,-1.3,6.0))
+  | add(shard(.3, .85,-1.35,4.6, 1.1,-2.65,6.4)) | add(shard(.26, 1.75,-.95,3.1, 3.1,-2.0,2.9))
+  | add(shard(.45, -2.5,-2.4,.1, -3.4,-3.55,2.4)) | add(shard(.3, -1.75,-2.85,.1, -1.85,-3.85,1.4)) | add(shard(.32, -3.15,-1.75,.2, -4.3,-2.1,1.6))
+  | add(shard(.32, 1.3,.2,12.5, 2.3,-.5,13.9)) | add(shard(.25, 1.65,.75,12.4, 2.6,.65,13.4)))
+glow__crystals_violet = violet(shard(.42, -1.75,-.25,10.3, -3.5,-.9,11.6) | add(shard(.32, -1.6,.55,10.9, -3.3,.9,12.2))
+  | add(shard(.3, -1.35,-.95,10.85, -2.3,-2.2,12.0))
+  | add(shard(.3, -.5,-.95,6.4, -1.4,-2.2,7.6)) | add(shard(.24, -1.05,-.5,6.0, -2.2,-1.1,6.6))
+  | add(shard(.4, 2.95,.2,.9, 4.3,-.45,2.9)) | add(shard(.3, 3.05,.95,.7, 4.35,1.7,2.1)) | add(shard(.26, 2.65,-.55,.6, 3.3,-1.65,1.75)))

@@ -1,0 +1,69 @@
+# title 骑兵兵营 / Cavalry stable
+# A long red barn under a slate roof with a tall flagpole at its front-left
+# corner. The big X-braced barn gate faces -Y; its face is at y=-0.95.
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def barn(m) = m | mat("barn red", color=(.56,.25,.18), roughness=.8)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def pale(m) = m | mat("pale wood", color=(.8,.68,.5), roughness=.8)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def hay(m) = m | mat("hay", color=(.88,.74,.38), roughness=.9)
+def horse(m) = m | mat("gray horse", color=(.72,.7,.68), roughness=.8)
+def mane(m) = m | mat("mane", color=(.22,.18,.16), roughness=.85)
+def water(m) = m | mat("water", color=(.3,.55,.8), roughness=.25)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+
+# Level 1: plinth, barn walls with a gable, slate roof, the gate and flagpole.
+base__plinth = mstone(box(.96,1.66,.12,at=(0,-.1,.06)) | bevel(vertical,.12))
+base__walls = barn(front(extrude2d([(-.44,.1),(.44,.1),(.44,.9),(0,1.38),(-.44,.9)],-.7,.86)))
+base__roof = slate(front(extrude2d([(-.5,.88),(.5,.88),(0,1.44)],-.76,.85)))
+base__ridge = dwood(box(.07,1.64,.05,at=(0,-.04,1.445)))
+base__frame = wood(box(.06,.09,.78,at=(.29,-.9,.49)) | mirror(x) | add(box(.64,.09,.08,at=(0,-.9,.9))))
+base__gate = dwood(box(.54,.095,.74,at=(0,-.9025,.47)))
+base__brace = pale(box(.05,.016,.86,rot=(0,35,0),at=(0,-.952,.47)) | mirror(x))
+base__loft = hole(box(.2,.03,.18,at=(0,-.87,1.12)))
+base__looseh = hay(box(.16,.04,.05,at=(0,-.886,1.05)))
+base__windows = hole(box(.03,.24,.2,at=(.445,-.55,.6))) | mirror(x)
+base__horses = horse(box(.24,.1,.12,rot=(0,-45,0),at=(.48,-.55,.64)) | add(box(.27,.1,.105,rot=(0,50,0),at=(.625,-.55,.655))) | mirror(x))
+base__muzzles = mane(box(.08,.095,.085,rot=(0,50,0),at=(.715,-.55,.54))) | mirror(x)
+base__manes = mane(box(.2,.035,.05,rot=(0,-45,0),at=(.445,-.55,.68)) | add(cone(.024,0,.09,segs=4,z0=0) | move(.55,-.525,.73)) | add(cone(.024,0,.09,segs=4,z0=0) | move(.55,-.575,.73)) | mirror(x))
+base__footing = dstone(cyl(.09,.16,segs=8,z0=0) | move(-.58,-.68,0))
+base__pole = dwood(cyl(.028,2.04,segs=6,z0=.14) | move(-.58,-.68,0))
+base__knob = wood(cone(.045,0,.045,segs=6,z0=0) | mirror(z) | move(-.58,-.68,2.2))
+
+# Tintable: the big flag on the pole and two banners beside the gate.
+trim__flag = tint(front(extrude2d([(0,0),(.42,-.03),(.36,-.14),(.42,-.25),(0,-.25)],-.01,.01)) | move(-.565,-.68,2.12))
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.1,.4)) | move(.38,-.872,.84)) | mirror(x)
+trim__marks = shade(front(extrude2d([(0,-.12),(.035,-.18),(0,-.24),(-.035,-.18)],-.006,.006)) | move(.38,-.889,.84)) | mirror(x)
+
+# Level 2: a lean-to stall on the +X side stacked with hay bales.
+tier2__floor = dstone(box(.32,.84,.06,at=(.62,.1,.03)))
+tier2__posts = dwood(box(.06,.06,.58,at=(.75,-.29,.35)) | add(box(.06,.06,.58,at=(.75,.49,.35))))
+tier2__roof = slate(box(.44,.84,.05,rot=(0,35.2,0),at=(.624,.1,.74)))
+tier2__bales = hay(box(.2,.28,.16,at=(.6,-.12,.14)) | add(box(.2,.28,.16,at=(.6,.22,.14))) | add(box(.2,.26,.16,at=(.6,.05,.295))))
+
+# Level 3: a matching lean-to on the -X side with a water trough.
+tier3__floor = dstone(box(.32,.84,.06,at=(-.62,.1,.03)))
+tier3__posts = dwood(box(.06,.06,.58,at=(-.75,-.29,.35)) | add(box(.06,.06,.58,at=(-.75,.49,.35))))
+tier3__roof = slate(box(.44,.84,.05,rot=(0,-35.2,0),at=(-.624,.1,.74)))
+tier3__trough = wood(box(.18,.5,.14,at=(-.6,.1,.13)))
+tier3__water = water(box(.14,.46,.02,at=(-.6,.1,.195)))
+
+# Level 4: a louvred cupola with a weathervane and crossed horse-head boards.
+tier4__cupola = barn(box(.24,.24,.24,at=(0,.05,1.5)))
+tier4__louvers = hole(box(.25,.14,.1,at=(0,.05,1.52)))
+tier4__cap = slate(cone(.24,0,.26,segs=4,z0=1.62) | rot(0,0,45) | move(0,.05,0))
+tier4__vane = iron(cyl(.012,.3,segs=6,z0=1.86) | move(0,.05,0) | add(box(.22,.012,.035,at=(0,.05,2.08))))
+tier4__horses = pale(front(extrude2d([(0,1.38),(.19,1.57),(.27,1.55),(.2,1.64),(.15,1.64),(0,1.49),(-.15,1.64),(-.2,1.64),(-.27,1.55),(-.19,1.57)],.86,.885)))
+
+# Mastery: gilded horseshoe on the gate, flag finial and vane rider.
+master__shoe = gold(front(extrude2d([(-.06,0),(-.03,0),(-.03,.07),(.03,.07),(.03,0),(.06,0),(.06,.1),(-.06,.1)],.95,.97)) | move(0,0,.66))
+master__finial = gold(cone(.05,0,.07,segs=6,z0=0) | mirror(z) | move(-.58,-.68,2.3))
+master__rider = gold(front(extrude2d([(-.09,0),(.09,0),(.11,.06),(.06,.05),(.04,.1),(-.05,.08),(-.09,.04)],-.008,.008)) | move(0,.05,2.1))

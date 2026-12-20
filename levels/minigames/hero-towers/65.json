@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-65",
+  "game": "hero-towers",
+  "order": 65,
+  "scenario": 65,
+  "title": {
+    "zh": "晶石深谷 · 镜湖",
+    "en": "Crystal Hollows · Mirror Lake"
+  }
+}

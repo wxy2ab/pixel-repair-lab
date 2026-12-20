@@ -1,0 +1,55 @@
+# title 精灵兵营 / Elven treehouse
+# A great tree: rooted trunk, a round hut on a platform and a leafy crown. An
+# arched bark vestibule juts out towards -Y; its door faces -Y at y=-0.95.
+def bark(m) = m | mat("bark", color=(.46,.31,.19), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def elm(m) = m | mat("pale wood", color=(.74,.58,.36), roughness=.75)
+def moss(m) = m | mat("moss", color=(.32,.5,.24), roughness=.9)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.75)
+def dleaf(m) = m | mat("dark leaf", color=(.2,.42,.2), roughness=.75)
+def glow(m) = m | mat("elf light", color=(.5,1,.85), emissive=(.35,.85,.7))
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+def blob(r,h) = revolve([(0,-h*.45),(r*.8,-h*.3),(r,0),(r*.7,h*.35),(0,h*.55)],segs=7)
+def root(a) = cone(.16,.02,.55,segs=5,rot=(0,115,0),at=(.55,0,.22)) | rot(0,0,a)
+
+# Level 1: mossy ground, roots, trunk, arched vestibule, platform, hut, crown.
+base__ground = moss(oct(.9,.86,.06,0))
+base__roots = dwood(root(20) | add(root(90)) | add(root(160)) | add(root(215)) | add(root(325)))
+base__trunk = bark(cone(.48,.3,1.55,segs=7,z0=0))
+base__vestibule = bark(front(extrude2d([(-.3,.04),(.3,.04),(.3,.55),(.2,.74),(0,.84),(-.2,.74),(-.3,.55)],.3,.9)))
+base__door = elm(front(extrude2d([(-.19,.06),(.19,.06),(.19,.46),(.11,.6),(0,.66),(-.11,.6),(-.19,.46)],.9,.95)))
+base__platform = wood(oct(.7,.7,.08,1.45))
+base__hut = elm(cyl(.3,.42,segs=8,z0=1.53) | rot(0,0,22.5))
+base__windows = glow(box(.12,.03,.16,at=(0,-.285,1.74)) | radial(4,r=0))
+base__roof = dleaf(cone(.46,.18,.27,segs=8,z0=1.92) | add(cone(.18,0,.42,segs=8,z0=2.18)))
+base__crown = leaf(blob(.55,.62) | move(0,.36,2.02))
+
+# Tintable: a leaf emblem on the door and two banners under the platform.
+trim__leaf = tint(front(extrude2d([(0,.2),(.07,.32),(0,.5),(-.07,.32)],.945,.958)))
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.16,.44)) | move(.3,-.56,1.45)) | mirror(x)
+trim__marks = shade(front(extrude2d([(0,-.1),(.04,-.16),(0,-.22),(-.04,-.16)],-.006,.006)) | move(.3,-.577,1.45)) | mirror(x)
+
+# Level 2: side clusters fill out the crown; lanterns hang from the platform.
+tier2__clusters = dleaf(blob(.4,.5) | move(.5,.16,1.8) | add(blob(.42,.5) | move(-.5,.18,1.84)))
+tier2__strings = dwood(box(.012,.012,.2,at=(.55,-.28,1.35)) | mirror(x))
+tier2__lanterns = glow(cone(.05,0,.07,segs=6,z0=0) | mirror(z) | move(.55,-.28,1.2) | mirror(x))
+
+# Level 3: a spiral stair of planks climbing the trunk to the platform.
+def step(a,h) = box(.36,.13,.04,at=(.5,0,h)) | rot(0,0,a)
+tier3__stairs = wood(step(330,.5) | add(step(20,.66)) | add(step(70,.82)) | add(step(120,.98)) | add(step(170,1.14)) | add(step(215,1.3)))
+tier3__rail = dwood(pipe(.7,.66,.1,segs=8) | rot(0,0,22.5) | move(0,0,1.53))
+
+# Level 4: a high leaf crown above the hut and glowing blossoms on the leaves.
+tier4__crown = leaf(blob(.42,.56) | move(0,.42,2.6))
+tier4__blossoms = glow(cone(.045,0,.06,segs=4,z0=0) | mirror(z) | move(.62,-.05,1.98) | add(cone(.045,0,.06,segs=4,z0=0) | mirror(z) | move(-.6,.0,2.03)) | add(cone(.045,0,.06,segs=4,z0=0) | mirror(z) | move(.25,.5,2.9)))
+
+# Mastery: a golden leaf crest on the hut spire and gilded lantern caps.
+master__crest = gold(front(extrude2d([(0,0),(.08,.12),(0,.3),(-.08,.12)],-.015,.015)) | move(0,0,2.56))
+master__caps = gold(cone(.06,.02,.04,segs=6,z0=1.25) | move(.55,-.28,0) | mirror(x))
+master__ring = gold(pipe(.33,.26,.04,segs=8) | rot(0,0,22.5) | move(0,0,1.86))

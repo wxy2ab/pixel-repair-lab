@@ -1,0 +1,31 @@
+# title 精灵游侠 / Elf ranger
+# Slim ranger. Metres, Z up, facing -Y, boots on Z=0, 1.1 m tall.
+# A tall pointed green hood and a long bow held upright on -X give the
+# narrow silhouette. Quiver on the back, bowstring hand on +X.
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.75)
+def moss(m) = m | mat("hood", color=(.2,.42,.2), roughness=.8)
+def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
+def wood(m) = m | mat("bow", color=(.55,.36,.2), roughness=.6)
+def skin(m) = m | mat("skin", color=(.96,.8,.64), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def pale(m) = m | mat("string", color=(.9,.86,.74), roughness=.6)
+def plane(m) = m | rot(90,0,90)
+def bow(m) = m | rot(0,-14,0) | move(-.25,-.13,.6)
+
+root__boots = leather(box(.085,.15,.16)) | move(.06,-.015,.08) | mirror(x)
+root__legs = moss(box(.07,.08,.26)) | move(.06,0,.28) | mirror(x)
+root__tunic = leaf(cone(.14,.115,.38,segs=6)) | scale(1,.72,1) | move(0,0,.55)
+root__cloak = moss(extrude2d([(-.12,0),(.12,0),(.17,-.45),(0,-.52),(-.17,-.45)],-.015,.015))
+  | rot(97,0,0) | move(0,.1,.75)
+root__arms = leaf(box(.06,.065,.2)) | move(.15,0,.64) | mirror(x)
+root__drawhand = leaf(box(.055,.06,.18)) | rot(-30,0,0) | move(.15,-.06,.5)
+root__bowarm = skin(box(.055,.2,.055)) | move(-.2,-.08,.56)
+root__face = skin(box(.12,.12,.13)) | move(0,-.045,.82)
+root__ears = skin(cone(.03,.004,.1,segs=4)) | rot(0,75,0) | move(.1,-.02,.85) | mirror(x)
+root__hood = moss(cone(.125,.012,.3,segs=6)) | rot(-20,0,0) | move(0,.055,.93)
+root__mantle = moss(cone(.17,.11,.08,segs=6)) | move(0,.01,.75)
+# Long bow and its string, canted outwards so the high camera catches it.
+root__bow = wood(bow(plane(extrude2d([(0,-.52),(-.065,-.3),(-.1,0),(-.065,.3),(0,.52),(-.03,.3),(-.065,0),(-.03,-.3)],-.016,.016))))
+root__string = pale(bow(box(.008,.008,1.02)))
+root__quiver = leather(cyl(.05,.36,segs=6)) | rot(-20,0,25) | move(.06,.13,.7)
+root__fletch = mat(box(.09,.04,.08), "fletching", color=(.72,.24,.2), roughness=.8) | rot(-20,0,25) | move(.1,.2,.9)

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-49",
+  "game": "hero-towers",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "熔炉山 · 龙骨岭",
+    "en": "Emberforge · Dragonbone Ridge"
+  }
+}

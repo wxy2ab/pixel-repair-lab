@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-61",
+  "game": "hero-towers",
+  "order": 61,
+  "scenario": 61,
+  "title": {
+    "zh": "晶石深谷 · 萤石洞口",
+    "en": "Crystal Hollows · Glowstone Mouth"
+  }
+}

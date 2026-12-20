@@ -1,0 +1,81 @@
+# title 风语游侠 · 林岚 / Lin Lan, Windwhisper Ranger
+# Hero ranger. Metres, Z up, facing -Y, boots on Z=0, 1.57 m to the bow tip.
+# Slim archer in leather armour under a forest-green hooded cloak, a quiver of
+# white-fletched arrows over the right shoulder and a tall longbow held upright
+# in the left (-X) hand, its curve bowed outwards so the high camera reads it.
+# body holds everything except the knife arm. arm is modelled with the shoulder
+# joint at the origin, hanging along -Z, the hunting knife pointing
+# forward-down. The game mounts arm at (0.30, 0, 1.12) and swings it about X.
+def forest(m) = m | mat("ranger cloak", color=(.2,.6,.32), roughness=.8)
+def shade(m) = m | mat("ranger sleeve", color=(.13,.41,.22), roughness=.85)
+def leather(m) = m | mat("ranger leather", color=(.7,.44,.22), roughness=.75)
+def strap(m) = m | mat("ranger strap", color=(.38,.23,.13), roughness=.8)
+def cloth(m) = m | mat("ranger leggings", color=(.3,.31,.25), roughness=.85)
+def skin(m) = m | mat("ranger skin", color=(.96,.78,.62), roughness=.7)
+def hair(m) = m | mat("ranger hair", color=(.64,.27,.12), roughness=.8)
+def eye(m) = m | mat("ranger eyes", color=(.09,.09,.13), roughness=.6)
+def wood(m) = m | mat("longbow", color=(.72,.46,.22), roughness=.6)
+def string(m) = m | mat("bowstring", color=(.9,.86,.74), roughness=.6)
+def white(m) = m | mat("white fletching", color=(.97,.97,.95), roughness=.7)
+def bronze(m) = m | mat("bronze", color=(1,.78,.3), metallic=.6, roughness=.4)
+def steel(m) = m | mat("steel", color=(.8,.82,.87), metallic=.6, roughness=.32)
+# Side profiles drawn in (y, z) and extruded across x; front profiles in (x, z).
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def front(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
+def bow(m) = m | rot(0,-6,0) | move(-.37,-.19,.83)
+def knife(m) = m | rot(115,0,0) | move(0,-.06,-.56)
+
+# Knee boots, leggings and a short leather skirt.
+body__boots = strap(box(.1,.16,.3)) | move(.085,-.015,.15) | mirror(x)
+body__legs = cloth(box(.085,.095,.36)) | move(.08,0,.46) | mirror(x)
+body__skirt = leather(cone(.2,.165,.18,segs=6)) | scale(1,.8,1) | move(0,0,.66)
+# Leather cuirass, belt and the quiver baldric across the chest.
+body__armor = leather(cone(.165,.2,.36,segs=6)) | scale(1,.74,1) | move(0,0,.92)
+body__belt = strap(cyl(.185,.05,segs=6)) | scale(1,.78,1) | move(0,0,.755)
+body__buckle = bronze(box(.06,.03,.05,at=(0,-.135,.755)))
+body__baldric = strap(box(.05,.03,.42)) | rot(0,36,0) | move(0,-.118,.9)
+# Hooded capelet over both shoulder sockets and a cloak hanging behind,
+# its ragged hem blown out to the right.
+body__mantle = forest(cone(.3,.12,.16,segs=8)) | rot(0,0,22.5) | scale(1,.84,1) | move(0,.01,1.11)
+body__cloak = forest(extrude2d([(-.15,0),(.15,0),(.4,-.6),(.36,-.84),(.16,-.72),(-.02,-.86),(-.18,-.73),(-.36,-.82),(-.4,-.6)],-.018,.018))
+  | rot(97,0,0) | move(0,.16,1.11)
+# Face framed by the hood and auburn hair.
+body__face = skin(box(.15,.13,.17,at=(0,-.03,1.28)))
+body__eyes = eye(box(.028,.012,.034,at=(.035,-.098,1.29))) | mirror(x)
+body__fringe = hair(box(.15,.04,.05,at=(0,-.08,1.355)))
+body__locks = hair(box(.035,.04,.14,at=(.068,-.08,1.24))) | mirror(x)
+body__hood = forest(cone(.14,.1,.2,segs=6)) | move(0,.04,1.31)
+body__hoodtip = forest(cone(.095,0,.19,segs=6)) | rot(-62,0,0) | move(0,.13,1.42)
+# Bow arm: the left hand grips the longbow out to the side.
+body__sleeve = shade(cone(.05,.058,.3,segs=4)) | rot(0,0,45) | move(-.3,0,.97)
+body__cap = forest(cone(.085,.05,.1,segs=6)) | move(-.3,0,1.13)
+body__bracer = leather(box(.075,.2,.075)) | rot(18,0,-12) | move(-.33,-.09,.83)
+body__hand = skin(box(.07,.075,.08,at=(-.36,-.18,.82)))
+# Tall longbow, its curve bowed outwards, the string on the body side.
+body__bow = wood(bow(front([(.15,-.7),(.07,-.45),(0,-.18),(-.02,0),(0,.18),(.07,.46),(.15,.73),
+  (.175,.71),(.1,.45),(.04,.18),(.035,0),(.04,-.18),(.1,-.45),(.17,-.68)],.022)))
+body__string = string(bow(box(.01,.01,1.4,at=(.163,0,.015))))
+body__grip = strap(bow(box(.06,.05,.13,at=(.008,0,0))))
+# Quiver over the right shoulder blade, white fletchings above the shoulder.
+body__quiver = strap(cyl(.06,.46,segs=6)) | rot(-15,25,0) | move(.06,.2,1.0)
+body__fletching = white(box(.04,.04,.12,at=(-.02,0,.29)) | add(box(.04,.04,.12,at=(.03,.02,.27)))
+  | add(box(.04,.04,.12,at=(.01,-.03,.25)))) | rot(-15,25,0) | move(.06,.2,1.0)
+
+# Knife arm. Shoulder joint at the origin, hand near z=-.54.
+arm__sleeve = shade(cone(.05,.058,.3,segs=4)) | rot(0,0,45) | move(0,0,-.15)
+arm__cap = forest(cone(.085,.05,.1,segs=6)) | move(0,0,.01)
+arm__bracer = leather(box(.08,.085,.2,at=(0,-.01,-.37)))
+arm__hand = skin(box(.075,.085,.085,at=(0,-.03,-.53)))
+# Long hunting knife; its flat faces X so the edge leads in the swing plane.
+arm__blade = steel(knife(side([(-.03,0),(.028,0),(.028,.3),(.012,.36),(-.005,.45),(-.032,.36),(-.036,.2)],-.008,.008)))
+arm__guard = bronze(knife(box(.05,.11,.025)))
+arm__handle = strap(knife(box(.032,.036,.13,at=(0,0,-.07))))
+
+# Preview only: the arm at its mount point.
+preview__sleeve = arm__sleeve | move(.3,0,1.12)
+preview__cap = arm__cap | move(.3,0,1.12)
+preview__bracer = arm__bracer | move(.3,0,1.12)
+preview__hand = arm__hand | move(.3,0,1.12)
+preview__blade = arm__blade | move(.3,0,1.12)
+preview__guard = arm__guard | move(.3,0,1.12)
+preview__handle = arm__handle | move(.3,0,1.12)

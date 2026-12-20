@@ -1,0 +1,25 @@
+# title 方尖碑 / Obelisk
+# Redsand landmark, 3.3 m in all. A rose granite shaft, 0.6 m square at the
+# foot tapering to 0.36 m, stands on a two-step plinth 0.95 m square and
+# 0.3 m tall and ends in a gold pyramidion. Dark glyph marks are set into all
+# four faces: a tall mark over a wide mark, and a diamond below them on the
+# front and back.
+def granite(m) = m | mat("rose granite", color=(.62,.54,.52), roughness=.7)
+def plinth(m) = m | mat("dark granite", color=(.46,.42,.43), roughness=.75)
+def glyph(m) = m | mat("glyph inset", color=(.34,.28,.28), roughness=.8)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+# Square frustum, half-widths a0 -> a1, from zb up h.
+def sqf(a0,a1,h,zb) = cone(a0*sqrt(2),a1*sqrt(2),h,segs=4,z0=zb) | rot(0,0,45)
+# Shaft half-width at height h.
+def hw(h) = .3 - .12*(h-.3)/2.65
+# Marks w wide and t tall centred at height c, poking through the shaft along
+# Y (front and back faces) or along X (side faces), 4 mm proud at their foot.
+def my(w, t, c) = box(w, 2*hw(c-t/2)+.008, t, at=(0,0,c))
+def mx(w, t, c) = box(2*hw(c-t/2)+.008, w, t, at=(0,0,c))
+
+root__plinth = plinth(box(.95,.95,.16,z0=0))
+root__step = plinth(box(.78,.78,.16,z0=.14))
+root__shaft = granite(sqf(.3,.18,2.65,.3))
+root__tip = gold(cone(.18*sqrt(2),0,.35,segs=4,z0=2.95) | rot(0,0,45))
+root__glyphs = glyph(my(.09,.28,2.4) | add(my(.22,.08,2.04)) | add(box(.13,2*hw(1.63)+.008,.13) | rot(0,45,0) | move(0,0,1.72)))
+root__glyphs_side = glyph(mx(.09,.28,2.4) | add(mx(.22,.08,2.04)))

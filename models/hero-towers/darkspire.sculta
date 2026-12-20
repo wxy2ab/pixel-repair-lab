@@ -1,0 +1,73 @@
+# title 暗影尖塔 / Dark spire
+# Backdrop fortress spire for the shadow lands, 8 m wide (X), 7 m deep and
+# 17 m tall, origin at the centre of the foot. A black crag of jagged
+# blocks carries an octagonal tower in three tapering tiers (faces towards
+# -Y), parted by dark violet bands; black shards lean out of the crag.
+# Hooked, thorny buttresses climb from the crag to the first band and from
+# there to the second, and two hanging turrets with spike roofs break the
+# symmetry (right front high up, left back lower). Narrow lancet windows
+# glow violet, and a jagged crown of outward-leaning spikes rings the
+# central needle that tops out at 17 m.
+def black(m) = m | mat("black crag", color=(.13,.12,.16), roughness=.9)
+def stone(m) = m | mat("spire black stone", color=(.18,.16,.22), roughness=.85)
+def violet(m) = m | mat("dark violet stone", color=(.3,.2,.4), roughness=.8)
+def thorn(m) = m | mat("thorn stone", color=(.22,.17,.28), roughness=.85)
+def glow(m) = m | mat("spire window glow", color=(.62,.36,.95), emissive=(.62,.36,.95), roughness=.4)
+def face(p) = p | rot(90,0,0)
+# Crag blocks: a jagged ring swept up and shrunk. A vertical sweep maps
+# profile (u,v) to world (-v,u), so points are written (Y,-X).
+def ring(n,a,b,ph) = [(b*(1+.1*cos(rad(i*137+ph))+.06*cos(rad(i*251+2*ph)))*sin(rad(i*360/n+ph)),
+    -a*(1+.1*cos(rad(i*137+ph))+.06*cos(rad(i*251+2*ph)))*cos(rad(i*360/n+ph))) for i in range(n)]
+def blk(n,z0,z1,a,b,x,y,dx,dy,k,ph) = sweep(ring(n,a,b,ph),[(x,y,z0),(x+dx,y+dy,z1)],scale_end=k)
+
+root__crag = black(blk(9,-.5,3.6, 3.3,2.9,0,.1, 0,.1,.62,0))
+root__crag_left = black(blk(7,-.4,2.3, 1.6,1.5,-2.3,-.9, .3,.2,.45,40))
+root__crag_right = black(blk(7,-.4,1.9, 1.5,1.4,2.4,-.7, -.3,.2,.45,80))
+root__crag_back = black(blk(7,-.4,2.7, 1.7,1.5,.6,2.1, -.2,-.3,.5,20))
+# Jagged black shards lean out of the crag. pl is the half-space beyond a
+# plane through (px,py,pz) whose normal leans t degrees from +Z towards
+# heading a (0 = -Y, 90 = +X, 180 = +Y); a shard has five facets meeting
+# at its apex (px,py,h), the gentlest facing outwards.
+def pl(t,a,px,py,pz) = box(40,40,40,at=(0,0,20)) | rot(t,0,a) | move(px,py,pz)
+def shard(px,py,h,o,t) = box(10,10,h+2,z0=-.4,at=(px,py,0)) | cut(pl(t,o,px,py,h)) | cut(pl(82,o+75,px,py,h))
+  | cut(pl(88,o+150,px,py,h)) | cut(pl(86,o+215,px,py,h)) | cut(pl(80,o+290,px,py,h))
+root__shards = black(shard(-2.35,-1.75,3.1,325,64) | add(shard(2.05,-2.0,2.4,25,62)) | add(shard(-.55,-2.45,1.7,355,58))
+  | add(shard(-2.9,.5,3.9,265,73)) | add(shard(2.95,.75,3.2,95,72)) | add(shard(-1.4,2.4,4.3,200,74))
+  | add(shard(1.7,2.3,3.5,150,72)))
+
+# Tower: three octagonal tiers turned so a face points to -Y.
+def oct(r0,r1,h,z) = cone(r0,r1,h,segs=8,z0=z) | rot(0,0,22.5)
+root__tier1 = stone(oct(2.0,1.75,5.3,3.2))
+root__tier2 = stone(oct(1.45,1.2,3.8,8.9))
+root__tier3 = stone(oct(1.0,.82,2.1,12.95))
+root__bands = violet(oct(1.95,2.15,.45,8.45) | add(oct(1.3,1.5,.35,12.6)) | add(oct(.95,1.08,.25,15.0)))
+
+# Thorny buttresses: hooked fins in radial planes, heading a from +X.
+def fin1(a) = face(extrude2d([(1.5,2.2),(3.5,2.2),(3.1,3.9),(3.95,4.95),(2.8,4.55),(2.5,6.1),(3.25,7.25),
+    (2.2,6.75),(1.95,8.5),(1.5,8.5)],-.17,.17)) | rot(0,0,a)
+def fin2(a) = face(extrude2d([(1.0,8.8),(2.05,8.8),(1.75,10.0),(2.35,10.9),(1.6,10.55),(1.35,12.6),(1.0,12.6)],-.12,.12)) | rot(0,0,a)
+root__buttresses = thorn(fin1(45) | add(fin1(135)) | add(fin1(225)) | add(fin1(315)) | add(fin1(0)) | add(fin1(180)))
+root__upper_thorns = thorn(fin2(45) | add(fin2(135)) | add(fin2(225)) | add(fin2(315)))
+
+# Two hanging turrets corbelled out of the tower corners, each with a
+# spike roof and one lit window.
+def bartizan(r,a,z,h) = cone(.12,.55,.9,segs=8,z0=z-.9) | add(cyl(.55,h,segs=8,z0=z)) | rot(0,0,22.5) | move(r,0,0) | rot(0,0,a)
+def broof(r,a,z) = cone(.68,0,1.5,segs=8,z0=z) | rot(0,0,22.5) | move(r,0,0) | rot(0,0,a)
+root__turrets = stone(bartizan(1.75,337.5,9.6,2.0) | add(bartizan(2.05,157.5,6.2,1.8)))
+root__turret_roofs = violet(broof(1.75,337.5,11.6) | add(broof(2.05,157.5,8.0)) | add(oct(.65,.72,.18,11.45) | move(1.75,0,0) | rot(0,0,337.5))
+  | add(oct(.65,.72,.18,7.85) | move(2.05,0,0) | rot(0,0,157.5)))
+
+# Jagged crown: eight spikes leaning out round the needle.
+def spike(h,lean,a) = cone(.2,0,h,segs=4,z0=0) | rot(0,lean,0) | move(.82,0,15.1) | rot(0,0,a)
+root__crown = violet(spike(1.5,22,22.5) | add(spike(1.0,30,67.5)) | add(spike(1.6,20,112.5)) | add(spike(1.0,30,157.5))
+  | add(spike(1.5,22,202.5)) | add(spike(1.1,28,247.5)) | add(spike(1.7,18,292.5)) | add(spike(1.0,30,337.5)))
+root__needle = stone(cone(.66,0,2.0,segs=8,z0=15.0) | rot(0,0,22.5))
+
+# Glowing lancet windows on the -Y, +X and -X faces of the tiers.
+def lancet(w,s,k,t) = [(-w,s),(w,s),(w,k),(0,t),(-w,k)]
+def win(w,s,k,t,y0,y1) = face(extrude2d(lancet(w,s,k,t),y0,y1))
+def front() = win(.16,4.4,5.6,6.0,1.6,1.84) | move(-.5,0,0) | add(win(.16,4.4,5.6,6.0,1.6,1.84) | move(.5,0,0))
+  | add(win(.13,9.9,11.0,11.4,1.06,1.28)) | add(win(.09,13.4,14.2,14.5,.7,.88))
+def twin(a,r,z) = face(extrude2d(lancet(.1,z,z+.55,z+.75),-.6,-.46)) | rot(0,0,-90) | move(r,0,0) | rot(0,0,a)
+root__windows = glow(twin(337.5,1.75,10.3) | add(twin(157.5,2.05,6.8)) | add(front()) | add(win(.14,4.9,5.9,6.25,1.6,1.84) | rot(0,0,90)) | add(win(.14,4.9,5.9,6.25,1.6,1.84) | rot(0,0,-90))
+  | add(win(.12,10.2,11.1,11.45,1.06,1.28) | rot(0,0,90)) | add(win(.12,10.2,11.1,11.45,1.06,1.28) | rot(0,0,-90)))

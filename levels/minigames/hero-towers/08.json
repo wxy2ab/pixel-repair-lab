@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-08",
+  "game": "hero-towers",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "翠谷 · 狐狸丘",
+    "en": "Greenvale · Foxhill"
+  }
+}

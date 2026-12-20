@@ -1,0 +1,41 @@
+# title 绵羊 / Sheep
+# Greenvale ambient grazer. Metres, Z up, facing -Y, hooves on Z=0. Nose to
+# tail about 0.85 along Y and 0.6 tall at the top of the fleece. A lumpy
+# cream fleece (a barrel plus faceted lumps) on four short black legs, a
+# black face and ears with a woolly cap.
+# body holds fleece, legs and tail. head holds face, ears, eyes and cap,
+# modelled with the neck pivot at the origin and the muzzle reaching -Y and
+# a little down. The game mounts head at (0, -0.33, 0.42) and tips it about
+# X to graze.
+def wool(m) = m | mat("fleece", color=(.93,.91,.85), roughness=.95)
+def shade(m) = m | mat("fleece shade", color=(.84,.81,.74), roughness=.95)
+def black(m) = m | mat("sheep black", color=(.13,.12,.12), roughness=.8)
+def eye(m) = m | mat("sheep eye", color=(.82,.66,.32), roughness=.5)
+# Faceted fleece lump: a six-sided bipyramid squashed to half height along
+# its axis; side lumps tip that axis outwards by t degrees about Y.
+def lump(r) = revolve([(0,-r),(r,0),(0,r)],segs=6) | scale(1,1,.5)
+def side(r,t) = lump(r) | rot(0,t,0)
+
+# Fleece barrel lathed along Y, flat on top, rump at +Y, chest at -Y.
+body__fleece = wool(revolve([(.13,0),(.2,.28),(.13,.56)],segs=6) | rot(90,0,0) | move(0,.3,.36))
+body__lumps = wool(lump(.15) | rot(0,0,10) | move(0,.1,.524)
+  | add(lump(.13) | rot(0,0,25), at=(0,-.15,.515))
+  | add(side(.12,60), at=(.17,-.04,.42)))
+body__flanks = shade(side(.12,-60) | move(-.17,.1,.41)
+  | add(side(.1,45), at=(.13,.21,.46))
+  | add(side(.1,-45) | rot(0,0,40), at=(-.12,-.19,.46)))
+body__tail = wool(lump(.07) | rot(-60,0,0) | move(0,.31,.41))
+body__legs = black(cyl(.03,.3,segs=3,z0=0,at=[(.1,-.15,0),(-.1,-.15,0),(.1,.18,0),(-.1,.18,0)]))
+
+# Head: a six-sided wedge from just behind the pivot to the muzzle, flat
+# triangular ears drooping sideways, amber eyes and a woolly cap.
+head__face = black(cone(.075,.042,.23,segs=6,z0=-.07) | rot(0,0,30) | rot(115,0,0))
+head__ears = black(extrude2d([(0,-.032),(.11,0),(0,.032)],-.008,.008) | rot(0,22,0) | move(.04,-.015,.03) | mirror(x))
+head__eyes = eye(cone(.018,0,.02,segs=3,z0=0) | rot(0,90,0) | move(.038,-.07,-.02) | mirror(x))
+head__cap = wool(lump(.065) | rot(0,0,30) | move(0,-.02,.07))
+
+# Preview only: the head at its neck mount.
+preview__face = head__face | move(0,-.33,.42)
+preview__ears = head__ears | move(0,-.33,.42)
+preview__eyes = head__eyes | move(0,-.33,.42)
+preview__cap = head__cap | move(0,-.33,.42)

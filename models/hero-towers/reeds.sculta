@@ -1,0 +1,43 @@
+# title 芦苇丛 / Reeds
+# Sandbar and riverbank decor, 1.1 m tall within 0.5 m of the centre. A
+# tuft of flat, tapering reed blades fans out from the root, leaning out to
+# every side; three cattails rise through it on thin stalks, each with a
+# brown seed head and a pale spike tip, the tallest reaching 1.1.
+def reed(m) = m | mat("reed", color=(.4,.6,.26), roughness=.85)
+def sedge(m) = m | mat("deep reed", color=(.24,.44,.2), roughness=.85)
+def straw(m) = m | mat("dry reed", color=(.7,.64,.36), roughness=.9)
+def stem(m) = m | mat("cattail stalk", color=(.46,.54,.26), roughness=.85)
+def head(m) = m | mat("cattail head", color=(.42,.25,.13), roughness=.9)
+def spike(m) = m | mat("cattail spike", color=(.74,.66,.42), roughness=.9)
+# A flat three-sided blade of height h rooted at (bx, by), leaning t degrees
+# from upright towards heading az (0 = +X, 90 = +Y). It is thin along its
+# lean so its flat side faces outwards. Blades are separate parts so their
+# crossing roots are not merged into extra faces.
+def blade(h, t, az, bx, by) = cone(.05,0,h,segs=3,z0=0) | scale(.36,1,1) | rot(0,t,0) | rot(0,0,az) | move(bx,by,0)
+# Cattail parts on a stalk leaning t towards az from (bx, by): the stalk
+# ends inside the seed head, which runs from h-.2 to h, under a spike.
+def lean(p, t, az, bx, by) = p | rot(0,t,0) | rot(0,0,az) | move(bx,by,0)
+def stalk(h, t, az, bx, by) = lean(cone(.018,0,h-.1,segs=3,z0=0), t, az, bx, by)
+def seed(h, t, az, bx, by) = lean(cyl(.042,.2,segs=4,z0=h-.2) | rot(0,0,45), t, az, bx, by)
+def tip(h, t, az, bx, by) = lean(cone(.012,0,.15,segs=3,z0=h-.01), t, az, bx, by)
+
+root__blade1 = reed(blade(.92,24,250,-.04,-.08))
+root__blade2 = reed(blade(.8,29,300,.05,-.08))
+root__blade3 = reed(blade(.86,20,20,.09,0))
+root__blade4 = reed(blade(.74,31,75,.03,.09))
+root__blade5 = reed(blade(.95,16,130,-.05,.07))
+root__blade6 = reed(blade(.7,33,190,-.1,0))
+root__blade7 = sedge(blade(.66,36,225,-.07,-.06))
+root__blade8 = sedge(blade(.62,38,330,.08,-.05))
+root__blade9 = sedge(blade(.7,30,160,-.07,.05))
+root__blade10 = sedge(blade(.6,40,100,.03,.1))
+root__blade11 = straw(blade(.78,28,45,.07,.06))
+root__blade12 = straw(blade(.72,30,280,0,-.1))
+# A short blade fills the front of the tuft; a low four-sided root tuft
+# closes the gap between the blade roots.
+root__blade13 = reed(blade(.46,48,290,.02,-.1))
+root__tuft = sedge(cone(.13,0,.24,segs=4,z0=0) | rot(0,0,20))
+
+root__stalks = stem(stalk(.96,5,200,-.03,0) | add(stalk(.82,9,320,.04,-.02)) | add(stalk(.74,12,70,.01,.04)))
+root__heads = head(seed(.96,5,200,-.03,0) | add(seed(.82,9,320,.04,-.02)) | add(seed(.74,12,70,.01,.04)))
+root__spikes = spike(tip(.96,5,200,-.03,0) | add(tip(.82,9,320,.04,-.02)) | add(tip(.74,12,70,.01,.04)))

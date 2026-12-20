@@ -1,0 +1,54 @@
+# title 古橡树 / Ancient oak
+# Landmark decor, 5.4 m. A very thick, twisted seven-sided trunk (radius 0.6
+# at the base) stands on six buttress roots that curve out to radius 1.4.
+# At about 2.2 m it splits into three bent limbs that disappear into a broad
+# crown of six faceted leaf clumps (radius about 2.6). The crown leaves a gap
+# at the front so the game camera sees the dark hollow carved into the -Y
+# side of the trunk and the three red mushrooms at its foot.
+def bark(m) = m | mat("old bark", color=(.4,.27,.16), roughness=.92)
+def rootbark(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.92)
+def gloom(m) = m | mat("hollow dark", color=(.08,.06,.05), roughness=1)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
+def stalk(m) = m | mat("mushroom stem", color=(.9,.86,.74), roughness=.7)
+def cap(m) = m | mat("mushroom cap", color=(.72,.24,.2), roughness=.6)
+def face(p) = p | rot(90,0,0)
+
+# Irregular heptagon of radius about 0.6 for the trunk; hexagon for limbs.
+def hep() = [(.6,0),(.42,.43),(-.05,.62),(-.5,.4),(-.62,-.05),(-.35,-.5),(.2,-.58)]
+def hex(r) = [(r,0),(.5*r,.9*r),(-.5*r,.84*r),(-r,0),(-.45*r,-.88*r),(.52*r,-.86*r)]
+# A buttress root: a triangle sweeping along the ground, ridge up, bending
+# a little and shrinking to its tip at radius 1.4; a is its heading.
+def buttress(a, h, bend) = sweep([(-.22,0),(.22,0),(0,-h)], [(.15,0,0),(.8,bend,0),(1.4,-.3*bend,0)], scale_end=.08) | rot(0,0,a)
+def clump(r, h) = revolve([(r*.42,0),(r,h*.4),(r*.6,h*.84),(0,h)], segs=8)
+def stem(s) = cone(.045*s,.035*s,.2*s,segs=5,at=(0,0,.1*s))
+def hat(s) = revolve([(0,.17*s),(.14*s,.18*s),(.1*s,.25*s),(0,.27*s)], segs=6)
+
+# Trunk, twisted 40 degrees and slightly bent, with the hollow carved out
+# by a dark cutter so its walls and back read as a hole.
+root__trunk = bark(sweep(hep(), [(0,0,0),(.04,.03,1.2),(-.02,-.02,2.4)], scale_end=.72, twist=40))
+  | cut(gloom(face(extrude2d([(-.17,.5),(.17,.5),(.22,.75),(.15,1.02),(0,1.16),(-.15,1.02),(-.22,.75)], .22, 1.2))))
+# Roots point away from the hollow (none straight to the front).
+root__root_a = rootbark(buttress(0, .62, .1))
+root__root_b = rootbark(buttress(62, .7, -.12))
+root__root_c = rootbark(buttress(118, .58, .08))
+root__root_d = rootbark(buttress(180, .66, -.1))
+root__root_e = rootbark(buttress(232, .6, .12))
+root__root_f = rootbark(buttress(308, .64, -.08))
+
+# Three limbs leave the trunk top and end inside the crown.
+root__limb_back = bark(sweep(hex(.27), [(0,.1,1.9),(0,.55,2.75),(.1,1.3,3.55)], scale_end=.45, twist=20))
+root__limb_left = bark(sweep(hex(.25), [(-.1,-.06,1.9),(-.55,-.3,2.7),(-1.2,-.68,3.35)], scale_end=.45, twist=-20))
+root__limb_right = bark(sweep(hex(.25), [(.1,-.06,1.9),(.55,-.32,2.65),(1.25,-.72,3.4)], scale_end=.45, twist=20))
+
+# Crown: a tall centre clump and five around it, with a gap at the front.
+root__crown = leaf(clump(1.45,2.3) | rot(3,-2,10) | move(0,.1,3.1))
+root__clump_right = deep(clump(1.05,1.6) | rot(0,6,24) | move(1.43,.46,3.0))
+root__clump_back = leaf(clump(1.1,1.7) | rot(-5,0,-8) | move(0,1.5,3.3))
+root__clump_left = deep(clump(1.05,1.6) | rot(0,-6,-20) | move(-1.43,.46,3.0))
+root__clump_front_left = leaf(clump(1.0,1.5) | rot(4,-5,14) | move(-.88,-1.21,2.85))
+root__clump_front_right = deep(clump(1.0,1.5) | rot(4,5,-12) | move(.88,-1.21,2.9))
+
+# Mushrooms: two by the hollow, one between the left roots.
+root__mushroom_stems = stalk(stem(1) | move(.12,-.98,0) | add(stem(.72) | rot(-8,6,0) | move(-.2,-.9,0)) | add(stem(.85) | move(-.98,-.5,0)))
+root__mushroom_caps = cap(hat(1) | move(.12,-.98,0) | add(hat(.72) | rot(-8,6,0) | move(-.2,-.9,0)) | add(hat(.85) | move(-.98,-.5,0)))

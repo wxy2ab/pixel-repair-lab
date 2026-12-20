@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-78",
+  "game": "hero-towers",
+  "order": 78,
+  "scenario": 78,
+  "title": {
+    "zh": "风暴高原 · 风车残垣",
+    "en": "Stormcrest Heights · Ruined Mills"
+  }
+}

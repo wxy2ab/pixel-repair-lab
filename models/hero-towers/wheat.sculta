@@ -1,0 +1,24 @@
+# title 麦丛 / Wheat clump
+# Greenvale field filler, instanced 50 to 120 times per field, so it is kept
+# to 50 triangles. Five golden stalks rise from a small patch and lean
+# gently outwards. Each is a thin three-sided spike carrying a spindle-shaped
+# three-sided ear; ears reach about 0.75 m and stay within radius 0.28.
+def stem(m) = m | mat("wheat stalk", color=(.78,.6,.26), roughness=.9)
+def grain(m) = m | mat("wheat ear", color=(.86,.7,.32), roughness=.85)
+# Stalk with its base at (px, py), leaning lx degrees about X then ly about
+# Y; h is the ear tip height before the lean. The ear is two three-sided
+# cones sharing their base, which fuse into a six-triangle spindle.
+def lean(m,px,py,lx,ly) = m | rot(lx,ly,0) | move(px,py,0)
+def stalk(px,py,lx,ly,h) = lean(cone(.015,0,h-.14,segs=3,z0=0), px,py,lx,ly)
+def ear(px,py,lx,ly,h) = lean((cone(.037,0,.15,segs=3,z0=0) | add(cone(.037,0,.07,segs=3,z0=0) | rot(180,0,0))) | rot(0,0,40) | move(0,0,h-.15), px,py,lx,ly)
+
+root__stalks = stem(stalk(.07,.01,-1,13,.73)
+  | add(stalk(.02,.07,-14,2,.77))
+  | add(stalk(-.06,.03,-6,-13,.69))
+  | add(stalk(-.04,-.06,12,-8,.71))
+  | add(stalk(.04,-.05,11,9,.66)))
+root__ears = grain(ear(.07,.01,-1,13,.73)
+  | add(ear(.02,.07,-14,2,.77))
+  | add(ear(-.06,.03,-6,-13,.69))
+  | add(ear(-.04,-.06,12,-8,.71))
+  | add(ear(.04,-.05,11,9,.66)))

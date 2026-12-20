@@ -1,0 +1,39 @@
+# title 篝火 / Campfire
+# Camp decor, footprint radius 0.9. Eight grey stones (four large, four
+# small) ring a bed of glowing embers at radius 0.42. Three pentagonal logs
+# cross over the embers, stacked so they rest on one another; the game adds
+# animated flames at (0, 0, 0.2). A tripod of three sharpened poles straddles
+# the fire with a cooking pot wedged where the poles close in, and a log
+# seat lies on the +Y side.
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.9)
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.9)
+def bark(m) = m | mat("log bark", color=(.42,.27,.16), roughness=.9)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def iron(m) = m | mat("dark iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def ember(m) = m | mat("ember glow", color=(1,.5,.12), emissive=(1,.42,.08), roughness=.6)
+def log(len, roll) = cyl(.045,len,segs=5,axis=x) | rot(roll,0,0)
+# A pole sharpened at its foot on radius 0.5, leaning in to cross the others
+# at (0, 0, 0.62) and poking a little past; a is the foot's heading.
+def pole(a) = cone(0,.022,.86,segs=4) | rot(0,0,45) | move(0,0,.43) | rot(0,-38.9,0) | move(.5,0,0) | rot(0,0,a)
+
+# Stone ring: low, flattened four-sided stones turned different ways.
+root__stones = stone(cone(.14,0,.08,segs=4) | scale(1.15,.8,1) | rot(0,0,25) | move(.42,0,.04) | radial(4,r=0))
+root__stones_small = light(cone(.11,0,.065,segs=4) | scale(.85,1.1,1) | rot(0,0,-10) | move(.42,0,.0325) | rot(0,0,45) | radial(4,r=0))
+
+root__embers = ember(cone(.21,0,.07,segs=6,at=(0,0,.035)))
+# Three crossed logs, each a little higher than the last.
+root__log_a = bark(log(.62,0) | rot(0,-2,0) | move(0,0,.05))
+root__log_b = bark(log(.6,180) | rot(0,4,60) | move(0,0,.09))
+root__log_c = bark(log(.6,0) | rot(0,-4,120) | move(0,0,.135))
+
+# Log seat on +Y, resting on a flat face.
+root__seat = wood(cyl(.1,.75,segs=5,axis=x) | rot(180,0,0) | move(0,.7,.081))
+
+# Tripod: three poles leaning in from radius 0.5 to cross at 0.62 m (one in
+# front, two behind, clear of the seat); the squat pot hangs where they close
+# in, its rim corners resting against them.
+root__pole_front = dwood(pole(-90))
+root__pole_left = dwood(pole(150))
+root__pole_right = dwood(pole(30))
+root__pot = iron(cone(.1,.085,.14,segs=6,at=(0,0,.445)) | rot(0,0,30))

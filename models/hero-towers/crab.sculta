@@ -1,0 +1,71 @@
+# title 巨钳蟹 / Titan Crab
+# Boss crab. Metres, Z up, facing -Y, leg tips on Z=0, 1.9 m to the tip of the
+# raised claw, 3.0 m across the legs. A giant red-orange crab: a wide domed
+# shell crusted with barnacles and trailing seaweed, a pale underside, eyes
+# on stalks, eight jointed walking legs, one oversized crusher claw raised and
+# open with toothed fingers, and a small claw held low in front.
+def carapace(m) = m | mat("crab shell", color=(.9,.36,.15), roughness=.6)
+def joint(m) = m | mat("dark shell", color=(.58,.17,.09), roughness=.65)
+def under(m) = m | mat("underside", color=(.97,.76,.54), roughness=.7)
+def tip(m) = m | mat("claw tips", color=(.24,.11,.08), roughness=.5)
+def barnacle(m) = m | mat("barnacle", color=(.84,.82,.75), roughness=.9)
+def hole(m) = m | mat("barnacle hole", color=(.2,.2,.22), roughness=.9, faces=top)
+def weed(m) = m | mat("seaweed", color=(.26,.48,.2), roughness=.85)
+def ink(m) = m | mat("eye", color=(.08,.06,.07), roughness=.3)
+def glint(m) = m | mat("eye glint", color=(1,.86,.25), emissive=(1,.8,.2))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
+# A blob stretched from a to b, for the claw palms.
+def pod(rx,ry,ax,ay,az,bx,by,bz) = aim(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=8) | scale(rx,ry,len(ax,ay,az,bx,by,bz)/2),ax,ay,az,bx,by,bz)
+# A walking leg from the hip up to the knee and down to a point on the ground.
+def leg(hx,hy,kx,ky,kz,tx,ty) = seg(.1,.085,hx,hy,.8,kx,ky,kz,4) | add(seg(.085,0,kx,ky,kz,tx,ty,0,4))
+
+# Eight walking legs splayed to both sides.
+root__legs = carapace(leg(.64,-.2,1.16,-.34,.98,1.42,-.5) | add(leg(.7,-.04,1.24,-.12,1.02,1.5,-.2))
+  | add(leg(.7,.16,1.24,.26,1.0,1.48,.38)) | add(leg(.62,.34,1.08,.58,.94,1.3,.8)) | mirror(x))
+
+# Domed shell over a pale underside, spikes along the front rim, mouth plate.
+root__shell = carapace(blob(.9,.62,.32,0,.05,.86))
+root__belly = under(blob(.82,.56,.2,0,.02,.68))
+root__rimspikes = joint(seg(.07,0,.36,-.44,.86,.46,-.66,.88,4) | add(seg(.07,0,.64,-.28,.86,.82,-.46,.88,4))
+  | add(seg(.07,0,.78,-.04,.86,1.0,-.14,.88,4)) | mirror(x))
+root__mouth = under(box(.24,.08,.13) | rot(20,0,0) | move(0,-.5,.72))
+root__slits = joint(box(.03,.03,.11) | rot(20,0,0) | move(0,-.545,.72))
+
+# Eyes on stalks.
+root__stalks = joint(seg(.05,.04,.16,-.4,.9,.22,-.56,1.36,5) | mirror(x))
+root__eyes = ink(blob(.085,.085,.09,.22,-.57,1.42,6) | mirror(x))
+root__glints = glint(box(.05,.03,.05) | move(.22,-.65,1.45) | mirror(x))
+
+# Barnacles crusting the shell, seaweed over the back edge.
+root__barnacles = hole(barnacle(cone(.08,.04,.11,segs=6,at=[(-.38,.22,1.17),(-.18,.36,1.16),(-.52,-.02,1.15),(.36,.28,1.16),(.52,.08,1.15),(.12,.42,1.14),(-.04,.14,1.21)])))
+root__seaweed = weed(seg(.05,.02,-.3,.52,.92,-.36,.7,.58,4) | add(seg(.05,.02,-.16,.56,.92,-.14,.74,.62,4)) | add(seg(.05,.02,.4,.48,.92,.46,.66,.6,4)))
+
+# Claw outline drawn facing -Y: a bulging palm, a toothed fixed finger on the
+# left, a toothed moving finger on the right and dark tips on both fingers.
+def front(m) = m | rot(90,0,0)
+def clawbody(t) = front(extrude2d([(-.16,0),(.16,0),(.3,.14),(.37,.34),(.37,.55),(.36,.72),(.32,.82),(.16,.8),(.1,.7),(.13,.64),(.02,.52),(-.08,.64),(-.04,.7),(-.12,.78),(-.3,.8),(-.36,.62),(-.36,.38),(-.3,.16)],-t,t))
+def clawtips(t) = front(extrude2d([(.15,.78),(.335,.79),(.33,.9),(.27,1.0),(.12,1.07),(.19,.96),(.17,.88)],-t,t) | add(extrude2d([(-.31,.79),(-.105,.765),(-.13,.87),(-.04,1.0),(-.2,.97),(-.3,.9)],-t,t)))
+# The crusher claw is raised and tilted back so its open fingers face the camera;
+# the small claw is held low with its fingers pointing forward.
+def big(m) = m | scale(1.05,1.05,1.05) | rot(-32,3,-8) | move(1.019,-.9,.844)
+def small(m) = m | scale(.5,.5,.5) | rot(80,0,15) | move(-.84,-.74,.66)
+
+# The oversized crusher claw, raised and open, crusted with barnacles.
+root__bigarm = joint(seg(.17,.15,.5,-.36,.78,.96,-.62,.82))
+root__bigwrist = carapace(seg(.15,.17,.96,-.62,.82,1.02,-.9,.87))
+root__bigclaw = carapace(big(clawbody(.19)))
+root__bigpalm = carapace(big(blob(.32,.25,.26,0,0,0) | rot(0,0,22.5) | move(0,0,.3)))
+root__bigtips = tip(big(clawtips(.2)))
+root__clawbarnacles = hole(barnacle(big(cone(.06,.03,.08,segs=6,rot=(90,0,0),at=[(.2,-.22,.36),(-.12,-.22,.2)]))))
+
+# The small claw held low in front.
+root__arm = joint(seg(.11,.1,-.45,-.32,.78,-.86,-.56,.72))
+root__wrist = carapace(seg(.1,.11,-.86,-.56,.72,-.84,-.74,.66))
+root__claw = carapace(small(clawbody(.19)))
+root__palm = carapace(small(blob(.32,.25,.26,0,0,0) | rot(0,0,22.5) | move(0,0,.3)))
+root__pincers = tip(small(clawtips(.2)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-80",
+  "game": "hero-towers",
+  "order": 80,
+  "scenario": 80,
+  "title": {
+    "zh": "风暴高原 · 风暴王座",
+    "en": "Stormcrest Heights · Storm Throne"
+  }
+}

@@ -1,0 +1,13 @@
+# title 木栅栏 / Stake barricade
+# Blocks a 2.4 m road: 2.6 m along X, about 0.5 m deep and 1.0 m tall.
+# Seven sharpened stakes of two heights, two cross logs on the -Y face and
+# two props braced behind on the +Y side.
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+
+root__stakes = wood(revolve([(.105,0),(.105,.76),(0,1.0)],segs=6,
+  at=[(-1.14,0,0),(-.38,0,0),(.38,0,0),(1.14,0,0)]))
+root__stakes_low = wood(revolve([(.095,0),(.095,.66),(0,.88)],segs=6,
+  at=[(-.76,0,0),(0,0,0),(.76,0,0)]))
+root__beams = dwood(cyl(.065,2.6,segs=6,axis=x,at=[(0,-.14,.32),(0,-.14,.64)]))
+root__props = dwood(box(.08,.08,.72) | rot(20,0,0) | move(.95,.12,.353) | mirror(x))

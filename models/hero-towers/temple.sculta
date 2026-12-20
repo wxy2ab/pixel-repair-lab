@@ -1,0 +1,65 @@
+# title 太阳神殿 / Sun temple
+# Redsand landmark. Three battered sandstone tiers (4.4, 3.4 and 2.4 m
+# square, tops at Z=0.8, 1.6 and 2.3) with dark cornices and terracotta bands.
+# A broad staircase between terracotta ramps climbs the middle of the -Y side
+# from y=-2.86 to the top terrace. On top, an open shrine of four columns
+# under a flat roof (Z=3.44, crest and finial to 3.86, a gold sun inlaid in
+# the crest) holds a large golden sun disc between its front columns, tilted
+# back towards the camera, with a small glowing centre. Two fire braziers
+# flank the foot of the stairs, terracotta urns stand on the lowest terrace.
+# Everything stays within 3.2 m of the origin.
+def sand(m) = m | mat("temple sandstone", color=(.85,.7,.48), roughness=.9)
+def dsand(m) = m | mat("temple dark sandstone", color=(.74,.58,.38), roughness=.9)
+def terra(m) = m | mat("terracotta", color=(.72,.4,.26), roughness=.85)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def sun(m) = m | mat("sun core", color=(1,.85,.4), emissive=(1,.8,.35))
+def bronze(m) = m | mat("bronze", color=(.6,.42,.24), metallic=.55, roughness=.45)
+def fire(m) = m | mat("fire", color=(1,.5,.12), emissive=(1,.45,.08))
+def face(p) = p | rot(90,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+# Square frustum, half-widths a0 -> a1, from zb up h.
+def sqf(a0,a1,h,zb) = cone(a0*sqrt(2),a1*sqrt(2),h,segs=4,z0=zb) | rot(0,0,45)
+
+# Tiers with a cornice lip at each top edge and a terracotta band below it.
+root__tiers = sand(sqf(2.2,2.15,.8,0) | add(sqf(1.7,1.65,.8,.8)) | add(sqf(1.2,1.16,.7,1.6)))
+root__cornices = dsand(box(4.38,4.38,.12,at=(0,0,.76)) | add(box(3.38,3.38,.12,at=(0,0,1.56))) | add(box(2.4,2.4,.1,at=(0,0,2.27))))
+root__bands = terra(box(4.36,4.36,.1,at=(0,0,.52)) | add(box(3.36,3.36,.1,at=(0,0,1.32))) | add(box(2.37,2.37,.08,at=(0,0,2.06))))
+
+# Staircase: nine steps of 0.256 m up to a landing 1 cm above the top tier,
+# between sloping terracotta ramps.
+root__stairs = dsand(side([(-1,0),(-2.86,0),(-2.86,.256),(-2.69,.256),(-2.69,.511),(-2.52,.511),(-2.52,.767),(-2.35,.767),
+  (-2.35,1.022),(-2.18,1.022),(-2.18,1.278),(-2.01,1.278),(-2.01,1.533),(-1.84,1.533),(-1.84,1.789),(-1.67,1.789),
+  (-1.67,2.044),(-1.5,2.044),(-1.5,2.312),(-1,2.312)],-.7,.7))
+root__ramps = terra(side([(-2.95,0),(-2.95,.38),(-1.45,2.64),(-1.05,2.64),(-1.05,0)],.7,.86) | mirror(x))
+
+# Shrine: dais, four columns with bases and capitals, a flat roof with a
+# terracotta rim, a stepped crest and a gold finial.
+root__dais = dsand(box(1.9,1.9,.12,at=(0,.05,2.34)))
+def posts(p) = p | move(-.66,-.46,0) | add(p | move(.66,-.46,0)) | add(p | move(-.66,.76,0)) | add(p | move(.66,.76,0))
+root__columns = sand(posts(cyl(.09,.84,segs=8,z0=2.4)))
+root__capitals = dsand(posts(box(.26,.26,.08,z0=3.24)) | add(posts(box(.24,.24,.06,z0=2.4))))
+root__roof = sand(box(1.72,1.54,.12,z0=3.32,at=(0,.15,0)))
+root__roof_rim = terra(box(1.78,1.6,.05,z0=3.34,at=(0,.15,0)))
+root__crest = dsand(box(1.1,1.0,.12,z0=3.44,at=(0,.15,0)))
+root__finial = gold(cone(.12,0,.3,segs=4,z0=3.56) | rot(0,0,45) | move(0,.15,0))
+# A flat eight-rayed gold sun set into the crest, for the view from above.
+root__inlay = gold(extrude2d([((.3+.15*cos(rad(i*180)))*cos(rad(i*22.5)), (.3+.15*cos(rad(i*180)))*sin(rad(i*22.5))) for i in range(16)],3.55,3.575) | move(0,.15,0))
+
+# Sun disc: a twelve-rayed gold star behind a gold disc with a glowing centre,
+# tilted back 22 degrees and standing on a small terracotta step.
+def disc(p) = p | rot(-22,0,0) | move(0,-.74,2.85)
+root__rays = gold(disc(face(extrude2d([((.335+.085*cos(rad(i*180)))*cos(rad(i*15)), (.335+.085*cos(rad(i*180)))*sin(rad(i*15))) for i in range(24)],-.02,.02))))
+root__disc = gold(disc(cyl(.27,.07,segs=10,axis=y)))
+root__core = sun(disc(cyl(.11,.02,segs=8,axis=y,at=(0,-.04,0))))
+root__step = terra(box(.4,.22,.06,z0=2.4,at=(0,-.74,0)))
+
+# Braziers at the foot of the stairs: a stand, a bronze bowl, a flame.
+root__stands = dsand(cone(.14,.08,.45,segs=6,z0=0) | move(1.12,-2.7,0) | mirror(x))
+root__bowls = bronze(cone(.11,.2,.14,segs=8,z0=.45) | move(1.12,-2.7,0) | mirror(x))
+root__flames = fire(cone(.13,0,.28,segs=6,z0=.55) | rot(0,0,30) | move(1.12,-2.7,0) | mirror(x))
+
+# Terracotta urns on the corners of the lowest terrace.
+root__urns = terra(cone(.1,.16,.28,segs=6,z0=.81) | move(1.93,1.93,0) | mirror(x) | mirror(y))
+
+# Gold sun medallions on the lowest tier either side of the stairs.
+root__medallions = gold(cyl(.17,.04,segs=8,axis=y) | rot(-3.6,0,0) | move(1.45,-2.18,.42) | mirror(x))

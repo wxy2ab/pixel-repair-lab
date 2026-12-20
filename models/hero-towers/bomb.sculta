@@ -1,0 +1,88 @@
+# title 炸弹塔 / Bomb workshop
+# Squat dwarven workshop on a stone footing, bombs piled by the door. The flat
+# timber roof at Z=1.15 seats the mortar; chimney and hoist stand clear of it.
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def red(m) = m | mat("red roof", color=(.72,.24,.2), roughness=.62)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def bronze(m) = m | mat("bronze", color=(.72,.5,.26), metallic=.55, roughness=.45)
+def black(m) = m | mat("bomb", color=(.13,.13,.15), metallic=.4, roughness=.5)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def ember(m) = m | mat("ember", color=(1,.5,.12), emissive=(.9,.3,.03))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+def bomb(r,px,py,h) = revolve([(0,-r),(r,-r*.45),(r,r*.45),(0,r)],segs=6) | move(px,py,h+r)
+def fuse(r,px,py,h) = cone(.022,.014,r*.5,segs=4,z0=h+r*1.85) | move(px,py,0)
+def bombs(sx) = bomb(.09,-.34*sx,-.65,.35) | add(bomb(.09,-.52*sx,-.64,.35)) | add(bomb(.085,-.43*sx,-.645,.5))
+def fuses(sx) = fuse(.09,-.34*sx,-.65,.35) | add(fuse(.09,-.52*sx,-.64,.35)) | add(fuse(.085,-.43*sx,-.645,.5))
+
+# Level 1: stone footing, timber-framed walls, roof deck, door ramp and chimney.
+base__footing = dstone(box(1.5,1.5,.35,z0=0) | bevel(vertical,.2))
+base__walls = wood(box(1.1,1.1,.7,z0=.35))
+base__posts = dwood(box(.12,.12,.74,at=(.55,.55,.72))) | mirror(x) | mirror(y)
+base__beam = dwood(box(1.14,1.14,.07,z0=.96))
+base__deck = dwood(box(1.42,1.42,.1,z0=1.05) | bevel(vertical,.16))
+base__ramp = dstone(side(extrude2d([(-.95,0),(-.55,0),(-.55,.35)],-.24,.24)))
+base__door = dwood(box(.4,.05,.5,at=(0,-.565,.6)))
+base__bands = iron(box(.44,.03,.04,at=(0,-.595,.48)) | add(box(.44,.03,.04,at=(0,-.595,.72))))
+base__windows = ember(box(.05,.22,.18,at=(.555,0,.66))) | mirror(x)
+base__chimney = lstone(box(.28,.28,1.55,at=(.5,.5,1.125)))
+base__flue = ember(box(.2,.2,.04,at=(.5,.5,1.9)))
+base__bombs = black(bombs(1))
+base__fuses = ember(fuses(1))
+
+# Tintable guild sign over the door and pennants on the deck corners.
+trim__sign = tint(box(.5,.04,.17,at=(0,-.6,.935)))
+trim__mark = shade(cone(.05,0,.06,segs=6,z0=0) | mirror(z) | rot(90,0,0) | move(0,-.625,.935))
+trim__pennants = tint(side(extrude2d([(0,0),(.26,-.07),(0,-.14)],-.01,.01)) | move(.6,-.6,1.52)) | mirror(x)
+trim__poles = shade(cyl(.02,.42,segs=4,at=(.6,-.6,1.34))) | mirror(x)
+
+# Level 2: a second bomb pile and powder kegs on the footing ledge.
+tier2__bombs = black(bombs(-1))
+tier2__fuses = ember(fuses(-1))
+tier2__kegs = wood(cyl(.1,.26,segs=6,at=(.65,.2,.48)) | add(cyl(.1,.26,segs=6,at=(.65,.42,.48))))
+tier2__hoops = iron(cyl(.106,.035,segs=6,at=(.65,.2,.54)) | add(cyl(.106,.035,segs=6,at=(.65,.42,.54))))
+
+# Level 3: red awnings over the forge windows, iron-shod corners, a deck rack.
+tier3__awnings = red(box(.3,.42,.04,rot=(0,20,0),at=(.69,0,.83))) | mirror(x)
+tier3__plates = iron(box(.17,.17,.3,at=(.55,.55,.5)) | mirror(x) | mirror(y))
+tier3__rack = dwood(box(.36,.14,.08,at=(-.5,.52,1.19)))
+tier3__shells = black(bomb(.085,-.6,.52,1.23) | add(bomb(.085,-.41,.52,1.23)))
+
+# Level 4: brass gear wheel on the flank and a hoist with a hanging bomb.
+tier4__gear = bronze(extrude2d([((.25+.06*cos(i*pi))*cos(i*pi/8),(.25+.06*cos(i*pi))*sin(i*pi/8)) for i in range(16)],-.03,.03) | rot(0,90,0) | move(-.585,.3,.66))
+tier4__hub = iron(cyl(.07,.1,segs=6,axis=x,at=(-.6,.3,.66)))
+tier4__mast = dwood(box(.12,.12,.9,at=(-.6,.6,1.55)))
+tier4__boom = dwood(box(.66,.1,.1,at=(-.36,.6,1.95)))
+tier4__rope = iron(box(.025,.025,.2,at=(-.12,.6,1.82)))
+tier4__hook = black(bomb(.1,-.12,.6,1.52))
+
+# Mastery: gilded anvil crest on the deck edge, chimney crown and door studs.
+master__crest = gold(front(extrude2d([(-.2,0),(.2,0),(.13,-.08),(.06,-.08),(.06,-.16),(.16,-.2),(-.16,-.2),(-.06,-.16),(-.06,-.08),(-.13,-.08)],-.02,.02)) | move(0,-.68,1.32))
+master__crown = gold(box(.34,.34,.07,at=(.5,.5,1.86)))
+master__studs = gold(box(.06,.03,.06,at=(.12,-.6,.6)) | mirror(x))
+
+# Head: a mortar tilted 45 degrees up towards -Y. Pivot at the origin.
+def aim(m) = m | rot(45,0,0) | move(0,0,.24)
+head__plate = iron(cyl(.34,.07,segs=8,z0=0))
+head__cheeks = wood(box(.08,.34,.28,at=(.2,0,.21))) | mirror(x)
+head__trunnion = iron(cyl(.05,.5,segs=6,axis=x,at=(0,0,.24)))
+head__mortar = bronze(aim(cone(.2,.17,.52,segs=8,at=(0,0,.16))))
+head__muzzle = bronze(aim(cyl(.215,.08,segs=8,at=(0,0,.4))))
+head__band = gold(aim(cyl(.21,.06,segs=8,at=(0,0,.08))))
+head__bore = hole(aim(cyl(.12,.02,segs=8,at=(0,0,.435))))
+
+# Preview only: the mortar at its pivot height (the game ignores preview__).
+preview__plate = head__plate | move(0,0,1.15)
+preview__cheeks = head__cheeks | move(0,0,1.15)
+preview__trunnion = head__trunnion | move(0,0,1.15)
+preview__mortar = head__mortar | move(0,0,1.15)
+preview__muzzle = head__muzzle | move(0,0,1.15)
+preview__band = head__band | move(0,0,1.15)
+preview__bore = head__bore | move(0,0,1.15)

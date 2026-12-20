@@ -1,0 +1,60 @@
+# title 巨型海怪 / Kraken
+# Backdrop sea monster, 14 m wide (X), 10 m deep and 10 m tall. Z=0 is the
+# water surface: everything below it is under water, down to -1.0, and the
+# origin is at the centre of the waterline. A wine-red dome of a head
+# (6.8 m) leans back a little out of the sea, two huge glowing eyes with
+# slit pupils under slanted brows staring towards -Y and tilted up to the
+# high camera. Six tentacles rise round it: two arch out of the water in
+# front and dive back in, and four climb up at the sides and behind and
+# curl over at their tips, the tallest reaching 10 m. Ragged foam rings
+# the head and the tentacles at the waterline. glow holds the eyes.
+def skin(m) = m | mat("kraken skin", color=(.52,.17,.28), roughness=.55)
+def dark(m) = m | mat("kraken dark skin", color=(.36,.11,.21), roughness=.6)
+def pupil(m) = m | mat("kraken pupil", color=(.07,.03,.05), roughness=.4)
+def foam(m) = m | mat("sea foam", color=(.9,.95,1), roughness=.5)
+def eye(m) = m | mat("kraken eye", color=(1,.82,.25), emissive=(1,.78,.22), roughness=.3)
+
+# sea() keeps a part above Z=-1.0, the lowest point under the water.
+def sea(m) = m | intersect(box(40,40,30,z0=-1.0))
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def hexr(r) = [(r*cos(rad(i*60+30)), r*sin(rad(i*60+30))) for i in range(6)]
+
+# Head: a tall dome leaning back 10 degrees; e grows it outwards. Dark
+# markings are the head grown 6 cm and kept inside three blobs.
+def dome(e) = revolve([(2.95+e,-1.3),(3.2+e,.6),(3.1+e,2.3),(2.7+e,3.9),(2.05+e,5.3),(1.15+e,6.35),(0,6.8+e)],segs=9)
+  | rot(0,0,10) | scale(1,.9,1) | rot(-10,0,0) | move(0,.7,0)
+root__head = skin(sea(dome(0)))
+root__markings = dark(dome(.06) | intersect(egg(1.25,1.0,.9,6) | rot(0,0,30) | move(-.95,1.35,6.3) | add(egg(.95,.75,.8,6) | rot(0,0,-20) | move(1.35,.85,5.85))
+  | add(egg(.85,.7,.95,6) | move(-2.55,.25,4.3))))
+
+# Eyes bulge from the front of the head: each is built facing -Y, then
+# tilted up 30 degrees and turned 24 degrees outwards. A dark slit pupil
+# lies on its face and a slanted brow ridge sits above and behind it.
+def eyeframe(m) = m | rot(-30,0,0) | rot(0,0,-24) | move(1.32,-1.28,3.0)
+glow__eyes = eye(eyeframe(egg(.88,.42,.76,8)) | mirror(x))
+root__pupils = pupil(eyeframe(box(1.0,.12,.17) | move(0,-.37,0)) | mirror(x))
+root__brows = dark(eyeframe(box(1.7,.5,.3) | rot(0,-14,0) | move(.05,.02,.78)) | mirror(x))
+
+# Tentacles: a hexagon swept along a cubic NURBS curve through the control
+# points, tapering to its tip.
+def tent(r,k,pts,n=11) = sea(sweep(hexr(r), nurbs(pts, degree=3, segs=n), scale_end=k))
+root__arch_left = skin(tent(.78,.4, [(-2.0,-2.0,-1.3),(-2.4,-2.7,1.0),(-3.2,-3.6,2.7),(-4.4,-4.1,3.3),(-5.4,-3.9,2.4),
+  (-6.0,-3.4,.8),(-6.2,-3.0,-1.3)], 9))
+root__arch_right = skin(tent(.82,.4, [(2.1,-2.0,-1.45),(2.6,-2.9,1.3),(3.6,-3.9,3.6),(4.8,-4.3,4.1),(5.7,-3.8,2.6),
+  (6.1,-3.1,.6),(6.2,-2.7,-1.4)], 9))
+root__curl_left = skin(tent(.86,.12, [(-3.2,.6,-1.3),(-4.2,.4,1.5),(-5.2,.2,4.0),(-5.8,.3,6.2),(-5.6,.6,7.8),
+  (-4.8,.9,8.5),(-4.1,.9,8.0),(-4.1,.8,7.2),(-4.7,.7,7.0)]))
+root__curl_back_left = skin(tent(.82,.12, [(-1.8,2.9,-1.3),(-2.4,3.5,2.0),(-2.8,4.0,5.0),(-2.4,4.2,7.6),(-1.5,4.0,9.2),
+  (-.6,3.6,9.9),(-.3,3.1,9.2),(-.8,3.0,8.6)]))
+root__curl_back_right = skin(tent(.8,.12, [(2.0,2.8,-1.3),(2.8,3.4,2.0),(3.0,3.8,4.8),(2.5,3.9,7.0),(2.9,3.6,8.6),
+  (3.8,3.2,9.3),(4.4,2.8,8.8),(4.2,2.6,8.0)]))
+root__curl_right = skin(tent(.76,.12, [(3.4,.2,-1.3),(4.6,-.1,1.6),(5.6,-.4,3.8),(6.4,-.4,5.5),(6.6,-.2,6.8),
+  (6.1,.1,7.4),(5.6,0,6.9),(5.9,-.3,6.4)]))
+
+# Foam at the waterline: ragged outlines of n points whose radius swings
+# between r and 0.82 r, centred on the head and where tentacles meet the sea.
+def froth(cx,cy,rx,ry,n,s) = extrude2d([(cx+rx*(.91+.09*cos(rad(i*180)))*cos(rad(s+i*360/n)),
+  cy+ry*(.91+.09*cos(rad(i*180)))*sin(rad(s+i*360/n))) for i in range(n)],-.05,.07)
+root__foam = foam(froth(0,.62,3.6,3.25,14,5))
+root__foam_arches = foam(froth(-6.15,-3.05,.7,.7,6,10) | add(froth(6.1,-2.8,.7,.7,6,30))
+  | add(froth(-3.25,.55,1.15,1.15,8,0)) | add(froth(3.45,.15,1.1,1.1,8,20)))

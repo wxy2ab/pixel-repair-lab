@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-50",
+  "game": "hero-towers",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "熔炉山 · 魔王熔炉",
+    "en": "Emberforge · Tyrant Furnace"
+  }
+}

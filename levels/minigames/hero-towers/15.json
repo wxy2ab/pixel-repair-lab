@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-15",
+  "game": "hero-towers",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "赤砂荒原 · 太阳神殿",
+    "en": "Redsand Wastes · Sun Temple"
+  }
+}

@@ -1,0 +1,24 @@
+# title 企鹅 / Penguin
+# Ambient snow-map penguin, 0.55 m. Metres, Z up, facing -Y, feet on Z=0.
+# A round black body; the white face and belly is a slightly larger copy of
+# the body clipped to a front outline, so it hugs the curve. Orange beak and
+# feet, tiny flippers at the sides and pink cheeks.
+def black(m) = m | mat("penguin back", color=(.12,.13,.17), roughness=.6)
+def white(m) = m | mat("penguin belly", color=(.95,.95,.92), roughness=.7)
+def orange(m) = m | mat("penguin beak", color=(1,.55,.12), roughness=.6)
+def eye(m) = m | mat("penguin eye", color=(.05,.05,.08), roughness=.4)
+def blush(m) = m | mat("penguin cheek", color=(1,.62,.66), roughness=.7)
+def lathe(k) = revolve([(.12*k,0),(.165*k,.12),(.155*k,.3),(.115*k,.43),(.06*k,.53),(0,.55)],segs=7) | rot(0,0,90)
+# Front outlines drawn in (x, z) and extruded towards -Y between y=-w0 and y=-w1.
+def front(pts,w0,w1) = extrude2d(pts,w0,w1) | rot(90,0,0)
+# Side profiles drawn in (y, z) and extruded across x.
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+root__body = black(lathe(1))
+root__belly = white(lathe(1.04) | intersect(front([(-.1,-.01),(.1,-.01),(.135,.12),(.122,.3),(.088,.44),(0,.485),(-.088,.44),(-.122,.3),(-.135,.12)],.02,.3)))
+root__eyes = eye(box(.026,.016,.034,at=(.044,-.113,.425))) | mirror(x)
+root__cheeks = blush(cone(.022,0,.008,segs=4) | rot(90,0,0) | rot(0,0,-26) | move(.068,-.104,.385)) | mirror(x)
+root__beak = orange(cone(.032,0,.075,segs=4) | rot(90,0,0) | move(0,-.15,.385))
+root__feet = orange(extrude2d([(-.03,0),(.03,0),(.045,-.11),(-.045,-.11)],0,.03) | move(.06,-.04,0)) | mirror(x)
+# Flippers hang from the shoulders, tips splayed slightly outwards.
+root__flippers = black(side([(-.03,0),(.04,-.02),(.03,-.17),(0,-.2)],-.012,.012) | rot(0,-8,0) | move(.13,.01,.37)) | mirror(x)

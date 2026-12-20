@@ -1,0 +1,30 @@
+# title 步兵 / Footman
+# Barracks footman. Metres, Z up, facing -Y, boots on Z=0, 1.1 m tall.
+# Sword hand on +X, round shield on -X. The blue crest, tabard and shield
+# keep him readable from the high tower-defense camera.
+def blue(m) = m | mat("tabard", color=(.22,.42,.78), roughness=.8)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.8,.82,.86), metallic=.6, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
+def skin(m) = m | mat("skin", color=(.93,.72,.56), roughness=.8)
+def mail(m) = m | mat("mail", color=(.3,.34,.45), metallic=.4, roughness=.6)
+def face(m) = m | rot(90,0,0) | rot(0,0,-35)
+
+root__boots = leather(box(.12,.18,.12)) | move(.075,-.02,.06) | mirror(x)
+root__legs = mail(box(.1,.11,.26)) | move(.075,0,.24) | mirror(x)
+root__tunic = blue(cone(.22,.17,.46,segs=6)) | scale(1,.78,1) | move(0,0,.53)
+root__pauldrons = iron(box(.13,.15,.07)) | rot(0,14,0) | move(.2,0,.74) | mirror(x)
+root__arms = mail(box(.085,.09,.28)) | move(.205,0,.56) | mirror(x)
+root__face = skin(box(.15,.14,.12)) | move(0,-.01,.82)
+root__helm = iron(cone(.15,.07,.15,segs=6)) | move(0,0,.955)
+root__brim = steel(cyl(.195,.03,segs=6)) | move(0,0,.885)
+root__plume = blue(box(.045,.2,.07)) | move(0,.01,1.06)
+# Round shield turned out towards -X and forward.
+root__rim = iron(face(cyl(.2,.04,segs=8) | rot(0,0,22.5))) | move(-.29,-.08,.52)
+root__shield = blue(face(cyl(.165,.03,segs=8) | rot(0,0,22.5))) | move(-.301,-.096,.52)
+root__boss = gold(face(cone(.06,.02,.05,segs=4))) | move(-.317,-.119,.52)
+# Short sword raised forward from the +X hand.
+root__blade = steel(extrude2d([(-.032,0),(.032,0),(.032,.36),(0,.43),(-.032,.36)],-.01,.01))
+  | rot(90,0,0) | rot(35,0,0) | move(.205,-.04,.44)
+root__guard = gold(box(.15,.035,.035)) | rot(35,0,0) | move(.205,-.05,.45)

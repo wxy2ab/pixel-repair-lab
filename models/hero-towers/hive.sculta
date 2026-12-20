@@ -1,0 +1,43 @@
+# title 魔巢 / Demon Hive
+# Demon-nest landmark, 2.8 m tall within 1.4 m of the centre. A lumpy mound
+# of black-purple chitin built up in bulging ribs, leaning a little, with two
+# ribbed chimney lobes fused to its foot: a short one at the front left and
+# a taller one at the back right. Magenta light glows from four openings: the
+# crater on top, the top of each chimney and an arched mouth cut into the
+# foot of the mound on -Y. Hooked spines stick out of the ribs and five
+# tendrils arch out of the foot and creep over the ground.
+def chitin(m) = m | mat("hive chitin", color=(.17,.1,.21), metallic=.2, roughness=.4)
+def rib(m) = m | mat("hive rib", color=(.3,.17,.36), metallic=.2, roughness=.4)
+def tendril(m) = m | mat("hive tendril", color=(.28,.15,.32), roughness=.6)
+def glow(m) = m | mat("hive glow", color=(1,.26,.86), emissive=(.95,.18,.78), roughness=.4)
+def face(p) = p | rot(90,0,0)
+def tilt(p) = p | rot(3,-2,0)
+# The mouth outline: a flat-bottomed arch w wide each side and h tall.
+def arch(w, h) = [(-w,0),(w,0),(w,h*.55),(w*.45,h),(-w*.45,h),(-w,h*.55)]
+# A ribbed chimney lobe of radius r and height h, leaning t degrees about
+# Y, turned to heading az and standing at (x, y); vent is the glowing cap
+# on its flat top.
+def lobe(r, h, t, az, x, y) = revolve([(r,-.1),(r*1.12,h*.4),(r*.66,h*.84),(r*.54,h)],segs=6) | rot(0,t,0) | rot(0,0,az) | move(x,y,0)
+def vent(r, h, t, az, x, y) = cone(r*.5,0,.05,segs=6,z0=h-.01) | rot(0,t,0) | rot(0,0,az) | move(x,y,0)
+# A tendril arching out of the foot along heading az, curling to one side.
+def creep(az, curl) = sweep([(-.12,-.04),(.12,-.04),(0,.12)], [(.78,0,.5),(1.14,curl*.4,.26),(1.33,curl,-.02)], scale_end=.2) | rot(0,0,az)
+# A hooked spine on a rib at radius r and height z, heading az (0 = +X).
+def spine(r, z, az) = cone(.06,0,.34,segs=3,z0=0) | rot(0,70,0) | move(r,0,z) | rot(0,0,az)
+
+# The mound is turned so a flat facet faces -Y. The arched mouth is cut
+# into that facet at the foot; its glowing back wall slopes up into the
+# mound, so the camera sees it fill the doorway.
+root__mound = chitin(tilt(revolve([(1.04,-.1),(1.12,.3),(.92,.62),(.96,.98),(.72,1.4),(.72,1.76),(.44,2.3),(.3,2.76)],segs=8)
+  | rot(0,0,22.5) | cut(face(extrude2d(arch(.32,.58),.72,1.4)) | move(0,0,-.02))))
+root__mouth = glow(tilt(face(extrude2d(arch(.34,.62),-.02,.02)) | rot(-21,0,0) | move(0,-.96,-.02)))
+root__crater = glow(tilt(cone(.25,0,.05,segs=6,z0=2.75)))
+root__lobe_left = chitin(lobe(.46,1.3,-14,0,-.66,-.42))
+root__vent_left = glow(vent(.46,1.3,-14,0,-.66,-.42))
+root__lobe_right = chitin(lobe(.38,1.7,12,30,.66,.36))
+root__vent_right = glow(vent(.38,1.7,12,30,.66,.36))
+root__spines = rib(tilt(spine(.98,.36,-40) | add(spine(.92,1.0,-120)) | add(spine(.7,1.5,200)) | add(spine(.5,2.25,-60))))
+root__tendril1 = tendril(creep(-62,.3))
+root__tendril2 = tendril(creep(-128,-.28))
+root__tendril3 = tendril(creep(10,.3))
+root__tendril4 = tendril(creep(100,-.3))
+root__tendril5 = tendril(creep(180,.28))

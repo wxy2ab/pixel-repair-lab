@@ -1,0 +1,79 @@
+# title 小型堡垒 / Field fort
+# The hero's best fortification, standing on a road: a square fort 3.4 x 3.4.
+# Curtain walls (outer faces at +-1.48, 2.0 m to the merlon tops) join four
+# round corner turrets at (+-1.28, +-1.28) whose red cone roofs peak at Z=3.0.
+# Arched gateways closed by iron grilles open on the -Y and +Y walls (grille
+# at y=-1.43 and y=+1.43). The square keep (1.2 m) rises to a corbelled
+# platform at Z=3.2; an iron bearing (Z 3.2..3.25) seats the twin cannon.
+# trim: tintable banners on the keep and the front wall. head is the twin
+# cannon on its turntable, modelled at the pivot with the muzzles towards -Y;
+# the game mounts it at (0, 0, 3.25) and turns it about Z.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def red(m) = m | mat("red roof", color=(.72,.24,.2), roughness=.62)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gun(m) = m | mat("gunmetal", color=(.24,.25,.29), metallic=.55, roughness=.4)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def tdark(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def face(p) = p | rot(90,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def banner(w,h) = face(extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.82),(-w/2,-h)],-.012,.012))
+
+# Corner turrets: tapered drum, corbel ring, red cone roof, an outward slit.
+def corners(p) = p | move(1.28,-1.28,0) | add(p | move(1.28,1.28,0)) | mirror(x)
+root__turrets = light(corners(cone(.42,.39,2.15,segs=10,z0=0)))
+root__turret_rings = mid(corners(cone(.39,.42,.15,segs=10,z0=2.15)))
+root__turret_roofs = red(corners(cone(.42,0,.7,segs=10,z0=2.3)))
+root__turret_slits = shade(box(.08,.05,.34,at=[(1.28,-1.67,1.45),(1.28,1.67,1.45)]) | mirror(x))
+
+# Curtain walls to Z=1.7, merlons to 2.0, arched gateways front and back.
+def gateway(y0,y1) = face(extrude2d([(-1.28,0),(-.4,0),(-.4,.8),(-.34,.96),(-.19,1.08),(0,1.12),(.19,1.08),(.34,.96),(.4,.8),
+  (.4,0),(1.28,0),(1.28,1.7),(-1.28,1.7)],y0,y1))
+root__front_wall = light(gateway(1.08,1.48))
+root__back_wall = light(gateway(-1.48,-1.08))
+root__side_walls = light(box(.4,2.56,1.7,z0=0,at=(1.28,0,0)) | mirror(x))
+root__merlons = light(box(.24,.2,.3,z0=1.7,at=[(-.66,-1.38,0),(-.24,-1.38,0),(.24,-1.38,0),(.66,-1.38,0),(-.45,1.38,0),(.45,1.38,0)])
+  | add(box(.2,.24,.3,z0=1.7,at=[(1.38,-.42,0),(1.38,.42,0),(-1.38,-.42,0),(-1.38,.42,0)])))
+root__yard = mid(box(2.2,2.2,.04,z0=0))
+
+# Iron gates: a grille in each arch with a dark passage behind it.
+root__gate_bars = iron(box(.05,.05,1.14,z0=0,at=[(-.2,-1.43,0),(0,-1.43,0),(.2,-1.43,0),(-.2,1.43,0),(0,1.43,0),(.2,1.43,0)]))
+root__gate_rails = iron(box(.8,.04,.06,at=[(0,-1.46,.36),(0,-1.46,.76),(0,1.46,.36),(0,1.46,.76)]))
+def arch(y0,y1) = face(extrude2d([(-.4,0),(.4,0),(.4,.8),(.34,.96),(.19,1.08),(0,1.12),(-.19,1.08),(-.34,.96),(-.4,.8)],y0,y1))
+root__passages = shade(arch(1.07,1.13) | add(arch(-1.13,-1.07)))
+
+# Keep: body, a string course, the corbelled platform (top Z=3.2) with corner
+# merlons, a window towards the road and the cannon bearing.
+root__keep = light(box(1.2,1.2,3.0,z0=0))
+root__keep_course = mid(box(1.26,1.26,.1,z0=2.05))
+root__platform = mid(box(1.4,1.4,.2,z0=3.0))
+root__keep_merlons = light(box(.22,.22,.18,z0=3.2,at=[(-.59,-.59,0),(.59,-.59,0),(-.59,.59,0),(.59,.59,0)]))
+root__keep_window = shade(box(.12,.04,.42,at=(0,-.61,2.55)))
+root__bearing = iron(cyl(.36,.05,segs=10,z0=3.2))
+
+# Trim: banners on the keep and either side of the front gate.
+trim__banners = tint(banner(.24,.62) | move(.32,-.615,2.95) | add(banner(.26,.68) | move(.66,-1.495,1.62)) | mirror(x))
+trim__stripes = tdark(box(.24,.03,.06,at=(.32,-.62,2.47)) | add(box(.26,.03,.06,at=(.66,-1.5,1.08))) | mirror(x))
+
+# Head: twin cannon on a turntable. Pivot at the origin, muzzles point -Y.
+head__turntable = iron(cyl(.4,.08,segs=10,z0=0))
+head__carriage = wood(side([(-.26,.08),(.28,.08),(.28,.2),(.12,.36),(-.14,.36),(-.26,.24)],-.3,.3))
+head__barrels = gun(cone(.11,.09,.78,segs=8) | rot(90,0,0) | move(.15,-.15,.4) | mirror(x))
+head__muzzles = gold(cyl(.11,.08,segs=8,axis=y,at=(.15,-.5,.4)) | mirror(x))
+head__bores = gun(cyl(.06,.02,segs=6,axis=y,at=(.15,-.545,.4)) | mirror(x))
+head__trunnion = iron(cyl(.04,.66,segs=6,axis=x,at=(0,0,.4)))
+head__knobs = gun(cone(.06,0,.09,segs=6) | rot(-90,0,0) | move(.15,.285,.4) | mirror(x))
+
+# Preview only: the twin cannon at its mount (the game ignores preview__).
+preview__turntable = head__turntable | move(0,0,3.25)
+preview__carriage = head__carriage | move(0,0,3.25)
+preview__barrels = head__barrels | move(0,0,3.25)
+preview__muzzles = head__muzzles | move(0,0,3.25)
+preview__bores = head__bores | move(0,0,3.25)
+preview__trunnion = head__trunnion | move(0,0,3.25)
+preview__knobs = head__knobs | move(0,0,3.25)

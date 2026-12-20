@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-22",
+  "game": "hero-towers",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "霜岭 · 冰瀑栈道",
+    "en": "Frostpeak · Icefall Walk"
+  }
+}

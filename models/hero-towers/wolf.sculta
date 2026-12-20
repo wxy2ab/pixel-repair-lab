@@ -1,0 +1,26 @@
+# title 迅狼 / Swift wolf
+# Lean grey runner mid-trot: deep chest, dark hackles, pale ruff and muzzle,
+# low brush tail and glowing eyes. Nose at y=-.5, tail tip at y=+.5, ears .6.
+def fur(m) = m | mat("wolf fur", color=(.53,.54,.58), roughness=.85)
+def pale(m) = m | mat("wolf ruff", color=(.78,.78,.8), roughness=.9)
+def dark(m) = m | mat("wolf back", color=(.36,.37,.42), roughness=.85)
+def nose(m) = m | mat("wolf nose", color=(.24,.22,.27), roughness=.6)
+def glow(m) = m | mat("wolf eyes", color=(1,.84,.28), emissive=(1,.72,.12))
+# Side profiles are drawn in (y, z) and extruded across x.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+
+root__torso = fur(cone(.09,.15,.48,segs=6)) | rot(90,0,0) | scale(1.05,1,1.05) | rot(-7,0,0) | move(0,-.01,.315)
+root__hackles = dark(side([(-.25,.42),(-.2,.5),(-.15,.455),(-.09,.49),(-.03,.44),(.03,.465),(.09,.41),(.16,.42),(.16,.37),(-.25,.38)],-.045,.045))
+root__ruff = pale(cone(.13,.09,.16,segs=6)) | rot(52,0,0) | move(0,-.27,.415)
+root__skull = fur(cone(.095,.08,.12,segs=6)) | rot(90,0,0) | move(0,-.34,.462)
+root__snout = pale(cone(.058,.036,.15,segs=6)) | rot(90,0,0) | move(0,-.44,.43)
+root__jaw = fur(box(.064,.12,.028)) | rot(-14,0,0) | move(0,-.43,.378)
+root__nose = nose(box(.044,.03,.032,at=(0,-.51,.448)))
+root__eyes = glow(box(.026,.02,.02,at=(.042,-.398,.488)) | mirror(x))
+root__ears = dark(cone(.045,0,.11,segs=4)) | rot(-14,0,0) | move(.05,-.31,.54) | mirror(x)
+# Trot: left fore and right hind reach forward together.
+root__foreL = fur(side([(-.33,0),(-.26,0),(-.2,.3),(-.265,.31)],-.115,-.055))
+root__foreR = fur(side([(-.21,0),(-.14,0),(-.18,.3),(-.245,.31)],.055,.115))
+root__hindL = fur(side([(.12,.34),(.11,.21),(.19,.11),(.175,0),(.23,0),(.255,.12),(.245,.34)],-.115,-.052))
+root__hindR = fur(side([(.06,.34),(.05,.21),(.13,.11),(.115,0),(.17,0),(.195,.12),(.185,.34)],.052,.115))
+root__tail = dark(cone(.065,.02,.3,segs=6)) | rot(-116,0,0) | move(0,.34,.31)

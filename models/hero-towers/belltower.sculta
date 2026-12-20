@@ -1,0 +1,52 @@
+# title 钟楼 / Bell tower
+# Tall square stone bell tower, 1.8 x 1.8, 8.0 m to the tip of its gold
+# finial. A dark plinth, a light stone shaft (1.5 wide) with mid-stone corner
+# pilasters and string courses, an arched oak door and two slits on the
+# street side (-Y). The belfry (Z=4.95..6.4) is open on all four sides under
+# pointed arches (apex Z=6.3). A bronze bell (radius 0.3, mouth at Z=5.4,
+# centre (0, -0.3)) hangs just inside the front arch from an oak headstock,
+# so the game camera sees most of it through the arch.
+# Above a mid-stone cornice (Z=6.55) rise four small corner pinnacles and a
+# steep slate spire (apex 7.72) topped by a gold orb and spike.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def bronze(m) = m | mat("bronze", color=(.6,.42,.24), metallic=.55, roughness=.45)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def iron(m) = m | mat("dark iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def face(p) = p | rot(90,0,0)
+# Square pyramid or frustum with half-widths a0 -> a1, from zb up h.
+def sqf(a0,a1,h,zb) = cone(a0*sqrt(2),a1*sqrt(2),h,segs=4,z0=zb) | rot(0,0,45)
+def arch(z0) = [(-.46,z0),(.46,z0),(.46,5.92),(.33,6.18),(0,6.3),(-.33,6.18),(-.46,5.92)]
+def corners(p) = p | move(.71,-.71,0) | mirror(x) | mirror(y)
+
+# Plinth, shaft, corner pilasters and string courses.
+root__plinth = dark(sqf(.9,.86,.32,0))
+root__shaft = light(box(1.5,1.5,4.65,z0=.3))
+root__pilasters = mid(corners(box(.24,.24,4.6,z0=.3)))
+root__courses = mid(box(1.6,1.6,.12,at=[(0,0,2.1),(0,0,4.0)]))
+
+# Street side: arched oak door in a dark frame, two slits.
+root__door_frame = dark(box(.66,.04,1.28,z0=.3,at=(0,-.76,0)))
+root__door = dwood(face(extrude2d([(-.25,.3),(.25,.3),(.25,1.24),(.15,1.39),(0,1.44),(-.15,1.39),(-.25,1.24)],.78,.8)))
+root__slits = shade(box(.1,.04,.46,at=[(0,-.76,2.95),(0,-.76,3.55)]))
+
+# Belfry: a block opened by two crossing pointed arches, the cornice above.
+root__belfry = light(box(1.5,1.5,1.45,z0=4.95) | cut(face(extrude2d(arch(4.85),-1,1)))
+  | cut(face(extrude2d(arch(4.85),-1,1)) | rot(0,0,90)))
+root__cornice = mid(box(1.66,1.66,.15,z0=6.4))
+
+# Bell hung just inside the front arch: an oak headstock whose ends rest
+# in the side spandrels, an iron hanger and the bronze bell.
+root__headstock = dwood(box(1.5,.12,.12,at=(0,-.3,6.23)))
+root__hanger = iron(box(.07,.07,.36,z0=5.83,at=(0,-.3,0)))
+root__bell = bronze(revolve([(.3,0),(.28,.07),(.18,.3),(.13,.42),(0,.45)],segs=8) | move(0,-.3,5.4))
+
+# Corner pinnacles, the slate spire and the gold finial.
+root__pinnacles = slate(corners(sqf(.09,0,.42,6.55)))
+root__spire = slate(sqf(.62,0,1.17,6.55))
+root__orb = gold(revolve([(0,0),(.075,.08),(0,.16)],segs=6) | move(0,0,7.64))
+root__spike = gold(cone(.03,0,.2,segs=4,z0=7.8))

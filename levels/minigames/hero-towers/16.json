@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-16",
+  "game": "hero-towers",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "赤砂荒原 · 流沙古道",
+    "en": "Redsand Wastes · Quicksand Road"
+  }
+}

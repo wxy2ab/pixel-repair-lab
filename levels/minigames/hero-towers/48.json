@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-48",
+  "game": "hero-towers",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "熔炉山 · 熔金河",
+    "en": "Emberforge · Molten River"
+  }
+}

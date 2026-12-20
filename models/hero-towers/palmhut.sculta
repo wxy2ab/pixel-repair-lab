@@ -1,0 +1,44 @@
+# title 高脚棕榈屋 / Stilt Hut
+# Island landmark, 2.2 x 2.2 m and 2.8 m tall. A woven-bamboo hut stands on
+# a plank platform (top Z=1.0) held up by four square stilts. The platform
+# runs out in front of the door into a small porch on -Y, reached from the
+# sand by a ladder whose foot is at y=-1.06. The round roof is palm-leaf
+# thatch: a ragged skirt whose sixteen points stick out like leaf tips, a
+# darker middle layer and a pointed cap, topped by a tuft of fresh fronds
+# at 2.8. The leaf tips stay within 1.08 m of the centre.
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def bamboo(m) = m | mat("woven bamboo", color=(.82,.7,.45), roughness=.9)
+def thatch(m) = m | mat("palm thatch", color=(.78,.62,.33), roughness=.95)
+def straw(m) = m | mat("dark palm thatch", color=(.62,.48,.24), roughness=.95)
+def frond(m) = m | mat("palm leaf", color=(.3,.6,.25), roughness=.8)
+def gloom(m) = m | mat("hut interior", color=(.16,.11,.08), roughness=1)
+# A star of n points alternating between radius ro and ri.
+def star(n, ro, ri) = [(((ro+ri)/2+(ro-ri)/2*cos(rad(i*180)))*cos(rad(i*360/n)), ((ro+ri)/2+(ro-ri)/2*cos(rad(i*180)))*sin(rad(i*360/n))) for i in range(n)]
+# side lays a 2D (y, z) outline flat against the YZ plane, extruded along X.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+
+# Stilts and the platform with its porch.
+root__stilts = dwood(box(.11,.11,.94,z0=0,at=[(-.62,-.55,0),(.62,-.55,0),(-.62,.55,0),(.62,.55,0)]))
+root__platform = wood(box(1.6,1.5,.1,z0=.9,at=(0,-.04,0)))
+
+# Walls with front corner posts, a dark doorway and a window.
+root__walls = bamboo(box(1.24,.96,.8,z0=1.0,at=(0,.06,0)))
+root__corners = dwood(box(.09,.09,.84,z0=1.0,at=[(-.62,-.42,0),(.62,-.42,0)]))
+root__door = gloom(box(.38,.04,.64,z0=1.0,at=(.22,-.43,0)))
+root__window = gloom(box(.26,.04,.22,z0=1.38,at=(-.32,-.43,0)))
+
+# Ladder up to the porch edge.
+root__ladder = dwood(box(.05,.05,1.08,z0=0) | rot(-17,0,0) | move(.08,-1.03,0)
+  | add(box(.05,.05,1.08,z0=0) | rot(-17,0,0) | move(.38,-1.03,0)))
+def rung(z) = side([(-.02,-.02),(.02,-.02),(0,.025)], .07, .39) | move(0,-1.03+z*.306,z)
+root__rungs = wood(rung(.28) | add(rung(.56)) | add(rung(.82)))
+
+# Thatch: the ragged skirt, the middle layer and the cap, then fronds.
+root__thatch_skirt = thatch(sweep(star(16,1.08,.9), [(0,0,1.7),(0,0,2.08)], scale_end=.6))
+root__thatch_mid = straw(cone(.74,.36,.42,segs=10,z0=1.98) | rot(0,0,9))
+root__thatch_cap = thatch(cone(.46,0,.5,segs=10,z0=2.3))
+def blade(az) = cone(.08,0,.42,segs=3,z0=0) | scale(.4,1,1) | rot(0,62,0) | rot(0,0,az) | move(0,0,2.6)
+root__frond1 = frond(blade(20))
+root__frond2 = frond(blade(140))
+root__frond3 = frond(blade(260))

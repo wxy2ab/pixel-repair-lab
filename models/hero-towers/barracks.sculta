@@ -1,0 +1,58 @@
+# title 兵营 / Barracks
+# A small stone keep crowned by a red pavilion tent. The gatehouse juts out
+# towards -Y; its timber door faces -Y with the door face at y=-0.955.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def red(m) = m | mat("red roof", color=(.72,.24,.2), roughness=.62)
+def blue(m) = m | mat("blue roof", color=(.22,.42,.78), roughness=.6)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def flame(m) = m | mat("flame", color=(1,.5,.12), emissive=(.9,.3,.03))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+
+# Level 1: plinth, keep, gatehouse with its door, and the pavilion tent.
+base__plinth = dstone(oct(.87,.86,.1,0))
+base__keep = lstone(oct(.82,.8,.8,0))
+base__gate = mstone(box(.62,.38,1.02,at=(0,-.74,.51)))
+base__door = dwood(box(.36,.04,.56,at=(0,-.935,.28)))
+base__bands = iron(box(.38,.02,.04,at=(0,-.96,.18)) | add(box(.38,.02,.04,at=(0,-.96,.4))))
+base__lintel = dstone(box(.46,.06,.08,at=(0,-.935,.6)))
+base__slits = hole(box(.07,.04,.2,at=(.17,-.935,.82))) | mirror(x)
+base__tent = red(oct(.68,0,1.15,.8))
+base__pole = dwood(cyl(.03,.42,segs=6,z0=1.85))
+base__knob = wood(cone(.055,0,.055,segs=6,z0=0) | mirror(z) | move(0,0,2.29))
+
+# Tintable banners on the keep's front diagonals and a pennant on the tent pole.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.24,.52)) | move(0,-.765,.76) | rot(0,0,45)) | mirror(x)
+trim__marks = shade(front(extrude2d([(0,-.1),(.06,-.2),(0,-.32),(-.06,-.2)],-.01,.01)) | move(0,-.782,.76) | rot(0,0,45)) | mirror(x)
+trim__pennant = tint(front(extrude2d([(0,0),(.3,-.07),(0,-.14)],-.01,.01)) | move(.03,0,2.24))
+
+# Level 2: battlements around the keep and on the gatehouse.
+tier2__merlons = mstone(box(.12,.24,.16,z0=.8) | radial(8,r=.75))
+tier2__gatemerlons = mstone(box(.13,.13,.14,at=(.245,-.865,1.09)) | mirror(x) | add(box(.13,.13,.14,at=(0,-.865,1.09))) | add(box(.13,.13,.14,at=(.245,-.615,1.09)) | mirror(x)))
+
+# Level 3: two round watch turrets with red caps at the back corners.
+def turret(m) = m | move(.74,0,0) | rot(0,0,45) | mirror(x)
+tier3__towers = lstone(turret(cyl(.17,1.25,segs=8,z0=0)))
+tier3__caps = red(turret(cone(.22,0,.42,segs=8,z0=1.25)))
+tier3__slits = hole(turret(box(.04,.07,.18,at=(.165,0,.85))))
+
+# Level 4: a blue gatehouse roof on the battlements, turret flags, wall torches.
+tier4__gateroof = blue(cone(.46,0,.34,segs=4,z0=1.16) | rot(0,0,45) | scale(1,.62,1) | move(0,-.74,0))
+tier4__flagpoles = dwood(turret(cyl(.02,.34,segs=4,z0=1.6)))
+tier4__flags = blue(turret(front(extrude2d([(0,0),(.22,-.06),(0,-.12)],-.01,.01)) | rot(0,0,90) | move(0,.02,1.93)))
+tier4__torches = dwood(box(.05,.05,.2,at=(.335,-.82,.66)) | mirror(x))
+tier4__fires = flame(cone(.05,0,.12,segs=4,z0=.76) | move(.335,-.82,0) | mirror(x))
+
+# Mastery: gilded tent crown, crest over the door and turret finials.
+master__crown = gold(oct(.23,.18,.08,1.62))
+master__crest = gold(front(extrude2d([(-.15,0),(.15,0),(.15,-.14),(0,-.26),(-.15,-.14)],-.02,.02)) | move(0,-.95,1.0))
+master__finials = gold(turret(cone(.05,0,.05,segs=6,z0=0) | mirror(z) | move(0,0,1.97)))

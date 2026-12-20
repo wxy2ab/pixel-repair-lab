@@ -1,0 +1,28 @@
+# title 巨魔 / Troll
+# Hunched blue-green brute: the maned hump is the highest point, the head
+# juts out in front of the chest with a long nose and upturned tusks, and the
+# long arms hang until the knuckles almost touch the road.
+def skin(m) = m | mat("troll skin", color=(.33,.6,.58), roughness=.75)
+def shade(m) = m | mat("troll shade", color=(.24,.45,.46), roughness=.75)
+def hide(m) = m | mat("troll hide", color=(.55,.36,.2), roughness=.85)
+def tusk(m) = m | mat("tusk", color=(.9,.86,.74), roughness=.6)
+def hair(m) = m | mat("troll mane", color=(.9,.42,.16), roughness=.9)
+def eye(m) = m | mat("troll eyes", color=(1,.86,.3))
+
+root__feet = shade(box(.2,.28,.1) | rot(0,0,-10) | move(.2,-.04,.05) | mirror(x))
+root__legs = skin(box(.17,.17,.38) | rot(0,-12,0) | move(.18,.02,.27) | mirror(x))
+root__loincloth = hide(cone(.27,.23,.22,segs=6,at=(0,.03,.5)))
+# Barrel chest leaning 20 degrees forward, hump sitting on its top face.
+root__torso = skin(cone(.25,.34,.66,segs=6)) | scale(1,.8,1) | rot(20,0,0) | move(0,-.05,.9)
+root__hump = shade(cone(.26,.17,.24,segs=6)) | scale(1,.8,1) | rot(20,0,0) | move(0,-.1,1.3)
+root__mane = hair(extrude2d([(-.58,1.22),(-.52,1.33),(-.45,1.29),(-.36,1.42),(-.29,1.37),(-.2,1.5),(-.1,1.4),(-.58,1.18)],-.04,.04) | rot(90,0,90))
+root__head = skin(cone(.13,.115,.2,segs=6,at=(0,-.5,1.18)))
+root__eyes = eye(box(.16,.02,.03,at=(0,-.61,1.21)))
+root__nose = shade(cone(.045,0,.13,segs=4)) | rot(112,0,0) | move(0,-.66,1.15)
+root__jaw = shade(box(.26,.15,.1,at=(0,-.58,1.07)))
+root__tusks = tusk(cone(.03,0,.14,segs=4,at=(.1,-.645,1.13)) | mirror(x))
+root__ears = skin(extrude2d([(0,-.035),(.17,.05),(0,.04)],-.015,.015) | rot(70,0,0) | move(.11,-.47,1.2) | mirror(x))
+# Shoulder (.34,-.2,1.2) to elbow (.47,-.3,.78) to wrist (.49,-.34,.26).
+root__upperArms = skin(box(.16,.16,.46) | rot(-12.8,-17.2,0) | move(.405,-.25,.99) | mirror(x))
+root__forearms = shade(box(.17,.17,.56) | rot(-4,-2,0) | move(.48,-.32,.52) | mirror(x))
+root__hands = skin(box(.22,.26,.16) | rot(0,0,8) | move(.49,-.36,.12) | mirror(x))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-11",
+  "game": "hero-towers",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "赤砂荒原 · 驼铃驿站",
+    "en": "Redsand Wastes · Camelbell Inn"
+  }
+}

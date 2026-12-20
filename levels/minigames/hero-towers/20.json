@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-20",
+  "game": "hero-towers",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "赤砂荒原 · 法老陵墓",
+    "en": "Redsand Wastes · Pharaoh Tomb"
+  }
+}

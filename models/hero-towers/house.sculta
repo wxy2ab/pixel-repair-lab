@@ -1,0 +1,55 @@
+# title 农舍 / Cottage
+# Greenvale farmhouse, 2.0 m (X) by 1.6 m (Y). Whitewashed walls with dark
+# timber posts and sill to Z=1.25 on a low stone footing, under a steep
+# golden thatch: hipped ends, a thick darker eave band with rounded corners
+# (every eave point stays within radius 1.3) and a straw ridge roll along X
+# topping out at Z=2.4. The plank door faces -Y on a small stone step between two
+# dark-blue windows; the right one has a flower box. A stone chimney rises
+# through the back slope; the centre of its flue opening, where the game
+# emits smoke, is exactly (0.55, 0.35, 2.75).
+def white(m) = m | mat("whitewash", color=(.9,.88,.82), roughness=.9)
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.88)
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.88)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def thatch(m) = m | mat("thatch", color=(.78,.62,.32), roughness=.95)
+def straw(m) = m | mat("dark thatch", color=(.64,.49,.24), roughness=.95)
+def glass(m) = m | mat("dark blue window", color=(.16,.22,.38), roughness=.4)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
+def bloom(m) = m | mat("flowers", color=(.92,.34,.42), roughness=.7)
+def soot(m) = m | mat("soot", color=(.08,.07,.07), roughness=1)
+def front(m) = m | rot(90,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+# Eave outline (rounded corners at radius 1.3) scaled by k.
+def eave(k) = [(.944*k,-.9*k),(1.06*k,-.755*k),(1.06*k,.755*k),(.944*k,.9*k),
+  (-.944*k,.9*k),(-1.06*k,.755*k),(-1.06*k,-.755*k),(-.944*k,-.9*k)]
+
+# Footing, walls, sill beam and corner posts.
+root__footing = stone(box(2.02,1.62,.12,z0=0))
+root__walls = white(box(1.96,1.56,1.15,z0=.1))
+root__sill = dwood(box(2.0,1.6,.08,z0=.12))
+root__posts = dwood(box(.09,.09,1.0,at=(.965,-.765,.62)) | mirror(x) | mirror(y))
+root__stud = dwood(box(.07,.04,.98,at=(.27,-.79,.61)))
+
+# Thatch: a darker eave band, then the steep hipped roof (a gable prism
+# along X crossed with a trapezoid prism along Y, trimmed to the rounded
+# outline) and the ridge roll.
+root__eaves = straw(extrude2d(eave(1),1.06,1.2))
+root__thatch = thatch(side([(-.873,1.19),(.873,1.19),(0,2.34)],-1.1,1.1)
+  | intersect(front(extrude2d([(-1.03,1.19),(1.03,1.19),(.56,2.34),(-.56,2.34)],-1,1)))
+  | intersect(extrude2d(eave(.97),1.0,2.5)))
+root__ridge = straw(cyl(.065,1.24,segs=6,axis=x,at=(0,0,2.34)))
+
+# Chimney through the back slope; the flue is a dark pocket in the cap.
+root__chimney = lstone(box(.28,.28,1.2,z0=1.48) | move(.55,.35,0))
+root__chimneycap = stone(box(.36,.36,.07,z0=2.68) | move(.55,.35,0) | cut(soot(box(.16,.16,.1,at=(.55,.35,2.75)))))
+
+# Door on a stone step, two windows and the flower box.
+root__step = stone(box(.6,.22,.1,at=(-.1,-.9,.05)))
+root__doorframe = dwood(box(.6,.05,.96,at=(-.1,-.78,.6)))
+root__door = wood(box(.46,.07,.88,at=(-.1,-.78,.56)))
+root__frames = dwood(box(.4,.05,.4,at=(-.62,-.78,.65)) | add(box(.4,.05,.4,at=(.55,-.78,.65))))
+root__windows = glass(box(.3,.07,.3,at=(-.62,-.78,.65)) | add(box(.3,.07,.3,at=(.55,-.78,.65))))
+root__flowerbox = wood(box(.44,.13,.1,at=(.55,-.85,.405)))
+root__foliage = leaf(box(.4,.09,.06,at=(.55,-.85,.46)))
+root__flowers = bloom(box(.08,.08,.07,at=(.42,-.87,.5)) | add(box(.08,.08,.07,at=(.6,-.85,.51))) | add(box(.07,.07,.06,at=(.69,-.88,.49))))

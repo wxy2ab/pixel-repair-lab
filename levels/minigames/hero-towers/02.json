@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-02",
+  "game": "hero-towers",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "翠谷 · 苹果园小径",
+    "en": "Greenvale · Orchard Lane"
+  }
+}

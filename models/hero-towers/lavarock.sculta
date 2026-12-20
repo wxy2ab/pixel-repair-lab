@@ -1,0 +1,20 @@
+# title 熔岩石 / Lava rock
+# Volcanic decor, 0.9 m. Two basalt chunks lean apart; the molten core glows
+# in the V-shaped split, along a crack on the right chunk and in a small
+# spill at the -Y foot. Chunks are trimmed flat at the ground.
+def basalt(m) = m | mat("basalt", color=(.22,.2,.23), roughness=.9)
+def ember(m) = m | mat("lava", color=(1,.5,.12), emissive=(.5,.25,.06), roughness=.5)
+def ground(p) = p | cut(box(4,4,1,at=(0,0,-.5)))
+def lean_l(p) = p | rot(4,-10,0)
+def lean_r(p) = p | rot(-5,13,0)
+
+root__left = basalt(ground(lean_l(extrude2d([(-.3,-.36),(.12,-.42),(.3,-.1),(.26,.3),(-.08,.4),(-.32,.12)],-.15,.86)
+  | bevel(top_rim,.2))) | move(-.22,0,0))
+root__right = basalt(ground(lean_r(extrude2d([(-.24,-.3),(.1,-.36),(.27,-.06),(.2,.26),(-.1,.32),(-.26,.06)],-.15,.68)
+  | bevel(top_rim,.16))) | move(.27,.02,0))
+# Magma wells up the split: a wedge, narrow at the foot, recessed from the faces.
+root__core = ember(extrude2d([(-.02,0),(.1,0),(.2,.52),(-.12,.52)],-.24,.26) | rot(90,0,0))
+root__crack = ember(lean_r(extrude2d([(-.06,-.16),(.02,-.05),(-.03,.04),(.05,.13),(0,.14),(-.07,.05),(-.03,-.04),(-.1,-.15)],.67,.69)) | move(.27,.02,0))
+root__spill = ember(extrude2d([(-.12,-.38),(.06,-.6),(.3,-.62),(.22,-.42),(.1,-.36)],0,.02))
+root__pebble = basalt(ground(extrude2d([(-.12,-.1),(.08,-.13),(.15,.04),(0,.13),(-.14,.05)],-.05,.16)
+  | bevel(top_rim,.06) | rot(10,0,20)) | move(-.5,-.42,0))

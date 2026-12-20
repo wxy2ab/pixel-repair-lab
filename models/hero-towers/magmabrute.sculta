@@ -1,0 +1,45 @@
+# title 熔岩兽 / Magma brute
+# What a mudling and an emberling become when they merge. Metres, Z up,
+# facing -Y, feet on Z=0, 1.8 m to the tips of the back flames. A hunched
+# body of hardened brown mud with charcoal rock pauldrons, forearms and fists,
+# glowing lava seams, a small rock head sunk low in front with ember eyes and
+# a molten maw, and a rock crater between the shoulders where a lava pool
+# holds the emberling's flame.
+def mud(m) = m | mat("hard mud", color=(.5,.33,.19), roughness=.8)
+def rock(m) = m | mat("charcoal rock", color=(.2,.18,.19), roughness=.9)
+def slate(m) = m | mat("dark rock", color=(.3,.27,.28), roughness=.9)
+def lava(m) = m | mat("lava", color=(1,.5,.12), emissive=(1,.5,.12))
+def core(m) = m | mat("lava core", color=(1,.84,.35), emissive=(1,.78,.3))
+def blaze(m) = m | mat("lava blaze", color=(1,.34,.08), emissive=(1,.5,.12))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+def blob(rx,ry,rz,n=7) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+
+# Short thick mud legs on rock feet, a pot belly split by a lava crack.
+root__feet = rock(box(.28,.36,.14) | rot(0,0,-8) | move(.25,-.06,.07) | mirror(x))
+root__legs = mud(seg(.17,.14,.24,-.02,.1,.22,.02,.68,5) | mirror(x))
+root__belly = mud(blob(.38,.34,.36) | rot(0,0,13) | move(0,-.06,.86))
+root__crack = lava(bar(.05,.03,-.1,-.39,1.0,.06,-.37,.74))
+# Massive hunched mud shoulders under rock pauldrons.
+root__shoulders = mud(blob(.56,.42,.34) | rot(0,0,13) | move(0,.02,1.26))
+root__pauldrons = slate(cone(.22,.13,.24,segs=5) | rot(0,0,18) | rot(0,30,0) | move(.5,-.03,1.33) | mirror(x))
+# Rock crater between the shoulders with a lava pool and the ember flame.
+root__crater = rock(cone(.26,.18,.16,segs=6) | rot(0,0,30) | rot(-10,0,0) | move(0,.1,1.56))
+root__pool = lava(cyl(.15,.03,segs=5) | rot(0,0,18) | rot(-10,0,0) | move(0,.113,1.64))
+root__flame = blaze(seg(.12,0,0,.07,1.6,0,.15,1.8,5))
+root__flames = lava(seg(.07,0,.08,.12,1.6,.18,.21,1.75,4) | mirror(x))
+root__flamecore = core(seg(.06,0,0,.0,1.62,0,.04,1.75,4))
+# Small head sunk low and forward between the shoulders.
+root__head = slate(cone(.15,.12,.22,segs=6) | rot(10,0,0) | move(0,-.44,1.24))
+root__eyes = core(cone(.045,0,.04,segs=3) | rot(0,0,90) | rot(90,0,0) | move(.06,-.565,1.28) | mirror(x))
+root__maw = lava(cone(.022,.022,.16,segs=3) | rot(0,90,0) | move(0,-.56,1.18))
+# Long arms: mud upper arms, rock forearms with lava veins, massive fists.
+root__upperArms = mud(seg(.17,.14,.5,-.06,1.27,.64,-.16,.95,5) | mirror(x))
+root__forearms = slate(seg(.15,.2,.64,-.16,.95,.62,-.28,.48,5) | mirror(x))
+root__veins = lava(bar(.045,.04,.74,-.27,.9,.78,-.4,.56) | mirror(x))
+root__fists = rock(box(.4,.4,.34) | rot(4,8,12) | move(.63,-.3,.29) | mirror(x))
+root__knuckles = lava(box(.32,.04,.05) | rot(4,8,12) | move(.63,-.5,.36) | mirror(x))

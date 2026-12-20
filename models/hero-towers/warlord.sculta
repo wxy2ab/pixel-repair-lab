@@ -1,0 +1,105 @@
+# title 叛军督帅 / Rebel Warlord
+# Boss warlord. Metres, Z up, facing -Y, hooves on Z=0, 2.7 m to the plume,
+# 2.4 m from muzzle to tail. A black-armoured rebel general on a barded black
+# warhorse in mid-stride with the right foreleg raised: crimson caparison with
+# a dagged hem, a spiked chamfron with burning eyes, a great helm under a red
+# plume fan, a greatsword resting on the right shoulder and a crimson war
+# banner rising behind the left shoulder.
+def coat(m) = m | mat("black coat", color=(.1,.09,.1), roughness=.8)
+def hair(m) = m | mat("black hair", color=(.05,.05,.06), roughness=.95)
+def feather(m) = m | mat("feathering", color=(.42,.4,.42), roughness=.95)
+def plate(m) = m | mat("black iron", color=(.2,.19,.22), metallic=.55, roughness=.45)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.5)
+def steel(m) = m | mat("steel", color=(.74,.76,.82), metallic=.6, roughness=.3)
+def crimson(m) = m | mat("crimson", color=(.6,.09,.09), roughness=.8)
+def plume(m) = m | mat("plume", color=(.86,.14,.1), roughness=.8)
+def leather(m) = m | mat("leather", color=(.3,.18,.12), roughness=.85)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
+def ember(m) = m | mat("eyes", color=(1,.3,.12), emissive=(1,.26,.08))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def sq(r0,r1,ax,ay,az,bx,by,bz) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=4) | rot(0,0,45),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
+# A blob lying along Y, for the barrel of the horse.
+def lie(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,rz,ry) | rot(90,0,0) | move(x,y,z)
+# Flat shapes: side() draws in the YZ plane, front() in the XZ plane.
+def side(m) = m | rot(90,0,90)
+def front(m) = m | rot(90,0,0)
+# Sword frame: origin at the cross-guard, +Z up the blade over the right shoulder.
+def sword(m) = m | rot(-61.6,17.7,0) | move(.52,-.12,2.0)
+
+# Warhorse legs: the right foreleg is raised mid-stride, the others planted.
+root__forearm = coat(seg(.12,.09,-.22,-.5,.98,-.23,-.55,.46) | add(seg(.12,.09,.22,-.5,.98,.24,-.84,.64)))
+root__cannons = coat(seg(.075,.065,-.23,-.55,.46,-.23,-.53,.16) | add(seg(.075,.065,.24,-.84,.64,.24,-.72,.38)))
+root__thighs = coat(seg(.15,.1,.22,.58,1.02,.23,.82,.52) | mirror(x))
+root__hocks = coat(seg(.08,.065,.23,.82,.52,.23,.72,.16) | mirror(x))
+root__feathers = feather(cone(.1,.065,.12,segs=5) | move(-.23,-.53,.14)
+  | add(cone(.1,.065,.12,segs=5) | rot(-30,0,0) | move(.24,-.7,.35))
+  | add(cone(.1,.065,.12,segs=5,at=[(.23,.71,.14),(-.23,.71,.14)])))
+root__hooves = plate(box(.17,.2,.09) | move(-.23,-.56,.045)
+  | add(box(.17,.2,.09) | rot(-30,0,0) | move(.24,-.68,.26))
+  | add(box(.17,.2,.09,at=[(.23,.69,.045),(-.23,.69,.045)])))
+
+# Barded body: black iron barrel, peytral and crupper, crimson dagged skirts.
+root__barrel = plate(lie(.36,.72,.38,0,.05,1.15))
+root__peytral = plate(blob(.33,.3,.4,0,-.5,1.18,6))
+root__crupper = plate(blob(.36,.34,.36,0,.52,1.22,6))
+root__boss = iron(seg(.08,0,0,-.75,1.2,0,-.92,1.22,6))
+root__trim = crimson(cone(.36,.33,.08,segs=8) | scale(1,.9,1) | move(0,-.5,.88))
+root__skirts = crimson(side(extrude2d([(-.62,1.18),(.72,1.18),(.76,.6),(.56,.7),(.36,.56),(.16,.7),(-.04,.56),(-.24,.7),(-.44,.56),(-.64,.6)],.31,.35))
+  | move(0,0,-1.18) | rot(0,-18,0) | move(0,0,1.18) | mirror(x))
+root__blanket = crimson(lie(.385,.76,.405,0,.05,1.15) | intersect(box(1,.78,.32) | move(0,.1,1.5)))
+root__saddle = leather(box(.36,.5,.1) | move(0,.1,1.6) | add(box(.36,.08,.18) | move(0,.37,1.68)))
+
+# Neck under a crinet, the tail streaming back.
+root__neck = coat(seg(.25,.17,0,-.5,1.3,0,-.82,1.88))
+root__crinet = plate(bar(.22,.08,0,-.38,1.52,0,-.7,2.0))
+root__mane = hair(bar(.06,.07,0,-.34,1.6,0,-.64,2.06))
+root__tail = hair(seg(.11,.07,0,.78,1.32,0,1.06,1.0) | add(seg(.07,.02,0,1.06,1.0,.04,1.18,.5,5)))
+
+# Head angled down under a spiked chamfron, with burning eyes.
+root__head = coat(sq(.16,.11,0,-.82,1.96,0,-1.1,1.5))
+root__muzzle = coat(box(.17,.2,.16) | rot(-30,0,0) | move(0,-1.075,1.5))
+root__chamfron = plate(bar(.2,.05,0,-.9,2.0,0,-1.16,1.56))
+root__spike = iron(seg(.04,0,0,-.95,1.93,0,-1.13,2.08,4))
+root__eyes = ember(box(.04,.08,.04) | rot(-30,0,0) | move(.115,-.9,1.84) | mirror(x))
+root__ears = coat(seg(.045,0,.07,-.84,1.93,.09,-.78,2.12,4) | mirror(x))
+root__tassel = plume(seg(.06,0,0,-.86,1.96,0,-.74,2.2,4))
+root__reins = leather(bar(.025,.025,.1,-1.04,1.55,-.2,-.3,1.8) | add(bar(.025,.025,-.1,-1.04,1.55,-.24,-.3,1.8)))
+
+# Rider: black plate, crimson tabard and faulds, spiked pauldrons.
+root__thighs2 = plate(seg(.1,.09,.17,.1,1.66,.4,-.18,1.44) | mirror(x))
+root__greaves = plate(seg(.085,.07,.4,-.18,1.44,.45,-.08,1.04) | mirror(x))
+root__boots = plate(box(.12,.24,.1) | move(.45,-.13,1.0) | mirror(x))
+root__faulds = crimson(cone(.3,.22,.24,segs=6) | move(0,.08,1.72))
+root__cuirass = plate(cone(.2,.29,.48,segs=6) | scale(1,.78,1) | move(0,.08,1.93))
+root__tabard = crimson(box(.24,.03,.46) | move(0,-.085,1.86))
+root__belt = leather(cyl(.235,.06,segs=6) | scale(1,.78,1) | move(0,.08,1.73))
+root__pauldrons = plate(cone(.17,.08,.15,segs=6) | move(.33,.08,2.12) | mirror(x))
+root__rims = crimson(cone(.18,.17,.04,segs=6) | move(.33,.08,2.04) | mirror(x))
+root__spikes = iron(seg(.04,0,.38,.08,2.16,.5,.1,2.36,4) | mirror(x))
+root__gorget = plate(cyl(.1,.06,segs=6) | move(0,.08,2.2))
+root__helm = plate(cyl(.125,.22,segs=8) | rot(0,0,22.5) | move(0,.07,2.32) | add(cone(.125,.05,.07,segs=8) | rot(0,0,22.5) | move(0,.07,2.465)))
+root__visor = ember(box(.17,.02,.03) | move(0,-.05,2.34) | add(box(.035,.02,.1) | move(0,-.05,2.28)))
+root__plume = plume(front(extrude2d([(-.07,0),(.07,0),(.27,.12),(.2,.16),(.21,.24),(.1,.25),(0,.33),(-.1,.25),(-.21,.24),(-.2,.16),(-.27,.12)],-.03,.03)) | rot(-15,0,0) | move(0,.09,2.374))
+
+# Arms: the right fist holds the greatsword on the shoulder, the left the reins.
+root__arms = plate(seg(.09,.08,.33,.08,2.04,.5,0,1.84) | add(seg(.09,.08,-.33,.08,2.04,-.43,-.06,1.84)))
+root__forearms = plate(seg(.08,.07,.5,0,1.84,.5,-.24,1.92) | add(seg(.08,.07,-.43,-.06,1.84,-.24,-.3,1.8)))
+root__fists = plate(box(.12,.12,.12) | move(.5,-.26,1.93) | add(box(.12,.12,.12) | move(-.22,-.31,1.8)))
+root__blade = steel(sword(front(extrude2d([(-.065,.015),(.065,.015),(.065,.92),(0,1.1),(-.065,.92)],-.015,.015))))
+root__guard = gold(sword(box(.36,.06,.05)))
+root__grip = crimson(sword(cyl(.032,.28,segs=4) | move(0,0,-.16)))
+root__pommel = gold(sword(cone(.055,.03,.07,segs=4) | move(0,0,-.32)))
+
+# War banner on a pole strapped behind the left shoulder.
+root__pole = iron(cyl(.025,1.0,segs=6) | move(-.22,.34,2.18))
+root__bracket = leather(bar(.05,.05,-.1,.2,1.86,-.24,.36,1.86))
+root__crossbar = iron(bar(.03,.03,-.22,.34,2.6,-.72,.34,2.6))
+root__finial = gold(cone(.045,0,.1,segs=6) | move(-.22,.34,2.65))
+root__banner = crimson(front(extrude2d([(-.25,2.58),(-.7,2.58),(-.7,2.0),(-.475,2.12),(-.25,2.0)],-.01,.01)) | move(0,.37,0))
+root__emblem = plate(front(extrude2d([(-.475,2.5),(-.39,2.36),(-.475,2.22),(-.56,2.36)],-.01,.01)) | move(0,.35,0))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-28",
+  "game": "hero-towers",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "霜岭 · 雪崩山脊",
+    "en": "Frostpeak · Avalanche Ridge"
+  }
+}

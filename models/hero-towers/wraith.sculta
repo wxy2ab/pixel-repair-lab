@@ -1,0 +1,24 @@
+# title 幽影 / Wraith
+# Legless hooded shade drifting above the road: a peaked hood over a dark
+# void with icy eyes, reaching sleeves with frost-pale claws and a ragged
+# cloak that thins into a wisp. Lowest point (the wisp tip) floats at z=.15.
+def cloak(m) = m | mat("wraith cloak", color=(.3,.33,.48), roughness=.85)
+def hood(m) = m | mat("wraith hood", color=(.34,.37,.53), roughness=.85)
+def frost(m) = m | mat("wraith frost", color=(.5,.62,.76), roughness=.6)
+def void(m) = m | mat("wraith void", color=(.16,.17,.26), roughness=.95)
+def glow(m) = m | mat("wraith eyes", color=(.45,.9,1), emissive=(.35,.85,1))
+# Ragged strip of cloak hanging down and out from the robe's +Y side.
+def tatter(a) = cone(.06,0,.26,segs=4) | rot(180,0,0) | move(0,0,-.13) | rot(25,0,0) | move(0,.105,.47) | rot(0,0,a) | move(0,.04,0)
+# Flat three-fingered claw pointing towards -Y from the origin.
+def claw() = extrude2d([(-.04,0),(.04,0),(.06,-.11),(.022,-.055),(0,-.13),(-.022,-.055),(-.06,-.11)],-.012,.012)
+
+root__robe = cloak(cone(.05,.22,.58,segs=8)) | rot(0,0,22.5) | move(0,.04,.53)
+root__wisp = cloak(cone(.07,0,.14,segs=6)) | rot(180,0,0) | move(0,.04,.22)
+root__tatters = cloak(tatter(45) | add(tatter(135)) | add(tatter(225)) | add(tatter(315)))
+root__mantle = frost(cone(.24,.16,.11,segs=8)) | rot(0,0,22.5) | move(0,.04,.855)
+# The hood leans 20 degrees forward so its front face stands upright at y=-.156.
+root__hood = hood(cone(.21,.05,.38,segs=6)) | rot(20,0,0) | move(0,-.05,1.02)
+root__void = void(extrude2d([(-.085,-.1),(.085,-.1),(.045,.1),(-.045,.1)],-.008,.008)) | rot(90,0,0) | move(0,-.16,.92)
+root__eyes = glow(box(.05,.016,.032,at=(.036,-.171,.945)) | mirror(x))
+root__sleeves = cloak(cone(.045,.085,.3,segs=6)) | rot(105,0,15) | move(.228,-.165,.76) | mirror(x)
+root__claws = frost(claw() | rot(-15,0,15) | move(.27,-.3,.72) | mirror(x))

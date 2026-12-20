@@ -1,0 +1,26 @@
+# title 幽灯 / Spirit lamp
+# Haunted-road decor, 1.7 m. A thin wrought-iron post rises from a flared
+# pyramid foot to a spike point. Near the top a flat iron scroll arm reaches
+# towards +X and curls up and back on itself; a caged lantern hangs tight
+# beneath it, with a pointed spire roof, a spike below and two crossed
+# mullions round a cold violet-blue glowing core.
+def iron(m) = m | mat("wrought iron", color=(.17,.16,.22), metallic=.55, roughness=.5)
+def glow(m) = m | mat("spirit glow", color=(.62,.5,1), emissive=(.5,.4,.95), roughness=.4)
+def face(p) = p | rot(90,0,0)
+# Square pyramid with its base corners on the X and Y axes turned square.
+def pyramid(r, h) = cone(r,0,h,segs=4) | rot(0,0,45)
+
+root__foot = iron(pyramid(.16,.3) | move(0,0,.15))
+root__post = iron(box(.05,.05,1.45,at=(0,0,.825)))
+root__spike = iron(pyramid(.045,.15) | move(0,0,1.625))
+# Scroll arm: a 3.8 cm strap from inside the post out to x=.4, curling up
+# and back over itself to a tapered tip.
+root__scroll = iron(face(extrude2d([(.006,1.397),(.173,1.449),(.342,1.456),(.404,1.58),(.3,1.625),
+  (.366,1.57),(.318,1.494),(.167,1.487),(-.006,1.433)], -.015, .015)))
+
+# Lantern under the arm at x=.25: spire roof touching the arm, cage, spike.
+root__lantern_roof = iron(pyramid(.085,.125) | move(.25,0,1.3925))
+root__lantern_bar = iron(box(.1,.012,.16,at=(.25,0,1.255)))
+root__lantern_mullion = iron(box(.012,.1,.16,at=(.25,0,1.255)))
+root__lantern_spike = iron(pyramid(.07,.08) | rot(180,0,0) | move(.25,0,1.135))
+root__lantern_core = glow(box(.08,.08,.15,at=(.25,0,1.255)))

@@ -1,0 +1,46 @@
+# title 自动炮台 / Gun Turret
+# The engineer hero's deployable turret. Metres, Z up, facing -Y. root is
+# an octagonal stone plinth (.665 to the flat sides, .72 to the corners)
+# with a ring of eight sandbags on its rim, a short iron tripod and a
+# tapered iron mount whose top, the bearing, is at Z=.85. head is the
+# twin-barrel brass gun modelled at its pivot with the barrels towards -Y;
+# the game mounts it at (0, 0, .85) and turns it about Z. The muzzle tips
+# are at (±.075, -.62, .18) from the pivot and the head is .4 tall, so the
+# mounted turret stands 1.25 m.
+def stone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.9)
+def sand(m) = m | mat("sandbags", color=(.7,.6,.4), roughness=.95)
+def iron(m) = m | mat("iron", color=(.3,.31,.36), metallic=.55, roughness=.5)
+def bronze(m) = m | mat("bronze", color=(.7,.48,.2), metallic=.6, roughness=.4)
+def brass(m) = m | mat("brass", color=(.98,.74,.3), metallic=.6, roughness=.35)
+def gun(m) = m | mat("gun iron", color=(.2,.2,.24), metallic=.55, roughness=.45)
+def lens(m) = m | mat("sensor", color=(1,.32,.14), emissive=(1,.28,.1))
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def limb(w,ax,ay,az,bx,by,bz) = aim(box(w,w,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+
+# Root: stone plinth, a ring of eight tapered sandbags on its rim, an iron
+# tripod and a tapered mount whose top (the bearing) is at Z=.85.
+root__plinth = stone(cone(.72,.66,.16,segs=8,at=(0,0,.08)) | rot(0,0,22.5))
+root__sandbags = sand(cone(1.414,1.0,.15,segs=4) | rot(0,0,45) | scale(.075,.16,1) | move(0,0,.235) | radial(8, r=.5) | rot(0,0,-90))
+root__tripod = iron(limb(.06,0,-.36,.16,0,-.07,.64) | add(limb(.06,.312,.18,.16,.061,.035,.64)) | add(limb(.06,-.312,.18,.16,-.061,.035,.64)))
+root__mount = gun(cone(.075,.15,.27,segs=8,at=(0,0,.715)) | rot(0,0,22.5))
+
+# Head: turntable, bronze receiver under a sloped brass hood with a glowing
+# sensor, and two long brass barrels with dark muzzle brakes.
+head__turntable = gun(cyl(.16,.06,segs=6,at=(0,0,.03)))
+head__receiver = bronze(box(.28,.36,.18,at=(0,.02,.15)))
+head__hood = brass(side([(.2,.24),(-.17,.24),(-.17,.3),(-.06,.4),(.2,.4)],-.15,.15))
+head__sensor = lens(box(.12,.02,.05) | rot(-48,0,0) | move(0,-.12,.355))
+head__barrels = brass(cyl(.042,.44,segs=6,axis=y,at=(.075,-.36,.18)) | mirror(x))
+head__muzzles = gun(cyl(.06,.08,segs=6,axis=y,at=(.075,-.58,.18)) | mirror(x))
+
+# Preview only: the gun at its mount (the game ignores preview__).
+preview__turntable = head__turntable | move(0,0,.85)
+preview__receiver = head__receiver | move(0,0,.85)
+preview__hood = head__hood | move(0,0,.85)
+preview__sensor = head__sensor | move(0,0,.85)
+preview__barrels = head__barrels | move(0,0,.85)
+preview__muzzles = head__muzzles | move(0,0,.85)

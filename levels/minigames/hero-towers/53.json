@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-53",
+  "game": "hero-towers",
+  "order": 53,
+  "scenario": 53,
+  "title": {
+    "zh": "暗影城 · 破碎城门",
+    "en": "Shadowkeep · Broken Gate"
+  }
+}

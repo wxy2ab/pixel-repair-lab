@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-17",
+  "game": "hero-towers",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "赤砂荒原 · 蝎尾集市",
+    "en": "Redsand Wastes · Scorpion Bazaar"
+  }
+}

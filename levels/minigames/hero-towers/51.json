@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-51",
+  "game": "hero-towers",
+  "order": 51,
+  "scenario": 51,
+  "title": {
+    "zh": "暗影城 · 黄昏墓园",
+    "en": "Shadowkeep · Dusk Cemetery"
+  }
+}

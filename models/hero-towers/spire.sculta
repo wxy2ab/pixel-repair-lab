@@ -1,0 +1,43 @@
+# title 尖塔 / Gothic spire
+# Shadowkeep decor, 6.0 m to the finial tip. A 1.3 m square plinth carries
+# four diagonal buttress fins round a 0.9 m shaft; the tower narrows in two
+# setbacks (0.66 m, then a 0.56 m belfry) and ends in a tall eight-sided
+# slate roof with an iron finial. Narrow pointed windows glow violet, small
+# pinnacles stand on the first setback and a dark pointed doorway opens at
+# the foot of the -Y face.
+def stone(m) = m | mat("spire stone", color=(.32,.3,.4), roughness=.88)
+def trim(m) = m | mat("spire trim stone", color=(.42,.4,.5), roughness=.85)
+def frame(m) = m | mat("spire window frame", color=(.2,.19,.26), roughness=.9)
+def glow(m) = m | mat("spire window glow", color=(.62,.36,.95), emissive=(.34,.2,.52), roughness=.4)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def face(p) = p | rot(90,0,0)
+# Square frustum from half-width a at the bottom to b at the top.
+def sq(a, b, h, z) = cone(a*1.4142,b*1.4142,h,segs=4,z0=0) | rot(0,0,45) | move(0,0,z)
+# Pointed lancet outline, half-width w, sill s, springing k, apex t.
+def lancet(w, s, k, t) = [(-w,s),(w,s),(w,k),(0,t),(-w,k)]
+
+root__plinth = trim(sq(.65,.6,.3,0))
+root__lower = stone(box(.9,.9,2.3,z0=.3))
+# Buttress fins on the diagonals: a sloped profile in the radial plane that
+# steps out to r=.9 on the plinth and dies into the shaft corner at 1.9.
+root__fins = trim(face(extrude2d([(.5,.3),(.9,.3),(.9,.62),(.66,1.9),(.5,1.9)],-.06,.06)) | rot(0,0,45) | radial(4,r=0))
+root__course = trim(box(.98,.98,.08,z0=2.56))
+root__setback = trim(sq(.45,.33,.14,2.64))
+root__pinnacles = trim(cone(.075,0,.46,segs=4,z0=0) | rot(0,0,45) | move(.38,.38,2.64) | radial(4,r=0))
+root__middle = stone(box(.66,.66,1.16,z0=2.64))
+root__course_high = trim(box(.74,.74,.07,z0=3.8))
+root__belfry = stone(box(.56,.56,.66,z0=3.87))
+root__cornice = trim(box(.68,.68,.08,z0=4.53))
+root__roof = slate(cone(.42,0,1.2,segs=8,z0=0) | rot(0,0,22.5) | move(0,0,4.61))
+root__finial = iron(cone(.035,0,.22,segs=4,z0=0) | move(0,0,5.78))
+root__orb = iron(cone(.06,0,.05,segs=4,z0=0) | mirror(z) | move(0,0,5.84))
+
+# Windows: glowing slits on the front and sides of the lower shaft, slits on
+# the middle tier and framed lancets in the belfry on all four faces.
+root__door = frame(face(extrude2d(lancet(.15,.3,.62,.8),.44,.47)))
+root__slit_front = glow(face(extrude2d(lancet(.05,1.2,1.5,1.6),.44,.47)))
+root__slits_low = glow(face(extrude2d(lancet(.05,1.2,1.5,1.6),.44,.47)) | rot(0,0,90) | mirror(x))
+root__slits = glow(face(extrude2d(lancet(.045,3.0,3.26,3.36),.32,.345)) | radial(4,r=0))
+root__frames = frame(face(extrude2d(lancet(.11,3.98,4.26,4.44),.27,.29)) | radial(4,r=0))
+root__lancets = glow(face(extrude2d(lancet(.065,4.03,4.26,4.37),.27,.3)) | radial(4,r=0))

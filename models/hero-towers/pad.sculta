@@ -1,0 +1,16 @@
+# title 塔基 / Tower pad
+# Build spot, 2.2 m across. Every stone top is flush at z=0.25, where towers
+# stand. The floor's flats line up with the blocks' inner faces so no top
+# surfaces overlap. A small signpost is planted in the back gap at y=+0.95.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+
+root__floor = light(cyl(.8086,.25,segs=10,at=(0,0,.125)) | rot(0,0,18))
+root__ring = mid(extrude2d([(.769,-.2205),(1.0574,-.3032),(1.0574,.3032),(.769,.2205)],0,.25)
+  | radial(10,r=0))
+root__post = dwood(box(.07,.07,.78,at=(0,.95,.39)))
+root__board = wood(box(.4,.04,.22,at=(0,.9,.62)))
+root__emblem = gold(box(.09,.02,.09,rot=(0,45,0),at=(0,.875,.62)))

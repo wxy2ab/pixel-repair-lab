@@ -1,0 +1,65 @@
+# title 深渊海妖 / Abyss Spawn
+# Boss sea beast. Metres, Z up, facing -Y, tentacles on Z=0, 2.4 m to the top
+# of the mantle, 2.6 m across the tentacles. A squid-like spawn of the deep
+# striding on eight thick purple tentacles with curled teal tips, one raised
+# to strike; a bulbous mantle tipped back with teal fins and spots, two big
+# glowing eyes and a hooked beak.
+def purple(m) = m | mat("abyss purple", color=(.42,.18,.55), roughness=.55)
+def deep(m) = m | mat("deep purple", color=(.27,.1,.36), roughness=.6)
+def lilac(m) = m | mat("lilac", color=(.62,.38,.74), roughness=.55)
+def teal(m) = m | mat("teal", color=(.16,.62,.6), roughness=.5)
+def beak(m) = m | mat("beak", color=(.9,.86,.74), roughness=.5)
+def pupil(m) = m | mat("pupil", color=(.08,.04,.1), roughness=.4)
+def eye(m) = m | mat("eye glow", color=(1,.82,.25), emissive=(1,.82,.25))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
+# Mantle frame: tipped back 16 degrees about its base so the eyes show from above.
+def tilt(m) = m | move(0,0,-.95) | rot(-16,0,0) | move(0,.1,.95)
+# A pentagonal tentacle section of radius r.
+def ring(r) = [(r,0),(r*.31,r*.95),(-r*.81,r*.59),(-r*.81,-r*.59),(r*.31,-r*.95)]
+# A walking tentacle drawn towards -Y, swirling to side s (+1 or -1), then
+# turned by a about Z: it reaches down to the ground and its teal tip curls up.
+def arm(a,s) = purple(sweep(ring(.17),[(0,-.28,.8),(s*.02,-.58,.56),(s*.05,-.84,.26),(s*.08,-1.02,.11),(s*.12,-1.16,.105)],scale_end=.55)) | rot(0,0,a)
+def curl(a,s) = teal(sweep(ring(.095),[(s*.12,-1.14,.105),(s*.16,-1.26,.14),(s*.16,-1.32,.27),(s*.12,-1.26,.38),(s*.08,-1.17,.34)],scale_end=.35)) | rot(0,0,a)
+# A striking tentacle raised at the front corner, its tip curling inwards.
+def lift(a,s) = purple(sweep(ring(.16),[(0,-.3,.82),(s*.02,-.62,.86),(s*.05,-.88,1.04),(s*.04,-1.0,1.3)],scale_end=.6)) | rot(0,0,a)
+def lifttip(a,s) = teal(sweep(ring(.096),[(s*.04,-.98,1.28),(s*.02,-1.02,1.48),(s*-.04,-.94,1.62),(s*-.1,-.82,1.6),(s*-.12,-.77,1.48)],scale_end=.35)) | rot(0,0,a)
+
+# Six walking tentacles and two raised to strike at the front corners.
+root__arm1 = arm(-62,-1)
+root__curl1 = curl(-62,-1)
+root__arm2 = arm(62,1)
+root__curl2 = curl(62,1)
+root__arm3 = arm(-112,-1)
+root__curl3 = curl(-112,-1)
+root__arm4 = arm(112,1)
+root__curl4 = curl(112,1)
+root__arm5 = arm(-158,-1)
+root__curl5 = curl(-158,-1)
+root__arm6 = arm(158,1)
+root__curl6 = curl(158,1)
+root__lift1 = lift(-37,-1)
+root__lifttip1 = lifttip(-37,-1)
+root__lift2 = lift(37,1)
+root__lifttip2 = lifttip(37,1)
+
+# Head pushed forward of the mantle, a hooked beak and two great angry eyes.
+root__head = purple(blob(.5,.48,.36,0,-.1,.88))
+root__collar = deep(cone(.56,.5,.16,segs=8) | rot(0,0,22.5) | move(0,.04,1.1))
+root__beak = beak(seg(.13,0,0,-.46,.66,0,-.64,.48,4))
+root__beakjaw = beak(seg(.09,0,0,-.44,.56,0,-.56,.42,4))
+root__eyerims = teal(cyl(.2,.08,segs=8) | rot(80,0,0) | rot(0,0,-32) | move(.29,-.46,1.0)) | mirror(x)
+root__eyes = eye(cyl(.155,.06,segs=8) | rot(80,0,0) | rot(0,0,-32) | move(.31,-.5,1.0)) | mirror(x)
+root__pupils = pupil(box(.05,.04,.17) | rot(-10,0,0) | rot(0,0,-32) | move(.325,-.525,1.0)) | mirror(x)
+root__brows = deep(box(.27,.12,.08) | rot(0,-22,0) | rot(-10,0,0) | rot(0,0,-32) | move(.25,-.46,1.19)) | mirror(x)
+
+# Bulbous mantle tipped back, with teal fins near the top and teal spots.
+root__mantle = purple(tilt(revolve([(.5,.95),(.62,1.25),(.6,1.62),(.48,1.98),(.28,2.29),(0,2.46)],segs=8) | rot(0,0,22.5)))
+root__fins = teal(tilt(extrude2d([(.44,1.6),(.94,1.88),(.9,2.16),(.18,2.33)],-.03,.03) | rot(90,0,0))) | mirror(x)
+root__spot = teal(tilt(blob(.12,.04,.1,0,-.54,1.55,6)))
+root__spots = lilac(tilt(blob(.09,.04,.08,0,0,0,6) | rot(0,0,30) | move(.245,-.425,1.82))) | mirror(x)
+root__spotstop = teal(tilt(blob(.08,.04,.07,0,0,0,6) | rot(0,0,28) | move(.175,-.335,2.08))) | mirror(x)

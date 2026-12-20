@@ -1,0 +1,50 @@
+# title 破损塔基 / Ruined pad
+# A tower pad that must be repaired before building: the same 2.2 m stone
+# ring and floor as the pad (intact tops at Z=0.25), but broken. A jagged
+# crack splits the floor and its front-right slab has dropped and tilted;
+# two ring blocks are gone (rubble lies in the gaps), one has tipped
+# outward, one is snapped to a stump and one has slipped askew. Weeds grow
+# in the gaps and the crack, and the sign at the back (y=+0.95) has snapped:
+# its stump stands between two ring blocks and the board lies on the floor.
+# Everything rests on Z=0, stays below Z=0.36 and within the pad's 1.1 m
+# radius.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def worn(m) = m | mat("worn stone", color=(.58,.58,.6), roughness=.9)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def leaf(m) = m | mat("leaf green", color=(.3,.6,.25), roughness=.8)
+def dleaf(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.85)
+# One ring block of the pad, centred on +X, h tall.
+def blk(h) = extrude2d([(.769,-.2205),(1.0574,-.3032),(1.0574,.3032),(.769,.2205)],0,h)
+# The same block turned about its own centre: tilt (tx, ty), turn tz, then
+# placed with its centre at radius r, height zc, and swung to angle a.
+def moved(tx,ty,tz,r,zc,a) = blk(.25) | move(-.913,0,-.125) | rot(tx,ty,tz) | move(r,0,zc) | rot(0,0,a)
+
+# Floor: the pad's decagon minus the slab beyond a jagged crack.
+root__floor = light(extrude2d([(.769,-.17),(.769,.25),(.475,.654),(0,.8086),(-.475,.654),(-.769,.25),(-.769,-.25),
+  (-.475,-.654),(0,-.8086),(.12,-.775),(.1,-.5),(.22,-.28),(.4,-.15)],0,.25))
+root__slab = worn(extrude2d([(.31,.2),(-.03,.21),(-.2,.09),(-.31,-.11),(-.29,-.34),(.04,-.22),(.32,.13)],-.08,.08)
+  | rot(9,9,0) | move(.44,-.42,.118))
+
+# Ring: five whole blocks, one slipped askew, one leaning out half sunk and
+# one snapped to a stump; the blocks at 144 and 288 degrees are missing.
+root__ring = mid(blk(.25) | add(blk(.25) | rot(0,0,72)) | add(blk(.25) | rot(0,0,216)))
+root__ring_worn = worn(blk(.25) | rot(0,0,36) | add(blk(.25) | rot(0,0,108)))
+root__askew = mid(moved(3,-4,8,.925,.146,324))
+root__leaning = worn(moved(0,16,-4,.865,.16,180))
+root__stump = mid(blk(.11) | rot(0,0,252))
+
+# Rubble in the gaps and on the floor, weeds in the gaps and the crack.
+root__rubble = dark(extrude2d([(-.11,-.08),(.11,-.08),(.03,.08)],0,.13) | rot(0,0,30) | move(-.64,.575,0)
+  | add(cone(.13,0,.12,segs=4,rot=(0,0,10),z0=0,at=(.27,-.86,0))))
+root__chips = mid(cone(.09,0,.1,segs=3,rot=(0,0,40),z0=0,at=(-.67,.74,0)) | add(cone(.08,0,.08,segs=3,rot=(0,0,15),z0=.25,at=(-.26,-.6,0)))
+  | add(cone(.09,0,.09,segs=3,z0=.25,at=(-.3,.32,0))))
+root__weeds = leaf(cone(.12,0,.2,segs=5,z0=0,at=(.17,-.96,0)) | add(cone(.1,0,.16,segs=5,z0=0,at=(-.86,.42,0))))
+root__weeds_dark = dleaf(cone(.09,0,.15,segs=5,z0=.12,at=(.22,-.34,0)) | add(cone(.07,0,.13,segs=5,z0=0,at=(.44,-.88,0))))
+
+# The snapped sign: a stump with a splinter, and the fallen board.
+root__post = dwood(box(.07,.07,.28,z0=0,at=(0,.95,0)))
+root__splinter = dwood(cone(.035,0,.08,segs=4,z0=.28,at=(.012,.95,0)))
+root__board = wood(box(.4,.22,.035) | rot(4,-3,24) | move(.12,.56,.272))

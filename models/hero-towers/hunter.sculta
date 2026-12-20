@@ -1,0 +1,56 @@
+# title 猎人 / Hunter
+# Ambient hunter. Metres, Z up, facing -Y, boots on Z=0, 1.05 m tall.
+# Pointed green hood and capelet, leather jerkin, quiver on the back.
+# body holds everything except the left (-X) bow arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z; the fist holds a recurve bow
+# upright on its outer side, belly forward (-Y) and string behind (+Y).
+# The game mounts arm at the shoulder socket (-0.19, 0, 0.74).
+def hood(m) = m | mat("hood", color=(.3,.6,.25), roughness=.8)
+def cape(m) = m | mat("capelet", color=(.24,.5,.21), roughness=.8)
+def sleeve(m) = m | mat("sleeve", color=(.2,.42,.2), roughness=.8)
+def jerkin(m) = m | mat("jerkin", color=(.6,.4,.22), roughness=.85)
+def cloth(m) = m | mat("breeches", color=(.42,.36,.24), roughness=.85)
+def boot(m) = m | mat("boot", color=(.33,.21,.13), roughness=.85)
+def strap(m) = m | mat("strap", color=(.36,.23,.14), roughness=.8)
+def skin(m) = m | mat("skin", color=(.93,.72,.56), roughness=.8)
+def eye(m) = m | mat("eye", color=(.09,.09,.13), roughness=.6)
+def bowwood(m) = m | mat("bow", color=(.55,.32,.16), roughness=.6)
+def string(m) = m | mat("string", color=(.9,.86,.74), roughness=.6)
+def feather(m) = m | mat("fletching", color=(.85,.25,.2), roughness=.8)
+# Square limb tapering towards the wrist, shoulder at the origin.
+def limb() = cone(.055,.068,.3,segs=4) | rot(0,0,45) | move(0,0,-.12)
+# Side profiles drawn in (y, z) and extruded across x.
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Boots, breeches and a jerkin that flares over the hips.
+body__boots = boot(box(.11,.16,.17)) | move(.075,-.015,.085) | mirror(x)
+body__legs = cloth(box(.09,.1,.28)) | move(.075,0,.25) | mirror(x)
+body__jerkin = jerkin(cone(.18,.14,.38,segs=6)) | scale(1,.8,1) | move(0,0,.56)
+body__belt = strap(cone(.178,.174,.04,segs=6)) | scale(1,.8,1) | move(0,0,.48)
+# Right arm hangs by the quiver side.
+body__sleeve = sleeve(limb()) | move(.19,0,.74)
+body__hand = skin(box(.07,.08,.08,at=(.19,0,.4)))
+# Capelet over the shoulder sockets, face peeking out of the pointed hood.
+body__capelet = cape(cone(.215,.12,.13,segs=6)) | scale(1,.85,1) | move(0,0,.765)
+body__face = skin(box(.14,.12,.12,at=(0,-.045,.85)))
+body__eyes = eye(box(.03,.012,.036,at=(.036,-.107,.862))) | mirror(x)
+body__hood = hood(cone(.16,.025,.27,segs=6)) | rot(0,0,30) | rot(-36,0,0) | move(0,.095,.93)
+# Quiver over the right shoulder blade with red fletchings.
+body__quiver = strap(cyl(.055,.38,segs=6)) | rot(-18,0,-22) | move(.06,.15,.66)
+body__fletching = feather(box(.1,.04,.09)) | rot(-18,0,-22) | move(.115,.21,.86)
+
+# Bow arm. Shoulder joint at the origin, fist near z=-.34.
+arm__sleeve = sleeve(limb())
+arm__bracer = strap(box(.1,.1,.11,at=(0,0,-.24)))
+arm__hand = skin(box(.09,.08,.08,at=(-.02,0,-.34)))
+# Recurve bow, grip in the fist: limbs sweep back, tips curl forward.
+arm__bow = bowwood(side([(.035,-.64),(.05,-.56),(-.012,-.34),(.05,-.12),(.035,-.04),
+  (.07,-.12),(.022,-.34),(.07,-.56)],-.076,-.054))
+arm__string = string(box(.006,.006,.46,at=(-.065,.075,-.34)))
+
+# Preview only: the arm at its shoulder socket.
+preview__sleeve = arm__sleeve | move(-.19,0,.74)
+preview__bracer = arm__bracer | move(-.19,0,.74)
+preview__hand = arm__hand | move(-.19,0,.74)
+preview__bow = arm__bow | move(-.19,0,.74)
+preview__string = arm__string | move(-.19,0,.74)

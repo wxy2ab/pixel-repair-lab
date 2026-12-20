@@ -21,6 +21,7 @@ const AllianceGame = lazy(() => import('./three-kingdoms/AllianceGame'))
 const GlyphGarden = lazy(() => import('./GlyphGarden'))
 const GateLegion = lazy(() => import('./GateLegion'))
 const SkyRunner = lazy(() => import('./SkyRunner'))
+const HeroTowers = lazy(() => import('./hero-towers/HeroTowers'))
 const OpenGamePlayer = lazy(() => import('./OpenGamePlayer'))
 
 const games = [
@@ -47,6 +48,7 @@ const games = [
   { id: 'glyph-garden', zh: '符花庭园', en: 'Glyph Garden', rule: ['交换相邻花朵，在步数用尽前连锁消除，达到目标分数。', 'Swap blooms and chain matches to reach the target before you run out of moves.'] },
   { id: 'gate-legion', zh: '草原军团', en: 'Gate Legion', rule: ['带队穿过算术门，在终点击败敌军。', 'Lead your squad through arithmetic gates to defeat the final army.'] },
   { id: 'sky-runner', zh: '霓虹天际跑者', en: 'Sky Runner', rule: ['在三条高架轨道间换道，收金币、躲路障。', 'Switch sky lanes, collect coins and dodge obstacles.'] },
+  { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['指挥英雄守卫城堡，在塔位上建造 16 种防御塔并选择专精，采集资源、变身飞龙，击退首领大军。', 'Lead a hero, build 16 kinds of towers on fixed pads, choose specializations, harvest resources, ride a dragon and stop the boss armies.'] },
   ...openGameShelf,
 ] as const
 export type MiniGameId = typeof games[number]['id']
@@ -60,7 +62,7 @@ const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
   gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
-  jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
+  jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'hero-towers': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
   'tilt-temple': 'action', 'slime-swell': 'action', 'rooftop-roast': 'action', 'starlight-bastion': 'action', cinderwatch: 'action',
 }
 
@@ -69,6 +71,8 @@ function cover(game: typeof games[number]) {
     src={import.meta.env.BASE_URL + 'games/mistvale/art/valley.png'} alt="" />
   if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/cinderwatch/cover.svg'} alt="" />
+  if (game.id === 'hero-towers') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={import.meta.env.BASE_URL + 'minigames/hero-towers/cover.webp'} alt="" />
   return 'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
     ? <img className="mini-cover mini-cover-art" loading="lazy" src={import.meta.env.BASE_URL + 'minigames/opengame/' + game.id + '.webp'} alt="" />
     : <GameCover game={game.id} />
@@ -145,7 +149,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
-      supportsLandscape={cardTable || categories[current.id] === 'board'}
+      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
@@ -160,6 +164,7 @@ function ClassicGame({ id, seed, nextHref, ...props }: {
   if (id === 'glyph-garden') return <GlyphGarden {...props} nextHref={nextHref} />
   if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
   if (id === 'sky-runner') return <SkyRunner {...props} nextHref={nextHref} />
+  if (id === 'hero-towers') return <HeroTowers {...props} nextHref={nextHref} />
   if (id === 'chess' || id === 'xiangqi') return <RoyalGames game={id} {...props} />
   if (id === 'three-kingdoms') return <AllianceGame {...props} seed={seed} nextHref={nextHref} />
   if (id === 'holdem') return <HoldemGame {...props} seed={seed} nextHref={nextHref} />

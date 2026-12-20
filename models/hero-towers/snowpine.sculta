@@ -1,0 +1,20 @@
+# title 雪松 / Snowy pine
+# Snow map decor, 2.6 m. The pine's four skirts, each under a snow cap that
+# leaves the lower rim green.
+def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
+def needles(m) = m | mat("winter needles", color=(.17,.4,.27), roughness=.8)
+def snow(m) = m | mat("snow", color=(.92,.95,.98), roughness=.7)
+def tier(r,b,t,a) = revolve([(0,b+.16),(r,b),(0,t)],segs=8) | rot(0,0,a)
+# Cap rim rests on the tier at 82% of its radius, turned half a step so the
+# green ridges break its edge into points; apex just above the tier's.
+def cap(r,b,t,a) = revolve([(0,b+.32*(t-b)),(.82*r+.06,b+.18*(t-b)-.01),(0,t+.035)],segs=8) | rot(0,0,a+22.5)
+
+root__trunk = bark(cone(.12,.07,.8,segs=6,at=(0,0,.4)))
+root__tiers = needles(tier(.86,.42,1.38,0))
+root__tiers_mid = needles(tier(.7,.88,1.8,22))
+root__tiers_high = needles(tier(.53,1.32,2.2,8))
+root__tiers_top = needles(tier(.36,1.74,2.6,30))
+root__snow = snow(cap(.86,.42,1.38,0))
+root__snow_mid = snow(cap(.7,.88,1.8,22))
+root__snow_high = snow(cap(.53,1.32,2.2,8))
+root__snow_top = snow(cap(.36,1.74,2.6,30))

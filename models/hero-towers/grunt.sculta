@@ -1,0 +1,30 @@
+# title 绿皮小兵 / Goblin grunt
+# Small, quick goblin: oversized swept ears, a hooked nose and a knotted club
+# carried over the right shoulder. Metres, Z up, walking towards -Y.
+def skin(m) = m | mat("goblin", color=(.42,.68,.24), roughness=.7)
+def shade(m) = m | mat("goblin shade", color=(.3,.5,.18), roughness=.7)
+def cloth(m) = m | mat("hide", color=(.55,.36,.2), roughness=.85)
+def strap(m) = m | mat("strap", color=(.36,.23,.14), roughness=.8)
+def wood(m) = m | mat("club", color=(.5,.31,.16), roughness=.85)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def eye(m) = m | mat("eye", color=(1,.86,.25))
+
+# Short bowed legs mid-stride, left foot forward.
+root__feet = strap(box(.095,.14,.05,at=(-.075,-.055,.025)) | add(box(.095,.14,.05,at=(.075,.035,.025))))
+root__legs = shade(box(.07,.07,.16,at=(-.072,-.04,.12)) | add(box(.07,.07,.16,at=(.072,.03,.12))))
+root__kilt = cloth(cone(.13,.115,.12,segs=6,at=(0,0,.225)))
+root__belt = strap(cyl(.122,.035,segs=6,at=(0,0,.29)))
+# Pot belly leaning forward, head pushed ahead of the shoulders.
+root__torso = skin(cone(.118,.096,.18,segs=6)) | rot(10,0,0) | move(0,-.01,.38)
+root__pad = strap(box(.11,.12,.05)) | rot(0,-20,0) | move(.105,0,.455)
+root__head = skin(cone(.092,.126,.17,segs=6)) | move(0,-.045,.56)
+root__brow = shade(box(.2,.06,.035,at=(0,-.135,.605)))
+root__eyes = eye(box(.04,.02,.03,at=(.045,-.142,.57)) | mirror(x))
+root__nose = shade(cone(.032,0,.11,segs=4)) | rot(100,0,0) | move(0,-.19,.535)
+# Big ears tilted back so they read from the high camera.
+root__ears = skin(extrude2d([(0,-.045),(.17,-.01),(.27,.11),(0,.045)],-.016,.016) | rot(62,-24,0) | move(.095,-.04,.55) | mirror(x))
+# Arms: the left swings forward, the right grips the club at the shoulder.
+root__arms = skin(box(.055,.055,.19) | rot(-25,0,8) | move(-.15,-.06,.36)
+  | add(box(.055,.055,.17) | rot(40,0,-10) | move(.16,-.07,.39)))
+root__club = wood(cone(.024,.068,.4,segs=6)) | rot(-32,10,0) | move(.205,.03,.52)
+root__studs = iron(box(.032,.032,.032,at=[(.262,.16,.67),(.205,.14,.69)]))

@@ -1,0 +1,13 @@
+# title 岩石 / Rocks
+# Any-biome decor, 0.8 m. A tilted boulder with two smaller stones. Each is a
+# chamfered irregular prism, tipped over and trimmed flat at the ground.
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.9)
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.9)
+def ground(p) = p | cut(box(4,4,1,at=(0,0,-.5)))
+
+root__boulder = mid(ground(extrude2d([(-.5,-.28),(-.05,-.46),(.42,-.36),(.56,.02),(.36,.36),(-.12,.42),(-.5,.18)],-.2,.76)
+  | bevel(top_rim,.27) | rot(7,-9,0)))
+root__stone = light(ground(extrude2d([(-.3,-.2),(.08,-.3),(.32,-.08),(.22,.24),(-.14,.26),(-.32,.04)],-.1,.42)
+  | bevel(top_rim,.15) | rot(-10,12,30)) | move(.66,-.22,0))
+root__pebble = light(ground(extrude2d([(-.16,-.12),(.1,-.16),(.18,.06),(0,.16),(-.18,.06)],-.08,.2)
+  | bevel(top_rim,.08) | rot(12,0,10)) | move(-.6,-.42,0))

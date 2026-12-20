@@ -1,0 +1,28 @@
+# title 岩石魔像 / Rock golem
+# Hulking boulder body with a molten seam down the chest, a small head sunk
+# between mossy shoulder stones and fists hanging almost to the ground.
+# Also drawn at 2.5x as a boss, so the blocks stay chunky and few.
+def rock(m) = m | mat("golem rock", color=(.52,.53,.57), roughness=.95)
+def dark(m) = m | mat("golem dark rock", color=(.38,.39,.44), roughness=.95)
+def light(m) = m | mat("golem light rock", color=(.66,.66,.68), roughness=.95)
+def moss(m) = m | mat("moss", color=(.3,.6,.25), roughness=.9)
+def magma(m) = m | mat("magma", color=(1,.55,.15), emissive=(1,.45,.08))
+
+root__feet = dark(box(.3,.36,.16) | rot(0,0,-8) | move(.22,-.04,.08) | mirror(x))
+root__legs = rock(box(.24,.24,.36) | rot(0,0,12) | move(.21,0,.3) | mirror(x))
+root__pelvis = dark(box(.56,.4,.24) | rot(0,0,5) | move(0,.02,.52))
+root__torso = rock(cone(.36,.52,.72,segs=6)) | scale(1,.75,1) | rot(6,0,0) | move(0,.02,1.0)
+# Molten seam on the forward-leaning chest face.
+root__seam = magma(extrude2d([(.03,.3),(-.02,.12),(.08,-.05),(.01,-.3),(-.04,-.3),(.03,-.05),(-.08,.12),(-.02,.3)],-.016,.016))
+  | rot(90,0,0) | rot(12,0,0) | move(0,-.27,.98)
+root__hump = dark(box(.62,.36,.34) | rot(-14,0,0) | move(0,.2,1.33))
+root__rift = magma(extrude2d([(-.2,.008),(-.02,-.062),(.18,.028),(.18,.072),(-.02,-.018),(-.2,.052)],.155,.185)) | rot(-14,0,0) | move(0,.2,1.33)
+root__head = light(box(.26,.24,.24) | rot(4,0,8) | move(0,-.2,1.47))
+root__brow = dark(box(.3,.12,.07,at=(0,-.29,1.555)))
+root__eyes = magma(box(.055,.02,.036,at=(.06,-.325,1.485)) | mirror(x))
+root__boulders = rock(box(.36,.38,.34) | rot(18,12,25) | move(.47,0,1.33) | mirror(x))
+root__moss = moss(box(.26,.27,.06,at=(0,0,.18)) | rot(18,12,25) | move(.47,0,1.33) | mirror(x))
+root__upperArms = dark(box(.22,.22,.38) | rot(0,-12,0) | move(.56,0,1.04) | mirror(x))
+root__forearms = rock(cone(.19,.14,.42,segs=6,at=(.6,-.06,.64)) | mirror(x))
+root__fists = light(box(.32,.32,.3) | rot(6,10,15) | move(.6,-.08,.31) | mirror(x))
+root__veins = magma(box(.035,.03,.3) | rot(0,-8,0) | move(.6,-.215,.66) | mirror(x))

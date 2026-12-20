@@ -1,0 +1,75 @@
+# title 大教堂 / Cathedral
+# Stone cathedral, 4.4 m (X) by 6.8 m (Y), 9.0 m to the tips of its tower
+# finials. The west front faces -Y: twin square towers (centres
+# (+-1.48, -2.68), shafts 1.3 wide, to Z=5.75) with lancets, corner
+# pinnacles and tall octagonal slate spires flank a gabled facade (face
+# y=-3.2) with a pointed oak portal and a warm glowing rose window (glass
+# centre (0, -3.27, 4.0), radius 0.52, facing -Y) behind stone tracery. The
+# long nave runs along Y under a steep slate roof (ridge Z=5.95) with a
+# slender flèche; lean-to aisles on both sides are braced by four tapered
+# buttresses a side with pinnacles and flying buttresses up to the nave
+# wall. A polygonal apse closes the east end (roof eaves reach y=+3.4).
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def oak(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def iron(m) = m | mat("dark iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def rose(m) = m | mat("rose window", color=(1,.72,.36), emissive=(1,.6,.24), roughness=.4)
+def face(p) = p | rot(90,0,0)
+# Square pyramid with half-width a, from zb up h.
+def pyr(a,h,zb) = cone(a*sqrt(2),0,h,segs=4,z0=zb) | rot(0,0,45)
+def towers(p) = p | move(1.48,-2.68,0) | mirror(x)
+def tcorners(p) = p | move(.6,.6,0) | mirror(x) | mirror(y)
+def lancet(w,z0,z1,y0,y1) = face(extrude2d([(-w,z0),(w,z0),(w,z1),(0,z1+w*1.3),(-w,z1)],y0,y1))
+def bays(p) = p | move(0,-1.45,0) | add(p | move(0,-.35,0)) | add(p | move(0,.75,0)) | add(p | move(0,1.85,0)) | mirror(x)
+
+# Twin west towers: plinth, shaft, string courses, lancets, cornice, corner
+# pinnacles, octagonal spires and gold finials.
+root__tower_plinths = dark(towers(box(1.42,1.4,.45,z0=0)))
+root__towers = light(towers(box(1.3,1.3,5.2,z0=.4)))
+root__tower_courses = mid(towers(box(1.36,1.36,.12,at=[(0,0,2.1),(0,0,3.9)])))
+root__tower_lancets = shade(towers(lancet(.2,4.3,4.95,.65,.68) | add(lancet(.14,2.55,3.15,.65,.68))))
+root__tower_cornices = mid(towers(box(1.44,1.44,.15,z0=5.6)))
+root__tower_pinnacles = slate(towers(tcorners(pyr(.1,.5,5.75))))
+root__spires = slate(towers(cone(.6,0,2.75,segs=8,z0=5.75) | rot(0,0,22.5)))
+root__tower_orbs = gold(towers(revolve([(0,0),(.08,.08),(0,.16)],segs=6) | move(0,0,8.46)))
+root__tower_spikes = gold(towers(cone(.035,0,.4,segs=4,z0=8.6)))
+
+# West front between the towers: gable wall, a low step, the pointed portal
+# with oak doors, and the rose window with its tracery and a gable cross.
+root__facade = light(face(extrude2d([(-.85,0),(.85,0),(.85,4.6),(0,5.9),(-.85,4.6)],2.0,3.2)))
+root__step = mid(box(1.6,.2,.1,z0=0,at=(0,-3.3,0)))
+root__portal = mid(face(extrude2d([(-.56,0),(.56,0),(.56,1.7),(.4,2.15),(0,2.48),(-.4,2.15),(-.56,1.7)],3.2,3.28)))
+root__doors = oak(face(extrude2d([(-.4,0),(.4,0),(.4,1.6),(.28,1.95),(0,2.2),(-.28,1.95),(-.4,1.6)],3.28,3.3)))
+root__door_seam = iron(box(.03,.02,2.0,z0=0,at=(0,-3.305,0)))
+root__rose_rim = mid(cyl(.64,.06,segs=10,axis=y,at=(0,-3.23,4.0)))
+root__rose_glass = rose(cyl(.52,.04,segs=10,axis=y,at=(0,-3.27,4.0)))
+root__tracery_a = mid(box(1.04,.03,.06,at=(0,-3.3,4.0)))
+root__tracery_b = mid(box(1.04,.03,.06) | rot(0,60,0) | move(0,-3.3,4.0))
+root__tracery_c = mid(box(1.04,.03,.06) | rot(0,-60,0) | move(0,-3.3,4.0))
+root__boss = mid(box(.16,.05,.16,at=(0,-3.31,4.0)))
+root__cross_post = mid(box(.08,.08,.48,z0=5.78,at=(0,-3.12,0)))
+root__cross_bar = mid(box(.28,.08,.08,at=(0,-3.12,6.08)))
+
+# Nave with its steep slate roof and a flèche.
+root__nave = light(face(extrude2d([(-1.0,0),(1.0,0),(1.0,4.5),(0,5.8),(-1.0,4.5)],-2.3,2.05)))
+root__nave_roof = slate(face(extrude2d([(-1.12,4.42),(0,5.95),(1.12,4.42),(.98,4.42),(0,5.78),(-.98,4.42)],-2.4,2.05)))
+root__fleche = mid(cyl(.2,.6,segs=6,z0=5.7,at=(0,.6,0)))
+root__fleche_spire = slate(cone(.24,0,1.15,segs=6,z0=6.3,at=(0,.6,0)))
+
+# Aisles with lean-to roofs.
+root__aisles = light(face(extrude2d([(1.0,0),(1.6,0),(1.6,2.4),(1.0,3.1)],-2.15,2.05)) | mirror(x))
+root__aisle_roofs = slate(face(extrude2d([(.98,3.16),(1.68,2.38),(1.68,2.3),(.98,3.08)],-2.2,2.05)) | mirror(x))
+root__aisle_windows = shade(box(.04,.24,.8,at=[(1.61,-.9,1.3),(1.61,.2,1.3),(1.61,1.3,1.3)]) | mirror(x))
+
+# Buttresses with pinnacles, and flying buttresses to the nave wall.
+root__buttresses = mid(bays(face(extrude2d([(1.58,0),(2.05,0),(1.88,2.55),(1.58,2.55)],-.12,.12))))
+root__buttress_pinnacles = slate(bays(pyr(.13,.5,2.55) | move(1.73,0,0)))
+root__flyers = mid(bays(face(extrude2d([(.97,3.72),(.97,4.04),(1.76,2.85),(1.76,2.55)],-.07,.07))))
+
+# Polygonal apse at the east end with a conical slate roof.
+root__apse = light(cyl(1.0,4.3,segs=8,z0=0,at=(0,2.3,0)))
+root__apse_roof = slate(cone(1.1,0,1.4,segs=8,z0=4.22,at=(0,2.3,0)))

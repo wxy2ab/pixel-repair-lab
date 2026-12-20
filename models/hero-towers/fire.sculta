@@ -1,0 +1,69 @@
+# title 火焰塔 / Fire brazier
+# Black-iron brazier tower split by lava seams. Coals glow inside the rimmed
+# bowl; the iron pedestal at Z=2.0 seats the dragon-head nozzle (head).
+def basalt(m) = m | mat("basalt", color=(.22,.21,.24), roughness=.85)
+def black(m) = m | mat("black iron", color=(.16,.16,.18), metallic=.5, roughness=.5)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def lava(m) = m | mat("magma", color=(1,.42,.09), emissive=(.9,.22,.02))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+
+# Level 1: basalt foot, tapered iron column, flaring bowl, coals and pedestal.
+# Column faces: apothem 0.5 at Z=0.28 narrowing to 0.388 at Z=1.48.
+base__foot = basalt(oct(.86,.74,.32,0))
+base__column = black(oct(.54,.42,1.2,.28))
+base__bowl = black(oct(.42,.76,.4,1.46))
+base__rim = iron(pipe(.8,.68,.12,segs=8) | rot(0,0,22.5) | move(0,0,1.9))
+base__coals = mat(oct(.7,.7,.05,1.87), "coal bed", color=(.42,.14,.07), roughness=.9)
+base__embers = lava(oct(.42,.42,.04,1.9))
+base__pedestal = iron(cyl(.2,.1,segs=8,z0=1.9))
+def crack(a) = front(extrude2d([(-.03,-.42),(.04,-.18),(-.03,.02),(.05,.22),(0,.42),(.04,.42),(.1,.22),(.03,.02),(.1,-.18),(.03,-.42)],-.016,.016)) | rot(-5.3,0,0) | move(0,-.449,.84) | rot(0,0,a)
+base__seams = lava(crack(0) | add(crack(180)))
+base__sideseams = lava(crack(90) | add(crack(270)))
+base__door = black(box(.3,.06,.24,at=(0,-.74,.12)))
+base__grate = lava(box(.2,.03,.12,at=(0,-.775,.13)))
+
+# Tintable banners hang under the bowl on the front diagonals.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.014,.014)
+trim__banners = tint(front(banner(.22,.56)) | rot(-5.3,0,0) | move(0,-.395,1.44) | rot(0,0,45)) | mirror(x)
+trim__marks = shade(front(extrude2d([(0,-.1),(.06,-.2),(0,-.32),(-.06,-.2)],-.012,.012)) | rot(-5.3,0,0) | move(0,-.412,1.44) | rot(0,0,45)) | mirror(x)
+
+# Level 2: iron hoops on the column and spurs on the foot.
+tier2__hoops = iron(oct(.545,.535,.06,.42) | add(oct(.515,.505,.06,.74)))
+tier2__spurs = black(cone(.07,0,.42,segs=4,rot=(0,58,0),at=(.74,0,.38)) | rot(0,0,45) | mirror(x) | mirror(y))
+
+# Level 3: side braziers on iron arms, each with its own coals.
+tier3__arms = black(box(.4,.08,.08,at=(.6,0,1.0)) | add(box(.08,.08,.18,at=(.76,0,1.07)))) | mirror(x)
+tier3__cups = black(cone(.08,.17,.16,segs=8,z0=1.12) | move(.76,0,0)) | mirror(x)
+tier3__fires = lava(cone(.13,0,.22,segs=4,z0=1.26) | move(.76,0,0)) | mirror(x)
+
+# Level 4: a crown of iron spikes on the bowl rim.
+tier4__spikes = black(cone(.06,0,.46,segs=4,rot=(0,20,0),at=(.8,0,2.12)) | radial(8,r=0) | rot(0,0,22.5))
+
+# Mastery: lava flames leap between the spikes and a lava moat rings the foot.
+master__flames = lava(cone(.08,0,.38,segs=4,rot=(0,16,0),at=(.75,0,2.1)) | radial(4,r=0))
+master__moat = lava(pipe(.71,.6,.04,segs=8) | rot(0,0,22.5) | move(0,0,.33))
+master__fangs = gold(cone(.04,0,.14,segs=4,z0=2.33) | move(.88,0,0) | radial(8,r=0) | rot(0,0,22.5))
+
+# Head: an iron dragon head on a swivel, jaws open towards -Y. Pivot at the
+# origin; the glowing tongue of fire marks the firing direction.
+head__swivel = iron(cyl(.2,.1,segs=8,z0=0))
+head__neck = black(box(.22,.26,.32,at=(0,.04,.24)))
+head__skull = black(side(extrude2d([(.16,.28),(.14,.5),(-.02,.58),(-.34,.5),(-.52,.4),(-.52,.33),(-.2,.34),(0,.3)],-.15,.15)))
+head__jaw = black(side(extrude2d([(.06,.27),(-.1,.25),(-.44,.2),(-.46,.14),(-.1,.13),(.06,.16)],-.12,.12)))
+head__horns = iron(cone(.05,0,.32,segs=4,rot=(-62,0,0),at=(.1,.22,.6))) | mirror(x)
+head__eyes = lava(box(.04,.07,.04,at=(.15,-.2,.46))) | mirror(x)
+head__tongue = lava(cone(.08,0,.26,segs=4) | rot(90,0,0) | move(0,-.55,.27))
+
+# Preview only: the dragon head at its pivot height (the game ignores preview__).
+preview__swivel = head__swivel | move(0,0,2.0)
+preview__neck = head__neck | move(0,0,2.0)
+preview__skull = head__skull | move(0,0,2.0)
+preview__jaw = head__jaw | move(0,0,2.0)
+preview__horns = head__horns | move(0,0,2.0)
+preview__eyes = head__eyes | move(0,0,2.0)
+preview__tongue = head__tongue | move(0,0,2.0)

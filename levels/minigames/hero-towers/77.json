@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-77",
+  "game": "hero-towers",
+  "order": 77,
+  "scenario": 77,
+  "title": {
+    "zh": "风暴高原 · 飞瀑高地",
+    "en": "Stormcrest Heights · Falls Highland"
+  }
+}

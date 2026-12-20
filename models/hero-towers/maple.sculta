@@ -1,0 +1,17 @@
+# title 枫树 / Maple
+# Fox-forest decor in autumn colours, 2.4 m, built like the oak. A slender
+# trunk forks into two limbs that reach into a spreading crown of three
+# faceted leaf clumps: a red centre clump to the top, an orange one on the
+# left and a crimson one on the right, each turned so the facets break up.
+def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
+def red(m) = m | mat("maple red", color=(.8,.2,.12), roughness=.8)
+def orange(m) = m | mat("maple orange", color=(.94,.47,.13), roughness=.8)
+def crimson(m) = m | mat("maple crimson", color=(.58,.13,.1), roughness=.8)
+def clump(r,h,n) = revolve([(r*.42,0),(r,h*.4),(r*.62,h*.82),(0,h)],segs=n)
+
+root__trunk = bark(cone(.15,.08,1.4,segs=6,at=(0,0,.7)))
+root__limb_left = bark(cone(.075,0,.78,segs=5,rot=(0,-40,0),at=(-.2,.02,1.3)))
+root__limb_right = bark(cone(.07,0,.74,segs=5,rot=(0,42,0),at=(.2,-.04,1.26)))
+root__crown = red(clump(.8,1.06,7) | rot(3,-4,10) | move(0,.06,1.33))
+root__clump_left = orange(clump(.56,.74,6) | rot(0,-12,24) | move(-.62,.0,1.16))
+root__clump_right = crimson(clump(.52,.7,6) | rot(0,10,-16) | move(.6,-.12,1.12))

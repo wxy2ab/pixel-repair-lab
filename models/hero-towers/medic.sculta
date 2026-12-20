@@ -1,0 +1,44 @@
+# title 战地医师 / Field mender
+# Hunched enemy healer, 1.05 m. Metres, Z up, facing -Y, robe hem on Z=0.
+# Pale green robe and trailing cowl over a white mantle, a white beard, a
+# satchel of potions on the left hip and a staff raised high in the right
+# hand. The staff ends in a big glowing leaf-shaped crystal centred at about
+# (0.30, -0.27, 0.90).
+def robe(m) = m | mat("mender robe", color=(.62,.84,.58), roughness=.85)
+def fold(m) = m | mat("mender fold", color=(.42,.66,.42), roughness=.85)
+def white(m) = m | mat("mender white", color=(.95,.96,.92), roughness=.8)
+def skin(m) = m | mat("mender skin", color=(.86,.64,.5), roughness=.8)
+def leather(m) = m | mat("satchel", color=(.55,.36,.2), roughness=.85)
+def strap(m) = m | mat("strap", color=(.36,.23,.14), roughness=.8)
+def wood(m) = m | mat("staff", color=(.55,.36,.2), roughness=.85)
+def leaf(m) = m | mat("staff leaf", color=(.3,.6,.25), roughness=.7)
+def red(m) = m | mat("red potion", color=(.92,.28,.3), roughness=.35)
+def blue(m) = m | mat("blue potion", color=(.32,.62,.98), roughness=.35)
+def glow(m) = m | mat("mending crystal", color=(.55,1,.3), emissive=(.55,1,.3))
+
+# Long robe to the ground, white mantle over hunched shoulders.
+root__robe = robe(cone(.27,.16,.46,segs=8)) | rot(0,0,22.5) | move(0,.02,.23)
+root__sash = fold(cyl(.175,.05,segs=6,at=(0,.01,.46)))
+root__torso = robe(cone(.17,.13,.24,segs=6)) | rot(34,0,0) | move(0,-.03,.56)
+root__mantle = white(cone(.25,.1,.13,segs=6)) | rot(34,0,0) | move(0,-.07,.65)
+# Big head pushed forward under a cowl whose point trails behind.
+root__face = skin(box(.16,.13,.15,at=(0,-.21,.7)))
+root__hood = robe(cone(.18,0,.34,segs=6)) | rot(-64,0,0) | move(0,-.06,.79)
+root__brows = white(box(.17,.04,.035,at=(0,-.285,.745)))
+root__nose = skin(cone(.04,0,.09,segs=4)) | rot(100,0,0) | move(0,-.31,.69)
+root__beard = white(cone(.085,0,.2,segs=4)) | rot(180,0,0) | rot(-24,0,0) | move(0,-.27,.57)
+# Right arm raises the staff high, left hand hangs by the satchel.
+root__arms = robe(box(.075,.075,.23) | rot(43.5,0,0) | rot(0,55.3,0) | move(.235,-.195,.705)
+  | add(box(.07,.07,.22) | rot(-16,0,0) | rot(0,19,0) | move(-.205,-.13,.54)))
+root__hands = skin(box(.075,.075,.07,at=(.3,-.27,.75)) | add(box(.065,.065,.065,at=(-.245,-.16,.43))))
+root__staff = wood(cyl(.025,.63,segs=6,at=(.3,-.27,.515)))
+root__crystal = glow(cone(.085,0,.17,segs=6) | scale(1,.6,1) | move(0,0,.085)
+  | add(cone(.085,0,.065,segs=6) | scale(1,.6,1) | rot(180,0,0) | move(0,0,-.0325)))
+  | move(.3,-.27,.88)
+root__leaves = leaf(extrude2d([(.01,0),(.07,.02),(.15,.075),(.06,.055)],-.009,.009) | rot(90,0,0) | mirror(x) | move(.3,-.27,.81))
+# Satchel on the left hip with two potion bottles poking out.
+root__satchel = leather(box(.1,.17,.15)) | rot(0,0,-8) | move(-.26,.03,.37)
+root__flap = strap(box(.11,.18,.05)) | rot(0,0,-8) | move(-.26,.03,.44)
+root__strap = strap(box(.045,.03,.46)) | rot(0,50,0) | rot(34,0,0) | move(-.03,-.17,.57)
+root__redPotion = red(box(.045,.045,.09,at=(-.265,.07,.48)))
+root__bluePotion = blue(box(.045,.045,.07,at=(-.27,-.01,.47)))

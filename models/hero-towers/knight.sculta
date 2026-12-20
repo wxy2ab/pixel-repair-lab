@@ -1,0 +1,30 @@
+# title 铁甲骑士 / Iron knight
+# Heavy black-iron plate, bucket helm with a burning visor and a red crest,
+# dark-red cloak, a tall kite shield on the left and a sword held low.
+def plate(m) = m | mat("black iron", color=(.31,.32,.39), metallic=.55, roughness=.4)
+def steel(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def cloak(m) = m | mat("cloak", color=(.5,.12,.13), roughness=.8)
+def crimson(m) = m | mat("crest", color=(.66,.16,.15), roughness=.75)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def visor(m) = m | mat("visor", color=(1,.34,.16), emissive=(1,.26,.08))
+
+root__sabatons = plate(box(.14,.22,.09,at=(.11,-.03,.045)) | mirror(x))
+root__greaves = steel(box(.13,.14,.32,at=(.11,0,.25)) | mirror(x))
+root__fauld = plate(cone(.25,.2,.22,segs=6,at=(0,0,.47)))
+root__cuirass = plate(cone(.2,.28,.42,segs=6)) | scale(1,.75,1) | move(0,0,.78)
+root__pauldrons = steel(cone(.17,.1,.15,segs=6,at=(.28,0,.98)) | mirror(x))
+root__helm = plate(cone(.13,.115,.22,segs=6)) | move(0,-.02,1.1)
+root__visor = visor(box(.16,.02,.026,at=(0,-.13,1.12)))
+root__crest = crimson(extrude2d([(-.1,1.18),(.12,1.18),(.2,1.1),(.11,1.25),(-.05,1.25)],-.022,.022) | rot(90,0,90))
+# Cloak falls from the shoulders and flares behind the legs.
+root__cloak = cloak(extrude2d([(-.22,0),(.22,0),(.3,-.78),(.12,-.73),(0,-.8),(-.12,-.73),(-.3,-.78)],-.016,.016))
+  | rot(98,0,0) | move(0,.2,.97)
+root__arms = plate(box(.12,.13,.38,at=(.33,0,.75)) | mirror(x))
+# Kite shield turned out to the front left, with an iron rim and gold boss.
+root__shield = cloak(extrude2d([(-.2,.24),(.2,.24),(.2,-.08),(0,-.42),(-.2,-.08)],-.02,.02))
+  | rot(90,0,0) | rot(0,0,-22) | move(-.33,-.2,.68)
+root__rim = steel(extrude2d([(-.235,.27),(.235,.27),(.235,-.1),(0,-.475),(-.235,-.1)],-.012,.012))
+  | rot(90,0,0) | rot(0,0,-22) | move(-.322,-.18,.68)
+root__boss = gold(cone(.07,.035,.05,segs=6)) | rot(90,0,0) | rot(0,0,-22) | move(-.345,-.245,.72)
+root__blade = steel(box(.06,.024,.56)) | rot(-37,0,0) | move(.35,-.27,.38)
+root__guard = gold(box(.2,.045,.045)) | rot(-37,0,0) | move(.35,-.1,.6)

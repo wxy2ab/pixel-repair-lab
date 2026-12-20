@@ -1,0 +1,115 @@
+# title 背岛巨龟 / Island Turtle
+# Backdrop sea turtle, 12 m wide (X), 16 m long (Y) and 9 m tall. Z=0 is the
+# water surface: everything below it is under water, and the origin is at
+# the centre of the waterline. The domed brown shell (top at 3.3 m), with
+# dark seams between its plates, rides low in the sea with a pale rim of
+# marginal plates at the waterline and a ring of foam round it. An island
+# covers its back: a ragged grassy cap, a grey crag on the back
+# left that rises to 7.4 m, a waterfall that drops from a notch in the crag
+# onto the island and runs as a stream over the front-left edge of the
+# shell into the sea, a small thatched hut with a stone chimney on the
+# front right, two palms and three pines, the tallest on the crag's
+# shoulder reaching 9 m. The head is raised forward towards -Y on a thick
+# neck, the big front flippers reach out at the sides and two small rear
+# flippers and a tail trail behind. glow holds the hut's lit windows and a
+# lantern by its door.
+def skin(m) = m | mat("turtle skin", color=(.36,.52,.44), roughness=.7)
+def throat(m) = m | mat("turtle throat", color=(.64,.7,.54), roughness=.7)
+def beak(m) = m | mat("turtle beak", color=(.3,.33,.3), roughness=.6)
+def carapace(m) = m | mat("turtle shell", color=(.42,.33,.2), roughness=.75)
+def rim(m) = m | mat("shell rim", color=(.62,.52,.32), roughness=.75)
+def seam(m) = m | mat("shell seam", color=(.28,.21,.13), roughness=.8)
+def grass(m) = m | mat("island grass", color=(.32,.6,.26), roughness=.9)
+def rock(m) = m | mat("island rock", color=(.5,.51,.55), roughness=.9)
+def dark(m) = m | mat("island dark rock", color=(.36,.37,.42), roughness=.92)
+def water(m) = m | mat("waterfall", color=(.72,.9,1), roughness=.3)
+def foam(m) = m | mat("sea foam", color=(.9,.95,1), roughness=.5)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def deepwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def thatch(m) = m | mat("thatch", color=(.8,.64,.34), roughness=.95)
+def bark(m) = m | mat("palm bark", color=(.66,.52,.36), roughness=.9)
+def frond(m) = m | mat("palm leaf", color=(.3,.56,.22), roughness=.8)
+def pine(m) = m | mat("pine", color=(.18,.4,.22), roughness=.85)
+def eye(m) = m | mat("turtle eye", color=(.08,.07,.07), roughness=.3)
+def lit(m) = m | mat("window glow", color=(1,.8,.4), emissive=(1,.72,.32), roughness=.4)
+
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def lump(sx,sy,sz) = revolve([(0,-1),(1,-.38),(.82,.5),(0,1)],segs=6) | rot(0,90,0) | scale(sx,sy,sz)
+# pl is the half-space beyond a plane through (px,py,pz) whose normal leans
+# t degrees from +Z towards heading a (0 = -Y, 90 = +X, 180 = +Y).
+def pl(t,a,px,py,pz) = box(40,40,40,at=(0,0,20)) | rot(t,0,a) | move(px,py,pz)
+
+# Shell: a dome centred on (0, 0.6), stretched 1.22 times along Y; e grows
+# it. Its top is a gentle plateau at about 3.1 m within 2.5 m of the centre.
+def dome(e) = revolve([(5.1+e,-.6),(5.25+e,.25),(4.95+e,.85),(4.2+e,1.85),(3.1+e,2.7),(1.6+e,3.12),(0,3.22+e)],segs=12)
+  | rot(0,0,15) | scale(1,1.22,1) | move(0,.6,0)
+root__shell = carapace(dome(0))
+root__rim = rim(dome(.1) | intersect(box(20,20,.75,z0=.05)))
+# Seams between the plates: the shell grown 5 cm inside thin slabs through
+# its centre, showing between the grass and the rim.
+def slab(a) = box(.26,16,1.65,z0=.7) | rot(0,0,a) | move(0,.6,0)
+root__seams = seam(dome(.05) | intersect(slab(28) | add(slab(-28)) | add(slab(90))))
+# Grass: the shell grown 12 cm inside a ragged outline round the plateau.
+def ragged(cx,cy,rx,ry,n,s) = extrude2d([(cx+rx*(.88+.12*cos(rad(i*180))+.06*cos(rad(i*97)))*cos(rad(s+i*360/n)),
+  cy+ry*(.88+.12*cos(rad(i*180))+.06*cos(rad(i*97)))*sin(rad(s+i*360/n))) for i in range(n)],0,6)
+root__grass = grass(dome(.12) | intersect(ragged(0,.6,3.9,4.8,16,8)))
+
+# The crag on the back left: facets through its apex, a lower shoulder
+# behind it and a notch in its front for the waterfall.
+root__crag = rock(box(6,6,8,z0=1.5,at=(-1.6,2.6,0)) | cut(pl(70,10,-1.6,2.6,7.4)) | cut(pl(72,80,-1.6,2.6,7.4))
+  | cut(pl(66,150,-1.6,2.6,7.4)) | cut(pl(70,220,-1.6,2.6,7.4)) | cut(pl(68,290,-1.6,2.6,7.4))
+  | cut(box(.9,1.4,2,at=(-1.45,1.25,6.7))))
+root__shoulder = dark(box(6,6,6,z0=1.8,at=(-.3,3.9,0)) | cut(pl(58,350,-.3,3.9,5.3)) | cut(pl(62,70,-.3,3.9,5.3))
+  | cut(pl(60,150,-.3,3.9,5.3)) | cut(pl(64,230,-.3,3.9,5.3)) | cut(pl(60,300,-.3,3.9,5.3)))
+root__stones = dark(lump(.55,.45,.4) | rot(0,0,20) | move(.6,-.4,3.15) | add(lump(.45,.35,.32) | rot(0,0,-40) | move(-3.0,-.6,2.75))
+  | add(lump(.4,.32,.28) | rot(0,0,60) | move(2.6,3.4,2.75)))
+
+# Waterfall: a ribbon of rows two points wide from the notch down the crag
+# face, across the island and over the front-left edge of the shell.
+def wr(x,y,z,w,a) = [(x-w*cos(rad(a)),y-w*sin(rad(a)),z),(x+w*cos(rad(a)),y+w*sin(rad(a)),z)]
+root__falls = water(sheet([wr(-1.45,1.35,6.35,.34,0), wr(-1.45,1.02,5.9,.36,0), wr(-1.5,.55,4.4,.4,0), wr(-1.55,.15,3.3,.44,0),
+  wr(-1.75,-.45,3.2,.42,-30), wr(-2.45,-1.35,3.05,.4,-40), wr(-3.2,-2.4,2.75,.4,-38), wr(-3.85,-3.35,2.05,.42,-35),
+  wr(-4.35,-4.05,1.0,.44,-35), wr(-4.7,-4.55,.1,.48,-35)], t=.08))
+root__splash = foam(cone(.75,.5,.22,segs=7,z0=3.05,at=(-1.6,.05,0)) | add(cone(.85,.6,.16,segs=7,z0=-.05,at=(-4.85,-4.7,0))))
+
+# Hut on the front right: plank walls, a thatched hip roof, a door and a
+# stone chimney.
+root__hut = wood(box(1.7,1.4,1.25,z0=2.8,at=(1.65,-1.25,0)))
+root__roof = thatch(cone(1.36,0,1.2,segs=4,z0=4.0) | rot(0,0,45) | scale(1.2,1,1) | move(1.65,-1.25,0))
+root__door = deepwood(box(.42,.08,.75,z0=3.05,at=(1.3,-1.97,0)))
+root__chimney = dark(box(.32,.32,1.1,z0=3.9,at=(2.15,-.95,0)))
+glow__windows = lit(box(.42,.08,.36,at=(2.0,-1.97,3.55)) | add(box(.08,.42,.36,at=(.79,-1.25,3.55))))
+glow__lantern = lit(box(.18,.18,.22,at=(.86,-2.12,3.85)))
+
+# Palms: a leaning trunk, a crown boss and five drooping fronds that start
+# 0.4 m out from the crown so they never overlap.
+def fr(x,y,z,l,a,d) = sweep([(-.22,0),(.22,0),(0,-.09)],[(.4,0,0),(.4+l*.45,0,.25),(.4+l,0,-d)],scale_end=.2) | rot(0,0,a) | move(x,y,z)
+root__palm_trunks = bark(seg(.24,.15, -2.3,-1.9,2.7, -2.75,-2.55,6.1) | add(seg(.24,.15, 3.05,.9,2.7, 3.45,.55,5.6)))
+root__palm_crowns = frond(cone(.5,0,.45,segs=5,z0=5.95,at=(-2.75,-2.55,0)) | add(cone(.5,0,.45,segs=5,z0=5.45,at=(3.45,.55,0))))
+root__palm_fronds = frond(fr(-2.75,-2.55,6.1,1.7,10,.75) | add(fr(-2.75,-2.55,6.1,1.6,85,.55)) | add(fr(-2.75,-2.55,6.1,1.7,160,.8))
+  | add(fr(-2.75,-2.55,6.1,1.6,235,.6)) | add(fr(-2.75,-2.55,6.1,1.7,305,.7))
+  | add(fr(3.45,.55,5.6,1.6,30,.7)) | add(fr(3.45,.55,5.6,1.5,105,.5)) | add(fr(3.45,.55,5.6,1.6,175,.75))
+  | add(fr(3.45,.55,5.6,1.5,250,.6)) | add(fr(3.45,.55,5.6,1.6,320,.7)))
+
+# Pines: a short trunk under two stacked cones.
+def tree(x,y,z,s) = cone(.95*s,0,1.9*s,segs=6,z0=z+.5*s,at=(x,y,0)) | add(cone(.7*s,0,1.6*s,segs=6,z0=z+1.5*s,at=(x,y,0)))
+root__pines = pine(tree(1.3,2.9,2.9,1.0) | add(tree(2.5,2.0,2.85,.85)) | add(tree(-.55,2.9,4.5,1.45)))
+root__pine_trunks = deepwood(cyl(.13,.7,segs=6,z0=2.8,at=(1.3,2.9,0)) | add(cyl(.12,.6,segs=6,z0=2.75,at=(2.5,2.0,0)))
+  | add(cyl(.17,.9,segs=6,z0=4.3,at=(-.55,2.9,0))))
+
+# Head raised forward on a thick neck; flippers and tail.
+root__neck = skin(seg(1.25,1.0, 0,-4.5,.4, 0,-6.2,2.25))
+root__throat = throat(seg(.95,.75, 0,-5.0,.2, 0,-6.45,1.85))
+root__head = skin(egg(1.2,1.55,1.0) | rot(-14,0,0) | move(0,-6.9,2.75))
+root__beak = beak(aim(cone(.62,.12,.75,segs=6) | scale(1.15,.75,1), 0,-7.9,2.55, 0,-8.6,2.4))
+root__eyes = eye(egg(.22,.2,.24,6) | move(.92,-7.45,3.15) | mirror(x))
+def flipper(l,w) = extrude2d([(0,w*.55),(l*.38,w*.62),(l*.75,w*.38),(l,-w*.08),(l*.8,-w*.42),(l*.4,-w*.6),(0,-w*.5)],-.16,.16)
+root__flippers = skin(flipper(3.5,1.8) | rot(0,8,-36) | move(3.55,-3.45,.25) | mirror(x))
+root__rear_flippers = skin(flipper(2.2,1.1) | rot(0,10,38) | move(3.6,5.6,.05) | mirror(x))
+root__tail = skin(seg(.5,0, 0,6.3,.15, 0,7.4,-.05))
+root__foam = foam(extrude2d([(5.1*(.94+.06*cos(rad(i*180)))*cos(rad(i*15)), .6+6.3*(.94+.06*cos(rad(i*180)))*sin(rad(i*15))) for i in range(24)],-.04,.06))

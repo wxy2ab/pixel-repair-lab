@@ -1,0 +1,61 @@
+# title 魔法塔 / Mage tower
+# Slender stone tower under a purple spire. The crystal (head) floats above the
+# gilded cradle at Z=2.6; the tier-4 prongs and the mastery halo ring it at a
+# safe radius so the spinning crystal is never hidden.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def violet(m) = m | mat("violet roof", color=(.42,.24,.66), roughness=.55)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def arcane(m) = m | mat("arcane", color=(.62,.36,.95), emissive=(.55,.3,.9))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+
+# Level 1: foot, slender shaft, corbelled balcony and the purple spire.
+base__foot = mstone(oct(.66,.66,.3,0))
+base__shaft = lstone(oct(.36,.3,1.2,.26))
+base__corbel = mstone(oct(.3,.45,.12,1.36))
+base__balcony = mstone(oct(.45,.45,.07,1.48))
+base__drum = lstone(oct(.36,.34,.12,1.55))
+base__spire = violet(oct(.41,.05,.52,1.65))
+base__cradle = gold(oct(.08,.14,.06,2.12))
+base__claws = gold(cone(.035,0,.2,segs=4,rot=(0,16,0),at=(.13,0,2.24)) | radial(4,r=0) | rot(0,0,45))
+base__door = mat(box(.22,.05,.28,at=(0,-.625,.14)), "door", color=(.36,.23,.14), roughness=.82)
+base__windows = arcane(box(.06,.09,.24,at=(.31,0,.98))) | mirror(x)
+base__rearwin = arcane(box(.09,.06,.24,at=(0,.31,.98)))
+base__lights = arcane(box(.05,.08,.07,at=(.33,0,1.61)) | radial(4,r=0) | rot(0,0,45))
+
+# Tintable rune banner below the balcony and rune plates on the foot.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.015,.015)
+trim__banner = tint(front(banner(.22,.56)) | move(0,-.3,1.36))
+trim__rune = shade(front(extrude2d([(0,-.12),(.065,-.23),(0,-.38),(-.065,-.23)],-.012,.012)) | move(0,-.32,1.36))
+trim__plates = tint(box(.05,.2,.15,at=(.625,0,.16)) | rot(0,0,45)) | mirror(x) | mirror(y)
+
+# Level 2: four gothic fins brace the shaft, a dark band rings it.
+tier2__fins = mstone(front(extrude2d([(.26,.3),(.6,.3),(.5,.55),(.32,1.22),(.28,1.22)],-.05,.05)) | rot(0,0,45)) | mirror(x) | mirror(y)
+tier2__band = dstone(oct(.36,.36,.07,.72))
+
+# Level 3: twin side turrets with little purple spires.
+def turret(m) = m | move(.52,0,0) | mirror(x)
+tier3__turrets = lstone(turret(cyl(.12,.74,segs=8,z0=.5)))
+tier3__brackets = mstone(turret(cone(.03,.13,.16,segs=8,z0=.35)))
+tier3__caps = violet(turret(cone(.155,0,.38,segs=8,z0=1.24)))
+tier3__gems = arcane(turret(box(.04,.07,.11,at=(.115,0,.98))))
+
+# Level 4: four arcane prongs rise from the balcony around the crystal.
+tier4__prongs = violet(cone(.07,0,1.46,segs=4,rot=(0,5,0),at=(.47,0,2.27)) | radial(4,r=0) | rot(0,0,45))
+tier4__collars = gold(cyl(.085,.07,segs=6,at=(.415,0,1.6)) | radial(4,r=0) | rot(0,0,45))
+
+# Mastery: a glowing halo around the crystal and gilded prong tips.
+master__halo = arcane(pipe(.68,.62,.05,segs=8) | rot(0,0,22.5) | move(0,0,2.6))
+master__stars = gold(cone(.06,0,.07,segs=4,z0=0) | mirror(z) | move(.53,0,3.0) | radial(4,r=0) | rot(0,0,45))
+
+# Head: the octahedral crystal centred on its pivot, with two orbiting shards.
+head__crystal = arcane(cone(.22,0,.34,segs=4,z0=0) | mirror(z))
+head__shards = arcane(cone(.055,0,.09,segs=4,z0=0) | mirror(z) | move(.34,0,0)) | mirror(x)
+
+# Preview only: the crystal at its pivot height (the game ignores preview__).
+preview__crystal = head__crystal | move(0,0,2.6)
+preview__shards = head__shards | move(0,0,2.6)

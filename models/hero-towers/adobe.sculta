@@ -1,0 +1,50 @@
+# title 土坯房 / Adobe house
+# Redsand village house, 2.2 (X) x 1.8 (Y). Sandstone walls with chamfered
+# corners rise to the flat roof deck at Z=1.55 behind a low parapet; a
+# whitewashed dome crowns the back left corner. Roof beams poke out under the
+# deck. The arched dark doorway faces -Y under a red-and-white striped
+# awning, with clay pots beside it; a ladder leans on the +X wall. Everything
+# stays within 1.5 m of the origin.
+def sand(m) = m | mat("adobe wall", color=(.85,.7,.48), roughness=.92)
+def deck(m) = m | mat("adobe roof", color=(.74,.58,.38), roughness=.92)
+def lime(m) = m | mat("whitewash", color=(.94,.92,.86), roughness=.85)
+def gloom(m) = m | mat("doorway dark", color=(.1,.07,.06), roughness=1)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def red(m) = m | mat("awning red", color=(.72,.24,.2), roughness=.75)
+def cloth(m) = m | mat("awning white", color=(.94,.9,.8), roughness=.75)
+def clay(m) = m | mat("terracotta", color=(.72,.4,.24), roughness=.85)
+def dclay(m) = m | mat("dark clay", color=(.58,.3,.18), roughness=.85)
+def face(p) = p | rot(90,0,0)
+
+# Walls and parapet in one block: the roof deck is carved out at Z=1.55, the
+# arched doorway and the window are dark recesses in the -Y face.
+root__walls = sand(box(2.2,1.8,1.72,z0=0) | bevel(vertical,.14))
+  | cut(deck(box(1.92,1.52,.4,z0=1.55)))
+  | cut(gloom(face(extrude2d([(-.31,.02),(.31,.02),(.31,.82),(.22,1.02),(0,1.12),(-.22,1.02),(-.31,.82)],.7,1.0))))
+  | cut(gloom(face(extrude2d([(-.15,.74),(.15,.74),(.15,1.02),(0,1.1),(-.15,1.02)],.78,1.0)) | move(.66,0,0)))
+root__lintel = dwood(box(.42,.08,.07,at=(.66,-.92,1.15)))
+
+# Dome on a small square room at the back left corner of the roof.
+root__room = sand(box(.82,.82,.34) | move(-.64,.44,1.67))
+root__dome = lime(revolve([(.36,0),(.33,.16),(.22,.3),(0,.37)],segs=8) | rot(0,0,22.5) | move(-.64,.44,1.84))
+
+# Roof beams run right through the house and poke out of the walls.
+root__beams = dwood(box(.09,2.1,.09,at=[(-.72,0,1.4),(0,0,1.4),(.72,0,1.4)]))
+root__joists = dwood(box(2.5,.09,.09,at=(0,-.3,1.4)))
+
+# Striped awning over the door: a red sheet sloping 25 degrees towards the
+# camera, two white stripes laid on it, and two slim struts.
+def awning(p) = p | rot(25,0,0) | move(0,-1.09,1.25)
+root__awning = red(awning(box(.9,.42,.03)))
+root__stripes = cloth(awning(box(.18,.43,.03,at=[(-.18,0,.008),(.18,0,.008)])))
+root__struts = dwood(box(.035,.035,.45) | rot(55,0,0) | move(.4,-1.08,1.01) | mirror(x))
+
+# Clay pots beside the door.
+root__pot = clay(revolve([(.1,0),(.17,.14),(.07,.32)],segs=6) | move(-.56,-1.1,0))
+root__jar = dclay(cone(.09,.06,.2,segs=6,z0=0) | move(-.83,-1.04,0))
+
+# Ladder leaning on the +X wall up to the parapet.
+def lean(p) = p | rot(0,-8.5,0) | move(1.387,.12,.004)
+root__rails = wood(lean(box(.05,.05,2.0,at=[(0,-.17,1.0),(0,.17,1.0)])))
+root__rungs = dwood(lean(box(.04,.36,.04,at=[(0,0,.36),(0,0,.76),(0,0,1.16),(0,0,1.56)])))

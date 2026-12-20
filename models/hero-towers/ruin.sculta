@@ -1,0 +1,45 @@
+# title 断墙 / Ruined wall
+# Shadowkeep ruin decor, 3.0 m along X and 0.5 m deep. The left pier still
+# stands 2.4 m; the top breaks down in jagged steps to 0.6 m at the right end.
+# A pointed gothic window opens through the wall, a fallen-out stone leaves a
+# hole on the right, cracks run from the window and the breaks, and fallen
+# blocks and rubble lie on both sides. Neutral grey only: the game tints it
+# per region.
+def stone(m) = m | mat("ruin stone", color=(.6,.59,.58), roughness=.92)
+def dark(m) = m | mat("ruin dark stone", color=(.48,.47,.48), roughness=.92)
+def crack(m) = m | mat("ruin crack", color=(.2,.2,.21), roughness=1)
+def face(p) = p | rot(90,0,0)
+# A thin three-sided crack ridge on the front face, length l, turned a degrees.
+def seam(l, a, px, pz) = cyl(.018,l,segs=3) | rot(0,0,30) | scale(1,.5,1) | rot(0,a,0) | move(px,-.254,pz)
+
+# The wall is one jagged silhouette with two holes: the lancet window (jambs
+# at x=-.82 and -.28, sill .8, an equilateral pointed arch springing at 1.22,
+# apex 1.69) and the gap of a missing stone on the right.
+root__wall = stone(face(extrude2d([
+  (-1.5,0),(1.5,0),(1.5,.6),(1.28,.63),(1.17,.84),(.9,.9),(.82,1.17),(.57,1.22),(.48,1.41),
+  (.2,1.47),(.1,1.7),(-.17,1.77),(-.3,2.0),(-.66,2.05),(-.8,2.21),(-.95,2.17),(-1.12,2.4),
+  (-1.42,2.4),(-1.5,2.31)
+],-.25,.25,holes=[
+  [(-.82,.8),(-.28,.8),(-.28,1.22),(-.352,1.49),(-.55,1.688),(-.748,1.49),(-.82,1.22)],
+  [(.36,.5),(.68,.52),(.67,.76),(.37,.75)]
+])))
+
+# Darker blocks set through the wall, 1 cm proud of both faces: quoins at the
+# left end, a footing stone on the right and the window sill.
+root__quoins = dark(box(.44,.52,.3,at=(-1.29,0,.62)) | add(box(.3,.52,.28,at=(-1.36,0,1.86))))
+root__footing = dark(box(.52,.52,.26,at=(1.0,0,.13)))
+root__sill = dark(box(.66,.6,.08,at=(-.55,0,.77)))
+
+# Cracks: one zigzags down from the sill, one drops from the step break.
+root__cracks = crack(seam(.34,18,-.36,.56))
+root__crack_low = crack(seam(.26,-24,-.43,.28))
+root__crack_step = crack(seam(.32,-14,.42,1.08))
+
+# Rubble in front (-Y): a big fallen block, a smaller one and two chips.
+root__block = stone(box(.52,.34,.3,rot=(0,0,18),at=(.86,-.68,.15)))
+root__stone = dark(box(.32,.26,.22,rot=(0,0,-24),at=(-1.02,-.56,.11)))
+root__chips = stone(cone(.13,0,.12,segs=4,rot=(0,0,20),at=(.3,-.5,.06)) | add(cone(.1,0,.1,segs=3,rot=(0,0,50),at=(-.46,-.44,.05))))
+# Rubble behind (+Y): a block resting on its edge with its top on the wall,
+# and a fallen stone.
+root__lean = stone(box(.44,.26,.32) | rot(22,0,6) | move(-.2,.43,.197))
+root__back = dark(box(.3,.24,.2,rot=(0,0,30),at=(1.16,.52,.1)))

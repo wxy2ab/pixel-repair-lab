@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-67",
+  "game": "hero-towers",
+  "order": 67,
+  "scenario": 67,
+  "title": {
+    "zh": "晶石深谷 · 深渊升降梯",
+    "en": "Crystal Hollows · Abyss Lift"
+  }
+}

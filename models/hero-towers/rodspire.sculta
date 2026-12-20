@@ -1,0 +1,28 @@
+# title 避雷尖塔 / Rod spire
+# Stormcrest landmark. A dark octagonal stone spire, 4.4 m tall, on three
+# stepped octagonal plinths (radius 1.0). It narrows at a copper-banded
+# setback halfway up, three copper coil rings ring the upper shaft, and a
+# thin copper lightning rod rises from the pointed top into a small glowing
+# blue orb centred at (0, 0, 5.1), where the game strikes lightning; four
+# copper prongs splay out of the collar below it. Every octagon is turned
+# 22.5 degrees so a flat face looks at the -Y camera. Footprint radius 1.0.
+def light(m) = m | mat("light stone", color=(.5,.51,.55), roughness=.86)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def basalt(m) = m | mat("spire stone", color=(.3,.31,.36), roughness=.85)
+def copper(m) = m | mat("copper", color=(.85,.5,.3), metallic=.6, roughness=.38)
+def storm(m) = m | mat("storm orb", color=(.45,.9,1), emissive=(.45,.9,1))
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+
+root__plinth = dark(oct(1.0,.98,.22,0))
+root__step = light(oct(.8,.78,.22,.22))
+root__dais = dark(oct(.62,.6,.2,.44))
+root__shaft = basalt(oct(.46,.34,1.7,.64))
+root__upper = basalt(oct(.3,.2,1.74,2.3))
+root__cap = basalt(oct(.22,0,.4,4.0))
+root__bands = copper(oct(.49,.47,.08,.66) | add(oct(.37,.36,.08,2.26)))
+root__collar = copper(oct(.25,.24,.1,3.95))
+root__coils = copper(oct(.38,.32,.07,3.2) | add(oct(.36,.3,.07,3.45)) | add(oct(.34,.28,.07,3.7)))
+root__rod = copper(cyl(.035,.8,segs=6,z0=4.22))
+# Four short copper prongs splay out of the collar around the rod.
+root__prongs = copper(cone(.04,0,.3,segs=4,z0=0) | rot(0,24,0) | move(.17,0,4.0) | radial(4,r=0) | rot(0,0,45))
+root__orb = storm(revolve([(0,-.16),(.14,-.08),(.14,.08),(0,.16)],segs=8) | rot(0,0,22.5) | move(0,0,5.1))

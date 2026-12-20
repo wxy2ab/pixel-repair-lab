@@ -1,0 +1,2727 @@
+// three.js view of a running Engine. It owns the scene, camera, instancing and
+// effects; the React component feeds it engine events and pointer input.
+import * as THREE from 'three'
+import { ENEMIES } from './enemies'
+import { ELEMENT_COLORS, samplePath, type Engine, type GameEvent, type PadState, type Projectile, type Tower } from './engine'
+import { Ambience } from './ambience'
+import { Effects } from './fx'
+import { HERO_SKILLS } from './hero'
+import { PAD_RADIUS, ROAD_HALF } from './maps'
+import { fallbackGeometry, ModelLibrary, type Shapes } from './models'
+import { BIOMES, moodLook, SceneryView, type Look, type Palette } from './scenery3d'
+import { TOWERS } from './towers'
+import type { Biome, CastleStyle, JamMode, Point, ResourceKind, TowerKind, Vignette } from './types'
+
+const TOWER_MODEL: Record<TowerKind, string> = {
+  archer: 'archer', barracks: 'barracks', mage: 'mage', cannon: 'cannon', binding: 'binding', bomb: 'bomb', quake: 'quake',
+  fire: 'fire', lightning: 'lightning', necro: 'necro', cavalry: 'stable', ballista: 'ballista', elves: 'elves', elemental: 'elemental',
+  rocket: 'rocket', balloon: 'balloon', sentinel: 'sentinel', watchtower: 'watchtower',
+}
+const AIMED: TowerKind[] = ['archer', 'cannon', 'bomb', 'fire', 'ballista', 'rocket', 'watchtower']
+const SPINNING: TowerKind[] = ['mage', 'lightning', 'elemental', 'binding', 'sentinel']
+/** Where the dragon rider's right wing hinges on its body (scene axes). */
+const DRAKE_WING: [number, number, number] = [.17, .12, -.1]
+const CHIP_COLOR: Record<ResourceKind, string> = { wood: '#a0703f', stone: '#9a958e', crystal: '#c58bff' }
+const JAM_GLYPH: Record<JamMode, string> = { rubble: '⛏', seal: '🔒', ice: '❄' }
+/** Half width of each castle across its gate, for the banners beside it. */
+const CASTLE_HALF: Record<CastleStyle, number> = { keep: 2.7, citadel: 3.5, palace: 3.75, greatgate: 3 }
+/** Height of the turning gun on walls that shoot, and how high their health bar floats. */
+const WALL_HEAD: Partial<Record<string, number>> = { archwall: 2.45, cannonwall: 1.95, fortress: 3.25 }
+const WALL_BAR: Partial<Record<string, number>> = { archwall: 3.6, cannonwall: 2.9, fortress: 4.6 }
+const easeOutBack = (k: number) => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2
+export type RoarEvent = Extract<GameEvent, { t: 'roar' }>
+interface Actor { group: THREE.Group; limb: THREE.Group | null }
+interface VignetteView {
+  v: Vignette; root: THREE.Group; actors: Actor[]; props: THREE.Object3D[]; seed: number
+  /** Per-scene scratch values: last emitted beat, wobble timers and so on. */
+  mem: number[]
+}
+const WING_MOUNT: Record<string, [number, number, number]> = {
+  bat: [.1, .04, 0], gargoyle: [.16, .22, -.05], wyvern: [.18, .18, 0], dragon: [.45, .35, -.1], crow: [.06, .03, 0], phoenix: [.3, .25, -.1],
+}
+const FLYER_ALTITUDE_FIX: Record<string, number> = { gargoyle: .3, dragon: .6 }
+const STATUS = {
+  slow: new THREE.Color(.62, .82, 1.35), burn: new THREE.Color(1.35, .8, .5), poison: new THREE.Color(.75, 1.25, .6),
+  haste: new THREE.Color(1.35, .7, .7), mark: new THREE.Color(1.1, .75, 1.3), stun: new THREE.Color(1.25, 1.2, .7),
+}
+
+const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3()
+const _c = new THREE.Color(), _e = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0)
+
+function mirrorX(source: THREE.BufferGeometry) {
+  const g = source.clone()
+  const pos = g.attributes.position.array as Float32Array
+  const col = g.attributes.color?.array as Float32Array | undefined
+  for (let i = 0; i < pos.length; i += 3) pos[i] = -pos[i]
+  // Reverse the winding so the mirrored copy keeps outward faces.
+  for (let i = 0; i < pos.length; i += 9) {
+    for (let k = 0; k < 3; k++) { const t = pos[i + 3 + k]; pos[i + 3 + k] = pos[i + 6 + k]; pos[i + 6 + k] = t }
+    if (col) for (let k = 0; k < 3; k++) { const t = col[i + 3 + k]; col[i + 3 + k] = col[i + 6 + k]; col[i + 6 + k] = t }
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+/** One instanced draw per geometry, growing when a wave gets crowded. */
+class Batch {
+  mesh: THREE.InstancedMesh
+  count = 0
+  constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private scene: THREE.Object3D, capacity = 24) {
+    this.mesh = this.make(capacity)
+  }
+  private make(capacity: number) {
+    const mesh = new THREE.InstancedMesh(this.geometry, this.material, capacity)
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    mesh.setColorAt(0, _c.setRGB(1, 1, 1))
+    mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage)
+    mesh.frustumCulled = false
+    mesh.count = 0
+    this.scene.add(mesh)
+    return mesh
+  }
+  begin() { this.count = 0 }
+  push(matrix: THREE.Matrix4, color: THREE.Color) {
+    if (this.count >= this.mesh.instanceMatrix.count) {
+      const old = this.mesh
+      this.mesh = this.make(old.instanceMatrix.count * 2)
+      for (let i = 0; i < this.count; i++) {
+        old.getMatrixAt(i, _m2); this.mesh.setMatrixAt(i, _m2)
+        old.getColorAt(i, _c); this.mesh.setColorAt(i, _c)
+      }
+      this.scene.remove(old)
+      old.dispose()
+    }
+    this.mesh.setMatrixAt(this.count, matrix)
+    this.mesh.setColorAt(this.count, color)
+    this.count++
+  }
+  end() {
+    this.mesh.count = this.count
+    this.mesh.instanceMatrix.needsUpdate = true
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
+  }
+  dispose() { this.scene.remove(this.mesh); this.mesh.dispose() }
+}
+
+/** All instanced geometry pieces of one model joint (solid and glowing faces). */
+class JointBatch {
+  private batches: Batch[] = []
+  constructor(geos: (THREE.BufferGeometry | null)[], materials: THREE.Material[], scene: THREE.Object3D, capacity?: number) {
+    geos.forEach((g, i) => { if (g) this.batches.push(new Batch(g, materials[i], scene, capacity)) })
+  }
+  begin() { for (const b of this.batches) b.begin() }
+  push(m: THREE.Matrix4, c: THREE.Color) { for (const b of this.batches) b.push(m, c) }
+  end() { for (const b of this.batches) b.end() }
+  dispose() { for (const b of this.batches) b.dispose() }
+}
+
+interface TowerView {
+  tower: Tower; group: THREE.Group; head: THREE.Group | null; headY: number; tiers: THREE.Object3D[][]; master: THREE.Object3D[]
+  trim: THREE.MeshLambertMaterial; level: number; spec: string | null; bounce: number; lock: THREE.Mesh
+}
+interface Ghost { model: string; x: number; y: number; z: number; heading: number; scale: number; t: number; flying: boolean; tint?: string }
+
+export interface Pick {
+  ground: Point | null
+  pad: number
+  tower: Tower | null
+  hero: boolean
+  enemy: number
+  /** A tree, rock or crystal the hero can harvest, or -1. */
+  node: number
+}
+export interface Selection {
+  pad?: number
+  tower?: Tower | null
+  range?: { x: number; z: number; r: number; color?: string } | null
+  rally?: Point | null
+  cursor?: { x: number; z: number; r: number; ok: boolean } | null
+}
+
+export class HeroTowersRenderer {
+  readonly renderer: THREE.WebGLRenderer
+  readonly scene = new THREE.Scene()
+  readonly camera = new THREE.PerspectiveCamera(42, 1, .5, 220)
+  readonly fx: Effects
+  private lib: ModelLibrary
+  private solid = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+  private solidDouble = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })
+  private glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+  private world = new THREE.Group()
+  private dynamic = new THREE.Group()
+  private enemyBatches = new Map<string, JointBatch>()
+  private unitBatches = new Map<string, JointBatch>()
+  private towerViews = new Map<number, TowerView>()
+  private barrierViews = new Map<number, { group: THREE.Group; head: THREE.Group | null }>()
+  private padMeshes: THREE.InstancedMesh[] = []
+  private padRot: number[] = []
+  private padSeen: PadState[] = []
+  private padAnim = new Map<number, { kind: 'rise' | 'sink' | 'repair'; t: number }>()
+  private ruinViews = new Map<number, THREE.Group>()
+  private ruinBadges = new Map<number, HTMLElement>()
+  private padMarks = new Map<number, THREE.Mesh>()
+  private padMarkGeo = new THREE.RingGeometry(.84, 1, 40).rotateX(-Math.PI / 2)
+  private guardRings: Batch
+  private lobs: { obj: THREE.Group; from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number }[] = []
+  private castleHome = new THREE.Vector3()
+  private banner = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#5a8be0' })
+  private heroTrim = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#e8b04a' })
+  private hero: { group: THREE.Group; body: THREE.Group; arm: THREE.Group; ring: THREE.Mesh; drake: THREE.Group; wingR: THREE.Group; wingL: THREE.Group }
+  private shadows: Batch
+  private hpBack: Batch
+  private hpFill: Batch
+  private shields: Batch
+  private projectileBatches = new Map<string, Batch>()
+  private mineBatch: Batch
+  private zones: THREE.Mesh[] = []
+  private ghosts: Ghost[] = []
+  private lastEnemies = new Map<number, { model: string; x: number; y: number; z: number; heading: number; scale: number; flying: boolean; tint?: string; gate: boolean }>()
+  private prevProjectile = new Map<number, THREE.Vector3>()
+  private rangeRing: THREE.Mesh
+  private rangeDisc: THREE.Mesh
+  private padRing: THREE.Mesh
+  private rallyFlag: THREE.Group
+  private cursorRing: THREE.Mesh
+  private moveMarker: THREE.Mesh
+  private moveT = 9
+  private castle: THREE.Group
+  private castleHit = 0
+  private width = 1
+  private height = 1
+  private time = 0
+  private trauma = 0
+  private ray = new THREE.Raycaster()
+  private plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+  target = new THREE.Vector3()
+  distance = 26
+  minDistance = 9
+  maxDistance = 48
+  follow = false
+  private pitch = 1.02
+  private overlay: HTMLElement | null
+  private roadObjects: THREE.Object3D[][] = []
+  private closedRoads: THREE.Group[] = []
+  private caveViews: { group: THREE.Group; seal: THREE.Group | null; shake: number }[] = []
+  private decorSlots: { meshes: THREE.InstancedMesh[]; k: number; x: number; z: number; rot: number; scale: number }[] = []
+  private scenery: SceneryView
+  private ambience: Ambience
+  private look: Look
+  private hemi: THREE.HemisphereLight
+  private sun: THREE.DirectionalLight
+  private shadowDue = 0
+  private nodeViews = new Map<number, THREE.Group>()
+  private nodeAnim = new Map<number, { shake: number; fall: number; dir: number }>()
+  private nodePop = new Map<number, number>()
+  private harvestRing: THREE.Mesh
+  private vignettes: VignetteView[] = []
+  private jamViews = new Map<number, { mode: JamMode; group: THREE.Group; pieces: THREE.Object3D[]; spin: THREE.Object3D | null }>()
+  private jamBadges = new Map<number, { el: HTMLElement; text: string }>()
+  private throws: { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; t: number }[] = []
+  private bubbles: { el: HTMLElement; enemy: number; x: number; y: number; z: number; t: number }[] = []
+  private falling: { x: number; y: number; z: number; t: number }[] = []
+  private boulders: { group: THREE.Group; x: number; z: number; t: number; delay: number }[] = []
+  private launches: { x: number; z: number; t: number }[] = []
+  /** Floating word shown when a rider loses its mount. */
+  dismountText = '!'
+  /** Supplies the taunt a boss shouts, in the player's language. */
+  bubbleText: ((ev: RoarEvent) => string) | null = null
+
+  constructor(canvas: HTMLCanvasElement, overlay: HTMLElement | null, shapes: Shapes, private engine: Engine) {
+    this.overlay = overlay
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, powerPreference: 'high-performance' })
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    this.lib = new ModelLibrary(shapes)
+    this.fx = new Effects(overlay)
+    this.scene.add(this.world, this.dynamic, this.fx.group)
+    const map = engine.level.map
+    const palette = BIOMES[map.biome]
+    // Each level has its own time of day: it sets the sky, fog, sun and how brightly lamps glow.
+    const look = this.look = moodLook(palette, map.scene.mood, map.scene.weather)
+    this.scene.background = look.sky.clone()
+    this.scene.fog = new THREE.Fog(look.fog, 45, 120)
+    const hemi = this.hemi = new THREE.HemisphereLight(look.hemiSky, look.hemiGround, look.hemiIntensity)
+    const sun = this.sun = new THREE.DirectionalLight(look.sun, look.sunIntensity)
+    const mid = new THREE.Vector3(map.width / 2, 0, map.height / 2)
+    sun.position.copy(mid).addScaledVector(look.sunDir, 60)
+    sun.target.position.copy(mid)
+    this.scene.add(hemi, sun, sun.target)
+    // Static shadows: drawn once and redrawn only when towers or scenery change.
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.shadowMap.autoUpdate = false
+    this.renderer.shadowMap.needsUpdate = true
+    sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048)
+    const reach = Math.hypot(map.width, map.height) / 2 + 12
+    const cam = sun.shadow.camera
+    cam.left = -reach; cam.right = reach; cam.top = reach; cam.bottom = -reach; cam.near = 1; cam.far = 140
+    cam.updateProjectionMatrix()
+    sun.shadow.bias = -.0006
+    sun.shadow.normalBias = .04
+    this.scenery = new SceneryView(map, palette, look, this.lib, this.world, this.solid, this.glow)
+    this.decorSlots = this.scenery.decorSlots
+    this.buildRoads(palette)
+    this.castle = this.buildCastle()
+    this.buildPortals()
+    this.buildPads()
+    this.buildCaves()
+    this.buildVignettes()
+    this.ambience = new Ambience(map, look, this.scenery.emitters)
+    this.scene.add(this.ambience.group)
+
+    this.shadows = new Batch(new THREE.CircleGeometry(.5, 16).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22, depthWrite: false }), this.dynamic, 96)
+    const bar = new THREE.PlaneGeometry(1, .11)
+    this.hpBack = new Batch(bar, new THREE.MeshBasicMaterial({ color: 0x1b1d2a, depthTest: false, transparent: true, opacity: .85 }), this.dynamic, 64)
+    // Both bar layers are transparent so renderOrder puts the fill over its backing.
+    this.hpFill = new Batch(bar, new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true }), this.dynamic, 64)
+    this.hpBack.mesh.renderOrder = 20
+    this.hpFill.mesh.renderOrder = 21
+    this.shields = new Batch(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: .28, depthWrite: false, blending: THREE.AdditiveBlending,
+    }), this.dynamic, 8)
+    this.guardRings = new Batch(new THREE.RingGeometry(.94, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
+      color: 0x9fd8ff, transparent: true, opacity: .5, depthWrite: false }), this.dynamic, 8)
+    this.mineBatch = new Batch(new THREE.CylinderGeometry(.26, .3, .14, 10).translate(0, .07, 0),
+      new THREE.MeshLambertMaterial({ color: 0x4a4038 }), this.dynamic, 8)
+
+    // Selection helpers.
+    this.rangeRing = new THREE.Mesh(new THREE.RingGeometry(.97, 1, 96).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, depthWrite: false }))
+    this.rangeDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .12, depthWrite: false }))
+    this.padRing = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.3, 40).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: .9, depthWrite: false }))
+    this.cursorRing = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 64).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false }))
+    this.moveMarker = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 24).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x9ff2ff, transparent: true, opacity: .9, depthWrite: false }))
+    this.harvestRing = new THREE.Mesh(new THREE.RingGeometry(.85, 1, 40).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .8, depthWrite: false }))
+    this.rallyFlag = this.staticModel('flag', '#ffd166', 'prop')
+    for (const o of [this.rangeRing, this.rangeDisc, this.padRing, this.cursorRing, this.moveMarker, this.harvestRing]) {
+      o.visible = false; o.renderOrder = 3; this.dynamic.add(o)
+    }
+    this.rallyFlag.visible = false
+    this.dynamic.add(this.rallyFlag)
+
+    this.hero = this.buildHero()
+    const start = engine.hero.unit
+    this.target.set(start.x, 0, start.z)
+    this.fx.reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    this.ambience.reduced = this.fx.reduced
+  }
+
+  // ------------------------------------------------------------ construction
+  private meshesFor(model: string, joint: string, material?: THREE.Material) {
+    const g = this.lib.get(model, joint)
+    const out: THREE.Mesh[] = []
+    if (g.solid) out.push(new THREE.Mesh(g.solid, material ?? this.solid))
+    if (g.glow) out.push(new THREE.Mesh(g.glow, this.glow))
+    return out
+  }
+  private staticModel(model: string, color: string, kind: 'tower' | 'unit' | 'flyer' | 'prop'): THREE.Group {
+    const group = new THREE.Group()
+    if (this.lib.has(model)) for (const m of this.meshesFor(model, 'root')) group.add(m)
+    else group.add(new THREE.Mesh(fallbackGeometry(kind, color), this.solid))
+    return group
+  }
+
+  private ribbon(path: Point[], half: number, y: number) {
+    const pos: number[] = [], idx: number[] = []
+    for (let i = 0; i < path.length; i++) {
+      const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)]
+      const l = Math.hypot(b.x - a.x, b.z - a.z) || 1
+      const nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l
+      pos.push(path[i].x + nx * half, y, path[i].z + nz * half, path[i].x - nx * half, y, path[i].z - nz * half)
+      if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1) }
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    g.setIndex(idx)
+    g.computeVertexNormals()
+    return g
+  }
+  private roadSurface(path: Point[], edge: THREE.Material, road: THREE.Material, stone: THREE.Material, caps: Point[]) {
+    const out: THREE.Object3D[] = [
+      new THREE.Mesh(this.ribbon(path, ROAD_HALF + .22, .025), edge),
+      new THREE.Mesh(this.ribbon(path, ROAD_HALF, .04), road),
+    ]
+    // Round caps where roads start or merge.
+    for (const end of caps) {
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(ROAD_HALF, 20).rotateX(-Math.PI / 2), road)
+      cap.position.set(end.x, .04, end.z)
+      out.push(cap)
+    }
+    // Footprints of wear: small darker stones along the middle.
+    const stones = new THREE.InstancedMesh(new THREE.CircleGeometry(.16, 6).rotateX(-Math.PI / 2), stone, Math.max(1, Math.ceil(path.length / 3)))
+    let n = 0
+    for (let i = 2; i < path.length; i += 3) {
+      const off = Math.sin(i * 12.9898) * .7
+      const q = path[i], prev = path[i - 1]
+      const l = Math.hypot(q.x - prev.x, q.z - prev.z) || 1
+      _m.makeTranslation(q.x - (q.z - prev.z) / l * off, .05, q.z + (q.x - prev.x) / l * off)
+      stones.setMatrixAt(n++, _m)
+    }
+    stones.count = n
+    out.push(stones)
+    for (const o of out) { o.receiveShadow = true; this.world.add(o) }
+    return out
+  }
+  private buildRoads(p: Palette) {
+    const map = this.engine.level.map
+    const edge = new THREE.MeshLambertMaterial({ color: p.edge, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+    const road = new THREE.MeshLambertMaterial({ color: p.road, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    const stone = new THREE.MeshLambertMaterial({ color: new THREE.Color(p.edge).lerp(new THREE.Color(p.road), .5) })
+    map.paths.forEach((path, i) => {
+      // Bypasses and cave tunnels share the rest of their road with an older one: draw only the new stretch.
+      const cave = map.caves.find(c => c.path === i)
+      const detour = map.detours.find(d => d.alt === i)
+      let pts = path, caps = [path[0], path[path.length - 1]]
+      if (cave) { pts = path.slice(0, cave.join + 2); caps = [path[0]] }
+      else if (detour) { pts = path.slice(Math.max(0, detour.from - 1), detour.altTo + 2); caps = [] }
+      const objects = this.roadSurface(pts, edge, road, stone, caps)
+      this.roadObjects[i] = objects
+      if (map.hidden.includes(i)) for (const o of objects) o.visible = false
+    })
+    // The stretch a quake breaks: cracked and heaped with boulders once the bypass opens.
+    const crack = new THREE.MeshLambertMaterial({
+      color: new THREE.Color(p.edge).multiplyScalar(.55), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    })
+    for (const d of map.detours) {
+      const group = new THREE.Group()
+      const pts = map.paths[d.base].slice(d.from + 1, d.to)
+      if (pts.length >= 2) {
+        group.add(new THREE.Mesh(this.ribbon(pts, ROAD_HALF * .8, .05), crack))
+        for (let i = 1; i < pts.length - 1; i += 3) {
+          const rock = this.staticModel('rock', '#8a7d6e', 'prop')
+          rock.position.set(pts[i].x + Math.sin(i * 7.1) * .5, 0, pts[i].z + Math.cos(i * 5.3) * .5)
+          rock.rotation.y = i * 1.7
+          rock.scale.setScalar(.6 + ((i * 37) % 10) / 25)
+          group.add(rock)
+        }
+      }
+      group.visible = false
+      this.world.add(group)
+      this.closedRoads.push(group)
+    }
+  }
+  private buildCaves() {
+    for (const cave of this.engine.level.map.caves) {
+      const group = new THREE.Group()
+      let seal: THREE.Group | null = null
+      if (this.lib.has('cave')) {
+        for (const m of this.meshesFor('cave', 'root')) group.add(m)
+        if (this.lib.has('cave', 'seal')) {
+          seal = new THREE.Group()
+          for (const m of this.meshesFor('cave', 'seal')) seal.add(m)
+          group.add(seal)
+        }
+      } else {
+        const mound = new THREE.Mesh(fallbackGeometry('prop', '#6f655b'), this.solid)
+        mound.scale.set(4, 2.6, 3)
+        mound.position.z = -1.2
+        group.add(mound)
+      }
+      group.position.set(cave.x, 0, cave.z)
+      group.rotation.y = cave.rot
+      this.world.add(group)
+      this.caveViews.push({ group, seal, shake: 0 })
+    }
+  }
+  private buildCastle() {
+    const map = this.engine.level.map
+    const layout = map.scene.castle
+    // A grander castle needs its model; without it the level keeps the classic keep where the roads end.
+    const style: CastleStyle = layout.style !== 'keep' && this.lib.has(layout.style) ? layout.style : 'keep'
+    const model = style === 'keep' ? 'castle' : style
+    const at = style === 'keep' ? { x: map.castle.x, z: map.castle.z } : layout
+    const rot = layout.rot
+    const group = this.staticModel(model, '#c9c3b8', 'tower')
+    if (this.lib.has(model, 'trim')) for (const m of this.meshesFor(model, 'trim', this.banner)) group.add(m)
+    group.traverse(o => { o.castShadow = true })
+    group.position.set(at.x, 0, at.z)
+    group.rotation.y = rot
+    this.castleHome.set(at.x, 0, at.z)
+    this.world.add(group)
+    if (style === 'greatgate') {
+      // Fire burns in the braziers on top of the gatehouse.
+      for (const side of [-1, 1]) {
+        const lx = side * 2.225, lz = .35, c = Math.cos(rot), s = Math.sin(rot)
+        const x = at.x + lx * c + lz * s, z = at.z - lx * s + lz * c
+        this.scenery.emitters.push({ kind: 'flame', x, y: 6.45, z, acc: side > 0 ? .5 : 0, rate: 14, scale: 1 },
+          { kind: 'smoke', x, y: 7, z, acc: 0, rate: 1.4, scale: 1 })
+      }
+      // The great wall runs out from the gatehouse until it meets the battlefield's edge or a road.
+      const piece = (name: string, x: number, z: number, turn: number) => {
+        if (!this.lib.has(name)) return
+        const view = this.staticModel(name, '#b9b2a6', 'prop')
+        view.traverse(o => { o.castShadow = true })
+        view.position.set(x, 0, z)
+        view.rotation.y = turn
+        this.world.add(view)
+      }
+      for (const w of layout.walls) piece('greatwall', w.x, w.z, w.rot)
+      for (const t of layout.towers) piece('walltower', t.x, t.z, rot)
+      return group
+    }
+    const half = CASTLE_HALF[style] + .5
+    for (const side of [-1, 1]) {
+      const flag = this.staticModel('flag', '#4f7fd6', 'prop')
+      const front = style === 'keep' ? 0 : 1.2
+      const dx = Math.cos(rot) * side * half + Math.sin(rot) * front, dz = -Math.sin(rot) * side * half + Math.cos(rot) * front
+      flag.position.set(at.x + dx, 0, at.z + dz)
+      flag.rotation.y = rot
+      flag.scale.setScalar(1.4)
+      this.world.add(flag)
+    }
+    return group
+  }
+  private buildPortals() {
+    const map = this.engine.level.map
+    for (const path of map.paths.slice(0, map.lanes)) {
+      const a = path[0], b = path[Math.min(path.length - 1, 3)]
+      const portal = this.staticModel('portal', '#8a5cff', 'tower')
+      portal.position.set(a.x, 0, a.z)
+      portal.rotation.y = Math.atan2(b.x - a.x, b.z - a.z)
+      this.world.add(portal)
+    }
+  }
+  private buildPads() {
+    const pads = this.engine.level.map.pads
+    const g = this.lib.get('pad')
+    const geos = g.solid || g.glow ? [g.solid, g.glow] : [fallbackGeometry('prop', '#9a9a9a')]
+    this.padRot = pads.map((_, k) => ((k * 2.39) % 1) * .4 - .2)
+    geos.forEach((geo, i) => {
+      if (!geo) return
+      const mesh = new THREE.InstancedMesh(geo, i === 1 ? this.glow : this.solid, pads.length)
+      mesh.frustumCulled = false
+      this.padMeshes.push(mesh)
+      this.world.add(mesh)
+    })
+    // Hidden pads wait underground, ruined ones show rubble until repaired, swallowed ones are gone.
+    this.padSeen = [...this.engine.padState]
+    this.padSeen.forEach((st, k) => {
+      this.setPad(k, st === 'open' ? 1 : 0)
+      if (st === 'ruined') this.addRuin(k)
+    })
+  }
+  private setPad(k: number, scale: number, y = 0) {
+    const p = this.engine.level.map.pads[k]
+    _m.compose(_v.set(p.x, y, p.z), _q.setFromAxisAngle(_up, this.padRot[k]), _s.setScalar(Math.max(.0001, scale)))
+    for (const mesh of this.padMeshes) { mesh.setMatrixAt(k, _m); mesh.instanceMatrix.needsUpdate = true }
+  }
+  private addRuin(k: number) {
+    const p = this.engine.level.map.pads[k]
+    const view = this.staticModel(this.lib.has('ruinpad') ? 'ruinpad' : 'rock', '#8a7d6e', 'prop')
+    view.traverse(o => { o.castShadow = true })
+    view.position.set(p.x, 0, p.z)
+    view.rotation.y = this.padRot[k] * 7
+    this.world.add(view)
+    this.ruinViews.set(k, view)
+  }
+  /** Pads that rise, sink or get repaired, the warning rings for the next wave and the repair badges. */
+  private drawPads(dt: number) {
+    const e = this.engine, fx = this.fx
+    const pads = e.level.map.pads
+    e.padState.forEach((st, i) => {
+      const prev = this.padSeen[i]
+      if (st === prev) return
+      this.padSeen[i] = st
+      const p = pads[i]
+      const ruin = this.ruinViews.get(i)
+      if (ruin) {
+        this.world.remove(ruin)
+        this.ruinViews.delete(i)
+        fx.sprite('poof', p.x, .3, p.z, 2.6)
+        fx.burst(p.x, .5, p.z, '#a08a6e', 16, 3, { size: .3, additive: false, gravity: 9, life: .7 })
+      }
+      if (st === 'open') {
+        this.padAnim.set(i, { kind: prev === 'hidden' ? 'rise' : 'repair', t: 0 })
+        if (prev === 'hidden') {
+          fx.sprite('quake', p.x, 0, p.z, 2.6)
+          fx.burst(p.x, .3, p.z, '#8a7358', 18, 3.5, { size: .35, additive: false, gravity: 9, life: .8 })
+          fx.ring(p.x, p.z, .4, 2.2, '#9ff2ff', .6)
+        } else {
+          fx.sprite('levelup', p.x, .2, p.z, 2.4)
+          fx.ring(p.x, p.z, .4, 1.8, '#fff2c0', .45)
+        }
+      } else if (st === 'gone') {
+        this.padAnim.set(i, { kind: 'sink', t: 0 })
+        fx.sprite('quake', p.x, 0, p.z, 3.4)
+        fx.ring(p.x, p.z, .3, 2.6, '#7d6448', .7, .8)
+        fx.burst(p.x, .4, p.z, '#7d6448', 26, 4.5, { size: .4, additive: false, gravity: 11, life: .9 })
+        this.shake(.22)
+      } else if (st === 'ruined') this.addRuin(i)
+      this.refreshShadows()
+    })
+    for (const [i, a] of this.padAnim) {
+      a.t += dt
+      const p = pads[i]
+      if (a.kind === 'sink') {
+        const k = Math.min(1, a.t / 1.1)
+        this.setPad(i, 1 - k * .35, -k * 1.5 + Math.sin(this.time * 50) * .03 * (1 - k))
+        if (Math.random() < dt * 24) fx.particle({ x: p.x + (Math.random() - .5) * 2.2, y: .1, z: p.z + (Math.random() - .5) * 2.2, vy: 1.2,
+          life: .7, size: .45, endSize: .9, color: '#8a7358', alpha: .6, gravity: 1 }, false)
+        if (k >= 1) { this.setPad(i, 0); this.padAnim.delete(i) }
+      } else {
+        const k = Math.min(1, a.t / (a.kind === 'rise' ? .9 : .45))
+        this.setPad(i, easeOutBack(k), a.kind === 'rise' ? -(1 - k) * .7 : 0)
+        if (k >= 1) { this.setPad(i, 1); this.padAnim.delete(i) }
+      }
+    }
+    // Rings warn which pads sink and which rise when the next wave starts.
+    const doomed = e.doomedPads()
+    const marked = new Set<number>()
+    const pulse = .5 + .5 * Math.sin(this.time * 6)
+    const mark = (i: number, color: string) => {
+      if (e.padState[i] === 'gone') return
+      marked.add(i)
+      let ring = this.padMarks.get(i)
+      if (!ring) {
+        ring = new THREE.Mesh(this.padMarkGeo, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }))
+        ring.position.set(pads[i].x, .09, pads[i].z)
+        ring.renderOrder = 2
+        this.dynamic.add(ring)
+        this.padMarks.set(i, ring)
+      }
+      ring.visible = true
+      ;(ring.material as THREE.MeshBasicMaterial).color.set(color)
+      ;(ring.material as THREE.MeshBasicMaterial).opacity = .35 + pulse * .5
+      ring.scale.setScalar(PAD_RADIUS + .25 + pulse * .3)
+    }
+    for (const i of doomed.collapse) {
+      mark(i, '#ff5a5a')
+      if (Math.random() < dt * 3) fx.particle({ x: pads[i].x + (Math.random() - .5) * 1.6, y: .1, z: pads[i].z + (Math.random() - .5) * 1.6, vy: .8,
+        life: .6, size: .3, endSize: .6, color: '#8a7358', alpha: .5, gravity: 1 }, false)
+    }
+    for (const i of doomed.rise) mark(i, '#9ff2ff')
+    for (const [i, ring] of this.padMarks) if (!marked.has(i)) ring.visible = false
+    // Ruined pads carry a small price tag so players know they can rebuild them.
+    for (const [i, el] of this.ruinBadges) if (!this.ruinViews.has(i)) { el.remove(); this.ruinBadges.delete(i) }
+    if (!this.overlay) return
+    for (const i of this.ruinViews.keys()) {
+      let el = this.ruinBadges.get(i)
+      if (!el) {
+        el = document.createElement('div')
+        el.className = 'ht-jam ht-jam-ruined'
+        el.textContent = '⚒ ' + e.level.repairCost
+        this.overlay.appendChild(el)
+        this.ruinBadges.set(i, el)
+      }
+      const s = this.screenOf(pads[i].x, 1.2, pads[i].z)
+      el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`
+      el.style.display = s.visible ? '' : 'none'
+    }
+  }
+  private buildHero() {
+    const group = new THREE.Group()
+    const body = new THREE.Group()
+    const arm = new THREE.Group()
+    // Each hero has its own sculpt with the same body and sword-arm joints; the knight's stands in for any that is missing.
+    const wanted = this.engine.hero.def.model
+    const model = this.lib.has(wanted, 'body') ? wanted : 'hero'
+    if (this.lib.has(model, 'body')) {
+      for (const m of this.meshesFor(model, 'body')) body.add(m)
+      for (const m of this.meshesFor(model, 'arm')) arm.add(m)
+    } else body.add(new THREE.Mesh(fallbackGeometry('unit', '#e8c25a'), this.solid))
+    arm.position.set(.3, 1.12, 0)
+    body.add(arm)
+    // A little larger than the soldiers, so the hero stays easy to spot on a zoomed-out map.
+    body.scale.setScalar(1.25)
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .9, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .75, depthWrite: false }))
+    ring.position.y = .05
+    // Dragon form: the hero rides a winged drake.
+    const drake = new THREE.Group()
+    drake.rotation.order = 'YXZ'
+    const wingR = new THREE.Group(), wingL = new THREE.Group()
+    if (this.lib.has('herodrake', 'body')) {
+      for (const m of this.meshesFor('herodrake', 'body')) drake.add(m)
+      const wing = this.lib.get('herodrake', 'wing')
+      for (const [geo, mat] of [[wing.solid, this.solidDouble], [wing.glow, this.glow]] as const) {
+        if (!geo) continue
+        wingR.add(new THREE.Mesh(geo, mat))
+        wingL.add(new THREE.Mesh(mirrorX(geo), mat))
+      }
+    } else {
+      const torso = new THREE.Mesh(fallbackGeometry('flyer', '#d0583a'), this.solid)
+      torso.scale.set(2.2, 1.4, 3)
+      torso.position.y = 1
+      drake.add(torso)
+      for (const [w, side] of [[wingR, 1], [wingL, -1]] as const) {
+        const plane = new THREE.Mesh(new THREE.BoxGeometry(1.6, .05, .9).translate(.8, 0, 0), this.solidDouble)
+        plane.scale.x = side
+        w.add(plane)
+      }
+    }
+    wingR.position.set(...DRAKE_WING)
+    wingL.position.set(-DRAKE_WING[0], DRAKE_WING[1], DRAKE_WING[2])
+    drake.add(wingR, wingL)
+    drake.scale.setScalar(1.15)
+    drake.visible = false
+    group.add(body, ring, drake)
+    this.dynamic.add(group)
+    return { group, body, arm, ring, drake, wingR, wingL }
+  }
+
+  private enemyBatch(model: string): JointBatch {
+    let batch = this.enemyBatches.get(model)
+    if (batch) return batch
+    const flyer = !!WING_MOUNT[model]
+    if (flyer) {
+      const body = this.lib.get(model, 'body'), wing = this.lib.get(model, 'wing')
+      const geos = body.solid || body.glow ? [body.solid, body.glow] : [fallbackGeometry('flyer', '#7a5a8a'), null]
+      batch = new JointBatch(geos, [this.solid, this.glow], this.dynamic, 16)
+      this.enemyBatches.set(model, batch)
+      const right = [wing.solid, wing.glow]
+      this.enemyBatches.set(model + ':wingR', new JointBatch(right, [this.solidDouble, this.glow], this.dynamic, 16))
+      this.enemyBatches.set(model + ':wingL', new JointBatch(right.map(g => g && mirrorX(g)), [this.solidDouble, this.glow], this.dynamic, 16))
+      return batch
+    }
+    const g = this.lib.get(model)
+    const geos = g.solid || g.glow ? [g.solid, g.glow] : [fallbackGeometry('unit', '#b0574a'), null]
+    batch = new JointBatch(geos, [this.solid, this.glow], this.dynamic, 24)
+    this.enemyBatches.set(model, batch)
+    return batch
+  }
+  private unitBatch(model: string): JointBatch {
+    let batch = this.unitBatches.get(model)
+    if (!batch) {
+      const g = this.lib.get(model)
+      const geos = g.solid || g.glow ? [g.solid, g.glow] : [fallbackGeometry('unit', '#5b8def'), null]
+      batch = new JointBatch(geos, [this.solid, this.glow], this.dynamic, 12)
+      this.unitBatches.set(model, batch)
+    }
+    return batch
+  }
+  private projectileBatch(style: string): Batch {
+    let batch = this.projectileBatches.get(style)
+    if (batch) return batch
+    let geo: THREE.BufferGeometry
+    let mat: THREE.Material
+    switch (style) {
+      case 'arrow': case 'elfArrow':
+        geo = new THREE.BoxGeometry(.05, .05, .62); mat = new THREE.MeshLambertMaterial({ color: style === 'arrow' ? 0x6b4a2a : 0x3f7d3a }); break
+      case 'bolt':
+        geo = new THREE.BoxGeometry(.09, .09, 1.3); mat = new THREE.MeshLambertMaterial({ color: 0x5a5f69 }); break
+      case 'cannon':
+        geo = new THREE.SphereGeometry(.2, 10, 8); mat = new THREE.MeshLambertMaterial({ color: 0x2e2e33 }); break
+      case 'bomb':
+        geo = new THREE.SphereGeometry(.28, 10, 8); mat = new THREE.MeshLambertMaterial({ color: 0x222228 }); break
+      case 'hero':
+        geo = new THREE.OctahedronGeometry(.2); mat = new THREE.MeshBasicMaterial({ color: 0xfff1a8, toneMapped: false }); break
+      case 'boneBolt':
+        geo = new THREE.IcosahedronGeometry(.17); mat = new THREE.MeshBasicMaterial({ color: 0x9dff7a, toneMapped: false }); break
+      case 'element':
+        geo = new THREE.OctahedronGeometry(.24); mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }); break
+      case 'rocket':
+        geo = new THREE.CylinderGeometry(.06, .09, .55, 6).rotateX(Math.PI / 2); mat = new THREE.MeshLambertMaterial({ color: 0xd8452e }); break
+      case 'balloon':
+        geo = new THREE.SphereGeometry(.16, 8, 6); mat = new THREE.MeshLambertMaterial({ color: 0x2a2a30 }); break
+      case 'dragon':
+        geo = new THREE.IcosahedronGeometry(.3); mat = new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false }); break
+      default:
+        geo = new THREE.IcosahedronGeometry(.21); mat = new THREE.MeshBasicMaterial({ color: 0xc58bff, toneMapped: false })
+    }
+    batch = new Batch(geo, mat, this.dynamic, 32)
+    this.projectileBatches.set(style, batch)
+    return batch
+  }
+
+  private buildTowerView(tower: Tower): TowerView {
+    const model = TOWER_MODEL[tower.kind]
+    const def = TOWERS[tower.kind]
+    const group = new THREE.Group()
+    group.position.set(tower.x, .25, tower.z)
+    const trim = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: def.color })
+    const tiers: THREE.Object3D[][] = [[], [], [], []]
+    const master: THREE.Object3D[] = []
+    let head: THREE.Group | null = null
+    if (this.lib.has(model, 'base')) {
+      const add = (joint: string, list: THREE.Object3D[] | null, material?: THREE.Material) => {
+        if (!this.lib.has(model, joint)) return
+        for (const m of this.meshesFor(model, joint, material)) { group.add(m); list?.push(m) }
+      }
+      add('base', tiers[0])
+      add('tier2', tiers[1])
+      add('tier3', tiers[2])
+      add('tier4', tiers[3])
+      add('master', master)
+      add('trim', null, trim)
+      if (this.lib.has(model, 'head')) {
+        head = new THREE.Group()
+        for (const m of this.meshesFor(model, 'head')) head.add(m)
+        head.position.y = def.headHeight
+        group.add(head)
+      }
+    } else {
+      const body = new THREE.Mesh(fallbackGeometry('tower', def.color), this.solid)
+      group.add(body)
+      tiers[0].push(body)
+      if (def.headHeight > 0) {
+        head = new THREE.Group()
+        head.add(new THREE.Mesh(new THREE.OctahedronGeometry(.35), new THREE.MeshBasicMaterial({ color: def.color })))
+        head.position.y = Math.max(2.2, def.headHeight)
+        group.add(head)
+      }
+    }
+    const lock = new THREE.Mesh(new THREE.TorusGeometry(.55, .07, 6, 20), new THREE.MeshBasicMaterial({ color: 0xb06cff, toneMapped: false }))
+    lock.rotation.x = Math.PI / 2
+    lock.position.y = 3.2
+    lock.visible = false
+    group.add(lock)
+    this.dynamic.add(group)
+    return { tower, group, head, headY: head?.position.y ?? 0, tiers, master, trim, level: 0, spec: null, bounce: 0, lock }
+  }
+  private refreshTowerView(view: TowerView) {
+    const t = view.tower
+    if (view.level === t.level && view.spec === t.spec) return
+    view.tiers.forEach((list, i) => list.forEach(o => { o.visible = t.level >= i + 1 }))
+    view.master.forEach(o => { o.visible = !!t.spec })
+    const spec = t.spec ? TOWERS[t.kind].specs.find(s => s.id === t.spec) : null
+    view.trim.color.set(spec?.color ?? TOWERS[t.kind].color)
+    if (view.level) view.bounce = 1
+    view.level = t.level
+    view.spec = t.spec
+    this.refreshShadows()
+  }
+
+  // ------------------------------------------------------------------ camera
+  resize(width: number, height: number) {
+    this.width = Math.max(1, width)
+    this.height = Math.max(1, height)
+    const dpr = Math.min(window.devicePixelRatio || 1, this.width * this.height > 1.6e6 ? 1.5 : 2)
+    this.renderer.setPixelRatio(dpr)
+    this.renderer.setSize(this.width, this.height, false)
+    this.camera.aspect = this.width / this.height
+    this.camera.updateProjectionMatrix()
+    this.minDistance = this.width < 700 ? 8 : 10
+    // Start with the whole map in view, unless a map unit would get narrower than 15 CSS pixels
+    // (phones in portrait): then start closer and let the player pan.
+    const fit = this.fitDistance()
+    const halfWidth = Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect)
+    const readable = this.width / (2 * 15 * Math.tan(halfWidth))
+    const start = Math.max(this.minDistance, Math.min(fit, readable))
+    this.maxDistance = Math.min(95, Math.max(fit * 1.08, start))
+    if (!this.sized) { this.distance = start; this.sized = true }
+    this.distance = Math.min(this.maxDistance, Math.max(this.minDistance, this.distance))
+    this.fx.resize(this.width, this.height, dpr)
+    this.ambience.setScale(this.height * dpr * .5)
+  }
+  private sized = false
+  /** Redraw the static shadows soon: something that casts them was added, moved or removed. */
+  private refreshShadows() { if (this.shadowDue <= 0) this.shadowDue = .15 }
+  /** Camera distance at which the whole map fits between the top bar and the hero bar. */
+  private fitDistance() {
+    const { width: w, height: h } = this.engine.level.map
+    const corners = [[-.5, -.5], [w + .5, -.5], [-.5, h + .5], [w + .5, h + .5]]
+    let lo = 4, hi = 160
+    for (let i = 0; i < 22; i++) {
+      const d = (lo + hi) / 2
+      this.camera.position.set(w / 2, d * Math.sin(this.pitch), h / 2 + d * Math.cos(this.pitch))
+      this.camera.lookAt(w / 2, 0, h / 2 - d * .04)
+      this.camera.updateMatrixWorld()
+      const fits = corners.every(([x, z]) => {
+        _v.set(x, 0, z).project(this.camera)
+        return Math.abs(_v.x) <= .97 && _v.y <= .82 && _v.y >= -.84
+      })
+      if (fits) hi = d
+      else lo = d
+    }
+    return hi
+  }
+  zoom(factor: number) {
+    this.distance = Math.min(this.maxDistance, Math.max(this.minDistance, this.distance * factor))
+  }
+  /** Pans by a screen-space drag, in CSS pixels. */
+  pan(dx: number, dy: number) {
+    const scale = this.distance * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 2 / this.height
+    this.target.x -= dx * scale
+    this.target.z -= dy * scale / Math.sin(this.pitch)
+    this.follow = false
+    this.clampTarget()
+  }
+  focus(x: number, z: number) { this.target.set(x, 0, z); this.clampTarget() }
+  private clampTarget() {
+    const { width, height } = this.engine.level.map
+    this.target.x = Math.max(0, Math.min(width, this.target.x))
+    this.target.z = Math.max(0, Math.min(height + 2, this.target.z))
+  }
+  shake(amount: number) { if (!this.fx.reduced) this.trauma = Math.min(1, this.trauma + amount) }
+  private placeCamera(dt: number) {
+    if (this.follow && !this.engine.hero.unit.dead) {
+      const u = this.engine.hero.unit
+      const k = 1 - Math.exp(-dt * 4)
+      this.target.x += (u.x - this.target.x) * k
+      this.target.z += (u.z - this.target.z) * k
+    }
+    const d = this.distance
+    // Fog starts past the farthest visible ground, so zooming out never greys out the map.
+    if (this.scene.fog instanceof THREE.Fog) {
+      const k = this.look.fogScale
+      this.scene.fog.near = Math.max(45 * k, d * (1 + .5 * k))
+      this.scene.fog.far = this.scene.fog.near + 75 * k
+    }
+    this.camera.position.set(this.target.x, d * Math.sin(this.pitch), this.target.z + d * Math.cos(this.pitch))
+    this.camera.lookAt(this.target.x, 0, this.target.z - d * .04)
+    if (this.trauma > 0) {
+      const s = this.trauma * this.trauma
+      this.camera.position.x += (Math.random() - .5) * s * .9
+      this.camera.position.y += (Math.random() - .5) * s * .6
+      this.camera.rotation.z += (Math.random() - .5) * s * .03
+      this.trauma = Math.max(0, this.trauma - dt * 1.6)
+    }
+  }
+
+  // ----------------------------------------------------------------- picking
+  groundAt(x: number, y: number): Point | null {
+    this.ray.setFromCamera(new THREE.Vector2(x / this.width * 2 - 1, -(y / this.height) * 2 + 1), this.camera)
+    const hit = this.ray.ray.intersectPlane(this.plane, _v)
+    return hit ? { x: hit.x, z: hit.z } : null
+  }
+  /** Screen position (CSS px) of a world point. */
+  screenOf(x: number, y: number, z: number) {
+    _v.set(x, y, z).project(this.camera)
+    return { x: (_v.x + 1) / 2 * this.width, y: (1 - _v.y) / 2 * this.height, visible: _v.z < 1 }
+  }
+  pick(x: number, y: number): Pick {
+    const ground = this.groundAt(x, y)
+    const out: Pick = { ground, pad: -1, tower: null, hero: false, enemy: -1, node: -1 }
+    if (!ground) return out
+    const e = this.engine
+    const touch = this.width < 900 ? 1.25 : 1
+    const h = e.hero.unit
+    if (!h.dead && Math.hypot(h.x - ground.x, h.z - ground.z) < .9 * touch) out.hero = true
+    let best = 1.1 * touch
+    e.level.map.pads.forEach((p, i) => {
+      if (e.padState[i] === 'hidden' || e.padState[i] === 'gone') return
+      const d = Math.hypot(p.x - ground.x, p.z - ground.z)
+      if (d < PAD_RADIUS * touch + .2 && d < best + .4) { out.pad = i; out.tower = e.towers[i]; best = d }
+    })
+    // Tall towers are easier to hit near their top too.
+    if (out.pad < 0) {
+      e.towers.forEach(t => {
+        if (!t) return
+        const s = this.screenOf(t.x, 1.8, t.z)
+        if (Math.hypot(s.x - x, s.y - y) < 34 * touch) { out.pad = t.pad; out.tower = t }
+      })
+    }
+    // Badges over buried, sealed, frozen or ruined pads are tappable too.
+    if (out.pad < 0) {
+      e.level.map.pads.forEach((p, i) => {
+        const ruined = e.padState[i] === 'ruined'
+        if (!e.jamOf(i) && !ruined) return
+        const s = this.screenOf(p.x, e.towers[i] ? 2.6 : ruined ? 1.2 : 1.4, p.z)
+        if (Math.hypot(s.x - x, s.y - y) < 30 * touch) { out.pad = i; out.tower = e.towers[i] }
+      })
+    }
+    let enemyD = .9 * touch
+    for (const en of e.enemies) {
+      const s = this.screenOf(en.x, en.y + en.def.height * .5, en.z)
+      const d = Math.hypot(s.x - x, s.y - y) / Math.max(18, 40 * 26 / this.distance) * .9
+      if (d < enemyD) { enemyD = d; out.enemy = en.id }
+    }
+    // Trees are tall, so their crowns count as well as their trunks.
+    let nodeD = Infinity
+    const reach = Math.max(20, 30 * 26 / this.distance) * touch
+    for (const n of e.nodes) {
+      if (!n.alive) continue
+      const ground2 = Math.hypot(n.x - ground.x, n.z - ground.z)
+      const s = this.screenOf(n.x, n.h * .55, n.z)
+      const screen = Math.hypot(s.x - x, s.y - y)
+      const d = ground2 < (n.r + .45) * touch ? ground2 : screen < reach ? screen / reach * (n.r + .45) : Infinity
+      if (d < nodeD) { nodeD = d; out.node = n.id }
+    }
+    return out
+  }
+
+  // ------------------------------------------------------------------ events
+  handle(events: GameEvent[]) {
+    const fx = this.fx
+    for (const ev of events) {
+      switch (ev.t) {
+        case 'shot':
+          if (ev.style === 'cannon' || ev.style === 'bomb') {
+            fx.burst(ev.x, ev.y, ev.z, '#ffd27a', 5, 2.5, { size: .35, life: .25, gravity: 0 })
+            fx.burst(ev.x, ev.y, ev.z, '#8c8a86', 4, 1.2, { size: .5, life: .6, additive: false, gravity: -1 })
+          } else if (ev.style === 'flame') {
+            for (let i = 0; i < 9; i++) {
+              const k = .8 + Math.random() * .5
+              fx.particle({ x: ev.x, y: ev.y, z: ev.z, vx: (ev.tx - ev.x) * k * 1.8, vy: (ev.ty - ev.y) * k * 1.8 + 1, vz: (ev.tz - ev.z) * k * 1.8,
+                life: .45 + Math.random() * .15, size: .5, endSize: 1.1, color: Math.random() < .5 ? '#ff9a2f' : '#ffd24a', drag: 1.2 })
+            }
+          } else if (ev.style === 'magic' || ev.style === 'element') {
+            fx.burst(ev.x, ev.y, ev.z, ev.color, 6, 1.6, { size: .22, life: .35, gravity: 0 })
+          } else if (ev.style === 'rocket') {
+            fx.burst(ev.x, ev.y, ev.z, '#ffb347', 6, 2, { size: .3, life: .25, gravity: 0 })
+            fx.burst(ev.x, ev.y, ev.z, '#9a958e', 6, 1.4, { size: .45, life: .7, additive: false, gravity: -1 })
+          } else if (ev.style === 'gun') {
+            // The engineer's turret: a muzzle flash and a quick tracer.
+            fx.burst(ev.x, ev.y, ev.z, ev.color, 3, 1.5, { size: .2, life: .1, gravity: 0 })
+            for (let i = 0; i < 2; i++) fx.particle({ x: ev.x, y: ev.y, z: ev.z, vx: (ev.tx - ev.x) * 7, vy: (ev.ty - ev.y) * 7, vz: (ev.tz - ev.z) * 7,
+              life: .14, size: .14, endSize: .1, color: '#fff2b0', gravity: 0 })
+          }
+          break
+        case 'impact': {
+          const big = ev.style === 'bomb' || ev.style === 'blast'
+          if (ev.style === 'cannon' || ev.style === 'bomb' || ev.style === 'mine' || ev.style === 'bomblet' || ev.style === 'blast') {
+            fx.sprite(big ? 'blast' : 'explosion', ev.x, 0, ev.z, ev.r * (big ? 2.4 : 2))
+            fx.ring(ev.x, ev.z, .3, ev.r * 1.2, '#ffcf7a', .35)
+            fx.burst(ev.x, .3, ev.z, '#6e5a46', ev.style === 'bomblet' ? 4 : 10, 4.5, { size: .2, additive: false, gravity: 12, life: .7 })
+            this.shake(ev.style === 'bomblet' ? .05 : big ? .22 : .12)
+          } else if (ev.style === 'element' || ev.style === 'magic') {
+            fx.sprite('fireburst', ev.x, .2, ev.z, ev.r * 2)
+          } else if (ev.style === 'meteor' || ev.style === 'flamepillar') {
+            fx.sprite('flamepillar', ev.x, 0, ev.z, ev.r * 2)
+            fx.ring(ev.x, ev.z, .4, ev.r, '#ff8a3a', .45)
+            this.shake(.15)
+          } else if (ev.style === 'arrows') {
+            fx.burst(ev.x, .2, ev.z, '#c9b28a', 8, 3, { size: .18, additive: false, gravity: 10 })
+          } else if (ev.style === 'rocket' || ev.style === 'balloon') {
+            fx.sprite('explosion', ev.x, 0, ev.z, ev.r * 2.1)
+            fx.ring(ev.x, ev.z, .3, ev.r * 1.1, ev.style === 'rocket' ? '#ffb15a' : '#ff8fc4', .35)
+            fx.burst(ev.x, .3, ev.z, '#6e5a46', 6, 3.5, { size: .2, additive: false, gravity: 12, life: .6 })
+            this.shake(.05)
+          } else if (ev.style === 'dragon') {
+            fx.sprite('fireburst', ev.x, .2, ev.z, ev.r * 1.7)
+            fx.burst(ev.x, .5, ev.z, '#ff9a3c', 10, 3, { size: .35, life: .45, gravity: -1 })
+          } else {
+            fx.sprite('explosion', ev.x, 0, ev.z, ev.r * 1.8)
+          }
+          break
+        }
+        case 'chain':
+          fx.bolt(ev.pts, ev.color, .32, .24)
+          for (let i = 1; i < ev.pts.length; i++) fx.burst(ev.pts[i].x, ev.pts[i].y, ev.pts[i].z, ev.color, 4, 2, { size: .2, life: .25, gravity: 0 })
+          break
+        case 'pulse':
+          fx.ring(ev.x, ev.z, .5, ev.r, ev.color, .55, .8)
+          fx.ring(ev.x, ev.z, .3, ev.r * .7, '#ffffff', .4, .5)
+          fx.sprite('quake', ev.x, 0, ev.z, Math.min(5, ev.r * 1.1))
+          for (let i = 0; i < 14; i++) {
+            const a = Math.random() * Math.PI * 2, r = Math.random() * ev.r
+            fx.particle({ x: ev.x + Math.cos(a) * r, y: .1, z: ev.z + Math.sin(a) * r, vy: 1.5 + Math.random() * 2, life: .6, size: .35, color: '#8a7358', gravity: 6 }, false)
+          }
+          this.shake(.12)
+          break
+        case 'bind':
+          for (const p of ev.to) {
+            fx.bolt([ev.from, p], ev.color, .12, .32)
+            fx.sprite('roots', p.x, 0, p.z, 1.3, { speed: 1.4 })
+          }
+          break
+        case 'fx':
+          this.namedFx(ev.name, ev.x, ev.y ?? 0, ev.z, ev.r ?? 1, ev.color)
+          break
+        case 'kill': {
+          if (ev.boss) {
+            fx.sprite('blast', ev.x, 0, ev.z, 5)
+            fx.sprite('soul', ev.x, 0, ev.z, 3)
+            fx.ring(ev.x, ev.z, .5, 6, '#ffd166', .8)
+            fx.burst(ev.x, 1, ev.z, '#ffd166', 40, 7, { size: .35, life: 1.1, gravity: 5 })
+            this.shake(.6)
+          } else fx.burst(ev.x, ev.y + .5, ev.z, '#fff1c9', 5, 2.2, { size: .18, life: .35, gravity: 2 })
+          if (ev.gold > 0) fx.text('+' + ev.gold, ev.x, ev.y + 1.4, ev.z, ev.boss ? 'ht-gold ht-big' : 'ht-gold', ev.boss ? 1.6 : .9)
+          if (ev.boss) fx.sprite('coins', ev.x, .5, ev.z, 3)
+          break
+        }
+        case 'hit':
+          if (ev.crit) fx.text(ev.amount + '!', ev.x, ev.y, ev.z, 'ht-crit', .7)
+          break
+        case 'leak':
+          this.castleHit = .5
+          fx.burst(ev.x, 1, ev.z, '#ff5a5a', 12, 3, { size: .3 })
+          this.shake(.18)
+          break
+        case 'tower': {
+          const color = TOWERS[ev.kind].color
+          if (ev.action === 'build') {
+            fx.burst(ev.x, .4, ev.z, '#b7a07a', 16, 3, { size: .35, additive: false, gravity: 6, life: .7 })
+            fx.ring(ev.x, ev.z, .4, 1.8, '#fff2c0', .4)
+          } else if (ev.action === 'upgrade') {
+            fx.sprite('levelup', ev.x, .3, ev.z, 2.6)
+            fx.burst(ev.x, 1.5, ev.z, '#ffe27a', 18, 3, { size: .25, life: .7, gravity: -1 })
+          } else if (ev.action === 'spec') {
+            fx.sprite('holy', ev.x, 0, ev.z, 3.4)
+            fx.ring(ev.x, ev.z, .4, 3, color, .6)
+            fx.burst(ev.x, 2, ev.z, color, 30, 4, { size: .3, life: 1, gravity: -.5 })
+            this.shake(.1)
+          } else if (ev.action === 'skill') {
+            fx.sprite('arcane', ev.x, 2.2, ev.z, 2.2)
+            fx.burst(ev.x, 2.4, ev.z, color, 14, 2.5, { size: .22, life: .6, gravity: 0 })
+          } else {
+            fx.sprite('coins', ev.x, .6, ev.z, 2.2)
+            fx.sprite('poof', ev.x, .3, ev.z, 2.5)
+          }
+          break
+        }
+        case 'melee':
+          if (Math.random() < (ev.hero ? 1 : .35)) fx.sprite('slash', ev.x, .6, ev.z, ev.hero ? 1.3 : .9, { rot: Math.random() * 6.28, speed: 1.4 })
+          break
+        case 'heroLevel': {
+          const u = this.engine.hero.unit
+          fx.sprite('levelup', u.x, 0, u.z, 3)
+          fx.text(this.lvText + ev.level, u.x, 2.6, u.z, 'ht-level', 1.4)
+          fx.burst(u.x, 1, u.z, '#ffe27a', 24, 3.5, { size: .3, life: .9, gravity: -1 })
+          break
+        }
+        case 'heroDeath':
+          fx.sprite('soul', ev.x, 0, ev.z, 2.4)
+          fx.burst(ev.x, 1, ev.z, '#ffffff', 16, 2.5, { size: .3, life: .8 })
+          break
+        case 'heroRespawn':
+          fx.sprite('holy', ev.x, 0, ev.z, 3)
+          break
+        case 'skill': {
+          const effect = HERO_SKILLS[ev.id].effect
+          const u = this.engine.hero.unit
+          const color = this.engine.hero.def.color
+          switch (effect.kind) {
+            case 'nova':
+              if (effect.fx === 'whirlwind') {
+                fx.ring(ev.x, ev.z, .5, 2.8, '#fff3c4', .35, 1)
+                fx.ring(ev.x, ev.z, .3, 2.2, '#9fe9ff', .45, .7)
+                for (let i = 0; i < 6; i++) fx.sprite('slash', ev.x + Math.cos(i * 1.05) * 1.4, .4, ev.z + Math.sin(i * 1.05) * 1.4, 1.5, { rot: i * 1.05, delay: i * .03, speed: 1.3 })
+                this.shake(.15)
+                this.spin = .5
+              } else if (effect.fx === 'frostnova') {
+                this.namedFx('frostnova', ev.x, 0, ev.z, effect.r)
+                fx.burst(ev.x, .6, ev.z, '#d8f6ff', 26, 5, { size: .28, life: .7, gravity: 1 })
+                this.shake(.1)
+              } else {
+                fx.ring(ev.x, ev.z, .5, effect.r, '#ffcf7a', .6, .8)
+                fx.ring(ev.x, ev.z, .3, effect.r * .7, '#ffffff', .45, .6)
+                fx.sprite('quake', ev.x, 0, ev.z, effect.r * 1.4)
+                for (const e of this.engine.enemies) if (!e.dead && e.stunT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('thunder', e.x, e.def.height + .4, e.z, .9)
+                this.shake(.25)
+              }
+              break
+            case 'strike': {
+              const tone = effect.fx === 'meteor' ? '#ff6a2a' : effect.fx === 'arrows' ? '#f2dfae' : effect.fx === 'holy' ? '#fff0a0' : '#ffb347'
+              fx.ring(ev.x, ev.z, effect.r - .1, effect.r, tone, .85, effect.delay + .1)
+              if (effect.fx === 'meteor') this.meteors.push({ x: ev.x, z: ev.z, t: 0 })
+              else if (effect.fx === 'arrows') this.namedFx('arrows', ev.x, 0, ev.z, effect.r)
+              else if (effect.fx === 'holy') fx.sprite('holy', ev.x, 0, ev.z, effect.r * 1.6, { delay: Math.max(0, effect.delay - .3) })
+              else {
+                // Dynamite is thrown: a fizzing stick flies from the hero to the spot.
+                fx.particle({ x: u.x, y: 1.4, z: u.z, vx: (ev.x - u.x) / effect.delay, vy: 4, vz: (ev.z - u.z) / effect.delay, life: effect.delay, size: .3,
+                  color: '#d94a3a', gravity: 8 / effect.delay }, false)
+              }
+              break
+            }
+            case 'summon':
+              fx.sprite('summon', ev.x, 0, ev.z, 3)
+              fx.ring(ev.x, ev.z, .4, 2.4, effect.tint, .5)
+              break
+            case 'rally':
+              fx.sprite('holy', u.x, 0, u.z, 3.6)
+              fx.ring(u.x, u.z, .5, 9, color, .9, .8)
+              for (const t of this.engine.towers) if (t) fx.sprite('levelup', t.x, .3, t.z, 2.4, { speed: 1.2 })
+              this.shake(.1)
+              break
+            case 'zone':
+              fx.ring(ev.x, ev.z, .3, effect.r, effect.fx === 'roots' ? '#9be27a' : effect.fx === 'sanctuary' ? '#fff0a0' : '#ff8a3a', .6, .6)
+              fx.sprite(effect.fx === 'roots' ? 'roots' : effect.fx === 'sanctuary' ? 'holy' : 'fireburst', ev.x, 0, ev.z, effect.r * 1.7)
+              break
+            case 'chain':
+              fx.sprite('thunder', u.x, 1.6, u.z, 1.6)
+              this.shake(.06)
+              break
+            case 'line': {
+              // A streak of light along the arrow's path.
+              const dx = ev.x - u.x, dz = ev.z - u.z
+              for (let i = 0; i <= 18; i++) {
+                const k = i / 18
+                fx.particle({ x: u.x + dx * k, y: 1.2, z: u.z + dz * k, life: .25 + k * .25, size: .32 - k * .1, endSize: .02, color: i % 3 ? '#fff2c0' : '#9fe9ff', gravity: 0 })
+              }
+              fx.sprite('slash', ev.x, .6, ev.z, 1.4, { rot: Math.atan2(dx, dz) })
+              this.shake(.05)
+              break
+            }
+            case 'turret':
+              fx.sprite('summon', ev.x, 0, ev.z, 1.8)
+              fx.burst(ev.x, .3, ev.z, '#b7a07a', 12, 2.5, { size: .3, additive: false, gravity: 6, life: .6 })
+              break
+            case 'warp':
+              fx.ring(u.x, u.z, .5, 12, '#b98cff', .7, 1.2)
+              fx.sprite('arcane', u.x, .4, u.z, 3)
+              for (const e of this.engine.enemies) if (!e.dead && Math.random() < .5) fx.sprite('arcane', e.x, e.y + .3, e.z, 1, { delay: Math.random() * .3 })
+              break
+            case 'mark':
+              fx.ring(ev.x, ev.z, effect.r - .2, effect.r, '#ff6a6a', .7, .9)
+              for (const e of this.engine.enemies) if (!e.dead && e.markT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('arcane', e.x, e.y + e.def.height, e.z, .9)
+              break
+            case 'overclock':
+              fx.ring(ev.x, ev.z, effect.r - .2, effect.r, '#ffb347', .6, .8)
+              for (const t of this.engine.towers) if (t && Math.hypot(t.x - ev.x, t.z - ev.z) < effect.r) fx.sprite('levelup', t.x, .3, t.z, 2.4, { speed: 1.4 })
+              break
+            case 'dragon':
+              break
+          }
+          break
+        }
+        case 'wave':
+          break
+        case 'boss':
+          this.shake(.35)
+          break
+        case 'ability':
+          if (ev.kind === 'heal') fx.sprite('heal', ev.x, .2, ev.z, 2.2)
+          else if (ev.kind === 'summon') fx.sprite('summon', ev.x, 0, ev.z, 2.4)
+          else if (ev.kind === 'disable') { fx.sprite('darkblast', ev.x, .3, ev.z, 2.5); fx.ring(ev.x, ev.z, .5, ev.r, '#b06cff', .7, .9) }
+          else if (ev.kind === 'stomp') { fx.sprite('quake', ev.x, 0, ev.z, ev.r * 1.4); fx.ring(ev.x, ev.z, .5, ev.r, '#d9b38c', .5); this.shake(.25) }
+          else if (ev.kind === 'haste') fx.ring(ev.x, ev.z, .4, ev.r, '#ff6a6a', .6, .7)
+          else if (ev.kind === 'charge') {
+            fx.sprite('slash', ev.x, .4, ev.z, 2.2)
+            fx.burst(ev.x, .3, ev.z, '#c9a777', 22, 4, { size: .3, additive: false, gravity: 8, life: .6 })
+            this.shake(.12)
+          } else if (ev.kind === 'rage') {
+            fx.sprite('fireburst', ev.x, .2, ev.z, ev.r * 1.3)
+            fx.ring(ev.x, ev.z, .5, ev.r * 1.6, '#ff3b3b', .6, .8)
+            this.shake(.2)
+          } else if (ev.kind === 'revive') {
+            fx.sprite('soul', ev.x, .2, ev.z, 2.8)
+            fx.sprite('holy', ev.x, 0, ev.z, ev.r * 1.2)
+            fx.ring(ev.x, ev.z, .3, ev.r * 1.5, '#ffe28a', .9, 1)
+            fx.burst(ev.x, 1, ev.z, '#ffe9a8', 36, 4, { size: .3, life: 1, gravity: -2 })
+            this.shake(.15)
+          } else if (ev.kind === 'burrow') {
+            fx.sprite('earthspike', ev.x, 0, ev.z, 2.4)
+            fx.burst(ev.x, .2, ev.z, '#8a6a48', 26, 3.5, { size: .32, additive: false, gravity: 11, life: .8 })
+          } else if (ev.kind === 'surface') {
+            fx.sprite('quake', ev.x, 0, ev.z, 3)
+            fx.burst(ev.x, .3, ev.z, '#8a6a48', 30, 4.5, { size: .35, additive: false, gravity: 11, life: .9 })
+            this.shake(.15)
+          } else if (ev.kind === 'blink') {
+            fx.sprite('arcane', ev.x, .3, ev.z, 2.4)
+            fx.burst(ev.x, 1, ev.z, '#c39bff', 20, 3, { size: .25, life: .5, gravity: 0 })
+          } else fx.sprite('shatter', ev.x, .6, ev.z, 2)
+          break
+        case 'barrier':
+          fx.burst(ev.x, .4, ev.z, '#b39a76', 18, 3, { size: .35, additive: false, gravity: 7, life: .7 })
+          break
+        case 'barrierBreak':
+          fx.sprite('poof', ev.x, .3, ev.z, 2.6)
+          fx.burst(ev.x, .5, ev.z, '#7d6448', 20, 4, { size: .3, additive: false, gravity: 10, life: .9 })
+          this.shake(.12)
+          break
+        case 'unitDeath':
+          fx.sprite('poof', ev.x, .2, ev.z, 1.4)
+          break
+        case 'victory':
+          this.celebrate = 4.5
+          break
+        case 'grant': {
+          const u = this.engine.hero.unit
+          fx.sprite('coins', u.x, .6, u.z, 4)
+          fx.text('+' + ev.amount, u.x, 3, u.z, 'ht-gold ht-big', 2.2)
+          fx.burst(u.x, 1.5, u.z, '#ffd166', 50, 6, { size: .35, life: 1.2, gravity: 4 })
+          this.celebrate = Math.max(this.celebrate, 1.6)
+          break
+        }
+        case 'barrage':
+          this.launches.push({ x: ev.x, z: ev.z, t: 0 })
+          fx.sprite('blast', ev.x, 1.2, ev.z, 2.4)
+          this.shake(.15)
+          break
+        case 'skyfall':
+          this.falling.push({ x: ev.x, y: ev.y, z: ev.z, t: 0 })
+          break
+        case 'balloon':
+          if (ev.action === 'launch') fx.burst(ev.x, ev.y, ev.z, '#ffffff', 10, 1.6, { size: .4, life: .6, additive: false, gravity: -1 })
+          else { fx.sprite('poof', ev.x, ev.y - .5, ev.z, 2.2); fx.burst(ev.x, ev.y + .8, ev.z, '#f27bb0', 14, 3, { size: .25, life: .6, gravity: 6 }) }
+          break
+        case 'chop': {
+          const node = this.engine.nodes[ev.node]
+          this.nodeAnim.set(ev.node, { shake: .3, fall: 0, dir: 0 })
+          fx.burst(ev.x, ev.kind === 'wood' ? .7 : .5, ev.z, CHIP_COLOR[ev.kind], 7, 2.6,
+            { size: .16, additive: ev.kind === 'crystal', gravity: ev.kind === 'crystal' ? 2 : 10, life: .5 })
+          if (node && ev.kind === 'crystal') fx.sprite('arcane', ev.x, .4, ev.z, 1.2)
+          break
+        }
+        case 'harvest': {
+          const u = this.engine.hero.unit
+          this.nodeAnim.set(ev.node, { shake: 0, fall: .0001, dir: Math.atan2(ev.x - u.x, ev.z - u.z) })
+          fx.sprite('coins', ev.x, .5, ev.z, 2)
+          fx.text('+' + ev.gold, ev.x, 2, ev.z, 'ht-gold', 1.1)
+          fx.burst(ev.x, .6, ev.z, CHIP_COLOR[ev.kind], 16, 3.5, { size: .22, additive: ev.kind === 'crystal', gravity: 9, life: .8 })
+          if (ev.kind !== 'wood') fx.sprite('poof', ev.x, .2, ev.z, 1.8)
+          break
+        }
+        case 'node': {
+          const node = this.engine.nodes[ev.node]
+          if (!node) break
+          const view = this.staticModel('rock', '#8a7d6e', 'prop')
+          view.position.set(node.x, 0, node.z)
+          view.rotation.y = ev.node * 2.3
+          view.scale.setScalar(.01)
+          this.dynamic.add(view)
+          this.nodeViews.set(node.id, view)
+          this.nodePop.set(node.id, 0)
+          fx.burst(node.x, .4, node.z, '#8a7358', 10, 3, { size: .3, additive: false, gravity: 9, life: .7 })
+          break
+        }
+        case 'rumble':
+          this.shake(.18)
+          if (ev.kind === 'cave') {
+            const cave = this.nearestCave(ev.x, ev.z)
+            if (cave) cave.shake = 3
+          }
+          for (let i = 0; i < 10; i++) {
+            const a = Math.random() * Math.PI * 2, r = Math.random() * 3
+            fx.particle({ x: ev.x + Math.cos(a) * r, y: .1, z: ev.z + Math.sin(a) * r, vy: 1 + Math.random() * 1.5, life: .9, size: .5, endSize: .9,
+              color: '#a08a6e', alpha: .55, gravity: 1 }, false)
+          }
+          break
+        case 'cave': {
+          const view = this.caveViews[ev.index]
+          if (view?.seal) view.seal.visible = false
+          if (view) view.shake = 0
+          const cave = this.engine.level.map.caves[ev.index]
+          if (cave) for (const o of this.roadObjects[cave.path] ?? []) o.visible = true
+          fx.sprite('blast', ev.x, 0, ev.z, 4)
+          fx.burst(ev.x, 1, ev.z, '#8a7d6e', 30, 6, { size: .4, additive: false, gravity: 12, life: 1 })
+          this.shake(.45)
+          break
+        }
+        case 'quake': {
+          this.shake(.9)
+          const { width, height } = this.engine.level.map
+          for (let i = 0; i < 7; i++) fx.sprite('quake', width * (.15 + Math.random() * .7), 0, height * (.15 + Math.random() * .7), 4, { delay: i * .08 })
+          ev.rocks.forEach((r, k) => {
+            const group = this.staticModel('rock', '#8a7d6e', 'prop')
+            group.visible = false
+            group.scale.setScalar(1.2)
+            this.dynamic.add(group)
+            this.boulders.push({ group, x: r.x, z: r.z, t: 0, delay: k * .18 })
+          })
+          if (ev.detour >= 0) {
+            const d = this.engine.level.map.detours[ev.detour]
+            if (d) {
+              for (const o of this.roadObjects[d.alt] ?? []) o.visible = true
+              const closed = this.closedRoads[ev.detour]
+              if (closed) closed.visible = true
+              const path = this.engine.level.map.paths[d.alt]
+              for (let i = d.from; i <= d.altTo; i += 2) {
+                fx.burst(path[i].x, .2, path[i].z, '#a08a6e', 3, 2, { size: .45, additive: false, gravity: 3, life: .8 })
+              }
+            }
+          }
+          break
+        }
+        case 'roar': {
+          const color = ev.tier >= 3 ? '#ff4d6d' : ev.tier === 2 ? '#ff9b4a' : '#ffd166'
+          fx.ring(ev.x, ev.z, .5, 3 + ev.tier, color, .7, .9)
+          fx.ring(ev.x, ev.z, .3, 2 + ev.tier * .6, '#ffffff', .5, .6, .15)
+          this.shake(.08 + ev.tier * .05)
+          this.speak(ev)
+          break
+        }
+        case 'cameo':
+          if (ev.action === 'arrive') {
+            fx.sprite('summon', ev.x, 0, ev.z, 4)
+            fx.sprite('darkblast', ev.x, .3, ev.z, 3)
+            this.shake(.35)
+          } else {
+            fx.sprite('arcane', ev.x, .4, ev.z, 3)
+            fx.sprite('poof', ev.x, .2, ev.z, 3)
+          }
+          break
+        case 'enemyShot':
+          fx.bolt([{ x: ev.x, y: ev.y, z: ev.z }, { x: ev.tx, y: ev.ty, z: ev.tz }], '#ffd6a0', .02, .14)
+          fx.burst(ev.tx, ev.ty, ev.tz, '#ffe2b8', 4, 1.6, { size: .14, life: .25, gravity: 2 })
+          break
+        case 'mend':
+          fx.bolt([{ x: ev.x, y: ev.y, z: ev.z }, { x: ev.tx, y: ev.ty, z: ev.tz }], '#7dffa0', .08, .35)
+          fx.sprite('heal', ev.tx, Math.max(0, ev.ty - .6), ev.tz, 1.5)
+          break
+        case 'hurl': {
+          const model = ENEMIES[ev.kind]?.model ?? 'imp'
+          const obj = this.staticModel(model, '#b0503a', 'unit')
+          obj.scale.setScalar(ENEMIES[ev.kind]?.scale ?? .8)
+          obj.position.set(ev.x, ev.y, ev.z)
+          this.dynamic.add(obj)
+          this.lobs.push({ obj, from: new THREE.Vector3(ev.x, ev.y, ev.z), to: new THREE.Vector3(ev.tx, 0, ev.tz), t: 0, dur: ev.dur })
+          fx.burst(ev.x, ev.y, ev.z, '#d9b38c', 8, 2, { size: .25, additive: false, gravity: 6, life: .5 })
+          break
+        }
+        case 'dismount': {
+          // The fallen mount sinks away instead of the whole rider.
+          for (const last of this.lastEnemies.values()) {
+            if (last.model !== ENEMIES.boarrider?.model || Math.hypot(last.x - ev.x, last.z - ev.z) > .4) continue
+            if (this.lib.has('boar')) last.model = 'boar'
+            break
+          }
+          fx.sprite('poof', ev.x, .2, ev.z, 2)
+          fx.burst(ev.x, .4, ev.z, '#a08a6e', 12, 2.6, { size: .3, additive: false, gravity: 9, life: .6 })
+          fx.text(this.dismountText, ev.x, 2, ev.z, 'ht-crit', .8)
+          break
+        }
+        case 'fuse':
+          fx.sprite('fireburst', ev.x, .2, ev.z, 3.2)
+          fx.ring(ev.x, ev.z, .3, 2.4, '#ff8a3a', .55)
+          fx.burst(ev.x, 1, ev.z, '#ffb347', 26, 4, { size: .3, life: .8, gravity: 4 })
+          this.shake(.1)
+          break
+        case 'jamThrow': {
+          const geo = ev.mode === 'rubble' ? new THREE.DodecahedronGeometry(.4) : ev.mode === 'seal' ? new THREE.IcosahedronGeometry(.32) : new THREE.OctahedronGeometry(.36)
+          const mat = ev.mode === 'rubble' ? new THREE.MeshLambertMaterial({ color: 0x7d6a55 })
+            : new THREE.MeshBasicMaterial({ color: ev.mode === 'seal' ? 0xb06cff : 0xbff1ff, toneMapped: false })
+          const mesh = new THREE.Mesh(geo, mat)
+          this.dynamic.add(mesh)
+          this.throws.push({ mesh, from: new THREE.Vector3(ev.x, ev.y, ev.z), to: new THREE.Vector3(ev.tx, .4, ev.tz), t: 0 })
+          break
+        }
+        case 'jam': {
+          const p = this.engine.level.map.pads[ev.pad]
+          if (ev.mode === 'rubble') { fx.sprite('quake', p.x, 0, p.z, 3); fx.burst(p.x, .6, p.z, '#7d6a55', 18, 4, { size: .3, additive: false, gravity: 12 }); this.shake(.15) }
+          else if (ev.mode === 'seal') { fx.sprite('darkblast', p.x, .3, p.z, 3); fx.ring(p.x, p.z, .4, 1.6, '#b06cff', .6) }
+          else { fx.sprite('frostnova', p.x, .1, p.z, 3.2); fx.burst(p.x, 1.5, p.z, '#bff1ff', 20, 3, { size: .25, life: .7 }) }
+          break
+        }
+        case 'chip': {
+          const p = this.engine.level.map.pads[ev.pad]
+          const color = ev.mode === 'ice' ? '#d6f6ff' : '#8a7358'
+          fx.burst(p.x, ev.mode === 'ice' ? 1.6 : .5, p.z, color, 6, 2.6, { size: .2, additive: ev.mode === 'ice', gravity: 10, life: .45 })
+          const view = this.jamViews.get(ev.pad)
+          if (view) view.group.userData.hit = .15
+          break
+        }
+        case 'unjam': {
+          const p = this.engine.level.map.pads[ev.pad]
+          if (ev.mode === 'ice') fx.sprite('shatter', p.x, 1.2, p.z, 3)
+          else if (ev.mode === 'seal') { fx.sprite('arcane', p.x, .4, p.z, 2.6); fx.sprite('coins', p.x, .5, p.z, 2) }
+          else fx.sprite('poof', p.x, .3, p.z, 2.6)
+          fx.burst(p.x, 1, p.z, ev.mode === 'ice' ? '#bff1ff' : ev.mode === 'seal' ? '#c58bff' : '#a08a6e', 20, 4, { size: .28, life: .7, gravity: 6 })
+          break
+        }
+        case 'dragon':
+          if (ev.action === 'start') {
+            fx.sprite('fireburst', ev.x, .2, ev.z, 4)
+            fx.sprite('holy', ev.x, 0, ev.z, 3.4)
+            fx.ring(ev.x, ev.z, .5, 4, '#ff8a3a', .7)
+            fx.burst(ev.x, 2, ev.z, '#ffb347', 36, 5, { size: .35, life: 1, gravity: -1 })
+            this.shake(.3)
+          } else {
+            fx.sprite('poof', ev.x, 1.2, ev.z, 3)
+            fx.burst(ev.x, 2, ev.z, '#ffd27a', 16, 3, { size: .25, life: .6 })
+          }
+          break
+        case 'unlock': {
+          const u = this.engine.hero.unit
+          fx.sprite('holy', u.x, 0, u.z, 3.4)
+          fx.burst(u.x, 1.5, u.z, '#ff8a3a', 24, 3.5, { size: .3, life: .9, gravity: -1 })
+          break
+        }
+        default: break
+      }
+    }
+  }
+  private nearestCave(x: number, z: number) {
+    let best: typeof this.caveViews[number] | null = null, bestD = Infinity
+    this.caveViews.forEach(view => {
+      const d = Math.hypot(view.group.position.x - x, view.group.position.z - z)
+      if (d < bestD) { best = view; bestD = d }
+    })
+    return best as typeof this.caveViews[number] | null
+  }
+  /** A speech bubble over a boss that follows it while it roars. */
+  private speak(ev: RoarEvent) {
+    if (!this.overlay || !this.bubbleText) return
+    const text = this.bubbleText(ev)
+    if (!text) return
+    for (const b of this.bubbles) if (b.enemy === ev.enemy) b.t = 9
+    const el = document.createElement('div')
+    el.className = 'ht-bubble' + (ev.tier >= 3 ? ' ht-bubble-final' : '')
+    el.textContent = text
+    this.overlay.appendChild(el)
+    this.bubbles.push({ el, enemy: ev.enemy, x: ev.x, y: ev.y, z: ev.z, t: 0 })
+  }
+  lvText = 'LV '
+  private spin = 0
+  private celebrate = 0
+  private meteors: { x: number; z: number; t: number }[] = []
+
+  private namedFx(name: string, x: number, y: number, z: number, r: number, color?: string) {
+    const fx = this.fx
+    switch (name) {
+      case 'arrows':
+        for (let i = 0; i < 22; i++) {
+          const a = Math.random() * Math.PI * 2, d = Math.random() * r
+          fx.particle({ x: x + Math.cos(a) * d, y: 6 + Math.random() * 2, z: z + Math.sin(a) * d, vy: -14, life: .45, size: .18, endSize: .18, color: '#e8d3a4', gravity: 0 }, false)
+        }
+        break
+      case 'blast': fx.ring(x, z, r * .9, r, '#ff9b4a', .5, .7); break
+      case 'flamepillar': fx.ring(x, z, r * .9, r, '#ff7a2f', .5, .7); break
+      case 'meteor':
+        this.meteors.push({ x, z, t: .25 })
+        break
+      case 'poison': fx.sprite('poison', x, 0, z, r * 2); break
+      case 'fire': fx.sprite('fireburst', x, 0, z, r * 1.6); break
+      case 'arcane': fx.sprite('arcane', x, y + .6, z, 2.2); fx.burst(x, y + .8, z, '#c58bff', 16, 3, { size: .25 }); break
+      case 'portal': case 'lock': fx.sprite('arcane', x, y + .4, z, 1.4); break
+      case 'roots': fx.sprite('roots', x, 0, z, r * 1.8); break
+      case 'darkblast': fx.sprite('darkblast', x, .3, z, r * 2); fx.ring(x, z, .3, r, '#a66bff', .6); break
+      case 'lightning': fx.sprite('lightning', x, 0, z, 2.6); fx.sprite('thunder', x, y + .5, z, 1.6); this.shake(.05); break
+      case 'impact': fx.sprite('explosion', x, y, z, 1.6); fx.burst(x, y + .6, z, '#ffffff', 10, 4, { size: .2, life: .3 }); break
+      case 'frostnova': fx.sprite('frostnova', x, .1, z, r * 2); fx.ring(x, z, .3, r, '#bff1ff', .7); break
+      case 'earthspike': fx.sprite('earthspike', x, 0, z, 1.8); break
+      case 'explosion': fx.sprite('blast', x, 0, z, r * 2.2); fx.ring(x, z, .4, r * 1.2, '#ffb15a', .5); this.shake(.3); break
+      case 'fireburst': fx.sprite('fireburst', x, .2, z, r * 2); break
+      case 'soul': fx.sprite('soul', x, 0, z, 1.6); break
+      case 'heal': fx.sprite('heal', x, .2, z, 1.5); break
+      case 'arrowhit': fx.burst(x, .3, z, '#cbb48a', 14, 3.5, { size: .25, additive: false, gravity: 8, life: .5 }); fx.ring(x, z, .3, r, '#f2dfae', .4); break
+      case 'holy':
+        fx.sprite('holy', x, 0, z, r * 1.8)
+        fx.ring(x, z, .4, r, '#fff0a0', .6)
+        for (const u of this.engine.units) if (!u.dead && Math.hypot(u.x - x, u.z - z) < r + .5) fx.sprite('heal', u.x, .2, u.z, 1.2)
+        break
+      case 'slash': fx.sprite('slash', x, .5, z, 1.6 * Math.max(1, r * .6)); break
+      case 'quake': fx.sprite('quake', x, 0, z, r * 1.5); fx.ring(x, z, .3, r, '#d9b38c', .5); this.shake(.12); break
+      case 'overdrive': fx.burst(x, 1.4, z, '#ffb347', 14, 3, { size: .25, life: .5 }); break
+      case 'poof': fx.sprite('poof', x, .2, z, 1.2); break
+      default: fx.sprite('explosion', x, y, z, r * 1.5)
+    }
+    void color
+  }
+
+  // ------------------------------------------------------------------- frame
+  markMove(x: number, z: number) {
+    this.moveMarker.position.set(x, .06, z)
+    this.moveT = 0
+  }
+
+  setSelection(sel: Selection) {
+    const pad = sel.pad ?? -1
+    if (pad >= 0) {
+      const p = this.engine.level.map.pads[pad]
+      this.padRing.position.set(p.x, .3, p.z)
+      this.padRing.visible = true
+    } else this.padRing.visible = false
+    if (sel.range) {
+      const { x, z, r } = sel.range
+      for (const o of [this.rangeRing, this.rangeDisc]) {
+        o.position.set(x, .07, z)
+        o.scale.set(r, 1, r)
+        o.visible = true
+        ;(o.material as THREE.MeshBasicMaterial).color.set(sel.range.color ?? '#ffffff')
+      }
+    } else { this.rangeRing.visible = false; this.rangeDisc.visible = false }
+    if (sel.rally) { this.rallyFlag.position.set(sel.rally.x, 0, sel.rally.z); this.rallyFlag.visible = true } else this.rallyFlag.visible = false
+    if (sel.cursor) {
+      this.cursorRing.position.set(sel.cursor.x, .09, sel.cursor.z)
+      this.cursorRing.scale.set(sel.cursor.r, 1, sel.cursor.r)
+      ;(this.cursorRing.material as THREE.MeshBasicMaterial).color.set(sel.cursor.ok ? '#9ff2ff' : '#ff6a6a')
+      this.cursorRing.visible = true
+    } else this.cursorRing.visible = false
+  }
+
+  frame(dt: number) {
+    this.time += dt
+    const e = this.engine
+    this.placeCamera(dt)
+    this.camera.updateMatrixWorld()
+    this.syncTowers(dt)
+    this.drawEnemies(dt)
+    this.drawUnits()
+    this.drawHero(dt)
+    this.drawProjectiles(dt)
+    this.drawZones()
+    this.drawBarriers()
+    this.drawBars()
+    this.drawMeteors(dt)
+    this.drawWorldChanges(dt)
+    this.drawVignettes(dt)
+    this.drawJams(dt)
+    this.drawPads(dt)
+    this.drawLobs(dt)
+    this.drawSkyfire(dt)
+    this.drawBubbles(dt)
+    if (this.castleHit > 0) {
+      this.castleHit -= dt
+      this.castle.position.x = this.castleHome.x + Math.sin(this.time * 60) * this.castleHit * .12
+    } else this.castle.position.x = this.castleHome.x
+    if (this.moveT < .8) {
+      this.moveT += dt
+      this.moveMarker.visible = true
+      const k = this.moveT / .8
+      this.moveMarker.scale.setScalar(1 + k)
+      ;(this.moveMarker.material as THREE.MeshBasicMaterial).opacity = .9 * (1 - k)
+    } else this.moveMarker.visible = false
+    if (this.rangeRing.visible) (this.rangeDisc.material as THREE.MeshBasicMaterial).opacity = .1 + Math.sin(this.time * 3) * .03
+    this.padRing.rotation.y += dt * .8
+    if (this.celebrate > 0) this.fireworks(dt)
+    this.scenery.update(dt, this.time)
+    this.ambience.update(dt, this.time, this.target, this.distance)
+    // Lightning brightens the whole valley for a moment.
+    this.hemi.intensity = this.look.hemiIntensity * (1 + this.ambience.flash * 1.4)
+    if (this.shadowDue > 0) {
+      this.shadowDue -= dt
+      if (this.shadowDue <= 0) this.renderer.shadowMap.needsUpdate = true
+    }
+    this.fx.update(dt, this.camera, this.width, this.height)
+    this.renderer.render(this.scene, this.camera)
+  }
+
+  private fireworks(dt: number) {
+    const before = this.celebrate
+    this.celebrate -= dt
+    if (Math.floor(before * 4) === Math.floor(this.celebrate * 4)) return
+    const { castle } = this.engine.level.map
+    const x = castle.x + (Math.random() - .5) * 14, z = castle.z + (Math.random() - .5) * 10, y = 5 + Math.random() * 4
+    const colors = ['#ff5d73', '#ffd166', '#7bdff2', '#b388ff', '#8ce99a']
+    const color = colors[Math.floor(Math.random() * colors.length)]
+    this.fx.sprite('firework', x, y - 1.5, z, 4.5)
+    this.fx.burst(x, y, z, color, 46, 7, { size: .32, life: 1.2, gravity: 3, drag: 1.2 })
+    this.fx.ring(x, z, .5, 4, color, .8, .5, .1)
+  }
+
+  private syncTowers(dt: number) {
+    const live = new Set<number>()
+    for (const t of this.engine.towers) {
+      if (!t) continue
+      live.add(t.id)
+      let view = this.towerViews.get(t.id)
+      if (!view) {
+        view = this.buildTowerView(t)
+        view.group.traverse(o => { o.castShadow = true })
+        this.towerViews.set(t.id, view)
+        this.refreshShadows()
+      }
+      view.tower = t
+      this.refreshTowerView(view)
+      // Construction rise and upgrade bounce.
+      const build = t.buildT > 0 && t.level === 1 && !t.spec ? 1 - t.buildT / .6 : 1
+      if (view.bounce > 0) view.bounce = Math.max(0, view.bounce - dt * 2.4)
+      const b = Math.sin(view.bounce * Math.PI) * .12
+      view.group.scale.set(1 + b, Math.max(.05, build) * (1 + b * .6), 1 + b)
+      if (view.head) {
+        if (AIMED.includes(t.kind)) {
+          let diff = t.aim - view.head.rotation.y
+          diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+          view.head.rotation.y += diff * Math.min(1, dt * 10)
+          const kick = t.fireAnim < .14 ? (1 - t.fireAnim / .14) * .14 : 0
+          view.head.position.set(-Math.sin(view.head.rotation.y) * kick, view.headY, -Math.cos(view.head.rotation.y) * kick)
+        } else if (SPINNING.includes(t.kind)) {
+          view.head.rotation.y += dt * (t.target >= 0 ? 2.4 : .8)
+          view.head.position.y = view.headY + Math.sin(this.time * 2 + t.id) * .07 + (t.fireAnim < .2 ? (1 - t.fireAnim / .2) * .12 : 0)
+        } else if (t.kind === 'quake') {
+          // The hammer rests on its strike plate: it rises after each blow and slams down on the next.
+          const lift = Math.min(1, Math.max(0, (t.fireAnim - .06) / .5))
+          view.head.position.y = view.headY + .38 * lift * (2 - lift)
+        } else if (t.kind === 'balloon') {
+          // The envelope on the roof refills after each launch.
+          view.head.scale.setScalar(t.fireAnim < .7 ? .35 + .65 * t.fireAnim / .7 : 1)
+          view.head.position.y = view.headY + Math.sin(this.time * 1.8 + t.id) * .08
+          view.head.rotation.y = Math.sin(this.time * .6 + t.id) * .3
+        }
+      }
+      if (t.stats.soldiers) {
+        // Barracks doors face their rally point.
+        let turn = Math.atan2(t.rallyX - t.x, t.rallyZ - t.z) - view.group.rotation.y
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn))
+        view.group.rotation.y += turn * Math.min(1, dt * 6)
+      }
+      view.lock.visible = t.disabledT > 0
+      if (view.lock.visible) { view.lock.rotation.z += dt * 3; view.lock.position.y = 3 + Math.sin(this.time * 4) * .1 }
+    }
+    for (const [id, view] of this.towerViews) {
+      if (live.has(id)) continue
+      this.dynamic.remove(view.group)
+      view.trim.dispose()
+      this.towerViews.delete(id)
+      this.refreshShadows()
+    }
+  }
+
+  private drawEnemies(dt: number) {
+    for (const b of this.enemyBatches.values()) b.begin()
+    this.shadows.begin()
+    this.shields.begin()
+    this.guardRings.begin()
+    const seen = new Set<number>()
+    const e = this.engine
+    for (const en of e.enemies) {
+      const def = en.def
+      seen.add(en.id)
+      const model = def.model
+      const flyer = !!def.flying
+      const batch = this.enemyBatch(model)
+      const walk = en.moving ? Math.abs(Math.sin((this.time + en.id * .37) * 7 * Math.min(1.6, def.speed))) : 0
+      const lunge = en.attackAnim < .25 ? Math.sin(en.attackAnim / .25 * Math.PI) * .18 : 0
+      const scale = def.scale
+      const y = flyer ? en.y + (FLYER_ALTITUDE_FIX[model] ?? 0) * scale : walk * .08 * scale
+      _q.setFromEuler(_e.set(flyer ? .08 : 0, en.heading, en.moving && !flyer ? (walk - .5) * .08 : 0))
+      _m.compose(_v.set(en.x + Math.sin(en.heading) * lunge, y, en.z + Math.cos(en.heading) * lunge), _q, _s.setScalar(scale))
+      _c.set(def.tint ?? '#ffffff')
+      if (en.flash > 0) _c.setRGB(2.2, 2.2, 2.2)
+      else if (en.stunT > 0) _c.multiply(STATUS.stun)
+      else if (en.slowT > 0 && en.slowF < .95) _c.multiply(STATUS.slow)
+      else if (en.burnT > 0) _c.multiply(STATUS.burn)
+      else if (en.poisonT > 0) _c.multiply(STATUS.poison)
+      else if (en.hasteT > 0) _c.multiply(STATUS.haste)
+      else if (en.markT > 0) _c.multiply(STATUS.mark)
+      batch.push(_m, _c)
+      if (flyer) {
+        const mount = WING_MOUNT[model]
+        const flap = Math.sin((this.time + en.id * .21) * (model === 'dragon' ? 4.5 : model === 'bat' ? 16 : 9)) * (model === 'dragon' ? .45 : .6)
+        _m2.compose(_v.set(mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), flap), _s.set(1, 1, 1))
+        this.enemyBatches.get(model + ':wingR')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+        _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), -flap), _s.set(1, 1, 1))
+        this.enemyBatches.get(model + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+      }
+      const shadowSize = (flyer ? .8 : 1) * scale * (model === 'dragon' || model === 'hydra' || model === 'demon' ? 2.4 : model === 'golem' || model === 'ogre' ? 1.5 : 1)
+      _m.compose(_v.set(en.x, .045, en.z), _q.identity(), _s.set(shadowSize, 1, shadowSize))
+      this.shadows.push(_m, _white)
+      if (en.shieldT > 0) {
+        // def.height is already the height in the world, scale included.
+        const r = def.height * .7
+        _m.compose(_v.set(en.x, y + def.height * .5, en.z), _q.identity(), _s.setScalar(r))
+        this.shields.push(_m, _c.set(def.shield?.type === 'magic' ? '#b48cff' : '#ffd27a'))
+      }
+      if (def.guard) {
+        // Shield bearers show how far their protection reaches.
+        const r = def.guard.r * (1 + Math.sin(this.time * 3 + en.id) * .03)
+        _m.compose(_v.set(en.x, .07, en.z), _q.identity(), _s.set(r, 1, r))
+        this.guardRings.push(_m, _white)
+      } else if (en.guard > 0 && Math.random() < dt * 2.5) {
+        const a = Math.random() * Math.PI * 2
+        this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + def.height * .6, z: en.z + Math.sin(a) * .35, vy: .5, life: .45, size: .18, color: '#9fd8ff', gravity: 0 })
+      }
+      if (en.stunT > 0 && Math.random() < dt * 8) {
+        const a = this.time * 6 + en.id
+        this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + def.height + .2, z: en.z + Math.sin(a) * .35, life: .3, size: .22, color: '#ffe066', gravity: 0 })
+      }
+      if (en.burnT > 0 && Math.random() < dt * 10) {
+        this.fx.particle({ x: en.x + (Math.random() - .5) * .4, y: y + def.height * .6, z: en.z + (Math.random() - .5) * .4, vy: 1.4, life: .45, size: .3, endSize: .05, color: '#ff8a2a' })
+      }
+      if (en.poisonT > 0 && Math.random() < dt * 6) {
+        this.fx.particle({ x: en.x, y: y + def.height * .5, z: en.z, vy: .8, life: .5, size: .25, color: '#8be05a' })
+      }
+      this.lastEnemies.set(en.id, {
+        model, x: en.x, y, z: en.z, heading: en.heading, scale, flying: flyer, tint: def.tint,
+        gate: en.dist >= e.paths[en.path].length - .6,
+      })
+    }
+    // The final boss visiting early: untargetable, shimmering, followed by its own shadow.
+    const cameo = e.cameo
+    if (cameo) {
+      const def = ENEMIES[cameo.kind]
+      const model = def.model
+      const flyer = !!def.flying
+      const batch = this.enemyBatch(model)
+      const scale = def.scale
+      const walk = cameo.phase !== 'summon' ? Math.abs(Math.sin(this.time * 6)) : 0
+      const y = flyer ? cameo.y + (FLYER_ALTITUDE_FIX[model] ?? 0) * scale : walk * .08 * scale
+      _q.setFromEuler(_e.set(flyer ? .08 : 0, cameo.heading, 0))
+      _m.compose(_v.set(cameo.x, y, cameo.z), _q, _s.setScalar(scale))
+      const pulse = .5 + Math.sin(this.time * 5) * .5
+      _c.set(def.tint ?? '#ffffff').multiply(_c2.setRGB(1 + .35 * pulse, .82, 1 + .55 * pulse))
+      batch.push(_m, _c)
+      if (flyer) {
+        const mount = WING_MOUNT[model]
+        const flap = Math.sin(this.time * (model === 'dragon' ? 4.5 : 9)) * .45
+        _m2.compose(_v.set(mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), flap), _s.set(1, 1, 1))
+        this.enemyBatches.get(model + ':wingR')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+        _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), -flap), _s.set(1, 1, 1))
+        this.enemyBatches.get(model + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+      }
+      const size = scale * (flyer ? 1.6 : 1.5)
+      _m.compose(_v.set(cameo.x, .045, cameo.z), _q.identity(), _s.set(size, 1, size))
+      this.shadows.push(_m, _white)
+      if (Math.random() < dt * 16) {
+        const a = Math.random() * Math.PI * 2, r = scale * .6
+        this.fx.particle({ x: cameo.x + Math.cos(a) * r, y: y + .2, z: cameo.z + Math.sin(a) * r, vy: 1.6, life: .8, size: .4, endSize: .05, color: '#b06cff' })
+      }
+    }
+    // Defeated enemies sink and fade for a moment.
+    for (const [id, last] of this.lastEnemies) {
+      if (seen.has(id)) continue
+      this.lastEnemies.delete(id)
+      if (!last.gate) this.ghosts.push({ ...last, t: 0 })
+    }
+    for (let i = 0; i < this.ghosts.length; i++) {
+      const g = this.ghosts[i]
+      g.t += dt
+      if (g.t > .5) { this.ghosts.splice(i--, 1); continue }
+      const k = g.t / .5
+      const batch = this.enemyBatch(g.model)
+      _q.setFromEuler(_e.set(g.flying ? 0 : -k * 1.2, g.heading, 0))
+      _m.compose(_v.set(g.x, g.flying ? g.y * (1 - k) : -k * .4 * g.scale, g.z), _q, _s.setScalar(g.scale * (1 - k * .5)))
+      _c.set(g.tint ?? '#ffffff').multiplyScalar(.5 - k * .3)
+      batch.push(_m, _c)
+      if (g.flying) {
+        const mount = WING_MOUNT[g.model]
+        _m2.compose(_v.set(mount[0], mount[1], mount[2]), _q.identity(), _s.set(1, 1, 1))
+        this.enemyBatches.get(g.model + ':wingR')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+        _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.identity(), _s.set(1, 1, 1))
+        this.enemyBatches.get(g.model + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+      }
+    }
+    for (const b of this.enemyBatches.values()) b.end()
+    this.shields.end()
+    this.guardRings.end()
+  }
+
+  private drawUnits() {
+    for (const b of this.unitBatches.values()) b.begin()
+    for (const u of this.engine.units) {
+      if (u.dead || u.role === 'hero') continue
+      const model = u.model === 'hero' ? 'footman' : u.model
+      const batch = this.unitBatch(model)
+      const walk = u.moving ? Math.abs(Math.sin((this.time + u.id * .3) * 8)) : 0
+      const lunge = u.attackAnim < .22 ? Math.sin(u.attackAnim / .22 * Math.PI) * .16 : 0
+      _q.setFromEuler(_e.set(0, u.heading, u.moving ? (walk - .5) * .1 : 0))
+      const lift = model === 'angel' ? .35 + Math.sin(this.time * 3 + u.id) * .08 : walk * .07
+      _m.compose(_v.set(u.x + Math.sin(u.heading) * lunge, lift, u.z + Math.cos(u.heading) * lunge), _q, _s.setScalar(u.scale))
+      _c.set(u.tint ?? '#ffffff')
+      if (u.stunT > 0) _c.multiply(STATUS.stun)
+      if (u.lifeT !== Infinity && u.lifeT < 2) _c.multiplyScalar(.6 + .4 * Math.abs(Math.sin(this.time * 10)))
+      batch.push(_m, _c)
+      _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(u.scale * (model === 'cavalry' ? 1.3 : .9), 1, u.scale * (model === 'cavalry' ? 1.5 : .9)))
+      this.shadows.push(_m, _white)
+    }
+    // Bomber balloons drift over the map.
+    for (const b of this.engine.balloons) {
+      const batch = this.unitBatch('airship')
+      const tower = this.engine.towerById(b.tower)
+      _q.setFromEuler(_e2.set(Math.sin(this.time * 1.6 + b.id) * .06, b.heading, Math.cos(this.time * 1.3 + b.id) * .05, 'YXZ'))
+      _m.compose(_v.set(b.x, b.y, b.z), _q, _s.setScalar(.8))
+      batch.push(_m, tower && this.engine.jammed(tower) ? _c.set('#9fb4c8') : _c.setRGB(1, 1, 1))
+      _m.compose(_v.set(b.x, .045, b.z), _q.identity(), _s.set(1.1, 1, 1.1))
+      this.shadows.push(_m, _white)
+    }
+    // The engineer's turrets: a base and a gun head that swings to its target.
+    for (const p of this.engine.posts) {
+      const fade = p.lifeT < 2 ? .6 + .4 * Math.abs(Math.sin(this.time * 10)) : 1
+      _c.setRGB(fade, fade, fade)
+      _m.compose(_v.set(p.x, 0, p.z), _q.identity(), _s.setScalar(1))
+      this.unitBatch('gunturret').push(_m, _c)
+      if (this.lib.has('gunturret', 'head')) {
+        _q.setFromEuler(_e.set(0, p.aim, 0))
+        _m.compose(_v.set(p.x, .85, p.z), _q, _s.setScalar(1))
+        this.postHeads().push(_m, _c)
+      }
+      _m.compose(_v.set(p.x, .045, p.z), _q.identity(), _s.set(1, 1, 1))
+      this.shadows.push(_m, _white)
+    }
+    for (const b of this.unitBatches.values()) b.end()
+  }
+  private postHeadBatch: JointBatch | null = null
+  /** Gun heads of the engineer's turrets, kept in the soldier batches so they begin and end with them. */
+  private postHeads() {
+    if (!this.postHeadBatch) {
+      const g = this.lib.get('gunturret', 'head')
+      this.postHeadBatch = new JointBatch([g.solid, g.glow], [this.solid, this.glow], this.dynamic, 4)
+      this.unitBatches.set('gunturret:head', this.postHeadBatch)
+      this.postHeadBatch.begin()
+    }
+    return this.postHeadBatch
+  }
+
+  private drawHero(dt: number) {
+    const h = this.engine.hero
+    const u = h.unit
+    const view = this.hero
+    view.group.visible = !u.dead
+    if (u.dead) { this.shadows.end(); return }
+    view.group.position.set(u.x, 0, u.z)
+    const dragon = h.dragonT > 0
+    view.body.visible = !dragon
+    view.drake.visible = dragon
+    const ring = view.ring.material as THREE.MeshBasicMaterial
+    ring.color.set(dragon ? '#ff8a3a' : h.def.color)
+    ring.opacity = .55 + Math.sin(this.time * 4) * .2
+    if (dragon) {
+      let diff = u.heading - view.drake.rotation.y
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+      view.drake.rotation.y += diff * Math.min(1, dt * 8)
+      view.drake.position.y = 2.1 + Math.sin(this.time * 3) * .15
+      view.drake.rotation.x = u.moving ? .12 : 0
+      const flap = Math.sin(this.time * (u.moving ? 9 : 6)) * .55
+      view.wingR.rotation.z = flap
+      view.wingL.rotation.z = -flap
+      if (u.attackAnim < .15) view.drake.rotation.x -= .15 * (1 - u.attackAnim / .15)
+      if (Math.random() < dt * 10) {
+        this.fx.particle({ x: u.x + (Math.random() - .5) * .6, y: view.drake.position.y + .3, z: u.z + (Math.random() - .5) * .6, vy: -.6,
+          life: .5, size: .25, endSize: .02, color: Math.random() < .5 ? '#ff8a2a' : '#ffd24a' })
+      }
+      _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(2, 1, 2))
+      this.shadows.push(_m, _white)
+      this.shadows.end()
+      return
+    }
+    const walk = u.moving ? Math.abs(Math.sin(this.time * 9)) : 0
+    if (this.spin > 0) {
+      this.spin -= dt
+      view.body.rotation.y += dt * 26
+    } else {
+      let diff = u.heading - view.body.rotation.y
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+      view.body.rotation.y += diff * Math.min(1, dt * 14)
+    }
+    view.body.position.y = walk * .08
+    const a = u.attackAnim
+    view.arm.rotation.x = a < .12 ? -1.4 * (a / .12) : a < .3 ? -1.4 + 2 * ((a - .12) / .18) : a < .55 ? .6 * (1 - (a - .3) / .25) : u.moving ? Math.sin(this.time * 9) * .35 : 0
+    _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(1, 1, 1))
+    this.shadows.push(_m, _white)
+    this.shadows.end()
+  }
+
+  private drawProjectiles(_dt: number) {
+    for (const b of this.projectileBatches.values()) b.begin()
+    const seen = new Set<number>()
+    for (const p of this.engine.projectiles) {
+      seen.add(p.id)
+      const batch = this.projectileBatch(p.style)
+      let prev = this.prevProjectile.get(p.id)
+      if (!prev) { prev = new THREE.Vector3(p.sx, p.sy, p.sz); this.prevProjectile.set(p.id, prev) }
+      _v.set(p.x - prev.x, p.y - prev.y, p.z - prev.z)
+      if (_v.lengthSq() > 1e-6) {
+        _v.normalize()
+        _q.setFromUnitVectors(_fwd, _v)
+      } else _q.identity()
+      const spin = p.style === 'element' || p.style === 'magic' || p.style === 'hero' || p.style === 'dragon'
+      if (spin) _q.multiply(_q2.setFromEuler(_e.set(this.time * 7, this.time * 5, 0)))
+      _m.compose(_v.set(p.x, p.y, p.z), _q, _s.set(1, 1, 1))
+      _c.set(p.style === 'element' ? ELEMENT_COLORS[p.element] : '#ffffff')
+      batch.push(_m, _c)
+      this.trail(p)
+      prev.set(p.x, p.y, p.z)
+    }
+    for (const id of this.prevProjectile.keys()) if (!seen.has(id)) this.prevProjectile.delete(id)
+    for (const b of this.projectileBatches.values()) b.end()
+    // Mines
+    this.mineBatch.begin()
+    for (const m of this.engine.mines) {
+      _m.compose(_v.set(m.x, 0, m.z), _q.identity(), _s.set(1, 1, 1))
+      this.mineBatch.push(_m, _c.setRGB(1, 1, 1))
+      if (Math.random() < .03) this.fx.particle({ x: m.x, y: .2, z: m.z, life: .3, size: .25, color: '#ff4040' })
+    }
+    this.mineBatch.end()
+  }
+  private trail(p: Projectile) {
+    if (p.style === 'magic' || p.style === 'element' || p.style === 'hero' || p.style === 'boneBolt') {
+      const color = p.style === 'element' ? ELEMENT_COLORS[p.element] : p.style === 'hero' ? '#fff1a8' : p.style === 'boneBolt' ? '#9dff7a' : '#b98cff'
+      this.fx.particle({ x: p.x, y: p.y, z: p.z, life: .25, size: .28, endSize: .02, color })
+    } else if (p.style === 'bomb' && Math.random() < .5) {
+      this.fx.particle({ x: p.x, y: p.y + .25, z: p.z, life: .25, size: .2, color: '#ffcf5a' })
+    } else if (p.style === 'cannon' && Math.random() < .3) {
+      this.fx.particle({ x: p.x, y: p.y, z: p.z, life: .4, size: .3, endSize: .5, color: '#9a958e', alpha: .5 }, false)
+    } else if (p.style === 'rocket') {
+      this.fx.particle({ x: p.x, y: p.y, z: p.z, life: .5, size: .28, endSize: .7, color: '#a9a29a', alpha: .55 }, false)
+      this.fx.particle({ x: p.x, y: p.y, z: p.z, life: .14, size: .32, endSize: .05, color: '#ffb347' })
+    } else if (p.style === 'dragon') {
+      this.fx.particle({ x: p.x, y: p.y, z: p.z, life: .3, size: .5, endSize: .05, color: Math.random() < .5 ? '#ff8a2a' : '#ffd24a' })
+    } else if (p.style === 'balloon' && Math.random() < .5) {
+      this.fx.particle({ x: p.x, y: p.y + .2, z: p.z, life: .2, size: .16, color: '#ffcf5a' })
+    }
+  }
+
+  private drawZones() {
+    const zones = this.engine.zones
+    while (this.zones.length < zones.length) {
+      const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff,
+      }))
+      mesh.renderOrder = 2
+      this.dynamic.add(mesh)
+      this.zones.push(mesh)
+    }
+    this.zones.forEach((mesh, i) => {
+      const z = zones[i]
+      mesh.visible = !!z
+      if (!z) return
+      const k = z.t / z.dur
+      mesh.position.set(z.x, .06 + i * .002, z.z)
+      mesh.scale.set(z.r, 1, z.r)
+      const color = z.fx === 'poison' ? '#6fd34a' : z.fx === 'frostnova' ? '#8fdcff' : z.fx === 'darkblast' ? '#9b5cff'
+        : z.fx === 'roots' ? '#7fd05a' : z.fx === 'sanctuary' ? '#ffe58a' : z.fx === 'firestorm' ? '#ff5a1f' : '#ff7a2f'
+      const m = mesh.material as THREE.MeshBasicMaterial
+      m.color.set(color)
+      m.opacity = (.32 + Math.sin(this.time * 6 + i) * .06) * (k > .8 ? (1 - k) * 5 : 1)
+      if (Math.random() < .35) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * z.r
+        this.fx.particle({ x: z.x + Math.cos(a) * r, y: .15, z: z.z + Math.sin(a) * r, vy: z.pull ? 0 : .9,
+          vx: z.pull ? -Math.cos(a) * 2 : 0, vz: z.pull ? -Math.sin(a) * 2 : 0, life: .6, size: .35, color })
+      }
+    })
+  }
+
+  private drawBarriers() {
+    const live = new Set<number>()
+    for (const b of this.engine.barriers) {
+      live.add(b.id)
+      let view = this.barrierViews.get(b.id)
+      if (!view) {
+        const group = this.staticModel(b.kind, '#8b6a45', 'prop')
+        if (this.lib.has(b.kind, 'trim')) for (const m of this.meshesFor(b.kind, 'trim', this.heroTrim)) group.add(m)
+        let head: THREE.Group | null = null
+        const mount = WALL_HEAD[b.kind]
+        if (mount !== undefined && this.lib.has(b.kind, 'head')) {
+          head = new THREE.Group()
+          for (const m of this.meshesFor(b.kind, 'head')) head.add(m)
+          head.position.y = mount
+          group.add(head)
+        }
+        group.traverse(o => { o.castShadow = true })
+        group.position.set(b.x, 0, b.z)
+        group.rotation.y = b.rot
+        this.dynamic.add(group)
+        view = { group, head }
+        this.barrierViews.set(b.id, view)
+        this.refreshShadows()
+      }
+      const hurt = b.kind === 'spikes' ? 0 : 1 - b.hp / b.maxHp
+      view.group.position.x = b.x + (hurt > 0 ? Math.sin(this.time * 40) * .02 * hurt : 0)
+      if (view.head && b.aims.length) {
+        // The gun turns toward whatever it last shot at.
+        let diff = b.aims[0] - b.rot - view.head.rotation.y
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+        view.head.rotation.y += diff * .2
+      }
+    }
+    for (const [id, view] of this.barrierViews) {
+      if (live.has(id)) continue
+      this.dynamic.remove(view.group)
+      this.barrierViews.delete(id)
+      this.refreshShadows()
+    }
+  }
+
+  private drawBars() {
+    this.hpBack.begin()
+    this.hpFill.begin()
+    const q = this.camera.quaternion
+    const right = _v3.set(1, 0, 0).applyQuaternion(q)
+    const bar = (x: number, y: number, z: number, ratio: number, width: number, color: THREE.Color) => {
+      _m.compose(_v.set(x, y, z), q, _s.set(width + .06, 1.6, 1))
+      this.hpBack.push(_m, _white)
+      const w = width * Math.max(0, Math.min(1, ratio))
+      _m.compose(_v.set(x - right.x * (width - w) / 2, y - right.y * (width - w) / 2, z - right.z * (width - w) / 2), q, _s.set(Math.max(.001, w), 1, 1))
+      this.hpFill.push(_m, color)
+    }
+    for (const en of this.engine.enemies) {
+      if (en.hp >= en.maxHp && !en.def.boss) continue
+      const s = en.def.scale
+      const y = (en.def.flying ? en.y + (FLYER_ALTITUDE_FIX[en.def.model] ?? 0) * s : 0) + en.def.height + .35
+      const ratio = en.hp / en.maxHp
+      bar(en.x, y, en.z, ratio, en.def.boss ? 1.6 : .8, _c2.setHSL(ratio * .33, .85, .5))
+    }
+    for (const u of this.engine.units) {
+      if (u.dead || u.hp >= u.maxHp) continue
+      const top = u.role === 'hero' ? (this.engine.hero.dragonT > 0 ? 4.4 : 2.25 * u.scale) : 1.35 * u.scale
+      bar(u.x, top, u.z, u.hp / u.maxHp, u.role === 'hero' ? .9 : .6, _c2.set(u.role === 'hero' ? '#ffd166' : '#5fb2ff'))
+    }
+    for (const b of this.engine.barriers) {
+      if (b.kind === 'spikes' || b.hp >= b.maxHp) continue
+      bar(b.x, WALL_BAR[b.kind] ?? 1.8, b.z, b.hp / b.maxHp, b.kind === 'fortress' ? 1.8 : 1.2, _c2.set('#d9b38c'))
+    }
+    this.hpBack.end()
+    this.hpFill.end()
+  }
+
+  private drawMeteors(dt: number) {
+    for (let i = 0; i < this.meteors.length; i++) {
+      const m = this.meteors[i]
+      m.t += dt
+      const k = Math.min(1, m.t / .85)
+      const x = m.x - 6 * (1 - k), y = 14 * (1 - k) + .3, z = m.z - 4 * (1 - k)
+      for (let j = 0; j < 3; j++) {
+        this.fx.particle({ x: x + (Math.random() - .5) * .4, y: y + (Math.random() - .5) * .4, z: z + (Math.random() - .5) * .4, life: .35,
+          size: 1.1 - j * .25, endSize: .1, color: j === 0 ? '#ffe08a' : '#ff6a2a' })
+      }
+      if (k >= 1) this.meteors.splice(i--, 1)
+    }
+  }
+
+  // ------------------------------------------------------- changing world
+  private drawWorldChanges(dt: number) {
+    for (const cave of this.caveViews) {
+      if (cave.shake <= 0 || !cave.seal) continue
+      cave.shake -= dt
+      cave.seal.position.x = cave.shake > 0 ? Math.sin(this.time * 47) * .05 : 0
+      cave.seal.position.z = cave.shake > 0 ? Math.cos(this.time * 39) * .03 : 0
+      if (Math.random() < dt * 10) {
+        const p = cave.group.localToWorld(_v4.set((Math.random() - .5) * 1.6, .2, .4))
+        this.fx.particle({ x: p.x, y: p.y, z: p.z, vy: .8, life: .9, size: .45, endSize: .9, color: '#a08a6e', alpha: .5, gravity: 1 }, false)
+      }
+    }
+    // The node the hero is chopping.
+    const h = this.engine.hero
+    const target = h.harvest >= 0 ? this.engine.nodes[h.harvest] : null
+    if (target?.alive && !h.unit.dead) {
+      const r = target.r + .45
+      this.harvestRing.visible = true
+      this.harvestRing.position.set(target.x, .08, target.z)
+      this.harvestRing.scale.set(r, 1, r)
+      ;(this.harvestRing.material as THREE.MeshBasicMaterial).opacity = .55 + Math.sin(this.time * 6) * .25
+    } else this.harvestRing.visible = false
+    for (const [id, anim] of this.nodeAnim) {
+      const node = this.engine.nodes[id]
+      if (!node) { this.nodeAnim.delete(id); continue }
+      if (anim.fall > 0) {
+        anim.fall += dt
+        const t = anim.fall
+        if (node.kind === 'wood') {
+          const k = Math.min(1, t / .8)
+          const fade = Math.max(0, Math.min(1, (t - .8) / .55))
+          if (t >= .8 && anim.shake >= 0) {
+            anim.shake = -1
+            const fx = node.x + Math.sin(anim.dir) * node.h * .6, fz = node.z + Math.cos(anim.dir) * node.h * .6
+            this.fx.burst(fx, .3, fz, '#a08a6e', 12, 3, { size: .4, additive: false, gravity: 4, life: .8 })
+            this.fx.burst(fx, .8, fz, '#5f9a3a', 10, 3, { size: .2, additive: false, gravity: 7, life: .7 })
+          }
+          this.placeNode(node, k * k * Math.PI / 2 * .95, anim.dir, fade * .3, 1 - fade, 1)
+          if (t > 1.35) { this.placeNode(node, 0, 0, 0, 0, 0); this.nodeAnim.delete(id); this.addStump(node); this.refreshShadows() }
+        } else {
+          const k = Math.min(1, t / .45)
+          this.placeNode(node, 0, 0, 0, 1 - k * .4, 1 - k)
+          if (t > .45) { this.placeNode(node, 0, 0, 0, 0, 0); this.nodeAnim.delete(id); this.refreshShadows() }
+        }
+      } else if (anim.shake > 0) {
+        anim.shake -= dt
+        this.placeNode(node, Math.sin(this.time * 48) * .07 * Math.max(0, anim.shake / .3), id * 1.3, 0, 1, 1)
+      } else {
+        this.placeNode(node, 0, 0, 0, 1, 1)
+        this.nodeAnim.delete(id)
+      }
+    }
+    for (const [id, t0] of this.nodePop) {
+      const view = this.nodeViews.get(id)
+      const t = t0 + dt
+      if (!view || t > .4) { if (view) view.scale.setScalar(.95); this.nodePop.delete(id); continue }
+      this.nodePop.set(id, t)
+      const k = t / .4
+      view.scale.setScalar(.95 * (k < .7 ? k / .7 * 1.15 : 1.15 - (k - .7) / .3 * .15))
+    }
+    for (let i = 0; i < this.boulders.length; i++) {
+      const b = this.boulders[i]
+      b.t += dt
+      const t = b.t - b.delay
+      if (t < 0) continue
+      const k = Math.min(1, t / .35)
+      b.group.visible = true
+      b.group.position.set(b.x - (1 - k) * 2, 11 * (1 - k * k), b.z - (1 - k) * 1.2)
+      b.group.rotation.set(t * 6, t * 4, 0)
+      if (k < 1) continue
+      this.fx.sprite('blast', b.x, 0, b.z, 2.6)
+      this.fx.burst(b.x, .5, b.z, '#7d6a55', 16, 5, { size: .3, additive: false, gravity: 12, life: .8 })
+      this.shake(.2)
+      this.dynamic.remove(b.group)
+      this.boulders.splice(i--, 1)
+    }
+  }
+  private placeNode(node: { id: number; decor: number; x: number; z: number }, tilt: number, dir: number, sink: number, scale: number, yScale: number) {
+    const slot = node.decor >= 0 ? this.decorSlots[node.decor] : null
+    const view = slot ? null : this.nodeViews.get(node.id)
+    if (!slot && !view) return
+    const yaw = slot ? slot.rot : (view!.userData.rot as number | undefined) ?? (view!.userData.rot = view!.rotation.y)
+    const base = slot ? slot.scale : .95
+    _q.setFromAxisAngle(_axis.set(Math.cos(dir), 0, -Math.sin(dir)), tilt).multiply(_q2.setFromAxisAngle(_up, yaw))
+    _v.set(node.x, -sink, node.z)
+    _s.set(base * scale, base * scale * yScale, base * scale)
+    if (slot) {
+      _m.compose(_v, _q, _s)
+      for (const mesh of slot.meshes) { mesh.setMatrixAt(slot.k, _m); mesh.instanceMatrix.needsUpdate = true }
+    } else if (view) {
+      view.position.copy(_v)
+      view.quaternion.copy(_q)
+      view.scale.copy(_s)
+      view.visible = scale > 0
+    }
+  }
+  private addStump(node: { x: number; z: number; decor: number }) {
+    const scale = node.decor >= 0 ? this.decorSlots[node.decor]?.scale ?? 1 : 1
+    let stump: THREE.Object3D
+    if (this.lib.has('stump')) stump = this.staticModel('stump', '#7a5230', 'prop')
+    else stump = new THREE.Mesh(new THREE.CylinderGeometry(.2, .24, .22, 7).translate(0, .11, 0), new THREE.MeshLambertMaterial({ color: 0x7a5230 }))
+    stump.position.set(node.x, 0, node.z)
+    stump.scale.setScalar(scale * .9)
+    stump.rotation.y = node.x * 3.1
+    this.world.add(stump)
+  }
+
+  // ------------------------------------------------------------- vignettes
+  private actor(model: string, limb: 'arm' | 'head' | null, socket: [number, number, number], color: string, scale = 1): Actor {
+    const group = new THREE.Group()
+    group.rotation.order = 'YXZ'
+    const joint = this.lib.has(model, 'body') ? 'body' : 'root'
+    let part: THREE.Group | null = null
+    if (this.lib.has(model, joint)) {
+      for (const m of this.meshesFor(model, joint)) group.add(m)
+      if (limb && this.lib.has(model, limb)) {
+        part = new THREE.Group()
+        for (const m of this.meshesFor(model, limb)) part.add(m)
+        part.position.set(socket[0], socket[1], socket[2])
+        group.add(part)
+      }
+    } else {
+      const body = new THREE.Mesh(fallbackGeometry('unit', color), this.solid)
+      body.scale.setScalar(.8)
+      group.add(body)
+    }
+    group.scale.setScalar(scale)
+    return { group, limb: part }
+  }
+  private prop(model: string, color: string, x: number, z: number, rot = 0, scale = 1) {
+    const g = this.staticModel(model, color, 'prop')
+    g.position.set(x, 0, z)
+    g.rotation.y = rot
+    g.scale.setScalar(scale)
+    return g
+  }
+  private disc(r: number, color: string, y: number, x = 0, z = 0) {
+    const mesh = new THREE.Mesh(new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color }))
+    mesh.position.set(x, y, z)
+    return mesh
+  }
+  /** Small looping scenes beside the roads: purely for show, they never touch the game. */
+  private buildVignettes() {
+    const map = this.engine.level.map
+    map.vignettes.forEach((v, index) => {
+      const root = new THREE.Group()
+      root.position.set(v.x, 0, v.z)
+      root.rotation.y = v.rot
+      const view: VignetteView = { v, root, actors: [], props: [], seed: index * 3.7 + v.x * .31, mem: [-1, -1, -1, -1, -1, -1, -1, -1, 0] }
+      const add = <T extends THREE.Object3D>(o: T) => { root.add(o); return o }
+      if (v.kind === 'woodcutter') {
+        const tree = map.biome === 'snow' || map.biome === 'storm' ? 'snowpine' : map.biome === 'meadow' || map.biome === 'swamp' ? 'oak'
+          : map.biome === 'crystal' ? 'mushroom' : 'deadtree'
+        view.props.push(add(this.prop(tree, '#4f8a3c', .8, -.25, .3, 1.05)), add(this.prop('logs', '#8a5a33', -1.25, -.95, .5)),
+          add(this.prop('stump', '#7a5230', -1.35, .95, 1.2, .9)))
+        const worker = this.actor('worker', 'arm', [.2, .72, 0], '#c8442e', 1.05)
+        worker.group.position.set(-.25, 0, .1)
+        worker.group.rotation.y = Math.atan2(1.05, -.35)
+        view.actors.push(worker)
+        add(worker.group)
+      } else if (v.kind === 'hunter') {
+        const hunter = this.actor('hunter', 'arm', [-.19, .74, 0], '#3f6d3a')
+        hunter.group.position.set(-1.9, 0, .3)
+        hunter.group.rotation.y = Math.PI / 2
+        const deer = this.actor('deer', 'head', [0, .62, .32], '#a8743f')
+        deer.group.position.set(1, 0, -.15)
+        deer.group.rotation.y = -Math.PI / 2
+        const arrow = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .5), new THREE.MeshLambertMaterial({ color: 0x6b4a2a }))
+        arrow.rotation.order = 'YXZ'
+        arrow.visible = false
+        view.actors.push(hunter, deer)
+        view.props.push(add(arrow), add(this.prop('bush', '#4f8a3c', -2.2, -.7, 0, .8)))
+        add(hunter.group)
+        add(deer.group)
+      } else if (v.kind === 'penguins') {
+        view.props.push(add(this.disc(.62, '#1b3a5c', .035)))
+        const rim = new THREE.Mesh(new THREE.RingGeometry(.6, .82, 24).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#eef6ff' }))
+        rim.position.y = .03
+        view.props.push(add(rim))
+        for (let i = 0; i < 4; i++) {
+          const pen = this.actor('penguin', null, [0, 0, 0], '#26303a', .95)
+          view.actors.push(pen)
+          add(pen.group)
+        }
+      } else if (v.kind === 'goblins') {
+        view.props.push(add(this.prop('crystal', '#a77bff', 0, -.6, .4, 1.15)), add(this.prop('cart', '#6b5a48', 0, 1.15, Math.PI / 2, .9)))
+        const rail = new THREE.MeshLambertMaterial({ color: 0x5a4a3a })
+        for (const dz of [-.2, .2]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(3.3, .05, .06), rail)
+          bar.position.set(0, .03, 1.15 + dz)
+          view.props.push(add(bar))
+        }
+        for (let i = -3; i <= 3; i++) {
+          const sleeper = new THREE.Mesh(new THREE.BoxGeometry(.12, .03, .6), rail)
+          sleeper.position.set(i * .5, .015, 1.15)
+          view.props.push(add(sleeper))
+        }
+        for (let i = 0; i < 3; i++) {
+          const goblin = this.actor('goblin', 'arm', [.17, .45, 0], '#5f9a3a')
+          view.actors.push(goblin)
+          add(goblin.group)
+        }
+      } else {
+        view.props.push(add(this.disc(1.35, '#3f8fa3', .03)))
+        const bank = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.5, 28).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#7f8f55' }))
+        bank.position.y = .025
+        view.props.push(add(bank))
+        for (let i = 0; i < 3; i++) view.props.push(add(this.disc(.24, '#4f9a3a', .045, FROG_SPOTS[i][0], FROG_SPOTS[i][1])))
+        const reed = new THREE.MeshLambertMaterial({ color: 0x6f8f3a })
+        for (let i = 0; i < 7; i++) {
+          const a = i * .9 + 2.2, h = .55 + (i % 3) * .15
+          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, h, 5).translate(0, h / 2, 0), reed)
+          stalk.position.set(Math.sin(a) * 1.42, 0, Math.cos(a) * 1.42)
+          stalk.rotation.z = (i % 2 ? 1 : -1) * .12
+          view.props.push(add(stalk))
+        }
+        for (let i = 0; i < 4; i++) {
+          const frog = this.actor('frog', null, [0, 0, 0], '#5aa83a')
+          view.actors.push(frog)
+          add(frog.group)
+        }
+      }
+      root.updateMatrixWorld(true)
+      this.world.add(root)
+      this.vignettes.push(view)
+    })
+  }
+  private drawVignettes(dt: number) {
+    for (const view of this.vignettes) {
+      const t = this.time + view.seed
+      if (view.v.kind === 'woodcutter') this.animWoodcutter(view, t, dt)
+      else if (view.v.kind === 'hunter') this.animHunter(view, t, dt)
+      else if (view.v.kind === 'penguins') this.animPenguins(view, t)
+      else if (view.v.kind === 'goblins') this.animGoblins(view, t)
+      else this.animFrogs(view, t)
+    }
+  }
+  private worldOf(view: VignetteView, x: number, y: number, z: number) {
+    const p = view.root.localToWorld(_v4.set(x, y, z))
+    return { x: p.x, y: p.y, z: p.z }
+  }
+  private animWoodcutter(view: VignetteView, time: number, dt: number) {
+    const worker = view.actors[0], tree = view.props[0]
+    const t = time % 9.2
+    let swing = -.15
+    worker.group.rotation.x = 0
+    worker.group.position.y = 0
+    if (t < 6.6) {
+      const c = t % 1.1
+      swing = c < .55 ? -.15 - 2.35 * smooth(c / .55) : c < .68 ? -2.5 + 2.35 * ((c - .55) / .13) : -.15
+      worker.group.rotation.x = c >= .55 && c < .8 ? .12 : 0
+      const beat = Math.floor(t / 1.1)
+      if (c >= .68 && view.mem[0] !== beat) {
+        view.mem[0] = beat
+        view.mem[8] = .35
+        const p = this.worldOf(view, .55, .45, -.15)
+        this.fx.burst(p.x, p.y, p.z, '#c8995a', 5, 2.2, { size: .12, additive: false, gravity: 9, life: .45 })
+      }
+    } else {
+      // A breather: he wipes his brow before the next round.
+      const r = t - 6.6
+      swing = r > .8 && r < 1.7 ? -2.75 + Math.sin(r * 18) * .12 : -.15
+      worker.group.position.y = Math.abs(Math.sin(r * 3)) * .02
+    }
+    if (worker.limb) worker.limb.rotation.x = swing
+    if (view.mem[8] > 0) {
+      view.mem[8] -= dt
+      tree.rotation.z = Math.sin(time * 40) * .035 * Math.max(0, view.mem[8] / .35)
+    } else tree.rotation.z = 0
+  }
+  private animHunter(view: VignetteView, time: number, dt: number) {
+    const [hunter, deer] = view.actors
+    const arrow = view.props[0]
+    const t = time % 10
+    const home = { x: 1, z: -.15 }, far = { x: 2.1, z: -1 }
+    // The bow hangs along the arm, so aiming is a small raise with a twitch as he draws.
+    let aim = -.1
+    if (t >= 1.5 && t < 2.4) aim = -.1 - .5 * smooth((t - 1.5) / .9)
+    else if (t >= 2.4 && t < 3.05) aim = -.6 + Math.sin(t * 40) * .02
+    else if (t >= 3.05 && t < 3.5) aim = -.6 + .5 * smooth((t - 3.05) / .45)
+    else if (t >= 4 && t < 5.6) aim = -2.6 + Math.sin(t * 16) * .18
+    if (hunter.limb) hunter.limb.rotation.x = aim
+    // The arrow always lands just past the deer.
+    if (t >= 3 && t < 7) {
+      arrow.visible = true
+      const k = Math.min(1, (t - 3) / .38)
+      const sx = -1.6, sy = 1, sz = .2, ex = 1.75, ez = .5
+      const y = sy + (.12 - sy) * k + Math.sin(Math.PI * k) * .5
+      arrow.position.set(sx + (ex - sx) * k, y, sz + (ez - sz) * k)
+      const length = Math.hypot(ex - sx, ez - sz)
+      const slope = k < 1 ? ((.12 - sy) + .5 * Math.PI * Math.cos(Math.PI * k)) / length : -.45
+      arrow.rotation.set(-Math.atan(slope), Math.atan2(ex - sx, ez - sz), 0)
+    } else arrow.visible = false
+    let x = home.x, z = home.z, y = 0, face = -Math.PI / 2, head = .85
+    const round = Math.floor(time / 10)
+    if (t < 3.15) {
+      head = t > 1.3 && t < 1.9 ? .85 - .95 * Math.sin((t - 1.3) / .6 * Math.PI) : .85 + Math.sin(t * 5) * .06
+    } else if (t < 3.75) {
+      const k = (t - 3.15) / .6
+      x = home.x + (far.x - home.x) * k
+      z = home.z + (far.z - home.z) * k
+      y = Math.abs(Math.sin(k * Math.PI * 2)) * .45
+      face = Math.atan2(far.x - home.x, far.z - home.z)
+      head = -.25
+      if (view.mem[0] !== round) {
+        view.mem[0] = round
+        const p = this.worldOf(view, home.x, .1, home.z)
+        this.fx.burst(p.x, p.y, p.z, '#a08a6e', 8, 2, { size: .25, additive: false, gravity: 4, life: .6 })
+      }
+    } else if (t < 6.5) {
+      x = far.x; z = far.z
+      face = Math.atan2(home.x - far.x - 1, home.z - far.z)
+      head = t > 5 && t < 5.6 ? .35 : -.15
+    } else if (t < 8.6) {
+      const k = (t - 6.5) / 2.1
+      x = far.x + (home.x - far.x) * k
+      z = far.z + (home.z - far.z) * k
+      face = Math.atan2(home.x - far.x, home.z - far.z)
+      y = Math.abs(Math.sin(k * Math.PI * 6)) * .03
+      head = .1
+    }
+    let diff = face - deer.group.rotation.y
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+    deer.group.rotation.y += diff * Math.min(1, dt * 9)
+    deer.group.position.set(x, y, z)
+    if (deer.limb) deer.limb.rotation.x += (head - deer.limb.rotation.x) * Math.min(1, dt * 8)
+  }
+  private animPenguins(view: VignetteView, time: number) {
+    view.actors.forEach((pen, i) => {
+      const a = i * Math.PI / 2 + .4
+      const rest = { x: Math.sin(a) * 1.75, z: Math.cos(a) * 1.75 }
+      const edge = { x: Math.sin(a) * .75, z: Math.cos(a) * .75 }
+      const clock = time + i * 2
+      const t = clock % 8
+      const cycle = Math.floor(clock / 8)
+      let x = rest.x, z = rest.z, y = 0, pitch = 0, roll = 0, yaw = a + Math.PI, visible = true
+      if (t < 1.4) {
+        const k = t / 1.4
+        x = rest.x + (edge.x - rest.x) * k
+        z = rest.z + (edge.z - rest.z) * k
+        roll = Math.sin(t * 14) * .16
+        y = Math.abs(Math.sin(t * 14)) * .03
+      } else if (t < 1.85) {
+        const k = (t - 1.4) / .45
+        x = edge.x * (1 - k)
+        z = edge.z * (1 - k)
+        y = Math.sin(Math.PI * k) * .45 - k * k * .9
+        pitch = k * 1.7
+      } else if (t < 3.6) {
+        visible = false
+        if (view.mem[i] !== cycle * 2) { view.mem[i] = cycle * 2; this.splash(view) }
+      } else if (t < 4) {
+        const k = (t - 3.6) / .4
+        x = edge.x * k
+        z = edge.z * k
+        y = -.7 * (1 - k) + Math.sin(Math.PI * k) * .7
+        pitch = 1.4 * k
+        yaw = a
+        if (view.mem[i] !== cycle * 2 + 1) { view.mem[i] = cycle * 2 + 1; this.splash(view) }
+      } else if (t < 5) {
+        // Belly slide back to its resting spot.
+        const k = 1 - (1 - (t - 4)) ** 2
+        x = edge.x + (rest.x - edge.x) * k
+        z = edge.z + (rest.z - edge.z) * k
+        pitch = 1.4
+        yaw = a
+      } else if (t < 7.3) {
+        pitch = 1.4
+        yaw = a
+      } else {
+        const k = (t - 7.3) / .7
+        pitch = 1.4 * (1 - smooth(k))
+        yaw = a + Math.PI * smooth(k)
+      }
+      const g = pen.group
+      g.visible = visible
+      g.position.set(x, Math.max(-1, y) + (pitch > 1 ? .08 : 0), z)
+      g.rotation.set(pitch, yaw, roll)
+    })
+  }
+  private splash(view: VignetteView) {
+    const p = this.worldOf(view, 0, .05, 0)
+    this.fx.burst(p.x, p.y + .2, p.z, '#dff4ff', 10, 2.4, { size: .16, additive: false, gravity: 9, life: .55 })
+    this.fx.ring(p.x, p.z, .2, .9, '#cfefff', .45)
+  }
+  private animGoblins(view: VignetteView, time: number) {
+    const [m1, m2, pusher] = view.actors
+    const cart = view.props[1]
+    m1.group.position.set(-.85, 0, -.2)
+    m1.group.rotation.y = Math.atan2(.85, -.4)
+    m2.group.position.set(.85, 0, -.15)
+    m2.group.rotation.y = Math.atan2(-.85, -.45)
+    ;[m1, m2].forEach((m, k) => {
+      const clock = time + k * .45
+      const c = clock % .9
+      if (m.limb) m.limb.rotation.x = c < .45 ? -.2 - 2.2 * smooth(c / .45) : c < .56 ? -2.4 + 2.3 * ((c - .45) / .11) : -.1
+      const beat = Math.floor(clock / .9)
+      if (c >= .56 && view.mem[k] !== beat) {
+        view.mem[k] = beat
+        const p = this.worldOf(view, k ? .3 : -.3, .45, -.45)
+        this.fx.burst(p.x, p.y, p.z, Math.random() < .5 ? '#c58bff' : '#9fe8ff', 4, 2, { size: .12, gravity: 4, life: .4 })
+      }
+    })
+    // The cart rolls along its rails; its goblin walks round it at each end.
+    const t = time % 12
+    let cx = -1.15, px = -1.9, pz = 1.15, face = Math.PI / 2, push = false
+    if (t >= 1.5 && t < 5) { cx = -1.15 + 2.3 * smooth((t - 1.5) / 3.5); px = cx - .75; push = true }
+    else if (t >= 5 && t < 7) {
+      cx = 1.15
+      const k = smooth((t - 5) / 2), angle = Math.PI * (1 - k)
+      px = cx + .75 * Math.cos(angle); pz = 1.15 + .6 * Math.sin(angle)
+      face = Math.atan2(-Math.sin(angle), Math.cos(angle) * .8)
+    } else if (t >= 7 && t < 10.5) { cx = 1.15 - 2.3 * smooth((t - 7) / 3.5); px = cx + .75; face = -Math.PI / 2; push = true }
+    else {
+      cx = -1.15
+      const k = smooth((t >= 10.5 ? t - 10.5 : t + 1.5) / 3), angle = Math.PI * k
+      px = cx + .75 * Math.cos(angle); pz = 1.15 - .6 * Math.sin(angle)
+      face = Math.atan2(-Math.sin(angle), -Math.cos(angle) * .8)
+    }
+    cart.position.x = cx
+    pusher.group.position.set(px, push ? Math.abs(Math.sin(time * 9)) * .03 : 0, pz)
+    pusher.group.rotation.y = face
+    if (pusher.limb) pusher.limb.rotation.x = push ? -1.3 : Math.sin(time * 8) * .3
+  }
+  private animFrogs(view: VignetteView, time: number) {
+    view.actors.forEach((frog, i) => {
+      const route = FROG_ROUTES[i]
+      const period = 2.6 + i * .55
+      const clock = time + i * 1.3
+      const hop = Math.floor(clock / period)
+      const local = clock - hop * period
+      const fromIndex = route[hop % route.length], toIndex = route[(hop + 1) % route.length]
+      const from = FROG_SPOTS[fromIndex], to = FROG_SPOTS[toIndex]
+      const face = Math.atan2(to[0] - from[0], to[1] - from[1])
+      const g = frog.group
+      if (local < .42) {
+        const k = local / .42
+        g.position.set(from[0] + (to[0] - from[0]) * k, Math.sin(Math.PI * k) * .5 + .04, from[1] + (to[1] - from[1]) * k)
+        g.rotation.set(-.35 * Math.cos(Math.PI * k), face, 0)
+        g.scale.set(1, 1.12, 1)
+      } else {
+        g.position.set(to[0], .04, to[1])
+        g.rotation.set(0, face + Math.sin(time * .7 + i) * .1, 0)
+        g.scale.set(1, Math.sin(time * 9 + i * 2) > .97 ? 1.12 : 1, 1)
+        if (view.mem[i] !== hop) {
+          view.mem[i] = hop
+          if (toIndex < 3) {
+            const p = this.worldOf(view, to[0], .05, to[1])
+            this.fx.ring(p.x, p.z, .15, .6, '#cfefff', .4)
+          }
+        }
+      }
+    })
+  }
+
+  // ------------------------------------------------------------ jammed pads
+  private drawJams(dt: number) {
+    const e = this.engine
+    const pads = e.level.map.pads
+    for (let i = 0; i < pads.length; i++) {
+      const jam = e.jamOf(i)
+      let view = this.jamViews.get(i)
+      if (view && (!jam || view.mode !== jam.mode)) { this.removeJam(view); this.jamViews.delete(i); view = undefined }
+      if (jam && !view) { view = this.buildJam(i, jam.mode); this.jamViews.set(i, view) }
+      if (jam && view) {
+        const k = jam.total ? jam.left / jam.total : 1
+        const hit = (view.group.userData.hit as number | undefined) ?? 0
+        if (hit > 0) view.group.userData.hit = hit - dt
+        const jiggle = hit > 0 ? Math.sin(hit * 70) * .05 : 0
+        if (jam.mode === 'ice') {
+          const s = .62 + .38 * k + jiggle
+          view.pieces[0].scale.set(s, .55 + .45 * k, s)
+        } else if (jam.mode === 'rubble') {
+          const visible = Math.ceil(view.pieces.length * k)
+          view.pieces.forEach((p, n) => { p.visible = n < visible })
+          view.group.position.x = pads[i].x + jiggle
+        } else if (view.spin) {
+          view.spin.rotation.z += dt * 2.2
+          view.spin.position.y = 2.2 + Math.sin(this.time * 3) * .1
+          if (Math.random() < dt * 5) {
+            const a = Math.random() * Math.PI * 2
+            this.fx.particle({ x: pads[i].x + Math.cos(a) * 1.1, y: .4, z: pads[i].z + Math.sin(a) * 1.1, vy: 1.4, life: .7, size: .2, color: '#c58bff' })
+          }
+        }
+      }
+      this.updateBadge(i, jam)
+    }
+  }
+  private buildJam(pad: number, mode: JamMode) {
+    const p = this.engine.level.map.pads[pad]
+    const group = new THREE.Group()
+    group.position.set(p.x, 0, p.z)
+    const pieces: THREE.Object3D[] = []
+    let spin: THREE.Object3D | null = null
+    if (mode === 'rubble') {
+      for (let n = 0; n < 6; n++) {
+        const a = n * 1.05 + pad, r = n === 0 ? 0 : .55 + (n % 2) * .25
+        const rock = this.staticModel('rock', '#7d6a55', 'prop')
+        rock.position.set(Math.cos(a) * r, n === 0 ? .3 : .15, Math.sin(a) * r)
+        rock.rotation.set(n * .7, n * 1.3, 0)
+        rock.scale.setScalar(n === 0 ? .9 : .5 + (n % 3) * .12)
+        group.add(rock)
+        pieces.push(rock)
+      }
+      // Pieces vanish from the outside in as the player digs.
+      pieces.reverse()
+    } else if (mode === 'ice') {
+      const block = new THREE.Mesh(new THREE.BoxGeometry(2, 3.1, 2).translate(0, 1.55, 0),
+        new THREE.MeshLambertMaterial({ color: 0xbfefff, emissive: 0x24546c, transparent: true, opacity: .55, depthWrite: false }))
+      block.rotation.y = pad * .6
+      block.renderOrder = 4
+      group.add(block)
+      pieces.push(block)
+    } else {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.22, 40).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xb06cff, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }))
+      ring.position.y = .32
+      const rune = new THREE.Mesh(new THREE.TorusGeometry(.6, .06, 6, 24), new THREE.MeshBasicMaterial({ color: 0xc58bff, toneMapped: false }))
+      rune.rotation.x = Math.PI / 2
+      rune.position.y = 2.2
+      group.add(ring, rune)
+      pieces.push(ring)
+      spin = rune
+    }
+    this.dynamic.add(group)
+    return { mode, group, pieces, spin }
+  }
+  private removeJam(view: { mode: JamMode; group: THREE.Group }) {
+    this.dynamic.remove(view.group)
+    // Rocks share the model library's geometry; only the ice and seal meshes are this pad's own.
+    if (view.mode === 'rubble') return
+    view.group.traverse(o => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      mesh.geometry.dispose()
+      ;(mesh.material as THREE.Material).dispose()
+    })
+  }
+  private updateBadge(pad: number, jam: { mode: JamMode; left: number; cost: number } | null) {
+    let badge = this.jamBadges.get(pad)
+    if (!jam) {
+      if (badge) { badge.el.remove(); this.jamBadges.delete(pad) }
+      return
+    }
+    if (!this.overlay) return
+    if (!badge) {
+      const el = document.createElement('div')
+      this.overlay.appendChild(el)
+      badge = { el, text: '' }
+      this.jamBadges.set(pad, badge)
+    }
+    const text = JAM_GLYPH[jam.mode] + ' ' + (jam.mode === 'seal' ? jam.cost : jam.left)
+    if (badge.text !== text) {
+      badge.text = text
+      badge.el.textContent = text
+      badge.el.className = 'ht-jam ht-jam-' + jam.mode
+    }
+    const p = this.engine.level.map.pads[pad]
+    const s = this.screenOf(p.x, this.engine.towers[pad] ? 2.6 : 1.4, p.z)
+    badge.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`
+    badge.el.style.display = s.visible ? '' : 'none'
+  }
+
+  // -------------------------------------------------- rockets, throws, talk
+  private drawSkyfire(dt: number) {
+    for (let i = 0; i < this.launches.length; i++) {
+      const l = this.launches[i]
+      l.t += dt
+      if (l.t > 1.1) { this.launches.splice(i--, 1); continue }
+      for (let k = 0; k < 2; k++) {
+        const x = l.x + (Math.random() - .5) * .5, z = l.z + (Math.random() - .5) * .5
+        this.fx.particle({ x, y: 2.2, z, vx: (Math.random() - .5) * 2, vy: 16 + Math.random() * 6, vz: (Math.random() - .5) * 2,
+          life: .6, size: .35, endSize: .1, color: '#ffb347', gravity: 0 })
+        this.fx.particle({ x, y: 2, z, vy: 3 + Math.random() * 2, life: 1.2, size: .5, endSize: 1.2, color: '#a9a29a', alpha: .5, gravity: 0 }, false)
+      }
+    }
+    for (let i = 0; i < this.falling.length; i++) {
+      const f = this.falling[i]
+      f.t += dt
+      const k = Math.min(1, f.t / .2)
+      const x = f.x + (1 - k) * 1.5, y = f.y + (1 - k) * 10, z = f.z - (1 - k) * .8
+      this.fx.particle({ x, y, z, life: .25, size: .5, endSize: .05, color: '#ffd27a' })
+      this.fx.particle({ x, y, z, life: .6, size: .4, endSize: .8, color: '#9a958e', alpha: .5 }, false)
+      if (k < 1) continue
+      this.fx.sprite('explosion', f.x, 0, f.z, 2.4)
+      this.fx.ring(f.x, f.z, .3, 1.6, '#ffb15a', .35)
+      this.shake(.03)
+      this.falling.splice(i--, 1)
+    }
+    for (let i = 0; i < this.throws.length; i++) {
+      const th = this.throws[i]
+      th.t += dt
+      const k = Math.min(1, th.t / .9)
+      th.mesh.position.lerpVectors(th.from, th.to, k)
+      th.mesh.position.y += Math.sin(Math.PI * k) * 4
+      th.mesh.rotation.set(th.t * 7, th.t * 5, 0)
+      if (k < 1) continue
+      this.dynamic.remove(th.mesh)
+      th.mesh.geometry.dispose()
+      ;(th.mesh.material as THREE.Material).dispose()
+      this.throws.splice(i--, 1)
+    }
+  }
+  /** Imps thrown by hurlers fly in an arc and land on the road ahead. */
+  private drawLobs(dt: number) {
+    for (let i = 0; i < this.lobs.length; i++) {
+      const l = this.lobs[i]
+      l.t += dt
+      const k = Math.min(1, l.t / l.dur)
+      l.obj.position.lerpVectors(l.from, l.to, k)
+      l.obj.position.y += Math.sin(Math.PI * k) * 3.5
+      l.obj.rotation.set(k * Math.PI * 2, Math.atan2(l.to.x - l.from.x, l.to.z - l.from.z), 0)
+      if (k < 1) continue
+      this.dynamic.remove(l.obj)
+      this.fx.sprite('poof', l.to.x, .2, l.to.z, 1.6)
+      this.fx.burst(l.to.x, .3, l.to.z, '#8a7358', 10, 2.4, { size: .25, additive: false, gravity: 9, life: .5 })
+      this.lobs.splice(i--, 1)
+    }
+  }
+  private drawBubbles(dt: number) {
+    const e = this.engine
+    for (let i = 0; i < this.bubbles.length; i++) {
+      const b = this.bubbles[i]
+      b.t += dt
+      if (b.t > 2.9) { b.el.remove(); this.bubbles.splice(i--, 1); continue }
+      const en = e.enemy(b.enemy)
+      let height = 2
+      if (en && !en.dead) {
+        b.x = en.x; b.y = en.y; b.z = en.z
+        height = en.def.height
+      } else if (e.cameo && e.cameo.id === b.enemy) {
+        b.x = e.cameo.x; b.y = e.cameo.y; b.z = e.cameo.z
+        const def = ENEMIES[e.cameo.kind]
+        height = def.height
+      }
+      const s = this.screenOf(b.x, b.y + height + 1.1, b.z)
+      b.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -100%)`
+      b.el.style.opacity = String(b.t < .2 ? b.t / .2 : b.t > 2.5 ? (2.9 - b.t) / .4 : 1)
+      b.el.style.display = s.visible ? '' : 'none'
+    }
+  }
+
+  /** Points along a road for previews (used by the HUD minimap). */
+  roadPoints(step = 6) {
+    return this.engine.paths.map(p => {
+      const out: Point[] = []
+      for (let d = 0; d <= p.length; d += step) { const s = samplePath(p, d); out.push({ x: s.x, z: s.z }) }
+      return out
+    })
+  }
+
+  dispose() {
+    for (const b of this.jamBadges.values()) b.el.remove()
+    for (const b of this.bubbles) b.el.remove()
+    this.jamBadges.clear()
+    this.bubbles = []
+    this.fx.dispose()
+    for (const b of this.enemyBatches.values()) b.dispose()
+    for (const b of this.unitBatches.values()) b.dispose()
+    for (const b of this.projectileBatches.values()) b.dispose()
+    this.scene.traverse(o => {
+      const mesh = o as THREE.Mesh
+      if (mesh.isMesh || (o as THREE.Points).isPoints || (o as THREE.LineSegments).isLine) {
+        mesh.geometry?.dispose()
+        const mat = mesh.material as THREE.Material | THREE.Material[]
+        if (Array.isArray(mat)) mat.forEach(m => m.dispose())
+        else mat?.dispose()
+      }
+    })
+    this.lib.dispose()
+    this.renderer.dispose()
+  }
+}
+
+const _white = new THREE.Color(1, 1, 1)
+const _c2 = new THREE.Color()
+const _v2 = new THREE.Vector3()
+const _v3 = new THREE.Vector3()
+const _m3 = new THREE.Matrix4()
+const _q2 = new THREE.Quaternion()
+const _fwd = new THREE.Vector3(0, 0, 1)
+const _axis = new THREE.Vector3()
+const _v4 = new THREE.Vector3()
+const _e2 = new THREE.Euler(0, 0, 0, 'YXZ')
+const smooth = (k: number) => { const t = Math.max(0, Math.min(1, k)); return t * t * (3 - 2 * t) }
+/** Lily pads first (indices 0-2), then spots on the bank. */
+const FROG_SPOTS: [number, number][] = [[-.5, .35], [.5, -.3], [.12, .78], [1.7, .25], [-1.7, -.35], [.45, -1.7], [-.6, 1.65], [1.25, 1.2]]
+const FROG_ROUTES = [[0, 4], [1, 5], [2, 6], [3, 7]]
+void ENEMIES

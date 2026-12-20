@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-73",
+  "game": "hero-towers",
+  "order": 73,
+  "scenario": 73,
+  "title": {
+    "zh": "风暴高原 · 企鹅湾",
+    "en": "Stormcrest Heights · Penguin Cove"
+  }
+}

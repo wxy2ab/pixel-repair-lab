@@ -1,0 +1,30 @@
+# title 兽人战士 / Orc warrior
+# Broad-shouldered brute: spiked iron pauldrons, underbite with tusks and a
+# crescent war axe raised in the right fist. Head sits low between the pads.
+def skin(m) = m | mat("orc skin", color=(.44,.55,.36), roughness=.7)
+def shade(m) = m | mat("orc shade", color=(.33,.42,.27), roughness=.7)
+def hide(m) = m | mat("orc hide", color=(.55,.36,.2), roughness=.85)
+def leather(m) = m | mat("orc leather", color=(.36,.23,.14), roughness=.8)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def bone(m) = m | mat("tusk", color=(.9,.86,.74), roughness=.6)
+def hair(m) = m | mat("orc hair", color=(.3,.22,.2), roughness=.9)
+def eye(m) = m | mat("orc eyes", color=(1,.32,.16), emissive=(.9,.22,.06))
+
+root__boots = leather(box(.15,.21,.1,at=(.125,-.03,.05)) | mirror(x))
+root__legs = leather(box(.13,.13,.32,at=(.125,0,.25)) | mirror(x))
+root__kilt = hide(cone(.26,.21,.22,segs=6,at=(0,0,.44)))
+# Wedge torso, wide at the shoulders.
+root__torso = skin(cone(.2,.31,.44,segs=6)) | scale(1,.7,1) | move(0,0,.75)
+root__pads = iron(cone(.15,0,.17,segs=6,at=(.31,0,1.0)) | mirror(x))
+root__head = skin(cone(.12,.105,.19,segs=6)) | move(0,-.07,1.06)
+root__jaw = shade(box(.2,.12,.08,at=(0,-.15,.99)))
+root__tusks = bone(cone(.026,0,.1,segs=4,at=(.068,-.195,1.06)) | mirror(x))
+root__eyes = eye(box(.045,.02,.028,at=(.045,-.168,1.088)) | mirror(x))
+root__crest = hair(extrude2d([(-.1,1.13),(.04,1.13),(.05,1.2),(-.03,1.21),(-.08,1.17)],-.03,.03) | rot(90,0,90))
+# Left arm hangs, right fist grips the axe in front.
+root__arms = skin(box(.13,.14,.44) | rot(0,8,0) | move(-.37,0,.72)
+  | add(box(.13,.14,.42) | rot(-28,0,0) | move(.37,-.08,.74)))
+root__fists = shade(box(.15,.15,.14,at=(-.405,0,.47)) | add(box(.15,.15,.14,at=(.37,-.2,.53))))
+root__haft = leather(cyl(.027,.95,segs=6)) | rot(0,10,0) | move(.37,-.2,.66)
+root__blade = iron(extrude2d([(-.04,-.06),(.04,-.07),(.22,-.21),(.28,-.02),(.22,.18),(.04,.03),(-.04,.02),(-.13,-.02)],-.024,.024))
+  | rot(90,0,0) | rot(0,0,-30) | rot(0,10,0) | move(.44,-.2,1.03)

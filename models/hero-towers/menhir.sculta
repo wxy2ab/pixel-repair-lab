@@ -1,0 +1,27 @@
+# title 立石 / Standing stone
+# Ancient-site decor, 1.9 m. A weathered grey-blue standing stone, 0.65 m
+# wide and 0.35 m thick at the foot, tapering by about a quarter towards an
+# irregular top: a mossy facet sloping down to the right and a broken left
+# corner. Moss also creeps up the foot of the front-left face. A small rune
+# (an upward arrow) is inlaid in the front (-Y) face and glows faintly cyan.
+def stone(m) = m | mat("blue stone", color=(.52,.56,.64), roughness=.9)
+def broken(m) = m | mat("broken stone", color=(.6,.64,.7), roughness=.9)
+def moss(m) = m | mat("moss", color=(.34,.55,.24), roughness=.95)
+def rune(m) = m | mat("rune glow", color=(.45,.9,1), emissive=(.16,.42,.5), roughness=.5)
+def face(p) = p | rot(90,0,0)
+def taper(pts, z0, z1, k) = sweep(pts, [(0,0,z0),(0,0,z1)], scale_end=k) | rot(0,0,-90)
+# slab(ax, az, d) is everything beyond distance d along a normal tilted ax
+# degrees from +Z towards heading az (0 = -Y, 90 = +X).
+def slab(ax, az, d) = box(30,30,30, at=(0,0,15+d)) | rot(ax,0,az)
+# The front face leans back 1.48 degrees: y = -0.175 + 0.0258 z. Extrusion
+# along -z here runs from the face into the stone.
+def onfront(p) = p | rot(-1.48,0,0) | move(0,-.175,0)
+
+# Moss and the broken corner are the faces left by their cutters: a mossy
+# top facet, a lighter broken corner, and a moss patch on the lower left of
+# the front face (a wedge 1.2 cm deep at the corner, nothing at its edge).
+root__stone = stone(taper([(-.325,-.04),(-.19,-.175),(.21,-.175),(.325,-.02),(.18,.175),(-.2,.16)], 0, 2.1, .69))
+  | cut(moss(slab(22,75,1.74)))
+  | cut(broken(slab(40,245,1.47)))
+  | cut(moss(slab(89.97,-2.862,.1723)))
+root__rune = rune(onfront(face(extrude2d([(-.008,.84),(.028,.84),(.028,1.02),(.085,.98),(.01,1.14),(-.065,.98),(-.008,1.02)], -.008, .0015))))

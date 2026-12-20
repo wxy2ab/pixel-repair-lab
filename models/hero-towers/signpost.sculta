@@ -1,0 +1,30 @@
+# title 路标 / Signpost
+# Crossroads decor, 1.45 m. A weathered square post, leaning a little and
+# wedged between two stones, carries three arrow boards at different
+# heights, each pointing a different way; the top one has a faded red tip.
+# Boards are slotted onto the post, so their back ends stay inside it.
+def post(m) = m | mat("weathered wood", color=(.5,.44,.36), roughness=.9)
+def board(m) = m | mat("old board", color=(.64,.52,.37), roughness=.85)
+def board2(m) = m | mat("grey board", color=(.56,.5,.42), roughness=.88)
+def faded(m) = m | mat("faded red", color=(.66,.34,.28), roughness=.85)
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.9)
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.9)
+def face(p) = p | rot(90,0,0)
+# An arrow board in the XZ plane pointing +X from just inside the post,
+# turned to heading a (degrees from +X) at height h. lean tips the post and
+# its boards together a few degrees off true about the foot.
+def lean(p) = p | rot(2,-2.5,0)
+def aim(p, a, h) = lean(p | rot(0,0,a) | move(0,0,h))
+def arrow() = face(extrude2d([(-.03,-.06),(.38,-.06),(.48,0),(.38,.06),(-.03,.06)], -.0125, .0125))
+
+root__post = post(lean(box(.09,.09,1.45,at=(0,0,.725))))
+# Two tapered stones wedge the foot.
+root__stone = stone(cone(.17,.1,.15,segs=4) | scale(1.15,.8,1) | rot(5,-4,24) | move(.13,-.06,.06))
+root__stone_small = light(cone(.13,.07,.12,segs=4) | scale(.9,1.1,1) | rot(-6,7,-20) | move(-.12,.08,.05))
+
+# Top board points right and a little forward, its red tip faded.
+root__board_top = board(aim(box(.41,.025,.12,at=(.175,0,0)), -12, 1.3))
+root__tip = faded(aim(face(extrude2d([(.38,-.06),(.48,0),(.38,.06)], -.0125, .0125)), -12, 1.3))
+# Middle board points left and back, the low one right and back.
+root__board_mid = board2(aim(arrow(), 164, 1.08))
+root__board_low = board(aim(arrow(), 38, .86))

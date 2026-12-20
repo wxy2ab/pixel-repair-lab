@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-12",
+  "game": "hero-towers",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "赤砂荒原 · 风蚀石林",
+    "en": "Redsand Wastes · Windcarved Pillars"
+  }
+}

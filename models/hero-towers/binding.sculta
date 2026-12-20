@@ -1,0 +1,67 @@
+# title 束缚塔 / Binding obelisk
+# Rune-cut obelisk bound by iron chains and creeping vines. Four claws on the
+# capstone cradle the head (crystal core and tilted rune ring) at Z=2.2.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def basalt(m) = m | mat("obelisk", color=(.27,.29,.34), roughness=.8)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def bronze(m) = m | mat("bronze", color=(.72,.5,.26), metallic=.55, roughness=.45)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.75)
+def dleaf(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.78)
+def rune(m) = m | mat("rune glow", color=(.55,1,.3), emissive=(.45,.9,.2))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def sq(r0,r1,h,zb) = cone(r0,r1,h,segs=4,z0=zb) | rot(0,0,45)
+def front(m) = m | rot(90,0,0)
+def faces(m) = m | radial(4,r=0)
+
+# Level 1: stepped plinth, tapered obelisk, glowing runes and the claw cradle.
+# Obelisk faces: half-width 0.297 at Z=0.3 narrowing to 0.198 at Z=1.8.
+base__step = dstone(box(1.36,1.36,.16,z0=0) | bevel(vertical,.14))
+base__dais = mstone(box(1.0,1.0,.14,z0=.16) | bevel(vertical,.08))
+base__obelisk = basalt(sq(.42,.28,1.5,.3))
+base__cap = bronze(sq(.33,.16,.12,1.78))
+base__claws = bronze(faces(cone(.045,0,.26,segs=4,rot=(0,22,0),at=(.15,0,1.98)) | rot(0,0,45)))
+base__runes = rune(faces(box(.04,.07,.78,rot=(0,-3.8,0),at=(.258,0,.98))))
+base__glyphs = rune(faces(box(.04,.2,.05,at=(.262,0,.86))))
+base__shackle = iron(sq(.43,.415,.08,.62))
+base__shackle2 = iron(sq(.345,.335,.08,1.44))
+
+# Tintable seals near the capstone and rune tablets on the plinth.
+trim__seals = tint(faces(front(extrude2d([(0,0),(.08,-.1),(0,-.2),(-.08,-.1)],-.015,.015)) | rot(0,0,90) | move(.218,0,1.74)))
+trim__tablets = tint(faces(box(.03,.36,.1,at=(.505,0,.23))))
+trim__marks = shade(faces(box(.03,.06,.06,at=(.52,0,.23))))
+
+# Level 2: chains run from the obelisk corners down to iron anchors.
+def corner(m) = m | rot(0,0,45) | mirror(x) | mirror(y)
+tier2__chains = iron(corner(cone(.034,0,.07,segs=4,z0=0) | mirror(z) | rot(0,-31.4,0) | move(.37,0,1.05) | array(6,step=(.078,0,-.128))))
+tier2__anchors = iron(corner(cone(.065,.03,.22,segs=4,z0=.16) | move(.8,0,0)))
+tier2__plates = iron(corner(box(.16,.16,.03,z0=.16) | move(.8,0,0)))
+
+# Level 3: vines climb the obelisk and moss gathers on the plinth.
+def vine(a,h) = box(.075,.48,.075) | rot(28,0,0) | move(-(.31-.066*(h-.3)),0,h) | rot(0,0,a)
+tier3__vines = dleaf(vine(0,.72) | add(vine(90,.95)) | add(vine(180,1.18)) | add(vine(270,1.41)))
+def bud(r,px,py,h) = cone(r,0,r*1.3,segs=4,z0=0) | mirror(z) | move(px,py,h)
+tier3__leaves = leaf(bud(.1,-.31,.17,.83) | add(bud(.09,.16,-.3,1.06)) | add(bud(.1,.28,.14,1.3)) | add(bud(.09,-.12,.27,1.52)) | add(bud(.08,-.28,-.12,.62)))
+tier3__moss = dleaf(corner(cone(.17,.05,.12,segs=6,z0=.29) | move(.5,0,0)))
+
+# Level 4: a crown of thorns under the capstone and a glowing rune circle.
+tier4__thorns = bronze(cone(.05,0,.5,segs=4,rot=(0,60,0),at=(.38,0,1.82)) | radial(8,r=0) | rot(0,0,22.5))
+tier4__circle = rune(pipe(.49,.45,.03,segs=8) | rot(0,0,22.5) | move(0,0,.315))
+
+# Mastery: a gilded padlock on the front shackle and gilded thorn tips.
+master__lock = gold(box(.17,.06,.19,at=(0,-.32,.5)))
+master__hasp = gold(pipe(.07,.04,.04,segs=6) | rot(90,0,0) | move(0,-.32,.62))
+master__tips = gold(cone(.035,0,.12,segs=4,rot=(0,60,0),at=(.62,0,1.96)) | radial(8,r=0) | rot(0,0,22.5))
+
+# Head: crystal core inside a tilted rune ring. Pivot at the origin.
+head__core = rune(cone(.13,0,.21,segs=6,z0=0) | mirror(z))
+head__ring = bronze(pipe(.44,.37,.07,segs=8) | rot(0,0,22.5) | rot(24,0,0))
+head__stones = rune(box(.09,.09,.1,at=(.405,0,0)) | radial(4,r=0) | rot(0,0,22.5) | rot(24,0,0))
+
+# Preview only: the head at its pivot height (the game ignores preview__).
+preview__core = head__core | move(0,0,2.2)
+preview__ring = head__ring | move(0,0,2.2)
+preview__stones = head__stones | move(0,0,2.2)

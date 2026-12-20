@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-57",
+  "game": "hero-towers",
+  "order": 57,
+  "scenario": 57,
+  "title": {
+    "zh": "暗影城 · 尖塔之桥",
+    "en": "Shadowkeep · Spire Bridge"
+  }
+}

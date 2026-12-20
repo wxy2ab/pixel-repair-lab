@@ -1,0 +1,15 @@
+# title 尖刺陷阱 / Spike trap
+# Road trap, a 1.8 x 1.8 plank bed in an iron frame. Sixteen iron spikes
+# reach 0.35 m; the low profile stays readable under passing enemies.
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.62,.64,.7), metallic=.55, roughness=.35)
+
+root__planks = dwood(box(1.64,.52,.07,at=[(0,-.545,.035),(0,0,.035),(0,.545,.035)]))
+root__frame = iron(extrude2d([(-.9,-.9),(.9,-.9),(.9,.9),(-.9,.9)],0,.1,
+  holes=[[(-.8,-.8),(.8,-.8),(.8,.8),(-.8,.8)]]))
+root__spikes = steel(cone(.08,0,.29,segs=6,at=[
+  (-.63,-.63,.205),(-.21,-.63,.205),(.21,-.63,.205),(.63,-.63,.205),
+  (-.63,-.21,.205),(-.21,-.21,.205),(.21,-.21,.205),(.63,-.21,.205),
+  (-.63,.21,.205),(-.21,.21,.205),(.21,.21,.205),(.63,.21,.205),
+  (-.63,.63,.205),(-.21,.63,.205),(.21,.63,.205),(.63,.63,.205)]))

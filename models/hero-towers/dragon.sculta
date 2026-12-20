@@ -1,0 +1,84 @@
+# title 暗影巨龙 / Shadow dragon
+# Flying boss. Metres, Z up, facing -Y. body is centred on the origin and never
+# touches the ground: 3.2 m from snout to tail spade. Black-purple scales,
+# ivory horns, a glowing violet chest and eyes, legs tucked under in flight.
+# wing is the right wing only, hinged at the origin, spanning 2.4 m towards +X
+# with the leading edge at -Y. The game mirrors it for the left wing, mounts the
+# pair at (±0.45, 0.1, 0.35) on the shoulder humps and flaps them about Y.
+def scale_(m) = m | mat("shadow scale", color=(.16,.1,.22), roughness=.55)
+def dusk(m) = m | mat("dusk scale", color=(.25,.15,.33), roughness=.6)
+def bonedark(m) = m | mat("wing bone", color=(.11,.07,.15), roughness=.6)
+def membrane(m) = m | mat("membrane", color=(.3,.14,.37), roughness=.75)
+def ivory(m) = m | mat("horn", color=(.84,.78,.68), roughness=.55)
+def glow(m) = m | mat("violet fire", color=(.62,.36,.95), emissive=(.62,.36,.95))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
+def hump(rx,ry,rz,x,y,z) = revolve([(0,-1),(1,-.3),(.86,.42),(0,1)],segs=6) | scale(rx,ry,rz) | move(x,y,z)
+# Head frame: origin at the back of the skull, facing -Y.
+def head(m) = m | scale(1.15,1.15,1.15) | move(0,-1.1,.45)
+
+# Torso, shoulder humps that carry the wing hinges, and the glowing chest.
+body__torso = scale_(blob(.46,.82,.4,0,.1,0))
+body__shoulders = dusk(hump(.22,.3,.18,.34,.08,.27)) | mirror(x)
+body__breast = scale_(blob(.36,.42,.34,0,-.38,-.02))
+body__chest = glow(blob(.27,.2,.22,0,-.62,-.1))
+body__belly = dusk(blob(.34,.55,.2,0,.2,-.24,6))
+
+# Neck and head with ivory horns and violet eyes.
+body__neck = scale_(seg(.26,.2,0,-.55,.12,0,-.86,.34))
+body__neckup = scale_(seg(.2,.16,0,-.86,.34,0,-1.08,.44))
+body__throat = glow(bar(.1,.06,0,-.74,.06,0,-.98,.26))
+body__skull = scale_(head(box(.27,.28,.2) | move(0,-.08,.05)))
+body__snout = scale_(head(seg(.13,.07,0,-.15,.04,0,-.44,-.01)))
+body__jaw = dusk(head(bar(.17,.07,0,-.1,-.08,0,-.4,-.12)))
+body__eyes = glow(head(box(.05,.07,.045) | move(.135,-.16,.1))) | mirror(x)
+body__brows = ivory(head(seg(.035,0,.1,-.2,.15,.13,-.08,.2,4))) | mirror(x)
+body__horns = ivory(head(seg(.06,.035,.09,0,.13,.17,.22,.25))) | mirror(x)
+body__horntips = ivory(head(seg(.035,0,.17,.22,.25,.2,.42,.27,4))) | mirror(x)
+
+# Tail ending in a spade.
+body__tail = scale_(seg(.3,.22,0,.75,0,0,1.04,-.05))
+body__tailmid = scale_(seg(.22,.14,0,1.04,-.05,0,1.3,-.06))
+body__tailtip = scale_(seg(.14,.05,0,1.3,-.06,0,1.45,-.02))
+body__spade = dusk(extrude2d([(0,.2),(-.13,-.02),(0,.05),(.13,-.02)],-.02,.02)) | move(0,1.4,-.02)
+
+# Dorsal spikes along neck, back and tail.
+body__spikesneck = ivory(seg(.05,0,0,-.95,.52,0,-.88,.68,4))
+body__spikesnape = ivory(seg(.055,0,0,-.72,.42,0,-.63,.6,4))
+body__spikesback = ivory(seg(.06,0,0,-.3,.36,0,-.2,.56,4))
+body__spikesmid = ivory(seg(.06,0,0,.08,.39,0,.18,.58,4))
+body__spikeship = ivory(seg(.055,0,0,.45,.33,0,.55,.5,4))
+body__spikestail = ivory(seg(.045,0,0,.98,.17,0,1.08,.31,4))
+
+# Forelegs tucked under the chest, hind legs trailing.
+body__forelegs = dusk(seg(.1,.08,.26,-.42,-.24,.3,-.5,-.48)) | mirror(x)
+body__forearms = dusk(seg(.08,.06,.3,-.5,-.48,.28,-.7,-.5)) | mirror(x)
+body__foreclaws = ivory(seg(.03,0,.25,-.7,-.5,.25,-.8,-.55,4)) | mirror(x)
+body__foreclawsout = ivory(seg(.03,0,.32,-.7,-.5,.33,-.8,-.55,4)) | mirror(x)
+body__thighs = scale_(seg(.15,.11,.3,.5,-.16,.34,.68,-.45)) | mirror(x)
+body__shins = dusk(seg(.11,.07,.34,.68,-.45,.32,1,-.5)) | mirror(x)
+body__hindclaws = ivory(seg(.03,0,.29,1,-.5,.29,1.15,-.53,4)) | mirror(x)
+body__hindclawsout = ivory(seg(.03,0,.36,1,-.5,.38,1.15,-.53,4)) | mirror(x)
+
+# Right wing: arm bones along the leading edge, three fingers, scalloped membrane.
+wing__membrane = membrane(extrude2d([(0,-.14),(.72,-.34),(1.34,-.22),(2.4,-.04),(1.98,.3),(2.06,.76),(1.6,.7),(1.38,1.12),(.92,.84),(0,.96)],-.015,.015))
+wing__arm = bonedark(seg(.09,.07,0,0,.02,.72,-.3,.06))
+wing__forearm = bonedark(seg(.07,.05,.72,-.3,.06,1.34,-.21,.07))
+wing__finger = bonedark(seg(.045,.018,1.34,-.21,.06,2.4,-.04,.02,4))
+wing__fingermid = bonedark(seg(.04,.018,1.34,-.2,.05,2.06,.76,.02,4))
+wing__fingerback = bonedark(seg(.04,.018,1.34,-.2,.05,1.38,1.12,.02,4))
+wing__thumb = ivory(seg(.04,0,1.34,-.22,.08,1.45,-.42,.13,4))
+
+# Preview only: both wings at their shoulder mounts.
+preview__membrane = wing__membrane | move(.45,.1,.35) | mirror(x)
+preview__arm = wing__arm | move(.45,.1,.35) | mirror(x)
+preview__forearm = wing__forearm | move(.45,.1,.35) | mirror(x)
+preview__finger = wing__finger | move(.45,.1,.35) | mirror(x)
+preview__fingermid = wing__fingermid | move(.45,.1,.35) | mirror(x)
+preview__fingerback = wing__fingerback | move(.45,.1,.35) | mirror(x)
+preview__thumb = wing__thumb | move(.45,.1,.35) | mirror(x)

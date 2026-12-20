@@ -1,0 +1,74 @@
+# title 风车 / Windmill
+# Greenvale landmark, 4.5 m. A whitewashed octagonal tower mill (radius 1.25
+# at the ground, 0.9 at Z=3.3) on a stone plinth ring, with a dark timber band,
+# an arched door on the -Y face, two small windows and a domed cap of red-brown
+# shingle courses from Z=3.3 to 4.4. The windshaft pokes out of the cap front
+# at (0, -0.87, 3.7). The octagon is turned 22.5 degrees so a flat face looks
+# at the -Y camera.
+# sails holds the iron hub (radius 0.18, 0.4 long along Y) and four lattice
+# sails in an X, modelled with the hub centre at the origin. Each sail runs
+# from radius 0.3 to 2.3, is 0.55 wide, about 0.06 thick, and has cream canvas
+# on its outer part. The game mounts sails at (0, -1.05, 3.7) and spins them
+# about Y; the lowest tip (Z=1.4) passes about 0.09 in front of the tower.
+def white(m) = m | mat("whitewash", color=(.9,.88,.82), roughness=.9)
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.88)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def shingle(m) = m | mat("red-brown shingle", color=(.6,.29,.21), roughness=.75)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def burlap(m) = m | mat("flour sack", color=(.8,.72,.55), roughness=.9)
+def canvas(m) = m | mat("canvas", color=(.92,.87,.74), roughness=.85)
+def front(m) = m | rot(90,0,0)
+def oct(m) = m | rot(0,0,22.5)
+# The front face leans back 5.6 degrees: y = -(1.1549 - 0.098 z). onwall lays
+# a piece modelled upright (facing -Y, origin at its bottom centre) on that
+# face at (x, z), lifted o off the plaster.
+def onwall(m,px,pz,o) = m | rot(-5.596,0,0) | move(px, -(1.1549-.09799*pz)-.9952*o, pz+.0975*o)
+
+# Plinth ring, tower, timber band and the curb under the cap.
+root__plinth = stone(oct(cone(1.45,1.4,.3,segs=8,z0=0)))
+root__step = dstone(box(.6,.16,.14,at=(0,-1.36,.07)))
+root__tower = white(oct(cone(1.25,.9,3.3,segs=8,z0=0)))
+root__band = dwood(oct(cone(1.073,1.058,.14,segs=8,z0=2.0)))
+root__curb = dwood(oct(cyl(.96,.12,segs=8,z0=3.24)))
+
+# Arched plank door in a dark timber frame, standing on the plinth.
+def arch(w,h) = [(-w,0),(w,0),(w,h-w*.85),(w*.7,h-w*.25),(0,h),(-w*.7,h-w*.25),(-w,h-w*.85)]
+root__doorframe = dwood(onwall(front(extrude2d(arch(.38,1.08),-.04,.04)),0,.3,.0))
+root__door = wood(onwall(front(extrude2d(arch(.3,.98),-.03,.03)),0,.3,.03))
+
+# Flour sacks on the plinth ledge either side of the door.
+def sack() = cone(.12,.07,.25,segs=6,z0=0)
+root__sacks = burlap(sack() | rot(0,0,15) | move(.54,-1.19,.3) | add(sack() | rot(0,0,-20) | scale(.9,.9,.84) | move(-.53,-1.18,.3)))
+
+# Two small windows: one above the band on the front, one low on the
+# front-left face.
+def window(px,pz) = onwall(box(.3,.03,.38,at=(0,0,.19)),px,pz,0)
+def pane(px,pz) = onwall(box(.2,.05,.28,at=(0,0,.19)),px,pz,.004)
+root__frames = wood(window(0,2.42) | add(window(0,1.32) | rot(0,0,-45)))
+root__panes = shade(pane(0,2.42) | add(pane(0,1.32) | rot(0,0,-45)))
+
+# Domed cap of three overhanging shingle courses, a finial and the windshaft.
+root__cap = shingle(oct(revolve([(1.0,3.34),(1.0,3.44),(.88,3.69),(.91,3.68),(.91,3.73),(.69,3.98),
+  (.72,3.97),(.72,4.02),(.42,4.22),(.45,4.21),(.45,4.25),(0,4.46)],segs=8)))
+root__finial = dwood(revolve([(0,4.44),(.065,4.5),(0,4.6)],segs=6))
+root__shaft = dwood(cyl(.1,.3,segs=6,axis=y,at=(0,-.72,3.7)))
+
+# Sails: hub at the origin; one sail is drawn along +X (radius r along X,
+# width along Z) and turned into the four arms of the X.
+def arms(p) = p | rot(0,45,0) | radial(4,r=0,axis=y)
+sails__hub = iron(cyl(.18,.4,segs=8,axis=y))
+sails__stocks = dwood(arms(box(2.25,.06,.08,at=(1.175,-.11,0))))
+sails__frames = wood(arms(front(extrude2d([(.3,-.275),(2.3,-.275),(2.3,-.23),(.345,-.23),
+  (.345,.23),(2.3,.23),(2.3,.275),(.3,.275)],.06,.12))))
+sails__bars = wood(arms(box(.045,.05,.5,at=(.68,-.09,0))))
+sails__canvas = canvas(arms(box(1.26,.025,.49,at=(1.63,-.0825,0))))
+
+# Preview only: the sails at their mount.
+preview__hub = sails__hub | move(0,-1.05,3.7)
+preview__stocks = sails__stocks | move(0,-1.05,3.7)
+preview__frames = sails__frames | move(0,-1.05,3.7)
+preview__bars = sails__bars | move(0,-1.05,3.7)
+preview__canvas = sails__canvas | move(0,-1.05,3.7)

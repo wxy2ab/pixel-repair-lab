@@ -1,0 +1,50 @@
+# title 古树 / Elder Tree
+# Swamp landmark, 5.6 m. A colossal trunk (radius 0.8) stands on six
+# buttress roots that leave it about 1 m up and arch down into the ground
+# out to radius 1.9, with open space under each arch. A dark hollow opens
+# on -Y with a small, faint green glow inside. Four limbs carry a wide,
+# flat, dark canopy of five clumps (radius about 2.8, top 5.55) from
+# which moss strands hang; small blue mushrooms glow on the roots.
+def bark(m) = m | mat("elder bark", color=(.31,.25,.19), roughness=.92)
+def rootbark(m) = m | mat("root bark", color=(.37,.3,.22), roughness=.92)
+def dark(m) = m | mat("hollow dark", color=(.05,.04,.04), roughness=.95)
+def leaf(m) = m | mat("canopy", color=(.22,.42,.24), roughness=.85)
+def deep(m) = m | mat("deep canopy", color=(.16,.32,.2), roughness=.85)
+def strand(m) = m | mat("hanging moss", color=(.58,.64,.45), roughness=.95)
+def stalk(m) = m | mat("mushroom stalk", color=(.8,.84,.8), roughness=.8)
+def clump(r,h) = revolve([(r*.42,0),(r,h*.4),(r*.6,h*.84),(0,h)],segs=7)
+# A root fin drawn in (distance from the axis, height), 0.26 thick, turned
+# to heading a (degrees from +X) and scaled by s.
+def root(a,s) = extrude2d([(.45,1.45),(.85,1.2),(1.3,.8),(1.7,.35),(1.95,-.05),(1.62,-.05),(1.38,.3),
+    (1,.48),(.45,.5)],-.13,.13) | rot(90,0,90) | scale(1,s,s) | rot(0,0,a-90)
+# A limb leaning t degrees out towards heading a from the top of the trunk.
+def limb(a,t,l) = cone(.34,.16,l,segs=6,z0=0) | rot(0,t,0) | rot(0,0,a) | move(0,0,2.75)
+# Moss hanging from (x, y, z), l long.
+def drip(x,y,z,l) = cone(.05,0,l,segs=4,z0=-l) | move(x,y,z)
+# A glowing mushroom standing at (x, y, z).
+def stem(x,y,z) = cone(.028,.022,.09,segs=4,z0=0) | move(x,y,z)
+def cap(x,y,z,r) = cone(r,0,r*.55,segs=6,z0=.08) | move(x,y,z)
+
+root__trunk = bark(cone(.82,.58,3.3,segs=8,z0=0) | rot(0,0,22.5)
+  | cut(dark(extrude2d([(-.28,.25),(.28,.25),(.3,.8),(.18,1.08),(0,1.18),(-.18,1.08),(-.3,.8)],-.35,1)
+  | rot(90,0,0))))
+root__glow = revolve([(0,-.08),(.075,0),(0,.08)],segs=6) | move(0,-.4,.45)
+  | mat("hollow glow", color=(.5,.95,.42), emissive=(.3,.6,.26))
+root__roots = rootbark(root(240,1) | add(root(300,.95)) | add(root(0,1.02)) | add(root(62,.92))
+  | add(root(122,1)) | add(root(182,.96)))
+root__leader = bark(cone(.5,.26,1.9,segs=6,z0=2.9))
+root__limb_ne = bark(limb(30,38,1.9))
+root__limb_nw = bark(limb(125,40,1.9))
+root__limb_sw = bark(limb(215,36,1.85))
+root__limb_se = bark(limb(305,40,1.9))
+root__canopy = leaf(clump(2,1.05) | rot(3,-2,10) | move(0,.05,4.5))
+root__clumps = deep(clump(1.15,.7) | rot(0,0,14) | move(1.5,.7,4.2) | add(clump(1.1,.66) | rot(0,0,40) | move(-1.55,.85,4.25))
+  | add(clump(1.2,.7) | rot(0,0,-20) | move(-1.12,-1.17,4.15)) | add(clump(1.1,.68) | rot(0,0,70) | move(1.27,-1.17,4.18)))
+root__moss = strand(drip(-1.75,-1.45,4.22,1.1) | add(drip(-.95,-2.1,4.2,.9)) | add(drip(.45,-1.75,4.48,1.2))
+  | add(drip(1.45,-1.75,4.22,1.0)) | add(drip(2.25,-.55,4.24,.9)) | add(drip(-2.35,.05,4.3,.8))
+  | add(drip(-.45,-1.95,4.22,.75)) | add(drip(1.0,-2.05,4.22,.8)))
+root__stalks = stalk(stem(-.55,-.953,.96) | add(stem(.689,-1.193,.58)) | add(stem(1.224,0,.89))
+  | add(stem(-1.487,-.052,.48)) | add(stem(-.2,-1.55,-.02)))
+root__glowcaps = cap(-.55,-.953,.96,.1) | add(cap(.689,-1.193,.58,.08)) | add(cap(1.224,0,.89,.09))
+  | add(cap(-1.487,-.052,.48,.08)) | add(cap(-.2,-1.55,-.02,.11))
+  | mat("glowcap", color=(.45,.88,1), emissive=(.38,.78,1))
