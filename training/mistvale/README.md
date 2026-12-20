@@ -1,5 +1,7 @@
 # 训练数据索引
 
+**[12 月 20 日联赛实验结果与任务表](evolution/INLET-RL-SCHEDULE.md)** 记录 M、D 评测结果、Windows 续跑过程和回传包位置。两组均已完成，正式版保持 v13.12。
+
 **[2026 年 12 月 19 日换机交接](HANDOFF.md)** 包含迁移包校验、进度恢复、已完成的实战结果和下一步实验。完整对局和离线模型随 ZIP 迁移。
 
 [实战策略与搜索共同训练](evolution/README.md) 保存自然续局标签、整局策略对照、独立换位评测与停滞诊断。解压后可在 `evolution/river/index.html` 查看 River 的本地进度。

@@ -23,7 +23,7 @@ import {traceHash} from './mistvale-evolution-rescue.mjs'
 import {open,play} from './mistvale-v138-ffa.mjs'
 import {mapAt} from './mistvale-rl-arena.mjs'
 import {network,S,A} from './mistvale-rl-actor.mjs'
-import {actor,guided,shadow,priors} from './mistvale-rl-league-policy.mjs'
+import {actor,guided,shadow,priors,imitationTurn} from './mistvale-rl-league-policy.mjs'
 import {recorder,POLICY,TEACHER} from './mistvale-rl-league-rollout.mjs'
 
 const roles=['learner','frozen','v1312']
@@ -147,7 +147,7 @@ export function game(rt,req){
       const adviser={...M.v1312Model,memory:{}}
       const plan=timed(v=>{
         if(learning)hints.plans++
-        return M.v1312Turn(v,adviser)
+        return hint&&!mentor?imitationTurn(M,v,adviser):M.v1312Turn(v,adviser)
       },'guide')
       return mask.wrap(timed(guided(M,plan,learning?learner:frozen,{...options,explore:mentor}),role))
     })

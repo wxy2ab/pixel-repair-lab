@@ -215,7 +215,13 @@ class Node:
             except queue.Empty:
                 raise TimeoutError(f'Worker {self.index} gave no reply in {timeout} s') from None
             if line is None:
-                raise RuntimeError(f'Worker {self.index} exited with code {self.proc.poll()}, see {self.log.name}')
+                # On Windows the stdout pipe may close just before the process
+                # handle is signalled. A worker can also close stdout and hang.
+                try:
+                    code = self.proc.wait(timeout=1.)
+                except subprocess.TimeoutExpired:
+                    raise RuntimeError(f'Worker {self.index} closed stdout, see {self.log.name}') from None
+                raise RuntimeError(f'Worker {self.index} exited with code {code}, see {self.log.name}')
             try:
                 reply = json.loads(line)
             except ValueError:
@@ -767,7 +773,7 @@ def first_policy(cfg, run, info):
     return path, 'init(1618)'
 
 
-def train(args):
+def train(args, checkpoint=None):
     run = HOME / args.run
     run.mkdir(parents=True, exist_ok=True)
     cfg, changed = settle(run, args)
@@ -798,6 +804,8 @@ def train(args):
             result = evaluate(pool, cfg, run, initial, initial)
             append_json(run / 'eval.jsonl', dict(it=0, time=datetime.now().isoformat(), **result))
             log(f'eval 0: {describe_eval(result)}')
+            if checkpoint:
+                checkpoint(run, 0, None, result)
         for it in range(last + 1, args.iterations + 1):
             if (run / 'STOP').exists():
                 log('STOP file found')
@@ -867,12 +875,15 @@ def train(args):
             for old in sorted((run / 'rollouts').glob('iter-*'))[:-cfg['keep_rollouts'] or None]:
                 shutil.rmtree(old, ignore_errors=True)
             log(describe_iteration(row))
+            result = None
             if cfg['eval_every'] and (it % cfg['eval_every'] == 0 or it == args.iterations):
                 started = time.time()
                 result = evaluate(pool, cfg, run, current, initial)
                 append_json(run / 'eval.jsonl', dict(it=it, time=datetime.now().isoformat(),
                                                     seconds=time.time() - started, **result))
                 log(f'eval {it}: {describe_eval(result)}')
+            if checkpoint:
+                checkpoint(run, it, row, result)
         log('finished')
     finally:
         pool.close()
@@ -1167,7 +1178,7 @@ def preflight(args):
         # 4. Batch sizes that keep one iteration near ten minutes of games and 120000 frames.
         speed = {(r['kind'], r['cap']): r for r in report['speed']}
         report['workerRssMb'] = max((r['rssMb'] for r in report['speed']), default=0)
-        workers = max(1, min(16, (os.cpu_count() or 2) - 1))
+        workers = report['workers']
         for arm, cap, parts in (('mentor', 128, {'mentor self': .5, 'mentor v1312': .5}),
                                 ('imitation', 256, {'hint self': .5, 'hint v1312': .5}),
                                 ('reinforcement', 256, {'self': .6, 'v1312': .4})):
@@ -1390,7 +1401,7 @@ def bundle_command(args):
     print(target)
 
 
-def main(argv=None):
+def main(argv=None, checkpoint=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                      allow_abbrev=False)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -1434,6 +1445,8 @@ def main(argv=None):
     p.add_argument('--policies', type=int, default=0, help='1 also packs the latest policy.json of each run')
     p.set_defaults(call=bundle_command)
     args = parser.parse_args(argv)
+    if args.command == 'train' and checkpoint is not None:
+        return train(args, checkpoint)
     return args.call(args)
 
 

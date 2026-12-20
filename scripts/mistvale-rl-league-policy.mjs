@@ -23,6 +23,31 @@ export const priors={
   none:{pick:sample,bias:null}
 }
 
+// Imitation asks for a fresh hint after every departure from the teacher's
+// plan. In v13-reserve.js, watch (k=1) always calls stage.next, never
+// onward.next. Creating that unused V12 driver can simulate several whole
+// turns for every command. Keep the native, masked controller intact and
+// defer only that fallback during the synchronous watch constructor.
+export function imitationTurn(M,view,adviser){
+  const reserve=M.v13Reserve
+  M.v13Reserve=function(s,k,...args){
+    if(k!==1)return reserve.call(this,s,k,...args)
+    const fallback=M.v12dTurn
+    M.v12dTurn=function(board,...opts){
+      if(board!==s||opts.length)return fallback.call(this,board,...opts)
+      let driver
+      return {next(live=s){
+        driver??=fallback.call(M,s)
+        return driver.next(live)
+      }}
+    }
+    try{return reserve.call(this,s,k,...args)}
+    finally{M.v12dTurn=fallback}
+  }
+  try{return M.v1312Turn(view,adviser)}
+  finally{M.v13Reserve=reserve}
+}
+
 function add(out,x,m){
   const n=out.length
   if(m.length!==x.length*n)throw Error('RL projection shape')
