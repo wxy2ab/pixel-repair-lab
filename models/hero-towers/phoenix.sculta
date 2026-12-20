@@ -1,89 +1,110 @@
 # title 炎凤 / Blaze Phoenix
 # Flying boss. Metres, Z up, facing -Y. body is centred on the origin and never
-# touches the ground: 2.2 m from beak to the tips of the tail plumes. A fiery
-# red-gold bird with a swept crest, a golden breast and long trailing plumes;
-# only the flame tips of the crest, plumes and wing feathers glow.
+# touches the ground: 2.3 m from the beak to the tail tips, top of the crest at
+# Z=0.95. A proud toy firebird: a plump red body with a cream breast and
+# layered orange and gold back feathers, a big head with a hooked golden beak,
+# big eyes under angry brows and a tall fan of three flame crest feathers, and
+# a fan of five long tail feathers ending in golden paddles with eyespots.
+# Only the crest, the tail eyespots and the wing-tip flames glow.
 # wing is the right wing only, hinged at the origin, spanning 1.8 m towards +X
-# with the leading edge at -Y. The game mirrors it for the left wing, mounts the
-# pair at (±0.3, 0.1, 0.25) on the shoulders and flaps them about Y.
-def red(m) = m | mat("phoenix red", color=(.86,.2,.1), roughness=.6)
-def crimson(m) = m | mat("deep plumage", color=(.56,.08,.07), roughness=.65)
-def orange(m) = m | mat("orange plumage", color=(1,.48,.14), roughness=.6)
-def gold(m) = m | mat("gold plumage", color=(1,.76,.28), roughness=.5)
-def beak(m) = m | mat("beak", color=(1,.78,.3), metallic=.6, roughness=.4)
-def dark(m) = m | mat("eye", color=(.1,.05,.05), roughness=.5)
-def flame(m) = m | mat("flame tip", color=(1,.72,.22), emissive=(1,.72,.22))
+# with the leading edge at -Y: red coverts over three broad orange secondaries
+# and four golden primaries, each ending in a flame. The game mirrors it for
+# the left wing, mounts the pair at (±0.3, 0.1, 0.25) on the shoulder humps
+# and flaps them about Y.
+def red(m) = m | mat("phoenix red", color=(.93,.3,.16), roughness=.6)
+def deep(m) = m | mat("deep red", color=(.76,.2,.14), roughness=.65)
+def orange(m) = m | mat("orange plumage", color=(1,.6,.2), roughness=.6)
+def gold(m) = m | mat("gold plumage", color=(1,.88,.42), roughness=.5)
+def cream(m) = m | mat("cream", color=(1,.95,.78), roughness=.6)
+def dark(m) = m | mat("eye", color=(.16,.08,.08), roughness=.5)
+def flame(m) = m | mat("flame", color=(1,.9,.45), emissive=(1,.85,.4))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# A flat feather lying in the XY plane, base at the origin, pointing along +Y.
-def feather(w,l) = extrude2d([(-w*.5,0),(-w*.5,l*.55),(0,l),(w*.5,l*.55),(w*.5,0)],-.018,.018)
-# A flame tip: a flat flickering teardrop pointing along +Y from its wide base.
-def tip(w,l) = extrude2d([(-w*.4,0),(w*.4,0),(w*.5,l*.3),(w*.2,l*.62),(0,l),(-w*.3,l*.55),(-w*.5,l*.28)],-.022,.022)
-# Plume frame: lie the feather back along +Y, fan it by a about Z and droop it.
-def plume(m,a,droop,x,y,z) = m | rot(droop,0,0) | rot(0,0,a) | move(x,y,z)
-# Wing frame: the feather layout is drawn a little large and scaled to a 1.8 m span.
-def w(m) = m | scale(.91,.95,1)
+def blob(rx,ry,rz,px,py,pz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
+# Flat feathers lying in the XY plane, base at the origin, pointing along +Y:
+# a round-ended plate, a pointed quill, a leaf-shaped paddle and a flickering flame.
+def plate(w,l,z0,z1) = extrude2d([(-w*.5,0),(w*.5,0),(w*.5,l*.72),(w*.2,l),(-w*.2,l),(-w*.5,l*.72)],z0,z1)
+def quill(w,l,z0,z1) = extrude2d([(-w*.5,0),(w*.5,0),(w*.5,l*.75),(0,l),(-w*.5,l*.75)],z0,z1)
+def leaf(w,l,z0,z1) = extrude2d([(0,0),(w*.5,l*.45),(w*.32,l*.85),(0,l),(-w*.32,l*.85),(-w*.5,l*.45)],z0,z1)
+def fire(w,l,z0,z1) = extrude2d([(-w*.5,0),(w*.5,0),(w*.56,l*.34),(w*.2,l*.66),(0,l),(-w*.3,l*.6),(-w*.56,l*.3)],z0,z1)
+# Turn a feather a degrees from straight back towards +X and move its base.
+def fan(m,a,px,py,pz=0) = m | rot(0,0,-a) | move(px,py,pz)
+# Crest frame: raise a feather by t degrees, fan it and stand it on the crown.
+def crest(m,t,a) = m | rot(t,0,0) | rot(0,0,-a) | move(0,-.72,.58)
+# Tail frame: lift a feather by t degrees, fan it and root it in the rump.
+def tail(m,t,a) = m | rot(t,0,0) | rot(0,0,-a) | move(0,.36,.05)
 
-# Torso, golden breast, shoulder humps carrying the wing hinges, back feathers.
-body__torso = red(blob(.27,.5,.25,0,.05,0))
-body__breast = gold(blob(.2,.28,.2,0,-.26,-.02))
-body__belly = orange(blob(.19,.36,.13,0,.1,-.14,6))
-body__shoulders = crimson(blob(.13,.2,.1,.21,.1,.16,6)) | mirror(x)
-body__mantle = orange(feather(.32,.46) | rot(8,0,0) | move(0,-.08,.24))
+# Plump body, cream breast and the shoulder humps that carry the wing hinges.
+body__torso = red(revolve([(.16,0),(.32,.2),(.38,.5),(.34,.8),(.22,1.0)],segs=8) | rot(0,0,22.5) | scale(1,.85,1) | rot(90,0,0) | move(0,.55,0))
+body__breast = cream(blob(.27,.3,.25,0,-.3,-.08,6))
+body__shoulders = deep(revolve([(.17,0),(.13,.08),(0,.13)],segs=6) | scale(1,1.5,1) | move(.25,.1,.17) | mirror(x))
+# Layered back feathers between the wings.
+body__mantle = orange(leaf(.5,.66,-.02,.02) | rot(3,0,0) | move(0,-.2,.3))
+body__cape = gold(leaf(.34,.4,-.02,.02) | rot(3,0,0) | move(0,-.26,.33))
+# Short thick neck and a big head.
+body__neck = red(seg(.23,.2,0,-.36,.1,0,-.62,.3))
+body__head = red(blob(.29,.3,.26,0,-.72,.38))
+# Hooked golden beak.
+body__beak = gold(seg(.15,.09,0,-.9,.4,0,-1.05,.36,4))
+body__hook = gold(seg(.09,0,0,-1.03,.37,0,-1.08,.18,4))
+body__jaw = gold(seg(.08,.035,0,-.9,.29,0,-1.0,.27,4))
+# Big eyes under angry brows.
+body__eyes = cream(cyl(.105,.04,segs=6) | rot(0,72,0) | rot(0,0,-30) | move(.225,-.85,.455) | mirror(x))
+body__pupils = dark(box(.07,.07,.05) | rot(0,72,0) | rot(0,0,-30) | move(.25,-.875,.455) | mirror(x))
+body__brows = deep(seg(.05,.04,.06,-1.0,.46,.24,-.8,.51,4) | mirror(x))
+# Tall flame crest: three glowing feathers fanned over the crown.
+body__crest = flame(crest(fire(.22,.5,-.03,.03),44,0))
+body__crestsides = flame(crest(fire(.19,.42,-.03,.03),34,32) | mirror(x))
+body__crestbase = orange(crest(quill(.14,.28,-.04,.04),44,0))
+# Golden feet tucked under the belly.
+body__feet = gold(seg(.06,.04,.13,.16,-.27,.14,.42,-.31,4) | mirror(x))
 
-# Neck, head, hooked beak and the swept crest.
-body__neck = red(seg(.15,.11,0,-.3,.08,0,-.52,.32))
-body__head = red(blob(.14,.18,.13,0,-.6,.4))
-body__cheeks = gold(blob(.09,.1,.07,0,-.67,.36,6))
-body__beak = beak(seg(.065,.0,0,-.72,.42,0,-.88,.34,4))
-body__eyes = dark(box(.04,.06,.04) | move(.11,-.67,.44)) | mirror(x)
-body__brows = gold(seg(.03,0,.09,-.72,.49,.14,-.59,.51,4)) | mirror(x)
-body__crest = orange(seg(.05,.025,0,-.56,.5,0,-.38,.78,4))
-body__crestsides = orange(seg(.04,.02,.05,-.54,.49,.16,-.36,.7,4)) | mirror(x)
-body__cresttip = flame(seg(.06,0,0,-.38,.78,0,-.25,.94,4))
-body__cresttips = flame(seg(.05,0,.16,-.36,.7,.26,-.25,.8,4)) | mirror(x)
+# Five long tail feathers: a shaft, a golden paddle and a glowing eyespot.
+body__shaft = orange(tail(quill(.13,.62,-.02,.02),4,0))
+body__paddle = gold(tail(leaf(.32,.46,-.025,.025) | move(0,.4,0),4,0))
+body__spot = flame(tail(cyl(.085,.07,segs=6) | move(0,.62,0),4,0))
+body__shafts = orange(tail(quill(.12,.58,-.02,.02),2,25) | mirror(x))
+body__paddles = gold(tail(leaf(.3,.44,-.025,.025) | move(0,.38,0),2,25) | mirror(x))
+body__spots = flame(tail(cyl(.08,.07,segs=6) | move(0,.59,0),2,25) | mirror(x))
+body__shaftsout = orange(tail(quill(.11,.5,-.02,.02),0,50) | mirror(x))
+body__paddlesout = gold(tail(leaf(.28,.4,-.025,.025) | move(0,.32,0),0,50) | mirror(x))
+body__spotsout = flame(tail(cyl(.075,.07,segs=6) | move(0,.51,0),0,50) | mirror(x))
 
-# Golden legs tucked under the belly with dark talons.
-body__legs = gold(seg(.045,.03,.09,.08,-.18,.11,.28,-.3,4)) | mirror(x)
-body__talons = dark(seg(.028,0,.11,.28,-.3,.11,.37,-.35,4)) | mirror(x)
-
-# Long trailing plumes fanned behind, each ending in a flame tip.
-body__plume = gold(plume(feather(.17,.8),0,-6,0,.36,0))
-body__plumes = orange(plume(feather(.15,.72),-20,-3,.06,.34,.02)) | mirror(x)
-body__plumesout = red(plume(feather(.13,.6),-40,0,.1,.32,.04)) | mirror(x)
-body__plumetip = flame(plume(tip(.21,.32) | move(0,.6,0),0,-6,0,.36,0))
-body__plumetips = flame(plume(tip(.19,.28) | move(0,.54,0),-20,-3,.06,.34,.02)) | mirror(x)
-body__plumetipsout = flame(plume(tip(.17,.24) | move(0,.45,0),-40,0,.1,.32,.04)) | mirror(x)
-
-# Right wing: a crimson arm along the leading edge, red coverts over orange and
-# gold flight feathers, and flame tips along the trailing edge.
-wing__arm = crimson(w(seg(.07,.05,0,0,0,.78,-.2,.04)))
-wing__hand = crimson(w(seg(.05,.02,.78,-.2,.04,1.5,-.12,.02,4)))
-wing__coverts = red(w(extrude2d([(0,-.1),(.4,-.2),(.8,-.26),(1.25,-.17),(1.16,.08),(.9,.18),(.5,.2),(0,.16)],-.005,.035)))
-wing__secondaries = orange(w(extrude2d([(0,.08),(.9,.06),(1.12,.26),(.98,.46),(.84,.36),(.72,.5),(.56,.38),(.42,.48),(.28,.36),(.14,.44),(0,.34)],-.03,.005)))
-wing__primaries = gold(w(extrude2d([(.8,-.24),(1.3,-.2),(1.8,-.02),(1.62,.1),(1.7,.2),(1.46,.24),(1.5,.36),(1.24,.34),(1.18,.46),(1.02,.38)],-.025,.01)))
-wing__tipouter = flame(w(tip(.12,.2) | rot(0,0,-112) | move(1.78,-.02,0)))
-wing__tipmid = flame(w(tip(.12,.2) | rot(0,0,-92) | move(1.68,.2,0)))
-wing__tipinner = flame(w(tip(.12,.2) | rot(0,0,-68) | move(1.49,.36,0)))
-wing__tipwrist = flame(w(tip(.12,.2) | rot(0,0,-40) | move(1.2,.46,0)))
-wing__tipback = flame(w(tip(.11,.18) | rot(0,0,-14) | move(.98,.46,0)))
-wing__tipbacktoo = flame(w(tip(.1,.16) | rot(0,0,0) | move(.72,.5,0)))
-wing__tipbackin = flame(w(tip(.1,.16) | rot(0,0,6) | move(.42,.48,0)))
+# Right wing. Four golden primaries fan from the hand, each tipped with a flame.
+wing__primary1 = gold(fan(plate(.26,.36,-.031,-.006),78,1.213,-.22))
+wing__primary2 = gold(fan(plate(.26,.44,-.025,0),55,1.14,-.14))
+wing__primary3 = gold(fan(plate(.26,.48,-.019,.006),35,1.06,-.06))
+wing__primary4 = gold(fan(plate(.26,.5,-.013,.012),17,.96,0))
+wing__flame1 = flame(fan(fire(.26,.34,-.04,-.012) | move(0,.26,0),78,1.213,-.22))
+wing__flame2 = flame(fan(fire(.26,.34,-.036,-.008) | move(0,.32,0),55,1.14,-.14))
+wing__flame3 = flame(fan(fire(.26,.34,-.032,-.004) | move(0,.36,0),35,1.06,-.06))
+wing__flame4 = flame(fan(fire(.26,.32,-.028,0) | move(0,.38,0),17,.96,0))
+# Three broad orange secondaries along the trailing edge.
+wing__secondary1 = orange(fan(plate(.32,.62,-.007,.018),10,.78,-.04))
+wing__secondary2 = orange(fan(plate(.34,.54,-.001,.024),6,.48,-.02))
+wing__secondary3 = orange(fan(plate(.36,.42,.005,.03),4,.18,0))
+# Red coverts with a scalloped edge over the roots of the flight feathers.
+wing__coverts = red(extrude2d([(-.04,-.14),(.5,-.3),(1.0,-.36),(1.36,-.26),(1.3,-.08),(1.12,.08),(.98,0),(.84,.2),(.66,.1),(.5,.26),(.3,.14),(.14,.28),(-.04,.2)],.02,.05))
+# Thick arm along the leading edge.
+wing__arm = deep(seg(.1,.065,0,-.08,.04,1.0,-.33,.04))
+wing__hand = deep(seg(.065,.03,.98,-.33,.04,1.4,-.25,.03,4))
 
 # Preview only: both wings at their shoulder mounts.
-preview__arm = wing__arm | move(.3,.1,.25) | mirror(x)
-preview__hand = wing__hand | move(.3,.1,.25) | mirror(x)
-preview__coverts = wing__coverts | move(.3,.1,.25) | mirror(x)
-preview__secondaries = wing__secondaries | move(.3,.1,.25) | mirror(x)
-preview__primaries = wing__primaries | move(.3,.1,.25) | mirror(x)
-preview__tipouter = wing__tipouter | move(.3,.1,.25) | mirror(x)
-preview__tipmid = wing__tipmid | move(.3,.1,.25) | mirror(x)
-preview__tipinner = wing__tipinner | move(.3,.1,.25) | mirror(x)
-preview__tipwrist = wing__tipwrist | move(.3,.1,.25) | mirror(x)
-preview__tipback = wing__tipback | move(.3,.1,.25) | mirror(x)
-preview__tipbacktoo = wing__tipbacktoo | move(.3,.1,.25) | mirror(x)
-preview__tipbackin = wing__tipbackin | move(.3,.1,.25) | mirror(x)
+def mount(m) = m | move(.3,.1,.25) | mirror(x)
+preview__primary1 = mount(wing__primary1)
+preview__primary2 = mount(wing__primary2)
+preview__primary3 = mount(wing__primary3)
+preview__primary4 = mount(wing__primary4)
+preview__flame1 = mount(wing__flame1)
+preview__flame2 = mount(wing__flame2)
+preview__flame3 = mount(wing__flame3)
+preview__flame4 = mount(wing__flame4)
+preview__secondary1 = mount(wing__secondary1)
+preview__secondary2 = mount(wing__secondary2)
+preview__secondary3 = mount(wing__secondary3)
+preview__coverts = mount(wing__coverts)
+preview__arm = mount(wing__arm)
+preview__hand = mount(wing__hand)

@@ -1,96 +1,82 @@
 # title 岩甲巨龟 / Cragshell Tortoise
-# Boss tortoise. Metres, Z up, facing -Y, feet on Z=0, 2.2 m to the treetop,
-# 3.4 m from beak to tail. Its shell is a small rocky mountain: crags and
-# boulders, moss, a gnarled tree and glowing crystal clusters. Stubby legs in
-# stone-plate armour, a heavy hook-beaked head thrust forward, glowing eyes.
-def skin(m) = m | mat("tortoise hide", color=(.44,.47,.36), roughness=.85)
-def scale_(m) = m | mat("hide plates", color=(.3,.33,.26), roughness=.85)
-def belly(m) = m | mat("plastron", color=(.68,.6,.42), roughness=.85)
-def rock(m) = m | mat("crag", color=(.52,.5,.48), roughness=.95)
-def light(m) = m | mat("pale crag", color=(.68,.66,.64), roughness=.95)
-def dark(m) = m | mat("dark crag", color=(.36,.35,.37), roughness=.95)
-def horn(m) = m | mat("beak", color=(.24,.22,.2), roughness=.6)
-def maw(m) = m | mat("maw", color=(.45,.12,.1), roughness=.8)
-def moss(m) = m | mat("moss", color=(.38,.68,.28), roughness=.9)
-def deepmoss(m) = m | mat("deep moss", color=(.25,.52,.25), roughness=.9)
-def wood(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
-def leaf(m) = m | mat("leaves", color=(.45,.7,.28), roughness=.85)
-def bone(m) = m | mat("claw", color=(.9,.86,.74), roughness=.6)
-def crystal(m) = m | mat("crystal", color=(.45,.9,1), emissive=(.45,.9,1))
+# Boss tortoise. Metres, Z up, facing -Y, feet on Z=0, 2.2 m to the tip of the
+# top crystal, 3.4 m from beak to tail. A big friendly-fierce toy tortoise: a
+# large round cream head stretched forward with big glowing white eyes, dark
+# pupils, heavy brow ridges and a hooked beak, four stumpy legs with pale
+# toenails, a short tail, and a high shell built as a rocky hill: a stone dome
+# with a near-white rim, seven chunky six-sided rock plates in light and dark
+# stone, three light moss patches and seven glowing cyan crystal spikes, the
+# biggest on the summit. All large surfaces are light so each boss tint gives
+# its own colour.
+def skin(m) = m | mat("tortoise hide", color=(.96,.92,.8), roughness=.85)
+def hide(m) = m | mat("hide shade", color=(.84,.8,.72), roughness=.85)
+def horn(m) = m | mat("beak", color=(.72,.64,.52), roughness=.6)
+def belly(m) = m | mat("plastron", color=(1,.97,.9), roughness=.85)
+def rock(m) = m | mat("crag", color=(.8,.78,.76), roughness=.95)
+def light(m) = m | mat("pale crag", color=(.93,.91,.88), roughness=.95)
+def dark(m) = m | mat("dark crag", color=(.7,.68,.67), roughness=.95)
+def rim(m) = m | mat("shell rim", color=(1,.98,.94), roughness=.9)
+def moss(m) = m | mat("moss", color=(.62,.92,.5), roughness=.9)
+def bone(m) = m | mat("claw", color=(1,1,.95), roughness=.6)
+def crystal(m) = m | mat("crystal", color=(.2,1,1), emissive=(.2,1,1))
+def white(m) = m | mat("eye white", color=(1,1,1), emissive=(.3,.3,.3))
+def ink(m) = m | mat("pupil", color=(.1,.08,.1), roughness=.3)
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# A crystal: a four-sided prism with a pointed tip, from base a towards tip b.
-def gem(r,ax,ay,az,bx,by,bz) = seg(r,0,ax,ay,az,bx,by,bz,4)
-# A slab lying on the shell slope at azimuth t (degrees from +X towards +Y).
-def slope(m,t,el=36,tilt=54) = m | rot(0,tilt,0) | move(.9*cos(el*pi/180),0,0) | rot(0,0,t)
-  | scale(1,1.2,1) | move(0,.06,.7+.72*sin(el*pi/180))
+def ball(rx,ry,rz,px,py,pz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | rot(0,0,180/n) | scale(rx,ry,rz) | move(px,py,pz)
+# Places a shape on the shell: tilted outwards by tilt degrees, at radius rr
+# and height hh, turned to azimuth az (degrees from +X towards +Y).
+def onshell(m,az,rr,hh,tilt) = m | rot(0,tilt,0) | move(rr,0,hh) | rot(0,0,az) | scale(1,1.12,1) | move(0,.2,0)
+# A six-sided rock plate sunk a little into the dome, and a moss cap for its top.
+def plate(az,r0=.4,turn=0) = onshell(cone(r0,r0-.12,.24,segs=6) | rot(0,0,turn) | move(0,0,-.04),az,.72,1.19,43)
+def cap(az) = onshell(cone(.22,.15,.07,segs=6) | move(0,0,.1),az,.72,1.19,43)
+# A crystal spike: wider in the middle, pointed at the tip.
+def gem(r,h) = revolve([(r*.7,0),(r,h*.5),(0,h)],segs=5)
 
-# Stubby legs in stone-plate armour, mid-stride, with ivory claws.
-root__legs = skin(seg(.27,.23,.74,-.8,.1,.7,-.66,.62)) | mirror(x)
-root__hindlegs = skin(seg(.28,.24,.78,.94,.1,.74,.78,.62)) | mirror(x)
-root__legplates = scale_(cone(.31,.25,.22,segs=6) | rot(0,0,30) | move(.72,-.72,.48)) | mirror(x)
-root__hindplates = scale_(cone(.32,.26,.22,segs=6) | rot(0,0,30) | move(.76,.86,.48)) | mirror(x)
-root__feet = scale_(cone(.3,.27,.1,segs=6) | rot(0,0,30) | move(.74,-.82,.05)) | mirror(x)
-root__hindfeet = scale_(cone(.31,.28,.1,segs=6) | rot(0,0,30) | move(.78,.94,.05)) | mirror(x)
-root__claws = bone(seg(.045,0,.74,-1.02,.07,.74,-1.14,.045,4) | array(3,(.13,0,0)) | move(-.13,0,0)) | mirror(x)
+# Four stumpy legs with rounded tops and three pale toenails each.
+def leg() = revolve([(.33,0),(.3,.5),(.2,.68),(0,.74)],segs=6)
+def nails() = cone(.1,0,.26,segs=4) | rot(100,0,0) | move(0,-.3,.09) | add(cone(.1,0,.26,segs=4) | rot(100,0,0) | move(-.19,-.25,.09))
+  | add(cone(.1,0,.26,segs=4) | rot(100,0,0) | move(.19,-.25,.09))
+root__legs = hide(leg() | move(.86,-.72,0) | mirror(x))
+root__hindlegs = hide(leg() | move(.86,1.1,0) | mirror(x))
+root__claws = bone(nails() | move(.86,-.72,0) | mirror(x))
+root__hindclaws = bone(nails() | move(.86,1.1,0) | mirror(x))
 
-# Plastron, shell rim and the domed shell.
-root__plastron = belly(blob(.88,1.12,.2,0,.08,.5))
-root__rim = dark(cone(1.12,1.04,.2,segs=10) | rot(0,0,18) | scale(1,1.2,1) | move(0,.06,.62))
-root__shell = rock(revolve([(1.02,.7),(.96,.95),(.78,1.18),(.44,1.36),(0,1.42)],segs=10)
-  | rot(0,0,18) | scale(1,1.2,1) | move(0,.06,0))
+# Plastron, near-white shell rim and the stone dome.
+root__plastron = belly(ball(.84,1.0,.18,0,.2,.48))
+root__rim = rim(cone(1.08,1.08,.16,segs=8) | rot(0,0,22.5) | scale(1,1.12,1) | move(0,.2,.6))
+root__shell = rock(revolve([(1.0,0),(1.0,.18),(.86,.5),(.58,.76),(.28,.9),(0,.94)],segs=8) | rot(0,0,22.5) | scale(1,1.12,1) | move(0,.2,.56))
 
-# Crags and boulders breaking up the dome.
-root__crag = dark(slope(cone(.3,0,.5,segs=4) | rot(0,0,20),18,34,32))
-root__cragtwo = light(slope(box(.44,.5,.26) | rot(12,0,20),82,40))
-root__cragthree = rock(slope(cone(.32,0,.52,segs=5) | rot(0,0,10),142,34,30))
-root__cragfour = dark(slope(cone(.28,0,.44,segs=4) | rot(0,0,35),205,34,34))
-root__cragfive = light(slope(cone(.3,0,.42,segs=5) | rot(0,0,15),318,32,30))
-root__cragsix = rock(slope(cone(.24,0,.4,segs=4),272,30,36))
-root__peak = light(cone(.55,0,.75,segs=5) | rot(0,0,8) | move(-.18,.22,1.66))
-root__peakside = rock(cone(.4,0,.52,segs=5) | rot(0,0,40) | move(.36,.55,1.52))
-root__peakfront = dark(cone(.33,0,.38,segs=5) | rot(0,0,20) | move(.2,-.42,1.42))
-root__boulder = light(box(.24,.22,.2) | rot(10,15,30) | move(-.62,-.38,1.24))
+# Seven rock plates: one on the summit and six around it, in light and dark stone.
+root__summit = light(cone(.46,.32,.2,segs=6) | move(0,.2,1.46))
+root__plates = light(plate(30,.4,10) | add(plate(150,.38,25)) | add(plate(270,.42,0)))
+root__plates2 = dark(plate(90,.42,15) | add(plate(210,.4,5)) | add(plate(330,.38,20)))
 
-# Moss: a cushion over the summit and clumps on the slopes.
-root__mossdome = moss(blob(.62,.72,.12,-.1,.05,1.35,8))
-root__mosspeak = moss(cone(.3,.17,.08,segs=5) | rot(0,0,8) | move(-.18,.22,1.66))
-root__mossclump = moss(slope(blob(.26,.3,.09,0,0,.14,5) | rot(0,0,20),250,40))
-root__mossclumptwo = moss(slope(blob(.24,.22,.09,0,0,.14,6),355,30))
-root__mossclumpthree = deepmoss(slope(blob(.22,.26,.08,0,0,.13,5),115,34))
+# Light moss on three of the plates.
+root__moss = moss(cap(150) | add(cap(330)) | add(cap(90)))
 
-# A gnarled little tree growing from the back of the crag.
-root__trunk = wood(seg(.08,.06,.45,.62,1.4,.5,.7,1.82))
-root__branch = wood(seg(.05,.03,.48,.66,1.7,.62,.62,1.86,5))
-root__crown = leaf(blob(.32,.3,.24,.5,.7,1.96,7))
-root__crownside = leaf(blob(.2,.2,.16,.72,.56,1.88,6))
+# Seven glowing crystal spikes: the biggest on the summit, six between the plates.
+root__crystal = crystal(gem(.22,.72) | move(0,.2,1.48))
+root__crystaltwo = crystal(onshell(gem(.18,.64),300,.82,.95,44))
+root__crystalthree = crystal(onshell(gem(.16,.54),240,.82,.95,48))
+root__crystalfour = crystal(onshell(gem(.16,.5),0,.84,.93,30))
+root__crystalfive = crystal(onshell(gem(.17,.56),180,.84,.93,30))
+root__crystalsix = crystal(onshell(gem(.17,.58),60,.82,.95,44))
+root__crystalseven = crystal(onshell(gem(.15,.5),120,.82,.95,48))
 
-# Glowing crystal clusters breaking out of the rock.
-root__crystal = crystal(gem(.11,-.5,.42,1.32,-.74,.6,1.86))
-root__crystaltwo = crystal(gem(.08,-.42,.6,1.3,-.46,.9,1.66))
-root__crystalthree = crystal(gem(.07,-.62,.3,1.25,-.92,.3,1.5))
-root__crystalfour = crystal(gem(.1,.6,-.4,1.22,.88,-.58,1.58))
-root__crystalfive = crystal(gem(.07,.5,-.56,1.2,.56,-.84,1.46))
-root__crystalsix = crystal(gem(.1,-.34,-.72,1.18,-.48,-1.06,1.5))
-root__crystalseven = crystal(gem(.07,-.48,-.66,1.16,-.74,-.86,1.36))
+# Short tail.
+root__tail = skin(seg(.2,.04,0,1.25,.5,0,1.67,.3))
 
-# Short spiked tail.
-root__tail = skin(seg(.2,.08,0,1.28,.45,0,1.56,.21))
-root__tailplates = scale_(seg(.05,0,0,1.38,.47,0,1.44,.6,4))
-
-# Thick neck and the heavy hook-beaked head under a stone helm.
-root__neck = skin(seg(.3,.25,0,-.95,.6,0,-1.32,.8))
-root__neckplates = scale_(seg(.34,.32,0,-.97,.61,0,-1.07,.665))
-root__head = skin(blob(.32,.38,.26,0,-1.4,.92))
-root__helm = dark(box(.4,.3,.1) | rot(-12,0,0) | move(0,-1.28,1.14))
-root__horns = horn(seg(.06,0,.17,-1.24,1.14,.3,-1.08,1.28,4)) | mirror(x)
-root__brows = dark(bar(.12,.07,.07,-1.58,1.15,.27,-1.48,1.19)) | mirror(x)
-root__eyes = crystal(box(.1,.07,.07) | rot(0,0,-12) | move(.15,-1.64,1.06)) | mirror(x)
-root__beak = horn(seg(.17,.03,0,-1.6,.98,0,-1.78,.78,4))
-root__jaw = scale_(box(.36,.32,.1) | rot(16,0,0) | move(0,-1.52,.7))
-root__maw = maw(box(.26,.12,.06) | rot(16,0,0) | move(0,-1.64,.78))
+# Thick neck and a large round head: big eyes, brow ridges, a stone plate on
+# the crown, a hooked beak and a lower jaw.
+root__neck = skin(seg(.32,.3,0,-.74,.74,0,-.95,.86))
+root__head = skin(ball(.46,.42,.38,0,-1.16,.94))
+root__jaw = hide(ball(.3,.3,.12,0,-1.26,.6))
+root__beak = horn(seg(.24,.05,0,-1.4,.84,0,-1.69,.66,4))
+root__eyes = white(ball(.19,.19,.19,.3,-1.36,1.06) | mirror(x))
+root__pupils = ink(box(.13,.06,.17) | move(.3,-1.54,1.05) | mirror(x))
+root__brows = hide(box(.38,.22,.1) | rot(0,-20,0) | move(.3,-1.28,1.26) | mirror(x))
+root__crown = rock(cone(.26,.17,.1,segs=6) | move(0,-1.02,1.32))

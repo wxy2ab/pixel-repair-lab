@@ -1,60 +1,68 @@
 # title 史莱姆王 / Slime King
 # Boss slime. Metres, Z up, facing -Y, resting on Z=0, 2.2 m to the crown
-# gems, 1.4 m in radius across the drips at the base. A big opaque green slime
-# of layered rounded lumps: a dark puddle of drips, the main mound, lighter
-# inner lumps bulging through the skin, two big angry eyes, a fanged grin and a
-# golden crown sunk crooked into its top.
-def dark(m) = m | mat("slime skin", color=(.18,.5,.16), roughness=.35)
-def mid(m) = m | mat("slime", color=(.3,.7,.24), roughness=.35)
-def light(m) = m | mat("inner slime", color=(.52,.87,.38), roughness=.35)
-def shine(m) = m | mat("slime shine", color=(.86,1,.74), roughness=.3)
-def deep(m) = m | mat("slime brow", color=(.1,.3,.1), roughness=.4)
-def white(m) = m | mat("eye white", color=(.96,.97,.92), roughness=.4)
-def pupil(m) = m | mat("pupil", color=(.06,.08,.06), roughness=.4)
-def maw(m) = m | mat("maw", color=(.08,.18,.08), roughness=.6)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
-def ruby(m) = m | mat("ruby", color=(.86,.14,.16), roughness=.3)
-def sapphire(m) = m | mat("sapphire", color=(.25,.45,.95), roughness=.3)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
+# tips, about 1.4 m in radius across the drips at the base. A big angry
+# jelly blob in pale, almost neutral tones: a light mound sits in a darker
+# sagging skirt with six round drips at its foot, and six near-white
+# teardrops run down over the skirt.
+# Two huge dark-rimmed eyes glare under dark brows above a wide dark grin
+# with two fangs; a glossy highlight sits on one shoulder. A big gold crown
+# with a red velvet cap, six ball-tipped points, a ruby and two sapphires
+# sits crooked on top. Colours are kept light because the game multiplies
+# this model by a sand or mud tint.
+def light(m) = m | mat("jelly", color=(.9,.94,.83), roughness=.35)
+def pale(m) = m | mat("jelly drip", color=(1,1,.95), roughness=.35)
+def dark(m) = m | mat("jelly skirt", color=(.66,.72,.56), roughness=.35)
+def shine(m) = m | mat("slime shine", color=(1,1,.96), roughness=.3)
+def rim(m) = m | mat("eye rim", color=(.2,.26,.18), roughness=.4)
+def white(m) = m | mat("eye white", color=(1,1,1), roughness=.4)
+def pupil(m) = m | mat("pupil", color=(.1,.12,.1), roughness=.4)
+def maw(m) = m | mat("maw", color=(.3,.14,.14), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.28), metallic=.6, roughness=.4)
+def ruby(m) = m | mat("ruby", color=(.95,.25,.28), roughness=.3)
+def sapphire(m) = m | mat("sapphire", color=(.3,.5,1), roughness=.3)
+def blob(rx,ry,rz,px,py,pz,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
 # A flat-bottomed half lump resting on the ground.
-def dome(rx,ry,rz) = revolve([(1,0),(.94,.36),(.7,.76),(0,1)],segs=8) | scale(rx,ry,rz)
-# Place on the mound at azimuth az (0 = front, + towards +X), radius r, height z.
-def at(m,az,r,z) = m | move(0,-r,z) | rot(0,0,az)
+def dome(rx,ry,rz) = revolve([(1,0),(.94,.36),(.7,.76),(0,1)],segs=6) | scale(rx,ry,rz)
+# Place on the body at azimuth az (0 = front, + towards +X), radius r, height h.
+def at(m,az,r,h) = m | move(0,-r,h) | rot(0,0,az)
 # Eye frame: lies on the mound's upper front, tipped up towards the camera.
-def eye(m) = m | rot(-41,0,0) | rot(0,0,20) | move(.29,-.845,1.2)
+def eye(m) = m | rot(-41,0,0) | rot(0,0,20) | move(.3,-.86,1.2)
+# Mouth frame: on the steeper lower front, leaning back with the mound.
+def mouth(m) = m | rot(90,0,0) | rot(-20,0,0) | move(0,-1.16,.78)
 # Crown frame: sunk into the top, tipped back and to the side.
-def crown(m) = m | rot(-6,10,0) | move(.05,.08,1.41)
+def crown(m) = m | rot(-8,14,0) | move(.08,.08,1.31)
 
-# Main mound, with a dark puddle of drips spreading round its base.
-root__mound = mid(revolve([(.96,0),(1.12,.12),(1.24,.38),(1.22,.7),(1.06,1.04),(.78,1.38),(.42,1.58),(0,1.66)],segs=12) | rot(0,0,15))
-root__drips = dark(dome(.44,.42,.38) | move(0,-.98,0) | radial(6))
+# Light mound sitting in a darker sagging skirt.
+root__mound = light(revolve([(1.14,.42),(1.22,.66),(1.1,1.02),(.82,1.36),(.44,1.58),(0,1.66)],segs=12) | rot(0,0,15))
+root__skirt = dark(revolve([(1,0),(1.24,.12),(1.32,.36),(1.14,.62)],segs=12) | rot(0,0,15))
+# Six round drips at the foot, and six light drips running down the skirt
+# between them.
+root__drips = dark(dome(.4,.38,.3) | move(0,-1.1,0) | radial(6))
+root__runs = pale(at(revolve([(0,-.3),(.16,-.23),(.21,-.05),(.15,.18),(0,.52)],segs=6) | scale(1,.72,1) | rot(-20,0,0),30,1.25,.56) | radial(6))
 
-# Lighter inner lumps bulging through the skin, and a glossy highlight.
-root__lump = light(at(blob(.42,.3,.36,0,0,0,8),40,1.01,.54))
-root__lumpleft = light(at(blob(.38,.26,.38,0,0,0,8),-78,1.0,.78))
-root__lumpback = light(at(blob(.44,.28,.36,0,0,0,8),128,.95,.86))
-root__lumpbackleft = light(at(blob(.4,.28,.32,0,0,0,8),-140,1.03,.54))
-root__lumptop = light(at(blob(.3,.24,.22,0,0,0,8),172,.62,1.46))
-root__shine = shine(at(blob(.2,.07,.11,0,0,0,6) | rot(-56,0,0),-60,.69,1.42))
-root__shinedot = shine(at(blob(.07,.05,.07,0,0,0,6),-72,.9,1.2))
+# A glossy highlight on one shoulder.
+root__shine = shine(at(blob(.3,.08,.16,0,0,0) | rot(-56,0,0),-60,.7,1.42))
+root__shinedot = shine(at(blob(.1,.05,.1,0,0,0) | rot(-40,0,0),-76,.95,1.18))
 
-# Two big angry eyes glaring down at the heroes.
+# Two huge angry eyes with dark rims, glaring down at the heroes.
+root__rims = rim(eye(blob(.31,.07,.36,0,.03,0,8))) | mirror(x)
 root__eyes = white(eye(blob(.26,.09,.31,0,0,0,8))) | mirror(x)
-root__pupils = pupil(eye(blob(.12,.06,.16,-.06,-.07,-.05,6))) | mirror(x)
-root__glints = white(eye(box(.05,.03,.05) | move(-.03,-.125,.03))) | mirror(x)
-root__brows = deep(eye(box(.36,.1,.1) | rot(0,-22,0) | move(-.03,-.02,.38))) | mirror(x)
+root__pupils = pupil(eye(blob(.12,.06,.16,-.06,-.07,-.05))) | mirror(x)
+root__glints = white(eye(box(.06,.03,.06) | move(-.02,-.125,.04))) | mirror(x)
+root__brows = rim(eye(box(.42,.12,.12) | rot(0,-22,0) | move(-.03,-.03,.4))) | mirror(x)
 
-# A wide fanged grin on the steeper lower front.
-root__grin = maw(extrude2d([(-.44,.1),(-.22,.02),(0,0),(.22,.02),(.44,.1),(.34,-.04),(.18,-.15),(0,-.19),(-.18,-.15),(-.34,-.04)],-.07,.07)
-  | rot(90,0,0) | rot(-25,0,0) | move(0,-1.12,.8))
-root__fangs = white(cone(.07,0,.16,segs=4) | rot(180,0,0) | move(0,-.07,-.06) | rot(-25,0,0) | move(.2,-1.12,.8)) | mirror(x)
+# A wide dark grin bent round the front, with two fangs.
+root__grin = maw(mouth(extrude2d([(-.32,.03),(0,0),(.32,.03),(.32,-.2),(0,-.25),(-.32,-.2)],-.06,.06)))
+root__grinside = maw(mouth(extrude2d([(0,.03),(.3,.14),(.22,-.06),(0,-.2)],-.06,.06) | rot(0,-26,0) | move(.3,0,0)) | mirror(x))
+root__fangs = white(mouth(cone(.1,0,.24,segs=4) | rot(90,0,0) | move(.2,-.1,.06)) | mirror(x))
 
-# Golden crown sunk crooked into the top: an open hexagonal band the slime
-# bulges up through, six points tipped with gems, a ruby and two sapphires.
-root__crownband = gold(crown(extrude2d([(.44,0),(.22,.381),(-.22,.381),(-.44,0),(-.22,-.381),(.22,-.381)],0,.34,
-  holes=[[(.33,0),(.165,.286),(-.165,.286),(-.33,0),(-.165,-.286),(.165,-.286)]])))
-root__crownpoints = gold(crown(cone(.1,0,.3,segs=4) | rot(0,0,45) | move(.4,0,.49) | radial(6)))
-root__crowngems = gold(crown(revolve([(0,-1),(1,0),(0,1)],segs=4) | scale(.055,.055,.065) | move(.4,0,.67) | radial(6)))
-root__ruby = ruby(crown(cone(.1,.06,.06,segs=6) | rot(90,0,0) | move(0,-.4,.18)))
-root__sapphires = sapphire(crown(cone(.075,.045,.05,segs=6) | rot(90,0,0) | move(0,-.4,.18) | rot(0,0,60)))
-root__sapphiretoo = sapphire(crown(cone(.075,.045,.05,segs=6) | rot(90,0,0) | move(0,-.4,.18) | rot(0,0,-60)))
+# Big gold crown sitting crooked on top: an open hexagonal band, six points
+# tipped with gold balls, a red velvet cap, a ruby in front and two sapphires.
+root__crownband = gold(crown(extrude2d([(.54,0),(.27,.468),(-.27,.468),(-.54,0),(-.27,-.468),(.27,-.468)],0,.36,
+  holes=[[(.42,0),(.21,.364),(-.21,.364),(-.42,0),(-.21,-.364),(.21,-.364)]])))
+root__crownpoints = gold(crown(cone(.13,0,.36,segs=4) | rot(0,0,45) | move(.48,0,.53) | radial(6)))
+root__crownballs = gold(crown(revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(.07,.07,.08) | move(.48,0,.74) | radial(6)))
+root__velvet = ruby(crown(revolve([(.44,0),(.4,.2),(.22,.36),(0,.42)],segs=6) | move(0,0,.2)))
+root__ruby = ruby(crown(cone(.12,.07,.07,segs=6) | rot(90,0,0) | move(0,-.5,.19)))
+root__sapphires = sapphire(crown(cone(.09,.055,.06,segs=6) | rot(90,0,0) | move(0,-.5,.19) | rot(0,0,60)))
+root__sapphiretoo = sapphire(crown(cone(.09,.055,.06,segs=6) | rot(90,0,0) | move(0,-.5,.19) | rot(0,0,-60)))
