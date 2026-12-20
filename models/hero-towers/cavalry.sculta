@@ -1,15 +1,20 @@
 # title 骑兵 / Cavalry knight
 # Lance knight on a chestnut warhorse. Metres, Z up, facing -Y, hooves on Z=0.
-# 1.6 m to the lance tip, 1.4 m from muzzle to tail. Blue caparison with a
-# white hem, kite shield on -X, lance raised on +X so it stays inside the box.
-def blue(m) = m | mat("caparison", color=(.22,.42,.78), roughness=.75)
-def white(m) = m | mat("linen", color=(.93,.93,.9), roughness=.75)
-def coat(m) = m | mat("chestnut", color=(.55,.34,.2), roughness=.8)
-def mane(m) = m | mat("mane", color=(.2,.13,.08), roughness=.9)
-def hoof(m) = m | mat("hoof", color=(.16,.14,.13), roughness=.8)
-def steel(m) = m | mat("steel", color=(.8,.82,.86), metallic=.6, roughness=.35)
-def wood(m) = m | mat("ash", color=(.55,.36,.2), roughness=.7)
-def dark(m) = m | mat("visor", color=(.09,.09,.13), roughness=.8)
+# 1.6 m to the lance tip, 1.5 m from muzzle to tail. Toy build: a boxy blue
+# caparison with a white hem hides most of the stubby legs, the horse has a
+# big head with a steel chamfron and a cream mane and tail, and the rider is
+# a big-headed footman with a crested helm. Kite shield on -X, lance raised
+# on +X so it stays inside the box.
+def blue(m) = m | mat("caparison", color=(.2,.46,.92), roughness=.75)
+def white(m) = m | mat("linen", color=(.95,.95,.97), roughness=.75)
+def coat(m) = m | mat("chestnut", color=(.76,.48,.26), roughness=.8)
+def legs(m) = m | mat("chestnut shade", color=(.52,.32,.18), roughness=.8)
+def cream(m) = m | mat("mane", color=(.97,.88,.64), roughness=.9)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def wood(m) = m | mat("ash", color=(.8,.57,.3), roughness=.7)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
 def plane(m) = m | rot(90,0,90)
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
@@ -18,34 +23,33 @@ def aim(m,ax,ay,az,bx,by,bz) = m
 # Cones and boxes running from point a to point b.
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
 def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+def hull(r0,r1,h,pz) = cone(r0,r1,h,segs=4) | rot(0,0,45) | scale(.76,1.4,1) | move(0,.03,pz)
 
-# Horse.
-root__legs = coat(box(.085,.1,.48)) | move(.12,-.31,.3) | mirror(x)
-root__hindlegs = coat(box(.09,.11,.48)) | move(.12,.36,.3) | mirror(x)
-root__hooves = hoof(box(.11,.13,.07)) | move(.12,-.32,.035) | mirror(x)
-root__hindhooves = hoof(box(.11,.13,.07)) | move(.12,.36,.035) | mirror(x)
-root__caparison = blue(cone(.5,.43,.38,segs=4)) | rot(0,0,45) | scale(.65,1.38,1) | move(0,.03,.72)
-root__hem = white(cone(.51,.49,.06,segs=4)) | rot(0,0,45) | scale(.65,1.38,1) | move(0,.03,.55)
-root__neck = coat(bar(.15,.2,0,-.36,.8,0,-.55,1.1))
-root__mane = mane(bar(.05,.07,0,-.3,.92,0,-.49,1.22))
-root__head = coat(bar(.12,.15,0,-.5,1.15,0,-.76,.99))
-root__chamfron = steel(bar(.13,.06,0,-.53,1.21,0,-.72,1.08))
-root__ears = coat(seg(.03,0,.045,-.52,1.2,.05,-.47,1.3,4)) | mirror(x)
-root__tail = mane(bar(.07,.07,0,.5,.84,0,.56,.48))
+# Horse: stubby legs under the caparison, big head, cream mane and tail.
+root__legs = legs(box(.14,.16,.36,at=[(-.15,-.3,.18),(.15,-.3,.18),(-.15,.38,.18),(.15,.38,.18)]))
+root__caparison = blue(hull(.5,.42,.5,.56))
+root__hem = white(hull(.53,.515,.09,.33))
+root__neck = coat(bar(.18,.22,0,-.36,.72,0,-.56,1.08))
+root__mane = cream(plane(extrude2d([(-.3,.74),(-.2,.8),(-.41,1.2),(-.52,1.17)],-.035,.035)))
+root__head = coat(seg(.16,.115,0,-.47,1.16,0,-.77,.91))
+root__chamfron = steel(bar(.14,.05,0,-.545,1.258,0,-.74,1.092))
+root__horse_eyes = dark(bar(.31,.06,0,-.545,1.115,0,-.595,1.075))
+root__ears = coat(cone(.05,0,.13,segs=4) | move(.08,-.46,1.27) | mirror(x))
+root__tail = cream(seg(.05,.085,0,.48,.76,0,.57,.38,4))
 
-# Rider astride, kite shield on -X, couched lance raised on +X.
-root__thighs = blue(bar(.09,.11,.16,.06,.94,.245,-.05,.62)) | mirror(x)
-root__torso = steel(cone(.15,.185,.32,segs=6)) | scale(1,.8,1) | move(0,.07,1.1)
-root__tabard = white(box(.2,.03,.26)) | move(0,-.065,1.08)
-root__arms = steel(bar(.07,.08,.19,.07,1.22,.245,-.05,1.07)) | mirror(x)
-root__helm = steel(cyl(.105,.15,segs=6)) | move(0,.06,1.33)
-root__slit = dark(box(.15,.03,.03)) | move(0,-.035,1.34)
-root__plume = blue(box(.04,.2,.07)) | move(0,.08,1.43)
-root__shield = white(plane(extrude2d([(-.13,.15),(.13,.15),(.13,-.01),(0,-.22),(-.13,-.01)],-.015,.015)) | rot(0,0,8))
-  | move(-.3,-.02,1)
-root__field = blue(plane(extrude2d([(-.1,.12),(.1,.12),(.1,-.01),(0,-.17),(-.1,-.01)],-.035,-.01)) | rot(0,0,8))
-  | move(-.3,-.02,1)
-root__lance = wood(seg(.03,.02,.25,.134,.922,.25,-.602,1.523))
-root__vamplate = steel(seg(.075,.02,.25,-.091,1.105,.25,-.168,1.169))
-root__tip = steel(seg(.024,0,.25,-.602,1.523,.25,-.695,1.599,4))
-root__pennant = blue(plane(extrude2d([(-.54,1.472),(-.408,1.365),(-.25,1.47)],-.008,.008)) | move(.25,0,0))
+# Rider astride: iron legs, blue tunic, big head under a crested helm.
+root__greaves = iron(box(.68,.14,.22) | move(0,-.02,.61))
+root__tunic = blue(cone(.17,.2,.26,segs=6) | scale(1,.8,1) | move(0,.06,.91))
+root__arms = iron(box(.1,.1,.2) | rot(0,20,0) | move(-.25,.03,.92) | add(box(.1,.1,.2) | rot(-40,-14,0) | move(.25,0,.94)))
+root__face = skin(revolve([(.13,0),(.18,.1),(.14,.23)],segs=6) | move(0,.05,1.02))
+root__eyes = dark(box(.045,.03,.07) | move(.068,-.105,1.14) | mirror(x))
+root__helm = iron(revolve([(.2,0),(.15,.12),(0,.19)],segs=6) | move(0,.055,1.235))
+root__crest = blue(extrude2d([(-.16,0),(.14,0),(.18,.07),(.06,.15),(-.1,.13)],-.03,.03) | rot(90,0,-90) | move(0,.065,1.37))
+# Kite shield on -X: white rim, blue field.
+root__shield = white(plane(extrude2d([(-.16,.19),(.16,.19),(.16,-.02),(0,-.27),(-.16,-.02)],-.02,.02)) | rot(0,0,30) | move(-.32,-.06,.92))
+root__field = blue(plane(extrude2d([(-.115,.15),(.115,.15),(.115,-.02),(0,-.2),(-.115,-.02)],-.04,-.01)) | rot(0,0,30) | move(-.32,-.06,.92))
+# Couched lance raised on +X with a steel vamplate and tip and a blue pennant.
+root__lance = wood(seg(.04,.028,.3,.16,.9,.3,-.6,1.52))
+root__vamplate = steel(seg(.09,.03,.3,-.08,1.09,.3,-.16,1.155))
+root__tip = steel(seg(.04,0,.3,-.6,1.52,.3,-.695,1.598,4))
+root__pennant = blue(plane(extrude2d([(-.56,1.46),(-.4,1.33),(-.25,1.45)],-.01,.01)) | move(.3,0,0))

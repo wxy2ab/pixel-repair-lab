@@ -1,8 +1,8 @@
 # title 仙人掌 / Cactus
 # Desert decor, 1.4 m. A ribbed column with two raised arms at different
 # heights and a pink bloom on top.
-def green(m) = m | mat("cactus", color=(.3,.6,.25), roughness=.75)
-def deep(m) = m | mat("cactus shade", color=(.2,.42,.2), roughness=.75)
+def green(m) = m | mat("cactus", color=(.38,.68,.28), roughness=.75)
+def deep(m) = m | mat("cactus shade", color=(.25,.52,.25), roughness=.75)
 def bloom(m) = m | mat("bloom", color=(.95,.48,.64), roughness=.6)
 
 root__column = green(revolve([(.17,0),(.17,1.16),(.11,1.32),(0,1.38)],segs=8) | rot(0,0,22.5))

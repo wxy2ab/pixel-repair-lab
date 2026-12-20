@@ -11,7 +11,7 @@ def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
 def bamboo(m) = m | mat("woven bamboo", color=(.82,.7,.45), roughness=.9)
 def thatch(m) = m | mat("palm thatch", color=(.78,.62,.33), roughness=.95)
 def straw(m) = m | mat("dark palm thatch", color=(.62,.48,.24), roughness=.95)
-def frond(m) = m | mat("palm leaf", color=(.3,.6,.25), roughness=.8)
+def frond(m) = m | mat("palm leaf", color=(.38,.68,.28), roughness=.8)
 def gloom(m) = m | mat("hut interior", color=(.16,.11,.08), roughness=1)
 # A star of n points alternating between radius ro and ri.
 def star(n, ro, ri) = [(((ro+ri)/2+(ro-ri)/2*cos(rad(i*180)))*cos(rad(i*360/n)), ((ro+ri)/2+(ro-ri)/2*cos(rad(i*180)))*sin(rad(i*360/n))) for i in range(n)]

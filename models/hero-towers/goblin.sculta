@@ -1,48 +1,56 @@
 # title 哥布林矿工 / Goblin miner
-# Ambient goblin miner, 0.75 m. Metres, Z up, facing -Y, feet on Z=0.
-# Big swept ears, a dented iron helmet with a glowing lamp, a patched brown
-# smock and a burlap sack of crystals on the back.
+# Ambient goblin miner, 0.75 m to the ear tips. Metres, Z up, facing -Y, feet
+# on Z=0. A cousin of the goblin grunt: the same huge head with swept ears,
+# hooked nose and yellow eyes, pushed ahead of the shoulders, under an iron
+# helmet with a glowing lamp. Patched ochre smock, burlap sack of glowing
+# crystals on the back.
 # body holds everything except the right (+X) arm. arm is modelled with the
-# shoulder joint at the origin, hanging along -Z; the pickaxe hangs from the
-# fist with its head at the bottom, long pick pointing forward (-Y).
+# shoulder joint at the origin, hanging along -Z just outside the socket; the
+# pickaxe hangs from the fist with its head at the bottom, long pick pointing
+# forward (-Y).
 # The game mounts arm at the shoulder socket (0.17, 0, 0.45).
-def skin(m) = m | mat("goblin", color=(.42,.68,.24), roughness=.7)
-def shade(m) = m | mat("goblin shade", color=(.3,.5,.18), roughness=.7)
-def smock(m) = m | mat("smock", color=(.5,.33,.19), roughness=.85)
-def patch(m) = m | mat("patch", color=(.78,.64,.4), roughness=.85)
-def burlap(m) = m | mat("burlap", color=(.72,.6,.4), roughness=.9)
-def eye(m) = m | mat("goblin eye", color=(1,.86,.25), roughness=.5)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
-def wood(m) = m | mat("handle", color=(.55,.36,.2), roughness=.7)
-def lamp(m) = m | mat("lamp", color=(1,.88,.5), emissive=(1,.78,.3), roughness=.3)
-def gem(m) = m | mat("crystal", color=(.62,.36,.95), emissive=(.33,.19,.5), roughness=.35)
-# Square limb tapering towards the fist, shoulder at the origin.
-def limb() = cone(.034,.048,.23,segs=4) | rot(0,0,45) | move(0,0,-.095)
+def skin(m) = m | mat("goblin", color=(.5,.78,.26), roughness=.7)
+def shade(m) = m | mat("goblin shade", color=(.34,.58,.2), roughness=.7)
+def smock(m) = m | mat("smock", color=(.8,.57,.28), roughness=.85)
+def patch(m) = m | mat("patch", color=(.3,.56,.86), roughness=.85)
+def burlap(m) = m | mat("burlap", color=(.9,.8,.56), roughness=.9)
+def eye(m) = m | mat("eye", color=(1,.9,.3))
+def dark(m) = m | mat("pupil", color=(.13,.12,.16))
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def wood(m) = m | mat("handle", color=(.6,.4,.22), roughness=.7)
+def lamp(m) = m | mat("lamp", color=(1,.9,.55), emissive=(1,.8,.3), roughness=.3)
+def gem(m) = m | mat("crystal", color=(.72,.46,1), emissive=(.4,.24,.6), roughness=.35)
+# Square limb tapering towards the fist, shoulder at the origin; side is +1
+# for the right arm and -1 for the left.
+def limb(side) = cone(.04,.05,.25,segs=4) | rot(0,0,45) | move(.045*side,0,-.105)
 # Side profiles drawn in (y, z) and extruded across x.
-def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def profile(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
 
-# Big bare feet, short bowed legs and a patched smock.
-body__feet = skin(box(.09,.14,.05)) | move(.065,-.03,.025) | mirror(x)
-body__legs = shade(box(.055,.06,.15)) | move(.06,0,.11) | mirror(x)
-body__smock = smock(cone(.135,.11,.27,segs=6)) | scale(1,.82,1) | move(0,0,.3)
-body__patch = patch(box(.055,.012,.055) | rot(0,18,0) | move(.045,-.094,.26))
-body__arm = skin(limb()) | move(-.17,0,.45)
-# Burlap sack on the back with a glowing crystal poking out.
-body__sack = burlap(revolve([(.075,0),(.11,.08),(.06,.17)],segs=6) | rot(-25,0,0) | move(-.02,.12,.24))
-body__crystal = gem(cone(.026,0,.09,segs=4) | rot(-30,15,0) | move(-.01,.2,.42))
-# Big head under a dented helmet with a miner's lamp.
-body__head = skin(cone(.1,.125,.19,segs=6)) | move(0,-.02,.53)
-body__ears = skin(extrude2d([(0,-.04),(.14,-.01),(.23,.09),(0,.04)],-.014,.014) | rot(35,-14,0) | move(.1,-.03,.555)) | mirror(x)
-body__nose = shade(cone(.032,0,.1,segs=4) | rot(100,0,0) | move(0,-.155,.5))
-body__eyes = eye(cone(.03,0,.022,segs=4) | rot(90,0,0) | move(.05,-.126,.558)) | mirror(x)
-body__helmet = iron(cone(.133,.08,.11,segs=6)) | move(0,-.02,.675)
-body__brim = iron(cyl(.155,.02,segs=6)) | move(0,-.02,.63)
-body__lamp = lamp(box(.055,.03,.05,at=(0,-.128,.672)))
+# Big bare feet under a patched smock that rises to the shoulder sockets.
+body__feet = shade(box(.11,.17,.07) | move(.085,-.02,.035) | mirror(x))
+body__smock = smock(cone(.18,.15,.36,segs=6) | scale(1,.85,1) | move(0,0,.24))
+body__patch = patch(box(.07,.02,.07) | rot(4,0,12) | move(.05,-.142,.14))
+body__arm = skin(limb(-1) | move(-.17,0,.45))
+# Burlap sack on the back with glowing crystals poking out.
+body__sack = burlap(cone(.12,.085,.22,segs=6) | rot(-18,0,0) | move(-.01,.135,.26))
+body__crystals = gem(cone(.035,0,.11,segs=4) | rot(-30,18,0) | move(.02,.195,.4)
+  | add(cone(.03,0,.09,segs=4) | rot(-18,-25,0) | move(-.05,.16,.4)))
+# Big head pushed ahead of the shoulders, as on the grunt.
+body__head = skin(revolve([(.12,0),(.2,.1),(.17,.22),(.07,.28)],segs=6) | scale(1,.9,1) | move(0,-.05,.27))
+body__brow = shade(box(.26,.05,.04) | rot(-12,0,0) | move(0,-.195,.455))
+body__eyes = eye(box(.07,.03,.065) | move(.075,-.21,.4) | mirror(x))
+body__pupils = dark(box(.03,.02,.04) | move(.07,-.225,.395) | mirror(x))
+body__nose = shade(cone(.04,0,.13,segs=4) | rot(105,0,0) | move(0,-.26,.365))
+# Ears swept up and back so they read from above and clear the pick swing.
+body__ears = skin(extrude2d([(0,-.06),(.17,-.03),(.27,.29),(0,.07)],-.02,.02) | rot(62,-18,0) | move(.15,-.01,.4) | mirror(x))
+# Iron helmet with a flared rim and a miner's lamp.
+body__helmet = iron(revolve([(.19,0),(.205,.04),(.13,.13),(0,.17)],segs=6) | scale(1,.9,1) | move(0,-.05,.5))
+body__lamp = lamp(box(.075,.04,.065,at=(0,-.215,.57)))
 
 # Pickaxe arm. Shoulder joint at the origin, fist near z=-.2.
-arm__limb = skin(limb())
-arm__handle = wood(box(.026,.026,.27,at=(0,0,-.29)))
-arm__pick = iron(side([(-.17,-.365),(-.07,-.395),(.06,-.395),(.1,-.38),(.1,-.415),(0,-.43),(-.08,-.42)],-.016,.016))
+arm__limb = skin(limb(1))
+arm__handle = wood(box(.032,.032,.29,at=(.045,0,-.29)))
+arm__pick = iron(profile([(-.22,-.35),(-.08,-.39),(.07,-.39),(.13,-.37),(.13,-.415),(0,-.435),(-.09,-.425)],.025,.065))
 
 # Preview only: the arm at its shoulder socket.
 preview__limb = arm__limb | move(.17,0,.45)

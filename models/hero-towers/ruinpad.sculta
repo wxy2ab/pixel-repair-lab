@@ -8,14 +8,14 @@
 # its stump stands between two ring blocks and the board lies on the floor.
 # Everything rests on Z=0, stays below Z=0.36 and within the pad's 1.1 m
 # radius.
-def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
-def worn(m) = m | mat("worn stone", color=(.58,.58,.6), roughness=.9)
-def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
-def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
-def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
-def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
-def leaf(m) = m | mat("leaf green", color=(.3,.6,.25), roughness=.8)
-def dleaf(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.85)
+def light(m) = m | mat("sandstone", color=(.8,.72,.58), roughness=.85)
+def worn(m) = m | mat("worn stone", color=(.72,.72,.76), roughness=.9)
+def mid(m) = m | mat("mid stone", color=(.6,.61,.67), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.46,.47,.53), roughness=.9)
+def wood(m) = m | mat("wood", color=(.62,.42,.24), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.42,.27,.16), roughness=.85)
+def leaf(m) = m | mat("leaf green", color=(.38,.68,.28), roughness=.8)
+def dleaf(m) = m | mat("deep leaf", color=(.25,.52,.25), roughness=.85)
 # One ring block of the pad, centred on +X, h tall.
 def blk(h) = extrude2d([(.769,-.2205),(1.0574,-.3032),(1.0574,.3032),(.769,.2205)],0,h)
 # The same block turned about its own centre: tilt (tx, ty), turn tz, then

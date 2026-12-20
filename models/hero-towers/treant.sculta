@@ -1,27 +1,35 @@
 # title 树人 / Treant
-# Walking oak guardian. Metres, Z up, facing -Y, roots on Z=0, 1.6 m tall.
-# A bark trunk with glowing eyes, two branch arms wrapped in leaf clumps and
-# a broad leafy crown that reads as green from the high camera.
-def bark(m) = m | mat("bark", color=(.42,.29,.18), roughness=.95)
-def darkbark(m) = m | mat("heartwood", color=(.26,.17,.1), roughness=.95)
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
-def moss(m) = m | mat("moss", color=(.2,.42,.2), roughness=.85)
-def glow(m) = m | mat("sap", color=(.75,1,.35), emissive=(.55,1,.3))
+# Walking apple-tree guardian. Metres, Z up, facing -Y, roots on Z=0, 1.6 m tall.
+# The stout bark trunk is the face: heavy brow, glowing sap eyes, twig nose.
+# A wide lime crown with darker clumps and red apples covers it like a hat, and
+# two thick branch arms with leafy cuffs and knot fists stick out past it.
+def bark(m) = m | mat("bark", color=(.7,.49,.3), roughness=.95)
+def heart(m) = m | mat("heartwood", color=(.47,.31,.2), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.55,.84,.27), roughness=.8)
+def moss(m) = m | mat("deep leaf", color=(.27,.62,.27), roughness=.85)
+def apple(m) = m | mat("apple", color=(.93,.25,.2), roughness=.6)
+def glow(m) = m | mat("sap", color=(.85,1,.4), emissive=(.6,1,.3))
 # A cone running from point a to point b.
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = cone(r0,r1,sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az)),segs=n)
   | rot(-asin((by-ay)/sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az)))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
-def blob(rx,ry,rz,x,y,z) = revolve([(0,-1),(1,-.3),(.86,.42),(0,1)],segs=6) | scale(rx,ry,rz) | move(x,y,z)
+def blob(rx,ry,rz,px,py,pz) = revolve([(0,-1),(1,-.3),(.86,.42),(0,1)],segs=6) | scale(rx,ry,rz) | move(px,py,pz)
 
-root__legs = bark(cone(.16,.1,.46,segs=6)) | move(.15,0,.23) | mirror(x)
-root__trunk = bark(cone(.3,.21,.98,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,0,.86)
-root__eyes = glow(box(.075,.05,.045)) | move(.085,-.2,1.04) | mirror(x)
-root__mouth = darkbark(box(.15,.05,.08)) | move(0,-.205,.84)
-root__crown = leaf(blob(.41,.38,.3,0,.04,1.3))
-root__crest = moss(blob(.25,.23,.2,-.14,.12,1.4))
-# Branch arms: shoulder, elbow and twig fingers, wrapped in leaves.
-root__upperarms = bark(seg(.095,.07,.22,0,1.15,.47,-.04,.88)) | mirror(x)
-root__forearms = darkbark(seg(.075,.05,.47,-.04,.88,.5,-.18,.58,4)) | mirror(x)
-root__fingers = darkbark(seg(.035,0,.5,-.18,.6,.45,-.31,.43,4)) | mirror(x)
-root__thumbs = darkbark(seg(.035,0,.5,-.17,.6,.61,-.26,.45,4)) | mirror(x)
-root__leaves = moss(blob(.17,.15,.13,.42,-.03,.97)) | mirror(x)
+# Two stumpy root legs under a barrel trunk.
+root__roots = heart(cone(.2,.14,.3,segs=5) | move(.18,0,.15) | mirror(x))
+root__trunk = bark(revolve([(.26,0),(.36,.2),(.34,.55),(.27,.78)],segs=6) | scale(1,.85,1) | move(0,0,.24))
+# Face on the flat front of the trunk.
+root__brow = heart(box(.44,.08,.08) | rot(-12,0,0) | move(0,-.25,.84))
+root__eyes = glow(box(.1,.04,.1) | move(.115,-.262,.72) | mirror(x))
+root__nose = heart(cone(.05,0,.2,segs=4) | rot(100,0,0) | move(0,-.35,.62))
+root__mouth = heart(box(.18,.04,.06) | move(0,-.262,.49))
+# Leafy crown: one broad cap, a darker clump behind, a lighter tuft on top.
+root__crown = leaf(revolve([(.32,0),(.5,.17),(.43,.38),(.2,.53),(0,.58)],segs=6) | scale(1,.8,1) | move(0,.02,.98))
+root__clump = moss(blob(.26,.22,.2,-.2,.14,1.36))
+root__tuft = moss(blob(.2,.18,.15,.24,-.12,1.3))
+root__apples = apple(cone(.075,0,.11,segs=4) | rot(-50,0,0) | move(-.2,-.3,1.24)
+  | add(cone(.075,0,.11,segs=4) | rot(0,55,0) | move(.4,.1,1.28)) | add(cone(.075,0,.11,segs=4) | move(.02,-.1,1.545)))
+# Branch arms: the left hangs, the right swings up and out.
+root__arms = bark(seg(.11,.085,-.28,0,.86,-.54,-.1,.5) | add(seg(.11,.085,.28,0,.86,.56,-.12,.72)))
+root__fists = heart(box(.17,.17,.17) | rot(20,30,0) | move(-.56,-.11,.44) | add(box(.17,.17,.17) | rot(20,-30,0) | move(.59,-.13,.69)))
+root__cuffs = leaf(cone(.16,.11,.1,segs=5) | rot(0,-35,0) | move(-.49,-.085,.57) | add(cone(.16,.11,.1,segs=5) | rot(0,60,0) | move(.5,-.1,.775)))

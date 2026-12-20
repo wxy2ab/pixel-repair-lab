@@ -1,8 +1,8 @@
 # title 雪松 / Snowy pine
 # Snow map decor, 2.6 m. The pine's four skirts, each under a snow cap that
 # leaves the lower rim green.
-def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
-def needles(m) = m | mat("winter needles", color=(.17,.4,.27), roughness=.8)
+def bark(m) = m | mat("bark", color=(.5,.33,.2), roughness=.9)
+def needles(m) = m | mat("winter needles", color=(.2,.5,.36), roughness=.8)
 def snow(m) = m | mat("snow", color=(.92,.95,.98), roughness=.7)
 def tier(r,b,t,a) = revolve([(0,b+.16),(r,b),(0,t)],segs=8) | rot(0,0,a)
 # Cap rim rests on the tier at 82% of its radius, turned half a step so the

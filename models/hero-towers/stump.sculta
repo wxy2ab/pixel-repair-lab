@@ -2,7 +2,7 @@
 # Woodcutter-camp decor, radius about 0.3, 0.3 m tall. A heptagonal bark
 # trunk with three roots; the sawn top is a light disc with one darker growth
 # ring stepped a few millimetres above it.
-def bark(m) = m | mat("stump bark", color=(.36,.23,.14), roughness=.9)
+def bark(m) = m | mat("stump bark", color=(.5,.33,.2), roughness=.9)
 def light(m) = m | mat("cut wood", color=(.88,.7,.46), roughness=.8)
 def ring(m) = m | mat("growth ring", color=(.62,.43,.26), roughness=.8)
 def spur(a) = cone(.09,0,.22,segs=4) | rot(0,0,45) | rot(0,110,0) | move(.27,0,.052) | rot(0,0,a)

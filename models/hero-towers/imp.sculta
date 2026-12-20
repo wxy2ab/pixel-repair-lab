@@ -1,30 +1,30 @@
 # title 飞掷小鬼 / Hurled imp
-# Tiny fast enemy that a giant throws ahead, 0.55 m. Metres, Z up, facing -Y,
-# feet on Z=0. Red-orange imp squatting low to sprint off: an oversized head
-# with a wide toothy grin, yellow eyes, huge swept ears, two little cream
-# horns, stubby bat wings folded back over its shoulders and a spade tail.
-def skin(m) = m | mat("imp skin", color=(.94,.4,.15), roughness=.7)
-def shade(m) = m | mat("imp shade", color=(.74,.26,.1), roughness=.7)
-def wing(m) = m | mat("imp wing", color=(.5,.13,.12), roughness=.75)
-def horn(m) = m | mat("imp horn", color=(.96,.87,.62), roughness=.6)
-def eye(m) = m | mat("imp eye", color=(1,.9,.25), roughness=.5)
+# Tiny fast enemy that a giant throws ahead, 0.55 m to the horn tips. Metres,
+# Z up, facing -Y, feet on Z=0. Chunky toy imp in red-orange: a huge head
+# with a wide toothy grin, big yellow eyes, swept ears and two cream horns on
+# a tiny body, with crimson bat wings spread behind the shoulders and a spade
+# tail flicked up at the back.
+def skin(m) = m | mat("imp skin", color=(.97,.43,.16), roughness=.7)
+def shade(m) = m | mat("imp shade", color=(.78,.28,.12), roughness=.7)
+def wing(m) = m | mat("imp wing", color=(.7,.18,.2), roughness=.75)
+def horn(m) = m | mat("imp horn", color=(.98,.9,.66), roughness=.6)
+def eye(m) = m | mat("imp eye", color=(1,.92,.3), roughness=.5)
+def dark(m) = m | mat("pupil", color=(.13,.12,.16))
 def teeth(m) = m | mat("imp teeth", color=(.98,.96,.88), roughness=.5)
-# Flat outline drawn in (x, up), standing on the XZ plane facing -Y.
-def plate(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
 
-# Squatting haunches, knees out, toes on the ground.
-root__haunches = shade(box(.09,.19,.12) | rot(10,0,-10) | move(.1,-.03,.076) | mirror(x))
-# Body leaning hard forward, short arms reaching down to push off.
-root__torso = skin(cone(.12,.09,.21,segs=6)) | rot(40,0,0) | move(0,.03,.21)
-root__arms = skin(box(.055,.055,.2) | rot(-38,0,0) | rot(0,-8,0) | move(.12,-.11,.2) | mirror(x))
-# Oversized head with a grin, big ears and little horns.
-root__head = skin(cone(.145,.122,.18,segs=6,at=(0,-.06,.375)))
-root__eyes = eye(cone(.032,0,.01,segs=4) | rot(-90,0,0) | move(.052,-.185,.405) | mirror(x))
-root__grin = teeth(box(.17,.02,.036,at=(0,-.18,.338)))
-root__ears = skin(plate([(0,-.05),(.13,-.03),(.25,.12),(0,.05)],.012) | rot(0,0,28) | move(.12,-.05,.4) | mirror(x))
-root__horns = horn(cone(.03,0,.09,segs=4) | rot(-15,18,0) | move(.055,-.05,.5) | mirror(x))
-# Stubby bat wings folded back over the shoulders.
-root__wings = wing(plate([(0,0),(.09,-.02),(.15,.04),(.17,.17),(.07,.1)],.012) | rot(-32,0,0) | rot(0,0,24) | move(.045,.09,.29) | mirror(x))
+# Tiny crouched body on chunky feet, claws held out in front.
+root__feet = shade(box(.1,.17,.06) | move(.085,-.03,.03) | mirror(x))
+root__body = skin(cone(.13,.1,.16,segs=6) | scale(1,.85,1) | move(0,.02,.13))
+root__arms = shade(box(.06,.06,.14) | rot(-40,-14,0) | move(.14,-.07,.15) | mirror(x))
+# Huge head: toothy grin, big eyes, swept ears and little horns.
+root__head = skin(revolve([(.11,0),(.2,.1),(.18,.2),(.08,.27)],segs=6) | scale(1,.9,1) | move(0,-.03,.19))
+root__grin = teeth(box(.21,.03,.045) | move(0,-.175,.25))
+root__eyes = eye(box(.08,.03,.075) | move(.08,-.19,.345) | mirror(x))
+root__pupils = dark(box(.03,.02,.045) | move(.07,-.205,.34) | mirror(x))
+root__ears = skin(extrude2d([(0,-.05),(.13,-.03),(.2,.19),(0,.06)],-.016,.016) | rot(62,5,0) | move(.14,-.02,.3) | mirror(x))
+root__horns = horn(cone(.042,0,.13,segs=4) | rot(0,18,0) | move(.085,-.03,.487) | mirror(x))
+# Bat wings spread up and back from the shoulders.
+root__wings = wing(extrude2d([(0,0),(.1,-.04),(.21,0),(.27,.21),(.07,.12)],-.014,.014) | rot(90,0,0) | rot(-52,0,22) | move(.05,.1,.2) | mirror(x))
 # Thin tail flicking up behind, ending in a spade.
-root__tail = shade(box(.028,.028,.25) | rot(-55,0,0) | move(0,.2,.2))
-root__spade = wing(cone(.045,0,.08,segs=4) | scale(1,.35,1) | rot(-56,0,0) | move(0,.33,.29))
+root__tail = shade(box(.03,.03,.26) | rot(-52,0,0) | move(0,.2,.17))
+root__spade = wing(cone(.065,0,.11,segs=4) | scale(1,.4,1) | rot(-52,0,0) | move(0,.33,.275))

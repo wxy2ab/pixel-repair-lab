@@ -1,35 +1,50 @@
 # title 石像鬼 / Gargoyle
-# Crouching grey-stone imp: swept horns, a heavy brow over amber eyes, claws
-# held forward, haunches tucked and a spaded tail. The body is centred on the
-# origin. Only the right wing is modelled: hinge at the origin, spanning +X to
-# .6. The game mirrors it and mounts both at (±.16, .05, .22) on the shoulders.
-def stone(m) = m | mat("gargoyle stone", color=(.55,.56,.6), roughness=.95)
-def dark(m) = m | mat("gargoyle dark stone", color=(.4,.41,.46), roughness=.95)
-def light(m) = m | mat("gargoyle light stone", color=(.68,.68,.7), roughness=.95)
-def eye(m) = m | mat("gargoyle eyes", color=(1,.62,.18), emissive=(1,.5,.08))
-# Side profiles are drawn in (y, z) and extruded across x.
-def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+# Crouching blue-grey stone imp: a big head with pale swept horns, a heavy
+# brow over amber eyes and a jutting pale jaw, stout arms with claws held
+# forward, haunches tucked under and a spaded tail. The body is centred on
+# the origin. Only the right wing is modelled: hinge at the origin, spanning
+# +X to .6, a pale stone membrane with darker ridges. The game mirrors it and
+# mounts both at (±.16, .05, .22) on the domed back.
+def stone(m) = m | mat("gargoyle stone", color=(.66,.69,.78), roughness=.95)
+def dark(m) = m | mat("gargoyle dark stone", color=(.5,.53,.65), roughness=.95)
+def light(m) = m | mat("gargoyle light stone", color=(.86,.88,.94), roughness=.95)
+def eye(m) = m | mat("gargoyle eyes", color=(1,.66,.2), emissive=(1,.55,.1))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+# A ridge of the wing from (ax,ay) to (bx,by).
+def bone(ax,ay,bx,by,w=.028) = box(sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)),w,.034)
+  | rot(0,0,atan2(by-ay,bx-ax)*180/pi) | move((ax+bx)/2,(ay+by)/2,0)
 
-body__torso = stone(cone(.12,.17,.34,segs=6)) | scale(1,.85,1) | rot(35,0,0) | move(0,.02,.04)
-body__shoulders = dark(box(.34,.16,.12) | rot(20,0,0) | move(0,.02,.2))
-body__head = stone(box(.15,.15,.14,at=(0,-.16,.28)))
-body__muzzle = light(box(.11,.09,.07,at=(0,-.255,.24)))
-body__brow = dark(box(.17,.05,.04,at=(0,-.24,.33)))
-body__eyes = eye(box(.03,.02,.024,at=(.04,-.24,.297)) | mirror(x))
-body__horns = dark(cone(.03,0,.17,segs=4)) | rot(-45,20,0) | move(.07,-.1,.396) | mirror(x)
-body__arms = stone(box(.07,.07,.28) | rot(-33,0,0) | move(.13,-.125,.035) | mirror(x))
-body__claws = dark(box(.08,.09,.06,at=(.13,-.23,-.095)) | mirror(x))
-body__haunches = stone(side([(.1,.02),(-.14,-.08),(-.13,-.17),(-.17,-.3),(.05,-.3),(.06,-.21),(-.04,-.13),(.1,-.07)],.05,.14) | mirror(x))
-body__tail = dark(cone(.035,0,.36,segs=6)) | rot(-120,0,0) | move(0,.276,-.14)
-body__spade = dark(extrude2d([(0,-.04),(.05,.03),(0,.09),(-.05,.03)],-.012,.012) | move(0,.44,-.235))
-# Right wing: stone membrane with raised ridges along the arm and fingers.
-wing__membrane = dark(extrude2d([(-.04,-.05),(.25,-.11),(.6,-.04),(.45,.06),(.43,.19),(.29,.11),(.19,.22),(.09,.11),(-.04,.1)],-.01,.01))
-wing__arm = light(box(.28,.034,.032) | rot(0,0,-13.5) | move(.115,-.0775,0))
-wing__finger1 = light(box(.357,.026,.03) | rot(0,0,11.3) | move(.425,-.075,0))
-wing__finger2 = light(box(.35,.026,.03) | rot(0,0,59) | move(.34,.04,0))
+# Hunched torso leaning forward under a domed back that carries the wings.
+body__torso = stone(cone(.13,.18,.3,segs=6) | scale(1,.85,1) | rot(35,0,0) | move(0,.05,.03))
+body__hump = stone(revolve([(.205,0),(.17,.085),(0,.13)],segs=6) | scale(1,.8,1) | move(0,.04,.13))
+# Big head pushed forward.
+body__head = stone(revolve([(.1,0),(.165,.07),(.16,.18),(.09,.25)],segs=6) | scale(1,.9,1) | move(0,-.18,.07))
+body__brow = dark(box(.27,.04,.045) | rot(-12,0,0) | move(0,-.3,.245))
+body__eyes = eye(box(.065,.03,.06) | move(.068,-.318,.187) | mirror(x))
+body__jaw = light(box(.15,.06,.06,at=(0,-.3,.105)))
+body__fangs = light(cone(.018,0,.05,segs=3) | move(.05,-.318,.15) | mirror(x))
+body__horns = light(seg(.05,0,.09,-.16,.28,.2,-.05,.45,4) | mirror(x))
+# Arms reach forward and down to dark claws; haunches and feet tuck under.
+body__arms = stone(box(.085,.085,.22) | rot(-35,0,0) | move(.15,-.1,.02) | mirror(x))
+body__claws = dark(box(.095,.1,.06,at=(.15,-.19,-.09)) | mirror(x))
+body__haunches = stone(box(.1,.2,.17) | rot(-20,0,0) | move(.13,.13,-.1) | mirror(x))
+body__feet = dark(box(.1,.16,.1,at=(.13,.07,-.25)) | mirror(x))
+body__tail = dark(cone(.045,0,.36,segs=5) | rot(-120,0,0) | move(0,.3,-.14))
+body__spade = light(extrude2d([(0,-.05),(.08,.02),(0,.1),(-.08,.02)],-.015,.015) | rot(-25,0,0) | move(0,.43,-.225))
+# Right wing: pale membrane with raised ridges along the arm and fingers.
+wing__membrane = light(extrude2d([(-.04,-.05),(.25,-.12),(.6,-.04),(.47,.07),(.44,.2),(.31,.11),(.2,.22),(.1,.11),(-.04,.1)],-.01,.01))
+wing__arm = dark(bone(-.01,-.05,.25,-.12,.038))
+wing__finger1 = dark(bone(.25,-.12,.59,-.045))
+wing__finger2 = dark(bone(.25,-.12,.435,.19))
+wing__finger3 = dark(bone(.25,-.12,.2,.21))
 # Preview only: both wings at the hinge points, tips raised a little.
 def mount(m) = m | rot(0,-15,0) | move(.16,.05,.22) | mirror(x)
 preview__membrane = mount(wing__membrane)
 preview__arm = mount(wing__arm)
 preview__finger1 = mount(wing__finger1)
 preview__finger2 = mount(wing__finger2)
+preview__finger3 = mount(wing__finger3)

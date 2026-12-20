@@ -3,7 +3,7 @@
 # trunk forks into two limbs that reach into a spreading crown of three
 # faceted leaf clumps: a red centre clump to the top, an orange one on the
 # left and a crimson one on the right, each turned so the facets break up.
-def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
+def bark(m) = m | mat("bark", color=(.5,.33,.2), roughness=.9)
 def red(m) = m | mat("maple red", color=(.8,.2,.12), roughness=.8)
 def orange(m) = m | mat("maple orange", color=(.94,.47,.13), roughness=.8)
 def crimson(m) = m | mat("maple crimson", color=(.58,.13,.1), roughness=.8)

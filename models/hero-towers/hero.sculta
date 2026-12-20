@@ -1,69 +1,69 @@
 # title 圣骑士英雄 / Paladin hero
-# Hero paladin. Metres, Z up, facing -Y, sabatons on Z=0, 1.5 m tall.
+# Hero paladin. Metres, Z up, facing -Y, sabatons on Z=0, 1.5 m to the plume.
+# Chunky toy knight: a big open-faced helm with a gold brow band and a swept red
+# plume, wide gold-rimmed pauldrons, a blue war skirt, a red cape flaring behind
+# and a big blue-and-gold heater shield on the left (-X) arm.
 # body holds everything except the sword arm. arm is modelled with the shoulder
-# joint at the origin, hanging along -Z with the sword pointing forward-down.
-# The game mounts arm at (0.30, 0, 1.12) and swings it about the X axis.
-def steel(m) = m | mat("steel", color=(.8,.82,.87), metallic=.6, roughness=.32)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
-def red(m) = m | mat("crimson", color=(.75,.17,.14), roughness=.75)
-def blue(m) = m | mat("azure", color=(.22,.42,.78), roughness=.6)
-def dark(m) = m | mat("visor", color=(.09,.09,.13), roughness=.8)
-def grip(m) = m | mat("grip", color=(.36,.23,.14), roughness=.85)
-def shield(m) = m | scale(1.2,1.2,1) | rot(72,0,0) | rot(0,0,-35) | move(-.45,-.13,.77)
-def plane(m) = m | rot(90,0,90)
+# joint at the origin, hanging along -Z, the broad sword pointing forward and a
+# little down with its flat turned up to the high camera. The game mounts arm at
+# (0.34, 0, 0.80) and swings it about the X axis; every arm point stays within
+# 0.72 m of the joint.
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def red(m) = m | mat("crimson", color=(.9,.2,.17), roughness=.75)
+def blue(m) = m | mat("azure", color=(.2,.46,.92), roughness=.8)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def grip(m) = m | mat("grip", color=(.42,.27,.16), roughness=.85)
+# Profiles drawn as (forward, up) and extruded across X.
+def crest(pts,t) = extrude2d(pts,-t,t) | rot(90,0,-90)
+def shield(m) = m | rot(78,0,0) | rot(0,0,-28) | move(-.4,-.25,.5)
+def held(m) = m | rot(0,0,180) | rot(10,0,0) | move(.02,-.03,-.27)
 
-# Legs and armoured skirt.
-body__sabatons = steel(box(.16,.25,.12)) | move(.105,-.035,.06) | mirror(x)
-body__greaves = steel(cone(.085,.1,.44,segs=6)) | move(.105,0,.32) | mirror(x)
-body__skirt = steel(cone(.28,.21,.32,segs=8)) | rot(0,0,22.5) | scale(1,.8,1) | move(0,0,.64)
-body__faulds = blue(box(.19,.03,.32)) | move(0,-.185,.62)
-body__belt = gold(cyl(.22,.06,segs=8)) | rot(0,0,22.5) | scale(1,.8,1) | move(0,0,.8)
+# Big sabatons under a flared blue war skirt with a gold hem.
+body__sabatons = iron(box(.2,.3,.16) | move(.14,-.04,.08) | mirror(x))
+body__skirt = blue(cone(.34,.25,.34,segs=6) | scale(1,.85,1) | move(0,0,.28))
+body__hem = gold(cone(.354,.342,.06,segs=6) | scale(1,.85,1) | move(0,0,.13))
+# Stout breastplate with a gold belt and a gold cross.
+body__cuirass = steel(cone(.25,.29,.4,segs=6) | scale(1,.82,1) | move(0,0,.63))
+body__belt = gold(cyl(.262,.07,segs=6) | scale(1,.84,1) | move(0,0,.46))
+body__cross = gold(box(.07,.03,.24) | rot(4,0,0) | move(0,-.197,.65))
+body__crossbar = gold(box(.2,.034,.07) | rot(4,0,0) | move(0,-.2,.69))
+# Wide pauldrons with gold rims; the right one caps the sword-arm socket.
+body__pauldrons = steel(cone(.17,.1,.12,segs=6) | move(.34,0,.875) | mirror(x))
+body__rims = gold(cyl(.182,.04,segs=6) | move(.34,0,.815) | mirror(x))
+# Big head: face in an open helm with cheek guards, gold brow band and nasal.
+body__face = skin(revolve([(.2,0),(.25,.1),(.225,.3)],segs=6) | move(0,-.02,.82))
+body__eyes = dark(box(.075,.03,.1) | move(.105,-.234,.985) | mirror(x))
+body__guard = iron(cone(.275,.275,.27,segs=6) | move(0,.07,.945))
+body__helm = steel(revolve([(.275,0),(.28,.1),(.2,.26),(0,.33)],segs=6) | move(0,0,1.04))
+body__brow = gold(cyl(.292,.055,segs=6) | move(0,0,1.065))
+body__nasal = gold(box(.055,.05,.2) | move(0,-.25,1.0))
+# Small gold wings swept back from the temples.
+body__wings = gold(extrude2d([(0,0),(.2,.1),(.17,.28),(.02,.17)],-.02,.02) | rot(90,0,0) | rot(0,0,25) | move(.25,.02,1.09) | mirror(x))
+# Red plume rising from the crown and sweeping down behind the helm.
+body__plume = red(crest([(.14,0),(.17,.1),(.08,.2),(-.08,.22),(-.26,.14),(-.4,-.04),(-.38,-.2),(-.28,-.08),(-.14,0)],.06) | move(0,0,1.28))
+# Red cape from the shoulders, flaring out behind the legs.
+body__cape = red(extrude2d([(-.26,0),(.26,0),(.48,-.5),(.4,-.8),(0,-.72),(-.4,-.8),(-.48,-.5)],-.025,.025) | rot(116,0,0) | move(0,.2,.86))
+# Shield arm (-X) behind a big heater shield: gold rim, blue field, gold cross.
+body__shieldarm = steel(box(.15,.15,.32) | rot(-35,0,0) | move(-.37,-.09,.68))
+body__shield = gold(shield(extrude2d([(-.25,.3),(.25,.3),(.25,0),(.15,-.24),(0,-.36),(-.15,-.24),(-.25,0)],-.02,.02)))
+body__field = blue(shield(extrude2d([(-.2,.25),(.2,.25),(.2,.01),(.115,-.2),(0,-.29),(-.115,-.2),(-.2,.01)],.01,.04)))
+body__emblem = gold(shield(box(.07,.4,.03,at=(0,-.01,.045))))
+body__emblembar = gold(shield(box(.26,.07,.034,at=(0,.08,.045))))
 
-# Breastplate with a gold cross, gorget and twin pauldrons.
-body__cuirass = steel(cone(.21,.28,.34,segs=8)) | rot(0,0,22.5) | scale(1,.74,1) | move(0,0,.98)
-body__cross = gold(box(.055,.03,.22)) | move(0,-.195,1)
-body__crossbar = gold(box(.16,.028,.055)) | move(0,-.19,1.04)
-body__gorget = gold(cyl(.14,.07,segs=8)) | rot(0,0,22.5) | move(0,0,1.17)
-body__pauldrons = steel(cone(.15,.075,.14,segs=6)) | move(.3,0,1.19) | mirror(x)
-body__pauldronrims = gold(cyl(.158,.035,segs=6)) | move(.3,0,1.125) | mirror(x)
-
-# Shield arm (-X): the forearm reaches forward under the heater shield.
-body__upperarm = steel(cyl(.055,.26,segs=6)) | move(-.31,0,.99)
-body__forearm = steel(box(.09,.24,.09)) | rot(-20,0,0) | move(-.32,-.08,.83)
-body__shield = gold(shield(extrude2d([(-.18,.22),(.18,.22),(.18,.03),(.11,-.17),(0,-.27),(-.11,-.17),(-.18,.03)],-.015,.015)))
-body__field = blue(shield(extrude2d([(-.15,.19),(.15,.19),(.15,.035),(.09,-.14),(0,-.225),(-.09,-.14),(-.15,.035)],.005,.032)))
-body__emblem = gold(shield(box(.045,.3,.02,at=(0,-.01,.036))))
-body__emblembar = gold(shield(box(.19,.045,.022,at=(0,.07,.036))))
-
-# Red cape from the shoulders, flaring behind the legs.
-body__cape = red(extrude2d([(-.24,0),(.24,0),(.32,-.55),(.28,-.86),(0,-.81),(-.28,-.86),(-.32,-.55)],-.02,.02))
-  | rot(100,0,0) | move(0,.17,1.13)
-
-# Great helm with a gold cross visor and a swept red plume.
-body__helm = steel(cyl(.135,.19,segs=8)) | rot(0,0,22.5) | move(0,0,1.29)
-body__dome = steel(cone(.135,.05,.07,segs=8)) | rot(0,0,22.5) | move(0,0,1.42)
-body__slit = dark(box(.2,.03,.035)) | move(0,-.12,1.32)
-body__nasal = gold(box(.035,.03,.16)) | move(0,-.128,1.27)
-body__crest = gold(box(.03,.26,.05)) | move(0,0,1.45)
-body__plume = red(plane(extrude2d([(-.06,1.43),(.06,1.43),(.33,1.25),(.22,1.42),(.08,1.53),(-.05,1.51)],-.04,.04)))
-
-# Sword arm. Shoulder joint at the origin, hand near z=-.56.
-arm__upper = steel(cyl(.058,.32,segs=6)) | move(0,0,-.13)
-arm__elbow = gold(box(.1,.1,.07)) | move(0,0,-.3)
-arm__fore = steel(cone(.05,.062,.22,segs=6)) | rot(-11,0,0) | move(0,-.025,-.41)
-arm__gauntlet = steel(box(.1,.11,.1)) | move(0,-.05,-.56)
-# The blade's flat faces X, so the edge leads in the swing plane.
-arm__blade = steel(revolve([(.066,0),(.056,.6),(0,.75)], segs=4)) | scale(.34,1,1) | rot(115,0,0) | move(0,-.113,-.59)
-arm__guard = gold(box(.06,.3,.055)) | rot(115,0,0) | move(0,-.113,-.59)
-arm__grip = grip(box(.035,.035,.14)) | move(0,0,-.08) | rot(115,0,0) | move(0,-.113,-.59)
-arm__pommel = gold(cone(.04,.02,.05,segs=4)) | move(0,0,-.17) | rot(115,0,0) | move(0,-.113,-.59)
+# Sword arm. Shoulder joint at the origin, gauntlet near z=-.27.
+arm__upper = steel(cone(.078,.092,.3,segs=6) | move(0,0,-.13))
+arm__gauntlet = gold(box(.17,.18,.1) | move(0,-.02,-.27))
+# Broad sword, flat side up.
+arm__blade = steel(held(extrude2d([(-.065,.1),(.065,.1),(.065,.46),(0,.583),(-.065,.46)],-.02,.02)))
+arm__guard = gold(held(box(.21,.06,.07,at=(0,.1,0))))
+arm__pommel = gold(held(cone(.05,.03,.07,segs=4) | rot(90,0,0) | move(0,-.13,0)))
 
 # Preview only: the arm at its mount point.
-preview__upper = arm__upper | move(.3,0,1.12)
-preview__elbow = arm__elbow | move(.3,0,1.12)
-preview__fore = arm__fore | move(.3,0,1.12)
-preview__gauntlet = arm__gauntlet | move(.3,0,1.12)
-preview__blade = arm__blade | move(.3,0,1.12)
-preview__guard = arm__guard | move(.3,0,1.12)
-preview__grip = arm__grip | move(.3,0,1.12)
-preview__pommel = arm__pommel | move(.3,0,1.12)
+preview__upper = arm__upper | move(.34,0,.8)
+preview__gauntlet = arm__gauntlet | move(.34,0,.8)
+preview__blade = arm__blade | move(.34,0,.8)
+preview__guard = arm__guard | move(.34,0,.8)
+preview__pommel = arm__pommel | move(.34,0,.8)

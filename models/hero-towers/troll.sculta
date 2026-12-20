@@ -1,28 +1,33 @@
 # title 巨魔 / Troll
-# Hunched blue-green brute: the maned hump is the highest point, the head
-# juts out in front of the chest with a long nose and upturned tusks, and the
-# long arms hang until the knuckles almost touch the road.
-def skin(m) = m | mat("troll skin", color=(.33,.6,.58), roughness=.75)
-def shade(m) = m | mat("troll shade", color=(.24,.45,.46), roughness=.75)
-def hide(m) = m | mat("troll hide", color=(.55,.36,.2), roughness=.85)
-def tusk(m) = m | mat("tusk", color=(.9,.86,.74), roughness=.6)
-def hair(m) = m | mat("troll mane", color=(.9,.42,.16), roughness=.9)
-def eye(m) = m | mat("troll eyes", color=(1,.86,.3))
+# Hunched toy brute in blue-green, 1.52 m to the top of the orange mane that
+# runs from its brow over the humped back. The big head hangs low in front
+# with a long nose, underbite and upturned tusks, and the long thick arms
+# reach down until the knuckles rest on the road.
+def skin(m) = m | mat("troll skin", color=(.36,.76,.72), roughness=.75)
+def shade(m) = m | mat("troll shade", color=(.26,.58,.62), roughness=.75)
+def hide(m) = m | mat("troll hide", color=(.66,.42,.22), roughness=.85)
+def tusk(m) = m | mat("tusk", color=(.96,.93,.82), roughness=.6)
+def hair(m) = m | mat("troll mane", color=(1,.52,.16), roughness=.9)
+def eye(m) = m | mat("troll eyes", color=(1,.9,.3), roughness=.5)
+# Side profiles are drawn in (y, z) and extruded across x.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
 
-root__feet = shade(box(.2,.28,.1) | rot(0,0,-10) | move(.2,-.04,.05) | mirror(x))
-root__legs = skin(box(.17,.17,.38) | rot(0,-12,0) | move(.18,.02,.27) | mirror(x))
-root__loincloth = hide(cone(.27,.23,.22,segs=6,at=(0,.03,.5)))
-# Barrel chest leaning 20 degrees forward, hump sitting on its top face.
-root__torso = skin(cone(.25,.34,.66,segs=6)) | scale(1,.8,1) | rot(20,0,0) | move(0,-.05,.9)
-root__hump = shade(cone(.26,.17,.24,segs=6)) | scale(1,.8,1) | rot(20,0,0) | move(0,-.1,1.3)
-root__mane = hair(extrude2d([(-.58,1.22),(-.52,1.33),(-.45,1.29),(-.36,1.42),(-.29,1.37),(-.2,1.5),(-.1,1.4),(-.58,1.18)],-.04,.04) | rot(90,0,90))
-root__head = skin(cone(.13,.115,.2,segs=6,at=(0,-.5,1.18)))
-root__eyes = eye(box(.16,.02,.03,at=(0,-.61,1.21)))
-root__nose = shade(cone(.045,0,.13,segs=4)) | rot(112,0,0) | move(0,-.66,1.15)
-root__jaw = shade(box(.26,.15,.1,at=(0,-.58,1.07)))
-root__tusks = tusk(cone(.03,0,.14,segs=4,at=(.1,-.645,1.13)) | mirror(x))
-root__ears = skin(extrude2d([(0,-.035),(.17,.05),(0,.04)],-.015,.015) | rot(70,0,0) | move(.11,-.47,1.2) | mirror(x))
-# Shoulder (.34,-.2,1.2) to elbow (.47,-.3,.78) to wrist (.49,-.34,.26).
-root__upperArms = skin(box(.16,.16,.46) | rot(-12.8,-17.2,0) | move(.405,-.25,.99) | mirror(x))
-root__forearms = shade(box(.17,.17,.56) | rot(-4,-2,0) | move(.48,-.32,.52) | mirror(x))
-root__hands = skin(box(.22,.26,.16) | rot(0,0,8) | move(.49,-.36,.12) | mirror(x))
+root__legs = shade(box(.22,.28,.32) | rot(0,0,-8) | move(.19,.14,.16) | mirror(x))
+root__loincloth = hide(cone(.29,.25,.2,segs=6) | scale(1,.85,1) | move(0,.12,.38))
+# Barrel chest leaning 28 degrees forward with the hump on the upper back.
+root__torso = skin(cone(.28,.38,.66,segs=6) | scale(1,.85,1) | rot(28,0,0) | move(0,0,.8))
+root__hump = shade(revolve([(.33,0),(.25,.18),(0,.32)],segs=6) | rot(20,0,0) | move(0,0,1.02))
+root__mane = hair(side([(-.52,1.08),(-.45,1.27),(-.36,1.18),(-.26,1.42),(-.17,1.33),(-.06,1.52),(.05,1.34),(.22,1.12),(-.1,1.0)],-.05,.05))
+# Big head hanging forward of the chest, tipped up so the face shows from above.
+def look(m) = m | move(0,.42,-.9) | rot(-16,0,0) | move(0,-.39,.9)
+root__head = skin(look(revolve([(.16,0),(.28,.14),(.24,.34),(.12,.42)],segs=6) | move(0,-.42,.7)))
+root__brow = shade(look(box(.42,.08,.06) | move(0,-.645,1.02)))
+root__eyes = eye(look(box(.09,.03,.075) | move(.1,-.668,.945)) | mirror(x))
+root__nose = shade(look(cone(.07,0,.18,segs=4) | rot(125,0,0) | move(0,-.71,.865)))
+root__jaw = shade(look(box(.38,.18,.13) | move(0,-.61,.73)))
+root__tusks = tusk(look(cone(.055,0,.24,segs=4) | move(.15,-.675,.89)) | mirror(x))
+root__ears = skin(look(extrude2d([(0,-.06),(.24,.06),(0,.09)],-.02,.02) | rot(72,0,0) | move(.24,-.38,.92)) | mirror(x))
+# One thick arm each, from the shoulder (.4,-.12,1.05) down to the wrist (.5,-.42,.22), growing wider towards the fist.
+root__arms = skin(cone(.16,.12,.9,segs=6) | rot(-19.75,-6.9,0) | move(.45,-.27,.635) | mirror(x))
+root__bracers = hide(cone(.185,.175,.14,segs=6) | rot(-19.75,-6.9,0) | move(.486,-.378,.336) | mirror(x))
+root__fists = shade(box(.3,.32,.24) | rot(0,0,8) | move(.5,-.45,.12) | mirror(x))

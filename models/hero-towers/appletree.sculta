@@ -4,9 +4,9 @@
 # green one on its front right. Seven red apples sit on the crown surface,
 # mostly on the -Y side facing the camera, and two lie in the grass below.
 # Footprint within radius 0.8.
-def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
-def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
+def bark(m) = m | mat("bark", color=(.5,.33,.2), roughness=.9)
+def leaf(m) = m | mat("leaf", color=(.38,.68,.28), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.25,.52,.25), roughness=.8)
 def red(m) = m | mat("apple", color=(.85,.15,.12), roughness=.45)
 def clump(r,h) = revolve([(r*.45,0),(r,h*.38),(r*.62,h*.8),(0,h)],segs=6)
 # Apple: two three-sided cones sharing their base fuse into a small spindle.

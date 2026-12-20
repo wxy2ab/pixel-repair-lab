@@ -1,74 +1,68 @@
 # title 圣光修女 · 瑟琳 / Celine, Lightwarden
-# Hero priestess. Metres, Z up, facing -Y, robe hem on Z=0, 1.59 m to the halo.
-# White robes and veil with gold trim, a small glowing sun-disc halo behind the
-# head, and a crimson holy tome held out in the left (-X) hand.
-# body holds everything except the mace arm. arm is modelled with the shoulder
-# joint at the origin, hanging along -Z; the sun mace points forward-down,
-# its glowing sunburst head facing up towards the high camera.
-# The game mounts arm at (0.30, 0, 1.12) and swings it about the X axis.
-def robe(m) = m | mat("lightwarden robe", color=(.98,.96,.88), roughness=.75)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
-def skin(m) = m | mat("lightwarden skin", color=(.97,.8,.68), roughness=.7)
-def hair(m) = m | mat("lightwarden hair", color=(.5,.31,.18), roughness=.8)
-def eye(m) = m | mat("lightwarden eyes", color=(.12,.14,.25), roughness=.6)
-def cover(m) = m | mat("tome cover", color=(.62,.14,.16), roughness=.7)
-def page(m) = m | mat("tome pages", color=(.95,.9,.76), roughness=.8)
-def sun(m) = m | mat("sunlight", color=(1,.88,.5), emissive=(1,.8,.35))
+# Hero priestess. Metres, Z up, facing -Y, robe hem on Z=0, 1.6 m to the halo.
+# Chunky toy cleric: a big head in a white veil with a gold circlet, white bell
+# robe and capelet trimmed in gold, a big crimson holy book held out in the left
+# (-X) hand, and a glowing sunburst halo standing behind the head.
+# body holds everything except the sceptre arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z, the sun sceptre pointing
+# forward and a little down, its glowing sunburst lying flat for the high
+# camera. The game mounts arm at (0.34, 0, 0.80) and swings it about the X
+# axis; every arm point stays within 0.72 m of the joint.
+def white(m) = m | mat("lightwarden robe", color=(.99,.98,.94), roughness=.75)
+def cream(m) = m | mat("lightwarden shade", color=(.9,.86,.76), roughness=.8)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def skin(m) = m | mat("lightwarden skin", color=(.98,.8,.68), roughness=.8)
+def hair(m) = m | mat("lightwarden hair", color=(.74,.48,.24), roughness=.8)
+def eye(m) = m | mat("lightwarden eyes", color=(.14,.15,.28), roughness=.6)
+def cover(m) = m | mat("tome cover", color=(.88,.2,.2), roughness=.7)
+def page(m) = m | mat("tome pages", color=(.97,.93,.8), roughness=.8)
+def sun(m) = m | mat("sunlight", color=(1,.82,.36), emissive=(.3,.24,.1))
 # n-pointed sunburst outline in (x, y), outer radius r, inner radius q.
 def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
-# Profiles drawn in (x, z) and extruded through y.
-def front(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
-# Bell sleeve from the shoulder (top) to the wrist (bottom), 0.4 long.
-def sleeve() = cone(.1,.055,.4,segs=6) | move(0,0,-.2)
-def leftarm(m) = m | rot(-32,8,0) | move(-.3,0,1.12)
-def mace(m) = m | rot(105,0,0) | move(0,-.02,-.45)
+def book(m) = m | rot(-28,0,0) | rot(0,0,-24) | move(-.4,-.3,.6)
+def held(m) = m | rot(0,0,180) | rot(8,0,0) | move(.02,-.03,-.28)
 
-# Long white robe with a gold hem, a gold front panel and a gold belt.
-body__robe = robe(cone(.29,.17,.8,segs=8)) | rot(0,0,22.5) | move(0,0,.4)
-body__hem = gold(cone(.302,.296,.05,segs=8)) | rot(0,0,22.5) | move(0,0,.025)
-body__panel = gold(front([(-.055,.375),(.055,.375),(.1,-.375),(-.1,-.375)],.008)) | rot(-7.8,0,0) | move(0,-.213,.425)
-body__bodice = robe(cone(.16,.2,.34,segs=6)) | scale(1,.75,1) | move(0,0,.95)
-body__belt = gold(cyl(.175,.045,segs=6)) | scale(1,.8,1) | move(0,0,.8)
-body__emblem = gold(cyl(.05,.02,segs=8) | rot(90,0,0) | move(0,-.133,.98))
-# White capelet with a gold edge over the shoulders.
-body__mantle = robe(cone(.27,.12,.15,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,.01,1.11)
-body__trim = gold(cone(.276,.264,.03,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,.01,1.05)
-# Face in a white veil with a gold circlet; the veil falls down the back.
-body__face = skin(box(.14,.13,.16,at=(0,-.035,1.27)))
-body__eyes = eye(box(.03,.012,.034,at=(.035,-.102,1.27))) | mirror(x)
-body__fringe = hair(box(.13,.035,.04,at=(0,-.088,1.33)))
-body__veil = robe(cone(.17,.11,.3,segs=6)) | move(0,.045,1.28)
-body__crown = robe(cone(.11,.065,.035,segs=6)) | move(0,.045,1.447)
-body__circlet = gold(cyl(.129,.03,segs=6,at=(0,.045,1.36)))
-body__drape = robe(extrude2d([(-.13,0),(.13,0),(.17,-.36),(0,-.42),(-.17,-.36)],-.015,.015)) | rot(100,0,0) | move(0,.15,1.36)
-# Glowing sun-disc halo resting against the back of the veil.
-body__halo = sun(front(burst(.16,.115,8),.012)) | rot(-15,0,0) | move(0,.17,1.43)
-# Left arm holds the crimson tome out in front, cover facing forward.
-body__cap = robe(cone(.085,.05,.1,segs=6)) | move(-.3,0,1.13)
-body__sleeve = robe(leftarm(sleeve()))
-body__cuff = gold(leftarm(cyl(.103,.03,segs=6,at=(0,0,-.385))))
-body__hand = skin(box(.07,.08,.08,at=(-.35,-.24,.75)))
-body__tome = cover(box(.2,.06,.25,at=(-.35,-.28,.83)))
-body__pages = page(box(.185,.045,.235,at=(-.35,-.28,.835)))
-body__clasp = gold(box(.09,.01,.09,at=(-.35,-.311,.84)))
+# White bell robe to the ground with a gold hem, stole and belt.
+body__robe = white(cone(.35,.21,.6,segs=8) | rot(0,0,22.5) | move(0,0,.3))
+body__hem = gold(cone(.362,.352,.06,segs=8) | rot(0,0,22.5) | move(0,0,.03))
+body__stole = gold(box(.12,.03,.56) | rot(-12.6,0,0) | move(0,-.262,.3))
+body__bodice = white(cone(.21,.25,.26,segs=6) | scale(1,.82,1) | move(0,0,.7))
+body__belt = gold(cyl(.222,.06,segs=6) | scale(1,.84,1) | move(0,0,.6))
+# White capelet with a gold edge over both shoulder sockets, sun brooch.
+body__mantle = white(cone(.38,.2,.15,segs=6) | scale(1,.85,1) | move(0,.01,.83))
+body__trim = gold(cone(.392,.38,.04,segs=6) | scale(1,.85,1) | move(0,.01,.765))
+body__brooch = gold(cone(.065,.02,.05,segs=4) | rot(90,0,0) | move(0,-.29,.81))
+# Big head: face and fringe in a white veil with a gold circlet; the veil
+# falls down the back.
+body__face = skin(revolve([(.19,0),(.24,.1),(.215,.3)],segs=6) | move(0,-.03,.86))
+body__eyes = eye(box(.07,.03,.1) | move(.1,-.232,1.01) | mirror(x))
+body__fringe = hair(box(.38,.07,.06) | move(0,-.2,1.085))
+body__wimple = white(cone(.3,.275,.3,segs=6) | move(0,.07,.98))
+body__veil = white(revolve([(.28,0),(.29,.1),(.22,.26),(0,.34)],segs=6) | move(0,.04,1.08))
+body__circlet = gold(cyl(.298,.05,segs=6) | move(0,.04,1.135))
+body__drape = cream(extrude2d([(-.26,0),(.26,0),(.34,-.4),(.2,-.54),(0,-.6),(-.2,-.54),(-.34,-.4)],-.025,.025) | rot(104,0,0) | move(0,.29,1.0))
+# Glowing sunburst halo standing behind the head, leaning back.
+body__halo = sun(extrude2d(burst(.36,.28,8),-.02,.02) | rot(90,0,0) | rot(-20,0,0) | move(0,.3,1.25))
+# Left arm holds the crimson book out in front, cover up and forward.
+body__sleeve = white(cone(.1,.07,.3,segs=6) | rot(-50,0,0) | rot(0,0,-28) | move(-.4,-.1,.71))
+body__cuff = gold(cyl(.106,.04,segs=6) | rot(-50,0,0) | rot(0,0,-28) | move(-.445,-.185,.635))
+body__book = cover(book(box(.28,.09,.34)))
+body__pages = page(book(box(.25,.06,.35,at=(.02,0,0))))
+body__clasp = gold(book(box(.07,.03,.2,at=(0,-.05,0)) | add(box(.17,.034,.07,at=(0,-.05,.03)))))
 
-# Mace arm. Shoulder joint at the origin, fist near z=-.45.
-arm__cap = robe(cone(.085,.05,.1,segs=6)) | move(0,0,.01)
-arm__sleeve = robe(sleeve())
-arm__cuff = gold(cyl(.103,.03,segs=6,at=(0,0,-.385)))
-arm__hand = skin(box(.075,.08,.09,at=(0,-.02,-.45)))
-# Sun mace: gold haft, glowing sunburst head with a raised boss.
-arm__haft = gold(mace(cyl(.022,.5,segs=6,at=(0,0,.14))))
-arm__collar = gold(mace(cyl(.04,.05,segs=6,at=(0,0,.39))))
-arm__sun = sun(mace(front(burst(.12,.07,8),.025) | move(0,0,.5)))
-arm__boss = sun(mace(cyl(.055,.08,segs=6) | rot(90,0,0) | move(0,0,.5)))
+# Sceptre arm. Shoulder joint at the origin, hand near z=-.28.
+arm__sleeve = white(cone(.1,.075,.3,segs=6) | move(0,0,-.13))
+arm__cuff = gold(cyl(.108,.04,segs=6) | move(0,0,-.26))
+arm__hand = skin(box(.1,.12,.08) | move(0,-.02,-.3))
+# Sun sceptre: gold shaft and collar, glowing sunburst lying flat.
+arm__shaft = gold(held(box(.05,.5,.05,at=(0,.15,0))))
+arm__collar = gold(held(box(.12,.05,.08,at=(0,.36,0))))
+arm__sun = sun(held(extrude2d(burst(.11,.065,8),-.03,.03) | move(0,.465,0)))
 
 # Preview only: the arm at its mount point.
-preview__cap = arm__cap | move(.3,0,1.12)
-preview__sleeve = arm__sleeve | move(.3,0,1.12)
-preview__cuff = arm__cuff | move(.3,0,1.12)
-preview__hand = arm__hand | move(.3,0,1.12)
-preview__haft = arm__haft | move(.3,0,1.12)
-preview__collar = arm__collar | move(.3,0,1.12)
-preview__sun = arm__sun | move(.3,0,1.12)
-preview__boss = arm__boss | move(.3,0,1.12)
+preview__sleeve = arm__sleeve | move(.34,0,.8)
+preview__cuff = arm__cuff | move(.34,0,.8)
+preview__hand = arm__hand | move(.34,0,.8)
+preview__shaft = arm__shaft | move(.34,0,.8)
+preview__collar = arm__collar | move(.34,0,.8)
+preview__sun = arm__sun | move(.34,0,.8)

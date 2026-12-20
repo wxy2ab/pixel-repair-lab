@@ -1,86 +1,74 @@
 # title 兽语者 · 托戈 / Togo, Beastcaller
-# Hero beastcaller. Metres, Z up, facing -Y, boots on Z=0, 1.59 m to the wolf's ears.
-# Broad tribal warrior with blue war paint, a bone necklace and a fur kilt,
-# wearing a grey wolf pelt: the wolf's head sits on his head with its snout
-# over his brow, its forelegs hang over both shoulders and the pelt falls
-# down his back.
+# Hero beastcaller. Metres, Z up, facing -Y, boots on Z=0, 1.6 m to the wolf's ears.
+# Chunky toy tribal warrior: brown skin, a blue paint band across the eyes and
+# three blue claw slashes on a broad bare chest, a fur kilt and a fang necklace.
+# A grey wolf pelt is worn as a hood: the wolf's head with big ears, amber eyes
+# and a pale snout sits over his brow, two blue feathers fan out behind the
+# ears, fur caps both shoulders and the pelt falls down his back to a tail.
 # body holds everything except the spear arm. arm is modelled with the
-# shoulder joint at the origin, hanging along -Z; the bone-tipped spear points
-# forward and a little down, the flat of its blade facing the high camera. It
-# is held close to level so the tip clears the ground on the walk's back swing.
-# The game mounts arm at (0.30, 0, 1.12) and swings it about the X axis.
-def skin(m) = m | mat("beastcaller skin", color=(.8,.54,.36), roughness=.7)
-def paint(m) = m | mat("war paint", color=(.2,.62,1), roughness=.6)
-def fur(m) = m | mat("wolf fur", color=(.52,.53,.58), roughness=.9)
-def pale(m) = m | mat("wolf muzzle", color=(.86,.86,.84), roughness=.9)
-def snout(m) = m | mat("wolf snout", color=(.72,.73,.76), roughness=.9)
-def amber(m) = m | mat("wolf eyes", color=(1,.72,.2), roughness=.5)
-def dark(m) = m | mat("wolf nose", color=(.16,.16,.19), roughness=.7)
-def kilt(m) = m | mat("fur kilt", color=(.45,.29,.17), roughness=.9)
-def strap(m) = m | mat("leather wrap", color=(.36,.23,.14), roughness=.85)
-def bone(m) = m | mat("bone", color=(.93,.89,.77), roughness=.6)
-def wood(m) = m | mat("spear shaft", color=(.55,.36,.2), roughness=.75)
-def eye(m) = m | mat("beastcaller eyes", color=(.09,.09,.13), roughness=.6)
-# Profiles drawn in (x, z) and extruded through y.
-def front(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
-def spear(m) = m | rot(100,0,0) | move(0,-.03,-.52)
+# shoulder joint at the origin, hanging along -Z, the spear held close to level
+# through the fist: a broad bone blade forward, the butt behind. The game
+# mounts arm at (0.34, 0, 0.80) and swings it about the X axis; every arm point
+# stays within 0.72 m of the joint.
+def skin(m) = m | mat("beastcaller skin", color=(.76,.5,.31), roughness=.8)
+def paint(m) = m | mat("war paint", color=(.25,.65,1), roughness=.6)
+def fur(m) = m | mat("wolf fur", color=(.64,.66,.73), roughness=.9)
+def dusk(m) = m | mat("wolf fur shade", color=(.47,.5,.6), roughness=.9)
+def pale(m) = m | mat("wolf muzzle", color=(.84,.86,.9), roughness=.9)
+def amber(m) = m | mat("wolf eyes", color=(1,.75,.2), roughness=.5)
+def dark(m) = m | mat("wolf nose", color=(.2,.2,.25), roughness=.7)
+def kilt(m) = m | mat("fur kilt", color=(.47,.5,.6), roughness=.9)
+def strap(m) = m | mat("leather wrap", color=(.45,.29,.17), roughness=.85)
+def bone(m) = m | mat("bone", color=(.96,.92,.8), roughness=.6)
+def wood(m) = m | mat("spear shaft", color=(.68,.46,.25), roughness=.75)
+def white(m) = m | mat("beastcaller eyes", color=(.98,.98,.95), roughness=.6)
+def held(m) = m | rot(0,0,180) | rot(5,0,0) | move(.03,-.03,-.27)
 
-# Fur boots, bare legs and a fur kilt on a leather belt.
-body__boots = kilt(box(.13,.2,.2)) | move(.11,-.02,.1) | mirror(x)
-body__legs = skin(box(.11,.12,.32)) | move(.1,0,.34) | mirror(x)
-body__kilt = kilt(cone(.27,.22,.3,segs=8)) | rot(0,0,22.5) | move(0,0,.6)
-body__belt = strap(cyl(.235,.06,segs=8)) | rot(0,0,22.5) | move(0,0,.76)
-# Broad bare chest painted with three blue claw slashes, and a bone-fang necklace.
-body__torso = skin(cone(.22,.29,.36,segs=6)) | scale(1,.7,1) | move(0,0,.94)
-body__slashes = paint(box(.036,.012,.3,at=(-.075,0,0)) | add(box(.036,.012,.3)) | add(box(.036,.012,.3,at=(.075,0,0)))
-  | rot(0,-30,0) | rot(7,0,0) | move(0,-.158,.92))
-# The cord dips in a V across the front of the chest; fangs hang from it.
-body__cord = strap(box(.155,.02,.022) | rot(0,-23,0) | move(.068,-.186,1.078) | mirror(x))
-body__fangs = bone(cone(.03,0,.11,segs=4) | rot(180,0,0) | rot(7,0,0) | move(0,-.192,1.0)
-  | add(cone(.027,0,.095,segs=4) | rot(180,0,0) | rot(7,0,0) | move(.065,-.19,1.03) | mirror(x))
-  | add(cone(.024,0,.08,segs=4) | rot(180,0,0) | rot(7,0,0) | move(.12,-.188,1.06) | mirror(x)))
-# Face with a blue paint band across the eyes.
-body__face = skin(box(.16,.15,.17,at=(0,-.04,1.27)))
-body__eyes = eye(box(.03,.012,.03,at=(.05,-.116,1.285))) | mirror(x)
-body__mask = paint(box(.17,.01,.035,at=(0,-.115,1.285)))
-# Wolf head worn on top: crown, snout over the brow with a pale muzzle and
-# teeth, nose, upright ears and amber eyes.
-body__wolf = fur(cone(.15,.12,.13,segs=6)) | move(0,0,1.4)
-body__snout = snout(cone(.065,.04,.22,segs=4) | rot(0,0,45) | rot(90,0,0) | move(0,-.19,1.385))
-body__muzzle = pale(box(.07,.16,.03,at=(0,-.215,1.352)))
-body__teeth = bone(box(.06,.02,.03,at=(0,-.28,1.33)))
-body__nose = dark(box(.045,.035,.04,at=(0,-.3,1.39)))
-body__wolfeyes = amber(box(.034,.02,.026,at=(.052,-.116,1.43))) | mirror(x)
-body__ears = fur(cone(.065,0,.17,segs=4) | rot(0,0,45) | rot(-6,14,0) | move(.088,.03,1.505) | mirror(x))
-# Pelt down the back, forelegs over the shoulders, pale-clawed paws on the chest.
-body__pelt = fur(extrude2d([(-.1,0),(.1,0),(.28,-.4),(.3,-.8),(.18,-.72),(.06,-.86),(-.06,-.74),(-.18,-.86),(-.3,-.78),(-.28,-.4)],-.02,.02))
-  | rot(98,0,0) | move(0,.13,1.4)
-body__forelegs = fur(box(.085,.08,.3) | rot(-24,0,0) | move(.2,-.075,1.035) | mirror(x))
-body__claws = pale(box(.09,.05,.04) | rot(-24,0,0) | move(.2,-.135,.9) | mirror(x))
-# Left arm hangs: fur over the shoulder, painted band, leather bracer, fist.
-body__cap = fur(cone(.09,.05,.1,segs=6)) | move(-.3,0,1.13)
-body__upper = skin(cone(.065,.075,.28,segs=6)) | move(-.3,0,.98)
-body__band = paint(cyl(.079,.04,segs=6,at=(-.3,0,1)))
-body__bracer = strap(box(.1,.1,.2,at=(-.305,-.01,.74)))
-body__fist = skin(box(.09,.1,.1,at=(-.305,-.03,.6)))
+# Fur boots, fur kilt on a leather belt with a bone buckle.
+body__boots = fur(box(.19,.28,.18) | move(.135,-.035,.09) | mirror(x))
+body__kilt = kilt(cone(.31,.25,.32,segs=6) | scale(1,.85,1) | move(0,0,.28))
+body__belt = strap(cyl(.262,.07,segs=6) | scale(1,.84,1) | move(0,0,.45))
+body__buckle = bone(box(.1,.03,.09) | move(0,-.195,.45))
+# Broad bare chest with three blue claw slashes and a fang necklace.
+body__torso = skin(cone(.25,.3,.4,segs=6) | scale(1,.8,1) | move(0,0,.63))
+body__slashes = paint(box(.05,.03,.26,at=[(-.09,0,0),(0,0,0),(.09,0,0)]) | rot(5,-25,0) | move(0,-.192,.615))
+body__fangs = bone(cone(.035,0,.1,segs=4,at=[(-.09,0,-.015),(0,0,0),(.09,0,-.015)]) | rot(180,0,0) | move(0,-.225,.765))
+# Face with a blue paint band across bright eyes.
+body__face = skin(revolve([(.2,0),(.25,.1),(.225,.3)],segs=6) | move(0,-.02,.84))
+body__mask = paint(box(.26,.04,.1) | move(0,-.218,1.0))
+body__eyes = white(box(.07,.03,.07) | move(.085,-.232,1.0) | mirror(x))
+# Wolf-head hood: cowl, skull, snout over the brow, nose, fangs, eyes, ears.
+body__cowl = fur(cone(.285,.285,.28,segs=6) | move(0,.08,.96))
+body__wolf = fur(revolve([(.285,0),(.29,.1),(.21,.25),(0,.31)],segs=6) | move(0,.03,1.08))
+body__snout = pale(cone(.16,.1,.24,segs=4) | rot(0,0,45) | scale(1,.7,1) | rot(96,0,0) | move(0,-.31,1.2))
+body__nose = dark(box(.09,.06,.06) | move(0,-.44,1.195))
+body__teeth = bone(cone(.03,0,.08,segs=4) | rot(180,0,0) | move(.055,-.39,1.12) | mirror(x))
+body__wolfeyes = amber(box(.07,.04,.06) | move(.125,-.235,1.25) | mirror(x))
+body__ears = fur(cone(.1,0,.28,segs=4) | rot(-8,16,0) | move(.17,.09,1.46) | mirror(x))
+# Blue feathers tied behind the ears, fanned out and back.
+body__feathers = paint(extrude2d([(0,0),(.07,.08),(.04,.3),(-.04,.24)],-.015,.015) | rot(90,0,0) | rot(-25,40,0) | move(.22,.17,1.16) | mirror(x))
+# Pelt down the back ending in a tail; fur caps on the shoulders.
+body__pelt = dusk(extrude2d([(-.24,0),(.24,0),(.3,-.4),(.26,-.62),(.1,-.56),(.07,-.84),(0,-.9),(-.07,-.84),(-.1,-.56),(-.26,-.62),(-.3,-.4)],-.025,.025)
+  | rot(112,0,0) | move(0,.25,.92))
+body__caps = fur(cone(.14,.09,.11,segs=6) | move(.335,0,.865) | mirror(x))
+# Left arm hangs: painted band, leather-wrapped fist.
+body__leftarm = skin(cone(.075,.09,.3,segs=6) | move(-.36,0,.67))
+body__leftband = paint(cyl(.094,.07,segs=6) | move(-.36,0,.7))
+body__leftfist = strap(box(.16,.17,.12) | move(-.36,-.02,.5))
 
-# Spear arm. Shoulder joint at the origin, fist near z=-.52.
-arm__cap = fur(cone(.09,.05,.1,segs=6)) | move(0,0,.01)
-arm__upper = skin(cone(.065,.075,.28,segs=6)) | move(0,0,-.14)
-arm__band = paint(cyl(.079,.04,segs=6,at=(0,0,-.12)))
-arm__bracer = strap(box(.1,.1,.2,at=(0,-.01,-.38)))
-arm__fist = skin(box(.09,.1,.1,at=(0,-.03,-.52)))
-# Spear: wooden shaft, blue wrap and a broad bone blade.
-arm__shaft = wood(spear(cyl(.022,1.24,segs=6,at=(0,0,.22))))
-arm__wrap = paint(spear(cyl(.032,.07,segs=6,at=(0,0,.77))))
-arm__tip = bone(spear(front([(0,.81),(.055,.89),(.04,.98),(0,1.07),(-.04,.98),(-.055,.89)],.014)))
+# Spear arm. Shoulder joint at the origin, fist near z=-.27.
+arm__upper = skin(cone(.075,.09,.3,segs=6) | move(0,0,-.13))
+arm__band = paint(cyl(.094,.07,segs=6) | move(0,0,-.1))
+arm__fist = strap(box(.16,.17,.12) | move(0,-.02,-.27))
+# Spear: long shaft through the fist, blue wrap, broad bone blade flat side up.
+arm__shaft = wood(held(cyl(.034,.82,segs=6,axis=y,at=(0,-.01,0))))
+arm__wrap = paint(held(box(.085,.06,.085,at=(0,.36,0))))
+arm__tip = bone(held(extrude2d([(0,.33),(.08,.42),(.055,.51),(0,.6),(-.055,.51),(-.08,.42)],-.02,.02)))
 
 # Preview only: the arm at its mount point.
-preview__cap = arm__cap | move(.3,0,1.12)
-preview__upper = arm__upper | move(.3,0,1.12)
-preview__band = arm__band | move(.3,0,1.12)
-preview__bracer = arm__bracer | move(.3,0,1.12)
-preview__fist = arm__fist | move(.3,0,1.12)
-preview__shaft = arm__shaft | move(.3,0,1.12)
-preview__wrap = arm__wrap | move(.3,0,1.12)
-preview__tip = arm__tip | move(.3,0,1.12)
+preview__upper = arm__upper | move(.34,0,.8)
+preview__band = arm__band | move(.34,0,.8)
+preview__fist = arm__fist | move(.34,0,.8)
+preview__shaft = arm__shaft | move(.34,0,.8)
+preview__wrap = arm__wrap | move(.34,0,.8)
+preview__tip = arm__tip | move(.34,0,.8)

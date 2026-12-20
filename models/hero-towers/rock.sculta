@@ -1,13 +1,14 @@
 # title 岩石 / Rocks
 # Any-biome decor, 0.8 m. A tilted boulder with two smaller stones. Each is a
-# chamfered irregular prism, tipped over and trimmed flat at the ground.
-def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.9)
-def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.9)
+# chamfered irregular prism, tipped over and trimmed flat at the ground, with
+# its top face a lighter tone so the facets read from above.
 def ground(p) = p | cut(box(4,4,1,at=(0,0,-.5)))
+def stone(p) = p | mat("stone", color=(.58,.58,.63), roughness=.9) | mat("stone top", color=(.78,.78,.8), roughness=.9, faces="top")
+def pale(p) = p | mat("pale stone", color=(.68,.68,.72), roughness=.9) | mat("pale top", color=(.86,.86,.87), roughness=.9, faces="top")
 
-root__boulder = mid(ground(extrude2d([(-.5,-.28),(-.05,-.46),(.42,-.36),(.56,.02),(.36,.36),(-.12,.42),(-.5,.18)],-.2,.76)
-  | bevel(top_rim,.27) | rot(7,-9,0)))
-root__stone = light(ground(extrude2d([(-.3,-.2),(.08,-.3),(.32,-.08),(.22,.24),(-.14,.26),(-.32,.04)],-.1,.42)
-  | bevel(top_rim,.15) | rot(-10,12,30)) | move(.66,-.22,0))
-root__pebble = light(ground(extrude2d([(-.16,-.12),(.1,-.16),(.18,.06),(0,.16),(-.18,.06)],-.08,.2)
-  | bevel(top_rim,.08) | rot(12,0,10)) | move(-.6,-.42,0))
+root__boulder = ground(stone(extrude2d([(-.5,-.28),(-.05,-.46),(.42,-.36),(.56,.02),(.36,.36),(-.12,.42),(-.5,.18)],-.2,.76)
+  | bevel(top_rim,.27)) | rot(7,-9,0))
+root__stone = ground(pale(extrude2d([(-.3,-.2),(.08,-.3),(.32,-.08),(.22,.24),(-.14,.26),(-.32,.04)],-.1,.42)
+  | bevel(top_rim,.15)) | rot(-10,12,30)) | move(.66,-.22,0)
+root__pebble = ground(pale(extrude2d([(-.16,-.12),(.1,-.16),(.18,.06),(0,.16),(-.18,.06)],-.08,.2)
+  | bevel(top_rim,.08)) | rot(12,0,10)) | move(-.6,-.42,0)

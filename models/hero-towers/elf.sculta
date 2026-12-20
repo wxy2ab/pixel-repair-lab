@@ -1,31 +1,44 @@
 # title 精灵游侠 / Elf ranger
-# Slim ranger. Metres, Z up, facing -Y, boots on Z=0, 1.1 m tall.
-# A tall pointed green hood and a long bow held upright on -X give the
-# narrow silhouette. Quiver on the back, bowstring hand on +X.
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.75)
-def moss(m) = m | mat("hood", color=(.2,.42,.2), roughness=.8)
-def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
-def wood(m) = m | mat("bow", color=(.55,.36,.2), roughness=.6)
-def skin(m) = m | mat("skin", color=(.96,.8,.64), roughness=.7)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
-def pale(m) = m | mat("string", color=(.9,.86,.74), roughness=.6)
-def plane(m) = m | rot(90,0,90)
-def bow(m) = m | rot(0,-14,0) | move(-.25,-.13,.6)
+# Slim toy-soldier ranger. Metres, Z up, facing -Y, boots on Z=0, 1.1 m tall.
+# A big head in a leaf-green hood with a swept-back point, long ears and a
+# blond fringe sits on a narrow cream tunic over a green skirt. The left hand
+# holds a longbow as tall as the elf, bellied out to the side; quiver and
+# short cape behind.
+def leaf(m) = m | mat("leaf", color=(.2,.66,.36), roughness=.75)
+def moss(m) = m | mat("moss", color=(.13,.48,.3), roughness=.8)
+def cream(m) = m | mat("tunic", color=(.96,.94,.84), roughness=.8)
+def leather(m) = m | mat("leather", color=(.5,.32,.18), roughness=.85)
+def wood(m) = m | mat("bow", color=(.8,.56,.28), roughness=.6)
+def skin(m) = m | mat("skin", color=(.98,.8,.64), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.8,.32), metallic=.6, roughness=.4)
+def pale(m) = m | mat("string", color=(.96,.94,.86), roughness=.6)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(w,ax,ay,az,bx,by,bz) = box(w,w,len(ax,ay,az,bx,by,bz))
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# The bow is drawn in side view (belly towards -Y), then turned out to -X and
+# canted so the top leans away from the hood.
+def held(m) = m | rot(0,-8,0) | move(-.22,-.12,.55)
+def bow(m) = held(m | rot(90,0,90) | rot(0,0,-75))
 
-root__boots = leather(box(.085,.15,.16)) | move(.06,-.015,.08) | mirror(x)
-root__legs = moss(box(.07,.08,.26)) | move(.06,0,.28) | mirror(x)
-root__tunic = leaf(cone(.14,.115,.38,segs=6)) | scale(1,.72,1) | move(0,0,.55)
-root__cloak = moss(extrude2d([(-.12,0),(.12,0),(.17,-.45),(0,-.52),(-.17,-.45)],-.015,.015))
-  | rot(97,0,0) | move(0,.1,.75)
-root__arms = leaf(box(.06,.065,.2)) | move(.15,0,.64) | mirror(x)
-root__drawhand = leaf(box(.055,.06,.18)) | rot(-30,0,0) | move(.15,-.06,.5)
-root__bowarm = skin(box(.055,.2,.055)) | move(-.2,-.08,.56)
-root__face = skin(box(.12,.12,.13)) | move(0,-.045,.82)
-root__ears = skin(cone(.03,.004,.1,segs=4)) | rot(0,75,0) | move(.1,-.02,.85) | mirror(x)
-root__hood = moss(cone(.125,.012,.3,segs=6)) | rot(-20,0,0) | move(0,.055,.93)
-root__mantle = moss(cone(.17,.11,.08,segs=6)) | move(0,.01,.75)
-# Long bow and its string, canted outwards so the high camera catches it.
-root__bow = wood(bow(plane(extrude2d([(0,-.52),(-.065,-.3),(-.1,0),(-.065,.3),(0,.52),(-.03,.3),(-.065,0),(-.03,-.3)],-.016,.016))))
-root__string = pale(bow(box(.008,.008,1.02)))
-root__quiver = leather(cyl(.05,.36,segs=6)) | rot(-20,0,25) | move(.06,.13,.7)
-root__fletch = mat(box(.09,.04,.08), "fletching", color=(.72,.24,.2), roughness=.8) | rot(-20,0,25) | move(.1,.2,.9)
+root__boots = leather(box(.12,.19,.11) | move(.075,-.02,.055) | mirror(x))
+root__skirt = moss(cone(.2,.16,.2,segs=6) | scale(1,.82,1) | move(0,0,.2))
+root__tunic = cream(cone(.17,.15,.24,segs=6) | scale(1,.82,1) | move(0,0,.4))
+root__buckle = gold(box(.07,.03,.06) | move(0,-.135,.31))
+# Short cape and a quiver of white-fletched arrows on the back.
+root__cape = moss(extrude2d([(-.15,0),(.15,0),(.18,-.34),(0,-.4),(-.18,-.34)],-.015,.015) | rot(97,0,0) | move(0,.15,.58))
+root__quiver = leather(cyl(.055,.32,segs=6) | rot(-20,0,25) | move(.09,.19,.5))
+root__fletch = pale(box(.09,.05,.09) | rot(-20,0,25) | move(.115,.255,.68))
+# Bow arm reaches out to the grip, the other hangs by the quiver side.
+root__arms = leaf(limb(.085,-.16,-.02,.5,-.3,-.14,.53) | add(limb(.085,.19,0,.5,.235,-.05,.32)))
+# Big head: face pushed out of the hood, blond fringe, long ears through the cloth.
+root__face = skin(revolve([(.12,0),(.17,.1),(.13,.22)],segs=6) | move(0,-.03,.5))
+root__eyes = dark(box(.045,.03,.07) | move(.065,-.177,.615) | mirror(x))
+root__fringe = gold(box(.23,.04,.05) | move(0,-.166,.705))
+root__ears = skin(extrude2d([(0,-.045),(.19,.07),(0,.05)],-.015,.015) | rot(90,0,0) | move(.145,-.05,.62) | mirror(x))
+root__hood = leaf(revolve([(.19,0),(.215,.1),(.17,.24),(.09,.3)],segs=6) | move(0,.03,.6))
+root__tip = leaf(cone(.1,.015,.27,segs=6) | rot(-38,0,0) | move(0,.14,.985))
+# Longbow and string.
+root__bow = wood(bow(extrude2d([(0,-.5),(-.075,-.3),(-.115,0),(-.075,.3),(0,.5),(-.03,.3),(-.07,0),(-.03,-.3)],-.018,.018)))
+root__string = pale(held(box(.012,.012,.99)))

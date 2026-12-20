@@ -12,8 +12,8 @@
 # inside, so no seams are cut.
 def bark(m) = m | mat("world tree bark", color=(.42,.32,.24), roughness=.92)
 def rootbark(m) = m | mat("world tree root", color=(.36,.27,.2), roughness=.92)
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
-def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
+def leaf(m) = m | mat("leaf", color=(.38,.68,.28), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.25,.52,.25), roughness=.8)
 def glow(m) = m | mat("tree fruit glow", color=(1,.82,.4), emissive=(1,.7,.3), roughness=.4)
 def iron(m) = m | mat("lantern iron", color=(.3,.28,.26), metallic=.55, roughness=.5)
 

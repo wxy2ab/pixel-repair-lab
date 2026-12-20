@@ -1,48 +1,45 @@
 # title 小鹿 / Deer
 # Ambient young stag. Metres, Z up, facing -Y, hooves on Z=0. Nose to tail
-# about 1.1 along Y, 1.1 tall at the antler tips. Brown coat with white spots
-# on the back, a white flag tail and small two-point antlers.
+# about 1.2 along Y, 1.1 tall at the antler tips. Toy fawn: a big head with
+# leaf ears, a cream muzzle and stubby two-point antlers on a short neck, a
+# barrel body with white spots on the back, a white flag tail and four short
+# thick legs with dark hooves.
 # body holds torso, legs and tail. head holds neck, head, ears and antlers,
 # modelled with the neck base at the origin, the neck rising forward/up
 # towards -Y. The game mounts head at the neck socket (0, -0.32, 0.62).
-def fur(m) = m | mat("deer fur", color=(.66,.42,.22), roughness=.85)
-def white(m) = m | mat("deer white", color=(.96,.94,.88), roughness=.85)
-def hoof(m) = m | mat("hoof", color=(.22,.16,.13), roughness=.7)
-def nose(m) = m | mat("deer nose", color=(.14,.11,.11), roughness=.5)
-def eye(m) = m | mat("deer eye", color=(.09,.09,.13), roughness=.5)
-def antler(m) = m | mat("antler", color=(.86,.78,.62), roughness=.7)
-# Side profiles drawn in (y, z) and extruded across x.
-def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
-# Low flat diamonds on the back and on the upper flanks.
-def spot(x,y) = cone(.05,0,.014,segs=4) | move(x,y,.757)
-def flank(x,y,tilt) = cone(.046,0,.01,segs=4) | rot(0,tilt,0) | move(x,y,.69)
+def fur(m) = m | mat("deer fur", color=(.82,.54,.28), roughness=.85)
+def shade(m) = m | mat("deer legs", color=(.62,.39,.2), roughness=.85)
+def white(m) = m | mat("deer white", color=(.98,.95,.86), roughness=.85)
+def hoof(m) = m | mat("hoof", color=(.3,.22,.2), roughness=.7)
+def dark(m) = m | mat("deer eye", color=(.13,.12,.16), roughness=.5)
+def antler(m) = m | mat("antler", color=(.95,.86,.66), roughness=.7)
 
 # Barrel torso lathed along Y: flat back and belly, rump at +Y.
-body__torso = fur(revolve([(.11,0),(.16,.12),(.155,.58),(.1,.74)],segs=6)
-  | rot(90,0,0) | scale(.8,1,1) | move(0,.37,.62))
-body__spots = white(spot(.026,-.14) | add(spot(-.028,.02)) | add(spot(.026,.17)))
-body__flank_spots = white(flank(.097,-.05,65) | add(flank(-.097,.1,-65)))
-body__tail = white(cone(.05,.015,.12,segs=4) | rot(0,0,45) | rot(-35,0,0) | move(0,.39,.72))
-# Slim forelegs, haunches bent back at the hock, dark hooves.
-body__forelegs = fur(cone(.042,.05,.52,segs=4) | rot(0,0,45) | move(.075,-.24,.29)) | mirror(x)
-body__hindlegs = fur(side([(.13,.58),(.33,.58),(.28,.25),(.25,.03),(.2,.03),(.21,.3)],.05,.1)) | mirror(x)
-body__hooves = hoof(box(.055,.07,.055,at=[(.075,-.245,.0275),(-.075,-.245,.0275),(.075,.225,.0275),(-.075,.225,.0275)]))
+body__torso = fur(revolve([(.14,0),(.21,.12),(.19,.7)],segs=6) | rot(90,0,0) | scale(.85,1,1) | move(0,.36,.5))
+# Flat white diamonds on the back and upper flanks.
+body__spots = white(cone(.05,0,.016,segs=4,at=[(.035,-.15,.676),(-.04,.0,.68),(.04,.14,.682)]))
+body__flank_spots = white(cone(.048,0,.016,segs=4) | rot(0,60,0) | move(.136,-.04,.602)
+  | add(cone(.048,0,.016,segs=4) | rot(0,-60,0) | move(-.138,.1,.602)))
+body__tail = white(cone(.065,.02,.13,segs=4) | rot(0,0,45) | rot(-40,0,0) | move(0,.385,.63))
+# Short thick legs with dark hooves.
+body__legs = shade(box(.09,.1,.3,at=[(.1,-.23,.21),(-.1,-.23,.21),(.1,.25,.21),(-.1,.25,.21)]))
+body__hooves = hoof(box(.1,.115,.075,at=[(.1,-.235,.0375),(-.1,-.235,.0375),(.1,.245,.0375),(-.1,.245,.0375)]))
 
 # Neck and head. Neck base at the origin, muzzle pointing -Y.
-head__neck = fur(cone(.075,.055,.3,segs=6) | rot(35,0,0) | move(0,-.086,.123))
-head__skull = fur(cone(.095,.05,.22,segs=6) | scale(.85,1,1) | rot(100,0,0) | move(0,-.245,.27))
-head__throat = white(box(.06,.012,.11) | rot(35,0,0) | move(0,-.158,.134))
-head__nose = nose(box(.045,.03,.038,at=(0,-.355,.255)))
-head__eyes = eye(box(.012,.036,.036,at=(.068,-.22,.302))) | mirror(x)
-head__ears = fur(extrude2d([(0,-.03),(.08,-.045),(.15,0),(.08,.045),(0,.03)],-.01,.01)
-  | rot(90,0,0) | rot(0,-30,0) | rot(0,0,20) | move(.05,-.165,.33)) | mirror(x)
-head__antlers = antler(cone(.017,0,.17,segs=4) | rot(-20,18,0) | move(.05,-.17,.41)) | mirror(x)
-head__tines = antler(cone(.013,0,.08,segs=4) | rot(40,10,0) | move(.06,-.205,.43)) | mirror(x)
+head__neck = fur(cone(.105,.085,.28,segs=6) | rot(30,0,0) | move(0,-.06,.1))
+head__skull = fur(revolve([(.1,0),(.17,.09),(.15,.2),(0,.27)],segs=6) | move(0,-.17,.15))
+head__muzzle = white(cone(.09,.065,.14,segs=6) | rot(90,0,0) | move(0,-.35,.215))
+head__nose = dark(box(.06,.04,.05,at=(0,-.425,.235)))
+head__eyes = dark(box(.045,.05,.065) | move(.088,-.295,.3) | mirror(x))
+head__ears = fur(extrude2d([(0,-.035),(.1,-.055),(.2,0),(.1,.055),(0,.035)],-.012,.012)
+  | rot(90,0,0) | rot(0,-60,0) | rot(0,0,15) | move(.105,-.13,.33) | mirror(x))
+head__antlers = antler(cone(.026,0,.15,segs=4) | rot(-15,14,0) | move(.05,-.14,.435) | mirror(x))
+head__tines = antler(cone(.02,0,.1,segs=4) | rot(45,10,0) | move(.06,-.19,.44) | mirror(x))
 
 # Preview only: the head at its neck socket.
 preview__neck = head__neck | move(0,-.32,.62)
 preview__skull = head__skull | move(0,-.32,.62)
-preview__throat = head__throat | move(0,-.32,.62)
+preview__muzzle = head__muzzle | move(0,-.32,.62)
 preview__nose = head__nose | move(0,-.32,.62)
 preview__eyes = head__eyes | move(0,-.32,.62)
 preview__ears = head__ears | move(0,-.32,.62)

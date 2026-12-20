@@ -296,6 +296,8 @@ const ACCENT: Record<Biome, [number, number, number]> = {
 }
 const NIGHT_ONLY = new Set(['house', 'adobe', 'stall', 'tent', 'mushhouse', 'obelisk', 'temple', 'statue', 'worldtree', 'galleon', 'townhouse',
   'rowhouse', 'cathedral'])
+/** Plants that grow in groups: each one gets its own slight shade. */
+const VARIED = new Set(['oak', 'pine', 'snowpine', 'bush', 'appletree', 'maple', 'palm', 'cactus', 'reeds', 'wheat'])
 
 export interface Emitter { kind: EmitKind; x: number; y: number; z: number; acc: number; rate: number; scale: number }
 export interface DecorSlot { meshes: THREE.InstancedMesh[]; k: number; x: number; z: number; rot: number; scale: number }
@@ -528,7 +530,14 @@ export class SceneryView {
           const d = decor[index]
           mesh.setMatrixAt(k, this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, d.tilt ?? 0, d.scale, _m))
           const t = tintOf(model, joint, d.tint)
-          mesh.setColorAt(k, t ? tint.setRGB(t[0], t[1], t[2]) : white)
+          if (t) tint.setRGB(t[0], t[1], t[2])
+          else tint.copy(white)
+          if (joint === 'root' && VARIED.has(model)) {
+            // Neighbouring plants differ a little in brightness and warmth, so a forest is not one flat colour.
+            const light = .9 + hash(d.x, d.z) * .2, warm = (hash(d.z, d.x) - .5) * .14
+            tint.setRGB(tint.r * light * (1 + warm), tint.g * light, tint.b * light * (1 - warm))
+          }
+          mesh.setColorAt(k, tint)
           this.decorSlots[index].meshes.push(mesh)
           this.decorSlots[index].k = k
         })

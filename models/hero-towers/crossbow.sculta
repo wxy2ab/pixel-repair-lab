@@ -1,39 +1,47 @@
 # title 弩手 / Crossbowman
-# Enemy ranged soldier, 1.1 m. Metres, Z up, facing -Y, boots on Z=0.
-# Mail shirt under a dark red tabard, leather boots and belt, a wide-brimmed
-# iron kettle hat. Braced with the left foot forward, he aims a heavy
-# crossbow straight ahead; the loaded bolt's tip is at about (0.07, -0.64,
-# 0.80). A quiver of bolts hangs on the right hip.
-def tabard(m) = m | mat("crossbow tabard", color=(.58,.13,.14), roughness=.8)
-def mail(m) = m | mat("mail", color=(.5,.53,.58), metallic=.45, roughness=.55)
-def leather(m) = m | mat("leather", color=(.55,.36,.2), roughness=.85)
-def dark(m) = m | mat("dark leather", color=(.36,.23,.14), roughness=.85)
-def skin(m) = m | mat("skin", color=(.9,.7,.55), roughness=.8)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
-def steel(m) = m | mat("steel", color=(.78,.8,.84), metallic=.6, roughness=.35)
-def wood(m) = m | mat("stock", color=(.5,.31,.16), roughness=.75)
-def cord(m) = m | mat("bowstring", color=(.88,.84,.7), roughness=.8)
-def fletch(m) = m | mat("fletching", color=(.92,.9,.84), roughness=.8)
+# Enemy ranged soldier, 1.1 m to the hat tip. Metres, Z up, facing -Y, boots
+# on Z=0. Chunky toy marksman: a big head under a wide-brimmed iron kettle
+# hat with a red band and feather, a red tabard over a mail skirt, and both
+# arms holding a heavy crossbow at the chin so the eyes sight over it. The
+# wide steel prod and the loaded bolt stick out in front of the brim so they
+# read from above; the bolt's tip is at about (0.07, -0.64, 0.80). A quiver
+# of bolts hangs behind the right hip.
+def tabard(m) = m | mat("crossbow tabard", color=(.8,.22,.22), roughness=.8)
+def wine(m) = m | mat("crossbow tabard shade", color=(.6,.15,.18), roughness=.8)
+def mail(m) = m | mat("mail", color=(.62,.66,.76), metallic=.45, roughness=.55)
+def leather(m) = m | mat("leather", color=(.45,.29,.17), roughness=.85)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def iron(m) = m | mat("iron", color=(.56,.6,.7), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def wood(m) = m | mat("stock", color=(.66,.43,.22), roughness=.75)
+def cord(m) = m | mat("bowstring", color=(.96,.92,.78), roughness=.8)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 
-# Braced stance, left foot forward.
-root__boots = dark(box(.11,.18,.1,at=(-.09,-.1,.05)) | add(box(.11,.18,.1,at=(.1,.07,.05))))
-root__legs = leather(box(.1,.11,.32,at=(-.09,-.07,.26)) | add(box(.1,.11,.32,at=(.1,.06,.26))))
-root__skirt = mail(cone(.22,.19,.22,segs=6,at=(0,0,.48)))
-root__tabard = tabard(cone(.19,.26,.4,segs=6)) | scale(1,.78,1) | move(0,0,.7)
-root__belt = dark(cyl(.205,.05,segs=6,at=(0,0,.56)))
-# Head tilted down to sight along the stock, under a broad kettle hat.
-root__head = skin(box(.15,.14,.15,at=(.03,-.04,.93)))
-root__brim = iron(cone(.19,.12,.045,segs=8)) | rot(0,0,22.5) | rot(8,0,0) | move(.03,-.03,1.0)
-root__hat = iron(cone(.11,.065,.09,segs=6)) | rot(8,0,0) | move(.03,-.02,1.048)
-# Arms in mail sleeves: right hand on the trigger, left under the fore-end.
-root__arms = mail(box(.085,.09,.23) | rot(41.1,0,0) | rot(0,-144.5,0) | move(.15,-.075,.81)
-  | add(box(.085,.09,.4) | rot(56.1,0,0) | rot(0,125.8,0) | move(-.11,-.165,.815)))
+# Braced stance, left foot forward, under a mail skirt and a red tabard.
+root__boots = leather(box(.15,.22,.12,at=(-.1,-.07,.06)) | add(box(.15,.22,.12,at=(.1,.03,.06))))
+root__skirt = mail(cone(.25,.21,.2,segs=6) | scale(1,.85,1) | move(0,0,.2))
+root__tabard = tabard(cone(.22,.19,.36,segs=6) | scale(1,.85,1) | move(0,0,.47))
+root__belt = leather(cyl(.222,.05,segs=6) | scale(1,.85,1) | move(0,0,.32))
+# Big head sighting over the stock, under a broad, low kettle hat.
+root__face = skin(revolve([(.15,0),(.19,.1),(.16,.28)],segs=6) | move(0,-.01,.655))
+root__eyes = dark(box(.05,.03,.065) | move(.075,-.16,.84) | mirror(x))
+root__brim = iron(cone(.31,.22,.05,segs=8) | rot(0,0,22.5) | move(0,0,.95))
+root__band = wine(cone(.222,.2,.06,segs=6) | move(0,0,.995))
+root__hat = iron(revolve([(.215,0),(.17,.09),(0,.135)],segs=6) | move(0,0,.965))
+root__feather = tabard(extrude2d([(0,0),(.07,-.02),(.3,.1),(.12,.12)],-.015,.015) | rot(90,0,100) | move(-.14,.0,.99))
+# Mail sleeves hold the crossbow: right hand at the trigger, left under the fore-end.
+root__arms = mail(aim(box(.11,.11,.28),.24,-.02,.57,.13,-.25,.7)
+  | add(aim(box(.11,.11,.4),-.24,-.03,.57,.01,-.4,.7)))
 # Heavy crossbow: stock, swept steel prod, spanned string and a bolt.
-root__stock = wood(box(.06,.54,.075,at=(.07,-.29,.75)))
-root__prod = steel(extrude2d([(-.31,.07),(0,-.025),(.31,.07),(.3,.1),(0,.012),(-.3,.1)],-.016,.016)) | move(.07,-.52,.78)
-root__string = cord(extrude2d([(-.3,.085),(0,.24),(.3,.085),(.29,.075),(0,.225),(-.29,.075)],-.006,.006)) | move(.07,-.52,.78)
-root__bolt = wood(box(.018,.34,.018,at=(.07,-.42,.8)))
-root__tip = iron(cone(.022,0,.06,segs=4) | rot(90,0,0) | move(.07,-.61,.8))
-# Quiver of bolts on the right hip.
-root__quiver = dark(box(.11,.08,.26)) | rot(-12,14,0) | move(.24,.07,.47)
-root__fletching = fletch(box(.09,.06,.07)) | rot(-12,14,0) | move(.265,.05,.62)
+root__stock = wood(box(.075,.42,.075) | move(.07,-.37,.757))
+root__prod = steel(extrude2d([(-.37,.11),(0,-.035),(.37,.11),(.35,.165),(0,.04),(-.35,.165)],-.024,.024) | move(.07,-.535,.775))
+root__string = cord(extrude2d([(-.345,.15),(0,.3),(.345,.15),(.335,.135),(0,.275),(-.335,.135)],-.008,.008) | move(.07,-.535,.782))
+root__bolt = wood(box(.026,.34,.026) | move(.07,-.42,.8))
+root__tip = steel(cone(.036,0,.08,segs=4) | rot(90,0,0) | move(.07,-.6,.8))
+# Quiver of bolts behind the right hip.
+root__quiver = leather(box(.12,.1,.26) | rot(-14,16,0) | move(.27,.1,.36))
+root__fletching = cord(box(.1,.07,.07) | rot(-14,16,0) | move(.305,.075,.51))

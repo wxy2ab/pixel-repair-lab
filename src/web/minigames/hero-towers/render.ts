@@ -48,6 +48,19 @@ const STATUS = {
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3()
 const _c = new THREE.Color(), _e = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0)
 
+/**
+ * An enemy's tint multiplies every colour of its model, so a dark tint would leave only a black
+ * silhouette. The tint keeps its hue and is lifted until its strongest channel passes half light.
+ */
+const TINT_FLOOR = .5
+function enemyTint(tint: string | undefined): THREE.Color {
+  _c.set(tint ?? '#ffffff')
+  const top = Math.max(_c.r, _c.g, _c.b)
+  if (top <= 0) _c.setScalar(TINT_FLOOR)
+  else if (top < TINT_FLOOR) _c.multiplyScalar(TINT_FLOOR / top)
+  return _c
+}
+
 function mirrorX(source: THREE.BufferGeometry) {
   const g = source.clone()
   const pos = g.attributes.position.array as Float32Array
@@ -625,7 +638,8 @@ export class HeroTowersRenderer {
       for (const m of this.meshesFor(model, 'body')) body.add(m)
       for (const m of this.meshesFor(model, 'arm')) arm.add(m)
     } else body.add(new THREE.Mesh(fallbackGeometry('unit', '#e8c25a'), this.solid))
-    arm.position.set(.3, 1.12, 0)
+    // The heroes are stocky figures with a large head, so the shoulder sits low on the body.
+    arm.position.set(.34, .8, 0)
     body.add(arm)
     // A little larger than the soldiers, so the hero stays easy to spot on a zoomed-out map.
     body.scale.setScalar(1.25)
@@ -1654,7 +1668,7 @@ export class HeroTowersRenderer {
       const y = flyer ? en.y + (FLYER_ALTITUDE_FIX[model] ?? 0) * scale : walk * .08 * scale
       _q.setFromEuler(_e.set(flyer ? .08 : 0, en.heading, en.moving && !flyer ? (walk - .5) * .08 : 0))
       _m.compose(_v.set(en.x + Math.sin(en.heading) * lunge, y, en.z + Math.cos(en.heading) * lunge), _q, _s.setScalar(scale))
-      _c.set(def.tint ?? '#ffffff')
+      enemyTint(def.tint)
       if (en.flash > 0) _c.setRGB(2.2, 2.2, 2.2)
       else if (en.stunT > 0) _c.multiply(STATUS.stun)
       else if (en.slowT > 0 && en.slowF < .95) _c.multiply(STATUS.slow)
@@ -1717,7 +1731,7 @@ export class HeroTowersRenderer {
       _q.setFromEuler(_e.set(flyer ? .08 : 0, cameo.heading, 0))
       _m.compose(_v.set(cameo.x, y, cameo.z), _q, _s.setScalar(scale))
       const pulse = .5 + Math.sin(this.time * 5) * .5
-      _c.set(def.tint ?? '#ffffff').multiply(_c2.setRGB(1 + .35 * pulse, .82, 1 + .55 * pulse))
+      enemyTint(def.tint).multiply(_c2.setRGB(1 + .35 * pulse, .82, 1 + .55 * pulse))
       batch.push(_m, _c)
       if (flyer) {
         const mount = WING_MOUNT[model]
@@ -1749,7 +1763,7 @@ export class HeroTowersRenderer {
       const batch = this.enemyBatch(g.model)
       _q.setFromEuler(_e.set(g.flying ? 0 : -k * 1.2, g.heading, 0))
       _m.compose(_v.set(g.x, g.flying ? g.y * (1 - k) : -k * .4 * g.scale, g.z), _q, _s.setScalar(g.scale * (1 - k * .5)))
-      _c.set(g.tint ?? '#ffffff').multiplyScalar(.5 - k * .3)
+      enemyTint(g.tint).multiplyScalar(.5 - k * .3)
       batch.push(_m, _c)
       if (g.flying) {
         const mount = WING_MOUNT[g.model]

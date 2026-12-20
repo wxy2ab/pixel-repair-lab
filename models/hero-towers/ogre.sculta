@@ -1,76 +1,87 @@
 # title 食人魔酋长 / Ogre chieftain
-# Boss ogre. Metres, Z up, facing -Y, feet on Z=0, 2.2 m to the horn tips.
-# Huge belly over a leather kilt, hunched shoulders, a small horned head,
-# a skull necklace and a spiked club held forward in the +X fist.
-def skin(m) = m | mat("ogre hide", color=(.71,.51,.37), roughness=.85)
-def hide(m) = m | mat("hide", color=(.5,.33,.2), roughness=.9)
-def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
-def fur(m) = m | mat("fur", color=(.45,.38,.3), roughness=1)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.5)
+# Boss ogre. Metres, Z up, facing -Y, boots on Z=0, 2.2 m to the horn tips.
+# Chunky toy-figure brute: a huge head in a horned iron helm with an underbite
+# and tusks sits straight on a round pot belly, with a skull necklace across
+# the chest, one spiked pauldron on the -X shoulder, stubby legs under a red
+# hide kilt, and a spiked club as long as the body resting back over the +X
+# shoulder.
+def skin(m) = m | mat("ogre hide", color=(.95,.64,.44), roughness=.85)
+def shade(m) = m | mat("ogre shade", color=(.76,.45,.31), roughness=.85)
+def hide(m) = m | mat("kilt", color=(.74,.3,.2), roughness=.9)
+def leather(m) = m | mat("leather", color=(.42,.27,.16), roughness=.85)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.84,.87,.93), metallic=.6, roughness=.35)
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
-def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.75)
-def dark(m) = m | mat("shadow", color=(.12,.09,.08), roughness=.9)
-def wood(m) = m | mat("club", color=(.36,.23,.14), roughness=.9)
-def ember(m) = m | mat("eyes", color=(1,.5,.12), emissive=(1,.45,.1))
+def bone(m) = m | mat("bone", color=(.96,.92,.8), roughness=.75)
+def dark(m) = m | mat("shadow", color=(.16,.12,.12), roughness=.9)
+def wood(m) = m | mat("club", color=(.5,.34,.22), roughness=.9)
+def eye(m) = m | mat("eyes", color=(1,.86,.25), roughness=.6)
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n)
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# Club frame: +Z runs from the fist towards the club head.
-def club(m) = m | rot(53.13,4.76,0) | move(.76,-.2,.8)
-def spike(a,r,z) = cone(.04,0,.14,segs=4) | rot(0,90,0) | move(r+.055,0,0) | rot(0,0,a) | move(0,0,z)
+def blob(rx,ry,rz,px,py,pz,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
+# Club frame: origin in the +X fist, +Z up the club, leaning back over the shoulder.
+def club(m) = m | rot(-40,7,0) | move(.78,-.5,1)
+def spike(a,r,h) = cone(.08,0,.24,segs=4) | rot(0,90,0) | move(r+.07,0,0) | rot(0,0,a) | move(0,0,h)
 
-# Stumpy legs and wrapped feet.
-root__feet = leather(box(.24,.36,.14)) | move(.27,-.07,.07) | mirror(x)
-root__shins = skin(cone(.15,.18,.34,segs=6)) | move(.27,0,.27) | mirror(x)
-root__wraps = fur(cone(.2,.19,.12,segs=6)) | rot(0,0,30) | move(.27,0,.4) | mirror(x)
-root__thighs = skin(cone(.2,.24,.3,segs=6)) | move(.25,0,.6) | mirror(x)
+# Stubby legs in leather boots under a hide kilt.
+root__boots = leather(box(.34,.46,.18) | move(.32,-.08,.09) | mirror(x))
+root__legs = shade(cone(.23,.26,.34,segs=6) | move(.32,0,.33) | mirror(x))
+root__kilt = hide(cone(.66,.57,.34,segs=8) | rot(0,0,22.5) | scale(1,.92,1) | move(0,0,.52))
+root__flap = leather(box(.32,.05,.34) | rot(-6,0,0) | move(0,-.565,.47))
 
-# Kilt, belt and the hanging belly.
-root__kilt = hide(cone(.56,.5,.3,segs=8)) | rot(0,0,22.5) | scale(1,.82,1) | move(0,0,.72)
-root__flap = leather(box(.3,.04,.34)) | move(0,-.47,.66)
-root__belt = leather(cyl(.53,.1,segs=8)) | rot(0,0,22.5) | scale(1,.84,1) | move(0,0,.88)
-root__buckle = gold(box(.2,.06,.15)) | move(0,-.47,.9)
-root__belly = skin(blob(.55,.52,.44,0,-.12,1.07))
-root__navel = dark(box(.05,.03,.05)) | move(0,-.64,1.02)
-root__chest = skin(blob(.68,.45,.42,0,.06,1.5))
-root__mantle = fur(blob(.5,.32,.2,0,.2,1.8,6))
+# Pot belly hanging over the belt.
+root__belly = skin(revolve([(.52,0),(.68,.22),(.7,.46),(.58,.7),(.32,.84)],segs=8) | rot(0,0,22.5) | scale(1,.95,1) | move(0,-.04,.58))
+root__belt = leather(cyl(.63,.12,segs=8) | rot(0,0,22.5) | scale(1,.95,1) | move(0,-.02,.64))
+root__buckle = gold(box(.26,.08,.2) | move(0,-.58,.64))
+root__navel = dark(box(.08,.04,.08) | move(0,-.64,.82))
 
-# Small head pushed forward, underbite jaw, tusks and a horned iron cap.
-root__head = skin(cone(.17,.15,.28,segs=6)) | move(0,-.3,1.88)
-root__jaw = skin(box(.3,.2,.11)) | move(0,-.39,1.76)
-root__tusks = bone(cone(.032,0,.12,segs=4)) | rot(-10,0,0) | move(.09,-.47,1.85) | mirror(x)
-root__nose = skin(box(.09,.07,.09)) | move(0,-.47,1.9)
-root__brow = hide(box(.3,.07,.05)) | move(0,-.43,1.98)
-root__eyes = ember(box(.05,.03,.035)) | move(.075,-.455,1.945) | mirror(x)
-root__helm = iron(cone(.2,.11,.14,segs=8)) | rot(0,0,22.5) | move(0,-.27,2.06)
-root__rim = iron(cyl(.21,.04,segs=8)) | rot(0,0,22.5) | move(0,-.27,2)
-root__horns = bone(seg(.065,.045,.17,-.27,2.04,.33,-.24,2.08)) | mirror(x)
-root__hornsmid = bone(seg(.045,.028,.33,-.24,2.08,.42,-.2,2.15)) | mirror(x)
-root__horntips = bone(seg(.028,0,.42,-.2,2.15,.45,-.24,2.2,4)) | mirror(x)
+# Hunched shoulders; a spiked iron pauldron on the left one.
+root__shoulders = skin(blob(.27,.27,.26,.6,.04,1.2) | mirror(x))
+root__pauldron = iron(cone(.33,.17,.18,segs=6) | rot(0,-12,0) | move(-.64,.04,1.42))
+root__pauldronspikes = steel(cone(.09,0,.3,segs=4) | rot(0,-12,0) | move(-.68,.04,1.64)
+  | add(cone(.07,0,.22,segs=4) | rot(0,-60,0) | move(-.9,.04,1.48)))
 
-# Long arms: spiked pauldrons, bracers and fists.
-root__pauldrons = iron(cone(.22,.11,.17,segs=6)) | move(.62,.02,1.7) | mirror(x)
-root__studs = iron(seg(.04,0,.62,.02,1.75,.72,.02,1.92,4)) | mirror(x)
-root__upperarms = skin(seg(.15,.13,.62,.02,1.62,.78,-.02,1.2)) | mirror(x)
-root__forearms = skin(seg(.14,.13,.78,-.02,1.2,.76,-.17,.88)) | mirror(x)
-root__bracers = iron(seg(.15,.15,.775,-.07,1.1,.765,-.15,.93)) | mirror(x)
-root__fists = skin(box(.2,.21,.2)) | move(.76,-.2,.8) | mirror(x)
+# Left arm hangs with a clenched fist; the right forearm lifts the club.
+root__armleft = skin(seg(.2,.19,-.64,.02,1.18,-.78,-.04,.8) | add(seg(.2,.22,-.78,-.04,.82,-.76,-.2,.5)))
+root__bracerleft = iron(seg(.24,.25,-.77,-.1,.7,-.76,-.17,.55))
+root__fistleft = shade(box(.33,.35,.32) | rot(-12,0,0) | move(-.76,-.24,.38))
+root__armright = skin(seg(.2,.19,.64,.02,1.18,.82,-.2,.9) | add(seg(.2,.22,.82,-.18,.9,.79,-.46,.98)))
+root__bracerright = iron(seg(.24,.25,.81,-.26,.92,.795,-.38,.955))
+root__fistright = shade(box(.32,.3,.3) | rot(-40,0,0) | move(.78,-.5,1))
 
-# Skull necklace on a leather cord.
-root__cord = leather(seg(.02,.02,.36,-.32,1.66,0,-.44,1.44,4)) | mirror(x)
-root__skulls = bone(box(.1,.09,.1)) | move(.17,-.44,1.5) | mirror(x)
-root__skullside = bone(box(.09,.08,.09)) | move(.32,-.37,1.58) | mirror(x)
-root__skullmid = bone(box(.12,.1,.12)) | move(0,-.47,1.43)
-root__sockets = dark(box(.08,.02,.03)) | move(.17,-.49,1.51) | mirror(x)
-root__socketmid = dark(box(.09,.02,.035)) | move(0,-.525,1.445)
+# Spiked club: handle, swelling head, two iron bands and nine spikes.
+root__handle = wood(club(cone(.1,.11,.66,segs=6) | move(0,0,.08)))
+root__clubhead = wood(club(revolve([(.11,0),(.27,.3),(.3,.58),(.22,.76),(0,.82)],segs=6) | move(0,0,.3)))
+root__bands = iron(club(cyl(.23,.1,segs=6,at=(0,0,.5)) | add(cyl(.33,.1,segs=6,at=(0,0,.78)))))
+root__spikes = steel(club(spike(0,.27,.64) | add(spike(90,.27,.64)) | add(spike(180,.27,.64)) | add(spike(270,.27,.64))))
+root__spikestop = steel(club(spike(45,.27,.93) | add(spike(135,.27,.93)) | add(spike(225,.27,.93)) | add(spike(315,.27,.93))))
+root__clubtip = steel(club(cone(.09,0,.2,segs=4) | move(0,0,1.19)))
 
-# Spiked club in the +X fist.
-root__handle = wood(club(cone(.05,.06,.62,segs=6) | move(0,0,.15)))
-root__clubhead = wood(club(cone(.11,.19,.55,segs=8) | rot(0,0,22.5) | move(0,0,.7)))
-root__band = iron(club(cyl(.12,.06,segs=8) | rot(0,0,22.5) | move(0,0,.46)))
-root__spikes = iron(club(spike(45,.145,.62) | mirror(x) | mirror(y)))
-root__spikestop = iron(club(spike(0,.18,.84) | mirror(x)))
-root__spikesside = iron(club(spike(90,.18,.84) | mirror(y)))
-root__crown = iron(club(cone(.06,0,.12,segs=4) | move(0,0,1.02)))
+# Huge head: underbite jaw with tusks, snub nose, yellow eyes under an iron brim.
+root__jaw = skin(cone(.44,.4,.26,segs=6) | scale(1.1,.8,1) | move(0,-.36,1.28))
+root__mouth = dark(box(.44,.05,.05) | move(0,-.58,1.425))
+root__head = skin(revolve([(.4,0),(.47,.1),(.47,.42),(.43,.5)],segs=6) | scale(1.1,.9,1) | move(0,-.2,1.3))
+root__tusks = bone(cone(.075,0,.26,segs=4) | move(.3,-.57,1.52) | mirror(x))
+root__nose = shade(box(.16,.12,.14) | rot(-10,0,0) | move(0,-.6,1.54))
+root__eyes = eye(box(.16,.04,.13) | move(.165,-.585,1.665) | mirror(x))
+root__pupils = dark(box(.07,.03,.08) | move(.145,-.6,1.655) | mirror(x))
+root__brows = shade(box(.24,.06,.06) | rot(0,-16,0) | move(.17,-.6,1.745) | mirror(x))
+root__ears = shade(extrude2d([(0,-.09),(.3,.06),(0,.11)],-.035,.035) | rot(90,0,0) | rot(0,0,-20) | move(.46,-.16,1.55) | mirror(x))
+
+# Horned iron helm with a steel ridge.
+root__brim = iron(cone(.5,.47,.1,segs=6) | scale(1.1,.9,1) | move(0,-.2,1.82))
+root__helm = iron(revolve([(.47,0),(.43,.12),(.26,.2),(0,.23)],segs=6) | scale(1.1,.9,1) | move(0,-.2,1.8))
+root__ridge = steel(extrude2d([(-.45,0),(.45,0),(.36,.15),(0,.27),(-.36,.15)],-.05,.05) | rot(90,0,-90) | move(0,-.2,1.79))
+root__horns = bone(seg(.13,.11,.42,-.2,1.87,.66,-.2,1.91) | mirror(x))
+root__hornsmid = bone(seg(.11,.08,.64,-.2,1.91,.82,-.22,2.03) | mirror(x))
+root__horntips = bone(seg(.08,0,.81,-.22,2.02,.84,-.26,2.2,4) | mirror(x))
+
+# Skull necklace hanging on the belly.
+root__cord = leather(seg(.03,.03,.46,-.36,1.26,.27,-.655,1.08,4) | mirror(x))
+root__cordmid = leather(seg(.03,.03,.27,-.655,1.08,.01,-.7,1.02,4) | mirror(x))
+root__skullmid = bone(box(.22,.17,.19) | move(0,-.72,.99) | add(box(.13,.12,.1) | move(0,-.73,.87)))
+root__socketmid = dark(box(.06,.03,.07,at=[(-.055,-.805,1),(.055,-.805,1)]))
+root__skulls = bone(box(.17,.14,.15) | move(.28,-.665,1.06) | add(box(.1,.1,.08) | move(.28,-.675,.96)) | mirror(x))
+root__sockets = dark(box(.045,.03,.055,at=[(.235,-.735,1.07),(.325,-.735,1.07)]) | mirror(x))

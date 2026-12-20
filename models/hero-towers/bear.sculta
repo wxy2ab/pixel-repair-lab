@@ -1,35 +1,35 @@
 # title 战熊 / War Bear
 # Friendly summoned bear on all fours, 1.2 m to the shoulder hump and 1.6 m
-# from nose to tail. Metres, Z up, facing -Y, paws on Z=0. Dark brown fur
-# with a tan muzzle, a shoulder hump and round ears. Tan leather barding over
-# the back, edged front and back with blue bands, with gold studs along the
+# from nose to tail. Metres, Z up, facing -Y, paws on Z=0. A toy bear: big
+# low head with round ears and a cream muzzle, a domed shoulder mass that
+# peaks in the hump, a barrel rump and four stumpy legs. Tan leather barding
+# over the back, edged front and back with blue bands, gold studs along the
 # spine so the friendly colours read from the high camera.
-def fur(m) = m | mat("bear fur", color=(.45,.29,.18), roughness=.9)
-def paw(m) = m | mat("bear legs", color=(.33,.21,.13), roughness=.9)
-def muzzle(m) = m | mat("bear muzzle", color=(.76,.6,.42), roughness=.85)
-def black(m) = m | mat("bear nose", color=(.1,.09,.09), roughness=.5)
-def leather(m) = m | mat("barding", color=(.7,.5,.29), roughness=.8)
-def blue(m) = m | mat("blue trim", color=(.22,.42,.78), roughness=.7)
+def fur(m) = m | mat("bear fur", color=(.72,.47,.26), roughness=.9)
+def paw(m) = m | mat("bear legs", color=(.52,.33,.18), roughness=.9)
+def muzzle(m) = m | mat("bear muzzle", color=(.95,.8,.58), roughness=.85)
+def black(m) = m | mat("bear nose", color=(.2,.16,.17), roughness=.5)
+def leather(m) = m | mat("barding", color=(.92,.72,.42), roughness=.8)
+def blue(m) = m | mat("blue trim", color=(.2,.46,.92), roughness=.7)
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 # Front profiles are drawn in (x, z) and extruded along y.
 def front(pts,y0,y1) = extrude2d(pts,-y1,-y0) | rot(90,0,0)
-def plate(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
-def drape(w,top,y0,y1) = front([(-w,.6),(w,.6),(w,.86),(top,1.04),(-top,1.04),(-w,.86)],y0,y1)
+# Saddle cloth hugging the six-sided rump: k scales it off the fur.
+def drape(k,y0,y1) = front([(-.259*k,.68-.125*k),(.259*k,.68-.125*k),(.324*k,.68),(.162*k,.68+.312*k),(-.162*k,.68+.312*k),(-.324*k,.68)],y0,y1)
 
-# Thick legs mid-stride: left fore and right hind reach forward.
-root__legs = paw(cone(.14,.125,.56,segs=6,at=[(-.21,-.36,.28),(.21,-.25,.28),(-.21,.28,.28),(.21,.37,.28)]))
-# Barrel body, higher at the shoulders, with a hump over the withers.
-root__torso = fur(cone(.31,.37,1.0,segs=6) | rot(0,0,30) | rot(90,0,0) | scale(.9,1,1) | rot(-4,0,0) | move(0,.02,.7))
-root__hump = fur(cone(.25,.1,.25,segs=6) | scale(1,1.25,1) | move(0,-.2,1.075))
-# Head with a tan muzzle, black nose, small eyes and round ears.
-root__head = fur(cone(.21,.16,.3,segs=6) | rot(0,0,30) | rot(90,0,0) | rot(8,0,0) | move(0,-.64,.82))
-root__muzzle = muzzle(cone(.12,.085,.16,segs=6) | rot(0,0,30) | rot(90,0,0) | rot(8,0,0) | move(0,-.84,.765))
-root__nose = black(box(.1,.05,.06,at=(0,-.925,.785)))
-root__eyes = black(box(.25,.03,.035,at=(0,-.755,.9)))
-root__ears = fur(plate([(-.06,0),(.06,0),(.075,.05),(0,.095),(-.075,.05)],.02) | rot(-25,0,0) | move(.14,-.57,.97) | mirror(x))
-root__tail = fur(cone(.07,0,.14,segs=4) | rot(-110,0,0) | move(0,.6,.86))
-# Leather barding draped over the back, blue bands at both edges and gold
-# studs down the spine.
-root__barding = leather(drape(.335,.18,-.18,.34))
-root__bands = blue(drape(.345,.19,-.26,-.18) | add(drape(.345,.19,.34,.42)))
-root__studs = gold(cone(.06,0,.04,segs=4,at=[(0,-.05,1.06),(0,.2,1.06)]))
+# Stumpy legs mid-stride: left fore and right hind reach forward.
+root__legs = paw(box(.2,.24,.42,at=[(-.2,-.3,.21),(.2,-.2,.21),(-.2,.36,.21),(.2,.45,.21)]))
+# Shoulder dome with the hump on top, six-sided rump barrel behind it.
+root__shoulders = fur(revolve([(.3,0),(.42,.3),(.3,.68),(0,.85)],segs=6) | scale(.9,1,1) | move(0,-.15,.35))
+root__rump = fur(cyl(.36,.64,segs=6) | rot(90,0,0) | scale(.9,1,1) | move(0,.3,.68))
+root__tail = fur(cone(.08,0,.13,segs=4) | rot(-110,0,0) | move(0,.63,.8))
+# Big head carried low, cream muzzle, dark nose and eyes, round ears.
+root__head = fur(revolve([(.2,0),(.3,.16),(.27,.32),(0,.45)],segs=6) | scale(1,.9,1) | move(0,-.57,.38))
+root__muzzle = muzzle(cone(.14,.1,.17,segs=6) | rot(90,0,0) | move(0,-.85,.52))
+root__nose = black(box(.1,.05,.07) | move(0,-.935,.57))
+root__eyes = black(box(.055,.03,.07) | move(.135,-.8,.65) | mirror(x))
+root__ears = paw(extrude2d([(-.08,0),(.08,0),(.11,.08),(0,.16),(-.11,.08)],-.03,.03) | rot(75,0,0) | move(.22,-.53,.7) | mirror(x))
+# Leather barding with blue bands and gold studs.
+root__barding = leather(drape(1.06,.2,.5))
+root__bands = blue(drape(1.1,.12,.2) | add(drape(1.1,.5,.58)))
+root__studs = gold(cone(.075,0,.07,segs=4,at=[(0,.28,1.04),(0,.42,1.04)]))
