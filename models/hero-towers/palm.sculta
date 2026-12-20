@@ -5,8 +5,8 @@
 # overhang to about 1.25 m.
 def bark(m) = m | mat("palm bark", color=(.66,.52,.36), roughness=.9)
 def boot(m) = m | mat("palm boot", color=(.5,.4,.26), roughness=.9)
-def leaf(m) = m | mat("palm leaf", color=(.3,.55,.22), roughness=.8)
-def deep(m) = m | mat("palm deep leaf", color=(.22,.42,.18), roughness=.8)
+def leaf(m) = m | mat("palm leaf", color=(.4,.68,.26), roughness=.8)
+def deep(m) = m | mat("palm deep leaf", color=(.28,.52,.22), roughness=.8)
 def date(m) = m | mat("dates", color=(.8,.42,.14), roughness=.6)
 def ripe(m) = m | mat("ripe dates", color=(.56,.24,.12), roughness=.6)
 

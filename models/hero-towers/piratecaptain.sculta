@@ -1,107 +1,99 @@
 # title 骷髅船长 / Bonecoat Captain
 # Boss pirate captain. Metres, Z up, facing -Y, boot and peg on Z=0, 2.5 m to
-# the cocked front of the hat. An undead captain mid-stride on a wooden peg
-# leg: skull face with ghost-light eyes, a long crimson coat open over the
-# ribs with gold buttons and epaulettes, a black tricorne with gold trim and a
-# skull emblem, a cutlass raised in the +X hand and an iron hook on -X.
-def coat(m) = m | mat("crimson coat", color=(.66,.12,.12), roughness=.8)
-def lapel(m) = m | mat("coat lining", color=(.32,.05,.07), roughness=.85)
-def hat(m) = m | mat("hat felt", color=(.1,.09,.11), roughness=.85)
+# the cocked front of the hat. Chunky toy-figure skeleton: a huge skull with
+# cyan ghost-light eyes and one gold tooth under an oversized navy tricorne
+# with gold edging and a skull and crossbones on the front flap. A broad red
+# bell coat with gold trim, hem, buttons and epaulettes opens over the ribs.
+# Short legs: a boot on -X and a wooden peg on +X. The +X hand raises a broad
+# cutlass with its flat turned up, the -X arm ends in a steel hook.
+def coat(m) = m | mat("crimson coat", color=(.88,.2,.2), roughness=.8)
+def lapel(m) = m | mat("coat shade", color=(.68,.13,.17), roughness=.85)
+def hat(m) = m | mat("hat felt", color=(.27,.28,.42), roughness=.85)
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
-def fringe(m) = m | mat("gold fringe", color=(.86,.6,.2), metallic=.6, roughness=.5)
-def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.7)
-def void(m) = m | mat("void", color=(.06,.05,.08), roughness=.9)
+def fringe(m) = m | mat("gold fringe", color=(.88,.62,.2), metallic=.6, roughness=.5)
+def bone(m) = m | mat("bone", color=(1,.97,.86), roughness=.7)
+def void(m) = m | mat("void", color=(.2,.17,.28), roughness=.9)
 def ghost(m) = m | mat("ghost light", color=(.45,.9,1), emissive=(.45,.9,1))
-def cloth(m) = m | mat("breeches", color=(.2,.19,.26), roughness=.9)
-def boot(m) = m | mat("boot", color=(.14,.11,.1), roughness=.8)
-def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
-def wood(m) = m | mat("peg", color=(.55,.36,.2), roughness=.85)
-def steel(m) = m | mat("steel", color=(.8,.82,.86), metallic=.6, roughness=.35)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.5)
+def leather(m) = m | mat("leather", color=(.5,.33,.22), roughness=.85)
+def wood(m) = m | mat("peg", color=(.82,.6,.36), roughness=.85)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.5)
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
 def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# Cutlass frame: the blade runs up +Z from the fist, then is raised up and out
-# with its flat turned towards the high camera.
-def sword(m) = m | rot(0,0,-38) | rot(-6,33.5,0) | move(.86,-.36,1.6)
-# Head frame: skull and hat tip back 14 degrees about the neck so the face
-# shows under the brim from above.
-def head(m) = m | move(0,0,-1.84) | rot(-14,0,0) | move(0,-.03,1.84)
-# Hat flaps: plates standing on the brim line, local -Y facing out.
-def flap(m,lean,turn,x,y) = head(m | rot(90,0,0) | rot(lean,0,0) | rot(0,0,turn) | move(x,y,2.12))
+# Eight-sided coat pieces share one footprint: flat front, shallower than wide.
+def oct(m) = m | rot(0,0,22.5) | scale(1,.82,1)
+# Head frame: skull and hat tip back about the neck so the face shows from above.
+def head(m) = m | move(0,0,-1.1) | rot(-8,0,0) | move(0,0,1.1)
+# Hat flaps: plates standing on the brim line and leaning in towards the crown;
+# the plate's +Z side faces out.
+def flap(m,lean,turn,px,py) = head(m | rot(90,0,0) | rot(lean,0,0) | rot(0,0,turn) | move(px,py,1.84))
+# Cutlass frame: the blade lies along +X with its flat up, then the tip is
+# raised and swung forward from the +X fist.
+def sword(m) = m | rot(0,-46,0) | rot(0,0,-25) | move(.82,-.3,1.22)
+# Hook frame: the outline's +Y runs forward from the cuff, +X is up.
+def hook(m) = m | rot(0,-90,0) | rot(0,0,180) | move(-.72,-.34,.74)
 
-# Back boot leg and the forward wooden peg leg.
-root__boot = boot(box(.2,.34,.15)) | move(-.18,.1,.075)
-root__bootleg = boot(seg(.1,.115,-.18,.14,.12,-.17,.1,.48))
-root__bootcuff = leather(seg(.14,.135,-.17,.1,.44,-.17,.09,.56))
-root__thighback = cloth(seg(.13,.15,-.17,.09,.54,-.15,.02,1.02))
-root__thighfront = cloth(seg(.15,.13,.13,.02,1.02,.14,-.2,.62))
-root__kneecup = leather(seg(.125,.095,.14,-.2,.66,.145,-.23,.5))
-root__peg = wood(seg(.075,.045,.145,-.23,.52,.15,-.28,.05))
-root__pegcap = iron(cyl(.055,.05,segs=6)) | move(.15,-.28,.025)
+# Short legs under the coat: a leather boot on -X, and a wooden peg with an
+# iron cap stepping forward on +X.
+root__boot = leather(box(.36,.5,.22) | move(-.28,-.15,.11))
+root__bootleg = leather(cone(.18,.2,.32,segs=6) | move(-.28,-.06,.36))
+root__peg = wood(seg(.085,.14,.3,-.54,.09,.28,-.26,.52))
+root__pegcap = iron(seg(.1,.1,.302,-.57,.056,.299,-.535,.12))
+root__kneecup = leather(seg(.17,.2,.284,-.33,.41,.278,-.24,.55))
 
-# Long coat skirt, open at the front over the legs.
-root__skirt = coat(cone(.56,.38,.72,segs=8) | rot(0,0,22.5) | scale(1,.78,1) | move(0,0,.81)
-  | cut(extrude2d([(-.26,.3),(.26,.3),(0,1.12)],.25,.7) | rot(90,0,0)))
-root__belt = boot(cyl(.4,.1,segs=8)) | rot(0,0,22.5) | scale(1,.78,1) | move(0,0,1.13)
-root__buckle = gold(box(.16,.05,.13)) | move(0,-.31,1.13)
+# Broad bell coat with a gold hem, a belt and a big buckle.
+root__coat = coat(oct(revolve([(.62,0),(.64,.08),(.5,.34),(.52,.58),(.38,.7)],segs=8)) | move(0,0,.4))
+root__hem = gold(oct(cone(.655,.66,.07,segs=8)) | move(0,0,.465))
+root__belt = leather(oct(cyl(.52,.1,segs=8)) | move(0,0,.74))
+root__buckle = gold(box(.22,.07,.18) | move(0,-.4,.74))
+# Gold edging down the open front of the skirt and up the chest; a dark vent
+# and two gold buttons at the back.
+root__skirttrim = gold(bar(.08,.05,.08,-.405,.7,.22,-.475,.5) | mirror(x))
+root__chesttrim = gold(bar(.08,.05,.19,-.4,.79,.27,-.385,1.03) | mirror(x))
+root__shirt = void(box(.36,.05,.24) | move(0,-.375,.92))
+root__ribs = bone(box(.3,.05,.05,at=[(0,-.395,.86),(0,-.395,.96)]) | add(box(.06,.05,.22) | move(0,-.39,.91)))
+root__buttons = gold(box(.07,.05,.07,at=[(.36,-.37,.84),(.38,-.37,.97)]) | mirror(x))
+root__vent = lapel(extrude2d([(-.14,0),(.14,0),(0,.26)],-.02,.02) | rot(90,0,0) | rot(14,0,0) | move(0,.47,.44))
+root__backbuttons = gold(box(.08,.05,.08,at=[(.14,.4,.74),(-.14,.4,.74)]))
+root__epaulettes = gold(cone(.21,.13,.1,segs=6) | move(.52,0,1.09) | mirror(x))
+root__fringe = fringe(cone(.23,.22,.08,segs=6) | move(.52,0,1.01) | mirror(x))
 
-# Coat body open over a bare ribcage, dark lapels with gold buttons.
-root__torso = coat(revolve([(.38,1.1),(.45,1.36),(.48,1.6),(.42,1.76),(.2,1.85)],segs=8)
-  | rot(0,0,22.5) | scale(1,.75,1))
-root__chest = void(box(.2,.04,.38)) | move(0,-.325,1.47)
-root__ribs = bone(box(.24,.035,.035)) | move(0,-.345,1.38)
-root__ribsmid = bone(box(.27,.035,.035)) | move(0,-.35,1.47)
-root__ribstop = bone(box(.24,.035,.035)) | move(0,-.345,1.56)
-root__sternum = bone(box(.04,.035,.3)) | move(0,-.35,1.48)
-root__lapels = lapel(bar(.09,.05,.17,-.31,1.76,.13,-.31,1.18)) | mirror(x)
-root__buttons = gold(cone(.035,0,.03,segs=4) | rot(90,0,0) | array(3,(0,0,.15)) | move(.21,-.335,1.3)) | mirror(x)
-root__collar = lapel(extrude2d([(-.24,0),(.24,0),(.34,.3),(.12,.2),(0,.26),(-.12,.2),(-.34,.3)],-.025,.025)
-  | rot(90,0,0) | rot(-18,0,0) | move(0,.12,1.74))
-root__epaulettes = gold(cyl(.13,.05,segs=6) | rot(0,18,0)) | move(.45,0,1.79) | mirror(x)
-root__fringe = fringe(cone(.15,.13,.08,segs=6) | rot(0,18,0)) | move(.46,0,1.73) | mirror(x)
+# Sword arm raised on +X, hook arm forward on -X: red sleeves, darker cuffs.
+root__sleeves = coat(seg(.17,.18,.5,0,1,.79,-.26,1.19) | add(seg(.17,.18,-.5,0,1,-.7,-.26,.8)))
+root__cuffs = lapel(seg(.2,.22,.72,-.2,1.15,.81,-.28,1.2) | add(seg(.2,.22,-.66,-.2,.84,-.715,-.3,.78)))
+root__cuffrims = gold(seg(.235,.235,.8,-.27,1.195,.83,-.3,1.215) | add(seg(.235,.235,-.71,-.29,.785,-.725,-.32,.765)))
+root__hand = bone(box(.17,.17,.17) | move(.82,-.3,1.22))
+root__blade = steel(sword(extrude2d([(.08,-.09),(.5,-.13),(.88,-.08),(1.06,.14),(.8,.13),(.4,.115),(.08,.08)],-.02,.02)))
+root__guard = gold(sword(cyl(.13,.05,segs=6) | rot(0,90,0) | move(.1,0,0)))
+root__bow = gold(sword(box(.24,.045,.045) | move(-.02,-.13,0)))
+root__grip = leather(sword(cyl(.04,.3,segs=6) | rot(0,90,0) | move(-.06,0,0)))
+root__pommel = gold(sword(box(.09,.09,.09) | rot(0,0,45) | move(-.2,0,0)))
+root__hookcup = iron(seg(.1,.07,-.72,-.32,.77,-.725,-.42,.755))
+root__hook = steel(hook(extrude2d([(-.045,0),(.045,0),(.045,.16),(.1,.23),(.2,.23),(.25,.17),(.25,.1),(.34,.1),(.34,.2),(.25,.32),(.06,.32),(-.045,.2)],-.035,.035)))
 
-# Sword arm raised on +X.
-root__upperarm = coat(seg(.13,.11,.44,0,1.7,.7,-.1,1.42))
-root__forearm = coat(seg(.11,.1,.7,-.1,1.42,.83,-.3,1.56))
-root__cuff = lapel(seg(.135,.135,.81,-.27,1.53,.845,-.34,1.6))
-root__hand = bone(box(.11,.11,.11)) | move(.86,-.36,1.6)
-root__blade = steel(sword(extrude2d([(-.04,.06),(-.055,.5),(-.035,.86),(.06,1.02),(.055,.8),(.05,.4),(.035,.06)],-.01,.01) | rot(90,0,0)))
-root__guard = gold(sword(box(.22,.05,.04) | move(0,0,.05)))
-root__shell = gold(sword(cone(.075,.05,.04,segs=6) | rot(90,0,0) | move(0,-.03,.03)))
-root__grip = leather(sword(cyl(.025,.14,segs=6) | move(0,0,-.03)))
-root__pommel = gold(sword(cone(.035,.02,.04,segs=6) | move(0,0,-.12)))
+# Huge skull: cheekbones over a narrow jaw, ghost-light eyes in dark sockets,
+# a nose hole and a row of teeth with one gold tooth.
+root__skull = bone(head(revolve([(.34,0),(.4,.13),(.53,.32),(.54,.58),(.45,.78),(.3,.9)],segs=6) | scale(1,.9,1) | move(0,-.03,1.02)))
+root__sockets = void(head(box(.21,.07,.21) | rot(0,-10,0) | move(.2,-.435,1.53) | mirror(x)))
+root__eyes = ghost(head(box(.11,.05,.11) | move(.195,-.47,1.525) | mirror(x)))
+root__nose = void(head(box(.1,.06,.11) | move(0,-.4,1.33)))
+root__mouth = void(head(box(.34,.05,.12) | move(0,-.3,1.13)))
+root__teeth = bone(head(box(.06,.04,.085,at=[(-.12,-.32,1.14),(-.04,-.32,1.14),(.04,-.32,1.14)])))
+root__goldtooth = gold(head(box(.06,.04,.085) | move(.12,-.32,1.14)))
 
-# Hook arm forward on -X.
-root__upperarmleft = coat(seg(.13,.11,-.44,0,1.7,-.62,-.06,1.36))
-root__forearmleft = coat(seg(.11,.1,-.62,-.06,1.36,-.58,-.36,1.44))
-root__cuffleft = lapel(seg(.135,.135,-.59,-.32,1.43,-.58,-.41,1.45))
-root__hookcup = iron(seg(.06,.045,-.58,-.41,1.45,-.585,-.5,1.46))
-root__hook = steel(sweep([(.034,0),(0,.034),(-.034,0),(0,-.034)],
-  bezier([(-.585,-.49,1.46),(-.6,-.66,1.44),(-.8,-.7,1.58),(-.72,-.68,1.76),(-.56,-.64,1.74)],segs=6), scale_end=.3))
-
-# Skull with ghost-light eyes.
-root__neck = bone(seg(.05,.05,0,.02,1.78,0,-.02,1.9))
-root__skull = bone(head(blob(.17,.17,.16,0,-.03,2.04)))
-root__cheeks = bone(head(box(.25,.14,.08) | move(0,-.1,1.94)))
-root__jaw = bone(head(box(.18,.13,.08) | move(0,-.11,1.86)))
-root__mouth = void(head(box(.13,.03,.02) | move(0,-.175,1.895)))
-root__sockets = void(head(box(.09,.04,.08) | move(.07,-.185,2.0) | mirror(x)))
-root__eyes = ghost(head(box(.06,.03,.05) | move(.07,-.2,2.0) | mirror(x)))
-root__nose = void(head(cone(.028,0,.055,segs=3) | rot(180,0,0) | move(0,-.2,1.945)))
-
-# Black tricorne: crown, three cocked flaps with gold edging, skull emblem.
-root__crown = hat(head(revolve([(.22,2.1),(.22,2.32),(.18,2.44),(0,2.47)],segs=8) | rot(0,0,22.5)))
-root__brimfront = hat(flap(extrude2d([(-.48,0),(.48,0),(.56,.26),(.24,.22),(0,.345),(-.24,.22),(-.56,.26)],-.02,.02),-6,0,0,-.22))
-root__brimsides = hat(flap(extrude2d([(-.41,0),(.41,0),(.43,.22),(0,.17),(-.43,.22)],-.02,.02),12,126,.24,.11)) | mirror(x)
-root__trimfront = gold(flap(extrude2d([(.56,.26),(.24,.22),(0,.345),(-.24,.22),(-.56,.26),(-.53,.22),(-.24,.18),(0,.305),(.24,.18),(.53,.22)],-.026,.026),-6,0,0,-.22))
-root__trimsides = gold(flap(extrude2d([(.43,.22),(0,.17),(-.43,.22),(-.41,.185),(0,.135),(.41,.185)],-.026,.026),12,126,.24,.11)) | mirror(x)
-root__emblem = bone(head(blob(.06,.03,.055,0,-.26,2.3,6)))
-root__emblemjaw = bone(head(box(.065,.03,.035) | move(0,-.26,2.245)))
-root__emblemeyes = void(head(box(.025,.02,.02) | move(.022,-.29,2.3) | mirror(x)))
-root__crossbone = bone(head(bar(.03,.03,-.12,-.255,2.18,.12,-.255,2.35)))
-root__crossbonetoo = bone(head(bar(.03,.03,.12,-.25,2.18,-.12,-.25,2.35)))
+# Oversized navy tricorne: flat brim plate, dome crown and three cocked flaps
+# with gold edging; skull and crossbones on the front flap.
+root__brim = hat(head(extrude2d([(-.66,-.5),(.66,-.5),(.74,-.3),(.12,.62),(-.12,.62),(-.74,-.3)],1.8,1.86)))
+root__crown = hat(head(revolve([(.4,0),(.4,.22),(.3,.36),(0,.4)],segs=6) | move(0,.02,1.84)))
+root__flapfront = hat(flap(extrude2d([(-.68,0),(.68,0),(.86,.44),(.42,.4),(0,.68),(-.42,.4),(-.86,.44)],-.03,.03),-22,0,0,-.5))
+root__trimfront = gold(flap(extrude2d([(.86,.44),(.42,.4),(0,.68),(-.42,.4),(-.86,.44),(-.8,.36),(-.42,.32),(0,.6),(.42,.32),(.8,.36)],-.04,.04),-22,0,0,-.5))
+root__flapsides = hat(flap(extrude2d([(-.6,0),(.6,0),(.62,.2),(0,.23),(-.64,.34)],-.03,.03),-18,128.8,.37,.16) | mirror(x))
+root__trimsides = gold(flap(extrude2d([(.62,.2),(0,.23),(-.64,.34),(-.6,.27),(0,.16),(.6,.13)],-.04,.04),-18,128.8,.37,.16) | mirror(x))
+root__emblem = bone(flap(box(.22,.18,.05) | move(0,.33,.055) | add(box(.13,.1,.05) | move(0,.215,.055)),-22,0,0,-.5))
+root__emblemeyes = void(flap(box(.055,.06,.03) | move(.052,.335,.085) | mirror(x),-22,0,0,-.5))
+root__crossbones = bone(flap(box(.52,.055,.03) | rot(0,0,28) | move(0,.28,.045),-22,0,0,-.5))
+root__crossbonestoo = bone(flap(box(.52,.055,.03) | rot(0,0,-28) | move(0,.28,.046),-22,0,0,-.5))

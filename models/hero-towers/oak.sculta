@@ -1,13 +1,15 @@
 # title 橡树 / Oak
-# Meadow decor, 2.2 m. A stout trunk with one branch under a crown of three
-# faceted leaf clumps; the clumps are turned apart so their facets break up.
-def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
-def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
-def clump(r,h) = revolve([(r*.42,0),(r,h*.4),(r*.6,h*.84),(0,h)],segs=7)
+# Meadow decor, 2.2 m. A stout trunk under a rounded crown of four faceted
+# leaf clumps in three greens: shaded clumps low at the sides, the main dome
+# in the middle and a sunlit clump on top, each turned so the facets break up.
+def bark(m) = m | mat("bark", color=(.5,.33,.2), roughness=.9)
+def sun(m) = m | mat("sunlit leaf", color=(.56,.8,.32), roughness=.8)
+def leaf(m) = m | mat("leaf", color=(.38,.68,.28), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.25,.52,.25), roughness=.8)
+def clump(r,h) = revolve([(r*.45,0),(r,h*.38),(r*.66,h*.82),(0,h)],segs=6)
 
-root__trunk = bark(cone(.16,.09,1.25,segs=6,at=(0,0,.625)))
-root__branch = bark(cone(.07,0,.62,segs=6,rot=(0,48,0),at=(.24,-.02,1.05)))
-root__crown = leaf(clump(.8,1.25) | rot(4,-3,9) | move(0,.04,.95))
-root__clumps = deep(clump(.52,.8) | rot(0,-10,26) | move(-.5,.12,.86))
-root__clump = deep(clump(.48,.74) | rot(0,9,-14) | move(.48,-.18,.9))
+root__trunk = bark(cone(.18,.1,1.2,segs=5,at=(0,0,.6)))
+root__crown = leaf(clump(.78,1.12) | rot(4,-3,9) | move(0,.05,.98))
+root__top = sun(clump(.5,.62) | rot(-6,8,24) | move(-.12,-.1,1.58))
+root__left = deep(clump(.52,.76) | rot(0,-10,26) | move(-.5,.14,.86))
+root__right = deep(clump(.48,.72) | rot(0,9,-14) | move(.5,-.16,.9))

@@ -13,8 +13,8 @@
 def stone(m) = m | mat("cliff stone", color=(.56,.52,.48), roughness=.92)
 def pale(m) = m | mat("cliff pale stone", color=(.62,.58,.53), roughness=.92)
 def bed(m) = m | mat("cliff dark strata", color=(.4,.37,.34), roughness=.94)
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.85)
-def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.85)
+def leaf(m) = m | mat("leaf", color=(.38,.68,.28), roughness=.85)
+def deep(m) = m | mat("deep leaf", color=(.25,.52,.25), roughness=.85)
 # A plan outline with a jagged front: y = e at both ends, then a, b, c, d,
 # f, i, j at x = -1.55, -1.15, -.7, -.25, .25, .75, 1.3, all pushed by g,
 # and a straight back at y = k.

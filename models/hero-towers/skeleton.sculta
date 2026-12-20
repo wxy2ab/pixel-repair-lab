@@ -1,31 +1,38 @@
 # title 骷髅战士 / Skeleton warrior
-# Bone-white raider. Metres, Z up, facing -Y, feet on Z=0, 1.05 m tall.
-# Rusty sword on +X, a split wooden shield on -X. Open rib slabs and the
-# dark eye sockets read as a skeleton even from the high camera.
-def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.75)
-def dark(m) = m | mat("socket", color=(.12,.1,.1), roughness=.9)
-def rust(m) = m | mat("rust", color=(.55,.3,.17), metallic=.5, roughness=.7)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.5)
-def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
-def face(m) = m | rot(80,0,0) | rot(0,0,-35)
+# Bone-white toy skeleton. Metres, Z up, facing -Y, feet on Z=0, 1.05 m tall.
+# A huge bare skull with deep eye sockets sits on a tiny ribcage with dark
+# gaps, so it reads as a skeleton from the high camera. Notched rusty sword
+# raised on +X, a split wooden shield on -X. The bone stays light because the
+# enemy version is tinted purple at runtime.
+def bone(m) = m | mat("bone", color=(.96,.93,.82), roughness=.75)
+def shade(m) = m | mat("bone shade", color=(.8,.76,.66), roughness=.8)
+def dark(m) = m | mat("socket", color=(.22,.18,.26), roughness=.9)
+def rust(m) = m | mat("rust", color=(.88,.46,.2), metallic=.5, roughness=.7)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def wood(m) = m | mat("wood", color=(.72,.52,.3), roughness=.85)
+def face(m) = m | rot(90,0,0) | rot(0,0,-32)
 
-root__feet = bone(box(.08,.15,.05)) | move(.075,-.03,.025) | mirror(x)
-root__legs = bone(box(.05,.055,.5)) | move(.075,0,.29) | mirror(x)
-root__pelvis = bone(box(.22,.11,.08)) | move(0,0,.55)
-root__spine = bone(box(.045,.045,.32)) | move(0,.035,.7)
-root__rib1 = bone(box(.36,.13,.04)) | move(0,.005,.8)
-root__rib2 = bone(box(.25,.14,.032)) | move(0,0,.74)
-root__rib3 = bone(box(.21,.12,.03)) | move(0,.01,.68)
-root__skull = bone(box(.17,.18,.18)) | move(0,-.01,.92)
-root__eyes = dark(box(.05,.03,.045)) | move(.04,-.09,.94) | mirror(x)
-root__helm = rust(cone(.125,.07,.08,segs=6)) | rot(0,0,30) | move(0,.01,1.01)
-root__arms = bone(box(.045,.045,.2)) | move(.17,0,.73) | mirror(x)
-root__forearms = bone(box(.04,.04,.2)) | rot(-25,0,0) | move(.17,-.04,.56) | mirror(x)
+root__feet = bone(box(.13,.2,.08) | move(.095,-.03,.04) | mirror(x))
+root__legs = shade(box(.07,.08,.2) | move(.09,.01,.17) | mirror(x))
+root__pelvis = bone(cone(.12,.17,.09,segs=6) | scale(1,.8,1) | move(0,0,.3))
+# Ribcage: a dark core wrapped in two bone hoops.
+root__spine = dark(cone(.1,.13,.25,segs=6) | scale(1,.75,1) | move(0,0,.455))
+root__ribs = bone(cone(.15,.165,.05,segs=6) | scale(1,.8,1) | move(0,0,.41))
+root__chest = bone(cone(.18,.2,.07,segs=6) | scale(1,.8,1) | move(0,0,.515))
+# Short thick arm bones: the left carries the shield, the right lifts the sword.
+root__arms = bone(box(.075,.075,.2) | rot(0,18,0) | move(-.255,-.03,.43)
+  | add(box(.075,.075,.22) | rot(-50,-14,0) | move(.255,-.09,.46)))
+# Big skull: square jaw with a dark tooth line, wide cranium, deep sockets.
+root__jaw = bone(box(.22,.18,.12) | move(0,-.04,.63))
+root__teeth = dark(box(.16,.03,.035) | move(0,-.122,.635))
+root__skull = bone(revolve([(.15,0),(.21,.1),(.2,.24),(.1,.36),(0,.385)],segs=6) | scale(1,.95,1) | move(0,-.01,.665))
+root__eyes = dark(box(.085,.03,.1) | move(.08,-.178,.815) | mirror(x))
+root__nose = dark(box(.035,.03,.045) | move(0,-.168,.722))
+# Round wooden shield with a chunk split off its upper rim, turned out to -X.
+root__shield = wood(face(extrude2d([(.19,0),(.135,.135),(.05,.08),(-.03,.19),(-.135,.135),(-.19,0),(-.135,-.135),(0,-.19),(.135,-.135)],-.02,.02))
+  | move(-.28,-.15,.4))
+root__boss = iron(face(cone(.075,.03,.05,segs=4)) | move(-.303,-.186,.4))
 # Notched rusty sword raised forward from the +X hand.
-root__blade = rust(extrude2d([(-.03,0),(.03,0),(.03,.19),(.012,.23),(0,.36),(-.03,.3)],-.008,.008))
-  | rot(90,0,0) | rot(40,0,0) | move(.17,-.1,.47)
-root__guard = iron(box(.12,.03,.03)) | rot(40,0,0) | move(.17,-.1,.47)
-# Round wooden shield with a chunk split off its upper rim.
-root__shield = wood(face(extrude2d([(.17,0),(.12,.12),(.03,.08),(-.02,.17),(-.12,.12),(-.17,0),(-.12,-.12),(0,-.17),(.12,-.12)],-.015,.015)))
-  | move(-.26,-.1,.55)
-root__band = iron(face(box(.05,.3,.02,at=(0,-.02,.018)))) | move(-.26,-.1,.55)
+root__blade = rust(extrude2d([(-.05,0),(.05,0),(.05,.2),(.015,.25),(.05,.3),(0,.44),(-.05,.35)],-.014,.014)
+  | rot(90,0,0) | rot(24,0,0) | move(.26,-.2,.45))
+root__guard = iron(box(.15,.045,.045) | rot(24,0,0) | move(.26,-.205,.46))

@@ -27,9 +27,9 @@ const TIER = {
 } as const
 /** Height of each model at scale 1, for health bars and aiming. */
 const MODEL_HEIGHT: Partial<Record<EnemyModel, number>> = {
-  grunt: .76, wolf: .6, orc: 1.21, knight: 1.25, shaman: 1.03, golem: 1.6, wraith: 1.21, warlock: 1.22, troll: 1.5, spider: .52, skeleton: 1.05,
-  bat: .2, gargoyle: .45, wyvern: .33, ogre: 2.2, lich: 2.39, hydra: 2.61, demon: 3, dragon: .77, summoner: 1.2, aegis: 1.3, crossbow: 1.1,
-  imp: .54, raider: .85, boarrider: 1.35, mudling: .59, emberling: .6, magmabrute: 1.8, hurler: 2, scarab: .34, gremlin: .55, drummer: 1.2,
+  grunt: .74, wolf: .63, orc: 1.23, knight: 1.27, shaman: 1.03, golem: 1.62, wraith: 1.22, warlock: 1.22, troll: 1.52, spider: .52, skeleton: 1.05,
+  bat: .21, gargoyle: .45, wyvern: .37, ogre: 2.2, lich: 2.4, hydra: 2.6, demon: 3, dragon: .77, summoner: 1.2, aegis: 1.3, crossbow: 1.11,
+  imp: .55, raider: .84, boarrider: 1.37, mudling: .6, emberling: .6, magmabrute: 1.8, hurler: 2.02, scarab: .35, gremlin: .56, drummer: 1.2,
   ratking: 2.3, warlord: 2.7, treantking: 3.2, yeti: 2.7, minotaur: 2.9, scorpion: 2.1, crab: 1.9, piratecaptain: 2.5, tortoise: 2.2,
   phoenix: .94, foxspirit: 2.3, krakenspawn: 2.4, demonking: 3.5, slimeking: 2.2,
 }
@@ -59,7 +59,7 @@ const ROSTER: ChapterBosses[] = [
       ['nightBat', '夜蝠王', 'Night Bat Lord', 'bat', 3.5, '#6a5a8a', 'flyer', 'summon:bat:2', [['吱——天黑了！', 'Screee! Night has fallen!']]],
     ],
     finals: [
-      ['millRat', '磨坊鼠王', 'Mill Rat King', 'ratking', 1, '#a89a8a', 'brute', 'summon:rat:4',
+      ['millRat', '磨坊鼠王', 'Mill Rat King', 'ratking', 1, '#e6ddd0', 'brute', 'summon:rat:4',
         [['这磨坊里的面粉，全归我的孩子们！', 'Every sack of flour here belongs to my children!'], ['吱吱，咬断他们的绳子！', 'Squeak! Chew through their ropes!']]],
       ['barkhide', '树皮巨魔', 'Barkhide Troll', 'troll', 2.1, '#7a8f4a', 'tank', 'regen shield:physical',
         [['橡树倒下之前，我是不会倒的。', 'I fall when the oaks fall.'], ['你们的箭只能挠痒痒。', 'Your arrows only tickle.']]],

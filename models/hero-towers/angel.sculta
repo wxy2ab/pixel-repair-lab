@@ -1,37 +1,36 @@
 # title 守护天使 / Guardian Angel
 # Friendly summoned warrior hovering over the road, 1.6 m to the top of the
-# halo; the pointed boots float at Z=.25. Metres, Z up, facing -Y. White robe
-# under a gold cuirass and helm, white pauldrons, a glowing halo, a spear
-# held upright in the right hand and white feathered wings swept back and
-# out to a 1.6 m span (static, part of root).
-def white(m) = m | mat("angel white", color=(.96,.95,.9), roughness=.7)
+# halo; the hem of the bell robe floats at Z=.25. Metres, Z up, facing -Y.
+# Toy build in white and gold: a big head under a white helm with a gold
+# brim, a white cuirass with gold arm guards over a pale robe with a gold
+# hem, white feathered wings spread to a 1.5 m span and tilted back to face
+# the high camera, a tall spear held upright on +X. Only the halo glows.
+def white(m) = m | mat("angel white", color=(.98,.97,.94), roughness=.7)
+def robe(m) = m | mat("angel robe", color=(.9,.94,1), roughness=.75)
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
-def skin(m) = m | mat("angel skin", color=(.94,.76,.62), roughness=.8)
+def skin(m) = m | mat("angel skin", color=(.98,.8,.66), roughness=.8)
 def steel(m) = m | mat("steel", color=(.86,.89,.95), metallic=.6, roughness=.3)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
 def halo(m) = m | mat("halo", color=(1,.9,.5), emissive=(1,.85,.4))
 def plate(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
 def poly(r,n,o) = [(r*cos((i*360/n+o)*pi/180), r*sin((i*360/n+o)*pi/180)) for i in range(n)]
-def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
-def aim(m,ax,ay,az,bx,by,bz) = m
-  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
-  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
-def limb(w,ax,ay,az,bx,by,bz) = aim(box(w,w,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
 
-# Pointed gold boots dangling under a long white robe.
-root__boots = gold(cone(.05,0,.14,segs=4) | rot(180,0,0) | move(.07,-.02,.32) | mirror(x))
-root__robe = white(cone(.21,.14,.5,segs=8,at=(0,0,.6)) | rot(0,0,22.5))
-# Gold cuirass, white pauldrons and arms.
-root__cuirass = gold(cone(.15,.21,.36,segs=6) | scale(1,.72,1) | move(0,0,1.0))
-root__pauldrons = white(cone(.1,0,.1,segs=6,at=(.2,0,1.17)) | mirror(x))
-root__arms = white(limb(.08,.2,0,1.1,.369,-.123,.86) | add(limb(.08,-.2,0,1.1,-.29,-.06,.88)))
-# Face under a gold helm and the halo floating above.
-root__head = skin(cone(.09,.08,.15,segs=6,at=(0,-.02,1.27)))
-root__helm = gold(cone(.105,.05,.12,segs=6,at=(0,0,1.37)))
-root__halo = halo(extrude2d(poly(.16,8,22.5),-.015,.015,holes=[poly(.115,8,22.5)]) | move(0,.02,1.585))
-# Spear held upright beside the body in the right fist, steel head.
-root__shaft = gold(limb(.032,.32,-.05,.32,.4,-.17,1.3))
-root__spearhead = steel(aim(cone(.055,0,.22,segs=4),.4,-.17,1.28,.418,-.197,1.5))
-# Feathered wings: an arched leading edge and three long primaries, tilted
-# back so they face the high camera and swept out from the shoulder blades.
-root__wings = white(plate([(0,0),(0,.16),(.22,.4),(.45,.5),(.82,.36),(.68,.3),(.74,.16),(.58,.2),
-  (.6,.05),(.44,.12),(.4,-.02),(.2,.03)],.012) | scale(1.1,1,1) | rot(-35,0,0) | rot(0,0,25) | move(.07,.14,1.0) | mirror(x))
+# Bell robe with a gold hem, white cuirass, short gold arm guards.
+root__robe = robe(cone(.25,.15,.46,segs=6) | scale(1,.85,1) | move(0,0,.49))
+root__hem = gold(cone(.265,.25,.07,segs=6) | scale(1,.85,1) | move(0,0,.285))
+root__cuirass = steel(cone(.16,.185,.22,segs=6) | scale(1,.8,1) | move(0,0,.79))
+root__arms = gold(box(.1,.1,.2) | rot(0,-16,0) | move(.245,-.03,.77) | add(box(.1,.1,.2) | rot(-35,16,0) | move(-.245,-.07,.78)))
+# Big head: face, white helm with a gold brim, and the halo floating above.
+root__face = skin(revolve([(.17,0),(.2,.1),(.15,.26)],segs=6) | move(0,-.01,.88))
+root__eyes = dark(box(.055,.03,.08) | move(.078,-.183,1.015) | mirror(x))
+root__brim = gold(cone(.225,.205,.05,segs=6) | move(0,0,1.145))
+root__helm = white(revolve([(.2,0),(.15,.14),(0,.21)],segs=6) | move(0,0,1.165))
+root__halo = halo(extrude2d(poly(.2,6,0),-.0175,.0175,holes=[poly(.14,6,0)]) | move(0,.01,1.5825))
+# Spear held upright in the right fist: gold shaft, steel head.
+root__shaft = gold(box(.036,.036,1.02) | move(.315,-.08,.82))
+root__spearhead = steel(cone(.065,0,.24,segs=4) | move(.315,-.08,1.44))
+# Feathered wings: an arched leading edge and stepped primaries. They lie back
+# at about 30 degrees above level so the high camera sees them spread from
+# any side, and sweep out from the shoulder blades.
+root__wings = white(plate([(0,0),(0,.2),(.22,.46),(.5,.57),(.76,.4),(.6,.3),(.62,.1),(.4,.16),(.34,-.02)],.014)
+  | rot(-58,0,0) | rot(0,0,12) | move(.08,.12,.93) | mirror(x))

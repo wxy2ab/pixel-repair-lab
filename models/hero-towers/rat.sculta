@@ -1,35 +1,32 @@
 # title 窜鼠 / Scurry Rat
-# Scrawny swarm rat bounding towards -Y on all fours, 0.32 m to the ear tips.
-# Metres, Z up, paws on Z=0. Grey-brown fur, big pink ears, pink paws, red
-# eye glints and a long pink tail trailing behind. Snout tip at y=-.25,
-# tail tip at y=+.37.
-def fur(m) = m | mat("rat fur", color=(.42,.38,.35), roughness=.85)
-def pink(m) = m | mat("rat pink", color=(.95,.6,.64), roughness=.7)
-def eye(m) = m | mat("rat eyes", color=(1,.2,.16), emissive=(1,.15,.1))
-# Side profiles are drawn in (y, z) and extruded across x; plates are drawn
-# in (x, up), standing on the XZ plane facing -Y.
-def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
-def plate(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
+# Plump swarm rat scurrying towards -Y, 0.32 m to the ear tips. Metres, Z
+# up, paws on Z=0. A fat grey-brown egg of a body, a head nearly as big with
+# a pink nose, two big round pink ears tipped back and turned outwards, red
+# glowing eyes, pink paws and a long pink tail with a kink. Nose tip at
+# y=-.265, tail tip at y=+.37.
+def fur(m) = m | mat("rat fur", color=(.65,.57,.53), roughness=.85)
+def pink(m) = m | mat("rat pink", color=(1,.64,.7), roughness=.7)
+def eye(m) = m | mat("rat eyes", color=(1,.22,.16), emissive=(1,.15,.1))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=4) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
 
-# Teardrop body hunched at the hips: chest widening back to the haunches,
-# rump tapering down to the tail.
-root__chest = fur(cone(.1,.065,.17,segs=6)) | rot(90,0,0) | rot(5,0,0) | move(0,-.04,.125)
-root__rump = fur(cone(.097,0,.14,segs=6)) | rot(-90,0,0) | rot(-16,0,0) | move(0,.105,.124)
-# Pointed head lifted ahead of the shoulders, pink nose tip.
-root__head = fur(cone(.068,0,.16,segs=6)) | rot(90,0,0) | rot(12,0,0) | move(0,-.165,.15)
-root__nose = pink(cone(.02,0,.035,segs=4)) | rot(102,0,0) | move(0,-.244,.135)
-root__eyes = eye(box(.074,.012,.012,at=(0,-.172,.16)))
-# Big round ears tipped back so they face the high camera.
-root__ears = pink(plate([(-.04,0),(.04,0),(.065,.065),(0,.13),(-.065,.065)],.008)
-  | rot(-20,0,0) | rot(0,20,0) | move(.05,-.1,.203) | mirror(x))
-# Bounding gait: forepaws reach ahead, hind feet push back.
-root__forepaws = pink(side([(-.07,.07),(-.095,0),(-.15,0)],.036,.062) | mirror(x))
-root__hindfeet = pink(side([(.05,.07),(.11,0),(.19,0)],.056,.084) | mirror(x))
-# Long bare tail trailing behind with a lazy S-bend.
-root__tail = pink(seg(.026,.016,0,.15,.09,.05,.25,.035))
-root__tailtip = pink(seg(.016,0,.05,.25,.035,-.005,.37,.065))
+# Egg body with a ridge along the spine, fattest at the haunches.
+root__body = fur(revolve([(0,0),(.11,.07),(.095,.18),(0,.25)],segs=6) | rot(0,0,30) | rot(90,0,0) | scale(1.1,1,.95) | move(0,.14,.115))
+# Big head ending in a pink nose.
+root__head = fur(revolve([(0,0),(.092,.05),(.075,.11),(0,.2)],segs=6) | rot(90,0,0) | move(0,-.05,.13))
+root__nose = pink(cone(.026,0,.04,segs=4) | rot(90,0,0) | move(0,-.245,.13))
+# One bar through the skull shows as an eye on each side.
+root__eyes = eye(box(.142,.026,.026,at=(0,-.15,.168)))
+# Big round ears tipped back and turned outwards, so at least one faces
+# the high camera on every heading.
+root__ears = pink(extrude2d([(-.035,0),(.03,0),(.072,.06),(.04,.122),(-.03,.095)],-.008,.008)
+  | rot(90,0,0) | rot(-22,0,0) | rot(0,0,30) | move(.05,-.075,.195) | mirror(x))
+# One bar per pair of paws, poking out from under the body.
+root__forepaws = pink(box(.19,.045,.03,at=(0,-.08,.015)))
+root__hindpaws = pink(box(.25,.08,.03,at=(0,.07,.015)))
+# Long bare tail with a kink.
+root__tail = pink(seg(.028,.018,0,.13,.09,.06,.26,.035))
+root__tailtip = pink(seg(.018,0,.06,.26,.035,0,.37,.07))

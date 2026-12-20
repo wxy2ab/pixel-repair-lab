@@ -1,30 +1,35 @@
 # title 兽人战士 / Orc warrior
-# Broad-shouldered brute: spiked iron pauldrons, underbite with tusks and a
-# crescent war axe raised in the right fist. Head sits low between the pads.
-def skin(m) = m | mat("orc skin", color=(.44,.55,.36), roughness=.7)
-def shade(m) = m | mat("orc shade", color=(.33,.42,.27), roughness=.7)
-def hide(m) = m | mat("orc hide", color=(.55,.36,.2), roughness=.85)
-def leather(m) = m | mat("orc leather", color=(.36,.23,.14), roughness=.8)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
-def bone(m) = m | mat("tusk", color=(.9,.86,.74), roughness=.6)
-def hair(m) = m | mat("orc hair", color=(.3,.22,.2), roughness=.9)
-def eye(m) = m | mat("orc eyes", color=(1,.32,.16), emissive=(.9,.22,.06))
+# Stocky toy brute, 1.22 m to the axe tip: a huge grey-green head with a
+# heavy brow, underbite tusks and a red mohawk sits between spiked iron
+# shoulder pads that make it the widest walker on the road. A big crescent
+# war axe leans back over the right (+X) shoulder.
+def skin(m) = m | mat("orc skin", color=(.56,.74,.45), roughness=.7)
+def shade(m) = m | mat("orc shade", color=(.4,.58,.36), roughness=.7)
+def hide(m) = m | mat("orc hide", color=(.66,.42,.22), roughness=.85)
+def leather(m) = m | mat("orc leather", color=(.42,.27,.16), roughness=.8)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def steel(m) = m | mat("axe steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def bone(m) = m | mat("tusk", color=(.96,.93,.82), roughness=.6)
+def red(m) = m | mat("orc mohawk", color=(.86,.26,.18), roughness=.8)
+def eye(m) = m | mat("orc eyes", color=(1,.9,.35), roughness=.5)
 
-root__boots = leather(box(.15,.21,.1,at=(.125,-.03,.05)) | mirror(x))
-root__legs = leather(box(.13,.13,.32,at=(.125,0,.25)) | mirror(x))
-root__kilt = hide(cone(.26,.21,.22,segs=6,at=(0,0,.44)))
-# Wedge torso, wide at the shoulders.
-root__torso = skin(cone(.2,.31,.44,segs=6)) | scale(1,.7,1) | move(0,0,.75)
-root__pads = iron(cone(.15,0,.17,segs=6,at=(.31,0,1.0)) | mirror(x))
-root__head = skin(cone(.12,.105,.19,segs=6)) | move(0,-.07,1.06)
-root__jaw = shade(box(.2,.12,.08,at=(0,-.15,.99)))
-root__tusks = bone(cone(.026,0,.1,segs=4,at=(.068,-.195,1.06)) | mirror(x))
-root__eyes = eye(box(.045,.02,.028,at=(.045,-.168,1.088)) | mirror(x))
-root__crest = hair(extrude2d([(-.1,1.13),(.04,1.13),(.05,1.2),(-.03,1.21),(-.08,1.17)],-.03,.03) | rot(90,0,90))
-# Left arm hangs, right fist grips the axe in front.
-root__arms = skin(box(.13,.14,.44) | rot(0,8,0) | move(-.37,0,.72)
-  | add(box(.13,.14,.42) | rot(-28,0,0) | move(.37,-.08,.74)))
-root__fists = shade(box(.15,.15,.14,at=(-.405,0,.47)) | add(box(.15,.15,.14,at=(.37,-.2,.53))))
-root__haft = leather(cyl(.027,.95,segs=6)) | rot(0,10,0) | move(.37,-.2,.66)
-root__blade = iron(extrude2d([(-.04,-.06),(.04,-.07),(.22,-.21),(.28,-.02),(.22,.18),(.04,.03),(-.04,.02),(-.13,-.02)],-.024,.024))
-  | rot(90,0,0) | rot(0,0,-30) | rot(0,10,0) | move(.44,-.2,1.03)
+root__boots = leather(box(.17,.24,.12) | move(.115,-.03,.06) | mirror(x))
+root__kilt = hide(cone(.25,.2,.2,segs=6) | scale(1,.85,1) | move(0,0,.2))
+# Wedge torso, widest at the shoulders.
+root__torso = skin(cone(.2,.31,.3,segs=6) | scale(1,.78,1) | move(0,0,.43))
+root__pads = iron(revolve([(.19,0),(.13,.12),(0,.27)],segs=6) | rot(0,16,0) | move(.35,0,.54) | mirror(x))
+# Left arm hangs, right fist holds the axe.
+root__arms = skin(box(.14,.15,.28) | rot(0,10,0) | move(-.4,-.02,.4)
+  | add(box(.14,.15,.26) | rot(-35,-8,0) | move(.4,-.1,.44)))
+# Big head with a jutting jaw.
+root__head = skin(revolve([(.15,0),(.225,.12),(.2,.3),(.11,.4)],segs=6) | scale(1,.9,1) | move(0,-.03,.56))
+root__jaw = shade(box(.3,.14,.11) | move(0,-.17,.635))
+root__tusks = bone(cone(.038,0,.14,segs=4) | move(.105,-.225,.74) | mirror(x))
+root__brow = shade(box(.34,.06,.05) | rot(-10,0,0) | move(0,-.2,.865))
+root__eyes = eye(box(.08,.04,.07) | move(.085,-.206,.8) | mirror(x))
+root__ears = skin(extrude2d([(0,-.04),(.15,.03),(0,.06)],-.018,.018) | rot(80,0,0) | move(.19,-.04,.76) | mirror(x))
+root__mohawk = red(extrude2d([(-.2,0),(.16,0),(.2,.06),(.08,.13),(-.1,.12)],-.035,.035) | rot(90,0,-90) | move(0,-.03,.94))
+# War axe leaning back over the shoulder, blade turned out to +X.
+def lean(m) = m | rot(-18,0,0)
+root__haft = leather(lean(cyl(.03,.95,segs=6)) | move(.43,-.16,.66))
+root__blade = steel(lean(extrude2d([(-.08,-.05),(.08,-.1),(.28,-.24),(.34,0),(.28,.24),(.08,.1),(-.08,.05)],-.02,.02) | rot(90,0,0)) | move(.43,-.05,.998))

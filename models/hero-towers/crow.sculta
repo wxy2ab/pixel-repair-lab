@@ -1,24 +1,26 @@
 # title 鸦群 / Carrion Crow
-# Black swarm crow, 0.45 m from beak to tail. The body is centred on the
-# origin and flies towards -Y: glossy black plumage, a heavy grey beak, red
-# eye glints and a fanned tail. Only the right wing is modelled: hinge at
-# the origin, spanning +X to .38 with fingered primaries. The game mirrors it
-# and mounts both at (±.06, 0, .03).
-def plume(m) = m | mat("crow plumage", color=(.12,.12,.16), roughness=.7)
-def gloss(m) = m | mat("crow gloss", color=(.24,.26,.36), roughness=.5)
-def beak(m) = m | mat("crow beak", color=(.6,.61,.64), roughness=.5)
-def eye(m) = m | mat("crow eyes", color=(1,.2,.16), emissive=(1,.15,.1))
+# Plump swarm crow, 0.45 m from beak to tail. The body is centred on the
+# origin and flies towards -Y: slate-blue "black" plumage, a round head with
+# a big yellow beak, white eyes and a lighter fanned tail. Only the right
+# wing is modelled: hinge at the origin, spanning +X to .38 with fingered
+# primaries and a lighter covert patch. The game mirrors it and mounts both
+# at (±.06, 0, .03).
+def plume(m) = m | mat("crow plumage", color=(.35,.37,.54), roughness=.7)
+def gloss(m) = m | mat("crow gloss", color=(.53,.57,.8), roughness=.5)
+def beak(m) = m | mat("crow beak", color=(1,.76,.2), roughness=.5)
+def eye(m) = m | mat("crow eyes", color=(.98,.98,.94), roughness=.4)
 
-body__torso = plume(cone(.04,.066,.22,segs=6)) | rot(90,0,0) | scale(1,1,.85) | move(0,.02,0)
-body__head = plume(cone(.052,.042,.09,segs=6)) | rot(90,0,0) | move(0,-.13,.022)
-body__beak = beak(cone(.033,0,.085,segs=4)) | rot(90,0,0) | rot(0,45,0) | move(0,-.207,.015)
-body__eyes = eye(box(.096,.016,.016,at=(0,-.145,.04)))
+body__torso = plume(revolve([(0,0),(.068,.07),(.06,.16),(0,.22)],segs=6) | rot(90,0,0) | scale(1,1,.9) | move(0,.12,0))
+body__head = plume(revolve([(0,0),(.064,.05),(.052,.1),(0,.135)],segs=6) | rot(90,0,0) | move(0,-.06,.022))
+body__beak = beak(cone(.032,0,.09,segs=4) | rot(90,0,0) | move(0,-.205,.012))
+# One bar through the head shows as an eye on each side.
+body__eyes = eye(box(.112,.026,.026,at=(0,-.135,.042)))
 # Fanned tail with a shallow notch.
-body__tail = plume(extrude2d([(-.03,.1),(.03,.1),(.072,.2),(0,.183),(-.072,.2)],-.007,.007)) | move(0,0,.005)
-# Right wing: black flight feathers with a glossy covert patch near the body.
-wing__feathers = plume(extrude2d([(-.03,-.05),(.17,-.075),(.3,-.055),(.38,-.02),(.32,0),(.36,.03),
-  (.29,.04),(.31,.075),(.2,.07),(.1,.1),(-.03,.07)],-.006,.006))
-wing__coverts = gloss(extrude2d([(-.02,-.045),(.17,-.065),(.21,-.02),(-.02,.03)],-.008,.008))
+body__tail = gloss(extrude2d([(-.03,.09),(.03,.09),(.075,.2),(0,.183),(-.075,.2)],-.008,.008))
+# Right wing: flight feathers with a lighter covert patch near the body.
+wing__feathers = plume(extrude2d([(-.03,-.05),(.17,-.08),(.3,-.06),(.38,-.02),(.325,.005),(.35,.045),
+  (.27,.05),(.265,.09),(.12,.095),(-.03,.07)],-.007,.007))
+wing__coverts = gloss(extrude2d([(-.02,-.045),(.17,-.07),(.22,-.02),(-.02,.03)],-.011,.011))
 # Preview only: both wings at the hinge points, tips raised a little.
 def mount(m) = m | rot(0,-12,0) | move(.06,0,.03) | mirror(x)
 preview__feathers = mount(wing__feathers)

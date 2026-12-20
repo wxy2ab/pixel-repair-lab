@@ -1,21 +1,27 @@
 # title 鼠王 / The Rat King
 # Boss rat king. Metres, Z up, facing -Y, feet on Z=0, 2.3 m to the crown tips.
-# A giant rat on its hind legs: fat cream belly, hunched shoulders under a
-# gold-trimmed purple mantle and a tattered cape, a long snout with buck teeth
-# and red eyes, a lopsided gold crown slipping between the round ears, a rusty
-# iron scepter in the +X fist and a long pink tail curling round to the front.
-def fur(m) = m | mat("rat fur", color=(.44,.39,.37), roughness=.9)
-def shade(m) = m | mat("dark fur", color=(.3,.26,.25), roughness=.9)
-def cream(m) = m | mat("belly fur", color=(.78,.7,.6), roughness=.9)
-def pink(m) = m | mat("rat skin", color=(.92,.6,.62), roughness=.7)
-def claw(m) = m | mat("claw", color=(.22,.18,.16), roughness=.6)
-def tooth(m) = m | mat("buck teeth", color=(1,.88,.52), roughness=.5)
-def robe(m) = m | mat("royal purple", color=(.46,.2,.6), roughness=.8)
-def lining(m) = m | mat("cape lining", color=(.28,.12,.36), roughness=.85)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
-def ruby(m) = m | mat("ruby", color=(.75,.08,.14), metallic=.3, roughness=.3)
-def rust(m) = m | mat("rusty iron", color=(.52,.32,.22), metallic=.45, roughness=.75)
-def scale_(m) = m | mat("dark rust", color=(.34,.2,.14), metallic=.45, roughness=.8)
+# Chunky toy-figure rat: a huge head with a wide cream muzzle, pink nose, buck
+# teeth and red glowing eyes sits on a fat pear body with a cream belly. Big
+# round pink ears, the -X one torn, flank a crooked gold crown with a red
+# velvet cap. A purple royal mantle with a gold rim and a ruby clasp covers
+# the shoulders, and a purple cape hemmed with spotted white ermine spreads
+# behind. A rusty scepter topped with a green gem stands in the +X fist and a
+# thick pink tail comes out from under the cape on the -X side and curls
+# round to the front. Colours are kept light because the game multiplies
+# this model by a dusty tint.
+def fur(m) = m | mat("rat fur", color=(.78,.65,.58), roughness=.9)
+def shade(m) = m | mat("fur shade", color=(.62,.5,.45), roughness=.9)
+def cream(m) = m | mat("belly fur", color=(1,.97,.86), roughness=.9)
+def pink(m) = m | mat("rat pink", color=(1,.66,.74), roughness=.7)
+def dark(m) = m | mat("shadow", color=(.3,.2,.24), roughness=.8)
+def tooth(m) = m | mat("buck teeth", color=(1,1,.9), roughness=.5)
+def robe(m) = m | mat("royal purple", color=(.68,.38,.98), roughness=.8)
+def lining(m) = m | mat("cape shade", color=(.52,.28,.8), roughness=.85)
+def ermine(m) = m | mat("ermine", color=(1,1,.98), roughness=.9)
+def gold(m) = m | mat("gold", color=(1,.82,.3), metallic=.6, roughness=.38)
+def ruby(m) = m | mat("ruby", color=(.95,.18,.24), metallic=.3, roughness=.3)
+def rust(m) = m | mat("rusty iron", color=(.9,.52,.3), metallic=.45, roughness=.75)
+def rustdark(m) = m | mat("dark rust", color=(.68,.38,.26), metallic=.45, roughness=.8)
 def eye(m) = m | mat("red eyes", color=(1,.22,.16), emissive=(1,.18,.1))
 def plague(m) = m | mat("plague gem", color=(.55,1,.3), emissive=(.55,1,.3))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
@@ -23,76 +29,72 @@ def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# Crown frame: slipping down towards -X on top of the head.
-def crown(m) = m | scale(1.15,1.15,1.15) | rot(-6,-26,0) | move(-.08,-.31,1.983)
+def blob(rx,ry,rz,px,py,pz,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
+# Head frame: tipped back about the neck so the face shows from above.
+def head(m) = m | move(0,.1,-1.2) | rot(-8,0,0) | move(0,-.1,1.2)
+# Crown frame: origin at the bottom of the band, slipping towards -X.
+def crown(m) = head(m | rot(0,-14,0) | move(-.06,-.1,1.855))
 # Scepter frame: +Z runs up the shaft from the fist.
-def scepter(m) = m | rot(8,4,0) | move(.62,-.5,1.25)
+def scepter(m) = m | rot(6,2,0) | move(.72,-.44,.82)
+# Eight-sided mantle pieces share one footprint with a flat front.
+def oct(m) = m | rot(0,0,22.5) | scale(1,.9,1)
+# Cape pieces keep only the half behind the middle of the body.
+def half(m) = m | rot(0,0,22.5) | cut(box(3,3,3) | move(0,-1.5,.5)) | scale(1,.92,1) | move(0,.1,0)
+# Ear plates stand up, tip well back and turn outwards, so the pink insides
+# show to the high camera from every side.
+def ear(m,side) = head(m | scale(1.08,1.08,1) | rot(90,0,0) | rot(-42,0,0) | rot(0,0,25*side) | move(.5*side,-.06,1.84))
 
-# Long pink hind feet, the right one forward, with dark toe claws.
-root__feet = pink(box(.2,.44,.09) | rot(0,0,-8) | move(.3,-.22,.045)
-  | add(box(.2,.44,.09) | rot(0,0,8) | move(-.3,-.04,.045)))
-root__toes = claw(cone(.024,0,.09,segs=4,rot=(90,0,0),at=[(.26,-.47,.03),(.33,-.46,.03),(.39,-.44,.03),(-.33,-.29,.03),(-.26,-.3,.03),(-.2,-.29,.03)]))
-root__shins = fur(seg(.1,.13,.3,.02,.08,.32,-.1,.42) | add(seg(.1,.13,-.3,.18,.08,-.32,.06,.42)))
-root__thighs = fur(blob(.22,.27,.27,.3,-.04,.55,6) | add(blob(.22,.27,.27,-.3,.08,.55,6)))
+# Chunky pink feet under a fat pear body with a cream belly.
+root__feet = pink(box(.3,.5,.16) | move(.34,-.4,.08) | mirror(x))
+root__toes = cream(cone(.05,0,.14,segs=4) | rot(90,0,0) | move(.25,-.68,.06) | add(cone(.05,0,.14,segs=4) | rot(90,0,0) | move(.43,-.68,.06)) | mirror(x))
+root__body = fur(revolve([(.5,0),(.72,.24),(.74,.56),(.6,.9),(.4,1.08)],segs=8) | rot(0,0,22.5) | scale(1,.9,1) | move(0,0,.12))
+root__belly = cream(blob(.54,.3,.44,0,-.43,.56))
 
-# Fat body: grey fur back, a big cream belly and hunched shoulders.
-root__body = fur(blob(.6,.52,.58,0,0,1.02))
-root__belly = cream(blob(.47,.36,.46,0,-.2,.96))
-root__chest = fur(blob(.52,.4,.36,0,.05,1.48))
+# Royal mantle over the shoulders with a gold rim and a ruby clasp; behind
+# it a purple cape with a darker lining spreads to the ground, hemmed with
+# spotted white ermine.
+root__mantle = robe(oct(cone(.8,.5,.4,segs=8)) | move(0,.02,1))
+root__rim = gold(oct(cone(.84,.81,.1,segs=8)) | move(0,.02,.83))
+root__clasp = gold(box(.22,.06,.22) | rot(0,45,0) | move(0,-.68,.9))
+root__claspgem = ruby(box(.11,.05,.11) | rot(0,45,0) | move(0,-.71,.9))
+root__cape = robe(half(revolve([(.9,0),(.86,.3),(.72,.72)],segs=8)) | move(0,0,.14))
+root__hem = ermine(half(cone(.94,.92,.15,segs=8)) | move(0,0,.215))
+root__spots = dark(box(.08,.08,.07,at=[(0,.89,.22),(.61,.66,.22),(-.61,.66,.22),(.86,.26,.22),(-.86,.26,.22)]))
+root__lining = lining(extrude2d([(-.9,0),(.9,0),(.86,.3),(.72,.72),(-.72,.72),(-.86,.3)],-.02,.02) | rot(90,0,0) | move(0,.085,.14))
 
-# Purple mantle with gold trim, a standing collar and a tattered cape behind.
-root__mantle = robe(cone(.6,.28,.32,segs=8) | rot(0,0,22.5) | scale(1,.85,1) | move(0,.06,1.63))
-root__trim = gold(cone(.62,.6,.05,segs=8) | rot(0,0,22.5) | scale(1,.85,1) | move(0,.06,1.47))
-root__clasp = ruby(cone(.06,.06,.04,segs=6) | rot(90,0,0) | move(0,-.43,1.53))
-root__collar = robe(extrude2d([(-.34,0),(.34,0),(.42,.3),(.26,.22),(.18,.4),(0,.28),(-.18,.4),(-.26,.22),(-.42,.3)],-.025,.025)
-  | rot(90,0,0) | rot(-14,0,0) | move(0,.24,1.72))
-# The cape is a cone shell round the back, notched along a tattered hem.
-root__cape = robe(cone(.84,.55,1.2,segs=8) | cut(cone(.82,.515,1.32,segs=8)) | rot(0,0,22.5)
-  | cut(box(2,2,2) | move(0,-.97,0))
-  | cut(box(.26,2,.26) | rot(0,45,0) | move(-.56,0,-.6)) | cut(box(.2,2,.2) | rot(0,45,0) | move(-.24,0,-.6))
-  | cut(box(.28,2,.28) | rot(0,45,0) | move(.1,0,-.6)) | cut(box(.22,2,.22) | rot(0,45,0) | move(.46,0,-.6))
-  | cut(box(2,.24,.24) | rot(45,0,0) | move(0,.34,-.6))
-  | scale(1,.82,1) | move(0,.08,.9))
+# Huge head: cranium, wide cream muzzle, pink nose, buck teeth, angry red eyes.
+root__head = fur(head(revolve([(.36,0),(.54,.17),(.58,.47),(.46,.71),(.22,.82)],segs=6) | scale(1,.9,1) | move(0,-.12,1.06)))
+root__muzzle = cream(head(seg(.32,.18,0,-.42,1.38,0,-.88,1.35) | scale(1.3,1,1)))
+root__bridge = fur(head(seg(.22,.11,0,-.44,1.5,0,-.86,1.45) | scale(1.25,1,1)))
+root__nose = pink(head(blob(.16,.13,.13,0,-.91,1.42)))
+root__teeth = tooth(head(box(.11,.06,.26) | move(.062,-.84,1.12) | mirror(x)))
+root__eyes = eye(head(box(.16,.07,.15) | move(.23,-.545,1.64) | mirror(x)))
+root__brows = dark(head(box(.27,.07,.07) | rot(0,-20,0) | move(.23,-.545,1.765) | mirror(x)))
 
-# Head pushed forward: cranium, fat cheeks, long snout, pink nose, buck teeth.
-root__head = fur(blob(.25,.27,.23,0,-.32,1.8))
-root__cheeks = fur(blob(.3,.2,.17,0,-.4,1.72,6))
-root__snout = fur(seg(.17,.055,0,-.46,1.76,0,-.88,1.64))
-root__nose = pink(blob(.065,.05,.05,0,-.895,1.645,6))
-root__mouth = claw(bar(.12,.03,0,-.5,1.635,0,-.78,1.605))
-root__teeth = tooth(box(.036,.025,.1) | move(.022,-.79,1.57) | mirror(x))
-root__eyes = eye(box(.085,.045,.06) | rot(0,0,22) | move(.115,-.505,1.87) | mirror(x))
-root__brows = shade(box(.14,.05,.045) | rot(0,-16,22) | move(.12,-.5,1.925) | mirror(x))
-root__whiskers = shade(bar(.012,.012,.03,-.76,1.66,.36,-.7,1.69) | add(bar(.012,.012,.03,-.78,1.63,.34,-.76,1.58)) | mirror(x))
+# Big round ears with pink insides; the -X one has a bite torn out.
+root__earright = fur(ear(extrude2d([(.277,.115),(.115,.277),(-.115,.277),(-.277,.115),(-.277,-.115),(-.115,-.277),(.115,-.277),(.277,-.115)],-.03,.03),1))
+root__earrightin = pink(ear(extrude2d([(.194,.08),(.08,.194),(-.08,.194),(-.194,.08),(-.194,-.08),(-.08,-.194),(.08,-.194),(.194,-.08)],.02,.05),1))
+root__earleft = fur(ear(extrude2d([(.277,.115),(.115,.277),(-.115,.277),(-.13,.12),(-.277,.115),(-.277,-.115),(-.115,-.277),(.115,-.277),(.277,-.115)],-.03,.03),-1))
+root__earleftin = pink(ear(extrude2d([(.194,.08),(.08,.194),(-.06,.194),(-.07,.07),(-.194,.06),(-.194,-.08),(-.08,-.194),(.08,-.194),(.194,-.08)],.02,.05),-1))
 
-# Big round ears, the left one torn.
-root__ears = fur(cyl(.19,.04,segs=8) | rot(60,0,0) | rot(0,0,-28) | rot(0,-12,0) | move(.22,-.2,2.0)
-  | add(cyl(.19,.04,segs=8) | cut(box(.14,.14,.2) | rot(0,45,0) | move(-.19,0,.1)) | rot(60,0,0) | rot(0,0,28) | rot(0,12,0) | move(-.22,-.2,2.0)))
-root__innerears = pink(cyl(.14,.02,segs=8) | rot(60,0,0) | rot(0,0,-28) | rot(0,-12,0) | move(.211,-.225,2.012)
-  | add(cyl(.14,.02,segs=8) | cut(box(.14,.14,.2) | rot(0,45,0) | move(-.19,0,.1)) | rot(60,0,0) | rot(0,0,28) | rot(0,12,0) | move(-.211,-.225,2.012)))
+# Crooked gold crown: band, six spikes, red velvet cap and a ruby in front.
+root__crown = gold(crown(cone(.25,.31,.17,segs=6) | move(0,0,.085)))
+root__spikes = gold(crown(cone(.08,0,.24,segs=4) | move(.28,0,0) | radial(6) | move(0,0,.28)))
+root__velvet = ruby(crown(revolve([(.24,0),(.18,.1),(0,.16)],segs=6) | move(0,0,.12)))
+root__jewel = ruby(crown(box(.09,.05,.09) | rot(0,45,0) | move(0,-.245,.085)))
 
-# Lopsided gold crown with five spikes and a ruby.
-root__crown = gold(crown(cone(.15,.175,.11,segs=8) | cut(cone(.118,.143,.2,segs=8)) | rot(0,0,22.5) | move(0,0,.055)))
-root__spikes = gold(crown(cone(.035,0,.13,segs=4,at=[(.15,0,.17),(.046,-.143,.17),(-.121,-.088,.17),(-.121,.088,.17),(.046,.143,.17)])))
-root__jewel = ruby(crown(box(.06,.03,.06) | move(0,-.165,.055)))
+# Short thick forearms from under the mantle; the +X fist holds the scepter.
+root__arms = shade(seg(.18,.16,.56,-.04,.98,.7,-.38,.84) | add(seg(.18,.16,-.58,-.04,.98,-.72,-.36,.76)))
+root__hands = pink(box(.22,.22,.2) | move(.72,-.44,.82) | add(box(.22,.22,.2) | move(-.73,-.42,.72)))
+root__shaft = rust(scepter(cyl(.065,1.62,segs=6) | move(0,0,.05)))
+root__pommel = rustdark(scepter(cone(.08,.13,.14,segs=6) | move(0,0,-.73)))
+root__cup = rustdark(scepter(cone(.09,.2,.18,segs=6) | move(0,0,.86)))
+root__prongs = rust(scepter(box(.07,.07,.3) | rot(0,16,0) | move(.19,0,1.02) | radial(4)))
+root__gem = plague(scepter(revolve([(0,0),(.16,.15),(0,.4)],segs=6) | move(0,0,.88)))
 
-# Right arm holds the rusty scepter upright.
-root__arms = fur(seg(.14,.12,.46,.02,1.56,.66,-.1,1.2) | add(seg(.14,.12,-.46,.02,1.56,-.68,-.12,1.28)))
-root__forearms = fur(seg(.12,.095,.66,-.1,1.2,.62,-.42,1.22) | add(seg(.12,.095,-.68,-.12,1.28,-.62,-.48,1.5)))
-root__hands = pink(box(.14,.13,.13) | move(.62,-.49,1.25) | add(box(.13,.12,.12) | rot(30,0,0) | move(-.61,-.54,1.53)))
-root__claws = claw(cone(.022,0,.11,segs=4,rot=(38,0,0),at=[(-.66,-.6,1.6),(-.61,-.62,1.62),(-.56,-.6,1.6)]))
-root__shaft = rust(scepter(cyl(.035,1.25,segs=6) | move(0,0,.05)))
-root__pommel = scale_(scepter(cone(.04,.07,.08,segs=6) | move(0,0,-.6)))
-root__mace = rust(scepter(cone(.06,.12,.12,segs=6) | move(0,0,.7) | add(cone(.12,.07,.12,segs=6) | move(0,0,.82))))
-root__flanges = scale_(scepter(box(.3,.04,.16) | move(0,0,.76) | add(box(.04,.3,.16) | move(0,0,.76))))
-root__gem = plague(scepter(cone(.055,0,.12,segs=4) | move(0,0,.94) | add(cone(.055,0,.06,segs=4) | rot(180,0,0) | move(0,0,.85))))
-
-# Long pink tail curling round the -X side to the front.
-root__tail = pink(seg(.1,.085,0,.38,.48,-.04,.8,.14))
-root__tail2 = pink(seg(.085,.065,-.04,.8,.14,-.42,.98,.065))
-root__tail3 = pink(seg(.065,.05,-.42,.98,.065,-.85,.78,.05,5))
-root__tail4 = pink(seg(.05,.04,-.85,.78,.05,-1.02,.32,.04,5))
-root__tail5 = pink(seg(.04,.03,-1.02,.32,.04,-.92,-.1,.03,5))
-root__tail6 = pink(seg(.03,.012,-.92,-.1,.03,-.7,-.3,.07,4))
+# Thick pink tail from under the cape, curling round the -X side to the front.
+root__tail = pink(seg(.15,.13,-.45,.5,.2,-.82,.38,.14))
+root__tail2 = pink(seg(.13,.11,-.82,.38,.14,-.92,-.06,.11))
+root__tail3 = pink(seg(.11,.09,-.92,-.06,.11,-.84,-.46,.09))
+root__tail4 = pink(seg(.09,.065,-.84,-.46,.09,-.66,-.72,.09))
+root__tail5 = pink(seg(.065,.02,-.66,-.72,.09,-.48,-.86,.2,4))

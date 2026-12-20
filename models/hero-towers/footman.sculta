@@ -1,30 +1,39 @@
 # title 步兵 / Footman
 # Barracks footman. Metres, Z up, facing -Y, boots on Z=0, 1.1 m tall.
-# Sword hand on +X, round shield on -X. The blue crest, tabard and shield
-# keep him readable from the high tower-defense camera.
-def blue(m) = m | mat("tabard", color=(.22,.42,.78), roughness=.8)
-def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
-def steel(m) = m | mat("steel", color=(.8,.82,.86), metallic=.6, roughness=.35)
+# Stocky toy-soldier build: a big helmeted head on a short tabard, so the blue
+# crest, round shield and raised sword read from the high tower-defense camera.
+# Sword hand on +X, shield on -X.
+def blue(m) = m | mat("tabard", color=(.2,.46,.92), roughness=.8)
+def navy(m) = m | mat("tabard shade", color=(.14,.31,.7), roughness=.8)
+def white(m) = m | mat("cloth", color=(.95,.95,.97), roughness=.8)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
-def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
-def skin(m) = m | mat("skin", color=(.93,.72,.56), roughness=.8)
-def mail(m) = m | mat("mail", color=(.3,.34,.45), metallic=.4, roughness=.6)
-def face(m) = m | rot(90,0,0) | rot(0,0,-35)
+def leather(m) = m | mat("leather", color=(.42,.27,.16), roughness=.85)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
 
-root__boots = leather(box(.12,.18,.12)) | move(.075,-.02,.06) | mirror(x)
-root__legs = mail(box(.1,.11,.26)) | move(.075,0,.24) | mirror(x)
-root__tunic = blue(cone(.22,.17,.46,segs=6)) | scale(1,.78,1) | move(0,0,.53)
-root__pauldrons = iron(box(.13,.15,.07)) | rot(0,14,0) | move(.2,0,.74) | mirror(x)
-root__arms = mail(box(.085,.09,.28)) | move(.205,0,.56) | mirror(x)
-root__face = skin(box(.15,.14,.12)) | move(0,-.01,.82)
-root__helm = iron(cone(.15,.07,.15,segs=6)) | move(0,0,.955)
-root__brim = steel(cyl(.195,.03,segs=6)) | move(0,0,.885)
-root__plume = blue(box(.045,.2,.07)) | move(0,.01,1.06)
-# Round shield turned out towards -X and forward.
-root__rim = iron(face(cyl(.2,.04,segs=8) | rot(0,0,22.5))) | move(-.29,-.08,.52)
-root__shield = blue(face(cyl(.165,.03,segs=8) | rot(0,0,22.5))) | move(-.301,-.096,.52)
-root__boss = gold(face(cone(.06,.02,.05,segs=4))) | move(-.317,-.119,.52)
-# Short sword raised forward from the +X hand.
-root__blade = steel(extrude2d([(-.032,0),(.032,0),(.032,.36),(0,.43),(-.032,.36)],-.01,.01))
-  | rot(90,0,0) | rot(35,0,0) | move(.205,-.04,.44)
-root__guard = gold(box(.15,.035,.035)) | rot(35,0,0) | move(.205,-.05,.45)
+root__boots = leather(box(.15,.22,.12) | move(.095,-.025,.06) | mirror(x))
+# Flared tabard hides the short legs; a white stripe marks the front.
+root__skirt = navy(cone(.25,.2,.2,segs=6) | scale(1,.82,1) | move(0,0,.2))
+root__tunic = blue(cone(.21,.18,.24,segs=6) | scale(1,.82,1) | move(0,0,.41))
+root__stripe = white(box(.11,.03,.3) | rot(-4,0,0) | move(0,-.168,.35))
+# Short thick arms: the left carries the shield, the right lifts the sword.
+root__arms = iron(box(.12,.12,.2) | rot(0,18,0) | move(-.265,-.03,.42)
+  | add(box(.12,.12,.22) | rot(-50,-14,0) | move(.265,-.09,.45)))
+root__pauldrons = steel(cone(.115,.06,.08,segs=6) | move(.235,0,.535) | mirror(x))
+# Big head: face below, kettle helm with a wide brim and a blue crest above.
+root__face = skin(revolve([(.14,0),(.185,.1),(.14,.24)],segs=6) | move(0,-.005,.52))
+root__eyes = dark(box(.045,.03,.07) | move(.07,-.165,.65) | mirror(x))
+root__brim = steel(cone(.26,.2,.045,segs=6,at=(0,0,.765)))
+root__helm = iron(revolve([(.2,0),(.14,.13),(0,.19)],segs=6) | move(0,0,.785))
+root__crest = blue(extrude2d([(-.17,0),(.15,0),(.19,.07),(.06,.16),(-.1,.14)],-.03,.03) | rot(90,0,-90) | move(0,.01,.93))
+# Round shield turned out towards -X and forward: steel rim, blue face, gold boss.
+def face(m) = m | rot(90,0,0) | rot(0,0,-32)
+root__shield = steel(cyl(.235,.05,segs=8) | rot(0,0,22.5)) | inset(top,.05) | mat("tabard", color=(.2,.46,.92), roughness=.8, faces="inner")
+  | rot(90,0,0) | rot(0,0,-32) | move(-.335,-.14,.42)
+root__boss = gold(face(cone(.08,.03,.06,segs=4)) | move(-.36,-.178,.42))
+# Broad short sword raised forward from the +X hand.
+root__blade = steel(extrude2d([(-.045,0),(.045,0),(.045,.34),(0,.43),(-.045,.34)],-.014,.014)
+  | rot(90,0,0) | rot(28,0,0) | move(.285,-.21,.44))
+root__guard = gold(box(.17,.045,.045) | rot(28,0,0) | move(.285,-.215,.45))

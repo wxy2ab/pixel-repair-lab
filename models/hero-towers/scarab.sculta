@@ -1,23 +1,25 @@
 # title 甲壳虫 / Shell Scarab
-# Armored swarm beetle scuttling towards -Y, 0.34 m tall and 0.6 m long.
-# Metres, Z up, feet on Z=0. A rounded two-tier teal-green shell with a
-# lighter crown for a metallic sheen, a gold rim, a dark head with a small
-# gold horn at the front and six short dark legs splayed out from the rim.
-def teal(m) = m | mat("scarab shell", color=(.1,.52,.46), metallic=.6, roughness=.35)
-def crown(m) = m | mat("scarab crown", color=(.24,.74,.64), metallic=.6, roughness=.3)
+# Armored swarm beetle scuttling towards -Y, 0.34 m tall and 0.6 m across
+# the legs. Metres, Z up, feet on Z=0. A bright teal dome of a shell on a
+# gold rim, split by a gold seam between the wing cases, a slate-blue head with pale bug
+# eyes sticking out sideways and a gold horn, and six stubby slate legs
+# made of three bars crossing under the shell.
+def teal(m) = m | mat("scarab shell", color=(.14,.7,.62), metallic=.6, roughness=.35)
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
-def dark(m) = m | mat("scarab legs", color=(.16,.17,.2), roughness=.6)
-# Front profiles are drawn in (x, z) and extruded along y.
-def front(pts,y0,y1) = extrude2d(pts,-y1,-y0) | rot(90,0,0)
-def oval(m) = m | rot(0,0,22.5) | scale(.82,1,1) | move(0,.03,0)
-# One right-hand leg: up from under the rim to a knee, then down to the foot.
-def leg(a,dy) = front([(.13,.09),(.25,.15),(.3,0)],-.022,.022) | rot(0,0,a) | move(0,dy,0)
+def slate(m) = m | mat("scarab legs", color=(.36,.4,.56), roughness=.6)
+def eye(m) = m | mat("scarab eyes", color=(1,.96,.7), roughness=.4)
+def oval(m) = m | scale(.84,1.04,1) | move(0,.03,0)
 
-# Shell: gold rim at the widest point, a darker lower tier and a lighter crown.
-root__rim = gold(oval(cyl(.27,.04,segs=8,at=(0,0,.1))))
-root__shell = teal(oval(cone(.255,.215,.12,segs=8,at=(0,0,.18))))
-root__crown = crown(oval(cone(.215,.1,.1,segs=8,at=(0,0,.29))))
-# Head tucked under the front of the rim with a short upturned horn.
-root__head = dark(box(.15,.1,.09) | rot(-10,0,0) | move(0,-.235,.1))
-root__horn = gold(cone(.034,0,.1,segs=4)) | rot(-60,0,0) | move(0,-.265,.15)
-root__legs = dark(leg(-28,-.08) | add(leg(0,.04)) | add(leg(24,.135)) | mirror(x))
+# Shell: gold rim at the widest point under a faceted dome; a thin gold
+# plate standing along the middle shows as the seam between the wing cases.
+root__rim = gold(oval(cyl(.275,.04,segs=8,at=(0,0,.1))))
+root__shell = teal(oval(revolve([(.25,0),(.26,.06),(.19,.17),(0,.235)],segs=8) | move(0,0,.105)))
+root__seam = gold(extrude2d([(-.245,.12),(-.175,.282),(.03,.348),(.235,.282),(.305,.12)],-.018,.018) | rot(90,0,90))
+# Head under the front of the rim, one bar for both bug eyes, upturned horn.
+root__head = slate(box(.15,.11,.12) | move(0,-.255,.08))
+root__eyes = eye(box(.23,.045,.05,at=(0,-.28,.11)))
+root__horn = gold(cone(.04,0,.13,segs=4) | rot(55,0,0) | move(0,-.3,.175))
+# Three bars crossing under the shell give six legs.
+root__legsMid = slate(box(.6,.07,.06,at=(0,.04,.03)))
+root__legsA = slate(box(.64,.07,.06) | rot(0,0,38) | move(0,.04,.03))
+root__legsB = slate(box(.64,.07,.06) | rot(0,0,-38) | move(0,.04,.03))

@@ -1,49 +1,41 @@
 # title 战鼓手 / War Drummer
-# Stocky orc that hastens the column around it, 1.2 m to the banner tip.
-# Metres, Z up, facing -Y, boots on Z=0. Green-grey skin, a horned leather
-# helm and tusks. A big red war drum hangs on a strap across the belly,
-# tilted so its pale hide head faces the high camera, both drumsticks are
-# raised overhead and a small red banner rides on a pole strapped to the back.
-def skin(m) = m | mat("orc skin", color=(.44,.55,.36), roughness=.7)
-def hide(m) = m | mat("orc hide", color=(.55,.36,.2), roughness=.85)
-def leather(m) = m | mat("orc leather", color=(.36,.23,.14), roughness=.8)
-def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.6)
-def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
-def drum(m) = m | mat("drum shell", color=(.72,.22,.17), roughness=.6)
-def skinhead(m) = m | mat("drum hide", color=(.93,.85,.66), roughness=.8)
-def red(m) = m | mat("banner", color=(.86,.2,.14), roughness=.75)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
-def eye(m) = m | mat("orc eyes", color=(1,.32,.16), emissive=(.9,.22,.06))
-def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
-def plate(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
-def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+# Stocky orc that hastens the column around it, 1.2 m to the banner pole tip.
+# Metres, Z up, facing -Y, boots on Z=0. Chunky toy orc: a big grey-green
+# head with underbite tusks and yellow eyes under a horned leather cap. A
+# huge red war drum hangs on the belly, tilted so its cream hide head faces
+# the high camera, both arms hold mallets raised wide overhead and a red
+# swallowtail pennant flies from a pole on the back.
+def skin(m) = m | mat("orc skin", color=(.56,.74,.45), roughness=.7)
+def shade(m) = m | mat("orc shade", color=(.4,.58,.36), roughness=.7)
+def hide(m) = m | mat("orc hide", color=(.66,.42,.22), roughness=.85)
+def leather(m) = m | mat("orc leather", color=(.52,.34,.2), roughness=.8)
+def bone(m) = m | mat("bone", color=(.96,.93,.82), roughness=.6)
+def wood(m) = m | mat("wood", color=(.62,.41,.22), roughness=.8)
+def red(m) = m | mat("drum shell", color=(.88,.25,.18), roughness=.6)
+def eye(m) = m | mat("orc eyes", color=(1,.9,.35), roughness=.5)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
-  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
-def limb(w,ax,ay,az,bx,by,bz) = aim(box(w,w,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-# The drum's axis tilts 35 degrees towards the camera.
-def tilt(m) = m | rot(35,0,0) | move(0,-.33,.56)
 
-# Short thick legs in heavy boots, hips wrapped in a hide kilt.
-root__legs = leather(side([(-.14,0),(.1,0),(.07,.36),(-.07,.36)],.07,.2) | mirror(x))
-root__kilt = hide(cone(.27,.23,.2,segs=6,at=(0,0,.42)))
-# Barrel torso, wide at the shoulders.
-root__torso = skin(cone(.23,.32,.42,segs=6)) | scale(1,.72,1) | move(0,0,.71)
-# Low head with jutting tusks and a horned leather helm.
-root__head = skin(cone(.13,.115,.17,segs=6)) | move(0,-.06,.99)
-root__tusks = bone(cone(.024,0,.09,segs=4,at=(.062,-.19,.99)) | mirror(x))
-root__eyes = eye(box(.17,.02,.026,at=(0,-.166,1.0)))
-root__helm = leather(cone(.135,.07,.1,segs=6,at=(0,-.05,1.1)))
-root__horns = bone(cone(.035,0,.15,segs=4) | rot(0,38,0) | move(.15,-.05,1.13) | mirror(x))
-# Both arms raised, drumsticks lifted high over the drum.
-root__arms = skin(limb(.13,.28,-.02,.88,.44,-.14,1.0) | mirror(x))
-root__sticks = wood(limb(.034,.45,-.16,.98,.49,.08,1.13) | mirror(x))
-root__knobs = bone(limb(.065,.49,.06,1.12,.5,.11,1.15) | mirror(x))
-# The war drum on a strap over the left shoulder.
-root__drum = drum(tilt(cyl(.25,.26,segs=8) | rot(0,0,22.5)))
-root__head2 = skinhead(tilt(cyl(.235,.02,segs=8,at=(0,0,.135)) | rot(0,0,22.5)))
-root__strap = leather(box(.07,.04,.6) | rot(0,-38,0) | move(-.02,-.165,.7))
+# Heavy boots, a hide kilt and a barrel chest behind the drum.
+root__boots = leather(box(.16,.23,.12) | move(.11,-.02,.06) | mirror(x))
+root__kilt = hide(cone(.25,.2,.18,segs=6) | scale(1,.85,1) | move(0,0,.19))
+root__torso = skin(cone(.2,.28,.22,segs=6) | scale(1,.8,1) | move(0,0,.38))
+# Big head with a jutting jaw, tusks and a horned leather cap.
+root__head = skin(revolve([(.15,0),(.225,.12),(.2,.3)],segs=6) | scale(1,.9,1) | move(0,-.03,.46))
+root__jaw = shade(box(.3,.14,.11) | move(0,-.17,.535))
+root__tusks = bone(cone(.038,0,.14,segs=4) | move(.105,-.225,.64) | mirror(x))
+root__eyes = eye(box(.07,.03,.06) | move(.08,-.205,.7) | mirror(x))
+root__cap = leather(revolve([(.215,0),(.17,.1),(0,.17)],segs=6) | scale(1,.9,1) | move(0,-.03,.745))
+root__horns = bone(cone(.055,0,.22,segs=4) | rot(0,40,0) | move(.24,-.03,.86) | mirror(x))
+# Both arms raised wide, mallets lifted high over the drum.
+root__arms = skin(aim(box(.12,.12,.26),.26,-.02,.43,.43,-.13,.6) | mirror(x))
+root__sticks = wood(aim(cone(.024,.032,.4,segs=3),.43,-.14,.6,.5,.0,.98) | mirror(x))
+root__knobs = bone(aim(box(.1,.1,.1),.495,-.01,.95,.51,.02,1.03) | mirror(x))
+# The war drum, its red shell rimming a cream hide head.
+root__drum = red(cyl(.25,.22,segs=8) | rot(0,0,22.5)) | inset(top,.035) | mat("drum hide", color=(.98,.91,.72), roughness=.8, faces="inner")
+  | rot(40,0,0) | move(0,-.36,.34)
 # Banner pole on the back with a red swallowtail pennant.
-root__pole = wood(box(.04,.04,.63,at=(0,.2,.815)))
-root__finial = gold(cone(.035,0,.07,segs=4,at=(0,.2,1.165)))
-root__banner = red(plate([(0,0),(.26,0),(.2,-.1),(.26,-.2),(0,-.2)],.01)) | move(.02,.2,1.11)
+root__pole = wood(box(.045,.045,.9) | move(0,.23,.75))
+root__banner = red(extrude2d([(0,0),(.36,0),(.27,-.12),(.36,-.24),(0,-.24)],-.012,.012) | rot(90,0,0) | move(.02,.23,1.16))

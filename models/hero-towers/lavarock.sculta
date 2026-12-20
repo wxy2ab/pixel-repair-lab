@@ -2,7 +2,7 @@
 # Volcanic decor, 0.9 m. Two basalt chunks lean apart; the molten core glows
 # in the V-shaped split, along a crack on the right chunk and in a small
 # spill at the -Y foot. Chunks are trimmed flat at the ground.
-def basalt(m) = m | mat("basalt", color=(.22,.2,.23), roughness=.9)
+def basalt(m) = m | mat("basalt", color=(.32,.29,.33), roughness=.9)
 def ember(m) = m | mat("lava", color=(1,.5,.12), emissive=(.5,.25,.06), roughness=.5)
 def ground(p) = p | cut(box(4,4,1,at=(0,0,-.5)))
 def lean_l(p) = p | rot(4,-10,0)

@@ -1,14 +1,16 @@
 # title 树王 / Treant King
 # Boss treant king. Metres, Z up, facing -Y, roots on Z=0, 3.2 m to the crown.
-# An ancient oak giant striding forward on root feet: a hunched, mossy bark
-# trunk with a glowing amber knot in the chest, a bark face with a heavy brow,
-# burning amber eyes and a moss beard, a crown of branches with leaf clumps,
-# the right branch arm raised with clawed twig fingers, the left dragging low.
-def bark(m) = m | mat("old bark", color=(.4,.29,.19), roughness=.95)
-def heart(m) = m | mat("heartwood", color=(.24,.16,.1), roughness=.95)
-def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
-def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.85)
-def moss(m) = m | mat("moss", color=(.38,.55,.22), roughness=.95)
+# A chunky walking tree: two stump legs with root toes, a short barrel trunk
+# with a glowing amber knot in the chest, and a huge head-trunk tilted back to
+# look up at the camera with a heavy brow, big amber eyes and a moss beard.
+# Branches carry leaf clumps over the sides and back of the head, bare antler
+# points frame the face, the right arm (+X) is raised with a twig-clawed fist
+# and the left fist hangs low.
+def bark(m) = m | mat("bark", color=(.63,.45,.28), roughness=.95)
+def heart(m) = m | mat("heartwood", color=(.44,.3,.2), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.38,.7,.28), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.24,.54,.27), roughness=.85)
+def moss(m) = m | mat("moss", color=(.62,.76,.3), roughness=.95)
 def amber(m) = m | mat("amber glow", color=(1,.68,.2), emissive=(1,.6,.15))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
@@ -16,58 +18,52 @@ def aim(m,ax,ay,az,bx,by,bz) = m
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
 def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# Everything above the hips leans 8 degrees forward over the striding legs.
-def lean(m) = m | move(0,0,-.85) | rot(8,0,0) | move(0,0,.85)
+def blob(rx,ry,rz,px,py,pz,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
 
-# Root feet: a stump per foot with roots splaying over the ground.
-root__stumps = bark(cone(.27,.21,.24,segs=7) | move(-.32,-.24,.12) | add(cone(.27,.21,.24,segs=7) | move(.32,.22,.12)))
-root__roots = heart(seg(.1,.015,-.32,-.42,.12,-.34,-.8,.015,5) | add(seg(.1,.015,-.5,-.3,.12,-.8,-.5,.015,5))
-  | add(seg(.09,.015,-.5,-.1,.12,-.74,.12,.015,5)) | add(seg(.09,.015,-.16,-.4,.12,-.02,-.68,.015,5)))
-root__roots2 = heart(seg(.1,.015,.32,.04,.12,.34,-.36,.015,5) | add(seg(.1,.015,.5,.16,.12,.82,.02,.015,5))
-  | add(seg(.09,.015,.48,.36,.12,.7,.62,.015,5)) | add(seg(.09,.015,.18,.36,.12,.06,.64,.015,5)))
-root__legs = bark(seg(.26,.21,-.32,-.2,.2,-.27,-.02,.98,7) | add(seg(.26,.21,.32,.18,.2,.27,.04,.98,7)))
+# Stump legs in mid-stride with root toes splaying over the ground.
+root__legl = bark(cone(.36,.3,.56,segs=6) | move(-.34,-.16,.28))
+root__legr = bark(cone(.36,.3,.56,segs=6) | move(.34,.12,.28))
+root__rootsl = heart(seg(.14,.03,-.34,-.36,.14,-.36,-.84,.04,5) | add(seg(.13,.03,-.56,-.3,.14,-.9,-.56,.04,5))
+  | add(seg(.12,.03,-.12,-.36,.14,.04,-.72,.04,5)) | add(seg(.12,.03,-.6,-.02,.14,-.88,.22,.04,5)))
+root__rootsr = heart(seg(.14,.03,.34,-.08,.14,.4,-.56,.04,5) | add(seg(.13,.03,.58,0,.14,.94,-.2,.04,5))
+  | add(seg(.12,.03,.56,.3,.14,.8,.6,.04,5)) | add(seg(.12,.03,.2,.36,.14,.08,.68,.04,5)))
 
-# Hunched trunk body with moss and the glowing knot in the chest.
-root__trunk = bark(lean(revolve([(.44,.84),(.55,1.08),(.5,1.5),(.47,1.78),(.6,2.12),(.52,2.36),(.32,2.46)],segs=8)
-  | rot(0,0,22.5) | scale(1,.78,1)))
-root__knot = heart(lean(cone(.2,.14,.12,segs=6) | rot(90,0,0) | move(0,-.36,1.74)))
-root__core = amber(lean(cone(.11,.05,.08,segs=6) | rot(90,0,0) | move(0,-.44,1.74)))
-root__veins = amber(lean(bar(.035,.03,.1,-.36,1.84,.24,-.33,2.02) | add(bar(.035,.03,-.12,-.36,1.66,-.27,-.33,1.48))))
-root__mossbelly = moss(lean(blob(.24,.08,.17,-.3,-.31,1.28)))
+# Short barrel trunk with the glowing knot and two glowing cracks.
+root__trunk = bark(revolve([(.46,0),(.6,.26),(.57,.8),(.5,1.22)],segs=6) | scale(1,.85,1) | move(0,0,.42))
+root__knot = heart(cone(.28,.2,.14,segs=6) | rot(90,0,0) | move(0,-.44,1.06))
+root__core = amber(cone(.17,.11,.08,segs=6) | rot(90,0,0) | move(0,-.53,1.06))
+root__veins = amber(bar(.05,.05,.16,-.435,1.22,.36,-.4,1.42) | add(bar(.05,.05,-.16,-.44,.9,-.34,-.43,.7)))
+root__mossbelly = moss(blob(.26,.1,.16,.3,-.4,.82))
 
-# Head tilted back on the neck so the face looks up at the high camera: a
-# V brow, burning eyes, a dark mouth and a moss beard.
-def face(m) = lean(m | move(0,0,-2.42) | rot(-14,0,0) | move(0,0,2.42))
-root__head = bark(face(cone(.34,.27,.38,segs=8) | rot(0,0,22.5) | scale(1,.85,1) | move(0,-.08,2.6)))
-root__brow = heart(face(bar(.1,.08,-.28,-.33,2.75,-.03,-.37,2.67) | add(bar(.1,.08,.28,-.33,2.75,.03,-.37,2.67))))
-root__eyes = amber(face(box(.14,.05,.08) | rot(0,-14,0) | move(.135,-.36,2.6) | add(box(.14,.05,.08) | rot(0,14,0) | move(-.135,-.36,2.6))))
-root__mouth = heart(face(box(.28,.05,.09) | move(0,-.355,2.46)))
-root__beard = moss(face(seg(.075,0,-.15,-.37,2.43,-.17,-.43,2.07,4) | add(seg(.085,0,-.05,-.38,2.43,-.06,-.47,1.97,4))
-  | add(seg(.085,0,.06,-.38,2.43,.07,-.46,2.01,4)) | add(seg(.075,0,.16,-.37,2.43,.18,-.42,2.11,4))))
+# Head trunk tilted back on the body so the face looks up at the high camera.
+def face(m) = m | move(0,0,-1.5) | rot(-12,0,0) | move(0,0,1.5)
+root__head = bark(face(revolve([(.5,0),(.66,.22),(.68,.58),(.58,.86),(.38,.98)],segs=6) | scale(1,.85,1) | move(0,-.04,1.46)))
+root__brow = heart(face(bar(.14,.13,.4,-.52,2.24,.03,-.6,2.1) | add(bar(.14,.13,-.4,-.52,2.24,-.03,-.6,2.1))))
+root__eyes = amber(face(box(.22,.06,.14) | rot(0,-16,0) | move(.2,-.555,1.99) | add(box(.22,.06,.14) | rot(0,16,0) | move(-.2,-.555,1.99))))
+root__nose = bark(face(cone(.1,.05,.22,segs=5) | rot(90,0,0) | move(0,-.6,1.84)))
+root__mouth = heart(face(box(.4,.06,.11) | move(0,-.535,1.68)))
+root__beard = moss(face(cone(0,.11,.42,segs=4) | move(0,-.55,1.44) | add(cone(0,.1,.34,segs=4) | move(-.2,-.53,1.5)) | add(cone(0,.1,.34,segs=4) | move(.2,-.53,1.5))))
+root__mosshead = moss(blob(.3,.26,.08,.08,.08,2.44))
 
-# Crown of branches: bare points over the face, leaf clumps at the sides and back.
-root__branches = heart(face(seg(.1,.05,-.16,0,2.74,-.52,-.06,3.0) | add(seg(.1,.05,.16,0,2.74,.54,-.04,2.98))
-  | add(seg(.1,.05,-.1,.12,2.74,-.34,.36,3.04)) | add(seg(.1,.05,.1,.12,2.74,.32,.38,3.02))
-  | add(seg(.11,.05,0,.1,2.74,0,.3,3.13))))
-root__points = bark(face(seg(.07,0,-.1,-.16,2.74,-.3,-.38,3.06,4) | add(seg(.07,0,.1,-.16,2.74,.3,-.38,3.06,4))
-  | add(seg(.05,0,-.52,-.06,3.0,-.7,-.2,3.06,4)) | add(seg(.05,0,.54,-.04,2.98,.72,-.18,3.04,4))
-  | add(seg(.05,0,-.2,-.02,2.76,-.36,-.26,2.92,4)) | add(seg(.05,0,.2,-.02,2.76,.36,-.26,2.92,4))))
-root__leaves = leaf(face(blob(.22,.19,.15,-.56,.02,3.02) | add(blob(.22,.19,.15,.58,.04,3.0)) | add(blob(.25,.21,.15,0,.33,3.104))))
-root__leaves2 = deep(face(blob(.18,.16,.13,-.36,.38,3.04) | add(blob(.18,.16,.13,.34,.4,3.02))))
-root__mosshead = moss(face(blob(.2,.14,.07,.06,.12,2.78)))
+# Crown: branches with leaf clumps at the sides and back, bare antlers in front.
+root__branches = heart(seg(.12,.07,-.2,.1,2.36,-.7,.05,2.8) | add(seg(.12,.07,.2,.1,2.36,.7,.08,2.78))
+  | add(seg(.12,.07,-.14,.24,2.36,-.4,.5,2.84)) | add(seg(.12,.07,.14,.24,2.36,.4,.5,2.82))
+  | add(seg(.13,.08,0,.14,2.36,0,.2,2.9)))
+root__antlers = bark(seg(.09,0,-.2,-.16,2.42,-.5,-.42,2.98,5) | add(seg(.09,0,.2,-.16,2.42,.5,-.42,2.98,5))
+  | add(seg(.06,0,-.34,-.28,2.66,-.62,-.24,2.8,4)) | add(seg(.06,0,.34,-.28,2.66,.62,-.24,2.8,4)))
+root__leaves = leaf(blob(.38,.34,.28,-.8,.05,2.84) | add(blob(.38,.34,.28,.8,.08,2.82)) | add(blob(.44,.4,.3,0,.2,2.9)))
+root__leaves2 = deep(blob(.34,.3,.26,-.44,.5,2.82) | add(blob(.34,.3,.26,.44,.5,2.8)))
 
 # Shoulders under moss caps.
-root__shoulders = bark(lean(blob(.3,.3,.26,.6,.02,2.18) | add(blob(.3,.3,.26,-.6,.02,2.18))))
-root__mosscaps = moss(lean(blob(.25,.24,.09,.6,.04,2.4) | add(blob(.25,.24,.09,-.6,.04,2.4))))
+root__shoulders = bark(blob(.32,.3,.28,.68,.04,1.56) | add(blob(.32,.3,.28,-.68,.04,1.56)))
+root__mosscaps = moss(blob(.26,.24,.1,.7,.06,1.8) | add(blob(.26,.24,.1,-.7,.06,1.8)))
 
-# Right arm raised with spread twig claws, the left dragging near the ground.
-root__arms = bark(lean(seg(.2,.15,.62,0,2.12,.94,-.14,1.88) | add(seg(.2,.15,-.62,0,2.12,-.86,-.05,1.5))))
-root__forearms = bark(lean(seg(.15,.1,.94,-.14,1.88,1.0,-.42,2.38) | add(seg(.15,.1,-.86,-.05,1.5,-.82,-.3,.98))))
-root__hands = heart(lean(blob(.14,.12,.14,1.0,-.44,2.44) | add(blob(.14,.12,.14,-.82,-.33,.92))))
-root__claws = heart(lean(seg(.06,0,.96,-.48,2.52,.86,-.62,2.84,4) | add(seg(.06,0,1.03,-.5,2.54,1.1,-.66,2.82,4))
-  | add(seg(.06,0,1.08,-.46,2.48,1.28,-.52,2.68,4)) | add(seg(.05,0,.92,-.5,2.4,.78,-.66,2.5,4))))
-root__talons = heart(lean(seg(.06,0,-.8,-.4,.88,-.76,-.64,.56,4) | add(seg(.06,0,-.9,-.38,.86,-1.0,-.58,.54,4))
-  | add(seg(.06,0,-.72,-.36,.88,-.62,-.54,.56,4))))
-root__elbowleaves = deep(lean(blob(.2,.17,.15,.96,-.1,1.96)))
-root__hangmoss = moss(lean(seg(.07,0,-.9,-.04,1.42,-.94,-.06,1.12,4) | add(seg(.06,0,-.8,-.08,1.4,-.8,-.12,1.16,4))))
+# Right arm raised with a twig-clawed fist, the left fist hanging low.
+root__arms = bark(seg(.22,.2,.66,0,1.54,1.0,-.08,1.78) | add(seg(.22,.2,-.66,0,1.5,-.92,-.04,1.1)))
+root__forearms = bark(seg(.2,.27,.98,-.08,1.74,1.06,-.3,2.42) | add(seg(.2,.27,-.91,-.04,1.14,-.94,-.3,.62)))
+root__fists = bark(blob(.3,.28,.28,1.07,-.33,2.54) | add(blob(.3,.28,.28,-.94,-.33,.5)))
+root__claws = heart(seg(.1,0,.98,-.4,2.68,.86,-.58,3.0,4) | add(seg(.1,0,1.1,-.42,2.72,1.12,-.62,3.02,4))
+  | add(seg(.1,0,1.22,-.36,2.66,1.3,-.44,2.9,4)))
+root__talons = heart(seg(.1,0,-.86,-.45,.42,-.82,-.7,.12,4) | add(seg(.1,0,-.96,-.46,.42,-1.0,-.72,.12,4))
+  | add(seg(.1,0,-1.06,-.4,.44,-1.15,-.6,.16,4)))
+root__elbowleaves = deep(blob(.22,.2,.16,1.04,.04,1.86))

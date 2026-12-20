@@ -1,71 +1,81 @@
 # title 熔岩魔王 / Lava demon lord
 # Boss demon. Metres, Z up, facing -Y, hooves on Z=0, 3.0 m to the horn tips.
-# Basalt hide split by glowing lava cracks, digitigrade legs, a V-shaped torso,
-# swept horns, bat wings folded down the back and a spade-tipped tail.
-def hide(m) = m | mat("basalt", color=(.3,.13,.1), roughness=.8)
-def char(m) = m | mat("char", color=(.13,.09,.09), roughness=.85)
-def horn(m) = m | mat("horn", color=(.3,.24,.2), roughness=.6)
-def wing(m) = m | mat("membrane", color=(.42,.1,.08), roughness=.8)
-def iron(m) = m | mat("black iron", color=(.2,.18,.2), metallic=.55, roughness=.5)
-def lava(m) = m | mat("lava", color=(1,.5,.12), emissive=(1,.5,.12))
+# Chunky toy-figure demon in deep red: a huge fanged head with a glowing maw
+# and eyes under massive hooked basalt horns, a barrel chest with a molten core
+# and lava cracks, volcano-shaped rock pauldrons with molten craters, long
+# thick arms ending in clawed stone fists, short legs on hooves, orange bat
+# wings folded down the back like a cloak and a tail with a glowing spade tip.
+def hide(m) = m | mat("demon hide", color=(.78,.21,.14), roughness=.8)
+def shade(m) = m | mat("hide shade", color=(.62,.17,.13), roughness=.85)
+def rock(m) = m | mat("basalt", color=(.42,.36,.39), roughness=.85)
+def horn(m) = m | mat("horn", color=(.4,.35,.4), roughness=.6)
+def wing(m) = m | mat("membrane", color=(1,.58,.26), roughness=.8)
+def bone(m) = m | mat("fang", color=(.96,.92,.8), roughness=.6)
+def lava(m) = m | mat("lava", color=(1,.56,.14), emissive=(1,.52,.12))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
 def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-# Folded wings splay back from the shoulder blades so the high camera sees them.
-def fold(m) = m | move(-.16,-.4,0) | rot(0,0,22) | move(.16,.4,0)
+def blob(rx,ry,rz,px,py,pz,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
+# A jagged crack, w wide and l long, drawn flat in XY running along +Y.
+def zig(w,l) = extrude2d([(0,0),(w,0),(w*2,l*.35),(w,l*.65),(w*2,l),(w,l),(0,l*.65),(w,l*.35)],-.025,.025)
+# Folded wings hang from the shoulder blades, splayed out and flaring back at the bottom.
+def fold(m) = m | rot(12,0,0) | move(0,.55,0) | rot(0,0,24) | move(.15,.44,0)
 
-# Digitigrade legs: hoof, hock, knee and hip.
-root__hooves = char(box(.21,.27,.15)) | move(.3,-.1,.075) | mirror(x)
-root__feet = hide(seg(.1,.13,.3,-.06,.12,.31,.17,.58)) | mirror(x)
-root__shins = hide(seg(.13,.16,.31,.17,.58,.3,-.1,.98)) | mirror(x)
-root__thighs = hide(seg(.18,.22,.3,-.1,.98,.26,.04,1.38)) | mirror(x)
-root__legcracks = lava(bar(.035,.035,.43,-.06,1.02,.44,.03,1.3)) | mirror(x)
-root__shincracks = lava(bar(.03,.03,.425,.12,.62,.42,-.04,.9)) | mirror(x)
+# Short thick legs on stone hooves, a cracked knee each.
+root__hooves = rock(cone(.24,.2,.22,segs=6) | scale(1,1.2,1) | move(.38,-.04,.11) | mirror(x))
+root__legs = shade(cone(.24,.3,.56,segs=6) | move(.38,0,.48) | mirror(x))
+root__legcracks = lava(bar(.06,.05,.33,-.225,.3,.43,-.25,.6) | mirror(x))
 
-# Armoured loin plates, belt and the V-shaped torso.
-root__skirt = iron(cone(.43,.36,.32,segs=8)) | rot(0,0,22.5) | scale(1,.8,1) | move(0,.02,1.3)
-root__belt = iron(cyl(.38,.08,segs=8)) | rot(0,0,22.5) | scale(1,.8,1) | move(0,.02,1.47)
-root__buckle = lava(cone(.07,.07,.04,segs=4)) | rot(90,0,0) | move(0,-.3,1.47)
-root__torso = hide(revolve([(.36,1.42),(.44,1.7),(.63,2.05),(.56,2.3),(.2,2.38)],segs=8))
-  | rot(0,0,22.5) | scale(1,.66,1) | move(0,.03,0)
-root__core = lava(cone(.08,.02,.06,segs=4)) | rot(90,0,0) | move(0,-.39,1.98)
-root__chestcracks = lava(bar(.035,.03,.06,-.4,2.04,.3,-.36,2.2)) | mirror(x)
-root__abcracks = lava(bar(.03,.03,.05,-.38,1.9,.16,-.31,1.62)) | mirror(x)
-root__ribcracks = lava(bar(.03,.03,.22,-.33,1.88,.38,-.27,1.75)) | mirror(x)
+# Basalt loin plates and belt with a molten buckle.
+root__loin = rock(cone(.66,.52,.4,segs=8) | rot(0,0,22.5) | scale(1,.8,1) | move(0,0,.82))
+root__belt = horn(cyl(.54,.1,segs=8) | rot(0,0,22.5) | scale(1,.8,1) | move(0,0,1.04))
+root__buckle = lava(cone(.12,.12,.06,segs=4) | rot(90,0,0) | move(0,-.44,1.04))
 
-# Head pushed forward with a lava maw, glowing eyes and swept horns.
-root__neck = hide(cone(.2,.17,.2,segs=6)) | move(0,-.06,2.36)
-root__head = hide(cone(.18,.15,.28,segs=6)) | move(0,-.15,2.48)
-root__jaw = char(box(.25,.2,.1)) | move(0,-.22,2.37)
-root__maw = lava(box(.17,.03,.035)) | move(0,-.32,2.405)
-root__brow = char(box(.3,.08,.06)) | move(0,-.27,2.57)
-root__eyes = lava(box(.06,.03,.035)) | move(.07,-.305,2.515) | mirror(x)
-root__horns = horn(seg(.075,.055,.12,-.2,2.58,.33,-.12,2.72)) | mirror(x)
-root__hornsmid = horn(seg(.055,.034,.33,-.12,2.72,.43,.02,2.88)) | mirror(x)
-root__horntips = horn(seg(.034,0,.43,.02,2.88,.39,.18,3,4)) | mirror(x)
+# Barrel chest with a molten core and cracks on the front and down the spine.
+root__torso = hide(revolve([(.48,0),(.58,.3),(.8,.74),(.76,.98),(.42,1.12)],segs=8) | rot(0,0,22.5) | scale(1,.72,1) | move(0,.03,.98))
+root__core = lava(cone(.16,.09,.08,segs=6) | rot(90,0,0) | move(0,-.52,1.72))
+root__chestcracks = lava(bar(.06,.05,.1,-.51,1.8,.33,-.45,1.98) | add(bar(.06,.05,.1,-.5,1.64,.3,-.4,1.4)) | mirror(x))
+root__bellycrack = lava(zig(.05,.4) | rot(90,0,0) | rot(17,0,0) | move(-.05,-.35,1.2))
+root__spinecrack = lava(zig(.07,.6) | rot(90,0,0) | rot(-19,0,0) | move(-.07,.44,1.28))
 
-# Rock pauldrons and long clawed arms with cracks along the forearms.
-root__pauldrons = char(cone(.25,.12,.18,segs=6)) | move(.62,.02,2.25) | mirror(x)
-root__spikes = horn(seg(.05,0,.66,.02,2.3,.76,.08,2.52,4)) | mirror(x)
-root__upperarms = hide(seg(.17,.15,.66,.02,2.16,.86,.07,1.66)) | mirror(x)
-root__forearms = hide(seg(.155,.13,.86,.07,1.66,.9,-.14,1.22)) | mirror(x)
-root__armcracks = lava(bar(.03,.03,1.01,.06,1.6,1.03,-.1,1.3)) | mirror(x)
-root__fists = char(box(.2,.22,.2)) | move(.9,-.18,1.12) | mirror(x)
-root__claws = horn(seg(.035,0,.85,-.27,1.06,.84,-.35,.9,4)) | mirror(x)
-root__clawsout = horn(seg(.035,0,.95,-.27,1.06,.97,-.35,.9,4)) | mirror(x)
+# Shoulders under rock pauldrons shaped like small volcanoes with molten craters.
+root__shoulders = hide(blob(.32,.31,.3,.8,.03,1.88) | mirror(x))
+root__pauldrons = rock(cone(.4,.22,.26,segs=6) | rot(0,12,0) | move(.85,.03,2.1) | mirror(x))
+root__craters = lava(cyl(.165,.06,segs=6) | rot(0,12,0) | move(.878,.03,2.225) | mirror(x))
 
-# Bat wings folded down the back, hanging from the raised wing wrists.
-root__wings = wing(fold(extrude2d([(.16,2.15),(.42,2.78),(.58,2.3),(.67,1.62),(.55,1.12),(.46,1.42),(.36,1.18),(.27,1.48),(.18,1.62)],-.42,-.38)
-  | rot(90,0,0))) | mirror(x)
-root__wingarms = horn(fold(seg(.07,.045,.2,.36,2.1,.42,.42,2.8))) | mirror(x)
-root__wingfingers = horn(fold(seg(.045,.022,.42,.42,2.8,.66,.42,1.62,4))) | mirror(x)
-root__wingclaws = horn(fold(seg(.04,0,.42,.42,2.8,.45,.45,2.96,4))) | mirror(x)
+# Long thick arms with cracked forearms, stone fists and claws.
+root__arms = hide(seg(.22,.21,.84,.02,1.84,.98,-.02,1.36) | add(seg(.22,.26,.98,-.02,1.38,.92,-.3,.98)) | mirror(x))
+root__armcracks = lava(bar(.06,.05,1.19,-.08,1.3,1.16,-.26,1.02) | mirror(x))
+root__fists = rock(box(.4,.42,.38) | rot(-12,0,0) | move(.91,-.36,.84) | mirror(x))
+root__claws = bone(cone(.055,0,.22,segs=4,rot=(150,0,0),at=[(.79,-.55,.68),(.91,-.57,.68),(1.03,-.55,.68)]) | mirror(x))
 
-# Tail sweeping back to +X with a spade tip.
-root__tail = hide(seg(.12,.09,0,.3,1.3,0,.78,.7))
-root__tailmid = hide(seg(.09,.06,0,.78,.7,.22,1.16,.28))
-root__tailtip = hide(seg(.06,.02,.22,1.16,.28,.46,1.32,.14))
-root__spade = lava(extrude2d([(0,-.1),(.22,0),(0,.1),(.05,0)],-.02,.02)) | rot(0,0,33) | move(.44,1.31,.13)
+# Tail curling out to +X with a glowing spade lying flat.
+root__tail = hide(seg(.14,.11,0,.4,1.05,.2,.78,.6))
+root__tailend = hide(seg(.11,.07,.18,.76,.62,.52,.94,.32))
+root__spade = lava(extrude2d([(0,-.13),(.3,0),(0,.13),(.07,0)],-.03,.03) | rot(0,0,28) | move(.5,.93,.31))
+
+# Bat wings folded down the back like a cloak: membrane, arm and finger bones, wrist claw.
+root__wings = wing(fold(extrude2d([(.04,1.95),(.48,2.66),(.8,2.2),(.98,1.5),(.88,.75),(.7,1.15),(.56,.78),(.38,1.2),(.22,.95),(.04,1.35)],-.03,.03)
+  | rot(90,0,0)) | mirror(x))
+root__wingarms = horn(fold(seg(.09,.07,.06,0,1.98,.48,0,2.67)) | mirror(x))
+root__wingedges = horn(fold(seg(.06,.04,.48,0,2.66,.97,0,1.5,4)) | mirror(x))
+root__wingfingers = horn(fold(seg(.05,.035,.48,0,2.64,.87,0,.78,4)) | mirror(x))
+root__wingfingersin = horn(fold(seg(.05,.035,.48,0,2.64,.56,0,.81,4)) | mirror(x))
+root__wingclaws = horn(fold(cone(.08,0,.22,segs=4) | rot(0,14,0) | move(.5,0,2.76)) | mirror(x))
+
+# Huge head: skull, underslung jaw with fangs and a glowing maw, burning eyes.
+root__jaw = shade(cone(.4,.45,.24,segs=6) | scale(1.05,.78,1) | move(0,-.38,2.02))
+root__skull = hide(revolve([(.36,0),(.49,.16),(.5,.46),(.4,.62)],segs=6) | scale(1.05,.9,1) | move(0,-.28,1.96))
+root__maw = lava(box(.46,.06,.07) | move(0,-.665,2.16))
+root__fangs = bone(cone(.07,0,.24,segs=4,at=[(-.21,-.69,2.24),(.21,-.69,2.24)]) | add(cone(.045,0,.13,segs=4,at=[(-.07,-.69,2.19),(.07,-.69,2.19)])))
+root__eyes = lava(box(.19,.09,.13) | rot(0,-16,0) | move(.21,-.675,2.35) | mirror(x))
+root__brow = shade(box(.3,.08,.07) | rot(0,-16,0) | move(.2,-.645,2.46) | mirror(x))
+root__headcrack = lava(zig(.05,.44) | move(-.05,-.56,2.58))
+
+# Massive basalt horns sweeping out and up, hooked in at the tips.
+root__horns = horn(seg(.18,.15,.4,-.28,2.44,.8,-.24,2.6) | mirror(x))
+root__hornsmid = horn(seg(.15,.1,.78,-.24,2.59,.93,-.16,2.84) | mirror(x))
+root__horntips = horn(seg(.1,0,.92,-.16,2.82,.76,-.06,3,4) | mirror(x))

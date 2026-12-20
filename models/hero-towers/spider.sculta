@@ -1,26 +1,26 @@
 # title 毒蛛 / Venom spider
-# Purple-black spider with a swollen abdomen, a red band and hourglass, red
-# glowing eyes and fangs. Eight bent legs span 1.0 m; the knees peak at .5.
-def husk(m) = m | mat("spider chitin", color=(.33,.22,.42), roughness=.5)
-def dark(m) = m | mat("spider legs", color=(.26,.18,.33), roughness=.55)
-def mark(m) = m | mat("spider mark", color=(.88,.16,.14), roughness=.6)
-def eye(m) = m | mat("spider eyes", color=(1,.22,.16), emissive=(1,.15,.08))
-def fang(m) = m | mat("fang", color=(.9,.86,.74), roughness=.6)
-# One leg in (r, z): femur up to the knee at .5, tibia down to the foot at r=.45.
-def leg(a, dy) = extrude2d([(.04,.2),(.25,.42),(.45,0),(.3,.5),(.04,.29)],-.025,.025)
-  | rot(90,0,0) | rot(0,0,a) | move(.06,dy,0) | mirror(x)
-def oct(m) = m | rot(0,0,22.5)
+# Fat toy spider, purple with a big red hourglass on top of the swollen
+# abdomen, red glowing eyes and bone fangs. Eight thick bent legs span about
+# 1.0 m and their knees peak at .52. Also drawn at half size as a spiderling.
+def husk(m) = m | mat("spider chitin", color=(.6,.38,.8), roughness=.5)
+def dark(m) = m | mat("spider head", color=(.46,.28,.64), roughness=.55)
+def limb(m) = m | mat("spider legs", color=(.47,.3,.68), roughness=.55)
+def mark(m) = m | mat("spider mark", color=(.95,.22,.18), roughness=.6)
+def eye(m) = m | mat("spider eyes", color=(1,.3,.2), emissive=(1,.2,.1))
+def fang(m) = m | mat("fang", color=(.96,.93,.82), roughness=.6)
+# One leg in (r, z): thigh up to the knee at .52, shin down to the foot at r=.45.
+def leg(a, dy) = extrude2d([(.05,.18),(.23,.37),(.45,0),(.31,.52),(.05,.32)],-.04,.04)
+  | rot(90,0,0) | rot(0,0,a) | move(.07,dy,0) | mirror(x)
 
-root__leg1 = dark(leg(-52,-.17))
-root__leg2 = dark(leg(-20,-.12))
-root__leg3 = dark(leg(14,-.07))
-root__leg4 = dark(leg(44,-.02))
-root__thorax = husk(cone(.14,.105,.22,segs=6)) | rot(90,0,0) | scale(1,1,.75) | move(0,-.12,.26)
-root__eyes = eye(box(.04,.03,.035,at=(.04,-.226,.31)) | mirror(x))
-root__fangs = fang(cone(.022,0,.09,segs=4)) | rot(180,0,0) | move(.035,-.245,.2) | mirror(x)
-# Abdomen: two octagonal frusta meeting at the widest ring.
-root__belly = husk(oct(cone(.23,.13,.12,segs=8))) | rot(90,0,0) | scale(1,1,.8) | move(0,.1,.3)
-root__abdomen = husk(oct(cone(.23,.05,.28,segs=8))) | rot(-90,0,0) | scale(1,1,.8) | move(0,.295,.3)
-root__band = mark(oct(cyl(.236,.035,segs=8))) | rot(90,0,0) | scale(1,1,.8) | move(0,.158,.3)
-root__hourglass = mark(extrude2d([(-.05,-.07),(.05,-.07),(.018,0),(.05,.07),(-.05,.07),(-.018,0)],-.01,.01))
-  | rot(-25.4,0,0) | move(0,.275,.418)
+root__leg1 = limb(leg(-55,-.1))
+root__leg2 = limb(leg(-20,-.05))
+root__leg3 = limb(leg(15,0))
+root__leg4 = limb(leg(50,.05))
+# Head points forward, abdomen swells out behind.
+root__head = dark(revolve([(.1,0),(.18,.08),(.16,.19),(.08,.25)],segs=6) | rot(90,0,0) | scale(1,1,.85) | move(0,.06,.24))
+root__eyes = eye(box(.065,.03,.06) | move(.06,-.172,.275) | mirror(x))
+root__eyelets = eye(box(.04,.03,.04) | move(.125,-.135,.3) | mirror(x))
+root__fangs = fang(cone(.03,0,.11,segs=4) | rot(180,0,0) | move(.04,-.19,.17) | mirror(x))
+root__abdomen = husk(revolve([(.1,0),(.29,.14),(.26,.32),(.1,.43)],segs=6) | rot(-90,0,0) | scale(1,1,.8) | move(0,.03,.28))
+root__hourglass = mark(extrude2d([(-.1,-.09),(.1,-.09),(.03,0),(.1,.09),(-.1,.09),(-.03,0)],-.01,.012)
+  | rot(-6.6,0,0) | move(0,.26,.47))
