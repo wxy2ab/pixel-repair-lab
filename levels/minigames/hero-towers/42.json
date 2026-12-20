@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-42",
+  "game": "hero-towers",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "熔炉山 · 熔岩桥",
+    "en": "Emberforge · Lava Bridge"
+  }
+}

@@ -1,0 +1,84 @@
+# title 升降梯 / Mine Lift
+# Abyss Lift landmark. A square pit opening 1.8 x 1.8 m: its floor is a
+# near-black plate at Z 0.01 framed by timber beams. Four leaning timber
+# posts with girts and cross-bracing rise to Z 4.0; a cap frame at 3.6 m
+# carries two sheave beams, bearing blocks and the axle (along X) at
+# (0, 0, 3.75). A rope winch with its crank on -Y stands on the +X side and
+# a lantern hangs from the front-left post.
+# wheel is the pulley, radius 0.55, axle along X, centred on the origin;
+# the game mounts it at (0, 0, 3.75) and spins it.
+# cage is the iron-framed lift cage, 1.1 x 1.1 x 1.2, floor centre at the
+# origin, with two ropes rising 2 m from its roof; the game mounts it at
+# (0, 0, 0.05) and moves it up and down (down into the black pit).
+def timber(m) = m | mat("headframe timber", color=(.55,.36,.2), roughness=.85)
+def dtimber(m) = m | mat("dark timber", color=(.36,.23,.14), roughness=.85)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def diron(m) = m | mat("dark iron", color=(.3,.32,.37), metallic=.5, roughness=.5)
+def rope(m) = m | mat("rope", color=(.64,.54,.37), roughness=.9)
+def plank(m) = m | mat("cage floor", color=(.45,.32,.2), roughness=.85)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# A square timber w thick from point a to point b.
+def seg(w,ax,ay,az,bx,by,bz) = aim(box(w,w,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+# Posts lean from the pit corners (0.99) at the collar to 0.64 at the top;
+# p(z) is their distance from the axis at height z.
+def p(z) = .99-(z-.14)*.35/3.86
+def post(sx,sy) = seg(.14,sx*.99,sy*.99,.14,sx*.64,sy*.64,4)
+
+# Pit: the black floor and its timber collar.
+root__pit = box(1.8,1.8,.01,z0=0) | mat("pit dark", color=(.05,.05,.07), roughness=.95)
+root__collar = dtimber(box(.18,2.16,.14,z0=0,at=(-.99,0,0)) | add(box(.18,2.16,.14,z0=0,at=(.99,0,0))))
+root__collar_ends = dtimber(box(1.8,.18,.14,z0=0,at=(0,-.99,0)) | add(box(1.8,.18,.14,z0=0,at=(0,.99,0))))
+# Headframe.
+root__posts = timber(post(-1,-1) | add(post(1,-1)) | add(post(-1,1)) | add(post(1,1)))
+root__girts = dtimber(box(1.6,.12,.12,at=(0,-p(1.9),1.9)) | add(box(1.6,.12,.12,at=(0,p(1.9),1.9))))
+root__girts_side = dtimber(box(.12,1.6,.12,at=(-p(1.9),0,1.9)) | add(box(.12,1.6,.12,at=(p(1.9),0,1.9))))
+root__caps = dtimber(box(1.42,.14,.14,at=(0,-p(3.62),3.62)) | add(box(1.42,.14,.14,at=(0,p(3.62),3.62))))
+root__caps_side = dtimber(box(.14,1.42,.14,at=(-p(3.62),0,3.62)) | add(box(.14,1.42,.14,at=(p(3.62),0,3.62))))
+# X-braces low on the sides and back, single diagonals higher up; the
+# front stays open so the cage can be seen.
+root__braces = timber(seg(.08,p(.3),-p(.3),.3,p(1.8),p(1.8),1.8) | add(seg(.08,-p(.3),p(.3),.3,-p(1.8),-p(1.8),1.8))
+  | add(seg(.08,p(.3),p(.3),.3,-p(1.8),p(1.8),1.8)))
+root__braces_x = timber(seg(.08,p(.3),p(.3),.3,p(1.8),-p(1.8),1.8) | add(seg(.08,-p(.3),-p(.3),.3,-p(1.8),p(1.8),1.8))
+  | add(seg(.08,-p(.3),p(.3),.3,p(1.8),p(1.8),1.8)))
+root__braces_high = timber(seg(.08,p(2),-p(2),2,p(3.5),p(3.5),3.5)
+  | add(seg(.08,p(2),p(2),2,-p(3.5),p(3.5),3.5)) | add(seg(.08,-p(2),p(2),2,-p(3.5),-p(3.5),3.5)))
+# Sheave beams, bearings and the fixed axle the wheel turns on.
+root__sheave_beams = dtimber(box(.12,1.42,.12,at=(-.2,0,3.62)) | add(box(.12,1.42,.12,at=(.2,0,3.62))))
+root__bearings = diron(box(.14,.2,.13,at=(-.2,0,3.745)) | add(box(.14,.2,.13,at=(.2,0,3.745))))
+root__axle = iron(cyl(.04,.6,segs=6,axis=x,at=(0,0,3.75)))
+# Winch on the +X side: frame boards, a rope drum along Y, a crank on -Y.
+root__winch_frame = dtimber(box(.5,.08,.62,z0=0,at=(1.42,-.36,0)) | add(box(.5,.08,.62,z0=0,at=(1.42,.36,0))))
+root__winch_drum = rope(cyl(.17,.64,segs=8,axis=y,at=(1.42,0,.46)))
+root__winch_axle = iron(cyl(.035,.9,segs=6,axis=y,at=(1.42,-.05,.46)))
+root__crank = iron(box(.05,.05,.3,at=(1.42,-.5,.36)))
+root__crank_handle = iron(box(.05,.18,.05,at=(1.42,-.58,.24)))
+# Lantern hung from the front-left post.
+root__lantern_arm = diron(box(.04,.34,.04,at=(-.84,-1.03,1.62)))
+root__lantern = diron(cone(.11,0,.1,segs=4,z0=1.44,at=(-.84,-1.16,0)) | add(box(.15,.15,.03,z0=1.2,at=(-.84,-1.16,0))))
+root__lantern_glow = box(.11,.11,.21,z0=1.23,at=(-.84,-1.16,0)) | mat("lantern glow", color=(1,.78,.4), emissive=(1,.78,.4))
+
+# Wheel: an open seven-sided rim crossed by two spoke bars, in the Y-Z plane.
+wheel__rim = iron(pipe(.55,.47,.1,segs=7) | rot(0,90,0))
+wheel__spokes = dtimber(box(.06,.96,.07))
+wheel__crossspokes = dtimber(box(.06,.07,.96))
+
+# Cage: plank floor, iron roof, corner posts, rails and the two ropes.
+cage__floor = plank(box(1.1,1.1,.06,z0=0))
+cage__roof = diron(box(1.1,1.1,.06,z0=1.14))
+cage__posts = iron(box(.07,.07,1.08,z0=.06,at=(-.515,-.515,0)) | add(box(.07,.07,1.08,z0=.06,at=(.515,-.515,0)))
+  | add(box(.07,.07,1.08,z0=.06,at=(-.515,.515,0))) | add(box(.07,.07,1.08,z0=.06,at=(.515,.515,0))))
+cage__rails = iron(box(1.0,.05,.05,at=(0,-.525,.62)) | add(box(1.0,.05,.05,at=(0,.525,.62))))
+cage__ropes = rope(box(.03,.03,2,z0=1.2,at=(-.05,0,0)) | add(box(.03,.03,2,z0=1.2,at=(.05,0,0))))
+
+# Preview only: the wheel and the cage at their mounts.
+preview__rim = wheel__rim | move(0,0,3.75)
+preview__spokes = wheel__spokes | move(0,0,3.75)
+preview__crossspokes = wheel__crossspokes | move(0,0,3.75)
+preview__floor = cage__floor | move(0,0,.05)
+preview__roof = cage__roof | move(0,0,.05)
+preview__posts = cage__posts | move(0,0,.05)
+preview__rails = cage__rails | move(0,0,.05)
+preview__ropes = cage__ropes | move(0,0,.05)

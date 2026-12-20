@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-13",
+  "game": "hero-towers",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "赤砂荒原 · 绿洲之门",
+    "en": "Redsand Wastes · Oasis Gate"
+  }
+}

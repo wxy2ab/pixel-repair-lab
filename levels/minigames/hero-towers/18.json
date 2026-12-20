@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-18",
+  "game": "hero-towers",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "赤砂荒原 · 沉没方尖碑",
+    "en": "Redsand Wastes · Sunken Obelisk"
+  }
+}

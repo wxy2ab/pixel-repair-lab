@@ -1,0 +1,75 @@
+# title 九尾巨狐 / Ninetail Colossus
+# Backdrop guardian, 12 m wide (X), 9 m deep and 11 m tall, origin at the
+# centre of the foot. A broad grassy hill (3.2 m) with a few grey stones
+# carries a colossal white fox lying like a sphinx, facing -Y: forelegs
+# stretched forward with ember-red paws, haunches tucked at its sides,
+# the head raised high with tall ember-tipped ears, a dark nose and an
+# ember flame mark on the brow. Nine bushy white tails rise from its rump
+# and fan out behind it like a crown, from straight up to nearly level
+# on each side, in a plane leaned back 15 degrees towards the camera; each
+# ends in a curled tip of fire. glow holds the burning tail tips and the
+# eyes.
+def grass(m) = m | mat("hill grass", color=(.38,.6,.3), roughness=.9)
+def dirt(m) = m | mat("hill earth", color=(.46,.38,.28), roughness=.92)
+def stone(m) = m | mat("hill stone", color=(.5,.51,.55), roughness=.9)
+def fur(m) = m | mat("white fur", color=(.95,.94,.9), roughness=.8)
+def cream(m) = m | mat("cream fur", color=(.88,.84,.76), roughness=.8)
+def ember(m) = m | mat("ember fur", color=(.92,.4,.14), roughness=.75)
+def nose(m) = m | mat("fox nose", color=(.14,.1,.1), roughness=.5)
+def fire(m) = m | mat("fox fire", color=(1,.52,.14), emissive=(1,.5,.12), roughness=.4)
+def eyeglow(m) = m | mat("fox eye", color=(1,.8,.3), emissive=(1,.76,.26), roughness=.3)
+
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def lump(sx,sy,sz) = revolve([(0,-1),(1,-.38),(.82,.5),(0,1)],segs=6) | rot(0,90,0) | scale(sx,sy,sz)
+
+# Hill: a low dome 12 by 9 m with a flattish top at 3.2 m.
+root__hill = grass(revolve([(6.0,-.4),(5.7,.5),(4.7,1.7),(3.3,2.65),(1.7,3.1),(0,3.2)],segs=10) | rot(0,0,18) | scale(1,.75,1))
+root__bank = dirt(revolve([(6.05,-.45),(5.85,.25),(0,.25)],segs=10) | rot(0,0,18) | scale(1,.75,1))
+root__stones = stone(lump(.8,.6,.5) | rot(0,-8,25) | move(-3.6,-2.6,1.0) | add(lump(.6,.45,.4) | rot(5,0,-30) | move(4.1,-2.0,.9)))
+
+# Fox lying on the hilltop.
+# The fox sits 0.25 m behind the hill's centre.
+root__body = fur(egg(1.35,2.5,1.1) | move(0,.55,4.05)) | move(0,.25,0)
+root__haunches = fur(egg(.85,1.2,.95,7) | move(1.05,1.65,3.85) | mirror(x)) | move(0,.25,0)
+root__hind_paws = ember(seg(.34,.22, 1.55,1.0,3.2, 1.6,-.05,3.15, 5) | mirror(x)) | move(0,.25,0)
+root__chest = cream(egg(1.15,1.0,1.45) | rot(18,0,0) | move(0,-1.6,4.75)) | move(0,.25,0)
+root__forelegs = fur(seg(.42,.32, .72,-1.6,3.95, .8,-3.2,3.42) | mirror(x)) | move(0,.25,0)
+root__paws = ember(seg(.36,.24, .8,-3.05,3.36, .82,-3.75,3.3, 5) | mirror(x)) | move(0,.25,0)
+root__neck = fur(seg(1.05,.85, 0,-1.85,5.2, 0,-2.45,6.5)) | move(0,.25,0)
+root__head = fur(egg(1.15,1.2,1.0) | rot(-8,0,0) | move(0,-2.7,6.95)) | move(0,.25,0)
+root__snout = fur(aim(cone(.58,.16,1.45,segs=6) | scale(1,.8,1), 0,-3.4,6.72, 0,-4.75,6.45)) | move(0,.25,0)
+root__nose = nose(seg(.2,0, 0,-4.6,6.5, 0,-4.85,6.46, 4)) | move(0,.25,0)
+root__brow_mark = ember(extrude2d([(0,0),(.26,.4),(.08,.32),(0,.7),(-.08,.32),(-.26,.4)],-.06,.06) | rot(90,0,0) | rot(-42,0,0) | move(0,-3.55,7.38)) | move(0,.25,0)
+glow__eyes = eyeglow(box(.46,.17,.18) | rot(0,-16,-22) | move(.5,-3.66,7.18) | mirror(x)) | move(0,.25,0)
+# Ears: tall white triangles with ember tips, leaned back 25 degrees to the
+# high camera and turned slightly outwards.
+def ear(m) = m | rot(90,0,0) | rot(-25,0,0) | rot(0,0,-18) | move(.6,-2.45,7.7)
+root__ears = fur(ear(extrude2d([(-.55,0),(.55,0),(.15,1.35),(-.15,1.35)],-.15,.15)) | mirror(x)) | move(0,.25,0)
+root__ear_tips = ember(ear(extrude2d([(-.19,1.22),(.19,1.22),(0,1.95)],-.16,.16)) | mirror(x)) | move(0,.25,0)
+
+# Nine tails fanned from the rump, a for each tail's angle from upright
+# (positive towards +X) and l its length; the fan leans back 15 degrees.
+# A tail is a flattened plume; its burning tip curls a further 14 degrees
+# outwards (the middle tail's tip curls back).
+def fan(m,a) = m | rot(0,a,0) | rot(-15,0,0) | move(0,3.0,4.45)
+def plume(l) = revolve([(0,0),(.55,.3*l/6),(1.0,1.6*l/6),(1.05,2.9*l/6),(.72,4.1*l/6),(0,4.6*l/6)],segs=6) | scale(1,.7,1)
+def flame(l,c) = revolve([(0,0),(.68,.35),(.55,1.05),(0,2.0)],segs=6) | scale(1,.72,1) | rot(0,c,0) | move(0,0,3.85*l/6)
+def tail(a,l) = fan(plume(l),a)
+def tip(a,l,c) = fan(flame(l,c),a)
+# The tails meet at the rump, so each is its own part.
+root__tail_mid = fur(tail(0,7.3))
+root__tail_r1 = fur(tail(20,7.0))
+root__tail_l1 = fur(tail(-20,7.0))
+root__tail_r2 = fur(tail(40,6.5))
+root__tail_l2 = fur(tail(-40,6.5))
+root__tail_r3 = fur(tail(60,6.0))
+root__tail_l3 = fur(tail(-60,6.0))
+root__tail_r4 = fur(tail(80,5.4))
+root__tail_l4 = fur(tail(-80,5.4))
+glow__tail_tips = fire(tip(0,7.3,0) | add(tip(40,6.5,14)) | add(tip(-40,6.5,-14)) | add(tip(80,5.4,14)) | add(tip(-80,5.4,-14)))
+glow__tail_tips_b = fire(tip(20,7.0,14) | add(tip(-20,7.0,-14)) | add(tip(60,6.0,14)) | add(tip(-60,6.0,-14)))

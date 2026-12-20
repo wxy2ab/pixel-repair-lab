@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-58",
+  "game": "hero-towers",
+  "order": 58,
+  "scenario": 58,
+  "title": {
+    "zh": "暗影城 · 永夜大厅",
+    "en": "Shadowkeep · Evernight Hall"
+  }
+}

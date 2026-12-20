@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-40",
+  "game": "hero-towers",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "雾沼 · 九头蛇巢",
+    "en": "Mistmire · Hydra Lair"
+  }
+}

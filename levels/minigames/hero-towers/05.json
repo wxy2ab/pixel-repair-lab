@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-05",
+  "game": "hero-towers",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "翠谷 · 溪谷磨坊",
+    "en": "Greenvale · Brookmill"
+  }
+}

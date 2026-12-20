@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-24",
+  "game": "hero-towers",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "霜岭 · 霜晶矿坑",
+    "en": "Frostpeak · Rimecrystal Mine"
+  }
+}

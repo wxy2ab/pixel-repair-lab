@@ -1,0 +1,13 @@
+# title 松树 / Pine
+# Meadow and forest decor, 2.6 m. Four stacked skirts with hollow undersides
+# on a short trunk; each tier is turned so the facets do not line up.
+def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
+def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
+def tier(r,b,t,a) = revolve([(0,b+.16),(r,b),(0,t)],segs=8) | rot(0,0,a)
+
+root__trunk = bark(cone(.12,.07,.8,segs=6,at=(0,0,.4)))
+root__lower = deep(tier(.86,.42,1.38,0))
+root__middle = leaf(tier(.7,.88,1.8,22))
+root__upper = deep(tier(.53,1.32,2.2,8))
+root__top = leaf(tier(.36,1.74,2.6,30))

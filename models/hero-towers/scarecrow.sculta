@@ -1,0 +1,44 @@
+# title 稻草人 / Scarecrow
+# Greenvale field decor, about 1.78 m to the hat tip. A 1.6 m pole with a
+# 1.1 m crossbar along X wears a cream shirt with a blue and a red patch on the
+# front and short sleeves with straw spilling from both cuffs, a burlap sack
+# head with button eyes and a stitched grin, and a wide straw hat tipped a
+# little back. A black crow perches on the right arm, looking outwards.
+# Everything stays within radius 0.6 of the pole.
+def wood(m) = m | mat("weathered wood", color=(.5,.37,.24), roughness=.9)
+def shirt(m) = m | mat("linen shirt", color=(.86,.82,.7), roughness=.9)
+def blue(m) = m | mat("blue patch", color=(.24,.4,.72), roughness=.85)
+def red(m) = m | mat("red patch", color=(.76,.22,.18), roughness=.85)
+def burlap(m) = m | mat("burlap", color=(.72,.58,.38), roughness=.95)
+def straw(m) = m | mat("straw", color=(.92,.77,.4), roughness=.95)
+def stitch(m) = m | mat("black thread", color=(.1,.09,.09), roughness=.9)
+def crow(m) = m | mat("crow", color=(.1,.1,.12), roughness=.6)
+def front(m) = m | rot(90,0,0)
+# Three-sided straw tuft from the right cuff, drooping by d degrees and
+# turned s degrees towards +Y; mirrored onto the left cuff.
+def tuft(d,s) = cone(.075,0,.19,segs=3,z0=-.04) | rot(0,90,0) | rot(0,d,0) | rot(0,0,s) | move(.34,0,1.28)
+# Four-sided pyramid lying along X, flat side down: square base at x0,
+# apex at x0 + l (l < 0 points it back along -X), centred at height pz.
+def spike(x0,l,r,pz) = cone(r,0,abs(l),segs=4,z0=0) | rot(0,90*l/abs(l),0) | rot(45,0,0) | move(x0,0,pz)
+
+root__pole = wood(box(.06,.06,1.6,z0=0))
+root__crossbar = wood(box(1.1,.05,.05,at=(0,0,1.28)))
+root__shirt = shirt(cone(.21,.27,.5,segs=4,z0=.85) | rot(0,0,45) | scale(1,.45,1))
+root__sleeves = shirt(box(.72,.12,.12,at=(0,0,1.28)))
+root__bluepatch = blue(box(.12,.03,.12,at=(.06,-.083,1.12)))
+root__redpatch = red(box(.1,.03,.1,at=(-.08,-.078,.95)))
+# Two tufts per cuff as separate parts, so their overlap is not merged.
+root__cuffs = straw(tuft(22,-25) | mirror(x))
+root__cufftufts = straw(tuft(-8,20) | mirror(x))
+
+# Sack head tied narrow at the neck, button eyes and a stitched grin on its
+# front face, under a wide conical straw hat.
+root__head = burlap(cone(.1,.155,.29,segs=6,z0=1.34))
+root__eyes = stitch(cone(.024,0,.03,segs=3) | rot(90,0,0) | move(.045,-.116,1.525) | mirror(x))
+root__mouth = stitch(front(extrude2d([(-.06,1.455),(0,1.426),(.06,1.455),(0,1.44)],-.008,.008)) | move(0,-.106,0))
+root__hat = straw(cone(.31,.05,.19,segs=6,z0=0) | rot(0,0,30) | rot(-10,0,0) | move(0,.015,1.58))
+
+# Crow on the right sleeve, facing +X: a pyramid body from the chest back to
+# the tail and a pyramid head whose point is the beak.
+root__crowbody = crow(spike(.36,-.2,.07,1.386))
+root__crowhead = crow(spike(.33,.15,.048,1.45))

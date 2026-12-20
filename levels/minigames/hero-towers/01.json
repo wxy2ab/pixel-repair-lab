@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-01",
+  "game": "hero-towers",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "翠谷 · 风车渡口",
+    "en": "Greenvale · Windmill Ford"
+  }
+}

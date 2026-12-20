@@ -1,0 +1,75 @@
+# title 元素塔 / Elemental shrine
+# Four stone pillars round a pedestal and bowl. The head (pivot Z=2.4) is a
+# floating crystal prism with four element stones circling it.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def marble(m) = m | mat("marble", color=(.8,.78,.74), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def glass(m) = m | mat("prism", color=(.82,.88,1), emissive=(.5,.56,.75))
+def fire(m) = m | mat("fire stone", color=(1,.5,.12), emissive=(.95,.4,.06))
+def water(m) = m | mat("water stone", color=(.45,.9,1), emissive=(.3,.75,.95))
+def earth(m) = m | mat("earth stone", color=(.55,1,.3), emissive=(.4,.85,.2))
+def air(m) = m | mat("air stone", color=(.95,.9,.55), emissive=(.85,.8,.4))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+def pillars(m) = m | move(.509,.509,0) | mirror(x) | mirror(y)
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+# Level 1: two steps, a pedestal with its bowl, and the four pillars.
+base__step = dstone(box(1.64,1.64,.14,z0=0) | bevel(vertical,.36))
+base__dais = mstone(box(.88,.88,.14,z0=.14) | bevel(vertical,.12))
+base__pedestal = marble(box(.36,.36,1.46,z0=.28))
+base__bowl = mstone(oct(.16,.34,.26,1.72))
+base__pool = glass(oct(.27,.27,.02,1.97))
+base__plinths = mstone(pillars(box(.24,.24,.12,z0=.14)))
+base__shafts = marble(pillars(oct(.1,.085,2.3,.26)))
+base__capitals = mstone(pillars(box(.24,.24,.07,z0=2.55)))
+def strip(sx,sy) = box(.02,.06,1.5,rot=(0,0,45),at=(.571*sx,.571*sy,1.5))
+base__firerune = fire(strip(-1,-1))
+base__waterrune = water(strip(1,-1))
+base__earthrune = earth(strip(1,1))
+base__airrune = air(strip(-1,1))
+
+# Tintable banners on the pedestal and rune plates on the step faces.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.22,.56)) | move(0,-.192,1.62)) | mirror(y)
+trim__plates = tint(box(.36,.03,.08,at=(0,-.825,.07)) | radial(4,r=0) | rot(0,0,90))
+trim__runes = shade(front(extrude2d([(0,-.12),(.05,-.2),(0,-.28),(-.05,-.2)],-.006,.006)) | move(0,-.21,1.62)) | mirror(y)
+
+# Level 2: lintels join the capitals into a square frame above the stones.
+tier2__lintels = marble(box(1.12,.12,.12,at=(0,-.509,2.68)) | radial(4,r=0))
+tier2__keystones = dstone(box(.16,.14,.16,at=(0,-.509,2.68)) | radial(4,r=0))
+
+# Level 3: an element orb on a cradle above each corner of the frame.
+tier3__cradles = dstone(pillars(cone(.1,.06,.08,segs=6,z0=2.74)))
+tier3__fireorb = fire(gem(.09,.13) | move(-.509,-.509,2.95))
+tier3__waterorb = water(gem(.09,.13) | move(.509,-.509,2.95))
+tier3__earthorb = earth(gem(.09,.13) | move(.509,.509,2.95))
+tier3__airorb = air(gem(.09,.13) | move(-.509,.509,2.95))
+
+# Level 4: a pointed pediment on each side and crystal clusters on the step.
+tier4__pediments = marble(front(extrude2d([(-.36,0),(.36,0),(0,.24)],-.04,.04)) | move(0,-.509,2.74) | radial(4,r=0))
+tier4__sigils = glass(front(extrude2d([(0,.05),(.04,.1),(0,.15),(-.04,.1)],-.006,.006)) | move(0,-.553,2.74) | radial(4,r=0))
+tier4__clusters = glass(cone(.06,0,.26,segs=4,rot=(0,14,0),at=(0,0,.27)) | move(.7,0,0) | radial(4,r=0) | rot(0,0,90))
+
+# Mastery: gilded bands on the pillars, a gilded bowl rim and orb crowns.
+master__bands = gold(pillars(oct(.11,.11,.05,1.2) | add(oct(.105,.105,.05,2.0))))
+master__rim = gold(pipe(.37,.32,.04,segs=8) | rot(0,0,22.5) | move(0,0,1.95))
+master__crowns = gold(pillars(cone(.035,0,.1,segs=4,z0=3.06)))
+
+# Head: the floating prism and the four element stones circling it.
+head__prism = glass(revolve([(0,-.36),(.2,-.12),(.2,.12),(0,.36)],segs=6))
+head__fire = fire(gem(.1,.14) | move(0,-.38,.02))
+head__water = water(gem(.1,.14) | move(.38,0,-.02))
+head__earth = earth(gem(.1,.14) | move(0,.38,.02))
+head__air = air(gem(.1,.14) | move(-.38,0,-.02))
+
+# Preview only: the head at its pivot height (the game ignores preview__).
+preview__prism = head__prism | move(0,0,2.4)
+preview__fire = head__fire | move(0,0,2.4)
+preview__water = head__water | move(0,0,2.4)
+preview__earth = head__earth | move(0,0,2.4)
+preview__air = head__air | move(0,0,2.4)

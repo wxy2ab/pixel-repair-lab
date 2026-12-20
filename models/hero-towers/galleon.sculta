@@ -1,0 +1,99 @@
+# title 海盗巨船 / Pirate Galleon
+# Backdrop ship seen broadside, 16 m long along X, 5 m wide and 14 m tall.
+# Z=0 is the waterline, the keel reaches 1.2 m below it, and the origin is
+# at the centre of the waterline. The bow points +X with a bowsprit and a
+# black jib; the stern castle at -X overhangs the stern and carries a poop
+# cabin. A gold wale runs along the -Y side with five gun ports and iron
+# barrels. Three masts (the main reaching 14 m, with a crow's nest and a
+# black flag) carry six black sails turned to face -Y; the main course shows
+# a white skull over crossed bones. A ragged ring of foam surrounds the hull.
+# glow holds the stern and cabin windows and three lanterns.
+def hullwood(m) = m | mat("hull wood", color=(.32,.2,.13), roughness=.8)
+def deckwood(m) = m | mat("deck wood", color=(.62,.47,.3), roughness=.85)
+def castlewood(m) = m | mat("castle wood", color=(.42,.27,.17), roughness=.8)
+def spar(m) = m | mat("spar wood", color=(.4,.27,.17), roughness=.8)
+def trim(m) = m | mat("gold wale", color=(.84,.64,.26), roughness=.6)
+def port(m) = m | mat("gun port", color=(.07,.06,.06), roughness=.8)
+def iron(m) = m | mat("cannon iron", color=(.2,.2,.23), metallic=.5, roughness=.5)
+def sailcloth(m) = m | mat("black sail", color=(.13,.12,.13), roughness=.85)
+def bone(m) = m | mat("skull white", color=(.94,.92,.88), roughness=.7)
+def foam(m) = m | mat("sea foam", color=(.9,.95,1), roughness=.5)
+def lit(m) = m | mat("window glow", color=(1,.8,.4), emissive=(1,.74,.32), roughness=.4)
+
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+# A flat shape drawn in XZ, standing between world y0 and y1.
+def emb(pts,y0,y1) = extrude2d(pts,-y1,-y0) | rot(90,0,0)
+
+# Hull: cross-sections at stations along X, each from the +Y gunwale round
+# the keel to the -Y gunwale (half-width w at the waterline zw, 0.86 w at
+# the gunwale zt, 0.72 w at the bilge zb, keel at zk).
+def sec(x,w,zt,zw,zb,zk) = [(x,.86*w,zt),(x,w,zw),(x,.72*w,zb),(x,0,zk),(x,-.72*w,zb),(x,-w,zw),(x,-.86*w,zt)]
+root__hull = hullwood(sheet([sec(-7,1.6,4.1,.3,-.6,-.95), sec(-5.6,2,3.5,.3,-.8,-1.15), sec(-3,2.15,2.75,.3,-.8,-1.15),
+  sec(0,2.2,2.55,.3,-.8,-1.15), sec(3,2.05,2.7,.3,-.8,-1.15), sec(5,1.5,3.1,.3,-.7,-1.0), sec(6.3,.65,3.55,.5,-.1,-.4),
+  sec(7,.13,3.95,1.6,1.2,.9)], t=.1))
+root__transom = hullwood(extrude2d([(1.376,4.1),(1.6,.3),(1.152,-.6),(0,-.95),(-1.152,-.6),(-1.6,.3),(-1.376,4.1)],-.1,.1)
+  | rot(90,0,0) | rot(0,0,90) | move(-7.0,0,0))
+root__wale = trim(sheet([[(-7,-1.66,1.0),(-7,-1.61,1.8)], [(-5.6,-2.04,1.0),(-5.6,-1.97,1.8)], [(-3,-2.16,1.0),(-3,-2.07,1.8)],
+  [(0,-2.2,1.0),(0,-2.1,1.8)], [(3,-2.07,1.0),(3,-1.97,1.8)], [(5,-1.55,1.0),(5,-1.49,1.8)], [(6.3,-.74,1.0),(6.3,-.71,1.8)]], t=.06))
+root__ports = port(box(.52,.12,.5,at=(-2.6,-2.19,1.4)) | add(box(.52,.12,.5,at=(-1.1,-2.21,1.4))) | add(box(.52,.12,.5,at=(.4,-2.2,1.4)))
+  | add(box(.52,.12,.5,at=(1.9,-2.14,1.4))) | add(box(.52,.12,.5,at=(3.4,-1.99,1.4))))
+root__cannons = iron(seg(.14,.12, -2.6,-2.2,1.4, -2.6,-2.5,1.43) | add(seg(.14,.12, -1.1,-2.22,1.4, -1.1,-2.52,1.43))
+  | add(seg(.14,.12, .4,-2.21,1.4, .4,-2.51,1.43)) | add(seg(.14,.12, 1.9,-2.15,1.4, 1.9,-2.45,1.43))
+  | add(seg(.14,.12, 3.4,-2.0,1.4, 3.4,-2.3,1.43)))
+root__foam = foam(extrude2d([(-7.65,0),(-7.25,-1.85),(-5.6,-2.1),(-3,-2.39),(-1,-2.27),(1,-2.39),(3,-2.15),(5,-1.77),(6.3,-.78),
+  (7.4,0),(6.3,.78),(5,1.77),(3,2.15),(1,2.39),(-1,2.27),(-3,2.39),(-5.6,2.1),(-7.25,1.85)],-.04,.06))
+
+# Decks, the stern castle with its poop cabin, and the forecastle.
+root__deck = deckwood(extrude2d([(-7,-1.42),(-5.6,-1.76),(-3,-1.84),(0,-1.86),(3,-1.75),(5,-1.29),(6.3,-.54),(6.85,0),
+  (6.3,.54),(5,1.29),(3,1.75),(0,1.86),(-3,1.84),(-5.6,1.76),(-7,1.42)],2.15,2.3))
+root__castle = castlewood(extrude2d([(-7.45,-1.5),(-5.6,-1.85),(-3.9,-1.9),(-3.9,1.9),(-5.6,1.85),(-7.45,1.5)],2.3,4.3))
+root__castle_deck = deckwood(extrude2d([(-7.55,-1.58),(-5.6,-1.95),(-3.8,-2.0),(-3.8,2.0),(-5.6,1.95),(-7.55,1.58)],4.3,4.45))
+root__cabin = castlewood(box(1.9,2.6,1.0,z0=4.45,at=(-6.45,0,0)))
+root__cabin_roof = hullwood(box(2.2,2.9,.16,z0=5.45,at=(-6.45,0,0)))
+root__forecastle = castlewood(extrude2d([(3.9,-1.7),(5,-1.3),(6,-.7),(6.6,0),(6,.7),(5,1.3),(3.9,1.7)],2.3,3.35))
+root__hatch = hullwood(box(1.4,1.1,.18,z0=2.3,at=(-1.8,.35,0)))
+root__barrels = castlewood(cyl(.32,.7,segs=6,z0=2.3,at=(2.3,1.15,0)) | add(cyl(.32,.7,segs=6,z0=2.3,at=(2.95,1.2,0)))
+  | add(cyl(.3,.65,segs=6,z0=2.3,at=(-2.7,-1.25,0))))
+root__crate = deckwood(box(.62,.62,.62,z0=2.3,at=(2.5,-1.25,0)))
+glow__windows = lit(box(.5,.1,.55,at=(-5.0,-1.92,3.3)) | add(box(.5,.1,.55,at=(-4.3,-1.92,3.3)))
+  | add(box(.5,.1,.55) | rot(0,0,-10.7) | move(-6.5,-1.7,3.3)) | add(box(.42,.1,.4,at=(-6.85,-1.32,4.95)))
+  | add(box(.42,.1,.4,at=(-6.05,-1.32,4.95))) | add(box(.1,.5,.6,at=(-7.48,-.65,3.3))) | add(box(.1,.5,.6,at=(-7.48,.65,3.3))))
+glow__lanterns = lit(box(.32,.32,.42,at=(-7.35,-1.3,5.82)) | add(box(.32,.32,.42,at=(-7.35,1.3,5.82))) | add(box(.3,.3,.4,at=(6.35,0,3.75))))
+root__lantern_caps = iron(cone(.26,0,.25,segs=4,z0=6.03,at=(-7.35,-1.3,0)) | add(cone(.26,0,.25,segs=4,z0=6.03,at=(-7.35,1.3,0)))
+  | add(cone(.24,0,.22,segs=4,z0=3.95,at=(6.35,0,0))))
+
+# Masts, yards, crow's nest, bowsprit and the flag.
+root__masts = spar(cone(.26,.13,11.8,segs=6,z0=2.2,at=(.3,0,0)) | add(cone(.22,.11,9.2,segs=6,z0=3.3,at=(4.5,0,0)))
+  | add(cone(.2,.1,6.9,segs=6,z0=4.4,at=(-4.6,0,0))))
+root__yards = spar(box(4.9,.16,.16,at=(.3,-.3,8.25)) | add(box(3.9,.15,.15,at=(.3,-.3,11.45))) | add(box(3.7,.15,.15,at=(4.5,-.3,8.05)))
+  | add(box(3.1,.14,.14,at=(4.5,-.3,10.85))) | add(box(3.7,.15,.15,at=(-4.6,-.3,8.45))) | add(box(3.0,.14,.14,at=(-4.6,-.3,10.65))))
+root__crows_nest = castlewood(cone(.55,.66,.55,segs=8,z0=11.95,at=(.3,0,0)))
+root__bowsprit = spar(seg(.18,.09, 6.1,0,3.3, 8.2,0,4.55))
+root__flag = sailcloth(sheet([[(.42,0,13.95),(.42,0,13.15)],[(1.25,-.18,13.9),(1.25,-.18,13.1)],[(2.05,.06,13.8),(2.05,.06,13.05)]],t=.06))
+
+# Black sails turned to face -Y, bellying out by b, and the jib.
+def sail(x,hw,z0,z1,b) = sailcloth(sheet([[(x-hw,-.3,z1),(x,-.3-.3*b,z1),(x+hw,-.3,z1)],
+  [(x-hw*1.05,-.3-.45*b,(z0+z1)/2),(x,-.3-b,(z0+z1)/2),(x+hw*1.05,-.3-.45*b,(z0+z1)/2)],
+  [(x-hw*.95,-.3-.2*b,z0),(x,-.3-.6*b,z0),(x+hw*.95,-.3-.2*b,z0)]],t=.08))
+root__main_course = sail(.3,2.2,4.2,8.2,.75)
+root__main_topsail = sail(.3,1.75,8.8,11.4,.55)
+root__fore_course = sail(4.5,1.6,4.9,8.0,.65)
+root__fore_topsail = sail(4.5,1.35,8.5,10.8,.5)
+root__mizzen_course = sail(-4.6,1.6,5.6,8.4,.6)
+root__mizzen_topsail = sail(-4.6,1.3,8.9,10.6,.45)
+root__jib = sailcloth(emb([(6.3,3.9),(8.0,4.5),(5.0,9.2)],-.04,.04))
+
+# Skull and crossed bones on the main course, tilted back to follow it.
+def badge(m) = m | scale(1.25,1,1.25) | rot(-8,0,0) | move(.3,-.07,6.25)
+root__skull = bone(badge(emb([(-.72,.05),(-.82,.5),(-.66,.92),(-.33,1.12),(0,1.17),(.33,1.12),(.66,.92),(.82,.5),(.72,.05),(.45,-.18),
+  (-.45,-.18)],-1.13,-1.07) | add(emb([(-.4,-.23),(.4,-.23),(.34,-.58),(-.34,-.58)],-1.13,-1.07))))
+root__skull_face = sailcloth(badge(emb([(-.56,.48),(-.45,.68),(-.21,.68),(-.1,.48),(-.21,.28),(-.45,.28)],-1.17,-1.11)
+  | add(emb([(.56,.48),(.45,.68),(.21,.68),(.1,.48),(.21,.28),(.45,.28)],-1.17,-1.11)) | add(emb([(0,.2),(.12,-.02),(-.12,-.02)],-1.17,-1.11))))
+root__bone_a = bone(badge(box(2.3,.06,.22) | rot(0,-32,0) | move(0,-1.04,-.2)))
+root__bone_b = bone(badge(box(2.3,.06,.22) | rot(0,32,0) | move(0,-1.04,-.2)))
+root__bone_knobs = bone(badge(box(.34,.06,.34) | move(1.03,-1.05,-.85) | add(box(.34,.06,.34) | move(-1.03,-1.05,-.85))
+  | add(box(.34,.06,.34) | move(1.03,-1.05,.45)) | add(box(.34,.06,.34) | move(-1.03,-1.05,.45))))

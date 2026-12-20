@@ -1,0 +1,56 @@
+# title 伐木工 / Woodcutter
+# Ambient woodcutter. Metres, Z up, facing -Y, boots on Z=0, 1.0 m tall.
+# Red plaid shirt, mustard knit cap, bushy ginger beard and a wood axe.
+# body holds everything except the right (+X) arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z; the axe hangs from the fist
+# with its head at the bottom and the blade pointing back (+Y), so the blade
+# leads when the raised arm swings forward and down to chop.
+# The game mounts arm at the shoulder socket (0.20, 0, 0.72).
+def shirt(m) = m | mat("plaid red", color=(.78,.2,.17), roughness=.8)
+def check(m) = m | mat("plaid dark", color=(.26,.08,.09), roughness=.8)
+def denim(m) = m | mat("denim", color=(.27,.38,.6), roughness=.85)
+def boot(m) = m | mat("boot", color=(.32,.2,.12), roughness=.85)
+def glove(m) = m | mat("glove", color=(.62,.42,.24), roughness=.8)
+def skin(m) = m | mat("skin", color=(.93,.72,.56), roughness=.8)
+def beard(m) = m | mat("beard", color=(.58,.3,.14), roughness=.9)
+def nose(m) = m | mat("nose", color=(.92,.56,.47), roughness=.7)
+def eye(m) = m | mat("eye", color=(.09,.09,.13), roughness=.6)
+def cap(m) = m | mat("cap", color=(.9,.66,.18), roughness=.85)
+def wood(m) = m | mat("handle", color=(.55,.36,.2), roughness=.7)
+def iron(m) = m | mat("axe head", color=(.45,.48,.55), metallic=.55, roughness=.45)
+# Hexagonal shirt frustum between two heights; k scales it out for the checks.
+def torso(k,zb,zt) = cone(k*(.2-.04*(zb-.33)/.42), k*(.2-.04*(zt-.33)/.42), zt-zb, segs=6)
+  | scale(1,.8,1) | move(0,0,(zb+zt)/2)
+# Square sleeve tapering towards the cuff, shoulder at the origin.
+def sleeve() = cone(.06,.07,.3,segs=4) | rot(0,0,45) | move(0,0,-.12)
+# Side profiles drawn in (y, z) and extruded across x.
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Boots and short jeans legs.
+body__boots = boot(box(.13,.18,.11)) | move(.09,-.02,.055) | mirror(x)
+body__legs = denim(box(.11,.12,.26)) | move(.09,0,.22) | mirror(x)
+# Barrel chest in red plaid: two dark checks crossed by one dark band.
+body__shirt = shirt(torso(1,.33,.75))
+body__checks = check(torso(1.035,.335,.755) | intersect(box(.03,1,1,at=(.06,0,.54)))) | mirror(x)
+body__band = check(torso(1.04,.5,.535))
+# Left arm hangs relaxed with a leather work glove.
+body__sleeve = shirt(sleeve()) | move(-.2,0,.72)
+body__glove = glove(box(.08,.09,.09,at=(-.2,0,.41)))
+# Big head sunk into the shoulders, cap pulled low, nose on a bushy beard.
+body__head = skin(cyl(.145,.24,segs=6)) | scale(1,.85,1) | move(0,-.01,.84)
+body__cap = cap(cone(.158,.1,.1,segs=6)) | scale(1,.85,1) | move(0,-.01,.95)
+body__beard = beard(cone(.1,.165,.28,segs=6)) | scale(1,.55,1) | rot(-8,0,0) | move(0,-.12,.665)
+body__nose = nose(box(.055,.05,.05,at=(0,-.135,.82)))
+body__eyes = eye(box(.03,.012,.038,at=(.052,-.12,.866))) | mirror(x)
+
+# Axe arm. Shoulder joint at the origin, fist near z=-.31.
+arm__sleeve = shirt(sleeve())
+arm__glove = glove(box(.08,.09,.09,at=(0,0,-.31)))
+arm__handle = wood(box(.032,.034,.42,at=(0,0,-.46)))
+arm__head = iron(side([(.045,-.6),(.045,-.665),(-.02,-.66),(-.1,-.695),(-.145,-.68),(-.15,-.63),(-.135,-.575),(-.02,-.605)],-.018,.018)) | rot(0,0,180)
+
+# Preview only: the arm at its shoulder socket.
+preview__sleeve = arm__sleeve | move(.2,0,.72)
+preview__glove = arm__glove | move(.2,0,.72)
+preview__handle = arm__handle | move(.2,0,.72)
+preview__head = arm__head | move(.2,0,.72)

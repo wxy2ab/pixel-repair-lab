@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-41",
+  "game": "hero-towers",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "熔炉山 · 炭烬小道",
+    "en": "Emberforge · Cinder Trail"
+  }
+}

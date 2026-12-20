@@ -1,0 +1,34 @@
+# title 血棘 / Blood thorn
+# Shadowkeep decor, a thorny bramble 0.9 m high within 0.65 m of its centre.
+# Six crooked, three-sided canes in red-black arch out of two dark leaf
+# clumps, each bending once; hooked spikes stick out along them and three
+# crimson roses open at the bends.
+def bramble(m) = m | mat("bramble", color=(.36,.1,.12), roughness=.8)
+def spike(m) = m | mat("bramble thorn", color=(.22,.06,.08), roughness=.7)
+def rose(m) = m | mat("crimson rose", color=(.8,.1,.16), roughness=.6)
+def leaf(m) = m | mat("dark leaf", color=(.2,.32,.17), roughness=.85)
+# Each branch is built in the XZ plane, rooted 0.09 m out from the centre,
+# then turned to its heading az. The lower cane leans t1 degrees from
+# vertical over length l1; the tapering tip bends on to t2 over l2; tw turns
+# the three-sided section so neighbouring canes twist differently.
+def ex(t1, l1) = .09+l1*sin(t1*pi/180)
+def ez(t1, l1) = .02+l1*cos(t1*pi/180)
+def cane(t1, l1, tw, az) = cone(.032,.019,l1,segs=3,z0=0) | rot(0,0,tw) | rot(0,t1,0) | move(.09,0,.02) | rot(0,0,az)
+def tip(t1, l1, t2, l2, tw, az) = cone(.021,0,l2,segs=3,z0=0) | rot(0,0,tw) | rot(0,t2,0) | move(ex(t1,l1),0,ez(t1,l1)) | rot(0,0,az)
+# A hooked spike at fraction f up the lower cane, pointing to one side.
+def thorn(t1, l1, f, side, az) = cone(.016,0,.09,segs=3,z0=0) | rot(-62*side,0,0) | move(.09+f*l1*sin(t1*pi/180),0,.02+f*l1*cos(t1*pi/180)) | rot(0,0,az)
+
+root__leaves = leaf(cone(.34,0,.15,segs=5,z0=0) | rot(0,0,10) | scale(1,.8,1) | move(-.08,.07,0))
+root__leaves_front = leaf(cone(.25,0,.12,segs=5,z0=0) | rot(0,0,40) | scale(1,.85,1) | move(.17,-.15,0))
+
+root__canes = bramble(cane(38,.5,0,15) | add(cane(18,.6,20,80)) | add(cane(42,.48,40,140))
+  | add(cane(30,.55,10,205)) | add(cane(26,.52,50,265)) | add(cane(45,.42,30,325)))
+root__tips = bramble(tip(38,.5,78,.24,10,15) | add(tip(18,.6,25,.33,0,80)) | add(tip(42,.48,88,.22,50,140))
+  | add(tip(30,.55,70,.27,30,205)) | add(tip(26,.52,62,.26,20,265)) | add(tip(45,.42,95,.22,40,325)))
+root__thorns = spike(thorn(38,.5,.55,1,15) | add(thorn(18,.6,.45,-1,80)) | add(thorn(18,.6,.8,1,80))
+  | add(thorn(42,.48,.6,-1,140)) | add(thorn(30,.55,.5,1,205)) | add(thorn(26,.52,.4,-1,265))
+  | add(thorn(26,.52,.75,1,265)) | add(thorn(45,.42,.6,1,325)))
+
+# Roses open at the bends of the tall back cane and the two front canes.
+def bloom(r, px, py, pz) = cone(r,0,r*.7,segs=5,z0=0) | mirror(z) | scale(1,1,.6) | move(px,py,pz)
+root__roses = rose(bloom(.075,.048,.271,.62) | add(bloom(.065,-.331,-.154,.53)) | add(bloom(.07,-.028,-.317,.52)))

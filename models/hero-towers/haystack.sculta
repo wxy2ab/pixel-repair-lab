@@ -1,0 +1,20 @@
+# title 草垛 / Haystack
+# Greenvale farm decor. A golden domed haystack, base radius 0.6 and 1.0 m
+# tall, with a few lighter straw tufts sticking out. A wooden pitchfork leans
+# against its front-right shoulder, head up, its foot on the ground.
+def hay(m) = m | mat("hay", color=(.86,.68,.3), roughness=.95)
+def tuft(m) = m | mat("straw", color=(.94,.8,.45), roughness=.95)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def front(m) = m | rot(90,0,0)
+# A three-sided straw tuft from a buried base at (x, y, z), tipped tx
+# towards -Y and turned az about Z so it sticks out of the dome.
+def spike(px,py,pz,tx,az) = cone(.07,0,.2,segs=3,z0=-.06) | rot(tx,0,0) | rot(0,0,az) | move(px,py,pz)
+# The fork is drawn upright with its foot at the origin, tipped back 24
+# degrees so it rests on the dome's shoulder, then set at the front right.
+def lean(m) = m | rot(-24,0,0) | move(0,-.76,0) | rot(0,0,30)
+
+root__stack = hay(revolve([(.6,0),(.6,.26),(.52,.58),(.32,.87),(0,1.0)],segs=7))
+root__tufts = tuft(spike(.03,-.05,.95,16,10) | add(spike(-.38,-.4,.36,105,-38)))
+root__handle = wood(lean(cyl(.02,1.0,segs=3,z0=0)))
+root__fork = iron(lean(front(extrude2d([(-.08,.98),(.08,.98),(.08,1.27),(.06,1.27),(.06,1.03),(-.06,1.03),(-.06,1.27),(-.08,1.27)],-.012,.012))))

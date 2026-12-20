@@ -1,0 +1,76 @@
+# title 炮塔 / Cannon tower
+# Squat round stone fort. Its flat roof at Z=1.25 seats the cannon turntable;
+# the parapet, merlons and corner bartizans all stay below the barrel's sweep.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.62)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gun(m) = m | mat("gunmetal", color=(.24,.25,.29), metallic=.55, roughness=.4)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+
+# Level 1: plinth, drum and an overhanging parapet lip around the gun deck.
+base__plinth = dstone(cyl(.97,.18,segs=10,z0=0))
+base__drum = lstone(cyl(.86,1.07,segs=10,z0=.18))
+base__lip = mstone(pipe(.9,.77,.12,segs=10) | move(0,0,1.26))
+base__porch = dstone(box(.42,.1,.6,at=(0,-.84,.48)))
+base__door = dwood(box(.28,.04,.48,at=(0,-.905,.42)))
+base__studs = iron(box(.3,.02,.05,at=(0,-.93,.5)))
+base__slits = hole(box(.07,.06,.26,at=(.82,0,.86)) | rot(0,0,18)) | mirror(x)
+base__rearslit = hole(box(.07,.06,.26,at=(0,.82,.86)))
+
+# Tintable banners flank the door and hang at the back.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.015,.015)
+trim__banners = tint(front(banner(.24,.56)) | move(0,-.833,1.17) | rot(0,0,36)) | mirror(x)
+trim__stripes = shade(box(.24,.03,.06,at=(0,-.85,1.06)) | rot(0,0,36)) | mirror(x)
+trim__rear = tint(front(banner(.28,.6)) | move(0,-.833,1.17) | rot(0,0,180))
+
+# Level 2: ten merlons on the parapet lip and four corner buttresses.
+tier2__merlons = mstone(box(.14,.2,.16,z0=1.31) | radial(10,r=.84) | rot(0,0,18))
+tier2__ledge = mstone(cyl(.9,.08,segs=10,z0=.18))
+tier2__buttress = dstone(front(extrude2d([(.7,0),(.99,0),(.97,.2),(.8,.56)],-.09,.09)) | rot(0,0,45)) | mirror(x) | mirror(y)
+
+# Level 3: iron hoop, a red war flag at the back and cannonball stacks.
+tier3__hoop = iron(cyl(.885,.08,segs=10,z0=.46))
+tier3__pole = dwood(cyl(.035,.68,segs=6,at=(0,.84,1.66)))
+tier3__flag = mat(front(extrude2d([(0,0),(.46,-.06),(.36,-.18),(.46,-.3),(0,-.3)],-.012,.012)) | move(.03,.84,1.98), "war red", color=(.72,.24,.2), roughness=.7)
+def ball(a,h) = cone(.065,0,.065,segs=6,z0=0) | mirror(z) | move(.86*cos(a*pi/180),.86*sin(a*pi/180),h)
+tier3__balls = gun(ball(286,.245) | add(ball(296,.245)) | add(ball(291,.36))) | mirror(x)
+
+# Level 4: corner bartizans with slate caps, tops below the barrel.
+def corner(m) = m | move(.82,0,0) | rot(0,0,45) | mirror(x) | mirror(y)
+tier4__bartizan = mstone(corner(cyl(.14,.46,segs=8,z0=.78)))
+tier4__corbel = dstone(corner(cone(.06,.15,.2,segs=8,z0=.58)))
+tier4__caps = slate(corner(cone(.16,0,.26,segs=8,z0=1.24)))
+
+# Mastery: gilded crest over the door, finials and a gilded lip band.
+master__crest = gold(front(extrude2d([(-.17,0),(.17,0),(.17,-.16),(0,-.3),(-.17,-.16)],-.02,.02)) | move(0,-.835,1.13))
+master__finials = gold(corner(cone(.04,0,.14,segs=6,z0=1.48)))
+master__band = gold(cyl(.915,.04,segs=10,z0=1.2))
+
+# Head: cannon on a turntable. Pivot at the origin, the muzzle points -Y.
+head__turntable = iron(cyl(.46,.08,segs=10,z0=0))
+head__cheeks = wood(side(extrude2d([(-.3,.06),(.3,.06),(.3,.2),(.08,.44),(-.16,.44),(-.3,.3)],.15,.24))) | mirror(x)
+head__barrel = gun(cone(.17,.13,.92,segs=8) | rot(90,0,0) | move(0,-.22,.4))
+head__trunnion = iron(cyl(.05,.52,segs=6,axis=x,at=(0,0,.4)))
+head__muzzle = gold(cyl(.16,.08,segs=8,axis=y,at=(0,-.64,.4)))
+head__band = gold(cyl(.18,.06,segs=8,axis=y,at=(0,.12,.4)))
+head__bore = hole(cyl(.085,.02,segs=8,axis=y,at=(0,-.685,.4)))
+head__knob = gun(cone(.08,0,.1,segs=6) | rot(-90,0,0) | move(0,.29,.4))
+
+# Preview only: the cannon at its pivot height (the game ignores preview__).
+preview__turntable = head__turntable | move(0,0,1.25)
+preview__cheeks = head__cheeks | move(0,0,1.25)
+preview__barrel = head__barrel | move(0,0,1.25)
+preview__trunnion = head__trunnion | move(0,0,1.25)
+preview__muzzle = head__muzzle | move(0,0,1.25)
+preview__band = head__band | move(0,0,1.25)
+preview__bore = head__bore | move(0,0,1.25)
+preview__knob = head__knob | move(0,0,1.25)

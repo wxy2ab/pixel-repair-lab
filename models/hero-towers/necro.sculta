@@ -1,0 +1,61 @@
+# title 骷髅兵营 / Bone crypt
+# A gabled crypt of dark stone with bone pillars and skull ornaments. The tomb
+# gate juts out towards -Y; its stone door slab faces -Y at y=-0.95.
+def crypt(m) = m | mat("crypt stone", color=(.35,.32,.4), roughness=.88)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def roof(m) = m | mat("grave slate", color=(.32,.22,.42), roughness=.7)
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.7)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def hole(m) = m | mat("shadow", color=(.1,.08,.12), roughness=.9)
+def soul(m) = m | mat("soul fire", color=(.62,.36,.95), emissive=(.55,.3,.9))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+# A skull is a cranium and a jaw (bone) with two glowing sockets (soul).
+def skull(s,px,py,h) = box(.2*s,.15*s,.16*s,at=(px,py,h+.03*s)) | add(box(.12*s,.11*s,.07*s,at=(px,py-.02*s,h-.08*s)))
+def eyes(s,px,py,h) = box(.05*s,.02*s,.045*s,at=(px+.05*s,py-.075*s,h+.02*s)) | add(box(.05*s,.02*s,.045*s,at=(px-.05*s,py-.075*s,h+.02*s)))
+
+# Level 1: plinth, crypt, gabled roof, the tomb gate with its door slab.
+base__plinth = dstone(box(1.4,1.3,.14,z0=0) | bevel(vertical,.12))
+base__crypt = crypt(box(1.1,1.0,.95,z0=.14))
+base__cornice = dstone(box(1.2,1.1,.08,z0=1.07))
+base__roof = roof(front(extrude2d([(-.63,1.15),(.63,1.15),(0,1.78)],-.58,.58)))
+base__gate = crypt(box(.68,.4,1.24,at=(0,-.7,.62)))
+base__gable = roof(front(extrude2d([(-.37,1.22),(.37,1.22),(0,1.6)],.5,.91)))
+base__door = dstone(box(.36,.05,.66,at=(0,-.925,.33)))
+base__seal = soul(box(.03,.02,.5,at=(0,-.955,.33)))
+base__pillars = bone(cyl(.05,.9,segs=6,at=(.24,-.9,.45))) | mirror(x)
+base__skull = bone(skull(1,0,-.9,.92))
+base__eyes = soul(eyes(1,0,-.9,.92))
+base__windows = soul(box(.04,.1,.3,at=(.555,0,.62))) | mirror(x)
+
+# Tintable banners on the crypt front and a rune plate on the gable.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.16,.5)) | move(.45,-.512,1.06)) | mirror(x)
+trim__plate = tint(front(extrude2d([(0,0),(.1,-.12),(0,-.24),(-.1,-.12)],-.012,.012)) | move(0,-.922,1.5))
+trim__rune = shade(box(.04,.02,.1,at=(0,-.94,1.38)))
+
+# Level 2: bone tusks at the plinth corners and skulls on the crypt corners.
+tier2__tusks = bone(cone(.07,0,.55,segs=4,rot=(0,15,0),at=(.871,0,.406)) | rot(0,0,42) | mirror(x) | mirror(y))
+tier2__skulls = bone(skull(.8,.5,-.56,1.2)) | mirror(x)
+tier2__eyes = soul(eyes(.8,.5,-.56,1.2)) | mirror(x)
+
+# Level 3: tombstones and an iron grave fence along the flanks.
+tier3__stones = crypt(side(extrude2d([(-.12,0),(.12,0),(.12,.32),(.06,.4),(-.06,.4),(-.12,.32)],-.04,.04)) | move(.64,-.25,.14)) | mirror(x)
+tier3__glyphs = soul(box(.02,.1,.03,at=(.685,-.25,.4)) | add(box(.02,.03,.12,at=(.685,-.25,.4)))) | mirror(x)
+tier3__fence = iron(cone(.025,0,.36,segs=4,z0=.14) | move(.64,.12,0) | array(3,step=(0,.15,0))) | mirror(x)
+
+# Level 4: a bell spire on the ridge with a great horned skull.
+tier4__tower = crypt(box(.32,.32,.5,at=(0,.1,1.65)))
+tier4__spire = roof(cone(.3,0,.44,segs=4,z0=1.9) | rot(0,0,45) | move(0,.1,0))
+tier4__skull = bone(skull(1.15,0,-.07,1.66))
+tier4__horns = bone(cone(.04,0,.24,segs=4,rot=(0,55,0),at=(.18,-.08,1.82))) | mirror(x)
+tier4__eyes = soul(eyes(1.15,0,-.07,1.66))
+
+# Mastery: soul-fire cups on the bone pillars, a gilded crown and finial.
+master__bowls = bone(cone(.04,.06,.08,segs=6,z0=.9) | move(.24,-.9,0)) | mirror(x)
+master__flames = soul(cone(.05,0,.2,segs=4,z0=.98) | move(.24,-.9,0)) | mirror(x)
+master__crown = gold(cone(.03,0,.12,segs=4,z0=1.77) | move(.07,-.1,0) | mirror(x) | add(cone(.035,0,.15,segs=4,z0=1.77) | move(0,-.1,0)))
+master__finial = gold(cone(.05,0,.05,segs=6,z0=0) | mirror(z) | move(0,.1,2.33))

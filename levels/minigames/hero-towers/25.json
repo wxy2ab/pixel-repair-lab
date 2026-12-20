@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-25",
+  "game": "hero-towers",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "霜岭 · 寒鸦哨塔",
+    "en": "Frostpeak · Ravenwatch"
+  }
+}

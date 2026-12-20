@@ -1,0 +1,37 @@
+# title 喷泉 / Fountain
+# City plaza fountain, 2.0 x 2.0 (an octagon with its flat faces 1.0 from
+# the centre), 1.8 m to the rim of the statue's urn. An octagonal mid-stone
+# basin wall (rim Z=0.45) holds opaque light blue water (surface Z=0.36). In
+# the middle, a light stone bowl (rim radius 0.46, Z=1.04) overflows in a
+# pale curtain of water that falls all round into the basin. A short column
+# and capital rise from the bowl; on them stands a bronze maiden pouring
+# from the urn on her right shoulder into the bowl below.
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def water(m) = m | mat("water", color=(.45,.74,.92), roughness=.25)
+def foam(m) = m | mat("falling water", color=(.68,.88,.98), roughness=.25)
+def bronze(m) = m | mat("bronze", color=(.6,.42,.24), metallic=.55, roughness=.45)
+# Octagon of circumradius r with a flat side facing -Y.
+def oct(r) = [(r*cos(rad(22.5+i*45)),r*sin(rad(22.5+i*45))) for i in range(8)]
+def squared(p) = p | rot(0,0,22.5)
+
+# Basin: an octagonal wall around the water.
+root__basin = mid(extrude2d(oct(1.0824),0,.45,holes=[oct(.92)]))
+root__water = water(squared(cyl(.93,.32,segs=8,z0=.04)))
+
+# Upper bowl and the curtain of water falling from its rim into the basin.
+root__curtain = foam(squared(cone(.56,.43,.64,segs=8,z0=.34)))
+root__bowl = light(squared(cone(.2,.46,.16,segs=8,z0=.88)))
+root__bowl_water = water(squared(cyl(.4,.03,segs=8,z0=1.02)))
+
+# Column and capital carrying the statue.
+root__column = light(cyl(.09,.26,segs=6,z0=1.03))
+root__capital = light(box(.24,.24,.06,z0=1.27))
+
+# Bronze maiden: robe, head, raised right arm and the urn on her shoulder,
+# tipped so its stream falls into the bowl.
+root__robe = bronze(cone(.13,.06,.32,segs=6,z0=1.33) | rot(0,0,30))
+root__head = bronze(cone(.055,.045,.11,segs=6,z0=1.64))
+root__arm = bronze(box(.045,.045,.22) | rot(0,-30,0) | move(.09,0,1.59))
+root__urn = bronze(cone(.055,.08,.14,segs=6) | rot(0,60,0) | move(.16,0,1.69))
+root__stream = foam(box(.05,.05,.54) | rot(0,-10,0) | move(.27,0,1.34))

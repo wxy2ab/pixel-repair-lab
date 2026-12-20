@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-45",
+  "game": "hero-towers",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "熔炉山 · 锻炉之门",
+    "en": "Emberforge · Forge Gate"
+  }
+}

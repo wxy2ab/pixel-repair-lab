@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-56",
+  "game": "hero-towers",
+  "order": 56,
+  "scenario": 56,
+  "title": {
+    "zh": "暗影城 · 虚空图书馆",
+    "en": "Shadowkeep · Void Library"
+  }
+}

@@ -1,0 +1,37 @@
+# title 侦察气球 / Bomber balloon
+# Flying unit released by the balloon tower. Origin at the centre of the basket
+# floor, facing -Y. The light envelope (Z .75 to 2.1, radius .75) carries eight
+# narrow red gores; a goggled pilot rides the basket and a round bomb hangs
+# on a short line below it.
+def cream(m) = m | mat("envelope", color=(.93,.89,.8), roughness=.7)
+def red(m) = m | mat("envelope red", color=(.72,.24,.2), roughness=.65)
+def wicker(m) = m | mat("wicker", color=(.7,.52,.3), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def rope(m) = m | mat("rope", color=(.78,.66,.45), roughness=.9)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def skin(m) = m | mat("skin", color=(.93,.72,.56), roughness=.8)
+def leather(m) = m | mat("leather", color=(.36,.23,.14), roughness=.85)
+def lens(m) = m | mat("goggle lens", color=(.45,.9,1), roughness=.3)
+def black(m) = m | mat("bomb", color=(.13,.13,.15), metallic=.4, roughness=.5)
+def flame(m) = m | mat("burner flame", color=(1,.5,.12), emissive=(.95,.4,.06))
+
+# Envelope: eight-sided shell; the gores are a second shell turned 22.5 degrees
+# whose ridges poke through the middle of each facet as thin tapering stripes.
+root__envelope = cream(revolve([(0,.75),(.2,.75),(.5,.95),(.74,1.35),(.7,1.72),(.42,2),(0,2.1)],segs=8))
+root__gores = red(revolve([(0,.76),(.2,.76),(.5,.95),(.74,1.35),(.7,1.72),(.42,2),(0,2.09)],segs=8) | rot(0,0,22.5) | scale(.965,.965,1))
+root__burner = flame(cone(.07,0,.16,segs=4,z0=.62))
+# Four ropes from the basket corners up to the envelope mouth.
+root__ropes = rope(box(.02,.02,.46) | rot(0,-10.7,0) | move(.24,0,.525) | rot(0,0,45)) | mirror(x) | mirror(y)
+# Open wicker basket with a dark rim.
+root__basket = wicker(box(.45,.45,.3,z0=0) | shell(.03,open_top=true))
+root__rim = dwood(extrude2d([(-.245,-.245),(.245,-.245),(.245,.245),(-.245,.245)],.28,.33,holes=[[(-.19,-.19),(-.19,.19),(.19,.19),(.19,-.19)]]))
+# Goggled pilot at the front of the basket, red scarf flying back.
+root__pilot = leather(box(.18,.13,.2,at=(0,-.1,.3)))
+root__head = skin(box(.13,.12,.12,at=(0,-.105,.46)))
+root__cap = leather(cone(.1,.07,.07,segs=4,z0=.51) | rot(0,0,45) | move(0,-.105,0))
+root__goggles = lens(box(.11,.02,.035,at=(0,-.17,.475)))
+root__scarf = red(box(.06,.16,.04,at=(.05,.02,.39)))
+# Round bomb hanging below the basket floor.
+root__line = rope(box(.02,.02,.08,at=(0,0,-.04)))
+root__bomb = black(revolve([(0,-.33),(.12,-.27),(.12,-.15),(0,-.09)],segs=6))
+root__fuse = iron(box(.07,.07,.04,at=(0,0,-.08)))

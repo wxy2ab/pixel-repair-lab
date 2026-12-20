@@ -1,0 +1,2905 @@
+// Deterministic fixed-step simulation for Hero Towers. The renderer and the
+// headless bot both drive this class; nothing here touches the DOM or three.js.
+import { ENEMIES, ENEMY_UNLOCK } from './enemies'
+import {
+  at, BARRIERS, dragonCost, dragonDuration, dragonPower, HERO_MAX_LEVEL, HERO_SKILLS, heroLevelFor, HEROES, heroStats, heroXpFor, MAX_BARRIERS,
+  SPIKE_DAMAGE, validRanks, type BarrierKind, type HeroDef, type HeroId, type HeroSkillId, type TurretDef,
+} from './hero'
+import { applyTech, techCostMul, techGold, techHero, techLives, type TechLevels } from './tech'
+import { bossHealthScale } from './levels'
+import { edgeAt } from './geo'
+import { harvestGold, PAD_RADIUS, ROAD_HALF, seeded } from './maps'
+import { computeTowerStats, TOWERS } from './towers'
+import type {
+  Active, AttackStyle, DamageType, EnemyDef, JamMode, LevelDef, MapEvent, Point, ResourceKind, SoldierModel, SoldierStats, TowerKind, TowerStats,
+} from './types'
+
+/** Who plays: the chosen hero with the experience and ranks it kept from earlier levels, and the star workshop's upgrades. */
+export interface EngineOptions {
+  hero?: { id: HeroId; xp: number; ranks?: Partial<Record<string, number>>; xpBoost?: number }
+  tech?: TechLevels
+}
+/** A gun turret the engineer sets down by the road; it shoots by itself until its time runs out. */
+export interface Post { id: number; x: number; z: number; dmg: number; interval: number; range: number; cd: number; aim: number; lifeT: number; life: number }
+
+export const STEP = 1 / 30
+export const WAVE_GAP = 25
+const XP_RATE = .8
+const SAMPLE = .4
+export const ELEMENT_COLORS = ['#ff7a3a', '#7fdbff', '#c39bff', '#d2a46c', '#c45cff']
+
+export type Phase = 'prep' | 'play' | 'won' | 'lost'
+type EnemyAbility = 'heal' | 'summon' | 'disable' | 'stomp' | 'haste' | 'shield' | 'jam' | 'hurl' | 'shoot' | 'charge' | 'dash'
+/** What an ability event shows: the cooldown abilities, plus a boss's rage, revival, and the two ends of a burrow or a blink. */
+type AbilityShow = Exclude<EnemyAbility, 'jam' | 'hurl' | 'shoot' | 'dash'> | 'rage' | 'revive' | 'burrow' | 'blink' | 'surface'
+/** Pads in play, ruined until repaired, still underground, or broken for good. */
+export type PadState = 'open' | 'ruined' | 'hidden' | 'gone'
+/** Gold the hero may harvest before the first wave is called. */
+export const PREP_HARVEST_CAP = 20
+/** Taps a rubble pile or an ice block needs; ice also melts by itself, one tap every ICE_MELT seconds. */
+export const RUBBLE_TAPS = 10
+export const ICE_TAPS = 8
+export const ICE_MELT = 3.5
+/** Gold a player taps eleven times on the lives counter for. */
+export const CHEAT_GOLD = 999999
+
+export interface PathData { pts: Point[]; cum: number[]; length: number }
+export interface Enemy {
+  id: number; kind: string; def: EnemyDef
+  hp: number; maxHp: number
+  path: number; dist: number; lateral: number
+  x: number; y: number; z: number; heading: number
+  slowF: number; slowT: number; aura: number
+  stunT: number; rootT: number
+  burnDps: number; burnT: number; boom: { dmg: number; r: number } | null
+  poisonDps: number; poisonT: number
+  shred: number; shredT: number; mrShred: number; mrShredT: number; mark: number; markT: number
+  hasteMul: number; hasteT: number; shieldT: number
+  /** Damage cut from the strongest guard in reach this step. */
+  guard: number
+  /** Bosses stop to roar or hurl debris; roarT counts down to the next roar. */
+  pauseT: number; roarT: number
+  /** Time left in a charge, and whether this boss has already raged and got back up. */
+  chargeT: number; raged: boolean; revived: boolean
+  blockUnit: number; blockBarrier: number
+  /** Escorts walk behind this ally (-1 none) and look for a new one when leadT runs out. */
+  lead: number; leadT: number
+  attackT: number; attackAnim: number
+  cds: Record<EnemyAbility, number>
+  flash: number; moving: boolean; dead: boolean; age: number; dmgMul: number; bounty: number
+}
+export type UnitRole = 'hero' | 'soldier' | 'special' | 'militia' | 'raised'
+export interface Unit {
+  id: number; role: UnitRole; model: SoldierModel | 'hero'; tower: number; slot: number
+  x: number; z: number; heading: number
+  hp: number; maxHp: number; dmg: [number, number]; armor: number; interval: number; speed: number
+  attackT: number; attackAnim: number
+  stats: SoldierStats | null
+  anchorX: number; anchorZ: number; leash: number; capacity: number
+  engaged: number[]; target: number
+  dead: boolean; respawnT: number; stunT: number; lifeT: number
+  chargeT: number; stompT: number
+  moving: boolean; scale: number; tint?: string
+  /** Called by a hero skill: its kills count as the hero's for experience. */
+  summoned?: boolean
+}
+export interface Tower {
+  id: number; pad: number; kind: TowerKind; x: number; z: number
+  level: number; spec: string | null; ranks: Record<string, number>; stats: TowerStats
+  cooldown: number; activeT: number[]; aim: number; target: number
+  disabledT: number; buffT: number; buffSpeed: number; buildT: number
+  rallyX: number; rallyZ: number; units: number[]; mines: number; healT: number
+  zoneCd: number; element: number; kills: number; damage: number; fireAnim: number
+  neutral: boolean
+  /** Gold actually paid into the tower (after the workshop's discount), which selling refunds from. */
+  paid: number
+  /** Taps still needed to break the ice a boss froze this tower in. */
+  ice: number; iceMax: number; meltT: number
+}
+/** A harvestable tree, rock or crystal. Nodes from quakes have decor -1. */
+export interface NodeState {
+  id: number; kind: ResourceKind; x: number; z: number; r: number; h: number; hits: number; maxHits: number; gold: number
+  alive: boolean; decor: number
+}
+export interface Balloon {
+  id: number; tower: number; slot: number; x: number; y: number; z: number; heading: number
+  target: number; dropT: number; carpetT: number; dead: boolean
+}
+/** A pad buried in rubble (taps) or sealed (gold). */
+export interface PadJam { mode: Exclude<JamMode, 'ice'>; left: number; total: number; cost: number }
+/** The final boss visiting early: it walks out, summons minions and retreats. */
+export interface Cameo {
+  id: number; kind: string; path: number; dist: number; phase: 'enter' | 'summon' | 'leave'; t: number; spawned: number; count: number
+  x: number; y: number; z: number; heading: number; minions: string[]
+}
+export interface Projectile {
+  id: number; motion: 'homing' | 'ballistic' | 'line'
+  style: AttackStyle | 'hero' | 'elfArrow' | 'boneBolt' | 'dragon'
+  tower: Tower | null; unit: Unit | null; stats: TowerStats | null
+  x: number; y: number; z: number; sx: number; sy: number; sz: number; tx: number; ty: number; tz: number
+  target: number; speed: number; t: number; dur: number; arc: number
+  dmg: number; type: DamageType; element: number
+  dirX: number; dirZ: number; travel: number; maxTravel: number; hits: number[]; pierce: number
+  done: boolean
+}
+export interface Zone {
+  id: number; x: number; z: number; r: number; t: number; dur: number; dps: number; type: DamageType
+  slow?: number; pull?: number; air: boolean; fx: string; tower: Tower | null; center: (number | null)[]
+  /** Hero zones: health a second for allies inside, and holding ground foes in place. */
+  heal?: number; root?: boolean
+}
+export interface Mine { id: number; x: number; z: number; dmg: number; r: number; stun?: number; tower: Tower }
+export interface Barrier {
+  id: number; kind: BarrierKind; x: number; z: number; rot: number
+  hp: number; maxHp: number; armor: number; charges: number; tickT: number; block: (number | null)[]
+  /** Reload timers and facing of the wall's guns. */
+  cds: number[]; aims: number[]
+}
+export interface HeroState {
+  id: HeroId
+  def: HeroDef
+  unit: Unit
+  level: number; xp: number; points: number
+  /** Experience the hero came in with, so the end card can show what this level added. */
+  startXp: number
+  ranks: Record<HeroSkillId, number>
+  cds: Record<HeroSkillId, number>
+  order: Point | null
+  /** The wall the hero is walking to raise; it was paid for when ordered and is refunded if the order is dropped. */
+  build: { kind: BarrierKind; x: number; z: number; paid: number } | null
+  buildT: number
+  home: Point
+  respawnT: number
+  hurtT: number
+  rangedT: number
+  /** Node being harvested (-1 none) and the swing timer. */
+  harvest: number
+  chopT: number
+  /** Seconds left in dragon form, its full length, and the fire-breath timer. */
+  dragonT: number
+  dragonMax: number
+  fireT: number
+}
+
+type Xyz = { x: number; y: number; z: number }
+export type GameEvent =
+  | { t: 'shot'; style: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; color: string }
+  | { t: 'impact'; style: string; x: number; z: number; r: number; color: string }
+  | { t: 'chain'; pts: Xyz[]; color: string }
+  | { t: 'pulse'; x: number; z: number; r: number; color: string }
+  | { t: 'bind'; from: Xyz; to: Xyz[]; color: string }
+  | { t: 'fx'; name: string; x: number; z: number; y?: number; r?: number; color?: string }
+  | { t: 'kill'; x: number; y: number; z: number; boss: number; gold: number; kind: string }
+  | { t: 'hit'; x: number; y: number; z: number; crit: boolean; amount: number }
+  | { t: 'leak'; lives: number; x: number; z: number }
+  | { t: 'tower'; action: 'build' | 'upgrade' | 'spec' | 'skill' | 'sell'; tower: number; x: number; z: number; kind: TowerKind }
+  | { t: 'melee'; x: number; z: number; hero: boolean }
+  | { t: 'heroLevel'; level: number } | { t: 'heroDeath'; x: number; z: number } | { t: 'heroRespawn'; x: number; z: number }
+  | { t: 'skill'; id: HeroSkillId; x: number; z: number }
+  | { t: 'wave'; index: number; boss?: 1 | 2 | 3; bonus: number }
+  | { t: 'boss'; kind: string; tier: number }
+  | { t: 'ability'; kind: AbilityShow; x: number; z: number; r: number }
+  | { t: 'barrier'; kind: BarrierKind; x: number; z: number }
+  | { t: 'barrierBreak'; x: number; z: number; kind: BarrierKind }
+  | { t: 'unitDeath'; x: number; z: number; role: UnitRole }
+  | { t: 'victory'; stars: number } | { t: 'defeat' }
+  | { t: 'grant'; amount: number }
+  | { t: 'barrage'; x: number; z: number; count: number }
+  | { t: 'skyfall'; x: number; y: number; z: number }
+  | { t: 'balloon'; action: 'launch' | 'pop'; x: number; y: number; z: number }
+  | { t: 'chop'; node: number; kind: ResourceKind; x: number; z: number }
+  | { t: 'harvest'; node: number; kind: ResourceKind; gold: number; x: number; z: number }
+  | { t: 'node'; node: number }
+  | { t: 'rumble'; kind: 'cave' | 'quake'; x: number; z: number }
+  | { t: 'cave'; index: number; x: number; z: number }
+  | { t: 'quake'; detour: number; rocks: Point[] }
+  | { t: 'roar'; enemy: number; kind: string; tier: number; line: number; x: number; y: number; z: number; cameo?: 'arrive' | 'leave' }
+  | { t: 'cameo'; action: 'arrive' | 'leave'; kind: string; x: number; z: number }
+  | { t: 'jamThrow'; mode: JamMode; x: number; y: number; z: number; tx: number; tz: number }
+  | { t: 'jam'; mode: JamMode; pad: number }
+  | { t: 'chip'; mode: JamMode; pad: number; left: number }
+  | { t: 'unjam'; mode: JamMode; pad: number }
+  | { t: 'dragon'; action: 'start' | 'end'; x: number; z: number }
+  | { t: 'unlock'; skill: HeroSkillId }
+  | { t: 'pad'; action: 'repair' | 'rise' | 'collapse'; pad: number; refund: number }
+  | { t: 'padWarn'; action: 'rise' | 'collapse'; pads: number[] }
+  | { t: 'dismount'; kind: string; x: number; z: number; heading: number }
+  | { t: 'fuse'; kind: string; x: number; z: number }
+  | { t: 'hurl'; kind: string; x: number; y: number; z: number; tx: number; tz: number; dur: number }
+  | { t: 'enemyShot'; x: number; y: number; z: number; tx: number; ty: number; tz: number }
+  | { t: 'mend'; x: number; y: number; z: number; tx: number; ty: number; tz: number }
+  | { t: 'harvestCap'; cap: number }
+
+const dist2 = (ax: number, az: number, bx: number, bz: number) => (ax - bx) * (ax - bx) + (az - bz) * (az - bz)
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+function makePath(pts: Point[]): PathData {
+  const cum = [0]
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z))
+  return { pts, cum, length: cum[cum.length - 1] }
+}
+export function samplePath(path: PathData, d: number, out = { x: 0, z: 0, dx: 0, dz: 1 }) {
+  const { pts, cum } = path
+  let i = Math.min(pts.length - 2, Math.max(0, Math.floor(d / SAMPLE)))
+  while (i > 0 && cum[i] > d) i--
+  while (i < pts.length - 2 && cum[i + 1] < d) i++
+  const a = pts[i], b = pts[i + 1]
+  const seg = cum[i + 1] - cum[i] || 1
+  const t = Math.max(0, Math.min(1, (d - cum[i]) / seg))
+  out.x = a.x + (b.x - a.x) * t
+  out.z = a.z + (b.z - a.z) * t
+  const l = Math.hypot(b.x - a.x, b.z - a.z) || 1
+  out.dx = (b.x - a.x) / l
+  out.dz = (b.z - a.z) / l
+  return out
+}
+/** Nearest point of a path: distance along it and distance away from it. */
+export function projectOnPath(path: PathData, x: number, z: number) {
+  let best = Infinity, along = 0
+  const { pts, cum } = path
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i]
+    const dx = b.x - a.x, dz = b.z - a.z, len = dx * dx + dz * dz
+    const t = len ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / len)) : 0
+    const d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t)
+    if (d < best) { best = d; along = cum[i - 1] + (cum[i] - cum[i - 1]) * t }
+  }
+  return { along, away: best }
+}
+
+export function starsFor(lives: number, maxLives: number) {
+  if (lives >= maxLives - 2) return 3
+  if (lives >= maxLives / 2) return 2
+  return 1
+}
+
+export class Engine {
+  readonly level: LevelDef
+  readonly n: number
+  readonly paths: PathData[]
+  /** Hero and militia damage grows with the campaign so skills stay useful. */
+  readonly power: number
+  readonly vigor: number
+  time = 0
+  phase: Phase = 'prep'
+  gold: number
+  lives: number
+  readonly maxLives: number
+  wave = 0
+  nextWaveT = -1
+  enemies: Enemy[] = []
+  towers: (Tower | null)[]
+  units: Unit[] = []
+  projectiles: Projectile[] = []
+  zones: Zone[] = []
+  mines: Mine[] = []
+  barriers: Barrier[] = []
+  nodes: NodeState[]
+  balloons: Balloon[] = []
+  padJams: (PadJam | null)[]
+  padState: PadState[]
+  /** Gold harvested before the first wave, which is capped. */
+  prepHarvest = 0
+  /** Health multiplier of the wave now marching, from the difficulty's ramp. */
+  private waveHp = 1
+  /** Which routes enemies can use now, and where new spawns for each route go after detours. */
+  live: boolean[]
+  lane: number[]
+  caveOpen: boolean[]
+  cameo: Cameo | null = null
+  hero: HeroState
+  rallyT = 0
+  rallyMul = 1
+  /** Fractions of a coin from kills, paid out once they add up to a whole one. */
+  bountyCarry = 0
+  /** Time Warp: every foe on the map moves at warpF of its speed while warpT runs. */
+  warpT = 0
+  warpF = 1
+  posts: Post[] = []
+  readonly tech: TechLevels
+  /** Multiplier on every tower price from the star workshop. */
+  readonly costMul: number
+  private heroPower = 1
+  private heroCd = 1
+  private xpBoost = 1
+  events: GameEvent[] = []
+  stats = { kills: 0, leaked: 0, earned: 0, bossKills: 0, heroKills: 0 }
+  private queue: { t: number; kind: string; path: number }[] = []
+  private rng: () => number
+  private nextId = 1
+  private delayed: { t: number; run: () => void }[] = []
+  private enemyById = new Map<number, Enemy>()
+  private unitById = new Map<number, Unit>()
+  private tmp = { x: 0, z: 0, dx: 0, dz: 1 }
+
+  constructor(level: LevelDef, seed = 1, opts: EngineOptions = {}) {
+    this.level = level
+    this.n = level.number
+    this.paths = level.map.paths.map(makePath)
+    this.power = 1 + .05 * (this.n - 1)
+    this.vigor = 1 + .035 * (this.n - 1)
+    this.tech = opts.tech ?? {}
+    this.costMul = techCostMul(this.tech)
+    const heroTech = techHero(this.tech)
+    this.heroPower = heroTech.power
+    this.heroCd = heroTech.cd
+    this.gold = Math.round(level.gold * techGold(this.tech) / 5) * 5
+    this.lives = level.lives + techLives(this.tech)
+    this.maxLives = this.lives
+    this.towers = level.map.pads.map(() => null)
+    this.padJams = level.map.pads.map(() => null)
+    this.padState = level.map.pads.map((_, i) => (level.map.late.includes(i) ? 'hidden' : level.map.ruined.includes(i) ? 'ruined' : 'open'))
+    this.rng = seeded(seed * 7907 + level.number * 104729)
+    const map = level.map
+    this.live = this.paths.map((_, i) => !map.hidden.includes(i))
+    this.lane = this.paths.map((_, i) => i)
+    this.caveOpen = map.caves.map(() => false)
+    this.nodes = map.nodes.map((node, id) => ({ ...node, id, maxHits: node.hits, alive: true }))
+    // The hero waits beside the main road where it passes closest to the middle of the map.
+    const road = this.paths[0], cx = level.map.width / 2, cz = level.map.height / 2
+    let start = samplePath(road, road.length * .62), nearest = Infinity
+    for (let f = .3; f <= .8; f += .025) {
+      const s = samplePath(road, road.length * f)
+      const d = (s.x - cx) ** 2 + (s.z - cz) ** 2
+      if (d < nearest) { nearest = d; start = s }
+    }
+    const side = (cz - start.z) * start.dx - (cx - start.x) * start.dz >= 0 ? 1 : -1
+    const heroId: HeroId = opts.hero && HEROES[opts.hero.id] ? opts.hero.id : 'knight'
+    const xp = Math.max(0, Math.min(heroXpFor(HERO_MAX_LEVEL), opts.hero?.xp ?? 0))
+    const heroLevel = heroLevelFor(xp)
+    this.xpBoost = Math.max(1, Math.min(2, opts.hero?.xpBoost ?? 1))
+    const stats = heroStats(heroLevel, heroId)
+    const unit = this.makeUnit('hero', 'hero', -1, 0, start.x - start.dz * 2.2 * side, start.z + start.dx * 2.2 * side, {
+      hp: stats.hp * this.vigor * this.heroPower, dmg: [stats.dmg[0] * this.heroPower, stats.dmg[1] * this.heroPower], armor: stats.armor,
+      interval: stats.interval, speed: stats.speed,
+    })
+    unit.capacity = 2
+    unit.leash = 3.2
+    const def = HEROES[heroId]
+    const { ranks, points } = validRanks(heroId, heroLevel, opts.hero?.ranks)
+    const cds = {} as Record<HeroSkillId, number>
+    for (const sk of def.skills) cds[sk] = 0
+    this.hero = {
+      id: heroId, def, unit, level: heroLevel, xp, points, startXp: xp, ranks, cds,
+      order: null, build: null, buildT: 0, home: { x: unit.x, z: unit.z }, respawnT: 0, hurtT: 9, rangedT: 0,
+      harvest: -1, chopT: 0, dragonT: 0, dragonMax: 0, fireT: 0,
+    }
+    for (const nt of map.neutral) this.placeTower(nt.pad, nt.kind, true)
+  }
+
+  get waveCount() { return this.level.waves.length }
+  get spawning() { return this.queue.length > 0 }
+  drainEvents() { const out = this.events; this.events = []; return out }
+  private emit(event: GameEvent) { if (this.events.length < 600) this.events.push(event) }
+  private id() { return this.nextId++ }
+  private roll(range: [number, number]) { return lerp(range[0], range[1], this.rng()) }
+  enemy(id: number) { return this.enemyById.get(id) }
+  unit(id: number) { return this.unitById.get(id) }
+  towerById(id: number) { return this.towers.find(t => t?.id === id) ?? null }
+  gate(): Point { const p = this.paths[0].pts; return p[p.length - 1] }
+
+  // ---------------------------------------------------------------- commands
+  callWave() {
+    if (this.phase === 'prep') {
+      this.phase = 'play'
+      this.startWave(0)
+      return true
+    }
+    if (this.phase !== 'play' || this.wave >= this.waveCount || this.queue.length) return false
+    const bonus = this.nextWaveT > 0 ? Math.round(this.nextWaveT * 1.6) : 0
+    this.gold += bonus
+    this.stats.earned += bonus
+    this.startWave(bonus)
+    return true
+  }
+  canCallWave() { return this.phase === 'prep' || (this.phase === 'play' && this.wave < this.waveCount && !this.queue.length) }
+
+  private startWave(bonus: number) {
+    const def = this.level.waves[this.wave]
+    const number = this.wave + 1
+    this.waveHp = def.hp ?? 1
+    this.emit({ t: 'wave', index: this.wave, boss: def.boss, bonus })
+    // Map events fire before the wave's enemies are queued, so they already use new routes.
+    for (const ev of this.level.events) {
+      if (ev.wave === number) this.fireEvent(ev)
+      else if (ev.wave === number + 1) this.warnEvent(ev)
+    }
+    for (const g of def.groups) {
+      const path = this.lane[g.path % this.paths.length]
+      for (let i = 0; i < g.count; i++) this.queue.push({ t: this.time + g.delay + i * g.gap, kind: g.kind, path })
+    }
+    this.queue.sort((a, b) => a.t - b.t)
+    if (this.level.cameos.includes(number)) this.later(2.5, () => this.startCameo())
+    this.wave++
+    this.nextWaveT = -1
+  }
+
+  build(pad: number, kind: TowerKind) {
+    if (this.phase === 'won' || this.phase === 'lost') return false
+    if (!Number.isInteger(pad) || pad < 0 || pad >= this.towers.length) return false
+    if (this.towers[pad] || this.padJams[pad] || this.padState[pad] !== 'open' || !this.level.towers.includes(kind)) return false
+    const cost = this.buildCost(kind)
+    if (this.gold < cost) return false
+    this.gold -= cost
+    this.placeTower(pad, kind, false).paid = cost
+    return true
+  }
+  /** Rebuilds a ruined pad so a tower can stand on it. */
+  repairPad(pad: number) {
+    if (this.phase === 'won' || this.phase === 'lost' || this.padState[pad] !== 'ruined') return false
+    const cost = this.level.repairCost
+    if (this.gold < cost) return false
+    this.gold -= cost
+    this.padState[pad] = 'open'
+    this.emit({ t: 'pad', action: 'repair', pad, refund: 0 })
+    return true
+  }
+  private placeTower(pad: number, kind: TowerKind, neutral: boolean) {
+    const p = this.level.map.pads[pad]
+    const stats = applyTech(kind, computeTowerStats(kind, 1), this.tech)
+    const tower: Tower = {
+      id: this.id(), pad, kind, x: p.x, z: p.z, level: 1, spec: null, ranks: {}, stats,
+      cooldown: .4, activeT: [], aim: 0, target: -1, disabledT: 0, buffT: 0, buffSpeed: 1, buildT: neutral ? 0 : .6,
+      rallyX: p.x, rallyZ: p.z, units: [], mines: 0, healT: 3, zoneCd: 0, element: 0, kills: 0, damage: 0, fireAnim: 9,
+      neutral, ice: 0, iceMax: 0, meltT: 0, paid: 0,
+    }
+    if (stats.soldiers) {
+      const rally = this.defaultRally(p, stats.range)
+      tower.rallyX = rally.x
+      tower.rallyZ = rally.z
+    }
+    this.towers[pad] = tower
+    this.refreshTower(tower)
+    if (!neutral) this.emit({ t: 'tower', action: 'build', tower: tower.id, x: p.x, z: p.z, kind })
+    return tower
+  }
+
+  /** A price after the star workshop's discount, rounded to fives. */
+  price(cost: number) { return this.costMul === 1 ? cost : Math.round(cost * this.costMul / 5) * 5 }
+  buildCost(kind: TowerKind) { return this.price(TOWERS[kind].levels[0].cost) }
+  specCost(kind: TowerKind, specId: string) {
+    const spec = TOWERS[kind].specs.find(s => s.id === specId)
+    return spec ? this.price(spec.cost) : null
+  }
+  upgradeCost(tower: Tower): number | null {
+    if (tower.level < 4) return this.price(TOWERS[tower.kind].levels[tower.level].cost)
+    return null
+  }
+  upgrade(towerId: number) {
+    const tower = this.towerById(towerId)
+    if (!tower || this.jammed(tower)) return false
+    const cost = this.upgradeCost(tower)
+    if (cost === null || this.gold < cost) return false
+    this.gold -= cost
+    tower.paid += cost
+    tower.level++
+    tower.buildT = .35
+    this.refreshTower(tower)
+    this.emit({ t: 'tower', action: 'upgrade', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
+    return true
+  }
+  chooseSpec(towerId: number, specId: string) {
+    const tower = this.towerById(towerId)
+    if (!tower || tower.level < 4 || tower.spec || this.jammed(tower)) return false
+    const spec = TOWERS[tower.kind].specs.find(s => s.id === specId)
+    if (!spec || this.gold < this.price(spec.cost)) return false
+    this.gold -= this.price(spec.cost)
+    tower.paid += this.price(spec.cost)
+    tower.spec = specId
+    tower.buildT = .45
+    this.refreshTower(tower)
+    this.emit({ t: 'tower', action: 'spec', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
+    return true
+  }
+  skillCost(tower: Tower, skillId: string): number | null {
+    const spec = tower.spec ? TOWERS[tower.kind].specs.find(s => s.id === tower.spec) : null
+    const skill = spec?.skills.find(s => s.id === skillId)
+    if (!skill) return null
+    const rank = tower.ranks[skillId] ?? 0
+    return rank >= 3 ? null : this.price(skill.cost[rank])
+  }
+  upgradeSkill(towerId: number, skillId: string) {
+    const tower = this.towerById(towerId)
+    if (!tower || this.jammed(tower)) return false
+    const cost = this.skillCost(tower, skillId)
+    if (cost === null || this.gold < cost) return false
+    this.gold -= cost
+    tower.paid += cost
+    tower.ranks = { ...tower.ranks, [skillId]: (tower.ranks[skillId] ?? 0) + 1 }
+    this.refreshTower(tower)
+    this.emit({ t: 'tower', action: 'skill', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
+    return true
+  }
+  sellValue(tower: Tower) {
+    if (tower.neutral) return 0
+    return this.phase === 'prep' ? tower.paid : Math.round(tower.paid * .6)
+  }
+  sell(towerId: number) {
+    const tower = this.towerById(towerId)
+    if (!tower || tower.neutral || this.jammed(tower)) return false
+    this.gold += this.sellValue(tower)
+    for (const id of tower.units) this.removeUnit(id)
+    this.mines = this.mines.filter(m => m.tower !== tower)
+    for (const b of this.balloons) if (b.tower === tower.id) this.popBalloon(b)
+    this.towers[tower.pad] = null
+    this.emit({ t: 'tower', action: 'sell', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
+    return true
+  }
+  /** Barracks rally points must sit on or beside the road inside the tower range. */
+  rallyValid(tower: Tower, x: number, z: number) {
+    if (dist2(x, z, tower.x, tower.z) > tower.stats.range * tower.stats.range) return false
+    return this.paths.some((p, i) => this.live[i] && projectOnPath(p, x, z).away <= ROAD_HALF + 1)
+  }
+  setRally(towerId: number, x: number, z: number) {
+    const tower = this.towerById(towerId)
+    if (!tower || !tower.stats.soldiers || !this.rallyValid(tower, x, z)) return false
+    tower.rallyX = x
+    tower.rallyZ = z
+    for (const id of tower.units) {
+      const u = this.unitById.get(id)
+      if (!u) continue
+      this.release(u)
+      this.placeAnchor(u, tower)
+    }
+    return true
+  }
+
+  moveHero(x: number, z: number) {
+    const h = this.hero
+    if (h.unit.dead || this.phase === 'won' || this.phase === 'lost') return false
+    const { width, height } = this.level.map
+    const ox = Math.max(.5, Math.min(width - .5, x))
+    h.order = { x: ox, z: Math.max(.5, this.reachAt(ox) + .1, Math.min(height - .5, z)) }
+    this.cancelBuild()
+    h.harvest = -1
+    this.release(h.unit)
+    return true
+  }
+
+  /** Cheat: the lives counter tapped eleven times. */
+  grant(amount = CHEAT_GOLD) {
+    this.gold += amount
+    this.emit({ t: 'grant', amount })
+    return true
+  }
+
+  /** Sends the hero to chop a tree or break a rock or crystal for gold. */
+  harvestNode(id: number) {
+    const h = this.hero
+    const node = this.nodes[id]
+    if (!node?.alive || h.unit.dead || h.dragonT > 0 || this.phase === 'won' || this.phase === 'lost') return false
+    if (this.harvestCapped()) { this.emit({ t: 'harvestCap', cap: PREP_HARVEST_CAP }); return false }
+    const u = h.unit
+    const d = Math.hypot(u.x - node.x, u.z - node.z) || 1
+    const reach = node.r + .6
+    this.moveHero(node.x + (u.x - node.x) / d * reach, node.z + (u.z - node.z) / d * reach)
+    h.harvest = id
+    h.chopT = .25
+    return true
+  }
+  nearestNode(x: number, z: number, reach = 12) {
+    let best: NodeState | null = null, bestD = reach * reach
+    for (const node of this.nodes) {
+      if (!node.alive) continue
+      const d = dist2(node.x, node.z, x, z)
+      if (d < bestD) { best = node; bestD = d }
+    }
+    return best
+  }
+
+  /** A jammed tower neither fires nor trains soldiers until the player clears it. */
+  jammed(tower: Tower) { return tower.ice > 0 || !!this.padJams[tower.pad] }
+  jamOf(pad: number): { mode: JamMode; left: number; total: number; cost: number } | null {
+    const jam = this.padJams[pad]
+    if (jam) return jam
+    const t = this.towers[pad]
+    return t && t.ice > 0 ? { mode: 'ice', left: t.ice, total: t.iceMax, cost: 0 } : null
+  }
+  /** One tap on a buried pad or a frozen tower. */
+  tapPad(pad: number) {
+    if (this.phase === 'won' || this.phase === 'lost') return false
+    const jam = this.padJams[pad]
+    if (jam?.mode === 'rubble') {
+      jam.left--
+      this.emit({ t: 'chip', mode: 'rubble', pad, left: jam.left })
+      if (jam.left <= 0) { this.padJams[pad] = null; this.emit({ t: 'unjam', mode: 'rubble', pad }) }
+      return true
+    }
+    const t = this.towers[pad]
+    if (t && t.ice > 0) {
+      t.ice--
+      this.emit({ t: 'chip', mode: 'ice', pad, left: t.ice })
+      if (t.ice <= 0) this.thaw(t)
+      return true
+    }
+    return false
+  }
+  clearSeal(pad: number) {
+    const jam = this.padJams[pad]
+    if (!jam || jam.mode !== 'seal' || this.gold < jam.cost || this.phase === 'won' || this.phase === 'lost') return false
+    this.gold -= jam.cost
+    this.padJams[pad] = null
+    this.emit({ t: 'unjam', mode: 'seal', pad })
+    return true
+  }
+  private thaw(t: Tower) {
+    t.ice = 0
+    t.meltT = 0
+    this.emit({ t: 'unjam', mode: 'ice', pad: t.pad })
+  }
+
+  barrierCount() { return this.barriers.length }
+  /** A wall's price; the engineer builds for less. */
+  barrierCost(kind: BarrierKind) { return Math.round(BARRIERS[kind].cost * (1 - (this.hero.def.wallDiscount ?? 0)) / 5) * 5 }
+  barrierProblem(kind: BarrierKind, x: number, z: number): 'locked' | 'limit' | 'unique' | 'gold' | 'road' | 'crowded' | 'dead' | null {
+    const def = BARRIERS[kind]
+    if (this.hero.unit.dead) return 'dead'
+    if (this.hero.level < def.unlock) return 'locked'
+    if (this.barriers.length >= MAX_BARRIERS) return 'limit'
+    if (def.limit && this.barriers.filter(b => b.kind === kind).length >= def.limit) return 'unique'
+    if (this.gold < this.barrierCost(kind)) return 'gold'
+    const onRoad = this.paths.some((p, i) => this.live[i] && projectOnPath(p, x, z).away <= ROAD_HALF + .3)
+    if (!onRoad) return 'road'
+    const room = def.room ?? 2.6
+    if (this.barriers.some(b => dist2(b.x, b.z, x, z) < Math.max(room, BARRIERS[b.kind].room ?? 2.6) ** 2)) return 'crowded'
+    if (this.paths.some((p, i) => this.live[i] && dist2(p.pts[0].x, p.pts[0].z, x, z) < (room + .4) ** 2)) return 'crowded'
+    const gate = this.gate()
+    if (dist2(gate.x, gate.z, x, z) < Math.max(6, (room + .2) ** 2)) return 'crowded'
+    if (room > 3 && this.level.map.pads.some((q, i) => this.padState[i] !== 'gone' && dist2(q.x, q.z, x, z) < (room - .2) ** 2)) return 'crowded'
+    return null
+  }
+  orderBarrier(kind: BarrierKind, x: number, z: number) {
+    // A wall the hero is already walking to raise is refunded when this one replaces it, so its gold counts here.
+    const pending = this.hero.build?.paid ?? 0
+    this.gold += pending
+    const problem = this.barrierProblem(kind, x, z)
+    this.gold -= pending
+    if (problem) return problem
+    this.moveHero(x, z)
+    // Paid now, so the gold cannot be spent twice while the hero walks there.
+    const cost = this.barrierCost(kind)
+    this.gold -= cost
+    this.hero.build = { kind, x, z, paid: cost }
+    return null
+  }
+  /** Drops the hero's wall order and gives its gold back. */
+  private cancelBuild() {
+    const h = this.hero
+    if (h.build) this.gold += h.build.paid
+    h.build = null
+    h.buildT = 0
+  }
+
+  upgradeHeroSkill(id: HeroSkillId) {
+    const h = this.hero
+    const def = HERO_SKILLS[id]
+    if (!h.def.skills.includes(id)) return false
+    if (h.points <= 0 || (h.ranks[id] ?? 0) >= def.maxRank || h.level < def.unlock) return false
+    h.points--
+    h.ranks = { ...h.ranks, [id]: (h.ranks[id] ?? 0) + 1 }
+    return true
+  }
+  /** Skills cast from where the hero stands need the hero alive; aimed ones can be called in while it waits to return. */
+  private selfCast(id: HeroSkillId) {
+    const kind = HERO_SKILLS[id].effect.kind
+    return kind === 'nova' || kind === 'rally' || kind === 'dragon' || kind === 'chain' || kind === 'line' || kind === 'warp'
+  }
+  skillReady(id: HeroSkillId) {
+    const h = this.hero
+    const rank = h.ranks[id] ?? 0
+    if (!h.def.skills.includes(id) || rank <= 0 || (h.cds[id] ?? 0) > 0 || this.phase === 'won' || this.phase === 'lost') return false
+    if (this.selfCast(id) && h.unit.dead) return false
+    if (id === 'dragon' && (h.dragonT > 0 || this.gold < dragonCost(rank))) return false
+    if (HERO_SKILLS[id].effect.kind === 'chain' && !this.nearestEnemy(h.unit.x, h.unit.z, 7, true, true)) return false
+    return true
+  }
+  /** A skill's cooldown for the hero's rank, shortened by the star workshop. */
+  skillCooldown(id: HeroSkillId) { return HERO_SKILLS[id].cd(Math.max(1, this.hero.ranks[id] ?? 1)) * this.heroCd }
+  /** Snaps a tapped point onto the nearest road within reach. */
+  roadPoint(x: number, z: number, reach = 5): Point | null {
+    let best: { p: number; along: number; away: number } | null = null
+    this.paths.forEach((path, p) => {
+      if (!this.live[p]) return
+      const hit = projectOnPath(path, x, z)
+      if (hit.away <= reach && (!best || hit.away < best.away)) best = { p, ...hit }
+    })
+    if (!best) return null
+    const b = best as { p: number; along: number; away: number }
+    const s = samplePath(this.paths[b.p], b.along, this.tmp)
+    return { x: s.x, z: s.z }
+  }
+  castSkill(id: HeroSkillId, x = 0, z = 0) {
+    if (!this.skillReady(id)) return false
+    const h = this.hero
+    const rank = h.ranks[id] ?? 0
+    const u = h.unit
+    const fx = HERO_SKILLS[id].effect
+    const power = this.power * this.heroPower
+    switch (fx.kind) {
+      case 'nova': {
+        const dmg = at(fx.dmg, rank) * power
+        for (const e of this.enemies) {
+          if (e.dead || dist2(e.x, e.z, u.x, u.z) > fx.r * fx.r) continue
+          this.damage(e, dmg, fx.type, null, 0, true)
+          if (e.dead) continue
+          if (fx.slow) this.slow(e, fx.slow.f, at(fx.slow.t, rank))
+          if (fx.stun) this.stun(e, at(fx.stun, rank))
+        }
+        this.emit({ t: 'skill', id, x: u.x, z: u.z })
+        u.attackAnim = 0
+        break
+      }
+      case 'strike': {
+        const dmg = at(fx.dmg, rank) * power
+        const heal = fx.heal ? at(fx.heal, rank) * this.vigor : 0
+        this.emit({ t: 'skill', id, x, z })
+        this.later(fx.delay, () => {
+          for (const e of this.enemies) {
+            if (e.dead || dist2(e.x, e.z, x, z) > fx.r * fx.r) continue
+            // Dynamite stuns what stands on the ground; it bursts below the flyers.
+            if (fx.stun && e.def.flying) continue
+            this.damage(e, dmg, fx.type, null, 0, true)
+            if (e.dead) continue
+            if (fx.burn) this.burn(e, dmg * fx.burn, 3, null)
+            if (fx.slow) this.slow(e, fx.slow.f, fx.slow.t)
+            if (fx.stun) this.stun(e, at(fx.stun, rank))
+          }
+          if (heal) for (const a of this.units) if (!a.dead && dist2(a.x, a.z, x, z) <= (fx.r + .5) ** 2) a.hp = Math.min(a.maxHp, a.hp + heal)
+          this.emit({ t: 'fx', name: fx.fx === 'meteor' ? 'explosion' : fx.fx === 'arrows' ? 'arrowhit' : fx.fx, x, z, r: fx.r })
+        })
+        break
+      }
+      case 'summon': {
+        const p = this.roadPoint(x, z)
+        if (!p) return false
+        const count = at(fx.count, rank)
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2
+          const ux = p.x + Math.cos(a) * .7, uz = p.z + Math.sin(a) * .7
+          const m = this.makeUnit('militia', fx.model, -1, i, ux, uz, {
+            hp: at(fx.hp, rank) * this.vigor, dmg: [(fx.dmg[0] + fx.dmgGrow[0] * rank) * power, (fx.dmg[1] + fx.dmgGrow[1] * rank) * power],
+            armor: fx.armor, interval: 1, speed: fx.speed,
+          })
+          m.anchorX = ux
+          m.anchorZ = uz
+          m.leash = 3
+          m.lifeT = fx.life
+          m.tint = fx.tint
+          m.scale = fx.scale ?? 1
+          m.summoned = true
+          if (fx.model === 'bear') m.capacity = 3
+        }
+        this.emit({ t: 'skill', id, x: p.x, z: p.z })
+        break
+      }
+      case 'rally': {
+        this.rallyT = fx.dur
+        this.rallyMul = at(fx.speed, rank)
+        for (const unit of this.units) if (!unit.dead) unit.hp = Math.min(unit.maxHp, unit.hp + unit.maxHp * fx.heal)
+        this.emit({ t: 'skill', id, x: u.x, z: u.z })
+        break
+      }
+      case 'zone': {
+        const dps = at(fx.dps, rank) * power
+        this.addZone(null, x, z, fx.r, at(fx.dur, rank), dps, fx.type, fx.slow, undefined, fx.air, fx.fx)
+        const zone = this.zones[this.zones.length - 1]
+        if (fx.heal) zone.heal = at(fx.heal, rank) * this.vigor
+        if (fx.root) zone.root = true
+        this.emit({ t: 'skill', id, x, z })
+        break
+      }
+      case 'chain': {
+        const dmg = at(fx.dmg, rank) * power
+        const hit = new Set<number>()
+        const pts: { x: number; y: number; z: number }[] = [{ x: u.x, y: 1.4, z: u.z }]
+        let from: { x: number; z: number } = u
+        let reach = 7
+        for (let j = 0; j < at(fx.jumps, rank); j++) {
+          const target = this.nearestEnemy(from.x, from.z, reach, true, true, e => !hit.has(e.id))
+          if (!target) break
+          hit.add(target.id)
+          pts.push({ x: target.x, y: target.y + target.def.height * .6, z: target.z })
+          this.damage(target, dmg * Math.pow(.9, j), fx.type, null, 0, true)
+          if (!target.dead && fx.stun) this.stun(target, fx.stun)
+          from = target
+          reach = fx.range
+        }
+        this.emit({ t: 'chain', pts, color: '#bfe6ff' })
+        this.emit({ t: 'skill', id, x: u.x, z: u.z })
+        u.attackAnim = 0
+        break
+      }
+      case 'line': {
+        // A shot from the hero towards the tapped point that pierces everything along its line.
+        let dx = x - u.x, dz = z - u.z
+        const d = Math.hypot(dx, dz) || 1
+        dx /= d; dz /= d
+        const dmg = at(fx.dmg, rank) * power
+        for (const e of this.enemies) {
+          if (e.dead) continue
+          const along = (e.x - u.x) * dx + (e.z - u.z) * dz
+          if (along < -.5 || along > fx.len) continue
+          const away = Math.abs((e.x - u.x) * dz - (e.z - u.z) * dx)
+          if (away <= fx.width) this.damage(e, dmg, fx.type, null, 0, true)
+        }
+        u.heading = Math.atan2(dx, dz)
+        u.attackAnim = 0
+        this.emit({ t: 'skill', id, x: u.x + dx * fx.len, z: u.z + dz * fx.len })
+        break
+      }
+      case 'turret': {
+        // Set beside the road, never on it, so it does not stand in the way.
+        const p = this.roadPoint(x, z) ?? { x, z }
+        let px = x, pz = z
+        const road = this.paths.map(path => projectOnPath(path, px, pz)).reduce((a, b) => (b.away < a.away ? b : a))
+        if (road.away < ROAD_HALF + .6) {
+          const ox = px - p.x, oz = pz - p.z, len = Math.hypot(ox, oz)
+          const nx = len > .05 ? ox / len : 1, nz = len > .05 ? oz / len : 0
+          px = p.x + nx * (ROAD_HALF + .9)
+          pz = p.z + nz * (ROAD_HALF + .9)
+        }
+        const life = at(fx.life, rank)
+        this.posts.push({ id: this.id(), x: px, z: pz, dmg: at(fx.dmg, rank) * power, interval: fx.interval, range: fx.range, cd: .5, aim: 0, lifeT: life, life })
+        if (this.posts.length > 3) this.posts.shift()
+        this.emit({ t: 'skill', id, x: px, z: pz })
+        break
+      }
+      case 'warp': {
+        this.warpT = at(fx.dur, rank)
+        this.warpF = at(fx.f, rank)
+        this.emit({ t: 'skill', id, x: u.x, z: u.z })
+        break
+      }
+      case 'mark': {
+        const amp = at(fx.amp, rank)
+        for (const e of this.enemies) {
+          if (e.dead || dist2(e.x, e.z, x, z) > fx.r * fx.r) continue
+          e.mark = Math.max(e.markT > 0 ? e.mark : 0, amp)
+          e.markT = Math.max(e.markT, fx.dur)
+        }
+        this.emit({ t: 'skill', id, x, z })
+        break
+      }
+      case 'overclock': {
+        const speed = at(fx.speed, rank)
+        for (const t of this.towers) {
+          if (!t || dist2(t.x, t.z, x, z) > fx.r * fx.r) continue
+          t.buffT = Math.max(t.buffT, fx.dur)
+          t.buffSpeed = Math.max(t.buffT > fx.dur ? t.buffSpeed : 1, speed)
+        }
+        this.emit({ t: 'skill', id, x, z })
+        break
+      }
+      case 'dragon': {
+        this.gold -= dragonCost(rank)
+        h.dragonT = h.dragonMax = dragonDuration(rank)
+        h.harvest = -1
+        this.cancelBuild()
+        h.fireT = .3
+        this.release(u)
+        u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .3)
+        this.emit({ t: 'dragon', action: 'start', x: u.x, z: u.z })
+        break
+      }
+    }
+    h.cds[id] = this.skillCooldown(id)
+    return true
+  }
+
+  // -------------------------------------------------------------- simulation
+  step() {
+    if (this.phase === 'won' || this.phase === 'lost') return
+    const dt = STEP
+    this.time += dt
+    if (this.rallyT > 0) this.rallyT -= dt
+    if (this.warpT > 0 && (this.warpT -= dt) <= 0) this.warpF = 1
+    for (let i = 0; i < this.delayed.length; i++) {
+      const item = this.delayed[i]
+      item.t -= dt
+      if (item.t <= 0) { this.delayed.splice(i--, 1); item.run() }
+    }
+    this.updateWaves(dt)
+    this.updateCameo(dt)
+    this.updateEnemies(dt)
+    this.updateHero(dt)
+    this.updateUnits(dt)
+    this.updateTowers(dt)
+    this.updateBalloons(dt)
+    this.updateProjectiles(dt)
+    this.updateZones(dt)
+    this.updatePosts(dt)
+    this.updateBarriers(dt)
+    this.cleanup()
+    if (this.lives <= 0 && this.phase === 'play') {
+      this.lives = 0
+      this.phase = 'lost'
+      this.emit({ t: 'defeat' })
+    } else if (this.phase === 'play' && this.wave >= this.waveCount && !this.queue.length && !this.enemies.length && !this.cameo) {
+      this.phase = 'won'
+      this.emit({ t: 'victory', stars: starsFor(this.lives, this.maxLives) })
+    }
+  }
+
+  private later(t: number, run: () => void) { this.delayed.push({ t, run }) }
+
+  private updateWaves(dt: number) {
+    if (this.phase !== 'play') return
+    while (this.queue.length && this.queue[0].t <= this.time) {
+      const next = this.queue.shift()!
+      this.spawnEnemy(next.kind, next.path, 0)
+    }
+    if (this.wave < this.waveCount && !this.queue.length) {
+      if (this.nextWaveT < 0) this.nextWaveT = WAVE_GAP
+      this.nextWaveT -= dt
+      if (!this.enemies.length) this.nextWaveT = Math.min(this.nextWaveT, 6)
+      if (this.nextWaveT <= 0) this.startWave(0)
+    }
+  }
+
+  spawnEnemy(kind: string, path: number, dist: number, lateral?: number) {
+    const def = ENEMIES[kind]
+    let hp = def.hp * this.level.hpMul * this.waveHp
+    if (def.boss) hp *= bossHealthScale(this.n, def.boss) * (this.level.bossHpMul ?? 1)
+    const rand = () => this.rng()
+    const cd = (v?: { cd: number }) => (v ? v.cd * (.45 + rand() * .4) : 0)
+    const e: Enemy = {
+      id: this.id(), kind, def, hp, maxHp: hp, path, dist, lateral: lateral ?? (def.boss || def.flying ? 0 : (rand() - .5) * 1.2),
+      x: 0, y: 0, z: 0, heading: 0, slowF: 1, slowT: 0, aura: 1, stunT: 0, rootT: 0, burnDps: 0, burnT: 0, boom: null,
+      poisonDps: 0, poisonT: 0, shred: 0, shredT: 0, mrShred: 0, mrShredT: 0, mark: 0, markT: 0, hasteMul: 1, hasteT: 0, shieldT: 0,
+      pauseT: 0, roarT: def.boss ? 3.5 : Infinity, chargeT: 0, raged: false, revived: false,
+      blockUnit: -1, blockBarrier: -1, lead: -1, leadT: 0, attackT: def.interval * rand(), attackAnim: 9,
+      cds: { heal: cd(def.heal), summon: cd(def.summon), disable: cd(def.disable), stomp: cd(def.stomp), haste: cd(def.haste), shield: cd(def.shield),
+        jam: def.jam ? 6 + def.jam.cd * .3 * rand() : 0, hurl: def.hurl ? 2 + def.hurl.cd * .4 * rand() : 0, shoot: def.ranged ? def.ranged.cd * rand() : 0,
+        charge: cd(def.charge), dash: def.dash ? 5 + def.dash.cd * .4 * rand() : 0 },
+      guard: 0,
+      flash: 0, moving: true, dead: false, age: 0, dmgMul: (1 + .025 * (this.n - 1)) * this.level.dmgMul, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
+    }
+    this.place(e)
+    this.enemies.push(e)
+    this.enemyById.set(e.id, e)
+    if (def.boss) this.emit({ t: 'boss', kind, tier: def.boss })
+    return e
+  }
+
+  private place(e: Enemy) {
+    const s = samplePath(this.paths[e.path], e.dist, this.tmp)
+    e.x = s.x - s.dz * e.lateral
+    e.z = s.z + s.dx * e.lateral
+    e.y = e.def.flying ? 2.1 + Math.sin(this.time * 2.6 + e.id) * .18 : 0
+    if (e.blockUnit < 0 && e.blockBarrier < 0) e.heading = Math.atan2(s.dx, s.dz)
+  }
+
+  private updateEnemies(dt: number) {
+    // Guards shield everyone around them; the strongest guard in reach counts.
+    for (const e of this.enemies) e.guard = 0
+    for (const g of this.enemies) {
+      const guard = g.def.guard
+      if (!guard || g.dead) continue
+      const r2 = guard.r * guard.r
+      for (const o of this.enemies) if (!o.dead && dist2(o.x, o.z, g.x, g.z) <= r2) o.guard = Math.max(o.guard, guard.reduce)
+    }
+    for (let i = 0; i < this.enemies.length; i++) {
+      const e = this.enemies[i]
+      if (e.dead) continue
+      e.age += dt
+      e.flash = Math.max(0, e.flash - dt)
+      e.attackAnim += dt
+      if (e.slowT > 0) e.slowT -= dt
+      if (e.stunT > 0) e.stunT -= dt
+      if (e.rootT > 0) e.rootT -= dt
+      if (e.shredT > 0 && (e.shredT -= dt) <= 0) e.shred = 0
+      if (e.mrShredT > 0 && (e.mrShredT -= dt) <= 0) e.mrShred = 0
+      if (e.markT > 0 && (e.markT -= dt) <= 0) e.mark = 0
+      if (e.hasteT > 0 && (e.hasteT -= dt) <= 0) e.hasteMul = 1
+      if (e.shieldT > 0) e.shieldT -= dt
+      if (e.pauseT > 0) e.pauseT -= dt
+      if (e.chargeT > 0) e.chargeT -= dt
+      if (e.burnT > 0) {
+        e.burnT -= dt
+        this.damage(e, e.burnDps * dt, 'magic', null, 0)
+        if (e.burnT <= 0) e.boom = null
+      }
+      if (e.poisonT > 0) {
+        e.poisonT -= dt
+        this.damage(e, e.poisonDps * dt, 'true', null, 0)
+      }
+      if (e.dead) continue
+      // A boss regrows its share of the health it was given; others scale with the level.
+      if (e.def.regen) e.hp = Math.min(e.maxHp, e.hp + e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt)
+      this.enemyAbilities(e, dt)
+      if (e.dead) continue
+      if (e.def.boss && (e.roarT -= dt) <= 0 && e.stunT <= 0) this.roar(e)
+      const blocker = e.blockUnit >= 0 ? this.unitById.get(e.blockUnit) : undefined
+      const wall = e.blockBarrier >= 0 ? this.barriers.find(b => b.id === e.blockBarrier) : undefined
+      if (e.blockUnit >= 0 && (!blocker || blocker.dead)) e.blockUnit = -1
+      if (e.blockBarrier >= 0 && !wall) e.blockBarrier = -1
+      const disabled = e.stunT > 0
+      const shooting = !blocker && !wall && e.def.ranged ? this.enemyShoot(e, dt, disabled) : false
+      if (blocker && !blocker.dead) {
+        e.moving = false
+        e.heading = Math.atan2(blocker.x - e.x, blocker.z - e.z)
+        if (!disabled) this.enemyAttack(e, dt, blocker, null)
+      } else if (wall) {
+        e.moving = false
+        if (!disabled) this.enemyAttack(e, dt, null, wall)
+      } else if (shooting) {
+        e.moving = false
+      } else {
+        const slow = Math.min(e.slowT > 0 ? e.slowF : 1, e.aura) * (this.warpT > 0 ? this.warpF : 1)
+        let speed = e.def.speed * slow * e.hasteMul * (e.chargeT > 0 ? e.def.charge!.mul : 1) * (e.raged ? e.def.rage!.mul : 1)
+        if (disabled || e.pauseT > 0 || (e.rootT > 0 && !e.def.flying)) speed = 0
+        e.moving = speed > 0
+        let next = e.dist + speed * dt
+        // Escorts keep behind the ally they guard: healers stay out of melee, drummers inside the column,
+        // marksmen shoot over the front line. One that got ahead waits for its ally to pass.
+        if (e.def.escort && !e.def.flying) {
+          if ((e.leadT -= dt) <= 0) { e.leadT = 1; e.lead = this.findLeader(e) }
+          const lead = e.lead >= 0 ? this.enemyById.get(e.lead) : undefined
+          if (lead && !lead.dead && lead.path === e.path) {
+            const hold = lead.dist - (1.1 + (e.id % 3) * .35)
+            if (next > hold) next = Math.max(e.dist, Math.min(next, hold))
+            e.moving = next > e.dist + 1e-4
+          } else e.lead = -1
+        }
+        if (!e.def.flying && !e.def.ethereal) {
+          for (const b of this.barriers) {
+            if (b.kind === 'spikes') continue
+            const at = b.block[e.path]
+            if (at === null || at === undefined) continue
+            const stop = at - .75 - Math.abs(e.lateral) * .2
+            if (e.dist <= stop + .01 && next > stop) { next = stop; e.blockBarrier = b.id; break }
+          }
+        }
+        e.dist = next
+        if (e.dist >= this.paths[e.path].length - .15) { this.leak(e); continue }
+      }
+      e.aura = 1
+      this.place(e)
+      if (e.def.fuse) this.tryFuse(e)
+    }
+  }
+
+  /** The toughest ground ally close to an escort on its road, ahead of it or a little behind. */
+  private findLeader(e: Enemy) {
+    let best: Enemy | null = null
+    for (const o of this.enemies) {
+      if (o.dead || o === e || o.path !== e.path || o.def.escort || o.def.flying || o.def.traits.includes('swarm')) continue
+      if (o.maxHp < e.maxHp * 1.4 || o.dist < e.dist - 6 || o.dist > e.dist + 7) continue
+      if (!best || o.maxHp > best.maxHp) best = o
+    }
+    return best ? best.id : -1
+  }
+
+  /** A ranged enemy stops to shoot the nearest soldier, the hero, or a wall ahead on its road. */
+  private enemyShoot(e: Enemy, dt: number, disabled: boolean) {
+    const r = e.def.ranged!
+    e.cds.shoot -= dt
+    const flying = this.hero.dragonT > 0 ? this.hero.unit : null
+    let unit: Unit | null = null, best = r.range * r.range
+    for (const u of this.units) {
+      if (u.dead || u === flying) continue
+      const d = dist2(u.x, u.z, e.x, e.z)
+      if (d <= best) { best = d; unit = u }
+    }
+    let wall: Barrier | null = null
+    if (!unit) {
+      let ahead = r.range
+      for (const b of this.barriers) {
+        const at = b.block[e.path]
+        if (b.kind === 'spikes' || at === null || at === undefined) continue
+        const gap = at - e.dist
+        if (gap > 0 && gap <= ahead) { ahead = gap; wall = b }
+      }
+    }
+    if (!unit && !wall) return false
+    const tx = unit ? unit.x : wall!.x, tz = unit ? unit.z : wall!.z
+    e.heading = Math.atan2(tx - e.x, tz - e.z)
+    if (disabled || e.cds.shoot > 0) return true
+    e.cds.shoot = r.cd
+    e.attackAnim = 0
+    const dmg = this.roll(r.dmg) * e.dmgMul
+    const y = e.def.height * .7
+    this.emit({ t: 'enemyShot', x: e.x, y, z: e.z, tx, ty: unit ? .8 : 1, tz })
+    const target = unit, block = wall
+    this.later(.25, () => {
+      if (target) { if (!target.dead) this.hurtUnit(target, dmg, null) }
+      else if (block && this.barriers.includes(block)) {
+        // Bolts tear through timber and stone: walls take extra damage from marksmen.
+        block.hp -= dmg * 1.6 * (1 - block.armor * .5)
+        if (block.hp <= 0) this.breakBarrier(block)
+      }
+    })
+    return true
+  }
+
+  /** Two fusing kinds that meet merge into a stronger one that keeps their share of health. */
+  private tryFuse(e: Enemy) {
+    const fuse = e.def.fuse!
+    const r2 = fuse.r * fuse.r
+    for (const o of this.enemies) {
+      if (o.dead || o.kind !== fuse.with || o.path !== e.path || dist2(o.x, o.z, e.x, e.z) > r2) continue
+      const lead = o.dist > e.dist ? o : e
+      const share = (e.hp / e.maxHp + o.hp / o.maxHp) / 2
+      for (const part of [e, o]) { part.dead = true; this.releaseEnemy(part) }
+      const fused = this.spawnEnemy(fuse.into, lead.path, lead.dist, (e.lateral + o.lateral) / 2)
+      fused.hp = Math.max(1, fused.maxHp * Math.min(1, share + .15))
+      fused.slowT = 0
+      this.emit({ t: 'fuse', kind: fuse.into, x: fused.x, z: fused.z })
+      return
+    }
+  }
+
+  private enemyAbilities(e: Enemy, dt: number) {
+    const def = e.def
+    const near = (r: number) => this.enemies.filter(o => !o.dead && dist2(o.x, o.z, e.x, e.z) <= r * r)
+    if (def.heal && (e.cds.heal -= dt) <= 0) {
+      const hurt = near(def.heal.r).filter(o => o.hp < o.maxHp * .95)
+      if (hurt.length && def.heal.beam) {
+        // A mender pours the whole heal into the ally in the worst shape.
+        const worst = hurt.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a))
+        worst.hp = Math.min(worst.maxHp, worst.hp + def.heal.amount * this.level.hpMul * (worst.def.boss ? .5 : 1))
+        this.emit({ t: 'mend', x: e.x, y: e.def.height * 1.05, z: e.z, tx: worst.x, ty: worst.y + worst.def.height * .6, tz: worst.z })
+        e.cds.heal = def.heal.cd
+      } else if (hurt.length) {
+        for (const o of hurt) o.hp = Math.min(o.maxHp, o.hp + def.heal.amount * this.level.hpMul)
+        this.emit({ t: 'ability', kind: 'heal', x: e.x, z: e.z, r: def.heal.r })
+        e.cds.heal = def.heal.cd
+      } else e.cds.heal = .6
+    }
+    if (def.hurl && e.stunT <= 0 && (e.cds.hurl -= dt) <= 0) {
+      const path = this.paths[e.path]
+      const land = Math.min(path.length - 4, e.dist + def.hurl.ahead)
+      if (land > e.dist + 2) {
+        e.pauseT = Math.max(e.pauseT, .7)
+        e.attackAnim = 0
+        const route = e.path
+        for (let k = 0; k < def.hurl.count; k++) {
+          const at = land - k * .6, lateral = (this.rng() - .5) * 1.2
+          const s = samplePath(path, at, this.tmp)
+          const dur = .85 + k * .1
+          // The imp leaves from the hurler's raised right fist (model x .44, height 1.92 of its 2.05).
+          const hand = .44 * e.def.scale
+          this.emit({ t: 'hurl', kind: def.hurl.kind, x: e.x + Math.cos(e.heading) * hand, y: e.def.height * .94, z: e.z - Math.sin(e.heading) * hand,
+            tx: s.x - s.dz * lateral, tz: s.z + s.dx * lateral, dur })
+          this.later(dur, () => {
+            if (this.phase !== 'play') return
+            const imp = this.spawnEnemy(def.hurl!.kind, route, at, lateral)
+            imp.stunT = .2
+          })
+        }
+        e.cds.hurl = def.hurl.cd
+      } else e.cds.hurl = 1
+    }
+    if (def.summon && (e.cds.summon -= dt) <= 0) {
+      for (let i = 0; i < def.summon.count; i++) {
+        const minion = this.spawnEnemy(def.summon.kind, e.path, Math.max(0, e.dist - .4 - i * .5), (this.rng() - .5) * 1.4)
+        minion.bounty *= .5
+      }
+      this.emit({ t: 'ability', kind: 'summon', x: e.x, z: e.z, r: 1.6 })
+      e.cds.summon = def.summon.cd
+    }
+    if (def.disable && (e.cds.disable -= dt) <= 0) {
+      const r2 = def.disable.r * def.disable.r
+      let any = false
+      for (const t of this.towers) {
+        if (t && t.disabledT <= 0 && dist2(t.x, t.z, e.x, e.z) <= r2) { t.disabledT = def.disable.dur; any = true }
+      }
+      if (any) {
+        this.emit({ t: 'ability', kind: 'disable', x: e.x, z: e.z, r: def.disable.r })
+        e.cds.disable = def.disable.cd
+      } else e.cds.disable = .6
+    }
+    if (def.jam && (e.cds.jam -= dt) <= 0) e.cds.jam = this.hurlJam(e, def.jam) ? def.jam.cd : .8
+    if (def.stomp && (e.cds.stomp -= dt) <= 0) {
+      const r2 = def.stomp.r * def.stomp.r
+      const flying = this.hero.dragonT > 0 ? this.hero.unit : null
+      const victims = this.units.filter(u => !u.dead && u !== flying && dist2(u.x, u.z, e.x, e.z) <= r2)
+      if (victims.length) {
+        for (const u of victims) {
+          u.stunT = Math.max(u.stunT, def.stomp.stun)
+          this.hurtUnit(u, def.stomp.dmg * e.dmgMul, null)
+        }
+        this.emit({ t: 'ability', kind: 'stomp', x: e.x, z: e.z, r: def.stomp.r })
+        e.cds.stomp = def.stomp.cd
+      } else e.cds.stomp = .6
+    }
+    if (def.haste && (e.cds.haste -= dt) <= 0) {
+      for (const o of near(def.haste.r)) { o.hasteMul = def.haste.mul; o.hasteT = def.haste.dur }
+      this.emit({ t: 'ability', kind: 'haste', x: e.x, z: e.z, r: def.haste.r })
+      e.cds.haste = def.haste.cd
+    }
+    if (def.shield && (e.cds.shield -= dt) <= 0) {
+      e.shieldT = def.shield.dur
+      this.emit({ t: 'ability', kind: 'shield', x: e.x, z: e.z, r: 1.5 })
+      e.cds.shield = def.shield.cd
+    }
+    const path = this.paths[e.path]
+    if (def.charge && (e.cds.charge -= dt) <= 0) {
+      // A charge shakes off whoever holds it and runs through soldiers until it ends; never into the castle gate.
+      if (e.stunT <= 0 && e.pauseT <= 0 && !e.def.flying && e.dist < path.length - 9) {
+        this.releaseEnemy(e)
+        e.chargeT = def.charge.dur
+        this.emit({ t: 'ability', kind: 'charge', x: e.x, z: e.z, r: 1.6 })
+        e.cds.charge = def.charge.cd
+      } else e.cds.charge = .8
+    }
+    if (def.dash && (e.cds.dash -= dt) <= 0) {
+      const to = Math.min(path.length - 7, e.dist + def.dash.dist)
+      if (e.stunT <= 0 && to > e.dist + 1) {
+        // A burrow goes under soldiers and walls, a blink jumps over them; either way the boss comes up further down its road.
+        this.emit({ t: 'ability', kind: def.dash.style, x: e.x, z: e.z, r: 1.4 })
+        this.releaseEnemy(e)
+        e.dist = to
+        this.place(e)
+        e.pauseT = Math.max(e.pauseT, .6)
+        this.emit({ t: 'ability', kind: def.dash.style === 'burrow' ? 'surface' : 'blink', x: e.x, z: e.z, r: 1.6 })
+        e.cds.dash = def.dash.cd
+      } else e.cds.dash = 1
+    }
+    if (def.rage && !e.raged && e.hp < e.maxHp * def.rage.at) {
+      // Once, when badly hurt: it bellows, then moves and hits harder for the rest of the fight.
+      e.raged = true
+      e.dmgMul *= def.rage.mul
+      this.emit({ t: 'ability', kind: 'rage', x: e.x, z: e.z, r: 2.2 })
+      this.roar(e)
+    }
+  }
+
+  private enemyAttack(e: Enemy, dt: number, unit: Unit | null, wall: Barrier | null) {
+    e.attackT -= dt
+    if (e.attackT > 0) return
+    e.attackT = e.def.interval
+    e.attackAnim = 0
+    const dmg = this.roll(e.def.dmg) * e.dmgMul
+    if (unit) {
+      this.hurtUnit(unit, dmg, e)
+    } else if (wall) {
+      wall.hp -= dmg * (1 - wall.armor)
+      if (wall.hp <= 0) this.breakBarrier(wall)
+    }
+  }
+
+  private hurtUnit(u: Unit, dmg: number, attacker: Enemy | null) {
+    if (u.dead) return
+    if (u.stats?.dodge && this.rng() < u.stats.dodge) return
+    u.hp -= dmg * (1 - Math.min(.85, u.armor))
+    if (u.role === 'hero') this.hero.hurtT = 0
+    if (attacker && u.stats?.thorns) this.damage(attacker, dmg * u.stats.thorns, 'true', null, 0)
+    if (u.hp <= 0) this.unitDies(u)
+  }
+
+  private leak(e: Enemy) {
+    e.dead = true
+    this.lives -= e.def.lives
+    this.stats.leaked += e.def.lives
+    this.releaseEnemy(e)
+    this.emit({ t: 'leak', lives: e.def.lives, x: e.x, z: e.z })
+  }
+
+  /** Applies mitigation and returns the damage dealt. */
+  damage(e: Enemy, amount: number, type: DamageType, tower: Tower | null, armorPen: number, byHero = false): number {
+    if (e.dead || amount <= 0) return 0
+    let a = amount
+    const shield = e.def.shield
+    if (e.shieldT > 0 && shield && (shield.type === 'all' || shield.type === type)) a *= .25
+    if (e.guard > 0 && type !== 'true') a *= 1 - e.guard
+    if (type === 'physical') a *= 1 - Math.max(0, e.def.armor - e.shred) * (1 - armorPen)
+    else if (type === 'magic') a *= 1 - Math.max(0, e.def.mr - e.mrShred)
+    a *= 1 + e.mark
+    e.hp -= a
+    if (a > 1) e.flash = .1
+    if (tower) tower.damage += a
+    if (e.hp <= 0) this.kill(e, tower, byHero)
+    return a
+  }
+
+  private kill(e: Enemy, tower: Tower | null, byHero: boolean) {
+    if (e.def.revive && !e.revived) {
+      // The first fall does not count: the boss gets up again with part of its health, and pays out only at the second.
+      e.revived = true
+      e.hp = e.maxHp * e.def.revive.hp
+      e.burnT = 0; e.poisonT = 0; e.boom = null; e.chargeT = 0
+      e.pauseT = Math.max(e.pauseT, 2.2)
+      this.emit({ t: 'ability', kind: 'revive', x: e.x, z: e.z, r: 2.4 })
+      return
+    }
+    e.dead = true
+    e.hp = 0
+    this.releaseEnemy(e)
+    this.bountyCarry += e.bounty
+    const pay = Math.floor(this.bountyCarry + 1e-9)
+    this.bountyCarry -= pay
+    this.gold += pay
+    this.stats.earned += pay
+    this.stats.kills++
+    if (e.def.boss) this.stats.bossKills++
+    if (byHero) this.stats.heroKills++
+    if (tower) tower.kills++
+    const share = e.def.boss ? 1 : 1 / (this.level.crowd ?? 1)
+    this.gainXp(e.def.bounty * XP_RATE * share * (byHero ? 1.6 : 1) * (e.kind === 'spiderling' ? .3 : 1))
+    this.emit({ t: 'kill', x: e.x, y: e.y, z: e.z, boss: e.def.boss ?? 0, gold: pay, kind: e.kind })
+    if (e.def.spawnOnDeath) {
+      for (let i = 0; i < e.def.spawnOnDeath.count; i++) {
+        this.spawnEnemy(e.def.spawnOnDeath.kind, e.path, Math.max(0, e.dist - i * .35), e.lateral + (i - .5) * .6)
+      }
+    }
+    if (e.def.dismount) {
+      // The mount falls; its rider picks itself up and carries on from the same spot.
+      const rider = this.spawnEnemy(e.def.dismount.kind, e.path, e.dist, e.lateral)
+      rider.stunT = .6
+      this.emit({ t: 'dismount', kind: e.kind, x: e.x, z: e.z, heading: e.heading })
+    }
+    if (e.boom && e.burnT > 0) {
+      const boom = e.boom
+      e.boom = null
+      this.emit({ t: 'fx', name: 'fireburst', x: e.x, z: e.z, r: boom.r })
+      for (const o of this.enemies) {
+        if (!o.dead && o !== e && dist2(o.x, o.z, e.x, e.z) <= boom.r * boom.r) this.damage(o, boom.dmg, 'magic', null, 0)
+      }
+    }
+    if (!e.def.flying && !e.def.boss) this.tryRaise(e)
+  }
+
+  private tryRaise(e: Enemy) {
+    for (const t of this.towers) {
+      const s = t?.stats.soldiers
+      if (!t || !s?.raise) continue
+      if (dist2(t.rallyX, t.rallyZ, e.x, e.z) > (t.stats.range + 1) ** 2) continue
+      if (this.units.filter(u => u.role === 'raised' && u.tower === t.id && !u.dead).length >= 6) continue
+      if (this.rng() >= s.raise) continue
+      const u = this.makeUnit('raised', 'skeleton', t.id, -1, e.x, e.z, { hp: s.hp * .7, dmg: s.dmg, armor: s.armor, interval: s.interval, speed: 2.4 })
+      u.stats = s
+      u.anchorX = e.x
+      u.anchorZ = e.z
+      u.leash = 2.8
+      u.lifeT = 15
+      u.tint = '#b58cff'
+      this.emit({ t: 'fx', name: 'soul', x: e.x, z: e.z })
+      return
+    }
+  }
+
+  private gainXp(xp: number) {
+    const h = this.hero
+    h.xp = Math.min(heroXpFor(HERO_MAX_LEVEL), h.xp + xp * this.xpBoost)
+    while (h.level < HERO_MAX_LEVEL && h.xp >= heroXpFor(h.level + 1)) {
+      h.level++
+      h.points++
+      const s = heroStats(h.level, h.id)
+      const u = h.unit
+      const ratio = u.dead ? 1 : u.hp / u.maxHp
+      u.maxHp = s.hp * this.vigor * this.heroPower
+      u.hp = u.maxHp * Math.min(1, ratio + .25)
+      u.dmg = [s.dmg[0] * this.heroPower, s.dmg[1] * this.heroPower]
+      u.armor = s.armor
+      this.emit({ t: 'heroLevel', level: h.level })
+      if (h.level >= HERO_SKILLS.dragon.unlock && h.ranks.dragon === 0) {
+        h.ranks = { ...h.ranks, dragon: 1 }
+        this.emit({ t: 'unlock', skill: 'dragon' })
+      }
+    }
+  }
+
+  private releaseEnemy(e: Enemy) {
+    if (e.blockUnit >= 0) {
+      const u = this.unitById.get(e.blockUnit)
+      if (u) u.engaged = u.engaged.filter(id => id !== e.id)
+      e.blockUnit = -1
+    }
+    e.blockBarrier = -1
+  }
+  private release(u: Unit) {
+    for (const id of u.engaged) {
+      const e = this.enemyById.get(id)
+      if (e && e.blockUnit === u.id) e.blockUnit = -1
+    }
+    u.engaged = []
+    u.target = -1
+  }
+
+  // ------------------------------------------------------------- status helpers
+  slow(e: Enemy, f: number, t: number) {
+    const resist = e.def.slowResist ?? (e.def.boss ? .5 : 0)
+    const eff = 1 - (1 - f) * (1 - resist)
+    e.slowF = e.slowT > 0 ? Math.min(e.slowF, eff) : eff
+    e.slowT = Math.max(e.slowT, t)
+  }
+  stun(e: Enemy, t: number) {
+    if (e.def.boss && e.def.boss >= 2) return
+    e.stunT = Math.max(e.stunT, e.def.boss ? t * .5 : t)
+  }
+  root(e: Enemy, t: number) {
+    if (e.def.flying || e.def.boss) return
+    e.rootT = Math.max(e.rootT, t)
+  }
+  burn(e: Enemy, dps: number, t: number, boom: { dmg: number; r: number } | null) {
+    e.burnDps = e.burnT > 0 ? Math.max(e.burnDps, dps) : dps
+    e.burnT = Math.max(e.burnT, t)
+    if (boom) e.boom = boom
+  }
+  private pushBack(e: Enemy, d: number) {
+    if (e.def.boss) return
+    this.releaseEnemy(e)
+    e.dist = Math.max(0, e.dist - d)
+    this.place(e)
+  }
+
+  // -------------------------------------------------------------------- hero
+  private updateHero(dt: number) {
+    const h = this.hero
+    const u = h.unit
+    for (const id of Object.keys(h.cds) as HeroSkillId[]) if (h.cds[id] > 0) h.cds[id] = Math.max(0, h.cds[id] - dt)
+    if (h.dragonT > 0 && (u.dead || (h.dragonT -= dt) <= 0)) {
+      h.dragonT = 0
+      h.home = { x: u.x, z: u.z }
+      this.emit({ t: 'dragon', action: 'end', x: u.x, z: u.z })
+    }
+    if (u.dead) {
+      h.respawnT -= dt
+      if (h.respawnT <= 0) {
+        const gate = this.gate()
+        u.dead = false
+        u.hp = u.maxHp
+        u.x = gate.x
+        u.z = gate.z
+        h.home = { x: gate.x, z: gate.z }
+        h.order = null
+        this.emit({ t: 'heroRespawn', x: u.x, z: u.z })
+      }
+      return
+    }
+    h.hurtT += dt
+    if (h.hurtT > 3 && !u.engaged.length) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .04 * dt)
+    if (h.dragonT > 0) { this.updateDragon(dt); return }
+    if (u.stunT > 0) { u.stunT -= dt; u.moving = false; return }
+    u.attackAnim += dt
+    // A wall order always keeps the hero walking to it.
+    if (h.build && !h.order) h.order = { x: h.build.x, z: h.build.z }
+    if (h.order) {
+      const dx = h.order.x - u.x, dz = h.order.z - u.z
+      const d = Math.hypot(dx, dz)
+      if (h.build && Math.hypot(h.build.x - u.x, h.build.z - u.z) < 1.3) {
+        u.moving = false
+        h.buildT += dt
+        if (h.buildT >= .8) {
+          this.finishBarrier(h.build)
+          h.build = null
+          h.buildT = 0
+          h.order = null
+          h.home = { x: u.x, z: u.z }
+        }
+        return
+      }
+      const move = u.speed * dt
+      if (d <= move) {
+        u.x = h.order.x
+        u.z = h.order.z
+        if (!h.build) { h.order = null; h.home = { x: u.x, z: u.z } }
+      } else {
+        u.x += dx / d * move
+        u.z += dz / d * move
+        u.heading = Math.atan2(dx, dz)
+      }
+      u.moving = true
+      return
+    }
+    u.moving = false
+    if (h.harvest >= 0 && this.updateHarvest(dt)) return
+    if (this.unitCombat(u, dt, h.home.x, h.home.z)) return
+    // Ranged attack: each hero's own shot (light spears, arrows, bolts or spells) reaches both air and ground units.
+    h.rangedT -= dt
+    const s = heroStats(h.level, h.id)
+    if (h.rangedT <= 0) {
+      const target = this.nearestEnemy(u.x, u.z, s.rangedRange, true, true)
+      if (target) {
+        h.rangedT = s.rangedInterval / (this.rallyT > 0 ? this.rallyMul : 1)
+        u.heading = Math.atan2(target.x - u.x, target.z - u.z)
+        u.attackAnim = 0
+        const shot = h.def.shot
+        this.launchHoming(shot.style, null, u, null, u.x, 1.4, u.z, target, shot.style === 'arrow' ? 20 : 15,
+          this.roll(u.dmg) * s.rangedMul * this.power, shot.type, 0)
+      }
+    }
+    // Drift back home after a chase.
+    const back = Math.hypot(h.home.x - u.x, h.home.z - u.z)
+    if (back > .2 && !u.engaged.length && u.target < 0) this.walk(u, h.home.x, h.home.z, dt)
+  }
+
+  /** Chops the ordered node; returns true while the hero is busy with it. */
+  private updateHarvest(dt: number) {
+    const h = this.hero
+    const u = h.unit
+    const node = this.nodes[h.harvest]
+    if (!node?.alive) { h.harvest = -1; return false }
+    if (this.unitCombat(u, dt, h.home.x, h.home.z)) return true
+    const d = Math.hypot(node.x - u.x, node.z - u.z)
+    if (d > node.r + 1.05) { this.walk(u, h.home.x, h.home.z, dt); return true }
+    u.moving = false
+    u.heading = Math.atan2(node.x - u.x, node.z - u.z)
+    h.chopT -= dt
+    if (h.chopT > 0) return true
+    h.chopT = .7
+    u.attackAnim = 0
+    node.hits--
+    if (node.hits > 0) {
+      this.emit({ t: 'chop', node: node.id, kind: node.kind, x: node.x, z: node.z })
+      return true
+    }
+    node.alive = false
+    // Before the first wave the hero may only gather a little, so nobody farms the map bare before the fight.
+    const gold = this.wave === 0 ? Math.max(0, Math.min(node.gold, PREP_HARVEST_CAP - this.prepHarvest)) : node.gold
+    if (this.wave === 0) this.prepHarvest += gold
+    this.gold += gold
+    this.stats.earned += gold
+    this.emit({ t: 'harvest', node: node.id, kind: node.kind, gold, x: node.x, z: node.z })
+    if (this.wave === 0 && this.prepHarvest >= PREP_HARVEST_CAP) this.emit({ t: 'harvestCap', cap: PREP_HARVEST_CAP })
+    h.harvest = -1
+    h.home = { x: u.x, z: u.z }
+    return true
+  }
+  /** True while the hero has gathered all the gold allowed before the first wave. */
+  harvestCapped() { return this.wave === 0 && this.prepHarvest >= PREP_HARVEST_CAP }
+
+  /** Dragon form: flies over everything, cannot be held, and breathes fire on ground and air. */
+  private updateDragon(dt: number) {
+    const h = this.hero
+    const u = h.unit
+    u.stunT = 0
+    u.attackAnim += dt
+    if (u.engaged.length) this.release(u)
+    if (h.order) {
+      const dx = h.order.x - u.x, dz = h.order.z - u.z
+      const d = Math.hypot(dx, dz)
+      const move = u.speed * 1.55 * dt
+      if (d <= move) { u.x = h.order.x; u.z = h.order.z; h.order = null; h.home = { x: u.x, z: u.z } }
+      else { u.x += dx / d * move; u.z += dz / d * move; u.heading = Math.atan2(dx, dz) }
+      u.moving = true
+    } else u.moving = false
+    h.fireT -= dt
+    if (h.fireT > 0) return
+    const target = this.nearestEnemy(u.x, u.z, 6.5, true, true)
+    if (!target) return
+    h.fireT = .55
+    if (!h.order) u.heading = Math.atan2(target.x - u.x, target.z - u.z)
+    u.attackAnim = 0
+    const dmg = this.roll(u.dmg) * dragonPower(h.ranks.dragon) * this.power
+    this.launchHoming('dragon', null, u, null, u.x, 2.9, u.z, target, 17, dmg, 'magic', 0)
+  }
+
+  private finishBarrier(build: { kind: BarrierKind; x: number; z: number; paid: number }) {
+    const def = BARRIERS[build.kind]
+    if (this.barriers.length >= MAX_BARRIERS) { this.gold += build.paid; return }
+    let best = { path: 0, along: 0, away: Infinity }
+    const block = this.paths.map((path, p) => {
+      const hit = projectOnPath(path, build.x, build.z)
+      if (this.live[p] && hit.away < best.away) best = { path: p, ...hit }
+      return hit.away <= ROAD_HALF + .6 ? hit.along : null
+    })
+    const s = samplePath(this.paths[best.path], best.along, this.tmp)
+    const hp = def.hp * (build.kind === 'spikes' ? 1 : this.vigor)
+    const rot = Math.atan2(s.dx, s.dz)
+    const barrier: Barrier = {
+      id: this.id(), kind: build.kind, x: s.x, z: s.z, rot,
+      hp, maxHp: hp, armor: def.armor, charges: build.kind === 'spikes' ? def.hp : 0, tickT: 0, block,
+      cds: (def.turrets ?? []).map((_, i) => .4 + i * .2), aims: (def.turrets ?? []).map(() => rot + Math.PI),
+    }
+    this.barriers.push(barrier)
+    this.emit({ t: 'barrier', kind: build.kind, x: s.x, z: s.z })
+  }
+  private breakBarrier(b: Barrier) {
+    this.barriers = this.barriers.filter(o => o !== b)
+    for (const e of this.enemies) if (e.blockBarrier === b.id) e.blockBarrier = -1
+    this.emit({ t: 'barrierBreak', x: b.x, z: b.z, kind: b.kind })
+  }
+
+  // ------------------------------------------------------------------- units
+  private makeUnit(role: UnitRole, model: SoldierModel | 'hero', tower: number, slot: number, x: number, z: number,
+    s: { hp: number; dmg: [number, number]; armor: number; interval: number; speed: number }): Unit {
+    const u: Unit = {
+      id: this.id(), role, model, tower, slot, x, z, heading: 0, hp: s.hp, maxHp: s.hp, dmg: [...s.dmg] as [number, number],
+      armor: s.armor, interval: s.interval, speed: s.speed, attackT: .3, attackAnim: 9, stats: null,
+      anchorX: x, anchorZ: z, leash: 2.8, capacity: 1, engaged: [], target: -1, dead: false, respawnT: 0, stunT: 0,
+      lifeT: Infinity, chargeT: 0, stompT: 3, moving: false, scale: 1,
+    }
+    this.units.push(u)
+    this.unitById.set(u.id, u)
+    return u
+  }
+  private removeUnit(id: number) {
+    const u = this.unitById.get(id)
+    if (!u) return
+    this.release(u)
+    this.unitById.delete(id)
+    this.units = this.units.filter(o => o !== u)
+  }
+  private unitDies(u: Unit) {
+    if (u.dead) return
+    u.dead = true
+    u.hp = 0
+    this.release(u)
+    this.emit({ t: 'unitDeath', x: u.x, z: u.z, role: u.role })
+    if (u.stats?.deathNova && u.role !== 'hero') {
+      const nova = u.stats.deathNova
+      for (const e of this.enemies) if (!e.dead && dist2(e.x, e.z, u.x, u.z) <= nova.r * nova.r) this.damage(e, nova.dmg, 'magic', null, 0)
+      this.emit({ t: 'fx', name: 'darkblast', x: u.x, z: u.z, r: nova.r })
+    }
+    if (u.role === 'hero') {
+      this.hero.respawnT = Math.max(6, heroStats(this.hero.level, this.hero.id).respawn - Math.min(12, this.hero.level) * .4)
+      this.hero.order = null
+      this.cancelBuild()
+      this.emit({ t: 'heroDeath', x: u.x, z: u.z })
+    } else if (u.role === 'soldier' || u.role === 'special') {
+      u.respawnT = u.stats?.respawn ?? 10
+      if (u.role === 'special') u.respawnT *= 1.6
+    }
+  }
+
+  private defaultRally(p: Point, range: number): Point {
+    let best: { x: number; z: number; d: number } | null = null
+    for (const [i, path] of this.paths.entries()) {
+      if (!this.live[i]) continue
+      const hit = projectOnPath(path, p.x, p.z)
+      if (hit.away > range) continue
+      const s = samplePath(path, hit.along, this.tmp)
+      if (!best || hit.away < best.d) best = { x: s.x, z: s.z, d: hit.away }
+    }
+    return best ? { x: best.x, z: best.z } : { x: p.x, z: p.z + 1.5 }
+  }
+  private placeAnchor(u: Unit, tower: Tower) {
+    const count = Math.max(1, tower.units.length)
+    const a = (u.slot / count) * Math.PI * 2 + .4
+    const r = u.role === 'special' ? 0 : .75
+    u.anchorX = tower.rallyX + Math.cos(a) * r
+    u.anchorZ = tower.rallyZ + Math.sin(a) * r
+  }
+
+  /** Re-resolves stats after any purchase and keeps the soldier roster in sync. */
+  private refreshTower(tower: Tower) {
+    const old = tower.stats
+    tower.stats = applyTech(tower.kind, computeTowerStats(tower.kind, tower.level, tower.spec, tower.ranks), this.tech)
+    const actives = tower.stats.actives
+    tower.activeT = actives.map((a, i) => (old.actives[i] && tower.activeT[i] !== undefined ? tower.activeT[i] : a.cd * .4))
+    const s = tower.stats.soldiers
+    if (!s) return
+    const wanted = s.count + (s.special ? 1 : 0)
+    const door = { x: tower.x, z: tower.z + 1 }
+    while (tower.units.length < wanted) {
+      const slot = tower.units.length
+      const special = s.special && slot === s.count
+      const u = this.makeUnit(special ? 'special' : 'soldier', special ? s.special!.model : s.model, tower.id, slot, door.x, door.z,
+        { hp: 1, dmg: [1, 1], armor: 0, interval: 1, speed: 2.4 })
+      tower.units.push(u.id)
+    }
+    // The special unit always occupies the last slot.
+    tower.units.forEach((id, slot) => {
+      const u = this.unitById.get(id)
+      if (!u) return
+      const special = !!s.special && slot === wanted - 1
+      u.role = special ? 'special' : 'soldier'
+      u.slot = slot
+      u.stats = s
+      const maxHp = special ? s.special!.hp : s.hp
+      const ratio = u.dead ? 1 : u.hp / u.maxHp
+      u.model = special ? s.special!.model : s.model
+      u.maxHp = maxHp
+      u.hp = u.dead ? maxHp : Math.max(1, maxHp * ratio)
+      u.dmg = special ? [...s.special!.dmg] as [number, number] : [...s.dmg] as [number, number]
+      u.armor = special ? s.special!.armor : s.armor
+      u.interval = s.interval
+      u.speed = s.model === 'cavalry' ? 3.6 : special && s.special!.model === 'treant' ? 1.8 : s.model === 'elf' ? 2.8 : 2.4
+      u.capacity = special ? 2 : 1 + (s.multiBlock ?? 0)
+      u.leash = 2.8
+      u.scale = special ? (s.special!.model === 'skeleton' ? 1.9 : 1.15) : s.scale ?? 1
+      u.tint = special ? undefined : s.tint
+      this.placeAnchor(u, tower)
+    })
+  }
+
+  private nearestEnemy(x: number, z: number, range: number, air: boolean, ground: boolean, filter?: (e: Enemy) => boolean) {
+    let best: Enemy | null = null, bestD = range * range
+    for (const e of this.enemies) {
+      if (e.dead || (e.def.flying ? !air : !ground)) continue
+      if (filter && !filter(e)) continue
+      const d = dist2(e.x, e.z, x, z)
+      if (d <= bestD) { best = e; bestD = d }
+    }
+    return best
+  }
+
+  /** How far towards the far edge anyone can walk at x: the foot of a mountainside or the shore of the sea. */
+  private reachAt(x: number) {
+    const reach = this.level.map.reach
+    return reach ? edgeAt(reach, x) : -Infinity
+  }
+  private walk(u: Unit, x: number, z: number, dt: number) {
+    const dx = x - u.x, dz = z - u.z
+    const d = Math.hypot(dx, dz)
+    if (d < .05) { u.moving = false; return true }
+    const move = u.speed * dt
+    if (d <= move) { u.x = x; u.z = z } else { u.x += dx / d * move; u.z += dz / d * move }
+    // Walkers slide along the foot of a mountainside or the water's edge rather than climb or wade in.
+    const limit = this.reachAt(u.x)
+    if (u.z < limit) u.z = limit
+    u.heading = Math.atan2(dx, dz)
+    u.moving = true
+    return d <= move
+  }
+
+  /** Shared melee logic for soldiers, militia and the hero. Returns true when busy. */
+  private unitCombat(u: Unit, dt: number, cx: number, cz: number): boolean {
+    u.engaged = u.engaged.filter(id => { const e = this.enemyById.get(id); return !!e && !e.dead && e.blockUnit === u.id })
+    let target = u.engaged.length ? this.enemyById.get(u.engaged[0]) : undefined
+    if (!target && u.target >= 0) {
+      const t = this.enemyById.get(u.target)
+      if (t && !t.dead && dist2(t.x, t.z, cx, cz) <= (u.leash + 1.2) ** 2) target = t
+      else u.target = -1
+    }
+    if (!target) {
+      // Intercept the most advanced enemy nobody holds yet, else help a friend.
+      const leash2 = u.leash * u.leash
+      let free: Enemy | null = null, freeScore = -Infinity, assist: Enemy | null = null, assistD = Infinity
+      for (const e of this.enemies) {
+        if (e.dead || e.def.flying || e.def.ethereal) continue
+        if (dist2(e.x, e.z, cx, cz) > leash2) continue
+        if (e.blockUnit < 0 && e.blockBarrier < 0) {
+          const score = e.dist / this.paths[e.path].length - Math.sqrt(dist2(e.x, e.z, u.x, u.z)) * .01
+          if (score > freeScore) { free = e; freeScore = score }
+        } else {
+          const d = dist2(e.x, e.z, u.x, u.z)
+          if (d < assistD) { assist = e; assistD = d }
+        }
+      }
+      target = free ?? assist ?? undefined
+      if (target) u.target = target.id
+    }
+    if (!target) {
+      // Ranged soldiers shoot at anything in reach when nothing needs blocking.
+      const ranged = u.stats?.ranged
+      if (ranged && u.role !== 'hero') {
+        u.attackT -= dt * (this.rallyT > 0 ? this.rallyMul : 1)
+        const t = this.nearestEnemy(u.x, u.z, ranged.range, ranged.air, true)
+        if (t) {
+          u.heading = Math.atan2(t.x - u.x, t.z - u.z)
+          if (u.attackT <= 0) {
+            u.attackT = u.interval
+            u.attackAnim = 0
+            const dmg = this.roll(u.dmg) * ranged.dmgMul
+            this.launchHoming(ranged.type === 'magic' ? 'boneBolt' : 'elfArrow', null, u, null, u.x, .9, u.z, t, 14, dmg, ranged.type, 0)
+          }
+          return true
+        }
+      }
+      return false
+    }
+    const reach = .62 + target.def.scale * .3
+    const d = Math.sqrt(dist2(target.x, target.z, u.x, u.z))
+    const holds = target.blockUnit === u.id
+    if (!holds && target.blockUnit < 0 && target.blockBarrier < 0 && target.chargeT <= 0 && u.engaged.length < u.capacity && d < reach + .35) {
+      target.blockUnit = u.id
+      u.engaged.push(target.id)
+    }
+    if (d > reach) {
+      const k = (d - reach * .9) / d
+      this.walk(u, u.x + (target.x - u.x) * k, u.z + (target.z - u.z) * k, dt)
+      return true
+    }
+    u.moving = false
+    u.heading = Math.atan2(target.x - u.x, target.z - u.z)
+    u.attackT -= dt * (this.rallyT > 0 ? this.rallyMul : 1)
+    if (u.attackT <= 0) {
+      u.attackT = u.interval
+      u.attackAnim = 0
+      this.unitStrike(u, target)
+    }
+    return true
+  }
+
+  private unitStrike(u: Unit, target: Enemy) {
+    const s = u.stats
+    const hero = u.role === 'hero'
+    let dmg = this.roll(u.dmg) * (hero ? this.power : 1)
+    if (s?.crit && this.rng() < s.crit.chance) dmg *= s.crit.mult
+    if (s?.charge && u.chargeT <= 0) {
+      dmg *= s.charge.mult
+      u.chargeT = s.charge.cd
+      this.emit({ t: 'fx', name: 'slash', x: target.x, z: target.z, r: s.charge.line ?? 1 })
+      if (s.charge.line) {
+        const line = s.charge.line
+        for (const e of this.enemies) {
+          if (e !== target && !e.dead && !e.def.flying && dist2(e.x, e.z, target.x, target.z) <= line * line) this.damage(e, dmg * .6, 'physical', null, 0)
+        }
+      }
+    }
+    const dealt = this.damage(target, dmg, 'physical', null, 0, hero || !!u.summoned)
+    if (s?.magicAdd) this.damage(target, s.magicAdd, 'magic', null, 0)
+    if (s?.lifesteal) u.hp = Math.min(u.maxHp, u.hp + dealt * s.lifesteal)
+    if (s?.cleave) {
+      for (const e of this.enemies) {
+        if (e !== target && !e.dead && !e.def.flying && dist2(e.x, e.z, target.x, target.z) <= s.cleave.r * s.cleave.r) {
+          this.damage(e, dmg * s.cleave.frac, 'physical', null, 0)
+        }
+      }
+    }
+    if (s?.root && !target.dead && (!s.root.chance || this.rng() < s.root.chance)) this.root(target, s.root.t)
+    this.emit({ t: 'melee', x: target.x, z: target.z, hero })
+  }
+
+  private updateUnits(dt: number) {
+    for (const u of this.units) {
+      if (u.role === 'hero') continue
+      if (u.dead) {
+        if (u.role === 'soldier' || u.role === 'special') {
+          u.respawnT -= dt
+          const tower = this.towerById(u.tower)
+          if (u.respawnT <= 0 && tower && !this.jammed(tower)) {
+            u.dead = false
+            u.hp = u.maxHp
+            u.x = tower.x
+            u.z = tower.z + 1
+            u.stunT = 0
+          }
+        }
+        continue
+      }
+      if (u.lifeT !== Infinity) {
+        u.lifeT -= dt
+        if (u.lifeT <= 0) { u.dead = true; this.release(u); this.emit({ t: 'fx', name: 'poof', x: u.x, z: u.z }); continue }
+      }
+      u.attackAnim += dt
+      if (u.chargeT > 0) u.chargeT -= dt
+      if (u.stunT > 0) { u.stunT -= dt; u.moving = false; continue }
+      const s = u.stats
+      if (s?.regen && !u.engaged.length) u.hp = Math.min(u.maxHp, u.hp + s.regen * dt)
+      if (u.role === 'special' && s?.special?.stomp) {
+        u.stompT -= dt
+        if (u.stompT <= 0) {
+          const st = s.special.stomp
+          const hit = this.enemies.filter(e => !e.dead && !e.def.flying && dist2(e.x, e.z, u.x, u.z) <= st.r * st.r)
+          if (hit.length) {
+            for (const e of hit) { this.stun(e, st.stun); this.damage(e, u.dmg[1], 'physical', null, 0) }
+            this.emit({ t: 'fx', name: 'quake', x: u.x, z: u.z, r: st.r })
+            u.stompT = st.cd
+          } else u.stompT = .5
+        }
+      }
+      const tower = u.tower >= 0 ? this.towerById(u.tower) : null
+      const cx = u.role === 'soldier' || u.role === 'special' ? tower?.rallyX ?? u.anchorX : u.anchorX
+      const cz = u.role === 'soldier' || u.role === 'special' ? tower?.rallyZ ?? u.anchorZ : u.anchorZ
+      if (this.unitCombat(u, dt, cx, cz)) continue
+      this.walk(u, u.anchorX, u.anchorZ, dt)
+    }
+    // Temporary units leave once they are gone.
+    if (this.units.some(u => u.dead && (u.role === 'militia' || u.role === 'raised'))) {
+      for (const u of this.units) if (u.dead && (u.role === 'militia' || u.role === 'raised')) this.unitById.delete(u.id)
+      this.units = this.units.filter(u => !(u.dead && (u.role === 'militia' || u.role === 'raised')))
+    }
+  }
+
+  // ------------------------------------------------------------------ towers
+  private canHit(stats: TowerStats, e: Enemy) {
+    return e.def.flying ? stats.targets !== 'ground' : stats.targets !== 'air'
+  }
+  /** Enemies in range ordered by how close they are to the castle. */
+  inRange(tower: Tower, range = tower.stats.range, filter?: (e: Enemy) => boolean) {
+    const r2 = range * range
+    const list: Enemy[] = []
+    for (const e of this.enemies) {
+      if (e.dead || !this.canHit(tower.stats, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
+      if (filter && !filter(e)) continue
+      list.push(e)
+    }
+    list.sort((a, b) => (this.paths[a.path].length - a.dist) - (this.paths[b.path].length - b.dist))
+    return list
+  }
+  private first(tower: Tower) {
+    const s = tower.stats
+    const r2 = s.range * s.range
+    let best: Enemy | null = null, bestRemain = Infinity
+    for (const e of this.enemies) {
+      if (e.dead || !this.canHit(s, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
+      const remain = this.paths[e.path].length - e.dist
+      if (remain < bestRemain) { best = e; bestRemain = remain }
+    }
+    return best
+  }
+
+  private updateTowers(dt: number) {
+    for (const tower of this.towers) {
+      if (!tower) continue
+      tower.fireAnim += dt
+      if (tower.zoneCd > 0) tower.zoneCd -= dt
+      if (tower.buildT > 0) { tower.buildT -= dt; continue }
+      if (tower.ice > 0) {
+        tower.target = -1
+        if ((tower.meltT += dt) >= ICE_MELT) {
+          tower.meltT = 0
+          tower.ice--
+          this.emit({ t: 'chip', mode: 'ice', pad: tower.pad, left: tower.ice })
+          if (tower.ice <= 0) this.thaw(tower)
+        }
+        continue
+      }
+      if (this.padJams[tower.pad]) { tower.target = -1; continue }
+      const s = tower.stats
+      if (s.balloons) { this.crewBalloons(tower, s, dt); continue }
+      if (s.soldiers) {
+        if (s.auraHeal) {
+          const r2 = s.auraHeal.r * s.auraHeal.r
+          for (const u of this.units) if (!u.dead && dist2(u.x, u.z, tower.rallyX, tower.rallyZ) <= r2) u.hp = Math.min(u.maxHp, u.hp + s.auraHeal.hps * dt)
+        }
+        if (s.soldiers.heal && (tower.healT -= dt) <= 0) {
+          let worst: Unit | null = null
+          for (const id of tower.units) {
+            const u = this.unitById.get(id)
+            if (u && !u.dead && u.hp < u.maxHp * .9 && (!worst || u.hp / u.maxHp < worst.hp / worst.maxHp)) worst = u
+          }
+          if (worst) {
+            worst.hp = Math.min(worst.maxHp, worst.hp + s.soldiers.heal.amount)
+            this.emit({ t: 'fx', name: 'heal', x: worst.x, z: worst.z })
+            tower.healT = s.soldiers.heal.cd
+          } else tower.healT = .5
+        }
+        continue
+      }
+      if (tower.disabledT > 0) { tower.disabledT -= dt; continue }
+      if (tower.buffT > 0) tower.buffT -= dt
+      const rate = (tower.buffT > 0 ? tower.buffSpeed : 1) * (this.rallyT > 0 ? this.rallyMul : 1)
+      if (s.auraSlow || s.auraDps) {
+        const r = s.auraDps ? s.auraDps.r : s.range
+        for (const e of this.enemies) {
+          if (e.dead) continue
+          const d = dist2(e.x, e.z, tower.x, tower.z)
+          if (s.auraSlow && d <= s.range * s.range) e.aura = Math.min(e.aura, 1 - (1 - s.auraSlow) * (e.def.boss ? .5 : 1))
+          if (s.auraDps && d <= r * r && this.canHit(s, e)) this.damage(e, s.auraDps.dps * dt, s.auraDps.type, tower, 0)
+        }
+      }
+      tower.cooldown -= dt * rate
+      const target = this.first(tower)
+      if (target) {
+        tower.target = target.id
+        tower.aim = Math.atan2(target.x - tower.x, target.z - tower.z)
+        if (tower.cooldown <= 0) {
+          tower.cooldown = s.interval
+          tower.fireAnim = 0
+          this.fire(tower, target)
+        }
+      } else {
+        tower.target = -1
+        if (tower.cooldown < 0) tower.cooldown = 0
+      }
+      s.actives.forEach((a, i) => {
+        tower.activeT[i] -= dt
+        if (tower.activeT[i] > 0) return
+        tower.activeT[i] = this.castActive(tower, a) ? a.cd : .5
+      })
+    }
+  }
+
+  private head(tower: Tower): Xyz {
+    return { x: tower.x, y: Math.max(1.2, TOWERS[tower.kind].headHeight) + .3, z: tower.z }
+  }
+  private aimPoint(e: Enemy): Xyz {
+    return { x: e.x, y: e.y + e.def.height * Math.min(1.6, e.def.scale) * .55, z: e.z }
+  }
+  /** Where a slow shell should land so the target walks into it. */
+  private lead(e: Enemy, t: number): Point {
+    if (!e.moving || e.blockUnit >= 0 || e.blockBarrier >= 0) return { x: e.x, z: e.z }
+    const speed = e.def.speed * Math.min(e.slowT > 0 ? e.slowF : 1, 1) * e.hasteMul
+    const d = Math.min(this.paths[e.path].length, e.dist + speed * t)
+    const s = samplePath(this.paths[e.path], d, this.tmp)
+    return { x: s.x - s.dz * e.lateral, z: s.z + s.dx * e.lateral }
+  }
+
+  private fire(tower: Tower, target: Enemy) {
+    const s = tower.stats
+    const h = this.head(tower)
+    const color = TOWERS[tower.kind].color
+    const roll = () => this.roll(s.dmg)
+    switch (s.style) {
+      case 'arrow': case 'magic': case 'element': {
+        const list = s.targetsCount > 1 ? this.inRange(tower).slice(0, s.targetsCount) : [target]
+        let element = 0
+        if (s.style === 'element') {
+          const spec = tower.spec ? ['pyro', 'cryo', 'tempest', 'geo', 'void'].indexOf(tower.spec) : -1
+          element = spec >= 0 ? spec : tower.element++ % 4
+        }
+        for (const e of list) {
+          const speed = s.style === 'arrow' ? 20 : 13
+          this.launchHoming(s.style, tower, null, s, h.x, h.y, h.z, e, speed, roll(), s.type, element)
+        }
+        this.emit({ t: 'shot', style: s.style, x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color: s.style === 'element' ? ELEMENT_COLORS[element] : color })
+        break
+      }
+      case 'cannon': case 'bomb': {
+        const d = Math.sqrt(dist2(target.x, target.z, tower.x, tower.z))
+        const dur = s.style === 'cannon' ? .65 + d / 16 : .9 + d / 12
+        const at = this.lead(target, dur)
+        const p = this.projectile('ballistic', s.style, tower, null, s, h.x, h.y, h.z, at.x, 0, at.z, roll(), s.type)
+        p.dur = dur
+        p.arc = s.style === 'cannon' ? 1.6 + d * .14 : 3 + d * .26
+        this.emit({ t: 'shot', style: s.style, x: h.x, y: h.y, z: h.z, tx: at.x, ty: 0, tz: at.z, color })
+        break
+      }
+      case 'chain':
+        this.chain(tower, s, target, roll(), s.chains, s.chainFalloff, h, color)
+        break
+      case 'pulse': {
+        this.pulse(tower, s, roll(), color)
+        if (s.echo) { const echo = s.echo; this.later(.6, () => this.pulse(tower, s, roll() * echo, color)) }
+        break
+      }
+      case 'flame': {
+        const tp = this.aimPoint(target)
+        const dmg = roll()
+        for (const e of this.enemies) {
+          if (e.dead || !this.canHit(s, e)) continue
+          if (e === target || dist2(e.x, e.z, target.x, target.z) <= s.splash * s.splash) this.applyHit(tower, s, e, e === target ? dmg : dmg * .7)
+        }
+        if (s.zoneOnHit) this.zoneOnHit(tower, s, target.x, target.z)
+        this.emit({ t: 'shot', style: 'flame', x: h.x, y: h.y - .3, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
+        break
+      }
+      case 'bind': {
+        const list = this.inRange(tower).sort((a, b) => (a.rootT > 0 ? 1 : 0) - (b.rootT > 0 ? 1 : 0)).slice(0, s.targetsCount)
+        for (const e of list) this.applyHit(tower, s, e, roll())
+        this.emit({ t: 'bind', from: h, to: list.map(e => this.aimPoint(e)), color })
+        break
+      }
+      case 'rocket': {
+        const list = s.targetsCount > 1 ? this.inRange(tower).slice(0, s.targetsCount) : [target]
+        list.forEach((e, i) => {
+          this.launchHoming('rocket', tower, null, s, h.x + (i - (list.length - 1) / 2) * .3, h.y, h.z, e, 10.5, roll(), s.type, 0)
+        })
+        this.emit({ t: 'shot', style: 'rocket', x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color })
+        break
+      }
+      case 'bolt': {
+        const tp = this.aimPoint(target)
+        const dx = tp.x - h.x, dz = tp.z - h.z, d = Math.hypot(dx, dz) || 1
+        const p = this.projectile('line', 'bolt', tower, null, s, h.x, h.y, h.z, tp.x, tp.y, tp.z, roll(), s.type)
+        p.speed = 34
+        p.dirX = dx / d
+        p.dirZ = dz / d
+        p.maxTravel = s.range + 1.5
+        p.pierce = s.pierce
+        this.emit({ t: 'shot', style: 'bolt', x: h.x, y: h.y, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
+        break
+      }
+      default: break
+    }
+  }
+
+  private projectile(motion: Projectile['motion'], style: Projectile['style'], tower: Tower | null, unit: Unit | null, stats: TowerStats | null,
+    x: number, y: number, z: number, tx: number, ty: number, tz: number, dmg: number, type: DamageType): Projectile {
+    const p: Projectile = {
+      id: this.id(), motion, style, tower, unit, stats, x, y, z, sx: x, sy: y, sz: z, tx, ty, tz, target: -1, speed: 12, t: 0, dur: 1, arc: 0,
+      dmg, type, element: 0, dirX: 0, dirZ: 0, travel: 0, maxTravel: 0, hits: [], pierce: 0, done: false,
+    }
+    this.projectiles.push(p)
+    return p
+  }
+  private launchHoming(style: Projectile['style'], tower: Tower | null, unit: Unit | null, stats: TowerStats | null,
+    x: number, y: number, z: number, target: Enemy, speed: number, dmg: number, type: DamageType, element: number) {
+    const tp = this.aimPoint(target)
+    const p = this.projectile('homing', style, tower, unit, stats, x, y, z, tp.x, tp.y, tp.z, dmg, type)
+    p.target = target.id
+    p.speed = speed
+    p.element = element
+    return p
+  }
+
+  /** Damage plus every on-hit rider of a tower. */
+  private applyHit(tower: Tower | null, s: TowerStats, e: Enemy, base: number) {
+    if (e.dead) return
+    let dmg = base
+    if (e.def.flying) dmg *= s.airMul
+    if (e.def.boss) dmg *= s.bossMul
+    let crit = false
+    if (s.crit && this.rng() < s.crit.chance) { dmg *= s.crit.mult; crit = true }
+    if (s.execute && !e.def.boss && this.rng() < s.execute.chance) { dmg *= s.execute.mult; crit = true }
+    const dealt = this.damage(e, dmg, s.type, tower, s.armorPen)
+    if (crit) this.emit({ t: 'hit', x: e.x, y: e.y + e.def.height, z: e.z, crit: true, amount: Math.round(dealt) })
+    if (e.dead) return
+    if (s.slow) this.slow(e, s.slow.f, s.slow.t)
+    if (s.stun && (!s.stun.chance || this.rng() < s.stun.chance)) this.stun(e, s.stun.t)
+    if (s.root && (!s.root.chance || this.rng() < s.root.chance)) this.root(e, s.root.t)
+    if (s.burn) this.burn(e, s.burn.dps, s.burn.t, s.explodeOnKill ?? null)
+    if (s.poison) {
+      e.poisonDps = e.poisonT > 0 ? Math.max(e.poisonDps, s.poison.dps) : s.poison.dps
+      e.poisonT = Math.max(e.poisonT, s.poison.t)
+    }
+    if (s.shred) { e.shred = Math.max(e.shredT > 0 ? e.shred : 0, s.shred.armor); e.shredT = Math.max(e.shredT, s.shred.t) }
+    if (s.mrShred) { e.mrShred = Math.max(e.mrShredT > 0 ? e.mrShred : 0, s.mrShred.mr); e.mrShredT = Math.max(e.mrShredT, s.mrShred.t) }
+    if (s.mark) { e.mark = Math.max(e.markT > 0 ? e.mark : 0, s.mark.amp); e.markT = Math.max(e.markT, s.mark.t) }
+    if (s.knock && this.rng() < s.knock.chance) this.pushBack(e, s.knock.dist)
+  }
+
+  private chain(tower: Tower, s: TowerStats, first: Enemy, dmg: number, jumps: number, falloff: number, from: Xyz, color: string) {
+    const hit = new Set<number>()
+    const pts: Xyz[] = [from]
+    let current: Enemy | null = first
+    let d = dmg
+    for (let i = 0; i <= jumps && current; i++) {
+      hit.add(current.id)
+      pts.push(this.aimPoint(current))
+      this.applyHit(tower, s, current, d)
+      d *= falloff
+      const c: Enemy = current
+      current = this.nearestEnemy(c.x, c.z, 3.6, s.targets !== 'ground', true, e => !hit.has(e.id))
+    }
+    this.emit({ t: 'chain', pts, color })
+  }
+
+  private pulse(tower: Tower, s: TowerStats, dmg: number, color: string) {
+    const r2 = s.range * s.range
+    for (const e of this.enemies) if (!e.dead && !e.def.flying && dist2(e.x, e.z, tower.x, tower.z) <= r2) this.applyHit(tower, s, e, dmg)
+    this.emit({ t: 'pulse', x: tower.x, z: tower.z, r: s.range, color })
+  }
+
+  private zoneOnHit(tower: Tower, s: TowerStats, x: number, z: number) {
+    const zh = s.zoneOnHit
+    if (!zh || tower.zoneCd > 0) return
+    tower.zoneCd = zh.cd
+    this.addZone(tower, x, z, zh.r, zh.dur, zh.dps, zh.type, zh.slow, undefined, false, 'fire')
+  }
+  private addZone(tower: Tower | null, x: number, z: number, r: number, dur: number, dps: number, type: DamageType,
+    slow: number | undefined, pull: number | undefined, air: boolean, fx: string) {
+    const center = this.paths.map(p => { const hit = projectOnPath(p, x, z); return hit.away <= r + 1 ? hit.along : null })
+    this.zones.push({ id: this.id(), x, z, r, t: 0, dur, dps, type, slow, pull, air, fx, tower, center })
+  }
+
+  private explode(p: Projectile, x: number, z: number, r: number, dmg: number, style: string, secondary = false) {
+    const s = p.stats!
+    const tower = p.tower
+    // Balloon bombs fall through the flyers' altitude, so they hit air as well.
+    const air = style === 'balloon'
+    let first: Enemy | null = null, firstD = Infinity
+    for (const e of this.enemies) {
+      if (e.dead || (e.def.flying && !air)) continue
+      const d = Math.sqrt(dist2(e.x, e.z, x, z))
+      if (d <= r) {
+        this.applyHit(tower, s, e, dmg * (1 - .35 * d / r))
+        if (d < firstD) { first = e; firstD = d }
+      }
+    }
+    this.emit({ t: 'impact', style: secondary ? 'bomblet' : style, x, z, r, color: TOWERS[tower?.kind ?? 'cannon'].color })
+    if (air && s.chains && tower) {
+      const from = { x, y: .6, z }
+      const next = this.nearestEnemy(x, z, 3.6, true, true, e => e !== first)
+      if (next) this.chain(tower, s, next, dmg * s.chainFalloff, s.chains - 1, s.chainFalloff, from, '#b18cff')
+    }
+    if (secondary || !tower) return
+    if (s.bomblets) {
+      const b = s.bomblets
+      for (let i = 0; i < b.count; i++) {
+        const a = this.rng() * Math.PI * 2, rr = .8 + this.rng() * 1
+        const bx = x + Math.cos(a) * rr, bz = z + Math.sin(a) * rr
+        this.later(.18 + i * .07, () => this.explode(p, bx, bz, b.r, dmg * b.frac, style, true))
+      }
+    }
+    if (s.echo) { const echo = s.echo; this.later(.55, () => this.explode(p, x, z, r * .9, dmg * echo, style, true)) }
+    if (s.zoneOnHit) this.zoneOnHit(tower, s, x, z)
+  }
+
+  private updateProjectiles(dt: number) {
+    for (const p of this.projectiles) {
+      if (p.done) continue
+      p.t += dt
+      if (p.motion === 'ballistic') {
+        const k = Math.min(1, p.t / p.dur)
+        p.x = lerp(p.sx, p.tx, k)
+        p.z = lerp(p.sz, p.tz, k)
+        p.y = lerp(p.sy, p.ty, k) + p.arc * 4 * k * (1 - k)
+        if (k >= 1) {
+          p.done = true
+          this.explode(p, p.tx, p.tz, p.stats!.splash, p.dmg, p.style)
+        }
+      } else if (p.motion === 'homing') {
+        const target = this.enemyById.get(p.target)
+        const alive = target && !target.dead ? target : null
+        if (alive) { const a = this.aimPoint(alive); p.tx = a.x; p.ty = a.y; p.tz = a.z }
+        const dx = p.tx - p.x, dy = p.ty - p.y, dz = p.tz - p.z
+        const d = Math.hypot(dx, dy, dz)
+        const move = p.speed * dt
+        if (d <= move + .05) {
+          p.done = true
+          p.x = p.tx; p.y = p.ty; p.z = p.tz
+          this.homingHit(p, alive)
+        } else {
+          p.x += dx / d * move
+          p.y += dy / d * move
+          p.z += dz / d * move
+        }
+      } else {
+        const move = p.speed * dt
+        const ox = p.x, oz = p.z
+        p.x += p.dirX * move
+        p.z += p.dirZ * move
+        p.y = lerp(p.y, 1, .1)
+        p.travel += move
+        const s = p.stats!
+        for (const e of this.enemies) {
+          if (e.dead || !this.canHit(s, e) || p.hits.includes(e.id)) continue
+          if (segmentDistance(e.x, e.z, ox, oz, p.x, p.z) <= .6 + e.def.scale * .2) {
+            p.hits.push(e.id)
+            this.applyHit(p.tower, s, e, p.dmg * Math.pow(.85, p.hits.length - 1))
+            if (p.hits.length > p.pierce) { p.done = true; break }
+          }
+        }
+        if (p.travel >= p.maxTravel) p.done = true
+      }
+    }
+    if (this.projectiles.some(p => p.done)) this.projectiles = this.projectiles.filter(p => !p.done)
+  }
+
+  private homingHit(p: Projectile, target: Enemy | null) {
+    if (p.style === 'dragon') {
+      const x = target?.x ?? p.tx, z = target?.z ?? p.tz
+      for (const e of this.enemies) {
+        if (e.dead || dist2(e.x, e.z, x, z) > 1.8 * 1.8) continue
+        this.damage(e, e === target ? p.dmg : p.dmg * .6, 'magic', null, 0, true)
+        if (!e.dead) this.burn(e, p.dmg * .08, 3, null)
+      }
+      this.emit({ t: 'impact', style: 'dragon', x, z, r: 1.8, color: '#ff9a3c' })
+      return
+    }
+    // Shots from the hero (whatever they look like) and from soldiers carry no tower stats.
+    const byHero = p.unit?.role === 'hero'
+    if (p.style === 'hero' || p.style === 'elfArrow' || p.style === 'boneBolt' || (!p.stats && byHero)) {
+      if (!target) return
+      const s = p.unit?.stats
+      let dmg = p.dmg
+      if (s?.crit && this.rng() < s.crit.chance) dmg *= s.crit.mult
+      this.damage(target, dmg, p.type, null, 0, byHero)
+      if (s?.root && !target.dead && (!s.root.chance || this.rng() < s.root.chance)) this.root(target, s.root.t)
+      return
+    }
+    const s = p.stats!
+    if (target) this.applyHit(p.tower, s, target, p.dmg)
+    const x = target?.x ?? p.tx, z = target?.z ?? p.tz
+    if (s.splash > 0) {
+      for (const e of this.enemies) {
+        if (e === target || e.dead || !this.canHit(s, e)) continue
+        if (dist2(e.x, e.z, x, z) <= s.splash * s.splash) this.applyHit(p.tower, s, e, p.dmg * .6)
+      }
+      this.emit({ t: 'impact', style: p.style, x, z, r: s.splash, color: ELEMENT_COLORS[p.element] })
+    }
+    if (p.style === 'element') {
+      // Unspecialised elemental towers add a small rider for the element they fired.
+      if (!p.tower?.spec && target && !target.dead) {
+        if (p.element === 0) this.burn(target, p.dmg * .12, 2, null)
+        else if (p.element === 1) this.slow(target, .72, 1.4)
+        else if (p.element === 3) { target.shred = Math.max(target.shred, .1); target.shredT = Math.max(target.shredT, 3) }
+      }
+      const jumps = s.chains || (!p.tower?.spec && p.element === 2 ? 1 : 0)
+      if (jumps && target) {
+        const from = this.aimPoint(target)
+        const next = this.nearestEnemy(target.x, target.z, 3.6, true, true, e => e !== target)
+        if (next) this.chain(p.tower!, s, next, p.dmg * s.chainFalloff, jumps - 1, s.chainFalloff, from, ELEMENT_COLORS[2])
+      }
+    }
+    if (s.zoneOnHit && p.tower) this.zoneOnHit(p.tower, s, x, z)
+  }
+
+  private densest(tower: Tower, r: number, air: boolean, groundOnly = false) {
+    const list = this.inRange(tower, tower.stats.range, e => (groundOnly ? !e.def.flying : air || !e.def.flying))
+    if (!list.length) return null
+    let best = list[0], bestCount = -1
+    for (const a of list) {
+      let count = 0
+      for (const b of list) if (dist2(a.x, a.z, b.x, b.z) <= r * r) count++
+      if (count > bestCount) { best = a; bestCount = count }
+    }
+    return best
+  }
+
+  private castActive(tower: Tower, a: Active): boolean {
+    const s = tower.stats
+    switch (a.kind) {
+      case 'rain': {
+        const c = this.densest(tower, a.r, !!a.air, !a.air)
+        if (!c) return false
+        const x = c.x, z = c.z
+        this.emit({ t: 'fx', name: a.fx, x, z, r: a.r })
+        this.later(.5, () => {
+          for (const e of this.enemies) {
+            if (e.dead || (e.def.flying && !a.air) || dist2(e.x, e.z, x, z) > a.r * a.r) continue
+            this.damage(e, a.dmg, a.type, tower, 0)
+            if (!e.dead && a.stun) this.stun(e, a.stun)
+            if (!e.dead && a.burn) this.burn(e, a.burn, 3, null)
+          }
+          this.emit({ t: 'impact', style: a.fx, x, z, r: a.r, color: TOWERS[tower.kind].color })
+        })
+        return true
+      }
+      case 'strike': {
+        const list = this.inRange(tower)
+        if (!list.length) return false
+        const t = list.reduce((best, e) => (e.hp > best.hp ? e : best), list[0])
+        if (a.execute && !t.def.boss) this.damage(t, t.hp + 1, 'true', tower, 0)
+        else this.damage(t, a.dmg, a.type, tower, 0)
+        this.emit({ t: 'fx', name: a.fx, x: t.x, z: t.z, y: t.y, r: 1.2 })
+        return true
+      }
+      case 'multiStrike': {
+        const list = this.inRange(tower)
+        if (!list.length) return false
+        for (let i = 0; i < a.count; i++) {
+          const e = list[Math.floor(this.rng() * list.length)]
+          this.later(i * .12, () => {
+            if (e.dead) return
+            this.damage(e, a.dmg, a.type, tower, 0)
+            this.emit({ t: 'fx', name: a.fx, x: e.x, z: e.z, y: e.y, r: 1 })
+          })
+        }
+        return true
+      }
+      case 'zone': {
+        const air = a.fx === 'frostnova' || a.fx === 'darkblast'
+        const c = this.densest(tower, a.r, air, !air)
+        if (!c) return false
+        this.addZone(tower, c.x, c.z, a.r, a.dur, a.dps, a.type, a.slow, a.pull, air, a.fx)
+        this.emit({ t: 'fx', name: a.fx, x: c.x, z: c.z, r: a.r })
+        return true
+      }
+      case 'line': {
+        const list = this.inRange(tower, s.range, e => !!a.air || !e.def.flying)
+        if (!list.length) return false
+        const t = list[0]
+        const path = this.paths[t.path]
+        const pts: Point[] = []
+        for (let d = t.dist - a.len * .5; d <= t.dist + a.len * .5; d += .8) {
+          if (d < 0 || d > path.length) continue
+          const sp = samplePath(path, d, this.tmp)
+          pts.push({ x: sp.x, z: sp.z })
+        }
+        for (const e of this.enemies) {
+          if (e.dead || (e.def.flying && !a.air)) continue
+          if (!pts.some(p => dist2(p.x, p.z, e.x, e.z) <= 1.7 * 1.7)) continue
+          this.damage(e, a.dmg, a.type, tower, 0)
+          if (!e.dead && a.stun) this.stun(e, a.stun)
+          if (!e.dead && a.burn) this.burn(e, a.burn, 3, null)
+        }
+        pts.forEach((p, i) => { if (i % 2 === 0) this.emit({ t: 'fx', name: a.fx, x: p.x, z: p.z, r: 1 }) })
+        return true
+      }
+      case 'nova': {
+        const c = this.densest(tower, a.r, false, true)
+        if (!c) return false
+        for (const e of this.enemies) {
+          if (e.dead || e.def.flying || dist2(e.x, e.z, c.x, c.z) > a.r * a.r) continue
+          this.damage(e, a.dmg, a.type, tower, 0)
+          if (!e.dead && a.root) this.root(e, a.root)
+          if (!e.dead && a.stun) this.stun(e, a.stun)
+        }
+        this.emit({ t: 'fx', name: a.fx, x: c.x, z: c.z, r: a.r })
+        return true
+      }
+      case 'teleport': {
+        const list = this.inRange(tower, s.range, e => !e.def.boss).slice(0, a.count)
+        if (!list.length) return false
+        for (const e of list) {
+          this.emit({ t: 'fx', name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
+          this.pushBack(e, a.dist)
+          this.emit({ t: 'fx', name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
+        }
+        return true
+      }
+      case 'mines': {
+        if (tower.mines >= a.max) return false
+        const spots: Point[] = []
+        for (const [index, path] of this.paths.entries()) {
+          if (!this.live[index]) continue
+          for (let i = 0; i < path.pts.length; i += 3) {
+            const p = path.pts[i]
+            if (dist2(p.x, p.z, tower.x, tower.z) <= s.range * s.range && !this.mines.some(m => dist2(m.x, m.z, p.x, p.z) < 2.2)) spots.push(p)
+          }
+        }
+        if (!spots.length) return false
+        const p = spots[Math.floor(this.rng() * spots.length)]
+        this.mines.push({ id: this.id(), x: p.x + (this.rng() - .5) * .8, z: p.z + (this.rng() - .5) * .8, dmg: a.dmg, r: a.r, stun: a.stun, tower })
+        tower.mines++
+        return true
+      }
+      case 'buff': {
+        if (!this.first(tower)) return false
+        tower.buffT = a.dur
+        tower.buffSpeed = a.speed
+        this.emit({ t: 'fx', name: 'overdrive', x: tower.x, z: tower.z, r: 1.2 })
+        return true
+      }
+      case 'chainOrb': {
+        const t = this.first(tower)
+        if (!t) return false
+        const orb: TowerStats = { ...s, crit: undefined, execute: undefined, dmg: [a.dmg, a.dmg], type: a.type }
+        this.chain(tower, orb, t, a.dmg, a.chains - 1, 1, this.head(tower), '#a77bff')
+        return true
+      }
+      case 'barrage': {
+        const list = this.enemies.filter(e => !e.dead)
+        if (!list.length) return false
+        tower.fireAnim = 0
+        this.emit({ t: 'barrage', x: tower.x, z: tower.z, count: list.length })
+        list.forEach((e, i) => {
+          const id = e.id
+          this.later(1.25 + (i % 16) * .055, () => {
+            const t = this.enemyById.get(id)
+            if (!t || t.dead) return
+            this.emit({ t: 'skyfall', x: t.x, y: t.y, z: t.z })
+            this.damage(t, a.dmg, a.type, tower, .25)
+            if (!t.dead && a.stun) this.stun(t, a.stun)
+            if (!t.dead && a.burn) this.burn(t, a.burn, 3, null)
+          })
+        })
+        return true
+      }
+      default:
+        return false
+    }
+  }
+
+  private updateZones(dt: number) {
+    for (const zone of this.zones) {
+      zone.t += dt
+      const r2 = zone.r * zone.r
+      if (zone.heal) for (const u of this.units) if (!u.dead && dist2(u.x, u.z, zone.x, zone.z) <= r2) u.hp = Math.min(u.maxHp, u.hp + zone.heal * dt)
+      for (const e of this.enemies) {
+        if (e.dead || (e.def.flying && !zone.air) || dist2(e.x, e.z, zone.x, zone.z) > r2) continue
+        this.damage(e, zone.dps * dt, zone.type, zone.tower, 0, !zone.tower)
+        if (e.dead) continue
+        if (zone.slow) this.slow(e, zone.slow, .25)
+        if (zone.root && !e.def.flying && !(e.def.boss && e.def.boss >= 2)) e.rootT = Math.max(e.rootT, .2)
+        const c = zone.center[e.path]
+        if (zone.pull && c !== null && c !== undefined && !e.def.boss && e.dist > c + .2) e.dist = Math.max(c, e.dist - zone.pull * dt)
+      }
+    }
+    if (this.zones.some(z => z.t >= z.dur)) this.zones = this.zones.filter(z => z.t < z.dur)
+    for (const m of this.mines) {
+      const hit = this.enemies.find(e => !e.dead && !e.def.flying && dist2(e.x, e.z, m.x, m.z) <= .75 * .75)
+      if (!hit) continue
+      m.dmg = -m.dmg
+      for (const e of this.enemies) {
+        if (e.dead || e.def.flying || dist2(e.x, e.z, m.x, m.z) > m.r * m.r) continue
+        this.damage(e, -m.dmg, 'physical', m.tower, 0)
+        if (!e.dead && m.stun) this.stun(e, m.stun)
+      }
+      m.tower.mines = Math.max(0, m.tower.mines - 1)
+      this.emit({ t: 'impact', style: 'mine', x: m.x, z: m.z, r: m.r, color: '#ffb347' })
+    }
+    if (this.mines.some(m => m.dmg < 0)) this.mines = this.mines.filter(m => m.dmg > 0)
+  }
+
+  /** The engineer's turrets: a quick gun that shoots ground and air foes until its time is up. */
+  private updatePosts(dt: number) {
+    if (!this.posts.length) return
+    for (const p of this.posts) {
+      p.lifeT -= dt
+      if ((p.cd -= dt) > 0) continue
+      const target = this.nearestEnemy(p.x, p.z, p.range, true, true)
+      if (!target) { p.cd = .2; continue }
+      p.cd = p.interval / (this.rallyT > 0 ? this.rallyMul : 1)
+      p.aim = Math.atan2(target.x - p.x, target.z - p.z)
+      this.damage(target, p.dmg, 'physical', null, .15, true)
+      this.emit({ t: 'shot', style: 'gun', x: p.x, y: .95, z: p.z, tx: target.x, ty: target.y + target.def.height * .5, tz: target.z, color: '#ffd27a' })
+    }
+    if (this.posts.some(p => p.lifeT <= 0)) {
+      for (const p of this.posts) if (p.lifeT <= 0) this.emit({ t: 'fx', name: 'poof', x: p.x, z: p.z })
+      this.posts = this.posts.filter(p => p.lifeT > 0)
+    }
+  }
+
+  private updateBarriers(dt: number) {
+    for (const b of [...this.barriers]) {
+      const turrets = BARRIERS[b.kind].turrets
+      if (turrets) { this.wallGuns(b, turrets, dt); continue }
+      if (b.kind !== 'spikes') continue
+      b.tickT -= dt
+      if (b.tickT > 0) continue
+      b.tickT = .5
+      let any = false
+      for (const e of this.enemies) {
+        if (e.dead || e.def.flying || e.def.ethereal || dist2(e.x, e.z, b.x, b.z) > 1.25 * 1.25) continue
+        this.damage(e, SPIKE_DAMAGE * this.power, 'physical', null, 0)
+        if (!e.dead) this.slow(e, .6, 1)
+        any = true
+      }
+      if (any && --b.charges <= 0) this.breakBarrier(b)
+    }
+  }
+
+  /** Archer walls, cannon walls and forts shoot by themselves, like small towers. */
+  private wallGuns(b: Barrier, turrets: TurretDef[], dt: number) {
+    turrets.forEach((gun, i) => {
+      if ((b.cds[i] -= dt) > 0) return
+      // Corner guns of a fort sit at its corners; single guns stand in the middle of the wall.
+      const corner = turrets.length > 1 && i > 0 ? (i % 2 ? 1 : -1) : 0
+      const ox = b.x + Math.cos(b.rot) * corner * 1.4, oz = b.z - Math.sin(b.rot) * corner * 1.4
+      const target = this.nearestEnemy(ox, oz, gun.range, gun.air, true)
+      if (!target) { b.cds[i] = .25; return }
+      b.cds[i] = gun.interval
+      b.aims[i] = Math.atan2(target.x - ox, target.z - oz)
+      const stats = this.wallStats(gun)
+      const dmg = this.roll(gun.dmg) * this.power
+      if (gun.style === 'arrow') {
+        this.launchHoming('arrow', null, null, stats, ox, gun.y, oz, target, 20, dmg, 'physical', 0)
+        this.emit({ t: 'shot', style: 'arrow', x: ox, y: gun.y, z: oz, tx: target.x, ty: target.y, tz: target.z, color: '#e9c46a' })
+      } else {
+        const d = Math.sqrt(dist2(target.x, target.z, ox, oz))
+        const dur = .6 + d / 16
+        const at = this.lead(target, dur)
+        const p = this.projectile('ballistic', 'cannon', null, null, stats, ox, gun.y, oz, at.x, 0, at.z, dmg, 'physical')
+        p.dur = dur
+        p.arc = 1.4 + d * .14
+        this.emit({ t: 'shot', style: 'cannon', x: ox, y: gun.y, z: oz, tx: at.x, ty: 0, tz: at.z, color: '#ffb347' })
+      }
+    })
+  }
+  private wallStatsCache = new Map<TurretDef, TowerStats>()
+  private wallStats(gun: TurretDef): TowerStats {
+    let s = this.wallStatsCache.get(gun)
+    if (!s) {
+      s = { style: gun.style, type: 'physical', targets: gun.air ? 'both' : 'ground', dmg: gun.dmg, interval: gun.interval, range: gun.range,
+        splash: gun.splash ?? 0, chains: 0, chainFalloff: .8, targetsCount: 1, pierce: 0, armorPen: gun.style === 'cannon' ? .25 : 0,
+        airMul: 1, bossMul: 1, actives: [] }
+      this.wallStatsCache.set(gun, s)
+    }
+    return s
+  }
+
+  // ------------------------------------------------------------ boss behaviours
+  /** The boss stops, roars a taunt and spurs nearby allies on. */
+  private roar(e: Enemy) {
+    e.roarT = 14 + this.rng() * 5
+    e.pauseT = Math.max(e.pauseT, 1.8)
+    for (const o of this.enemies) {
+      if (o.dead || o === e || dist2(o.x, o.z, e.x, e.z) > 4.5 * 4.5) continue
+      o.hasteMul = Math.max(o.hasteMul, 1.25)
+      o.hasteT = Math.max(o.hasteT, 3)
+    }
+    this.emit({ t: 'roar', enemy: e.id, kind: e.kind, tier: e.def.boss ?? 1, line: Math.floor(this.rng() * 1000), x: e.x, y: e.y, z: e.z })
+  }
+
+  /** Hurls rubble, a seal or ice at pads in reach. Returns false when no pad qualifies. */
+  private hurlJam(e: Enemy, jam: NonNullable<EnemyDef['jam']>) {
+    const pads = this.level.map.pads
+    const free = (i: number) => this.padState[i] === 'open' && !this.padJams[i] && !(this.towers[i]?.ice)
+    const near = pads.map((p, i) => i).filter(i => free(i) && dist2(pads[i].x, pads[i].z, e.x, e.z) <= 11 * 11)
+    const towered = near.filter(i => this.towers[i])
+    const pool = jam.mode === 'ice' ? towered : towered.length ? towered : near
+    if (!pool.length) return false
+    e.pauseT = Math.max(e.pauseT, 1)
+    const from = { x: e.x, y: e.y + e.def.height * Math.min(1.6, e.def.scale) * .7, z: e.z }
+    for (let k = 0; k < jam.count && pool.length; k++) {
+      const pad = pool.splice(Math.floor(this.rng() * pool.length), 1)[0]
+      this.emit({ t: 'jamThrow', mode: jam.mode, x: from.x, y: from.y, z: from.z, tx: pads[pad].x, tz: pads[pad].z })
+      this.later(.9, () => {
+        if (this.phase !== 'play' || !free(pad)) return
+        if (jam.mode === 'ice') {
+          const t = this.towers[pad]
+          if (!t) return
+          t.ice = t.iceMax = ICE_TAPS
+          t.meltT = 0
+        } else {
+          this.padJams[pad] = jam.mode === 'rubble'
+            ? { mode: 'rubble', left: RUBBLE_TAPS, total: RUBBLE_TAPS, cost: 0 }
+            : { mode: 'seal', left: 1, total: 1, cost: Math.round(40 + this.n * 2) }
+        }
+        this.emit({ t: 'jam', mode: jam.mode, pad })
+      })
+    }
+    return true
+  }
+
+  private finalBoss() {
+    const last = this.level.waves[this.level.waves.length - 1]
+    return last?.groups.find(g => ENEMIES[g.kind]?.boss === 3)?.kind ?? null
+  }
+  private startCameo() {
+    const kind = this.finalBoss()
+    if (this.cameo || !kind || this.phase !== 'play') return
+    const lanes = this.level.map.lanes
+    const path = this.lane[Math.floor(this.rng() * lanes)]
+    const pool = ['grunt', 'wolf', 'skeleton', 'spider', 'bat', 'orc'].filter(k => ENEMY_UNLOCK[k] <= this.n)
+    // The boss brings its own kind of minions where it has one (wolves for the wolfmother, imps for the Demon King), and
+    // fewer of them when they are tough.
+    const boss = ENEMIES[kind]
+    const own = boss.summon?.kind ?? boss.hurl?.kind ?? boss.spawnOnDeath?.kind
+    const minions = [own ?? pool[Math.floor(this.rng() * pool.length)], pool[Math.floor(this.rng() * pool.length)]]
+    const tough = own && ENEMIES[own].hp > 90 ? .6 : 1
+    this.cameo = {
+      id: this.id(), kind, path, dist: 0, phase: 'enter', t: 0, spawned: 0, count: Math.round((4 + Math.floor(this.n / 15)) * tough),
+      x: 0, y: 0, z: 0, heading: 0, minions,
+    }
+    this.placeCameo(this.cameo)
+    this.emit({ t: 'cameo', action: 'arrive', kind, x: this.cameo.x, z: this.cameo.z })
+  }
+  private placeCameo(c: Cameo) {
+    const s = samplePath(this.paths[c.path], c.dist, this.tmp)
+    c.x = s.x
+    c.z = s.z
+    c.y = ENEMIES[c.kind].flying ? 2.4 + Math.sin(this.time * 2) * .15 : 0
+    c.heading = Math.atan2(s.dx, s.dz) + (c.phase === 'leave' ? Math.PI : 0)
+  }
+  private updateCameo(dt: number) {
+    const c = this.cameo
+    if (!c) return
+    c.t += dt
+    const path = this.paths[c.path]
+    const def = ENEMIES[c.kind]
+    if (c.phase === 'enter') {
+      c.dist += 1.5 * dt
+      if (c.dist >= Math.min(6.5, path.length * .22)) {
+        c.phase = 'summon'
+        c.t = 0
+        this.emit({ t: 'roar', enemy: c.id, kind: c.kind, tier: 3, line: Math.floor(this.rng() * 1000), x: c.x, y: c.y, z: c.z, cameo: 'arrive' })
+      }
+    } else if (c.phase === 'summon') {
+      while (c.spawned < c.count && c.t >= .6 + c.spawned * .32) {
+        const kind = c.minions[c.spawned % c.minions.length]
+        const minion = this.spawnEnemy(kind, c.path, Math.max(0, c.dist - .2 - (c.spawned % 3) * .35), (this.rng() - .5) * 1.6)
+        minion.bounty *= .6
+        this.emit({ t: 'fx', name: 'summon', x: minion.x, z: minion.z, r: 1 })
+        c.spawned++
+      }
+      if (c.t >= .6 + c.count * .32 + 1.2) {
+        c.phase = 'leave'
+        this.emit({ t: 'roar', enemy: c.id, kind: c.kind, tier: 3, line: Math.floor(this.rng() * 1000), x: c.x, y: c.y, z: c.z, cameo: 'leave' })
+      }
+    } else {
+      c.dist -= 2.3 * dt
+      if (c.dist <= 0) {
+        const gate = path.pts[0]
+        this.emit({ t: 'cameo', action: 'leave', kind: c.kind, x: gate.x, z: gate.z })
+        this.cameo = null
+        return
+      }
+    }
+    if (def) this.placeCameo(c)
+  }
+
+  // ---------------------------------------------------------------- map events
+  private eventSpot(ev: MapEvent): Point {
+    const map = this.level.map
+    if (ev.kind === 'cave') return map.caves[ev.cave] ?? map.castle
+    if (ev.kind === 'rise' || ev.kind === 'collapse') {
+      const pads = ev.pads.map(i => map.pads[i])
+      return { x: pads.reduce((t, p) => t + p.x, 0) / pads.length, z: pads.reduce((t, p) => t + p.z, 0) / pads.length }
+    }
+    if (ev.detour !== undefined) {
+      const d = map.detours[ev.detour]
+      if (d) return this.paths[d.base].pts[Math.floor((d.from + d.to) / 2)]
+    }
+    return { x: map.width / 2, z: map.height / 2 }
+  }
+  private warnEvent(ev: MapEvent) {
+    const spot = this.eventSpot(ev)
+    const rise = ev.kind === 'rise' ? ev.pads : ev.kind === 'quake' ? ev.rise ?? [] : []
+    const collapse = ev.kind === 'collapse' ? ev.pads : ev.kind === 'quake' ? ev.collapse ?? [] : []
+    if (ev.kind !== 'rise') this.emit({ t: 'rumble', kind: ev.kind === 'cave' ? 'cave' : 'quake', x: spot.x, z: spot.z })
+    if (rise.length) this.emit({ t: 'padWarn', action: 'rise', pads: rise })
+    if (collapse.length) this.emit({ t: 'padWarn', action: 'collapse', pads: collapse })
+  }
+  /** Pads a coming event will raise or break, for the warning markers. */
+  doomedPads(): { rise: number[]; collapse: number[] } {
+    const rise: number[] = [], collapse: number[] = []
+    for (const ev of this.level.events) {
+      if (ev.wave !== this.wave + 1) continue
+      if (ev.kind === 'rise') rise.push(...ev.pads)
+      else if (ev.kind === 'collapse') collapse.push(...ev.pads)
+      else if (ev.kind === 'quake') { rise.push(...ev.rise ?? []); collapse.push(...ev.collapse ?? []) }
+    }
+    return { rise: rise.filter(p => this.padState[p] === 'hidden'), collapse: collapse.filter(p => this.padState[p] !== 'gone') }
+  }
+  private risePads(pads: number[]) {
+    for (const pad of pads) {
+      if (this.padState[pad] !== 'hidden') continue
+      this.padState[pad] = 'open'
+      this.emit({ t: 'pad', action: 'rise', pad, refund: 0 })
+    }
+  }
+  /** The ground gives way: a tower standing there is refunded in full and the pad is gone for good. */
+  private collapsePads(pads: number[]) {
+    for (const pad of pads) {
+      if (this.padState[pad] === 'gone') continue
+      const tower = this.towers[pad]
+      let refund = 0
+      if (tower) {
+        refund = tower.neutral ? 0 : tower.paid
+        this.gold += refund
+        for (const id of tower.units) this.removeUnit(id)
+        this.mines = this.mines.filter(m => m.tower !== tower)
+        for (const b of this.balloons) if (b.tower === tower.id) this.popBalloon(b)
+        this.towers[pad] = null
+      }
+      this.padJams[pad] = null
+      this.padState[pad] = 'gone'
+      this.emit({ t: 'pad', action: 'collapse', pad, refund })
+    }
+  }
+  private fireEvent(ev: MapEvent) {
+    const map = this.level.map
+    if (ev.kind === 'rise') { this.risePads(ev.pads); return }
+    if (ev.kind === 'collapse') {
+      const spot = this.eventSpot(ev)
+      this.emit({ t: 'rumble', kind: 'quake', x: spot.x, z: spot.z })
+      this.collapsePads(ev.pads)
+      return
+    }
+    if (ev.kind === 'cave') {
+      const cave = map.caves[ev.cave]
+      if (!cave || this.caveOpen[ev.cave]) return
+      this.caveOpen[ev.cave] = true
+      this.live[cave.path] = true
+      this.emit({ t: 'cave', index: ev.cave, x: cave.x, z: cave.z })
+      return
+    }
+    // The ground shakes: walkers stumble, boulders crash onto the roads and some roll aside to be quarried.
+    for (const e of this.enemies) if (!e.dead && !e.def.flying) this.stun(e, 1.5)
+    const rocks: Point[] = []
+    const lanes = this.paths.map((_, i) => i).filter(i => this.live[i])
+    for (let k = 0; k < 4; k++) {
+      const path = this.paths[lanes[Math.floor(this.rng() * lanes.length)]]
+      const at = samplePath(path, path.length * (.15 + this.rng() * .7), this.tmp)
+      const x = at.x, z = at.z
+      rocks.push({ x, z })
+      this.later(.35 + k * .18, () => {
+        for (const e of this.enemies) {
+          if (!e.dead && !e.def.flying && dist2(e.x, e.z, x, z) <= 1.8 * 1.8) this.damage(e, 40 * this.level.hpMul, 'physical', null, 0)
+        }
+      })
+      // A loose boulder settles beside the road.
+      for (let tries = 0; tries < 12; tries++) {
+        const a = this.rng() * Math.PI * 2, r = ROAD_HALF + 1.4 + this.rng() * 2
+        const p = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }
+        if (p.x < 1 || p.z < 1 || p.x > map.width - 1 || p.z > map.height - 1) continue
+        if (this.paths.some(path => projectOnPath(path, p.x, p.z).away < ROAD_HALF + .9)) continue
+        if (map.pads.some(q => dist2(q.x, q.z, p.x, p.z) < (PAD_RADIUS + .9) ** 2)) continue
+        if (this.nodes.some(n => n.alive && dist2(n.x, n.z, p.x, p.z) < 1.4)) continue
+        const id = this.nodes.length
+        this.nodes.push({ id, kind: 'stone', x: p.x, z: p.z, r: .5, h: .8, hits: 3, maxHits: 3, gold: harvestGold(9, this.n), alive: true, decor: -1 })
+        this.later(.35 + k * .18, () => this.emit({ t: 'node', node: id }))
+        break
+      }
+    }
+    let detour = -1
+    if (ev.detour !== undefined && map.detours[ev.detour]) {
+      detour = ev.detour
+      const d = map.detours[ev.detour]
+      this.live[d.alt] = true
+      this.live[d.base] = false
+      for (let i = 0; i < this.lane.length; i++) if (this.lane[i] === d.base) this.lane[i] = d.alt
+      // The two routes share every point before the break, so walkers keep their place.
+      const split = this.paths[d.base].cum[d.from]
+      for (const e of this.enemies) if (e.path === d.base && e.dist < split - .3) e.path = d.alt
+      for (const q of this.queue) if (q.path === d.base) q.path = d.alt
+      if (this.cameo?.path === d.base) this.cameo.path = d.alt
+    }
+    this.emit({ t: 'quake', detour, rocks })
+    if (ev.collapse) this.collapsePads(ev.collapse)
+    if (ev.rise) this.risePads(ev.rise)
+  }
+
+  // ---------------------------------------------------------------- balloons
+  private crewBalloons(tower: Tower, s: TowerStats, dt: number) {
+    const want = s.balloons!.count
+    let mine = 0
+    for (const b of this.balloons) if (b.tower === tower.id && !b.dead) mine++
+    if (mine >= want) return
+    tower.cooldown -= dt
+    if (tower.cooldown > 0) return
+    tower.cooldown = 2.5
+    tower.fireAnim = 0
+    const used = new Set(this.balloons.filter(b => b.tower === tower.id).map(b => b.slot))
+    let slot = 0
+    while (used.has(slot)) slot++
+    const h = this.head(tower)
+    const b: Balloon = { id: this.id(), tower: tower.id, slot, x: tower.x, y: h.y, z: tower.z, heading: 0, target: -1, dropT: 1, carpetT: 4, dead: false }
+    this.balloons.push(b)
+    this.emit({ t: 'balloon', action: 'launch', x: b.x, y: b.y, z: b.z })
+  }
+  private popBalloon(b: Balloon) {
+    if (b.dead) return
+    b.dead = true
+    this.emit({ t: 'balloon', action: 'pop', x: b.x, y: b.y, z: b.z })
+  }
+  /** The enemy closest to the castle that no other balloon of the same tower is chasing. */
+  private balloonTarget(b: Balloon) {
+    const taken = new Set(this.balloons.filter(o => o !== b && o.tower === b.tower && !o.dead).map(o => o.target))
+    let best: Enemy | null = null, bestScore = -Infinity
+    for (const e of this.enemies) {
+      if (e.dead) continue
+      const progress = e.dist / this.paths[e.path].length
+      const score = progress - (taken.has(e.id) ? 1 : 0) - Math.sqrt(dist2(e.x, e.z, b.x, b.z)) * .012
+      if (score > bestScore) { best = e; bestScore = score }
+    }
+    return best
+  }
+  private updateBalloons(dt: number) {
+    for (const b of this.balloons) {
+      if (b.dead) continue
+      const tower = this.towerById(b.tower)
+      const s = tower?.stats
+      if (!tower || !s?.balloons) { this.popBalloon(b); continue }
+      const mine = this.balloons.filter(o => o.tower === tower.id && !o.dead)
+      if (mine.length > s.balloons.count && mine[mine.length - 1] === b) { this.popBalloon(b); continue }
+      const jammed = this.jammed(tower)
+      b.dropT -= dt
+      b.carpetT -= dt
+      let target = b.target >= 0 ? this.enemyById.get(b.target) : undefined
+      if (jammed) target = undefined
+      else if (!target || target.dead) target = this.balloonTarget(b) ?? undefined
+      b.target = target?.id ?? -1
+      let gx: number, gz: number, speed: number
+      if (target) {
+        const lead = this.lead(target, 1.2)
+        gx = lead.x
+        gz = lead.z
+        speed = s.balloons.speed
+      } else {
+        const a = this.time * .3 + b.slot * 2.1
+        gx = tower.x + Math.cos(a) * 1.9
+        gz = tower.z + Math.sin(a) * 1.9
+        speed = .9
+      }
+      const dx = gx - b.x, dz = gz - b.z, d = Math.hypot(dx, dz)
+      const move = speed * dt
+      if (d > .05) {
+        if (d <= move) { b.x = gx; b.z = gz } else { b.x += dx / d * move; b.z += dz / d * move }
+        b.heading = Math.atan2(dx, dz)
+      }
+      b.y = 3.5 + Math.sin(this.time * 1.3 + b.id) * .15
+      if (jammed) continue
+      if (b.dropT <= 0) {
+        const victim = this.nearestEnemy(b.x, b.z, 1.6, true, true)
+        if (victim) {
+          b.dropT = s.interval
+          this.dropBomb(tower, s, b, this.lead(victim, .55))
+        }
+      }
+      const carpet = s.balloons.carpet
+      if (carpet && target && b.carpetT <= 0 && dist2(target.x, target.z, b.x, b.z) < 2.6 * 2.6) {
+        b.carpetT = carpet.cd
+        const path = this.paths[target.path]
+        for (let k = 0; k < carpet.count; k++) {
+          const at = samplePath(path, Math.min(path.length, target.dist + (k - 1) * 1.1), this.tmp)
+          const spot = { x: at.x, z: at.z }
+          this.later(k * .18, () => this.dropBomb(tower, s, b, spot))
+        }
+      }
+    }
+    if (this.balloons.some(b => b.dead)) this.balloons = this.balloons.filter(b => !b.dead)
+  }
+  private dropBomb(tower: Tower, s: TowerStats, b: Balloon, at: Point) {
+    const p = this.projectile('ballistic', 'balloon', tower, null, s, b.x, b.y - .5, b.z, at.x, 0, at.z, this.roll(s.dmg), s.type)
+    p.dur = .55
+    p.arc = 0
+    this.emit({ t: 'shot', style: 'balloon', x: b.x, y: b.y - .5, z: b.z, tx: at.x, ty: 0, tz: at.z, color: TOWERS[tower.kind].color })
+  }
+
+  private cleanup() {
+    if (this.enemies.some(e => e.dead)) {
+      for (const e of this.enemies) if (e.dead) this.enemyById.delete(e.id)
+      this.enemies = this.enemies.filter(e => !e.dead)
+    }
+  }
+
+  // ---------------------------------------------------------------- UI helpers
+  upcoming(index = this.wave) {
+    const def = this.level.waves[index]
+    if (!def) return null
+    const counts = new Map<string, number>()
+    for (const g of def.groups) counts.set(g.kind, (counts.get(g.kind) ?? 0) + g.count)
+    return { index, boss: def.boss, elite: !!def.elite, theme: def.theme, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
+  }
+  boss() {
+    let best: Enemy | null = null
+    for (const e of this.enemies) if (e.def.boss && (!best || (e.def.boss ?? 0) > (best.def.boss ?? 0))) best = e
+    return best
+  }
+}
+
+function segmentDistance(px: number, pz: number, ax: number, az: number, bx: number, bz: number) {
+  const dx = bx - ax, dz = bz - az, len = dx * dx + dz * dz
+  const t = len ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / len)) : 0
+  return Math.hypot(px - ax - dx * t, pz - az - dz * t)
+}

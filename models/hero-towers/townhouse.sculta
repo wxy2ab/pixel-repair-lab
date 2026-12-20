@@ -1,0 +1,55 @@
+# title 城镇住宅 / Townhouse
+# Two-storey half-timbered town house, 2.0 m (X) by 1.8 m (Y), chimney top
+# at Z=3.2. White plaster on a stone footing; the upper floor (Z=1.14..1.97)
+# is jettied 0.1 m out over the street (-Y, face at y=-0.78) on a dark joist
+# beam. Dark timber posts and an X brace frame the upper front between two
+# small windows; the left one glows warmly, centre (-0.42, -0.81, 1.56). A
+# steep red tile roof with its ridge along X overhangs every side (eaves at
+# y=+-0.9, Z=1.98, high enough that the upper windows stay in view from the
+# game camera; gables at x=+-1.0) under a dark ridge cap. The plank door
+# faces -Y on a stone step beside a window with a flower box. A stone
+# chimney rises through the back slope; the centre of its flue opening,
+# where smoke can rise, is (0.52, 0.32, 3.2).
+def white(m) = m | mat("whitewash", color=(.92,.9,.84), roughness=.9)
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.88)
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.88)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def tile(m) = m | mat("red roof", color=(.72,.24,.2), roughness=.75)
+def ridge(m) = m | mat("dark red tile", color=(.5,.16,.14), roughness=.8)
+def glass(m) = m | mat("dark blue window", color=(.16,.22,.38), roughness=.4)
+def lit(m) = m | mat("lit window", color=(1,.78,.42), emissive=(1,.66,.28), roughness=.5)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
+def bloom(m) = m | mat("flowers", color=(.92,.34,.42), roughness=.7)
+def soot(m) = m | mat("soot", color=(.08,.07,.07), roughness=1)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Footing, ground floor, jetty beam and the jettied upper floor with its
+# gable ends (one profile along X).
+root__footing = stone(box(1.8,1.5,.14,z0=0,at=(0,.05,0)))
+root__ground = white(box(1.76,1.46,1.0,z0=.1,at=(0,.05,0)))
+root__jetty = dwood(box(1.84,1.6,.1,z0=1.04))
+root__upper = white(side([(-.78,1.1),(.78,1.1),(.78,1.97),(0,2.9),(-.78,1.97)],-.9,.9))
+
+# Steep red roof (a thick chevron along X), its ridge cap and the chimney.
+root__roof = tile(side([(-.9,1.98),(0,3.08),(.9,1.98),(.78,1.98),(0,2.93),(-.78,1.98)],-1.0,1.0))
+root__ridge = ridge(box(2.0,.12,.12) | rot(45,0,0) | move(0,0,3.06))
+root__chimney = lstone(box(.26,.26,1.2,z0=1.94,at=(.52,.32,0)))
+root__chimney_cap = stone(box(.34,.34,.07,z0=3.08,at=(.52,.32,0)))
+root__flue = soot(box(.14,.14,.06,z0=3.14,at=(.52,.32,0)))
+
+# Timber frame on the street face: ground-floor corner posts, upper posts
+# and an X brace in the middle panel.
+root__posts = dwood(box(.08,.04,1.0,z0=.1,at=[(-.84,-.68,0),(.84,-.68,0)])
+  | add(box(.08,.04,.86,z0=1.14,at=[(-.86,-.78,0),(.86,-.78,0),(-.2,-.78,0),(.2,-.78,0)])))
+root__brace_up = dwood(box(.07,.035,.88) | rot(0,21,0) | move(0,-.79,1.57))
+root__brace_down = dwood(box(.07,.035,.88) | rot(0,-21,0) | move(0,-.79,1.57))
+
+# Door on a stone step, windows and the flower box.
+root__step = stone(box(.56,.2,.1,z0=0,at=(-.35,-.78,0)))
+root__doorframe = dwood(box(.54,.05,.9,z0=.1,at=(-.35,-.69,0)))
+root__door = wood(box(.42,.07,.8,z0=.12,at=(-.35,-.69,0)))
+root__windows = glass(box(.3,.06,.34,at=[(.42,-.78,1.56),(.45,-.68,.66)]))
+root__lit = lit(box(.3,.06,.34,at=(-.42,-.78,1.56)))
+root__flowerbox = wood(box(.4,.12,.1,at=(.45,-.74,.44)))
+root__flowers = bloom(box(.36,.08,.07,at=(.45,-.74,.52)))

@@ -1,0 +1,29 @@
+# title 城墙段 / Wall section
+# One straight section of the giant city wall, tiling along X: exactly 4.0
+# long (x -2..2), 2.2 deep (y -1.1..1.1) and 5.0 high to the merlon tops.
+# The body is one profile extruded along X, so both ends are flat and
+# identical: a battered talus (y +-1.1 at the ground, +-0.95 from Z=1.3),
+# a corbelled front parapet, the walkway (Z=4.42) and a low back parapet.
+# The -Y face carries a mid-stone course over the talus, a string course,
+# a central buttress, darker dressed stones and two arrow slits. Merlons sit
+# 1.0 apart at x=+-0.5 and +-1.5, so the rhythm continues across joints.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+root__wall = light(side([(-1.1,0),(1.1,0),(1.1,.2),(.95,1.3),(.95,4.7),(.7,4.7),(.7,4.4),(-.7,4.4),
+  (-.7,4.62),(-1.0,4.62),(-1.0,4.36),(-.95,4.28),(-.95,1.3),(-1.1,.2)],-2,2))
+root__walkway = mid(box(4.0,1.4,.04,at=(0,0,4.4)))
+root__talus_course = mid(side([(-.98,1.3),(-.95,1.3),(-.95,1.46),(-.98,1.46)],-2,2))
+root__string_course = mid(side([(-.98,3.05),(-.95,3.05),(-.95,3.17),(-.98,3.17)],-2,2))
+root__merlons = light(box(.6,.3,.38,z0=4.62,at=[(-1.5,-.85,0),(-.5,-.85,0),(.5,-.85,0),(1.5,-.85,0)]))
+
+# Buttress in the middle of the face, rising out of the talus to a sloped top.
+root__buttress = mid(side([(-.92,.3),(-1.09,.3),(-1.09,2.7),(-.92,3.04)],-.34,.34))
+
+# Darker dressed stones set 1.5 cm proud, staggered across the face.
+root__stones = dark(box(.62,.03,.3,at=[(-1.45,-.96,1.85),(1.0,-.96,2.55),(-.45,-.96,3.75),(1.55,-.96,3.55),(-1.15,-.96,2.75)]))
+root__stones_mid = mid(box(.5,.03,.28,at=[(-.68,-.96,2.25),(1.55,-.96,1.8),(.5,-.96,3.5),(-1.55,-.96,3.95)]))
+root__slits = shade(box(.1,.04,.5,at=[(-1.0,-.96,3.7),(1.0,-.96,3.7)]))

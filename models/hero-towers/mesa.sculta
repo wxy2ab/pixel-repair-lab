@@ -1,0 +1,48 @@
+# title 赤岩方山 / Red mesa
+# Desert backdrop butte, 11 m wide (X), 7 m deep and 7 m tall, origin at
+# the centre of the foot. A broad talus slope of red debris rises to about
+# 2.8 m; above it the sheer cliff (left of centre) is stacked from slices
+# that share one jagged, buttressed outline: soft orange beds erode back
+# between harder dark red ledges, so the sides carry horizontal strata of
+# different thickness, and a pale caprock overhangs the flat top at Z=6.75,
+# where a low remnant of the next bed still rises to 7 m.
+# A banded sandstone spire (5 m) with a narrow waist stands beside it on
+# +X on its own talus cone. Fallen blocks lie in clusters at the foot.
+def light(m) = m | mat("orange sandstone", color=(.82,.52,.32), roughness=.92)
+def red(m) = m | mat("red sandstone", color=(.72,.38,.24), roughness=.92)
+def dark(m) = m | mat("dark red sandstone", color=(.62,.3,.2), roughness=.92)
+def caprock(m) = m | mat("cap rock", color=(.78,.62,.42), roughness=.9)
+def talus(m) = m | mat("red talus", color=(.7,.45,.31), roughness=.95)
+# A jagged ring of n points with half-widths a (X) and b (Y). A vertical
+# sweep maps profile (u,v) to world (-v,u), so points are written (Y,-X).
+def ring(n,a,b,ph) = [(b*(1+.1*cos(rad(i*137+ph))+.06*cos(rad(i*251+2*ph)))*sin(rad(i*360/n+ph)),
+    -a*(1+.1*cos(rad(i*137+ph))+.06*cos(rad(i*251+2*ph)))*cos(rad(i*360/n+ph))) for i in range(n)]
+# One slice of the cliff from z0 to z1, scaled by s at its foot.
+def slab(z0,z1,s) = sweep(ring(13,3.7*s,2.4*s,10),[(-.7,.2,z0),(-.7,.2,z1)],scale_end=.985)
+
+root__talus = talus(sweep(ring(13,4.75,3.2,10),[(-.7,.15,-.4),(-.65,.2,2.8)],scale_end=.7))
+root__bed1 = dark(slab(2.2,3.1,1.04))
+root__bed2 = red(slab(3.1,4.5,1.0))
+root__bed3 = light(slab(4.5,4.95,.97))
+root__bed4 = dark(slab(4.95,5.3,1.02))
+root__bed5 = red(slab(5.3,6.2,.99))
+root__cap = caprock(slab(6.2,6.75,1.035))
+# A low remnant of the next bed up, left on the back half of the top.
+root__remnant = red(sweep(ring(9,1.9,1.15,60),[(-1.4,.75,6.7),(-1.4,.75,7.0)],scale_end=.93))
+
+# Spire: stacked seven-sided drums, each turned and nudged, narrowing to
+# a waist under the flat cap stone; its own talus cone round the foot.
+def drum(r0, r1, z0, z1, spin, dx, dy) = cone(r0, r1, z1-z0, segs=7, z0=0) | rot(0,0,spin) | move(4.45+dx, -.9+dy, z0)
+root__spire_talus = talus(cone(1.6,.75,1.3,segs=7,z0=-.3) | rot(0,0,12) | move(4.45,-.9,0))
+root__spire_dark = dark(drum(.92,.82,.4,1.7,0,0,0) | add(drum(.66,.58,2.75,3.4,30,.06,.05)))
+root__spire_red = red(drum(.62,.48,3.4,4.25,10,.1,.08))
+root__spire_light = light(drum(.82,.68,1.7,2.75,20,.04,-.03) | add(drum(.48,.62,4.25,4.6,45,.12,.1)))
+root__spire_cap = caprock(extrude2d([(.72,.05),(.44,.56),(-.12,.7),(-.62,.4),(-.7,-.12),(-.34,-.6),(.22,-.64),(.64,-.34)],0,.38)
+  | rot(2,-3,0) | move(4.58,-.8,4.58))
+
+# Fallen blocks, some half buried in the talus.
+def block(r, h, spin, sx, x0, y0, z0) = cone(r, r*.7, h, segs=5, z0=0) | scale(sx,1,1) | rot(0,0,spin) | move(x0, y0, z0)
+root__blocks = dark(block(.5,.55,10,1.3,-3.6,-3.2,-.15) | add(block(.34,.4,40,1.2,-2.9,-3.6,-.1))
+  | add(block(.4,.45,70,1.25,-.9,-2.9,.55)) | add(block(.32,.36,20,1.2,5.35,-2.25,-.1))
+  | add(block(.42,.42,55,1.3,-4.95,-1.5,-.1)) | add(block(.3,.32,80,1.2,2.6,-3.3,-.1)))
+root__fallen_caps = caprock(block(.36,.3,30,1.3,-4.2,-2.6,-.05) | add(block(.3,.28,5,1.2,3.1,-2.75,-.05)))

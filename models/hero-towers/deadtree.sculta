@@ -1,0 +1,20 @@
+# title 枯树 / Dead tree
+# Swamp decor, 1.8 m. A bare grey trunk that bends at mid height, crooked
+# branches, splayed roots and two strands of hanging moss.
+def deadwood(m) = m | mat("dead wood", color=(.42,.35,.29), roughness=.9)
+def root(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.9)
+def moss(m) = m | mat("swamp moss", color=(.42,.5,.26), roughness=.9)
+
+root__trunk = deadwood(cone(.19,.105,.95,segs=6,at=(0,0,.475)))
+root__upper = deadwood(cone(.1,.05,.8,segs=6,rot=(0,-12,0),at=(-.083,0,1.291)))
+root__branch = deadwood(cone(.065,0,.62,segs=5,rot=(0,50,0),at=(.277,0,1.2)))
+root__branch_left = deadwood(cone(.055,0,.55,segs=5,rot=(0,-45,20),at=(-.233,-.067,1.444)))
+root__branch_back = deadwood(cone(.05,0,.5,segs=5,rot=(-50,0,0),at=(0,.22,1.26)))
+root__twig = deadwood(cone(.035,0,.24,segs=5,rot=(0,30,0),at=(-.09,0,1.704)))
+# Separate parts: the three root wedges overlap inside the trunk.
+root__root_front = root(cone(.1,0,.42,segs=5,rot=(0,112,-20),at=(.183,-.067,.08)))
+root__root_back = root(cone(.1,0,.42,segs=5,rot=(0,112,100),at=(-.034,.192,.08)))
+root__root_left = root(cone(.1,0,.42,segs=5,rot=(0,112,220),at=(-.149,-.125,.08)))
+# Tapered moss strands hang from the undersides of the two side branches.
+root__moss = moss(extrude2d([(.31,1.27),(.39,1.27),(.355,.97)],-.015,.015) | rot(90,0,0))
+root__moss_left = moss(extrude2d([(-.34,1.53),(-.26,1.53),(-.305,1.2)],-.015,.015) | rot(90,0,0) | move(0,-.091,0))

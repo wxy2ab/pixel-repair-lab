@@ -1,0 +1,63 @@
+# title 雪峰 / Snow peak
+# Backdrop massif for the far edge of snowy maps, 14 m wide (X), 9 m deep
+# (10 m with the pines) and 12 m tall, origin at the centre of the foot.
+# Three faceted summits stand in a row: the main peak (12 m)
+# left of centre, a second peak (8.8 m) on the right and a low third peak
+# (6.4 m) on the far left, all rising out of a broad, darker mound. Two
+# darker shoulders stand out of the -Y faces of the high summits.
+# Grey-blue rock so the game can tint it per region. cap is the snow on the
+# upper third of each summit: the summit grown 10 cm outwards and kept
+# inside a ragged star outline, so the snow line is jagged with tongues
+# running down the faces. A band of dark pine cones rings the foot on -Y.
+def rock(m) = m | mat("peak rock", color=(.47,.52,.6), roughness=.9)
+def shade(m) = m | mat("peak dark rock", color=(.38,.42,.51), roughness=.92)
+def snow(m) = m | mat("snow", color=(.95,.97,1), roughness=.7)
+def pine(m) = m | mat("dark pine", color=(.15,.3,.2), roughness=.85)
+# pl is the half-space beyond a plane through (px,py,pz) whose normal leans
+# t degrees from +Z towards heading a (0 = -Y, 90 = +X, 180 = +Y), pushed
+# out by e. Cutting it carves a facet.
+def pl(t,a,px,py,pz,e) = box(60,60,60,at=(0,0,30+e)) | rot(t,0,a) | move(px,py,pz)
+# A summit with its apex at (px,py,h): facets through the apex, each given
+# by its slope t and heading a; e grows every facet outwards.
+def block(px,py,h) = box(22,18,h+4,z0=-.4,at=(px,py,0))
+def s5(px,py,h,t1,a1,t2,a2,t3,a3,t4,a4,t5,a5,e) = block(px,py,h) | cut(pl(t1,a1,px,py,h,e))
+  | cut(pl(t2,a2,px,py,h,e)) | cut(pl(t3,a3,px,py,h,e)) | cut(pl(t4,a4,px,py,h,e)) | cut(pl(t5,a5,px,py,h,e))
+def s6(px,py,h,t1,a1,t2,a2,t3,a3,t4,a4,t5,a5,t6,a6,e) = s5(px,py,h,t1,a1,t2,a2,t3,a3,t4,a4,t5,a5,e)
+  | cut(pl(t6,a6,px,py,h,e))
+def s7(px,py,h,t1,a1,t2,a2,t3,a3,t4,a4,t5,a5,t6,a6,t7,a7,e) = s6(px,py,h,t1,a1,t2,a2,t3,a3,t4,a4,t5,a5,t6,a6,e)
+  | cut(pl(t7,a7,px,py,h,e))
+def main(e) = s7(-1,.8,12, 68,0, 62,50, 60,105, 72,160, 72,220, 66,264, 66,315, e) | cut(pl(75,190,-1,.8,12,e))
+def second(e) = s6(3.4,1.1,8.8, 64,345, 60,35, 69,95, 72,150, 69,210, 58,262, e)
+def third(e) = s6(-4.7,.9,6.4, 60,12, 57,80, 68,150, 64,220, 72,278, 62,330, e)
+# Front shoulders that break up the big -Y faces of the two high summits.
+def spur_a(e) = s5(-2.1,-1.0,7.3, 68,350, 66,48, 72,130, 72,225, 64,292, e)
+def spur_b(e) = s5(2.8,-.8,5.4, 63,12, 64,72, 72,150, 72,215, 61,296, e)
+# The broad mound that joins the summits: gentle facets round a buried apex.
+def mound() = s7(-.5,.6,4, 42,0, 35,50, 30,95, 46,145, 48,190, 38,235, 33,290, 0) | cut(pl(36,320,-.5,.6,4,0))
+# A ragged outline round (px,py): n points whose radius swings between
+# r1 and r2 with a slower wobble, turned by s degrees, extruded z0..z1.
+def star(px,py,n,r1,r2,s,z0,z1) = extrude2d([(px+((r1+r2)/2+(r2-r1)/2*cos(rad(i*180))+(r2-r1)*.18*cos(rad(i*97)))*cos(rad(s+i*360/n)),
+    py+((r1+r2)/2+(r2-r1)/2*cos(rad(i*180))+(r2-r1)*.18*cos(rad(i*97)))*sin(rad(s+i*360/n))) for i in range(n)],z0,z1)
+
+root__main = rock(main(0))
+root__second = rock(second(0))
+root__third = rock(third(0))
+root__spurs = shade(spur_a(0) | add(spur_b(0)))
+root__mound = shade(mound())
+
+cap__main = snow(main(.1) | intersect(star(-1,.8,12,1.7,3.1,12,3,13)))
+cap__second = snow(second(.1) | intersect(star(3.4,1.1,10,1.2,2.3,30,2,10)))
+cap__third = snow(third(.09) | intersect(star(-4.7,.9,8,.85,1.6,5,1,7)))
+cap__spur = snow(spur_a(.08) | intersect(star(-2.1,-1.0,8,.5,.95,15,3,9)))
+
+# Pines: a lower and an upper cone each, scattered along the -Y foot.
+def tree(px,py,s) = cone(.62*s,0,1.3*s,segs=6,z0=-.15) | move(px,py,0)
+def crown(px,py,s) = cone(.44*s,0,1.0*s,segs=6,z0=.62*s) | move(px,py,0)
+root__pines = pine(tree(-6.3,-3.1,1) | add(tree(-5.5,-3.7,1.1)) | add(tree(-4.3,-4.3,.95)) | add(tree(-3.2,-4.5,1.15))
+  | add(tree(-2.2,-4.9,.9)) | add(tree(-1.1,-4.6,1.05)) | add(tree(.1,-4.7,.95)) | add(tree(1.3,-4.4,1.1))
+  | add(tree(2.4,-4.1,.9)) | add(tree(3.4,-4.0,1.05)) | add(tree(4.5,-4.2,1.2)) | add(tree(5.7,-3.6,1))
+  | add(tree(6.4,-3.1,.9)))
+root__pine_tops = pine(crown(-6.3,-3.1,1) | add(crown(-5.5,-3.7,1.1)) | add(crown(-4.3,-4.3,.95)) | add(crown(-3.2,-4.5,1.15))
+  | add(crown(-2.2,-4.9,.9)) | add(crown(-1.1,-4.6,1.05)) | add(crown(.1,-4.7,.95)) | add(crown(1.3,-4.4,1.1))
+  | add(crown(2.4,-4.1,.9)) | add(crown(3.4,-4.0,1.05)) | add(crown(4.5,-4.2,1.2)) | add(crown(5.7,-3.6,1))
+  | add(crown(6.4,-3.1,.9)))

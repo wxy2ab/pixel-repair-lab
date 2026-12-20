@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-71",
+  "game": "hero-towers",
+  "order": 71,
+  "scenario": 71,
+  "title": {
+    "zh": "风暴高原 · 云杉山口",
+    "en": "Stormcrest Heights · Spruce Pass"
+  }
+}

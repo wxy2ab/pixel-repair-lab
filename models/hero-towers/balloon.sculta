@@ -1,0 +1,105 @@
+# title 气球塔 / Balloon tower
+# Timber balloon hangar under an arched slate roof, doors swung open at -Y.
+# A mooring mast rises from the ridge; its cap top at Z=2.3 is where the
+# tether of the small hot-air balloon (head) is tied.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.62)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def bronze(m) = m | mat("bronze", color=(.72,.5,.26), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def rope(m) = m | mat("rope", color=(.78,.66,.45), roughness=.9)
+def wicker(m) = m | mat("wicker", color=(.7,.52,.3), roughness=.85)
+def burlap(m) = m | mat("sandbag", color=(.72,.62,.42), roughness=.95)
+def cream(m) = m | mat("envelope", color=(.93,.89,.8), roughness=.7)
+def red(m) = m | mat("envelope red", color=(.72,.24,.2), roughness=.65)
+def blue(m) = m | mat("envelope blue", color=(.22,.42,.78), roughness=.65)
+def sock(m) = m | mat("sock white", color=(.9,.86,.74), roughness=.8)
+def flame(m) = m | mat("burner flame", color=(1,.5,.12), emissive=(.95,.4,.06))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+# Balloon envelope: mouth at z=.3, crown at z=.88. The gores are a second
+# six-sided shell turned 30 degrees, so its ridges show through the facets of
+# the first as six coloured stripes that taper to the crown.
+def envelope(s) = revolve([(0,.3),(.09,.3),(.2,.38),(.31,.51),(.35,.64),(.32,.76),(.21,.85),(0,.88)],segs=6) | scale(s,s,1)
+def gores(s) = revolve([(0,.31),(.1,.31),(.2,.38),(.31,.51),(.35,.64),(.32,.76),(.21,.85),(0,.88)],segs=6) | rot(0,0,30) | scale(.96*s,.96*s,1)
+
+# Level 1: footing with a front apron, timber hall with an arched slate roof,
+# open hangar doors, side windows and the mooring mast with its gallery.
+base__footing = dstone(box(1.48,1.62,.16,at=(0,-.09,.08)) | bevel(vertical,.34))
+base__hall = wood(front(extrude2d([(-.6,.16),(.6,.16),(.6,.72),(.554,.934),(.424,1.116),(.23,1.237),(0,1.28),(-.23,1.237),(-.424,1.116),(-.554,.934),(-.6,.72)],-.55,.55)))
+base__roof = slate(front(extrude2d([(.68,.68),(.628,.933),(.481,1.147),(.26,1.29),(0,1.34),(-.26,1.29),(-.481,1.147),(-.628,.933),(-.68,.68),(-.58,.72),(-.536,.927),(-.41,1.102),(-.222,1.219),(0,1.26),(.222,1.219),(.41,1.102),(.536,.927),(.58,.72)],-.62,.62)))
+base__posts = dwood(box(.08,.08,.58,at=(.6,-.55,.45))) | mirror(x) | mirror(y)
+base__doorway = hole(box(.6,.03,.66,at=(0,-.56,.49)))
+base__doors = dwood(box(.3,.035,.64,at=(-.15,0,.48)) | rot(0,0,100) | move(.3,-.57,0)) | mirror(x)
+base__braces = wood(box(.36,.03,.04,rot=(0,-60,0),at=(-.15,0,.48)) | rot(0,0,100) | move(.3,-.6,0)) | mirror(x)
+base__windows = hole(box(.03,.16,.14,at=(.6,.2,.5))) | mirror(x)
+base__mast = dwood(cone(.075,.05,1.06,segs=4,z0=1.24) | rot(0,0,45))
+base__struts = dwood(box(.04,.04,.46) | rot(0,-34,0) | move(.2,0,1.5) | radial(4,r=0))
+base__gallery = wood(cyl(.24,.05,segs=8,z0=1.88) | rot(0,0,22.5))
+base__cap = iron(cyl(.07,.08,segs=8,z0=2.22))
+
+# Tintable sign over the doors, pennants on two front poles and a swallowtail
+# streamer on the mast.
+trim__sign = tint(box(.5,.04,.14,at=(0,-.575,.92)))
+trim__emblem = shade(front(extrude2d([(0,-.06),(.04,-.025),(.05,.015),(.03,.05),(0,.06),(-.03,.05),(-.05,.015),(-.04,-.025)],-.01,.01)) | move(0,-.6,.93))
+trim__poles = shade(cyl(.02,.86,segs=6,at=(.66,-.62,.59))) | mirror(x)
+trim__pennants = tint(side(extrude2d([(0,0),(.26,-.06),(0,-.13)],-.01,.01)) | move(.66,-.6,1.02)) | mirror(x)
+trim__streamer = tint(front(extrude2d([(0,0),(.36,-.04),(.28,-.09),(.36,-.14),(0,-.18)],-.01,.01)) | move(.035,0,1.8))
+
+# Level 2: a ring of sandbags on the footing and gas tanks along the -X flank.
+tier2__sandbags = burlap(box(.13,.25,.09,at=(.68,-.28,.2)) | add(box(.13,.25,.09,at=(.68,.1,.2))) | add(box(.12,.22,.08,at=(.68,-.09,.285))) | add(box(.26,.12,.09,at=(-.2,.66,.2))) | add(box(.26,.12,.09,at=(.14,.66,.2))))
+tier2__tanks = bronze(cyl(.09,.58,segs=8,axis=y,at=(-.68,.04,.27)))
+tier2__hoops = iron(cyl(.095,.04,segs=8,axis=y,at=(-.68,-.15,.27)))
+tier2__hoop2 = iron(cyl(.095,.04,segs=8,axis=y,at=(-.68,.23,.27)))
+tier2__valve = iron(box(.04,.05,.14,at=(-.68,-.29,.37)))
+
+# Level 3: a rope ladder down from the gallery and a striped windsock on the
+# rear end of the ridge.
+tier3__rails = rope(box(.022,.022,.6,at=(.075,-.25,1.6)) | mirror(x))
+tier3__rungs = wood(box(.17,.03,.03,at=(0,-.25,1.45)) | array(3,step=(0,0,.17)))
+tier3__pole = iron(box(.03,.03,.46,at=(0,.56,1.55)))
+tier3__sock = red(cone(.07,.06,.12,segs=6,z0=0) | add(cone(.05,.04,.1,segs=6,z0=.22)) | rot(0,90,0) | move(.02,.56,1.74))
+tier3__band = sock(cone(.06,.05,.1,segs=6,z0=.12) | rot(0,90,0) | move(.02,.56,1.74))
+
+# Level 4: a second small balloon moored over the gas tanks.
+def small(m) = m | scale(.56,.56,.56) | move(-.7,.28,1.37)
+tier4__tether = rope(box(.02,.02,1.1,at=(-.7,.28,.92)))
+tier4__basket = wicker(box(.13,.13,.1,at=(-.7,.28,1.5)))
+tier4__envelope = cream(small(envelope(1)))
+tier4__gores = blue(small(gores(1)))
+
+# Mastery: a gilded weathervane on the front of the ridge and gold pennants
+# flying from the mast gallery.
+master__rod = iron(box(.025,.025,.5,at=(0,-.5,1.55)))
+master__arrow = gold(front(extrude2d([(-.2,-.02),(.12,-.02),(.12,-.05),(.22,0),(.12,.05),(.12,.02),(-.2,.02),(-.26,.07),(-.26,-.07)],-.012,.012)) | move(0,-.5,1.72))
+master__cross = gold(box(.24,.02,.02,at=(0,-.5,1.6)))
+master__cross2 = gold(box(.02,.24,.02,at=(0,-.5,1.6)))
+master__finial = gold(cone(.04,0,.06,segs=4,z0=0) | mirror(z) | move(0,-.5,1.83))
+master__flags = gold(front(extrude2d([(0,0),(.2,-.05),(0,-.1)],-.01,.01)) | move(.22,0,2.12)) | mirror(x)
+master__poles = gold(box(.025,.025,.3,at=(.21,0,2.06))) | mirror(x)
+
+# Head: the tethered hot-air balloon. The tether is tied at the origin, the
+# basket hangs above it and the envelope crown tops out 0.88 m higher.
+head__tether = rope(box(.02,.02,.1,z0=0))
+head__basket = wicker(box(.2,.2,.13,z0=.08))
+head__rim = dwood(box(.22,.22,.03,z0=.2))
+head__ropes = rope(box(.014,.014,.12,at=(.075,.075,.28)) | mirror(x) | mirror(y))
+head__burner = flame(cone(.045,0,.08,segs=4,z0=.24))
+head__envelope = cream(envelope(1))
+head__gores = red(gores(1))
+
+# Preview only: the balloon at its pivot height (the game ignores preview__).
+preview__tether = head__tether | move(0,0,2.3)
+preview__basket = head__basket | move(0,0,2.3)
+preview__rim = head__rim | move(0,0,2.3)
+preview__ropes = head__ropes | move(0,0,2.3)
+preview__burner = head__burner | move(0,0,2.3)
+preview__envelope = head__envelope | move(0,0,2.3)
+preview__gores = head__gores | move(0,0,2.3)

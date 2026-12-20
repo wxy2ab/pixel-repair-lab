@@ -1,0 +1,30 @@
+# title 暗巫 / Warlock
+# Robed dark caster: ram horns curling out of a violet cowl, a pale face with
+# glowing eyes, bell sleeves and a staff that cradles an arcane orb.
+def robe(m) = m | mat("warlock robe", color=(.4,.22,.55), roughness=.8)
+def deep(m) = m | mat("warlock shadow", color=(.27,.16,.38), roughness=.85)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def skin(m) = m | mat("warlock skin", color=(.62,.57,.7), roughness=.7)
+def horn(m) = m | mat("horn", color=(.9,.86,.74), roughness=.6)
+def wood(m) = m | mat("staff", color=(.36,.23,.14), roughness=.8)
+def glow(m) = m | mat("warlock eyes", color=(.86,.55,1), emissive=(.75,.4,1))
+def orb(m) = m | mat("arcane orb", color=(.62,.36,.95), emissive=(.6,.3,1))
+# Curled horn in (x, z) around the head, extruded through y.
+def horn2d() = extrude2d([(.08,-.03),(.18,-.03),(.245,.04),(.23,.14),(.195,.06),(.08,.03)],-.025,.025) | rot(90,0,0)
+
+root__robe = robe(cone(.3,.16,.72,segs=8)) | rot(0,0,22.5) | move(0,0,.36)
+root__sash = gold(cyl(.18,.05,segs=6,at=(0,0,.7)))
+root__torso = deep(cone(.17,.22,.3,segs=6)) | move(0,0,.86)
+root__mantle = robe(cone(.27,.12,.11,segs=6)) | move(0,.01,.985)
+root__hood = deep(cone(.16,.08,.26,segs=6)) | rot(12,0,0) | move(0,.01,1.08)
+root__head = skin(cone(.085,.075,.14,segs=6,at=(0,-.06,1.04)))
+root__eyes = glow(box(.04,.016,.024,at=(.032,-.13,1.06)) | mirror(x))
+root__beard = skin(cone(.03,0,.08,segs=4)) | rot(180,0,0) | move(0,-.1,.95)
+root__horns = horn(horn2d() | rot(-15,0,0) | move(0,-.02,1.07) | mirror(x))
+# Left sleeve hangs, right sleeve reaches the staff.
+root__sleeves = robe(cone(.095,.055,.3,segs=6)) | rot(0,10,0) | move(-.235,-.01,.82)
+  | add(robe(cone(.095,.055,.28,segs=6)) | rot(-32,-26,0) | move(.245,-.065,.86))
+root__staff = wood(cyl(.025,1.06,segs=6,at=(.31,-.15,.53)))
+root__prongs = gold(cone(.02,0,.13,segs=4) | rot(0,28,0) | move(.355,-.15,1.1) | add(cone(.02,0,.13,segs=4) | rot(0,-28,0) | move(.265,-.15,1.1)))
+root__orb = orb(cone(.078,0,.075,segs=6,at=(.31,-.15,1.16)))
+root__orbBase = orb(cone(.078,0,.075,segs=6)) | rot(180,0,0) | move(.31,-.15,1.11)

@@ -1,0 +1,16 @@
+# title 断柱 / Broken pillar
+# Desert ruin decor, 1.6 m. A sandstone column on a square plinth, its top
+# snapped off on a slope that faces the -Y camera. The fallen drum and two
+# chips lie in front.
+def sand(m) = m | mat("sandstone", color=(.82,.72,.54), roughness=.9)
+def ochre(m) = m | mat("weathered sandstone", color=(.66,.56,.42), roughness=.9)
+
+root__plinth = ochre(box(.76,.76,.16,at=(0,0,.08)))
+root__base = sand(cyl(.34,.12,segs=8,at=(0,0,.21)) | rot(0,0,22.5))
+# Stepped fracture: a low ledge at the front right, a sloped tooth behind.
+root__shaft = sand(cyl(.26,1.4,segs=10,at=(0,0,.95))
+  | cut(box(1,1,1) | rot(22,0,0) | move(0,-.187,1.964))
+  | cut(box(1,1,1) | rot(9,0,25) | move(.34,-.44,1.68)))
+root__drum = ochre(cyl(.25,.4,segs=10,axis=x) | align_z0(0) | rot(0,0,28) | move(.66,-.74,0))
+root__chips = sand(box(.22,.16,.12,rot=(0,0,30),at=(-.44,-.42,.06)))
+root__chip = ochre(box(.14,.12,.08,rot=(0,0,-15),at=(.06,-.6,.04)))

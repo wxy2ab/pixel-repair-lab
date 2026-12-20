@@ -1,0 +1,35 @@
+# title 栈桥 / Pier
+# Waterside decor. A wooden dock segment 1.2 m wide running from the shore
+# end at y=+1.3 to the water end at y=-1.3. Five long deck planks in three
+# weathered tones lie on two edge stringers with narrow gaps, top at Z=0.22.
+# Six square piles flank the deck, going down to Z=-0.2 and standing a little
+# proud of it; at the water end a cross beam ties the last pair, the right
+# pile is the mooring post with a rope coiled round it, and the left one rises
+# into a lantern post with a warm glowing lantern.
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.82)
+def grey(m) = m | mat("weathered plank", color=(.6,.47,.33), roughness=.88)
+def dark(m) = m | mat("dark plank", color=(.45,.29,.17), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def rope(m) = m | mat("rope", color=(.8,.68,.46), roughness=.95)
+def iron(m) = m | mat("dark iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def glow(m) = m | mat("lantern glow", color=(1,.78,.4), emissive=(1,.7,.32), roughness=.5)
+
+# Deck: planks 0.22 wide with 2.5 cm gaps, ends a little staggered.
+root__planks = wood(box(.22,2.6,.05,at=(-.49,0,.195)) | add(box(.22,2.56,.05,at=(.245,.02,.195))))
+root__planks_grey = grey(box(.22,2.56,.05,at=[(-.245,-.02,.195),(.49,.02,.195)]))
+root__plank_dark = dark(box(.22,2.52,.05,at=(0,.04,.195)))
+root__stringers = dwood(box(.095,2.5,.1,at=(.5625,0,.12)) | mirror(x))
+root__crossbeam = dwood(box(1.22,.1,.1,at=(0,-1.18,.12)))
+
+# Piles: four standing 10 cm proud of the deck, the mooring post and the
+# lantern post at the water end.
+root__piles = dwood(box(.12,.12,.52,at=[(-.665,0,.06),(.665,0,.06),(-.665,1.18,.06),(.665,1.18,.06)]))
+root__mooring_post = dwood(box(.12,.12,.66,at=(.665,-1.18,.13)))
+root__lantern_post = dwood(box(.12,.12,1.2,at=(-.665,-1.18,.4)))
+root__rope = rope(cyl(.1,.07,segs=6,at=(.665,-1.18,.335)))
+
+# Lantern: iron base, warm glowing core, a tight iron pyramid roof that
+# leaves the core in view of the high camera.
+root__lantern_base = iron(box(.13,.13,.02,at=(-.665,-1.18,1.01)))
+root__lantern_roof = iron(cone(.105,0,.08,segs=4) | rot(0,0,45) | move(-.665,-1.18,1.21))
+root__lantern_core = glow(box(.1,.1,.15,at=(-.665,-1.18,1.095)))

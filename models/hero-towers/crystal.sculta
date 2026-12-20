@@ -1,0 +1,14 @@
+# title 水晶簇 / Crystal cluster
+# Shadow and volcanic map decor, 1.2 m. Five glowing hexagonal crystals fan
+# out of a low dark stone base; every crystal's foot is buried in the base.
+def stone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def arcane(m) = m | mat("arcane", color=(.62,.36,.95), emissive=(.33,.19,.5), roughness=.35)
+def pale(m) = m | mat("arcane light", color=(.8,.62,1), emissive=(.42,.32,.52), roughness=.35)
+def spike(r,h) = revolve([(r,0),(r,h-r*1.9),(0,h)],segs=6)
+
+root__base = stone(cone(.46,.3,.2,segs=7,at=(0,0,.1)) | rot(0,0,12))
+root__spire = arcane(spike(.17,1.2))
+root__lean = arcane(spike(.12,.8) | rot(0,24,0) | move(.1,.02,.05))
+root__lean_back = arcane(spike(.11,.72) | rot(-22,-10,0) | move(-.06,.12,.046))
+root__shard = pale(spike(.09,.52) | rot(0,-30,0) | move(-.14,-.04,.05))
+root__shard_front = pale(spike(.08,.42) | rot(26,8,0) | move(.03,-.13,.05))

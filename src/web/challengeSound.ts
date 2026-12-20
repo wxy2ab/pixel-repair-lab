@@ -29,6 +29,12 @@ const sounds = {
   action: [['triangle', 400, 315, .065, .05]],
   guard: [['sine', 310, 440, .14, .065]],
   hit: [['noise', 1300, 160, .15, .12], ['triangle', 162, 55, .16, .09]],
+  boom: [['noise', 900, 55, .4, .15], ['sine', 92, 34, .42, .13]],
+  zap: [['sawtooth', 1500, 320, .09, .04], ['noise', 4200, 900, .08, .05]],
+  roar: [['sawtooth', 118, 52, .65, .06], ['noise', 620, 110, .6, .08], ['triangle', 84, 60, .5, .07, .08]],
+  coin: [['sine', 988, 1318, .08, .045], ['sine', 1318, 1760, .1, .04, .06]],
+  slash: [['noise', 3400, 650, .1, .07]],
+  horn: [['triangle', 220, 233, .32, .07], ['triangle', 330, 349, .42, .06, .26]],
 } satisfies Record<string, Voice[]>
 
 export type GameSoundCue = keyof typeof sounds
@@ -45,7 +51,8 @@ let noise: AudioBuffer | undefined
 let resuming: Promise<void> | undefined
 const lastPlayed = new Map<GameSoundCue, number>()
 const activeVoices = new Set<AudioScheduledSourceNode>()
-const cooldowns: Partial<Record<GameSoundCue, number>> = { walk: .075, towerMove: .25, shoot: .09, hit: .09, intercept: .12, leak: .18, blocked: .10 }
+const cooldowns: Partial<Record<GameSoundCue, number>> = { walk: .075, towerMove: .25, shoot: .09, hit: .09, intercept: .12, leak: .18, blocked: .10,
+  boom: .12, zap: .1, coin: .07, slash: .08, roar: .8, horn: .6 }
 const listeners = new Set<() => void>()
 const activationEvents = ['pointerup', 'touchend', 'keydown', 'click']
 export const gameSoundEnabled = () => enabled

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-23",
+  "game": "hero-towers",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "霜岭 · 白狼隘口",
+    "en": "Frostpeak · Whitewolf Pass"
+  }
+}

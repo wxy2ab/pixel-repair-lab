@@ -1,0 +1,64 @@
+# title 矿洞口 / Mine entrance
+# Landmark: a faceted rock mound, 3.4 m wide (X), 2.4 m deep (Y) and 1.9 m
+# tall, in neutral grey stone, because the game tints the whole model per
+# region. A notch cut into the -Y side ends in a near-vertical rock face
+# (Y=-0.6 at the foot) holding the dark rectangular opening, 1.1 m wide and
+# 1.3 m tall, framed by heavy timber posts, a lintel and corner braces. A
+# lantern hangs from an iron arm on the right post. Two rails on sleepers run
+# from inside the tunnel out to Y=-1.88. Ore rocks with crystal glints (not
+# glowing) lie beside the track. Footprint radius 1.9.
+def rock(m) = m | mat("mine rock", color=(.56,.56,.57), roughness=.92)
+def darkrock(m) = m | mat("mine dark rock", color=(.43,.43,.45), roughness=.92)
+def cutrock(m) = m | mat("mine cut rock", color=(.62,.62,.63), roughness=.9)
+def gloom(m) = m | mat("mine dark", color=(.06,.05,.06), roughness=1)
+def timber(m) = m | mat("timber", color=(.55,.36,.2), roughness=.85)
+def oldwood(m) = m | mat("dark timber", color=(.38,.25,.15), roughness=.88)
+def iron(m) = m | mat("rail iron", color=(.36,.36,.4), metallic=.6, roughness=.45)
+def lampiron(m) = m | mat("lantern iron", color=(.18,.17,.18), metallic=.4, roughness=.6)
+def glow(m) = m | mat("lantern glow", color=(1,.75,.4), emissive=(1,.6,.2))
+def crystal(m) = m | mat("ore crystal", color=(.45,.85,.95), roughness=.2)
+def gold(m) = m | mat("ore gold", color=(1,.78,.3), metallic=1, roughness=.3)
+
+# The mound is a block carved by flat facets. slab(ax, az, d) removes all
+# beyond distance d along a normal tilted ax degrees from +Z towards heading
+# az (0 = -Y, 90 = +X): three rings of slopes around a summit leaning
+# slightly left.
+def slab(ax, az, d) = box(30,30,30, at=(0,0,15+d)) | rot(ax,0,az)
+def carve() = box(3.4,2.4,2.0,z0=0)
+  | cut(slab(67.9,.7,1.358)) | cut(slab(70.8,42,1.544)) | cut(slab(66.1,85.4,1.661)) | cut(slab(67.9,127.9,1.631))
+  | cut(slab(72.7,159.6,1.414)) | cut(slab(67.2,202.2,1.529)) | cut(slab(70.2,243.9,1.738)) | cut(slab(66.5,284.1,1.776))
+  | cut(slab(68.4,312.5,1.698)) | cut(slab(51.8,23.5,1.644)) | cut(slab(53.7,71.7,1.743)) | cut(slab(54.4,109.1,1.769))
+  | cut(slab(55,148.6,1.616)) | cut(slab(49.7,207.4,1.705)) | cut(slab(53,241.8,1.837)) | cut(slab(51.1,287.6,1.865))
+  | cut(slab(52.7,341.5,1.64)) | cut(slab(33.4,5.7,1.746)) | cut(slab(31.4,66.6,1.836)) | cut(slab(33.7,150.5,1.765))
+  | cut(slab(31.7,211.4,1.836)) | cut(slab(30.6,284.6,1.87)) | cut(slab(10.8,127.8,1.77))
+# The entrance is cut into the front: a notch 1.9 wide at its back wall,
+# widening forwards, whose back wall (Y=-0.6 at the foot, leaning back 4
+# degrees) is the portal face. The tunnel is a dark cutter 1.1 wide and
+# 1.3 tall, 1 m deep, leaving a 2 cm dark floor for the rails.
+def notch() = extrude2d([(-.95,-.6),(.95,-.6),(1.3,-2.0),(-1.3,-2.0)], -1, 3) | move(0,.6,0) | rot(-4,0,0) | move(0,-.6,0)
+root__mound = rock(carve()) | cut(cutrock(notch())) | cut(gloom(box(1.1,1.4,1.28,at=(0,-.3,.66))))
+
+# Timber set: posts flank the opening, a heavy lintel spans the notch with
+# its ends set into the rock, and two braces cut across the top corners.
+root__posts = timber(box(.2,.24,1.3,z0=0,at=[(.65,-.62,0),(-.65,-.62,0)]))
+root__lintel = oldwood(box(2.0,.3,.24,z0=1.3,at=(0,-.63,0)))
+root__braces = timber(box(.09,.14,.36) | rot(0,-45,0) | move(.46,-.66,1.2) | mirror(x))
+
+# Lantern on an iron arm from the right post; only the glass glows.
+root__lantern = lampiron(box(.035,.2,.035,at=(.65,-.83,1.16))
+  | add(cone(.075,0,.07,segs=6,z0=1.08) | move(.65,-.89,0))
+  | add(box(.11,.11,.025,at=(.65,-.89,.9625))))
+root__lantern_glow = glow(cyl(.05,.11,segs=6,z0=.97) | move(.65,-.89,0))
+
+# Track: two rails on five sleepers, from inside the tunnel to Y=-1.88.
+root__rails = iron(box(.045,1.53,.05,z0=.045,at=[(.22,-1.115,0),(-.22,-1.115,0)]))
+root__sleepers = oldwood(box(.62,.12,.05,z0=0,at=[(0,-1.78,0),(0,-1.46,0),(0,-1.14,0),(0,-.82,0),(0,-.5,0)]))
+
+# Ore rocks at the foot, with pale blue crystals and gold glints.
+def lump(r, h, sx, spin, x0, y0) = cone(r, r*.55, h, segs=5, z0=0) | scale(sx,1,1) | rot(0,0,spin) | move(x0,y0,0)
+def spar(r, h, tx, ty, x0, y0, z0) = cone(r, 0, h, segs=4, z0=-.04) | rot(tx,ty,0) | move(x0,y0,z0)
+root__ore = darkrock(lump(.25,.26,1.25,20,-.72,-1.05) | add(lump(.24,.24,1.2,70,.74,-1.2)) | add(lump(.16,.16,1.2,40,.55,-1.55)))
+root__crystals = crystal(spar(.065,.32,12,-22,-.74,-1.03,.21) | add(spar(.05,.24,-18,26,-.62,-1.11,.19)) | add(spar(.045,.2,28,8,-.84,-.95,.17))
+  | add(spar(.045,.2,-15,-20,.53,-1.55,.14)))
+root__gold = gold(spar(.05,.22,10,24,.76,-1.18,.2) | add(spar(.045,.17,-24,-12,.66,-1.28,.18)))
+root__stone = darkrock(lump(.15,.13,1.2,10,-.55,-1.5))

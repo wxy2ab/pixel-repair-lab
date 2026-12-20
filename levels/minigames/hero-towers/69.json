@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-69",
+  "game": "hero-towers",
+  "order": 69,
+  "scenario": 69,
+  "title": {
+    "zh": "晶石深谷 · 矿脉之心",
+    "en": "Crystal Hollows · Heart of the Mine"
+  }
+}

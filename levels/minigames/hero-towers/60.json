@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-60",
+  "game": "hero-towers",
+  "order": 60,
+  "scenario": 60,
+  "title": {
+    "zh": "暗影城 · 暗影王座",
+    "en": "Shadowkeep · Throne of Shadows"
+  }
+}

@@ -1,0 +1,66 @@
+# title 巫妖 / Lich king
+# Boss lich. Metres, Z up, facing -Y. Floats: the ragged hem tips are the
+# lowest point at Z=0.2 and the staff orb tops out at 2.4.
+# Robed skeleton king with a gold crown, a high spiked collar and a staff of
+# green soul fire on +X. The left hand holds a smaller green flame.
+def robe(m) = m | mat("robe", color=(.2,.12,.27), roughness=.85)
+def velvet(m) = m | mat("velvet", color=(.32,.18,.42), roughness=.8)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.7)
+def dark(m) = m | mat("void", color=(.06,.05,.08), roughness=.9)
+def staff(m) = m | mat("staff", color=(.36,.23,.14), roughness=.8)
+def soul(m) = m | mat("soul fire", color=(.55,1,.3), emissive=(.55,1,.3))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+def blob(r,x,y,z,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(r,r,r) | move(x,y,z)
+
+# Long robe over a flared, ragged under-robe.
+root__robe = robe(cone(.46,.27,1,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,0,.92)
+root__skirt = velvet(cone(.52,.45,.32,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,0,.47)
+root__tatters = velvet(seg(.1,0,.405,.143,.42,.465,.165,.2,4)) | mirror(x) | mirror(y)
+root__tattersfront = velvet(seg(.1,0,.168,.346,.42,.193,.395,.2,4)) | mirror(x) | mirror(y)
+root__hem = gold(cone(.535,.525,.045,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,0,.335)
+root__stole = gold(bar(.11,.03,0,-.335,.5,0,-.215,1.36))
+root__runes = soul(box(.05,.03,.06)) | move(0,-.3,.8)
+root__runesup = soul(box(.05,.03,.06)) | move(0,-.27,1.04)
+root__belt = gold(cyl(.35,.06,segs=8)) | rot(0,0,22.5) | scale(1,.85,1) | move(0,0,1.1)
+
+# Open chest with ribs, mantle and the tall collar behind the skull.
+root__chest = dark(box(.2,.04,.26)) | move(0,-.235,1.27)
+root__ribs = bone(box(.24,.03,.03)) | move(0,-.26,1.2)
+root__ribsmid = bone(box(.26,.03,.03)) | move(0,-.255,1.27)
+root__ribstop = bone(box(.22,.03,.03)) | move(0,-.25,1.34)
+root__mantle = robe(cone(.45,.2,.25,segs=8)) | rot(0,0,22.5) | scale(1,.9,1) | move(0,0,1.5)
+root__mantlerim = gold(cone(.47,.45,.04,segs=8)) | rot(0,0,22.5) | scale(1,.9,1) | move(0,0,1.385)
+root__collar = velvet(extrude2d([(-.3,0),(.3,0),(.38,.41),(.22,.29),(.13,.57),(0,.4),(-.13,.57),(-.22,.29),(-.38,.41)],-.025,.025))
+  | rot(90,0,0) | rot(-12,0,0) | move(0,.13,1.45)
+root__pauldrons = bone(cone(.15,.07,.12,segs=6)) | move(.36,.02,1.56) | mirror(x)
+root__horns = bone(seg(.04,0,.4,.02,1.6,.52,.06,1.78,4)) | mirror(x)
+
+# Skull, glowing eyes and the spiked gold crown.
+root__skull = bone(box(.22,.23,.2)) | move(0,-.04,1.79)
+root__dome = bone(cone(.13,.07,.07,segs=6)) | move(0,-.04,1.925)
+root__jaw = bone(box(.15,.12,.07)) | move(0,-.09,1.665)
+root__eyes = soul(box(.06,.03,.045)) | move(.052,-.16,1.8) | mirror(x)
+root__nose = dark(box(.035,.03,.05)) | move(0,-.16,1.74)
+root__crown = gold(cyl(.135,.07,segs=8)) | rot(0,0,22.5) | move(0,-.04,1.92)
+root__spikes = gold(seg(.035,0,.07,-.15,1.95,.1,-.17,2.1,4)) | mirror(x)
+root__spikemid = gold(seg(.04,0,0,-.17,1.95,0,-.2,2.14,4))
+root__spikesback = gold(seg(.035,0,.12,.03,1.95,.15,.05,2.09,4)) | mirror(x)
+root__gem = soul(box(.04,.03,.04)) | move(0,-.175,1.92)
+
+# Bell sleeves and bony hands. The staff passes through the +X hand.
+root__sleeves = robe(seg(.1,.17,.37,0,1.48,.49,-.2,1.12)) | mirror(x)
+root__cuffs = gold(seg(.18,.18,.488,-.197,1.125,.492,-.205,1.105)) | mirror(x)
+root__hands = bone(box(.09,.1,.11)) | move(.5,-.24,1.04) | mirror(x)
+root__claws = bone(seg(.022,0,.47,-.27,1,.45,-.33,.9,4)) | mirror(x)
+root__staff = staff(seg(.035,.03,.53,-.26,.3,.49,-.23,2.18))
+root__prongs = gold(seg(.03,0,.49,-.23,2.14,.6,-.23,2.36,4))
+root__prongsback = gold(seg(.03,0,.49,-.23,2.14,.4,-.23,2.36,4))
+root__prongsfront = gold(seg(.03,0,.49,-.23,2.14,.49,-.34,2.36,4))
+root__orb = soul(blob(.1,.49,-.23,2.29,8))
+root__flame = soul(blob(.07,-.5,-.31,1.2))

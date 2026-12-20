@@ -1,0 +1,83 @@
+# title 重弩塔 / Ballista
+# A square stone platform whose deck (Z=1.6) carries a giant torsion crossbow.
+# The head is modelled around its pivot: it sits on the deck and aims at -Y.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def rope(m) = m | mat("rope", color=(.78,.66,.45), roughness=.9)
+def bone(m) = m | mat("bowstring", color=(.9,.86,.74), roughness=.7)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def flame(m) = m | mat("flame", color=(1,.5,.12), emissive=(.9,.3,.03))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def diag(m) = m | rot(0,0,45) | radial(4,r=0)
+
+# Level 1: chamfered foot, square tower, corbelled deck with its top at Z=1.6.
+base__foot = dstone(box(1.5,1.5,.22,z0=0) | bevel(vertical,.32))
+base__tower = lstone(box(1.24,1.24,1.32,z0=.2) | bevel(vertical,.26))
+base__corbel = mstone(box(1.36,1.36,.08,z0=1.44) | bevel(vertical,.28))
+base__deck = mstone(box(1.44,1.44,.08,z0=1.52) | bevel(vertical,.3))
+base__door = dwood(box(.3,.05,.5,at=(0,-.635,.45)))
+base__lintel = mstone(box(.42,.07,.08,at=(0,-.64,.74)))
+base__slits = hole(box(.07,.03,.22,at=(0,-.622,1.1)) | mirror(y))
+
+# Tintable banners hanging from the corbel on the front and side faces.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.2,.5)) | move(.36,-.632,1.44)) | mirror(x)
+trim__marks = shade(front(extrude2d([(0,-.12),(.05,-.2),(0,-.28),(-.05,-.2)],-.006,.006)) | move(.36,-.649,1.44)) | mirror(x)
+trim__sides = tint(front(banner(.22,.46)) | rot(0,0,90) | move(.632,0,1.42)) | mirror(x)
+
+# Level 2: merlons on the deck rim and sloped buttresses at the corners.
+tier2__merlons = mstone(box(.16,.22,.14,z0=1.6) | radial(8,r=.62))
+tier2__buttress = dstone(diag(front(extrude2d([(.6,.2),(.86,.2),(.66,1.1),(.6,1.1)],-.07,.07))))
+
+# Level 3: an iron hoop round the tower and spare bolts racked along the flanks.
+tier3__hoop = iron(box(1.27,1.27,.06,z0=.55) | bevel(vertical,.27))
+tier3__bolts = wood(box(.05,.8,.05,at=(.7,-.05,.245)) | add(box(.05,.8,.05,at=(.7,-.05,.29))) | mirror(x))
+tier3__heads = iron(cone(.045,0,.14,segs=4,rot=(90,0,0),at=(.7,-.52,.245)) | add(cone(.045,0,.14,segs=4,rot=(90,0,0),at=(.7,-.52,.29))) | mirror(x))
+tier3__chocks = dwood(box(.1,.06,.14,at=(.7,.3,.29)) | mirror(x))
+
+# Level 4: corner turrets on the deck corners, each crowned with a fire basket.
+tier4__piers = mstone(diag(box(.3,.3,.31,at=(.66,0,1.595))))
+tier4__baskets = iron(diag(cone(.05,.08,.04,segs=6,z0=1.75) | move(.66,0,0)))
+tier4__fires = flame(diag(cone(.065,0,.06,segs=4,z0=1.775) | move(.66,0,0)))
+
+# Mastery: a gilded shield under the corbel, merlon caps and a deck band.
+master__crest = gold(front(extrude2d([(-.14,0),(.14,0),(.11,-.14),(0,-.22),(-.11,-.14)],-.02,.02)) | move(0,-.64,1.42))
+master__caps = gold(box(.18,.24,.02,z0=1.74) | radial(4,r=.62))
+master__band = gold(box(1.46,1.46,.03,z0=1.555) | bevel(vertical,.3))
+
+# Head: turntable, yoke, stock, torsion springs, bow arms, string, bolt, winch.
+head__turntable = iron(cyl(.3,.06,segs=8,z0=0))
+head__yoke = dwood(box(.16,.16,.2,at=(0,0,.15)))
+head__stock = wood(box(.14,1.14,.1,at=(0,-.01,.3)))
+head__riser = iron(box(.3,.16,.16,at=(0,-.46,.36)))
+head__springs = rope(cyl(.06,.3,segs=6,z0=.24) | move(.21,-.46,0) | mirror(x))
+head__arms = dwood(extrude2d([(-.78,-.3),(-.6,-.42),(-.3,-.5),(0,-.52),(.3,-.5),(.6,-.42),(.78,-.3),(.78,-.24),(.6,-.35),(.3,-.42),(0,-.44),(-.3,-.42),(-.6,-.35),(-.78,-.24)],.32,.42))
+head__tips = iron(box(.06,.1,.12,at=(.77,-.27,.37)) | mirror(x))
+head__string = bone(box(.89,.014,.014,rot=(0,0,-28.3),at=(.39,-.06,.37)) | mirror(x))
+head__bolt = wood(box(.04,.86,.04,at=(0,-.27,.37)))
+head__point = iron(cone(.05,0,.14,segs=4,rot=(90,0,0),at=(0,-.77,.37)))
+head__fletch = bone(box(.12,.1,.012,at=(0,.08,.385)))
+head__winch = wood(cyl(.06,.3,segs=6,axis=x,at=(0,.5,.3)))
+head__cranks = iron(box(.03,.03,.2,at=(.17,.5,.3)) | add(box(.03,.2,.03,at=(.17,.5,.3))) | mirror(x))
+
+# Preview only: the ballista at its pivot height (the game ignores preview__).
+preview__turntable = head__turntable | move(0,0,1.6)
+preview__yoke = head__yoke | move(0,0,1.6)
+preview__stock = head__stock | move(0,0,1.6)
+preview__riser = head__riser | move(0,0,1.6)
+preview__springs = head__springs | move(0,0,1.6)
+preview__arms = head__arms | move(0,0,1.6)
+preview__tips = head__tips | move(0,0,1.6)
+preview__string = head__string | move(0,0,1.6)
+preview__bolt = head__bolt | move(0,0,1.6)
+preview__point = head__point | move(0,0,1.6)
+preview__fletch = head__fletch | move(0,0,1.6)
+preview__winch = head__winch | move(0,0,1.6)
+preview__cranks = head__cranks | move(0,0,1.6)

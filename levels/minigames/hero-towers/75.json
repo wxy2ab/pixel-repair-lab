@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-75",
+  "game": "hero-towers",
+  "order": 75,
+  "scenario": 75,
+  "title": {
+    "zh": "风暴高原 · 避雷尖塔",
+    "en": "Stormcrest Heights · Rodspire"
+  }
+}

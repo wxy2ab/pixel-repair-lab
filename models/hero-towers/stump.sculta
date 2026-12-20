@@ -1,0 +1,14 @@
+# title 树桩 / Tree stump
+# Woodcutter-camp decor, radius about 0.3, 0.3 m tall. A heptagonal bark
+# trunk with three roots; the sawn top is a light disc with one darker growth
+# ring stepped a few millimetres above it.
+def bark(m) = m | mat("stump bark", color=(.36,.23,.14), roughness=.9)
+def light(m) = m | mat("cut wood", color=(.88,.7,.46), roughness=.8)
+def ring(m) = m | mat("growth ring", color=(.62,.43,.26), roughness=.8)
+def spur(a) = cone(.09,0,.22,segs=4) | rot(0,0,45) | rot(0,110,0) | move(.27,0,.052) | rot(0,0,a)
+
+root__trunk = bark(cone(.29,.25,.29,segs=7,at=(0,0,.145)))
+root__roots = bark(spur(20) | add(spur(140)) | add(spur(260)))
+root__top = light(cyl(.232,.016,segs=7,at=(0,0,.287)))
+root__ring = ring(cyl(.16,.008,segs=7,at=(0,0,.293)))
+root__heart = light(cyl(.1,.012,segs=7,at=(0,0,.295)))

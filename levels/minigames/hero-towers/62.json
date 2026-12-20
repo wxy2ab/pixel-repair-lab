@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-62",
+  "game": "hero-towers",
+  "order": 62,
+  "scenario": 62,
+  "title": {
+    "zh": "晶石深谷 · 紫晶矿道",
+    "en": "Crystal Hollows · Amethyst Tunnels"
+  }
+}

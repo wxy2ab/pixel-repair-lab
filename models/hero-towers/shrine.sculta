@@ -1,0 +1,58 @@
+# title 灯笼小祠 / Lantern Shrine
+# Fox-forest landmark, 1.8 m (X) by 1.4 m (Y) and 2.2 m tall. A small
+# wooden spirit hut with red posts stands on a stone plinth with a step on
+# -Y. Its slate roof runs back along Y, so the camera sees the curved gable:
+# concave slopes rising from tipped-up eaves to the ridge, with small
+# upturned horns at both ridge ends and a gold gem finial at 2.2. Two paper
+# lanterns with a warm glow hang under the front eave corners, their cores
+# at (+-0.55, -0.42, 0.8). A small stone fox sits on a pedestal at each
+# front corner, facing the road on -Y, its tail curled up behind it.
+def stone(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.88)
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.88)
+def fox(m) = m | mat("fox statue stone", color=(.78,.76,.72), roughness=.85)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.82)
+def red(m) = m | mat("shrine red", color=(.62,.2,.15), roughness=.7)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.75)
+def ridge(m) = m | mat("dark slate", color=(.21,.23,.3), roughness=.75)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def gloom(m) = m | mat("shrine interior", color=(.12,.09,.08), roughness=1)
+def cord(m) = m | mat("lantern cord", color=(.2,.16,.14), roughness=.8)
+def glow(m) = m | mat("lantern glow", color=(1,.62,.28), emissive=(1,.52,.2), roughness=.5)
+# front lays a 2D (x, z) outline flat against the XZ plane and runs it
+# back along Y from y0 to y1.
+def front(pts, y0, y1) = extrude2d(pts, -y1, -y0) | rot(90,0,0)
+
+# Plinth and step.
+root__plinth = stone(box(1.12,.92,.3,z0=0,at=(0,.1,0)))
+root__step = lstone(box(.56,.26,.15,z0=0,at=(0,-.5,0)))
+
+# Hut: walls, red corner posts and a lintel, and the dark doorway.
+root__hut = wood(box(.76,.66,.74,z0=.3,at=(0,.12,0)))
+root__posts = red(box(.08,.08,.78,z0=.3,at=[(-.39,-.22,0),(.39,-.22,0)]))
+root__lintel = red(box(.86,.08,.08,z0=.94,at=(0,-.23,0)))
+root__doorway = gloom(box(.4,.04,.56,z0=.32,at=(0,-.22,0)))
+
+# Roof: concave slopes rising from tipped-up eaves to the ridge.
+root__roof = slate(front([(-.72,1.14),(-.66,1.04),(.66,1.04),(.72,1.14),(.56,1.11),(.38,1.22),(.2,1.46),(0,1.9),
+  (-.2,1.46),(-.38,1.22),(-.56,1.11)],-.47,.66))
+# A wooden panel fills the front gable inside a slate border.
+root__gable = wood(front([(-.56,1.07),(.56,1.07),(.36,1.16),(.18,1.39),(0,1.8),(-.18,1.39),(-.36,1.16)],-.476,-.468))
+root__ridge = ridge(box(.12,1.17,.08,at=(0,.095,1.88)))
+root__horns = ridge(cone(.05,0,.2,segs=3,z0=0) | rot(44,0,0) | move(0,-.44,1.86)
+  | add(cone(.05,0,.16,segs=3,z0=0) | rot(-44,0,0) | move(0,.57,1.86)))
+root__finial = gold(cone(.08,0,.16,segs=4,z0=0) | add(cone(.08,0,.1,segs=4,z0=0) | rot(180,0,0)) | move(0,.1,2.04))
+
+# Paper lanterns hanging under the front eave corners, each from a tall
+# dark cap that tapers up into a cord.
+def lantern(p) = p | move(.55,-.42,0) | mirror(x)
+root__lantern_caps = cord(lantern(cone(.06,0,.18,segs=4,z0=.87) | rot(0,0,45)))
+root__lanterns = glow(lantern(revolve([(0,0),(.075,.035),(.075,.125),(0,.16)],segs=6,at=(0,0,.72))))
+
+# Stone foxes on pedestals at the front corners.
+def corner(p) = p | move(.77,-.52,0) | mirror(x)
+root__pedestals = lstone(corner(box(.26,.26,.28,z0=0)))
+root__fox_bodies = fox(corner(cone(.1,.055,.24,segs=5,z0=0) | rot(-8,0,0) | move(0,.02,.28)))
+root__fox_heads = fox(corner(cone(.075,0,.16,segs=4,z0=0) | rot(0,0,45) | rot(90,0,0) | move(0,-.02,.55)))
+root__fox_ears = fox(corner(cone(.03,0,.09,segs=3,z0=0) | rot(0,-12,0) | move(-.04,.03,.57)
+  | add(cone(.03,0,.09,segs=3,z0=0) | rot(0,12,0) | move(.04,.03,.57))))
+root__fox_tails = fox(corner(sweep([(-.05,-.03),(.05,-.03),(0,.06)], [(0,.06,.32),(.02,.17,.4),(.04,.15,.6)], scale_end=.4)))

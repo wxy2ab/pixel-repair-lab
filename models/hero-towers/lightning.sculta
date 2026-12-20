@@ -1,0 +1,63 @@
+# title 雷电塔 / Lightning coil
+# A Tesla coil: slate generator drum, iron mast wound with copper rings, and a
+# copper cup whose prongs stay below the floating storm orb (head) at Z=2.7.
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def slate(m) = m | mat("slate", color=(.3,.34,.45), roughness=.7)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def dark(m) = m | mat("dark iron", color=(.24,.25,.29), metallic=.55, roughness=.45)
+def copper(m) = m | mat("copper", color=(.85,.48,.25), metallic=.6, roughness=.38)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def spark(m) = m | mat("storm", color=(.45,.9,1), emissive=(.35,.8,.95))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+
+# Level 1: foundation, generator drum, coil mast and the copper cup.
+base__foundation = dstone(oct(.84,.8,.25,0))
+base__drum = slate(oct(.56,.52,.5,.25))
+base__band = copper(oct(.575,.575,.06,.66))
+base__mast = dark(cyl(.15,1.6,segs=8,z0=.7))
+def coil(r,h) = cyl(r,.06,segs=8,z0=h) | rot(0,0,22.5)
+base__coils = copper(coil(.44,.9) | add(coil(.42,1.14)) | add(coil(.39,1.38)) | add(coil(.36,1.62)) | add(coil(.33,1.86)) | add(coil(.3,2.1)))
+base__cup = copper(cone(.1,.24,.12,segs=8,z0=2.26))
+base__prongs = copper(cone(.03,0,.2,segs=4,rot=(0,18,0),at=(.2,0,2.42)) | radial(3,r=0) | rot(0,0,90))
+base__vents = spark(box(.2,.04,.1,at=(0,-.5,.47)) | radial(4,r=0) | rot(0,0,90))
+
+# Tintable plates on the foundation and pennants on the drum's front diagonals.
+trim__plates = tint(box(.04,.34,.12,at=(.77,0,.12)) | radial(4,r=0))
+trim__marks = shade(box(.04,.1,.06,at=(.79,0,.12)) | radial(4,r=0))
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__pennants = tint(front(banner(.18,.36)) | move(0,-.5,.66) | rot(0,0,45)) | mirror(x)
+
+# Level 2: a secondary copper ring floats around the drum on four struts.
+tier2__ring = copper(pipe(.74,.67,.06,segs=8) | rot(0,0,22.5) | move(0,0,.8))
+tier2__struts = dark(box(.2,.05,.05,at=(.6,0,.8)) | radial(4,r=0) | rot(0,0,45))
+
+# Level 3: three slim side coils, each with a glowing spark ball.
+def satellite(m) = m | move(.7,0,0) | radial(3,r=0) | rot(0,0,90)
+tier3__masts = dark(satellite(cyl(.05,1.3,segs=6,z0=.25)))
+tier3__rings = copper(satellite(cyl(.13,.05,segs=6,z0=1.1) | add(cyl(.11,.05,segs=6,z0=1.35))))
+tier3__balls = spark(satellite(cone(.1,0,.12,segs=6,z0=0) | mirror(z) | move(0,0,1.67)))
+
+# Level 4: a copper crown ring on four struts, tipped with lightning rods.
+tier4__crown = copper(pipe(.62,.55,.06,segs=8) | rot(0,0,22.5) | move(0,0,2.58))
+tier4__struts = dark(box(.05,.05,.52,rot=(0,52,0),at=(.38,0,2.41)) | radial(4,r=0) | rot(0,0,45))
+tier4__rods = copper(cone(.04,0,.36,segs=4,z0=2.6) | move(.585,0,0) | radial(4,r=0) | rot(0,0,45))
+
+# Mastery: gilded lightning bolts hang from the crown, a gilded drum band.
+master__bolts = gold(front(extrude2d([(0,0),(.08,0),(.04,-.12),(.1,-.12),(-.02,-.34),(.01,-.18),(-.05,-.18)],-.015,.015)) | move(0,-.6,2.55) | radial(4,r=0))
+master__band = gold(oct(.58,.58,.05,.3))
+master__tips = spark(cone(.05,0,.08,segs=4,z0=0) | mirror(z) | move(.585,0,3.0) | radial(4,r=0) | rot(0,0,45))
+
+# Head: the storm orb with copper spikes, centred on its pivot.
+head__orb = spark(revolve([(0,-.23),(.165,-.165),(.23,0),(.165,.165),(0,.23)],segs=8))
+head__spikes = copper(cone(.055,0,.18,segs=4,rot=(0,90,0),at=(.29,0,0)) | radial(4,r=0) | rot(0,0,45))
+head__crest = copper(cone(.05,0,.16,segs=4,rot=(0,45,0),at=(.2,0,.2)) | radial(4,r=0))
+head__top = copper(cone(.05,0,.17,segs=4,z0=.2))
+
+# Preview only: the orb at its pivot height (the game ignores preview__).
+preview__orb = head__orb | move(0,0,2.7)
+preview__spikes = head__spikes | move(0,0,2.7)
+preview__crest = head__crest | move(0,0,2.7)
+preview__top = head__top | move(0,0,2.7)

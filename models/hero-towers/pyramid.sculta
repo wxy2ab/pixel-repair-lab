@@ -1,0 +1,47 @@
+# title 金字塔 / Step pyramid
+# Redsand landmark. Six battered sandstone steps, 5.2 m square at the base and
+# 0.5 m tall each, under a gold capstone that tops out at Z=3.5. On the -Y
+# side a darker portal block projects from the base: its dark doorway is
+# framed by two columns under a lintel with a gold disc, and a porch with a
+# short flight of steps leads up to it (front edge y=-3.5). Two seated
+# guardian beasts on plinths flank the porch. Sand drifts bank against the
+# side faces.
+# Everything stays within 3.7 m of the origin.
+def sand(m) = m | mat("pyramid sandstone", color=(.85,.7,.48), roughness=.9)
+def dsand(m) = m | mat("pyramid dark sandstone", color=(.74,.58,.38), roughness=.9)
+def drift(m) = m | mat("drift sand", color=(.88,.75,.52), roughness=.95)
+def statue(m) = m | mat("guardian stone", color=(.58,.52,.44), roughness=.85)
+def gloom(m) = m | mat("doorway dark", color=(.08,.06,.05), roughness=1)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def face(p) = p | rot(90,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+# Square frustum, half-widths a0 -> a1, from zb up h.
+def sqf(a0,a1,h,zb) = cone(a0*sqrt(2),a1*sqrt(2),h,segs=4,z0=zb) | rot(0,0,45)
+
+# Steps: each 0.5 m tall, 0.4 m narrower per side than the one below.
+root__steps = sand(sqf(2.6,2.56,.5,0) | add(sqf(2.2,2.16,.5,.5)) | add(sqf(1.8,1.76,.5,1.0))
+  | add(sqf(1.4,1.36,.5,1.5)) | add(sqf(1.0,.96,.5,2.0)) | add(sqf(.64,.6,.5,2.5)))
+root__capstone = gold(cone(.6*sqrt(2),0,.5,segs=4,z0=3.0) | rot(0,0,45))
+
+# Portal block with the dark doorway, lintel and gold disc.
+root__portal = dsand(box(1.5,.9,1.55,z0=0,at=(0,-2.5,0)))
+  | cut(gloom(face(extrude2d([(-.32,.3),(.32,.3),(.27,1.3),(-.27,1.3)],2.4,3.1))))
+root__lintel = dsand(box(1.72,.36,.16,z0=1.54,at=(0,-2.94,0)))
+root__disc = gold(cyl(.15,.04,segs=8,axis=y,at=(0,-3.13,1.62)))
+root__columns = sand(cyl(.09,1.24,segs=8,z0=.3,at=[(-.5,-3.03,0),(.5,-3.03,0)]))
+root__capitals = dsand(box(.24,.24,.08,z0=1.46,at=[(-.5,-3.03,0),(.5,-3.03,0)]))
+# Porch at Z=0.3 with three low steps in front.
+root__porch = dsand(side([(-2.9,0),(-3.5,0),(-3.5,.1),(-3.4,.1),(-3.4,.2),(-3.3,.2),(-3.3,.3),(-2.9,.3)],-.66,.66))
+
+# Guardian beasts, seated on plinths and facing -Y: body in side profile,
+# blocky head with a snout, pointed ears, a gold collar.
+def beast(p) = p | move(1.2,-3.02,0) | mirror(x)
+root__plinths = dsand(beast(box(.44,.66,.24,z0=0)))
+root__beasts = statue(beast(side([(.24,.24),(.24,.5),(.12,.66),(-.02,.84),(-.12,.84),(-.15,.56),(-.2,.24)],-.13,.13)))
+root__heads = statue(beast(box(.22,.24,.2,at=(0,-.08,.94)) | add(box(.13,.12,.1,at=(0,-.24,.9)))))
+root__ears = statue(beast(cone(.05,0,.12,segs=4,z0=1.02) | move(.07,-.02,0) | mirror(x)))
+root__collars = gold(beast(box(.25,.26,.05,at=(0,-.06,.82))))
+
+# Wind-blown sand banked against the middle of the side faces.
+root__drifts = drift(cone(.8,0,.3,segs=6,z0=0) | scale(.55,1.3,1) | move(2.6,.8,0)
+  | add(cone(.7,0,.26,segs=6,z0=0) | scale(.55,1.2,1) | move(-2.6,-.6,0)))

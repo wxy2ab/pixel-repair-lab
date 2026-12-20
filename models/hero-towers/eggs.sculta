@@ -1,0 +1,26 @@
+# title 魔卵 / Demon Eggs
+# Demon-nest decor, 0.8 m tall within 0.6 m of the centre. Three faceted
+# violet eggs, one large at the back and two smaller ones in front, sit sunk
+# into a low nest of dark tendrils whose four arms sweep round like a
+# whirl. A faint magenta vein glows on the front of each egg, zigzagging
+# up its front facets.
+def eggshell(m) = m | mat("demon egg", color=(.6,.3,.62), metallic=.1, roughness=.35)
+def veinm(m) = m | mat("egg vein glow", color=(1,.28,.86), emissive=(.6,.12,.5), roughness=.4)
+def dark(m) = m | mat("egg tendril", color=(.16,.08,.19), roughness=.6)
+def bigegg(p) = p | rot(-4,3,0) | move(.02,.1,.04)
+def leftegg(p) = p | rot(8,-16,0) | move(-.22,-.12,.03)
+def rightegg(p) = p | scale(.88) | rot(12,14,0) | move(.23,-.14,.03)
+# Each vein runs corner to corner across the egg's front facets, so it
+# lies on the surface; the egg's ring corners sit at multiples of 60
+# degrees from +X.
+def vprof() = [(-.032,-.02),(.032,-.02),(0,.026)]
+
+# The nest: a four-armed pinwheel outline rising into a low mound.
+root__nest = dark(sweep([(0.043,-0.246),(0.512,-0.272),(0.256,0.045),(0.263,0.494),(-0.042,0.236),(-0.521,0.277),(-0.256,-0.045),(-0.268,-0.503)],
+  [(0,0,-.02),(0,0,.12)], scale_end=.45))
+root__egg_big = eggshell(bigegg(revolve([(0,0),(.19,.1),(.245,.3),(.17,.58),(0,.76)],segs=6)))
+root__egg_left = eggshell(leftegg(revolve([(0,0),(.17,.14),(.14,.36),(0,.48)],segs=6)))
+root__egg_right = eggshell(rightegg(revolve([(0,0),(.17,.14),(.14,.36),(0,.48)],segs=6)))
+root__vein_big = veinm(bigegg(sweep(vprof(), [(-0.095,-0.165,0.1),(0.123,-0.212,0.3),(-0.085,-0.147,0.58)], scale_end=.6)))
+root__vein_left = veinm(leftegg(sweep(vprof(), [(-.085,-.147,.14),(-.07,-.121,.36),(.021,-.036,.444)], scale_end=.6)))
+root__vein_right = veinm(rightegg(sweep(vprof(), [(.085,-.147,.14),(-.07,-.121,.36),(-.021,-.036,.444)], scale_end=.6)))

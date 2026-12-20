@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-34",
+  "game": "hero-towers",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "雾沼 · 巫婆小屋",
+    "en": "Mistmire · Witch Hut"
+  }
+}

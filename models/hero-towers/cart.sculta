@@ -1,0 +1,29 @@
+# title 矿车 / Mine cart
+# Goblin-mine decor, about 1.0 long (Y) x 0.6 wide x 0.6 tall. A flared wooden
+# tub with iron bands on four small wheels, parked on a short rail segment
+# and heaped with ore; only the purple and cyan crystals glow.
+def wood(m) = m | mat("cart wood", color=(.55,.36,.2), roughness=.85)
+def sleeper(m) = m | mat("sleeper", color=(.36,.23,.14), roughness=.9)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def dark(m) = m | mat("dark iron", color=(.27,.28,.33), metallic=.55, roughness=.5)
+def ore(m) = m | mat("ore", color=(.36,.37,.42), roughness=.9)
+def arcane(m) = m | mat("arcane", color=(.62,.36,.95), emissive=(.33,.19,.5), roughness=.35)
+def ice(m) = m | mat("ice crystal", color=(.45,.9,1), emissive=(.23,.46,.52), roughness=.35)
+# Slice z0..z1 of the flared tub (half sizes .219 x .318 at z=.19, .281 x .407
+# at z=.49); k scales it out for the iron bands or in for the hollow.
+def slab(k,z0,z1) = cone(1+.28*(z0-.19)/.3, 1+.28*(z1-.19)/.3, z1-z0, segs=4) | rot(0,0,45)
+  | scale(.31*k,.45*k,1) | move(0,0,(z0+z1)/2)
+def gem(r,h,tx,ty,px,py) = cone(r,0,h,segs=5) | move(0,0,h/2) | rot(tx,ty,0) | move(px,py,.4)
+
+# Short rail segment on three sleepers.
+root__sleepers = sleeper(box(.62,.09,.03,at=[(0,-.37,.015),(0,0,.015),(0,.37,.015)]))
+root__rails = iron(box(.04,1,.04,at=[(.2,0,.045),(-.2,0,.045)]))
+root__wheels = dark(cyl(.075,.04,segs=7,axis=x,at=[(.2,-.24,.14),(-.2,-.24,.14),(.2,.24,.14),(-.2,.24,.14)]))
+# Hollow wooden tub with an iron belly band and rim.
+root__tub = wood(slab(1,.19,.49) | cut(slab(.87,.23,.6)))
+root__band = iron(slab(1.03,.3,.34))
+root__rim = iron(slab(1.04,.445,.495) | cut(slab(.93,.4,.6)))
+# Ore heap and crystals.
+root__ore = ore(slab(.95,.2,.44))
+root__purple = arcane(gem(.07,.23,-8,10,-.07,-.12) | add(gem(.06,.19,12,-16,.11,.14)) | add(gem(.05,.15,-22,-8,-.12,.22)))
+root__cyan = ice(gem(.065,.21,16,-8,.07,-.2) | add(gem(.055,.17,-6,18,-.13,.06)) | add(gem(.045,.13,8,14,.13,-.01)))

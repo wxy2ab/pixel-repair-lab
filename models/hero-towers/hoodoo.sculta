@@ -1,0 +1,32 @@
+# title 风蚀石柱 / Hoodoo
+# Redsand landmark rock, 4.0 m. A wind-eroded sandstone spire of stacked
+# seven-sided drums in banded reds and oranges, each turned, nudged and
+# squashed a little so the layers stay irregular. The base (radius 1.0)
+# narrows to a 0.45 waist under a flare that carries the wide flat cap stone
+# (radius about 0.75). Fallen rubble hugs the foot, within 1.1 m of the origin.
+def light(m) = m | mat("orange sandstone", color=(.82,.52,.32), roughness=.92)
+def mid(m) = m | mat("red sandstone", color=(.72,.38,.24), roughness=.92)
+def dark(m) = m | mat("dark red sandstone", color=(.62,.3,.2), roughness=.92)
+def caprock(m) = m | mat("cap rock", color=(.74,.58,.38), roughness=.9)
+# A frustum from z0 to z1, squashed by (sx, sy), turned, tilted and nudged.
+def drum(r0, r1, z0, z1, sx, sy, spin, tx, ty, dx, dy) = cone(r0, r1, z1-z0, segs=7, z0=0)
+  | scale(sx, sy, 1) | rot(0,0,spin) | rot(tx,ty,0) | move(dx, dy, z0)
+
+# Soft light bands erode back under the harder dark and red ledges.
+root__band1 = mid(drum(1.0, .86, 0, .62, 1.03, .97, 0, 0, 0, 0, 0)
+  | add(drum(.66, .56, 2.28, 2.72, 1.0, .94, 34, 1.5, -1, -.02, .05)))
+root__band2 = light(drum(.76, .72, .6, 1.2, .95, 1.06, 26, 1, 0, .04, -.02)
+  | add(drum(.6, .56, 1.6, 2.3, 1.08, .94, 8, 0, 2, .03, .04))
+  | add(drum(.5, .45, 2.7, 3.42, .95, 1.06, 47, -1.5, 1, 0, .03)))
+root__band3 = dark(drum(.82, .7, 1.18, 1.62, 1.02, .98, 14, -1.5, 0, .06, 0)
+  | add(drum(.45, .6, 3.4, 3.62, 1.04, .98, 20, -2, 1, .02, .02)))
+
+# Flat cap stone: an irregular slab, slightly tilted.
+root__cap = caprock(extrude2d([(.74,.05),(.5,.55),(-.06,.76),(-.58,.48),(-.76,-.06),(-.46,-.58),(.08,-.74),(.6,-.42)],0,.38)
+  | rot(2,-3,0) | move(.04,.03,3.57))
+
+# Rubble at the foot: squat five-sided boulders leaning on the base, one of
+# them a fallen piece of cap rock.
+def block(r, h, spin, sx, x0, y0) = cone(r, r*.7, h, segs=5, z0=0) | scale(sx,1,1) | rot(0,0,spin) | move(x0, y0, 0)
+root__rubble = dark(block(.14, .3, 10, 1.2, .47, -.79) | add(block(.12, .24, 40, 1.2, -.76, -.52)))
+root__rubble_cap = caprock(block(.13, .2, 70, 1.25, .85, .34))

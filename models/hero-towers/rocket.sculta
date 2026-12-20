@@ -1,0 +1,109 @@
+# title 火箭塔 / Rocket tower
+# Squat launch bunker: battered stone walls under a thick roof slab. The steel
+# turret ring tops out at Z=1.45, the seat of the launcher (head). Everything
+# the upgrades add above the slab stays outside the launcher's 0.5 m sweep.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gun(m) = m | mat("gunmetal", color=(.24,.25,.29), metallic=.55, roughness=.4)
+def bronze(m) = m | mat("bronze", color=(.72,.5,.26), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def red(m) = m | mat("warhead red", color=(.72,.24,.2), roughness=.55)
+def casing(m) = m | mat("rocket body", color=(.9,.86,.74), roughness=.6)
+def lamp(m) = m | mat("signal lamp", color=(1,.5,.12), emissive=(.95,.4,.06))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+# Square frustum with chamfered corners: half-widths a0 -> a1, chamfer c at the foot.
+def sqf(a0,a1,h,zb) = cone(a0*sqrt(2),a1*sqrt(2),h,segs=4,z0=zb) | rot(0,0,45)
+def dr(a0,a1,c,h,t) = (2*a0-c) + ((2*a1-c*a1/a0)-(2*a0-c))*t/h
+def chf(a0,a1,c,h,zb) = sqf(a0,a1,h,zb) | intersect(cone(dr(a0,a1,c,h,-.1),dr(a0,a1,c,h,h+.1),h+.2,segs=4,z0=zb-.1))
+
+# Level 1: plinth, battered walls (half-width .64 -> .56), steel band, roof
+# slab and the sloped turret ring whose top is the launcher pivot (Z=1.45).
+base__plinth = dstone(box(1.72,1.72,.2,z0=0) | bevel(vertical,.4))
+base__walls = lstone(chf(.64,.56,.28,.8,.2))
+base__band = iron(box(1.18,1.18,.08,z0=.97) | bevel(vertical,.27))
+base__slab = mstone(box(1.36,1.36,.26,z0=1.04) | bevel(vertical,.32))
+base__ring = iron(cone(.5,.42,.15,segs=10,z0=1.3))
+base__porch = dstone(box(.5,.3,.74,at=(0,-.7,.57)))
+base__door = iron(box(.32,.04,.5,at=(0,-.86,.47)))
+base__ribs = gun(box(.34,.03,.04,at=(0,-.885,.36)) | add(box(.34,.03,.04,at=(0,-.885,.6))))
+base__slits = hole(box(.06,.13,.08,at=(0,.25,0)) | mirror(y) | rot(0,-5.71,0) | move(.594,0,.66)) | mirror(x)
+base__rearslit = hole(box(.36,.06,.08) | rot(5.71,0,0) | move(0,.594,.66))
+base__hatch = iron(box(.26,.16,.05,at=(0,.58,1.3)))
+
+# Tintable hazard stripes across the slab front and banners on both flanks.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.015,.015)
+def stripe(m) = m | array(5,step=(.16,0,0))
+trim__plate = shade(box(.86,.03,.18,at=(0,-.69,1.17)))
+trim__stripes = tint(stripe(front(extrude2d([(-.07,-.08),(0,-.08),(.07,.08),(0,.08)],-.01,.01)) | move(-.32,-.712,1.17)))
+trim__banners = tint(front(banner(.3,.44)) | rot(0,0,90) | move(.695,0,1.04)) | mirror(x)
+trim__marks = shade(front(extrude2d([(0,-.06),(.06,-.14),(.06,-.3),(-.06,-.3),(-.06,-.14)],-.006,.006)) | rot(0,0,90) | move(.716,0,1.04)) | mirror(x)
+
+# Level 2: ammo crates on the plinth corners and spare rockets on chocks.
+def crate(m) = m | rot(0,0,-45)
+tier2__crates = wood(crate(box(.34,.18,.16,at=(0,0,.28))) | move(.58,.58,0) | add(crate(box(.34,.18,.16,at=(0,0,.28))) | move(-.58,-.58,0)) | add(crate(box(.18,.16,.14,at=(0,0,.43))) | move(-.58,-.58,0)))
+tier2__bands = dwood(crate(box(.04,.19,.17,at=(.12,0,.28)) | mirror(x)) | move(.58,.58,0) | add(crate(box(.04,.19,.17,at=(.12,0,.28)) | mirror(x)) | move(-.58,-.58,0)))
+tier2__chocks = dwood(box(.2,.06,.08,at=(.76,-.16,.24)) | add(box(.2,.06,.08,at=(.76,.16,.24))))
+tier2__rockets = casing(cyl(.045,.44,segs=6,axis=y,at=(.76,.02,.31)))
+tier2__tips = red(cone(.045,0,.1,segs=6,z0=0) | rot(90,0,0) | move(.76,-.2,.31))
+
+# Level 3: radar mast with a dish aimed out over the rear corner, a whip
+# antenna with a signal lamp, and a junction box.
+tier3__mast = iron(box(.06,.06,.62,at=(.5,.5,1.61)))
+tier3__dish = iron(cone(.05,.2,.08,segs=8,z0=0) | rot(0,45,0) | rot(0,0,45) | move(.5,.5,1.9))
+tier3__feed = gun(box(.025,.025,.2,at=(0,0,.12)) | rot(0,45,0) | rot(0,0,45) | move(.5,.5,1.9))
+tier3__whip = gun(box(.025,.025,.52,at=(.6,.24,1.56)))
+tier3__lamp = lamp(box(.06,.06,.07,at=(.6,.24,1.85)))
+tier3__junction = gun(box(.14,.1,.1,at=(.36,.56,1.35)))
+
+# Level 4: angled armour plates on the slab rim and skirts on the walls.
+tier4__parapet = iron(box(.76,.05,.15) | rot(-28,0,0) | move(0,-.6,1.36))
+tier4__flanks = iron(box(.05,.76,.15) | rot(0,-28,0) | move(.6,0,1.36)) | mirror(x)
+tier4__skirts = iron(box(.06,.84,.3) | rot(0,-5.71,0) | move(.658,0,.37)) | mirror(x)
+tier4__rearskirt = iron(box(.84,.06,.3) | rot(5.71,0,0) | move(0,.658,.37))
+
+# Mastery: an upright missile on a slim gantry beside the turret and a gilded
+# crest over the door.
+master__stand = gun(box(.2,.2,.06,at=(-.47,.47,1.33)))
+master__fins = iron(box(.28,.03,.16,at=(0,0,1.44)) | add(box(.03,.28,.16,at=(0,0,1.44))) | rot(0,0,45) | move(-.47,.47,0))
+master__body = casing(cyl(.07,.78,segs=8,z0=1.36) | move(-.47,.47,0))
+master__nose = red(cone(.07,0,.22,segs=8,z0=2.14) | move(-.47,.47,0))
+master__band = gold(cyl(.076,.05,segs=8,z0=2.1) | move(-.47,.47,0))
+master__gantry = iron(box(.05,.05,.92,at=(-.64,.3,1.76)))
+master__clamps = gold(box(.22,.035,.035,at=(0,0,1.86)) | add(box(.22,.035,.035,at=(0,0,2.12))) | rot(0,0,45) | move(-.555,.385,0))
+master__crest = gold(front(extrude2d([(-.21,0),(-.05,.05),(0,.16),(.05,.05),(.21,0),(.06,.025),(0,.09),(-.06,.025)],-.015,.015)) | move(0,-.86,.75))
+master__collar = gold(cyl(.515,.04,segs=10,z0=1.3))
+
+# Head: the launcher. Turntable, cradle and cheeks, then a six-tube pod pitched
+# 25 degrees up towards -Y with red warheads in the tubes. Pivot at the origin.
+def aim(m) = m | rot(-25,0,0) | move(0,0,.34)
+def grid(m) = m | array(3,step=(.16,0,0)) | array(2,step=(0,0,.15))
+head__turntable = iron(cyl(.38,.08,segs=10,z0=0))
+head__cradle = gun(box(.4,.36,.16,z0=.06))
+head__cheeks = gun(side(extrude2d([(-.18,.06),(.22,.06),(.22,.22),(.06,.46),(-.12,.46),(-.18,.3)],.26,.31))) | mirror(x)
+head__trunnion = bronze(cyl(.05,.66,segs=6,axis=x,at=(0,0,.34)))
+head__pod = iron(aim(box(.5,.56,.32,at=(0,-.04,0))))
+head__bands = bronze(aim(box(.52,.05,.34,at=(0,-.22,0)) | add(box(.52,.05,.34,at=(0,.14,0)))))
+head__exhaust = hole(aim(box(.42,.02,.24,at=(0,.245,0))))
+head__scope = gun(aim(box(.06,.18,.07,at=(-.19,-.06,.19))))
+head__tubes = gun(aim(grid(cyl(.062,.08,segs=6,axis=y,at=(-.16,-.33,-.075)))))
+head__warheads = red(aim(grid(cone(.048,0,.12,segs=6,z0=0) | rot(90,0,0) | move(-.16,-.36,-.075))))
+
+# Preview only: the launcher at its pivot height (the game ignores preview__).
+preview__turntable = head__turntable | move(0,0,1.45)
+preview__cradle = head__cradle | move(0,0,1.45)
+preview__cheeks = head__cheeks | move(0,0,1.45)
+preview__trunnion = head__trunnion | move(0,0,1.45)
+preview__pod = head__pod | move(0,0,1.45)
+preview__bands = head__bands | move(0,0,1.45)
+preview__exhaust = head__exhaust | move(0,0,1.45)
+preview__scope = head__scope | move(0,0,1.45)
+preview__tubes = head__tubes | move(0,0,1.45)
+preview__warheads = head__warheads | move(0,0,1.45)

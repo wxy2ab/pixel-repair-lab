@@ -1,0 +1,45 @@
+# title 书架 / Broken bookshelf
+# Library ruin decor, 1.4 m wide, 0.45 m deep and 2.0 m tall in dark wood.
+# The top-left corner has broken away: the left side stops in a jagged break
+# at about 1.6 m, the top board ends in a splintered slant and the back panel
+# is torn off on a diagonal. Four shelves hold matched sets and odd volumes in
+# many colours, some leaning, with gaps; two books and two torn pages lie on
+# the ground in front (-Y).
+def wood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.8)
+def back(m) = m | mat("shelf back", color=(.24,.15,.09), roughness=.85)
+def red(m) = m | mat("book red", color=(.58,.16,.14), roughness=.7)
+def navy(m) = m | mat("book navy", color=(.2,.28,.52), roughness=.7)
+def ochre(m) = m | mat("book ochre", color=(.74,.56,.22), roughness=.7)
+def teal(m) = m | mat("book teal", color=(.18,.44,.4), roughness=.7)
+def plum(m) = m | mat("book plum", color=(.44,.26,.54), roughness=.7)
+def cream(m) = m | mat("book cream", color=(.84,.78,.62), roughness=.7)
+def green(m) = m | mat("book green", color=(.26,.46,.24), roughness=.7)
+def page(m) = m | mat("loose page", color=(.9,.86,.74), roughness=.9)
+def face(p) = p | rot(90,0,0)
+# A matched set standing on a shelf: one stepped silhouette (x, z) pushed
+# through the book depth, front at y=-.19.
+def set(pts) = face(extrude2d(pts,-.11,.19))
+
+# Frame: the right side and the top board are one L-shaped piece; the left
+# side and the back panel carry the break.
+root__frame = wood(face(extrude2d([(.64,0),(.7,0),(.7,2.0),(-.18,2.0),(-.26,1.94),(.64,1.94)],-.225,.225)))
+root__side = wood(extrude2d([(-.225,0),(.225,0),(.225,1.72),(-.04,1.58),(-.225,1.64)],-.7,-.64) | rot(90,0,0) | rot(0,0,90))
+root__back = back(face(extrude2d([(-.67,0),(.67,0),(.67,2.0),(-.18,2.0),(-.67,1.66)],-.225,-.195)))
+root__shelves = wood(box(1.28,.42,.1,at=(0,-.015,.05)) | add(box(1.28,.42,.04,at=[(0,-.015,.54),(0,-.015,1.0),(0,-.015,1.46)])))
+
+# Bottom shelf: three red tomes; the rest of it fell to the floor.
+root__tomes = red(set([(-.62,.1),(-.2,.1),(-.2,.48),(-.34,.48),(-.34,.42),(-.48,.42),(-.48,.46),(-.62,.46)]))
+# Second shelf: a navy pair and an ochre book leaning on it.
+root__pair = navy(set([(0,.56),(.3,.56),(.3,.86),(.15,.86),(.15,.9),(0,.9)]))
+root__lean = ochre(box(.08,.3,.32) | rot(0,-20,0) | move(.392,-.04,.724))
+# Third shelf: a teal set on the left, a gap, a plum volume on the right.
+root__set = teal(set([(-.6,1.02),(-.18,1.02),(-.18,1.34),(-.32,1.34),(-.32,1.4),(-.46,1.4),(-.46,1.36),(-.6,1.36)]))
+root__plum = plum(box(.13,.3,.36,at=(.34,-.04,1.2)))
+# Top shelf, under the break: a cream volume and a red one leaning on it.
+root__cream = cream(box(.13,.3,.38,at=(.54,-.04,1.67)))
+root__tilt = red(box(.08,.3,.32) | rot(0,24,0) | move(.372,-.04,1.642))
+
+# Fallen books and torn pages on the floor in front.
+root__fallen = green(box(.3,.22,.07,rot=(0,0,24),at=(-.34,-.44,.035)))
+root__dropped = ochre(box(.26,.2,.06,rot=(0,0,-38),at=(.28,-.5,.03)))
+root__pages = page(cone(.12,0,.012,segs=3,z0=0) | rot(0,0,15) | move(-.02,-.4,0) | add(cone(.1,0,.012,segs=3,z0=0) | rot(0,0,70) | move(.56,-.34,0)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-72",
+  "game": "hero-towers",
+  "order": 72,
+  "scenario": 72,
+  "title": {
+    "zh": "风暴高原 · 雷鸣台地",
+    "en": "Stormcrest Heights · Thunder Mesa"
+  }
+}

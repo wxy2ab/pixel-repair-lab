@@ -1,0 +1,20 @@
+# title 青蛙 / Frog
+# Ambient pond frog. Metres, Z up, facing -Y, sitting on Z=0. About 0.35 long
+# and 0.22 tall at the eyes. A squat green dome with a pale throat, big golden
+# eyes on top, folded hind legs with long feet and short forelegs.
+def green(m) = m | mat("frog green", color=(.36,.76,.22), roughness=.6)
+def pale(m) = m | mat("frog belly", color=(.88,.92,.6), roughness=.7)
+def gold(m) = m | mat("frog eye", color=(1,.84,.3), roughness=.4)
+def pupil(m) = m | mat("frog pupil", color=(.05,.05,.08), roughness=.4)
+def dome(k) = revolve([(.135*k,0),(.125*k,.08),(.07*k,.15),(0,.17)],segs=6) | rot(0,0,90) | scale(1,1.25,1)
+# Side profiles drawn in (y, z) and extruded across x.
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+root__body = green(dome(1))
+root__throat = pale(dome(1.04) | intersect(box(.3,.12,.088,at=(0,-.16,.034))))
+# Eyes bulge high on the head, pupils looking forward and out.
+root__eyes = gold(revolve([(.045,0),(.04,.045),(0,.08)],segs=6) | move(.056,-.06,.14)) | mirror(x)
+root__pupils = pupil(cone(.017,0,.016,segs=4) | rot(90,0,0) | rot(0,0,40) | move(.083,-.092,.182)) | mirror(x)
+# Folded haunches ending in long feet flat on the ground; short forelegs.
+root__haunches = green(side([(.13,0),(.12,.075),(.04,.1),(-.03,.04),(-.11,0)],-.026,.026) | rot(0,0,16) | move(.12,.03,0)) | mirror(x)
+root__forelegs = green(cyl(.02,.08,segs=3) | rot(-20,0,0) | rot(0,-12,0) | move(.075,-.15,.046)) | mirror(x)

@@ -1,0 +1,57 @@
+# title 岩山 / Rock massif
+# Backdrop mountain, 12 m wide (X), 8 m deep and 9 m tall, origin at the
+# centre of the foot. Craggy, strongly tapered blocks of warm grey stone
+# with jagged sides climb to the middle: a broad plinth whose top is a
+# ledge along the -Y foot, two shoulders with sloping tops, a central mass,
+# and a split summit of two leaning horns (9.1 and 8.2 m) with a V-shaped
+# cleft between them. Darker, harder strata wrap every block at four
+# shared heights and stick out as ledge lips. The blocks are separate
+# parts that overlap inside, so no seams are cut. The stack dips a few
+# degrees to +X like tilted rock beds. Boulders lie at the -Y foot.
+def stone(m) = m | mat("massif stone", color=(.62,.58,.52), roughness=.9)
+def pale(m) = m | mat("massif pale stone", color=(.68,.64,.58), roughness=.9)
+def band(m) = m | mat("massif dark strata", color=(.42,.38,.34), roughness=.92)
+def boulder(m) = m | mat("massif boulder", color=(.52,.48,.43), roughness=.92)
+# An irregular ring of n points with half-widths a (X) and b (Y); ph
+# changes the jag pattern. A vertical sweep maps profile (u,v) to world
+# (-v,u), so the points are written as (Y,-X).
+def ring(n,a,b,ph) = [(b*(1+.08*cos(rad(i*137+ph))+.05*cos(rad(i*251+2*ph)))*sin(rad(i*360/n+ph)),
+    -a*(1+.08*cos(rad(i*137+ph))+.05*cos(rad(i*251+2*ph)))*cos(rad(i*360/n+ph))) for i in range(n)]
+# A block swept up from (x,y,z0) to z1, its top shifted by (dx,dy) and
+# shrunk to k; e grows it.
+def blk(n,z0,z1,a,b,x,y,dx,dy,k,ph,e) = sweep(ring(n,a+e,b+e,ph),[(x,y,z0),(x+dx,y+dy,z1+e)],scale_end=k)
+# pl is the half-space beyond a plane through (px,py,pz) whose normal leans
+# t degrees from +Z towards heading a (0 = -Y, 90 = +X, 180 = +Y).
+def pl(t,a,px,py,pz,e) = box(40,40,40,at=(0,0,20+e)) | rot(t,0,a) | move(px,py,pz)
+# A horn built round its own foot, leaning l degrees to +X, its top
+# sheared off by a sloping facet.
+def horn(a,b,k,h,ph,l,ct,ca,e) = blk(7,-.6,h,a,b,0,0,.1,.05,k,ph,e) | cut(pl(ct,ca,0,0,h-.35,e)) | rot(0,l,0)
+
+def plinth(e) = blk(10,-.5,2.2, 5.5,3.6,0,0, 0,.15,.75,0,e) | cut(pl(9,0,0,.2,2.2,e))
+def left(e) = blk(7,.8,6.2, 2.8,2.6,-3.0,.35, .35,.2,.36,30,e) | cut(pl(30,262,-2.6,.5,5.6,e))
+def right(e) = blk(7,.8,5.2, 2.6,2.5,3.1,.25, -.3,.2,.36,70,e) | cut(pl(32,92,2.8,.4,4.7,e))
+def middle(e) = blk(8,1.2,5.0, 3.2,2.6,-.1,.55, 0,.15,.46,15,e)
+def horn_l(e) = horn(2.1,1.8,.14,6.5,40,-6,42,300,e) | move(-.95,.55,2.6)
+def horn_r(e) = horn(1.9,1.6,.15,5.6,100,7,44,60,e) | move(1.05,.65,2.6)
+# The four strata heights shared by every block.
+def beds() = box(20,20,.4,z0=1.45) | add(box(20,20,.38,z0=3.45)) | add(box(20,20,.34,z0=5.35)) | add(box(20,20,.3,z0=7.15))
+def dip(m) = m | rot(0,3,0)
+def strata(m) = band(dip(m | intersect(beds())))
+
+root__plinth = stone(dip(plinth(0)))
+root__left = stone(dip(left(0)))
+root__right = stone(dip(right(0)))
+root__middle = stone(dip(middle(0)))
+root__horns = pale(dip(horn_l(0) | add(horn_r(0))))
+root__strata_plinth = strata(plinth(.14))
+root__strata_left = strata(left(.14))
+root__strata_right = strata(right(.14))
+root__strata_middle = strata(middle(.14))
+root__strata_horns = strata(horn_l(.12) | add(horn_r(.12)))
+
+# Boulders fallen at the foot.
+def lump(sx,sy,sz) = revolve([(0,-1),(1,-.38),(.82,.5),(0,1)],segs=6) | rot(0,90,0) | scale(sx,sy,sz)
+root__boulders = boulder(lump(.7,.5,.5) | rot(0,-6,20) | move(-3.3,-3.55,.3)
+  | add(lump(.5,.38,.36) | rot(6,0,-30) | move(-2.2,-3.95,.2))
+  | add(lump(.62,.46,.44) | rot(-4,8,50) | move(2.6,-3.55,.26))
+  | add(lump(.42,.32,.3) | rot(0,0,10) | move(4.5,-3.0,.16)))

@@ -1,0 +1,50 @@
+# title 雕像 / Hooded statue
+# Shadowkeep landmark decor. A hooded, robed stone figure 2.2 m tall stands on
+# a stepped plinth 1.1 m square and 0.6 m high, both hands resting on the
+# pommel of a long sword planted point-down in front of it. A tattered cloak
+# hangs from the shoulders round the back with a ragged hem. A crescent moon
+# with a faint glow is set in a roundel on the plinth's -Y face; moss grows
+# on the step, the plinth top and the hood.
+def stone(m) = m | mat("statue stone", color=(.42,.42,.48), roughness=.92)
+def pale(m) = m | mat("statue pale stone", color=(.5,.5,.56), roughness=.9)
+def dark(m) = m | mat("statue dark stone", color=(.34,.34,.4), roughness=.92)
+def shadow(m) = m | mat("statue hood shadow", color=(.1,.1,.13), roughness=1)
+def moon(m) = m | mat("statue moon", color=(.66,.6,.86), emissive=(.2,.16,.32), roughness=.5)
+def moss(m) = m | mat("moss", color=(.33,.5,.24), roughness=.95)
+def face(p) = p | rot(90,0,0)
+# Square frustum from half-width a at the bottom to b at the top.
+def sq(a, b, h, z) = cone(a*1.4142,b*1.4142,h,segs=4,z0=0) | rot(0,0,45) | move(0,0,z)
+# One ring of the cloak: points on an ellipse (rx, ry) at the given heights,
+# from the front-right (-35 deg) round the back to the front-left (215 deg).
+def ring(rx, ry, z1, z2, z3, z4, z5, z6) = [(rx*cos(-35*pi/180),ry*sin(-35*pi/180),z1),(rx*cos(15*pi/180),ry*sin(15*pi/180),z2),(rx*cos(65*pi/180),ry*sin(65*pi/180),z3),(rx*cos(115*pi/180),ry*sin(115*pi/180),z4),(rx*cos(165*pi/180),ry*sin(165*pi/180),z5),(rx*cos(215*pi/180),ry*sin(215*pi/180),z6)]
+
+# Plinth: a wide step, the block and a cap slab; the top is at Z=.6.
+root__step = pale(sq(.55,.53,.18,0))
+root__block = dark(box(.86,.86,.38,z0=.18))
+root__cap = pale(box(.94,.94,.06,z0=.54))
+root__roundel = stone(cyl(.16,.03,segs=8,axis=y) | rot(0,22.5,0) | move(0,-.435,.36))
+root__moon = moon(face(extrude2d([(.041,.113),(-.06,.104),(-.12,0),(-.06,-.104),(.041,-.113),(-.016,-.073),(-.05,0),(-.016,.073)],.445,.465)) | move(.04,0,.36))
+
+# Figure: robe (flared hem, elliptical), hood with a shadowed face, cloak.
+root__robe = stone(revolve([(.34,0),(.24,1.0),(.28,1.6),(.1,1.72)],segs=8) | rot(0,0,22.5) | scale(1,.75,1) | move(0,0,.6))
+root__hood = stone(revolve([(.2,0),(.21,.22),(.13,.44),(0,.55)],segs=6) | scale(1,.9,1) | rot(8,0,0) | move(0,.02,2.25))
+root__face = shadow(face(extrude2d([(-.085,2.3),(.085,2.3),(.095,2.46),(0,2.6),(-.095,2.46)],.17,.2)))
+root__cloak = stone(sheet([
+  ring(.31,.24,2.2,2.24,2.27,2.27,2.24,2.2),
+  ring(.31,.26,1.45,1.45,1.45,1.45,1.45,1.45),
+  ring(.4,.33,.66,.9,.64,.92,.65,.86)
+], t=.03))
+
+# Wide sleeves meet at the hands, which rest on the pommel; the sword's
+# point stands on the plinth top in front of the hem.
+root__sleeves = stone(tube([(.2,-.03,2.1),(.07,-.3,1.72)], r=.075, segs=6) | mirror(x))
+root__hands = stone(box(.16,.13,.22,at=(0,-.34,1.67)))
+root__blade = pale(face(extrude2d([(0,.6),(.05,.72),(.05,1.48),(-.05,1.48),(-.05,.72)],.325,.355)))
+root__guard = pale(box(.36,.07,.06,at=(0,-.34,1.51)))
+root__pommel = pale(cone(.05,0,.05,segs=4,z0=0) | mirror(z) | move(0,-.34,1.82))
+
+# Moss on the step's front-left corner, the cap's front-right corner and a
+# tuft on the hood.
+root__moss_step = moss(extrude2d([(-.55,-.55),(-.2,-.55),(-.3,-.44),(-.42,-.4),(-.5,-.2)],.17,.2))
+root__moss_cap = moss(extrude2d([(.47,-.47),(.47,-.18),(.36,-.24),(.3,-.38),(.16,-.47)],.59,.615))
+root__moss_hood = moss(cone(.09,0,.05,segs=5,z0=0) | rot(-12,10,0) | move(.06,.06,2.72))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-52",
+  "game": "hero-towers",
+  "order": 52,
+  "scenario": 52,
+  "title": {
+    "zh": "暗影城 · 幽灵回廊",
+    "en": "Shadowkeep · Phantom Arcade"
+  }
+}

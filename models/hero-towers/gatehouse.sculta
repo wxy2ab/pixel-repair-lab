@@ -1,0 +1,45 @@
+# title 外城门 / Town gate
+# Open gate in the low town wall, 6.4 x 2.0, merlon tops at Z=3.4. A road
+# runs along Y through x=0 between two low square gate towers (x 1.85..3.2
+# each side, y -0.95..0.95 on a battered plinth to y=+-1.0). Nothing spans
+# the passage: no roof, lintel or arch, and nothing stands in |x| < 1.7, so
+# units stay in view all the way through. The heavy oak doors hang on the
+# towers' back corners and are swung outward (towards -Y), lying flat
+# against the passage faces of the towers (x 1.715..1.845). Each tower has a
+# corbelled parapet with eight merlons and a blue banner with a gold emblem
+# on its front. The outer tower faces at x=+-3.2 are flat for |y| <= 0.95
+# from Z=0 to 2.6, so citywall sections attach there.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def oak(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def black(m) = m | mat("black iron", color=(.22,.23,.26), metallic=.55, roughness=.5)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def blue(m) = m | mat("blue banner", color=(.22,.42,.78), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def face(p) = p | rot(90,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Towers: battered plinth, body, corbel band overhanging front and back,
+# a parapet ring and merlons at the corners and mid-sides.
+root__plinths = dark(side([(-1.0,0),(1.0,0),(1.0,.25),(.95,.45),(-.95,.45),(-1.0,.25)],1.85,3.2) | mirror(x))
+root__towers = light(box(1.35,1.9,2.6,z0=0,at=(2.525,0,0)) | mirror(x))
+root__courses = mid(box(1.34,1.92,.1,at=(2.53,0,1.0)) | mirror(x))
+root__slits = shade(box(.1,.04,.38,at=(2.525,-.96,.72)) | mirror(x))
+root__corbels = mid(box(1.35,2.0,.2,z0=2.6,at=(2.525,0,0)) | mirror(x))
+root__parapets = light(extrude2d([(1.85,-1.0),(3.2,-1.0),(3.2,1.0),(1.85,1.0)],2.8,3.05,
+  holes=[[(2.03,-.82),(3.02,-.82),(3.02,.82),(2.03,.82)]]) | mirror(x))
+root__merlons = light(box(.3,.22,.35,z0=3.05,at=[(2.0,-.89,0),(3.05,-.89,0),(2.0,.89,0),(3.05,.89,0),(2.525,-.89,0),(2.525,.89,0)])
+  | add(box(.22,.3,.35,z0=3.05,at=[(1.96,0,0),(3.09,0,0)])) | mirror(x))
+
+# Banners on the tower fronts, hung from iron rods under the corbels.
+root__banners = blue(face(extrude2d([(2.25,2.5),(2.8,2.5),(2.8,1.35),(2.525,1.1),(2.25,1.35)],.95,.97)) | mirror(x))
+root__emblems = gold(face(extrude2d([(2.525,2.2),(2.66,1.92),(2.525,1.64),(2.39,1.92)],.97,.985)) | mirror(x))
+root__banner_rods = iron(box(.7,.05,.05,at=(2.525,-.975,2.52)) | mirror(x))
+
+# Doors: oak leaves hinged at the back (y=0.86), swung out to lie along the
+# towers' passage faces, with iron straps on the side facing the road.
+root__doors = oak(box(.13,1.7,2.3,z0=0,at=(1.78,.01,0)) | mirror(x))
+root__door_straps = black(box(.02,1.7,.12,at=[(1.705,.01,.45),(1.705,.01,1.85)]) | mirror(x))
+root__hinge_posts = dark(box(.15,.09,2.6,z0=0,at=(1.775,.905,0)) | mirror(x))

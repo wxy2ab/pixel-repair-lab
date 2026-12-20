@@ -1,0 +1,20 @@
+# title 外城墙塔 / Town wall tower
+# Low round tower that caps the joints of the town wall (citywall): radius
+# 0.9 at the ground, 3.4 m to the roof apex. A dark battered base to Z=0.6
+# with a mid-stone course at the wall's talus height, a light stone shaft, a
+# corbelled crenellated top (merlons Z=2.65..2.97, just above the wall's
+# merlons at 2.6) and a small blue cone roof rising inside the parapet. Two
+# arrow slits look out over the field (-Y).
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def blue(m) = m | mat("blue roof", color=(.22,.42,.78), roughness=.6)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+
+root__base = dark(cone(.9,.84,.6,segs=10,z0=0))
+root__talus_course = mid(cyl(.85,.12,segs=10,z0=.6))
+root__tower = light(cone(.8,.77,1.85,segs=10,z0=.6))
+root__corbel = mid(cone(.77,.9,.2,segs=10,z0=2.45))
+root__merlons = light(box(.34,.2,.32,z0=2.65) | move(0,-.79,0) | radial(6,r=0) | rot(0,0,30))
+root__roof = blue(cone(.74,0,.75,segs=10,z0=2.65))
+root__slits = shade(box(.09,.05,.36,at=(0,-.77,1.5)) | rot(0,0,25) | add(box(.09,.05,.36,at=(0,-.77,1.5)) | rot(0,0,-25)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-66",
+  "game": "hero-towers",
+  "order": 66,
+  "scenario": 66,
+  "title": {
+    "zh": "晶石深谷 · 棱光桥",
+    "en": "Crystal Hollows · Prism Bridge"
+  }
+}

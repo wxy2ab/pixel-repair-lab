@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-32",
+  "game": "hero-towers",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "雾沼 · 萤火林",
+    "en": "Mistmire · Firefly Wood"
+  }
+}

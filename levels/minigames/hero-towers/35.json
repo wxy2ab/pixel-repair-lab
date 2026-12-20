@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-35",
+  "game": "hero-towers",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "雾沼 · 毒雾洼地",
+    "en": "Mistmire · Fogpit Hollow"
+  }
+}

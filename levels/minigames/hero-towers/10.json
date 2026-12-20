@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-10",
+  "game": "hero-towers",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "翠谷 · 翠谷王城",
+    "en": "Greenvale · Greenvale Keep"
+  }
+}

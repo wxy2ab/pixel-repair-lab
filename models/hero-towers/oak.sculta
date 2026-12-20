@@ -1,0 +1,13 @@
+# title 橡树 / Oak
+# Meadow decor, 2.2 m. A stout trunk with one branch under a crown of three
+# faceted leaf clumps; the clumps are turned apart so their facets break up.
+def bark(m) = m | mat("bark", color=(.36,.23,.14), roughness=.9)
+def leaf(m) = m | mat("leaf", color=(.3,.6,.25), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.2,.42,.2), roughness=.8)
+def clump(r,h) = revolve([(r*.42,0),(r,h*.4),(r*.6,h*.84),(0,h)],segs=7)
+
+root__trunk = bark(cone(.16,.09,1.25,segs=6,at=(0,0,.625)))
+root__branch = bark(cone(.07,0,.62,segs=6,rot=(0,48,0),at=(.24,-.02,1.05)))
+root__crown = leaf(clump(.8,1.25) | rot(4,-3,9) | move(0,.04,.95))
+root__clumps = deep(clump(.52,.8) | rot(0,-10,26) | move(-.5,.12,.86))
+root__clump = deep(clump(.48,.74) | rot(0,9,-14) | move(.48,-.18,.9))

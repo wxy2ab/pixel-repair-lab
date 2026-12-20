@@ -1,0 +1,99 @@
+# title 魔王巨座 / Demon Throne
+# Backdrop giant, 12 m wide (X), 9 m deep and 16 m tall, origin at the centre
+# of the foot. A three-step dais of black rock with chamfered corners carries
+# a throne hewn from the same rock: a broad seat, blocky armrests, a tall back
+# whose jagged top climbs to a central spike at 13.7 m, and two leaning rock
+# spires at its corners. A dark red demon king sits on it facing -Y, hands
+# gripping the armrests, clawed feet on the top step: black-iron pauldrons
+# with spikes, an iron belt with a gold buckle, a loincloth over the lap,
+# a big head raised towards the camera with a heavy jaw and fangs, a crown
+# of gold spikes and two great horns that curl out and up to 16 m. Two iron
+# braziers burn at the front corners of the middle step.
+# glow holds the lava: zigzag cracks in the throne back, two streams that
+# well up under the armrests and pour down the steps, the brazier flames,
+# and the demon's eyes with flames streaming back from them.
+def rock(m) = m | mat("throne rock", color=(.13,.12,.15), roughness=.85)
+def step(m) = m | mat("dais rock", color=(.22,.2,.24), roughness=.9)
+def skin(m) = m | mat("demon skin", color=(.44,.11,.1), roughness=.75)
+def char(m) = m | mat("demon char", color=(.16,.09,.09), roughness=.85)
+def iron(m) = m | mat("black iron", color=(.22,.21,.25), metallic=.55, roughness=.5)
+def gold(m) = m | mat("demon gold", color=(.88,.64,.24), metallic=.6, roughness=.4)
+def horn(m) = m | mat("demon horn", color=(.62,.55,.46), roughness=.6)
+def bone(m) = m | mat("fang", color=(.88,.84,.74), roughness=.55)
+def lava(m) = m | mat("lava", color=(1,.5,.12), emissive=(1,.5,.12), roughness=.4)
+def fire(m) = m | mat("eye fire", color=(1,.8,.3), emissive=(1,.76,.26), roughness=.4)
+
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def lump(sx,sy,sz) = revolve([(0,-1),(1,-.38),(.82,.5),(0,1)],segs=6) | rot(0,90,0) | scale(sx,sy,sz)
+def pent(r) = [(r*cos(rad(i*72+90)), r*sin(rad(i*72+90))) for i in range(5)]
+
+# Dais: three chamfered steps, x half-width w, front y0, back y1, chamfer c.
+def slab(w,y0,y1,c,z0,z1) = extrude2d([(c-w,y0),(w-c,y0),(w,y0+c),(w,y1-c),(w-c,y1),(c-w,y1),(-w,y1-c),(-w,y0+c)],z0,z1)
+root__step_low = step(slab(5.9,-4.5,4.4,1.2,-.4,.9))
+root__step_mid = rock(slab(5.0,-3.85,4.05,1.0,.9,1.7))
+root__step_top = step(slab(4.1,-3.1,3.7,.8,1.7,2.4))
+root__rubble = rock(lump(.75,.6,.5) | rot(0,0,30) | move(-5.4,-3.6,.75) | add(lump(.65,.5,.45) | rot(0,0,-20) | move(5.5,2.9,.75)))
+
+# Throne: seat, armrests, the jagged back leaning 5 degrees and corner spires.
+root__seat = rock(box(5.0,3.0,1.9,z0=2.4,at=(0,1.0,0)))
+root__armrests = rock(box(1.1,3.5,3.3,z0=2.4,at=(3.05,.85,0)) | mirror(x))
+def lean(m) = m | move(0,-2.4,-2.4) | rot(-5,0,0) | move(0,2.4,2.4)
+def facing(pts,y0,y1) = extrude2d(pts,-y1,-y0) | rot(90,0,0)
+root__back = rock(lean(facing([(-3.0,2.4),(3.0,2.4),(3.0,9.6),(2.55,11.4),(2.0,10.4),(1.35,12.7),(.65,11.5),(0,13.8),
+  (-.65,11.5),(-1.35,12.7),(-2.0,10.4),(-2.55,11.4),(-3.0,9.6)],2.4,3.3)))
+root__spires = rock(cone(.8,0,10.0,segs=5,z0=0) | rot(0,7,0) | move(3.45,3.0,2.4) | mirror(x))
+glow__cracks = lava(lean(facing([(2.3,7.35),(2.43,7.6),(2.08,8.6),(2.48,9.5),(2.18,10.5),(2.38,11.2),(2.25,11.45),
+  (2.12,11.2),(1.92,10.5),(2.22,9.5),(1.82,8.6),(2.17,7.6)],2.35,2.43)) | mirror(x))
+glow__crack_top = lava(lean(facing([(.05,11.75),(.16,11.95),(-.09,12.45),(.22,12.9),(.08,13.1),(0,13.25),(-.08,13.1),
+  (.0,12.9),(-.31,12.45),(-.06,11.95)],2.35,2.43)))
+# Lava wells up under each armrest and pours down the steps, meandering.
+def lr(x,w,y,z) = [(x-w,y,z),(x+w,y,z)]
+glow__lava = lava(sheet([lr(2.95,.42,-.75,2.44), lr(3.05,.3,-1.9,2.44), lr(2.9,.36,-2.95,2.44), lr(2.85,.32,-3.3,1.74),
+  lr(3.0,.3,-3.65,1.74), lr(2.95,.36,-4.05,.94), lr(2.9,.3,-4.3,.94), lr(2.95,.38,-4.62,.1)],t=.08) | mirror(x))
+# Braziers on the middle step.
+root__brazier_posts = rock(box(.7,.7,1.4,z0=1.7,at=(4.25,-2.75,0)) | mirror(x))
+root__brazier_bowls = iron(cone(.4,.78,.5,segs=6,z0=3.1,at=(4.25,-2.75,0)) | mirror(x))
+glow__brazier_fire = lava(revolve([(0,0),(.62,.35),(.5,.85),(.22,1.35),(0,1.9)],segs=6) | rot(0,0,15) | rot(-8,6,0) | move(4.25,-2.75,3.4) | mirror(x))
+
+# Demon king: legs, lap and belt.
+root__thighs = skin(seg(.95,.8, 1.05,1.0,4.9, 1.4,-1.95,5.2) | mirror(x))
+root__knees = iron(egg(.62,.5,.6,6) | move(1.42,-2.25,5.3) | mirror(x))
+root__shins = skin(seg(.72,.55, 1.42,-2.1,5.0, 1.52,-2.45,2.95) | mirror(x))
+root__feet = char(box(.95,1.35,.55,z0=2.4,at=(1.55,-2.65,0)) | mirror(x))
+root__toe_claws = bone(seg(.12,0, 1.25,-3.3,2.6, 1.22,-3.7,2.45, 3) | add(seg(.12,0, 1.55,-3.3,2.6, 1.55,-3.75,2.45, 3))
+  | add(seg(.12,0, 1.85,-3.3,2.6, 1.9,-3.7,2.45, 3)) | mirror(x))
+root__belt = iron(cyl(1.55,.45,segs=8,z0=5.1) | rot(0,0,22.5) | scale(1,.75,1) | move(0,1.0,0))
+root__buckle = gold(box(.75,.16,.6,at=(0,-.17,5.33)))
+root__loincloth = char(sheet([[(-.7,-.15,5.2),(.7,-.15,5.2)],[(-.62,-1.95,5.3),(.62,-1.95,5.3)],[(-.5,-2.3,3.1),(.5,-2.3,3.1)]],t=.08))
+
+# Torso, shoulders and arms on the armrests.
+root__torso = skin(cone(1.45,2.05,3.9,segs=8,z0=0) | rot(0,0,22.5) | scale(1,.7,1) | rot(5,0,0) | move(0,1.0,5.2))
+root__chest = skin(egg(1.9,1.15,1.35) | move(0,.42,8.35))
+root__pauldrons = iron(egg(1.15,1.05,.85,7) | move(2.3,.75,9.35) | mirror(x))
+root__shoulder_spikes = iron(cone(.32,0,1.1,segs=4,z0=0) | rot(0,28,0) | move(2.5,.85,9.85) | add(cone(.26,0,.85,segs=4,z0=0) | rot(-25,40,0) | move(2.7,.25,9.65))
+  | mirror(x))
+root__upper_arms = skin(seg(.72,.62, 2.45,.85,9.0, 3.15,1.55,6.7) | mirror(x))
+root__forearms = skin(seg(.62,.52, 3.15,1.6,6.5, 3.1,-.5,6.25) | mirror(x))
+root__hands = skin(egg(.62,.72,.5,6) | move(3.1,-.85,6.05) | mirror(x))
+root__claws = bone(seg(.11,0, 2.8,-1.3,6.0, 2.8,-1.5,5.45, 3) | add(seg(.11,0, 3.1,-1.35,6.0, 3.1,-1.55,5.4, 3))
+  | add(seg(.11,0, 3.4,-1.3,6.0, 3.4,-1.5,5.45, 3)) | mirror(x))
+
+# Head: neck, then skull, jaw, fangs, brows, eyes and crown in a head frame
+# tilted 12 degrees chin-up towards the high camera; horns.
+def hd(m) = m | rot(-12,0,0) | move(0,.25,11.0)
+root__neck = skin(seg(1.0,.85, 0,.7,9.3, 0,.4,10.3))
+root__head = skin(hd(egg(1.1,1.15,1.25)))
+root__jaw = skin(hd(box(1.4,1.15,.62) | move(0,-.5,-.82)))
+root__fangs = bone(hd(seg(.14,0, .42,-1.02,-.6, .45,-1.12,-.02, 4)) | mirror(x))
+root__brows = char(hd(box(1.0,.45,.32) | rot(0,0,16) | move(.46,-.95,.45)) | mirror(x))
+glow__eyes = fire(hd(box(.5,.16,.2) | rot(0,0,-14) | move(.42,-1.08,.17)) | mirror(x))
+glow__eye_flames = fire(hd(seg(.18,0, .64,-1.0,.25, 1.2,-.5,1.1, 4)) | mirror(x))
+def spike(a,h) = cone(.15,0,h,segs=4,z0=0) | rot(-14,0,0) | move(.84*sin(rad(a)),-.84*cos(rad(a)),.72)
+root__crown = gold(hd(spike(0,.75) | add(spike(32,.6)) | add(spike(-32,.6)) | add(spike(62,.48)) | add(spike(-62,.48))))
+root__horns = horn(sweep(pent(.48), nurbs([(.6,.45,11.55),(1.4,.5,11.95),(2.2,.65,12.7),(2.6,.85,13.9),(2.5,.95,15.0),(2.1,.9,16.0)],
+  degree=3, segs=7), scale_end=.13) | mirror(x))

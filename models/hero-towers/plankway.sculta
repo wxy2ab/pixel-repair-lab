@@ -1,0 +1,43 @@
+# title 栈道 / Cliff Walkway
+# One 2.0 m section of a plank walkway laid along a mountain road that runs
+# along Y; sections tile every 2.0 m. The deck is 2.8 m wide (X +-1.4): eight
+# planks laid across the road with 2 cm gaps, in three weathered tones,
+# top at Z=0.06. Each plank is a flat-topped wedge, so it shows a plank's
+# top and ends while saving its hidden underside. The drop is on +X: a rail
+# of two posts (y = +-0.5, so the spacing stays 1.0 m across sections) with
+# a timber handrail on top at Z=0.9 and a rope sagging between them. Below
+# the deck edge the posts run on down to Z=-1.6 into the ravine, tied by a
+# stringer under the planks and a lower ledger beam, with knee braces from
+# each post up to the stringer. Everything stays within x <= 1.4.
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.82)
+def grey(m) = m | mat("weathered plank", color=(.6,.47,.33), roughness=.88)
+def dark(m) = m | mat("dark plank", color=(.45,.29,.17), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def rope(m) = m | mat("rope", color=(.8,.68,.46), roughness=.95)
+# side lays a 2D (y, z) outline flat against the YZ plane and extrudes it
+# along X from x0 to x1.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+# A plank centred at y, 0.23 wide, from x0 to x1: flat top at Z=0.06 over a
+# wedge whose ridge is sunk 1 cm into the road.
+def plank(y, x0, x1) = side([(y-.115,.06),(y+.115,.06),(y,-.01)], x0, x1)
+# A knee brace in the post plane (x = 1.35) from (y0, z0) to (y1, z1).
+def len2(a, b) = sqrt(a*a+b*b)
+def brace(y0, z0, y1, z1) = box(.06,len2(y1-y0,z1-z0),.06) | rot(deg(atan2(z1-z0,y1-y0)),0,0) | move(1.35,(y0+y1)/2,(z0+z1)/2)
+
+root__planks = wood(plank(-.875,-1.4,1.34) | add(plank(-.375,-1.37,1.34)) | add(plank(.375,-1.39,1.34)))
+root__planks_grey = grey(plank(-.625,-1.38,1.34) | add(plank(.125,-1.4,1.34)) | add(plank(.875,-1.36,1.34)))
+root__planks_dark = dark(plank(-.125,-1.39,1.34) | add(plank(.625,-1.4,1.34)))
+
+# Rail on the drop side.
+root__posts = dwood(box(.1,.1,2.44,at=[(1.35,-.5,-.38),(1.35,.5,-.38)]))
+root__handrail = wood(box(.09,2.0,.06,at=(1.35,0,.87)))
+root__rope = rope(sweep([(-.022,-.016),(.022,-.016),(0,.024)], [(1.35,-1.02,.373),(1.35,-.5,.5),(1.35,0,.38),(1.35,.5,.5),(1.35,1.02,.373)])
+  | intersect(box(.2,2,.4,at=(1.35,0,.44))))
+
+# Supports hanging into the ravine.
+root__stringer = dwood(box(.09,2.0,.24,z0=-.16,at=(1.355,0,0)))
+root__ledger = dwood(box(.07,2.0,.1,at=(1.36,0,-1.22)))
+root__brace1 = dwood(brace(-.5,-.8,-.9,-.14))
+root__brace2 = dwood(brace(-.5,-.8,-.1,-.14))
+root__brace3 = dwood(brace(.5,-.8,.1,-.14))
+root__brace4 = dwood(brace(.5,-.8,.9,-.14))

@@ -4,6 +4,14 @@ https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f282
 Pixel Repair Lab uses locally rendered frames from eight PixelFX effects.
 The source effects and frame crops are listed in scripts/bake-pixelfx.py.
 
+The Hero Towers mini-game uses locally rendered frames from 24 more PixelFX effects:
+explosions/small-explosion, explosions/big-explosion, explosions/firework-burst, fire/flame-pillar,
+fire/meteor, fire/fire-ring, lightning/lightning-strike, lightning/thunderclap, ice/frost-nova,
+ice/ice-shatter, nature/quake, nature/earth-spike, nature/root-snare, nature/poison-cloud,
+holy/holy-pillar, holy/heal, shadow/dark-explosion, arcane/magic-circle-cast, arcane/mana-burst,
+spawn/poof, spawn/soul-rise, spawn/coin-drop, melee/spin-slash and ui/level-up.
+Their frame crops, time ranges and options are listed in the same script.
+
 MIT License
 
 Copyright (c) 2026 Patch

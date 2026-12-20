@@ -1,0 +1,68 @@
+# title 王城 / Royal castle
+# The defenders' castle at the end of every road. The arched gate faces -Y,
+# centred on x=0, with its opening at y=-1.6 so the road runs straight in.
+# Footprint 5.0 x 3.5, blue-roofed towers flank the gate, the slate keep and
+# its flag rise behind the courtyard.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def wood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.8)
+def blue(m) = m | mat("blue roof", color=(.22,.42,.78), roughness=.6)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def red(m) = m | mat("red pennant", color=(.72,.24,.2), roughness=.7)
+def face(p) = p | rot(90,0,0)
+
+# Twin round towers either side of the gate, centred at (+-1.72, -0.95).
+def tower(p) = p | move(1.72,-.95,0) | mirror(x)
+root__plinths = dark(tower(cone(.78,.72,.32,segs=10,at=(0,0,.16))))
+root__towers = light(tower(cone(.7,.64,2.18,segs=10,at=(0,0,1.37))))
+root__corbels = mid(tower(cone(.64,.78,.36,segs=10,at=(0,0,2.6))))
+root__merlons = light(tower(box(.25,.16,.26) | move(0,-.7,2.89) | radial(8,r=0)))
+root__drums = mid(tower(cyl(.55,.5,segs=10,at=(0,0,2.98))))
+root__roofs = blue(tower(cone(.74,0,.72,segs=10,at=(0,0,3.53))))
+root__slits = shade(tower(box(.13,.12,.42,at=(0,-.6,1.72))))
+root__poles = iron(tower(cyl(.025,.42,segs=6,at=(0,0,3.95))))
+root__pennants = red(face(extrude2d([(.02,4.13),(.36,4.05),(.02,3.96)],-.012,.012))
+  | move(1.72,-.95,0) | array(2,(-3.44,0,0)))
+
+# Gatehouse: a deep arched passage, recessed oak door and a dark stone frame.
+root__gatehouse = light(face(extrude2d([
+  (-1.1,0),(-.55,0),(-.55,1.05),(-.39,1.42),(0,1.58),(.39,1.42),(.55,1.05),
+  (.55,0),(1.1,0),(1.1,2.3),(-1.1,2.3)
+],.5,1.6)))
+root__arch = dark(face(extrude2d([
+  (-.72,0),(-.53,0),(-.53,1.05),(-.38,1.4),(0,1.56),(.38,1.4),(.53,1.05),
+  (.53,0),(.72,0),(.72,1.12),(.52,1.6),(0,1.8),(-.52,1.6),(-.72,1.12)
+],1.57,1.67)))
+root__door = wood(face(extrude2d([
+  (-.57,0),(.57,0),(.57,1.06),(.4,1.44),(0,1.6),(-.4,1.44),(-.57,1.06)
+],1.15,1.25)))
+root__bands = iron(box(1.08,.04,.08,at=[(0,-1.265,.42),(0,-1.265,.98)]))
+root__crest = gold(face(extrude2d([(-.15,2.22),(.15,2.22),(.15,2.06),(0,1.9),(-.15,2.06)],1.58,1.64)))
+root__battlement = light(box(.3,.18,.28,at=[(-.85,-1.51,2.43),(-.29,-1.51,2.43),(.29,-1.51,2.43),(.85,-1.51,2.43)]))
+
+# Banners flank the gate.
+root__banners = blue(face(extrude2d([(.76,2.12),(1.04,2.12),(1.04,1.24),(.9,1.1),(.76,1.24)],1.59,1.64)) | mirror(x))
+root__emblems = gold(face(extrude2d([(.9,1.86),(.98,1.7),(.9,1.54),(.82,1.7)],1.635,1.66)) | mirror(x))
+root__rods = gold(box(.36,.05,.05,at=(.9,-1.63,2.13)) | mirror(x))
+
+# Curtain walls and square back turrets close the courtyard.
+root__yard = mid(box(4.2,2.0,.05,at=(0,.4,.025)))
+root__sides = light(box(.36,1.7,1.85,at=(2.2,.15,.925)) | mirror(x))
+root__side_merlons = light(box(.16,.26,.26,at=[(2.3,-.12,1.95),(2.3,.33,1.95),(2.3,.78,1.95)]) | mirror(x))
+root__back = light(box(3.4,.34,1.85,at=(0,1.51,.925)))
+root__back_merlons = light(box(.28,.16,.26,at=(1.3,1.62,1.95)) | mirror(x))
+root__turrets = light(box(.8,.8,2.3,at=(2.05,1.3,1.15)) | mirror(x))
+root__turret_caps = mid(box(.88,.88,.12,at=(2.05,1.31,2.34)) | mirror(x))
+root__turret_merlons = light(box(.22,.22,.26,at=[(1.72,.97,2.52),(2.38,.97,2.52),(1.72,1.63,2.52),(2.38,1.63,2.52)]) | mirror(x))
+
+# Keep with a slate hip roof and the royal flag.
+root__keep = light(box(1.9,1.2,2.75,at=(0,.85,1.375)))
+root__keep_roof = slate(cone(1,0,.8,segs=4) | rot(0,0,45) | scale(1.556,1.061,1) | move(0,.85,3.15))
+root__keep_windows = shade(box(.2,.06,.42,at=[(-.45,.23,2.0),(.45,.23,2.0)]))
+root__keep_door = wood(box(.46,.06,.8,at=(0,.23,.4)))
+root__keep_pole = iron(cyl(.03,.6,segs=6,at=(0,.85,3.75)))
+root__flag = blue(face(extrude2d([(.03,4.02),(.5,4.02),(.42,3.88),(.5,3.74),(.03,3.74)],-.015,.015)) | move(0,.85,0))

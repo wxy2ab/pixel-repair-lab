@@ -1,0 +1,19 @@
+# title 墓碑 / Gravestone
+# Cemetery decor. A rounded-top headstone, 0.75 m high, 0.5 m wide and
+# 0.14 m thick, with a raised cross on its -Y face and a crack running in
+# from the right shoulder. It stands at the head of a low earth mound 0.9 m long that runs
+# towards the camera, leaning back a little with age.
+def grey(m) = m | mat("grave stone", color=(.55,.55,.6), roughness=.9)
+def pale(m) = m | mat("grave relief", color=(.64,.64,.69), roughness=.85)
+def crack(m) = m | mat("grave crack", color=(.24,.24,.27), roughness=1)
+def earth(m) = m | mat("grave earth", color=(.36,.28,.2), roughness=1)
+# The stone and its carvings share one lean; the front face is at y=-.07.
+def lean(p) = p | rot(-5,0,4) | move(0,.3,.0062)
+# Three-sided ridge with its flat back on the face and the edge towards -Y.
+def ridge(r, l) = cyl(r,l,segs=3) | rot(0,0,30) | scale(1,.6,1)
+
+root__mound = earth(cone(1,0,.15,segs=4,z0=0) | rot(0,0,45) | scale(.39,.64,1) | move(0,-.05,0))
+root__stone = grey(lean(extrude2d([(-.25,0),(.25,0),(.25,.52),(.18,.68),(0,.75),(-.18,.68),(-.25,.52)],-.07,.07) | rot(90,0,0)))
+root__cross = pale(lean(ridge(.03,.34) | move(0,-.074,.46)))
+root__crossbar = pale(lean(ridge(.03,.22) | rot(0,90,0) | move(0,-.074,.53)))
+root__crack = crack(lean(cone(.02,0,.24,segs=3) | rot(180,0,0) | rot(0,0,30) | scale(1,.5,1) | rot(0,22,0) | move(.135,-.072,.5)))

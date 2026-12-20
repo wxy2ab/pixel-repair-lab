@@ -1,0 +1,17 @@
+# title 荧光蘑菇 / Glowcaps
+# Swamp decor, 0.7 m. Three pale-stemmed mushrooms; only the caps glow.
+# Each stem reaches up into its cap's hollow underside.
+def stalk(m) = m | mat("bone stem", color=(.9,.86,.74), roughness=.7)
+def glow(m) = m | mat("glowcap", color=(.45,.9,1), emissive=(.23,.46,.52), roughness=.5)
+def stem(s) = cone(.075*s,.058*s,.54*s,segs=6,at=(0,0,.27*s))
+def cap(s) = revolve([(0,.48*s),(.27*s,.43*s),(.195*s,.58*s),(0,.7*s)],segs=7)
+def big(p) = p | rot(0,0,8)
+def mid(p) = p | rot(0,13,24) | move(.31,-.17,.013)
+def small(p) = p | rot(-15,0,-10) | move(-.25,-.21,.008)
+
+root__stems = stalk(big(stem(1)))
+root__stems_mid = stalk(mid(stem(.68)))
+root__stems_small = stalk(small(stem(.42)))
+root__caps = glow(big(cap(1)))
+root__caps_mid = glow(mid(cap(.68)))
+root__caps_small = glow(small(cap(.42)))

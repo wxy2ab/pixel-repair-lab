@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-29",
+  "game": "hero-towers",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "霜岭 · 霜炉铁堡",
+    "en": "Frostpeak · Frostforge Hold"
+  }
+}

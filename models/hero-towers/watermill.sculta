@@ -1,0 +1,75 @@
+# title 水磨坊 / Watermill
+# Greenvale landmark. A mill house 2.6 m (X) by 2.0 m (Y): a stone ground
+# floor, a timber upper storey with dark framing to Z=1.7 and a slate gable
+# roof whose ridge runs along X at Z=2.9. The plank door faces -Y with a
+# stone stoop, a window beside it under a sack-hoist dormer, and a millstone
+# leaning at the corner; a small stone chimney rises behind the ridge. On the +X wall a bearing block
+# carries the axle, which runs through the wheel.
+# wheel is an undershot water wheel of dark wet wood, modelled with its
+# centre at the origin and the axle along X: two octagonal rims 0.4 apart,
+# crossed spoke planks and eight radial paddles reaching radius 1.0, 0.45
+# wide along X. The game mounts it at (1.6, 0.1, 0.8), spins it about X and
+# lets its bottom dip 0.2 below ground into the brook.
+def stone(m) = m | mat("mill stone", color=(.62,.6,.57), roughness=.9)
+def dstone(m) = m | mat("dark stone", color=(.42,.42,.45), roughness=.9)
+def timber(m) = m | mat("timber", color=(.6,.42,.25), roughness=.82)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.7)
+def dslate(m) = m | mat("dark slate", color=(.22,.25,.33), roughness=.7)
+def glass(m) = m | mat("dark blue window", color=(.16,.22,.38), roughness=.4)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def millstone(m) = m | mat("millstone", color=(.7,.68,.64), roughness=.95)
+def wet(m) = m | mat("wet wood", color=(.27,.2,.15), roughness=.6)
+def paddle(m) = m | mat("wet paddle", color=(.34,.25,.17), roughness=.6)
+# Profiles drawn in (y, z) and extruded along x; front turns an x-y outline
+# upright, extruded towards -y.
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def front(m) = m | rot(90,0,0)
+
+# Stone ground floor, timber upper storey with its gables, dark sill beam,
+# corner posts, eave plates and two braces on the front.
+root__ground = stone(box(2.6,2.0,1.0,z0=0))
+root__upper = timber(side([(-.96,.98),(.96,.98),(.96,1.72),(0,2.82),(-.96,1.72)],-1.26,1.26))
+root__sill = dwood(box(2.56,1.96,.1,z0=.96))
+root__posts = dwood(box(.1,.1,.66,at=(1.24,-.94,1.37)) | mirror(x) | mirror(y))
+root__plates = dwood(box(2.56,.08,.09,at=(0,-.95,1.67)) | mirror(y))
+root__braces = dwood(box(.07,.04,.86) | rot(0,52,0) | move(-.86,-.965,1.36) | add(box(.07,.04,.7) | rot(0,-45,0) | move(1.0,-.965,1.36)))
+
+# Slate roof: top face from the ridge (Z=2.9) down 1.125 per metre to eaves
+# 1.18 out, 0.12 thick; dark ridge cap and stone chimney behind the ridge.
+root__roof = slate(side([(-1.18,1.5725),(0,2.9),(1.18,1.5725),(1.18,1.4525),(0,2.78),(-1.18,1.4525)],-1.42,1.42))
+root__ridge = dslate(box(2.9,.14,.08,at=(0,0,2.9)))
+root__chimney = dstone(box(.3,.3,.8,at=(-.8,.32,2.72)) | add(box(.38,.38,.07,at=(-.8,.32,3.12))))
+
+# Sack-hoist dormer (lucam) on the front slope above the window: timber
+# gable with a hoist door, a small slate roof and the hoist beam.
+root__lucam = timber(front(extrude2d([(.15,1.65),(.75,1.65),(.75,2.24),(.45,2.44),(.15,2.24)],.35,.98)))
+root__lucamroof = slate(front(extrude2d([(.08,2.19),(.45,2.5),(.82,2.19),(.82,2.12),(.45,2.42),(.08,2.12)],.3,1.06)))
+root__hoistdoor = dwood(box(.3,.04,.4,at=(.45,-.99,1.97)))
+root__hoistbeam = dwood(box(.06,.34,.06,at=(.45,-1.12,2.3)))
+
+# Plank door in a dark frame on a stone stoop, a window low enough to show
+# under the deep eaves, a few darker stones and a millstone at the corner.
+root__doorframe = dwood(box(.7,.05,1.1,at=(-.25,-1.0,.69)))
+root__door = timber(box(.54,.07,1.0,at=(-.25,-1.0,.64)))
+root__stoop = dstone(box(.86,.34,.14,at=(-.25,-1.16,.07)))
+root__windowframe = dwood(box(.46,.05,.42,at=(.62,-1.0,.6)))
+root__window = glass(box(.34,.07,.3,at=(.62,-1.0,.6)))
+root__stones = dstone(box(.2,.04,.12,at=(1.05,-1.005,.28)) | add(box(.16,.04,.1,at=(1.12,-1.005,.82))) | add(box(.16,.04,.1,at=(-.8,-1.005,.84))))
+root__millstone = millstone(cyl(.32,.12,segs=8,axis=y) | rot(-12,0,0) | move(-.98,-1.1,.33))
+
+# Axle: a bearing block on the +X wall and the iron axle through the wheel.
+root__bearing = dwood(box(.12,.34,.34,at=(1.33,.1,.8)))
+root__axle = iron(cyl(.07,.66,segs=6,axis=x,at=(1.6,.1,.8)))
+
+# Wheel: rims, spoke planks and paddles round the X axis.
+wheel__rims = wet(pipe(.92,.8,.05,segs=8) | rot(0,90,0) | move(.2,0,0) | mirror(x))
+wheel__spokes = wet(box(.4,.07,1.6) | rot(22.5,0,0))
+wheel__crossspokes = wet(box(.4,1.6,.07) | rot(22.5,0,0))
+wheel__paddles = paddle(box(.45,.05,.3,at=(0,0,.85)) | radial(8,r=0,axis=x))
+
+# Preview only: the wheel at its mount.
+preview__rims = wheel__rims | move(1.6,.1,.8)
+preview__spokes = wheel__spokes | move(1.6,.1,.8)
+preview__crossspokes = wheel__crossspokes | move(1.6,.1,.8)
+preview__paddles = wheel__paddles | move(1.6,.1,.8)

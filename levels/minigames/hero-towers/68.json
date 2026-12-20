@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-68",
+  "game": "hero-towers",
+  "order": 68,
+  "scenario": 68,
+  "title": {
+    "zh": "晶石深谷 · 晶簇森林",
+    "en": "Crystal Hollows · Crystal Thicket"
+  }
+}

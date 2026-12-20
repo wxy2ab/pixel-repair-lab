@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-19",
+  "game": "hero-towers",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "赤砂荒原 · 烈日要塞",
+    "en": "Redsand Wastes · Blazing Fort"
+  }
+}

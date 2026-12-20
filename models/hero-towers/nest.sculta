@@ -1,0 +1,58 @@
+# title 巢穴 / Dragon nest
+# Lair landmark: a woven ring of charred branches 2.0 m in radius and 0.8 m
+# high at the rim, mixed with bones. Three eggs (0.35 m radius, 0.5 m tall)
+# lie on a floor of ash in the hollow centre: two scaly purple-black ones at
+# the back and one at the front with a glowing violet crack facing the camera.
+# A loose bone, a splinter and a skull lie outside the rim within 2.2 m of
+# the centre.
+def char(m) = m | mat("charred heap", color=(.22,.18,.16), roughness=.95)
+def ash(m) = m | mat("ash", color=(.4,.36,.33), roughness=1)
+def stick(m) = m | mat("charred branch", color=(.34,.27,.21), roughness=.9)
+def burnt(m) = m | mat("burnt branch", color=(.15,.12,.11), roughness=.9)
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.7)
+def socket(m) = m | mat("skull socket", color=(.12,.1,.09), roughness=.9)
+def egg(m) = m | mat("scaly egg", color=(.19,.12,.24), roughness=.35, metallic=.2)
+def cracked(m) = m | mat("cracked egg", color=(.24,.15,.3), roughness=.45)
+def glow(m) = m | mat("egg glow", color=(.62,.36,.95), emissive=(.5,.28,.78), roughness=.4)
+def face(p) = p | rot(90,0,0)
+
+# The heap is a nine-sided ring with a rounded outer side; its hollow holds a
+# flat floor of ash.
+root__heap = char(revolve([(2.0,0),(1.8,.5),(1.4,.8),(1.0,.45),(0,.15)],segs=9))
+root__ash = ash(cone(0,.66,.2,segs=9,z0=0) | move(0,0,.13))
+# Branches lie across the rim crest, crossing their neighbours, so their ends
+# stick out over both slopes.
+def crest(a, g, l) = cyl(.045,l,segs=3) | rot(90,0,0) | rot(0,0,g) | move(1.4,0,.77) | rot(0,0,a)
+root__branches = stick(crest(8,28,.95) | add(crest(80,26,.9)) | add(crest(152,30,.95)) | add(crest(224,27,.9)) | add(crest(296,29,.95)))
+root__branches_cross = burnt(crest(44,-27,.9) | add(crest(116,-30,.95)) | add(crest(188,-26,.9)) | add(crest(260,-29,.95)) | add(crest(332,-27,.9)))
+# Twigs and a long bone poke out over the outer slope.
+def twig(a, s, l) = cyl(.035,l,segs=3) | rot(0,113,0) | rot(0,0,s) | move(1.62,0,.69) | rot(0,0,a)
+root__twigs = stick(twig(30,15,.85) | add(twig(200,-20,.8)))
+root__rim_bone = bone(twig(318,-15,.8))
+# Ribs curl up out of the back of the rim; each is a root and a tapering tip.
+def rib(a) = cyl(.05,.56,segs=3,z0=0) | rot(0,-20,0) | move(1.52,0,.62) | rot(0,0,a)
+def rib_tip(a) = cone(.048,.014,.42,segs=3,z0=0) | rot(0,-55,0) | move(1.334,0,1.146) | rot(0,0,a)
+root__ribs = bone(rib(70) | add(rib(108)))
+root__rib_tips = bone(rib_tip(70) | add(rib_tip(108)))
+
+# Eggs. The scaly ones are a lower cup and an upper dome turned 30 degrees,
+# so their facets meet in a staggered row like overlapping scales.
+def cup() = revolve([(0,0),(.3,.08),(.35,.21)],segs=6)
+def dome() = revolve([(.355,.19),(.25,.4),(0,.5)],segs=6) | rot(0,0,30)
+root__egg_left = egg(cup() | rot(-6,9,0) | move(-.37,.21,.31))
+root__egg_left_top = egg(dome() | rot(-6,9,0) | move(-.37,.21,.31))
+root__egg_right = egg(cup() | rot(-6,-9,0) | move(.37,.21,.31))
+root__egg_right_top = egg(dome() | rot(-6,-9,0) | move(.37,.21,.31))
+# The cracked egg is smooth; the crack lies on its facet facing -Y.
+root__egg_cracked = cracked(revolve([(0,0),(.3,.08),(.35,.2),(.25,.4),(0,.5)],segs=6) | move(0,-.36,.31))
+root__crack = glow(face(extrude2d([(0,0),(.085,.065),(.005,.13),(.05,.215),(-.045,.13),(.035,.065)],-.01,.01))
+  | rot(-23.4,0,0) | move(-.01,-.307,.2) | move(0,-.36,.31))
+
+# A loose long bone, a splinter and a skull at the foot of the rim, in front.
+def shaft(a, l) = cyl(.03,l,segs=3) | rot(90,0,0) | move(2.08,0,.03) | rot(0,0,a)
+root__bone = bone(shaft(236,.44) | add(shaft(206,.24)))
+root__bone_ends = bone(cone(.05,0,.04,segs=4,z0=0) | mirror(z) | move(2.08,.23,.04) | mirror(y) | rot(0,0,236))
+def skull(p) = p | rot(0,0,30) | move(.98,-1.697,0)
+root__skull = bone(skull(cone(.15,.09,.17,segs=6,z0=0)))
+root__jaw = bone(skull(box(.12,.11,.08,at=(0,-.16,.04))))
+root__sockets = socket(skull(cone(.035,0,.03,segs=3,z0=0) | rot(-107,0,0) | move(.045,-.103,.1) | mirror(x)))

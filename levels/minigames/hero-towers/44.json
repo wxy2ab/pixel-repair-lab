@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-44",
+  "game": "hero-towers",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "熔炉山 · 黑曜石矿",
+    "en": "Emberforge · Obsidian Mine"
+  }
+}

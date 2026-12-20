@@ -1,0 +1,73 @@
+# title 地震塔 / Quake drum
+# A heavy banded stone drum inside a timber gantry. The hammer (head) hangs
+# from the crossbeam: its pivot is at Z=1.8 just under the beam, the hammer
+# head rests 0.03 m above the iron strike plate on the drum (Z=1.06).
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def dark(m) = m | mat("forged iron", color=(.27,.28,.32), metallic=.55, roughness=.45)
+def bronze(m) = m | mat("bronze", color=(.72,.5,.26), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def lava(m) = m | mat("magma", color=(1,.42,.09), emissive=(.9,.22,.02))
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+
+# Level 1: plinth, banded drum with strike plate, and the gantry that holds
+# the hammer. The beam's underside (Z=1.85) caps the hammer's collar.
+base__plinth = dstone(oct(.97,.94,.2,0))
+base__drum = lstone(cyl(.72,.8,segs=10,z0=.2))
+base__bands = bronze(cyl(.735,.07,segs=10,z0=.32) | add(cyl(.735,.07,segs=10,z0=.84)))
+base__plate = iron(cyl(.5,.06,segs=10,z0=1.0))
+base__posts = dwood(box(.2,.26,1.86,at=(.78,0,1.12))) | mirror(x)
+base__feet = dark(box(.3,.36,.16,at=(.78,0,.28))) | mirror(x)
+base__beam = dwood(box(1.78,.28,.22,at=(0,0,1.96)))
+base__straps = dark(box(.24,.3,.08,at=(.78,0,1.8))) | mirror(x)
+
+# Tintable banners on the outer faces of the posts and a plaque on the drum.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
+trim__banners = tint(front(banner(.2,.56)) | rot(0,0,90) | move(.892,0,1.66)) | mirror(x)
+trim__plaque = tint(box(.36,.04,.24,at=(0,-.7,.61)))
+trim__glyph = shade(cone(.07,0,.025,segs=4,z0=0) | mirror(z) | rot(90,0,0) | move(0,-.72,.61))
+
+# Level 2: four bronze-capped bollards ring the drum.
+def corner(m) = m | move(.82,0,0) | rot(0,0,45) | mirror(x) | mirror(y)
+tier2__bollards = mstone(corner(cyl(.13,.5,segs=8,z0=.2)))
+tier2__caps = bronze(corner(cone(.15,.08,.1,segs=8,z0=.7)))
+
+# Level 3: knee braces stiffen the gantry, counterweights hang on the posts.
+tier3__braces = dwood(box(.12,.16,.62,rot=(0,-42,0),at=(.55,0,1.62))) | mirror(x)
+tier3__weights = dark(box(.22,.2,.26,at=(.78,-.23,1.1))) | mirror(x)
+tier3__chains = iron(box(.04,.04,.5,at=(.78,-.23,1.48))) | mirror(x)
+
+# Level 4: a pulley wheel in a bracket on top of the beam.
+tier4__wheel = bronze(cyl(.34,.1,segs=10,axis=y,at=(0,0,2.42)))
+tier4__hub = dark(cyl(.09,.24,segs=6,axis=y,at=(0,0,2.42)))
+tier4__cheeks = dwood(front(extrude2d([(-.24,2.07),(.24,2.07),(.07,2.5),(-.07,2.5)],-.04,.04)) | move(0,.11,0)) | mirror(y)
+tier4__spokes = dark(box(.6,.14,.05,at=(0,0,2.42)) | add(box(.05,.14,.6,at=(0,0,2.42))))
+
+# Mastery: a glowing seam under the strike plate, gilded post caps and rim.
+master__seam = lava(cyl(.73,.04,segs=10,z0=.95))
+master__glow = lava(pipe(.58,.52,.04,segs=10) | move(0,0,1.05))
+master__caps = gold(box(.24,.3,.08,at=(.78,0,2.11))) | mirror(x)
+master__rim = gold(cyl(.355,.06,segs=10,axis=y,at=(0,0,2.42)))
+
+# Head: the hammer hangs below its pivot. Its collar meets the beam at +0.05
+# and its striking face rests 0.03 m above the strike plate (Z=1.09).
+head__collar = dark(cyl(.11,.13,segs=8,z0=-.08) | add(box(.3,.08,.06,at=(0,0,-.03))))
+head__shaft = wood(box(.1,.1,.34,at=(0,0,-.24)))
+head__hammer = dark(box(.58,.38,.32,at=(0,0,-.55)))
+head__faces = bronze(box(.06,.4,.34,at=(.27,0,-.55))) | mirror(x)
+head__rune = lava(box(.16,.03,.12,at=(0,-.195,-.55))) | mirror(y)
+
+# Preview only: the hammer at its pivot height (the game ignores preview__).
+preview__collar = head__collar | move(0,0,1.8)
+preview__shaft = head__shaft | move(0,0,1.8)
+preview__hammer = head__hammer | move(0,0,1.8)
+preview__faces = head__faces | move(0,0,1.8)
+preview__rune = head__rune | move(0,0,1.8)

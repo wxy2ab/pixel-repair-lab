@@ -1,0 +1,46 @@
+# title 集市摊位 / Market stall
+# Redsand bazaar stall, 1.9 (X) x 1.2 (Y). Four wooden poles hold a red and
+# cream striped canopy that is highest over the -Y front (Z=1.9) and slopes
+# down to the back, so the goods on the front counter (top at Z=0.9) stay in
+# view of the camera: clay pots, baskets of oranges and limes, rolled rugs. A
+# small lantern hangs under the front edge of the canopy.
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def red(m) = m | mat("canopy red", color=(.72,.24,.2), roughness=.75)
+def cream(m) = m | mat("canopy cream", color=(.94,.88,.72), roughness=.75)
+def clay(m) = m | mat("terracotta", color=(.72,.4,.24), roughness=.85)
+def dclay(m) = m | mat("dark clay", color=(.58,.3,.18), roughness=.85)
+def wicker(m) = m | mat("wicker", color=(.74,.58,.34), roughness=.9)
+def orange(m) = m | mat("oranges", color=(.96,.56,.14), roughness=.6)
+def lime(m) = m | mat("limes", color=(.46,.7,.2), roughness=.6)
+def rug(m) = m | mat("rug blue", color=(.22,.42,.78), roughness=.85)
+def rugred(m) = m | mat("rug red", color=(.62,.16,.2), roughness=.85)
+def brass(m) = m | mat("brass", color=(1,.78,.3), metallic=.6, roughness=.35)
+def flame(m) = m | mat("lantern glow", color=(1,.7,.3), emissive=(1,.55,.15))
+
+# Poles: the front pair reaches Z=1.9, the back pair 1.7 under the low edge.
+root__poles = wood(box(.07,.07,1.9,z0=0,at=[(-.9,-.55,0),(.9,-.55,0)]) | add(box(.07,.07,1.7,z0=0,at=[(-.9,.55,0),(.9,.55,0)])))
+
+# Canopy: a red sheet tilted 10 degrees down towards +Y, three cream stripes
+# laid along the slope.
+def canopy(p) = p | rot(-10,0,0) | move(0,0,1.8)
+root__canopy = red(canopy(box(2.06,1.44,.03)))
+root__stripes = cream(canopy(box(.294,1.45,.03,at=[(-.588,0,.008),(0,0,.008),(.588,0,.008)])))
+
+# Counter on the -Y side, top board at Z=0.9.
+root__counter = wood(box(1.7,.4,.86,z0=0,at=(0,-.38,0)))
+root__board = dwood(box(1.74,.5,.05,z0=.86,at=(0,-.38,0)))
+
+# Goods: a pot and a jar, two baskets heaped with fruit, two rolled rugs.
+root__pot = clay(revolve([(.07,0),(.12,.1),(.05,.22)],segs=6) | move(-.66,-.42,.91))
+root__jar = dclay(cone(.07,.045,.16,segs=6,z0=.91) | move(-.43,-.32,0))
+root__baskets = wicker(cone(.1,.13,.1,segs=6,z0=.91,at=[(-.08,-.42,0),(.3,-.36,0)]))
+root__oranges = orange(cone(.12,0,.1,segs=6,z0=1.0) | move(-.08,-.42,0))
+root__limes = lime(cone(.12,0,.09,segs=6,z0=1.0) | rot(0,0,30) | move(.3,-.36,0))
+root__rug = rug(cyl(.065,.46,segs=6,axis=y) | rot(0,0,4) | move(.66,-.38,.962))
+root__rug_red = rugred(cyl(.06,.44,segs=6,axis=y) | rot(0,0,-6) | move(.6,-.36,1.066))
+
+# Lantern hanging from the canopy just behind its front edge.
+root__cord = dwood(box(.015,.015,.2,at=(.5,-.62,1.79)))
+root__lantern_cap = brass(cone(.06,0,.06,segs=6,z0=1.665) | move(.5,-.62,0))
+root__lantern = flame(cyl(.045,.09,segs=6,at=(.5,-.62,1.62)))

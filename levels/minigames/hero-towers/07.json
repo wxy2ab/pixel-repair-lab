@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-07",
+  "game": "hero-towers",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "翠谷 · 麦田十字",
+    "en": "Greenvale · Wheatfield Cross"
+  }
+}

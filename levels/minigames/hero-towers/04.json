@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-04",
+  "game": "hero-towers",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "翠谷 · 牧羊坡",
+    "en": "Greenvale · Shepherd Slope"
+  }
+}

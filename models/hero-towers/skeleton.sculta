@@ -1,0 +1,31 @@
+# title 骷髅战士 / Skeleton warrior
+# Bone-white raider. Metres, Z up, facing -Y, feet on Z=0, 1.05 m tall.
+# Rusty sword on +X, a split wooden shield on -X. Open rib slabs and the
+# dark eye sockets read as a skeleton even from the high camera.
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.75)
+def dark(m) = m | mat("socket", color=(.12,.1,.1), roughness=.9)
+def rust(m) = m | mat("rust", color=(.55,.3,.17), metallic=.5, roughness=.7)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.5)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.85)
+def face(m) = m | rot(80,0,0) | rot(0,0,-35)
+
+root__feet = bone(box(.08,.15,.05)) | move(.075,-.03,.025) | mirror(x)
+root__legs = bone(box(.05,.055,.5)) | move(.075,0,.29) | mirror(x)
+root__pelvis = bone(box(.22,.11,.08)) | move(0,0,.55)
+root__spine = bone(box(.045,.045,.32)) | move(0,.035,.7)
+root__rib1 = bone(box(.36,.13,.04)) | move(0,.005,.8)
+root__rib2 = bone(box(.25,.14,.032)) | move(0,0,.74)
+root__rib3 = bone(box(.21,.12,.03)) | move(0,.01,.68)
+root__skull = bone(box(.17,.18,.18)) | move(0,-.01,.92)
+root__eyes = dark(box(.05,.03,.045)) | move(.04,-.09,.94) | mirror(x)
+root__helm = rust(cone(.125,.07,.08,segs=6)) | rot(0,0,30) | move(0,.01,1.01)
+root__arms = bone(box(.045,.045,.2)) | move(.17,0,.73) | mirror(x)
+root__forearms = bone(box(.04,.04,.2)) | rot(-25,0,0) | move(.17,-.04,.56) | mirror(x)
+# Notched rusty sword raised forward from the +X hand.
+root__blade = rust(extrude2d([(-.03,0),(.03,0),(.03,.19),(.012,.23),(0,.36),(-.03,.3)],-.008,.008))
+  | rot(90,0,0) | rot(40,0,0) | move(.17,-.1,.47)
+root__guard = iron(box(.12,.03,.03)) | rot(40,0,0) | move(.17,-.1,.47)
+# Round wooden shield with a chunk split off its upper rim.
+root__shield = wood(face(extrude2d([(.17,0),(.12,.12),(.03,.08),(-.02,.17),(-.12,.12),(-.17,0),(-.12,-.12),(0,-.17),(.12,-.12)],-.015,.015)))
+  | move(-.26,-.1,.55)
+root__band = iron(face(box(.05,.3,.02,at=(0,-.02,.018)))) | move(-.26,-.1,.55)

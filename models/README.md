@@ -51,7 +51,7 @@ root__lens = cyl(.115,.05,segs=8,at=(0,0,.105))
 - **精度与负载**　编译器把坐标保留到 0.0001 米，并去掉重复顶点。极小的倒角可能使三角形坍缩。重复地板参考 64 面的 `paver`，经常出现的单位可参考 200 面的 `crawler`，少量大型地标可参考 1228 面的 `reactor`。每帧只更新已有实例和关节变换，避免在循环里创建几何和材质。
 - **严格校验**　遇到 `line N` 先核对指令和变量，再检查闭合、交叉面、退化面和布尔运算的共面接触。布尔切割用的几何应穿过被切物体。多件组装可以分别命名。保持严格模式，检查模型内不同零件的穿插和悬空还需要看四视图。
 
-## 三类接入方式
+## 四类接入方式
 
 ### 维修站、教学房间、仓库和网格
 
@@ -98,6 +98,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 - 在 [58-tower-art.js](../public/minigames/cinderwatch/game/58-tower-art.js) 设置腰线高度、装饰半径、塔顶和局部光源挂点。红晶或蓝翼的专精标志以及提速灯带由 `towerInsignia` 绘制。原四塔在旧蓝图上增加挂件，保留射手、门、晶体等动态挂点。
 - [60-towers.js](../public/minigames/cinderwatch/game/60-towers.js) 保存 8 级属性，数组从 0 开始。[60-paths.js](../public/minigames/cinderwatch/game/60-paths.js) 提供分支、进化说明和战斗效果。新增塔时还要补齐像素图标、双语文本和 [AI 选塔权重](../public/minigames/cinderwatch/game/65-commander.js)，验证 [阵容配置](../public/minigames/cinderwatch/game/83-loadout.js) 和 [验关命令](../MINIGAMES.md#自动验关)。
 
+### 英雄塔防
+
+源文件在 [hero-towers](hero-towers/)，输出到 [sculpts.generated.json](../src/web/minigames/hero-towers/sculpts.generated.json)。[render.ts](../src/web/minigames/hero-towers/render.ts) 按关节名取用部件，正面朝 -Y 的模型在场景里朝向 +Z。防御塔分成 `base`、`trim`、`tier2` 至 `tier4` 和 `master`，等级越高显示的关节越多，`trim` 按专精颜色重新着色。会转动的塔另有 `head`，枢轴高度与 [towers.ts](../src/web/minigames/hero-towers/towers.ts) 的 `headHeight` 一致。飞行敌人拆成 `body` 和 `wing`，左翼由右翼镜像，挂点在 `WING_MOUNT`。各类模型的尺寸、调色板和关节表见 [英雄塔防模型约定](hero-towers/README.md)。
+
 ## 本次场景检查与设计取舍
 
 | 场景 | 新模型与保留项 |
@@ -115,7 +119,7 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 ```sh
 npm run models:build
 npm run models:check
-node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts
+node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts
 npm run test:browser -- cinderwatch-models.browser enhanced-warehouse-walk.browser challenge-scenery.browser
 node scripts/test-cinderwatch.mjs
 npm run build

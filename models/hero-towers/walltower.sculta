@@ -1,0 +1,32 @@
+# title 城墙塔楼 / Wall tower
+# Round tower that caps the city wall's ends and stands between sections:
+# radius 1.5 at the ground, 6.5 m to the roof apex. A dark battered base
+# (to Z=1.3, like the wall's talus), mid-stone courses at the wall's course
+# heights, a corbelled crenellated top (merlons Z=5.45..5.77) and a blue
+# cone roof rising from inside the parapet. A blue banner and a slit face
+# the road (-Y), two more slits look out at +-36 degrees.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def blue(m) = m | mat("blue roof", color=(.22,.42,.78), roughness=.6)
+def banner(m) = m | mat("blue banner", color=(.22,.42,.78), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def shade(m) = m | mat("window", color=(.12,.11,.14), roughness=.9)
+def face(p) = p | rot(90,0,0)
+
+root__base = dark(cone(1.5,1.38,1.3,segs=10,z0=0))
+root__tower = light(cone(1.36,1.3,3.6,segs=10,z0=1.3))
+root__talus_course = mid(cyl(1.4,.16,segs=10,z0=1.3))
+root__string_course = mid(cyl(1.375,.12,segs=10,z0=3.05))
+root__corbel = mid(cone(1.3,1.5,.3,segs=10,z0=4.9))
+root__drum = light(cyl(1.5,.25,segs=10,z0=5.2))
+root__merlons = light(box(.46,.24,.32,z0=5.45) | move(0,-1.307,0) | radial(10,r=0))
+root__roof = blue(cone(1.16,0,1.05,segs=10,z0=5.45))
+
+# Road side: a slit under a blue banner, and two slits on the angled faces.
+root__slits = shade(box(.12,.06,.5,at=(0,-1.3,2.25)) | add(box(.12,.06,.46,at=(0,-1.27,3.95)) | rot(0,0,36))
+  | add(box(.12,.06,.46,at=(0,-1.27,3.95)) | rot(0,0,-36)))
+root__banner = banner(face(extrude2d([(-.25,4.75),(.25,4.75),(.25,3.55),(0,3.32),(-.25,3.55)],1.265,1.285)))
+root__emblem = gold(face(extrude2d([(0,4.45),(.11,4.22),(0,3.99),(-.11,4.22)],1.285,1.3)))
+root__rod = iron(box(.6,.05,.05,at=(0,-1.29,4.78)))

@@ -1,0 +1,84 @@
+# title 箭塔 / Archer tower
+# Stone-footed timber watchtower. The deck top at Z=1.95 is the seat of the
+# bow (head). Railing, buttresses and the blue spire stack on the base; the
+# spire eaves sit 0.91 m above the deck, well clear of the bow's swing.
+def lstone(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.86)
+def mstone(m) = m | mat("stone", color=(.5,.51,.55), roughness=.86)
+def dstone(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.88)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
+def roof(m) = m | mat("blue roof", color=(.22,.42,.78), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def bone(m) = m | mat("bone", color=(.9,.86,.74), roughness=.7)
+def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
+def front(m) = m | rot(90,0,0)
+
+# Level 1: stone foot, timber shaft with corner posts, deck at 1.95.
+base__foot = mstone(oct(.86,.76,.52,0))
+base__body = wood(box(.9,.9,1.4,z0=.48))
+base__posts = dwood(box(.13,.13,1.36,at=(.45,.45,1.16))) | mirror(x) | mirror(y)
+base__belt = dwood(box(.95,.95,.08,z0=1.08))
+base__deck = dwood(oct(.9,.9,.13,1.82))
+base__struts = dwood(box(.08,.08,.44) | rot(0,24,0) | move(.69,0,1.62) | rot(0,0,45)) | mirror(x) | mirror(y)
+base__porch = lstone(box(.46,.12,.54,at=(0,-.76,.27)))
+base__door = dwood(box(.3,.04,.4,at=(0,-.83,.2)))
+base__slits = hole(box(.04,.09,.3,at=(.46,0,1.45))) | mirror(x)
+base__rearslit = hole(box(.09,.04,.3,at=(0,.46,1.45)))
+
+# Tintable banners hang under the deck on the front and both sides.
+def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.015,.015)
+def badge(s) = extrude2d([(0,-.12*s),(.09*s,-.27*s),(0,-.42*s),(-.09*s,-.27*s)],-.012,.012)
+trim__banner = tint(front(banner(.34,.62)) | move(0,-.462,1.83))
+trim__emblem = shade(front(badge(1)) | move(0,-.485,1.83))
+trim__sides = tint(front(banner(.26,.46)) | rot(0,0,90) | move(.462,0,1.83)) | mirror(x)
+
+# Level 2: deck railing with stakes and a wider plinth.
+tier2__rail = wood(pipe(.9,.81,.2,segs=8) | rot(0,0,22.5) | move(0,0,2.05))
+tier2__stakes = dwood(cone(.055,0,.16,segs=4,z0=2.14) | radial(8,r=.855) | rot(0,0,22.5))
+tier2__plinth = dstone(oct(.93,.9,.12,0))
+
+# Level 3: diagonal buttresses and blue shields on the railing.
+tier3__buttress = mstone(front(extrude2d([(.55,0),(.97,0),(.74,.5),(.58,.78)],-.09,.09)) | rot(0,0,45)) | mirror(x) | mirror(y)
+tier3__shields = roof(cyl(.13,.04,segs=8,axis=y,at=(0,-.85,2.05))) | mirror(y)
+tier3__sideshields = roof(cyl(.13,.04,segs=8,axis=x,at=(.85,0,2.05))) | mirror(x)
+tier3__bosses = iron(cyl(.045,.04,segs=6,axis=y,at=(0,-.88,2.05))) | mirror(y)
+
+# Level 4: corner posts carry the pointed blue spire, eaves 0.91 m above the deck.
+tier4__posts = dwood(box(.1,.1,.96,at=(.54,.54,2.42))) | mirror(x) | mirror(y)
+tier4__roof = roof(oct(.9,0,.5,2.86))
+tier4__beam = dwood(oct(.8,.8,.06,2.82))
+
+# Mastery: gilded hip ribs, eave ring and finial.
+master__ribs = gold(box(.06,.84,.06) | rot(31,0,0) | move(0,-.47,3.1) | rot(0,0,45)) | mirror(x) | mirror(y)
+master__ring = gold(oct(.92,.92,.04,2.84))
+master__orb = gold(cone(.065,0,.055,segs=6,z0=0) | mirror(z) | move(0,0,3.34))
+
+# Head: the bow on a swivel post. Pivot at the origin, the arrow points -Y.
+head__swivel = iron(cyl(.17,.08,segs=8,z0=0))
+head__post = dwood(box(.11,.11,.4,z0=.06))
+head__bow = wood(extrude2d([
+  (-.6,.1),(-.47,-.05),(-.26,-.16),(0,-.2),(.26,-.16),(.47,-.05),(.6,.1),
+  (.54,.12),(.42,0),(.24,-.09),(0,-.125),(-.24,-.09),(-.42,0),(-.54,.12)
+],.42,.5))
+head__grip = roof(box(.14,.1,.1,at=(0,-.16,.46)))
+head__tips = gold(box(.07,.09,.1,at=(.575,.12,.46))) | mirror(x)
+def strand(m) = m | rot(0,0,atan2(.21,-.575)*180/pi) | move(.2875,.225,.46)
+head__string = bone(strand(box(.612,.022,.022))) | mirror(x)
+head__arrow = wood(box(.035,.8,.035,at=(0,-.06,.53)))
+head__point = iron(cone(.055,0,.15,segs=4) | rot(90,0,0) | move(0,-.535,.53))
+head__fletch = bone(extrude2d([(0,.22),(.08,.34),(.08,.27),(0,.15)],.52,.54)) | mirror(x)
+
+# Preview only: the bow at its pivot height (the game ignores preview__).
+preview__swivel = head__swivel | move(0,0,1.95)
+preview__post = head__post | move(0,0,1.95)
+preview__bow = head__bow | move(0,0,1.95)
+preview__grip = head__grip | move(0,0,1.95)
+preview__tips = head__tips | move(0,0,1.95)
+preview__string = head__string | move(0,0,1.95)
+preview__arrow = head__arrow | move(0,0,1.95)
+preview__point = head__point | move(0,0,1.95)
+preview__fletch = head__fletch | move(0,0,1.95)

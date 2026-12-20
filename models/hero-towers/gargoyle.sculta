@@ -1,0 +1,35 @@
+# title 石像鬼 / Gargoyle
+# Crouching grey-stone imp: swept horns, a heavy brow over amber eyes, claws
+# held forward, haunches tucked and a spaded tail. The body is centred on the
+# origin. Only the right wing is modelled: hinge at the origin, spanning +X to
+# .6. The game mirrors it and mounts both at (±.16, .05, .22) on the shoulders.
+def stone(m) = m | mat("gargoyle stone", color=(.55,.56,.6), roughness=.95)
+def dark(m) = m | mat("gargoyle dark stone", color=(.4,.41,.46), roughness=.95)
+def light(m) = m | mat("gargoyle light stone", color=(.68,.68,.7), roughness=.95)
+def eye(m) = m | mat("gargoyle eyes", color=(1,.62,.18), emissive=(1,.5,.08))
+# Side profiles are drawn in (y, z) and extruded across x.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+
+body__torso = stone(cone(.12,.17,.34,segs=6)) | scale(1,.85,1) | rot(35,0,0) | move(0,.02,.04)
+body__shoulders = dark(box(.34,.16,.12) | rot(20,0,0) | move(0,.02,.2))
+body__head = stone(box(.15,.15,.14,at=(0,-.16,.28)))
+body__muzzle = light(box(.11,.09,.07,at=(0,-.255,.24)))
+body__brow = dark(box(.17,.05,.04,at=(0,-.24,.33)))
+body__eyes = eye(box(.03,.02,.024,at=(.04,-.24,.297)) | mirror(x))
+body__horns = dark(cone(.03,0,.17,segs=4)) | rot(-45,20,0) | move(.07,-.1,.396) | mirror(x)
+body__arms = stone(box(.07,.07,.28) | rot(-33,0,0) | move(.13,-.125,.035) | mirror(x))
+body__claws = dark(box(.08,.09,.06,at=(.13,-.23,-.095)) | mirror(x))
+body__haunches = stone(side([(.1,.02),(-.14,-.08),(-.13,-.17),(-.17,-.3),(.05,-.3),(.06,-.21),(-.04,-.13),(.1,-.07)],.05,.14) | mirror(x))
+body__tail = dark(cone(.035,0,.36,segs=6)) | rot(-120,0,0) | move(0,.276,-.14)
+body__spade = dark(extrude2d([(0,-.04),(.05,.03),(0,.09),(-.05,.03)],-.012,.012) | move(0,.44,-.235))
+# Right wing: stone membrane with raised ridges along the arm and fingers.
+wing__membrane = dark(extrude2d([(-.04,-.05),(.25,-.11),(.6,-.04),(.45,.06),(.43,.19),(.29,.11),(.19,.22),(.09,.11),(-.04,.1)],-.01,.01))
+wing__arm = light(box(.28,.034,.032) | rot(0,0,-13.5) | move(.115,-.0775,0))
+wing__finger1 = light(box(.357,.026,.03) | rot(0,0,11.3) | move(.425,-.075,0))
+wing__finger2 = light(box(.35,.026,.03) | rot(0,0,59) | move(.34,.04,0))
+# Preview only: both wings at the hinge points, tips raised a little.
+def mount(m) = m | rot(0,-15,0) | move(.16,.05,.22) | mirror(x)
+preview__membrane = mount(wing__membrane)
+preview__arm = mount(wing__arm)
+preview__finger1 = mount(wing__finger1)
+preview__finger2 = mount(wing__finger2)

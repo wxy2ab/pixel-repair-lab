@@ -1,0 +1,74 @@
+# title 星火术士 · 萝莎 / Rosa, Starfire Sorceress
+# Hero sorceress. Metres, Z up, facing -Y, robe hem on Z=0, 1.6 m to the hat tip.
+# Star-blue robes with gold star trim, long silver hair under a wide-brimmed
+# pointed hat, and a small glowing star orb floating over her left (-X) palm.
+# body holds everything except the staff arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z; the fist holds the staff
+# upright, canted outwards, with a glowing star crystal at the top.
+# The game mounts arm at (0.30, 0, 1.12) and swings it about the X axis.
+def robe(m) = m | mat("starfire robe", color=(.22,.4,.95), roughness=.75)
+def night(m) = m | mat("starfire night", color=(.13,.18,.55), roughness=.8)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
+def silver(m) = m | mat("silver hair", color=(.9,.92,.97), roughness=.7)
+def skin(m) = m | mat("sorceress skin", color=(.97,.8,.68), roughness=.7)
+def eye(m) = m | mat("sorceress eyes", color=(.12,.12,.25), roughness=.6)
+def wood(m) = m | mat("staff", color=(.36,.23,.14), roughness=.8)
+def star(m) = m | mat("starfire glow", color=(1,.92,.55), emissive=(1,.85,.45))
+# Five-pointed star outline in (x, y), outer radius r, inner radius q.
+def star5(r,q) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+36*i)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+36*i))) for i in range(10)]
+# Profiles drawn in (x, z) and extruded through y.
+def front(pts,t) = extrude2d(pts,-t,t) | rot(90,0,0)
+# Bell sleeve from the shoulder (top) to the wrist (bottom), 0.4 long.
+def sleeve() = cone(.1,.055,.4,segs=6) | move(0,0,-.2)
+def leftarm(m) = m | rot(-32,8,0) | move(-.3,0,1.12)
+def staff(m) = m | rot(-8,8,0) | move(0,-.02,-.45)
+
+# Long robe flaring to the ground with a gold hem, bodice and sash.
+body__robe = robe(cone(.3,.16,.8,segs=8)) | rot(0,0,22.5) | move(0,0,.4)
+body__hem = gold(cone(.312,.305,.06,segs=8)) | rot(0,0,22.5) | move(0,0,.03)
+body__placket = gold(box(.045,.012,.8)) | rot(-9.2,0,0) | move(0,-.214,.4)
+body__bodice = robe(cone(.165,.2,.34,segs=6)) | scale(1,.72,1) | move(0,0,.95)
+body__sash = gold(cyl(.18,.05,segs=6)) | scale(1,.8,1) | move(0,0,.8)
+body__chest = gold(front(star5(.065,.027),.012)) | rot(4,0,0) | move(0,-.124,.97)
+# Indigo collar under the chin.
+body__collar = night(cone(.15,.1,.06,segs=6)) | scale(1,.85,1) | move(0,0,1.14)
+# Face and long silver hair: down the back, and two locks over the chest
+# that stay visible below the hat brim from the high camera.
+body__face = skin(box(.14,.13,.16,at=(0,-.03,1.27)))
+body__eyes = eye(box(.03,.012,.035,at=(.035,-.098,1.27))) | mirror(x)
+body__hair = silver(cone(.13,.11,.16,segs=6,at=(0,.025,1.29)))
+body__mane = silver(extrude2d([(-.15,0),(.15,0),(.26,-.48),(.15,-.6),(0,-.52),(-.15,-.6),(-.26,-.48)],-.02,.02)) | rot(96,0,0) | move(0,.11,1.3)
+body__locks = silver(cone(.008,.046,.46,segs=4) | rot(0,0,45) | scale(1.3,1,1) | rot(-10.7,-3.4,0) | move(.0985,-.12,1.095) | mirror(x))
+# Wide-brimmed pointed hat with a gold band; the tip bends back.
+body__brim = robe(cone(.27,.16,.04,segs=10)) | rot(-8,0,0) | move(0,0,1.36)
+body__crown = night(cone(.15,.08,.16,segs=8)) | rot(0,0,22.5) | rot(-8,0,0) | move(0,.01,1.45)
+body__band = gold(cyl(.152,.035,segs=8)) | rot(0,0,22.5) | rot(-8,0,0) | move(0,0,1.39)
+body__tip = night(cone(.085,0,.17,segs=6)) | rot(-50,0,0) | move(0,.07,1.544)
+body__hatstar = gold(front(star5(.045,.019),.01)) | rot(-10,0,0) | move(0,-.155,1.42)
+# Left arm reaches forward, palm up under the floating star orb.
+body__cap = night(cone(.085,.05,.1,segs=6)) | move(-.3,0,1.13)
+body__sleeve = robe(leftarm(sleeve()))
+body__cuff = gold(leftarm(cyl(.103,.03,segs=6,at=(0,0,-.385))))
+body__hand = skin(box(.08,.09,.04,at=(-.345,-.235,.75)))
+body__orb = star(cone(.07,0,.07,segs=6,at=(-.35,-.25,.895)) | add(cone(.07,0,.07,segs=6) | rot(180,0,0) | move(-.35,-.25,.825)))
+body__sparkle = star(front([(0,.085),(.016,.016),(.085,0),(.016,-.016),(0,-.085),(-.016,-.016),(-.085,0),(-.016,.016)],.008))
+  | rot(0,0,30) | move(-.35,-.25,.86)
+
+# Staff arm. Shoulder joint at the origin, fist near z=-.45.
+arm__cap = night(cone(.085,.05,.1,segs=6)) | move(0,0,.01)
+arm__sleeve = robe(sleeve())
+arm__cuff = gold(cyl(.103,.03,segs=6,at=(0,0,-.385)))
+arm__hand = skin(box(.075,.08,.09,at=(0,-.02,-.45)))
+# Staff upright in the fist; the star crystal sits in a gold crescent.
+arm__staff = wood(staff(cyl(.024,1.08,segs=6,at=(0,0,.12))))
+arm__cradle = gold(staff(front([(-.11,.08),(-.05,-.02),(.05,-.02),(.11,.08),(.07,.07),(.035,.015),(-.035,.015),(-.07,.07)],.02) | move(0,0,.68)))
+arm__crystal = star(staff(front(star5(.09,.04),.03) | move(0,0,.78)))
+
+# Preview only: the arm at its mount point.
+preview__cap = arm__cap | move(.3,0,1.12)
+preview__sleeve = arm__sleeve | move(.3,0,1.12)
+preview__cuff = arm__cuff | move(.3,0,1.12)
+preview__hand = arm__hand | move(.3,0,1.12)
+preview__staff = arm__staff | move(.3,0,1.12)
+preview__cradle = arm__cradle | move(.3,0,1.12)
+preview__crystal = arm__crystal | move(.3,0,1.12)

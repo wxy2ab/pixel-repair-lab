@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-54",
+  "game": "hero-towers",
+  "order": 54,
+  "scenario": 54,
+  "title": {
+    "zh": "暗影城 · 暗月广场",
+    "en": "Shadowkeep · Darkmoon Plaza"
+  }
+}

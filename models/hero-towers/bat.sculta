@@ -1,0 +1,32 @@
+# title 吸血蝠 / Vampire bat
+# Small purple-black bat with tall ears, red eyes and fangs. The body is
+# centred on the origin. Only the right wing is modelled: hinge at the origin,
+# spanning +X to .5. The game mirrors it and mounts both at (±.10, 0, .04).
+def fur(m) = m | mat("bat fur", color=(.36,.25,.44), roughness=.85)
+def skin(m) = m | mat("bat skin", color=(.28,.2,.34), roughness=.7)
+def hide(m) = m | mat("bat membrane", color=(.4,.24,.48), roughness=.7)
+def bone(m) = m | mat("bat bone", color=(.55,.43,.6), roughness=.6)
+def eye(m) = m | mat("bat eyes", color=(1,.22,.2), emissive=(1,.15,.1))
+def fang(m) = m | mat("fang", color=(.92,.88,.78), roughness=.6)
+
+body__torso = fur(cone(.065,.1,.24,segs=6)) | rot(90,0,0) | scale(1.05,1,.85) | move(0,.03,0)
+body__shoulders = skin(box(.07,.08,.06,at=(.08,-.01,.035)) | mirror(x))
+body__head = fur(box(.12,.1,.1,at=(0,-.13,.03)))
+body__snout = skin(box(.06,.04,.045,at=(0,-.195,.015)))
+body__ears = skin(cone(.042,0,.14,segs=4)) | rot(0,15,0) | move(.066,-.12,.135) | mirror(x)
+body__eyes = eye(box(.03,.02,.025,at=(.032,-.183,.045)) | mirror(x))
+body__fangs = fang(cone(.012,0,.035,segs=4)) | rot(180,0,0) | move(.018,-.205,-.02) | mirror(x)
+body__feet = skin(box(.025,.07,.025,at=(.035,.17,-.035)) | mirror(x))
+# Right wing: scalloped membrane between three fingers.
+wing__membrane = hide(extrude2d([(-.04,-.05),(.2,-.09),(.5,-.02),(.37,.06),(.38,.17),(.25,.1),(.2,.21),(.11,.11),(-.04,.09)],-.008,.008))
+wing__arm = bone(box(.225,.024,.026) | rot(0,0,-11.6) | move(.09,-.0675,0))
+wing__finger1 = bone(box(.308,.018,.022) | rot(0,0,13.1) | move(.35,-.055,0))
+wing__finger2 = bone(box(.316,.018,.022) | rot(0,0,55.3) | move(.29,.04,0))
+wing__finger3 = bone(box(.018,.3,.022,at=(.2,.06,0)))
+# Preview only: both wings at the hinge points, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.1,0,.04) | mirror(x)
+preview__membrane = mount(wing__membrane)
+preview__arm = mount(wing__arm)
+preview__finger1 = mount(wing__finger1)
+preview__finger2 = mount(wing__finger2)
+preview__finger3 = mount(wing__finger3)

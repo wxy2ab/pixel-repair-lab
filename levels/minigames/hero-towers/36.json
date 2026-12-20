@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-36",
+  "game": "hero-towers",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "雾沼 · 蘑菇村",
+    "en": "Mistmire · Mushroom Village"
+  }
+}

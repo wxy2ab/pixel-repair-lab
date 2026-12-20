@@ -1,0 +1,42 @@
+# title 棕榈树 / Date palm
+# Redsand decor, 2.6 m. A trunk of six flared rings curving gently towards +X,
+# a crown of seven drooping fronds and two hanging clusters of dates facing
+# the -Y camera. The base ring stays within 0.25 m of the origin; the fronds
+# overhang to about 1.25 m.
+def bark(m) = m | mat("palm bark", color=(.66,.52,.36), roughness=.9)
+def boot(m) = m | mat("palm boot", color=(.5,.4,.26), roughness=.9)
+def leaf(m) = m | mat("palm leaf", color=(.3,.55,.22), roughness=.8)
+def deep(m) = m | mat("palm deep leaf", color=(.22,.42,.18), roughness=.8)
+def date(m) = m | mat("dates", color=(.8,.42,.14), roughness=.6)
+def ripe(m) = m | mat("ripe dates", color=(.56,.24,.12), roughness=.6)
+
+# Rings: the base is a flared stump, each ring above is a six-sided funnel
+# whose point hides inside the rings below. The centreline is x = 0.25 (z/2.2)^2.
+def ring(r, h, zt, tilt, spin) = cone(0, r, h, segs=6, z0=-h) | rot(0,0,spin) | rot(0,tilt,0)
+  | move(.25*(zt/2.2)*(zt/2.2), 0, zt)
+root__ring0 = bark(cone(.25, .2, .6, segs=6, z0=0))
+root__ring1 = bark(ring(.195, .92, .96, 5.7, 30))
+root__ring2 = bark(ring(.185, 1.1, 1.3, 7.7, 0))
+root__ring3 = bark(ring(.178, 1.15, 1.62, 9.6, 30))
+root__ring4 = bark(ring(.17, 1.15, 1.92, 11.3, 0))
+root__ring5 = bark(ring(.162, 1.1, 2.2, 12.8, 30))
+
+# Crown: frond bases gathered in a fibrous boss at (0.25, 0, 2.2).
+root__boss = boot(cone(.2, 0, .3, segs=6, z0=2.16) | rot(0,0,30) | move(.25,0,0))
+
+# Fronds: a ridged strip swept out along +X, rising then drooping to a point,
+# twisted about its own axis and turned to its heading.
+def frond(len, up, down, twist, az) = sweep([(-.17,0),(.17,0),(0,-.06)], [(0,0,0),(len*.42,0,up),(len,0,-down)], scale_end=.12)
+  | rot(twist,0,0) | rot(0,0,az) | move(.25,0,2.26)
+root__frond1 = leaf(frond(.98, .22, .48, 8, 345))
+root__frond2 = deep(frond(.94, .27, .28, -6, 40))
+root__frond3 = leaf(frond(1.04, .18, .62, 10, 92))
+root__frond4 = deep(frond(.94, .26, .38, -8, 140))
+root__frond5 = leaf(frond(1.0, .2, .56, 6, 194))
+root__frond6 = deep(frond(.96, .25, .44, -10, 246))
+root__frond7 = leaf(frond(.98, .22, .5, 8, 294))
+
+# Dates hang under the crown, one cluster in the gap towards the camera.
+root__stalk = boot(box(.04,.04,.22) | rot(-20,0,0) | move(.25,-.15,2.14))
+root__dates = date(cone(0, .1, .22, segs=6, z0=-.22) | move(.25,-.2,2.12))
+root__dates_ripe = ripe(cone(0, .08, .18, segs=6, z0=-.18) | rot(0,-12,0) | move(.4,.08,2.12))

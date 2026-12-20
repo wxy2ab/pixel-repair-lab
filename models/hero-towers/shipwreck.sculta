@@ -1,0 +1,68 @@
+# title 沉船 / Shipwreck
+# Wreck Bay landmark. A wooden hull 5.2 m long (Y) with a 1.8 m beam, run
+# aground bow-down and rolled about 15 degrees onto its right side, so the
+# stern castle stands highest. The open hull shows its ribs, through a
+# broken gap in the high (left) side too and a hole near the bow. A
+# snapped mast keeps a crooked yard with a torn grey sail and a dangling
+# rope; a gilded sea-serpent figurehead rides the bow (-Y). Moss and
+# barnacles cling near the waterline. Origin at the waterline centre:
+# everything below Z 0 is under water in the game.
+def wet(m) = m | mat("wet wood", color=(.36,.24,.16), roughness=.75)
+def inside(m) = m | mat("hull shadow", color=(.18,.12,.08), roughness=.9)
+def rib(m) = m | mat("old rib", color=(.43,.31,.2), roughness=.85)
+def deck(m) = m | mat("deck plank", color=(.45,.33,.22), roughness=.85)
+def sailcloth(m) = m | mat("torn sail", color=(.66,.64,.6), roughness=.9)
+def rope(m) = m | mat("rope", color=(.55,.47,.34), roughness=.9)
+def gilt(m) = m | mat("faded gilt", color=(.7,.54,.28), metallic=.4, roughness=.5)
+def moss(m) = m | mat("moss", color=(.32,.43,.2), roughness=.95)
+def barnacle(m) = m | mat("barnacles", color=(.8,.78,.72), roughness=.8)
+def hollow(m) = m | mat("hollow", color=(.06,.05,.04), roughness=.9)
+# The hull is built upright with its gunwale at Z 1 and the keel at -0.5,
+# then wreck() pitches it bow-down, rolls it and sinks it.
+def wreck(m) = m | rot(5,15,0) | move(-.093,.035,-.2)
+def pl(ax,az,px,py,pz,e) = box(30,30,30,at=(0,0,15+e)) | rot(ax,0,az) | move(px,py,pz)
+def sides(m,e) = m | cut(pl(100,270,-.9,0,1,e)) | cut(pl(100,90,.9,0,1,e))
+def stern(m,e) = m | cut(pl(100,180,0,2.42,1,e)) | cut(pl(95,145,.72,2.15,.5,e)) | cut(pl(95,215,-.72,2.15,.5,e))
+def hull(e,z0,h) = stern(sides(box(2,5,h,z0=z0,at=(0,-.05,0)),e),e)
+  | cut(pl(135,270,-.6,0,-.2,e)) | cut(pl(135,90,.6,0,-.2,e)) | cut(pl(130,180,0,1.95,-.2,e))
+  | cut(pl(100,38,0,-2.4,1,e)) | cut(pl(100,322,0,-2.4,1,e)) | cut(pl(125,0,0,-2.1,-.2,e))
+# A broken gap in the left side amidships and a hole near the bow.
+def gap() = extrude2d([(-.2,1.3),(.08,.62),(.28,.8),(.5,.42),(.74,.72),(.96,1.3)],-1.3,-.62) | rot(90,0,90)
+def hole() = extrude2d([(-1.45,.42),(-1.14,.36),(-.98,.6),(-1.18,.8),(-1.42,.68)],-1.3,-.62) | rot(90,0,90)
+def leftrib(y,h) = box(.07,.08,h,z0=0) | rot(0,-10,0) | move(-.565,y,-.25)
+# Barnacles and moss face out of the left side, whose normal leans 10
+# degrees below horizontal.
+def barn(y,z,r) = cone(r,0,r*1.1,segs=5,z0=-.02) | rot(0,-100,0) | move(-.9+.176*(1-z),y,z)
+def patch(y,z,r) = cone(r,0,.04,segs=6,z0=-.012) | scale(.8,1.3,1) | rot(0,-100,0) | move(-.9+.176*(1-z),y,z)
+def flatpatch(x,y,z,r) = cone(r,0,.04,segs=6,z0=-.012) | scale(1,1.4,1) | move(x,y,z)
+
+root__hull = wet(wreck(hull(0,-.5,1.5) | cut(inside(hull(-.08,-.42,3))) | cut(inside(gap())) | cut(inside(hole()))))
+# The deck, its edges buried in the hull wall, is torn away on the left
+# amidships where the side is broken too.
+root__deck = deck(wreck(extrude2d([(0,-2.309),(.828,-1.662),(.828,1.4),(-.828,1.4),(-.828,.8),(-.55,.92),
+    (-.38,.7),(-.12,.84),(.02,.52),(-.08,.3),(.12,.12),(-.15,-.02),(-.42,.1),(-.6,-.12),(-.828,-.03),
+    (-.828,-1.662)],.84,.92)))
+# Lighter wales run just under the gunwale, broken where the side is.
+def wale(x,a,y,l) = box(.04,l,.07,at=(0,0,0)) | rot(0,a,0) | move(x,y,.92)
+root__wales = rib(wreck(wale(-.901,-10,-.88,1.66) | add(wale(-.901,-10,1.43,1.18)) | add(wale(.901,10,.14,3.7))))
+root__plank = deck(wreck(box(.17,.72,.04,z0=.92) | rot(0,0,22) | move(.3,-1.15,0)))
+root__castle = wet(wreck(stern(sides(box(2.2,1.3,.95,z0=.5,at=(0,1.95,0)),-.01),-.01)
+  | cut(pl(90,270,-.89,0,0,0)) | cut(pl(90,90,.89,0,0,0))))
+root__castle_door = hollow(wreck(box(.3,.04,.5,z0=.92,at=(.1,1.3,0)) | add(box(.18,.04,.16,at=(-.45,1.3,1.18)))
+  | add(box(.18,.04,.16,at=(.6,1.3,1.18)))))
+root__ribs = rib(wreck(leftrib(.05,1.3) | add(leftrib(.32,1.36)) | add(leftrib(.58,1.24)) | add(leftrib(-1.22,1.24))))
+root__beams = rib(wreck(box(1.62,.08,.08,at=(0,.4,.76))))
+root__beam_broken = rib(wreck(box(.8,.08,.08) | rot(0,26,0) | move(-.32,.72,.6)))
+root__mast = wet(wreck(cyl(.09,2.75,segs=6,z0=-.3,at=(0,-.35,0))))
+root__mast_break = wet(wreck(cone(.085,0,.32,segs=4,z0=2.41,at=(.03,-.35,0))))
+root__yard = wet(wreck(cyl(.045,1.4,segs=6,axis=x) | rot(0,-18,0) | move(0,-.46,2)))
+root__sail = sailcloth(wreck(extrude2d([(-.62,0),(.42,0),(.4,-.46),(.26,-.7),(.12,-.52),(-.04,-.86),(-.2,-.62),
+    (-.36,-.82),(-.5,-.56),(-.6,-.66)],-.01,.01) | rot(90,0,0) | rot(0,-18,0) | move(0,-.52,1.97)))
+# The rope hangs plumb from the low end of the yard.
+root__rope = rope(box(.03,.03,.84,z0=.82,at=(-.287,-.579,0)))
+root__figurehead = gilt(wreck(box(.11,.1,.38,z0=0) | rot(17,0,0) | move(0,-2.36,.62)))
+root__figurehead_head = gilt(wreck(cone(.075,0,.15,segs=4,z0=0) | rot(70,0,0) | move(0,-2.47,.96)))
+root__barnacles = barnacle(wreck(barn(-1.62,.26,.05) | add(barn(-1.5,.3,.04)) | add(barn(-1.72,.34,.035))
+  | add(barn(1.48,.08,.05)) | add(barn(1.6,.12,.04)) | add(barn(-.6,.2,.045))))
+root__moss = moss(wreck(patch(-1.1,.45,.16) | add(patch(1.2,.32,.2)) | add(flatpatch(-.4,-1.9,.92,.16))
+  | add(flatpatch(.35,2.05,1.45,.2)) | add(flatpatch(.3,-.7,.92,.14))))

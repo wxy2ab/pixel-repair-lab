@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-63",
+  "game": "hero-towers",
+  "order": 63,
+  "scenario": 63,
+  "title": {
+    "zh": "晶石深谷 · 回音长廊",
+    "en": "Crystal Hollows · Echo Gallery"
+  }
+}

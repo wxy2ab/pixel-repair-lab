@@ -1,0 +1,69 @@
+# title 锻炉 / Forge
+# Smithy landmark: a stone hall 3.0 m wide (X) and 2.4 m deep with 1.8 m
+# walls, buttressed at the front and on both gable ends, under a slate roof
+# whose ridge runs along X at 2.7 m. A gabled front bay on -Y holds the wide
+# arched forge mouth, glowing orange inside, with a carved hammer plaque in
+# the gable above. A big square chimney rises through the roof near the
+# +X/+Y corner; the centre of its top is exactly (0.95, 0.7, 3.5), where the
+# game emits smoke. An anvil on a stump and an iron-hooped quench barrel stand
+# in front of the mouth.
+def wall(m) = m | mat("forge stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.85)
+def pale(m) = m | mat("arch stone", color=(.66,.66,.68), roughness=.8)
+def slate(m) = m | mat("slate roof", color=(.3,.34,.45), roughness=.75)
+def ridge(m) = m | mat("slate ridge", color=(.22,.25,.34), roughness=.75)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def wood(m) = m | mat("barrel wood", color=(.55,.36,.2), roughness=.8)
+def stump(m) = m | mat("stump wood", color=(.36,.23,.14), roughness=.85)
+def water(m) = m | mat("quench water", color=(.16,.28,.38), roughness=.2)
+def soot(m) = m | mat("soot", color=(.08,.07,.07), roughness=1)
+def fire(m) = m | mat("forge glow", color=(1,.5,.12), emissive=(1,.5,.12), roughness=.5)
+def face(p) = p | rot(90,0,0)
+# A profile drawn as (y, z) and extruded along X.
+def side(p) = p | rot(90,0,0) | rot(0,0,90)
+
+# Hall: one prism with gables at both ends, under a roof that overhangs on
+# all sides.
+root__hall = wall(side(extrude2d([(-1.2,0),(1.2,0),(1.2,1.8),(0,2.55),(-1.2,1.8)],-1.5,1.5)))
+root__roof = slate(side(extrude2d([(-1.35,1.706),(0,2.55),(1.35,1.706),(1.35,1.856),(0,2.7),(-1.35,1.856)],-1.6,1.6)))
+def course(y) = box(3.2,.12,.03) | rot(-32,0,0) | move(0,y,2.7-.625*y+.005)
+root__slates = slate(course(.5) | add(course(1.0)) | mirror(y))
+root__ridge = ridge(box(3.24,.12,.12) | rot(45,0,0) | move(0,0,2.66))
+
+# Front bay: a gabled wall carrying the arched mouth, under its own small
+# roof that runs back into the main roof.
+def mouth() = [(-.6,.12),(.6,.12),(.6,.85),(.52,1.07),(.31,1.24),(0,1.31),(-.31,1.24),(-.52,1.07),(-.6,.85)]
+root__bay = wall(face(extrude2d([(-.95,0),(.95,0),(.95,1.72),(0,2.46),(-.95,1.72)],1.15,1.45,holes=[mouth()])))
+root__bay_roof = slate(face(extrude2d([(-1.1,1.603),(0,2.46),(1.1,1.603),(1.1,1.753),(0,2.61),(-1.1,1.753)],.3,1.55)))
+root__bay_ridge = ridge(box(.12,1.22,.12) | rot(0,45,0) | move(0,-.92,2.57))
+root__arch = pale(face(extrude2d([(-.72,0),(-.72,.85),(-.63,1.12),(-.37,1.34),(0,1.43),(.37,1.34),(.63,1.12),(.72,.85),(.72,0),
+  (.6,0),(.6,.85),(.52,1.07),(.31,1.24),(0,1.31),(-.31,1.24),(-.52,1.07),(-.6,.85),(-.6,0)],1.43,1.48)))
+# Inside the mouth: sooty back wall and the glowing fire bed in front of it.
+root__soot = soot(face(extrude2d(mouth(),1.195,1.215)))
+root__glow = fire(face(extrude2d([(-.52,.12),(.52,.12),(.52,.42),(.34,.62),(.17,.47),(0,.72),(-.18,.49),(-.35,.6),(-.52,.4)],1.215,1.235)))
+# Carved hammer on a round plaque in the bay gable.
+root__plaque = dark(cyl(.27,.04,segs=8,axis=y) | rot(0,22.5,0) | move(0,-1.47,1.8))
+root__hammer = gold(face(extrude2d([(-.025,-.17),(.025,-.17),(.025,.08),(.13,.08),(.13,.18),(-.13,.18),(-.13,.08),(-.025,.08)],-.0075,.0075))
+  | rot(0,-30,0) | move(0,-1.495,1.8))
+
+# Buttresses: two on the front wall beside the bay and two on each gable end.
+def front_buttress() = side(extrude2d([(-1.15,0),(-1.5,0),(-1.5,.5),(-1.4,.85),(-1.4,1.15),(-1.27,1.55),(-1.15,1.55)],1.18,1.42))
+root__buttresses_front = dark(front_buttress() | mirror(x))
+def end_buttress(y) = face(extrude2d([(1.45,0),(1.85,0),(1.85,.55),(1.72,.95),(1.72,1.25),(1.55,1.7),(1.45,1.7)],-.13,.13)) | move(0,y,0)
+root__buttresses_end = dark(end_buttress(.55) | add(end_buttress(-.55)) | mirror(x))
+
+# Chimney: the stack, a capstone whose top is at 3.5 m with a sooty flue,
+# and two iron bands.
+root__chimney = dark(box(.6,.6,1.78,z0=0) | move(.95,.7,1.6))
+root__chimney_cap = dark(box(.72,.72,.12,z0=0) | move(.95,.7,3.38) | cut(soot(box(.36,.36,.2,z0=0) | move(.95,.7,3.42))))
+root__chimney_bands = iron(box(.64,.64,.06,at=[(.95,.7,2.78),(.95,.7,3.16)]))
+
+# Anvil on a stump, to the left of the mouth; horn toward -X.
+root__stump = stump(cyl(.16,.42,segs=6,z0=0) | move(-.7,-1.72,0))
+root__anvil = iron(face(extrude2d([(-.14,0),(.14,0),(.09,.07),(.07,.17),(.2,.19),(.22,.27),(-.16,.27),(-.32,.24),(-.14,.19),(-.07,.17),(-.09,.07)],-.08,.08))
+  | move(-.7,-1.72,.42))
+# Quench barrel to the right, full to the brim, with two iron hoops.
+root__barrel = wood(cyl(.24,.66,segs=7,z0=0) | move(.78,-1.68,0))
+root__water = water(cyl(.2,.02,segs=7,z0=0) | move(.78,-1.68,.65))
+root__hoops = iron(cyl(.25,.045,segs=7,at=[(.78,-1.68,.14),(.78,-1.68,.52)]))

@@ -1,0 +1,19 @@
+# title 铁栅栏 / Iron fence
+# Cemetery and keep decor, 2.0 m along X. A low stone curb (0.15 m high,
+# 0.22 m wide) joins two stone posts (0.22 m square) whose pyramid caps top
+# out at 1.2 m. Between them nine wrought-iron bars, 1.05 m from the curb to
+# their spear tips, pass through two horizontal rails.
+def stone(m) = m | mat("fence stone", color=(.5,.51,.55), roughness=.88)
+def cap(m) = m | mat("fence cap stone", color=(.62,.62,.65), roughness=.85)
+def iron(m) = m | mat("wrought iron", color=(.2,.2,.24), metallic=.5, roughness=.55)
+
+# Curb and both posts are one U-shaped silhouette, 0.22 m deep.
+root__curb = stone(extrude2d([(-1,0),(1,0),(1,1.06),(.78,1.06),(.78,.15),(-.78,.15),(-.78,1.06),(-1,1.06)],-.11,.11) | rot(90,0,0))
+root__caps = cap(cone(.2122,0,.14,segs=4,z0=0) | rot(0,0,45) | move(.89,0,1.06) | mirror(x))
+root__rails = iron(box(1.6,.035,.045,at=[(0,0,.34),(0,0,.92)]))
+
+# Each bar is a slim three-sided spike, widest under its spear tip and
+# rooted in the curb; the tips are flat three-sided heads with an edge
+# towards -Y. Nine bars, 0.156 m apart.
+root__bars = iron(cone(.02,0,.94,segs=3) | rot(180,0,0) | rot(0,0,30) | move(-.624,0,.59) | array(9,(.156,0,0)))
+root__tips = iron(cone(.042,0,.15,segs=3) | rot(0,0,30) | scale(1,.6,1) | move(-.624,0,1.125) | array(9,(.156,0,0)))

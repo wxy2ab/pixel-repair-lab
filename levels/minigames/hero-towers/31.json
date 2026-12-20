@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-31",
+  "game": "hero-towers",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "雾沼 · 芦苇浅滩",
+    "en": "Mistmire · Reed Shallows"
+  }
+}

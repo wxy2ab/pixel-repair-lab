@@ -1,0 +1,46 @@
+# title 珊瑚丛 / Coral
+# Beach-shallows decor, 0.8 m tall within 0.6 m of the centre. A broad
+# orange sea fan with darker radiating ribs rises behind the clump, tilted
+# towards the camera, with a smaller coral-red fan beside it. In front of
+# their stems a pink staghorn coral of thick, blunt, upcurving branches
+# grows on the left and a cluster of teal finger corals leans out on the
+# right.
+def orange(m) = m | mat("orange coral", color=(1,.54,.22), roughness=.7)
+def rib(m) = m | mat("orange coral rib", color=(.86,.36,.14), roughness=.7)
+def red(m) = m | mat("red coral", color=(.92,.32,.3), roughness=.7)
+def pink(m) = m | mat("pink coral", color=(.96,.48,.64), roughness=.7)
+def teal(m) = m | mat("teal coral", color=(.14,.7,.66), roughness=.7)
+def face(p) = p | rot(90,0,0)
+# The big fan's placement: drawn in the XZ plane, tilted back, moved behind.
+def fanpos(p) = p | rot(-18,0,4) | move(-.06,.12,-.02)
+# A thick branch that leans out and curls back up, built along +X from its
+# root and turned to heading az at (bx, by).
+def bough(l, up, az, bx, by) = sweep([(-.055,-.035),(.055,-.035),(0,.055)], [(0,0,-.02),(l*.5,0,up*.42),(l*.62,0,up)], scale_end=.72)
+  | rot(0,0,az) | move(bx,by,0)
+# A finger coral leaning t towards az.
+def finger(r, h, t, az, bx, by) = cone(r,r*.8,h,segs=5,z0=-.02) | rot(0,0,18) | rot(0,t,0) | rot(0,0,az) | move(bx,by,0)
+# A flat rib on the front of the big fan, from its stem out to angle a
+# (degrees from straight up) over length l.
+def vein(a, l) = cone(.026,0,l,segs=3,z0=0) | scale(1,.5,1) | rot(0,a,0) | move(0,-.02,.06)
+
+# Sea fans: thin scalloped blades on a short stem, standing in the XZ plane.
+root__fan = orange(fanpos(face(extrude2d([(-.035,0),(.035,0),(.29,.32),(.35,.56),(.23,.75),(.02,.85),(-.21,.78),(-.34,.58),(-.3,.32)],-.018,.018))))
+root__fan_rib1 = rib(fanpos(vein(-38,.6)))
+root__fan_rib2 = rib(fanpos(vein(2,.7)))
+root__fan_rib3 = rib(fanpos(vein(36,.6)))
+root__fan_small = red(face(extrude2d([(-.025,0),(.025,0),(.22,.3),(.02,.48),(-.2,.26)],-.015,.015))
+  | rot(-14,0,-40) | move(.3,.08,-.02))
+
+# Staghorn: three upcurving boughs from one root, the left one forking at
+# its bend.
+root__bough1 = pink(bough(.42,.58,125,-.12,-.02))
+root__bough2 = pink(bough(.44,.48,200,-.14,-.06))
+root__bough3 = pink(bough(.36,.42,275,-.1,-.1))
+# A fork leaves a bough at its bend, leaning t outwards and turned s
+# degrees to the side.
+def fork(l, up, az, bx, by, t, s, h) = cone(.038,.026,h,segs=3,z0=0) | rot(0,t,0) | rot(0,0,s) | move(l*.5,0,up*.42) | rot(0,0,az) | move(bx,by,0)
+root__fork = pink(fork(.44,.48,200,-.14,-.06,48,60,.24))
+
+root__finger1 = teal(finger(.07,.4,6,20,.14,-.04))
+root__finger2 = teal(finger(.065,.32,16,330,.22,-.16))
+root__finger3 = teal(finger(.06,.24,18,270,.06,-.22))

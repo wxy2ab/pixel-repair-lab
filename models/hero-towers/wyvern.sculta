@@ -1,0 +1,36 @@
+# title 飞龙 / Wyvern
+# Small bronze-green dragon: horned head on a raised neck, spined back, legs
+# tucked under and a long tail ending in a spade. The body is centred on the
+# origin. Only the right wing is modelled: hinge at the origin, spanning +X to
+# .9. The game mirrors it and mounts both at (±.18, 0, .18) on the shoulders.
+def scales(m) = m | mat("wyvern scales", color=(.45,.55,.27), roughness=.6)
+def dark(m) = m | mat("wyvern dark scales", color=(.33,.42,.2), roughness=.6)
+def hide(m) = m | mat("wyvern membrane", color=(.68,.52,.25), roughness=.7)
+def horn(m) = m | mat("horn", color=(.9,.86,.74), roughness=.6)
+def eye(m) = m | mat("wyvern eyes", color=(1,.85,.25), emissive=(1,.7,.1))
+# Side profiles are drawn in (y, z) and extruded across x.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+
+body__torso = scales(cone(.12,.17,.46,segs=6)) | rot(90,0,0) | scale(1,1,.9) | move(0,.02,0)
+body__back = dark(box(.38,.16,.1,at=(0,0,.14)))
+body__neck = scales(cone(.11,.075,.3,segs=6)) | rot(55,0,0) | move(0,-.323,.126)
+body__head = scales(cone(.09,.05,.22,segs=6)) | rot(95,0,0) | move(0,-.53,.225)
+body__jaw = dark(box(.08,.14,.03) | rot(-12,0,0) | move(0,-.54,.168))
+body__horns = horn(cone(.022,0,.17,segs=4)) | rot(-70,15,0) | move(.0425,-.36,.298) | mirror(x)
+body__eyes = eye(box(.17,.03,.026,at=(0,-.51,.255)))
+body__tail = scales(cone(.11,.06,.45,segs=6)) | rot(-90,0,0) | move(0,.44,-.02)
+body__tailTip = dark(cone(.06,.018,.45,segs=6)) | rot(-95,0,0) | move(0,.885,-.05)
+body__spade = dark(extrude2d([(0,-.05),(.07,.04),(0,.12),(-.07,.04)],-.012,.012) | move(0,1.12,-.09))
+body__spines = dark(side([(.08,.07),(.14,.19),(.2,.1),(.28,.17),(.34,.07),(.42,.12),(.46,.02),(.08,.02)],-.015,.015))
+body__legs = dark(box(.07,.18,.08) | rot(20,0,0) | move(.1,.1,-.12) | mirror(x))
+# Right wing: bronze membrane between the arm and two long fingers.
+wing__membrane = hide(extrude2d([(-.05,-.06),(.4,-.14),(.9,.02),(.66,.1),(.62,.32),(.42,.18),(.3,.36),(.16,.2),(-.05,.18)],-.01,.01))
+wing__arm = dark(box(.438,.04,.036) | rot(0,0,-11.2) | move(.185,-.0975,0))
+wing__finger1 = dark(box(.525,.028,.032) | rot(0,0,17.7) | move(.65,-.06,0))
+wing__finger2 = dark(box(.51,.028,.032) | rot(0,0,64.4) | move(.51,.09,0))
+# Preview only: both wings at the hinge points, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.18,0,.18) | mirror(x)
+preview__membrane = mount(wing__membrane)
+preview__arm = mount(wing__arm)
+preview__finger1 = mount(wing__finger1)
+preview__finger2 = mount(wing__finger2)

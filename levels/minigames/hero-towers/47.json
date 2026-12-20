@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-47",
+  "game": "hero-towers",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "熔炉山 · 灰烬城镇",
+    "en": "Emberforge · Ashen Town"
+  }
+}

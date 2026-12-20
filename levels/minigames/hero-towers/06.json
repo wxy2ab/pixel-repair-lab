@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-06",
+  "game": "hero-towers",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "翠谷 · 古橡林",
+    "en": "Greenvale · Elder Oaks"
+  }
+}

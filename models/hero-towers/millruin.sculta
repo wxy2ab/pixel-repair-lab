@@ -1,0 +1,82 @@
+# title 风车残垣 / Ruined windmill
+# Greenvale ruin, 2.8 m. The same octagonal tower mill as the windmill
+# (radius 1.25 at the ground, tapering, a flat face to -Y) snapped off
+# unevenly between 2.2 and 2.8 m: high at the back left, low at the front
+# right, so the camera sees into the dark hollow shell with its rubble heap
+# and a broken floor beam. Bare patches in the weathered plaster show the
+# stonework, cracks run down from the break and the doorway is a dark hole.
+# A broken lattice sail leans on the front-right face; fallen stones and a
+# piece of the shingled cap lie on the ground. Footprint radius 1.8.
+def plaster(m) = m | mat("weathered plaster", color=(.74,.73,.69), roughness=.92)
+def stone(m) = m | mat("weathered stone", color=(.5,.5,.52), roughness=.9)
+def dstone(m) = m | mat("dark stone", color=(.36,.36,.39), roughness=.92)
+def inside(m) = m | mat("ruin shadow", color=(.27,.26,.25), roughness=1)
+def gloom(m) = m | mat("ruin dark", color=(.07,.06,.07), roughness=1)
+def owood(m) = m | mat("weathered wood", color=(.5,.44,.36), roughness=.9)
+def odark(m) = m | mat("weathered dark wood", color=(.34,.29,.24), roughness=.9)
+def rag(m) = m | mat("faded canvas", color=(.8,.76,.66), roughness=.9)
+def shingle(m) = m | mat("faded shingle", color=(.52,.31,.25), roughness=.8)
+def front(m) = m | rot(90,0,0)
+def oct(m) = m | rot(0,0,22.5)
+# The front face leans back 5.6 degrees; onwall lays a piece drawn upright
+# (facing -Y, origin at its bottom centre) on it at (x, z), lifted o off.
+def onwall(m,px,pz,o) = m | rot(-5.596,0,0) | move(px, -(1.1549-.09799*pz)-.9952*o, pz+.0975*o)
+# A thin plate on a face, outline in x and height, standing .012 proud;
+# turned by a to reach another face (45 front-right, -45 front-left, -90 left).
+def plate(pts,a) = onwall(front(extrude2d(pts,-.006,.012)),0,0,0) | rot(0,0,a)
+# Everything beyond distance d along a normal tilted ax degrees from +Z
+# towards heading az (0 = -Y, 90 = +X).
+def slab(ax,az,d) = box(8,8,4,at=(0,0,2+d)) | rot(ax,0,az)
+# A V notch through one wall: a diamond prism across the wall at (x, z) on
+# the front face, turned by a.
+def notch(w,px,pz,a) = box(w,.9,w) | rot(0,45,0) | move(px,-1.0,pz) | rot(0,0,a)
+
+root__plinth = stone(oct(cone(1.45,1.4,.3,segs=8,z0=0)))
+
+# Hollow shell: the broken top is a tilted break with two V notches and a
+# step at the back left; then a dark cutter carves the inside, so the inner
+# walls and floor read as shadow. The doorway is a black arch on the face.
+root__tower = plaster(oct(cone(1.25,.9,3.3,segs=8,z0=0))
+  | cut(slab(10,45,2.55)) | cut(notch(.5,-.18,2.62,-45)) | cut(notch(.36,.2,2.5,0))
+  | cut(box(.9,.7,.6) | rot(0,0,-12) | move(-.55,.75,2.86)))
+  | cut(inside(oct(cone(1.03,.6,4.0,segs=8,z0=.12))))
+root__doorway = gloom(plate([(-.3,.31),(.3,.31),(.3,.99),(.2,1.17),(0,1.25),(-.2,1.17),(-.3,.99)],0))
+
+# Bare stone where the plaster fell away, a few proud masonry blocks, and
+# two cracks: one down from the front-left notch, one up from the door.
+root__bare = stone(plate([(.06,1.62),(.3,1.55),(.37,1.8),(.33,2.05),(.12,2.12),(.02,1.88)],0)
+  | add(plate([(-.3,.62),(.02,.55),(.16,.82),(.04,1.12),(-.28,1.05)],-45))
+  | add(plate([(-.25,1.5),(.1,1.42),(.25,1.78),(.08,2.1),(-.24,2.02)],-90)))
+root__blocks = dstone(onwall(box(.17,.04,.09,at=(.22,0,1.72)),0,0,0) | add(onwall(box(.14,.04,.08,at=(.2,0,1.94)),0,0,0))
+  | add(onwall(box(.17,.04,.09,at=(-.12,0,.8)),0,0,0) | rot(0,0,-45)))
+root__cracks = gloom(plate([(-.1,2.3),(-.01,2.04),(-.1,1.72),(-.08,1.72),(.01,2.04),(-.07,2.3)],-45)
+  | add(plate([(.08,1.27),(.01,1.45),(.06,1.64),(.08,1.64),(.04,1.45),(.11,1.27)],0)))
+
+# Rubble heaped on the floor and a snapped floor beam rising from it above
+# the low front-right break.
+root__rubble = dstone(revolve([(.8,.1),(.5,.32),(0,.42)],segs=6) | rot(0,0,15))
+root__rubblestone = stone(box(.42,.3,.24) | rot(10,-8,25) | move(-.3,.38,.42))
+root__beam = odark(box(.12,.12,2.5) | rot(22.9,0,0) | rot(0,0,39.6) | move(.01,.075,1.6))
+
+# A broken sail arm leaning on the front-right face: stock, two rails (one
+# snapped), two sail bars and a torn rag of canvas. Drawn flat (width x,
+# length up z), tipped back 20.5 degrees and set against the face.
+def lean(m) = m | rot(-20.5,0,0) | move(0,-1.62,0) | rot(0,0,45)
+root__stock = odark(lean(front(extrude2d([(-.035,0),(.035,0),(.035,1.72),(.01,1.64),(-.035,1.78)],-.02,.06))))
+root__rails = owood(lean(box(.045,.06,1.62,at=(-.25,-.01,.81)) | add(box(.045,.06,1.0,at=(.25,-.01,.5)))))
+root__sailbars = owood(lean(box(.55,.05,.045,at=(0,-.01,.2)) | add(box(.55,.05,.045,at=(0,-.01,.62)))))
+root__rag = rag(lean(front(extrude2d([(-.23,.24),(.1,.24),(.2,.4),(.12,.6),(.2,.78),(.02,.95),(-.06,1.25),(-.23,1.4)],.005,.03))))
+
+# Fallen stones round the base.
+root__stones = stone(box(.34,.24,.2) | rot(0,0,12) | move(.36,-1.5,.1)
+  | add(box(.26,.22,.16) | rot(8,0,30) | move(-1.48,-.58,.08))
+  | add(box(.22,.18,.14) | rot(0,0,-25) | move(1.5,-.12,.07)))
+root__chip = dstone(box(.24,.2,.16) | rot(-6,4,15) | move(.62,1.42,.08))
+
+# A piece of the fallen cap: a quarter of the dome shell with its eave lip,
+# lying convex side up across the plinth edge, and a snapped rafter.
+def capshell() = cone(1.0,.5,.7,segs=8,z0=0) | add(cone(1.02,.98,.08,segs=8,z0=.0))
+  | cut(cone(.973,.359,.86,segs=8,z0=-.06))
+  | intersect(box(1.2,1.2,1.0) | rot(0,0,45) | move(0,-.85,.4))
+root__cappiece = shingle(capshell() | rot(-54.5,0,0) | move(0,.15,-.5) | scale(.75,.75,.75) | rot(4,0,0) | rot(0,0,-35) | move(-.82,-1.1,0) | cut(box(4,4,1,at=(0,0,-.5))))
+root__rafter = odark(box(.07,.07,.56) | rot(0,70,0) | rot(0,0,-30) | move(-1.2,-.8,.17))

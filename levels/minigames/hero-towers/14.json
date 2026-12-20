@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-14",
+  "game": "hero-towers",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "赤砂荒原 · 赤砂峡谷",
+    "en": "Redsand Wastes · Redsand Gorge"
+  }
+}

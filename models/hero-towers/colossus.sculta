@@ -1,0 +1,94 @@
+# title 古代巨像 / Ancient colossus
+# Backdrop statue, 7 m wide (X), 6 m deep and 14 m tall, origin at the
+# centre of the foot. A weathered stone guardian knight kneels on a broken
+# plinth (top Z=0.8), facing -Y: right knee down with the shin lying back,
+# left foot planted forward and that knee raised. Both gauntlets rest on
+# the grip of a great sword planted point-down in the plinth in front of
+# it, the pommel standing just above them. A great helm with a T-shaped
+# visor slit and a fin crest tops it out at 14 m, and a cape falls from
+# the shoulders to the plinth behind. The left shoulder (+X) is broken:
+# half of its pauldron has sheared away and the pieces lie on the plinth.
+# Moss grows on the plinth, the raised thigh, the intact pauldron, the
+# crossguard and the helm.
+def stone(m) = m | mat("colossus stone", color=(.6,.6,.6), roughness=.92)
+def pale(m) = m | mat("colossus pale stone", color=(.7,.69,.66), roughness=.9)
+def dark(m) = m | mat("plinth stone", color=(.44,.44,.47), roughness=.92)
+def scar(m) = m | mat("fresh break", color=(.76,.74,.7), roughness=.95)
+def shadow(m) = m | mat("visor shadow", color=(.1,.1,.13), roughness=1)
+def moss(m) = m | mat("moss", color=(.33,.5,.24), roughness=.95)
+def face(p) = p | rot(90,0,0)
+# pl is the half-space beyond a plane through (px,py,pz) whose normal leans
+# t degrees from +Z towards heading a (0 = -Y, 90 = +X, 180 = +Y).
+def pl(t,a,px,py,pz) = box(30,30,30,at=(0,0,15)) | rot(t,0,a) | move(px,py,pz)
+# Limbs: a hexagon or octagon of radius r swept from one joint to the next,
+# scaled by k at the far end.
+def hexr(r) = [(r*cos(rad(i*60+30)), r*sin(rad(i*60+30))) for i in range(6)]
+def octr(r) = [(r*cos(rad(i*45+22.5)), r*sin(rad(i*45+22.5))) for i in range(8)]
+def limb(r,k,x0,y0,z0,x1,y1,z1) = sweep(hexr(r),[(x0,y0,z0),(x1,y1,z1)],scale_end=k)
+def thigh(r,k,x0,y0,z0,x1,y1,z1) = sweep(octr(r),[(x0,y0,z0),(x1,y1,z1)],scale_end=k)
+def cop(r,x,y,z) = revolve([(0,-r),(.87*r,-.5*r),(.87*r,.5*r),(0,r)],segs=6) | move(x,y,z)
+# A pauldron dome, scaled by k about its centre.
+def pauldron(k) = revolve([(1.15,-.35),(1.2,.25),(.8,.85),(0,1.05)],segs=8) | scale(k,.9*k,k)
+# A moss cushion: a flat dome of half-widths rx, ry and height h.
+def cushion(rx,ry,h,x,y,z) = revolve([(1,0),(.62,.7),(0,1)],segs=6) | scale(rx,ry,h) | move(x,y,z)
+
+# Plinth: a chamfered slab with its front-left corner broken away.
+root__plinth = dark(extrude2d([(-3.35,-2.3),(-2.6,-2.95),(2.6,-2.95),(3.4,-2.25),(3.45,2.3),(2.7,3.0),(-2.6,3.0),(-3.4,2.35)],-.3,.8)
+  | cut(pl(58,318,-2.55,-2.2,.8)))
+root__corner = dark(box(1.2,.9,.7) | rot(14,-22,38) | move(-2.95,-2.7,.2))
+
+# Right leg (-X) kneeling: the shin lies back on the plinth, toes bent.
+root__right_shin = stone(limb(.62,.85, -1.05,.0,1.3, -1.05,2.45,1.18))
+root__right_foot = stone(box(.78,1.05,.55) | rot(-28,0,0) | move(-1.05,2.8,1.02))
+root__right_thigh = stone(thigh(.74,1.25, -1.05,0,1.4, -1.0,.65,5.3))
+root__right_knee = pale(cop(.68,-1.05,-.12,1.4))
+# Left leg (+X) planted forward with the knee raised.
+root__left_foot = stone(box(.88,1.6,.6) | move(1.2,-1.95,1.05))
+root__left_shin = stone(limb(.6,1.15, 1.2,-1.55,1.2, 1.2,-1.85,4.75))
+root__left_thigh = stone(thigh(.76,1.22, 1.2,-1.85,4.95, 1.05,.5,5.5))
+root__left_knee = pale(cop(.7,1.2,-2.02,4.95))
+
+# Body: tasset skirt, belted breastplate leaning forward, pauldrons.
+root__tassets = stone(cone(1.8,1.45,1.7,segs=8,z0=4.5) | rot(0,0,22.5) | scale(1,.8,1) | move(0,.45,0))
+root__torso = stone(revolve([(1.45,0),(1.55,1.4),(1.95,3.3),(1.95,4.0),(1.45,4.65),(0,4.8)],segs=8) | rot(0,0,22.5)
+  | scale(1,.66,1) | rot(7,0,0) | move(0,.45,5.75) | cut(pl(46,100,1.55,.35,9.55)))
+root__belt = pale(cone(1.58,1.58,.38,segs=8,z0=6.05) | rot(0,0,22.5) | scale(1,.7,1) | move(0,.42,0))
+root__pauldron = pale(pauldron(1) | rot(0,-18,0) | move(-2.0,.3,9.6))
+# The broken pauldron keeps its lower half; two break planes meet in a
+# jagged ridge, and a thin pale layer stands just proud of each break so
+# the fresh stone shows.
+root__pauldron_stump = pale(pauldron(1) | rot(0,18,0) | move(2.0,.3,9.6) | cut(pl(50,55,2.35,.3,9.95)) | cut(pl(35,125,2.15,.4,10.1)))
+root__break = scar(pauldron(.97) | rot(0,18,0) | move(2.0,.3,9.6) | intersect(pl(50,55,2.306,.331,9.905)) | cut(pl(50,55,2.366,.289,9.966))
+  | cut(pl(35,125,2.15,.4,10.1)) | add(pauldron(.97) | rot(0,18,0) | move(2.0,.3,9.6) | intersect(pl(35,125,2.117,.377,10.043))
+  | cut(pl(35,125,2.162,.408,10.12)) | cut(pl(50,55,2.35,.3,9.95))))
+
+# Arms reach forward and in; both gauntlets close round the grip.
+root__arms = stone(limb(.7,.82, -2.05,.35,9.8, -2.55,-1.15,8.0) | add(limb(.7,.82, 2.05,.35,9.8, 2.55,-1.15,8.0)))
+root__forearms = stone(limb(.6,.85, -2.55,-1.15,8.0, -.6,-2.5,8.35) | add(limb(.6,.85, 2.55,-1.15,8.0, .6,-2.5,8.35)))
+root__elbows = pale(cop(.62,-2.6,-1.15,8.0) | add(cop(.62,2.6,-1.15,8.0)))
+root__gauntlets = stone(box(.62,1.0,1.0) | rot(0,0,-12) | move(-.4,-2.6,8.3) | add(box(.62,1.0,1.0) | rot(0,0,12) | move(.4,-2.6,8.3)))
+
+# Great sword planted in the plinth: blade, crossguard (one quillon
+# chipped), grip and pommel.
+root__blade = pale(face(extrude2d([(-.36,.3),(.36,.3),(.52,7.05),(-.52,7.05)],2.46,2.74)))
+root__crossguard = pale(face(extrude2d([(-1.1,7.0),(1.2,7.0),(1.45,7.62),(1.05,7.45),(-.95,7.45),(-1.15,7.3)],2.38,2.82)))
+root__grip = stone(cyl(.2,1.5,segs=6,z0=7.4) | move(0,-2.6,0))
+root__pommel = pale(revolve([(.38,0),(.42,.25),(0,.6)],segs=6) | add(revolve([(.38,0),(0,-.12)],segs=6)) | move(0,-2.6,8.82))
+
+# Great helm with a T-shaped visor slit and a fin crest.
+root__neck = stone(cyl(.8,.6,segs=8,z0=10.2) | move(0,.05,0))
+root__helm = stone(revolve([(.95,0),(1.02,.9),(.98,1.55),(.7,2.05),(0,2.25)],segs=8) | rot(0,0,22.5) | scale(1,1.05,1) | move(0,-.05,10.5))
+root__visor = shadow(box(1.3,.3,.16,at=(0,-1.08,11.85)) | add(box(.2,.3,.8,at=(0,-1.08,11.4))))
+root__crest = pale(face(extrude2d([(-.85,12.55),(-.6,13.5),(-.1,13.95),(.5,13.85),(1.0,13.3),(1.05,12.55),(.3,12.9),(-.4,12.9)],-.19,.19)) | rot(0,0,90))
+
+# Cape from the shoulders round the back down to the plinth behind.
+def cp(rx,ry,cy,z,za,a) = (rx*cos(rad(a)),cy+ry*sin(rad(a)),z+za*abs(cos(rad(a))))
+def arc(rx,ry,cy,z,za) = [cp(rx,ry,cy,z,za,-5),cp(rx,ry,cy,z,za,35),cp(rx,ry,cy,z,za,70),cp(rx,ry,cy,z,za,90),
+  cp(rx,ry,cy,z,za,110),cp(rx,ry,cy,z,za,145),cp(rx,ry,cy,z,za,185)]
+root__cape = stone(sheet([arc(2.05,.95,.45,10.0,-.3), arc(2.35,1.55,.55,5.6,.2), arc(2.55,2.35,.75,.85,.1)], t=.22))
+
+# Fallen pieces of the left pauldron, and moss.
+root__fragments = pale(revolve([(.7,0),(.6,.35),(0,.5)],segs=6) | rot(170,12,0) | move(2.85,-.6,1.2)
+  | add(box(.6,.5,.4) | rot(10,25,30) | move(2.95,1.65,1.0)))
+root__moss = moss(cushion(1.1,.7,.12,-2.3,-1.9,.78) | add(cushion(.9,.6,.1,2.3,2.2,.78)) | add(cushion(.55,.75,.14,1.1,-.55,6.15))
+  | add(cushion(.55,.45,.12,-2.05,.25,10.6)) | add(cushion(.32,.18,.08,.95,-2.6,7.45)) | add(cushion(.45,.4,.1,-.45,.35,12.6)))

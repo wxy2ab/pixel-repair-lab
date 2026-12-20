@@ -1,0 +1,39 @@
+# title 弩手 / Crossbowman
+# Enemy ranged soldier, 1.1 m. Metres, Z up, facing -Y, boots on Z=0.
+# Mail shirt under a dark red tabard, leather boots and belt, a wide-brimmed
+# iron kettle hat. Braced with the left foot forward, he aims a heavy
+# crossbow straight ahead; the loaded bolt's tip is at about (0.07, -0.64,
+# 0.80). A quiver of bolts hangs on the right hip.
+def tabard(m) = m | mat("crossbow tabard", color=(.58,.13,.14), roughness=.8)
+def mail(m) = m | mat("mail", color=(.5,.53,.58), metallic=.45, roughness=.55)
+def leather(m) = m | mat("leather", color=(.55,.36,.2), roughness=.85)
+def dark(m) = m | mat("dark leather", color=(.36,.23,.14), roughness=.85)
+def skin(m) = m | mat("skin", color=(.9,.7,.55), roughness=.8)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.78,.8,.84), metallic=.6, roughness=.35)
+def wood(m) = m | mat("stock", color=(.5,.31,.16), roughness=.75)
+def cord(m) = m | mat("bowstring", color=(.88,.84,.7), roughness=.8)
+def fletch(m) = m | mat("fletching", color=(.92,.9,.84), roughness=.8)
+
+# Braced stance, left foot forward.
+root__boots = dark(box(.11,.18,.1,at=(-.09,-.1,.05)) | add(box(.11,.18,.1,at=(.1,.07,.05))))
+root__legs = leather(box(.1,.11,.32,at=(-.09,-.07,.26)) | add(box(.1,.11,.32,at=(.1,.06,.26))))
+root__skirt = mail(cone(.22,.19,.22,segs=6,at=(0,0,.48)))
+root__tabard = tabard(cone(.19,.26,.4,segs=6)) | scale(1,.78,1) | move(0,0,.7)
+root__belt = dark(cyl(.205,.05,segs=6,at=(0,0,.56)))
+# Head tilted down to sight along the stock, under a broad kettle hat.
+root__head = skin(box(.15,.14,.15,at=(.03,-.04,.93)))
+root__brim = iron(cone(.19,.12,.045,segs=8)) | rot(0,0,22.5) | rot(8,0,0) | move(.03,-.03,1.0)
+root__hat = iron(cone(.11,.065,.09,segs=6)) | rot(8,0,0) | move(.03,-.02,1.048)
+# Arms in mail sleeves: right hand on the trigger, left under the fore-end.
+root__arms = mail(box(.085,.09,.23) | rot(41.1,0,0) | rot(0,-144.5,0) | move(.15,-.075,.81)
+  | add(box(.085,.09,.4) | rot(56.1,0,0) | rot(0,125.8,0) | move(-.11,-.165,.815)))
+# Heavy crossbow: stock, swept steel prod, spanned string and a bolt.
+root__stock = wood(box(.06,.54,.075,at=(.07,-.29,.75)))
+root__prod = steel(extrude2d([(-.31,.07),(0,-.025),(.31,.07),(.3,.1),(0,.012),(-.3,.1)],-.016,.016)) | move(.07,-.52,.78)
+root__string = cord(extrude2d([(-.3,.085),(0,.24),(.3,.085),(.29,.075),(0,.225),(-.29,.075)],-.006,.006)) | move(.07,-.52,.78)
+root__bolt = wood(box(.018,.34,.018,at=(.07,-.42,.8)))
+root__tip = iron(cone(.022,0,.06,segs=4) | rot(90,0,0) | move(.07,-.61,.8))
+# Quiver of bolts on the right hip.
+root__quiver = dark(box(.11,.08,.26)) | rot(-12,14,0) | move(.24,.07,.47)
+root__fletching = fletch(box(.09,.06,.07)) | rot(-12,14,0) | move(.265,.05,.62)

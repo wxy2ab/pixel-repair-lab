@@ -1,0 +1,14 @@
+# title 木栅栏 / Rail fence
+# Greenvale field and pen border, one 2.0 m segment along X centred on the
+# origin, about 0.72 m tall. Three weathered square posts at x = -0.95, 0
+# and 0.95 lean and stand a little unevenly; two rails at Z=0.32 and 0.58 are
+# nailed across their -Y faces and run the full 2.0 m, so segments placed
+# end to end join up. Boxes only, 60 triangles, for heavy instancing.
+def post(m) = m | mat("weathered post", color=(.48,.34,.21), roughness=.9)
+def rail(m) = m | mat("weathered wood", color=(.55,.4,.25), roughness=.9)
+
+root__posts = post(box(.09,.09,.74,at=(0,0,.37)) | rot(1,-3,0) | move(-.95,0,0)
+  | add(box(.09,.09,.69,at=(0,0,.345)) | rot(-1,2,0))
+  | add(box(.09,.09,.72,at=(0,0,.36)) | rot(1,3,0) | move(.95,0,0)))
+root__rails = rail(box(2.0,.045,.08,at=(0,-.05,.32)) | rot(0,-1,0)
+  | add(box(2.0,.045,.08,at=(0,-.05,.58)) | rot(0,.8,0)))

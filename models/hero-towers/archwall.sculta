@@ -1,0 +1,77 @@
+# title 箭楼墙 / Archer wall
+# Hero-built road block: a stone wall 2.8 m along X, 0.9 m deep and 1.6 m to
+# the merlon tops, with a small timber archer tower rising from its middle.
+# Four posts stand on the coping and carry a plank platform whose top is at
+# Z=2.4; an iron bearing (Z 2.4..2.45) seats the repeating crossbow. The
+# corner posts stay 0.65 m from the pivot, outside the crossbow's 0.44 m
+# swing. head is the crossbow on its swivel, modelled at the pivot and
+# pointing -Y (prod 0.8 m wide); the game mounts it at (0, 0, 2.45) and
+# turns it about Z.
+def light(m) = m | mat("light stone", color=(.66,.66,.68), roughness=.85)
+def mid(m) = m | mat("mid stone", color=(.5,.51,.55), roughness=.85)
+def dark(m) = m | mat("dark stone", color=(.36,.37,.42), roughness=.9)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.82)
+def ash(m) = m | mat("ash wood", color=(.78,.64,.44), roughness=.75)
+def sinew(m) = m | mat("bowstring", color=(.36,.28,.22), roughness=.8)
+def iron(m) = m | mat("iron", color=(.45,.48,.55), metallic=.55, roughness=.45)
+def blue(m) = m | mat("blue shield", color=(.22,.42,.78), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def front(m) = m | rot(90,0,0)
+
+# Wall: footing, dark mortar core, two staggered courses of dressed blocks,
+# a coping slab and four merlons, two each side of the tower.
+root__footing = dark(box(2.8,.9,.24,z0=0))
+root__core = dark(box(2.66,.7,.92,z0=.24))
+root__blocks = light(box(.86,.8,.44,z0=.25,at=[(-.94,0,0),(.94,0,0)]))
+root__blocks_mid = mid(box(.96,.8,.44,z0=.25))
+root__upper = light(box(.6,.8,.44,z0=.71,at=(-1.03,0,0)) | add(box(.68,.8,.44,z0=.71,at=(.33,0,0))))
+root__upper_mid = mid(box(.7,.8,.44,z0=.71,at=(-.37,0,0)) | add(box(.64,.8,.44,z0=.71,at=(1.0,0,0))))
+root__coping = mid(box(2.8,.9,.12,z0=1.16))
+root__merlons = light(box(.34,.84,.32,z0=1.28,at=[(-1.2,0,0),(-.76,0,0),(.76,0,0),(1.2,0,0)]))
+
+# Timber tower: four posts, girts and diagonal braces, joists under the
+# platform, the platform, short corner posts and the bearing.
+root__posts = wood(box(.1,.1,1.02,z0=1.28,at=[(-.4,-.33,0),(.4,-.33,0),(-.4,.33,0),(.4,.33,0)]))
+root__girts = dwood(box(.9,.06,.08,at=[(0,-.33,1.8),(0,.33,1.8)]))
+root__braces = dwood(box(.06,.04,.92) | rot(0,-39,0) | move(0,-.385,1.79) | add(box(.06,.04,.92) | rot(0,39,0) | move(0,.385,1.79)))
+root__side_braces = dwood(box(.04,.06,.9) | rot(32,0,0) | move(.455,0,1.78) | mirror(x))
+root__joists = dwood(box(1.0,.1,.08,z0=2.22,at=[(0,-.33,0),(0,.33,0)]))
+root__platform = wood(box(1.04,1.04,.1,z0=2.3))
+root__rail_posts = dwood(box(.08,.08,.3,z0=2.4,at=[(-.47,-.47,0),(.47,-.47,0),(-.47,.47,0),(.47,.47,0)]))
+root__bearing = iron(cyl(.16,.05,segs=8,z0=2.4))
+
+# A blue shield with a gold boss hangs on the front of the platform.
+root__shield = blue(front(extrude2d([(-.15,2.34),(.15,2.34),(.15,2.18),(0,2.02),(-.15,2.18)],.52,.545)))
+root__boss = gold(front(extrude2d([(0,2.27),(.05,2.21),(0,2.15),(-.05,2.21)],.545,.56)))
+
+# Head: repeating crossbow. Swivel, post, stock, bolt magazine with an iron
+# band, a recurved ash prod with iron tips, the drawn string, a loaded bolt,
+# side levers and a handle at the back. Pivot at the origin, pointing -Y.
+head__swivel = iron(cyl(.15,.06,segs=8,z0=0))
+head__post = dwood(box(.1,.1,.2,z0=.05))
+head__stock = wood(box(.1,.7,.08,at=(0,.02,.27)))
+head__magazine = wood(box(.13,.28,.15,at=(0,-.06,.385)))
+head__band = iron(box(.15,.04,.17,at=(0,-.1,.385)))
+head__prod = ash(extrude2d([(-.4,-.17),(-.28,-.25),(-.14,-.29),(0,-.3),(.14,-.29),(.28,-.25),(.4,-.17),
+  (.38,-.14),(.27,-.21),(.13,-.25),(0,-.26),(-.13,-.25),(-.27,-.21),(-.38,-.14)],.26,.32))
+head__tips = iron(box(.05,.06,.08,at=(.39,-.155,.29)) | mirror(x))
+head__string = sinew(box(.42,.012,.012) | rot(0,0,-21.7) | move(.195,-.0775,.29) | mirror(x))
+head__bolt = wood(box(.025,.16,.025,at=(0,-.28,.345)))
+head__point = iron(cone(.03,0,.08,segs=4,z0=0) | rot(90,0,0) | move(0,-.36,.345))
+head__levers = dwood(box(.025,.5,.03) | rot(24,0,0) | move(.08,.1,.4) | mirror(x))
+head__handle = iron(box(.2,.04,.04,at=(0,.33,.5)))
+
+# Preview only: the crossbow at its mount (the game ignores preview__).
+preview__swivel = head__swivel | move(0,0,2.45)
+preview__post = head__post | move(0,0,2.45)
+preview__stock = head__stock | move(0,0,2.45)
+preview__magazine = head__magazine | move(0,0,2.45)
+preview__band = head__band | move(0,0,2.45)
+preview__prod = head__prod | move(0,0,2.45)
+preview__tips = head__tips | move(0,0,2.45)
+preview__string = head__string | move(0,0,2.45)
+preview__bolt = head__bolt | move(0,0,2.45)
+preview__point = head__point | move(0,0,2.45)
+preview__levers = head__levers | move(0,0,2.45)
+preview__handle = head__handle | move(0,0,2.45)

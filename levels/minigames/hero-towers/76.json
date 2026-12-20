@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-76",
+  "game": "hero-towers",
+  "order": 76,
+  "scenario": 76,
+  "title": {
+    "zh": "风暴高原 · 冰崖哨所",
+    "en": "Stormcrest Heights · Icecliff Outpost"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-55",
+  "game": "hero-towers",
+  "order": 55,
+  "scenario": 55,
+  "title": {
+    "zh": "暗影城 · 血棘花园",
+    "en": "Shadowkeep · Bloodthorn Garden"
+  }
+}

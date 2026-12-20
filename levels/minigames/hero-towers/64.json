@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-64",
+  "game": "hero-towers",
+  "order": 64,
+  "scenario": 64,
+  "title": {
+    "zh": "晶石深谷 · 哥布林营地",
+    "en": "Crystal Hollows · Goblin Camp"
+  }
+}

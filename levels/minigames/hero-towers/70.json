@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-hero-towers-70",
+  "game": "hero-towers",
+  "order": 70,
+  "scenario": 70,
+  "title": {
+    "zh": "晶石深谷 · 晶核王座",
+    "en": "Crystal Hollows · Prism Throne"
+  }
+}

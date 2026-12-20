@@ -1,0 +1,27 @@
+# title 小船 / Rowboat
+# River decor, 1.7 m long (Y), 0.7 m wide, 0.32 m from keel to gunwale. A
+# flared dory hull with its pointed bow towards -Y and a raked transom at +Y.
+# The origin is the waterline centre: the flat bottom dips to Z=-0.12 and the
+# gunwale is at Z=0.2. The dark lower hull's top face is the floor; a lighter
+# top strake laps over it, so a plank line runs round the hull just above the
+# water. Two thwarts, one oar resting on them and one trailing from the right
+# gunwale with its blade in the water behind.
+def dwood(m) = m | mat("dark wood", color=(.36,.23,.14), roughness=.85)
+def wood(m) = m | mat("wood", color=(.55,.36,.2), roughness=.8)
+def pale(m) = m | mat("seat wood", color=(.7,.5,.3), roughness=.8)
+def ash(m) = m | mat("oar wood", color=(.78,.64,.44), roughness=.75)
+# Gunwale outline at scale 1; the hull flares linearly, scale(z) = .6 + 1.25 (z + .12).
+def plan(s) = [(0,-.85*s),(.29*s,-.38*s),(.35*s,.22*s),(.23*s,.85*s),(-.23*s,.85*s),(-.35*s,.22*s),(-.29*s,-.38*s)]
+def taper(pts, z0, z1, k) = sweep(pts, [(0,0,z0),(0,0,z1)], scale_end=k) | rot(0,0,-90)
+# Oar along +Y from the handle at the origin: shaft, then a widening blade.
+def oar() = extrude2d([(-.018,0),(.018,0),(.018,.8),(.052,1.2),(-.052,1.2),(-.018,.8)], -.0125, .0125)
+
+# Lower hull 4% inside the strake line, so the strake laps over it at Z=.04.
+root__hull = dwood(taper(plan(.576), -.12, .06, 1.375))
+# Top strake from Z=.04 to the gunwale, hollowed down to the floor.
+root__strake = wood(taper(plan(.8), .04, .2, 1.25) | cut(taper(plan(.72), .04, .3, 1.4514)))
+root__thwarts = pale(box(.56,.11,.03,at=(0,-.12,.155)) | add(box(.54,.11,.03,at=(0,.4,.155))))
+# One oar lies on the thwarts, blade to the bow; the other rests on the right
+# gunwale and trails behind with its blade dipping into the water.
+root__oar = ash(oar() | rot(0,0,176) | move(.05,.65,.1825))
+root__oar_trailing = ash(oar() | rot(-15.25,0,-19.6) | move(.234,-.227,.3))
