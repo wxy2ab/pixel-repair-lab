@@ -1,65 +1,61 @@
 # title 深渊海妖 / Abyss Spawn
 # Boss sea beast. Metres, Z up, facing -Y, tentacles on Z=0, 2.4 m to the top
-# of the mantle, 2.6 m across the tentacles. A squid-like spawn of the deep
-# striding on eight thick purple tentacles with curled teal tips, one raised
-# to strike; a bulbous mantle tipped back with teal fins and spots, two big
-# glowing eyes and a hooked beak.
-def purple(m) = m | mat("abyss purple", color=(.42,.18,.55), roughness=.55)
-def deep(m) = m | mat("deep purple", color=(.27,.1,.36), roughness=.6)
-def lilac(m) = m | mat("lilac", color=(.62,.38,.74), roughness=.55)
-def teal(m) = m | mat("teal", color=(.16,.62,.6), roughness=.5)
-def beak(m) = m | mat("beak", color=(.9,.86,.74), roughness=.5)
-def pupil(m) = m | mat("pupil", color=(.08,.04,.1), roughness=.4)
-def eye(m) = m | mat("eye glow", color=(1,.82,.25), emissive=(1,.82,.25))
-def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
-def aim(m,ax,ay,az,bx,by,bz) = m
-  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
-  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
-def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# Mantle frame: tipped back 16 degrees about its base so the eyes show from above.
-def tilt(m) = m | move(0,0,-.95) | rot(-16,0,0) | move(0,.1,.95)
+# of the mantle, about 3.1 m across the tentacles. A big-headed toy octopus: a
+# tall rounded cream mantle tipped back a little, two mauve ear fins, large
+# pale spots, two huge glowing eyes with slit pupils under angry brows and a
+# small pale beak. Eight thick tapering tentacles with pale undersides: two
+# raised high at the front corners with curled tips, six curling on the ground.
+# The colours are light on purpose: the game multiplies them by a teal tint,
+# which turns the cream body teal, the pale parts light aqua and the mauve navy.
+def skin(m) = m | mat("octopus cream", color=(.92,.88,.76), roughness=.6)
+def shade(m) = m | mat("mauve", color=(.6,.52,.64), roughness=.6)
+def pale(m) = m | mat("pale belly", color=(1,1,1), roughness=.6)
+def pupil(m) = m | mat("pupil", color=(.1,.07,.16), roughness=.4)
+def eye(m) = m | mat("eye glow", color=(1,.96,.66), emissive=(1,.96,.66))
+# Mantle frame: tipped back 12 degrees about Z=0.9 so the face looks up at the camera.
+def tilt(m) = m | move(0,0,-.9) | rot(-12,0,0) | move(0,-.15,.9)
+# Lay a flat feature (drawn in XY, facing +Z) on the mantle skin: a degrees
+# round from the front, r from the axis, h up, leaning back by b degrees.
+def onskin(m,a,r,h,b=8) = tilt(m | rot(90-b,0,0) | rot(0,0,a) | move(r*sin(a*pi/180),-r*cos(a*pi/180),h))
 # A pentagonal tentacle section of radius r.
 def ring(r) = [(r,0),(r*.31,r*.95),(-r*.81,r*.59),(-r*.81,-r*.59),(r*.31,-r*.95)]
-# A walking tentacle drawn towards -Y, swirling to side s (+1 or -1), then
-# turned by a about Z: it reaches down to the ground and its teal tip curls up.
-def arm(a,s) = purple(sweep(ring(.17),[(0,-.28,.8),(s*.02,-.58,.56),(s*.05,-.84,.26),(s*.08,-1.02,.11),(s*.12,-1.16,.105)],scale_end=.55)) | rot(0,0,a)
-def curl(a,s) = teal(sweep(ring(.095),[(s*.12,-1.14,.105),(s*.16,-1.26,.14),(s*.16,-1.32,.27),(s*.12,-1.26,.38),(s*.08,-1.17,.34)],scale_end=.35)) | rot(0,0,a)
-# A striking tentacle raised at the front corner, its tip curling inwards.
-def lift(a,s) = purple(sweep(ring(.16),[(0,-.3,.82),(s*.02,-.62,.86),(s*.05,-.88,1.04),(s*.04,-1.0,1.3)],scale_end=.6)) | rot(0,0,a)
-def lifttip(a,s) = teal(sweep(ring(.096),[(s*.04,-.98,1.28),(s*.02,-1.02,1.48),(s*-.04,-.94,1.62),(s*-.1,-.82,1.6),(s*-.12,-.77,1.48)],scale_end=.35)) | rot(0,0,a)
+# A ground tentacle drawn towards -Y, curling to side s (+1 or -1) on the
+# ground, then turned by a about Z. d lowers the path for the pale underside.
+def arm(a,s,d=0) = sweep(ring(.25),[(0,-.3,.57-d),(0,-.72,.45-d),(s*.04,-1.1,.29-d*.9),(s*.2,-1.4,.22-d*.8),(s*.46,-1.42,.19-d*.65),(s*.56,-1.2,.17-d*.55)],scale_end=.45) | rot(0,0,a) | move(0,-.15,0)
+# A raised tentacle: out along the ground, straight up, the tip curling back
+# towards the head like a crook. The pale underside is the same path pushed
+# out by d on the side that was underneath: outwards on the column, on top of the crook.
+def lift(a,s,d=0) = sweep(ring(.27),[(0,-.34,.58-d),(0,-.86-d*.22,.5-d*.97),(0,-1.2-d*.77,.74-d*.64),(0,-1.42-d*.95,1.2-d*.31),(0,-1.5-d,1.64),(0,-1.42-d*.8,1.98+d*.6),(0,-1.2+d*.17,2.1+d),(0,-1.06+d*.75,1.94+d*.66)],scale_end=.3) | rot(0,0,a) | move(0,-.15,0)
 
-# Six walking tentacles and two raised to strike at the front corners.
-root__arm1 = arm(-62,-1)
-root__curl1 = curl(-62,-1)
-root__arm2 = arm(62,1)
-root__curl2 = curl(62,1)
-root__arm3 = arm(-112,-1)
-root__curl3 = curl(-112,-1)
-root__arm4 = arm(112,1)
-root__curl4 = curl(112,1)
-root__arm5 = arm(-158,-1)
-root__curl5 = curl(-158,-1)
-root__arm6 = arm(158,1)
-root__curl6 = curl(158,1)
-root__lift1 = lift(-37,-1)
-root__lifttip1 = lifttip(-37,-1)
-root__lift2 = lift(37,1)
-root__lifttip2 = lifttip(37,1)
+# Six ground tentacles and two raised at the front corners.
+root__arm1 = skin(arm(95,1))
+root__under1 = pale(arm(95,1,.07))
+root__arm2 = skin(arm(-95,-1))
+root__under2 = pale(arm(-95,-1,.07))
+root__arm3 = skin(arm(132,1))
+root__under3 = pale(arm(132,1,.07))
+root__arm4 = skin(arm(-132,-1))
+root__under4 = pale(arm(-132,-1,.07))
+root__arm5 = skin(arm(166,1))
+root__under5 = pale(arm(166,1,.07))
+root__arm6 = skin(arm(-166,-1))
+root__under6 = pale(arm(-166,-1,.07))
+root__lift1 = skin(lift(58,1))
+root__liftunder1 = pale(lift(58,1,.05))
+root__lift2 = skin(lift(-58,-1))
+root__liftunder2 = pale(lift(-58,-1,.05))
 
-# Head pushed forward of the mantle, a hooked beak and two great angry eyes.
-root__head = purple(blob(.5,.48,.36,0,-.1,.88))
-root__collar = deep(cone(.56,.5,.16,segs=8) | rot(0,0,22.5) | move(0,.04,1.1))
-root__beak = beak(seg(.13,0,0,-.46,.66,0,-.64,.48,4))
-root__beakjaw = beak(seg(.09,0,0,-.44,.56,0,-.56,.42,4))
-root__eyerims = teal(cyl(.2,.08,segs=8) | rot(80,0,0) | rot(0,0,-32) | move(.29,-.46,1.0)) | mirror(x)
-root__eyes = eye(cyl(.155,.06,segs=8) | rot(80,0,0) | rot(0,0,-32) | move(.31,-.5,1.0)) | mirror(x)
-root__pupils = pupil(box(.05,.04,.17) | rot(-10,0,0) | rot(0,0,-32) | move(.325,-.525,1.0)) | mirror(x)
-root__brows = deep(box(.27,.12,.08) | rot(0,-22,0) | rot(-10,0,0) | rot(0,0,-32) | move(.25,-.46,1.19)) | mirror(x)
-
-# Bulbous mantle tipped back, with teal fins near the top and teal spots.
-root__mantle = purple(tilt(revolve([(.5,.95),(.62,1.25),(.6,1.62),(.48,1.98),(.28,2.29),(0,2.46)],segs=8) | rot(0,0,22.5)))
-root__fins = teal(tilt(extrude2d([(.44,1.6),(.94,1.88),(.9,2.16),(.18,2.33)],-.03,.03) | rot(90,0,0))) | mirror(x)
-root__spot = teal(tilt(blob(.12,.04,.1,0,-.54,1.55,6)))
-root__spots = lilac(tilt(blob(.09,.04,.08,0,0,0,6) | rot(0,0,30) | move(.245,-.425,1.82))) | mirror(x)
-root__spotstop = teal(tilt(blob(.08,.04,.07,0,0,0,6) | rot(0,0,28) | move(.175,-.335,2.08))) | mirror(x)
+# Tall rounded mantle; its two front facets carry the eyes.
+root__mantle = skin(tilt(revolve([(.56,.52),(.78,.8),(.84,1.2),(.84,1.65),(.72,2.05),(.46,2.33),(0,2.45)],segs=8)))
+# Ear fins high on the sides, leaning and swept back so they show from above.
+root__fins = shade(tilt(extrude2d([(.6,1.5),(1.12,1.72),(1.24,2.06),(1.02,2.32),(.44,2.26)],-.08,.08) | rot(90,0,0) | move(0,0,-1.6) | rot(-24,0,0) | move(0,0,1.6) | rot(0,0,18))) | mirror(x)
+# Large pale spots on the facets: sides, upper front and upper back.
+root__spotside = pale(onskin(cyl(.21,.05,segs=6),67.5,.77,1.45,0)) | mirror(x)
+root__spottop = pale(onskin(cyl(.17,.05,segs=6),22.5,.69,1.96,18)) | mirror(x)
+root__spotback = pale(onskin(cyl(.19,.05,segs=6),157.5,.66,2.06,30)) | mirror(x)
+# Huge glowing eyes with slit pupils, dark rims and angry brows; a pale beak.
+root__eyerims = shade(onskin(cyl(.285,.06,segs=8) | rot(0,0,22.5),22.5,.77,1.14,2)) | mirror(x)
+root__eyes = eye(onskin(cyl(.235,.06,segs=8) | rot(0,0,22.5) | move(0,0,.03),22.5,.77,1.14,2)) | mirror(x)
+root__pupils = pupil(onskin(box(.11,.36,.05) | move(0,0,.06),22.5,.77,1.14,2)) | mirror(x)
+root__brows = shade(onskin(box(.54,.15,.14) | rot(0,0,18) | move(.02,.25,.06),22.5,.77,1.14,2)) | mirror(x)
+root__beak = pale(tilt(cone(.15,0,.3,segs=4) | rot(115,0,0) | move(0,-.8,.82)))

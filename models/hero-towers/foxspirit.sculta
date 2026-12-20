@@ -1,113 +1,106 @@
 # title 九尾妖狐 / Ninetail Fox Spirit
 # Boss fox spirit. Metres, Z up, facing -Y, paws on Z=0, 2.3 m to the flame
-# tip of the middle tail, 2.8 m from nose to the tail tips. A large white fox
-# mid-stride, head raised, with ember-red markings on its legs and face and
-# nine tails fanned behind it like flames. Only the tail tips, the eyes and the
-# two spirit flames floating beside its head glow.
-def fur(m) = m | mat("white fur", color=(.95,.93,.89), roughness=.85)
-def ruff(m) = m | mat("ruff", color=(1,.98,.95), roughness=.9)
-def shade(m) = m | mat("under fur", color=(.8,.78,.78), roughness=.9)
-def ember(m) = m | mat("ember marking", color=(.86,.2,.12), roughness=.7)
-def pink(m) = m | mat("inner ear", color=(.92,.5,.5), roughness=.8)
-def nose(m) = m | mat("nose", color=(.1,.08,.08), roughness=.5)
-def spirit(m) = m | mat("spirit flame", color=(1,.52,.42), emissive=(1,.52,.42))
-def eye(m) = m | mat("eyes", color=(1,.78,.3), emissive=(1,.78,.3))
+# tip of the middle tail. Chunky toy-figure fox: a big wide head with a short
+# white muzzle, glowing almond eyes rimmed in dark, a rose flame mark on the
+# brow, jagged white cheek fur and large rose-lined ears sits on a plump body
+# with a white chest ruff and four short thick legs in rose socks. Nine fat
+# white tails spray up and back from the rump in a wide bushy fan, long
+# steep ones alternating with shorter splayed ones, each banded in rose and
+# ending in a glowing flame. Two spirit flames float beside the head.
+# Fur stays near white and the markings pale because the game multiplies
+# every colour by a strong tint; the flames glow almost white for the same
+# reason.
+def fur(m) = m | mat("fox fur", color=(.94,.94,.98), roughness=.85)
+def shade(m) = m | mat("under fur", color=(.8,.8,.92), roughness=.85)
+def white(m) = m | mat("white fur", color=(1,1,1), roughness=.9)
+def rose(m) = m | mat("rose marking", color=(.98,.62,.56), roughness=.75)
+def dark(m) = m | mat("nose", color=(.2,.17,.25), roughness=.5)
+def glow(m) = m | mat("spirit flame", color=(1,.94,.8), emissive=(1,.94,.8))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# Tails fan out from the rump at angle a (degrees from straight up towards +X),
-# sweeping back, rising and curling a little wider towards the tip. dy staggers
-# neighbouring tails front to back so the fan has depth.
-def tx(a,d) = d*sin(a*pi/180)
-def tz(a,d) = 1.12+d*cos(a*pi/180)
-def tailbase(a) = fur(seg(.07,.14,0,.5,1.12,tx(a,.22),.86,tz(a,.22)+.08,5))
-def tailmid(a,dy) = fur(seg(.14,.15,tx(a,.22),.86,tz(a,.22)+.08,tx(a*1.06,.62),1.1+dy,tz(a*1.06,.62),5))
-def tailend(a,dy) = ember(seg(.15,.09,tx(a*1.06,.62),1.1+dy,tz(a*1.06,.62),tx(a*1.12,.95),1.25+dy,tz(a*1.12,.95)-.02,5))
-def tailtip(a,dy) = spirit(seg(.1,0,tx(a*1.12,.95),1.25+dy,tz(a*1.12,.95)-.02,tx(a*1.2,1.22),1.32+dy,tz(a*1.2,1.22)-.04,5))
+def blob(rx,ry,rz,px,py,pz,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(px,py,pz)
+# Head frame: tipped back about the neck so the face shows from above.
+def head(m) = m | move(0,.5,-.95) | rot(-8,0,0) | move(0,-.5,.95)
+# Plates drawn in (x, z) stand on the flat front of the head; out is how far
+# their front sits ahead of it, deep how far they reach back into it.
+def face(pts,out,deep,px,pz) = head(extrude2d(pts,-deep,out) | rot(90,0,0) | move(px,-1.14,pz))
+# A fur tuft: a four-sided spike from its root a to its tip b.
+def tuft(r,ax,ay,az,bx,by,bz) = seg(r,0,ax,ay,az,bx,by,bz,4)
+# Ears stand on the top corners of the head, tipped back and outwards.
+def ear(m) = head(m | rot(-12,16,0) | rot(0,0,16) | move(.42,-.5,1.62)) | mirror(x)
+# Tail frame: +Z runs up the tail from the rump. The tail leans back from
+# upright by t degrees and is then swung round the rump by p degrees
+# towards +X, so the nine tails lie on a cone that opens up and back: a wide
+# fan from the front and from above that still spreads when seen from the
+# side or from behind. Tails are flattened into plumes facing into the cone.
+def fan(m,p,t) = m | scale(1,.72,1) | rot(-t,0,0) | rot(0,0,-p) | move(0,.56,.8)
+def plume(l) = revolve([(.1,0),(.22,.3*l),(.27,.66*l)],segs=6)
+def band(l) = cone(.3,.2,.24*l,segs=6) | move(0,0,.74*l)
+def flame(l) = revolve([(0,.74*l),(.22,.89*l),(0,1.17*l)],segs=6)
 # A floating spirit flame, a teardrop on its base point.
-def wisp(x,y,z) = spirit(revolve([(0,0),(.09,.05),(.115,.13),(.09,.22),(.04,.33),(0,.4)],segs=6) | move(x,y,z))
+def wisp(px,py,pz) = revolve([(0,0),(.13,.09),(.16,.22),(.08,.4),(0,.54)],segs=6) | move(px,py,pz)
 
-# Four legs mid-stride, ember-red bands above white paws.
-root__foreleg = fur(seg(.12,.085,.2,-.45,.98,.2,-.72,.12))
-root__forelegback = fur(seg(.12,.085,-.2,-.45,.98,-.2,-.36,.12))
-root__forepaw = fur(box(.15,.22,.11) | move(.2,-.77,.055))
-root__forepawback = fur(box(.15,.22,.11) | move(-.2,-.41,.055))
-root__foreband = ember(seg(.1,.095,.2,-.68,.3,.2,-.7,.17))
-root__forebandback = ember(seg(.1,.095,-.2,-.38,.3,-.2,-.37,.17))
-root__forestripe = ember(seg(.125,.115,.2,-.5,.8,.2,-.54,.62))
-root__forestripeback = ember(seg(.125,.115,-.2,-.44,.8,-.2,-.43,.62))
-root__thigh = fur(seg(.19,.12,.22,.34,1.0,.24,.6,.42))
-root__thighback = fur(seg(.19,.12,-.22,.38,1.0,-.24,.4,.42))
-root__shin = fur(seg(.095,.075,.24,.6,.42,.24,.44,.1))
-root__shinback = fur(seg(.095,.075,-.24,.4,.42,-.24,.72,.1))
-root__hindpaw = fur(box(.15,.22,.11) | move(.24,.41,.055))
-root__hindpawback = fur(box(.15,.22,.11) | move(-.24,.75,.055))
-root__hindband = ember(seg(.09,.085,.24,.49,.3,.24,.46,.17))
-root__hindbandback = ember(seg(.09,.085,-.24,.63,.3,-.24,.68,.17))
-root__hindstripe = ember(seg(.14,.125,.25,.48,.74,.25,.55,.56))
-root__hindstripeback = ember(seg(.14,.125,-.25,.39,.74,-.25,.4,.56))
+# Four short thick legs in rose socks.
+root__legs = shade(cone(.22,.19,.32,segs=6,at=[(.3,-.42,.17),(.34,.4,.17)]) | mirror(x))
+root__paws = rose(box(.38,.44,.18,at=[(.3,-.47,.09),(.34,.36,.09)]) | mirror(x))
+root__thighs = shade(blob(.27,.36,.32,.36,.38,.44) | mirror(x))
 
-# Body, pale belly and the white chest ruff.
-root__body = fur(blob(.3,.6,.28,0,-.02,1.04))
-root__belly = shade(blob(.22,.46,.14,0,.0,.86,6))
-root__hips = fur(blob(.28,.26,.26,0,.36,1.06,6))
-root__ruff = ruff(blob(.3,.26,.32,0,-.55,1.14))
-root__tuft = fur(blob(.24,.26,.22,0,.66,1.24,7))
+# Plump body with a white chest ruff ending in a jagged bib.
+root__body = fur(blob(.5,.72,.4,0,.02,.62,8))
+root__ruff = white(blob(.46,.32,.4,0,-.6,.72))
+root__bib = white(extrude2d([(-.42,.3),(.42,.3),(.46,0),(.28,.08),(.15,-.22),(0,.04),(-.15,-.22),(-.28,.08),(-.46,0)],-.08,.08) | rot(90,0,0) | rot(-8,0,0) | move(0,-.86,.7))
 
-# Raised neck, head with red face markings, tall ears and amber eyes.
-root__neck = fur(seg(.21,.16,0,-.56,1.24,0,-.8,1.68))
-root__head = fur(blob(.23,.26,.19,0,-.9,1.78))
-root__snout = fur(seg(.12,.04,0,-1.04,1.74,0,-1.36,1.66))
-root__nose = nose(box(.07,.06,.06) | move(0,-1.36,1.67))
-root__jaw = shade(seg(.08,.02,0,-.98,1.65,0,-1.25,1.61,4))
-root__eyes = eye(box(.09,.05,.045) | rot(0,0,-18) | move(.095,-1.085,1.84)) | mirror(x)
-root__marks = ember(bar(.035,.035,.06,-1.1,1.91,.18,-.99,1.95)) | mirror(x)
-root__brand = ember(seg(.04,0,0,-1.07,1.88,0,-.96,2.0,4))
-root__ears = fur(seg(.11,0,.12,-.86,1.92,.24,-.82,2.22,4)) | mirror(x)
-root__innerears = pink(seg(.065,0,.12,-.91,1.94,.22,-.88,2.15,4)) | mirror(x)
+# Big wedge head: wide at the cheeks, narrowing to a flat front, with rounded
+# top and chin. A white lower face, white cheek tufts, a short white muzzle
+# and a dark nose.
+root__head = fur(head(extrude2d([(.4,-.5),(.74,.04),(.4,.38),(-.4,.38),(-.74,.04),(-.4,-.5)],0,.94) | bevel(top_rim,.22,segs=2) | bevel(bottom_rim,.26) | move(0,-.64,.8)))
+root__mask = white(face([(0,.12),(.24,.18),(.4,.26),(.4,-.24),(.26,-.36),(0,-.4),(-.26,-.36),(-.4,-.24),(-.4,.26),(-.24,.18)],.03,.1,0,1.04))
+root__cheeks = white(head(tuft(.22,.6,-.62,1.16,1,-.5,.98) | add(tuft(.2,.62,-.58,1.38,1.02,-.44,1.34)) | mirror(x)))
+root__snout = white(head(seg(.25,.15,0,-1.08,1.06,0,-1.42,1.04) | scale(1.1,1,1)))
+root__nose = dark(head(box(.16,.1,.12) | move(0,-1.43,1.1)))
+# Glowing almond eyes rimmed in dark, with slit pupils.
+root__liner = dark(face([(-.2,-.05),(-.1,.09),(.1,.13),(.26,.12),(.14,-.04),(-.04,-.1)],.05,.2,.23,1.36) | mirror(x))
+root__eyes = glow(face([(-.13,-.03),(-.06,.06),(.08,.085),(.15,.07),(.09,-.02),(-.03,-.06)],.07,.1,.23,1.36) | mirror(x))
+root__pupils = dark(face([(-.03,-.06),(.03,-.06),(.04,.08),(-.02,.07)],.09,.1,.23,1.36) | mirror(x))
+# Rose flame mark on the brow; large pyramid ears lined in rose.
+root__mark = rose(head(extrude2d([(0,-.14),(.1,-.04),(.17,.12),(.08,.07),(0,.24),(-.08,.07),(-.17,.12),(-.1,-.04)],-.04,.04) | rot(90,0,0) | rot(-45,0,0) | move(0,-1.04,1.64)))
+root__ears = fur(ear(cone(.4,0,.7,segs=4) | rot(0,0,45) | scale(1,.5,1) | move(0,0,.33)))
+root__earsin = rose(ear(extrude2d([(-.17,0),(.17,0),(0,.44)],-.03,.03) | rot(90,0,0) | rot(-11,0,0) | move(0,-.135,.06)))
 
-# Nine tails fanned behind like flames, red-banded with glowing tips.
-root__tail1base = tailbase(-78)
-root__tail1mid = tailmid(-78,-0.05)
-root__tail1end = tailend(-78,-0.05)
-root__tail1tip = tailtip(-78,-0.05)
-root__tail2base = tailbase(-58)
-root__tail2mid = tailmid(-58,0.08)
-root__tail2end = tailend(-58,0.08)
-root__tail2tip = tailtip(-58,0.08)
-root__tail3base = tailbase(-38)
-root__tail3mid = tailmid(-38,-0.04)
-root__tail3end = tailend(-38,-0.04)
-root__tail3tip = tailtip(-38,-0.04)
-root__tail4base = tailbase(-19)
-root__tail4mid = tailmid(-19,0.07)
-root__tail4end = tailend(-19,0.07)
-root__tail4tip = tailtip(-19,0.07)
-root__tail5base = tailbase(0)
-root__tail5mid = tailmid(0,0)
-root__tail5end = tailend(0,0)
-root__tail5tip = tailtip(0,0)
-root__tail6base = tailbase(19)
-root__tail6mid = tailmid(19,0.07)
-root__tail6end = tailend(19,0.07)
-root__tail6tip = tailtip(19,0.07)
-root__tail7base = tailbase(38)
-root__tail7mid = tailmid(38,-0.04)
-root__tail7end = tailend(38,-0.04)
-root__tail7tip = tailtip(38,-0.04)
-root__tail8base = tailbase(58)
-root__tail8mid = tailmid(58,0.08)
-root__tail8end = tailend(58,0.08)
-root__tail8tip = tailtip(58,0.08)
-root__tail9base = tailbase(78)
-root__tail9mid = tailmid(78,-0.05)
-root__tail9end = tailend(78,-0.05)
-root__tail9tip = tailtip(78,-0.05)
+# Nine fat tails: white plume, rose band, glowing flame tip. Long steep
+# tails alternate with shorter ones that splay further out, so each tail
+# stays separate from every side.
+root__tail1 = white(fan(plume(1.48),0,30))
+root__tail1band = rose(fan(band(1.48),0,30))
+root__tail1tip = glow(fan(flame(1.48),0,30))
+root__tail2 = white(fan(plume(1.2),25,52))
+root__tail2band = rose(fan(band(1.2),25,52))
+root__tail2tip = glow(fan(flame(1.2),25,52))
+root__tail3 = white(fan(plume(1.2),-25,52))
+root__tail3band = rose(fan(band(1.2),-25,52))
+root__tail3tip = glow(fan(flame(1.2),-25,52))
+root__tail4 = white(fan(plume(1.42),50,33))
+root__tail4band = rose(fan(band(1.42),50,33))
+root__tail4tip = glow(fan(flame(1.42),50,33))
+root__tail5 = white(fan(plume(1.42),-50,33))
+root__tail5band = rose(fan(band(1.42),-50,33))
+root__tail5tip = glow(fan(flame(1.42),-50,33))
+root__tail6 = white(fan(plume(1.12),75,54))
+root__tail6band = rose(fan(band(1.12),75,54))
+root__tail6tip = glow(fan(flame(1.12),75,54))
+root__tail7 = white(fan(plume(1.12),-75,54))
+root__tail7band = rose(fan(band(1.12),-75,54))
+root__tail7tip = glow(fan(flame(1.12),-75,54))
+root__tail8 = white(fan(plume(1.26),100,40))
+root__tail8band = rose(fan(band(1.26),100,40))
+root__tail8tip = glow(fan(flame(1.26),100,40))
+root__tail9 = white(fan(plume(1.26),-100,40))
+root__tail9band = rose(fan(band(1.26),-100,40))
+root__tail9tip = glow(fan(flame(1.26),-100,40))
 
 # Two spirit flames floating beside the head.
-root__wisp = wisp(.56,-1.02,1.8)
-root__wisptoo = wisp(-.58,-.92,1.62)
+root__wisp = glow(wisp(1.12,-.74,1.4))
+root__wisptoo = glow(wisp(-1.1,-.66,1.2))

@@ -1,53 +1,68 @@
 # title 沙蝎王 / Sand Scorpion King
-# Boss scorpion. Metres, Z up, facing -Y, leg tips on Z=0, 2.1 m to the top of
-# the tail arch, 3.0 m from the pincer tips to the back of the tail. A giant
-# sandy-gold scorpion: a flat carapace crowned with gold spikes, a green gem
-# and glowing green eyes, five overlapping back plates, eight splayed legs,
-# huge open pincers reaching forward and a beaded tail arching over the back
-# with a glowing green stinger aimed past the head.
-def sand(m) = m | mat("sand gold", color=(.86,.64,.3), roughness=.6)
-def plate(m) = m | mat("dark plate", color=(.58,.39,.17), roughness=.65)
-def pale(m) = m | mat("pale shell", color=(.95,.8,.52), roughness=.65)
-def dark(m) = m | mat("claw tips", color=(.28,.18,.1), roughness=.5)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
-def venom(m) = m | mat("venom", color=(.55,1,.3), emissive=(.55,1,.3))
+# Boss scorpion. Metres, Z up, facing -Y, feet on Z=0, 2.1 m to the top of the
+# tail arch, 3.0 m from the pincer tips to the back of the tail. A fat toy
+# scorpion in light sandy gold: a broad body of four overlapping back plates
+# with cream trailing edges, a round head with big glowing green eyes, dark
+# pupils, angry brows and two cream fangs, a large gold crown with six spikes
+# and glowing green gems on the front and top, eight short thick two-segment
+# legs, two big flat pincers with cream tips held forward, and a thick tail of
+# big beads in two tones arching over the back to a cream bulb and a large
+# glowing green stinger. All large surfaces are light so the sand tints of the
+# bosses stay golden.
+def sand(m) = m | mat("sand gold", color=(.93,.8,.56), roughness=.6)
+def pale(m) = m | mat("pale shell", color=(1,.96,.85), roughness=.65)
+def deep(m) = m | mat("deep sand", color=(.84,.64,.4), roughness=.65)
+def cream(m) = m | mat("cream", color=(1,1,.95), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.9,.42), metallic=.3, roughness=.4)
+def venom(m) = m | mat("venom", color=(.4,1,.35), emissive=(.4,1,.35))
+def brow(m) = m | mat("brow", color=(.42,.28,.18), roughness=.7)
+def ink(m) = m | mat("pupil", color=(.12,.09,.1), roughness=.4)
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def blob(rx,ry,rz,x,y,z,n=6) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz) | move(x,y,z)
-# A bead-shaped tail segment from a to b.
-def bead(r,ax,ay,az,bx,by,bz) = aim(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=6) | scale(r,r,len(ax,ay,az,bx,by,bz)*.62),ax,ay,az,bx,by,bz)
-# A leg from the hip up to the knee and down to a point on the ground.
-def leg(hx,hy,kx,ky,kz,tx,ty) = seg(.075,.06,hx,hy,.48,kx,ky,kz,4) | add(seg(.065,0,kx,ky,kz,tx,ty,0,4))
+def ball(rx,ry,rz,px,py,pz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | rot(0,0,180/n) | scale(rx,ry,rz) | move(px,py,pz)
+# A bead-shaped tail segment in the YZ plane from a to b.
+def bead(r,ay,az,by,bz) = aim(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=6) | scale(r,r,len(0,ay,az,0,by,bz)*.62),0,ay,az,0,by,bz)
+# A back plate: a flattened eight-sided barrel lying along Y, front radius ra, back radius rb.
+def plate(ra,rb,ya,yb) = cone(rb,ra,yb-ya,segs=8) | rot(0,0,22.5) | rot(90,0,0) | scale(1,1,.55) | move(0,(ya+yb)/2,.5)
+# A short fat leg: hip on the body side, raised knee, foot on the ground.
+def thigh(hy,kx,ky) = seg(.19,.17,.42,hy,.4,kx,ky,.54)
+def shin(kx,ky,fx,fy) = seg(.175,.1,kx,ky,.58,fx,fy,.04)
 
-# Eight legs splayed out from the body sides.
-root__legs = plate(leg(.42,-.44,.84,-.62,.76,1.06,-.86) | add(leg(.46,-.2,.92,-.26,.76,1.24,-.34))
-  | add(leg(.48,.06,.92,.18,.74,1.22,.38)) | add(leg(.46,.3,.82,.52,.72,1.02,.84)) | mirror(x))
+# Eight short thick legs: darker thighs, lighter shins.
+root__thighs = deep(thigh(-.3,.84,-.46) | add(thigh(-.02,.9,-.08)) | add(thigh(.26,.88,.36)) | add(thigh(.5,.78,.74)) | mirror(x))
+root__shins = sand(shin(.84,-.46,1.1,-.58) | add(shin(.9,-.08,1.16,-.1)) | add(shin(.88,.36,1.14,.44)) | add(shin(.78,.74,1.0,.94)) | mirror(x))
 
-# Flat carapace, glowing eyes, mouth pincers and a crown of gold spikes.
-root__carapace = sand(blob(.5,.44,.2,0,-.38,.56,8))
-root__belly = plate(blob(.44,.56,.14,0,.42,.48))
-root__eyes = venom(box(.07,.07,.05,at=[(.075,-.55,.75),(-.075,-.55,.75)]))
-root__sideeyes = venom(box(.05,.05,.04) | rot(0,0,30) | move(.3,-.68,.62) | mirror(x))
-root__jaws = dark(seg(.06,0,.09,-.72,.52,.12,-.94,.44,4) | mirror(x))
-root__crown = gold(cyl(.2,.08,segs=8) | rot(0,0,22.5) | move(0,-.3,.76))
-root__spikes = gold(cone(.05,0,.28,segs=4,at=[(.15,-.4,.92),(-.15,-.4,.92),(.18,-.22,.92),(-.18,-.22,.92),(0,-.12,.92)]))
-root__gem = venom(cone(.06,0,.12,segs=4) | rot(90,0,0) | move(0,-.5,.8))
+# Round head with big eyes, angry brows and two cream fangs.
+root__head = pale(ball(.66,.48,.36,0,-.6,.5))
+root__eyes = venom(box(.27,.12,.25) | rot(-27,0,0) | move(.22,-.985,.66) | mirror(x))
+root__pupils = ink(box(.12,.05,.15) | rot(-27,0,0) | move(.19,-1.045,.64) | mirror(x))
+root__brows = brow(box(.34,.1,.08) | rot(-27,20,0) | move(.22,-.95,.82) | mirror(x))
+root__fangs = cream(seg(.08,0,.11,-1.0,.42,.08,-1.17,.28,4) | mirror(x))
 
-# Five overlapping back plates rising towards the tail.
-root__plates = sand(blob(.52,.16,.17,0,.05,.58) | add(blob(.52,.16,.17,0,.47,.62)) | add(blob(.38,.16,.17,0,.88,.68)))
-root__plates2 = pale(blob(.55,.16,.16,0,.26,.61) | add(blob(.47,.16,.16,0,.68,.66)))
+# Gold crown: a flared ring, six spikes, a green gem on the front and one on top.
+root__crown = gold(cone(.25,.3,.2,segs=8) | rot(0,0,22.5) | move(0,-.42,.84))
+root__spikes = gold(cone(.08,0,.26,segs=4,at=[(.234,-.285,1.05),(0,-.15,1.05),(-.234,-.285,1.05),(-.234,-.555,1.05),(0,-.69,1.05),(.234,-.555,1.05)]))
+root__gem = venom(revolve([(0,-1),(1,0),(0,1)],segs=4) | scale(.11,.07,.13) | move(0,-.71,.84))
+root__gemtop = venom(revolve([(.17,0),(.11,.1),(0,.15)],segs=6) | move(0,-.42,.92))
 
-# Beaded tail arching over the back, a bulb and the glowing stinger.
-root__tail = sand(bead(.2,0,.96,.72,0,1.24,1.02) | add(bead(.165,0,1.38,1.42,0,1.31,1.8)) | add(bead(.14,0,1.05,1.99,0,.74,1.97)))
-root__tail2 = plate(bead(.18,0,1.24,1.02,0,1.38,1.42) | add(bead(.15,0,1.31,1.8,0,1.05,1.99)))
-root__bulb = pale(bead(.17,0,.76,1.97,0,.48,1.81))
-root__stinger = venom(seg(.07,0,0,.52,1.81,0,.34,1.57,5) | add(seg(.035,0,0,.38,1.61,0,.32,1.45,4)))
+# Four overlapping back plates, each with a cream trailing edge.
+root__plates = sand(plate(.57,.68,-.44,-.08) | add(plate(.5,.6,.18,.52)))
+root__plates2 = pale(plate(.54,.65,-.12,.22) | add(plate(.43,.52,.48,.8)))
+root__rims = cream(plate(.71,.71,-.15,-.06) | add(plate(.68,.68,.15,.24)) | add(plate(.63,.63,.45,.54)) | add(plate(.55,.55,.73,.82)))
 
-# Huge pincers reaching forward, each a bulging hand with two open fingers.
-root__arms = plate(seg(.12,.11,.36,-.62,.55,.68,-.78,.68) | mirror(x))
-root__forearms = sand(seg(.11,.13,.68,-.78,.68,.62,-.98,.74) | mirror(x))
-root__hands = sand(blob(.25,.28,.19,.6,-1.15,.76,8) | mirror(x))
-root__fingers = dark(seg(.1,0,.5,-1.32,.76,.43,-1.514,.71,5) | add(seg(.1,0,.71,-1.32,.78,.77,-1.5,.85,5)) | mirror(x))
+# Thick tail of big beads arching over the back, a bulb and the glowing stinger.
+root__tail = deep(bead(.27,.74,.62,1.1,.96) | add(bead(.23,1.3,1.4,1.2,1.83)) | add(bead(.19,.86,1.995,.48,1.875)))
+root__tail2 = pale(bead(.25,1.1,.96,1.3,1.4) | add(bead(.21,1.2,1.83,.86,1.995)))
+root__bulb = cream(bead(.24,.48,1.875,.2,1.67))
+root__stinger = venom(seg(.15,.085,0,.24,1.69,0,.02,1.5,5) | add(seg(.085,0,0,.04,1.52,0,-.07,1.2,5)))
+
+# Big flat pincers held forward. Built for the -X side with the fingers along
+# +Y, turned to point at -Y, then mirrored.
+def claw(m) = m | scale(1.15,1.15,1.15) | rot(0,0,180) | rot(-8,0,0) | move(-.82,-.55,.48)
+root__arms = deep(seg(.2,.17,.38,-.6,.44,.82,-.58,.48) | mirror(x))
+root__pincers = sand(claw(extrude2d([(-.13,0),(.13,0),(.3,.1),(.38,.32),(.36,.52),(.3,.66),(.17,.6),(.15,.46),(.02,.38),(-.1,.48),(-.11,.6),(-.24,.64),(-.33,.46),(-.34,.28),(-.26,.1)],-.13,.13)) | mirror(x))
+root__palms = pale(claw(ball(.2,.2,.1,.02,.26,.13,6)) | mirror(x))
+root__tips = cream(claw(seg(.11,0,.235,.6,0,.09,.86,0,4) | add(seg(.09,0,-.175,.6,0,-.06,.84,0,4))) | mirror(x))

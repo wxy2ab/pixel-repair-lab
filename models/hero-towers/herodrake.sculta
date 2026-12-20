@@ -1,107 +1,114 @@
 # title 飞龙骑士 / Dragon rider
-# The hero transformed: the paladin rides a golden-red drake. Metres, Z up,
-# facing -Y. body is centred between the wing roots and never touches the
-# ground: 2.2 m from snout to tail fin, golden scales, cream belly, ivory
-# horns and glowing eyes, legs tucked in flight. The knight sits on the
-# shoulders in front of the wings in gold-trimmed armour, red cape and plumed
-# helm, with a shield and a glowing sword raised. wing is the right wing only,
-# hinged at the origin and spanning 1.3 m towards +X with the leading edge at
-# -Y. The game mirrors it for the left wing, mounts the pair at
+# The hero transformed: the paladin rides a chubby golden-red drake. Metres,
+# Z up, facing -Y. body is centred between the wing roots and never touches
+# the ground: 2.3 m from snout to tail fin. The drake has a big wedge head with
+# ivory horns, glowing eyes and a cream jaw, a thick neck, a cream belly, red
+# spines and a thick tail ending in a red fin. The knight is the toy paladin of
+# hero.sculta at 0.7 scale, sitting on a blue saddle cloth in front of the
+# wings: big open-faced steel helm with a gold brow band and a swept red plume,
+# gold-rimmed pauldrons, a red cape streaming back, the blue-and-gold shield on
+# the left (-X) arm and a glowing sword raised in the right hand to Z=1.28.
+# wing is the right wing only, hinged at the origin and spanning 1.3 m towards
+# +X with the leading edge at -Y: a red-orange membrane over golden arm and
+# finger bones. The game mirrors it for the left wing, mounts the pair at
 # (±0.17, 0.1, 0.12) and flaps them about Y.
-def scales(m) = m | mat("drake gold", color=(.95,.66,.22), roughness=.55)
-def ember(m) = m | mat("drake red", color=(.8,.28,.16), roughness=.6)
-def cream(m) = m | mat("drake belly", color=(.97,.9,.7), roughness=.65)
-def ivory(m) = m | mat("horn", color=(.92,.88,.76), roughness=.55)
-def membrane(m) = m | mat("drake membrane", color=(.86,.36,.18), roughness=.7)
+def scales(m) = m | mat("drake gold", color=(.98,.72,.24), roughness=.55)
+def amber(m) = m | mat("drake amber", color=(.88,.54,.16), roughness=.6)
+def ember(m) = m | mat("drake red", color=(.86,.3,.18), roughness=.6)
+def cream(m) = m | mat("drake belly", color=(.98,.92,.72), roughness=.65)
+def ivory(m) = m | mat("horn", color=(.97,.94,.84), roughness=.55)
+def membrane(m) = m | mat("drake membrane", color=(.93,.42,.22), roughness=.7)
 def eye(m) = m | mat("drake eyes", color=(.6,.95,1), emissive=(.4,.85,1))
-def steel(m) = m | mat("steel", color=(.8,.82,.87), metallic=.6, roughness=.32)
-def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
-def red(m) = m | mat("crimson", color=(.75,.17,.14), roughness=.75)
-def blue(m) = m | mat("azure", color=(.22,.42,.78), roughness=.6)
-def dark(m) = m | mat("visor", color=(.09,.09,.13), roughness=.8)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def red(m) = m | mat("crimson", color=(.9,.2,.17), roughness=.75)
+def blue(m) = m | mat("azure", color=(.2,.46,.92), roughness=.8)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
 def holy(m) = m | mat("holy blade", color=(1,.95,.72), emissive=(1,.86,.48))
 def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
 def aim(m,ax,ay,az,bx,by,bz) = m
   | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
   | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
 def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
-def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
-# A body of revolution lying along Y, nose towards -Y: half-width rx,
-# half-height rz, half-length ry.
-def spindle(rx,rz,ry,x,y,z,n=8) = revolve([(0,-1),(.62,-.78),(.95,-.3),(1,.2),(.78,.65),(0,1)],segs=n)
-  | rot(0,0,22.5) | scale(rx,rz,ry) | rot(90,0,0) | move(x,y,z)
-def pod(rx,rz,ry,x,y,z) = revolve([(0,-1),(1,-.35),(.85,.45),(0,1)],segs=6) | scale(rx,rz,ry) | rot(90,0,0) | move(x,y,z)
-def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
-# The knight is modelled around the saddle point and drawn 15% larger.
-def ride(m) = m | scale(1.15,1.15,1.15) | move(0,-.22,.2)
+# A wing bone from (ax,ay) to (bx,by), standing proud of the membrane.
+def bone(ax,ay,bx,by,w=.05) = box(sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)),w,.05)
+  | rot(0,0,atan2(by-ay,bx-ax)*180/pi) | move((ax+bx)/2,(ay+by)/2,0)
+# Head frame: origin at the back of the skull, snout towards -Y, nose dipped.
+def head(m) = m | scale(1.2,1.2,1.2) | rot(8,0,0) | move(0,-.55,.27)
+# The knight is modelled in the coordinates of hero.sculta (belt at Z=0.43)
+# and seated at 0.7 scale on the drake's shoulders.
+def ride(m) = m | move(0,0,-.43) | scale(.7,.7,.7) | move(0,-.16,.2)
+def crest(pts,t) = extrude2d(pts,-t,t) | rot(90,0,-90)
+def shield(m) = m | rot(64,0,0) | rot(0,0,-55) | move(-.47,-.2,.66)
+def sword(m) = m | rot(-12,20,0) | move(.5,-.1,1.2)
 
-# Drake: torso, cream belly and throat, neck and horned head.
-body__torso = scales(spindle(.25,.21,.5,0,.04,0))
-body__belly = cream(pod(.21,.13,.42,0,.06,-.09))
-body__neck = scales(seg(.14,.1,0,-.36,.05,0,-.62,.24))
-body__neckup = scales(seg(.1,.085,0,-.62,.24,0,-.82,.37))
-body__throat = cream(bar(.1,.05,0,-.42,-.03,0,-.74,.21))
-body__skull = scales(box(.19,.2,.15) | rot(-8,0,0) | move(0,-.88,.4))
-body__snout = scales(seg(.085,.05,0,-.94,.39,0,-1.08,.35))
-body__jaw = cream(bar(.12,.05,0,-.84,.32,0,-1.04,.3))
-body__eyes = eye(box(.05,.045,.03) | move(.075,-.97,.455)) | mirror(x)
-body__horns = ivory(seg(.035,0,.06,-.84,.46,.1,-.66,.57,4)) | mirror(x)
-# Tail ending in a red fin, with red spikes along the top.
-body__tail = scales(seg(.15,.1,0,.48,0,0,.74,-.07))
-body__tailmid = scales(seg(.1,.065,0,.74,-.07,0,.96,-.06))
-body__tailtip = ember(seg(.065,.025,0,.96,-.06,0,1.08,-.01,4))
-body__fin = ember(extrude2d([(0,-.06),(.09,.03),(0,.12),(-.09,.03)],-.012,.012) | rot(22,0,0) | move(0,1.06,0))
-body__spikes = ember(seg(.035,0,0,.56,.07,0,.62,.16,4)) | add(ember(seg(.03,0,0,.8,.01,0,.86,.09,4)))
-body__crest = ember(seg(.035,0,0,-.66,.31,0,-.6,.39,4))
-# Forelegs folded under the chest, hind legs trailing.
-body__forelegs = scales(seg(.065,.05,.12,-.3,-.1,.13,-.24,-.25,4)) | mirror(x)
-body__forearms = scales(seg(.05,.04,.13,-.24,-.25,.12,-.38,-.29,4)) | mirror(x)
-body__foreclaws = ivory(seg(.03,0,.12,-.38,-.29,.12,-.46,-.3,4)) | mirror(x)
-body__thighs = scales(seg(.1,.07,.16,.22,-.08,.19,.4,-.21,4)) | mirror(x)
-body__shins = scales(seg(.06,.04,.19,.4,-.21,.17,.6,-.24,4)) | mirror(x)
-body__hindclaws = ivory(seg(.03,0,.17,.6,-.24,.17,.69,-.25,4)) | mirror(x)
-# Blue saddle cloths hang either side of the seat.
-body__saddle = blue(box(.02,.28,.2) | rot(0,-30,0) | move(.2,-.22,.08)) | mirror(x)
+# Drake: chubby barrel body, cream belly, thick neck and tucked hind legs.
+body__torso = scales(revolve([(.14,0),(.27,.18),(.31,.5),(.27,.8),(.19,.96)],segs=6) | scale(1,.82,1) | rot(90,0,0) | move(0,.52,0))
+body__belly = cream(revolve([(0,0),(.22,.16),(.25,.5),(.18,.8),(0,.9)],segs=6) | scale(1,.5,1) | rot(90,0,0) | move(0,.46,-.13))
+body__neck = scales(seg(.2,.16,0,-.36,.04,0,-.66,.22))
+body__legs = amber(box(.11,.26,.11) | rot(14,0,0) | move(.2,.26,-.17) | mirror(x))
+# Big wedge head: cream jaw, glowing eyes, swept ivory horns, a red crest.
+body__skull = scales(head(revolve([(.16,0),(.25,.1),(.22,.3),(.11,.5)],segs=6) | scale(1,.6,1) | rot(90,0,0)))
+body__jaw = cream(head(revolve([(.13,0),(.2,.08),(.17,.3),(0,.47)],segs=6) | scale(1,.36,1) | rot(90,0,0) | rot(6,0,0) | move(0,-.01,-.085)))
+body__eyes = eye(head(box(.08,.14,.05) | rot(0,45,0) | move(.185,-.2,.07) | mirror(x)))
+body__horns = ivory(head(seg(.08,0,.13,-.04,.07,.25,.2,.2,4) | mirror(x)))
+body__crest = ember(head(cone(.06,0,.14,segs=4) | rot(-20,0,0) | move(0,-.08,.17)))
+# Thick tail with red spines, ending in a red fin.
+body__tail = scales(seg(.22,.15,0,.44,0,0,.8,-.02))
+body__tailtip = scales(seg(.15,.08,0,.78,-.02,0,1.0,0))
+body__fin = ember(extrude2d([(0,-.16),(.22,.04),(0,.26),(-.22,.04)],-.025,.025) | move(0,.9,.01))
+body__spines = ember(cone(.07,0,.15,segs=4,at=[(0,.6,.21),(0,.8,.15)]))
 
-# Knight: steel cuirass, gold pauldrons, plumed helm and a red cape that
-# streams back over the drake.
-body__cuirass = steel(ride(cone(.105,.15,.3,segs=6) | scale(1,.78,1) | move(0,0,.15)))
-body__belt = gold(ride(cyl(.122,.035,segs=6) | scale(1,.78,1) | move(0,0,.07)))
-body__pauldrons = gold(ride(cone(.075,.04,.07,segs=6) | move(.15,0,.29))) | mirror(x)
-body__helm = steel(ride(cyl(.072,.11,segs=6) | move(0,0,.345)))
-body__dome = steel(ride(cone(.072,0,.05,segs=6) | move(0,0,.425)))
-body__slit = dark(ride(box(.1,.02,.022) | move(0,-.066,.36)))
-body__plume = red(ride(side([(-.03,.43),(.05,.43),(.24,.32),(.15,.45),(.06,.51),(-.03,.49)],-.03,.03)))
-body__cape = red(ride(extrude2d([(-.12,0),(.12,0),(.16,-.28),(.13,-.52),(0,-.47),(-.13,-.52),(-.16,-.28)],-.012,.012)
-  | rot(150,0,0) | move(0,.07,.29)))
-body__thighsk = steel(ride(bar(.07,.07,.07,-.02,.03,.22,-.1,-.08))) | mirror(x)
-body__shinsk = steel(ride(bar(.06,.065,.22,-.1,-.08,.24,-.06,-.27))) | mirror(x)
-# Sword arm raised with a glowing blade; shield arm holding the reins.
-body__swordarm = steel(ride(bar(.055,.055,.15,0,.26,.21,-.13,.48)))
-body__gauntlet = gold(ride(box(.065,.065,.065) | move(.215,-.14,.5)))
-body__blade = holy(ride(aim(revolve([(.04,0),(.034,.45),(0,.56)],segs=4) | scale(.4,1,1) | move(0,0,-.28),.215,-.15,.54,.31,-.56,.92)))
-body__guard = gold(ride(bar(.03,.03,.135,-.17,.53,.295,-.13,.55)))
-body__reinarm = steel(ride(bar(.055,.055,-.15,0,.26,-.2,-.12,.12)))
-def shield(m) = m | rot(90,0,0) | rot(0,0,-90) | rot(0,35,0) | move(-.24,-.08,.14)
-body__shield = gold(ride(shield(extrude2d([(-.09,.11),(.09,.11),(.09,.015),(.055,-.085),(0,-.135),(-.055,-.085),(-.09,.015)],-.008,.008))))
-body__field = blue(ride(shield(extrude2d([(-.072,.092),(.072,.092),(.072,.018),(.043,-.068),(0,-.11),(-.043,-.068),(-.072,.018)],.004,.02))))
+# Blue saddle cloth with the knight's steel boots hanging either side.
+body__saddle = blue(box(.34,.36,.05) | move(0,-.16,.215))
+body__flaps = blue(box(.2,.3,.03) | rot(0,55,0) | move(.235,-.16,.125) | mirror(x))
+body__boots = iron(box(.1,.16,.15) | rot(0,20,0) | move(.3,-.2,.02) | mirror(x))
 
-# Right wing: gold arm bones along the leading edge, three fingers and a
-# red-orange membrane with a scalloped trailing edge.
-wing__membrane = membrane(extrude2d([(0,-.08),(.42,-.17),(.78,-.11),(1.32,-.02),(1.06,.16),(1.12,.42),(.86,.4),(.66,.62),(.44,.44),(.2,.46),(0,.34)],-.012,.012))
-wing__arm = scales(seg(.05,.04,0,0,.01,.42,-.17,.03,4))
-wing__forearm = scales(seg(.04,.03,.42,-.17,.03,.78,-.11,.03,4))
-wing__finger = scales(seg(.028,.012,.78,-.11,.02,1.32,-.02,.01,4))
-wing__fingermid = scales(seg(.025,.012,.78,-.1,.02,1.12,.42,.01,4))
-wing__fingerback = scales(seg(.025,.012,.78,-.1,.02,.66,.62,.01,4))
-wing__thumb = ivory(seg(.025,0,.78,-.11,.04,.85,-.22,.07,4))
+# Knight: stout breastplate, gold belt, wide gold-rimmed pauldrons.
+body__cuirass = steel(ride(cone(.25,.29,.4,segs=6) | scale(1,.82,1) | move(0,0,.63)))
+body__belt = gold(ride(cyl(.262,.07,segs=6) | scale(1,.84,1) | move(0,0,.46)))
+body__pauldrons = steel(ride(cone(.17,.1,.12,segs=6) | move(.34,0,.875) | mirror(x)))
+body__rims = gold(ride(cyl(.182,.04,segs=6) | move(.34,0,.815) | mirror(x)))
+# Big head: face in an open helm, gold brow band and nasal, swept red plume.
+body__face = skin(ride(revolve([(.2,0),(.25,.1),(.225,.3)],segs=6) | move(0,-.02,.82)))
+body__knighteyes = dark(ride(box(.075,.03,.1) | move(.105,-.234,.985) | mirror(x)))
+body__guard = iron(ride(cone(.275,.275,.27,segs=6) | move(0,.07,.945)))
+body__helm = steel(ride(revolve([(.275,0),(.28,.1),(.2,.26),(0,.33)],segs=6) | move(0,0,1.04)))
+body__brow = gold(ride(cyl(.292,.055,segs=6) | move(0,0,1.065)))
+body__nasal = gold(ride(box(.055,.05,.2) | move(0,-.25,1.0)))
+body__plume = red(ride(crest([(.14,0),(.17,.1),(.08,.2),(-.08,.22),(-.26,.14),(-.4,-.04),(-.38,-.2),(-.28,-.08),(-.14,0)],.06) | move(0,0,1.28)))
+# Red cape streaming back over the drake between the wings.
+body__cape = red(ride(extrude2d([(-.26,0),(.26,0),(.44,-.5),(.36,-.84),(0,-.74),(-.36,-.84),(-.44,-.5)],-.025,.025) | rot(163,0,0) | move(0,.2,.86)))
+# Shield arm (-X) behind the blue-and-gold heater shield.
+body__shieldarm = steel(ride(box(.15,.15,.32) | rot(-28,-22,0) | move(-.4,-.07,.69)))
+body__shield = gold(ride(shield(extrude2d([(-.25,.3),(.25,.3),(.25,0),(.15,-.24),(0,-.36),(-.15,-.24),(-.25,0)],-.02,.02))))
+body__field = blue(ride(shield(extrude2d([(-.2,.25),(.2,.25),(.2,.01),(.115,-.2),(0,-.29),(-.115,-.2),(-.2,.01)],.01,.04))))
+body__emblem = gold(ride(shield(box(.07,.4,.03,at=(0,-.01,.045)))))
+body__emblembar = gold(ride(shield(box(.26,.07,.034,at=(0,.08,.045)))))
+# Sword arm (+X) raised, with the glowing blade.
+body__swordarm = steel(ride(seg(.095,.08,.36,0,.84,.5,-.08,1.14)))
+body__gauntlet = gold(ride(box(.16,.16,.12) | move(.5,-.09,1.19)))
+body__blade = holy(ride(sword(revolve([(.1,0),(.09,.6),(0,.78)],segs=4) | scale(1,.3,1) | move(0,0,.06))))
+body__guard2 = gold(ride(sword(box(.26,.07,.06) | move(0,0,.07))))
+
+# Right wing: red-orange membrane with a scalloped trailing edge, golden arm
+# and four finger bones fanning out from the wrist, ivory thumb claw.
+wing__membrane = membrane(extrude2d([(0,-.1),(.46,-.25),(1.3,-.04),(1.08,.13),(1.13,.4),(.87,.37),(.79,.62),(.57,.45),(.39,.57),(.2,.39),(0,.34)],-.012,.012))
+wing__arm = scales(bone(-.02,-.04,.46,-.22,.09))
+wing__finger = scales(bone(.46,-.22,1.27,-.045))
+wing__fingermid = scales(bone(.46,-.22,1.1,.37))
+wing__fingerback = scales(bone(.46,-.22,.77,.58))
+wing__fingerlast = scales(bone(.46,-.22,.39,.53))
+wing__thumb = ivory(cone(.045,0,.14,segs=4) | rot(90,0,0) | move(.48,-.31,0))
 
 # Preview only: both wings at their shoulder mounts, tips raised a little.
 def mount(m) = m | rot(0,-12,0) | move(.17,.1,.12) | mirror(x)
 preview__membrane = mount(wing__membrane)
 preview__arm = mount(wing__arm)
-preview__forearm = mount(wing__forearm)
 preview__finger = mount(wing__finger)
 preview__fingermid = mount(wing__fingermid)
 preview__fingerback = mount(wing__fingerback)
+preview__fingerlast = mount(wing__fingerlast)
 preview__thumb = mount(wing__thumb)

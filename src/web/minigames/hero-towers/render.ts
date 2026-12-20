@@ -1669,7 +1669,8 @@ export class HeroTowersRenderer {
       _q.setFromEuler(_e.set(flyer ? .08 : 0, en.heading, en.moving && !flyer ? (walk - .5) * .08 : 0))
       _m.compose(_v.set(en.x + Math.sin(en.heading) * lunge, y, en.z + Math.cos(en.heading) * lunge), _q, _s.setScalar(scale))
       enemyTint(def.tint)
-      if (en.flash > 0) _c.setRGB(2.2, 2.2, 2.2)
+      // A hit brightens the enemy in its own colour, so a tinted boss under steady fire keeps its hue.
+      if (en.flash > 0) _c.multiplyScalar(2.2)
       else if (en.stunT > 0) _c.multiply(STATUS.stun)
       else if (en.slowT > 0 && en.slowF < .95) _c.multiply(STATUS.slow)
       else if (en.burnT > 0) _c.multiply(STATUS.burn)
