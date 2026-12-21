@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-55",
+  "game": "dragon-claw",
+  "order": 55,
+  "scenario": 55,
+  "title": {
+    "zh": "神龙降临",
+    "en": "Descent of the sky loong"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-41",
+  "game": "dragon-claw",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "飞隼越海",
+    "en": "Falcons over the sea"
+  }
+}

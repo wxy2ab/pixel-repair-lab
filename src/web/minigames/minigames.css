@@ -182,6 +182,8 @@ html:has(.mini-workbench [data-landscape]) { overflow: hidden; }
 .mini-stage-grid a:has(.mini-watch-stars) { padding-bottom: 12px; }
 .mini-stage-grid a .mini-watch-stars { inset: auto 0 3px; text-align: center; color: #ffd478; line-height: 1; font-size: 11px; }
 .mini-stage-grid a[aria-current], .mini-stage-grid a:hover { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
+.mini-stage-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 22px; }
+.mini-stage-sections h3 { margin: 6px 0 2px; font-size: .92rem; }
 @media (max-width: 760px) { .mini-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } }
 @media (max-width: 440px) {
   .mini-continue { margin: 0; width: 100%; flex-wrap: wrap; }

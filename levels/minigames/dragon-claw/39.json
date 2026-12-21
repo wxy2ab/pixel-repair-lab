@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-39",
+  "game": "dragon-claw",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "裂谷封桥",
+    "en": "Closing the rift bridges"
+  }
+}

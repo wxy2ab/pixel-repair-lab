@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-19",
+  "game": "dragon-claw",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "荒年之战",
+    "en": "War in a lean year"
+  }
+}

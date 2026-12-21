@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-45",
+  "game": "dragon-claw",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "血月狼群",
+    "en": "Wolves of the blood moon"
+  }
+}

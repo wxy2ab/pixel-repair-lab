@@ -1,0 +1,58 @@
+# title 神龙 / Loong
+# A long eastern dragon in pieces the game strings along a flight path. Metres,
+# Z up, facing -Y. Every piece is centred on its own origin: `head` 1.9 m from
+# nose to mane, `seg` one 1.05 m body section with fin and belly, `leg` one with
+# a pair of clawed feet, `tail` the last 1.5 m with a flame-shaped tuft.
+def scales(m) = m | mat("loong scale", color=(.2,.5,.92), roughness=.5)
+def deep(m) = m | mat("loong back", color=(.14,.34,.74), roughness=.55)
+def belly(m) = m | mat("loong belly", color=(.98,.92,.7), roughness=.65)
+def mane(m) = m | mat("mane", color=(1,.76,.28), roughness=.6)
+def horn(m) = m | mat("horn", color=(1,.95,.8), roughness=.5)
+def eye(m) = m | mat("loong eyes", color=(1,.95,.5), emissive=(1,.85,.3))
+def dark(m) = m | mat("nostril", color=(.1,.18,.36), roughness=.7)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def fwd(m) = m | rot(90,0,0)
+
+# Head: broad skull, long squared muzzle, open lower jaw.
+head__skull = scales(fwd(revolve([(.34,0),(.5,.22),(.46,.5),(.3,.7)],segs=8)) | scale(1.05,1,.86) | move(0,.3,.05))
+head__muzzle = scales(box(.5,.72,.27) | move(0,-.68,.02))
+head__nose = mane(box(.56,.2,.2) | move(0,-1,.12))
+head__nostrils = dark(box(.1,.06,.09) | move(.15,-1.1,.12) | mirror(x))
+head__jaw = belly(box(.4,.66,.12) | rot(10,0,0) | move(0,-.6,-.24))
+head__brows = mane(box(.2,.32,.12) | rot(-14,0,18) | move(.25,-.26,.42) | mirror(x))
+head__eyes = eye(box(.12,.2,.13) | move(.31,-.4,.27) | mirror(x))
+head__antlers = horn(seg(.085,.055,.2,.1,.42,.42,.52,.86,5) | mirror(x))
+head__tines = horn(seg(.06,.01,.42,.5,.84,.36,.95,1.12,5) | mirror(x))
+head__forks = horn(seg(.05,.01,.34,.38,.7,.68,.5,.96,5) | mirror(x))
+head__whiskers = mane(seg(.05,.012,.27,-.98,.02,.8,-.62,-.06,4) | mirror(x))
+head__trails = mane(seg(.035,.008,.79,-.63,-.06,1.02,.12,.12,4) | mirror(x))
+# A ruff of golden mane swept back over the neck.
+def lock(a,l) = extrude2d([(-.15,0),(.15,0),(.05,l),(-.05,l*.8)],-.05,.05) | rot(-62,0,0) | move(0,.22,.38) | rot(0,a,0)
+head__maneTop = mane(lock(0,.74))
+head__maneHigh = mane(lock(48,.66) | mirror(x))
+head__maneLow = mane(lock(96,.56) | mirror(x))
+head__beard = mane(extrude2d([(-.12,0),(.12,0),(0,.42)],-.04,.04) | rot(-120,0,0) | move(0,-.42,-.28))
+
+# Body section, a little longer than its spacing so bends stay closed.
+seg__tube = scales(cyl(.4,1.06,segs=8) | rot(90,0,0) | scale(1,1,.94))
+seg__back = deep(box(.44,1.0,.14,at=(0,0,.34)))
+seg__belly = belly(box(.42,1.02,.12,at=(0,0,-.34)))
+seg__fin = mane(extrude2d([(-.38,0),(.3,0),(.46,.34),(.02,.2),(-.16,.3)],-.04,.04) | rot(90,0,90) | move(0,0,.38))
+
+leg__tube = scales(cyl(.42,1.06,segs=8) | rot(90,0,0) | scale(1,1,.94))
+leg__back = deep(box(.46,1.0,.14,at=(0,0,.355)))
+leg__belly = belly(box(.44,1.02,.12,at=(0,0,-.35)))
+leg__fin = mane(extrude2d([(-.38,0),(.3,0),(.46,.34),(.02,.2),(-.16,.3)],-.04,.04) | rot(90,0,90) | move(0,0,.4))
+leg__thighs = deep(seg(.2,.13,.3,.1,-.12,.72,.34,-.3) | mirror(x))
+leg__shins = scales(seg(.13,.09,.71,.34,-.28,.82,-.12,-.5) | mirror(x))
+leg__claws = horn(cone(.13,.03,.3,segs=5) | rot(78,0,0) | move(.83,-.26,-.53) | mirror(x))
+leg__flames = mane(extrude2d([(0,0),(.3,.05),(.62,.34),(.24,.2)],-.03,.03) | move(.4,.1,.02) | mirror(x))
+
+tail__root = scales(cone(.39,.16,1.0,segs=8) | rot(-90,0,0) | move(0,0,0))
+tail__back = deep(cone(.2,.08,.9,segs=4) | rot(-90,0,0) | move(0,-.02,.2))
+tail__tuft = mane(extrude2d([(-.08,-.1),(.08,-.1),(.4,.42),(.14,.4),(0,.95),(-.14,.4),(-.4,.42)],-.05,.05) | move(0,.52,0))
+tail__blade = mane(extrude2d([(-.08,-.1),(.08,-.1),(.3,.38),(.02,.82),(-.12,.3)],-.05,.05) | rot(0,90,0) | move(0,.53,0))

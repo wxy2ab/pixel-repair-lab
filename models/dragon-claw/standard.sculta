@@ -1,0 +1,17 @@
+# title 军旗 / War standard
+# A tall field banner with a gold claw mark. Metres, Z up, facing -Y, foot on
+# Z=0, 2.4 m tall. `root` is pole and gold, `trim` is the army cloth.
+def oak(m) = m | mat("dark wood", color=(.42,.28,.17), roughness=.85)
+def stone(m) = m | mat("base", color=(.6,.6,.66), roughness=.9)
+def cloth(m) = m | mat("army cloth", color=(.22,.46,.9), roughness=.8)
+def hem(m) = m | mat("army hem", color=(.15,.33,.7), roughness=.8)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+root__base = stone(cone(.24,.17,.16,segs=6,at=(0,0,.08)))
+root__pole = oak(cyl(.05,2.2,segs=5,at=(0,0,1.2)))
+root__arm = oak(box(.92,.07,.07,at=(0,-.04,2.1)))
+root__tip = gold(cone(.1,0,.26,segs=4,at=(0,0,2.4)))
+trim__cloth = cloth(extrude2d([(-.4,0),(.4,0),(.4,-1.1),(0,-.88),(-.4,-1.1)],-.02,.02) | rot(90,0,0) | move(0,-.1,2.08))
+trim__hem = hem(box(.82,.05,.1,at=(0,-.1,2.03)))
+def nail(m) = m | rot(90,0,0) | move(0,-.13,1.62)
+root__markMid = gold(nail(extrude2d([(-.05,.2),(.05,.2),(0,-.26)],-.015,.015)))
+root__markSide = gold(nail(extrude2d([(.12,.18),(.21,.14),(.09,-.2)],-.015,.015)) | mirror(x))

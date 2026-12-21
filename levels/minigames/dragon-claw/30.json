@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-30",
+  "game": "dragon-claw",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "龙爪加冕",
+    "en": "Crown of the Claw"
+  }
+}

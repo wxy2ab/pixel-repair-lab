@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-26",
+  "game": "dragon-claw",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "极寒孤军",
+    "en": "Alone in the frost"
+  }
+}

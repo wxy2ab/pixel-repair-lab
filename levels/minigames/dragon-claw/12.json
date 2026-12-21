@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-12",
+  "game": "dragon-claw",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "三路并进",
+    "en": "Three columns"
+  }
+}

@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'dragon-claw',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -77,6 +77,11 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     const whirlwind = screen.getByRole('button', { name: /^旋风斩/ })
     await whirlwind.tap()
     await expect(whirlwind).toHaveAttribute('data-cooling', 'true')
+  } else if (game === 'dragon-claw') {
+    await screen.getByRole('button', { name: '开战' }).tap()
+    await screen.getByRole('button', { name: '空地 1', exact: true }).tap()
+    await screen.getByRole('button', { name: /^龙爪兵营/ }).tap()
+    await expect(screen.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
   } else if (game === 'gate-legion') {
     await screen.getByRole('button', { name: '带队出发' }).tap()
     await screen.getByRole('button', { name: '暂停' }).tap()
@@ -98,11 +103,17 @@ for (const device of [
       test.setTimeout(180_000)
       if (!device.native) await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
       for (const id of games) await test.step(id, async () => {
-        await page.goto('/#minigames/' + id + (id === '1024' || id === 'lantern-hop' ? '' : '/1'))
         const player = page.locator('.mini-game-screen, .open-game-player')
+        await page.goto('/#minigames')
+        await expect(player).toHaveCount(0)
+        await page.goto('/#minigames/' + id + (id === '1024' || id === 'lantern-hop' ? '' : '/1'))
+        // Some games scroll themselves into view as they appear, and a finger already on its way would miss the button.
+        // Without a graphics card a 3D scene takes over five seconds to appear, and the change to fullscreen up to seven.
+        await expect(player).toBeVisible({ timeout: 30_000 })
+        await expect(page.locator('.mini-workbench .loading')).toHaveCount(0, { timeout: 30_000 })
         await player.getByRole('button', { name: '全屏', exact: true }).tap()
         await expect(player).toHaveAttribute('data-fullscreen', 'true')
-        if (device.native) await expect.poll(() => player.evaluate(el => document.fullscreenElement === el)).toBe(true)
+        if (device.native) await expect.poll(() => player.evaluate(el => document.fullscreenElement === el), { timeout: 30_000 }).toBe(true)
         const bounds = await player.evaluate(el => {
           const { width, height } = el.getBoundingClientRect()
           return [Math.abs(innerWidth - width), Math.abs(innerHeight - height), el.scrollWidth - el.clientWidth]

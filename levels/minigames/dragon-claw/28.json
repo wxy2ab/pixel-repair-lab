@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-28",
+  "game": "dragon-claw",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "连环火网",
+    "en": "Web of fire"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-43",
+  "game": "dragon-claw",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "罡风龙骨",
+    "en": "Dragon bones in the gale"
+  }
+}

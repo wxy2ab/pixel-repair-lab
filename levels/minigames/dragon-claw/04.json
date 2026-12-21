@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-04",
+  "game": "dragon-claw",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "拆了也有效",
+    "en": "Learned for good"
+  }
+}

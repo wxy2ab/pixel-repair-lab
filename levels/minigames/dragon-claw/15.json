@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-15",
+  "game": "dragon-claw",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "残墙缺口",
+    "en": "The gap in the wall"
+  }
+}

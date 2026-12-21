@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-52",
+  "game": "dragon-claw",
+  "order": 52,
+  "scenario": 52,
+  "title": {
+    "zh": "雷泽陨星",
+    "en": "Thunder on the marsh"
+  }
+}

@@ -1,0 +1,54 @@
+# title 龙爪核心 / Dragon claw core
+# The heart of an army: a scaled dragon foot planted on a stepped plinth, four
+# talons closing around a glowing orb. Metres, Z up, facing -Y, plinth on Z=0,
+# 3.3 m tall. `root` is stone, scale and gold, `trim` takes the army colour,
+# `orb` is centred on its own origin and floats at Z=1.95.
+def stone(m) = m | mat("plinth", color=(.62,.62,.68), roughness=.85)
+def slate(m) = m | mat("plinth shade", color=(.42,.43,.5), roughness=.85)
+def scale_(m) = m | mat("claw scale", color=(.36,.38,.46), metallic=.3, roughness=.5)
+def ivory(m) = m | mat("talon", color=(.97,.92,.78), roughness=.5)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def army(m) = m | mat("army colour", color=(.22,.46,.9), roughness=.6)
+def lit(m) = m | mat("orb", color=(.4,.78,1), emissive=(.3,.7,1))
+def core_(m) = m | mat("orb heart", color=(.9,.98,1), emissive=(.9,.98,1))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+
+root__step = slate(cyl(1.75,.3,segs=8,at=(0,0,.15)) | rot(0,0,22.5))
+root__plinth = stone(cone(1.45,1.25,.4,segs=8,at=(0,0,.48)) | rot(0,0,22.5))
+trim__band = army(cyl(1.31,.14,segs=8,at=(0,0,.72)) | rot(0,0,22.5))
+root__ring = gold(cyl(1.14,.1,segs=8,at=(0,0,.82)) | rot(0,0,22.5))
+# The palm the talons grow from.
+root__palm = scale_(cone(1,.55,.42,segs=8,at=(0,0,1.03)))
+# One toe: two scaled joints and a long ivory talon curling over the orb.
+def toe(a) = seg(.3,.27,0,-.62,1.05,0,-1.12,1.45) | rot(0,0,a)
+def knuckle(a) = seg(.27,.2,0,-1.1,1.42,0,-1.14,2.1) | rot(0,0,a)
+def talon(a) = seg(.21,.13,0,-1.15,2.05,0,-.98,2.72,5) | rot(0,0,a)
+def tip(a) = seg(.13,.01,0,-.99,2.68,0,-.42,3.2,5) | rot(0,0,a)
+root__toeA = scale_(toe(-52))
+root__toeB = scale_(toe(52))
+root__toeC = scale_(toe(128))
+root__toeD = scale_(toe(-128))
+root__knuckleA = scale_(knuckle(-52))
+root__knuckleB = scale_(knuckle(52))
+root__knuckleC = scale_(knuckle(128))
+root__knuckleD = scale_(knuckle(-128))
+root__talonA = ivory(talon(-52))
+root__talonB = ivory(talon(52))
+root__talonC = ivory(talon(128))
+root__talonD = ivory(talon(-128))
+root__tipA = ivory(tip(-52))
+root__tipB = ivory(tip(52))
+root__tipC = ivory(tip(128))
+root__tipD = ivory(tip(-128))
+# Gold cuffs where scale meets talon.
+def cuff(a) = cyl(.25,.1,segs=6) | rot(3,0,0) | move(0,-1.145,2.06) | rot(0,0,a)
+root__cuffA = gold(cuff(-52))
+root__cuffB = gold(cuff(52))
+root__cuffC = gold(cuff(128))
+root__cuffD = gold(cuff(-128))
+orb__shell = lit(revolve([(0,-.72),(.42,-.56),(.68,-.2),(.68,.2),(.42,.56),(0,.72)],segs=8))
+orb__heart = core_(cyl(.72,.12,segs=8))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-22",
+  "game": "dragon-claw",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "爆弹狂潮",
+    "en": "Imp tide"
+  }
+}
