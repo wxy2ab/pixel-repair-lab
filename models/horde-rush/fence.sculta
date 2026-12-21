@@ -1,0 +1,5 @@
+# title 矮石墙 / Low stone fence
+def stone(m) = m | mat("stone", color=(.82,.81,.82), roughness=.95)
+def pale(m) = m | mat("pale stone", color=(.94,.92,.88), roughness=.95)
+root__row = stone(box(.62,.5,.4) | bevel(all,.06) | move(-.68,0,.2) | add(box(.7,.54,.44) | bevel(all,.06) | move(.02,0,.22)) | add(box(.6,.5,.38) | bevel(all,.06) | move(.7,0,.19)))
+root__caps = pale(box(.8,.46,.24) | bevel(all,.05) | move(-.42,0,.52) | add(box(.74,.46,.22) | bevel(all,.05) | move(.46,0,.53)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-41",
+  "game": "horde-rush",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "超难 · 末日河湾",
+    "en": "Extreme · Doomwater Bend"
+  }
+}

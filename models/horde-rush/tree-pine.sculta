@@ -1,0 +1,13 @@
+# title 松树 / Pine
+# snow is a joint of its own, so that the same tree serves the valley and the snowfield.
+def needle(m) = m | mat("needles", color=(.24,.58,.42), roughness=.95)
+def light(m) = m | mat("young needles", color=(.36,.7,.46), roughness=.95)
+def bark(m) = m | mat("bark", color=(.5,.35,.27), roughness=.95)
+def snow(m) = m | mat("snow", color=(1,1,1), roughness=.9)
+root__trunk = bark(cone(.22,.16,.8,segs=6) | move(0,0,.4))
+root__low = needle(revolve([(1.12,.62),(.94,.9),(.34,1.8)],segs=8))
+root__mid = light(revolve([(.88,1.44),(.74,1.68),(.24,2.5)],segs=8))
+root__top = needle(revolve([(.62,2.16),(.5,2.4),(.03,3.5)],segs=8))
+snow__low = snow(revolve([(.98,1.0),(.62,1.5),(.3,1.6)],segs=8))
+snow__mid = snow(revolve([(.76,1.76),(.46,2.26),(.2,2.34)],segs=8))
+snow__top = snow(revolve([(.52,2.5),(.24,3.1),(.02,3.62)],segs=8))

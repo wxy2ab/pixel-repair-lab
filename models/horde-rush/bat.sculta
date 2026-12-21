@@ -1,0 +1,18 @@
+# title 蝠翼小魔 / Imp bat
+# A furry pink ball with two eyes, two fangs and a pair of flapping wings. Its middle is at Z=.4.
+def fur(m) = m | mat("fur", color=(.95,.36,.62), roughness=.9)
+def wing(m) = m | mat("wing", color=(.55,.2,.5), roughness=.85)
+def bone(m) = m | mat("bone", color=(1,.62,.8), roughness=.8)
+def white(m) = m | mat("eye white", color=(1,.98,.88), roughness=.5, emissive=(.3,.29,.24))
+def dark(m) = m | mat("eye", color=(.16,.08,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+
+body__ball = fur(revolve([(.09,.12),(.23,.24),(.27,.42),(.2,.6),(.07,.69)],segs=8) | rot(0,0,22.5) | scale(1,.95,1))
+body__ears = fur(cone(.09,.01,.26,segs=4) | rot(-10,24,0) | move(.14,.02,.68) | mirror(x))
+body__eyes = white(cone(.085,.065,.05,segs=6) | rot(88,0,-16) | move(.1,-.215,.46) | mirror(x))
+body__pupils = dark(box(.05,.03,.08) | rot(-2,0,16) | move(.09,-.265,.45) | mirror(x))
+body__fangs = white(cone(.03,.006,.09,segs=4) | rot(180,0,0) | move(.05,-.235,.31) | mirror(x))
+body__feet = wing(cone(.045,.03,.1,segs=4) | move(.08,.02,.1) | mirror(x))
+wing__skin = wing(extrude2d([(.2,-.1),(.42,-.2),(.86,-.08),(.76,.08),(.62,.04),(.52,.2),(.38,.12),(.24,.2)],-.015,.015) | move(0,0,.46) | mirror(x))
+wing__arm = bone(box(.44,.045,.05) | rot(0,0,-20) | move(.38,-.15,.47) | add(box(.3,.04,.045) | rot(0,0,14) | move(.7,-.14,.47)) | mirror(x))
+wing__pivot = pivot() | move(.2,0,.46)

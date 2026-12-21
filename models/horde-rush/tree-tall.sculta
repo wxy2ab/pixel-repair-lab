@@ -1,0 +1,9 @@
+# title 白桦 / Birch
+def leaf(m) = m | mat("leaves", color=(.66,.84,.36), roughness=.95)
+def light(m) = m | mat("sunlit leaves", color=(.84,.94,.48), roughness=.95)
+def bark(m) = m | mat("bark", color=(.97,.95,.9), roughness=.95)
+def dark(m) = m | mat("bark marks", color=(.36,.32,.34), roughness=.95)
+root__trunk = bark(cone(.17,.1,2.2,segs=6) | move(0,0,1.1))
+root__marks = dark(box(.2,.06,.08) | move(.02,-.14,.7) | add(box(.18,.06,.07) | move(-.03,-.13,1.1)))
+root__crown = leaf(revolve([(.24,1.3),(.72,1.9),(.76,2.8),(.46,3.6),(.08,4.0)],segs=7))
+root__tuft = light(revolve([(.2,0),(.44,.3),(.36,.8),(.08,1.06)],segs=6) | move(-.24,-.34,2.5))

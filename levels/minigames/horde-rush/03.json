@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-03",
+  "game": "horde-rush",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "学习 · 别挡在路上",
+    "en": "Lessons · Out of the Way"
+  }
+}

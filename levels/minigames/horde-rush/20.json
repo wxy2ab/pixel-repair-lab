@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-20",
+  "game": "horde-rush",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "简单 · 斜渡河",
+    "en": "Easy · Slant Ford"
+  }
+}

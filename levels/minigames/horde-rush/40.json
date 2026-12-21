@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-40",
+  "game": "horde-rush",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "困难 · 赤水渡",
+    "en": "Hard · Redwater Ford"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-12",
+  "game": "horde-rush",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "简单 · 双桥镇",
+    "en": "Easy · Twin Bridges"
+  }
+}

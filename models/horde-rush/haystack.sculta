@@ -1,0 +1,5 @@
+# title 草垛 / Haystack
+def hay(m) = m | mat("hay", color=(1,.84,.42), roughness=.95)
+def band(m) = m | mat("band", color=(.82,.62,.3), roughness=.95)
+root__pile = hay(revolve([(.9,0),(1.0,.5),(.76,1.2),(.1,1.7)],segs=9))
+root__band = band(cone(1.03,1.0,.12,segs=9) | move(0,0,.5))

@@ -1,0 +1,11 @@
+# title 木墙 / Wooden wall
+# One two-metre piece: sharpened logs of uneven height, lashed together. Pieces butt together along X.
+def log(m) = m | mat("log", color=(.8,.55,.33), roughness=.9)
+def pale(m) = m | mat("pale log", color=(.92,.68,.42), roughness=.9)
+def rope(m) = m | mat("rope", color=(1,.88,.6), roughness=.95)
+def dark(m) = m | mat("beam", color=(.55,.35,.22), roughness=.9)
+def stake(r,h,t) = revolve([(r,0),(r,h),(.03,h+t)],segs=6)
+root__logs = log(stake(.27,1.2,.34) | move(-.74,0,0) | add(stake(.27,1.34,.34) | move(.26,.03,0)))
+root__pales = pale(stake(.27,1.4,.34) | move(-.24,-.03,0) | add(stake(.27,1.18,.34) | move(.76,0,0)))
+root__ropes = rope(box(2.02,.6,.12) | move(0,0,.5) | add(box(2.02,.6,.12) | move(0,0,1.02)))
+root__props = dark(box(.16,1.0,.16) | rot(-46,0,0) | move(.5,.5,.4) | mirror(x))

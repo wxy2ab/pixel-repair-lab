@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-24",
+  "game": "horde-rush",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "中等 · 风蚀关",
+    "en": "Medium · Windcut Gate"
+  }
+}

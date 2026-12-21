@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-13",
+  "game": "horde-rush",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "简单 · 岔谷口",
+    "en": "Easy · Forked Vale"
+  }
+}

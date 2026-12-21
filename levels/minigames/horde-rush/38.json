@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-38",
+  "game": "horde-rush",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "困难 · 暗翼",
+    "en": "Hard · The Dark Wing"
+  }
+}

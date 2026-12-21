@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-14",
+  "game": "horde-rush",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "简单 · 石门隘",
+    "en": "Easy · Stonegate Pass"
+  }
+}

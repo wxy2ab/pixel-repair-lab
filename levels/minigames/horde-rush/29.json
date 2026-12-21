@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-29",
+  "game": "horde-rush",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "中等 · 镜湖围城",
+    "en": "Medium · Mirror Lake Siege"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-32",
+  "game": "horde-rush",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "困难 · 黑曜双桥",
+    "en": "Hard · Obsidian Bridges"
+  }
+}

@@ -1,0 +1,19 @@
+# title 爆破气球 / Bomb balloon
+# Fat little balloon, 1.6 m, in blue and white bands with a bomb hung where the basket should be.
+def blue(m) = m | mat("envelope", color=(.28,.6,1), roughness=.7)
+def white(m) = m | mat("band", color=(1,1,1), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.8,.32), metallic=.3, roughness=.45)
+def iron(m) = m | mat("bomb", color=(.26,.26,.4), roughness=.5)
+def glow(m) = m | mat("fuse", color=(1,.72,.25), roughness=.4, emissive=(1,.6,.15))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+
+body__skirt = blue(revolve([(.14,.58),(.36,.8),(.47,1.0)],segs=10))
+body__band = white(revolve([(.47,1.0),(.52,1.16),(.48,1.32)],segs=10))
+body__crown = blue(revolve([(.48,1.32),(.34,1.52),(.1,1.62)],segs=10))
+body__cap = gold(cone(.12,.05,.08,segs=6) | move(0,0,1.65))
+body__ring = gold(cone(.16,.16,.06,segs=8) | move(0,0,.56))
+body__ropes = gold(box(.02,.02,.24) | rot(0,-14,0) | move(.11,0,.43) | mirror(x) | add(box(.02,.02,.24) | rot(-14,0,0) | move(0,.11,.43)))
+body__bomb = iron(revolve([(.1,0),(.22,.12),(.21,.26),(.08,.38)],segs=8))
+body__fuse = glow(cone(.05,.02,.1,segs=5) | move(.06,-.04,.4))
+wing__fin = gold(extrude2d([(.46,-.06),(.74,-.2),(.7,.12),(.46,.12)],-.02,.02) | move(0,0,1.1) | mirror(x))
+wing__pivot = pivot() | move(.46,0,1.1)

@@ -1,0 +1,3 @@
+# title 碎石 / Pebbles
+def rock(m) = m | mat("rock", color=(.88,.88,.9), roughness=.95)
+root__stones = rock(revolve([(.26,0),(.34,.14),(.16,.32)],segs=6) | add(revolve([(.16,0),(.22,.1),(.1,.22)],segs=6) | move(.46,.18,0)) | add(revolve([(.13,0),(.18,.08),(.08,.18)],segs=5) | move(-.32,.34,0)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-28",
+  "game": "horde-rush",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "中等 · 空虚的侧翼",
+    "en": "Medium · The Open Flank"
+  }
+}

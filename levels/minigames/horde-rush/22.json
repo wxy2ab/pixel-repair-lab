@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-22",
+  "game": "horde-rush",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "中等 · 冰河双渡",
+    "en": "Medium · Frozen Fords"
+  }
+}

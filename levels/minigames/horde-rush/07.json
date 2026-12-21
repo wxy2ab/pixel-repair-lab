@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-07",
+  "game": "horde-rush",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "学习 · 盾阵与护罩",
+    "en": "Lessons · Shields and Wards"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-36",
+  "game": "horde-rush",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "困难 · 雪线盘道",
+    "en": "Hard · Snowline Switchback"
+  }
+}
