@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-47",
+  "game": "horde-rush",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "超难 · 三界联军",
+    "en": "Extreme · Host of Three Realms"
+  }
+}

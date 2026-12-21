@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-19",
+  "game": "horde-rush",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "简单 · 月牙湖",
+    "en": "Easy · Crescent Lake"
+  }
+}

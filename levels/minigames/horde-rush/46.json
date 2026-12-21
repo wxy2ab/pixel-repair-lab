@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-46",
+  "game": "horde-rush",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "超难 · 通天九折",
+    "en": "Extreme · Ninefold Stair"
+  }
+}

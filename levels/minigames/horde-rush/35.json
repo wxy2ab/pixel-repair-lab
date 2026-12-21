@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-35",
+  "game": "horde-rush",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "困难 · 碎星原",
+    "en": "Hard · Shattered Stars"
+  }
+}

@@ -1,0 +1,8 @@
+# title 冰霜雷 / Frost mine
+def shell1(m) = m | mat("shell", color=(.46,.78,1), roughness=.6)
+def white(m) = m | mat("frost", color=(.94,1,1), roughness=.7)
+def glow(m) = m | mat("ice", color=(.62,1,1), roughness=.3, emissive=(.45,.9,1))
+root__rim = white(revolve([(.58,0),(.64,.07),(.5,.16)],segs=8))
+root__shell = shell1(revolve([(.48,.1),(.38,.24),(.18,.3)],segs=8))
+root__shards = glow(cone(.13,.01,.52,segs=5) | rot(0,24,0) | move(.24,0,.44) | mirror(x) | add(cone(.13,.01,.52,segs=5) | rot(-24,0,0) | move(0,.24,.44) | mirror(y)))
+root__tip = glow(cone(.14,.01,.6,segs=5) | move(0,0,.54))

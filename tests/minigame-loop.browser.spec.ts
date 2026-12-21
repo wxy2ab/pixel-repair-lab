@@ -50,7 +50,7 @@ test('a pinned game keeps its level, record and place in the campaign across vis
   await page.goto('/#minigames')
   const group = page.getByRole('group', { name: '游戏分类' })
   const cards = page.locator('.mini-card')
-  await expect(cards).toHaveCount(32)
+  await expect(cards).toHaveCount(34)
   await group.getByRole('button', { name: '牌类' }).click()
   await expect(cards).toHaveCount(10)
   for (const id of ['bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem']) {

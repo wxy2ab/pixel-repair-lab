@@ -1,0 +1,9 @@
+# title 倒木 / Fallen trunk
+# Two metres of a trunk along X; pieces join to the width of the road. .7 m high, so that runners can leap it.
+def bark(m) = m | mat("bark", color=(.6,.42,.3), roughness=.95)
+def sawn(m) = m | mat("cut wood", color=(.95,.78,.52), roughness=.9)
+def moss(m) = m | mat("moss", color=(.52,.78,.4), roughness=.95)
+root__trunk = bark(cyl(.33,2.04,segs=8) | rot(0,90,0) | move(0,0,.33))
+root__rings = sawn(cyl(.35,.12,segs=8) | rot(0,90,0) | move(-.6,0,.33))
+root__moss = moss(box(.8,.4,.12) | bevel(top_rim,.05) | move(.3,.02,.64))
+root__branch = bark(cone(.1,.05,.5,segs=5) | rot(-50,12,0) | move(.1,.34,.6))

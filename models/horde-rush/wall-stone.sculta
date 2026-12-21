@@ -1,0 +1,8 @@
+# title 石墙 / Stone wall
+def stone(m) = m | mat("stone", color=(.8,.83,.9), roughness=.9)
+def pale(m) = m | mat("pale stone", color=(.93,.94,.97), roughness=.9)
+def dark(m) = m | mat("footing", color=(.62,.65,.74), roughness=.9)
+root__footing = dark(box(2.04,1.14,.34) | bevel(top_rim,.08) | move(0,0,.17))
+root__body = stone(box(2.0,.86,1.1) | move(0,0,.86))
+root__blocks = pale(box(.66,.94,.4) | bevel(all,.06) | move(-.58,0,.66) | add(box(.74,.94,.4) | bevel(all,.06) | move(.5,0,1.14)))
+root__merlons = pale(box(.62,.94,.42) | bevel(all,.07) | move(-.6,0,1.6) | add(box(.62,.94,.42) | bevel(all,.07) | move(.5,0,1.6)))

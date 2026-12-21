@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-49",
+  "game": "horde-rush",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "超难 · 永夜之环",
+    "en": "Extreme · Ring of Endless Night"
+  }
+}

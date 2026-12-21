@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -77,6 +77,14 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     const whirlwind = screen.getByRole('button', { name: /^旋风斩/ })
     await whirlwind.tap()
     await expect(whirlwind).toHaveAttribute('data-cooling', 'true')
+  } else if (game === 'horde-rush') {
+    await screen.getByRole('button', { name: '开战' }).tap()
+    const tower = screen.locator('[data-ware=arrow]')
+    await tower.tap()
+    await expect(tower).toHaveAttribute('aria-pressed', 'true')
+    await expect(screen.getByTestId('horde-rush')).toHaveAttribute('data-tool', 'build')
+    await screen.locator('[data-act=cancel]').tap()
+    await expect(screen.getByTestId('horde-rush')).not.toHaveAttribute('data-tool')
   } else if (game === 'gate-legion') {
     await screen.getByRole('button', { name: '带队出发' }).tap()
     await screen.getByRole('button', { name: '暂停' }).tap()

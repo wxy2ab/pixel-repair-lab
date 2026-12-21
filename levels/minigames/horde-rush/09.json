@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-09",
+  "game": "horde-rush",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "学习 · 天上来客",
+    "en": "Lessons · Company from Above"
+  }
+}

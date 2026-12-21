@@ -1,0 +1,7 @@
+# title 桥栏 / Bridge rail
+# Two metres of parapet along X, standing on the edge of a causeway.
+def stone(m) = m | mat("stone", color=(.86,.85,.86), roughness=.95)
+def dark(m) = m | mat("footing", color=(.66,.66,.72), roughness=.95)
+root__sill = dark(box(2.04,.5,.24) | move(0,0,.12))
+root__posts = stone(box(.4,.46,.8) | bevel(all,.06) | move(-.8,0,.5) | add(cone(.28,.1,.2,segs=4) | rot(0,0,45) | move(-.8,0,.98)))
+root__rail = stone(box(1.7,.28,.22) | move(.2,0,.66) | add(box(.18,.24,.4) | move(-.1,0,.4)) | add(box(.18,.24,.4) | move(.5,0,.4)))

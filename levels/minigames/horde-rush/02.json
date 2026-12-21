@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-02",
+  "game": "horde-rush",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "学习 · 开营出兵",
+    "en": "Lessons · Open the Gates"
+  }
+}

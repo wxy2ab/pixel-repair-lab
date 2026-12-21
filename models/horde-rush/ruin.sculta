@@ -1,0 +1,7 @@
+# title 残柱 / Ruined column
+def stone(m) = m | mat("stone", color=(1,.92,.76), roughness=.95)
+def shade(m) = m | mat("shaded stone", color=(.86,.74,.58), roughness=.95)
+root__base = shade(box(1.3,1.3,.36) | bevel(top_rim,.08) | move(0,0,.18))
+root__column = stone(cone(.46,.4,1.9,segs=8) | move(0,0,1.3))
+root__break = stone(cone(.4,.2,.4,segs=6) | rot(0,16,0) | move(.06,0,2.36))
+root__drum = stone(cyl(.42,.8,segs=8) | rot(0,90,20) | move(1.3,-.6,.42))

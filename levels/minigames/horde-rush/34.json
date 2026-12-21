@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-34",
+  "game": "horde-rush",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "困难 · 铁门关",
+    "en": "Hard · Irongate"
+  }
+}

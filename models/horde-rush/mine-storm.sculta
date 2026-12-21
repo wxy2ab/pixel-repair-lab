@@ -1,0 +1,8 @@
+# title 奥术雷 / Storm mine
+def shell1(m) = m | mat("shell", color=(.62,.4,.98), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.8,.32), metallic=.3, roughness=.45)
+def glow(m) = m | mat("orb", color=(.95,.75,1), roughness=.3, emissive=(.85,.5,1))
+root__rim = gold(revolve([(.58,0),(.64,.08),(.5,.16)],segs=8))
+root__shell = shell1(revolve([(.48,.1),(.34,.26),(.16,.32)],segs=8))
+root__prongs = gold(cone(.06,.02,.56,segs=5) | rot(0,-22,0) | move(.38,0,.42) | mirror(x) | add(cone(.06,.02,.56,segs=5) | rot(22,0,0) | move(0,.38,.42) | mirror(y)))
+root__orb = glow(revolve([(.03,0),(.18,.14),(.18,.26),(.03,.4)],segs=7) | move(0,0,.44))

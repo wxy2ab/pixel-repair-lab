@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-48",
+  "game": "horde-rush",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "超难 · 龙焰侧翼",
+    "en": "Extreme · Dragonfire Flank"
+  }
+}

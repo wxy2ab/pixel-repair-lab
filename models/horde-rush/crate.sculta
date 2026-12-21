@@ -1,0 +1,7 @@
+# title 空投箱 / Supply crate
+def wood(m) = m | mat("wood", color=(.86,.62,.36), roughness=.85)
+def beam(m) = m | mat("beam", color=(.6,.4,.26), roughness=.85)
+def gold(m) = m | mat("gold", color=(1,.8,.32), metallic=.3, roughness=.45)
+root__box = wood(box(.8,.8,.7) | move(0,0,.36))
+root__edges = beam(box(.12,.86,.76) | move(.38,0,.38) | mirror(x) | add(box(.86,.12,.76) | move(0,.38,.38) | mirror(y)))
+root__lock = gold(box(.2,.1,.2) | move(0,-.46,.44))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-17",
+  "game": "horde-rush",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "简单 · 三岔驿",
+    "en": "Easy · Three Roads Inn"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-30",
+  "game": "horde-rush",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "中等 · 断桥口",
+    "en": "Medium · Broken Bridge"
+  }
+}

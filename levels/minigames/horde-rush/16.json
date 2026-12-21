@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-16",
+  "game": "horde-rush",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "简单 · 九曲坡",
+    "en": "Easy · Switchback Hill"
+  }
+}

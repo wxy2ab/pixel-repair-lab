@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-31",
+  "game": "horde-rush",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "困难 · 熔流弯",
+    "en": "Hard · Cinder Bend"
+  }
+}

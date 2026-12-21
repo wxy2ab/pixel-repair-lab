@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-42",
+  "game": "horde-rush",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "超难 · 万军双渡",
+    "en": "Extreme · Ten Thousand Cross"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-43",
+  "game": "horde-rush",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "超难 · 神陨裂谷",
+    "en": "Extreme · Godfall Rift"
+  }
+}

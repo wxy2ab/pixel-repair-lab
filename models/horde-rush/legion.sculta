@@ -1,0 +1,19 @@
+# title 盾阵兵 / Shield legionary
+# The body only: its big shield is a model of its own, because every place in the square holds it another way.
+def skin(m) = m | mat("skin", color=(.9,.3,.34), roughness=.8)
+def plate(m) = m | mat("plate", color=(.72,.17,.24), metallic=.2, roughness=.5)
+def bronze(m) = m | mat("bronze", color=(.98,.7,.32), metallic=.3, roughness=.45)
+def cloth(m) = m | mat("cloth", color=(.32,.16,.34), roughness=.85)
+def glow(m) = m | mat("glow", color=(1,.86,.4), roughness=.5, emissive=(.8,.62,.2))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+
+body__trunk = plate(revolve([(.17,.2),(.26,.32),(.285,.52),(.18,.68)],segs=8) | rot(0,0,22.5) | scale(1,.9,1))
+body__skirt = cloth(cone(.29,.23,.12,segs=8) | rot(0,0,22.5) | move(0,0,.25))
+body__belt = bronze(cone(.285,.285,.05,segs=8) | rot(0,0,22.5) | scale(1,.92,1) | move(0,0,.36))
+body__helm = bronze(revolve([(.2,.62),(.225,.7),(.215,.84),(.09,.98)],segs=8) | rot(0,0,22.5))
+body__face = cloth(box(.27,.05,.09) | move(0,-.195,.74))
+body__eyes = glow(box(.055,.03,.045) | move(.065,-.225,.745) | mirror(x))
+body__crest = plate(extrude2d([(-.2,0),(.2,0),(.24,.1),(.08,.2),(-.14,.17),(-.24,.05)],-.035,.035) | rot(90,0,-90) | move(0,.01,.92))
+leg__shin = bronze(cone(.07,.085,.18,segs=5) | move(.11,0,.14) | mirror(x))
+leg__foot = cloth(cone(.09,.06,.08,segs=6) | scale(1,1.4,1) | move(.11,-.035,.04) | mirror(x))
+leg__pivot = pivot() | move(.11,0,.25)

@@ -1,0 +1,7 @@
+# title 塔盾 / Tower shield
+# Held upright facing -Y with its lower edge at Z=0; the renderer lays it flat over the heads inside the square.
+def red(m) = m | mat("field", color=(.93,.24,.27), roughness=.7)
+def bronze(m) = m | mat("bronze", color=(1,.74,.34), metallic=.3, roughness=.45)
+root__board = red(extrude2d([(-.33,.05),(0,-.05),(.33,.05),(.33,.12),(0,.02),(-.33,.12)],0,.84))
+root__rim = bronze(extrude2d([(-.36,.045),(0,-.06),(.36,.045),(.36,.13),(0,.025),(-.36,.13)],0,.07) | add(extrude2d([(-.36,.045),(0,-.06),(.36,.045),(.36,.13),(0,.025),(-.36,.13)],.8,.88)))
+root__boss = bronze(cone(.13,.05,.09,segs=6) | rot(90,0,0) | move(0,-.07,.44))

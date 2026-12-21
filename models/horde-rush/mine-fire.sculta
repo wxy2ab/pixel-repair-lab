@@ -1,0 +1,7 @@
+# title 烈焰雷 / Fire mine
+def clay(m) = m | mat("jar", color=(1,.6,.28), roughness=.75)
+def iron(m) = m | mat("iron", color=(.36,.3,.36), metallic=.3, roughness=.5)
+def fire(m) = m | mat("fire", color=(1,.72,.22), roughness=.4, emissive=(1,.6,.14))
+root__rim = iron(revolve([(.56,0),(.62,.08),(.5,.16)],segs=9))
+root__jars = clay(revolve([(.14,0),(.22,.1),(.18,.26),(.1,.32)],segs=7) | move(.28,-.16,.12) | mirror(x) | add(revolve([(.14,0),(.22,.1),(.18,.26),(.1,.32)],segs=7) | move(0,.3,.12)))
+root__flames = fire(revolve([(.03,0),(.1,.1),(.01,.32)],segs=5) | move(.28,-.16,.42) | mirror(x) | add(revolve([(.03,0),(.1,.1),(.01,.32)],segs=5) | move(0,.3,.42)))

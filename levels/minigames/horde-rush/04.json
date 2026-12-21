@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-04",
+  "game": "horde-rush",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "学习 · 一堵及时的墙",
+    "en": "Lessons · A Wall in Time"
+  }
+}

@@ -1,0 +1,155 @@
+// The look every model shares: plain diffuse colour, a pale rim against the sky, glowing faces, and a small vertex shader that
+// lets a whole army run with one draw call per kind of runner.
+import * as THREE from 'three'
+import type { UnitKind } from './types'
+
+const VERT = /* glsl */`
+attribute float aGlow;
+varying float vGlow;
+`
+const FRAG = /* glsl */`
+varying float vGlow;
+uniform vec3 uRim;
+`
+function finish(shader: THREE.WebGLProgramParametersWithUniforms, rim: { value: THREE.Color }) {
+  shader.uniforms.uRim = rim
+  shader.vertexShader = VERT + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;')
+  shader.fragmentShader = FRAG + shader.fragmentShader
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow * 0.62;')
+    .replace('#include <opaque_fragment>', `float rimK = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
+outgoingLight += uRim * rimK * rimK * rimK * (0.4 + 0.6 * clamp(normal.y, 0.0, 1.0)) * (1.0 - vGlow);
+#include <opaque_fragment>`)
+}
+/** Buildings, scenery and everything else that stands still. */
+export function stillMaterial(rim: { value: THREE.Color }) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true })
+  mat.onBeforeCompile = s => finish(s, rim)
+  mat.customProgramCacheKey = () => 'hr-still'
+  return mat
+}
+
+/** What a copy of a still model carries: place and heading; pitch, roll, size and height; tint and how white-hot it flashes. */
+export const PROP = [['iPos', 4], ['iPose', 4], ['iTint', 4]] as const
+const PLACED = /* glsl */`
+attribute vec4 iPos;
+attribute vec4 iPose;
+attribute vec4 iTint;
+uniform float uTime;
+uniform float uSway;
+void placed(inout vec3 p, inout vec3 n) {
+  p *= iPose.z; p.y *= iPose.w;
+  p.x += sin(uTime * 1.4 + iPos.x * 0.35 + iPos.z * 0.22) * uSway * p.y * p.y;
+  float c = cos(iPose.y), s = sin(iPose.y);
+  p.xy = vec2(c * p.x - s * p.y, s * p.x + c * p.y); n.xy = vec2(c * n.x - s * n.y, s * n.x + c * n.y);
+  c = cos(iPose.x); s = sin(iPose.x);
+  p.yz = vec2(c * p.y - s * p.z, s * p.y + c * p.z); n.yz = vec2(c * n.y - s * n.z, s * n.y + c * n.z);
+  c = cos(iPos.w); s = sin(iPos.w);
+  p.xz = vec2(c * p.x + s * p.z, c * p.z - s * p.x); n.xz = vec2(c * n.x + s * n.z, c * n.z - s * n.x);
+  p += iPos.xyz;
+}
+`
+/** Many copies of a still model: trees, shields, walls, arrows. `sway` lets the wind move it; `cap` settles on whatever faces the sky, as snow or moss does. */
+export function propMaterial(rim: { value: THREE.Color }, time: { value: number }, sway = 0, cap?: { color: string; amount: number }) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), uSway = { value: sway }
+  const uCap = { value: cap ? new THREE.Vector4(...new THREE.Color(cap.color).toArray(), cap.amount) : new THREE.Vector4(0, 0, 0, 0) }
+  mat.onBeforeCompile = s => {
+    finish(s, rim)
+    s.uniforms.uTime = time
+    s.uniforms.uSway = uSway
+    s.uniforms.uCap = uCap
+    s.fragmentShader = 'uniform vec4 uCap;\nvarying float vUp;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uCap.rgb, uCap.a * smoothstep(0.5, 0.78, vUp));')
+    s.vertexShader = 'varying float vUp;\n' + PLACED + s.vertexShader
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal;\nvec3 posed = position;\nplaced(posed, objectNormal);\nvUp = objectNormal.y;')
+      .replace('#include <begin_vertex>', 'vec3 transformed = posed;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= iTint.rgb;\nvGlow = max(vGlow, iTint.a);')
+  }
+  mat.customProgramCacheKey = () => 'hr-prop'
+  return mat
+}
+/** Lets the copies throw shadows from where they really stand. */
+export function propDepth(time: { value: number }) {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), uSway = { value: 0 }
+  mat.onBeforeCompile = s => {
+    s.uniforms.uTime = time
+    s.uniforms.uSway = uSway
+    s.vertexShader = PLACED + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position, unusedNormal = vec3(0.0, 1.0, 0.0);\nplaced(transformed, unusedNormal);')
+  }
+  mat.customProgramCacheKey = () => 'hr-prop-depth'
+  return mat
+}
+
+/** How a kind of body runs: swing of legs and arms, bounce, roll, forward lean, wing beat, and metres per full cycle. */
+export interface Gait { leg: number; arm: number; bob: number; roll: number; lean: number; flap: number; stride: number; gallop?: number }
+const run = (stride: number, o: Partial<Gait> = {}): Gait => ({ leg: .85, arm: .6, bob: .07, roll: .05, lean: .14, flap: 0, stride, ...o })
+export const GAITS: Record<UnitKind, Gait> = {
+  grunt: run(1.5, { bob: .1, roll: .1 }), runner: run(1.75, { leg: 1.05, arm: .9, bob: .13, roll: .06, lean: .32 }),
+  legion: run(1.35, { leg: .7, arm: 0, bob: .045, roll: .03, lean: .05 }), acolyte: run(1.4, { leg: .6, arm: .25, bob: .06, roll: .05, lean: .08 }),
+  rider: run(3.1, { leg: 0, arm: .1, bob: .16, roll: .02, lean: .06, gallop: .75 }), brute: run(1.9, { leg: .7, arm: .5, bob: .07, roll: .12, lean: .1 }),
+  ogre: run(3.2, { leg: .62, arm: .5, bob: .12, roll: .13, lean: .08 }), golem: run(4.2, { leg: .5, arm: .4, bob: .14, roll: .12, lean: .06 }),
+  titan: run(6.4, { leg: .46, arm: .32, bob: .18, roll: .08, lean: .05 }), ram: run(2.4, { leg: 0, arm: 0, bob: .02, roll: .012, lean: 0 }),
+  wagon: run(2.8, { leg: 0, arm: 0, bob: .02, roll: .012, lean: 0 }),
+  bat: run(1.7, { leg: .2, arm: .1, bob: .16, roll: .06, lean: .2, flap: .85 }), gargoyle: run(2.2, { leg: .15, arm: .1, bob: .2, roll: .05, lean: .24, flap: .7 }),
+  drake: run(5, { leg: .1, arm: .1, bob: .4, roll: .05, lean: .04, flap: .55 }),
+  footman: run(1.5, { arm: .3 }), warrior: run(1.55, { bob: .09, roll: .08, arm: .4 }), knight: run(3.2, { leg: 0, arm: .06, bob: .16, roll: .02, lean: .05, gallop: .8 }),
+  mech: run(2.9, { leg: .55, arm: .45, bob: .09, roll: .1, lean: .05 }), spellblade: run(1.6, { arm: .35, bob: .06, lean: .2 }),
+  arcknight: run(3.4, { leg: 0, arm: .05, bob: .17, roll: .02, lean: .05, gallop: .8 }),
+  balloon: run(3, { leg: 0, arm: 0, bob: .22, roll: .07, lean: .05 }), eagle: run(2.4, { leg: 0, arm: 0, bob: .2, roll: .08, lean: .12, flap: .8 }),
+  griffin: run(3.6, { leg: 0, arm: 0, bob: .3, roll: .06, lean: .08, flap: .62, gallop: .2 }), hero: run(1.9, { arm: .55, bob: .08, lean: .2 }),
+}
+
+const LIMBS = /* glsl */`
+attribute vec4 aLimb;
+attribute vec4 iPos;
+attribute vec4 iAct;
+attribute vec4 iLook;
+uniform vec4 uGait;
+uniform vec4 uGait2;
+void rx(inout vec3 p, inout vec3 n, float a) { float c = cos(a), s = sin(a); p.yz = vec2(c * p.y - s * p.z, s * p.y + c * p.z); n.yz = vec2(c * n.y - s * n.z, s * n.y + c * n.z); }
+void ry(inout vec3 p, inout vec3 n, float a) { float c = cos(a), s = sin(a); p.xz = vec2(c * p.x + s * p.z, c * p.z - s * p.x); n.xz = vec2(c * n.x + s * n.z, c * n.z - s * n.x); }
+void rz(inout vec3 p, inout vec3 n, float a) { float c = cos(a), s = sin(a); p.xy = vec2(c * p.x - s * p.y, s * p.x + c * p.y); n.xy = vec2(c * n.x - s * n.y, s * n.x + c * n.y); }
+// iAct: phase of the run, how hard it runs, swing of a blow, tumble. iLook: tint and size. uGait: legs, arms, bounce, roll. uGait2: lean, wings, gallop, height.
+void runner(inout vec3 p, inout vec3 n) {
+  float ph = iAct.x, on = iAct.y, hit = iAct.z, code = aLimb.w, side = aLimb.x < 0.0 ? -1.0 : 1.0;
+  p -= aLimb.xyz;
+  if (code > 1.5) {
+    if (code < 2.5) rx(p, n, sin(ph + (side < 0.0 ? 3.14159 : 0.0)) * uGait.x * on);
+    else if (code < 3.5) rx(p, n, sin(ph) * uGait.y * on);
+    else if (code < 4.5) rx(p, n, -sin(ph) * uGait.y * on + hit * 1.5);
+    else if (code < 5.5) rz(p, n, (sin(ph) * uGait2.y + 0.12) * side);
+    else if (code < 6.5) rx(p, n, sin(ph + (side < 0.0 ? 0.7 : 0.0)) * uGait2.z * on);
+    else if (code < 7.5) rx(p, n, sin(ph + 2.5 + (side < 0.0 ? 0.6 : 0.0)) * uGait2.z * on);
+    else if (code < 8.5) { ry(p, n, sin(ph * 0.5) * 0.35); rx(p, n, sin(ph) * 0.12); }
+    else if (code < 9.5) rx(p, n, ph);
+    else if (code < 10.5) rx(p, n, 0.18 + 0.42 * on + sin(ph * 2.0) * 0.12 * on);
+    else if (code < 11.5) p.z += hit * 0.9 + sin(ph * 0.5) * 0.06;
+    else if (code < 12.5) ry(p, n, ph * 0.6);
+  }
+  p += aLimb.xyz;
+  // The whole body leans into the run, rolls from foot to foot and gives a little under its own weight.
+  float beat = uGait2.z > 0.4 ? sin(ph) : abs(sin(ph));
+  float give = (beat - 0.5) * 0.06 * on;
+  p.y *= 1.0 + give; p.xz *= 1.0 - give * 0.5;
+  rx(p, n, uGait2.x * on - hit * 0.18 + (uGait2.z > 0.4 ? cos(ph) * 0.1 * on : 0.0));
+  rz(p, n, sin(ph) * uGait.w * on);
+  p.y += beat * uGait.z * on;
+  if (iAct.w != 0.0) { p.y -= uGait2.w * 0.5; rx(p, n, iAct.w); p.y += uGait2.w * 0.5; }
+  ry(p, n, iPos.w);
+  p = p * iLook.w + iPos.xyz;
+}
+`
+/** A copy of the look for one kind of runner. Every kind shares one program; only the gait numbers differ. */
+export function crowdMaterial(gait: Gait, height: number, rim: { value: THREE.Color }) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true })
+  const uGait = { value: new THREE.Vector4(gait.leg, gait.arm, gait.bob, gait.roll) }, uGait2 = { value: new THREE.Vector4(gait.lean, gait.flap, gait.gallop ?? 0, height) }
+  mat.onBeforeCompile = s => {
+    finish(s, rim)
+    s.uniforms.uGait = uGait
+    s.uniforms.uGait2 = uGait2
+    s.vertexShader = LIMBS + s.vertexShader
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal;\nvec3 posed = position;\nrunner(posed, objectNormal);')
+      .replace('#include <begin_vertex>', 'vec3 transformed = posed;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= iLook.rgb;')
+  }
+  mat.customProgramCacheKey = () => 'hr-crowd'
+  return mat
+}
