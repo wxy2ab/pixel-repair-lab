@@ -18,7 +18,7 @@ import type { Shapes } from './models'
 import { HeroTowersRenderer, type Selection } from './render'
 import shapes from './sculpts.generated.json'
 import { AREA_TEXT, DAMAGE_TEXT, SPEED_TEXT, T, TARGET_TEXT, tauntFor, THEME_TEXT } from './text'
-import { TOWER_ORDER, TOWERS } from './towers'
+import { keptTowers, MIN_TOWERS, TOWER_ORDER, TOWERS } from './towers'
 import type { Difficulty, JamMode, Point, Text, TowerKind } from './types'
 import './hero-towers.css'
 
@@ -76,6 +76,17 @@ function readHero(): HeroId {
 }
 function readTech(): TechLevels {
   try { return JSON.parse(localStorage.getItem(techKey) ?? '{}') ?? {} } catch { return {} }
+}
+// Towers switched off on the start card, per campaign level ('free' for free play).
+const towersOffKey = 'pixel-repair-lab:minigames:hero-towers:towers-off'
+function readTowersOff(): Record<string, TowerKind[]> {
+  try {
+    const all = JSON.parse(localStorage.getItem(towersOffKey) ?? '{}')
+    if (!all || typeof all !== 'object') return {}
+    const out: Record<string, TowerKind[]> = {}
+    for (const [k, v] of Object.entries(all)) if (Array.isArray(v)) out[k] = v.filter((kind): kind is TowerKind => TOWER_ORDER.includes(kind))
+    return out
+  } catch { return {} }
 }
 /** Highest level among the heroes already played. */
 const topHeroLevel = (all: Partial<Record<HeroId, HeroSave>>, except?: HeroId) =>
@@ -224,6 +235,14 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
   const [heroSaves, setHeroSaves] = useState(() => readHeroes())
   const [tech, setTechState] = useState<TechLevels>(() => readTech())
   const [panel, setPanel] = useState<'heroes' | 'workshop' | null>(null)
+  const [towersOffAll, setTowersOffAll] = useState(() => readTowersOff())
+  const offKey = level ? String(level) : 'free'
+  const kept = useMemo(() => keptTowers(def.towers, towersOffAll[offKey]), [def, towersOffAll, offKey])
+  // The engine starts with whatever the start card shows; a change made there reaches the live engine directly.
+  const towersOff = useMemo(() => def.towers.filter(k => !kept.includes(k)), [def, kept])
+  const towersOffRef = useRef(towersOff)
+  // Declared before the game loop's effect, so a new engine reads the current choice.
+  useEffect(() => { towersOffRef.current = towersOff }, [towersOff])
   const [auto, setAutoState] = useState<AutoMode>('off')
   const autoRef = useRef<AutoMode>('off')
   const botRef = useRef<Bot | null>(null)
@@ -262,7 +281,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     const progress = heroProgress(saves, heroId)
     // A hero behind the strongest one catches up faster.
     const xpBoost = heroLevelFor(progress.xp) < topHeroLevel(saves, heroId) - 1 ? 1.5 : 1
-    const engine = new Engine(def, session + 1, { hero: { id: heroId, xp: progress.xp, ranks: progress.ranks, xpBoost }, tech })
+    const engine = new Engine(def, session + 1, { hero: { id: heroId, xp: progress.xp, ranks: progress.ranks, xpBoost }, tech, towersOff: towersOffRef.current })
     const bot = new Bot(engine, autoRef.current === 'off' ? 'all' : autoRef.current)
     botRef.current = bot
     // Experience and ranks go back into the save whenever they change hands: at the end of the level and on leaving it.
@@ -494,6 +513,19 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     setHeroSaves(all)
     setSession(n => n + 1)
     say(T.heroResetDone)
+  }
+  /** Switches a tower off for this level, or back on. At least MIN_TOWERS stay; the choice is kept for next time. */
+  const toggleTower = (kind: TowerKind) => {
+    const on = kept.includes(kind)
+    if (on && kept.length <= Math.min(MIN_TOWERS, def.towers.length)) { playGameSound('blocked'); say(T.towerPickMin(MIN_TOWERS)); return }
+    const off = on ? [...towersOff, kind] : towersOff.filter(k => k !== kind)
+    const all = { ...readTowersOff(), [offKey]: off }
+    if (!off.length) delete all[offKey]
+    try { localStorage.setItem(towersOffKey, JSON.stringify(all)) } catch { /* The choice still holds this visit. */ }
+    setTowersOffAll(all)
+    playGameSound('pick')
+    const e = engineRef.current
+    if (e?.setTowersOff(off)) { botRef.current?.replan(); refresh() }
   }
   const begin = () => {
     setOverlay(null)
@@ -857,6 +889,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     return [...counts]
   }, [def])
   const nextLocked = TOWER_ORDER.find(k => !def.towers.includes(k))
+  const hasFlyers = useMemo(() => def.waves.some(w => w.groups.some(g => ENEMIES[g.kind].flying)), [def])
   const mapEvents = useMemo(() => {
     const out: Text[] = []
     if (def.events.some(ev => ev.kind === 'cave')) out.push(T.eventCave)
@@ -1027,9 +1060,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
               {clearedRank !== undefined && <small className="ht-cleared">{L(DIFFICULTIES[DIFFICULTY_ORDER[clearedRank]].name)}</small>}</dd></div> : null}
           </dl>
           {def.tip && <p className="ht-tip">{L(def.tip)}</p>}
-          <div className="ht-roster"><span>{level ? L(T.towersHere) : L(T.allTowers)}</span>
-            <div>{def.towers.map(kind => <span key={kind} className="ht-tower-dot" style={{ color: TOWERS[kind].color }} title={L(TOWERS[kind].name)}>
-              <GameIcon name={kind} size={18} /></span>)}</div></div>
+          <TowerPicker offered={def.towers} kept={kept} label={level ? L(T.towersHere) : L(T.allTowers)} L={L}
+            flyers={hasFlyers} onToggle={toggleTower} />
           <div className="ht-roster"><span>{L(T.enemiesHere)}</span>
             <div>{firstWave.map(([kind, count]) => <span key={kind} className="ht-chip">{L(ENEMIES[kind].name)}<b>×{count}</b></span>)}</div></div>
           {newcomers.length > 0 && <div className="ht-roster ht-newcomers"><span>{L(T.newEnemies)}</span>
@@ -1084,6 +1116,34 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     </div>}
     {!ui && <p className="ht-loading" role="status">{zh ? '正在搭建战场…' : 'Preparing the battlefield…'}</p>}
   </section>
+}
+
+// ---------------------------------------------------------------- start card
+/** The level's towers on the start card. Each one can be switched off for this level, down to MIN_TOWERS. */
+function TowerPicker({ offered, kept, label, L, flyers, onToggle }: {
+  offered: TowerKind[]; kept: TowerKind[]; label: string; L: (t: Text) => string; flyers: boolean; onToggle: (kind: TowerKind) => void
+}) {
+  const min = Math.min(MIN_TOWERS, offered.length)
+  if (offered.length <= MIN_TOWERS) {
+    return <div className="ht-roster"><span>{label}</span>
+      <div>{offered.map(kind => <span key={kind} className="ht-tower-dot" style={{ color: TOWERS[kind].color }} title={L(TOWERS[kind].name)}>
+        <GameIcon name={kind} size={18} /></span>)}</div></div>
+  }
+  const atMin = kept.length <= min
+  const noAir = flyers && !kept.some(k => TOWERS[k].targets !== 'ground')
+  return <div className="ht-roster ht-tower-pick" data-at-min={atMin || undefined}>
+    <span>{label}<small className="ht-pick-count">{L(T.towerPickCount(kept.length, offered.length))}</small></span>
+    <div role="group" aria-label={label}>{offered.map(kind => {
+      const on = kept.includes(kind)
+      const locked = on && atMin
+      const name = L(TOWERS[kind].name)
+      return <button type="button" key={kind} className="ht-tower-dot" style={{ color: TOWERS[kind].color }} data-off={on ? undefined : true}
+        aria-pressed={on} aria-disabled={locked || undefined} aria-label={name} title={on ? (locked ? name + ' · ' + L(T.towerPickMin(MIN_TOWERS)) : name) : name + ' · ' + L(T.towerLeftOut)}
+        onClick={() => onToggle(kind)}><GameIcon name={kind} size={18} /></button>
+    })}</div>
+    <small className="ht-pick-hint">{L(T.towerPickHint(MIN_TOWERS))}</small>
+    {noAir && <small className="ht-pick-warn" role="status">{L(T.towerNoAir)}</small>}
+  </div>
 }
 
 // ---------------------------------------------------------------- hero bar

@@ -9,10 +9,11 @@ import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
 import { BARRIERS, dragonCost, dragonDuration, HERO_SKILLS, heroLevelFor, HEROES, heroXpFor, type HeroId } from '../src/web/minigames/hero-towers/hero'
 import { DIFFICULTIES, DIFFICULTY_ORDER, DIFFICULTY_TUNE, getLevel, LEVEL_COUNT, LEVEL_TUNE, laneSpread, marchTime, roadFactor, roleOf } from '../src/web/minigames/hero-towers/levels'
 import { distanceToPaths, PAD_RADIUS, pathLength, ROAD_HALF } from '../src/web/minigames/hero-towers/maps'
+import { planRoads, ROAD_KINDS, ROAD_WIDE, type RoadKind } from '../src/web/minigames/hero-towers/roads'
 import { CASTLES, GIANTS, WALL } from '../src/web/minigames/hero-towers/scenery'
 import { TECH, TECH_COSTS, TECH_ORDER, techFor, techSpent } from '../src/web/minigames/hero-towers/tech'
 import { tauntFor } from '../src/web/minigames/hero-towers/text'
-import { NEUTRAL_TOWERS, TOWER_ORDER, TOWERS } from '../src/web/minigames/hero-towers/towers'
+import { keptTowers, MIN_TOWERS, NEUTRAL_TOWERS, TOWER_ORDER, TOWERS } from '../src/web/minigames/hero-towers/towers'
 import type { JamMode, LevelDef } from '../src/web/minigames/hero-towers/types'
 
 const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1))
@@ -1090,4 +1091,99 @@ test('twenty themed chapters shape their maps: winding roads, mountainsides, riv
     }
   }
   for (const [feature, count] of Object.entries(seen)) assert.ok(count >= 6, `only ${count} levels with ${feature}`)
+})
+
+test('roads are drawn wider where there is room, keep off the pads and change surface to suit the land, with planks on every bridge', () => {
+  const byBiome = new Map<string, Set<RoadKind>>()
+  let width = 0, samples = 0
+  for (const level of levels) {
+    const map = level.map
+    const layout = planRoads(map)
+    if (level.number % 10 === 1) assert.deepEqual(planRoads(map), layout, `level ${level.number} plans the same roads twice`)
+    assert.equal(layout.roads.length, map.paths.length)
+    const kinds = new Set<RoadKind>()
+    for (const r of layout.roads) {
+      const pts = map.paths[r.path]
+      for (let s = r.from; s <= r.to; s++) {
+        const half = r.half[s]
+        assert.ok(half >= ROAD_HALF - 1e-9 && half <= ROAD_WIDE + 1e-9, `level ${level.number} road ${r.path} half width ${half}`)
+        assert.ok(ROAD_KINDS.includes(r.kind[s]))
+        kinds.add(r.kind[s])
+        width += half
+        samples++
+        // Only the width the game itself uses may come near a pad; anything wider stops short of its rim.
+        if (half > ROAD_HALF + 1e-9) {
+          map.pads.forEach((pad, i) => {
+            assert.ok(Math.hypot(pad.x - pts[s].x, pad.z - pts[s].z) - PAD_RADIUS >= half + .05, `level ${level.number}: road ${r.path} reaches pad ${i}`)
+          })
+        }
+      }
+    }
+    assert.ok(kinds.size >= 3, `level ${level.number} has only ${[...kinds].join(', ')}`)
+    const seen = byBiome.get(map.biome) ?? new Set<RoadKind>()
+    for (const k of kinds) seen.add(k)
+    byBiome.set(map.biome, seen)
+    map.scene.bridges.forEach((b, i) => {
+      let best = Infinity, kind: RoadKind | null = null, half = 0
+      for (const r of layout.roads) {
+        const pts = map.paths[r.path]
+        for (let s = r.from; s <= r.to; s++) {
+          const d = Math.hypot(pts[s].x - b.x, pts[s].z - b.z)
+          if (d < best) { best = d; kind = r.kind[s]; half = r.half[s] }
+        }
+      }
+      assert.equal(kind, 'planks', `level ${level.number} bridge ${i}`)
+      assert.ok(layout.bridges[i] >= half, `level ${level.number} bridge ${i} parapets stand outside the road`)
+    })
+  }
+  assert.ok(width / samples > ROAD_HALF + .3, `roads average ${(width / samples).toFixed(2)} half width`)
+  const own: Partial<Record<string, RoadKind>> = { snow: 'snow', desert: 'sand', volcano: 'basalt', crystal: 'crystal', shadow: 'slate', swamp: 'mud' }
+  for (const [biome, kinds] of byBiome) {
+    assert.ok(kinds.size >= 5, `${biome} roads use only ${[...kinds].join(', ')}`)
+    if (own[biome]) assert.ok(kinds.has(own[biome]!), `${biome} roads never use ${own[biome]}`)
+  }
+})
+
+test('the player may switch off towers a level offers down to three, and the build menu and autopilot keep to the rest', () => {
+  assert.equal(MIN_TOWERS, 3)
+  assert.deepEqual(keptTowers(['archer', 'barracks', 'mage', 'cannon'], ['cannon']), ['archer', 'barracks', 'mage'])
+  // Switching off one more would leave two: the choice is refused as a whole.
+  assert.deepEqual(keptTowers(['archer', 'barracks', 'mage', 'cannon'], ['cannon', 'mage']), ['archer', 'barracks', 'mage', 'cannon'])
+  assert.deepEqual(keptTowers(['archer', 'mage'], ['mage']), ['archer', 'mage'])
+  assert.deepEqual(keptTowers(['archer', 'barracks', 'mage'], ['frost' as never]), ['archer', 'barracks', 'mage'])
+
+  const level = levels.find(l => l.towers.length >= 5)!
+  const off = level.towers.slice(0, level.towers.length - MIN_TOWERS)
+  const kept = level.towers.filter(k => !off.includes(k))
+  const engine = new Engine(level, 1, { towersOff: off })
+  assert.deepEqual(engine.level.towers, kept)
+  assert.equal(engine.level.map, level.map)
+  engine.gold = 1e6
+  const pad = engine.towers.findIndex((_, i) => engine.padState[i] === 'open')
+  assert.equal(engine.build(pad, off[0]), false)
+  // Before anything is built the choice can still change; afterwards it is fixed for the level.
+  assert.equal(engine.setTowersOff([]), true)
+  assert.deepEqual(engine.level.towers, level.towers)
+  assert.equal(engine.setTowersOff(off), true)
+  assert.equal(engine.build(pad, kept[0]), true)
+  assert.equal(engine.setTowersOff([]), false)
+  assert.deepEqual(engine.level.towers, kept)
+
+  const fresh = new Engine(level, 1)
+  const bot = new Bot(fresh)
+  assert.ok(bot.replan().some(k => off.includes(k)))
+  fresh.setTowersOff(off)
+  assert.ok(bot.replan().every(k => kept.includes(k)))
+
+  const auto = new Engine(level, 1, { towersOff: off })
+  const pilot = new Bot(auto)
+  auto.lives = 1e6
+  for (let i = 0; i < 30 * 240 && auto.phase !== 'won'; i++) {
+    pilot.think(1 / 30)
+    auto.step()
+    auto.drainEvents()
+  }
+  const built = auto.towers.filter(Boolean).map(t => t!.kind)
+  assert.ok(built.length >= 3, `the autopilot built ${built.length} towers`)
+  assert.ok(built.every(k => kept.includes(k)), `the autopilot built ${built.join(', ')}`)
 })

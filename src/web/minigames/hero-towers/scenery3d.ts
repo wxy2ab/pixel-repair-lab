@@ -5,8 +5,9 @@
 import * as THREE from 'three'
 import { fallbackGeometry, type ModelLibrary } from './models'
 import { edgeAt } from './geo'
+import { BRIDGE_INNER, DECK_HALF, type RoadLayout } from './roads'
 import { groundHeight } from './scenery'
-import type { Biome, Fluid, MapDef, Mood, PatchKind, Point, SceneDef } from './types'
+import type { Biome, Decor, Fluid, MapDef, Mood, PatchKind, Point, SceneDef } from './types'
 
 export type Palette = { ground: [string, string]; road: string; edge: string; fog: string; sky: string; light: string; hemi: [string, string] }
 export const BIOMES: Record<Biome, Palette> = {
@@ -312,9 +313,15 @@ export class SceneryView {
   private beams: { mesh: THREE.Mesh; phase: number }[] = []
   readonly casters: THREE.Object3D[] = []
   readonly ground: THREE.Mesh
+  /** The map's scenery as drawn: lamps beside the wider roads stand at their new edges. */
+  private decor: Decor[]
 
   constructor(private map: MapDef, private palette: Palette, private look: Look, private lib: ModelLibrary,
-    private world: THREE.Group, private solid: THREE.Material, private glow: THREE.Material) {
+    private world: THREE.Group, private solid: THREE.Material, private glow: THREE.Material, private roads?: RoadLayout) {
+    this.decor = map.decor.map((d, i) => {
+      const moved = roads?.kerbside.get(i)
+      return moved ? { ...d, x: moved.x, z: moved.z } : d
+    })
     this.ground = this.buildGround()
     this.buildWater()
     this.buildBridges()
@@ -482,8 +489,10 @@ export class SceneryView {
       if (!geo) return
       const mesh = new THREE.InstancedMesh(geo, i ? this.glow : this.solid, bridges.length)
       bridges.forEach((b, k) => {
+        // The parapets stand apart as far as the road is drawn across the bridge.
+        const wide = this.roads ? (this.roads.bridges[k] + .14) / (BRIDGE_INNER + .14) : 1
         const m = new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0, b.z), new THREE.Quaternion().setFromAxisAngle(UP, b.rot),
-          new THREE.Vector3(1, 1, b.length / 4.6))
+          new THREE.Vector3(wide, 1, b.length / 4.6))
         mesh.setMatrixAt(k, m)
       })
       mesh.castShadow = !i
@@ -498,7 +507,8 @@ export class SceneryView {
     return out.compose(_v.set(x, y, z), _q, _s.setScalar(scale))
   }
   private buildDecor() {
-    const decor = this.map.decor
+    const decor = this.decor
+    const stretch = new THREE.Matrix4()
     const groups = new Map<string, number[]>()
     const motions = new Map<string, Set<string>>()
     decor.forEach((d, i) => {
@@ -528,7 +538,11 @@ export class SceneryView {
         const mesh = new THREE.InstancedMesh(geo, gi ? this.glow : this.solid, list.length)
         list.forEach((index, k) => {
           const d = decor[index]
-          mesh.setMatrixAt(k, this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, d.tilt ?? 0, d.scale, _m))
+          this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, d.tilt ?? 0, d.scale, _m)
+          // Walkway decks span the wider road, the railing moving out with them.
+          const deck = this.roads?.decks.get(index)
+          if (deck) _m.multiply(stretch.makeScale(deck / DECK_HALF, 1, 1))
+          mesh.setMatrixAt(k, _m)
           const t = tintOf(model, joint, d.tint)
           if (t) tint.setRGB(t[0], t[1], t[2])
           else tint.copy(white)
@@ -606,7 +620,7 @@ export class SceneryView {
     const spots: [number, number, number, THREE.Color][] = []
     const night = this.look.glow > .6
     const hot = new Set(['lavarock', 'volcano', 'forge'])
-    for (const d of this.map.decor) {
+    for (const d of this.decor) {
       const g = GLOWS[d.model]
       if (!g || (NIGHT_ONLY.has(d.model) && !night)) continue
       if (d.model === 'lavarock' && this.map.biome !== 'volcano') continue

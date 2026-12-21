@@ -198,6 +198,21 @@
 .ht-tip { padding: 8px 10px; border-radius: 10px; background: #ffd16614; border: 1px solid #ffd16633; color: #ffe7a8 !important; }
 .ht-roster { display: grid; gap: 5px; width: 100%; text-align: start; font-size: .8rem; color: var(--ht-dim); }
 .ht-tower-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #ffffff10; border: 1px solid currentColor; }
+/* Start card: each tower is a switch. Switched-off towers are greyed and struck through; at the minimum the rest refuse. */
+.ht-tower-pick > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ht-pick-count { color: #cfd8ea; font-variant-numeric: tabular-nums; }
+.ht-tower-pick button.ht-tower-dot { position: relative; width: 34px; height: 34px; padding: 0; transition: opacity .15s, transform .1s, background .15s; }
+.ht-tower-pick button.ht-tower-dot[aria-pressed='true'] { background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff22; }
+.ht-tower-pick button.ht-tower-dot:active { transform: scale(.92); }
+.ht-tower-pick button.ht-tower-dot[data-off] { opacity: .42; border-style: dashed; background: transparent; filter: grayscale(.85); }
+.ht-tower-pick button.ht-tower-dot[data-off]::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; border-top: 2px solid #ff8a9a;
+  transform: rotate(-38deg); border-radius: 2px; }
+.ht-tower-pick button.ht-tower-dot[aria-disabled='true'] { cursor: not-allowed; }
+.ht-tower-pick button.ht-tower-dot:focus-visible { outline: 2px solid var(--ht-gold); outline-offset: 2px; }
+.ht-pick-hint { color: var(--ht-dim); }
+.ht-tower-pick[data-at-min] .ht-pick-hint { color: #ffd27a; }
+.ht-pick-warn { color: #ffb3bd; }
+@media (any-pointer: coarse) { .ht-tower-pick button.ht-tower-dot { width: 40px; height: 40px; } }
 .ht-help { font-size: .8rem; }
 .ht-stars-small { color: var(--ht-gold); letter-spacing: 2px; }
 .ht-card > button, .ht-card > a { display: grid; place-items: center; width: min(280px, 100%); min-height: 46px; border-radius: 12px; font-weight: 800;

@@ -82,3 +82,50 @@ test('touch play on a phone: walls menu, wall placement aim and skill buttons fi
     await expect(game).toHaveAttribute('data-gold', String(gold + 999999))
   } finally { await context.close() }
 })
+
+test('touch the towers on the start card to leave some out, down to three; the choice is kept and the build menu follows', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000)
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  try {
+    const page = await context.newPage()
+    await page.goto('/#minigames/hero-towers/1')
+    const game = page.getByTestId('hero-towers')
+    await expect(game).toHaveAttribute('data-overlay', 'start', { timeout: 60_000 })
+    const picker = game.getByRole('group', { name: '本关可建' })
+    const cannon = picker.getByRole('button', { name: '炮塔' })
+    const archer = picker.getByRole('button', { name: '箭塔' })
+    await expect(cannon).toHaveAttribute('aria-pressed', 'true')
+    await expect(game.getByText('已选 4 / 4')).toBeVisible()
+    await cannon.tap()
+    await expect(cannon).toHaveAttribute('aria-pressed', 'false')
+    await expect(game.getByText('已选 3 / 4')).toBeVisible()
+    // Three are left, so the rest cannot be switched off.
+    await expect(archer).toHaveAttribute('aria-disabled', 'true')
+    // Playwright will not tap what is marked disabled; a finger still can, and gets told why nothing happens.
+    await archer.tap({ force: true })
+    await expect(archer).toHaveAttribute('aria-pressed', 'true')
+    await expect(game.getByText('至少要保留 3 种塔').first()).toBeVisible()
+
+    // The choice survives a reload and limits what can be built.
+    await page.reload()
+    await expect(game).toHaveAttribute('data-overlay', 'start', { timeout: 60_000 })
+    await expect(cannon).toHaveAttribute('aria-pressed', 'false')
+    await game.getByRole('button', { name: '开始布防' }).tap()
+    await expect(game).toHaveAttribute('data-overlay', 'none')
+    await game.locator('canvas').focus()
+    await page.keyboard.press('t')
+    const menu = game.getByRole('dialog', { name: '建造' })
+    await expect(menu).toBeVisible()
+    await expect(menu.getByRole('button', { name: /^箭塔/ })).toBeVisible()
+    await expect(menu.getByRole('button', { name: /^炮塔/ })).toHaveCount(0)
+
+    // Bringing the cannon back works again before the next start.
+    await page.reload()
+    await expect(game).toHaveAttribute('data-overlay', 'start', { timeout: 60_000 })
+    await cannon.tap()
+    await expect(cannon).toHaveAttribute('aria-pressed', 'true')
+    await expect(archer).not.toHaveAttribute('aria-disabled')
+  } finally {
+    await context.close()
+  }
+})

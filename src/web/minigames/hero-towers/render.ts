@@ -8,9 +8,11 @@ import { Effects } from './fx'
 import { HERO_SKILLS } from './hero'
 import { PAD_RADIUS, ROAD_HALF } from './maps'
 import { fallbackGeometry, ModelLibrary, type Shapes } from './models'
+import { planRoads, type RoadLayout } from './roads'
+import { RoadView } from './roadview'
 import { BIOMES, moodLook, SceneryView, type Look, type Palette } from './scenery3d'
 import { TOWERS } from './towers'
-import type { Biome, CastleStyle, JamMode, Point, ResourceKind, TowerKind, Vignette } from './types'
+import type { Biome, CastleStyle, EnemyDef, JamMode, Point, ResourceKind, TowerKind, Vignette } from './types'
 
 const TOWER_MODEL: Record<TowerKind, string> = {
   archer: 'archer', barracks: 'barracks', mage: 'mage', cannon: 'cannon', binding: 'binding', bomb: 'bomb', quake: 'quake',
@@ -40,6 +42,12 @@ const WING_MOUNT: Record<string, [number, number, number]> = {
   bat: [.1, .04, 0], gargoyle: [.16, .22, -.05], wyvern: [.18, .18, 0], dragon: [.45, .35, -.1], crow: [.06, .03, 0], phoenix: [.3, .25, -.1],
 }
 const FLYER_ALTITUDE_FIX: Record<string, number> = { gargoyle: .3, dragon: .6 }
+// The battle is watched from a high camera, so enemies, soldiers and the hero are drawn larger than the sizes the
+// engine fights with (melee reach, hit radii and aim points stay as they are). Bosses are big already and grow less.
+const ENEMY_LOOK = 1.35, BOSS_LOOK = 1.15, UNIT_LOOK = 1.35, HERO_LOOK = 1.3
+const lookOf = (def: EnemyDef) => def.boss ? BOSS_LOOK : ENEMY_LOOK
+/** How tall an enemy is drawn. A flyer's height includes the altitude it flies at, which does not grow. */
+const drawnHeight = (def: EnemyDef) => def.flying ? def.height + (lookOf(def) - 1) * Math.max(.3, def.height - 1.2) : def.height * lookOf(def)
 const STATUS = {
   slow: new THREE.Color(.62, .82, 1.35), burn: new THREE.Color(1.35, .8, .5), poison: new THREE.Color(.75, 1.25, .6),
   haste: new THREE.Color(1.35, .7, .7), mark: new THREE.Color(1.1, .75, 1.3), stun: new THREE.Color(1.25, 1.2, .7),
@@ -132,7 +140,33 @@ interface TowerView {
   tower: Tower; group: THREE.Group; head: THREE.Group | null; headY: number; tiers: THREE.Object3D[][]; master: THREE.Object3D[]
   trim: THREE.MeshLambertMaterial; level: number; spec: string | null; bounce: number; lock: THREE.Mesh
 }
-interface Ghost { model: string; x: number; y: number; z: number; heading: number; scale: number; t: number; flying: boolean; tint?: string }
+/** How an enemy goes down, by body: soldiers topple, stone crumbles, slime splats, bones scatter, spirits rise and fade,
+ * critters flip over, flyers spiral down and fire creatures flare out. 'sink' is for any other way of leaving the road. */
+type DeathStyle = 'topple' | 'crumble' | 'splat' | 'bones' | 'fade' | 'flip' | 'fall' | 'burst' | 'sink'
+const DEATH_STYLE: Partial<Record<string, DeathStyle>> = {
+  golem: 'crumble', gargoyle: 'crumble', magmabrute: 'crumble', tortoise: 'crumble', treantking: 'crumble',
+  slime: 'splat', mudling: 'splat', slimeking: 'splat', krakenspawn: 'splat',
+  skeleton: 'bones', lich: 'bones',
+  wraith: 'fade', warlock: 'fade', shaman: 'fade', summoner: 'fade', foxspirit: 'fade', demon: 'fade', demonking: 'fade',
+  emberling: 'burst', gremlin: 'burst', imp: 'burst', phoenix: 'burst',
+  rat: 'flip', scarab: 'flip', spider: 'flip', crab: 'flip', scorpion: 'flip',
+}
+const DEATH_TIME: Record<DeathStyle, number> = { topple: .8, crumble: .85, splat: .55, bones: .65, fade: .85, flip: .55, fall: .9, burst: .28, sink: .5 }
+const deathStyle = (def: EnemyDef): DeathStyle => DEATH_STYLE[def.model] ?? (def.flying ? 'fall' : 'topple')
+/** Colour of the circle an enemy caster draws for each ability. */
+const ABILITY_RUNE: Partial<Record<string, string>> = {
+  heal: '#7dffa0', summon: '#b06cff', disable: '#c77dff', haste: '#ff6a6a', shield: '#9fd8ff', revive: '#ffe28a', blink: '#c39bff',
+}
+interface Ghost {
+  model: string; x: number; y: number; z: number; heading: number; scale: number; t: number; flying: boolean; tint?: string
+  style: DeathStyle; dur: number; side: number; char: boolean; landed: boolean; h: number
+}
+/** What the renderer last drew of an enemy: where it stood and what was afflicting it, for its death and its strikes. */
+interface LastEnemy {
+  model: string; x: number; y: number; z: number; heading: number; scale: number; flying: boolean; tint?: string; gate: boolean
+  burn: boolean; chill: boolean; poison: boolean; anim: number; h: number; boss: boolean
+}
+interface UnitGhost { model: string; x: number; z: number; heading: number; scale: number; tint?: string; t: number; dur: number; side: number; fell: boolean }
 
 export interface Pick {
   ground: Point | null
@@ -188,8 +222,15 @@ export class HeroTowersRenderer {
   private mineBatch: Batch
   private zones: THREE.Mesh[] = []
   private ghosts: Ghost[] = []
-  private lastEnemies = new Map<number, { model: string; x: number; y: number; z: number; heading: number; scale: number; flying: boolean; tint?: string; gate: boolean }>()
-  private prevProjectile = new Map<number, THREE.Vector3>()
+  private lastEnemies = new Map<number, LastEnemy>()
+  /** Kills reported this frame, so the enemies that vanish with them fall the way their body falls. */
+  private kills: { x: number; z: number; model: string }[] = []
+  private lastUnits = new Map<number, { model: string; x: number; z: number; heading: number; scale: number; tint?: string }>()
+  private unitGhosts: UnitGhost[] = []
+  private unitDeaths: Point[] = []
+  /** Seconds left of the hero's casting pose. */
+  private castT = 0
+  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion'] }>()
   private rangeRing: THREE.Mesh
   private rangeDisc: THREE.Mesh
   private padRing: THREE.Mesh
@@ -271,9 +312,11 @@ export class HeroTowersRenderer {
     cam.updateProjectionMatrix()
     sun.shadow.bias = -.0006
     sun.shadow.normalBias = .04
-    this.scenery = new SceneryView(map, palette, look, this.lib, this.world, this.solid, this.glow)
+    // Roads are drawn wider wherever the map leaves room; bridges, walkways and lamps follow their new edges.
+    const roads = planRoads(map)
+    this.scenery = new SceneryView(map, palette, look, this.lib, this.world, this.solid, this.glow, roads)
     this.decorSlots = this.scenery.decorSlots
-    this.buildRoads(palette)
+    this.buildRoads(palette, roads)
     this.castle = this.buildCastle()
     this.buildPortals()
     this.buildPads()
@@ -355,60 +398,29 @@ export class HeroTowersRenderer {
     g.computeVertexNormals()
     return g
   }
-  private roadSurface(path: Point[], edge: THREE.Material, road: THREE.Material, stone: THREE.Material, caps: Point[]) {
-    const out: THREE.Object3D[] = [
-      new THREE.Mesh(this.ribbon(path, ROAD_HALF + .22, .025), edge),
-      new THREE.Mesh(this.ribbon(path, ROAD_HALF, .04), road),
-    ]
-    // Round caps where roads start or merge.
-    for (const end of caps) {
-      const cap = new THREE.Mesh(new THREE.CircleGeometry(ROAD_HALF, 20).rotateX(-Math.PI / 2), road)
-      cap.position.set(end.x, .04, end.z)
-      out.push(cap)
-    }
-    // Footprints of wear: small darker stones along the middle.
-    const stones = new THREE.InstancedMesh(new THREE.CircleGeometry(.16, 6).rotateX(-Math.PI / 2), stone, Math.max(1, Math.ceil(path.length / 3)))
-    let n = 0
-    for (let i = 2; i < path.length; i += 3) {
-      const off = Math.sin(i * 12.9898) * .7
-      const q = path[i], prev = path[i - 1]
-      const l = Math.hypot(q.x - prev.x, q.z - prev.z) || 1
-      _m.makeTranslation(q.x - (q.z - prev.z) / l * off, .05, q.z + (q.x - prev.x) / l * off)
-      stones.setMatrixAt(n++, _m)
-    }
-    stones.count = n
-    out.push(stones)
-    for (const o of out) { o.receiveShadow = true; this.world.add(o) }
-    return out
-  }
-  private buildRoads(p: Palette) {
+  private buildRoads(p: Palette, layout: RoadLayout) {
     const map = this.engine.level.map
-    const edge = new THREE.MeshLambertMaterial({ color: p.edge, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
-    const road = new THREE.MeshLambertMaterial({ color: p.road, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
-    const stone = new THREE.MeshLambertMaterial({ color: new THREE.Color(p.edge).lerp(new THREE.Color(p.road), .5) })
-    map.paths.forEach((path, i) => {
-      // Bypasses and cave tunnels share the rest of their road with an older one: draw only the new stretch.
-      const cave = map.caves.find(c => c.path === i)
-      const detour = map.detours.find(d => d.alt === i)
-      let pts = path, caps = [path[0], path[path.length - 1]]
-      if (cave) { pts = path.slice(0, cave.join + 2); caps = [path[0]] }
-      else if (detour) { pts = path.slice(Math.max(0, detour.from - 1), detour.altTo + 2); caps = [] }
-      const objects = this.roadSurface(pts, edge, road, stone, caps)
+    const view = new RoadView(map, p, layout, this.world)
+    map.paths.forEach((_, i) => {
+      const objects = view.objects[i] ?? []
       this.roadObjects[i] = objects
       if (map.hidden.includes(i)) for (const o of objects) o.visible = false
     })
     // The stretch a quake breaks: cracked and heaped with boulders once the bypass opens.
     const crack = new THREE.MeshLambertMaterial({
-      color: new THREE.Color(p.edge).multiplyScalar(.55), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      color: new THREE.Color(p.edge).multiplyScalar(.55), polygonOffset: true, polygonOffsetFactor: -3,
+      polygonOffsetUnits: RoadView.surfaceUnits(-4, layout.roads.length),
     })
     for (const d of map.detours) {
       const group = new THREE.Group()
       const pts = map.paths[d.base].slice(d.from + 1, d.to)
+      const base = layout.roads.find(r => r.path === d.base)
+      const half = base ? base.half.slice(d.from + 1, d.to).reduce((t, h) => t + h, 0) / Math.max(1, d.to - d.from - 1) : ROAD_HALF
       if (pts.length >= 2) {
-        group.add(new THREE.Mesh(this.ribbon(pts, ROAD_HALF * .8, .05), crack))
+        group.add(new THREE.Mesh(this.ribbon(pts, half * .8, .06), crack))
         for (let i = 1; i < pts.length - 1; i += 3) {
           const rock = this.staticModel('rock', '#8a7d6e', 'prop')
-          rock.position.set(pts[i].x + Math.sin(i * 7.1) * .5, 0, pts[i].z + Math.cos(i * 5.3) * .5)
+          rock.position.set(pts[i].x + Math.sin(i * 7.1) * half * .42, 0, pts[i].z + Math.cos(i * 5.3) * half * .42)
           rock.rotation.y = i * 1.7
           rock.scale.setScalar(.6 + ((i * 37) % 10) / 25)
           group.add(rock)
@@ -642,8 +654,8 @@ export class HeroTowersRenderer {
     arm.position.set(.34, .8, 0)
     body.add(arm)
     // A little larger than the soldiers, so the hero stays easy to spot on a zoomed-out map.
-    body.scale.setScalar(1.25)
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .9, 32).rotateX(-Math.PI / 2),
+    body.scale.setScalar(1.25 * HERO_LOOK)
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.82, 1.04, 32).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .75, depthWrite: false }))
     ring.position.y = .05
     // Dragon form: the hero rides a winged drake.
@@ -906,7 +918,7 @@ export class HeroTowersRenderer {
     const e = this.engine
     const touch = this.width < 900 ? 1.25 : 1
     const h = e.hero.unit
-    if (!h.dead && Math.hypot(h.x - ground.x, h.z - ground.z) < .9 * touch) out.hero = true
+    if (!h.dead && Math.hypot(h.x - ground.x, h.z - ground.z) < 1.05 * touch) out.hero = true
     let best = 1.1 * touch
     e.level.map.pads.forEach((p, i) => {
       if (e.padState[i] === 'hidden' || e.padState[i] === 'gone') return
@@ -932,7 +944,7 @@ export class HeroTowersRenderer {
     }
     let enemyD = .9 * touch
     for (const en of e.enemies) {
-      const s = this.screenOf(en.x, en.y + en.def.height * .5, en.z)
+      const s = this.screenOf(en.x, en.y + drawnHeight(en.def) * .5, en.z)
       const d = Math.hypot(s.x - x, s.y - y) / Math.max(18, 40 * 26 / this.distance) * .9
       if (d < enemyD) { enemyD = d; out.enemy = en.id }
     }
@@ -1029,13 +1041,18 @@ export class HeroTowersRenderer {
           this.namedFx(ev.name, ev.x, ev.y ?? 0, ev.z, ev.r ?? 1, ev.color)
           break
         case 'kill': {
+          const killed = ENEMIES[ev.kind]
+          if (killed) {
+            this.kills.push({ x: ev.x, z: ev.z, model: killed.model })
+            this.deathFx(ev.x, ev.y, ev.z, killed)
+          }
           if (ev.boss) {
             fx.sprite('blast', ev.x, 0, ev.z, 5)
             fx.sprite('soul', ev.x, 0, ev.z, 3)
             fx.ring(ev.x, ev.z, .5, 6, '#ffd166', .8)
             fx.burst(ev.x, 1, ev.z, '#ffd166', 40, 7, { size: .35, life: 1.1, gravity: 5 })
             this.shake(.6)
-          } else fx.burst(ev.x, ev.y + .5, ev.z, '#fff1c9', 5, 2.2, { size: .18, life: .35, gravity: 2 })
+          }
           if (ev.gold > 0) fx.text('+' + ev.gold, ev.x, ev.y + 1.4, ev.z, ev.boss ? 'ht-gold ht-big' : 'ht-gold', ev.boss ? 1.6 : .9)
           if (ev.boss) fx.sprite('coins', ev.x, .5, ev.z, 3)
           break
@@ -1070,9 +1087,14 @@ export class HeroTowersRenderer {
           }
           break
         }
-        case 'melee':
-          if (Math.random() < (ev.hero ? 1 : .35)) fx.sprite('slash', ev.x, .6, ev.z, ev.hero ? 1.3 : .9, { rot: Math.random() * 6.28, speed: 1.4 })
+        case 'melee': {
+          // Steel on the target: sparks every time, a slash now and then, grit under the hero's heavier blows.
+          const y = .5 + Math.random() * .35
+          fx.burst(ev.x, y, ev.z, ev.hero ? '#fff3c4' : '#ffe6b0', ev.hero ? 6 : 3, ev.hero ? 3.2 : 2.4, { size: ev.hero ? .16 : .12, life: .2, gravity: 6 })
+          if (Math.random() < (ev.hero ? 1 : .4)) fx.sprite('slash', ev.x, .6, ev.z, ev.hero ? 1.3 : .9, { rot: Math.random() * 6.28, speed: 1.4 })
+          if (ev.hero && Math.random() < .5) fx.burst(ev.x, .1, ev.z, '#9a8a6e', 3, 1.3, { size: .2, additive: false, gravity: 3, life: .4 })
           break
+        }
         case 'heroLevel': {
           const u = this.engine.hero.unit
           fx.sprite('levelup', u.x, 0, u.z, 3)
@@ -1083,6 +1105,9 @@ export class HeroTowersRenderer {
         case 'heroDeath':
           fx.sprite('soul', ev.x, 0, ev.z, 2.4)
           fx.burst(ev.x, 1, ev.z, '#ffffff', 16, 2.5, { size: .3, life: .8 })
+          fx.burst(ev.x, .8, ev.z, '#c9d3e0', 10, 3.2, { size: .16, additive: false, gravity: 9, life: .7 })
+          fx.ring(ev.x, ev.z, .3, 2.4, this.engine.hero.def.color, .7, .8)
+          this.shake(.12)
           break
         case 'heroRespawn':
           fx.sprite('holy', ev.x, 0, ev.z, 3)
@@ -1091,6 +1116,17 @@ export class HeroTowersRenderer {
           const effect = HERO_SKILLS[ev.id].effect
           const u = this.engine.hero.unit
           const color = this.engine.hero.def.color
+          if (effect.kind !== 'dragon' && this.engine.hero.dragonT <= 0) {
+            // Every spell starts at the hero: a circle opens underfoot and light rises around the raised arm.
+            this.castT = .55
+            fx.rune(u.x, u.z, 1.5, color, .9, { spin: 2.2 })
+            for (let i = 0; i < 10; i++) {
+              const a = i / 10 * Math.PI * 2
+              fx.particle({ x: u.x + Math.cos(a) * 1.1, y: .15, z: u.z + Math.sin(a) * 1.1, vx: -Math.cos(a) * .6, vy: 2.2 + Math.random(), vz: -Math.sin(a) * .6,
+                life: .55, size: .22, endSize: .03, color, gravity: 0, drag: 1 })
+            }
+            if (Math.hypot(ev.x - u.x, ev.z - u.z) > 1.5 && effect.kind !== 'line') fx.rune(ev.x, ev.z, Math.min(2.6, 'r' in effect ? effect.r : 1.6), color, .8, { spin: -1.6, alpha: .7 })
+          }
           switch (effect.kind) {
             case 'nova':
               if (effect.fx === 'whirlwind') {
@@ -1107,7 +1143,7 @@ export class HeroTowersRenderer {
                 fx.ring(ev.x, ev.z, .5, effect.r, '#ffcf7a', .6, .8)
                 fx.ring(ev.x, ev.z, .3, effect.r * .7, '#ffffff', .45, .6)
                 fx.sprite('quake', ev.x, 0, ev.z, effect.r * 1.4)
-                for (const e of this.engine.enemies) if (!e.dead && e.stunT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('thunder', e.x, e.def.height + .4, e.z, .9)
+                for (const e of this.engine.enemies) if (!e.dead && e.stunT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('thunder', e.x, drawnHeight(e.def) + .4, e.z, .9)
                 this.shake(.25)
               }
               break
@@ -1164,7 +1200,7 @@ export class HeroTowersRenderer {
               break
             case 'mark':
               fx.ring(ev.x, ev.z, effect.r - .2, effect.r, '#ff6a6a', .7, .9)
-              for (const e of this.engine.enemies) if (!e.dead && e.markT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('arcane', e.x, e.y + e.def.height, e.z, .9)
+              for (const e of this.engine.enemies) if (!e.dead && e.markT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('arcane', e.x, e.y + drawnHeight(e.def), e.z, .9)
               break
             case 'overclock':
               fx.ring(ev.x, ev.z, effect.r - .2, effect.r, '#ffb347', .6, .8)
@@ -1180,7 +1216,10 @@ export class HeroTowersRenderer {
         case 'boss':
           this.shake(.35)
           break
-        case 'ability':
+        case 'ability': {
+          // Casters draw a circle underfoot as the spell goes off.
+          const rune = ABILITY_RUNE[ev.kind]
+          if (rune) fx.rune(ev.x, ev.z, Math.min(2.2, Math.max(1, ev.r * .6)), rune, .85, { spin: 1.8 })
           if (ev.kind === 'heal') fx.sprite('heal', ev.x, .2, ev.z, 2.2)
           else if (ev.kind === 'summon') fx.sprite('summon', ev.x, 0, ev.z, 2.4)
           else if (ev.kind === 'disable') { fx.sprite('darkblast', ev.x, .3, ev.z, 2.5); fx.ring(ev.x, ev.z, .5, ev.r, '#b06cff', .7, .9) }
@@ -1212,6 +1251,7 @@ export class HeroTowersRenderer {
             fx.burst(ev.x, 1, ev.z, '#c39bff', 20, 3, { size: .25, life: .5, gravity: 0 })
           } else fx.sprite('shatter', ev.x, .6, ev.z, 2)
           break
+        }
         case 'barrier':
           fx.burst(ev.x, .4, ev.z, '#b39a76', 18, 3, { size: .35, additive: false, gravity: 7, life: .7 })
           break
@@ -1221,7 +1261,11 @@ export class HeroTowersRenderer {
           this.shake(.12)
           break
         case 'unitDeath':
-          fx.sprite('poof', ev.x, .2, ev.z, 1.4)
+          // The soldier topples (see drawUnits); bits of armour fly and a small wisp rises.
+          this.unitDeaths.push({ x: ev.x, z: ev.z })
+          fx.burst(ev.x, .7, ev.z, '#c9d3e0', 6, 2.6, { size: .13, additive: false, gravity: 9, life: .55 })
+          fx.particle({ x: ev.x, y: .8, z: ev.z, vy: 1.1, life: .9, size: .5, endSize: .1, color: '#cfe8ff', gravity: 0, alpha: .6 })
+          fx.sprite('poof', ev.x, .2, ev.z, 1.2, { delay: .3 })
           break
         case 'victory':
           this.celebrate = 4.5
@@ -1353,7 +1397,7 @@ export class HeroTowersRenderer {
         case 'hurl': {
           const model = ENEMIES[ev.kind]?.model ?? 'imp'
           const obj = this.staticModel(model, '#b0503a', 'unit')
-          obj.scale.setScalar(ENEMIES[ev.kind]?.scale ?? .8)
+          obj.scale.setScalar(ENEMIES[ev.kind] ? ENEMIES[ev.kind].scale * lookOf(ENEMIES[ev.kind]) : .8)
           obj.position.set(ev.x, ev.y, ev.z)
           this.dynamic.add(obj)
           this.lobs.push({ obj, from: new THREE.Vector3(ev.x, ev.y, ev.z), to: new THREE.Vector3(ev.tx, 0, ev.tz), t: 0, dur: ev.dur })
@@ -1538,7 +1582,7 @@ export class HeroTowersRenderer {
     this.camera.updateMatrixWorld()
     this.syncTowers(dt)
     this.drawEnemies(dt)
-    this.drawUnits()
+    this.drawUnits(dt)
     this.drawHero(dt)
     this.drawProjectiles(dt)
     this.drawZones()
@@ -1663,11 +1707,14 @@ export class HeroTowersRenderer {
       const flyer = !!def.flying
       const batch = this.enemyBatch(model)
       const walk = en.moving ? Math.abs(Math.sin((this.time + en.id * .37) * 7 * Math.min(1.6, def.speed))) : 0
-      const lunge = en.attackAnim < .25 ? Math.sin(en.attackAnim / .25 * Math.PI) * .18 : 0
-      const scale = def.scale
+      const scale = def.scale * lookOf(def), tall = drawnHeight(def)
+      const lunge = en.attackAnim < .25 ? Math.sin(en.attackAnim / .25 * Math.PI) * .18 * lookOf(def) : 0
       const y = flyer ? en.y + (FLYER_ALTITUDE_FIX[model] ?? 0) * scale : walk * .08 * scale
       _q.setFromEuler(_e.set(flyer ? .08 : 0, en.heading, en.moving && !flyer ? (walk - .5) * .08 : 0))
-      _m.compose(_v.set(en.x + Math.sin(en.heading) * lunge, y, en.z + Math.cos(en.heading) * lunge), _q, _s.setScalar(scale))
+      // A hit squashes the body for a moment.
+      const squash = en.flash > 0 ? Math.min(1, en.flash / .1) : 0
+      _m.compose(_v.set(en.x + Math.sin(en.heading) * lunge, y, en.z + Math.cos(en.heading) * lunge), _q,
+        _s.set(scale * (1 + .12 * squash), scale * (1 - .14 * squash), scale * (1 + .12 * squash)))
       enemyTint(def.tint)
       // A hit brightens the enemy in its own colour, so a tinted boss under steady fire keeps its hue.
       if (en.flash > 0) _c.multiplyScalar(2.2)
@@ -1691,8 +1738,8 @@ export class HeroTowersRenderer {
       this.shadows.push(_m, _white)
       if (en.shieldT > 0) {
         // def.height is already the height in the world, scale included.
-        const r = def.height * .7
-        _m.compose(_v.set(en.x, y + def.height * .5, en.z), _q.identity(), _s.setScalar(r))
+        const r = tall * .7
+        _m.compose(_v.set(en.x, y + tall * .5, en.z), _q.identity(), _s.setScalar(r))
         this.shields.push(_m, _c.set(def.shield?.type === 'magic' ? '#b48cff' : '#ffd27a'))
       }
       if (def.guard) {
@@ -1702,21 +1749,32 @@ export class HeroTowersRenderer {
         this.guardRings.push(_m, _white)
       } else if (en.guard > 0 && Math.random() < dt * 2.5) {
         const a = Math.random() * Math.PI * 2
-        this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + def.height * .6, z: en.z + Math.sin(a) * .35, vy: .5, life: .45, size: .18, color: '#9fd8ff', gravity: 0 })
+        this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + tall * .6, z: en.z + Math.sin(a) * .35, vy: .5, life: .45, size: .18, color: '#9fd8ff', gravity: 0 })
       }
       if (en.stunT > 0 && Math.random() < dt * 8) {
         const a = this.time * 6 + en.id
-        this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + def.height + .2, z: en.z + Math.sin(a) * .35, life: .3, size: .22, color: '#ffe066', gravity: 0 })
+        this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + tall + .2, z: en.z + Math.sin(a) * .35, life: .3, size: .22, color: '#ffe066', gravity: 0 })
       }
       if (en.burnT > 0 && Math.random() < dt * 10) {
-        this.fx.particle({ x: en.x + (Math.random() - .5) * .4, y: y + def.height * .6, z: en.z + (Math.random() - .5) * .4, vy: 1.4, life: .45, size: .3, endSize: .05, color: '#ff8a2a' })
+        this.fx.particle({ x: en.x + (Math.random() - .5) * .4, y: y + tall * .6, z: en.z + (Math.random() - .5) * .4, vy: 1.4, life: .45, size: .3, endSize: .05, color: '#ff8a2a' })
       }
       if (en.poisonT > 0 && Math.random() < dt * 6) {
-        this.fx.particle({ x: en.x, y: y + def.height * .5, z: en.z, vy: .8, life: .5, size: .25, color: '#8be05a' })
+        this.fx.particle({ x: en.x, y: y + tall * .5, z: en.z, vy: .8, life: .5, size: .25, color: '#8be05a' })
+      }
+      // A melee blow lands: sparks and grit where the weapon meets its target.
+      const last = this.lastEnemies.get(en.id)
+      if (last && en.attackAnim < last.anim - .05 && !en.moving && !def.ranged && !def.hurl && dt > 0) {
+        const reach = .45 * scale
+        const hx = en.x + Math.sin(en.heading) * reach, hz = en.z + Math.cos(en.heading) * reach
+        this.fx.burst(hx, Math.min(1.4, tall * .55), hz, '#ffe2b0', def.boss ? 8 : 3, def.boss ? 3.6 : 2.4, { size: .13, life: .22, gravity: 7 })
+        if (def.boss) { this.fx.sprite('slash', hx, .5, hz, 1.6, { rot: en.heading, speed: 1.3 }); this.fx.ring(hx, hz, .2, 1.4, '#ffd9a0', .3, .6) }
+        else if (Math.random() < .25) this.fx.sprite('slash', hx, .45, hz, .8, { rot: Math.random() * 6.28, speed: 1.5 })
       }
       this.lastEnemies.set(en.id, {
         model, x: en.x, y, z: en.z, heading: en.heading, scale, flying: flyer, tint: def.tint,
         gate: en.dist >= e.paths[en.path].length - .6,
+        burn: en.burnT > 0, chill: en.slowT > 0 && en.slowF < .95, poison: en.poisonT > 0, anim: en.attackAnim,
+        h: flyer ? def.height - 1.2 : tall, boss: !!def.boss,
       })
     }
     // The final boss visiting early: untargetable, shimmering, followed by its own shadow.
@@ -1726,7 +1784,7 @@ export class HeroTowersRenderer {
       const model = def.model
       const flyer = !!def.flying
       const batch = this.enemyBatch(model)
-      const scale = def.scale
+      const scale = def.scale * lookOf(def)
       const walk = cameo.phase !== 'summon' ? Math.abs(Math.sin(this.time * 6)) : 0
       const y = flyer ? cameo.y + (FLYER_ALTITUDE_FIX[model] ?? 0) * scale : walk * .08 * scale
       _q.setFromEuler(_e.set(flyer ? .08 : 0, cameo.heading, 0))
@@ -1750,21 +1808,31 @@ export class HeroTowersRenderer {
         this.fx.particle({ x: cameo.x + Math.cos(a) * r, y: y + .2, z: cameo.z + Math.sin(a) * r, vy: 1.6, life: .8, size: .4, endSize: .05, color: '#b06cff' })
       }
     }
-    // Defeated enemies sink and fade for a moment.
+    // Defeated enemies go down the way their body would; anything else that leaves the road sinks away.
     for (const [id, last] of this.lastEnemies) {
       if (seen.has(id)) continue
       this.lastEnemies.delete(id)
-      if (!last.gate) this.ghosts.push({ ...last, t: 0 })
+      if (last.gate) continue
+      const kill = this.kills.findIndex(k => k.model === last.model && Math.hypot(k.x - last.x, k.z - last.z) < 1)
+      const style: DeathStyle = kill < 0 ? 'sink' : DEATH_STYLE[last.model] ?? (last.flying ? 'fall' : 'topple')
+      if (kill >= 0) this.kills.splice(kill, 1)
+      this.ghosts.push({
+        model: last.model, x: last.x, y: last.y, z: last.z, heading: last.heading, scale: last.scale, flying: last.flying, tint: last.tint,
+        t: 0, style, dur: DEATH_TIME[style] * (last.boss ? 1.4 : 1), side: Math.random() < .5 ? -1 : 1, char: last.burn, landed: false,
+        h: Math.max(.2, last.h),
+      })
     }
+    this.kills.length = 0
     for (let i = 0; i < this.ghosts.length; i++) {
       const g = this.ghosts[i]
       g.t += dt
-      if (g.t > .5) { this.ghosts.splice(i--, 1); continue }
-      const k = g.t / .5
+      if (g.t > g.dur) { this.ghosts.splice(i--, 1); continue }
+      const k = g.t / g.dur
       const batch = this.enemyBatch(g.model)
-      _q.setFromEuler(_e.set(g.flying ? 0 : -k * 1.2, g.heading, 0))
-      _m.compose(_v.set(g.x, g.flying ? g.y * (1 - k) : -k * .4 * g.scale, g.z), _q, _s.setScalar(g.scale * (1 - k * .5)))
-      enemyTint(g.tint).multiplyScalar(.5 - k * .3)
+      this.ghostPose(g, k)
+      enemyTint(g.tint)
+      if (g.char) _c.lerp(_c2.set('#2a2220'), .65)
+      _c.multiplyScalar(g.style === 'fade' ? 1.25 - k * 1.1 : g.style === 'burst' ? 2.2 - k * 1.6 : 1 - k * .6)
       batch.push(_m, _c)
       if (g.flying) {
         const mount = WING_MOUNT[g.model]
@@ -1779,23 +1847,137 @@ export class HeroTowersRenderer {
     this.guardRings.end()
   }
 
-  private drawUnits() {
+  /** A falling enemy's pose k of the way (0 to 1) through its death, written to _m. */
+  private ghostPose(g: Ghost, k: number) {
+    const s = g.scale
+    let y = 0, rx = 0, ry = g.heading, rz = 0, sx = s, sy = s, sz = s
+    const dust = (x: number, z: number, size: number) =>
+      this.fx.burst(x, .12, z, '#9a8a6e', 7, 1.8, { size: .22 * size, additive: false, gravity: 4, life: .55, drag: 2.5 })
+    switch (g.style) {
+      case 'topple': {
+        // A stagger, then over onto one side and slightly back; dust when it lands, then it sinks away.
+        const fall = Math.min(1, (k / .5) ** 2)
+        rz = g.side * fall * 1.35
+        rx = -fall * .3
+        y = Math.sin(Math.min(1, k / .25) * Math.PI) * .08 * s - Math.max(0, k - .65) / .35 * .5 * s
+        if (k > .5 && !g.landed) {
+          g.landed = true
+          dust(g.x - Math.cos(g.heading) * g.side * g.h * .5, g.z + Math.sin(g.heading) * g.side * g.h * .5, Math.min(2.5, s))
+        }
+        break
+      }
+      case 'crumble': {
+        // Stone gives way from the top into a heap, shuddering as it goes.
+        const c = k ** .8
+        sy = s * (1 - c * .78)
+        sx = sz = s * (1 + c * .22)
+        rz = Math.sin(k * 40) * .04 * (1 - k)
+        y = -Math.max(0, k - .7) / .3 * .2 * s
+        break
+      }
+      case 'splat': {
+        const c = Math.min(1, k / .3)
+        sy = s * Math.max(.08, 1 - c * .92)
+        sx = sz = s * (1 + c * .6)
+        y = -Math.max(0, k - .6) / .4 * .06
+        break
+      }
+      case 'bones': {
+        // The frame folds in on itself and slumps sideways.
+        const c = Math.min(1, k / .35)
+        sy = s * (1 - c * .72)
+        sx = sz = s * (1 + c * .12)
+        rz = g.side * c * .55
+        y = -Math.max(0, k - .6) / .4 * .2 * s
+        break
+      }
+      case 'fade':
+        // The spirit lifts away, turning, thinning out.
+        y = k * .9 * s
+        ry = g.heading + k * 2.6 * g.side
+        sx = sz = s * (1 - k * .4)
+        sy = s * (1 + k * .3)
+        break
+      case 'flip': {
+        // Flipped onto its back with a hop, legs in the air, then gone.
+        const c = Math.min(1, k / .3)
+        rz = g.side * c * Math.PI
+        y = Math.sin(c * Math.PI) * .3 * s + c * g.h * .85
+        if (k > .6) { const f = 1 - (k - .6) / .4 * .7; sx *= f; sy *= f; sz *= f }
+        break
+      }
+      case 'fall': {
+        // Spirals down out of the sky and hits the ground.
+        const c = Math.min(1, k / .7)
+        y = g.y * (1 - c * c)
+        rz = g.side * c * 2.2
+        rx = c * .9
+        ry = g.heading + c * 2.5 * g.side
+        if (c >= 1 && !g.landed) {
+          g.landed = true
+          dust(g.x, g.z, Math.min(2.5, s))
+          this.fx.sprite('poof', g.x, .15, g.z, 1.1 * Math.min(2.5, s))
+        }
+        if (k > .7) { const f = 1 - (k - .7) / .3 * .7; sx *= f; sy *= f; sz *= f }
+        break
+      }
+      case 'burst':
+        sx = sy = sz = s * (1 + k * .7)
+        break
+      default:
+        // Anything that leaves without dying sinks and shrinks as before.
+        rx = -k * 1.2
+        y = g.flying ? g.y * (1 - k) : -k * .4 * s
+        sx = sy = sz = s * (1 - k * .5)
+    }
+    if (g.flying && g.style !== 'fall' && g.style !== 'sink') y += g.y * (1 - k * .5)
+    _m.compose(_v.set(g.x, y, g.z), _q.setFromEuler(_eFall.set(rx, ry, rz)), _s.set(sx, sy, sz))
+  }
+
+  private drawUnits(dt: number) {
     for (const b of this.unitBatches.values()) b.begin()
+    const seen = new Set<number>()
     for (const u of this.engine.units) {
       if (u.dead || u.role === 'hero') continue
+      seen.add(u.id)
       const model = u.model === 'hero' ? 'footman' : u.model
       const batch = this.unitBatch(model)
       const walk = u.moving ? Math.abs(Math.sin((this.time + u.id * .3) * 8)) : 0
-      const lunge = u.attackAnim < .22 ? Math.sin(u.attackAnim / .22 * Math.PI) * .16 : 0
+      const scale = u.scale * UNIT_LOOK
+      const lunge = u.attackAnim < .22 ? Math.sin(u.attackAnim / .22 * Math.PI) * .16 * UNIT_LOOK : 0
       _q.setFromEuler(_e.set(0, u.heading, u.moving ? (walk - .5) * .1 : 0))
       const lift = model === 'angel' ? .35 + Math.sin(this.time * 3 + u.id) * .08 : walk * .07
-      _m.compose(_v.set(u.x + Math.sin(u.heading) * lunge, lift, u.z + Math.cos(u.heading) * lunge), _q, _s.setScalar(u.scale))
+      _m.compose(_v.set(u.x + Math.sin(u.heading) * lunge, lift, u.z + Math.cos(u.heading) * lunge), _q, _s.setScalar(scale))
       _c.set(u.tint ?? '#ffffff')
       if (u.stunT > 0) _c.multiply(STATUS.stun)
       if (u.lifeT !== Infinity && u.lifeT < 2) _c.multiplyScalar(.6 + .4 * Math.abs(Math.sin(this.time * 10)))
       batch.push(_m, _c)
-      _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(u.scale * (model === 'cavalry' ? 1.3 : .9), 1, u.scale * (model === 'cavalry' ? 1.5 : .9)))
+      _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(scale * (model === 'cavalry' ? 1.3 : .9), 1, scale * (model === 'cavalry' ? 1.5 : .9)))
       this.shadows.push(_m, _white)
+      this.lastUnits.set(u.id, { model, x: u.x, z: u.z, heading: u.heading, scale, tint: u.tint })
+    }
+    // Soldiers that fall in battle topple over; those dismissed or timed out shrink away.
+    for (const [id, last] of this.lastUnits) {
+      if (seen.has(id)) continue
+      this.lastUnits.delete(id)
+      const death = this.unitDeaths.findIndex(p => Math.hypot(p.x - last.x, p.z - last.z) < 1)
+      if (death >= 0) this.unitDeaths.splice(death, 1)
+      this.unitGhosts.push({ ...last, t: 0, dur: death >= 0 ? .75 : .35, side: Math.random() < .5 ? -1 : 1, fell: death >= 0 })
+    }
+    this.unitDeaths.length = 0
+    for (let i = 0; i < this.unitGhosts.length; i++) {
+      const g = this.unitGhosts[i]
+      g.t += dt
+      if (g.t > g.dur) { this.unitGhosts.splice(i--, 1); continue }
+      const k = g.t / g.dur
+      if (g.fell) {
+        const fall = Math.min(1, (k / .45) ** 2)
+        _eFall.set(-fall * .35, g.heading, g.side * fall * 1.4)
+        _m.compose(_v.set(g.x, -Math.max(0, k - .6) / .4 * .4 * g.scale, g.z), _q.setFromEuler(_eFall), _s.setScalar(g.scale))
+      } else {
+        _m.compose(_v.set(g.x, -k * .2, g.z), _q.setFromEuler(_eFall.set(0, g.heading, 0)), _s.setScalar(g.scale * (1 - k * .8)))
+      }
+      this.unitBatch(g.model).push(_m, _c.set(g.tint ?? '#ffffff').multiplyScalar(1 - k * .55))
     }
     // Bomber balloons drift over the map.
     for (const b of this.engine.balloons) {
@@ -1879,7 +2061,22 @@ export class HeroTowersRenderer {
     view.body.position.y = walk * .08
     const a = u.attackAnim
     view.arm.rotation.x = a < .12 ? -1.4 * (a / .12) : a < .3 ? -1.4 + 2 * ((a - .12) / .18) : a < .55 ? .6 * (1 - (a - .3) / .25) : u.moving ? Math.sin(this.time * 9) * .35 : 0
-    _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(1, 1, 1))
+    if (this.castT > 0) {
+      // Casting: the arm goes up, the body rises a little, and sparks gather at the raised hand.
+      this.castT = Math.max(0, this.castT - dt)
+      const k = 1 - this.castT / .55
+      const raise = k < .25 ? Math.sin(k / .25 * Math.PI / 2) : k < .7 ? 1 : 1 - (k - .7) / .3
+      view.arm.rotation.x = -2.7 * raise
+      view.body.position.y += Math.sin(k * Math.PI) * .12
+      if (k < .7 && Math.random() < dt * 30) {
+        const scale = view.body.scale.x
+        const hx = u.x + Math.sin(view.body.rotation.y) * .1 + Math.cos(view.body.rotation.y) * .34 * scale
+        const hz = u.z + Math.cos(view.body.rotation.y) * .1 - Math.sin(view.body.rotation.y) * .34 * scale
+        this.fx.particle({ x: hx + (Math.random() - .5) * .3, y: 1.9 * scale + Math.random() * .3, z: hz + (Math.random() - .5) * .3, vy: .6,
+          life: .35, size: .22, endSize: .02, color: this.engine.hero.def.color, gravity: 0 })
+      }
+    }
+    _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(1.2, 1, 1.2))
     this.shadows.push(_m, _white)
     this.shadows.end()
   }
@@ -1890,8 +2087,9 @@ export class HeroTowersRenderer {
     for (const p of this.engine.projectiles) {
       seen.add(p.id)
       const batch = this.projectileBatch(p.style)
-      let prev = this.prevProjectile.get(p.id)
-      if (!prev) { prev = new THREE.Vector3(p.sx, p.sy, p.sz); this.prevProjectile.set(p.id, prev) }
+      let last = this.prevProjectile.get(p.id)
+      if (!last) { last = { at: new THREE.Vector3(p.sx, p.sy, p.sz), style: p.style, element: p.element, motion: p.motion }; this.prevProjectile.set(p.id, last) }
+      const prev = last.at
       _v.set(p.x - prev.x, p.y - prev.y, p.z - prev.z)
       if (_v.lengthSq() > 1e-6) {
         _v.normalize()
@@ -1905,7 +2103,11 @@ export class HeroTowersRenderer {
       this.trail(p)
       prev.set(p.x, p.y, p.z)
     }
-    for (const id of this.prevProjectile.keys()) if (!seen.has(id)) this.prevProjectile.delete(id)
+    for (const [id, last] of this.prevProjectile) {
+      if (seen.has(id)) continue
+      this.prevProjectile.delete(id)
+      this.projectileHit(last.style, last.element, last.motion, last.at)
+    }
     for (const b of this.projectileBatches.values()) b.end()
     // Mines
     this.mineBatch.begin()
@@ -1915,6 +2117,90 @@ export class HeroTowersRenderer {
       if (Math.random() < .03) this.fx.particle({ x: m.x, y: .2, z: m.z, life: .3, size: .25, color: '#ff4040' })
     }
     this.mineBatch.end()
+  }
+  /** What flies off an enemy as it dies: chunks, splashes, bone chips, wisps or embers by body, then smoke, ice or
+   * poison if it was burning, chilled or poisoned. */
+  private deathFx(x: number, y: number, z: number, def: EnemyDef) {
+    const fx = this.fx
+    const s = Math.min(2.4, def.scale * lookOf(def))
+    const mid = y + Math.min(2.2, drawnHeight(def)) * .5
+    const last = [...this.lastEnemies.values()].find(l => l.model === def.model && Math.hypot(l.x - x, l.z - z) < 1)
+    const tint = def.tint ?? '#ffffff'
+    switch (deathStyle(def)) {
+      case 'crumble':
+        fx.burst(x, mid, z, mixColor('#8a8478', tint, .3), Math.round(9 * s), 3.6, { size: .22 * s, additive: false, gravity: 11, life: .8 })
+        fx.ring(x, z, .3, 1.3 * s, '#c8b89a', .5, .45)
+        fx.sprite('poof', x, .2, z, 1.6 * s, { delay: .25 })
+        break
+      case 'splat': {
+        const goo = def.model === 'mudling' ? '#7a5a3a' : def.model === 'krakenspawn' ? '#5a7a9a' : '#7ad45a'
+        fx.burst(x, .35, z, goo, Math.round(10 * s), 3.2, { size: .2 * s, additive: false, gravity: 12, life: .55 })
+        fx.ring(x, z, .2, 1.1 * s, goo, .4, .55)
+        break
+      }
+      case 'bones':
+        fx.burst(x, mid, z, '#efe6cf', Math.round(9 * s), 3.2, { size: .13 * s, additive: false, gravity: 10, life: .7 })
+        fx.burst(x, mid, z, '#b9ff9a', 5, 1.5, { size: .2, life: .5, gravity: -.5 })
+        break
+      case 'fade':
+        fx.sprite('soul', x, 0, z, 1.3 * s)
+        for (let i = 0; i < 6; i++) {
+          const a = Math.random() * Math.PI * 2
+          fx.particle({ x: x + Math.cos(a) * .3 * s, y: mid, z: z + Math.sin(a) * .3 * s, vx: Math.cos(a) * .4, vy: 1.2 + Math.random(), vz: Math.sin(a) * .4,
+            life: .8, size: .3, endSize: .05, color: Math.random() < .5 ? '#b98cff' : '#9fd8ff', gravity: 0, drag: 1 })
+        }
+        break
+      case 'burst':
+        fx.sprite('fireburst', x, def.flying ? y : .2, z, 1.3 * s)
+        fx.burst(x, mid, z, '#ffb347', Math.round(12 * s), 3.6, { size: .18, life: .5, gravity: 3 })
+        break
+      case 'flip':
+        fx.burst(x, .2, z, '#9a8a6e', 4, 1.6, { size: .14, additive: false, gravity: 6, life: .4 })
+        break
+      case 'fall':
+        fx.burst(x, y + .3, z, mixColor('#d8d0e0', tint, .4), Math.round(7 * s), 2, { size: .15, additive: false, gravity: 2, drag: 3, life: 1.1 })
+        break
+      default:
+        fx.burst(x, mid, z, '#fff1c9', 4, 2.2, { size: .16, life: .3, gravity: 2 })
+        break
+    }
+    if (last?.burn) {
+      fx.burst(x, mid, z, '#2e2a28', 5, 1.1, { size: .45, endSize: .9, additive: false, gravity: -1.4, life: .9, alpha: .65 })
+      fx.burst(x, mid, z, '#ff8a2a', 6, 2, { size: .14, life: .6, gravity: -2 })
+    }
+    if (last?.chill) {
+      fx.burst(x, mid, z, '#d6f3ff', 9, 3.4, { size: .15, additive: false, gravity: 10, life: .6 })
+      fx.sprite('shatter', x, .4, z, 1.2 * s)
+    }
+    if (last?.poison) fx.burst(x, mid, z, '#8be05a', 7, 1.3, { size: .3, life: .7, gravity: -.5 })
+  }
+
+  /** Where a single-target shot lands: the splash shots have their own impact events. */
+  private projectileHit(style: Projectile['style'], element: number, motion: Projectile['motion'], at: THREE.Vector3) {
+    if (motion === 'line') return
+    const fx = this.fx
+    switch (style) {
+      case 'arrow': case 'elfArrow': case 'bolt':
+        fx.burst(at.x, at.y, at.z, '#fff2c8', 3, 2.6, { size: .12, life: .16, gravity: 6 })
+        fx.burst(at.x, at.y, at.z, '#a88a5c', 3, 2, { size: .1, additive: false, gravity: 10, life: .4 })
+        break
+      case 'magic':
+        fx.burst(at.x, at.y, at.z, '#c9a2ff', 7, 2.4, { size: .2, life: .3, gravity: 0, drag: 3 })
+        fx.sprite('arcane', at.x, Math.max(0, at.y - .35), at.z, .8, { speed: 1.6 })
+        break
+      case 'element':
+        fx.burst(at.x, at.y, at.z, ELEMENT_COLORS[element] ?? '#ffffff', 6, 2.6, { size: .2, life: .3, gravity: 1 })
+        break
+      case 'hero':
+        fx.burst(at.x, at.y, at.z, '#fff1a8', 7, 3, { size: .18, life: .28, gravity: 2 })
+        fx.ring(at.x, at.z, .15, .8, '#fff1a8', .25, .6)
+        break
+      case 'boneBolt':
+        fx.burst(at.x, at.y, at.z, '#9dff7a', 6, 2.2, { size: .18, life: .3, gravity: 0 })
+        break
+      default:
+        break
+    }
   }
   private trail(p: Projectile) {
     if (p.style === 'magic' || p.style === 'element' || p.style === 'hero' || p.style === 'boneBolt') {
@@ -2019,15 +2305,15 @@ export class HeroTowersRenderer {
     }
     for (const en of this.engine.enemies) {
       if (en.hp >= en.maxHp && !en.def.boss) continue
-      const s = en.def.scale
-      const y = (en.def.flying ? en.y + (FLYER_ALTITUDE_FIX[en.def.model] ?? 0) * s : 0) + en.def.height + .35
+      const s = en.def.scale * lookOf(en.def)
+      const y = (en.def.flying ? en.y + (FLYER_ALTITUDE_FIX[en.def.model] ?? 0) * s : 0) + drawnHeight(en.def) + .35
       const ratio = en.hp / en.maxHp
-      bar(en.x, y, en.z, ratio, en.def.boss ? 1.6 : .8, _c2.setHSL(ratio * .33, .85, .5))
+      bar(en.x, y, en.z, ratio, en.def.boss ? 1.7 : .9, _c2.setHSL(ratio * .33, .85, .5))
     }
     for (const u of this.engine.units) {
       if (u.dead || u.hp >= u.maxHp) continue
-      const top = u.role === 'hero' ? (this.engine.hero.dragonT > 0 ? 4.4 : 2.25 * u.scale) : 1.35 * u.scale
-      bar(u.x, top, u.z, u.hp / u.maxHp, u.role === 'hero' ? .9 : .6, _c2.set(u.role === 'hero' ? '#ffd166' : '#5fb2ff'))
+      const top = u.role === 'hero' ? (this.engine.hero.dragonT > 0 ? 4.4 : 2.25 * HERO_LOOK * u.scale) : 1.35 * UNIT_LOOK * u.scale
+      bar(u.x, top, u.z, u.hp / u.maxHp, u.role === 'hero' ? 1 : .7, _c2.set(u.role === 'hero' ? '#ffd166' : '#5fb2ff'))
     }
     for (const b of this.engine.barriers) {
       if (b.kind === 'spikes' || b.hp >= b.maxHp) continue
@@ -2680,11 +2966,11 @@ export class HeroTowersRenderer {
       let height = 2
       if (en && !en.dead) {
         b.x = en.x; b.y = en.y; b.z = en.z
-        height = en.def.height
+        height = drawnHeight(en.def)
       } else if (e.cameo && e.cameo.id === b.enemy) {
         b.x = e.cameo.x; b.y = e.cameo.y; b.z = e.cameo.z
         const def = ENEMIES[e.cameo.kind]
-        height = def.height
+        height = drawnHeight(def)
       }
       const s = this.screenOf(b.x, b.y + height + 1.1, b.z)
       b.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -100%)`
@@ -2735,6 +3021,10 @@ const _fwd = new THREE.Vector3(0, 0, 1)
 const _axis = new THREE.Vector3()
 const _v4 = new THREE.Vector3()
 const _e2 = new THREE.Euler(0, 0, 0, 'YXZ')
+/** Heading, then pitch, then roll in the body's own frame: for enemies and soldiers falling over. */
+const _eFall = new THREE.Euler(0, 0, 0, 'YXZ')
+const _cMixA = new THREE.Color(), _cMixB = new THREE.Color()
+const mixColor = (a: string, b: string, k: number) => '#' + _cMixA.set(a).lerp(_cMixB.set(b), k).getHexString()
 const smooth = (k: number) => { const t = Math.max(0, Math.min(1, k)); return t * t * (3 - 2 * t) }
 /** Lily pads first (indices 0-2), then spots on the bank. */
 const FROG_SPOTS: [number, number][] = [[-.5, .35], [.5, -.3], [.12, .78], [1.7, .25], [-1.7, -.35], [.45, -1.7], [-.6, 1.65], [1.25, 1.2]]

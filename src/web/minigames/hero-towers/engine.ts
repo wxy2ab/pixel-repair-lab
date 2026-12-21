@@ -9,7 +9,7 @@ import { applyTech, techCostMul, techGold, techHero, techLives, type TechLevels 
 import { bossHealthScale } from './levels'
 import { edgeAt } from './geo'
 import { harvestGold, PAD_RADIUS, ROAD_HALF, seeded } from './maps'
-import { computeTowerStats, TOWERS } from './towers'
+import { computeTowerStats, keptTowers, TOWERS } from './towers'
 import type {
   Active, AttackStyle, DamageType, EnemyDef, JamMode, LevelDef, MapEvent, Point, ResourceKind, SoldierModel, SoldierStats, TowerKind, TowerStats,
 } from './types'
@@ -18,6 +18,8 @@ import type {
 export interface EngineOptions {
   hero?: { id: HeroId; xp: number; ranks?: Partial<Record<string, number>>; xpBoost?: number }
   tech?: TechLevels
+  /** Towers the player switched off on the start card; see keptTowers. */
+  towersOff?: TowerKind[]
 }
 /** A gun turret the engineer sets down by the road; it shoots by itself until its time runs out. */
 export interface Post { id: number; x: number; z: number; dmg: number; interval: number; range: number; cd: number; aim: number; lifeT: number; life: number }
@@ -254,7 +256,9 @@ export function starsFor(lives: number, maxLives: number) {
 }
 
 export class Engine {
-  readonly level: LevelDef
+  /** The level as played: its definition, with only the towers the player kept. The definition itself is shared. */
+  level: LevelDef
+  private readonly def: LevelDef
   readonly n: number
   readonly paths: PathData[]
   /** Hero and militia damage grows with the campaign so skills stay useful. */
@@ -313,7 +317,8 @@ export class Engine {
   private tmp = { x: 0, z: 0, dx: 0, dz: 1 }
 
   constructor(level: LevelDef, seed = 1, opts: EngineOptions = {}) {
-    this.level = level
+    this.def = level
+    this.level = opts.towersOff?.length ? { ...level, towers: keptTowers(level.towers, opts.towersOff) } : level
     this.n = level.number
     this.paths = level.map.paths.map(makePath)
     this.power = 1 + .05 * (this.n - 1)
@@ -412,6 +417,13 @@ export class Engine {
     if (this.level.cameos.includes(number)) this.later(2.5, () => this.startCameo())
     this.wave++
     this.nextWaveT = -1
+  }
+
+  /** Switches towers off (or back on) from the start card. Only before the first wave, with nothing built yet. */
+  setTowersOff(off: readonly TowerKind[]) {
+    if (this.phase !== 'prep' || this.towers.some(Boolean)) return false
+    this.level = off.length ? { ...this.def, towers: keptTowers(this.def.towers, off) } : this.def
+    return true
   }
 
   build(pad: number, kind: TowerKind) {
