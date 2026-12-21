@@ -1,0 +1,30 @@
+# title 方阵步兵 / Legionary
+# Rank-and-file soldier drawn by the dozen, so it stays under 200 triangles.
+# Metres, Z up, facing -Y, boots on Z=0, 0.95 m to the crest. A curved red
+# scutum is held square in front, a transverse crest runs from ear to ear and
+# a short spear stands on +X. Shield and spear stop at the hip (z .28).
+def red(m) = m | mat("legion red", color=(.86,.17,.17), roughness=.8)
+def crimson(m) = m | mat("legion tunic", color=(.7,.12,.17), roughness=.8)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def leather(m) = m | mat("leather", color=(.5,.32,.18), roughness=.85)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+
+root__legs = leather(box(.13,.17,.29) | move(.1,0,.145) | mirror(x))
+root__tunic = crimson(cone(.23,.17,.26,segs=6) | scale(1,.8,1) | move(0,0,.4))
+root__mantle = steel(cone(.27,.13,.12,segs=6) | scale(1,.8,1) | move(0,0,.52))
+root__face = skin(cone(.15,.18,.2,segs=6) | move(0,-.01,.65))
+root__eyes = dark(box(.17,.03,.05) | move(0,-.158,.685))
+root__helm = iron(revolve([(.21,0),(.165,.1),(0,.16)],segs=6) | move(0,0,.725))
+# Transverse crest: a fan from ear to ear.
+root__crest = red(extrude2d([(-.27,-.05),(.27,-.05),(.19,.11),(0,.17),(-.19,.11)],-.04,.04) | rot(90,0,0) | move(0,.02,.78))
+# Scutum bowed around the body, tipped back so its face shows from above.
+def hold(m) = m | rot(-14,0,0) | move(0,-.27,.49)
+root__scutum = red(hold(extrude2d([(-.22,.04),(-.13,-.04),(.13,-.04),(.22,.04),(.12,0),(-.12,0)],-.23,.23)))
+root__boss = gold(hold(cone(.08,0,.07,segs=4) | scale(1,2.4,1) | rot(90,0,0) | move(0,-.07,0)))
+root__arms = crimson(box(.1,.2,.1) | rot(20,0,0) | move(.26,-.08,.45)
+  | add(box(.09,.2,.1) | rot(14,0,-24) | move(-.215,-.12,.46)))
+root__spear = leather(cyl(.026,.72,segs=3) | move(.29,-.16,.66))
+root__tip = steel(cone(.055,0,.18,segs=4) | move(.29,-.16,1.11))

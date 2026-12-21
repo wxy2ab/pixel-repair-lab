@@ -12,6 +12,10 @@ def glow(m) = m | mat("elf light", color=(.5,1,.85), emissive=(.35,.85,.7))
 def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def rope(m) = m | mat("rope", color=(.85,.74,.52), roughness=.9)
+def skin(m) = m | mat("skin", color=(.97,.78,.62), roughness=.8)
+def sun(m) = m | mat("sun yellow", color=(1,.78,.2), roughness=.7)
+def hood(m) = m | mat("elf hood", color=(.16,.72,.42), roughness=.7)
 def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
 def front(m) = m | rot(90,0,0)
 def blob(r,h) = revolve([(0,-h*.45),(r*.8,-h*.3),(r,0),(r*.7,h*.35),(0,h*.55)],segs=7)
@@ -28,6 +32,9 @@ base__hut = elm(cyl(.3,.42,segs=8,z0=1.53) | rot(0,0,22.5))
 base__windows = glow(box(.12,.03,.16,at=(0,-.285,1.74)) | radial(4,r=0))
 base__roof = dleaf(cone(.46,.18,.27,segs=8,z0=1.92) | add(cone(.18,0,.42,segs=8,z0=2.18)))
 base__crown = leaf(blob(.55,.62) | move(0,.36,2.02))
+# Bough and crossbar under the platform, front right, for the rope swing.
+base__bough = bark(box(.07,.34,.07,at=(.515,-.4,1.43)))
+base__swingbar = bark(box(.3,.06,.06,at=(.515,-.54,1.42)))
 
 # Tintable: a leaf emblem on the door and two banners under the platform.
 trim__leaf = tint(front(extrude2d([(0,.2),(.07,.32),(0,.5),(-.07,.32)],.945,.958)))
@@ -53,3 +60,20 @@ tier4__blossoms = glow(cone(.045,0,.06,segs=4,z0=0) | mirror(z) | move(.62,-.05,
 master__crest = gold(front(extrude2d([(0,0),(.08,.12),(0,.3),(-.08,.12)],-.015,.015)) | move(0,0,2.56))
 master__caps = gold(cone(.06,.02,.04,segs=6,z0=1.25) | move(.55,-.28,0) | mirror(x))
 master__ring = gold(pipe(.33,.26,.04,segs=8) | rot(0,0,22.5) | move(0,0,1.86))
+
+# Idle: a small elf on a rope swing. Pivot at the crossbar, mounted at
+# (.515,-.54,1.4); swings about X (.26 rad), feet clear of the stair.
+idle__ropes = rope(box(.022,.022,.66,at=(.09,0,-.32))) | mirror(x)
+idle__seat = elm(box(.26,.13,.04,at=(0,0,-.65)))
+idle__tunic = sun(cone(.1,.065,.17,segs=6,z0=-.63))
+idle__legs = sun(box(.05,.17,.05,at=(.04,-.09,-.6))) | mirror(x)
+idle__head = skin(box(.14,.13,.13,at=(0,-.005,-.4)))
+idle__hood = hood(cone(.12,0,.22,segs=6,rot=(-14,0,0),at=(0,.03,-.26)))
+
+# Preview only: the idle part at its mount (the game ignores preview__).
+preview__idle_ropes = idle__ropes | move(.515,-.54,1.4)
+preview__idle_seat = idle__seat | move(.515,-.54,1.4)
+preview__idle_tunic = idle__tunic | move(.515,-.54,1.4)
+preview__idle_legs = idle__legs | move(.515,-.54,1.4)
+preview__idle_head = idle__head | move(.515,-.54,1.4)
+preview__idle_hood = idle__hood | move(.515,-.54,1.4)

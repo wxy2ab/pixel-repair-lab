@@ -1,0 +1,27 @@
+# title 兵俑 / Terracotta Soldier
+# Clay statue from the emperor's buried army, under 200 triangles. Metres,
+# Z up, facing -Y, feet on Z=0, 1.0 m to the topknot and 1.3 m to the tip of
+# the bronze ge. Two flared rows of lamellar over a dark robe; jade light
+# leaks from the eye slit and a crack in the chest. Hips at z .3.
+def clay(m) = m | mat("clay", color=(.86,.5,.32), roughness=.9)
+def pale(m) = m | mat("clay pale", color=(.95,.68,.46), roughness=.9)
+def deep(m) = m | mat("clay deep", color=(.64,.33,.23), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.86,.68,.3), metallic=.6, roughness=.4)
+def wood(m) = m | mat("staff", color=(.5,.33,.2), roughness=.8)
+def jade(m) = m | mat("jade glow", color=(.35,1,.68), emissive=(.3,1,.6))
+
+root__legs = deep(box(.14,.2,.31) | move(.105,-.01,.155) | mirror(x))
+root__skirt = deep(cone(.26,.2,.14,segs=6) | scale(1,.82,1) | move(0,0,.35))
+root__lamellar = clay(cone(.25,.2,.14,segs=6) | scale(1,.82,1) | move(0,0,.46))
+root__cuirass = pale(cone(.27,.17,.14,segs=6) | scale(1,.82,1) | move(0,0,.565))
+root__head = clay(cone(.15,.19,.225,segs=6) | move(0,-.01,.7375))
+# Swept-up hair with the knot worn to one side.
+root__hair = deep(cone(.21,0,.12,segs=6) | move(0,-.005,.908))
+root__topknot = deep(box(.12,.12,.15) | rot(0,16,0) | move(.06,.03,.915))
+root__eyes = jade(box(.2,.03,.05) | move(0,-.17,.785))
+root__crack = jade(extrude2d([(-.015,-.09),(.035,.015),(.015,.08),(-.04,-.005)],0,.02) | rot(90,0,0) | rot(-27,0,0) | move(-.05,-.155,.58))
+# Both fists meet on the shaft in front of the belt.
+root__arms = clay(box(.11,.26,.11) | rot(26,0,-12) | move(.245,-.12,.52)
+  | add(box(.46,.1,.1) | rot(0,14,-21) | move(-.05,-.185,.425)))
+root__shaft = wood(cyl(.03,.8,segs=3) | move(.2,-.26,.72))
+root__ge = bronze(extrude2d([(-.05,-.07),(.28,-.02),(.05,.06),(0,.2),(-.06,.06)],-.02,.02) | rot(90,0,0) | move(.2,-.26,1.1))

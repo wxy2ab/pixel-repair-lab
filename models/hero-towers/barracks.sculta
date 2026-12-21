@@ -14,6 +14,9 @@ def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def flame(m) = m | mat("flame", color=(1,.5,.12), emissive=(.9,.3,.03))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def straw(m) = m | mat("straw", color=(.9,.74,.36), roughness=.9)
+def white(m) = m | mat("target white", color=(.95,.93,.88), roughness=.7)
+def yellow(m) = m | mat("crest yellow", color=(1,.8,.2), roughness=.65)
 def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
 def front(m) = m | rot(90,0,0)
 
@@ -28,6 +31,8 @@ base__slits = hole(box(.07,.04,.2,at=(.17,-.935,.82))) | mirror(x)
 base__tent = red(oct(.68,0,1.15,.8))
 base__pole = dwood(cyl(.03,.42,segs=6,z0=1.85))
 base__knob = wood(cone(.055,0,.055,segs=6,z0=0) | mirror(z) | move(0,0,2.29))
+# Post of the training dummy on the rampart, front right.
+base__quintain = dwood(cyl(.04,.34,segs=6,z0=.78) | move(.675,-.275,0))
 
 # Tintable banners on the keep's front diagonals and a pennant on the tent pole.
 def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
@@ -56,3 +61,23 @@ tier4__fires = flame(cone(.05,0,.12,segs=4,z0=.76) | move(.335,-.82,0) | mirror(
 master__crown = gold(oct(.23,.18,.08,1.62))
 master__crest = gold(front(extrude2d([(-.15,0),(.15,0),(.15,-.14),(0,-.26),(-.15,-.14)],-.02,.02)) | move(0,-.95,1.0))
 master__finials = gold(turret(cone(.05,0,.05,segs=6,z0=0) | mirror(z) | move(0,0,1.97)))
+
+# Idle: a quintain on the rampart, target shield on one arm and a sand ball on
+# the other. Pivot on its post, mounted at (.675,-.275,1.1); spins about Z.
+def tilt(m) = m | rot(-38,0,0) | move(-.16,-.055,.24)
+idle__body = straw(cone(.1,.14,.28,segs=6) | move(0,0,.16))
+idle__bar = wood(box(.5,.07,.07,at=(.02,0,.2)))
+idle__target = white(tilt(cyl(.15,.05,segs=8,axis=y)))
+idle__bull = red(tilt(cyl(.085,.08,segs=6,axis=y)))
+idle__ball = blue(cone(.085,0,.09,segs=6,z0=0) | mirror(z) | move(.22,0,.13))
+idle__helm = iron(cone(.12,.08,.13,segs=6,z0=.29))
+idle__crest = yellow(box(.05,.22,.08,at=(0,0,.45)))
+
+# Preview only: the idle part at its mount (the game ignores preview__).
+preview__idle_body = idle__body | move(.675,-.275,1.1)
+preview__idle_bar = idle__bar | move(.675,-.275,1.1)
+preview__idle_target = idle__target | move(.675,-.275,1.1)
+preview__idle_bull = idle__bull | move(.675,-.275,1.1)
+preview__idle_ball = idle__ball | move(.675,-.275,1.1)
+preview__idle_helm = idle__helm | move(.675,-.275,1.1)
+preview__idle_crest = idle__crest | move(.675,-.275,1.1)

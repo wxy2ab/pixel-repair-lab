@@ -14,6 +14,8 @@ def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def flame(m) = m | mat("flame", color=(1,.5,.12), emissive=(.9,.3,.03))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def red(m) = m | mat("wheel red", color=(.85,.26,.18), roughness=.6)
+def pine(m) = m | mat("pale wood", color=(.86,.7,.45), roughness=.8)
 def front(m) = m | rot(90,0,0)
 def diag(m) = m | rot(0,0,45) | radial(4,r=0)
 
@@ -25,6 +27,8 @@ base__deck = mstone(box(1.44,1.44,.08,z0=1.52) | bevel(vertical,.3))
 base__door = dwood(box(.3,.05,.5,at=(0,-.635,.45)))
 base__lintel = mstone(box(.42,.07,.08,at=(0,-.64,.74)))
 base__slits = hole(box(.07,.03,.22,at=(0,-.622,1.1)) | mirror(y))
+# Rope drum of the windlass over the door; its wheel is the idle joint.
+base__windlass = rope(cyl(.09,.16,segs=6,axis=y,at=(0,-.69,1.02)))
 
 # Tintable banners hanging from the corbel on the front and side faces.
 def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
@@ -67,6 +71,13 @@ head__fletch = bone(box(.12,.1,.012,at=(0,.08,.385)))
 head__winch = wood(cyl(.06,.3,segs=6,axis=x,at=(0,.5,.3)))
 head__cranks = iron(box(.03,.03,.2,at=(.17,.5,.3)) | add(box(.03,.2,.03,at=(.17,.5,.3))) | mirror(x))
 
+# Idle: the windlass hand wheel on the front face. Pivot on its axle, mounted
+# at (0,-.8,1.02); spins about Y between the banners.
+idle__rim = red(pipe(.27,.19,.08,segs=8) | rot(90,0,0) | rot(0,22.5,0))
+idle__spokes = pine(box(.7,.05,.06) | add(box(.06,.05,.7)))
+idle__hub = gold(cyl(.08,.13,segs=6,axis=y))
+idle__grip = gold(box(.09,.09,.1,at=(0,0,.32)))
+
 # Preview only: the ballista at its pivot height (the game ignores preview__).
 preview__turntable = head__turntable | move(0,0,1.6)
 preview__yoke = head__yoke | move(0,0,1.6)
@@ -81,3 +92,7 @@ preview__point = head__point | move(0,0,1.6)
 preview__fletch = head__fletch | move(0,0,1.6)
 preview__winch = head__winch | move(0,0,1.6)
 preview__cranks = head__cranks | move(0,0,1.6)
+preview__idle_rim = idle__rim | move(0,-.8,1.02)
+preview__idle_spokes = idle__spokes | move(0,-.8,1.02)
+preview__idle_hub = idle__hub | move(0,-.8,1.02)
+preview__idle_grip = idle__grip | move(0,-.8,1.02)

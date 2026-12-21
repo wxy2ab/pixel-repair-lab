@@ -1,0 +1,45 @@
+# title 羊岩 / Goat Crag
+# Hopping rock for the mountain goats, 3.0 m wide (X), 2.2 m deep and 1.6 m
+# tall. Three blocks of warm grey rock lean together and step up like a
+# spiral stair: the low ledge in front (top 0.55), the middle one to the
+# right (1.05) and the summit at the back left (1.6), so the camera sees
+# every top. Each block wears a flat grass slab with tongues hanging down
+# its front faces; boulders and yellow flowers stay off the landing squares.
+# Flat, clear landing squares (centre x, y, top z, half-size):
+#   low    ( 0.00, -0.60)  0.55  0.38
+#   middle ( 0.88,  0.14)  1.05  0.40
+#   summit (-0.68,  0.38)  1.60  0.40
+def stone(m) = m | mat("goatcrag stone", color=(.72,.7,.67), roughness=.9)
+def shade(m) = m | mat("goatcrag dark stone", color=(.57,.56,.6), roughness=.92)
+def grass(m) = m | mat("goatcrag grass", color=(.47,.74,.3), roughness=.9)
+def sun(m) = m | mat("goatcrag sunlit grass", color=(.55,.82,.34), roughness=.9)
+def petal(m) = m | mat("goatcrag flower", color=(1,.9,.35), roughness=.7)
+
+# Top outlines, scaled by k, around the landing-square centres.
+def low(k) = [(-.58*k,-.3*k),(-.05*k,-.46*k),(.52*k,-.4*k),(.68*k,.05*k),(.46*k,.46*k),(-.42*k,.48*k),(-.7*k,.12*k)]
+def middle(k) = [(-.42*k,-.54*k),(.16*k,-.6*k),(.52*k,-.4*k),(.6*k,.16*k),(.36*k,.6*k),(-.36*k,.58*k),(-.54*k,.06*k)]
+def summit(k) = [(-.46*k,-.52*k),(.14*k,-.6*k),(.56*k,-.34*k),(.6*k,.26*k),(.26*k,.6*k),(-.42*k,.58*k),(-.62*k,.04*k)]
+
+# A block swept up from a broad foot (outline scale k) to a top just inside
+# the grass, turning tw degrees on the way so its facets run askew.
+def block(pts,h,k,tw) = sweep(pts,[(0,0,0),(0,0,.5*h),(0,0,h)],scale_end=.95/k,twist=tw) | rot(0,0,-90-tw)
+root__low = shade(block(low(1.12),.5,1.12,12) | move(0,-.62,0))
+root__middle = stone(block(middle(1.12),.98,1.12,-18) | move(.88,.14,0))
+root__summit = stone(block(summit(1.17),1.52,1.17,18) | move(-.68,.38,0))
+root__low_grass = grass(extrude2d(low(1),.45,.55) | move(0,-.62,0))
+root__middle_grass = grass(extrude2d(middle(1),.94,1.05) | move(.88,.14,0))
+root__summit_grass = sun(extrude2d(summit(1),1.48,1.6) | move(-.68,.38,0))
+# Saddle rock behind the low ledge, and boulders at the foot.
+root__saddle = shade(cone(.62,.4,.86,segs=5,z0=0) | rot(0,0,15) | scale(1,.8,1) | move(.12,.42,0))
+root__boulder_a = stone(cone(.24,.13,.24,segs=5,z0=0) | rot(0,0,30) | move(-1.08,-.56,0))
+root__boulder_b = shade(cone(.2,.11,.2,segs=5,z0=0) | rot(0,0,70) | move(1.02,-.78,0))
+
+# Tongues of grass over the front edges, facing heading az (0 = -Y).
+def tongue(x0,y0,z0,az,w,h) = extrude2d([(-w,.03),(w,.03),(0,-h)],-.08,.015) | rot(82,0,0) | rot(0,0,az) | move(x0,y0,z0)
+root__tongue_a = grass(tongue(-.31,-1.0,.47,-17,.19,.24))
+root__tongue_b = grass(tongue(.26,-1.05,.47,6,.17,.2))
+root__tongue_c = grass(tongue(.74,-.43,.96,-6,.19,.34))
+root__tongue_d = grass(tongue(1.23,-.36,.96,29,.15,.26))
+root__tongue_e = sun(tongue(-.88,-.18,1.5,-8,.2,.42))
+root__tongue_f = sun(tongue(-.33,-.09,1.5,32,.17,.32))
+root__flowers = petal(cone(.055,.03,.05,segs=4,at=[(.54,-.68,.57),(-.53,-.6,.57),(1.36,.12,1.07),(.5,.62,1.07),(-1.18,.36,1.62),(-.22,.72,1.62)]))

@@ -97,6 +97,23 @@ export const ENEMIES: Record<string, EnemyDef> = {
   drummer: e({ id: 'drummer', name: tx('战鼓手', 'War Drummer'), model: 'drummer', scale: 1, hp: 130, speed: .9, armor: .15, mr: .1,
     bounty: 12, lives: 1, dmg: [4, 6], interval: 1.2, haste: { r: 3.4, mul: 1.45, dur: 3.5, cd: 7 }, escort: true, traits: ['haste'], height: 1.2,
     blurb: tx('躲在队伍中间擂鼓，周围的敌人越跑越快，优先击杀。', 'Drums from inside the column so everyone near it runs faster. Kill it first.') }),
+  // Drilled troops: they march in blocks from kerb to kerb, look like an army and fall like wheat to anything that splashes.
+  pikeling: e({ id: 'pikeling', name: tx('长矛小兵', 'Goblin Pikeling'), model: 'pikeling', scale: 1, hp: 13, speed: 1.1, armor: 0, mr: 0,
+    bounty: 1, lives: 1, dmg: [1, 2], interval: 1, traits: ['formation', 'swarm'], height: .75,
+    blurb: tx('排成方阵推进的长矛小兵，占满整条路，但一炸就倒一片。', 'Pikes in close order from kerb to kerb. One good blast clears a whole rank.') }),
+  legionary: e({ id: 'legionary', name: tx('方阵步兵', 'Legionary'), model: 'legionary', scale: 1, hp: 22, speed: 1, armor: .15, mr: 0,
+    bounty: 1, lives: 1, dmg: [2, 3], interval: 1, traits: ['formation', 'swarm'], height: 1,
+    blurb: tx('红盾红缨的整齐军阵，看着威风，其实很脆，用溅射伤害扫平。', 'Red shields and crests in perfect ranks. They look grand and break easily: use splash.') }),
+  terracotta: e({ id: 'terracotta', name: tx('兵俑', 'Terracotta Soldier'), model: 'terracotta', scale: 1, hp: 26, speed: .95, armor: 0, mr: .35,
+    bounty: 1, lives: 1, dmg: [2, 4], interval: 1, traits: ['formation', 'swarm', 'magicResist'], height: 1.05,
+    blurb: tx('从地下醒来的陶土军阵，不太怕魔法，重击会让它们碎成一地。', 'A buried army marching in step. Magic slides off the clay, but shells shatter it.') }),
+  // Elites that grow back what they lose unless they burn, are poisoned or die fast.
+  mosshulk: e({ id: 'mosshulk', name: tx('苔背巨人', 'Mossback Giant'), model: 'mosshulk', scale: 1, hp: 520, speed: .65, armor: .3, mr: .2,
+    bounty: 34, lives: 3, dmg: [16, 24], interval: 1.5, regen: 13, slowResist: .3, traits: ['regen', 'tank'], height: 1.75,
+    blurb: tx('伤口会慢慢长好。用灼烧或中毒压住它的再生，再集中火力。', 'Its wounds slowly close. Burn or poison it to stop the regrowth, then focus fire.') }),
+  bloodlord: e({ id: 'bloodlord', name: tx('血族伯爵', 'Blood Count'), model: 'bloodlord', scale: 1, hp: 300, speed: .95, armor: .1, mr: .55,
+    bounty: 26, lives: 2, dmg: [12, 18], interval: 1, regen: 11, traits: ['regen', 'magicResist'], height: 1.35,
+    blurb: tx('不死的贵族，魔抗高，还会不断回血。灼烧和中毒能让它停止恢复。', 'An undying noble who resists magic and keeps healing. Fire and poison stop the healing.') }),
   aegis: e({ id: 'aegis', name: tx('盾卫', 'Aegis Warden'), model: 'aegis', scale: 1, hp: 260, speed: .8, armor: .45, mr: .25,
     bounty: 20, lives: 2, dmg: [8, 12], interval: 1.2, guard: { r: 2.6, reduce: .35 }, traits: ['guardian', 'armored'], height: 1.35,
     blurb: tx('符文护盾让身边的敌人少受 35% 伤害，先打掉它。', 'Its rune barrier cuts damage to nearby allies by 35%. Break it first.') }),
@@ -111,11 +128,12 @@ export const ENEMY_UNLOCK: Record<string, number> = {
   grunt: 1, wolf: 2, orc: 3, bat: 4, knight: 5, boarrider: 6, shaman: 7, spider: 9, crossbow: 10, gargoyle: 11, medic: 12, wraith: 13,
   troll: 15, mudling: 16, emberling: 16, skeleton: 17, summoner: 19, golem: 21, hurler: 23, warlock: 25, aegis: 26, wyvern: 28,
   rat: 3, crow: 8, scarab: 11, drummer: 14, gremlin: 18,
+  pikeling: 5, legionary: 9, terracotta: 20, mosshulk: 22, bloodlord: 24,
 }
 
 export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
   air: tx('飞行', 'Flying'), armored: tx('高护甲', 'Armored'), magicResist: tx('高魔抗', 'Magic resist'), fast: tx('高速', 'Fast'),
-  tank: tx('重装', 'Tank'), regen: tx('再生', 'Regenerates'), ethereal: tx('虚体·无法拦截', 'Ethereal · unblockable'),
+  tank: tx('重装', 'Tank'), regen: tx('缓慢回血·怕火怕毒', 'Regrows health · stopped by fire and poison'), ethereal: tx('虚体·无法拦截', 'Ethereal · unblockable'),
   healer: tx('治疗', 'Healer'), summoner: tx('召唤', 'Summoner'), disabler: tx('封塔', 'Disables towers'),
   swarm: tx('成群', 'Swarm'), boss: tx('首领', 'Boss'), shield: tx('护盾', 'Shield'), haste: tx('加速光环', 'Haste aura'),
   splitter: tx('死后分裂', 'Splits on death'), rubble: tx('碎石堵塔基', 'Buries pads in rubble'),
@@ -124,6 +142,8 @@ export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
   guardian: tx('护盾光环', 'Guard aura'), ranged: tx('远程·拆路障', 'Ranged · breaks walls'),
   charge: tx('冲锋·穿过士兵', 'Charges through soldiers'), rage: tx('残血狂暴', 'Rages when wounded'), revive: tx('倒下后复生一次', 'Gets up once more'),
   burrow: tx('遁地前进', 'Burrows ahead'), blink: tx('闪现前进', 'Blinks ahead'), stomp: tx('震地·击晕士兵', 'Stomps · stuns soldiers'),
+  formation: tx('方阵·怕溅射', 'Close ranks · weak to splash'), mending: tx('自我治疗', 'Heals itself'), fortify: tx('强化友军防御', 'Hardens its allies'),
+  paratroops: tx('召唤空降兵', 'Calls in paratroops'),
 }
 /** Supporting kinds that walk behind a tougher ally rather than running ahead of it. */
 export const ESCORT_TEXT = tx('随行护卫：跟在更耐打的同伴身后', 'Escort: keeps behind a tougher ally')

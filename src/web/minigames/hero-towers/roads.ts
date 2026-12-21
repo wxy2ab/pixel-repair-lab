@@ -1,15 +1,15 @@
-// How the 3D view lays each road: the width it is drawn at and what it is paved with, stretch by stretch.
+// How the 3D view lays each road: the width it is drawn at and what it is made of. The surface follows the place: one
+// country road for the whole level, paved streets inside a town wall and before the castle, planks over water and marsh,
+// sand along a beach. It never changes for variety's sake.
 // Purely for show: the simulation keeps its own road width (ROAD_HALF) and never reads this plan, so a road is drawn
 // wider wherever the map leaves room beside it, narrows only where a pad, a building, water or a bridge stands close,
 // and the levels play exactly as before.
 import { distanceToSegment, edgeAt, PAD_RADIUS, ROAD_HALF, seeded } from './geo'
 import { SIZE } from './scenery'
-import type { Biome, MapDef, Point } from './types'
+import type { MapDef, Point, RoadKind } from './types'
 
-/** Road surfaces. Clay is dried mud broken into plates; planks are bridge decks and boardwalks. */
-export type RoadKind = 'dirt' | 'gravel' | 'flagstone' | 'cobble' | 'mud' | 'clay' | 'rock' | 'planks' | 'sand' | 'snow'
-  | 'basalt' | 'crystal' | 'slate'
-export const ROAD_KINDS: RoadKind[] = ['dirt', 'gravel', 'flagstone', 'cobble', 'mud', 'clay', 'rock', 'planks', 'sand', 'snow',
+export type { RoadKind } from './types'
+export const ROAD_KINDS: RoadKind[] = ['dirt', 'gravel', 'flagstone', 'cobble', 'mud', 'rock', 'planks', 'sand', 'snow',
   'basalt', 'crystal', 'slate']
 /** Surfaces laid in stone, which get a kerb along both edges. */
 export const PAVED = new Set<RoadKind>(['flagstone', 'cobble', 'basalt', 'crystal', 'slate'])
@@ -22,30 +22,21 @@ export const BRIDGE_INNER = 1.48
 /** Half width of a plank walkway's deck in the model. */
 export const DECK_HALF = 1.4
 
-/** Each landscape's road surfaces and how often each comes up. */
-const MIX: Record<Biome, [RoadKind, number][]> = {
-  meadow: [['dirt', 3], ['flagstone', 2.2], ['gravel', 1.2], ['cobble', .8], ['mud', .7]],
-  desert: [['sand', 3], ['clay', 2.2], ['flagstone', 1.6], ['rock', 1.2]],
-  snow: [['snow', 3], ['flagstone', 1.6], ['rock', 1.5], ['gravel', .8]],
-  swamp: [['mud', 3], ['planks', 2.2], ['dirt', 1.2], ['flagstone', .7]],
-  volcano: [['basalt', 2.6], ['rock', 2], ['clay', 1.5], ['gravel', 1]],
-  shadow: [['slate', 2.6], ['gravel', 1.5], ['rock', 1.2], ['flagstone', 1]],
-  crystal: [['crystal', 2.6], ['rock', 1.5], ['flagstone', 1.2], ['gravel', 1]],
-  storm: [['dirt', 2], ['mud', 2], ['flagstone', 1.6], ['cobble', 1.4]],
-}
-/** The paving of the last stretch before the castle and of the town's streets. */
-const PAVING: Record<Biome, [RoadKind, RoadKind]> = {
-  meadow: ['cobble', 'flagstone'], desert: ['flagstone', 'cobble'], snow: ['flagstone', 'cobble'], swamp: ['flagstone', 'planks'],
-  volcano: ['basalt', 'flagstone'], shadow: ['slate', 'cobble'], crystal: ['crystal', 'flagstone'], storm: ['cobble', 'flagstone'],
-}
+/** Why a stretch is made of what it is: open country, a town's streets, the castle's forecourt, a beach, a
+ * boardwalk along a marsh, a cave's mouth, a bridge or a walkway on the mountainside. */
+export type RoadReason = 'country' | 'town' | 'court' | 'beach' | 'marsh' | 'cave' | 'bridge' | 'walkway'
+/** Shortest stretch of a place that shows, and the longest gap between two stretches of it that is closed: a road skirting a
+ * shore should not flicker between sand and dirt. Bridges and walkways are exactly as long as they are. */
+const SHORTEST = 5, GAP = 9
 /** Models that stand on or right beside the road and so do not narrow it. */
 const ON_ROAD = new Set(['plankway', 'gatehouse', 'wallbreach'])
 /** Small posts beside the road that step out to the edge of the wider surface. */
 const KERBSIDE = new Set(['lamp', 'spiritlamp', 'signpost', 'flag'])
-const URBAN = new Set(['townhouse', 'rowhouse', 'citytower', 'belltower', 'cathedral', 'fountain', 'stall'])
 /** The town gate leaves this much room between its towers' doors. */
 const GATE_HALF = 1.55
-const APPROACH = 6.5
+/** Paving before a castle that has no town around it, and how far the change to it lies outside a town gate. */
+const COURT = 7, APRON = 2.6
+const MARSHY = new Set(['swamp', 'toxic'])
 
 export interface RoadPlan {
   path: number
@@ -59,6 +50,7 @@ export interface RoadPlan {
   /** Half width of the drawn surface at each sample, the shoulder not included. */
   half: number[]
   kind: RoadKind[]
+  why: RoadReason[]
   /** Samples lying on a road drawn earlier, which leaves its surface details to that one. */
   shared: boolean[]
 }
@@ -87,12 +79,6 @@ function polygonDistance(p: Point, pts: Point[]) {
   }
   return inside ? -best : best
 }
-function pick<T>(rng: () => number, list: [T, number][], not?: T): T {
-  const pool = list.filter(([k]) => k !== not)
-  let r = rng() * pool.reduce((t, [, w]) => t + w, 0)
-  for (const [k, w] of pool) if ((r -= w) <= 0) return k
-  return pool[pool.length - 1][0]
-}
 /** Where a bridge sits: the stretch of road along its axis, and how far a point lies along and to the side of it. */
 function bridgeFrame(b: { x: number; z: number; rot: number }, p: Point) {
   const ax = Math.sin(b.rot), az = Math.cos(b.rot)
@@ -110,7 +96,7 @@ function stretch(map: MapDef, i: number) {
 }
 
 export function planRoads(map: MapDef): RoadLayout {
-  const { scene, pads, decor, biome } = map
+  const { scene, pads, decor } = map
   const bridges = scene.bridges.map(b => {
     // The parapets stretch apart as far as the road is drawn, unless a pad stands close beside the bridge.
     let center = ROAD_WIDE + .05 + .14
@@ -131,7 +117,24 @@ export function planRoads(map: MapDef): RoadLayout {
   })
   const gates = decor.filter(d => d.model === 'gatehouse' || d.model === 'wallbreach')
   const walkways = decor.map((d, i) => (d.model === 'plankway' ? i : -1)).filter(i => i >= 0)
-  const urban = decor.filter(d => URBAN.has(d.model))
+
+  const marshes = scene.pools.filter(p => MARSHY.has(p.fluid))
+  const marshSea = !!scene.sea && MARSHY.has(scene.sea.fluid)
+  /** What the ground at a point of road asks for. It depends on the place alone, so roads that meet agree. */
+  const placeAt = (p: Point): RoadReason => {
+    if (onBridge(p) >= 0) return 'bridge'
+    if (walkways.some(w => hyp(p, decor[w]) < 1.25)) return 'walkway'
+    if (scene.wall && (hyp(p, scene.wall) < scene.wall.r || gates.some(g => hyp(p, g) < APRON))) return 'town'
+    if (map.caves.some(c => hyp(p, c) < 4.5)) return 'cave'
+    if (marshes.some(m => polygonDistance(p, m.points) < ROAD_WIDE + .7)) return 'marsh'
+    if (scene.sea && p.z - edgeAt(scene.sea, p.x) < 3.6) return marshSea ? 'marsh' : 'beach'
+    return 'country'
+  }
+  const SURFACE: Record<RoadReason, RoadKind> = {
+    country: scene.road, town: scene.street, court: scene.street, bridge: 'planks', walkway: 'planks', marsh: 'planks',
+    beach: 'sand', cave: 'rock',
+  }
+  const FIXED = new Set<RoadReason>(['bridge', 'walkway', 'town', 'court'])
 
   /** Room either side of the road's middle at a point, before smoothing; posts are lamps that could not step aside. */
   const room = (p: Point, posts: Point[]) => {
@@ -186,52 +189,36 @@ export function planRoads(map: MapDef): RoadLayout {
     const n = path.length
     const along = [0]
     for (let k = 1; k < n; k++) along.push(along[k - 1] + hyp(path[k], path[k - 1]))
-    const total = along[n - 1]
     const rng = seeded((scene.seed * 7919 + i * 104729 + 17) >>> 0)
 
     const phase = rng() * 100
     const half = widths(path, along, phase, [])
 
-    // Surface: stretches of the landscape's mix, then what the place asks for.
-    let mix = MIX[biome]
-    if (scene.massif) mix = [...mix, ['rock', 1]]
-    if (scene.sea) mix = biome === 'snow' ? mix : [...mix, ['sand', 1.2]]
-    const kind: RoadKind[] = new Array(n)
-    let at = 0, prev: RoadKind | undefined
-    while (at < total + 1e-6) {
-      const len = 7 + rng() * 9
-      const k = pick(rng, mix, prev)
-      for (let s = 0; s < n; s++) if (along[s] >= at && along[s] < at + len) kind[s] = k
-      prev = k
-      at += len
+    // Surface: what the place asks for, with short gaps closed and scraps too short to read left out.
+    const why = path.map((p, k): RoadReason => {
+      const place = placeAt(p)
+      return i < map.lanes && along[n - 1] - along[k] < COURT && place !== 'bridge' && place !== 'walkway' && place !== 'town' ? 'court' : place
+    })
+    const runs = (fn: (from: number, to: number) => void) => {
+      for (let a = 0, b = 0; a < n; a = b) {
+        while (b < n && why[b] === why[a]) b++
+        fn(a, b)
+      }
     }
-    for (let s = 0; s < n; s++) kind[s] ??= prev ?? MIX[biome][0][0]
-    const [paving, street] = PAVING[biome]
-    const wall = scene.wall
-    const lane = i < map.lanes
-    const cave = map.caves.find(c => c.path === i)
-    const detour = map.detours.find(d => d.alt === i)
-    for (let s = 0; s < n; s++) {
-      const p = path[s]
-      if (lane && along[s] > total - APPROACH) kind[s] = paving
-      if (wall && Math.hypot(p.x - wall.x, p.z - wall.z) < wall.r - .5) kind[s] = Math.floor(along[s] / 9) % 2 ? street : paving
-      if (urban.some(d => hyp(p, d) < (SIZE[d.model] ?? 1.2) * d.scale + 3)) kind[s] = Math.floor(along[s] / 11) % 2 ? street : paving
-      if (gates.some(g => hyp(p, g) < 4)) kind[s] = paving
-      if (scene.sea && p.z - edgeAt(scene.sea, p.x) < 3.6 && kind[s] !== 'planks') kind[s] = biome === 'snow' ? 'snow' : 'sand'
-      if (cave && along[s] < 7) kind[s] = 'rock'
-      if (detour && s > detour.from && s < detour.altTo) kind[s] = biome === 'snow' ? 'snow' : 'gravel'
-      if (walkways.some(w => hyp(p, decor[w]) < 1.25)) kind[s] = 'planks'
-      if (onBridge(p) >= 0) kind[s] = 'planks'
-    }
-    // Stretches too short to read as their own surface join the one before.
-    for (let s = 1; s < n;) {
-      let e = s
-      while (e < n && kind[e] === kind[s]) e++
-      const keep = kind[s] === 'planks' || s === 0 || e === n
-      if (!keep && along[e - 1] - along[s] < 2.4) for (let j = s; j < e; j++) kind[j] = kind[s - 1]
-      s = e
-    }
-    roads.push({ path: i, from, to, caps, along, half, kind, shared: new Array(n).fill(false), phase })
+    runs((a, b) => {
+      if (a > 0 && b < n && why[a] === 'country' && !FIXED.has(why[a - 1]) && why[a - 1] === why[b] && along[b] - along[a - 1] < GAP) why.fill(why[b], a, b)
+    })
+    runs((a, b) => {
+      if (why[a] !== 'country' && !FIXED.has(why[a]) && along[b - 1] - along[a] < SHORTEST) why.fill('country', a, b)
+    })
+    // A step or two of earth between a bridge and a gate is paved as well.
+    runs((a, b) => {
+      if (a === 0 || b === n || why[a] !== 'country' || along[b] - along[a - 1] > 3) return
+      const paved = [why[a - 1], why[b]].find(w => w === 'town' || w === 'court')
+      if (paved && FIXED.has(why[a - 1]) && FIXED.has(why[b])) why.fill(paved, a, b)
+    })
+    const kind = why.map(w => SURFACE[w])
+    roads.push({ path: i, from, to, caps, along, half, kind, why, shared: new Array(n).fill(false), phase })
   })
 
   // Where a road runs on top of one drawn earlier (forks share their first stretch, bypasses and cave tunnels join
@@ -247,7 +234,7 @@ export function planRoads(map: MapDef): RoadLayout {
           if (d < best) { best = d; owner = o; at = k }
         }
       }
-      if (owner) { r.half[s] = Math.min(r.half[s], owner.half[at]); r.kind[s] = owner.kind[at]; r.shared[s] = true }
+      if (owner) { r.half[s] = Math.min(r.half[s], owner.half[at]); r.kind[s] = owner.kind[at]; r.why[s] = owner.why[at]; r.shared[s] = true }
     }
   })
   share()

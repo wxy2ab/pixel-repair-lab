@@ -21,6 +21,7 @@
 .ht-float.ht-gold { color: #ffe08a; }
 .ht-float.ht-big { font-size: 22px; color: #fff0b3; }
 .ht-float.ht-crit { color: #ff8a65; font-size: 17px; }
+.ht-float.ht-skillname { color: #ffd3dc; font-size: 16px; text-shadow: 0 1px 0 #3a0614, 0 0 8px #ff4d6dcc, 0 0 3px #000; }
 .ht-float.ht-level { color: #9ff2ff; font-size: 20px; letter-spacing: .03em; }
 .ht-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--ht-dim); }
 

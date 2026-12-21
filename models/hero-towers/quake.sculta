@@ -14,6 +14,8 @@ def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def lava(m) = m | mat("magma", color=(1,.42,.09), emissive=(.9,.22,.02))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def red(m) = m | mat("spoke red", color=(.85,.26,.18), roughness=.6)
+def brass(m) = m | mat("brass", color=(1,.72,.25), metallic=.6, roughness=.38)
 def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
 def front(m) = m | rot(90,0,0)
 def side(m) = m | rot(90,0,90)
@@ -28,6 +30,7 @@ base__posts = dwood(box(.2,.26,1.86,at=(.78,0,1.12))) | mirror(x)
 base__feet = dark(box(.3,.36,.16,at=(.78,0,.28))) | mirror(x)
 base__beam = dwood(box(1.78,.28,.22,at=(0,0,1.96)))
 base__straps = dark(box(.24,.3,.08,at=(.78,0,1.8))) | mirror(x)
+base__axle = dark(cyl(.06,.24,segs=6,axis=y,at=(.52,-.22,1.99)))
 
 # Tintable banners on the outer faces of the posts and a plaque on the drum.
 def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.012,.012)
@@ -65,9 +68,20 @@ head__hammer = dark(box(.58,.38,.32,at=(0,0,-.55)))
 head__faces = bronze(box(.06,.4,.34,at=(.27,0,-.55))) | mirror(x)
 head__rune = lava(box(.16,.03,.12,at=(0,-.195,-.55))) | mirror(y)
 
+# Idle: the flywheel that winds the hammer, in front of the crossbeam. Pivot on
+# its axle, mounted at (.52,-.32,1.99); spins about Y clear of the raised hammer.
+idle__rim = brass(pipe(.35,.26,.1,segs=8) | rot(90,0,0))
+idle__spokes = red(box(.56,.07,.08) | add(box(.08,.07,.56)))
+idle__hub = brass(cyl(.1,.15,segs=6,axis=y))
+idle__weight = lava(box(.2,.13,.12,at=(0,0,.3)))
+
 # Preview only: the hammer at its pivot height (the game ignores preview__).
 preview__collar = head__collar | move(0,0,1.8)
 preview__shaft = head__shaft | move(0,0,1.8)
 preview__hammer = head__hammer | move(0,0,1.8)
 preview__faces = head__faces | move(0,0,1.8)
 preview__rune = head__rune | move(0,0,1.8)
+preview__idle_rim = idle__rim | move(.52,-.32,1.99)
+preview__idle_spokes = idle__spokes | move(.52,-.32,1.99)
+preview__idle_hub = idle__hub | move(.52,-.32,1.99)
+preview__idle_weight = idle__weight | move(.52,-.32,1.99)

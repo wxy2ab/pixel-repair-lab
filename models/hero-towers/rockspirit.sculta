@@ -1,0 +1,44 @@
+# title 岩石精怪 / Rock Spirit
+# Ambient boulder sprite, 0.8 m to the leaf tips. Metres, Z up, facing -Y,
+# feet on Z=0. A round, faceted boulder with a mossy cap whose ragged edge
+# frames a face with two big glowing cyan eyes and a small smile, a sprout
+# with two fat leaves and a pink bud on top, stubby stone feet and fists.
+# body holds everything except the right (+X) arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z just outside the socket,
+# with a boulder fist at the end, for waving and juggling pebbles.
+# The game mounts arm at the shoulder socket (0.27, 0, 0.36).
+def stone(m) = m | mat("spirit stone", color=(.68,.7,.76), roughness=.9)
+def shade(m) = m | mat("spirit dark stone", color=(.5,.53,.62), roughness=.9)
+def moss(m) = m | mat("spirit moss", color=(.5,.78,.3), roughness=.95)
+def leaf(m) = m | mat("sprout", color=(.42,.86,.3), roughness=.7)
+def petal(m) = m | mat("sprout bud", color=(1,.56,.72), roughness=.7)
+def glow(m) = m | mat("spirit eye", color=(.45,1,1), emissive=(.4,.95,1))
+def dark(m) = m | mat("spirit mouth", color=(.24,.27,.36), roughness=.9)
+def boulder(k) = revolve([(.19*k,-.26),(.31*k,-.13),(.3*k,.08),(.2*k,.23),(0,.29+.3*(k-1))],segs=7) | rot(0,0,12.857) | scale(1,.92,1)
+# The boulder leans back so the face looks up at the camera.
+def lean(m) = m | rot(-17,0,0) | move(0,0,.33)
+def front(pts,w0,w1) = extrude2d(pts,w0,w1) | rot(90,0,0)
+def lump(r) = revolve([(0,-r),(r,-.3*r),(.85*r,.5*r),(0,.85*r)],segs=5)
+
+body__rock = lean(stone(boulder(1)))
+body__moss = lean(moss(boulder(1.07) | intersect(front([(-.5,.16),(-.235,.09),(-.15,.2),(-.055,.13),(.043,.215),(.142,.12),(.23,.19),(.5,.1),(.5,.6),(-.5,.6)],-.5,.5))))
+body__eyes = lean(glow(cyl(.066,.05,segs=6,axis=y) | scale(.85,1,1.2) | move(.11,-.27,0) | mirror(x)))
+body__mouth = lean(dark(box(.1,.04,.035,at=(0,-.275,-.095))))
+body__feet = shade(cone(.12,.08,.12,segs=5) | rot(0,0,18) | move(.13,-.05,.06) | mirror(x))
+# Left arm resting at the side.
+body__limb = shade(cone(.05,.065,.2,segs=4) | rot(0,0,45) | rot(0,22,0) | move(-.31,0,.28))
+body__fist = stone(lump(.095) | move(-.36,-.02,.17))
+# Sprout.
+body__stem = leaf(cone(.03,.022,.12,segs=4,at=(0,0,.62)))
+body__leaves = leaf(extrude2d([(0,-.02),(.09,-.09),(.2,-.05),(.25,.04),(.13,.07),(0,.02)],-.014,.014) | rot(0,-28,0) | move(0,0,.67) | mirror(x))
+body__bud = petal(cone(.03,.065,.07,segs=5,z0=.66))
+# Crystal chip on the back.
+body__crystals = glow(cone(.05,0,.2,segs=4) | rot(-38,14,0) | move(.08,.25,.45))
+
+# Right arm. Shoulder joint at the origin, fist near z=-.2.
+arm__limb = shade(cone(.05,.065,.2,segs=4) | rot(0,0,45) | rot(0,-22,0) | move(.04,0,-.08))
+arm__fist = stone(lump(.095) | rot(0,0,180) | move(.09,-.02,-.19))
+
+# Preview only: the arm at its shoulder socket.
+preview__limb = arm__limb | move(.27,0,.36)
+preview__fist = arm__fist | move(.27,0,.36)

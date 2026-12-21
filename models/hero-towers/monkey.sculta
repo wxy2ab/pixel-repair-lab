@@ -1,0 +1,54 @@
+# title 猴子 / Monkey
+# Ambient monkey, 0.75 m to the hair tuft. Metres, Z up, facing -Y, sitting
+# on Z=0. Toy build: a big round head tipped back so the heart-shaped tan
+# face looks up at the camera, round ears, a pear body with a pale belly,
+# folded legs with big feet and a long tail that curls up behind.
+# body holds everything except the right (+X) arm; the left hand holds a
+# banana. arm is modelled with the shoulder joint at the origin, hanging
+# along -Z just outside the socket, the open hand near z=-.335, so the
+# monkey can wave, scratch or hang from a branch by it: raised straight up,
+# the hand ends level with the hair tuft.
+# The game mounts arm at the shoulder socket (0.14, 0, 0.38).
+def fur(m) = m | mat("monkey fur", color=(.86,.6,.24), roughness=.85)
+def shade(m) = m | mat("monkey fur shade", color=(.64,.4,.17), roughness=.85)
+def beige(m) = m | mat("monkey face", color=(1,.85,.62), roughness=.8)
+def pink(m) = m | mat("monkey nose", color=(.9,.6,.42), roughness=.8)
+def eye(m) = m | mat("eye", color=(.13,.11,.15), roughness=.5)
+def yellow(m) = m | mat("banana", color=(1,.88,.2), roughness=.6)
+# Square limb section.
+def sq(r) = [(-r,-r),(r,-r),(r,r),(-r,r)]
+def tri(r) = [(-r,-.6*r),(r,-.6*r),(0,1.1*r)]
+# Front outlines drawn in (x, z) and extruded towards -Y between y=-w0 and y=-w1.
+def front(pts,w0,w1) = extrude2d(pts,w0,w1) | rot(90,0,0)
+def skull(k) = revolve([(.13*k,0),(.195*k,.1),(.17*k,.24),(0,.335*k)],segs=6) | scale(1,.92,1)
+# Head space to body space: tipped back ten degrees on the shoulders.
+def neck(m) = m | rot(-12,0,0) | move(0,-.03,.34)
+
+body__torso = fur(cone(.185,.13,.37,segs=6,z0=0) | scale(1,.85,1))
+body__belly = beige(cyl(.1,.05,segs=5,axis=y) | rot(0,-18,0) | scale(1,1,1.3) | rot(-9,0,0) | move(0,-.125,.19))
+# Folded legs, knees out, big tan feet in front.
+body__legs = fur(box(.11,.22,.12) | rot(0,0,18) | move(.14,-.07,.06) | mirror(x))
+body__feet = beige(box(.09,.14,.06) | rot(0,0,14) | move(.15,-.22,.03) | mirror(x))
+# Long tail curling up behind.
+body__tail = shade(sweep(tri(.045),[(0,.1,.05),(-.08,.28,.05),(-.22,.34,.2),(-.2,.33,.42),(-.04,.32,.5),(.06,.31,.4)],scale_end=.8))
+
+body__head = neck(fur(skull(1)))
+body__face = neck(beige(skull(1.06) | intersect(front([(-.1,.02),(.1,.02),(.16,.12),(.13,.225),(.055,.25),(.004,.2),(-.055,.25),(-.13,.225),(-.16,.12)],.03,.4))))
+body__eyes = neck(eye(box(.045,.03,.07) | move(.07,-.18,.165) | mirror(x)))
+body__muzzle = neck(pink(box(.1,.05,.055,at=(0,-.185,.08))))
+body__ears = neck(shade(cyl(.085,.05,segs=5,axis=y) | move(.225,.02,.17) | mirror(x)))
+body__inner_ears = neck(beige(cone(.055,0,.03,segs=4) | rot(90,0,0) | move(.225,-.02,.17) | mirror(x)))
+body__tuft = neck(shade(cone(.07,0,.13,segs=4) | rot(20,0,0) | move(0,-.03,.35)))
+
+# Left arm bent up in front, holding a peeled banana.
+body__arm = fur(box(.1,.3,.1) | rot(12,0,0) | rot(0,0,14) | move(-.18,-.1,.26))
+body__hand = beige(box(.09,.09,.09,at=(-.19,-.255,.28)))
+body__banana = yellow(sweep(tri(.05),[(-.21,-.27,.2),(-.2,-.29,.32),(-.16,-.25,.44)],scale_end=.5))
+
+# Right arm. Shoulder joint at the origin, long and straight.
+arm__limb = fur(cone(.055,.07,.34,segs=4) | rot(0,0,45) | move(.05,0,-.13))
+arm__hand = beige(box(.09,.1,.09,at=(.05,0,-.335)))
+
+# Preview only: the arm at its shoulder socket.
+preview__limb = arm__limb | move(.14,0,.38)
+preview__hand = arm__hand | move(.14,0,.38)

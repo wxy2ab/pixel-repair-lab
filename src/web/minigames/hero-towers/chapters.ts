@@ -2,7 +2,7 @@
 // landscape, a monster or a building), and everything on its maps follows it:
 // the giant set piece on the horizon, the trees, the terrain that reaches into
 // the battlefield, the faction that attacks and the bosses that lead it.
-import { tx, type Biome, type CastleStyle, type Feature, type Fluid, type Mood, type Text, type VignetteKind, type Weather } from './types'
+import { tx, type Biome, type CastleStyle, type Feature, type Fluid, type Mood, type RoadKind, type Text, type VignetteKind, type Weather } from './types'
 
 /** Changes to the biome's planting for one chapter, and theme props to scatter round the battlefield. */
 export interface ChapterLook {
@@ -31,6 +31,8 @@ export interface ChapterLevel {
   swap?: Record<string, string>
   /** The fluid of the planned river and the sea, in place of the chapter's. */
   fluid?: Fluid
+  /** The country road's surface, in place of the chapter's. */
+  road?: RoadKind
 }
 export interface Chapter {
   key: string
@@ -45,6 +47,9 @@ export interface Chapter {
   look?: ChapterLook
   /** What runs in the chapter's rivers. */
   fluid: Fluid
+  /** What its roads are made of out in the country, and what its towns and castle forecourts are paved with. */
+  road: RoadKind
+  street: RoadKind
   levels: ChapterLevel[]
 }
 
@@ -54,7 +59,7 @@ const story = (zh: string, en: string) => tx(zh, en)
 
 export const CHAPTERS: Chapter[] = [
   {
-    key: 'borderburg', name: tx('城郭', 'Border Town'), biome: 'meadow', faction: 'goblin', giants: ['farcastle', 'mountain'], fluid: 'water',
+    key: 'borderburg', name: tx('城郭', 'Border Town'), biome: 'meadow', faction: 'goblin', giants: ['farcastle', 'mountain'], fluid: 'water', road: 'dirt', street: 'cobble',
     blurb: tx('边境小镇的城墙外是麦田和牧场，哥布林第一次越过了界河。', 'Wheat and pastures lie outside the border town\'s walls, and goblins have crossed the boundary river for the first time.'),
     levels: [
       lv('windmill-ford', '风车渡口', 'Windmill Ford', 0, ['skyline']),
@@ -66,7 +71,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'greenwood', name: tx('森林', 'Greenwood'), biome: 'meadow', faction: 'beast', giants: ['mountain', 'rockmount'], fluid: 'water',
+    key: 'greenwood', name: tx('森林', 'Greenwood'), biome: 'meadow', faction: 'beast', giants: ['mountain', 'rockmount'], fluid: 'water', road: 'dirt', street: 'cobble',
     blurb: tx('溪水在绿荫林里绕来绕去，野兽成群出没，林间的磨坊和灯塔是最后的歇脚处。', 'Brooks wind through the Greenwood and beasts roam in packs. Its mills and lighthouse are the last places to rest.'),
     look: { groves: 1.6, trees: [['oak', 5], ['pine', 4]], frame: [['pine', 5], ['oak', 4], ['bush', 1]], far: [['pine', 4], ['oak', 2]] },
     levels: [
@@ -77,7 +82,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'highpass', name: tx('大山', 'High Pass'), biome: 'snow', faction: 'highland', giants: ['icepeak', 'mountain'], fluid: 'ice',
+    key: 'highpass', name: tx('大山', 'High Pass'), biome: 'snow', faction: 'highland', giants: ['icepeak', 'mountain'], fluid: 'ice', road: 'snow', street: 'flagstone',
     blurb: tx('雪峰下的山路贴着崖壁蜿蜒，一边是凿进山腰的栈道，一边是山脚的冰河。', 'Below the peaks the road clings to the cliffs: plank walkways cut into the mountainside, and an icy river at its foot.'),
     levels: [
       lv('icefall-walk', '冰瀑栈道', 'Icefall Walk', 14, ['massif']),
@@ -88,7 +93,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'redsand', name: tx('沙洲', 'Redsand Shoals'), biome: 'desert', faction: 'desert', giants: ['mesa', 'rockmount'], fluid: 'water',
+    key: 'redsand', name: tx('沙洲', 'Redsand Shoals'), biome: 'desert', faction: 'desert', giants: ['mesa', 'rockmount'], fluid: 'water', road: 'sand', street: 'flagstone',
     blurb: tx('赤砂河在沙漠里分成几股，河洲上的驿站和古道养活了整条商路。', 'The Redsand River splits into channels across the desert, and the inns and old roads on its shoals feed the whole caravan route.'),
     look: { props: [['palm', 4]] },
     levels: [
@@ -99,7 +104,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'royalcity', name: tx('城市', 'Royal City'), biome: 'meadow', faction: 'rebels', giants: ['farcastle', 'colossus'], fluid: 'water',
+    key: 'royalcity', name: tx('城市', 'Royal City'), biome: 'meadow', faction: 'rebels', giants: ['farcastle', 'colossus'], fluid: 'water', road: 'dirt', street: 'flagstone',
     blurb: tx('王都的外城挤满了商铺和民居，城墙一道套着一道，最里面是王宫。', 'The capital\'s outer town is packed with shops and homes, wall within wall, with the palace at its heart.'),
     levels: [
       lv('wheatfield-cross', '麦田十字', 'Wheatfield Cross', 1, ['wall', 'skyline'], {
@@ -111,20 +116,20 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'turtlelake', name: tx('巨龟', 'Turtle Lake'), biome: 'swamp', faction: 'swamp', giants: ['turtleisle', 'rockmount'], fluid: 'swamp',
+    key: 'turtlelake', name: tx('巨龟', 'Turtle Lake'), biome: 'swamp', faction: 'swamp', giants: ['turtleisle', 'rockmount'], fluid: 'swamp', road: 'mud', street: 'flagstone',
     blurb: tx('传说湖心那座长满树的小岛是一只沉睡的巨龟，沼泽里的怪物想把它吵醒。', 'Legend says the wooded island in the lake is a sleeping giant turtle, and the marsh monsters mean to wake it.'),
     look: { props: [['reeds', 8]] },
     levels: [
       lv('reed-shallows', '芦苇浅滩', 'Reed Shallows', 18, ['coast'], {
         story: story('芦苇浅滩对面就是龟背岛。湖水起了波纹，好像有什么东西在呼吸。', 'Across the reed shallows lies the turtle\'s island. Ripples cross the lake as if something is breathing.') }),
       lv('gator-crossing', '鳄鱼渡', 'Gator Crossing', 10, ['coast']),
-      lv('rotplank-pier', '腐木栈桥', 'Rotplank Pier', 2, ['coast']),
+      lv('rotplank-pier', '腐木栈桥', 'Rotplank Pier', 2, ['coast'], { road: 'planks' }),
       lv('fogpit-hollow', '龟背湖心', 'Turtleback Hollow', 7, ['coast'], { castle: 'citadel',
         story: story('巨龟醒了，湖心的小岛正在移动。它背上的怪物全都冲向了岸边。', 'The turtle has woken and its island is moving. Every monster on its back is charging the shore.') }),
     ],
   },
   {
-    key: 'frostfields', name: tx('雪地', 'Frostfields'), biome: 'snow', faction: 'frost', giants: ['icepeak', 'farcastle'], fluid: 'ice',
+    key: 'frostfields', name: tx('雪地', 'Frostfields'), biome: 'snow', faction: 'frost', giants: ['icepeak', 'farcastle'], fluid: 'ice', road: 'snow', street: 'flagstone',
     blurb: tx('冰原上的营地靠冰湖和霜晶矿过冬，暴风雪里传来一阵阵狼嚎。', 'Camps on the ice plains winter on the frozen lake and the rimecrystal mine, and wolves howl in the blizzard.'),
     levels: [
       lv('cedar-camp', '雪松营地', 'Cedar Camp', 16, ['river']),
@@ -134,7 +139,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'sunsetisles', name: tx('海岛', 'Sunset Isles'), biome: 'desert', faction: 'sea', giants: ['mountain', 'rockmount'], fluid: 'water',
+    key: 'sunsetisles', name: tx('海岛', 'Sunset Isles'), biome: 'desert', faction: 'sea', giants: ['mountain', 'rockmount'], fluid: 'water', road: 'sand', street: 'flagstone',
     blurb: tx('珊瑚礁围着几座小岛，岛上的神殿和集市在落日里闪着金光。', 'Coral reefs ring the little islands, where temples and markets glow gold at sunset.'),
     look: { trees: [['palm', 6], ['bush', 1]], under: [['bush', 2], ['rock', 1]], frame: [['palm', 5], ['bush', 2], ['rock', 1]], far: [['palm', 3], ['crag', 1]],
       groves: .8, props: [['palmhut', 3], ['coral', 6]] },
@@ -150,7 +155,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'skullcove', name: tx('海盗船', 'Skull Cove'), biome: 'storm', faction: 'sea', giants: ['galleon', 'rockmount'], fluid: 'water',
+    key: 'skullcove', name: tx('海盗船', 'Skull Cove'), biome: 'storm', faction: 'sea', giants: ['galleon', 'rockmount'], fluid: 'water', road: 'dirt', street: 'cobble',
     blurb: tx('骷髅湾里停着一艘大海盗船，船长带着手下抢光了沿岸的每一座港口。', 'A great pirate ship lies at anchor in Skull Cove, and its crew have looted every harbour on the coast.'),
     levels: [
       lv('penguin-cove', '企鹅湾', 'Penguin Cove', 13, ['coast'], {
@@ -163,7 +168,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'crystaldeeps', name: tx('地下', 'Crystal Deeps'), biome: 'crystal', faction: 'underground', giants: ['cavepillar', 'crystalpeak'], fluid: 'mirror',
+    key: 'crystaldeeps', name: tx('地下', 'Crystal Deeps'), biome: 'crystal', faction: 'underground', giants: ['cavepillar', 'crystalpeak'], fluid: 'mirror', road: 'rock', street: 'crystal',
     blurb: tx('矿道深处是一座发光的地下世界，晶石长成森林，岩柱撑着看不见的穹顶。', 'Deep in the mine lies a glowing underworld where crystals grow like forests and pillars hold up an unseen vault.'),
     levels: [
       lv('glowstone-mouth', '萤石洞口', 'Glowstone Mouth', 16, ['massif']),
@@ -173,7 +178,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'emberforge', name: tx('熔岩', 'Emberforge'), biome: 'volcano', faction: 'forge', giants: ['volcano', 'rockmount'], fluid: 'lava',
+    key: 'emberforge', name: tx('熔岩', 'Emberforge'), biome: 'volcano', faction: 'forge', giants: ['volcano', 'rockmount'], fluid: 'lava', road: 'rock', street: 'basalt',
     blurb: tx('熔岩河从火山流下，锻炉日夜不熄，叛军想夺走这里的火。', 'Lava rivers pour off the volcano and the forges never go cold. The rebels want this fire for themselves.'),
     levels: [
       lv('cinder-trail', '炭烬小道', 'Cinder Trail', 18, ['river']),
@@ -183,7 +188,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'phoenixpeak', name: tx('凤凰', 'Phoenix Peak'), biome: 'volcano', faction: 'dragon', giants: ['phoenixpeak', 'volcano'], fluid: 'lava',
+    key: 'phoenixpeak', name: tx('凤凰', 'Phoenix Peak'), biome: 'volcano', faction: 'dragon', giants: ['phoenixpeak', 'volcano'], fluid: 'lava', road: 'rock', street: 'basalt',
     blurb: tx('火山顶上栖着一只炎凤，它每次振翅，整座山都会下起火雨。', 'A blaze phoenix nests on the volcano\'s peak, and whenever it beats its wings, fire rains on the whole mountain.'),
     levels: [
       lv('sulfur-springs', '硫磺泉', 'Sulfur Springs', 14, ['massif'], {
@@ -196,7 +201,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'glimmerwood', name: tx('魔法森林', 'Glimmerwood'), biome: 'swamp', faction: 'fey', giants: ['crystalpeak', 'rockmount'], fluid: 'swamp',
+    key: 'glimmerwood', name: tx('魔法森林', 'Glimmerwood'), biome: 'swamp', faction: 'fey', giants: ['crystalpeak', 'rockmount'], fluid: 'swamp', road: 'dirt', street: 'flagstone',
     blurb: tx('萤火虫照亮的秘林里，蘑菇长得比房子还高，女巫的坩埚咕嘟作响。', 'In the firefly-lit wood the mushrooms grow taller than houses and a witch\'s cauldron bubbles.'),
     look: { trees: [['mushroom', 3], ['oak', 3], ['crystal', 1]], under: [['mushroom', 3], ['bush', 1]], frame: [['oak', 3], ['mushroom', 3], ['deadtree', 1]],
       groves: 1.3, props: [['reeds', 4]] },
@@ -209,35 +214,35 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'wizardspire', name: tx('魔法屋', 'Wizard\'s Spire'), biome: 'crystal', faction: 'fey', giants: ['wizardtower', 'crystalpeak'], fluid: 'mirror',
+    key: 'wizardspire', name: tx('魔法屋', 'Wizard\'s Spire'), biome: 'crystal', faction: 'fey', giants: ['wizardtower', 'crystalpeak'], fluid: 'mirror', road: 'rock', street: 'crystal',
     blurb: tx('大法师的高塔外飘着书页和镜子，塔下的回廊和湖泊都是实验室的一部分。', 'The archmage\'s tower is wreathed in floating pages and mirrors, and the galleries and lakes beneath it all belong to the laboratory.'),
     levels: [
       lv('echo-gallery', '回音长廊', 'Echo Gallery', 16, ['wall'], {
         story: story('回音长廊连着法师塔的外院，每一面墙都会重复你的脚步声。', 'The Echo Gallery leads into the spire\'s outer court, and every wall repeats your footsteps.') }),
       lv('mirror-lake', '镜湖', 'Mirror Lake', 7, []),
-      lv('prism-bridge', '棱光桥', 'Prism Bridge', 18, []),
+      lv('prism-bridge', '棱光桥', 'Prism Bridge', 18, [], { road: 'crystal' }),
       lv('heart-of-mine', '塔底魔核', 'Spire Core', 15, ['wall'], { castle: 'palace',
         story: story('法师塔的魔力来自地下的晶石矿脉，敌人想把这颗心脏挖走。', 'The spire draws its power from the crystal vein below, and the enemy means to dig out its heart.') }),
     ],
   },
   {
-    key: 'foxfire', name: tx('妖狐', 'Foxfire Maples'), biome: 'shadow', faction: 'fey', giants: ['foxgiant', 'darkspire'], fluid: 'void',
+    key: 'foxfire', name: tx('妖狐', 'Foxfire Maples'), biome: 'shadow', faction: 'fey', giants: ['foxgiant', 'darkspire'], fluid: 'void', road: 'gravel', street: 'slate',
     blurb: tx('枫林里挂着狐火灯笼，九尾妖狐在月下设宴，招来了满山妖怪。', 'Foxfire lanterns hang in the maples, where the nine-tailed fox holds a moonlit feast that draws every spirit on the mountain.'),
     look: { trees: [['maple', 6], ['deadtree', 1]], under: [['bush', 2], ['thorn', 1]], frame: [['maple', 5], ['deadtree', 2], ['crag', 1]],
       far: [['maple', 3], ['crag', 2]], props: [['shrine', 2]] },
     levels: [
       lv('bloodthorn-garden', '红枫庭院', 'Maple Court', 12, ['river'], {
         story: story('庭院里的枫叶红得像火，石狐守着每一盏灯笼。', 'The maples in the court burn red, and stone foxes guard every lantern.') }),
-      lv('darkmoon-plaza', '月下广场', 'Moonlit Plaza', 4, [], {
+      lv('darkmoon-plaza', '月下广场', 'Moonlit Plaza', 4, [], { road: 'slate',
         story: story('满月升起时，妖狐的宾客会从广场的雕像底下钻出来。', 'When the full moon rises, the fox\'s guests crawl out from under the plaza statue.') }),
-      lv('phantom-arcade', '狐火回廊', 'Foxfire Arcade', 19, ['river'], {
+      lv('phantom-arcade', '狐火回廊', 'Foxfire Arcade', 19, ['river'], { road: 'slate',
         story: story('狐火在回廊的拱门间跳动，跟着它走的人再也找不到出口。', 'Foxfire flickers between the arches, and whoever follows it never finds the way out.') }),
       lv('dusk-cemetery', '狐冢', 'Fox Barrow', 5, [], { castle: 'citadel',
         story: story('九尾妖狐的老巢藏在墓园后面，今晚它要亲自出来。', 'The nine-tailed fox\'s den hides behind the cemetery, and tonight it comes out in person.') }),
     ],
   },
   {
-    key: 'krakenstrait', name: tx('海怪', 'Kraken Strait'), biome: 'storm', faction: 'sea', giants: ['kraken', 'rockmount'], fluid: 'water',
+    key: 'krakenstrait', name: tx('海怪', 'Kraken Strait'), biome: 'storm', faction: 'sea', giants: ['kraken', 'rockmount'], fluid: 'water', road: 'dirt', street: 'cobble',
     blurb: tx('风暴海峡里潜伏着巨大的海怪，触手一卷就能拖走整艘船。', 'A giant kraken lurks in the storm strait, and one coil of its tentacles can drag down a whole ship.'),
     levels: [
       lv('icecliff-outpost', '浪崖哨所', 'Surfcliff Post', 17, ['coast'], { weather: ['rain'],
@@ -251,7 +256,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'worldtree', name: tx('世界之树', 'World Tree'), biome: 'swamp', faction: 'beast', giants: ['worldtree', 'rockmount'], fluid: 'water',
+    key: 'worldtree', name: tx('世界之树', 'World Tree'), biome: 'swamp', faction: 'beast', giants: ['worldtree', 'rockmount'], fluid: 'water', road: 'dirt', street: 'flagstone',
     blurb: tx('世界之树的根扎进了整片沼泽，树冠上住着一座小镇，树心里沉睡着古老的守护者。', 'The World Tree\'s roots reach under the whole marsh, a town lives in its crown, and an ancient guardian sleeps in its heart.'),
     look: { groves: 1.3, props: [['reeds', 4]] },
     levels: [
@@ -259,12 +264,12 @@ export const CHAPTERS: Chapter[] = [
         story: story('探险队在世界之树的树根下扎营，每一条树根都比城墙还粗。', 'The expedition camps under the World Tree\'s roots, each one thicker than a city wall.') }),
       lv('falls-highland', '树冠飞瀑', 'Canopy Falls', 15, [], { vignettes: ['frogs', 'hunter', 'woodcutter'],
         story: story('雨水从树冠上倾泻成瀑布，在树根之间汇成河流。', 'Rain pours off the canopy in waterfalls and gathers into rivers between the roots.') }),
-      lv('hydra-lair', '九头蛇巢', 'Hydra Lair', 14, ['massif']),
+      lv('hydra-lair', '九头蛇巢', 'Hydra Lair', 14, ['massif'], { road: 'mud' }),
       lv('elder-heart', '古树之心', 'Elder Heart', 7, ['river'], { castle: 'palace' }),
     ],
   },
   {
-    key: 'dragonridge', name: tx('巨龙', 'Dragon Ridge'), biome: 'volcano', faction: 'dragon', giants: ['dragonmount', 'volcano'], fluid: 'lava',
+    key: 'dragonridge', name: tx('巨龙', 'Dragon Ridge'), biome: 'volcano', faction: 'dragon', giants: ['dragonmount', 'volcano'], fluid: 'lava', road: 'rock', street: 'basalt',
     blurb: tx('龙骨岭上埋着上一条巨龙的骸骨，新的龙王已经在火山里孵化。', 'The bones of the last great dragon lie on the ridge, and a new dragon king has hatched in the volcano.'),
     levels: [
       lv('dragonbone-ridge', '龙骨岭', 'Dragonbone Ridge', 18, ['massif']),
@@ -277,17 +282,17 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    key: 'shadowrealm', name: tx('妖域', 'Shadow Realm'), biome: 'shadow', faction: 'demon', giants: ['darkspire', 'colossus'], fluid: 'void',
+    key: 'shadowrealm', name: tx('妖域', 'Shadow Realm'), biome: 'shadow', faction: 'demon', giants: ['darkspire', 'colossus'], fluid: 'void', road: 'gravel', street: 'slate',
     blurb: tx('虚空撕开了天空，倒塌的城门后面是一座被暗影吞没的城市。', 'The void has torn the sky open, and past the fallen gate lies a city swallowed by shadow.'),
     levels: [
       lv('broken-gate', '破碎城门', 'Broken Gate', 17, ['wall', 'skyline']),
-      lv('void-library', '虚空图书馆', 'Void Library', 13, []),
+      lv('void-library', '虚空图书馆', 'Void Library', 13, [], { road: 'slate' }),
       lv('spire-bridge', '尖塔之桥', 'Spire Bridge', 6, []),
       lv('evernight-hall', '永夜大厅', 'Evernight Hall', 15, ['wall', 'skyline'], { castle: 'palace' }),
     ],
   },
   {
-    key: 'demonlair', name: tx('魔巢', 'Demon\'s Lair'), biome: 'shadow', faction: 'demon', giants: ['demonthrone', 'darkspire'], fluid: 'void',
+    key: 'demonlair', name: tx('魔巢', 'Demon\'s Lair'), biome: 'shadow', faction: 'demon', giants: ['demonthrone', 'darkspire'], fluid: 'void', road: 'rock', street: 'slate',
     blurb: tx('魔王的巢穴里堆满了魔卵，在最深处的王座上，魔王终于站了起来。', 'Demon eggs fill the lair, and on the deepest throne the Demon King finally rises.'),
     look: { props: [['hive', 2], ['eggs', 5]] },
     levels: [

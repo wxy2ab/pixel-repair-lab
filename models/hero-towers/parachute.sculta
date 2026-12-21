@@ -1,0 +1,27 @@
+# title 降落伞 / Parachute
+# Canopy for enemy troops dropped from the raider airship. The origin is the
+# harness at the falling soldier's head; four cords rise from it to the hem.
+# The round canopy (radius 0.75, hem at Z=0.93, crown at Z=1.35) has eight
+# gores in red and cream, scalloped between the seams, so it reads as a
+# striped wheel from above.
+def red(m) = m | mat("canopy red", color=(.84,.24,.2), roughness=.75)
+def cream(m) = m | mat("canopy cream", color=(.97,.91,.78), roughness=.75)
+def cord(m) = m | mat("cord", color=(.62,.5,.34), roughness=.9)
+
+# Each gore is a wedge cut from a shallow dome with a hollow underside.
+def dome() = revolve([(0,1.13),(.75,.93),(.52,1.24),(0,1.35)], segs=8)
+def gore(a) = dome() | intersect(extrude2d([(0,0),(.75,0),(.605,.2506),(.5303301,.5303301)],.5,2)) | rot(0,0,a)
+root__red_a = red(gore(0))
+root__red_b = red(gore(90))
+root__red_c = red(gore(180))
+root__red_d = red(gore(270))
+root__cream_a = cream(gore(45))
+root__cream_b = cream(gore(135))
+root__cream_c = cream(gore(225))
+root__cream_d = cream(gore(315))
+# Cords taper to a point at the harness.
+def line(a) = cone(.02,0,1.17,segs=3) | rot(180,0,0) | move(0,0,.585) | rot(0,37.9,0) | rot(0,0,a)
+root__cord_a = cord(line(0))
+root__cord_b = cord(line(90))
+root__cord_c = cord(line(180))
+root__cord_d = cord(line(270))

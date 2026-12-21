@@ -380,9 +380,9 @@ export function buildMap({ level, template, mirrorX, mirrorZ, biome, pads: padCo
   }
 
   // Scenery comes last, on its own random stream, so it never moves a road or a pad.
-  const { decor, nodes, vignettes, scene, reach } = planScene({ level, biome, width, height, seed, paths: all, lanes, caves, detours, pads,
+  const { decor, nodes, vignettes, entrances: ways, scene, reach } = planScene({ level, biome, width, height, seed, paths: all, lanes, caves, detours, pads,
     castle, starts, riverside, wall }, site, style)
-  const map: MapDef = { width, height, paths: all, lanes, hidden, castle, pads, decor, biome, nodes, vignettes, caves, detours, neutral, scene,
+  const map: MapDef = { width, height, paths: all, lanes, hidden, castle, pads, decor, biome, nodes, vignettes, entrances: ways, caves, detours, neutral, scene,
     ruined, late, raise: raised, sink: sunk }
   if (reach) map.reach = reach
   return map

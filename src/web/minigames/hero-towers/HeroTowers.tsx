@@ -17,7 +17,7 @@ import { CHAPTERS } from './chapters'
 import type { Shapes } from './models'
 import { HeroTowersRenderer, type Selection } from './render'
 import shapes from './sculpts.generated.json'
-import { AREA_TEXT, DAMAGE_TEXT, SPEED_TEXT, T, TARGET_TEXT, tauntFor, THEME_TEXT } from './text'
+import { ABILITY_TEXT, AREA_TEXT, DAMAGE_TEXT, SPEED_TEXT, T, TARGET_TEXT, tauntFor, THEME_TEXT } from './text'
 import { keptTowers, MIN_TOWERS, TOWER_ORDER, TOWERS } from './towers'
 import type { Difficulty, JamMode, Point, Text, TowerKind } from './types'
 import './hero-towers.css'
@@ -129,15 +129,17 @@ function snap(e: Engine) {
 type Ui = ReturnType<typeof snap>
 
 const SOUND: Partial<Record<string, GameSoundCue>> = {
-  arrow: 'shoot', elfArrow: 'shoot', bolt: 'shoot', magic: 'prism', element: 'prism', boneBolt: 'prism', chain: 'zap', rocket: 'shoot',
+  arrow: 'shoot', elfArrow: 'shoot', bolt: 'shoot', magic: 'prism', element: 'prism', boneBolt: 'prism', chain: 'zap', rocket: 'shoot', rider: 'shoot',
 }
+/** Towers whose fighters leave the pad: a range ring would only mislead. */
+const ROAMING = new Set(['balloon', 'rat', 'rider'])
 function soundFor(ev: GameEvent): GameSoundCue | undefined {
   switch (ev.t) {
     case 'shot': return SOUND[ev.style]
     case 'chain': return 'zap'
     case 'pulse': return 'burst'
     case 'bind': return 'frost'
-    case 'impact': return ev.style === 'cannon' || ev.style === 'bomb' || ev.style === 'mine' || ev.style === 'blast' || ev.style === 'meteor' ? 'boom' : undefined
+    case 'impact': return ev.style === 'cannon' || ev.style === 'bomb' || ev.style === 'mine' || ev.style === 'blast' || ev.style === 'meteor' || ev.style === 'rat' ? 'boom' : undefined
     case 'fx': return ev.name === 'explosion' ? 'boom' : ev.name === 'lightning' ? 'zap' : ev.name === 'frostnova' ? 'frost' : ev.name === 'quake' ? 'burst' : undefined
     case 'kill': return 'coin'
     case 'hit': return ev.crit ? 'hit' : undefined
@@ -155,6 +157,7 @@ function soundFor(ev: GameEvent): GameSoundCue | undefined {
     case 'wave': return 'horn'
     case 'boss': return 'roar'
     case 'ability': return ev.kind === 'disable' ? 'blocked' : ev.kind === 'stomp' || ev.kind === 'surface' ? 'burst' : ev.kind === 'summon' ? 'scan'
+      : ev.kind === 'selfHeal' ? 'activate' : ev.kind === 'drop' ? 'horn'
       : ev.kind === 'rage' || ev.kind === 'charge' ? 'roar' : ev.kind === 'revive' ? 'horn' : ev.kind === 'burrow' ? 'push' : ev.kind === 'blink' ? 'frost' : 'guard'
     case 'barrier': return 'build'
     case 'barrierBreak': return 'push'
@@ -178,6 +181,9 @@ function soundFor(ev: GameEvent): GameSoundCue | undefined {
     case 'pad': return ev.action === 'repair' ? 'build' : ev.action === 'rise' ? 'activate' : 'boom'
     case 'padWarn': return ev.action === 'rise' ? 'scan' : undefined
     case 'dismount': return 'push'
+    case 'dropship': return 'horn'
+    case 'landed': return 'push'
+    case 'runner': return ev.model === 'horsearcher' && ev.action === 'out' ? 'action' : undefined
     case 'fuse': return 'burst'
     case 'harvestCap': return 'blocked'
     default: return undefined
@@ -187,6 +193,8 @@ function soundFor(ev: GameEvent): GameSoundCue | undefined {
 const towerDps = (t: Tower) => {
   const s = t.stats
   if (s.soldiers) return (s.soldiers.dmg[0] + s.soldiers.dmg[1]) / 2 / s.soldiers.interval * s.soldiers.count
+  // Horse archers each shoot at their own pace; bomb rats go off one at a time as they are sent.
+  if (s.runners?.reload) return (s.dmg[0] + s.dmg[1]) / 2 / s.runners.reload * s.runners.count * (s.runners.volley ?? 1)
   return (s.dmg[0] + s.dmg[1]) / 2 / s.interval * Math.max(1, s.targetsCount)
 }
 const fmt = (n: number) => (n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(0) : n.toFixed(1))
@@ -305,6 +313,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     }
     view.lvText = zh ? '等级 ' : 'LV '
     view.dismountText = zh ? '落马！' : 'Unhorsed!'
+    view.abilityText = kind => (ABILITY_TEXT[kind] ? L(ABILITY_TEXT[kind]) : '')
     view.bubbleText = ev => L(tauntFor(ev.tier, ev.line, ev.cameo, ENEMIES[ev.kind]?.taunts))
     const { width, height } = engine.level.map
     view.focus(width / 2, height / 2)
@@ -389,6 +398,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
             else setToast({ id: now + 10, text: L(T.padRepaired) })
           } else if (ev.t === 'padWarn') setToast({ id: now + 9, text: L(ev.action === 'rise' ? T.padWarnRise : T.padWarnCollapse) })
           else if (ev.t === 'harvestCap') setToast({ id: now + 8, text: L(T.harvestCap(ev.cap)) })
+          else if (ev.t === 'dropship' && !ev.boss) setBanner({ id: now + 5000, text: L(T.airdrop), tone: 'event', sub: L(T.airdropSub(ev.count)) })
+          else if (ev.t === 'dropship' && !seen.has('bossDrop')) { seen.add('bossDrop'); setToast({ id: now + 13, text: L(T.bossDrop) }) }
           else if ((ev.t === 'dismount' || ev.t === 'fuse') && !seen.has(ev.t)) {
             seen.add(ev.t)
             setToast({ id: now + 11, text: L(ev.t === 'dismount' ? T.dismount : T.fuse) })
@@ -431,8 +442,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
       const selection: Selection = {}
       if (s.kind === 'pad') {
         selection.pad = s.pad
-        // Balloons roam the whole map, so they get no range ring.
-        if (s.choice && TOWERS[s.choice].style !== 'balloon') {
+        // Balloons, bomb rats and horse archers go wherever the enemy is, so their towers get no range ring.
+        if (s.choice && !ROAMING.has(TOWERS[s.choice].style)) {
           const p = engine.level.map.pads[s.pad]
           selection.range = { x: p.x, z: p.z, r: TOWERS[s.choice].levels[0].range, color: TOWERS[s.choice].color }
         }
@@ -440,7 +451,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
         const t = engine.towerById(s.id)
         if (t) {
           selection.pad = t.pad
-          if (!t.stats.balloons) selection.range = { x: t.x, z: t.z, r: t.stats.range, color: TOWERS[t.kind].color }
+          if (!t.stats.balloons && !t.stats.runners) selection.range = { x: t.x, z: t.z, r: t.stats.range, color: TOWERS[t.kind].color }
           if (t.stats.soldiers) selection.rally = { x: t.rallyX, z: t.rallyZ }
         }
       }
@@ -897,6 +908,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     if (def.events.some(ev => ev.kind === 'quake' && ev.detour !== undefined)) out.push(T.eventDetour)
     if (def.map.neutral.length) out.push(T.eventNeutral)
     if (def.cameos.length) out.push(T.eventCameo)
+    if (def.airdrops) out.push(T.eventAirdrop)
     if (def.map.ruined.length) out.push(T.eventRuins)
     if (def.events.some(ev => ev.kind === 'rise' || (ev.kind === 'quake' && ev.rise?.length))) out.push(T.eventRise)
     if (def.events.some(ev => ev.kind === 'collapse' || (ev.kind === 'quake' && ev.collapse?.length))) out.push(T.eventCollapse)
@@ -1323,9 +1335,11 @@ function TowerPanel({ engine, tower, gold, L, zh, confirm, onUpgrade, onSpec, on
         <div><dt>{L(T.damage)}</dt><dd>{fmt(s.soldiers.dmg[0])}–{fmt(s.soldiers.dmg[1])}</dd></div>
       </> : <>
         <div><dt>{L(T.damage)}</dt><dd>{fmt(s.dmg[0])}–{fmt(s.dmg[1])}</dd></div>
-        <div><dt>{L(T.rate)}</dt><dd>{s.interval.toFixed(2)}{L(T.seconds)}</dd></div>
+        <div><dt>{L(s.runners ? T.sends : T.rate)}</dt><dd>{s.interval.toFixed(s.runners ? 1 : 2)}{L(T.seconds)}</dd></div>
       </>}
-      <div><dt>{L(T.range)}</dt><dd>{s.balloons ? L(T.wholeMap) : s.range.toFixed(1)}</dd></div>
+      {s.runners && <div><dt>{L(s.runners.reload ? T.riders : T.rats)}</dt><dd>{s.runners.count}{s.runners.hp ? ' × ' + Math.round(s.runners.hp) : ''}</dd></div>}
+      {s.runners?.reload && <div><dt>{L(T.rate)}</dt><dd>{s.runners.reload.toFixed(2)}{L(T.seconds)}</dd></div>}
+      <div><dt>{L(T.range)}</dt><dd>{s.runners ? L(T.allRoads) : s.balloons ? L(T.wholeMap) : s.range.toFixed(1)}</dd></div>
       <div><dt>{L(T.dps)}</dt><dd>{fmt(towerDps(tower))}</dd></div>
       <div><dt>{L(T.kills2)}</dt><dd>{tower.kills}</dd></div>
     </dl>

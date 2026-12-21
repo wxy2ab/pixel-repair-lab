@@ -1,0 +1,64 @@
+# title 树洞 / Hollow Giant Tree
+# Enemy exit. The lower trunk of a colossal old tree, snapped off at 3.6 m,
+# leaning back from the road on sprawling buttress roots about 4 m across.
+# The origin is the centre of the mouth floor: the hollow (1.7 m wide, 1.9 m
+# tall) opens towards -Y in bark sloped back by about 25 degrees, and the
+# ground in front is flat at Z=0 for a road running towards -Y. A dark cutter
+# carves the hollow. The snapped top shows pale heartwood and splinters; two
+# boughs at the sides still carry leaves, clear of the opening.
+# Glowing mushrooms grow by the roots and on the bark. eyes is a pair of
+# glowing eyes in the hollow, already in place, for the game to blink.
+def bark(m) = m | mat("old bark", color=(.47,.32,.2), roughness=.92)
+def rootbark(m) = m | mat("root bark", color=(.38,.25,.15), roughness=.92)
+def heartwood(m) = m | mat("heartwood", color=(.82,.64,.4), roughness=.85)
+def gloom(m) = m | mat("cave dark", color=(.06,.05,.06), roughness=1)
+def moss(m) = m | mat("moss", color=(.42,.66,.28), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.42,.72,.3), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.25,.52,.25), roughness=.8)
+def stalk(m) = m | mat("mushroom stem", color=(.9,.86,.74), roughness=.7)
+def cap(m) = m | mat("glowing mushroom", color=(.35,.95,.9), emissive=(.3,.85,.8), roughness=.4)
+def glow(m) = m | mat("tree eye", color=(1,.72,.15), emissive=(1,.62,.1), roughness=.4)
+def face(p) = p | rot(90,0,0)
+
+# Trunk: a nine-sided lathe leaning back, its foot cut level with the ground.
+# trunk(e) grows it by e, which drapes the moss. snap() is a half-space
+# whose underside is the broken top.
+def trunk(e) = revolve([(1.55+e,-.3),(1.2+e,.75),(1.02+e,2),(.98+e,4.2)], segs=9) | rot(0,0,10) | scale(1.08,1,1) | rot(-7,0,0) | move(0,1.4,0)
+def snap(ax, az, px, py, pz) = box(9,9,9,z0=0) | rot(ax,0,az) | move(px,py,pz)
+def hollow() = [(-.76,.05),(.76,.05),(.86,.62),(.72,1.3),(.36,1.76),(-.06,1.9),(-.48,1.66),(-.8,1.15),(-.85,.5)]
+root__trunk = bark(trunk(0) | cut(box(9,9,3,at=(0,1,-1.5)))) | cut(heartwood(snap(16,-38,0,1.9,3.3))) | cut(heartwood(snap(30,140,0,2.1,3.42))) | cut(gloom(face(extrude2d(hollow(), -1.9, 1))))
+
+# Splinters and a rotten heart on the broken top.
+def shard(px, py, pz, r, h, tx, ty) = cone(r,0,h,segs=4,z0=0) | rot(tx,ty,0) | move(px,py,pz)
+root__splinters = bark(shard(-.82,1.7,3.05,.3,1.0,6,-10) | add(shard(-.3,2.62,3.1,.32,.95,-8,-4)) | add(shard(.62,2.5,2.7,.3,1.05,-6,10)) | add(shard(.86,1.6,2.75,.24,.7,4,10)))
+root__rot = gloom(extrude2d([(-.45,-.1),(-.1,-.42),(.4,-.2),(.38,.2),(-.05,.36)],-.03,.015) | rot(16,0,-38) | move(-.12,1.62,3.216))
+
+# Buttress roots: triangles sweeping along the ground, ridge up, bending and
+# shrinking to the tip; a is the heading, r1 the reach.
+def buttress(a, h, w, r1, bend, r0=.9) = sweep([(-w,.1),(w,.1),(0,-h)], [(r0,0,0),(1.5,.2*bend,-.1),(r1,bend,-.02)], scale_end=.24) | rot(0,0,a) | move(0,1.4,0)
+root__root_fl = rootbark(buttress(209, 1.15, .38, 2.25, .4, 1.12))
+root__root_fr = rootbark(buttress(-29, 1.1, .38, 2.25, -.4, 1.12))
+root__root_l = rootbark(buttress(168, 1.2, .4, 2.1, -.25))
+root__root_r = rootbark(buttress(16, 1.1, .4, 2.1, .3))
+root__root_bl = rootbark(buttress(118, 1.1, .38, 1.9, -.2))
+root__root_br = rootbark(buttress(62, 1.15, .38, 1.9, .2))
+
+# Boughs at the sides with the last leaves.
+def pent(r) = [(r,0),(.31*r,.95*r),(-.81*r,.59*r),(-.81*r,-.59*r),(.31*r,-.95*r)]
+def clump(r, h) = revolve([(r*.4,0),(r,h*.42),(r*.6,h*.85),(0,h)], segs=7)
+root__bough_r = bark(sweep(pent(.24), [(.7,1.7,2.4),(1.45,1.62,2.75),(1.75,1.6,3.3)], scale_end=.45))
+root__bough_l = bark(sweep(pent(.22), [(-.7,2.1,2.5),(-1.35,2.35,2.8),(-1.6,2.45,3.4)], scale_end=.45))
+root__leaf_r = leaf(clump(.68,1.05) | rot(4,8,10) | move(1.72,1.62,3.1))
+root__leaf_l = leaf(clump(.62,1.0) | rot(-4,-8,30) | move(-1.6,2.45,3.2))
+def tuft(r, h) = revolve([(0,0),(r,h*.45),(0,h)], segs=6)
+root__leaf_tufts = deep(tuft(.46,.62) | rot(0,14,0) | move(2.0,2.12,2.95) | add(tuft(.44,.62) | rot(0,-12,20) | move(-1.5,1.93,3.1)))
+
+# Moss over the hollow, glowing mushrooms by the roots and on the bark.
+root__moss = moss(trunk(.035) | intersect(face(extrude2d([(-.95,2.6),(-1.0,1.7),(-.55,2.0),(-.2,1.8),(.2,2.15),(.6,1.95),(.8,2.5),(.05,2.72)], -1.2, 1))))
+def shroom(s, px, py, pz) = cone(.2*s,.09*s,.13*s,segs=6) | move(px,py,pz+.26*s)
+def stem(s, px, py, pz) = cone(.06*s,.045*s,.22*s,segs=3,z0=0) | move(px,py,pz)
+root__caps = cap(shroom(1.3,1.28,-.2,0) | add(shroom(1.15,-1.35,-.12,0)) | add(shroom(1.3,.84,.82,1.72)) | add(shroom(1,.98,1.0,2.08)))
+root__stems = stalk(stem(1.3,1.28,-.2,0) | add(stem(1.15,-1.35,-.12,0)))
+
+def eye(s, a) = cone(s,0,.4*s,segs=4) | scale(1.35,.85,1) | rot(0,0,a) | rot(52,0,0)
+eyes__pair = glow(eye(.15,22) | move(.24,.95,.62) | add(eye(.15,-22) | move(-.24,.95,.62)))

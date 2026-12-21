@@ -8,6 +8,7 @@ def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def lava(m) = m | mat("magma", color=(1,.42,.09), emissive=(.9,.22,.02))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def blaze(m) = m | mat("blaze", color=(1,.85,.3), emissive=(.95,.75,.2))
 def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
 def front(m) = m | rot(90,0,0)
 def side(m) = m | rot(90,0,90)
@@ -26,6 +27,8 @@ base__seams = lava(crack(0) | add(crack(180)))
 base__sideseams = lava(crack(90) | add(crack(270)))
 base__door = black(box(.3,.06,.24,at=(0,-.74,.12)))
 base__grate = lava(box(.2,.03,.12,at=(0,-.775,.13)))
+# Hook on the bowl rim, front left; the coal cauldron (idle) hangs from it.
+base__hook = iron(box(.2,.07,.07) | move(.75,0,1.91) | rot(0,0,-109))
 
 # Tintable banners hang under the bowl on the front diagonals.
 def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.014,.014)
@@ -59,6 +62,15 @@ head__horns = iron(cone(.05,0,.32,segs=4,rot=(-62,0,0),at=(.1,.22,.6))) | mirror
 head__eyes = lava(box(.04,.07,.04,at=(.15,-.2,.46))) | mirror(x)
 head__tongue = lava(cone(.08,0,.26,segs=4) | rot(90,0,0) | move(0,-.55,.27))
 
+# Idle: a cauldron of live coals on a chain. Pivot at the hook, mounted at
+# (-.27,-.78,1.89); swings about Y (.32 rad) in front of the bowl.
+idle__chain = iron(box(.035,.035,.24,at=(0,0,-.11)))
+idle__bail = iron(box(.03,.03,.22,rot=(0,-42,0),at=(.08,0,-.31))) | mirror(x)
+idle__pot = iron(revolve([(0,-.64),(.1,-.64),(.16,-.52),(.14,-.39),(0,-.39)],segs=7))
+idle__band = gold(cyl(.155,.045,segs=7,z0=-.42))
+idle__coals = lava(cone(.135,.05,.05,segs=7,z0=-.375))
+idle__flames = blaze(cone(.06,0,.17,segs=4,z0=-.35) | move(.02,-.02,0))
+
 # Preview only: the dragon head at its pivot height (the game ignores preview__).
 preview__swivel = head__swivel | move(0,0,2.0)
 preview__neck = head__neck | move(0,0,2.0)
@@ -67,3 +79,9 @@ preview__jaw = head__jaw | move(0,0,2.0)
 preview__horns = head__horns | move(0,0,2.0)
 preview__eyes = head__eyes | move(0,0,2.0)
 preview__tongue = head__tongue | move(0,0,2.0)
+preview__idle_chain = idle__chain | move(-.27,-.78,1.89)
+preview__idle_bail = idle__bail | move(-.27,-.78,1.89)
+preview__idle_pot = idle__pot | move(-.27,-.78,1.89)
+preview__idle_band = idle__band | move(-.27,-.78,1.89)
+preview__idle_coals = idle__coals | move(-.27,-.78,1.89)
+preview__idle_flames = idle__flames | move(-.27,-.78,1.89)

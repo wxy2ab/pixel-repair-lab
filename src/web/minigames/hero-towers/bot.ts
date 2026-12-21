@@ -8,9 +8,9 @@ import { getLevel } from './levels'
 import { TOWERS } from './towers'
 import type { Difficulty, LevelDef, TowerKind } from './types'
 
-const ANTI_AIR: TowerKind[] = ['archer', 'mage', 'lightning', 'ballista', 'fire', 'elemental', 'elves', 'rocket', 'balloon']
+const ANTI_AIR: TowerKind[] = ['archer', 'mage', 'lightning', 'ballista', 'fire', 'elemental', 'elves', 'rocket', 'balloon', 'outriders']
 const ROTATION: TowerKind[] = ['archer', 'barracks', 'mage', 'cannon', 'archer', 'bomb', 'lightning', 'mage', 'ballista', 'fire',
-  'elemental', 'rocket', 'binding', 'quake', 'elves', 'balloon', 'cannon', 'cavalry', 'necro', 'lightning', 'archer', 'bomb']
+  'ratnest', 'outriders', 'elemental', 'rocket', 'binding', 'quake', 'elves', 'balloon', 'cannon', 'cavalry', 'necro', 'lightning', 'archer', 'bomb']
 /** Specialisation picked by the bot for each tower kind (index into the tower's specs). */
 const SPEC_PICK: Partial<Record<TowerKind, number>> = {
   archer: 1, mage: 0, cannon: 0, bomb: 2, lightning: 0, ballista: 2, fire: 0, elemental: 0, rocket: 0, balloon: 1,

@@ -10,6 +10,10 @@ def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def arcane(m) = m | mat("arcane", color=(.62,.36,.95), emissive=(.55,.3,.9))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def paper(m) = m | mat("pages", color=(.98,.94,.82), roughness=.8)
+def crimson(m) = m | mat("crimson cover", color=(.85,.2,.24), roughness=.6)
+def azure(m) = m | mat("azure cover", color=(.18,.5,.92), roughness=.6)
+def amber(m) = m | mat("amber cover", color=(1,.7,.18), roughness=.6)
 def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
 def front(m) = m | rot(90,0,0)
 
@@ -56,6 +60,20 @@ master__stars = gold(cone(.06,0,.07,segs=4,z0=0) | mirror(z) | move(.53,0,3.0) |
 head__crystal = arcane(cone(.22,0,.34,segs=4,z0=0) | mirror(z))
 head__shards = arcane(cone(.055,0,.09,segs=4,z0=0) | mirror(z) | move(.34,0,0)) | mirror(x)
 
+# Idle: three open spell books circling the shaft. Pivot on the tower axis,
+# mounted at (0,0,1.3); spins about Z between the side turrets and r=1.05.
+def orbit(m,a) = m | rot(26,0,0) | move(0,-.855,0) | rot(0,0,a)
+def cover() = front(extrude2d([(-.21,.05),(0,0),(.21,.05),(.21,.085),(0,.035),(-.21,.085)],-.15,.15))
+def pages() = front(extrude2d([(-.185,.07),(0,.02),(.185,.07),(.17,.13),(0,.07),(-.17,.13)],-.125,.125))
+idle__crimson = crimson(orbit(cover(),0))
+idle__azure = azure(orbit(cover(),120))
+idle__amber = amber(orbit(cover(),240))
+idle__pages = paper(orbit(pages(),0) | add(orbit(pages(),120)) | add(orbit(pages(),240)))
+
 # Preview only: the crystal at its pivot height (the game ignores preview__).
 preview__crystal = head__crystal | move(0,0,2.6)
 preview__shards = head__shards | move(0,0,2.6)
+preview__idle_crimson = idle__crimson | move(0,0,1.3)
+preview__idle_azure = idle__azure | move(0,0,1.3)
+preview__idle_amber = idle__amber | move(0,0,1.3)
+preview__idle_pages = idle__pages | move(0,0,1.3)

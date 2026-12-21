@@ -3,6 +3,7 @@
 // the landmarks feel lived in. The renderer owns gameplay objects; this owns
 // everything that only sets the scene.
 import * as THREE from 'three'
+import { DRESSED, flooded, planBackdrop, runOn } from './backdrop'
 import { fallbackGeometry, type ModelLibrary } from './models'
 import { edgeAt } from './geo'
 import { BRIDGE_INNER, DECK_HALF, type RoadLayout } from './roads'
@@ -300,6 +301,12 @@ const NIGHT_ONLY = new Set(['house', 'adobe', 'stall', 'tent', 'mushhouse', 'obe
 /** Plants that grow in groups: each one gets its own slight shade. */
 const VARIED = new Set(['oak', 'pine', 'snowpine', 'bush', 'appletree', 'maple', 'palm', 'cactus', 'reeds', 'wheat'])
 
+function varied(c: THREE.Color, x: number, z: number) {
+  // Neighbouring plants differ a little in brightness and warmth, so a forest is not one flat colour.
+  const light = .9 + hash(x, z) * .2, warm = (hash(z, x) - .5) * .14
+  return c.setRGB(c.r * light * (1 + warm), c.g * light, c.b * light * (1 - warm))
+}
+
 export interface Emitter { kind: EmitKind; x: number; y: number; z: number; acc: number; rate: number; scale: number }
 export interface DecorSlot { meshes: THREE.InstancedMesh[]; k: number; x: number; z: number; rot: number; scale: number }
 interface Mover { pivot: THREE.Group; motion: Motion; phase: number }
@@ -315,30 +322,41 @@ export class SceneryView {
   readonly ground: THREE.Mesh
   /** The map's scenery as drawn: lamps beside the wider roads stand at their new edges. */
   private decor: Decor[]
+  /** The planned scene with its rivers carried on beyond the map. */
+  private scene: SceneDef
+  /** Pieces that stood where a river now runs on; they are not drawn. */
+  private drowned = new Set<number>()
 
   constructor(private map: MapDef, private palette: Palette, private look: Look, private lib: ModelLibrary,
     private world: THREE.Group, private solid: THREE.Material, private glow: THREE.Material, private roads?: RoadLayout) {
+    const { scene, added } = runOn(map)
+    this.scene = scene
+    const { width: W, height: H } = map
     this.decor = map.decor.map((d, i) => {
       const moved = roads?.kerbside.get(i)
-      return moved ? { ...d, x: moved.x, z: moved.z } : d
+      if (moved) return { ...d, x: moved.x, z: moved.z }
+      if (!added.length || (d.x > 0 && d.x < W && d.z > 0 && d.z < H)) return d
+      if (flooded(d, added)) this.drowned.add(i)
+      // The ground sinks towards a river's new course, and what stands on it goes down with it.
+      const sunk = groundHeight(map.scene, W, H, d.x, d.z) - groundHeight(scene, W, H, d.x, d.z)
+      return sunk > .01 ? { ...d, y: (d.y ?? 0) - sunk } : d
     })
     this.ground = this.buildGround()
     this.buildWater()
     this.buildBridges()
     this.buildDecor()
+    this.buildBackdrop()
     this.buildGlows()
   }
-
-  private get scene(): SceneDef { return this.map.scene }
 
   private buildGround() {
     const { width: W, height: H, biome } = this.map
     const scene = this.scene
     const axis = (size: number) => {
       const out: number[] = []
-      for (let v = -40; v < -14; v += 2) out.push(v)
+      for (let v = -64; v < -14; v += 2) out.push(v)
       for (let v = -14; v < size + 14; v += .5) out.push(v)
-      for (let v = size + 14; v <= size + 40; v += 2) out.push(v)
+      for (let v = size + 14; v <= size + 64; v += 2) out.push(v)
       return out
     }
     const xs = axis(W), zs = axis(H)
@@ -405,7 +423,7 @@ export class SceneryView {
     return ground
   }
 
-  private waterMaterial(fluid: Fluid) {
+  waterMaterial(fluid: Fluid) {
     const f = FLUIDS[fluid]
     const m = new THREE.ShaderMaterial({
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
@@ -426,7 +444,7 @@ export class SceneryView {
       // The sea: a strip from the shore line out past the horizon.
       const sea = scene.sea, y = level(sea.fluid)
       const pos: number[] = [], flow: number[] = [], idx: number[] = []
-      for (let x = -46, k = 0; x <= this.map.width + 46; x += 1, k++) {
+      for (let x = -70, k = 0; x <= this.map.width + 70; x += 1, k++) {
         pos.push(x, y, edgeAt(sea, x), x, y, -80)
         flow.push(0, 0)
         if (k) idx.push(k * 2 - 2, k * 2, k * 2 - 1, k * 2 - 1, k * 2, k * 2 + 1)
@@ -481,6 +499,59 @@ export class SceneryView {
       this.world.add(new THREE.Mesh(g, this.waterMaterial(river.fluid)))
     }
   }
+  /** The country beyond the planned scenery. It is drawn in blocks, so that a close view skips what lies behind the camera's sides. */
+  private buildBackdrop() {
+    const { width: W, height: H } = this.map
+    const heights = new Map<string, number>()
+    const tall = (model: string) => {
+      let h = heights.get(model)
+      if (h === undefined) {
+        const g = this.lib.get(model).solid
+        g?.computeBoundingBox()
+        heights.set(model, h = g?.boundingBox?.max.y ?? 2)
+      }
+      return h
+    }
+    const pieces = planBackdrop(this.map, this.scene, tall)
+    const blocks = new Map<string, Decor[]>()
+    for (const d of pieces) {
+      const column = d.x < W * .2 ? 0 : d.x > W * .8 ? 2 : 1, row = d.z < -DRESSED.far * .4 ? 0 : d.z < H * .5 ? 1 : d.z < H ? 2 : 3
+      for (const joint of ['root', ...(d.joints ?? [])]) {
+        if (!this.lib.has(d.model, joint)) continue
+        const key = d.model + '|' + joint + '|' + column + row, list = blocks.get(key)
+        if (list) list.push(d)
+        else blocks.set(key, [d])
+      }
+    }
+    const tint = new THREE.Color()
+    for (const [key, list] of blocks) {
+      const [model, joint] = key.split('|'), g = this.lib.get(model, joint)
+      ;[g.solid, g.glow].forEach((geo, gi) => {
+        if (!geo) return
+        const mesh = new THREE.InstancedMesh(geo, gi ? this.glow : this.solid, list.length)
+        list.forEach((d, k) => {
+          mesh.setMatrixAt(k, this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, 0, d.scale, _m))
+          if (joint === 'root' && d.tint) tint.setRGB(...d.tint)
+          else tint.setRGB(1, 1, 1)
+          mesh.setColorAt(k, joint === 'root' && VARIED.has(model) ? varied(tint, d.x, d.z) : tint)
+        })
+        // The sun's shadow map reaches a dozen metres beyond the map; what stands further out gets a plain dark spot instead.
+        mesh.castShadow = !gi
+        mesh.computeBoundingSphere()
+        this.world.add(mesh)
+      })
+    }
+    const far = pieces.filter(d => Math.hypot(d.x - W / 2, d.z - H / 2) > Math.hypot(W, H) / 2 + 9)
+    if (!far.length) return
+    const spots = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .16, depthWrite: false, fog: true }), far.length)
+    const lean = this.look.sunDir
+    far.forEach((d, k) => {
+      const r = tall(d.model) * d.scale * .34
+      spots.setMatrixAt(k, this.matrixFor(d.x - lean.x * r * .8, (d.y ?? 0) + .12, d.z - lean.z * r * .8, 0, 0, r, _m))
+    })
+    this.world.add(spots)
+  }
   private buildBridges() {
     const bridges = this.scene.bridges
     if (!bridges.length) return
@@ -513,6 +584,7 @@ export class SceneryView {
     const motions = new Map<string, Set<string>>()
     decor.forEach((d, i) => {
       this.decorSlots.push({ meshes: [], k: 0, x: d.x, z: d.z, rot: d.rot, scale: d.scale })
+      if (this.drowned.has(i)) return
       const moving = (MOTIONS[d.model] ?? []).filter(m => this.lib.has(d.model, m.joint))
       motions.set(d.model, new Set(moving.map(m => m.joint)))
       for (const joint of ['root', ...(d.joints ?? [])]) {
@@ -546,12 +618,7 @@ export class SceneryView {
           const t = tintOf(model, joint, d.tint)
           if (t) tint.setRGB(t[0], t[1], t[2])
           else tint.copy(white)
-          if (joint === 'root' && VARIED.has(model)) {
-            // Neighbouring plants differ a little in brightness and warmth, so a forest is not one flat colour.
-            const light = .9 + hash(d.x, d.z) * .2, warm = (hash(d.z, d.x) - .5) * .14
-            tint.setRGB(tint.r * light * (1 + warm), tint.g * light, tint.b * light * (1 - warm))
-          }
-          mesh.setColorAt(k, tint)
+          mesh.setColorAt(k, joint === 'root' && VARIED.has(model) ? varied(tint, d.x, d.z) : tint)
           this.decorSlots[index].meshes.push(mesh)
           this.decorSlots[index].k = k
         })
@@ -562,7 +629,8 @@ export class SceneryView {
       })
     }
     // Landmarks with moving parts get their own pivots.
-    decor.forEach(d => {
+    decor.forEach((d, i) => {
+      if (this.drowned.has(i)) return
       for (const motion of MOTIONS[d.model] ?? []) {
         if (!this.lib.has(d.model, motion.joint)) continue
         const holder = new THREE.Group()

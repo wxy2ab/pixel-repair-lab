@@ -1,6 +1,6 @@
 // three.js meshes for the road plan in roads.ts: a shoulder and a surface ribbon per route, coloured stretch by stretch,
 // and instanced details that make each surface read from the game's high camera: flagstones and cobbles with kerbs,
-// dried mud plates, puddles, half-buried rocks, plank decks with beams and posts, pebbles, ripples, tracks and tufts.
+// puddles, half-buried rocks, plank decks with beams and posts, pebbles, ripples, tracks and tufts.
 import * as THREE from 'three'
 import { hash2 } from './geo'
 import { PAVED, ROAD_SHOULDER, type RoadKind, type RoadLayout, type RoadPlan } from './roads'
@@ -9,6 +9,10 @@ import type { Biome, MapDef, Point } from './types'
 
 const SURFACE_Y = .04
 const SHOULDER_Y = .025
+/** Surfaces somebody laid, stone by stone or board by board. */
+const LAID = new Set<RoadKind>([...PAVED, 'planks'])
+/** Over how many metres the stones of a pavement thin out where it gives way to a country road. */
+const THIN = 2.2
 /** How far a road is raised where it passes back over an earlier stretch of itself, so the two never z-fight. */
 const RECROSS_LIFT = .01
 
@@ -29,13 +33,11 @@ function tones(kind: RoadKind, biome: Biome, p: Palette, coast: boolean): Tone {
     case 'flagstone': return { base: mixHex(stone, '#3a342c', .55), stone, edge: mixHex(p.edge, '#3a342c', .25) }
     case 'cobble': return { base: mixHex(stone, '#2e2a26', .6), stone: mixHex(stone, '#8a7c6a', .3), edge: mixHex(p.edge, '#3a342c', .25) }
     case 'mud': return { base: biome === 'swamp' ? '#6a5236' : '#73583a', stone: '#6a6050', edge: '#57432e' }
-    case 'clay': return biome === 'volcano' ? { base: '#3e3634', stone: '#7b706a', edge: '#4a403c' }
-      : { base: '#7d5c3c', stone: '#c49c69', edge: '#8a6a48' }
-    case 'rock': return { base: { snow: '#9aa3ad', volcano: '#57504c', crystal: '#7a7698', shadow: '#5d5a6f', desert: '#ad8a62' }[biome as string] ?? '#8b8477',
-      stone: { snow: '#b4bcc6', volcano: '#6d6460', crystal: '#9a94bc', shadow: '#7a7690', desert: '#c4a07a' }[biome as string] ?? '#a39b8e', edge: p.edge }
+    case 'rock': return { base: { snow: '#9aa3ad', volcano: '#85746a', crystal: '#a49ccb', shadow: '#8d88a8', desert: '#ad8a62' }[biome as string] ?? '#8b8477',
+      stone: { snow: '#b4bcc6', volcano: '#9c8b80', crystal: '#c6bfe6', shadow: '#aaa5c6', desert: '#c4a07a' }[biome as string] ?? '#a39b8e', edge: p.edge }
     case 'planks': return { base: '#3b2b1d', stone: '#a5733f', edge: p.edge }
     case 'sand': return { base: coast ? '#e7d6a6' : biome === 'desert' ? '#e2c48c' : '#d9c79a', stone: '#cdb48a', edge: coast ? '#d6c294' : '#c7a46e' }
-    case 'snow': return { base: '#eef4fa', stone: '#ffffff', edge: '#d7e2ec' }
+    case 'snow': return { base: '#ccd8e5', stone: '#ffffff', edge: '#a3b4c7' }
     case 'basalt': return { base: '#251f20', stone: '#57514f', edge: '#3a3332' }
     case 'crystal': return { base: '#463c6e', stone: '#a597cf', edge: '#5a4e86' }
     case 'slate': return { base: '#2c2a3a', stone: '#626078', edge: '#3c3a4c' }
@@ -199,11 +201,13 @@ export class RoadView {
     return out
   }
 
-  /** The base colour of the surface at a sample, eased between stretches over a metre or so. */
+  /** The base colour of the surface at a sample. Earth, sand and mud run into each other over several metres; the edge of a
+   * pavement or a bridge is eased over one. */
   private baseColor(plan: RoadPlan, s: number, out: THREE.Color, shoulder: boolean) {
     out.setRGB(0, 0, 0)
-    let n = 0
-    for (let j = Math.max(plan.from, s - 3); j <= Math.min(plan.to, s + 3); j++) {
+    let n = 0, reach = 3
+    while (reach < 11 && !LAID.has(plan.kind[Math.max(plan.from, s - reach - 1)]) && !LAID.has(plan.kind[Math.min(plan.to, s + reach + 1)])) reach++
+    for (let j = Math.max(plan.from, s - reach); j <= Math.min(plan.to, s + reach); j++) {
       const t = this.tone(plan.kind[j])
       this.c.set(shoulder ? t.edge ?? this.palette.edge : t.base)
       out.r += this.c.r; out.g += this.c.g; out.b += this.c.b; n++
@@ -261,7 +265,7 @@ export class RoadView {
       case 'gravel': c.multiplyScalar(.95 + .1 * hash2(Math.round(x * 4), Math.round(z * 4), 3)); break
       case 'mud': c.multiplyScalar(1 - rut * .22); break
       case 'sand': c.multiplyScalar(1 + .06 * Math.sin(along * 3.6 + u * 1.4 + Math.sin(x * .4) * 2)); break
-      case 'snow': c.lerp(this.c.set('#b9c9db'), rut * .55); break
+      case 'snow': c.lerp(this.c.set('#9fb3c8'), rut * .6); break
       case 'rock': c.multiplyScalar(.92 + .14 * hash2(Math.round(x * 2), Math.round(z * 2), 11)); break
       default: break
     }
@@ -301,6 +305,12 @@ export class RoadView {
       const s0 = plan.along[s] - (s > plan.from ? .2 : 0), s1 = plan.along[e] + (e < plan.to ? .2 : 0)
       const t = this.tone(kind)
       const shared = (along: number) => plan.shared[frame.at(along).index]
+      // Where a pavement ends on open ground, its last stones lie further and further apart.
+      const thins = [s > plan.from && !LAID.has(plan.kind[s - 1]), e < plan.to && !LAID.has(plan.kind[e + 1])]
+      const missing = (along: number) => {
+        const left = Math.min(thins[0] ? along - s0 : THIN, thins[1] ? s1 - along : THIN)
+        return PAVED.has(kind) && left < THIN && rng() > .15 + .85 * left / THIN
+      }
       const place = (along: number, u: number) => {
         const f = frame.at(along)
         at = along
@@ -317,6 +327,7 @@ export class RoadView {
           const w = 2 * f.half / n
           for (let k = 0; k < n; k++) {
             const u = -f.half + w * (k + .5) + (row % 2 ? w * .25 : -w * .25) + (rng() - .5) * jitter
+            if (missing(a)) continue
             fn(a + (rng() - .5) * jitter, u, f, row)
           }
         }
@@ -333,7 +344,7 @@ export class RoadView {
       }
       const kerbs = (stone: string) => {
         for (let a = s0 + .2; a < s1; a += .42) {
-          if (shared(a)) continue
+          if (shared(a) || missing(a)) continue
           const f = frame.at(a)
           for (const side of [-1, 1]) {
             const p = place(a, side * (f.half + .07))
@@ -392,6 +403,7 @@ export class RoadView {
             const f = frame.at(a)
             const w = Math.sqrt(3) * R
             for (let u = -f.half + w / 2 + (row % 2 ? w / 2 : 0); u < f.half - w * .3; u += w) {
+              if (missing(a)) continue
               const p = place(a, u)
               if (rng() < .035) {
                 add('ember', p.x, SURFACE_Y + .01, p.z, p.rot, R * .8, 1, R * .8, tmp.set(rng() < .5 ? '#ff7a2a' : '#ffb04a'))
@@ -414,15 +426,6 @@ export class RoadView {
             }
           })
           kerbs('#4c4a5e')
-          break
-        case 'clay':
-          rows(.78, .78, .14, (a, u, f) => {
-            const r = .34 + rng() * .08
-            if (Math.abs(u) + r * .8 > f.half) return
-            const p = place(a, u)
-            add(('slab' + Math.floor(rng() * 3)) as Detail, p.x, SURFACE_Y - .012, p.z, rng() * 6, r, .016 + rng() * .02, r * (.8 + rng() * .3), vary(t.stone!, .2), (rng() - .5) * .06)
-          })
-          tufts(.25, this.map.biome === 'volcano' ? '#5a504a' : '#a08a52')
           break
         case 'mud':
           scatter(.22, (a, u, f) => {

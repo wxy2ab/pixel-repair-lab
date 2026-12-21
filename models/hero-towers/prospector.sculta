@@ -1,0 +1,68 @@
+# title 寻宝人 / Treasure Hunter
+# Ambient prospector. Metres, Z up, facing -Y, boots on Z=0, 1.0 m tall.
+# Toy build: a wide leather hat with a red band and the brim rolled up at
+# the sides, a silver beard down to the belt, a teal coat, and a tall
+# rucksack with a striped bedroll strapped across the top. A lantern glows
+# at the left hip.
+# body holds everything except the right (+X) arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z just outside the socket; the
+# pickaxe hangs from the fist with its head at the bottom, the long pick
+# pointing back (+Y), so it leads when the raised arm swings forward and
+# down, like the woodcutter's axe.
+# The game mounts arm at the shoulder socket (0.20, 0, 0.68).
+def coat(m) = m | mat("coat", color=(.16,.62,.66), roughness=.8)
+def cloth(m) = m | mat("trousers", color=(.7,.55,.36), roughness=.85)
+def boot(m) = m | mat("boot", color=(.42,.27,.16), roughness=.85)
+def glove(m) = m | mat("glove", color=(.8,.58,.32), roughness=.8)
+def skin(m) = m | mat("skin", color=(.97,.74,.58), roughness=.8)
+def nose(m) = m | mat("nose", color=(.95,.55,.46), roughness=.7)
+def eye(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def beard(m) = m | mat("silver beard", color=(.93,.93,.95), roughness=.9)
+def hat(m) = m | mat("leather hat", color=(.74,.47,.23), roughness=.75)
+def red(m) = m | mat("hat band", color=(.88,.24,.2), roughness=.8)
+def pack(m) = m | mat("rucksack", color=(.68,.62,.34), roughness=.9)
+def roll(m) = m | mat("bedroll", color=(.96,.88,.7), roughness=.9)
+def wood(m) = m | mat("handle", color=(.72,.5,.28), roughness=.7)
+def iron(m) = m | mat("pick head", color=(.7,.74,.82), metallic=.55, roughness=.45)
+def lamp(m) = m | mat("lantern", color=(1,.85,.4), emissive=(1,.75,.25))
+# Square sleeve tapering towards the cuff, shoulder at the origin; side is +1
+# for the right arm and -1 for the left.
+def sleeve(side) = cone(.068,.08,.3,segs=4) | rot(0,0,45) | move(.05*side,0,-.12)
+# Side profiles drawn in (y, z) and extruded across x; front outlines in
+# (x, z), towards -Y.
+def profile(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Boots, trousers and a long coat.
+body__boots = boot(box(.14,.2,.1) | move(.09,-.02,.05) | mirror(x))
+body__trousers = cloth(box(.29,.21,.14,at=(0,0,.15)))
+body__coat = coat(cone(.225,.23,.5,segs=6,z0=.18) | scale(1,.82,1))
+body__sleeve = coat(sleeve(-1) | move(-.2,0,.68))
+body__glove = glove(box(.105,.11,.1,at=(-.25,0,.37)))
+# Head between the shoulders; the beard starts right under the nose.
+body__head = skin(box(.3,.28,.16) | rot(-11,0,0) | move(0,-.015,.698))
+body__eyes = eye(box(.045,.03,.055) | move(.085,-.168,.71) | mirror(x))
+body__nose = nose(box(.075,.06,.065,at=(0,-.195,.655)))
+body__beard = beard(cone(.07,.215,.33,segs=5) | rot(0,0,18) | scale(1,.6,1) | rot(-10,0,0) | move(0,-.145,.495))
+# Hat, tipped back a little: a wide brim rolled up at the sides, a pinched crown.
+body__brim = hat(sheet([[(-.32,-.08,.09),(-.17,-.23,0),(.17,-.23,0),(.32,-.08,.09)],[(-.32,.12,.09),(-.17,.24,0),(.17,.24,0),(.32,.12,.09)]],t=.035) | rot(-11,0,0) | move(0,-.005,.785))
+body__crown = hat(cone(.165,.095,.2,segs=6) | scale(.95,1,1) | rot(-11,0,0) | move(0,.01,.9))
+body__band = red(cone(.18,.165,.055,segs=6) | scale(.95,1,1) | rot(-11,0,0) | move(0,-.002,.833))
+# Rucksack and bedroll.
+body__pack = pack(cone(.2,.15,.4,segs=4) | rot(0,0,45) | scale(1.15,.75,1) | move(0,.25,.45))
+body__bedroll = roll(cyl(.085,.46,segs=6,axis=x) | move(0,.27,.7))
+body__straps = red(cyl(.094,.05,segs=6,axis=x) | move(.12,.27,.7) | mirror(x))
+# Lantern on the left hip.
+body__lantern = lamp(box(.09,.09,.12,at=(-.16,-.2,.29)))
+body__lantern_cap = boot(cone(.068,0,.06,segs=4,z0=.35) | rot(0,0,45) | move(-.16,-.2,0))
+
+# Pickaxe arm. Shoulder joint at the origin, fist near z=-.31.
+arm__sleeve = coat(sleeve(1))
+arm__glove = glove(box(.105,.11,.1,at=(.05,0,-.31)))
+arm__handle = wood(box(.042,.045,.4,at=(.05,0,-.45)))
+arm__pick = iron(profile([(.26,-.52),(.08,-.585),(-.18,-.56),(-.18,-.615),(-.03,-.665),(.12,-.65)],.022,.078))
+
+# Preview only: the arm at its shoulder socket.
+preview__sleeve = arm__sleeve | move(.2,0,.68)
+preview__glove = arm__glove | move(.2,0,.68)
+preview__handle = arm__handle | move(.2,0,.68)
+preview__pick = arm__pick | move(.2,0,.68)

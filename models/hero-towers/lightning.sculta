@@ -10,6 +10,7 @@ def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
 def spark(m) = m | mat("storm", color=(.45,.9,1), emissive=(.35,.8,.95))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def white(m) = m | mat("enamel", color=(.94,.95,.98), roughness=.5)
 def oct(r0,r1,h,zb) = cone(r0,r1,h,segs=8,z0=zb) | rot(0,0,22.5)
 def front(m) = m | rot(90,0,0)
 
@@ -23,6 +24,8 @@ base__coils = copper(coil(.44,.9) | add(coil(.42,1.14)) | add(coil(.39,1.38)) | 
 base__cup = copper(cone(.1,.24,.12,segs=8,z0=2.26))
 base__prongs = copper(cone(.03,0,.2,segs=4,rot=(0,18,0),at=(.2,0,2.42)) | radial(3,r=0) | rot(0,0,90))
 base__vents = spark(box(.2,.04,.1,at=(0,-.5,.47)) | radial(4,r=0) | rot(0,0,90))
+# Post of the storm vane (idle) on the front of the foundation.
+base__vanepost = dark(box(.05,.05,.85,z0=.11) | move(0,-.76,0))
 
 # Tintable plates on the foundation and pennants on the drum's front diagonals.
 trim__plates = tint(box(.04,.34,.12,at=(.77,0,.12)) | radial(4,r=0))
@@ -56,8 +59,22 @@ head__spikes = copper(cone(.055,0,.18,segs=4,rot=(0,90,0),at=(.29,0,0)) | radial
 head__crest = copper(cone(.05,0,.16,segs=4,rot=(0,45,0),at=(.2,0,.2)) | radial(4,r=0))
 head__top = copper(cone(.05,0,.17,segs=4,z0=.2))
 
+# Idle: a three-cup storm vane. Pivot on its post, mounted at (0,-.76,.95);
+# spins about Z between the coils and r=1.05.
+def cup(a) = cone(.11,.05,.13,segs=5,axis=y) | move(.172,0,.05) | rot(0,0,a)
+idle__arms = gold(box(.2,.045,.04,at=(.1,0,.05)) | rot(0,0,30) | radial(3,r=0))
+idle__cups = white(cup(30) | add(cup(150)))
+idle__livecup = spark(cup(270))
+idle__hub = gold(cone(.075,.04,.13,segs=6,z0=-.01))
+idle__spark = spark(cone(.055,0,.08,segs=4,z0=0) | mirror(z) | move(0,0,.18))
+
 # Preview only: the orb at its pivot height (the game ignores preview__).
 preview__orb = head__orb | move(0,0,2.7)
 preview__spikes = head__spikes | move(0,0,2.7)
 preview__crest = head__crest | move(0,0,2.7)
 preview__top = head__top | move(0,0,2.7)
+preview__idle_arms = idle__arms | move(0,-.76,.95)
+preview__idle_cups = idle__cups | move(0,-.76,.95)
+preview__idle_livecup = idle__livecup | move(0,-.76,.95)
+preview__idle_hub = idle__hub | move(0,-.76,.95)
+preview__idle_spark = idle__spark | move(0,-.76,.95)

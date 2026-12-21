@@ -1,0 +1,28 @@
+# title 长矛小兵 / Goblin Pikeling
+# Cheapest goblin of the horde, under 170 triangles. Metres, Z up, facing -Y,
+# feet on Z=0, 0.7 m to the kettle hat and 1.35 m to the pike head. Same skin,
+# ears and yellow eyes as the grunt; the round hat, ochre tabard and tall pike
+# with its pennant set it apart. Hips at z .2.
+def skin(m) = m | mat("goblin", color=(.5,.78,.26), roughness=.7)
+def shade(m) = m | mat("goblin shade", color=(.34,.58,.2), roughness=.7)
+def ochre(m) = m | mat("ochre", color=(.93,.64,.2), roughness=.85)
+def wood(m) = m | mat("club", color=(.6,.4,.22), roughness=.85)
+def iron(m) = m | mat("iron", color=(.62,.66,.76), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def rag(m) = m | mat("rag", color=(.86,.3,.18), roughness=.85)
+def eye(m) = m | mat("eye", color=(1,.9,.3))
+
+root__feet = shade(box(.1,.16,.21) | move(.08,-.01,.105) | mirror(x))
+root__tabard = ochre(cone(.215,.12,.19,segs=6) | scale(1,.85,1) | move(0,0,.275))
+root__head = skin(cone(.13,.19,.18,segs=5) | rot(0,0,90) | move(0,-.045,.415))
+root__eyes = eye(extrude2d([(.015,-.03),(.11,-.035),(.12,.05)],0,.03) | rot(90,0,0) | move(0,-.175,.455) | mirror(x))
+root__nose = shade(cone(.04,0,.14,segs=3) | rot(110,0,0) | move(0,-.24,.42))
+root__ears = skin(extrude2d([(0,-.06),(.25,.13),(0,.07)],-.02,.02) | rot(50,-10,0) | move(.15,-.02,.42) | mirror(x))
+# Kettle hat tipped back off the eyes.
+root__hat = iron(revolve([(.235,0),(.15,.04),(.09,.17)],segs=6) | rot(-14,0,0) | move(0,.01,.51))
+# Both fists on the pike: skinny three-sided arms.
+root__rightArm = skin(cyl(.05,.24,segs=3) | rot(80,0,8) | move(.2,-.14,.31))
+root__leftArm = skin(cyl(.05,.36,segs=3) | rot(0,80,-24) | move(.03,-.2,.3))
+root__pike = wood(cyl(.028,1.0,segs=3) | move(.2,-.25,.72))
+root__tip = steel(cone(.06,0,.17,segs=3) | move(.2,-.25,1.265))
+root__pennant = rag(extrude2d([(0,-.09),(.25,0),(0,.09)],-.012,.012) | rot(90,0,0) | move(.21,-.25,1.08))

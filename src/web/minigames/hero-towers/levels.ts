@@ -17,28 +17,29 @@ export const THREAT: Record<string, number> = {
   boarrider: 4.2, raider: 2, crossbow: 3.4, medic: 3.6, mudling: 4.6, emberling: 4.4, magmabrute: 12, summoner: 9, hurler: 14, imp: .8, aegis: 7,
   // Swarm units cost little each, so a swarm wave fields dozens of them.
   rat: .32, scarab: .42, gremlin: .45, crow: .55, slime: .5, drummer: 4.5,
+  pikeling: .36, legionary: .5, terracotta: .57, mosshulk: 14, bloodlord: 10,
 }
 /** Swarm units light enough to come by the dozen. */
 export const isTiny = (kind: string) => (THREAT[kind] ?? 2) < .6
 /** Which enemies each faction likes to field; chapters pick a faction. */
 export const FACTIONS: Record<string, Record<string, number>> = {
-  goblin: { grunt: 3, rat: 3, wolf: 2, orc: 3, boarrider: 3, crossbow: 2, medic: 1, drummer: 2, bat: 1, knight: 1, shaman: 1, crow: 1 },
-  beast: { wolf: 3, spider: 3, bat: 2, rat: 2, crow: 2, orc: 2, shaman: 2, troll: 2, boarrider: 1, medic: 1, drummer: 1, gremlin: 1 },
-  highland: { wolf: 2, orc: 2, troll: 2, knight: 2, crossbow: 3, hurler: 2, aegis: 1, drummer: 2, golem: 1, crow: 2, rat: 1, gargoyle: 1, medic: 1 },
-  desert: { scarab: 3, skeleton: 2, spider: 2, wolf: 2, knight: 1, gargoyle: 1, wraith: 1, crossbow: 2, medic: 1, mudling: 1, summoner: 1, boarrider: 1 },
-  rebels: { rat: 3, grunt: 2, knight: 3, crossbow: 3, medic: 2, aegis: 2, drummer: 2, boarrider: 1, orc: 1, bat: 1, crow: 1 },
-  swamp: { spider: 3, shaman: 3, troll: 2, bat: 2, rat: 2, mudling: 3, medic: 2, wraith: 1, summoner: 1, crow: 1, gremlin: 1 },
-  frost: { wolf: 3, crow: 2, golem: 2, wraith: 2, knight: 2, troll: 2, gargoyle: 2, hurler: 2, medic: 1, drummer: 1, rat: 1 },
-  sea: { rat: 3, crow: 2, grunt: 2, skeleton: 2, crossbow: 3, orc: 2, boarrider: 1, gargoyle: 1, medic: 2, drummer: 2, hurler: 1, scarab: 1 },
-  underground: { scarab: 3, gremlin: 2, spider: 3, golem: 2, bat: 2, hurler: 2, aegis: 1, summoner: 1, mudling: 1, rat: 1 },
-  forge: { gremlin: 3, grunt: 2, mudling: 3, troll: 2, golem: 2, knight: 2, hurler: 3, crossbow: 2, aegis: 2, wyvern: 1, drummer: 2 },
-  fey: { gremlin: 3, wraith: 2, warlock: 2, summoner: 2, shaman: 2, spider: 2, bat: 2, crow: 2, aegis: 1, medic: 1 },
-  dragon: { wyvern: 3, gargoyle: 2, crow: 2, troll: 2, knight: 2, golem: 1, hurler: 2, aegis: 2, drummer: 1, gremlin: 2 },
-  demon: { gremlin: 3, crow: 2, wraith: 3, warlock: 3, skeleton: 2, summoner: 3, aegis: 2, wyvern: 2, golem: 1, troll: 1 },
+  goblin: { grunt: 3, rat: 3, wolf: 2, orc: 3, boarrider: 3, crossbow: 2, medic: 1, drummer: 2, bat: 1, knight: 1, shaman: 1, crow: 1, pikeling: 4 },
+  beast: { wolf: 3, spider: 3, bat: 2, rat: 2, crow: 2, orc: 2, shaman: 2, troll: 2, boarrider: 1, medic: 1, drummer: 1, gremlin: 1, pikeling: 2, mosshulk: 3 },
+  highland: { wolf: 2, orc: 2, troll: 2, knight: 2, crossbow: 3, hurler: 2, aegis: 1, drummer: 2, golem: 1, crow: 2, rat: 1, gargoyle: 1, medic: 1, pikeling: 2, legionary: 3, mosshulk: 1 },
+  desert: { scarab: 3, skeleton: 2, spider: 2, wolf: 2, knight: 1, gargoyle: 1, wraith: 1, crossbow: 2, medic: 1, mudling: 1, summoner: 1, boarrider: 1, terracotta: 4, pikeling: 1 },
+  rebels: { rat: 3, grunt: 2, knight: 3, crossbow: 3, medic: 2, aegis: 2, drummer: 2, boarrider: 1, orc: 1, bat: 1, crow: 1, legionary: 5, pikeling: 1, bloodlord: 1 },
+  swamp: { spider: 3, shaman: 3, troll: 2, bat: 2, rat: 2, mudling: 3, medic: 2, wraith: 1, summoner: 1, crow: 1, gremlin: 1, mosshulk: 3, pikeling: 2 },
+  frost: { wolf: 3, crow: 2, golem: 2, wraith: 2, knight: 2, troll: 2, gargoyle: 2, hurler: 2, medic: 1, drummer: 1, rat: 1, legionary: 3, bloodlord: 1 },
+  sea: { rat: 3, crow: 2, grunt: 2, skeleton: 2, crossbow: 3, orc: 2, boarrider: 1, gargoyle: 1, medic: 2, drummer: 2, hurler: 1, scarab: 1, legionary: 2, pikeling: 2 },
+  underground: { scarab: 3, gremlin: 2, spider: 3, golem: 2, bat: 2, hurler: 2, aegis: 1, summoner: 1, mudling: 1, rat: 1, terracotta: 3, mosshulk: 1 },
+  forge: { gremlin: 3, grunt: 2, mudling: 3, troll: 2, golem: 2, knight: 2, hurler: 3, crossbow: 2, aegis: 2, wyvern: 1, drummer: 2, legionary: 3, pikeling: 1 },
+  fey: { gremlin: 3, wraith: 2, warlock: 2, summoner: 2, shaman: 2, spider: 2, bat: 2, crow: 2, aegis: 1, medic: 1, terracotta: 2, mosshulk: 2, bloodlord: 2 },
+  dragon: { wyvern: 3, gargoyle: 2, crow: 2, troll: 2, knight: 2, golem: 1, hurler: 2, aegis: 2, drummer: 1, gremlin: 2, legionary: 4, bloodlord: 1 },
+  demon: { gremlin: 3, crow: 2, wraith: 3, warlock: 3, skeleton: 2, summoner: 3, aegis: 2, wyvern: 2, golem: 1, troll: 1, bloodlord: 3, terracotta: 3, legionary: 1 },
 }
 const TOWER_UNLOCK: Record<TowerKind, number> = {
   archer: 1, barracks: 1, mage: 1, cannon: 1, binding: 2, bomb: 3, lightning: 4, ballista: 5, fire: 6, quake: 7,
-  elves: 8, cavalry: 9, necro: 10, elemental: 11, rocket: 12, balloon: 13, sentinel: 99, watchtower: 99,
+  elves: 8, cavalry: 9, necro: 10, elemental: 11, rocket: 12, balloon: 13, ratnest: 14, outriders: 15, sentinel: 99, watchtower: 99,
 }
 export const towerUnlockLevel = (kind: TowerKind) => TOWER_UNLOCK[kind]
 /** Levels past 60 keep growing, at half the pace, so the last regions stay winnable. */
@@ -82,14 +83,16 @@ function pickWeighted(rng: () => number, entries: [string, number][]) {
 
 const POOLS: Record<string, string[]> = {
   basic: ['grunt', 'wolf', 'skeleton'],
-  swarm: ['rat', 'scarab', 'gremlin', 'grunt', 'skeleton'],
+  swarm: ['rat', 'scarab', 'gremlin', 'grunt', 'skeleton', 'pikeling', 'legionary'],
+  ranks: ['pikeling', 'legionary', 'terracotta'],
+  regen: ['troll', 'mosshulk', 'bloodlord'],
   airswarm: ['crow', 'bat'],
   fast: ['wolf', 'boarrider', 'spider'],
   medium: ['orc', 'spider', 'shaman', 'wraith', 'crossbow', 'boarrider'],
   support: ['shaman', 'medic', 'summoner', 'aegis', 'drummer'],
   escorts: ['medic', 'shaman', 'crossbow', 'drummer', 'summoner'],
   drums: ['drummer'],
-  heavy: ['knight', 'troll', 'warlock', 'golem', 'hurler', 'aegis'],
+  heavy: ['knight', 'troll', 'warlock', 'golem', 'hurler', 'aegis', 'mosshulk', 'bloodlord'],
   armored: ['knight', 'golem', 'aegis', 'troll'],
   arcane: ['wraith', 'warlock', 'summoner', 'shaman'],
   siege: ['crossbow', 'hurler', 'troll', 'golem'],
@@ -97,8 +100,8 @@ const POOLS: Record<string, string[]> = {
   fusion: ['mudling'],
 }
 /** How a wave marches: a plain column, heavies in front with a pause behind them, squads of a heavy with its escorts,
- * or a swarm in pulses. */
-export type Formation = 'column' | 'vanguard' | 'escort' | 'flood'
+ * a swarm in pulses, or drilled troops in blocks from kerb to kerb. */
+export type Formation = 'column' | 'vanguard' | 'escort' | 'flood' | 'ranks'
 /** Wave themes: which pools make up the wave and in what shares, how tightly they march, how many more of them come,
  * and the formations they can take. */
 type Theme = { key: string; parts: [string, number][]; gap: number; count: number; from: number; formations: Formation[] }
@@ -115,7 +118,16 @@ const THEMES: Theme[] = [
   { key: 'drums', parts: [['swarm', .45], ['fast', .25], ['drums', .12], ['medium', .18]], gap: .6, count: 1.05, from: 14, formations: ['flood', 'column'] },
   { key: 'fusion', parts: [['fusion', .5], ['basic', .25], ['medium', .25]], gap: .8, count: 1, from: 16, formations: ['column'] },
   { key: 'horde', parts: [['swarm', .3], ['medium', .25], ['heavy', .2], ['air', .1], ['support', .15]], gap: .7, count: 1.1, from: 8, formations: ['vanguard', 'column'] },
+  { key: 'legion', parts: [['ranks', .68], ['drums', .08], ['medium', .12], ['heavy', .12]], gap: .9, count: 1.1, from: 5, formations: ['ranks'] },
+  { key: 'undying', parts: [['regen', .5], ['swarm', .3], ['escorts', .2]], gap: 1, count: 1, from: 22, formations: ['vanguard', 'escort'] },
 ]
+/** Drilled troops never straggle: whatever the wave, they come in blocks, this many abreast and this far between ranks. */
+const DRILL: Record<string, { files: number; step: number }> = {
+  pikeling: { files: 6, step: .66 }, legionary: { files: 5, step: .74 }, terracotta: { files: 5, step: .78 },
+}
+const BLOCK_RANKS = 6, BLOCK_PAUSE = 1.3
+/** Seconds from a group's first unit to its last. */
+export const groupSpan = (g: Pick<SpawnGroup, 'count' | 'gap' | 'ranks'>) => (Math.ceil(g.count / (g.ranks ?? 1)) - 1) * g.gap
 /** Rough threat of a boss in grunt equivalents, so a wave's bosses come out of its budget. */
 const BOSS_THREAT: Record<1 | 2 | 3, number> = { 1: 40, 2: 110, 3: 300 }
 /** How much stronger than an ordinary wave a boss wave may be, bosses included. */
@@ -165,10 +177,10 @@ export function roadFactor(map: Pick<MapDef, 'paths' | 'lanes'>) {
  * same factor (see LevelDef.crowd), so a level pays out the same however many come. Set by running the autopilot over the
  * campaign: see scripts/tune-hero-towers.mjs, which rewrites this table. */
 export const LEVEL_TUNE: number[] = [
-  0.64, 0.56, 0.6, 0.75, 0.54, 0.5, 0.57, 0.54, 0.5, 0.5, 0.6, 0.86, 0.81, 0.63, 0.83, 0.83, 0.73, 1.3, 0.68, 0.9,
-  1.16, 0.89, 0.92, 1.08, 0.78, 0.86, 1.22, 0.96, 1.33, 0.76, 0.81, 1.17, 0.92, 1.22, 1.18, 0.94, 1.21, 0.92, 1.35, 1.2,
-  1.3, 0.86, 0.85, 1.29, 0.55, 1.61, 0.55, 0.85, 0.84, 0.66, 1.29, 0.69, 0.93, 1.07, 1.14, 1.15, 1.09, 1.15, 1.2, 1.37,
-  0.91, 1.39, 1.21, 1.85, 1.4, 0.94, 1.41, 1.65, 1.36, 1.06, 1.11, 1.3, 1.06, 0.69, 1.25, 1.01, 1.33, 1.46, 1.24, 1.22,
+  0.64, 0.42, 0.6, 0.75, 0.54, 0.5, 0.57, 0.46, 0.3, 0.5, 0.6, 0.86, 0.81, 0.47, 0.83, 0.82, 0.73, 0.96, 0.8, 0.98,
+  1, 0.89, 0.66, 0.92, 1, 0.93, 1.19, 1.05, 1.05, 0.76, 0.7, 1.09, 0.96, 1.22, 1.18, 0.94, 1.44, 1.01, 0.98, 1.02,
+  1.15, 1, 0.89, 1.2, 1.05, 1.47, 0.55, 0.83, 0.96, 0.66, 1.02, 1, 0.96, 0.94, 2.45, 0.98, 1.09, 1.32, 1.02, 1.66,
+  0.98, 1.27, 1.21, 1.57, 1.35, 1.08, 1.12, 1.4, 1.39, 0.92, 1.25, 1.35, 0.89, 0.76, 1.35, 0.82, 1.19, 1.61, 0.93, 1.31,
 ]
 /** Hard and expert on top of LEVEL_TUNE, set against two players who grew on the way to the level: a knight with the
  * experience, skill ranks and star workshop of the normal campaign, and one who played the same difficulty from the
@@ -178,16 +190,16 @@ export const LEVEL_TUNE: number[] = [
  * Set by scripts/tune-hero-towers.mjs, which rewrites these rows. */
 export const DIFFICULTY_TUNE: Record<'hard' | 'expert', number[]> = {
   hard: [
-    1, 1.23, 1.99, 1.17, 1.09, 1.79, 1.16, 2.41, 1.88, 1.73, 1.73, 1, 2.44, 3.7, 1.11, 3.13, 1, 1.16, 1, 1.12,
-    1.99, 1.36, 1.28, 2.11, 2.43, 2.4, 2.81, 1.64, 4.13, 1.26, 5.49, 2.59, 1.79, 2.03, 1.92, 1.35, 2.73, 1.51, 2.24, 2.58,
-    2.72, 2.97, 2.66, 1.43, 4.42, 1.58, 1.33, 3.57, 1.66, 3.66, 2.83, 4.85, 3.86, 2.28, 4.91, 1.7, 3.33, 3.04, 2.84, 3.01,
-    3.18, 1.23, 3.27, 1.99, 4.23, 2.17, 3.98, 3.16, 2.01, 2.02, 3.13, 3.53, 2.9, 5.4, 1.53, 3.74, 1.81, 2.8, 2.26, 2.85,
+    1, 1.79, 2.17, 1.17, 1.78, 2.08, 1.89, 2.41, 1.19, 3.66, 2.19, 1, 2.44, 2.91, 1.11, 3, 1, 2.29, 1.09, 1.4,
+    1.99, 1.49, 1.59, 2.76, 2.43, 2.17, 2.08, 1.42, 5.21, 1.39, 2.65, 2.73, 1.59, 1.64, 1.92, 1.35, 2.12, 1.96, 3.03, 1.89,
+    2.72, 2.86, 3.33, 1.69, 3.75, 2.53, 3.98, 3.05, 1.6, 2.59, 2.6, 3.32, 2.52, 2.28, 2.7, 2.25, 3.45, 2.22, 2.09, 2.21,
+    3.07, 1.67, 1.74, 2.16, 3.36, 2.17, 4.54, 2.35, 2, 2.51, 2.47, 2.99, 2.9, 4.7, 1.53, 4.1, 1.81, 2.28, 2.4, 3.27,
   ],
   expert: [
-    1, 1.06, 1.71, 1.1, 1.47, 1.68, 1, 2.22, 1.92, 1.48, 2.08, 1.12, 2.36, 3.51, 1, 2.68, 1, 1, 1, 1,
-    1.71, 2.31, 1.39, 1.81, 2.11, 2.06, 2.42, 1.41, 3.61, 1.08, 5.11, 2.22, 1.98, 1.74, 1.65, 2.27, 2.64, 1.68, 1.92, 2.21,
-    2.33, 2.54, 2.29, 1.23, 3.78, 2.07, 1.14, 3.06, 1.42, 3.13, 2.42, 4.21, 3.39, 1.95, 4.2, 1.46, 3.05, 2.6, 2.91, 2.58,
-    2.72, 1.56, 2.8, 1.71, 3.62, 1.86, 3.48, 2.71, 1.94, 1.73, 2.84, 3.02, 2.48, 4.73, 1.5, 3.2, 1.55, 2.43, 1.94, 2.44,
+    1, 2.04, 2.18, 1.42, 1.87, 1.78, 2.71, 3.46, 3.02, 3.13, 2.08, 1.12, 2.36, 2.49, 1.23, 2.57, 1.97, 1.96, 1, 1.36,
+    1.71, 1.55, 1.83, 2.36, 2.94, 1.86, 1.78, 1.22, 4.46, 1.19, 2.27, 2.34, 1.36, 1.41, 1.65, 2.04, 1.88, 1.68, 2.6, 1.62,
+    2.52, 2.45, 2.85, 1.67, 3.21, 2.17, 3.41, 2.61, 1.37, 2.22, 2.23, 2.84, 2.16, 1.95, 2.31, 1.93, 2.95, 1.9, 1.79, 2.1,
+    2.63, 1.67, 1.49, 1.85, 3.58, 2.03, 3.89, 2.01, 1.97, 2.15, 2.12, 2.56, 2.48, 4.02, 1.38, 3.51, 1.55, 1.95, 2.29, 2.8,
   ],
 }
 /** A level's extra numbers and health on hard or expert: the square root of its DIFFICULTY_TUNE entry. */
@@ -270,6 +282,8 @@ function assemble(batches: Batch[], formation: Formation, lanes: number, w: numb
     const last = squads(heavy, escort, 2)
     return { groups, end: Math.max(last, column(others, 0)) }
   }
+  // Drums, champions and skirmishers of a legion set off once its first block is through the gate.
+  if (formation === 'ranks') return { groups, end: column(batches, 5) }
   if (formation === 'flood') {
     const swarm = others.filter(b => b.role === 'swarm')
     const rest = [...others.filter(b => b.role !== 'swarm'), ...heavy, ...escort]
@@ -291,12 +305,44 @@ function assemble(batches: Batch[], formation: Formation, lanes: number, w: numb
   return { groups, end: column(batches, 0) }
 }
 
+/** Sends drilled troops off in blocks of a few ranks with a pause between them, on every road at once. They keep their
+ * distance whatever the wave's size, so units that could not set off by the limit stay at home. */
+function drill(batches: Batch[], start: number, limit: number, lanes: number, w: number) {
+  const groups: SpawnGroup[] = []
+  let t = start
+  batches.forEach((b, index) => {
+    const { files, step } = DRILL[b.kind], gap = step / ENEMIES[b.kind].speed
+    const share = limit - (limit - start) * (1 - (index + 1) / batches.length)
+    // Full ranks only, and at least two of them.
+    const amount = Math.max(2, Math.round(b.amount / files)) * files
+    const roads = lanes > 1 && amount >= files * lanes * 2 ? lanes : 1
+    let left = amount, longest = 0
+    for (let p = 0; p < roads; p++) {
+      let men = p === roads - 1 ? left : Math.round(amount / roads / files) * files
+      left -= men
+      let at = t + p * .4
+      while (men > 0) {
+        const room = Math.max(2, Math.floor((share - at) / gap) + 1)
+        if (at > t + 1 && at > share - gap * 2) break
+        // A last block of a single rank joins the block before it.
+        const count = Math.min(room * files, men <= files * (BLOCK_RANKS + 1) ? men : files * BLOCK_RANKS)
+        groups.push({ kind: b.kind, count, gap, delay: at, path: (p + index + w) % lanes, ranks: files })
+        men -= count
+        at += Math.ceil(count / files) * gap + BLOCK_PAUSE
+      }
+      longest = Math.max(longest, at)
+    }
+    t = longest
+  })
+  return { groups, end: t }
+}
+
 /** Seconds a wave's army takes to march in at most, and the shortest gap between two units of a group. */
 export const marchTime = (w: number) => 16 + 1.4 * w
-const MIN_GAP = .05
+const MIN_GAP = .04
 
 function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPlan, pathCount: number, rng: () => number,
-  caves: CaveLane[], diff: Difficulty, spread = 1, tuneF = 1): WaveDef[] {
+  caves: CaveLane[], diff: Difficulty, spread = 1, tuneF = 1, airdrops = false): WaveDef[] {
   // A level tuned harder brings up to half as many units again before the rest of its strength goes into tougher units,
   // so hard levels get bigger crowds rather than only thicker hides.
   const capScale = Math.min(1.5, Math.max(1, tuneF))
@@ -365,8 +411,8 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
         && t.parts.some(([pool]) => POOLS[pool].some(k => unlocked.includes(k))))
       // Each stretch of five waves runs quick, swarm, tough, then a push into the boss wave, so no two waves feel alike.
       const slot = w % 5
-      const themeWeight = (t: Theme) => (t.key === 'horde' ? (w > count * .6 ? 2 : .3) : t.key === 'mixed' ? 1.3 : 1)
-        * (slot === 3 && t.formations.includes('flood') ? 3 : 1)
+      const themeWeight = (t: Theme) => (t.key === 'horde' ? (w > count * .6 ? 2 : .3) : t.key === 'mixed' ? 1.3 : t.key === 'legion' ? 2 : 1)
+        * (slot === 3 && (t.formations.includes('flood') || t.key === 'legion') ? 3 : 1)
         * (slot === 4 && (t.key === 'armored' || t.key === 'siege' || t.key === 'warband') ? 2.5 : 1)
         * (slot === 1 && t.key === 'rush' ? 1.8 : 1)
       const key = options.length ? pickWeighted(wr, options.map(t => [t.key, themeWeight(t)])) : 'mixed'
@@ -456,10 +502,18 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
       else if (teamCap(part.kind) === Infinity) return
       part.share = keep
     }
+    // Drilled troops keep their distance, so only as many come as can march in within the wave's time.
+    const drilledKinds = parts.filter(p => DRILL[p.kind]).length
+    const drillCap = (kind: string) => {
+      const drill = DRILL[kind]
+      if (!drill) return Infinity
+      const block = BLOCK_RANKS * drill.step / ENEMIES[kind].speed + BLOCK_PAUSE
+      return marchTime(w) * .8 / drilledKinds / block * BLOCK_RANKS * drill.files * Math.min(2, pathCount)
+    }
     const team = new Map<string, number>()
     for (const part of [...parts]) {
       const room = Math.max(0, teamCap(part.kind) - (team.get(part.kind) ?? 0))
-      const cap = Math.min((isTiny(part.kind) ? TINY_CAP : KIND_CAP) * capScale, room)
+      const cap = Math.min((isTiny(part.kind) ? TINY_CAP : KIND_CAP) * capScale, room, drillCap(part.kind))
       if (amountOf(part) > cap) convert(part, cap)
       team.set(part.kind, (team.get(part.kind) ?? 0) + amountOf(part))
     }
@@ -478,24 +532,52 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
     const batches: Batch[] = parts.filter(p => p.share > 0)
       .map(p => ({ kind: p.kind, amount: Math.max(1, Math.round(amountOf(p))), gap: theGap(p.kind), role: roleOf(p.kind) }))
     const formation = theme.formations[Math.floor(formationRoll * theme.formations.length)]
-    const assembled = assemble(batches, formation, pathCount, w)
+    const drilled = batches.filter(b => DRILL[b.kind])
+    const assembled = assemble(batches.filter(b => !DRILL[b.kind]), formation, pathCount, w)
     const groups = assembled.groups
     // A big crowd pours in faster rather than trickling on for minutes: every wave marches in within a set time, a little
     // longer for each wave, so a large wave arrives as a dense swarm.
-    const span = Math.max(0, ...groups.map(g => g.delay + (g.count - 1) * g.gap))
-    const squeeze = span > marchTime(w) ? marchTime(w) / span : 1
+    const span = Math.max(0, ...groups.map(g => g.delay + groupSpan(g)))
+    // Heavies that open the way for drilled troops leave them the second half of it.
+    const room = marchTime(w) * (formation === 'vanguard' && drilled.length ? .5 : 1)
+    const squeeze = span > room ? room / span : 1
     for (const g of groups) {
       g.delay *= squeeze
       g.gap = Math.max(MIN_GAP, g.gap * squeeze)
     }
-    const end = assembled.end * squeeze
+    let end = assembled.end * squeeze
+    if (drilled.length) {
+      const heavies = formation === 'vanguard' ? groups.filter(g => roleOf(g.kind) === 'heavy').map(g => g.delay) : []
+      const army = drill(drilled, heavies.length ? Math.max(...heavies) + 2 : 0, marchTime(w), pathCount, w)
+      groups.push(...army.groups)
+      end = Math.max(end, army.end)
+    }
+    // On levels with paratroops, every third wave sends some of its foot soldiers over the defence by air.
+    if (airdrops && w >= 4 && w % 3 === 1) {
+      const from = groups.filter(g => !ENEMIES[g.kind].flying && !ENEMIES[g.kind].boss && !ENEMIES[g.kind].fuse && !ENEMIES[g.kind].escort
+        && (THREAT[g.kind] ?? 2) < 7 && g.count >= Math.max(6, (g.ranks ?? 0) * 3))
+      if (from.length) {
+        const g = from.reduce((a, b) => (b.count > a.count ? b : a))
+        const total = groups.reduce((t, o) => t + o.count, 0)
+        const jumpers = Math.min(Math.floor(g.count / 2), 16 + w, Math.max(3, Math.round(total * .14 / Math.max(1, (THREAT[g.kind] ?? 2) * .5))))
+        // Drilled troops give up whole ranks and keep two, so the rest still march as a block.
+        const jump = g.ranks ? Math.min(g.count - g.ranks * 2, Math.max(1, Math.round(jumpers / g.ranks)) * g.ranks) : jumpers
+        const near = .2 + wr() * .16
+        g.count -= jump
+        groups.push({ kind: g.kind, count: jump, gap: .28, delay: round2(3 + wr() * Math.max(2, end * .4)), path: g.path, drop: [round2(near), round2(near + .24)] })
+      }
+    }
     // Once a cave has burst open, part of every wave pours out of it.
     for (const cave of caves) {
       if (w < cave.wave) continue
       groups.forEach((g, i) => {
-        if (i % 3 !== 1 && !(groups.length === 1 && w === cave.wave)) return
+        if (g.drop || (i % 3 !== 1 && !(groups.length === 1 && w === cave.wave))) return
         g.path = cave.path
-        if (w === cave.wave) g.delay = Math.max(g.delay, 3)
+        if (w !== cave.wave || g.delay >= 3) return
+        g.delay = 3
+        // A crowd held back by the rockfall comes out closer together, so the wave still marches in on time.
+        const steps = Math.ceil(g.count / (g.ranks ?? 1)) - 1
+        if (!g.ranks && steps > 0 && g.delay + groupSpan(g) > marchTime(w)) g.gap = Math.max(MIN_GAP, (marchTime(w) - g.delay) / steps)
       })
     }
     // Bosses arrive one after another through the second half of the wave, the strongest last.
@@ -514,6 +596,8 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
   return waves
 }
 
+const round2 = (v: number) => Math.round(v * 100) / 100
+
 const TIPS: Record<number, Text> = {
   1: tx('点击塔基建塔，点击地面移动英雄，点击树木或石头让英雄采集金币。按 1 至 4 释放技能。',
     'Tap a pad to build, the ground to move the hero, and trees or rocks to harvest gold. Keys 1 to 4 cast skills.'),
@@ -522,11 +606,13 @@ const TIPS: Record<number, Text> = {
     'Bomb towers blast wide. The hero can spend gold on barricades. The Grey Wolfmother charges through soldiers, but a barricade stops her.'),
   4: tx('吸血蝠会飞！只有能对空的塔、英雄和精灵才能攻击它们。石桥巨怪会往塔基上扔碎石，连续点击碎石就能清掉。',
     'Bats fly! Only anti-air towers, the hero and elves can hit them. The Bridge Troll throws rubble on pads: tap it repeatedly to clear it.'),
-  5: tx('铁甲骑士护甲很高，用魔法塔或重弩塔对付。', 'Iron knights are heavily armored. Use magic or heavy crossbows.'),
+  5: tx('长矛小兵排着方阵涌来，炮塔和炸弹塔一炮能扫倒一片。铁甲骑士护甲很高，用魔法塔或重弩塔对付。',
+    'Goblin Pikelings march in blocks: one shell from a cannon or bomb tower clears a whole rank. Iron knights are heavily armored; use magic or heavy crossbows.'),
   6: tx('地图边上有一个封住的山洞，打到一半时会被撞开，怪物会从洞里冲出来。', 'A sealed cave sits at the edge of the map. Halfway through it bursts open and monsters pour out.'),
   7: tx('巫医魔抗很高还会治疗，用物理塔集火。赤尾狐王会闪现向前，靠近城堡的路段也要留几座塔。',
     'Witch doctors resist magic and heal. Focus them with physical towers. The Redtail Fox King blinks ahead, so keep towers near the castle too.'),
-  8: tx('中立古塔会自动帮你防守。可以花金币升级它，但不能拆除。', 'Neutral relic towers defend on their own. Upgrade them with gold; they cannot be sold.'),
+  8: tx('中立古塔会自动帮你防守，可以花金币升级，但不能拆除。这一关还有空降兵，会落在道路中段，靠近城堡的地方也要留塔。',
+    'Neutral relic towers defend on their own; upgrade them with gold, but they cannot be sold. Paratroops land halfway along the road here, so keep towers near the castle too.'),
   9: tx('地震会震倒地面敌人，还会落下石块。英雄可以把石块敲碎换金币。', 'Earthquakes knock ground enemies down and drop boulders the hero can break for gold.'),
   10: tx('这一关的地震会震断一段道路，敌人会改走新路。看到裂缝警告就提前在新路旁建塔。',
     'An earthquake will break a stretch of road and enemies will take a new one. Build beside it when the cracks appear.'),
@@ -534,7 +620,11 @@ const TIPS: Record<number, Text> = {
   12: tx('火箭塔解锁！选择「末日发射井」专精后，会定时发射命中全图敌人的火箭。', 'Rocket towers unlocked! The Doomsday Silo specialization fires a salvo that hits every enemy on the map.'),
   13: tx('气球塔解锁！轰炸气球飘得很慢，但能飞到地图上任何地方投弹。幽影是虚体，士兵和城墙拦不住它们。',
     'Balloon towers unlocked! Their bombers drift slowly but reach the whole map. Wraiths are ethereal: soldiers and walls cannot stop them.'),
-  14: tx('绿洲毒蝎会钻进沙里，从前方的路上冒出来，士兵和城墙都拦不住它。', 'The Oasis Stinger burrows and comes up further down the road; soldiers and walls cannot hold it.'),
+  14: tx('爆炸鼠巢解锁！老鼠会背着炸弹顺着路冲向敌人。绿洲毒蝎会钻进沙里，从前方的路上冒出来，士兵和城墙都拦不住它。',
+    'Bomb Rat Den unlocked! Its rats run down the road into the enemy. The Oasis Stinger burrows and comes up further ahead; soldiers and walls cannot hold it.'),
+  15: tx('骑射兵营解锁！骑手会沿着道路迎着敌人骑射，一路没有遇敌就从敌军入口离开。', 'Horse Archer Camp unlocked! Riders go up the road shooting, and leave at the enemy gate if they meet nobody.'),
+  20: tx('兵俑军阵魔抗不低，炮塔、炸弹塔和爆炸鼠一炸就碎一排。', 'Terracotta ranks resist magic. Cannons, bombs and bomb rats shatter them by the row.'),
+  22: tx('苔背巨人会慢慢回血。火焰塔的灼烧或毒箭能压住它的再生。', 'Mossback Giants slowly regrow. Burns from fire towers or poison arrows stop it.'),
   16: tx('赤砂法老会封印塔基，花金币就能解除封印。它倒下后还会复生一次。', 'The Redsand Pharaoh seals pads; spend gold to break each seal. It also gets up once after it falls.'),
   25: tx('暗巫会封印附近的塔，优先击杀。', 'Dark warlocks disable nearby towers. Kill them first.'),
   26: tx('霜翼巨龙会把防御塔冻进冰块。连续点击被冻住的塔，敲开冰块。', 'The Frost Wyrm freezes towers solid. Tap a frozen tower repeatedly to break the ice.'),
@@ -549,6 +639,8 @@ const RAISE_LEVELS = new Set([7, 11, 18, 23, 27, 31, 37, 42, 48, 53, 58, 63, 68,
 const SINK_LEVELS = new Set([13, 20, 26, 33, 39, 46, 55, 61, 66, 72, 79])
 /** Ruined pads at the start: from level 5, on three levels out of four. */
 const ruinCount = (n: number) => (n < 5 || n % 4 === 0 ? 0 : n < 20 ? 1 : n < 50 ? 2 : 3)
+/** Levels where some waves bring paratroops. */
+export const AIRDROP_LEVELS = new Set([8, 12, 16, 19, 23, 27, 31, 35, 36, 39, 42, 46, 50, 53, 55, 58, 61, 64, 68, 70, 72, 74, 76, 79])
 const QUAKE_LEVELS = new Set([9, 17, 26, 36, 41, 47, 58, 65, 75, 79])
 const NEUTRAL_LEVELS: Record<number, number> = {
   8: 1, 13: 1, 16: 2, 21: 1, 25: 2, 29: 1, 33: 1, 37: 2, 42: 1, 46: 2, 51: 1, 55: 2, 59: 1, 61: 1, 64: 2, 68: 1, 72: 2, 76: 1, 78: 2,
@@ -590,7 +682,8 @@ function mapFor(n: number): MapDef {
   const template = stage.template % TEMPLATE_COUNT
   const caves = CAVE_LEVELS.has(n) ? 1 : 0
   const pads = Math.min(16, 9 + Math.floor(n / 6)) + (n > 30 ? 1 : 0) + (TEMPLATE_PATHS[template] - 1) * 2 + caves
-  const style: SceneStyle = { features: stage.features, look: chapter.look, fluid: stage.fluid ?? chapter.fluid, giants: chapter.giants,
+  const style: SceneStyle = { features: stage.features, look: chapter.look, fluid: stage.fluid ?? chapter.fluid, road: stage.road ?? chapter.road,
+    street: chapter.street, giants: chapter.giants,
     castle: stage.castle ?? castleFor(region, (n - 1) % CHAPTER_SIZE), swap: stage.swap }
   const map = buildMap({ level: n, template, mirrorX: (n + region) % 3 === 2, mirrorZ: n % 2 === 0, biome: chapter.biome, pads,
     seed: 9173 + n * 7919, caves, detours: DETOUR_LEVELS.has(n) ? 1 : 0, neutral: NEUTRAL_LEVELS[n] ?? 0, ruins: ruinCount(n),
@@ -635,7 +728,8 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal'): LevelDef
   const spread = laneSpread(map)
   const veteran = veteranFactor(n, difficulty)
   const tuneF = (LEVEL_TUNE[n - 1] ?? 1) * roadFactor(map) * veteran
-  const waves = buildWaves(n, FACTIONS[chapter.faction], bossPlan, map.lanes, rng, caveLanes, difficulty, spread, tuneF)
+  const airdrops = AIRDROP_LEVELS.has(n)
+  const waves = buildWaves(n, FACTIONS[chapter.faction], bossPlan, map.lanes, rng, caveLanes, difficulty, spread, tuneF, airdrops)
   const level: LevelDef = {
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
@@ -656,6 +750,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal'): LevelDef
     story: siteFor(n).story,
     events,
     cameos: cameoWaves(waves.length),
+    airdrops,
   }
   cache.set(key, level)
   return level

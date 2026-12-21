@@ -107,6 +107,9 @@ export const T = {
   quake: tx('地震！', 'Earthquake!'),
   quakeSub: tx('落石砸中道路，路边多了可开采的石头', 'Boulders hit the roads and fresh rocks roll aside to quarry'),
   detourSub: tx('道路塌陷，敌人改走新路', 'A road collapses and the enemies take a new route'),
+  airdrop: tx('敌军空投！', 'Paratroops incoming!'),
+  airdropSub: (n: number) => tx(`${n} 名伞兵正飘向道路，留意地上的影子`, `${n} are drifting down onto the road. Watch for their shadows`),
+  bossDrop: tx('首领叫来了空投，伞兵会落在它前方的路上', 'The boss called in an airdrop. Its troops land on the road ahead'),
   cameo: tx('终极首领亲自现身！', 'The final boss shows itself!'),
   cameoLeave: tx('终极首领撤回去了，它会在最后一波回来', 'The final boss withdraws. It returns in the last wave'),
   jamRubble: tx('首领用碎石堵住了塔基！连续点击清除', 'A boss buried a pad in rubble! Tap it repeatedly to dig it out'),
@@ -121,12 +124,17 @@ export const T = {
   paySeal: tx('解除封印', 'Break the seal'),
   neutral: tx('中立塔 · 可以升级，不能拆除', 'Neutral tower · Upgrade it, but it cannot be sold'),
   wholeMap: tx('全图', 'Whole map'),
+  allRoads: tx('沿路全程', 'All along the road'),
+  sends: tx('派出间隔', 'Sent every'),
+  rats: tx('同时在外', 'Rats out'),
+  riders: tx('骑手', 'Riders'),
   mapEvents: tx('本关事件', 'Map events'),
   eventCave: tx('隐藏山洞', 'Hidden cave'),
   eventQuake: tx('地震', 'Earthquake'),
   eventDetour: tx('道路改变', 'Road change'),
   eventNeutral: tx('中立塔', 'Neutral towers'),
   eventCameo: tx('首领探路', 'Boss visits'),
+  eventAirdrop: tx('空投', 'Airdrops'),
   eventRuins: tx('废弃塔基', 'Ruined pads'),
   eventRise: tx('新塔基', 'New pads'),
   eventCollapse: tx('塔基塌陷', 'Collapsing pads'),
@@ -188,11 +196,21 @@ export const T = {
   } satisfies Record<string, Text>,
 }
 
+/** Short captions over a boss as it uses one of its skills. */
+export const ABILITY_TEXT: Partial<Record<string, Text>> = {
+  heal: tx('治疗！', 'Mend!'), selfHeal: tx('自我治疗', 'Healing itself'), fortify: tx('铁壁军令！', 'Hold the line!'), drop: tx('呼叫空投！', 'Send them down!'),
+  summon: tx('召唤！', 'Rise!'), disable: tx('防御塔失效！', 'Towers silenced!'), stomp: tx('震地！', 'Stomp!'), haste: tx('急行军！', 'Double time!'),
+  shield: tx('护盾！', 'Shield!'), charge: tx('冲锋！', 'Charge!'), rage: tx('狂暴！', 'Enraged!'), revive: tx('复生！', 'Not dead yet!'),
+  burrow: tx('遁地！', 'Burrow!'), blink: tx('闪现！', 'Blink!'), hurl: tx('投掷小兵！', 'Catch!'),
+  rubble: tx('巨石封塔！', 'Buried!'), seal: tx('封印塔基！', 'Sealed!'), ice: tx('冰封！', 'Frozen!'),
+}
+
 /** Wave themes shown in the incoming-wave panel. */
 export const THEME_TEXT: Record<string, Text> = {
   opener: tx('先头部队', 'Vanguard'), second: tx('试探', 'Probe'), mixed: tx('混编', 'Mixed'), rush: tx('快攻', 'Rush'), swarm: tx('蜂拥', 'Swarm'),
   armored: tx('重甲', 'Armored'), arcane: tx('法术', 'Arcane'), air: tx('空袭', 'Air raid'), siege: tx('攻城', 'Siege'), fusion: tx('合体', 'Fusion'),
-  horde: tx('大军', 'Horde'),
+  horde: tx('大军', 'Horde'), warband: tx('战团', 'Warband'), skyswarm: tx('鸦群', 'Sky swarm'), drums: tx('战鼓', 'War drums'),
+  legion: tx('方阵', 'Legion'), undying: tx('不死军', 'Undying'),
 }
 
 const say = (zh: string, en: string) => tx(zh, en)

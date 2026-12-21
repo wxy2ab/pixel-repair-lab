@@ -15,6 +15,7 @@ def hole(m) = m | mat("shadow", color=(.12,.1,.1), roughness=.9)
 def ember(m) = m | mat("ember", color=(1,.5,.12), emissive=(.9,.3,.03))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def brass(m) = m | mat("brass", color=(1,.72,.25), metallic=.6, roughness=.38)
 def front(m) = m | rot(90,0,0)
 def side(m) = m | rot(90,0,90)
 def bomb(r,px,py,h) = revolve([(0,-r),(r,-r*.45),(r,r*.45),(0,r)],segs=6) | move(px,py,h+r)
@@ -36,6 +37,9 @@ base__chimney = lstone(box(.28,.28,1.55,at=(.5,.5,1.125)))
 base__flue = ember(box(.2,.2,.04,at=(.5,.5,1.9)))
 base__bombs = black(bombs(1))
 base__fuses = ember(fuses(1))
+# Bracket and axle of the workshop cog (idle) on the left deck edge.
+base__cogarm = iron(box(.34,.12,.07,at=(-.8,0,1.1)))
+base__axle = iron(cyl(.05,.12,segs=6,at=(-.7,0,1.15)))
 
 # Tintable guild sign over the door and pennants on the deck corners.
 trim__sign = tint(box(.5,.04,.17,at=(0,-.6,.935)))
@@ -78,6 +82,14 @@ head__muzzle = bronze(aim(cyl(.215,.08,segs=8,at=(0,0,.4))))
 head__band = gold(aim(cyl(.21,.06,segs=8,at=(0,0,.08))))
 head__bore = hole(aim(cyl(.12,.02,segs=8,at=(0,0,.435))))
 
+# Idle: a great brass cog lying on the left deck edge, half over the side.
+# Pivot on its axle, mounted at (-.7,0,1.2); spins about Z beside the mortar.
+def cogr(i) = .295+.045*cos(i*pi)
+idle__cog = brass(extrude2d([(cogr(i)*cos(i*pi/8),cogr(i)*sin(i*pi/8)) for i in range(16)],0,.08))
+idle__face = red(cyl(.215,.03,segs=8,z0=.07))
+idle__spokes = brass(box(.21,.08,.05,at=(.1,0,.09)) | radial(3,r=0))
+idle__hub = iron(cone(.085,.05,.09,segs=6,z0=.09))
+
 # Preview only: the mortar at its pivot height (the game ignores preview__).
 preview__plate = head__plate | move(0,0,1.15)
 preview__cheeks = head__cheeks | move(0,0,1.15)
@@ -86,3 +98,7 @@ preview__mortar = head__mortar | move(0,0,1.15)
 preview__muzzle = head__muzzle | move(0,0,1.15)
 preview__band = head__band | move(0,0,1.15)
 preview__bore = head__bore | move(0,0,1.15)
+preview__idle_cog = idle__cog | move(-.7,0,1.2)
+preview__idle_face = idle__face | move(-.7,0,1.2)
+preview__idle_spokes = idle__spokes | move(-.7,0,1.2)
+preview__idle_hub = idle__hub | move(-.7,0,1.2)

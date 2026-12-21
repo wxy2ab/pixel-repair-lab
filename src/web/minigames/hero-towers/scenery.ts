@@ -6,8 +6,8 @@
 // changes how a level plays.
 import type { ChapterLook } from './chapters'
 import { distanceToPaths, distanceToSegment, edgeAt, noise2, PAD_RADIUS, ROAD_HALF, seeded, smoothstep } from './geo'
-import type { Biome, Bridge, CastleLayout, CastleStyle, Cave, Decor, Detour, EdgeLine, Feature, Fluid, Mood, Patch, PatchKind, Point, Pool,
-  ResourceKind, ResourceNode, River, SceneDef, Text, Tint, TownWall, Vignette, VignetteKind, Weather } from './types'
+import type { Biome, Bridge, CastleLayout, CastleStyle, Cave, Decor, Detour, EdgeLine, Entrance, EntranceKind, Feature, Fluid, Mood, Patch, PatchKind, Point, Pool,
+  ResourceKind, ResourceNode, River, SceneDef, Text, Tint, TownWall, Vignette, VignetteKind, Weather, RoadKind } from './types'
 
 /** Props the hero can chop or quarry: kind, trunk radius, height, hits needed and gold at level 1. */
 export const HARVEST: Record<string, { kind: ResourceKind; r: number; h: number; hits: number; gold: number }> = {
@@ -187,6 +187,9 @@ export interface SceneStyle {
   look?: ChapterLook
   /** What runs in the chapter's rivers and fills its seas. */
   fluid: Fluid
+  /** The country road's surface and the town's paving. */
+  road: RoadKind
+  street: RoadKind
   giants?: string[]
   castle?: CastleStyle
   /** Models and fluids in the site's recipe replaced with ones that suit the chapter. */
@@ -201,7 +204,7 @@ export interface SceneInput {
   riverside?: RiversidePlan | null
   wall?: TownWall | null
 }
-export interface PlannedScene { decor: Decor[]; nodes: ResourceNode[]; vignettes: Vignette[]; scene: SceneDef; reach?: EdgeLine }
+export interface PlannedScene { decor: Decor[]; nodes: ResourceNode[]; vignettes: Vignette[]; entrances: Entrance[]; scene: SceneDef; reach?: EdgeLine }
 export type Spot = { x: number; z: number; r: number; rot: number }
 type ItemKind = 'land' | 'feature' | 'grove' | 'frame'
 interface Item { x: number; z: number; r: number; kind: ItemKind; i: number }
@@ -230,6 +233,40 @@ const DEFAULT_VIGNETTES: Record<Biome, VignetteKind[]> = {
   crystal: ['goblins', 'frogs', 'woodcutter'],
   storm: ['penguins', 'hunter', 'woodcutter'],
 }
+/** Rarer company each land has besides, met in turn from level to level. */
+const LOCALS: Record<Biome, VignetteKind[]> = {
+  meadow: ['goats', 'monkeys', 'herbalist', 'rockspirits'],
+  desert: ['prospector', 'rockspirits', 'goats'],
+  snow: ['goats', 'herbalist', 'penguins', 'prospector'],
+  swamp: ['monkeys', 'herbalist', 'rockspirits'],
+  volcano: ['rockspirits', 'prospector', 'goats'],
+  shadow: ['rockspirits', 'prospector', 'herbalist'],
+  crystal: ['prospector', 'rockspirits', 'monkeys', 'herbalist'],
+  storm: ['goats', 'penguins', 'herbalist', 'prospector'],
+}
+/** A map's scenes in order of importance: the one its picture calls for, two locals in turn, then whoever else has room. */
+function company(own: VignetteKind[], biome: Biome, level: number): VignetteKind[] {
+  const locals = LOCALS[biome], first = locals[level % locals.length], second = locals[(level + 1 + Math.floor(level / locals.length) % (locals.length - 1)) % locals.length]
+  const lead = level % 3 === 2 ? [first, own[0]] : [own[0], first]
+  return [...new Set([...lead, second, ...own])].slice(0, 5)
+}
+const HEIGHTS = new Set(['cliff', 'crag', 'rockmount', 'hoodoo', 'mesa', 'mountain', 'icepeak', 'cavepillar', 'stalagmite', 'crystalpeak'])
+/** Metres from the middle of a scene to its edge at size 1, and the sizes one may be drawn at. */
+const SCENE_REACH = 2, SCENE_SIZES = [1.6, 1.45, 1.3, 1.15] as const
+/** How often each way in turns up in a land. */
+const WAYS_IN: Record<Biome, Partial<Record<EntranceKind, number>>> = {
+  meadow: { tree: 3, burrow: 3, cave: 2, lake: 2, ship: 1, sky: 1.5, portal: .8 },
+  desert: { burrow: 3, crypt: 3, cave: 2, sky: 2, ship: 1, lake: 1, portal: 1 },
+  snow: { cave: 3, lake: 2.5, sky: 2, burrow: 2, ship: 1, portal: 1 },
+  swamp: { tree: 3, lake: 3, burrow: 2, crypt: 1.5, ship: 1, sky: 1, portal: .8 },
+  volcano: { cave: 3, lake: 2.5, burrow: 2.5, sky: 2, crypt: 1, portal: 1.2 },
+  shadow: { crypt: 3, tree: 2.5, burrow: 2, sky: 2, lake: 1.5, portal: 2 },
+  crystal: { cave: 3, burrow: 3, crypt: 2, sky: 1.5, lake: 2, portal: 2 },
+  storm: { ship: 4, lake: 2, cave: 2, sky: 2, crypt: 1.5, portal: .8 },
+}
+const ORDER: EntranceKind[] = ['cave', 'lake', 'tree', 'ship', 'burrow', 'sky', 'crypt', 'portal']
+/** Ways in that would turn their back to the camera, or hide the road behind a mast, on the map's near edge. */
+const BACKED = new Set<EntranceKind>(['cave', 'burrow', 'tree', 'crypt', 'ship'])
 const round = (v: number) => Math.round(v * 100) / 100
 const hyp = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 export function weighted(rng: () => number, table: [string, number][]) {
@@ -265,7 +302,8 @@ export function groundHeight(scene: Pick<SceneDef, 'relief' | 'seed' | 'flats' |
   return h
 }
 
-export function planScene(input: SceneInput, site: Site, style: SceneStyle = { features: [], fluid: 'water' }): PlannedScene {
+const PLAIN: SceneStyle = { features: [], fluid: 'water', road: 'dirt', street: 'cobble' }
+export function planScene(input: SceneInput, site: Site, style: SceneStyle = PLAIN): PlannedScene {
   const k = new Planner(input, site, style)
   const has = (f: Feature) => style.features.includes(f)
   // Terrain first, so the site's own pieces keep clear of it: the sea or the mountainside along the far edge,
@@ -274,6 +312,7 @@ export function planScene(input: SceneInput, site: Site, style: SceneStyle = { f
   else if (has('massif')) k.massif()
   if (input.riverside) k.riverside(input.riverside)
   if (input.wall) k.townWall(input.wall)
+  k.waysIn()
   site.plan(k)
   if (input.wall) k.town()
   k.walkways()
@@ -286,7 +325,7 @@ export function planScene(input: SceneInput, site: Site, style: SceneStyle = { f
   k.giants(style.giants ?? site.giants, k.hasBackdrop && !style.giants)
   k.mountainside()
   k.frame()
-  k.placeVignettes(site.vignettes ?? DEFAULT_VIGNETTES[input.biome], input.level)
+  k.placeVignettes(company(site.vignettes ?? DEFAULT_VIGNETTES[input.biome], input.biome, input.level))
   return k.finish()
 }
 
@@ -376,6 +415,7 @@ export class Planner {
   patches: Patch[] = []
   flats: [number, number, number][] = []
   vignettes: Vignette[] = []
+  entrances: Entrance[] = []
   focus: (Point & { r: number }) | null = null
   readonly castle: CastleLayout
   private items: Item[] = []
@@ -400,7 +440,7 @@ export class Planner {
   private cityZone: ((x: number, z: number) => boolean) | null = null
   private readonly swap: Record<string, string>
 
-  constructor(readonly input: SceneInput, readonly site: Site, readonly style: SceneStyle = { features: [], fluid: 'water' }) {
+  constructor(readonly input: SceneInput, readonly site: Site, readonly style: SceneStyle = PLAIN) {
     const { width, height, biome, seed } = input
     this.W = width
     this.H = height
@@ -1597,8 +1637,8 @@ export class Planner {
       const sheep = o.sheep ?? 4
       for (let i = 0, tries = 0; i < sheep && tries < 60; tries++) {
         const p = this.local(rect, (this.rng() - .5) * (rect.w - 1.4), (this.rng() - .5) * (rect.d - 1.4))
-        if (!this.free(p.x, p.z, .45)) continue
-        this.add('sheep', p.x, p.z, { r: .45, kind: 'feature' })
+        if (!this.free(p.x, p.z, .6)) continue
+        this.add('sheep', p.x, p.z, { r: .6, kind: 'feature', scale: 1.45 })
         i++
       }
       const hay = this.local(rect, rect.w / 2 - .9, rect.d / 2 - .9)
@@ -1866,6 +1906,70 @@ export class Planner {
     }
   }
 
+  // ------------------------------------------------------------- ways in
+  /** Gives every road an entrance that suits its land, no two alike on one map: caves and burrows in the hills, hollow trees in
+   * the woods, crypts on cursed ground, lakes and landing ships by the water, airships anywhere, and now and then a portal. */
+  waysIn() {
+    const { starts, paths, lanes, level } = this.input
+    const seen = new Map<string, Entrance>()
+    const rng = seeded((this.input.seed ^ 0x3e17) >>> 0)
+    const table = WAYS_IN[this.biome]
+    for (let i = 0; i < Math.min(lanes, starts.length); i++) {
+      const s = starts[i], key = Math.round(s.x * 2) + ':' + Math.round(s.z * 2)
+      const shared = seen.get(key)
+      if (shared) { shared.paths.push(i); continue }
+      const to = paths[i][Math.min(paths[i].length - 1, 3)]
+      const l = hyp(to, s) || 1, dx = (to.x - s.x) / l, dz = (to.z - s.z) / l
+      // On the near edge the camera would only see a building's back, so armies there wade ashore or drop in.
+      const near = dz < -.7, bySea = !!this.seaLine && s.z - edgeAt(this.seaLine, s.x) < 9
+      const used = new Set([...seen.values()].map(e => e.kind))
+      const options = (Object.entries(table) as [EntranceKind, number][]).filter(([kind]) => !used.has(kind) && !(near && BACKED.has(kind)))
+        .map(([kind, w]): [string, number] => [kind, w * (kind === 'ship' && bySea ? 6 : kind === 'lake' && bySea ? 3 : 1)
+          * ((level + ORDER.indexOf(kind)) % 3 === 0 ? 2.2 : 1)])
+      const wet = (kind: string) => kind === 'lake' || kind === 'ship'
+      let kind = options.length ? weighted(rng, options) as EntranceKind : 'portal'
+      const e: Entrance = { x: round(s.x), z: round(s.z), rot: round(Math.atan2(dx, dz)), kind, paths: [i] }
+      if (wet(kind)) {
+        const pool = this.landing(s, dx, dz, kind === 'ship', rng)
+        if (pool) e.fluid = pool.fluid
+        else kind = e.kind = near ? 'sky' : used.has('burrow') ? 'portal' : 'burrow'
+      }
+      seen.set(key, e)
+      this.entrances.push(e)
+      if (kind === 'sky' || kind === 'portal' || wet(kind)) continue
+      // Keep the ground behind the mouth free of trees and hills.
+      const back = { x: s.x - dx * 1.6, z: s.z - dz * 1.6 }
+      this.addItem({ x: back.x, z: back.z, r: 2.1, kind: 'land', i: -1 })
+      this.flats.push([round(back.x), round(back.z), 2.4])
+    }
+  }
+  /** Water right behind the start of a road, for an army that wades ashore or lands from a ship: its shore lies just short of the
+   * road's first step and it widens away from the battlefield. */
+  private landing(s: Point, dx: number, dz: number, ship: boolean, rng: () => number): Pool | null {
+    const depth = ship ? 5.4 : 3.7, wide = ship ? 3.6 : 3.4
+    const c = { x: s.x - dx * (depth + .2), z: s.z - dz * (depth + .2) }
+    const n = 32, a0 = Math.atan2(dx, dz), ph = [rng() * 6.28, rng() * 6.28]
+    const points: Point[] = []
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, fwd = Math.cos(a), side = Math.sin(a)
+      const wobble = 1 + .07 * Math.sin(3 * a + ph[0]) + .06 * Math.sin(5 * a + ph[1]) - .06
+      let r = 1 / Math.hypot(fwd / depth, side / wide) * (fwd > .9 ? 1 : wobble)
+      const ux = Math.sin(a0 + a), uz = Math.cos(a0 + a)
+      for (let t = 1; t <= r; t += .25) {
+        const x = c.x + ux * t, z = c.z + uz * t
+        if (this.at(this.pad, x, z) < PAD_RADIUS + .8 || (hyp({ x, z }, s) > 1.7 && this.at(this.road, x, z) < ROAD_HALF + .3)) { r = t - .3; break }
+      }
+      points.push({ x: round(c.x + ux * Math.max(.6, r)), z: round(c.z + uz * Math.max(.6, r)) })
+    }
+    // A bank that had to be pulled in too far leaves no room to land.
+    const room = points.filter(p => hyp(p, c) > (ship ? 2.6 : 2.2)).length
+    if (room < n * .7) return null
+    const pool: Pool = { fluid: this.seaLine?.fluid ?? this.fluid(this.style.fluid), x: round(c.x), z: round(c.z), points }
+    this.pools.push(pool)
+    this.markPool(pool)
+    return pool
+  }
+
   // ------------------------------------------------------------ vignettes
   private context(kind: VignetteKind, p: Point) {
     let s = 0
@@ -1875,9 +1979,13 @@ export class Planner {
       const model = this.decor[item.i].model, d = hyp(item, p)
       if ((kind === 'woodcutter' || kind === 'hunter') && HARVEST[model]?.kind === 'wood' && d > 2.4 && d < 5.5) s += .45
       if (kind === 'goblins' && (model === 'crystal' || model === 'mine' || model === 'cart' || model === 'rock' || model === 'bigcrystal') && d < 7) s += .6
+      if ((kind === 'goats' || kind === 'prospector' || kind === 'rockspirits') && HEIGHTS.has(model)) s += .6
+      if (kind === 'rockspirits' && HARVEST[model]?.kind === 'stone') s += .3
+      if ((kind === 'monkeys' || kind === 'herbalist') && HARVEST[model]?.kind === 'wood' && d > 2.4) s += .3
     })
     if (kind === 'woodcutter' || kind === 'hunter') s = Math.min(s, 2.5)
     if (kind === 'goblins') s = Math.min(s, 3)
+    if (kind === 'goats' || kind === 'prospector' || kind === 'rockspirits' || kind === 'monkeys' || kind === 'herbalist') s = Math.min(s, 2.4)
     if ((kind === 'frogs' || kind === 'penguins') && wet < 6) s += 3 - Math.abs(wet - 3.5) * .4
     return s
   }
@@ -1889,43 +1997,47 @@ export class Planner {
   private fixedNear(p: Point, r: number) {
     return !this.near(p.x, p.z, r + 4.5, item => !((item.kind === 'land' || item.kind === 'feature') && hyp(item, p) < r + item.r))
   }
+  /** The largest size a scene can have at a spot without crowding the road, pads, water or anything built. */
+  private sceneSize(p: Point) {
+    const road = Math.min(this.at(this.road, p.x, p.z), distanceToPaths(p, this.input.paths)) - ROAD_HALF - .25
+    const room = Math.min(road, this.at(this.pad, p.x, p.z) - PAD_RADIUS - .3, this.at(this.wet, p.x, p.z) - .2, hyp(p, this.input.castle) - 3.4)
+    return SCENE_SIZES.find(s => room >= SCENE_REACH * s && !this.fixedNear(p, SCENE_REACH * s)) ?? SCENE_SIZES[SCENE_SIZES.length - 1]
+  }
   /** Ambient scenes in spots that suit them: woodcutters at a grove's edge, frogs by the water, goblins by crystals. */
-  placeVignettes(kinds: VignetteKind[], level: number) {
-    const rest = kinds.slice(1)
-    if (level % 2) rest.reverse()
-    const order = [kinds[0], ...rest]
+  placeVignettes(order: VignetteKind[]) {
+    const WANTED = 4
     const { castle, starts, caves, paths } = this.input
     const entrances: Point[] = [...starts, ...caves]
     // Busy maps with many roads and pads get a last, tighter pass, out to the field's edges, so every map has its little scenes.
     for (const pass of [0, 1, 2]) {
       const road = ROAD_HALF + [3.2, 2.5, 2.45][pass], padGap = PAD_RADIUS + [2.9, 2.3, 1.6][pass]
       const edge = pass < 2 ? 3 : 1.5, step = pass < 2 ? 1.5 : 1, apart = pass < 2 ? 9 : 6
-      const spots: Point[] = []
+      const spots: (Point & { size: number })[] = []
       for (let x = edge; x <= this.W - edge; x += step) for (let z = edge; z <= this.H - edge; z += step) {
         const p = { x, z }
         if (this.at(this.road, x, z) < road || this.at(this.pad, x, z) < padGap) continue
         if (hyp(p, castle) < (pass < 2 ? 6.5 : 5.5) || entrances.some(e => hyp(e, p) < (pass < 2 ? 5.5 : 4.5))) continue
         if (this.at(this.wet, x, z) < (pass < 2 ? 2.5 : 1.8) || this.heightAt(x, z) > .2) continue
         if (this.fixedNear(p, pass < 2 ? 2.4 : 1.9) || distanceToPaths(p, paths) < ROAD_HALF + 2.45) continue
-        spots.push(p)
+        spots.push({ ...p, size: this.sceneSize(p) })
       }
       for (const kind of order) {
-        if (this.vignettes.length >= order.length) break
+        if (this.vignettes.length >= WANTED) break
         if (this.vignettes.some(v => v.kind === kind)) continue
         let best: Point | null = null, bestScore = -Infinity
         for (const p of spots) {
           if (this.vignettes.some(v => hyp(v, p) < apart)) continue
-          const s = Math.min(this.at(this.road, p.x, p.z), 7) * .3 + this.context(kind, p) - this.crowd(p, 2.5) * .45 + this.rng() * 1.5
+          const s = Math.min(this.at(this.road, p.x, p.z), 7) * .3 + this.context(kind, p) - this.crowd(p, 2.5) * .45 + this.rng() * 1.5 + p.size * 3
           if (s > bestScore) { bestScore = s; best = p }
         }
         if (!best) continue
-        const b = best
+        const b = best, size = this.sceneSize(b), reach = SCENE_REACH * size
         // Grove and frame pieces in the way make room.
         const doomed: Item[] = []
-        this.near(b.x, b.z, 6, item => { if ((item.kind === 'grove' || item.kind === 'frame') && hyp(item, b) < 2.6 + item.r * .5) doomed.push(item) })
+        this.near(b.x, b.z, 6, item => { if ((item.kind === 'grove' || item.kind === 'frame') && hyp(item, b) < reach + .1 + item.r * .6) doomed.push(item) })
         for (const item of doomed) this.removeItem(item)
-        this.vignettes.push({ kind, x: round(b.x), z: round(b.z), rot: round((this.rng() - .5) * 1.1) })
-        this.addItem({ x: b.x, z: b.z, r: 2.4, kind: 'feature', i: -1 })
+        this.vignettes.push({ kind, x: round(b.x), z: round(b.z), rot: round((this.rng() - .5) * .9), size })
+        this.addItem({ x: b.x, z: b.z, r: Math.max(2.4, reach), kind: 'feature', i: -1 })
       }
       if (this.vignettes.length >= 2) break
     }
@@ -1957,6 +2069,8 @@ export class Planner {
     const scene: SceneDef = {
       site: this.site.key, mood: this.site.mood, weather: this.site.weather, focus,
       pools: this.pools, rivers: this.rivers, bridges: this.bridges, patches: this.patches,
+      // Rain turns a dirt road to mud.
+      road: this.style.road === 'dirt' && this.site.weather.includes('rain') ? 'mud' : this.style.road, street: this.style.street,
       relief: this.theme.relief, seed: this.noiseSeed, flats: this.flats, castle: this.castle,
     }
     if (this.massifLine) scene.massif = this.massifLine
@@ -1971,6 +2085,6 @@ export class Planner {
         return round(Math.max(this.massifLine ? edgeAt(this.massifLine, x) + .6 : -99, this.seaLine ? edgeAt(this.seaLine, x) + .5 : -99))
       }) }
     }
-    return { decor, nodes, vignettes: this.vignettes, scene, reach }
+    return { decor, nodes, vignettes: this.vignettes, entrances: this.entrances, scene, reach }
   }
 }

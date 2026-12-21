@@ -1,0 +1,117 @@
+# title 骑射兵营 / Horse Archer Camp
+# A steppe camp round a big felt yurt: cream felt, blue petals and gold on
+# the dome, a blue-and-gold band under the eaves and a wooden crown ring. The
+# painted door faces -Y with its face at y=-.82. A straw target leans on the
+# +X side, a hitching rail with a saddle stands on -X. The war standard
+# (head) stands in the crown at (0, .1, 1.66).
+def felt(m) = m | mat("cream felt", color=(.98,.93,.8), roughness=.9)
+def feltdark(m) = m | mat("shaded felt", color=(.9,.82,.66), roughness=.9)
+def blue(m) = m | mat("steppe blue", color=(.2,.46,.92), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def ochre(m) = m | mat("gold paint", color=(1,.76,.24), roughness=.6)
+def turf(m) = m | mat("packed earth", color=(.82,.66,.44), roughness=.95)
+def wood(m) = m | mat("wood", color=(.62,.41,.23), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.42,.27,.17), roughness=.82)
+def red(m) = m | mat("lacquer red", color=(.86,.28,.2), roughness=.55)
+def straw(m) = m | mat("straw", color=(.94,.78,.38), roughness=.95)
+def white(m) = m | mat("white paint", color=(.97,.96,.93), roughness=.8)
+def leather(m) = m | mat("saddle leather", color=(.6,.33,.18), roughness=.7)
+def hair(m) = m | mat("horsehair", color=(.5,.27,.18), roughness=.95)
+def hole(m) = m | mat("shadow", color=(.16,.11,.11), roughness=.9)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+# Yurt frame: ten sides with a flat side to the front, centred at y=.1.
+def yurt(m) = m | move(0,.1,0)
+# Five copies round the dome, a cloth patch lying on an upper dome facet
+# (origin at the middle of its lower edge), and a camp post out at angle a.
+def five(m,a) = yurt(m | radial(5) | rot(0,0,a))
+def patch(m) = m | rot(45.7,0,0) | move(0,-.5327,1.215)
+def out(m,r,a) = m | move(0,r,0) | rot(0,0,a)
+
+# Level 1: earth ring, yurt wall and dome, ornament band, crown ring, door.
+base__ground = turf(cone(.99,.95,.07,segs=12,z0=0) | rot(0,0,15))
+base__wall = feltdark(yurt(cone(.64,.67,.78,segs=10,z0=.04)))
+base__dome = felt(yurt(revolve([(.72,.78),(.56,1.2),(.2,1.58)],segs=10)))
+base__band = blue(yurt(cone(.716,.65,.18,segs=10,z0=.84)))
+base__piping = ochre(yurt(cone(.735,.72,.05,segs=10,z0=.8)))
+base__crown = wood(yurt(cone(.25,.23,.16,segs=10,z0=1.52)))
+base__smoke = hole(yurt(cyl(.17,.02,segs=6,z0=1.67)))
+base__frame = blue(box(.5,.34,.78,at=(0,-.62,.43)))
+base__lintel = red(box(.6,.4,.08,at=(0,-.64,.86)))
+base__door = ochre(box(.32,.04,.6,at=(0,-.8,.36)))
+
+# Hitching rail with a saddle over it on -X, an arrow basket by the door.
+base__rail = wood(bar(.06,.06,-.9,-.1,.42,-.6,-.68,.42))
+base__railposts = dwood(box(.08,.08,.44,at=[(-.86,-.18,.26),(-.64,-.6,.26)]))
+def saddle(m) = m | rot(0,0,-63) | move(-.75,-.39,.44)
+base__blanket = blue(saddle(box(.3,.28,.06,at=(0,0,.03))))
+base__saddle = leather(saddle(front(extrude2d([(-.13,.05),(.13,.05),(.17,.2),(.08,.11),(-.06,.11),(-.14,.19)],-.09,.09))))
+base__basket = leather(cone(.08,.1,.3,segs=6,z0=.06) | move(-.38,-.78,0))
+base__arrows = white(cone(0,.055,.24,segs=4) | rot(0,-14,0) | move(-.43,-.79,.42) | add(cone(0,.055,.24,segs=4) | rot(8,12,0) | move(-.34,-.76,.44)))
+
+# Straw butt with a painted face, leaning back on +X beside the door.
+def butt(m) = m | rot(-32,0,40) | move(.595,-.53,.36)
+base__butt = straw(butt(front(cyl(.25,.12,segs=8))))
+base__ring = white(butt(front(cyl(.18,.03,segs=8,z0=.05))))
+base__bull = red(butt(front(cyl(.09,.03,segs=6,z0=.07))))
+base__legs = dwood(bar(.05,.05,.45,-.65,.05,.5,-.48,.4) | add(bar(.05,.05,.73,-.4,.05,.6,-.4,.4)))
+
+# Tintable: five cloth petals round the crown and a pennant by the door.
+trim__petals = tint(five(patch(extrude2d([(0,.01),(.13,.17),(0,.47),(-.13,.17)],-.01,.025)),36))
+trim__pole = shade(cyl(.02,1.02,segs=4,at=(.32,-.8,.55)))
+trim__flag = tint(side(extrude2d([(0,0),(.34,-.09),(0,-.2)],-.012,.012)) | rot(0,0,-60) | move(.32,-.8,1.05))
+
+# Level 2: a small blue guest tent at the back and a rack with two bows.
+tier2__tent = feltdark(cone(.225,.235,.44,segs=8,z0=.05) | move(-.61,.38,0))
+tier2__roof = blue(cone(.27,0,.4,segs=8,z0=.48) | move(-.61,.38,0))
+tier2__knob = ochre(cone(.045,0,.06,segs=4,z0=0) | mirror(z) | move(-.61,.38,.9))
+tier2__rack = wood(bar(.05,.05,.79,-.22,.44,.84,.24,.44))
+tier2__rackposts = dwood(box(.06,.06,.44,at=[(.795,-.18,.26),(.835,.2,.26)]))
+def bow(m) = side(m) | rot(0,-12,0)
+def stave(m) = bow(extrude2d([(.05,.3),(-.06,.15),(-.08,0),(-.06,-.15),(.05,-.3),(-.02,-.14),(-.035,0),(-.02,.14)],-.02,.02))
+tier2__bows = red(stave(0) | move(.87,-.09,.44) | add(stave(0) | move(.89,.12,.44)))
+
+# Level 3: palisade of sharpened stakes round the back.
+def pales(m) = front(extrude2d([(-.25,.03),(.25,.03),(.25,.42),(.167,.56),(.083,.42),(0,.56),(-.083,.42),(-.167,.56),(-.25,.42)],-.035,.035))
+tier3__pales = wood(out(pales(0),.9,18) | add(out(pales(0),.9,-15)) | add(out(pales(0),.9,-48)))
+tier3__ties = ochre(out(box(.5,.1,.05,at=(0,0,.3)),.9,18) | add(out(box(.5,.1,.05,at=(0,0,.3)),.9,-15)) | add(out(box(.5,.1,.05,at=(0,0,.3)),.9,-48)))
+
+# Level 4: a watch platform with the war drum at the back right.
+def tower(m) = m | move(0,.775,0) | rot(0,0,-54)
+tier4__post = dwood(tower(box(.12,.12,1.22,at=(0,.02,.66))))
+tier4__braces = dwood(tower(bar(.06,.06,-.02,.02,.9,-.17,.02,1.24)) | add(tower(bar(.06,.06,.02,.02,.9,.17,.02,1.24))))
+tier4__deck = wood(tower(box(.42,.4,.06,at=(0,0,1.28))))
+tier4__drape = blue(tower(box(.38,.04,.2,at=(0,.182,1.3))))
+tier4__drum = red(tower(cone(.15,.15,.2,segs=8,z0=1.31)))
+tier4__drumhead = white(tower(cone(.165,.155,.04,segs=8,z0=1.5)))
+
+# Mastery: gilded crown ring, gold patches between the petals, a gold horse
+# running over the door.
+master__crown = gold(yurt(cone(.275,.255,.08,segs=10,z0=1.56)))
+master__patches = gold(five(patch(extrude2d([(0,.03),(.07,.13),(0,.24),(-.07,.13)],-.01,.03)),0))
+master__horse = gold(front(extrude2d([(-.26,.06),(-.14,.12),(.02,.11),(.08,0),(.15,0),(.12,.15),(.25,.22),(.1,.24),(-.08,.23),(-.15,.36),(-.28,.28),(-.25,.24),(-.17,.25),(-.17,.16)],-.025,.025)) | move(0,-.76,.885))
+
+# Head: the war standard, foot at the origin. A long horsetail tassel under a
+# gold disc and an eagle with spread wings.
+head__pole = dwood(cyl(.028,.92,segs=6,z0=0))
+head__tail = hair(cone(.17,.06,.36,segs=8,z0=.3))
+head__ribbon = blue(cone(.095,.075,.08,segs=6,z0=.64))
+head__disc = gold(cone(.12,.1,.05,segs=8,z0=.72))
+head__eagle = gold(cone(.065,0,.18,segs=4,z0=0) | mirror(z) | rot(35,0,0) | move(0,-.01,.96))
+head__wings = gold(extrude2d([(0,-.08),(.16,-.11),(.32,.02),(.17,.05),(0,.1),(-.17,.05),(-.32,.02),(-.16,-.11)],-.015,.015) | rot(35,0,0) | move(0,.01,.96))
+
+# Preview only: the standard in the crown (the game ignores preview__).
+preview__pole = head__pole | move(0,.1,1.66)
+preview__tail = head__tail | move(0,.1,1.66)
+preview__ribbon = head__ribbon | move(0,.1,1.66)
+preview__disc = head__disc | move(0,.1,1.66)
+preview__eagle = head__eagle | move(0,.1,1.66)
+preview__wings = head__wings | move(0,.1,1.66)

@@ -1,0 +1,120 @@
+# title 爆炸鼠巢 / Bomb Rat Den
+# A giant barrel lying along Y on a plank deck, patched with odd boards and
+# given two round plank ears, so the whole den reads as a rat's head from
+# above. The rat hole faces -Y with its face at y=-.88 and a short ramp below.
+# A treadmill wheel (head, axle along X) turns in the forks on the roof; its
+# axle sits at (0, .05, 1.76) and the little mouse inside stays with the base.
+def staves(m) = m | mat("barrel staves", color=(.74,.47,.25), roughness=.8)
+def wood(m) = m | mat("wood", color=(.6,.4,.23), roughness=.8)
+def dwood(m) = m | mat("dark wood", color=(.42,.27,.17), roughness=.82)
+def pale(m) = m | mat("patch wood", color=(.93,.73,.45), roughness=.8)
+def iron(m) = m | mat("iron", color=(.5,.53,.6), metallic=.55, roughness=.45)
+def hole(m) = m | mat("shadow", color=(.14,.1,.11), roughness=.9)
+def pink(m) = m | mat("rat pink", color=(1,.62,.66), roughness=.7)
+def white(m) = m | mat("white mouse", color=(.98,.95,.92), roughness=.85)
+def cheese(m) = m | mat("cheese", color=(1,.84,.26), roughness=.6)
+def rind(m) = m | mat("cheese holes", color=(.92,.6,.12), roughness=.7)
+def black(m) = m | mat("bomb", color=(.15,.15,.18), metallic=.4, roughness=.5)
+def ember(m) = m | mat("fuse spark", color=(1,.5,.12), emissive=(.9,.3,.03))
+def eye(m) = m | mat("eyes in the dark", color=(1,.92,.4), emissive=(1,.85,.3))
+def red(m) = m | mat("powder red", color=(.88,.3,.22), roughness=.7)
+def wheel(m) = m | mat("wheel wood", color=(1,.88,.62), roughness=.75)
+def teal(m) = m | mat("teal shingles", color=(.2,.62,.62), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
+def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def front(m) = m | rot(90,0,0)
+def side(m) = m | rot(90,0,90)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+# Bomb standing on height h with a stub of burning fuse.
+def bomb(r,px,py,h) = revolve([(0,-r),(r*.95,-r*.45),(r*.95,r*.45),(0,r)],segs=6) | move(px,py,h+r)
+def fuse(r,px,py,h) = cone(.028,0,.09,segs=4,z0=h+r*1.9) | move(px,py,0)
+# Barrel frame: +Z of the frame runs along -Y, centre line at z=.72.
+def cask(m) = front(m) | move(0,0,.72)
+
+# Level 1: deck, cradles, the barrel with iron hoops and the rat hole.
+base__deck = wood(extrude2d([(-.5,-.84),(.5,-.84),(.76,-.5),(.76,.52),(.52,.76),(-.52,.76),(-.76,.52),(-.76,-.5)],0,.09))
+base__cradle = dwood(box(1.1,.14,.3,at=[(0,-.55,.2),(0,.45,.2)]))
+base__cask = staves(cask(revolve([(.52,-.66),(.61,-.3),(.61,.44),(.52,.82)],segs=10)))
+base__hoops = iron(cask(cone(.655,.655,.07,segs=10) | move(0,0,-.36) | add(cone(.6,.58,.07,segs=10) | move(0,0,.7))))
+base__rim = pale(cask(cyl(.38,.06,segs=8) | move(0,-.16,.83)))
+base__hole = hole(cask(cyl(.3,.04,segs=8) | move(0,-.16,.86)))
+base__eyes = eye(box(.07,.02,.09,at=(.09,-.885,.62)) | mirror(x))
+base__ramp = pale(side(extrude2d([(-.98,0),(-.84,0),(-.84,.2)],-.18,.18)))
+base__patches = pale(box(.26,.42,.05,rot=(0,38,8),at=(.41,.3,1.2)) | add(box(.24,.36,.05,rot=(0,-44,-6),at=(-.45,-.42,1.16))) | add(box(.05,.4,.22,rot=(6,0,0),at=(-.6,.1,.76))))
+
+# Two big round plank ears at the front of the barrel.
+def ear(m) = m | rot(-28,0,0) | rot(0,0,16) | move(.46,-.6,1.28)
+def disc(r,z0,z1) = front(extrude2d([(r*cos(i*pi/4+pi/8),r*sin(i*pi/4+pi/8)) for i in range(8)],z0,z1))
+base__ears = dwood(ear(disc(.27,-.04,.04))) | mirror(x)
+base__innerears = pink(ear(disc(.19,.03,.06))) | mirror(x)
+
+# Wheel forks on the roof, and the white mouse running at the bottom of the wheel.
+base__forks = dwood(side(extrude2d([(-.17,1.26),(.27,1.26),(.1,1.8),(0,1.8)],-.035,.035)) | move(.205,0,0) | mirror(x))
+base__rat = white(revolve([(0,0),(.09,.08),(0,.34)],segs=6) | rot(90,0,0) | move(0,.2,1.53))
+base__ratears = pink(box(.15,.025,.07,at=(0,.02,1.61)))
+base__rattail = pink(cone(.022,0,.16,segs=4) | rot(-55,0,0) | move(0,.24,1.58))
+
+# Crooked stovepipe at the back, a first pile of bombs and some cheese.
+base__pipe = iron(seg(.09,.09,-.36,.44,1.02,-.36,.44,1.52))
+base__elbow = iron(seg(.095,.095,-.35,.44,1.46,-.48,.5,1.8))
+base__cowl = dwood(cone(.17,.05,.1,segs=6) | rot(0,-14,0) | move(-.49,.505,1.85))
+base__bombs = black(bomb(.13,.56,-.66,.09) | add(bomb(.13,.7,-.4,.09)))
+base__fuses = ember(fuse(.13,.56,-.66,.09) | add(fuse(.13,.7,-.4,.09)))
+def wedge(m) = m | rot(0,0,-20) | move(-.59,-.56,.09)
+base__cheese = cheese(wedge(extrude2d([(-.16,.1),(.16,.12),(.02,-.2)],0,.18)))
+base__cheeseholes = rind(wedge(box(.08,.07,.02,at=(.03,.03,.18))))
+
+# Tintable: a painted band round the barrel, a door awning and a pennant.
+trim__band = tint(cask(cone(.645,.645,.2,segs=10) | move(0,0,.36)))
+trim__awning = tint(box(.58,.2,.04,rot=(28,0,0),at=(0,-.855,.98)))
+trim__flag = tint(side(extrude2d([(0,0),(-.38,-.08),(0,-.19)],-.012,.012)) | move(-.48,.5,2.18))
+trim__pole = shade(cyl(.02,.36,segs=4,at=(-.48,.51,2.02)))
+
+# Level 2: red powder kegs on the +X side of the deck, more bombs on -X.
+tier2__kegs = red(cyl(.12,.32,segs=6,at=(.66,-.06,.25)) | add(cyl(.12,.32,segs=6,at=(.66,.22,.25))))
+tier2__lids = pale(cyl(.09,.03,segs=6,at=(.66,-.06,.415)) | add(cyl(.09,.03,segs=6,at=(.66,.22,.415))))
+tier2__bombs = black(bomb(.12,-.66,-.2,.09) | add(bomb(.12,-.68,.08,.09)))
+tier2__fuses = ember(fuse(.12,-.66,-.2,.09) | add(fuse(.12,-.68,.08,.09)))
+
+# Level 3: a crooked plank loft with a teal roof behind the wheel.
+tier3__loft = pale(box(.46,.34,.46,rot=(0,3,0),at=(.12,.65,1.36)))
+tier3__roof = teal(side(extrude2d([(.42,1.55),(.89,1.55),(.655,1.8)],-.29,.29)) | rot(0,3,0) | move(.05,0,0))
+tier3__window = hole(box(.18,.04,.18,rot=(0,45,0),at=(.12,.81,1.36)))
+tier3__struts = dwood(bar(.07,.07,.12,.62,.86,.12,.77,1.16))
+
+# Level 4: a hoist swinging a big bomb over +X, and a cheese-wheel sign on -X.
+tier4__mast = dwood(box(.11,.11,1.8,at=(.68,.5,.98)))
+tier4__boom = dwood(box(.09,.7,.09,at=(.68,.27,1.84)))
+tier4__rope = iron(box(.03,.03,.24,at=(.68,-.02,1.7)))
+tier4__load = black(bomb(.16,.68,-.02,1.28))
+tier4__loadfuse = ember(fuse(.16,.68,-.02,1.28))
+tier4__post = dwood(box(.08,.08,1.1,at=(-.7,.3,.64)))
+tier4__sign = cheese(extrude2d([(.02,.02),(.24,.02),(.17,.17),(0,.24),(-.17,.17),(-.24,0),(-.17,-.17),(0,-.24),(.05,-.2)],-.06,.06) | rot(50,0,-90) | move(-.72,.3,1.28))
+
+# Mastery: a golden cheese between the ears, a gilded rat hole and hoop.
+master__cheese = gold(side(extrude2d([(-.76,1.24),(-.36,1.24),(-.36,1.5)],-.13,.13)))
+master__holes = rind(box(.1,.09,.02,rot=(33,0,0),at=(.045,-.48,1.426)))
+master__hoop = gold(cask(cone(.62,.6,.09,segs=10) | move(0,0,.7)))
+master__rim = gold(cask(cyl(.43,.05,segs=8) | move(0,-.16,.82)))
+master__cap = gold(cone(.07,0,.09,segs=4,z0=0) | mirror(z) | move(.68,.62,1.92))
+
+# Head: the treadmill, two rims joined by rungs. Axle along X at the origin.
+def ring(r,cx) = extrude2d([(r*cos(i*pi/4),r*sin(i*pi/4)) for i in range(8)],-.02,.02,holes=[[(r*.8*cos(-i*pi/4),r*.8*sin(-i*pi/4)) for i in range(8)]]) | rot(0,90,0) | move(cx,0,0)
+head__rims = wheel(ring(.38,.125) | add(ring(.38,-.125)))
+head__rungs = dwood(box(.24,.07,.03,at=(0,0,-.35)) | radial(8,axis=x))
+head__spokes = wheel(box(.03,.05,.7,at=(.125,0,0)) | mirror(x))
+head__spokes2 = wheel(box(.028,.7,.05,at=(.125,0,0)) | mirror(x))
+head__hub = red(cyl(.045,.36,segs=6,axis=x))
+
+# Preview only: the wheel on its axle in the forks (the game ignores preview__).
+preview__rims = head__rims | move(0,.05,1.76)
+preview__rungs = head__rungs | move(0,.05,1.76)
+preview__spokes = head__spokes | move(0,.05,1.76)
+preview__spokes2 = head__spokes2 | move(0,.05,1.76)
+preview__hub = head__hub | move(0,.05,1.76)
