@@ -9,11 +9,15 @@
 // A network may carry one more head, T. It is the network's own weight for the
 // adviser's command: trust() adds limit*tanh([1,h]*T/limit) to that command's
 // score. The sealed actor ignores T, and a network without it adds nothing.
+//
+// A network may also name a feature set (mistvale-rl-league-features.mjs).
+// Its inputs then carry the columns of that set after the sealed ones.
 import {infer} from './mistvale-rl-actor.mjs'
 import {kinds,menu,newTurn,record,random,sample,encode,actionKey} from './mistvale-rl-menu.mjs'
 import {observe} from './mistvale-rl-observe.mjs'
 import {tempoSample,tempoBias} from './mistvale-rl-tempo.mjs'
 import {musterSample,musterBias} from './mistvale-rl-muster.mjs'
+import {extend} from './mistvale-rl-league-features.mjs'
 
 // `pick` chooses the slate offered to the network, `bias` is the additive
 // public log prior. Without a prior the class-size bias of encode() is kept.
@@ -107,7 +111,31 @@ export function blend(bias,i,explore){
   return p.map((x,k)=>Math.log(Math.max(1e-300,(k===i?1-explore:0)+explore*x/sum)))
 }
 
-function slate(M,v,turn,all,draw,cap,{pick,bias},history,keep){
+// Where the network stands on a command of the frozen controller, stage by stage. kind: its most likely command
+// is of the same kind. unit: among the offered commands of that kind, the most likely one belongs to the same
+// unit (null for a command without a unit). within: among those of that kind and unit, the most likely one is the
+// command itself. top3: at most two offered commands are more likely.
+export function stages(options,logp,chosen){
+  const a=options[chosen]
+  let top=0,kind=-1,within=-1,ahead=0
+  for(const [i,b] of options.entries()){
+    if(logp[i]>logp[top])top=i
+    if(logp[i]>logp[chosen])ahead++
+    if(b.kind!==a.kind)continue
+    if(kind<0||logp[i]>logp[kind])kind=i
+    if(b.id===a.id&&(within<0||logp[i]>logp[within]))within=i
+  }
+  return {kind:options[top].kind===a.kind,unit:a.id===undefined?null:options[kind].id===a.id,within:within===chosen,
+    top3:ahead<3}
+}
+
+// A command that was issued: the menu's own bookkeeping, and the previous command for the feature sets.
+function note(turn,a){
+  record(turn,a)
+  turn.prev=a
+}
+
+function slate(M,v,turn,all,draw,cap,{pick,bias},history,keep,set='base'){
   let options=pick(all,draw,cap)
   const natural=!keep||options.includes(keep)
   if(!natural){
@@ -117,7 +145,7 @@ function slate(M,v,turn,all,draw,cap,{pick,bias},history,keep){
     if(options.length<cap)options.push(keep)
     else options[1+Math.floor(draw()*(options.length-1))]=keep
   }
-  const input=encode(M,v,observe(M,v),turn,options,history)
+  const o=observe(M,v),input=extend(set,M,v,o,turn,all,options,encode(M,v,o,turn,options,history),history)
   if(bias)input.bias=bias(M,v,turn,options)
   if(input.bias.length!==options.length||!input.bias.every(Number.isFinite))throw Error('Invalid prior')
   return {options,input,natural}
@@ -136,12 +164,12 @@ export function actor(M,net,{seed=1,cap=48,prior='tempo',greedy=false,onDecision
         if(turn.n>=turn.limit)onLimit?.(v.round)
         return all[0]
       }
-      const {options,input}=slate(M,v,turn,all,draw,cap,rule,history)
+      const {options,input}=slate(M,v,turn,all,draw,cap,rule,history,undefined,net.features)
       const y=infer(net,input,hidden,greedy?null:rand)
       onDecision?.({input,options,raw:all.length,round:v.round,previous:hidden,...y})
       hidden=y.h
       const action=options[y.chosen]
-      record(turn,action)
+      note(turn,action)
       return action
     }}
   }
@@ -190,7 +218,7 @@ export function guided(M,start,net,{seed=1,cap=48,prior='tempo',greedy=false,exp
         plan??=start(v)
         const advice=plan.next(v)
         if(!advice||typeof advice!=='object')return all[0]
-        if(kinds.includes(advice.kind))record(turn,advice)
+        if(kinds.includes(advice.kind))note(turn,advice)
         return advice
       }
       plan??=start(v)
@@ -200,7 +228,7 @@ export function guided(M,start,net,{seed=1,cap=48,prior='tempo',greedy=false,exp
         if(key!==null&&explore>0&&kinds.includes(advice.kind)){target=advice;foreign=true}
         else onMiss?.(advice)
       }
-      const {options,input,natural}=slate(M,v,turn,all,draw,cap,rule,history,target)
+      const {options,input,natural}=slate(M,v,turn,all,draw,cap,rule,history,target,net.features)
       const hint=target?options.indexOf(target):-1
       if(explore>0&&hint>=0)input.bias=blend(input.bias,hint,explore)
       let scored=input
@@ -211,7 +239,7 @@ export function guided(M,start,net,{seed=1,cap=48,prior='tempo',greedy=false,exp
       const y=infer(net,scored,hidden,greedy?null:rand)
       onDecision?.({input,options,raw:all.length,round:v.round,previous:hidden,hint,natural,foreign,...y})
       hidden=y.h
-      record(turn,options[y.chosen])
+      note(turn,options[y.chosen])
       // The advice itself is returned, so a seat that takes every hint replays the controller byte for byte.
       if(y.chosen===hint)return advice
       plan=null
@@ -236,13 +264,13 @@ export function shadow(M,start,net,{seed=1,cap=48,prior='tempo',onFrame=null,onC
       const target=all.length>1?all.find(a=>actionKey(a)===key):undefined
       onCommand?.(!!target,all.length,action)
       if(target){
-        const {options,input,natural}=slate(M,v,turn,all,draw,cap,rule,history,target)
+        const {options,input,natural}=slate(M,v,turn,all,draw,cap,rule,history,target,net.features)
         const y=forecast(net,input,hidden),chosen=options.indexOf(target)
         onFrame?.({input,options,raw:all.length,round:v.round,previous:hidden,h:y.h,value:y.value,
-          chosen,logp:y.logp[chosen],agree:y.best===chosen,natural})
+          chosen,logp:y.logp[chosen],agree:y.best===chosen,natural,stages:stages(options,y.logp,chosen)})
         hidden=y.h
       }
-      if(kinds.includes(action?.kind))record(turn,action)
+      if(kinds.includes(action?.kind))note(turn,action)
       return action
     }}
   }
