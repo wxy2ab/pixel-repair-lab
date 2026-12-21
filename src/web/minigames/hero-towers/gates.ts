@@ -24,6 +24,8 @@ const MODEL: Partial<Record<EntranceKind, string>> = {
 const REACH: Record<EntranceKind, [reach: number, back: number]> = {
   portal: [.8, .2], cave: [1.5, 1.3], burrow: [1.4, 1.1], tree: [1.3, .9], crypt: [1.5, 1.3], lake: [1.9, 2], ship: [2.2, 2.3], sky: [1.6, 1.9],
 }
+/** Metres of road over which a big boss comes out: no mouth is wide enough for it, so it climbs out or looms up out of the dark. */
+export const COMES_OUT = 3.6
 /** An airship waits a little behind the road's start, clear of the units it lets down: its hatch's height and how far back. */
 const HATCH = 3.7, HATCH_BACK = 1.7, HATCH_BACK_NEAR = 3.4
 const FLUID_SPLASH: Record<string, string> = { lava: '#ff9a3c', swamp: '#a8c46a', ice: '#dff4ff', void: '#b48cff', gold: '#ffd977', mirror: '#cfe8ff',
@@ -148,6 +150,29 @@ export class Gates {
         gather(.78)
         break
     }
+    return out
+  }
+
+  /** The same for a boss: out of water or a burrow it rises to its full height, out of a dark mouth it grows as it comes. */
+  emergeBoss(path: number, dist: number, tall: number, flyer: boolean): Emergence | null {
+    const g = this.byPath.get(path)
+    if (!g || dist >= COMES_OUT) return null
+    const k = clamp(dist / COMES_OUT), left = 1 - k, back = REACH[g.kind][1], ease = k * k * (3 - 2 * k)
+    out.dx = -g.dx * back * left
+    out.dz = -g.dz * back * left
+    out.dy = 0
+    out.dark = 0
+    out.scale = 1
+    out.wet = g.kind === 'lake'
+    if ((g.kind === 'lake' || g.kind === 'burrow') && !flyer) {
+      out.dy = -(left ** 1.4) * tall * .96
+      out.dark = left * .45
+      return out
+    }
+    out.scale = .3 + .7 * ease
+    if (g.kind === 'cave' || g.kind === 'tree' || g.kind === 'crypt') out.dark = left * .85
+    else if (g.kind === 'ship' && !flyer) out.dy = .72 * clamp(left * 1.6)
+    else if (g.kind === 'sky' && !flyer) out.dy = HATCH * .8 * left
     return out
   }
 
